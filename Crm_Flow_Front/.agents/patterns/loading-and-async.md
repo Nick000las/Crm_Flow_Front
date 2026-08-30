@@ -1,0 +1,48 @@
+# Pattern: Carregamento, Feedback Assíncrono e Paralelismo
+
+## Objetivo
+
+Evitar saltos de layout, telas piscando em respostas rápidas e travamentos globais, deixando claro
+em cada região o que está carregando, vazio ou com erro.
+
+## Quando usar
+
+Em toda consulta inicial, revalidação, mutação de formulário/botão, feedback de sucesso ou múltiplas
+requisições independentes.
+
+## Invariantes
+
+- **Carregamento por região (nunca global):** substitua apenas a área que aguarda dados. Em
+  revalidações, mantenha os dados atuais visíveis com indicador local/inline (sem desmontar
+  formulários nem apagar rascunhos).
+- **Skeletons com atraso anti-flicker:** para carregamentos iniciais de páginas/listas/quadros, use
+  `AsyncContent` + skeletons de `src/components/loading-skeletons.jsx` (`BoardSkeleton`,
+  `TableSkeleton`, `CardGridSkeleton`, `FormSkeleton`, `MetricsSkeleton`), que usam
+  `useDelayedLoading` para evitar flashes em respostas rápidas.
+- **Spinner e estado inline:** use `Spinner` (`src/components/ui/spinner.jsx`) e `LoadingState`
+  (`src/components/loading-state.jsx`, com `role="status"` e `aria-busy`). Nunca exiba “nenhum item”
+  antes de a requisição concluir.
+- **Botões em mutação:** use `Button` com `loading` e `loadingText`, amarrado ao estado específico
+  daquela operação (`saving`, `commentSubmitting`, `membersLoading`). Botões de cancelar não mostram
+  spinner por estarem desabilitados.
+- **Feedback flutuante sem layout shift:** confirmações transitórias de sucesso usam `StatusToast`
+  (`src/components/status-toast.jsx`) em vez de banners inline que empurram o layout.
+- **Requisições independentes em paralelo:** dispare chamadas independentes juntas via
+  `await Promise.all([a(), b()])` (sem `await` dentro do array). Use `Promise.allSettled` ou
+  tratamento por chamada quando resultados parciais forem aceitos. Mantenha sequencial apenas o que
+  tem dependência real (ex.: criar antes de usar ID; salvar antes de recarregar).
+- **Concorrência segura:** descarte respostas antigas de requisições sobrepostas (ou use React
+  Query), não dispare mutações concorrentes no mesmo recurso nem arrays sem limite de chamadas.
+
+## Referência real no código
+
+- `src/components/loading-skeletons.jsx` e `src/hooks/use-delayed-loading.js`
+- `src/components/loading-state.jsx` e `src/components/ui/spinner.jsx`
+- `src/components/status-toast.jsx`
+- `src/modules/kanban/pages/kanban-page.jsx` (recarga paralela de card/quadro)
+
+## Anti-padrões
+
+- Usar um único booleano `busy` para colocar “Salvando…” em todos os botões da página.
+- Exibir apenas texto cru “Carregando…” ou criar spinners customizados por tela.
+- Agrupar consultas independentes num bloqueio global único só para usar `Promise.all`.

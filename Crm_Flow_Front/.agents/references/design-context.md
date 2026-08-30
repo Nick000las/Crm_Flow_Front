@@ -1,52 +1,51 @@
 # CRMFlow — Contexto de design do frontend
 
+Direção estética e identidade visual do produto. Para regras técnicas de componentes, formulários,
+modais e animações, consulte [patterns/INDEX.md](../patterns/INDEX.md).
+
 ## Produto e stack
 
-CRMFlow é uma plataforma B2B multi-tenant com CRM/Kanban, atendimento omnichannel,
-agendamento e módulos verticais. O frontend atual usa React, JavaScript/JSX,
-Vite, Tailwind e componentes compartilhados Base UI/shadcn.
+CRMFlow é uma plataforma B2B multi-tenant com CRM, Kanban, notificações e gestão administrativa de
+tenants. O frontend atual usa **React 19, JavaScript/JSX (sem TypeScript), Vite, Tailwind 4,
+Base UI/shadcn (`base-nova`) e TanStack Query**.
 
-Rotas e navegação seguem o código atual e `src/lib/modules-registry.js`.
-Não use a antiga proposta de Next.js App Router, Server Components ou TypeScript
-como referência de implementação. Consulte a
-[skill do frontend](../skills/flow-frontend/SKILL.md) para os padrões atuais.
+Rotas e navegação seguem o código atual e `src/lib/modules-registry.js`. Não use propostas antigas
+de Next.js App Router, Server Components, tema dinâmico "Camaleão" ou "Trading Terminal" com fontes
+monoespaçadas em valores monetários.
 
 ## Direção estética
 
-Interface elegante, minimalista e intuitiva, com precisão geométrica, espaço
-negativo e densidade adequada a um sistema empresarial.
+Interface **Enterprise Minimalista Moderno** (referência Linear / Attio / Vercel): precisão
+geométrica, superfícies em camadas, espaço negativo equilibrado e densidade adequada à operação
+diária intensa.
 
-- Referência Enterprise: contraste, legibilidade de dados e interações claras.
-  Use tipografia monoespaçada para dados técnicos ou numéricos quando apropriado.
-- Paleta quase monocromática; destaque em navegação ativa e ações primárias.
-  Use os tokens existentes, incluindo estados destrutivos, erros e etiquetas.
-- Cantos retos ou raio discreto, bordas sutis; evite gradientes, sombras grandes,
-  cantos exagerados e ícones emoji coloridos como linguagem da interface.
-- Movimento discreto e funcional segue `src/styles/motion.css`: 120 ms para
-  feedback e 180 ms para entradas, respeitando movimento reduzido.
+- **Tipografia:** `Geist Variable` (`font-sans`) em toda a interface, com `tabular-nums` em números,
+  métricas, moedas, datas e contadores. Reserve `Geist Mono Variable` (`font-mono`) apenas para
+  códigos técnicos reais (OTP, `requestId`, chaves de API e subdomínios de confirmação).
+- **Cor da marca:** laranja principal `--brand-orange: oklch(0.68 0.168 54)` idêntico nos modos
+  claro e escuro, sempre com texto/ícones brancos (`--brand-orange-foreground`).
+- **Superfícies e elevação:** bordas nítidas (`--border`, `--border-strong`) e elevações discretas
+  (`--elevation-xs` a `--elevation-lg`). Evite gradientes chamativos, sombras exageradas e emojis
+  coloridos como linguagem de UI.
+- **Contraste e acessibilidade:** mínimo AA (4,5:1 para texto comum e 3:1 para bordas/foco) em
+  desktop e mobile, nos dois temas.
 
-## Navegação e acessibilidade
+## Identidade dos temas Claro e Escuro
 
-- Rail de módulos e sidebar de páginas consultam `src/lib/modules-registry.js`;
-  não duplique destinos em abas nem mantenha listas paralelas no JSX.
-- Conteúdo usa cabeçalho com título e subtítulo curto, áreas de dados e estados
-  vazios com mensagem e ação contextual.
-- Preserve contraste AA, navegação por teclado, foco visível e nome acessível
-  em botões com ícone. Respeite os componentes compartilhados de modal e loading.
+- Claro e escuro compartilham **exatamente** estrutura, espaçamentos, tipografia, raios
+  (`--radius: 0.5rem`) e navegação lateral — altere apenas cores semânticas entre temas.
+- O **Rail e a Sidebar** mantêm a paleta escura fixa nos dois temas (incluindo seleção e hover).
+- O painel institucional do login (`AuthShell`, tenant e admin) usa escopo `.dark` local e permanece
+  escuro mesmo quando o formulário usa tema claro.
+- No **modo claro** (`src/styles/light-theme.css`, escopado em `:root:not(.dark)`): páginas usam
+  fundo branco, cards e campos brancos, texto azul-marinho (`#192b45`) e o mesmo laranja nas ações.
+  CRM usa acento azul e Kanban usa acento violeta nos ícones de módulo; status usam verde, azul,
+  âmbar e vermelho conforme significado semântico.
+- **Modo escuro** (`.dark` em `src/index.css`) é referência aprovada: preserve seus tokens OKLCH ao
+  ajustar o tema claro.
 
-## Autenticação e evolução do produto
+## Fora de escopo nesta etapa
 
-Reutilize a autenticação existente, com sessões master e tenant separadas.
-Login e MFA por e-mail seguem os contratos atuais do backend; não recrie clientes,
-tokens ou fluxos paralelos. Configurações de MFA seguem as rotas existentes.
-
-A antiga proposta de tema “Camaleão” dinâmico por tenant não autoriza implementar
-uma nova infraestrutura de tema. Preserve o comportamento atual e trate mudanças
-como tarefas próprias. Kanban e gestão de tenants já possuem implementação;
-consulte o código atual em vez de tratá-los como placeholders.
-
-CRM também possui lista e detalhe de leads, importação, configurações, atividades
-e histórico. CRM e Kanban coexistem com rotas próprias no mesmo shell. Preserve
-o sino de notificações e os controles de módulos, feature flags e fuso horário
-dos tenants. Consulte o [guia de integração](module-integration.md) para os pontos
-de entrada e contratos compartilhados.
+- Tema dinâmico "Camaleão" por tenant (manter apenas `light` / `dark` / `system` locais).
+- Uploads em formulários públicos (FM7) e gestão de usuários do tenant pela interface.
+- TOTP como segundo fator (apenas MFA por e-mail).

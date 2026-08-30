@@ -1,0 +1,69 @@
+---
+name: auth-and-admin
+description: Implementar e revisar autenticação (/login), sessões tenant e master, MFA por e-mail, recuperação de senha, configurações de conta (/configuracoes) e área administrativa de tenants (/admin) no frontend Flow CRM. Não usar para configurações do CRM (/crm/configuracoes).
+---
+
+# Autenticação, Conta e Administração — Frontend Flow CRM
+
+Use esta skill ao trabalhar em `src/modules/auth/`, `src/modules/configuracoes/`,
+`src/modules/admin/`, `src/hooks/create-auth-session.js`, `src/hooks/useAuth.js`,
+`src/hooks/use-admin-auth.js` ou `src/services/session.js`.
+
+Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md),
+[api-contracts.md](../../references/api-contracts.md) e
+[module-integration.md](../../references/module-integration.md).
+
+## Mapa de arquivos (`project-index`)
+
+- **Auth, Conta e Admin:** [shell-auth-admin.md](../../references/project-index/shell-auth-admin.md)
+- **Hooks de sessão e cliente HTTP:** [core-and-shared.md](../../references/project-index/core-and-shared.md)
+
+## Sessões separadas (Tenant vs Master)
+
+- Tenant (`AuthProvider` / `useAuth`) e Administração (`AdminAuthProvider` / `useAdminAuth`) mantêm
+  sessões completamente independentes, com cookies httpOnly separados (`scope` `tenant` vs `admin`).
+- **Bootstrap:** usa `GET /auth/session` (tenant) e `GET /auth/session?scope=admin` (master). Sem
+  cookie válido retorna `200 { accessToken: null, user: null }` sem disparar `/auth/refresh`.
+- **Resiliência de bootstrap:** tolera falhas transitórias de rede e `5xx` com 3 tentativas (`300`,
+  `1000`, `2000 ms`). Se persistirem, exibe `SessionRecovery` preservando a URL — indisponibilidade
+  não é logout. Falha do tenant não bloqueia `/admin`.
+- **Normalização de usuário:** o backend retorna `userId`; `createAuthSession` normaliza para
+  `user.id` preservando os demais campos. Fixtures de teste devem cobrir payloads reais com `userId`
+  (sem `id`).
+- **Revisão e limpeza de cache:** descarte respostas de revisões antigas após logout/novo login.
+  Limpe o `queryClient` compartilhado ao entrar, restaurar ou sair da conta tenant.
+- **Escopo em todas as etapas:** login, ativação, MFA e logout enviam o escopo da área (`tenant` ou
+  `admin`). `MASTER` com tenant preserva `modulosAtivos` e `featuresAtivas`; apenas usuários sem
+  tenant recebem listas vazias.
+
+## Fluxos de login, recuperação e MFA
+
+- **Login por e-mail:** `Form submitOnEnter` e `Input enterKeyHint="go"`. Renderize apenas um
+  desafio MFA por vez.
+- **Painel institucional (`AuthShell`):** mantém escopo `.dark` local nos logins tenant e master,
+  mesmo quando o formulário usa tema claro. Título e formulário mudam juntos sem `key` artificial.
+- **Recuperação de senha (`PasswordRecovery`):** compartilhada entre tenant e master via
+  `POST /auth/password/forgot` e `POST /auth/password/reset` (código de uso único, 10 min, reenvio
+  após 60 s). O e-mail digitado no login preenche a recuperação mesmo antes de clicar em Continuar.
+  Após redefinir, autentica automaticamente via `/auth/login/password` com o escopo da área e
+  `handleLoginResponse` (preservando MFA); se esse login falhar, informa que a senha foi salva e
+  oferece voltar ao login sem reenviar o reset.
+- **Configurações da conta (`/configuracoes`):** `AppearanceSection`, `InstallAppSection`,
+  `AccountSection` e `MfaSection`. Ligar MFA (`PUT /auth/mfa`) não exige senha; desligar
+  (`DELETE /auth/mfa`) exige senha via `DisableMfaDialog` e sincroniza `syncMfaEnabled` na sessão.
+
+## Área Master (`/admin`) e armadilhas conhecidas
+
+- Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,
+  `PwaStatus`, botão de tutorial (`useTour`), `ThemeToggle` e logout via `ConfirmationDialog`.
+- **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
+  (`data-interactive="true"`) e criação via `CreateTenantDialog`.
+- **Detalhe (`/admin/tenants/:tenantId`):** preserva as 4 seções independentes —
+  `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection` (confirmação ao
+  suspender/cancelar), `TenantModulesSection` (confirmação ao remover módulo) e
+  `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada).
+- **Armadilhas conhecidas:**
+  1. `VerificationCode` precisa propagar `sessionScope` (ex.: `admin` em `admin-login-page.jsx`).
+  2. Leia o usuário autenticado por `getResponseUser(response)` para manter a normalização `userId`
+     → `user.id` também em `use-admin-auth.js`.
+  3. Não remonte seções do detalhe do tenant por `key` após salvar — isso apaga o aviso de “salvo”.

@@ -1,0 +1,135 @@
+# Índice do Projeto — Core, Rotas e Componentes Compartilhados
+
+> Gerado automaticamente por `pnpm index:update` (99 arquivos).
+> Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
+
+## Entrada (`src/`)
+
+- `src/app.jsx` — Implementa a integração de app, na área de aplicação, mantendo seus recursos e contratos compartilhados.
+- `src/formulario-publico-app.jsx` — `FormularioPublicoApp` · Árvore só da página pública do formulário ('/f/:token'): sem 'AuthProvider', então sem restaurar sessão,…
+- `src/index.css` — Foco de teclado também nos controles nativos e links dos módulos legados.
+- `src/main.jsx` — Implementa a integração de main, na área de aplicação, mantendo seus recursos e contratos compartilhados.
+
+## Componentes compartilhados (`src/components/`)
+
+- `src/components/acesso-indisponivel.jsx` — `AcessoIndisponivel` · Estado de página para 403 'MODULE_NOT_ENABLED' / 'FEATURE_NOT_ENABLED' (detectar com 'isAccessError'). N…
+- `src/components/api-error-alert.jsx` — `ApiErrorAlert`
+- `src/components/confirmation-dialog.css` — Folha de estilos.
+- `src/components/confirmation-dialog.jsx` — `ConfirmationDialog` · Confirmação compartilhada. Renderiza na top layer para funcionar também quando a ação parte de um editor…
+- `src/components/empty-state.jsx` — `EmptyState` · Estado vazio padronizado para listas, quadros, tabelas e módulos sem dados.
+- `src/components/field-error.jsx` — `FieldError` · Mensagem de erro inline para campos de formulário. Substitui os balões nativos de validação HTML5 do nav…
+- `src/components/loading-skeletons.jsx` — `AsyncContent, BoardSkeleton, TableSkeleton, CardGridSkeleton, FormSkeleton, MetricsSkeleton` · Kit de skeletons espelhados no layout real e wrapper 'AsyncContent' com crossfade suave entre carregamen…
+- `src/components/loading-state.jsx` — `LoadingState` · Carregamento limitado à área que consulta dados; nunca cobre a aplicação.
+- `src/components/module-placeholder.jsx` — `ModulePlaceholder`
+- `src/components/page-header.jsx` — `PageHeader`
+- `src/components/page-transition.jsx` — `PageTransition` · Anima o conteúdo da rota sem remontar seus filhos nem descartar estado local.
+- `src/components/section-intro.jsx` — `SectionIntro` · Apresenta a finalidade e o uso de uma seção com título, descrição visível e ícone opcional.
+- `src/components/session-recovery.jsx` — `SessionRecovery`
+- `src/components/skip-link.jsx` — `SkipLink`
+- `src/components/stat-card.jsx` — `StatCard` · Cartão de métrica Enterprise com valor em fonte Geist e números tabulares.
+- `src/components/status-toast.jsx` — `StatusToast` · Renderiza avisos breves flutuantes ('role="status"') sem causar deslocamento de layout.
+- `src/components/theme-provider.jsx` — `ThemeProvider`
+- `src/components/theme-toggle.jsx` — `ThemeToggle`
+
+## Motion (`src/components/motion/`)
+
+- `src/components/motion/content-transition.jsx` — `ContentTransition` · Mantém conteúdo e foco disponíveis durante a troca, sem remontar os filhos.
+- `src/components/motion/fade-in.jsx` — `FadeIn` · Entrada suave para blocos, cabeçalhos e painéis de conteúdo. Mantém o conteúdo legível e desativa a anim…
+- `src/components/motion/interactive-card.jsx` — `InteractiveCard` · Feedback de borda e sombra sem mover o alvo do clique.
+- `src/components/motion/modal-presence.jsx` — `ModalPresence` · Mantém o diálogo montado até terminar a saída, inclusive em confirmações aninhadas.
+- `src/components/motion/motion-tokens.js` — `MOTION_EASE, MOTION_DURATION, TRANSITION_FAST, TRANSITION_STANDARD, TRANSITION_SLOW, MODAL_ENTER +3`
+- `src/components/motion/stagger-list.jsx` — `StaggerList, StaggerItem`
+
+## Controles UI (`src/components/ui/`)
+
+- `src/components/ui/alert-dialog.jsx` — `AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter +6`
+- `src/components/ui/alert.jsx` — `Alert`
+- `src/components/ui/badge.jsx` — `Badge, badgeVariants`
+- `src/components/ui/button.jsx` — `Button, buttonVariants`
+- `src/components/ui/card.jsx` — `CARD_SURFACE, Card, CardAction, CardContent, CardDescription, CardFooter +2`
+- `src/components/ui/checkbox.jsx` — `Checkbox`
+- `src/components/ui/control-styles.js` — `controlVariants` · Aparência comum a inputs, textareas e selects nativos ou Base UI.
+- `src/components/ui/dialog.jsx` — `Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader +4`
+- `src/components/ui/dropdown-menu.jsx` — `DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel +9`
+- `src/components/ui/form.jsx` — `Form` · Formulário nativo com foco preservado após envio e Ctrl/Cmd+Enter para salvar.
+- `src/components/ui/input.jsx` — `Input`
+- `src/components/ui/label.jsx` — `Label`
+- `src/components/ui/native-dialog.jsx` — `NativeDialog` · Preserva a top layer, o foco e o bloqueio do fundo até o fim da saída.
+- `src/components/ui/native-select.jsx` — `NativeSelect` · Preserva options, eventos, refs e valores de formulários do select HTML.
+- `src/components/ui/popover.jsx` — `Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger`
+- `src/components/ui/radio.jsx` — `Radio` · Radio nativo com semântica, navegação por setas e envio de formulário preservados.
+- `src/components/ui/select.jsx` — `Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton +4`
+- `src/components/ui/separator.jsx` — `Separator`
+- `src/components/ui/sheet.jsx` — `Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader +2`
+- `src/components/ui/skeleton.jsx` — `Skeleton`
+- `src/components/ui/spinner.jsx` — `Spinner` · Ícone decorativo; o rótulo acessível pertence ao componente em carregamento.
+- `src/components/ui/switch.jsx` — `Switch`
+- `src/components/ui/table.jsx` — `Table, TableBody, TableCaption, TableCell, TableFooter, TableHead +2`
+- `src/components/ui/tabs.jsx` — `Tabs, TabsContent, TabsList, tabsListVariants, TabsTrigger`
+- `src/components/ui/textarea.jsx` — `Textarea`
+- `src/components/ui/tooltip.jsx` — `Tooltip, TooltipContent, TooltipProvider, TooltipTrigger`
+
+## Hooks compartilhados (`src/hooks/`)
+
+- `src/hooks/create-auth-session.js` — `createAuthSession, getResponseUser, getResponseAccessToken, getResponseRefreshToken` · Gerencia o ciclo de sessão, restauração, refresh e clientes autenticados separados por área.
+- `src/hooks/use-admin-auth.js` — `AdminAuthContext, AdminAuthProvider, useAdminAuth` · Sessão master — instância própria de 'createAuthSession', deliberadamente separada da sessão do tenant:…
+- `src/hooks/use-bounded-native-drag.js` — `useBoundedNativeDrag` · Mantém a prévia HTML5 dentro do quadro sem mudar os contratos nativos de drop.
+- `src/hooks/use-debounced-callback.js` — `useDebouncedCallback` · Versão "debounced" de 'callback': só dispara depois de 'delayMs' sem nova chamada. Debounce no evento (e…
+- `src/hooks/use-delayed-loading.js` — `useDelayedLoading` · Evita flash de skeleton em carregamentos muito rápidos (cache ou rede local).
+- `src/hooks/use-dialog-open-transition.js` — `useDialogOpenTransition` · Rotas podem montar o diálogo já aberto; prepara a primeira entrada do Base UI.
+- `src/hooks/use-global-shortcuts.js` — `useGlobalShortcuts` · Registra atalhos globais de navegação do AppShell: - '⌘K' / 'Ctrl+K': abre ou fecha a paleta de comandos…
+- `src/hooks/use-login-flow.js` — `LOGIN_STEP, useLoginFlow` · Orquestração do login, compartilhada pelo login do tenant e pelo da área master.
+- `src/hooks/use-theme.js` — `THEME_STORAGE_KEY, THEME_OPTIONS, ThemeContext, isValidTheme, resolveTheme, readStoredTheme +1`
+- `src/hooks/use-tour.js` — `useTour` · Gerencia o ciclo de vida do tutorial interativo (Driver.js) para a rota atual, respeitando elementos vis…
+- `src/hooks/use-visivel-uma-vez.js` — `useVisivelUmaVez` · Vira 'true' na primeira vez que o elemento aparece e não volta: serve para adiar uma busca até ela ser n…
+- `src/hooks/useAuth.js` — `AuthContext, AuthProvider, useAuth` · Expõe a sessão autenticada do tenant e resolve o usuário com módulos e permissões atuais.
+
+## Utilitários puros (`src/lib/`)
+
+- `src/lib/acesso.js` — `podeVer, temFeature, paginaVisivel` · Página de navegação com subseções próprias (CRM › Configurações): só aparece se o usuário enxerga ao men…
+- `src/lib/contraste.js` — `CONTRASTE_MINIMO_GRAFICO, corValida, luminancia, razaoDeContraste, marcadorPrecisaContorno` · Marcador de cor que some no fundo (amarelo-claro no branco) ganha contorno.
+- `src/lib/download.js` — `salvarBlob, salvarCsv` · Dispara o download de um Blob no navegador, sem abrir aba nova.
+- `src/lib/drag-bounds.js` — `clampDragTransform, visibleDragBounds, dragBoundsModifier, canScrollDragArea` · Impede autoscroll de passar da área útil, preservando listas longas e quadros largos.
+- `src/lib/form-validation.js` — `validateRequired, validateEmail, validateMinLength, validateExactDigits, validatePasswordMatch, focusFirstInvalidField` · Move o foco para o primeiro campo com erro dentro de um formulário.
+- `src/lib/keyboard-shortcuts.js` — `isComposingKeyEvent, normalizeQuery, isEditableTarget, hasOpenModal, hasOpenOverlay, buildNavigationCommands +3` · Filtra comandos ignorando acentos e maiúsculas/minúsculas.
+- `src/lib/modules-registry.js` — `MODULES, UTILITY_ITEMS, PLACEHOLDER_ICON, modulosVisiveis, isPageActive, findActiveModule` · A página casa pelo caminho exato ou por um prefixo de 'ativoEm'. Casar por prefixo do próprio 'path' não…
+- `src/lib/objetos.js` — `semChave` · Cópia sem 'chave'. Devolve o mesmo objeto se a chave não existe, para um 'setState' não renderizar à toa.
+- `src/lib/pagina-publica.js` — `PREFIXO_FORMULARIO_PUBLICO, ehPaginaPublica, prepararCabecalhoPublico` · Metas da página pública: o token está na URL, então nada de 'Referer' para fora e nada de indexação. Ent…
+- `src/lib/preferencia-local.js` — `lerPreferencia, salvarPreferencia` · Preferência de quem está vendo, em 'localStorage'. Pode voltar vazia: nada que precise persistir de verd…
+- `src/lib/query-client.js` — `shouldRetry, createQueryClient, queryClient` · Instância compartilhada pelo bootstrap e pela limpeza da sessão tenant.
+- `src/lib/roles.js` — `ROLES` · Espelho de 'ROLES' do back ('Back/src/shared/constants/index.js').
+- `src/lib/tours.js` — `TOURS, resolveTourForRoute, isTourElementVisible, resolveVisibleTourSteps, createDriverOptions` · Definições declarativas de tutoriais interativos (Driver.js) por tela e helpers puros para resolução por…
+- `src/lib/utils.js` — `cn`
+
+## PWA (`src/pwa/`)
+
+- `src/pwa/install-app-section.jsx` — `InstallAppSection` · Implementa a integração de install app section, na área de aplicação, mantendo seus recursos e contratos…
+- `src/pwa/pwa-status.jsx` — `PwaStatus` · Implementa a integração de pwa status, na área de aplicação, mantendo seus recursos e contratos comparti…
+- `src/pwa/pwa-store.js` — `createPwaStore, pwaStore` · Estado de instalação e atualização, sem persistir sessão ou dados do CRM.
+- `src/pwa/service-worker.js` — Implementa a integração de service worker, na área de aplicação, mantendo seus recursos e contratos comp…
+- `src/pwa/use-pwa.js` — `usePwa`
+
+## Rotas (`src/routes/`)
+
+- `src/routes/(admin)/admin-layout.jsx` — `AdminLayout` · Define as rotas de admin layout, na área de aplicação, conectando telas ou endpoints aos seus pontos de…
+- `src/routes/(admin)/admin.routes.jsx` — `useAdminRoutes` · Área master: auth própria, deliberadamente fora do 'useAuth' do tenant — estar logado como tenant não mu…
+- `src/routes/(app)/app-layout.jsx` — `AppLayout` · Define as rotas de app layout, na área de aplicação, conectando telas ou endpoints aos seus pontos de en…
+- `src/routes/(app)/app.routes.jsx` — `appRoutes` · Rotas autenticadas. O portão de acesso mora na rota-pai (AppLayout).
+- `src/routes/(auth)/auth.routes.jsx` — `useAuthRoutes` · Login do tenant — sem shell, layout mínimo.
+- `src/routes/app-routes.jsx` — `AppRoutes` · Define as rotas de app routes, na área de aplicação, conectando telas ou endpoints aos seus pontos de en…
+- `src/routes/require-role.jsx` — `RequireRole` · Portão de papel (e, opcionalmente, de feature flag) para rotas. É só UX — esconde a tela de quem não pod…
+
+## Serviços HTTP e sessão (`src/services/`)
+
+- `src/services/api-error.js` — `CLIENT_ERROR_CODES, ACCESS_ERROR_CODES, ApiError, createApiErrorFromResponse, createNetworkError, isAccessError +3` · 403 de contratação/rollout: a tela mostra um estado próprio ('AcessoIndisponivel') em vez de um alerta d…
+- `src/services/api.js` — `API_BASE_URL, apiRequest, api, getBackendHealth, ACCESS_ERROR_CODES, ApiError +5` · Cliente HTTP compartilhado: envelopes de resposta, erros e transporte das requisições.
+- `src/services/content-disposition.js` — `parseFilename` · Extrai o nome do arquivo de um cabeçalho 'Content-Disposition'. 'filename*' (RFC 5987) tem prioridade po…
+- `src/services/session.js` — `sessionPath, restoreSession` · /auth/session recebe também cookies antigos com Path=/auth.
+
+## Estilos (`src/styles/`)
+
+- `src/styles/driver-theme.css` — Tema do Driver.js alinhado aos tokens semânticos do Flow CRM (Claro e Escuro).
+- `src/styles/light-theme.css` — Identidade do modo claro. O modo escuro continua usando seus próprios tokens.
+- `src/styles/motion.css` — Base UI mantém o foco e controla a montagem durante as transições.
+
+Voltar ao [Índice de Arquivos](INDEX.md) ou ao [Índice Geral](../../INDEX.md).

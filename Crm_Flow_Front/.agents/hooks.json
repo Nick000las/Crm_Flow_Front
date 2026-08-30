@@ -1,0 +1,32 @@
+{
+  "post-edit-lint": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/post-edit-lint.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "safety-guard": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/safety-guard.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
