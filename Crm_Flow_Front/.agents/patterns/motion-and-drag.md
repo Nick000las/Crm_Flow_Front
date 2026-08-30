@@ -1,0 +1,53 @@
+# Pattern: Animações (`motion`) e Limites de Arraste
+
+## Objetivo
+
+Manter transições rápidas, contidas e respeitosas a `prefers-reduced-motion`, além de arrastes
+precisos que nunca escapam do contêiner funcional ou causam conflitos de layout.
+
+## Quando usar
+
+Ao animar trocas de tela, cards, modais/painéis ou implementar listas ordenáveis e arraste em
+quadros Kanban/CRM.
+
+## Invariantes de Motion
+
+- **Tokens centrais:** `<MotionConfig reducedMotion="user">` na raiz + tokens de
+  `src/styles/motion.css` e `src/components/motion/motion-tokens.js`:
+  - Feedback rápido: `120 ms` · Conteúdo: `180 ms` · Saída de menus: `100 ms`.
+  - Modais e painéis: `MODAL_ENTER` (`240 ms`) e `MODAL_EXIT` (`220 ms`, `ease-in-out`, fade +
+    deslocamento máximo de `12 px`, sem zoom, sem blur animado, sem sombra animada).
+- **Primitivos compartilhados:**
+  - `ContentTransition` faz fade discreto sem esconder/mover/remontar.
+  - `PageTransition` reage apenas ao `pathname` (filtros, busca e paginação não animam a página).
+  - `StaggerList` / `StaggerItem` entram como conjunto (sem cascata atrasando item por item).
+  - `InteractiveCard` realça borda/sombra no hover sem deslocar ou encolher o alvo do clique.
+  - No `AuthShell`, título e formulário mudam juntos, sem `key` artificial para forçar animação.
+- **Movimento reduzido:** respeite com `useReducedMotion` no JS e media query global no CSS,
+  desligando animações contínuas ou decorativas. Animações nunca atrasam cliques, foco ou envio.
+
+## Invariantes de Arraste
+
+- **Contenção obrigatória (`src/lib/drag-bounds.js`):** todo arraste (prévia e ponto de soltura)
+  respeita o contêiner funcional intersectado com viewport e ancestrais roláveis:
+  - Listas reordenáveis (`ol`/`tbody`): restritas ao eixo vertical dentro da lista.
+  - Editor de formulários: permite cruzar seções, contido no editor inteiro.
+  - Quadros (CRM e Kanban): permite cruzar colunas, contido em `[data-drag-boundary]`.
+- **`@dnd-kit`:** use o modifier compartilhado (`dragBoundsModifier`), `useLinhaOrdenavel` e
+  `canScrollDragArea` no `autoScroll`. Não some animações de entrada nos cards arrastáveis.
+- **Kanban HTML5 nativo:** use `useBoundedNativeDrag` para prévia contida (sem IDs duplicados,
+  limpa ao soltar/cancelar/desmontar). Mantenha restauração otimista e bloqueio com filtros ativos.
+- **Acessibilidade:** todo arraste tem alternativa por teclado ou botões explícitos (“Mover para…”,
+  ↑/↓).
+
+## Referência real no código
+
+- `src/components/motion/motion-tokens.js`, `src/styles/motion.css`
+- `src/lib/drag-bounds.js` e `src/hooks/use-bounded-native-drag.js`
+- `src/modules/crm/pages/quadro-page.jsx` e `src/modules/crm/components/ordenavel/`
+
+## Anti-padrões
+
+- Usar `transition-all`, molas elásticas, zoom em controles ou cascatas em listas de trabalho.
+- Animar genericamente `[role="status"]` (erros e contadores entram/saem instantaneamente).
+- Limitar apenas o drop deixando a prévia arrastada vazar pela tela inteira.

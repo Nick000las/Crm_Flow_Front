@@ -1,0 +1,43 @@
+# Índice Completo de Arquivos do Projeto (`src/`)
+
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **468 arquivos de produção** em `src/`.
+> Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
+
+## Mapa de Rotas (URL → Página)
+
+| Rota / URL                    | Página principal                                         | Slice do índice                                                     |
+| ----------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `/login`                      | `src/modules/auth/pages/email-login.jsx`                 | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/dashboard`                  | `src/modules/dashboard/pages/dashboard-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/configuracoes`              | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/kanban`                     | `src/modules/kanban/pages/boards-gallery-page.jsx`       | [kanban.md](kanban.md)                                              |
+| `/kanban?quadro=:id`          | `src/modules/kanban/pages/kanban-page.jsx`               | [kanban.md](kanban.md)                                              |
+| `/kanban/quadros`             | `src/modules/kanban/pages/boards-management-page.jsx`    | [kanban.md](kanban.md)                                              |
+| `/kanban/pipeline/:quadroRef` | `src/modules/crm/pages/quadro-page.jsx`                  | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
+| `/crm` e `/crm/leads/:leadId` | `src/modules/crm/pages/leads-page.jsx`                   | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
+| `/crm/forecast`               | `src/modules/crm/pages/forecast-page.jsx`                | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
+| `/crm/importar`               | `src/modules/crm/pages/importar-page.jsx`                | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
+| `/crm/configuracoes/:secao?`  | `src/modules/crm/pages/configuracoes-page.jsx`           | [crm-config-components.md](crm-config-components.md)                |
+| `/f/:token` (público)         | `src/modules/crm/pages/formulario-publico-page.jsx`      | [crm-core.md](crm-core.md)                                          |
+| `/admin/login`                | `src/modules/admin/pages/admin-login-page.jsx`           | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/admin` e `/admin/tenants`   | `src/modules/admin/pages/tenants-page.jsx`               | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/admin/tenants/:tenantId`    | `src/modules/admin/pages/tenant-detail-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
+
+## Slices particionados (arquivo → exports · finalidade)
+
+| Arquivo de índice                                    | Arquivos | O que cobre                                                                                                                                                                |
+| ---------------------------------------------------- | -------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [core-and-shared.md](core-and-shared.md)             |       99 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                             |
+| [shell-auth-admin.md](shell-auth-admin.md)           |       44 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
+| [kanban.md](kanban.md)                               |       39 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                         |
+| [crm-core.md](crm-core.md)                           |      131 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                               |
+| [crm-components.md](crm-components.md)               |      105 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                      |
+| [crm-config-components.md](crm-config-components.md) |       50 | Todas as 13 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                              |
+
+## Como manter sincronizado
+
+Sempre que adicionar, remover ou renomear um arquivo em `src/`, rode `pnpm index:update`
+(ou `node tooling/generate-project-index.js`). O teste `tooling/agents-integrity.test.js` falha
+automaticamente se o índice ficar desatualizado.
+
+Voltar ao [Índice Geral](../../INDEX.md).

@@ -1,0 +1,78 @@
+# CRM — Leads, Campos Dinâmicos, Regras e Governança
+
+Referência detalhada dos subdomínios de cadastro, configuração e governança de leads em
+`src/modules/crm/`.
+
+## Catálogo de campos, listas e layout
+
+- **Campos (`/crm/leads/fields`):** uma única consulta alimenta a lista; cada área filtra com
+  `camposDoContexto` (`create_form`/`detail`/`table`/`filter`). Configurações › Campos usa
+  `/crm/configuracoes/campos*` (matriz, nome, ordem) e `/crm/field-definitions` (personalizados).
+  Ordem por `@dnd-kit` via `components/ordenavel/` (+ ↑/↓).
+- **Listas do tenant (`crm.listas`):** status, origem, motivo de perda e tags vêm de `/fields`
+  (`opcoes` = ativas, `opcoesLista` = todas). Resolva sempre via `lib/opcoes.js` (`opcaoDoCampo`,
+  `opcoesDoSeletor`, `opcoesDoFiltro`). Cor é marcador em `OpcaoBadge` (contraste em
+  `src/lib/contraste.js`).
+- **Layout do lead (`crm.layout`):** `GET /crm/layout` → `efetivo` (padrão + override do usuário)
+  via `useLayoutEfetivo()`; `null` mantém comportamento padrão. Título usa `tituloDoLead` e
+  formatação usa `textoDoValor` (`lib/layout.js`).
+- **Primeiro nome (`primeiroNome`):** vazio volta ao derivado de Nome (diff envia `null`). Dicas em
+  `AJUDA_POR_CHAVE` (`lib/form-lead.js`).
+- **Tipos M11:** `cpf`, `cnpj` (alfanumérico) e `cep` trafegam **sem máscara** — mascarar no input
+  (`mascarar*`) e na leitura (`formatar*`, sempre por **tipo**, nunca por chave). Inclui `hora`
+  (`HH:MM`), `usuario` (`useUsuarios`), `intervalo_datas` (`{ de, ate }`, filtro `entre` por
+  sobreposição) e `endereco` (`PARTES_ENDERECO`, só partes preenchidas). Conversões em
+  `paraValorDeForm`/`paraValorDeApi` (`lib/form-lead.js`).
+
+## Operações sobre leads
+
+- **Arquivo e lixeira (`crm.arquivo`):** `situacao` (`ativos`/`arquivados`/`lixeira`) é filtro fixo
+  na URL (`?situacao=`) e em views, nunca vira chip. Sem a flag, `situacaoDaBusca` força `ativos`.
+  Lead na lixeira retorna `404` no detalhe: linha não abre, apenas restaura.
+- **Sem responsável:** `semResponsavel: true` no `FiltroAplicado`. Junto com `usuarioResponsavelId`
+  dá `400`; no construtor é a opção `RESPONSAVEL_NENHUM` do select “Responsável”.
+- **Atividades e histórico (`crm.atividades`, `crm.timeline`):** abas Dados · Atividades · Histórico
+  em `lead-abas.jsx` (só a aba aberta busca). Keys `atividades(id)` e `historico(id)` ficam fora de
+  `lead(id)`. Concluir/reabrir atividade recarrega o lead (`ultima_interacao_em`); editar/arquivar
+  recarrega o histórico. Tipos de atividade vêm de `tipo_atividade` (`useListas`); timeline usa
+  `lib/historico.js` e chips de categoria (`GET /crm/historico/categorias`).
+- **Duplicidade e mesclagem (`crm.duplicidade`):** checagem ao sair de e-mail/telefone/CNPJ/CPF
+  (`POST /crm/leads/duplicados`) e tratamento de `409 DUPLICATE_WARNING`/`DUPLICATE_BLOCKED` em
+  `DuplicadosDialog` (`ignorarDuplicados` no reenvio). Mesclar (DONO/MASTER): via menu “⋯” ou 2
+  leads marcados; comparação em `lib/mesclagem.js`. `LeadSheet` monta com `key={leadId}`.
+- **Edição em massa (`crm.massa`):** seleção em `useSelecaoLeads` até `BULK.MAX_IDS` (200; sem a
+  flag, limite 2 para mesclar). `PATCH /crm/leads/bulk` via `alteracoesDoForm` (`lib/massa.js`,
+  checkbox explícito por alteração). Resposta `200` por item: falhas permanecem marcadas. Com a
+  flag, exportação libera `.xlsx`/`.csv` e colunas Responsável/Criado em.
+- **Versão do lead:** `PUT /crm/leads/:id` envia `expectedUpdatedAt`. Em `409`, `details.atual`
+  permite “Carregar versão atual” remontando o form por contador (nunca por `updated_at`).
+
+## Regras, automações e governança
+
+- **Regras de campo (`crm.regras`):** `lib/regras.js` espelha `avaliarRegras` do backend (ambos
+  rodam `lib/regras.casos.json`). Reavaliado a cada render (`avaliarNoForm` → `camposComRegras`);
+  ocultar campo não limpa o valor. O `400` do backend é a autoridade final.
+- **Lead esfriando (`crm.inatividade`):** backend envia `esfriando_desde`; front apenas exibe
+  `SeloEsfriando` (`lib/inatividade.js`). Filtro `esfriando: true`; view do sistema “Esfriando”
+  (`sistema: true`) não pode ser excluída.
+- **Enriquecimento CNPJ (`crm.cnpj`):** com `config.ativo`, `LupaCnpj` aparece sob campos `cnpj`
+  editáveis e apenas preenche o formulário (usuário decide salvar). Dados extras da Receita ficam em
+  somente leitura (`dadosParaLeitura`). Modo automático aparece no histórico (`enriquecido`, autor
+  “Sistema”).
+- **Distribuição automática (`crm.distribuicao`):** rascunho em `lib/distribuicao.js` salvo por PUT
+  completo (ordem = prioridade). Form monta com `key={chaveDaConfig(config)}` **sem os grupos**,
+  para criar grupo não descartar o rascunho. Erros `400 regras.<n>.*` voltam via `errosDoPut`. Com
+  distribuição ativa, responsável vazio na criação exibe “Automático”.
+- **Permissão por campo (`crm.permissoes`) e Campo sensível:** campos ocultos nem vêm em `/fields`
+  para `OPERADOR`; campos `view` são removidos do payload por `podeEditarCampo` e travados no
+  `CampoForm`. Filtros com campo oculto caem em `chavesForaDosCampos` com ação “Tirar este filtro”.
+  Alterar `sensivel` invalida `permissoes()` e `formulariosElegiveis()`.
+- **Pontuação (`crm.score`):** PUT e “Recalcular agora” acompanham progresso em polling de 1 s
+  (`useConfigScore({ acompanhar })`); form monta sem `recalculo` na `key`. `SeloScore` usa
+  `faixaDoScore`; `leadScore` calculado é travado (`motivoTravado`), removido do payload, da
+  mesclagem e do preview de importação. Condições compartilhadas com distribuição em
+  `lib/condicoes.js` e `components/lista-condicoes.jsx`.
+- **LGPD (`crm.lgpd`):** campos `somenteLeitura` saem do payload; `optOutMarketing` usa
+  `CampoOptOut`. Lead com `anonimizado_em` exibe `SeloAnonimizado`, bloqueia edição/mesclagem.
+  `AnonimizarLeadDialog` exige digitar o nome (`lib/lgpd.js`). Na importação com base legal
+  obrigatória sem coluna mapeada, o mapeamento exige `baseLegalLote`.

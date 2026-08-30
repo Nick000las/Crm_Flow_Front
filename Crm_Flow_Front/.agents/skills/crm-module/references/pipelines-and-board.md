@@ -1,0 +1,67 @@
+# CRM — Pipelines, Oportunidades e Quadro Comercial
+
+Referência dos contratos de oportunidades, probabilidades e quadro comercial (`/kanban/pipeline/:quadroRef`).
+
+## Pipelines e oportunidades (sem feature flag)
+
+- Uma pessoa pode ter N oportunidades (cada uma em um pipeline). Os campos comerciais exibidos em
+  `/crm/leads` pertencem à oportunidade principal eleita pelo backend.
+- `status` nunca é nulo (não ofereça “Nenhum”). `funil_estagio_id` e `estagio_nome` são id e nome do
+  mesmo status — nunca exiba ambos juntos.
+- `dataConversao` só aparece em status de categoria `ganho` (`camposDoStatus` em `lib/form-lead.js`
+  remove do form e do payload; reabrir não reenvia).
+- Limites de `valor` e probabilidade centralizados em `erroComercial`. Mesclar leads não escolhe
+  dados comerciais (`CHAVES_SEM_ESCOLHA`).
+- **Configurações › Pipelines (`components/config-pipelines/`):** abas por pipeline (`?pipeline=`),
+  até `LIMITE_PIPELINES`. Status reutilizam tabela de Listas com `pipelineId` (troca rotas e
+  invalida `invalidarStatus`). Automação existe só em `service`, com erros `automacao.*`.
+- **Aba Oportunidades (`components/oportunidades/`, `lib/oportunidades.js`):** a key de status pode
+  repetir entre pipelines — resolva o rótulo sempre por `statusDoPipeline(pipelines, pipelineId, key)`.
+  Motivo de perda vem das opções do campo `motivoPerda`. Ganhar/perder/reabrir usam
+  `MudarStatusDialog` (`PATCH`; `conflito: true` = gravou e exibe aviso). No `PUT`, `409` traz
+  `details.atual`. Oportunidade arquivada ou lead anonimizado não exibem ações; “Ver a lixeira” só
+  busca ao abrir.
+- **Campo Valor:** campo do sistema em `/fields` (`monetario`). Sem acesso ao campo,
+  `filtroComValor` remove `valorMin`/`valorMax` e oculta a faixa.
+- **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead
+  chega com `status: null` (oportunidade principal em pipeline oculto), `marcarSemAcessoComercial`
+  trava apenas o bloco comercial e mantém os dados de contato editáveis.
+
+## Probabilidade padrão (FC1)
+
+- Cada status de pipeline possui `probabilidadePadrao` (`0–100`; `ganho` = `100` e `perdido` = `0`,
+  somente leitura via `probabilidadeFixa`). Edição na tabela de status salva no blur via
+  `PUT …/status/:id`.
+- A oportunidade exibe `probabilidadeEfetiva` com `(padrão do status)` quando a probabilidade própria
+  é `null` (`textoDaProbabilidade`).
+- Mudar de status zera a probabilidade própria; a resposta pode trazer `avisos`
+  (`PROBABILIDADE_REDEFINIDA`), exibido via `avisoDeProbabilidade` (`lib/probabilidade.js`).
+- Para manter/escolher uma probabilidade durante a mudança de status, envie **na mesma chamada**
+  (`PATCH …/status` ou em `campos` do mover no quadro — **nunca** antes via `PUT /crm/oportunidades/:id`,
+  pois a troca de status a apagaria).
+
+## Quadro comercial (`pages/quadro-page.jsx`, `components/quadro/`, `lib/quadro.js`)
+
+- **Flags no backend:** `crm.quadro_comercial` e `kanban_universal.quadros_entidade`. Rota montada
+  sob `/kanban/pipeline/:quadroRef`; a galeria navega via `rotaDoQuadro` (`board-modo.js`) sem
+  acoplar Kanban → CRM.
+- **Ficha sobre o quadro:** `<Outlet context={{ baseDoLead: base }} />` devolve a navegação para o
+  quadro e restaura o foco ao card (`state.focoAoFechar`, `state.aba`).
+- **Movimentação e campos obrigatórios:**
+  - Arraste otimista (`useMoverCard`) + alternativa por teclado/toque (“Mover para…”), respeitando
+    `card.podeMover`. Botão “Adicionar” segue `podeMudarStatus`.
+  - Erro `CAMPOS_OBRIGATORIOS` abre `CamposObrigatoriosDialog`: `separarObrigatorios` divide
+    `error.fields` entre campos do `mover` (`motivoPerda`, `probabilidadeFechamento`), `PUT` da
+    oportunidade e `PUT` do lead, gravando nessa ordem com o status por último.
+  - `NovoCardDialog` permite vincular pessoa existente ou criar via `LeadForm` sem status
+    (`camposDaPessoaNova`).
+- **Busca, filtros e ordenação no servidor (`lib/quadro-consulta.js`):** busca e filtro vivem na
+  URL (`useEstadoLista`); ordenação vive no `localStorage` por tenant/quadro (`useOrdemDoQuadro`).
+  Colunas esperam `/fields` e carregam sob visibilidade (`useVisivelUmaVez`). Ao mover, envie o
+  filtro ativo (`saiuDoFiltro` remove o card e informa o usuário) e recarregue apenas as colunas
+  tocadas (`recarregarColunas`).
+- **Tempo real (`useTempoRealDoQuadro`, `lib/quadro-tempo-real.js`):** socket vem do `KanbanLayout`
+  pelo `Outlet`. Emite `quadro:watch` ao abrir e reconectar; `quadro:changed` agrupa IDs por `400 ms`
+  e relê em lotes de 100 via `/cards/por-ids` com os `filtros` ativos (sem `ordem`). A releitura
+  aguarda arraste/mover em andamento e descarta respostas se a consulta mudou. `404` encerra a sala e
+  exibe “Quadro indisponível”.

@@ -1,0 +1,49 @@
+# Pattern: Estado, API, Sessão e Tempo Real
+
+## Objetivo
+
+Unificar transporte autenticado, isolamento entre empresas/áreas, cache React Query e sincronização
+Socket.IO sem vazamento de dados ou refreshes concorrentes.
+
+## Quando usar
+
+Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de eventos em tempo real.
+
+## Invariantes
+
+- **Cliente HTTP único:** use sempre `authApi` vindo de `useAuth()` (tenant) ou `useAdminAuth()`
+  (master). Nunca crie `fetch` paralelo com tokens manuais ou lógica própria de refresh.
+- **Camada `.api.js` pura:** arquivos `src/modules/**/*.api.js` tratam apenas endpoints e contratos
+  (ESLint bloqueia imports de React, componentes, páginas ou hooks).
+- **Sessões e cache isolados:**
+  - Sessões tenant e master são independentes (cookies httpOnly próprios; tokens nunca vão para
+    `localStorage`).
+  - `createAuthSession` normaliza `userId` do backend para `user.id` e limpa o `queryClient`
+    compartilhado ao entrar, restaurar ou sair (nunca reaproveita dados do tenant anterior).
+  - Descarte respostas de revisões antigas de sessão após logout/novo login. Falha de rede/5xx no
+    bootstrap tenta 3 vezes (`300`, `1000`, `2000 ms`) e cai em `SessionRecovery` sem deslogar.
+- **Contratos de transporte e erro:**
+  - `src/services/api.js` envia `credentials: 'include'` (exceto `/public` em `/f/:token`, que usa
+    `credentials: 'omit'`). `VITE_API_URL` define a origem pública do backend (HTTP e Socket.IO).
+  - `authApi.upload` usa `FormData` sem fixar boundary; `authApi.download` devolve
+    `{ blob, filename }`. Erros JSON e binários passam por `ApiError` / `toApiError`.
+- **React Query (CRM):** reutilize `crmKeys` (`src/modules/crm/query-keys.js`) e invalide os
+  prefixos corretos após mutações. Chaves fora de `lead(id)` (como atividades, histórico e links de
+  formulário) devem ser invalidadas explicitamente quando afetadas.
+- **Tempo real (Kanban e Quadro Comercial):**
+  - Reutilize `KanbanRealtimeProvider` e `useKanbanEvents` (ou o `socket` via `Outlet` no CRM).
+  - Eventos invalidam/reconsultam dados pela API — nunca crie polling periódico no Kanban nem abra
+    outro socket por componente.
+  - Não exiba badge verde “Conectado”; mostre aviso apenas em indisponibilidade real.
+
+## Referência real no código
+
+- `src/hooks/create-auth-session.js`, `src/services/session.js`, `src/services/api.js`, `src/services/api-error.js`
+- `src/modules/crm/query-keys.js`
+- `src/modules/kanban/components/kanban-realtime-provider.jsx` e `src/modules/kanban/hooks/use-kanban-events.js`
+
+## Anti-padrões
+
+- Persistir access/refresh tokens ou dados de pessoas em `localStorage` ou cache do service worker.
+- Confiar em fixtures de teste com `user.id` sem cobrir o payload real `userId` do backend.
+- Disparar refresh concorrente entre HTTP e Socket.IO fora do lock de `authApi.refreshAccessToken`.
