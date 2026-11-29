@@ -2,6 +2,7 @@
  * @file "3", "9+" ou vazio (sem não lidas, o contador some).
  */
 import { destinoCrm } from '../../crm/lib/notificacoes.js';
+import { MODULO_CORE, TIPO_EVENTO_FALHO } from './notificacoes-textos.js';
 
 /**
  * Notificações in-app (sino do shell). São do core: qualquer módulo gera, e
@@ -33,13 +34,30 @@ export const INTERVALO_NOTIFICACOES_MS = 60_000;
 const DESTINO_POR_MODULO = Object.freeze({ crm: destinoCrm });
 
 /**
+ * Aparência do item no sino: `'aviso'` para o evento falho do core, senão
+ * `null` (aparência comum).
+ *
+ * @param {Pick<Notificacao, 'modulo' | 'tipo'>} notificacao
+ * @returns {'aviso' | null}
+ */
+export function aparenciaDaNotificacao({ modulo, tipo }) {
+  return modulo === MODULO_CORE && tipo === TIPO_EVENTO_FALHO ? 'aviso' : null;
+}
+
+/**
  * Caminho interno para onde a notificação leva, ou `null` (só marca como
  * lida). Módulo sem regra própria usa `dados.rota` quando é caminho interno —
  * nunca uma URL externa.
  *
- * @param {Pick<Notificacao, 'modulo' | 'dados'>} notificacao
+ * O aviso de evento falho nunca navega: o contrato não manda depender de `dados`.
+ *
+ * @param {Pick<Notificacao, 'modulo' | 'tipo' | 'dados'>} notificacao
  */
-export function destinoDaNotificacao({ modulo, dados }) {
+export function destinoDaNotificacao({ modulo, tipo, dados }) {
+  if (aparenciaDaNotificacao({ modulo, tipo })) {
+    return null;
+  }
+
   const doModulo = DESTINO_POR_MODULO[modulo]?.(dados);
 
   if (doModulo) {

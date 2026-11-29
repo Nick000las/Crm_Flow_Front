@@ -5,6 +5,9 @@
  * Atividades e histórico do lead (flag `crm.atividades`, qualquer papel).
  * Lead na lixeira dá 404.
  *
+ * @typedef {{ id: string, nome: string, papel?: 'MASTER' | 'DONO' | 'OPERADOR' | 'BOT' }} Autor
+ *   `papel: 'BOT'` = o Assistente (B2; `ehAssistente`). `null` no item = sistema ou removido.
+ *
  * @typedef {{
  *   id: string,
  *   leadId: string,
@@ -13,7 +16,7 @@
  *   notas: string | null,
  *   agendadaPara: string | null,
  *   concluidaEm: string | null,
- *   autor: { id: string, nome: string } | null,
+ *   autor: Autor | null,
  *   criadoEm: string,
  *   atualizadoEm: string,
  * }} Atividade
@@ -33,7 +36,7 @@
  *   id: string,
  *   tipo: string,
  *   categorias?: string[],
- *   autor: { id: string, nome: string } | null,
+ *   autor: Autor | null,
  *   criadoEm: string,
  *   diff: ItemDiff[],
  *   detalhes?: {

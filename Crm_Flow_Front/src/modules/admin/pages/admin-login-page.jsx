@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -77,6 +78,8 @@ export default function AdminLoginPage() {
     setSubmitError,
     isSubmitting,
     emailError,
+    bloqueado,
+    restantes,
     handleLoginResponse,
     handleSubmit,
     restartLogin,
@@ -111,7 +114,7 @@ export default function AdminLoginPage() {
       footer={footer}
     >
       {step === LOGIN_STEP.EMAIL && (
-        <Form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+        <Form className="grid gap-5" noValidate submitOnEnter onSubmit={handleSubmit}>
           <div className="grid gap-2">
             <Label htmlFor="admin-email">E-mail</Label>
             <div className="relative">
@@ -127,6 +130,7 @@ export default function AdminLoginPage() {
                 type="email"
                 placeholder="admin@crmflow.com"
                 autoComplete="email"
+                enterKeyHint="go"
                 autoFocus
                 aria-describedby={emailError ? EMAIL_ERROR_ID : undefined}
                 aria-invalid={Boolean(emailError)}
@@ -143,17 +147,16 @@ export default function AdminLoginPage() {
 
           <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
 
-          <Button
-            size="lg"
-            className="w-full"
-            type="submit"
-            disabled={isSubmitting}
-            loading={isSubmitting}
-            loadingText="Continuando…"
-          >
-            Continuar
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
+          <AnuncioDeBloqueio bloqueado={bloqueado} restantes={restantes} />
+
+          <BotaoDeEnvio
+            enviando={isSubmitting}
+            bloqueado={bloqueado}
+            restantes={restantes}
+            rotulo="Continuar"
+            rotuloEnviando="Continuando…"
+            icon={<ArrowRight className="size-4" aria-hidden="true" />}
+          />
 
           <div className="flex justify-center">
             <Button

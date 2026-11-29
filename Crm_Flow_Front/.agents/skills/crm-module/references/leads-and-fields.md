@@ -54,7 +54,12 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   ocultar campo não limpa o valor. O `400` do backend é a autoridade final.
 - **Lead esfriando (`crm.inatividade`):** backend envia `esfriando_desde`; front apenas exibe
   `SeloEsfriando` (`lib/inatividade.js`). Filtro `esfriando: true`; view do sistema “Esfriando”
-  (`sistema: true`) não pode ser excluída.
+  (`sistema: true`) não pode ser excluída. Em Configurações › Inatividade, os dias são **por
+  pipeline** (`?pipeline=` na URL, `?pipelineId=` na API; `pipelineDaConsulta`, `erroDoPipeline`,
+  query keys `inatividade(pipelineId)` sob `inatividades()`). No editor de status do pipeline, com
+  a flag, a coluna “Esfria após” grava `staleDays` no blur via `PUT …/status/:id` (vazio = `null`,
+  invalidando `inatividades()`); fechar categoria (aberto → ganho/perdido) envia `staleDays: null`
+  apenas quando a flag está ativa (`comStaleDaysDaCategoria`).
 - **Enriquecimento CNPJ (`crm.cnpj`):** com `config.ativo`, `LupaCnpj` aparece sob campos `cnpj`
   editáveis e apenas preenche o formulário (usuário decide salvar). Dados extras da Receita ficam em
   somente leitura (`dadosParaLeitura`). Modo automático aparece no histórico (`enriquecido`, autor
@@ -63,10 +68,21 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   completo (ordem = prioridade). Form monta com `key={chaveDaConfig(config)}` **sem os grupos**,
   para criar grupo não descartar o rascunho. Erros `400 regras.<n>.*` voltam via `errosDoPut`. Com
   distribuição ativa, responsável vazio na criação exibe “Automático”.
-- **Permissão por campo (`crm.permissoes`) e Campo sensível:** campos ocultos nem vêm em `/fields`
-  para `OPERADOR`; campos `view` são removidos do payload por `podeEditarCampo` e travados no
-  `CampoForm`. Filtros com campo oculto caem em `chavesForaDosCampos` com ação “Tirar este filtro”.
-  Alterar `sensivel` invalida `permissoes()` e `formulariosElegiveis()`.
+- **Permissão por campo (`crm.permissoes` / `crm.assistente`) e Campo sensível:** a matriz aparece
+  quando `algumaFeature` inclui `crm.permissoes` ou `crm.assistente` e renderiza apenas as colunas
+  de `papeis` (`OPERADOR`, `BOT`). Para `OPERADOR`, campos ocultos nem vêm em `/fields` e campos
+  `view` são removidos do payload por `podeEditarCampo` e travados no `CampoForm`. Na coluna do
+  Assistente (`BOT`), células nascem `hidden` (`ACESSO_PADRAO_DO_PAPEL`), todo campo é configurável
+  (`campoTravado` ignora `podeRestringir`) e a regra de e-mail/telefone não se aplica; `403
+FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
+  `chavesForaDosCampos` com ação “Tirar este filtro”. Alterar `sensivel` invalida `permissoes()` e
+  `formulariosElegiveis()`.
+- **Assistente (`crm.assistente`):** usuário técnico de papel `BOT` (`ROLES.BOT`) sem login.
+  Configurações › Assistente (`components/config-assistente/`, `lib/assistente.js`, DONO/MASTER)
+  habilita ações `liberaveis` via PUT parcial (`acoesQueMudaram`; `400 acoes.<acao>` volta à linha
+  via `errosDasAcoes`) e exibe `proibidas` somente leitura. Autoria identificada por
+  `autor.papel === 'BOT'` (`ehAssistente`, nunca por nome) renderiza `MarcaAssistente` no histórico
+  e nas atividades; `GET /crm/usuarios` já omite o Assistente.
 - **Pontuação (`crm.score`):** PUT e “Recalcular agora” acompanham progresso em polling de 1 s
   (`useConfigScore({ acompanhar })`); form monta sem `recalculo` na `key`. `SeloScore` usa
   `faixaDoScore`; `leadScore` calculado é travado (`motivoTravado`), removido do payload, da

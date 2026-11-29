@@ -6,7 +6,11 @@ import { ListChecks } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 
+import { CRM_FEATURES } from '../../constants';
+import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
 import { temCategoria } from '../../lib/listas';
 import { moverPara } from '../../lib/ordem';
 import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
@@ -38,6 +42,9 @@ export function TabelaOpcoes({
   acaoVazio,
   pipelineId,
 }) {
+  const { user } = useAuth();
+  const comDias = Boolean(pipelineId) && temFeature(user, CRM_FEATURES.INATIVIDADE);
+
   if (opcoes.length === 0) {
     return (
       <EmptyState
@@ -54,6 +61,7 @@ export function TabelaOpcoes({
   const ajudaProbabilidadeId = pipelineId
     ? `pipeline-${pipelineId}-probabilidade-ajuda`
     : undefined;
+  const ajudaDiasId = comDias ? `pipeline-${pipelineId}-dias-ajuda` : undefined;
   const rotuloDe = (id) => opcoes.find((opcao) => opcao.id === id)?.label ?? '';
 
   function mover(de, para) {
@@ -71,6 +79,11 @@ export function TabelaOpcoes({
           Probabilidade: {AJUDA_PROBABILIDADE_PADRAO} Ganho é sempre 100% e perdido, 0%.
         </p>
       )}
+      {comDias && (
+        <p className="mb-2 text-xs text-muted-foreground" id={ajudaDiasId}>
+          {TEXTOS_INATIVIDADE.ajudaColunaDias}
+        </p>
+      )}
       <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -83,6 +96,11 @@ export function TabelaOpcoes({
               {pipelineId && (
                 <TableHead className="text-right" scope="col">
                   Probabilidade
+                </TableHead>
+              )}
+              {comDias && (
+                <TableHead className="text-right" scope="col">
+                  {TEXTOS_INATIVIDADE.colunaDias}
                 </TableHead>
               )}
               <TableHead className="text-right" scope="col">
@@ -108,6 +126,8 @@ export function TabelaOpcoes({
                 opcao={opcao}
                 ordemOcupada={ordemOcupada}
                 ajudaProbabilidadeId={ajudaProbabilidadeId}
+                ajudaDiasId={ajudaDiasId}
+                comDias={comDias}
                 pipelineId={pipelineId}
                 tipo={tipo}
                 total={opcoes.length}

@@ -6,11 +6,14 @@ import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useBloqueioDeTentativas } from '@/hooks/use-bloqueio-de-tentativas';
+import { comMensagemDoLimite } from '@/lib/botao-de-envio';
 import { focusFirstInvalidField, validateRequired } from '@/lib/form-validation';
 import api, { getFieldError, isAbortError, toApiError } from '@/services/api';
 
@@ -22,11 +25,18 @@ export function Password({ email, onSuccess, onForgotPassword, sessionScope = 't
   const [clientPasswordError, setClientPasswordError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { bloqueado, restantes, bloquearSePreciso } = useBloqueioDeTentativas({
+    onLiberado: () => setSubmitError(null),
+  });
   const passwordError =
     clientPasswordError || (submitError ? getFieldError(submitError, 'senha') : null);
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (bloqueado) {
+      return;
+    }
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -54,7 +64,9 @@ export function Password({ email, onSuccess, onForgotPassword, sessionScope = 't
       await onSuccess?.(response);
     } catch (error) {
       if (!isAbortError(error)) {
-        setSubmitError(toApiError(error));
+        const apiError = toApiError(error);
+
+        setSubmitError(bloquearSePreciso(error) ? comMensagemDoLimite(apiError) : apiError);
       }
     } finally {
       setIsSubmitting(false);
@@ -118,17 +130,16 @@ export function Password({ email, onSuccess, onForgotPassword, sessionScope = 't
 
       <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
 
-      <Button
-        size="lg"
-        className="w-full"
-        type="submit"
-        disabled={isSubmitting}
-        loading={isSubmitting}
-        loadingText="Entrando…"
-      >
-        Entrar
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Button>
+      <AnuncioDeBloqueio bloqueado={bloqueado} restantes={restantes} />
+
+      <BotaoDeEnvio
+        enviando={isSubmitting}
+        bloqueado={bloqueado}
+        restantes={restantes}
+        rotulo="Entrar"
+        rotuloEnviando="Entrando…"
+        icon={<ArrowRight className="size-4" aria-hidden="true" />}
+      />
     </Form>
   );
 }

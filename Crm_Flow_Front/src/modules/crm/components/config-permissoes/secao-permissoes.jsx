@@ -19,14 +19,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { isAccessError, toApiError } from '@/services/api';
+import { ACCESS_ERROR_CODES, isAccessError, toApiError } from '@/services/api';
 
 import { CAMADA, ROTULOS_ACESSO } from '../../constants';
 import { usePermissoes, useSalvarPermissoes } from '../../hooks/use-permissoes';
 import {
+  avisosDaMatriz,
+  campoTravado,
   errosDasPermissoes,
+  MENSAGENS_PERMISSOES,
   permissoesMudaram,
   permissoesParaEnvio,
+  rotuloDoPapel,
   validarPermissoes,
   valoresDasPermissoes,
 } from '../../lib/permissoes';
@@ -35,8 +39,6 @@ import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
 
 const OPCOES_ACESSO = Object.entries(ROTULOS_ACESSO).map(([valor, rotulo]) => ({ valor, rotulo }));
-const ROTULO_PAPEL = Object.freeze({ OPERADOR: 'Operador' });
-const MOTIVO_SEMPRE_EDITAVEL = 'Sempre editável: o lead não existe sem ele.';
 const SEM_ERROS = Object.freeze({ porCampo: {}, porPapel: {}, outros: [] });
 
 function Carregando() {
@@ -85,7 +87,18 @@ function FormPermissoes({ config, onSalvo }) {
 
     salvar.mutate(permissoesParaEnvio(valores), {
       onSuccess: () => onSalvo('Permissões salvas.'),
-      onError: (erro) => setErros(errosDasPermissoes(toApiError(erro).fields, config.papeis)),
+      onError: (erro) => {
+        const apiError = toApiError(erro);
+
+        // A flag de uma coluna caiu: o hook recarrega a matriz (a coluna some).
+        if (apiError.code === ACCESS_ERROR_CODES.FEATURE_NOT_ENABLED) {
+          onSalvo(MENSAGENS_PERMISSOES.FLAG_DESLIGADA);
+
+          return;
+        }
+
+        setErros(errosDasPermissoes(apiError.fields, config.papeis));
+      },
     });
   }
 
@@ -93,12 +106,12 @@ function FormPermissoes({ config, onSalvo }) {
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
       {(errosDePapel.length > 0 || erros.outros.length > 0) && (
         <ul
-          className="grid gap-1 border border-destructive px-3 py-2 text-sm text-destructive"
+          className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {errosDePapel.map(([papel, mensagem]) => (
             <li key={papel}>
-              {ROTULO_PAPEL[papel] ?? papel}: {mensagem}
+              {rotuloDoPapel(papel)}: {mensagem}
             </li>
           ))}
           {erros.outros.map((mensagem) => (
@@ -114,7 +127,7 @@ function FormPermissoes({ config, onSalvo }) {
               <TableHead scope="col">Campo</TableHead>
               {config.papeis.map((papel) => (
                 <TableHead className="w-44" key={papel} scope="col">
-                  {ROTULO_PAPEL[papel] ?? papel}
+                  {rotuloDoPapel(papel)}
                 </TableHead>
               ))}
             </TableRow>
@@ -134,12 +147,12 @@ function FormPermissoes({ config, onSalvo }) {
                   const motivoId = `${id}-motivo`;
                   const erroId = `${id}-erro`;
                   const erro = erros.porCampo[campo.id]?.[papel] ?? null;
-                  const travado = !campo.podeRestringir;
+                  const travado = campoTravado(campo, papel);
 
                   return (
                     <TableCell key={papel}>
                       <ControleTravado
-                        motivo={travado ? MOTIVO_SEMPRE_EDITAVEL : null}
+                        motivo={travado ? MENSAGENS_PERMISSOES.SEMPRE_EDITAVEL : null}
                         motivoId={motivoId}
                       >
                         <SelectSimples
@@ -148,7 +161,7 @@ function FormPermissoes({ config, onSalvo }) {
                             undefined
                           }
                           aria-invalid={erro ? true : undefined}
-                          aria-label={`${campo.label}: acesso do ${ROTULO_PAPEL[papel] ?? papel}`}
+                          aria-label={`${campo.label}: acesso do ${rotuloDoPapel(papel)}`}
                           className={travado ? 'pointer-events-none w-40' : 'w-40'}
                           disabled={travado || salvar.isPending}
                           id={id}
@@ -203,9 +216,10 @@ function FormPermissoes({ config, onSalvo }) {
 }
 
 /**
- * Configurações › Permissões por campo (`crm.permissoes`, DONO/MASTER): o
- * que cada papel configurável edita, só vê ou nem vê. DONO e MASTER sempre
- * veem e editam tudo.
+ * Configurações › Permissões por campo (DONO/MASTER): o que cada papel
+ * configurável edita, só vê ou nem vê. As colunas são as de `papeis`:
+ * Operador com `crm.permissoes`, Assistente com `crm.assistente` (pode vir
+ * só uma). DONO e MASTER sempre veem e editam tudo.
  */
 export function SecaoPermissoes() {
   const permissoesQuery = usePermissoes();
@@ -235,9 +249,9 @@ export function SecaoPermissoes() {
           formulário) ou <strong className="font-medium text-foreground">Oculto</strong> (some do
           lead, da tabela, dos filtros e do histórico).
         </p>
-        <p>
-          DONO e MASTER sempre veem e editam tudo. E-mail ou telefone precisa continuar editável.
-        </p>
+        {avisosDaMatriz(config.papeis).map((textoAviso) => (
+          <p key={textoAviso}>{textoAviso}</p>
+        ))}
       </div>
 
       <p

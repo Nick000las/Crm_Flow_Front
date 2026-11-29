@@ -16,11 +16,14 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 import { semChave } from '@/lib/objetos';
 import { getFieldError } from '@/services/api';
 
-import { CATEGORIAS_STATUS, ROTULOS_CATEGORIA } from '../../constants';
+import { CATEGORIAS_STATUS, CRM_FEATURES, ROTULOS_CATEGORIA } from '../../constants';
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
+import { comStaleDaysDaCategoria } from '../../lib/inatividade';
 import {
   payloadDaOpcao,
   pedeProbabilidade,
@@ -73,6 +76,9 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
   const criar = useCriarOpcao(pipelineId);
   const atualizar = useAtualizarOpcao(pipelineId);
   const mutacao = editando ? atualizar : criar;
+  const { user } = useAuth();
+  // `staleDays` (até `null`) com a flag desligada dá 403: só vai com ela.
+  const comDias = Boolean(pipelineId) && temFeature(user, CRM_FEATURES.INATIVIDADE);
   // Só ao criar status de pipeline: na edição, a probabilidade é a coluna da tabela.
   const comProbabilidade = Boolean(pipelineId) && !editando && pedeProbabilidade(tipo, valores);
 
@@ -112,7 +118,14 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
     }
 
     if (editando) {
-      atualizar.mutate({ tipo, id: opcao.id, parcial: corpo }, { onSuccess: onSalvo });
+      atualizar.mutate(
+        {
+          tipo,
+          id: opcao.id,
+          parcial: comDias ? comStaleDaysDaCategoria(corpo, opcao) : corpo,
+        },
+        { onSuccess: onSalvo },
+      );
     } else {
       criar.mutate({ tipo, corpo }, { onSuccess: onSalvo });
     }

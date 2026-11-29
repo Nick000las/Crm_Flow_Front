@@ -9,6 +9,7 @@ import { LoadingState } from '@/components/loading-state';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
+import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
 
@@ -55,6 +56,7 @@ export function useAdminRoutes() {
         { index: true, element: <Navigate to="tenants" replace /> },
         { path: 'tenants', element: <TenantsPage /> },
         { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
+        { path: 'armazenamento', element: <ArmazenamentoPage /> },
         { path: '*', element: <Navigate to="/admin" replace /> },
       ],
     },

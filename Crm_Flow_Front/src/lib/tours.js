@@ -560,6 +560,50 @@ export const TOURS = Object.freeze({
       },
     ],
   },
+
+  'admin-storage': {
+    id: 'admin-storage',
+    title: 'Armazenamento da plataforma',
+    steps: [
+      {
+        popover: {
+          title: 'Monitoramento de armazenamento',
+          description:
+            'Acompanhe o uso total de arquivos frente à cota da plataforma e identifique rapidamente quais empresas concentram maior volume.',
+        },
+      },
+      {
+        element: '[data-tour="admin-nav"]',
+        popover: {
+          title: 'Navegação da área master',
+          description:
+            'Alterne entre a gestão de Tenants e o monitoramento de Armazenamento a qualquer momento.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="admin-storage-summary"]',
+        popover: {
+          title: 'Uso agregado e alertas de cota',
+          description:
+            'Veja o percentual ocupado, o volume total frente à cota da plataforma e avisos automáticos a partir de 80% e 100% de uso.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="admin-storage-table"]',
+        popover: {
+          title: 'Consumo por empresa',
+          description:
+            'As empresas aparecem ordenadas do maior para o menor consumo. Clique em qualquer linha para abrir os detalhes do tenant.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
 });
 
 /**
@@ -606,6 +650,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/configuracoes') {
     return TOURS['account-settings'];
+  }
+
+  if (path === '/admin/armazenamento') {
+    return TOURS['admin-storage'];
   }
 
   if (path.startsWith('/admin/tenants/') && path !== '/admin/tenants') {

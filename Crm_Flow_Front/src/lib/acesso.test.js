@@ -66,6 +66,16 @@ test('feature em lista exige todas as flags ligadas', () => {
   assert.equal(podeVer(item, { ...dono, featuresAtivas: ['crm.layout'] }), false);
 });
 
+test('algumaFeature: basta uma das flags ligada', () => {
+  const item = { algumaFeature: ['crm.permissoes', 'crm.assistente'], roles: ['DONO'] };
+
+  assert.equal(podeVer(item, { ...dono, featuresAtivas: ['crm.assistente'] }), true);
+  assert.equal(podeVer(item, { ...dono, featuresAtivas: ['crm.permissoes'] }), true);
+  assert.equal(podeVer(item, { ...dono, featuresAtivas: [] }), false);
+  assert.equal(podeVer(item, dono), false);
+  assert.equal(podeVer(item, { ...operador, featuresAtivas: ['crm.assistente'] }), false);
+});
+
 test('página com subseções só aparece se alguma subseção pronta for visível', () => {
   const configuracoes = {
     moduleKey: 'crm',

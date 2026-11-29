@@ -46,16 +46,16 @@ por arquivo de `src/`** (gerado automaticamente por `pnpm index:update`), consul
 
 ## Cheatsheet de imports mais usados
 
-| Necessidade | Import exato |
-| --- | --- |
-| Validação de formulário e foco | `import { validateRequired, validateEmail, validateMinLength, validateExactDigits, validatePasswordMatch, focusFirstInvalidField } from '@/lib/form-validation';` |
-| Erros de API e acesso `403` | `import { ApiError, getFieldError, isAbortError, isAccessError, toApiError } from '@/services/api';` |
-| Acesso por papel, módulo e flag | `import { podeVer, temFeature, paginaVisivel } from '@/lib/acesso';` e `modulosVisiveis` de `@/lib/modules-registry` |
-| Sessão tenant / master | `import { useAuth } from '@/hooks/useAuth';` · `import { useAdminAuth } from '@/hooks/use-admin-auth';` |
+| Necessidade                     | Import exato                                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Validação de formulário e foco  | `import { validateRequired, validateEmail, validateMinLength, validateExactDigits, validatePasswordMatch, focusFirstInvalidField } from '@/lib/form-validation';`                              |
+| Erros de API e acesso `403`     | `import { ApiError, getFieldError, isAbortError, isAccessError, toApiError } from '@/services/api';`                                                                                           |
+| Acesso por papel, módulo e flag | `import { podeVer, temFeature, paginaVisivel } from '@/lib/acesso';` e `modulosVisiveis` de `@/lib/modules-registry`                                                                           |
+| Sessão tenant / master          | `import { useAuth } from '@/hooks/useAuth';` · `import { useAdminAuth } from '@/hooks/use-admin-auth';`                                                                                        |
 | Carregamento, skeletons e toast | `import { AsyncContent, BoardSkeleton, TableSkeleton, CardGridSkeleton, FormSkeleton, MetricsSkeleton } from '@/components/loading-skeletons';` · `StatusToast` de `@/components/status-toast` |
-| Confirmações e feedback | `ConfirmationDialog` de `@/components/confirmation-dialog` · `ApiErrorAlert` de `@/components/api-error-alert` · `FieldError` de `@/components/field-error` |
-| Tutoriais Driver.js | `import { useTour } from '@/hooks/use-tour';` · `TOURS` de `@/lib/tours` |
-| Contratos CRM e query keys | `CRM_FEATURES`, `PAPEIS_GESTAO` de `@/modules/crm/constants` · `crmKeys` de `@/modules/crm/query-keys` |
+| Confirmações e feedback         | `ConfirmationDialog` de `@/components/confirmation-dialog` · `ApiErrorAlert` de `@/components/api-error-alert` · `FieldError` de `@/components/field-error`                                    |
+| Tutoriais Driver.js             | `import { useTour } from '@/hooks/use-tour';` · `TOURS` de `@/lib/tours`                                                                                                                       |
+| Contratos CRM e query keys      | `CRM_FEATURES`, `PAPEIS_GESTAO` de `@/modules/crm/constants` · `crmKeys` de `@/modules/crm/query-keys`                                                                                         |
 
 ## Componentes-modelo de referência
 

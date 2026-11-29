@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { estaAtrasada, estaConcluida, opcaoDoTipo } from '../../lib/atividades';
 import { formatarInstante } from '../../lib/formatadores';
 import { BotaoIcone } from '../botao-icone';
+import { MarcaAssistente } from '../marca-assistente';
 import { OpcaoBadge } from '../opcao-badge';
 
 const DADO = 'text-xs tabular-nums';
@@ -80,7 +81,9 @@ export function ItemAtividade({ atividade, tipos, ocupado, onAlternar, onEditar,
         )}
         <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
           <Quando atividade={atividade} />
-          <span>· {atividade.autor?.nome ?? 'Sistema'}</span>
+          <span>
+            · <MarcaAssistente autor={atividade.autor} /> {atividade.autor?.nome ?? 'Sistema'}
+          </span>
         </p>
       </div>
 

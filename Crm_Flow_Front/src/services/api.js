@@ -122,7 +122,9 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     const erro = createApiErrorFromResponse(data, response.status);
-    // 429: quantos segundos esperar (a página pública do formulário mostra).
+    // 429: quantos segundos esperar (segundos inteiros, 1 a 900, exposto pelo
+    // CORS). Lido pelo login (`lib/limite-tentativas.js`, padrão de 60 s se
+    // faltar) e pela página pública do formulário.
     const retryAfter = Number(response.headers.get('Retry-After'));
 
     if (response.status === STATUS_MUITAS_TENTATIVAS && retryAfter > 0) {

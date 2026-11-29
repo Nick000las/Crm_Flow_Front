@@ -17,11 +17,14 @@
  *   seguro é a interface de antes.
  *
  * - `feature`: uma flag ou uma lista (todas precisam estar ligadas).
+ * - `algumaFeature`: lista em que basta uma ligada (tela que existe por
+ *   mais de uma flag, como Permissões por campo).
  *
  * @param {{
  *   moduleKey?: string,
  *   roles?: readonly string[],
  *   feature?: string | readonly string[],
+ *   algumaFeature?: readonly string[],
  * }} entry
  * @param {{ role?: string, modulosAtivos?: string[], featuresAtivas?: string[] } | null | undefined} user
  */
@@ -39,6 +42,10 @@ export function podeVer(entry, user) {
   }
 
   if (entry.feature && !temTodas(user, [entry.feature].flat())) {
+    return false;
+  }
+
+  if (entry.algumaFeature && !entry.algumaFeature.some((flag) => temFeature(user, flag))) {
     return false;
   }
 

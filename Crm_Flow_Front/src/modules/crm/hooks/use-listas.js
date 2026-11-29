@@ -63,7 +63,11 @@ function useMutacaoDeLista(mutationFn, aplicar, pipelineId) {
     mutationFn,
     onSuccess: (resposta, variaveis) => {
       if (pipelineId) {
-        return invalidarStatus(queryClient);
+        // B3: a resposta não traz `staleDays`; os dias se releem pela inatividade.
+        return Promise.all([
+          invalidarStatus(queryClient),
+          queryClient.invalidateQueries({ queryKey: crmKeys.inatividades() }),
+        ]);
       }
 
       queryClient.setQueryData(CHAVE, (listas) =>

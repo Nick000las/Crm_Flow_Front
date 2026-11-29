@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  aparenciaDaNotificacao,
   destinoDaNotificacao,
   rotuloDoSino,
   textoDoContador,
@@ -97,4 +98,18 @@ test('CRM sem responsável: o filtro vai inteiro para a URL', () => {
     esfriando: true,
     semResponsavel: true,
   });
+});
+
+test('aparência: só core/evento_falho é aviso', () => {
+  assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'evento_falho' }), 'aviso');
+  assert.equal(aparenciaDaNotificacao({ modulo: 'crm', tipo: 'evento_falho' }), null);
+  assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'outro' }), null);
+});
+
+test('core/evento_falho nunca navega, nem com dados.rota', () => {
+  const base = { modulo: 'core', tipo: 'evento_falho' };
+
+  assert.equal(destinoDaNotificacao({ ...base, dados: {} }), null);
+  assert.equal(destinoDaNotificacao({ ...base, dados: null }), null);
+  assert.equal(destinoDaNotificacao({ ...base, dados: { rota: '/crm' } }), null);
 });

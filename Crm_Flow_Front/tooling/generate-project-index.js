@@ -149,7 +149,7 @@ const SLICES = [
   {
     file: 'crm-config-components.md',
     title: 'Índice do Projeto — CRM (Componentes de Configurações)',
-    description: 'Todas as 13 subseções de `/crm/configuracoes/:secao` (`components/config-*`).',
+    description: 'Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).',
     match: (rel) => rel.startsWith('src/modules/crm/components/config-'),
     groupOf: (rel) => {
       const folder = rel.split('/')[4];
@@ -350,6 +350,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin` e `/admin/tenants` | `src/modules/admin/pages/tenants-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '',
     '## Slices particionados (arquivo → exports · finalidade)',
     '',

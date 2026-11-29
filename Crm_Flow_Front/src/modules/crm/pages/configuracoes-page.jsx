@@ -10,6 +10,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
+import { SecaoAssistente } from '../components/config-assistente/secao-assistente';
 import { SecaoCampos } from '../components/config-campos/secao-campos';
 import { SecaoCnpj } from '../components/config-cnpj/secao-cnpj';
 import { SecaoDistribuicao } from '../components/config-distribuicao/secao-distribuicao';
@@ -41,6 +42,7 @@ const TELA_DA_SECAO = Object.freeze({
   enriquecimento: SecaoCnpj,
   privacidade: SecaoLgpd,
   formularios: SecaoFormularios,
+  assistente: SecaoAssistente,
 });
 
 const GRUPOS_SECOES = [
@@ -51,7 +53,7 @@ const GRUPOS_SECOES = [
   },
   {
     label: 'Governança e dados',
-    keys: ['permissoes', 'duplicidade', 'enriquecimento', 'privacidade'],
+    keys: ['permissoes', 'assistente', 'duplicidade', 'enriquecimento', 'privacidade'],
   },
   { label: 'Captação', keys: ['formularios'] },
 ];
