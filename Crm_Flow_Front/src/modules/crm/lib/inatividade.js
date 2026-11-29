@@ -164,3 +164,112 @@ export function inatividadeParaEnvio(valores, lista) {
 
   return Object.keys(mudancas).length > 0 ? mudancas : null;
 }
+
+// --- B3: dias de esfriar por pipeline ---
+
+/**
+ * O pipeline da tela de Inatividade a partir do `?pipeline=`: o da URL, se
+ * existir na lista; senão o padrão (link velho não chega ao 404/400). `null`
+ * sem pipelines = consulta sem `pipelineId` (o back usa o padrão).
+ *
+ * @param {import('../api/pipelines.api.js').Pipeline[] | undefined} pipelines
+ * @param {string | null | undefined} param
+ * @returns {import('../api/pipelines.api.js').Pipeline | null}
+ */
+export function pipelineDaConsulta(pipelines, param) {
+  if (!pipelines?.length) {
+    return null;
+  }
+
+  return (
+    pipelines.find((pipeline) => pipeline.id === param) ??
+    pipelines.find((pipeline) => pipeline.padrao) ??
+    pipelines[0]
+  );
+}
+
+/**
+ * Opções do seletor: o padrão primeiro, depois os ativos e, por último, os
+ * inativos (marcados), na ordem do back.
+ *
+ * @param {import('../api/pipelines.api.js').Pipeline[] | undefined} pipelines
+ * @returns {{ valor: string, rotulo: string }[]}
+ */
+export function pipelinesDoSeletor(pipelines) {
+  const peso = (pipeline) => (pipeline.padrao ? 0 : pipeline.ativo ? 1 : 2);
+
+  return [...(pipelines ?? [])]
+    .map((pipeline, indice) => ({ pipeline, indice }))
+    .sort((a, b) => peso(a.pipeline) - peso(b.pipeline) || a.indice - b.indice)
+    .map(({ pipeline }) => ({
+      valor: pipeline.id,
+      rotulo: pipeline.ativo ? pipeline.nome : `${pipeline.nome} (inativo)`,
+    }));
+}
+
+/**
+ * 404 (pipeline apagado com a tela aberta) ou 400 em `pipelineId`: a tela
+ * mostra o aviso com "Voltar ao pipeline padrão" em vez do erro cru.
+ *
+ * @param {{ status?: number, fields?: Record<string, unknown> } | null | undefined} error
+ */
+export function erroDoPipeline(error) {
+  if (!error) {
+    return false;
+  }
+
+  return error.status === 404 || (error.status === 400 && Boolean(error.fields?.pipelineId));
+}
+
+/**
+ * Dias salvos de um status (coluna "Esfria após"), pela rota de inatividade:
+ * a do pipeline não traz `staleDays`. `null` = desligado ou ainda sem a lista.
+ *
+ * @param {StatusInatividade[] | undefined} lista
+ * @param {string} statusId
+ */
+export function diasDoStatus(lista, statusId) {
+  return lista?.find((status) => status.id === statusId)?.dias ?? null;
+}
+
+/**
+ * O campo de dias do editor de status ao sair dele: vazio desliga (`null`),
+ * número fora de 1–365 é erro, igual ao salvo não envia.
+ *
+ * @param {string} texto
+ * @param {number | null} salvo
+ * @returns {{ valor: number | null } | { erro: string } | null}
+ */
+export function staleDaysParaEnvio(texto, salvo) {
+  const ligado = texto.trim() !== '';
+  const erro = errosLocais({ campo: { ligado, dias: texto } }).campo;
+
+  if (erro) {
+    return { erro };
+  }
+
+  const valor = ligado ? lerDias(texto) : null;
+
+  return valor === salvo ? null : { valor };
+}
+
+/**
+ * PUT do status de pipeline que fecha a categoria (aberto → ganho/perdido):
+ * vai junto `staleDays: null`, porque status fechado não esfria (com número,
+ * o back dá 400). Só com `crm.inatividade`: sem ela, `staleDays` no corpo,
+ * até `null`, dá 403 — quem chama decide pela flag.
+ *
+ * @param {Record<string, unknown> | null} corpo
+ * @param {{ category?: string } | null | undefined} original
+ */
+export function comStaleDaysDaCategoria(corpo, original) {
+  if (
+    !corpo?.category ||
+    corpo.category === CATEGORIAS_STATUS.ABERTO ||
+    original?.category !== CATEGORIAS_STATUS.ABERTO
+  ) {
+    return corpo;
+  }
+
+  return { ...corpo, staleDays: null };
+}

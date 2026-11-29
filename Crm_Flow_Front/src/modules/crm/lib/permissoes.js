@@ -1,13 +1,17 @@
 /**
- * @file 400 do PUT → `porCampo` (`<papel>.<campoId>`, na linha) e `porPapel` (`<papel>`, no
- * alerta). O resto volta em `outros`.
+ * @file Regras puras da matriz de permissões por campo (Operador e Assistente/BOT) e mapeamento
+ * de erros 400 (`<papel>.<campoId>` na linha e `<papel>` no alerta).
  */
-import { ACESSOS_CAMPO } from '../constants.js';
+import { ACESSO_PADRAO_DO_PAPEL, ACESSOS_CAMPO, PAPEIS_PERMISSAO } from '../constants.js';
 
 /**
- * Permissão por campo (`crm.permissoes`), tela de gestão: por papel
- * configurável (hoje só OPERADOR), cada campo é Editar, Só ver ou Oculto.
- * O PUT leva o mapa inteiro do papel. Puro.
+ * Permissão por campo, tela de gestão: por papel configurável (as colunas
+ * de `papeis`: OPERADOR com `crm.permissoes`, BOT com `crm.assistente`),
+ * cada campo é Editar, Só ver ou Oculto. O PUT leva o mapa inteiro do
+ * papel. Puro.
+ *
+ * O Assistente (BOT) nasce oculto em tudo, configura todo campo (o
+ * `podeRestringir` é só do OPERADOR) e não tem a regra de contato.
  *
  * @typedef {import('../api/permissoes.api.js').ConfigPermissoes} ConfigPermissoes
  * @typedef {Record<string, Record<string, string>>} ValoresPermissoes  papel → campoId → acesso
@@ -18,7 +22,22 @@ const CHAVES_CONTATO = Object.freeze(['email', 'telefone']);
 
 export const MENSAGENS_PERMISSOES = Object.freeze({
   CONTATO: 'Deixe e-mail ou telefone editável: sem um dos dois, não dá para criar lead.',
+  SEMPRE_EDITAVEL: 'Sempre editável: o lead não existe sem ele.',
+  FLAG_DESLIGADA:
+    'Esta coluna foi desligada para a sua empresa. Recarregamos a tela; nada foi salvo.',
 });
+
+/** Título da coluna; papel desconhecido sai como veio. */
+export const ROTULOS_PAPEL = Object.freeze({
+  [PAPEIS_PERMISSAO.OPERADOR]: 'Operador',
+  [PAPEIS_PERMISSAO.BOT]: 'Assistente',
+});
+
+/** @param {string} papel */
+export const rotuloDoPapel = (papel) => ROTULOS_PAPEL[papel] ?? papel;
+
+/** Sem valor na resposta: o padrão do papel (o BOT nunca cai em `edit`). */
+const acessoPadrao = (papel) => ACESSO_PADRAO_DO_PAPEL[papel] ?? ACESSOS_CAMPO.EDITAR;
 
 /** @param {ConfigPermissoes} config @returns {ValoresPermissoes} */
 export function valoresDasPermissoes(config) {
@@ -26,10 +45,44 @@ export function valoresDasPermissoes(config) {
     config.papeis.map((papel) => [
       papel,
       Object.fromEntries(
-        config.campos.map((campo) => [campo.id, campo.acessos[papel] ?? ACESSOS_CAMPO.EDITAR]),
+        config.campos.map((campo) => [campo.id, campo.acessos?.[papel] ?? acessoPadrao(papel)]),
       ),
     ]),
   );
+}
+
+/**
+ * Célula travada em "Editar" (o Nome do OPERADOR). Na coluna do Assistente
+ * o `podeRestringir` não vale: todo campo é configurável.
+ *
+ * @param {{ podeRestringir: boolean }} campo
+ * @param {string} papel
+ */
+export function campoTravado(campo, papel) {
+  return papel !== PAPEIS_PERMISSAO.BOT && !campo.podeRestringir;
+}
+
+/**
+ * Textos de ajuda da tela conforme as colunas que vieram: a frase de
+ * contato só com o OPERADOR, a do Assistente só com o BOT.
+ *
+ * @param {string[]} papeis
+ * @returns {string[]}
+ */
+export function avisosDaMatriz(papeis) {
+  const avisos = ['DONO e MASTER sempre veem e editam tudo.'];
+
+  if (papeis.includes(PAPEIS_PERMISSAO.OPERADOR)) {
+    avisos.push('Para o Operador, e-mail ou telefone precisa continuar editável.');
+  }
+
+  if (papeis.includes(PAPEIS_PERMISSAO.BOT)) {
+    avisos.push(
+      'O Assistente começa sem ver nenhum campo: libere só o que ele precisa, inclusive o Nome.',
+    );
+  }
+
+  return avisos;
 }
 
 /**
@@ -57,7 +110,8 @@ export function permissoesMudaram(valores, config) {
 
 /**
  * Erros locais por papel (o mesmo do 400 do back): e-mail e telefone não
- * podem ficar os dois restritos.
+ * podem ficar os dois restritos. Só para o OPERADOR: o back não aplica essa
+ * regra ao Assistente.
  *
  * @param {ValoresPermissoes} valores
  * @param {ConfigPermissoes} config
@@ -72,6 +126,10 @@ export function validarPermissoes(valores, config) {
   }
 
   for (const [papel, acessos] of Object.entries(valores)) {
+    if (papel === PAPEIS_PERMISSAO.BOT) {
+      continue;
+    }
+
     if (contatos.every((campo) => acessos[campo.id] !== ACESSOS_CAMPO.EDITAR)) {
       erros[papel] = MENSAGENS_PERMISSOES.CONTATO;
     }

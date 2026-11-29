@@ -38,8 +38,12 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 
 ## Fluxos de login, recuperação e MFA
 
-- **Login por e-mail:** `Form submitOnEnter` e `Input enterKeyHint="go"`. Renderize apenas um
-  desafio MFA por vez.
+- **Login por e-mail e limite de tentativas (429):** `Form submitOnEnter` e `Input enterKeyHint="go"`.
+  Renderize apenas um desafio MFA por vez. Em HTTP 429 `RATE_LIMITED`, `useBloqueioDeTentativas`
+  calcula o prazo real via `Retry-After` (`err.retryAfter`) e `BotaoDeEnvio` / `AnuncioDeBloqueio`
+  (`src/components/envio-bloqueado.jsx`) travam o envio exibindo a contagem regressiva tabular e
+  anunciando apenas transições ao leitor de tela; no passo de e-mail, o bloqueio vive em
+  `use-login-flow.js` para sobreviver ao `restartLogin`.
 - **Painel institucional (`AuthShell`):** mantém escopo `.dark` local nos logins tenant e master,
   mesmo quando o formulário usa tema claro. Título e formulário mudam juntos sem `key` artificial.
 - **Recuperação de senha (`PasswordRecovery`):** compartilhada entre tenant e master via
@@ -62,6 +66,11 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection` (confirmação ao
   suspender/cancelar), `TenantModulesSection` (confirmação ao remover módulo) e
   `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada).
+- **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`), com
+  navegação integrada no `AdminShell` (`Tenants` e `Armazenamento`). Exibe o percentual devolvido
+  pelo backend sem recalcular (`nivelDoUso`: aviso ≥ 80%, cota esgotada ≥ 100%), bytes em base
+  decimal (`formatarBytes`) e tabela por empresa na ordem da resposta com linhas clicáveis
+  (`data-interactive="true"`).
 - **Armadilhas conhecidas:**
   1. `VerificationCode` precisa propagar `sessionScope` (ex.: `admin` em `admin-login-page.jsx`).
   2. Leia o usuário autenticado por `getResponseUser(response)` para manter a normalização `userId`

@@ -19,6 +19,7 @@ import { TIPOS_EVENTO } from '../../constants';
 import { useCategoriasHistorico, useHistorico } from '../../hooks/use-historico';
 import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';
+import { MarcaAssistente } from '../marca-assistente';
 
 const CHIP_CLASS =
   'border px-2 py-1 text-xs outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring/50';
@@ -108,12 +109,20 @@ function Evento({ evento, nomePorId, onAbrirResposta }) {
   return (
     <li className="relative grid gap-1 pb-4 pl-4 last:pb-0">
       <span aria-hidden="true" className="absolute top-1.5 -left-[3.5px] size-1.5 bg-foreground" />
-      <p className="text-sm font-medium break-words">{titulo}</p>
+      <p className="text-sm font-medium break-words">
+        {comAutor && <MarcaAssistente autor={evento.autor} className="mr-1" />}
+        {titulo}
+      </p>
       <p className="text-xs text-muted-foreground">
         <time className="tabular-nums" dateTime={evento.criadoEm}>
           {formatarInstante(evento.criadoEm)}
         </time>
-        {!comAutor && ` · por ${autorDoEvento(evento)}`}
+        {!comAutor && (
+          <>
+            {' · por '}
+            <MarcaAssistente autor={evento.autor} /> {autorDoEvento(evento)}
+          </>
+        )}
       </p>
       {detalhe && <p className="text-sm text-muted-foreground">{detalhe}</p>}
       {onAbrirResposta &&

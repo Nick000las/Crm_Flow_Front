@@ -38,8 +38,8 @@ referência rápida ao integrar endpoints sem adivinhar payloads.
 
 ## Catálogo de Feature Flags ativas no frontend
 
-Consulte sempre por `temFeature(user, flag)` ou `podeVer({ feature, roles, moduleKey }, user)` em
-`src/lib/acesso.js`. Flag ausente na sessão = desligada.
+Consulte sempre por `temFeature(user, flag)` ou `podeVer({ feature, algumaFeature, roles, moduleKey }, user)`
+em `src/lib/acesso.js`. Flag ausente na sessão = desligada.
 
 | Flag                                | Constante / origem          | O que habilita na interface                                        |
 | ----------------------------------- | --------------------------- | ------------------------------------------------------------------ |
@@ -55,6 +55,7 @@ Consulte sempre por `temFeature(user, flag)` ou `podeVer({ feature, roles, modul
 | `crm.cnpj`                          | `CRM_FEATURES.CNPJ`         | Lupa de enriquecimento por CNPJ e configurações de mapeamento      |
 | `crm.distribuicao`                  | `CRM_FEATURES.DISTRIBUICAO` | Regras de distribuição, grupos e opção “Automático”                |
 | `crm.permissoes`                    | `CRM_FEATURES.PERMISSOES`   | Matriz de permissões por campo (`edit` / `view` / `hidden`)        |
+| `crm.assistente`                    | `CRM_FEATURES.ASSISTENTE`   | Configurações › Assistente, coluna `BOT` em permissões e autoria   |
 | `crm.score`                         | `CRM_FEATURES.SCORE`        | Pontuação de leads, faixas, selo de score e recálculo              |
 | `crm.lgpd`                          | `CRM_FEATURES.LGPD`         | Base legal, opt-out de marketing, privacidade e anonimização       |
 | `crm.formularios`                   | `CRM_FEATURES.FORMULARIOS`  | Construtor de formulários, links, respostas, alertas e `/f/:token` |

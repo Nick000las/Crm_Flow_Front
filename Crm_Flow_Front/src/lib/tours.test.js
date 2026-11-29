@@ -51,6 +51,7 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/admin').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants/t-42').id, 'admin-tenant-detail');
+    assert.equal(resolveTourForRoute('/admin/armazenamento').id, 'admin-storage');
   });
 
   it('normaliza barras finais e aplica fallback seguro para rotas desconhecidas', () => {

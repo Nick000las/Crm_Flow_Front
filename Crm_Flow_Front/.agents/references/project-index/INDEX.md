@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **468 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **486 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -22,17 +22,18 @@
 | `/admin/login`                | `src/modules/admin/pages/admin-login-page.jsx`           | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/admin` e `/admin/tenants`   | `src/modules/admin/pages/tenants-page.jsx`               | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/admin/tenants/:tenantId`    | `src/modules/admin/pages/tenant-detail-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/admin/armazenamento`        | `src/modules/admin/pages/armazenamento-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
 
 ## Slices particionados (arquivo → exports · finalidade)
 
 | Arquivo de índice                                    | Arquivos | O que cobre                                                                                                                                                                |
 | ---------------------------------------------------- | -------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [core-and-shared.md](core-and-shared.md)             |       99 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                             |
-| [shell-auth-admin.md](shell-auth-admin.md)           |       44 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
+| [core-and-shared.md](core-and-shared.md)             |      104 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                             |
+| [shell-auth-admin.md](shell-auth-admin.md)           |       50 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
 | [kanban.md](kanban.md)                               |       39 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                         |
-| [crm-core.md](crm-core.md)                           |      131 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                               |
-| [crm-components.md](crm-components.md)               |      105 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                      |
-| [crm-config-components.md](crm-config-components.md) |       50 | Todas as 13 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                              |
+| [crm-core.md](crm-core.md)                           |      136 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                               |
+| [crm-components.md](crm-components.md)               |      106 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                      |
+| [crm-config-components.md](crm-config-components.md) |       51 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                              |
 
 ## Como manter sincronizado
 

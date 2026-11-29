@@ -151,3 +151,22 @@ test('Privacidade aparece com crm.lgpd; o OPERADOR também vê (só leitura)', (
     ['pipelines', 'privacidade'],
   );
 });
+
+test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente, só para gestão', () => {
+  assert.deepEqual(chaves({ ...dono, featuresAtivas: ['crm.assistente'] }), [
+    'campos',
+    'pipelines',
+    'permissoes',
+    'assistente',
+  ]);
+
+  assert.deepEqual(chaves({ ...dono, featuresAtivas: ['crm.permissoes'] }), [
+    'campos',
+    'pipelines',
+    'permissoes',
+  ]);
+
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.assistente'] }), [
+    'pipelines',
+  ]);
+});

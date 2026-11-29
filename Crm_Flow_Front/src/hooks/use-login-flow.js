@@ -3,6 +3,8 @@
  */
 import { useState } from 'react';
 
+import { useBloqueioDeTentativas } from '@/hooks/use-bloqueio-de-tentativas';
+import { comMensagemDoLimite } from '@/lib/botao-de-envio';
 import { focusFirstInvalidField, validateEmail } from '@/lib/form-validation';
 import api, { getFieldError, isAbortError, toApiError } from '@/services/api';
 
@@ -40,6 +42,9 @@ export function useLoginFlow(onAuthenticated) {
   const [submitError, setSubmitError] = useState(null);
   const [clientEmailError, setClientEmailError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Por IP no back: vive aqui (não no JSX do passo) e sobrevive ao restartLogin.
+  const bloqueio = useBloqueioDeTentativas({ onLiberado: () => setSubmitError(null) });
+  const { bloquearSePreciso } = bloqueio;
   const emailError = clientEmailError || (submitError ? getFieldError(submitError, 'email') : null);
 
   async function handleLoginResponse(
@@ -72,6 +77,10 @@ export function useLoginFlow(onAuthenticated) {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    if (bloqueio.bloqueado) {
+      return;
+    }
+
     const form = event.currentTarget;
     const formData = new FormData(form);
     const submittedEmail = String(formData.get('email') ?? '').trim();
@@ -96,7 +105,9 @@ export function useLoginFlow(onAuthenticated) {
       await handleLoginResponse(response, submittedEmail);
     } catch (error) {
       if (!isAbortError(error)) {
-        setSubmitError(toApiError(error));
+        const apiError = toApiError(error);
+
+        setSubmitError(bloquearSePreciso(error) ? comMensagemDoLimite(apiError) : apiError);
       }
     } finally {
       setIsSubmitting(false);
@@ -128,6 +139,8 @@ export function useLoginFlow(onAuthenticated) {
     },
     isSubmitting,
     emailError,
+    bloqueado: bloqueio.bloqueado,
+    restantes: bloqueio.restantes,
     handleLoginResponse,
     handleSubmit,
     restartLogin,

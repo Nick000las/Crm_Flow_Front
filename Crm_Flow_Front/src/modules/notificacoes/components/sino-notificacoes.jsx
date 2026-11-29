@@ -4,7 +4,7 @@
  * (`destinoDaNotificacao`).
  */
 import { useState } from 'react';
-import { Bell, BellOff, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bell, BellOff, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -22,12 +22,14 @@ import {
   useNotificacoes,
 } from '../hooks/use-notificacoes';
 import {
+  aparenciaDaNotificacao,
   destinoDaNotificacao,
   rotuloDoSino,
   TAMANHO_NOTIFICACOES,
   textoDoContador,
   totalDePaginasNotificacoes,
 } from '../lib/notificacoes';
+import { TEXTOS_NOTIFICACAO } from '../lib/notificacoes-textos';
 
 const PRIMEIRA_PAGINA = 1;
 
@@ -47,6 +49,7 @@ function Carregando() {
 /** Uma notificação: botão inteiro — marca como lida e leva ao destino. */
 function ItemNotificacao({ notificacao, onAbrir }) {
   const naoLida = !notificacao.lida_em;
+  const aviso = aparenciaDaNotificacao(notificacao) === 'aviso';
 
   return (
     <li>
@@ -59,9 +62,21 @@ function ItemNotificacao({ notificacao, onAbrir }) {
         onClick={() => onAbrir(notificacao)}
         type="button"
       >
-        <span className={cn('text-sm leading-snug', naoLida && 'font-medium text-foreground')}>
-          {naoLida && <span className="sr-only">Não lida: </span>}
-          {notificacao.titulo}
+        <span
+          className={cn(
+            'text-sm leading-snug',
+            aviso && 'flex items-start gap-1.5',
+            naoLida && 'font-medium text-foreground',
+          )}
+        >
+          {aviso && (
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warning" />
+          )}
+          <span>
+            {naoLida && <span className="sr-only">Não lida: </span>}
+            {aviso && <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoAviso}</span>}
+            {notificacao.titulo}
+          </span>
         </span>
         {notificacao.corpo && (
           <span className="text-xs leading-relaxed text-muted-foreground">{notificacao.corpo}</span>

@@ -26,8 +26,20 @@ import { ROTAS_CRM } from '../rotas.js';
  * @property {boolean} pronta
  */
 
-const secao = (key, label, feature, { pronta = false, roles = PAPEIS_GESTAO } = {}) =>
-  Object.freeze({ key, label, ...(feature && { feature }), ...(roles && { roles }), pronta });
+const secao = (
+  key,
+  label,
+  feature,
+  { pronta = false, roles = PAPEIS_GESTAO, algumaFeature = null } = {},
+) =>
+  Object.freeze({
+    key,
+    label,
+    ...(feature && { feature }),
+    ...(algumaFeature && { algumaFeature }),
+    ...(roles && { roles }),
+    pronta,
+  });
 
 /** @type {readonly SecaoConfiguracoes[]} */
 export const SECOES_CONFIGURACOES = Object.freeze([
@@ -37,7 +49,12 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   // Sem flag: a aba Oportunidades depende dela. Todos leem; alterar, só gestão.
   secao('pipelines', 'Pipelines', null, { pronta: true, roles: null }),
   secao('regras', 'Regras de campo', CRM_FEATURES.REGRAS, { pronta: true }),
-  secao('permissoes', 'Permissões por campo', CRM_FEATURES.PERMISSOES, { pronta: true }),
+  // Uma coluna por flag: OPERADOR (`crm.permissoes`) e Assistente (`crm.assistente`).
+  secao('permissoes', 'Permissões por campo', null, {
+    pronta: true,
+    algumaFeature: [CRM_FEATURES.PERMISSOES, CRM_FEATURES.ASSISTENTE],
+  }),
+  secao('assistente', 'Assistente', CRM_FEATURES.ASSISTENTE, { pronta: true }),
   // Leitura para todos; alterar as regras, só gestão (decidido na tela).
   secao('duplicidade', 'Duplicidade', CRM_FEATURES.DUPLICIDADE, { pronta: true, roles: null }),
   secao('distribuicao', 'Distribuição', CRM_FEATURES.DISTRIBUICAO, { pronta: true, roles: null }),

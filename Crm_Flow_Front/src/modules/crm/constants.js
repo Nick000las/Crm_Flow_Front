@@ -33,6 +33,7 @@ export const CRM_FEATURES = Object.freeze({
   TIMELINE: 'crm.timeline',
   FORMULARIOS: 'crm.formularios',
   FORECAST: 'crm.forecast',
+  ASSISTENTE: 'crm.assistente',
 });
 
 /** Listas do tenant (Configurações › Listas); `:tipo` das rotas e `campo.lista`. */
@@ -270,6 +271,18 @@ export const BULK = Object.freeze({ MAX_IDS: 200 });
 export const ACESSOS_CAMPO = Object.freeze({ EDITAR: 'edit', VER: 'view', OCULTO: 'hidden' });
 
 export const ROTULOS_ACESSO = Object.freeze({ edit: 'Editar', view: 'Só ver', hidden: 'Oculto' });
+
+/**
+ * Colunas de Permissões por campo (`papeis` da resposta): OPERADOR com
+ * `crm.permissoes`, BOT (o Assistente) com `crm.assistente`.
+ */
+export const PAPEIS_PERMISSAO = Object.freeze({ OPERADOR: ROLES.OPERADOR, BOT: ROLES.BOT });
+
+/** Sem linha gravada: o OPERADOR edita tudo; o Assistente não vê nada. */
+export const ACESSO_PADRAO_DO_PAPEL = Object.freeze({
+  [ROLES.OPERADOR]: ACESSOS_CAMPO.EDITAR,
+  [ROLES.BOT]: ACESSOS_CAMPO.OCULTO,
+});
 
 export const MENSAGEM_SEM_PERMISSAO = 'Sem permissão para editar';
 export const MENSAGEM_SEM_ACESSO_PIPELINE = 'Sem acesso ao pipeline desta oportunidade';

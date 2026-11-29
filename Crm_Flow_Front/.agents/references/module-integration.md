@@ -75,11 +75,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   atividades e histórico têm chaves próprias, fora do prefixo do detalhe do lead.
 - O catálogo de campos vem da API. Preserve opções e rótulos dinâmicos,
   permissões por campo, layout efetivo e validação das regras de campo.
-- Configurações incluem layout, campos, listas, regras, permissões, duplicidade,
-  distribuição, inatividade, pontuação, enriquecimento e privacidade. Consulte
-  `lib/secoes-configuracoes.js` para papel, flag e disponibilidade, e
-  `pages/configuracoes-page.jsx` para o mapa `TELA_DA_SECAO`. Uma seção nova
-  precisa das duas entradas; leitura e edição podem ter permissões distintas.
+- Configurações incluem layout, campos, listas, pipelines, regras, permissões, assistente,
+  duplicidade, distribuição, inatividade, pontuação, enriquecimento, privacidade e formulários.
+  Consulte `lib/secoes-configuracoes.js` para papel, flag e disponibilidade, e
+  `pages/configuracoes-page.jsx` para o mapa `TELA_DA_SECAO`. Uma seção nova precisa das duas
+  entradas; leitura e edição podem ter permissões distintas.
 - Preserve importação/exportação, ações em massa, atividades, histórico,
   arquivo/lixeira e anonimização conforme as flags e os contratos existentes.
   Uma tela introdutória de Kanban não substitui essas funcionalidades.
@@ -96,7 +96,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   e dados já carregados; mostre falhas e progresso na região correspondente.
 - O `SinoNotificacoes` permanece no rodapé do Rail para usuários autenticados.
   `src/modules/notificacoes/lib/notificacoes.js` resolve os destinos do CRM e
-  só aceita caminhos internos no fallback `dados.rota`.
+  só aceita caminhos internos no fallback `dados.rota`. Avisos `core/evento_falho`
+  (`aparenciaDaNotificacao === 'aviso'`) exibem ícone de alerta e apenas marcam
+  como lida no clique, sem navegar.
+- A área master inclui `/admin/armazenamento` (somente leitura, via `AdminShell`)
+  ao lado de `/admin/tenants`.
 - O contador de notificações usa recarga periódica própria. A orientação de não
   adicionar polling ao Kanban não remove essa atualização das notificações.
 

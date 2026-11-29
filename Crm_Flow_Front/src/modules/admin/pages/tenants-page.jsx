@@ -17,6 +17,7 @@ import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { CreateTenantDialog } from '../components/create-tenant-dialog';
 import { TenantsTable } from '../components/tenants-table';
 import { useTenants } from '../hooks/use-tenants';
+import { getTenantStatusLabel, TENANT_STATUS_OPTIONS } from '../lib/tenant-status';
 
 const TENANTS_ERROR_ID = 'admin-tenants-error';
 
@@ -96,9 +97,11 @@ export default function TenantsPage() {
                     value={statusFiltro}
                   >
                     <option value="">Status: Todos</option>
-                    <option value="ACTIVE">Ativos</option>
-                    <option value="SUSPENDED">Suspensos</option>
-                    <option value="CANCELLED">Cancelados</option>
+                    {TENANT_STATUS_OPTIONS.map((opcao) => (
+                      <option key={opcao} value={opcao}>
+                        {getTenantStatusLabel(opcao)}
+                      </option>
+                    ))}
                   </NativeSelect>
                 </div>
               </div>
