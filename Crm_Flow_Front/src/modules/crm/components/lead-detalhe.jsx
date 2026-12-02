@@ -2,9 +2,17 @@
  * @file Lead em modo leitura. Com layout, pelas seções configuradas; sem, por camada. A
  * formatação é a mesma da tabela (`CelulaLead`), para o valor nunca aparecer de dois jeitos.
  * Valor e Responsável ficam em "Negócio", a não ser que o layout já os tenha posto numa seção.
+ * Campos sem valor ficam recolhidos sob demanda para manter a leitura direta.
  */
-import { CAMADA } from '../constants';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+import { CAMADA, TIPOS_CAMPO } from '../constants';
+import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
 import { lerValorDaColuna, lerValorDoCampo, TIPO_COLUNA } from '../lib/colunas';
+import { formatarEndereco } from '../lib/formatadores';
 import { colunaDoItem } from '../lib/layout';
 import { CelulaLead } from './celula-lead';
 
@@ -22,70 +30,129 @@ const COLUNA_RESPONSAVEL = {
 };
 const COLUNAS_NEGOCIO = Object.freeze([COLUNA_VALOR, COLUNA_RESPONSAVEL]);
 
+const TIPOS_CICLO = new Set([
+  TIPO_COLUNA.CICLO,
+  TIPO_COLUNA.MES_ANO,
+  TIPO_COLUNA.DIA,
+  TIPO_COLUNA.INTEIRO,
+]);
+
+/** Verifica se um campo tem valor visível (espelha o critério de vazio de `CelulaLead`). */
+function temValor(coluna, valor) {
+  if (valor === null || valor === undefined || valor === '') {
+    return false;
+  }
+
+  if (Array.isArray(valor)) {
+    return valor.length > 0;
+  }
+
+  if (TIPOS_CICLO.has(coluna.tipo)) {
+    return Boolean(textoDaCelulaCiclo(coluna, valor));
+  }
+
+  if (coluna.tipo === TIPOS_CAMPO.ENDERECO) {
+    return Boolean(formatarEndereco(valor));
+  }
+
+  return true;
+}
+
 function Item({ label, children }) {
   return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+    <div className="grid grid-cols-1 gap-0.5 py-2.5 sm:grid-cols-[minmax(8.5rem,11rem)_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-sm text-foreground break-words">{children}</dd>
     </div>
   );
 }
 
 function Grupo({ titulo, children }) {
   return (
-    <section className="grid gap-1">
-      <h3 className="text-[11px] tracking-wide text-muted-foreground uppercase">{titulo}</h3>
-      <dl className="divide-y divide-border border-y border-border">{children}</dl>
+    <section className="grid gap-2">
+      <h3 className="eyebrow px-0.5 text-muted-foreground">{titulo}</h3>
+      <dl className="divide-y divide-border/60 rounded-xl border border-border/80 bg-surface/40 px-4">
+        {children}
+      </dl>
     </section>
   );
 }
 
-/** Seções do layout (`crm.layout`), na ordem; a automática ("Outros campos") vem no fim. */
-function SecoesDoLayout({ lead, secoes, nomePorId }) {
-  return secoes.map((secao) => (
-    <Grupo key={secao.nome} titulo={secao.nome}>
-      {secao.campos.map((item) => {
-        const coluna = colunaDoItem(item);
+/** Constrói a lista normalizada de seções com seus itens e valores já resolvidos. */
+function montarSecoes({ lead, campos, layout }) {
+  const secoes = [];
 
-        return (
-          <Item key={item.ref} label={item.label}>
-            <CelulaLead
-              completo
-              coluna={coluna}
-              nomePorId={nomePorId}
-              valor={lerValorDaColuna(lead, coluna)}
-            />
-          </Item>
-        );
-      })}
-    </Grupo>
-  ));
-}
+  if (layout) {
+    for (const secao of layout.secoes) {
+      secoes.push({
+        key: secao.nome,
+        titulo: secao.nome,
+        itens: secao.campos.map((item) => {
+          const coluna = colunaDoItem(item);
+          const valor = lerValorDaColuna(lead, coluna);
 
-/** Sem layout: agrupado por camada. */
-function GruposPorCamada({ lead, campos, nomePorId }) {
-  return GRUPOS.map(({ camada, titulo }) => {
-    const doGrupo = campos.filter((campo) => campo.camada === camada);
-
-    if (doGrupo.length === 0) {
-      return null;
+          return {
+            key: item.ref,
+            label: item.label,
+            coluna,
+            valor,
+            completo: true,
+            preenchido: temValor(coluna, valor),
+          };
+        }),
+      });
     }
+  } else {
+    for (const { camada, titulo } of GRUPOS) {
+      const doGrupo = campos.filter((campo) => campo.camada === camada);
 
-    return (
-      <Grupo key={camada} titulo={titulo}>
-        {doGrupo.map((campo) => (
-          <Item key={campo.chave} label={campo.label}>
-            <CelulaLead
-              completo
-              coluna={{ id: campo.chave, label: campo.label, tipo: campo.tipo, campo }}
-              nomePorId={nomePorId}
-              valor={lerValorDoCampo(lead, campo)}
-            />
-          </Item>
-        ))}
-      </Grupo>
-    );
-  });
+      if (doGrupo.length > 0) {
+        secoes.push({
+          key: camada,
+          titulo,
+          itens: doGrupo.map((campo) => {
+            const coluna = { id: campo.chave, label: campo.label, tipo: campo.tipo, campo };
+            const valor = lerValorDoCampo(lead, campo);
+
+            return {
+              key: campo.chave,
+              label: campo.label,
+              coluna,
+              valor,
+              completo: true,
+              preenchido: temValor(coluna, valor),
+            };
+          }),
+        });
+      }
+    }
+  }
+
+  const nasSecoes = new Set(
+    (layout?.secoes ?? []).flatMap((secao) => secao.campos.map((item) => colunaDoItem(item).id)),
+  );
+  const negocio = COLUNAS_NEGOCIO.filter((coluna) => !nasSecoes.has(coluna.id));
+
+  if (negocio.length > 0) {
+    secoes.push({
+      key: '__negocio',
+      titulo: 'Negócio',
+      itens: negocio.map((coluna) => {
+        const valor = lerValorDaColuna(lead, coluna);
+
+        return {
+          key: coluna.id,
+          label: coluna.label,
+          coluna,
+          valor,
+          completo: false,
+          preenchido: temValor(coluna, valor),
+        };
+      }),
+    });
+  }
+
+  return secoes;
 }
 
 /**
@@ -102,36 +169,64 @@ function GruposPorCamada({ lead, campos, nomePorId }) {
  * }} props
  */
 export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
-  const nasSecoes = new Set(
-    (layout?.secoes ?? []).flatMap((secao) => secao.campos.map((item) => colunaDoItem(item).id)),
+  const [mostrarVazios, setMostrarVazios] = useState(false);
+  const secoes = montarSecoes({ lead, campos, layout });
+  const totalPreenchidos = secoes.reduce(
+    (acc, secao) => acc + secao.itens.filter((item) => item.preenchido).length,
+    0,
   );
-  const negocio = COLUNAS_NEGOCIO.filter((coluna) => !nasSecoes.has(coluna.id));
+  const totalVazios = secoes.reduce(
+    (acc, secao) => acc + secao.itens.filter((item) => !item.preenchido).length,
+    0,
+  );
+  // Se o lead não tem nenhum campo preenchido, exibe tudo para não deixar a aba vazia.
+  const exibirVazios = mostrarVazios || totalPreenchidos === 0;
 
   return (
-    <div className="grid gap-6 px-4 pb-4">
-      {layout ? (
-        <SecoesDoLayout lead={lead} nomePorId={nomePorId} secoes={layout.secoes} />
-      ) : (
-        <GruposPorCamada campos={campos} lead={lead} nomePorId={nomePorId} />
-      )}
+    <div className="grid gap-5">
+      {secoes.map((secao) => {
+        const visiveis = exibirVazios ? secao.itens : secao.itens.filter((item) => item.preenchido);
 
-      {negocio.length > 0 && (
-        <Grupo titulo="Negócio">
-          {negocio.map((coluna) => (
-            <Item key={coluna.id} label={coluna.label}>
-              <CelulaLead
-                coluna={coluna}
-                nomePorId={nomePorId}
-                valor={lerValorDaColuna(lead, coluna)}
-              />
-            </Item>
-          ))}
-        </Grupo>
-      )}
+        if (visiveis.length === 0) {
+          return null;
+        }
 
-      <p className="text-[11px] text-muted-foreground">
-        ID <span className="select-all">{lead.id}</span>
-      </p>
+        return (
+          <Grupo key={secao.key} titulo={secao.titulo}>
+            {visiveis.map((item) => (
+              <Item key={item.key} label={item.label}>
+                <CelulaLead
+                  completo={item.completo}
+                  coluna={item.coluna}
+                  nomePorId={nomePorId}
+                  valor={item.valor}
+                />
+              </Item>
+            ))}
+          </Grupo>
+        );
+      })}
+
+      {totalVazios > 0 && totalPreenchidos > 0 && (
+        <div>
+          <Button
+            aria-expanded={mostrarVazios}
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => setMostrarVazios((atual) => !atual)}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform ${mostrarVazios ? 'rotate-180' : ''}`}
+            />
+            {mostrarVazios
+              ? 'Ocultar campos vazios'
+              : `Mostrar ${totalVazios} ${totalVazios === 1 ? 'campo vazio' : 'campos vazios'}`}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

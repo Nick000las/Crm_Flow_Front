@@ -3,9 +3,11 @@
  * (`wizardReducer`); só o `jobId` vai para a URL, para o acompanhamento sobreviver a um F5 — a
  * planilha em si não sobrevive, e nem precisa: depois de confirmar, o back já tem tudo.
  */
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 
 import { ImportacaoArquivo } from '../components/importacao-arquivo';
@@ -15,18 +17,14 @@ import { ImportacaoProcessar } from '../components/importacao-processar';
 import { ImportacaoRevisar } from '../components/importacao-revisar';
 import { useConfirmarImportacao, useValidarImportacao } from '../hooks/use-importacao';
 import { estadoInicial, mapeamentoParaEnvio, PASSO, wizardReducer } from '../lib/importacao';
+import { ROTAS_CRM } from '../rotas';
 
 const PARAM_JOB = 'job';
 
 const ORIENTACAO_PASSO = {
-  [PASSO.ARQUIVO]:
-    'Envie uma planilha .xlsx com cabeçalho na primeira linha. Nada será gravado antes da revisão.',
-  [PASSO.MAPEAR]:
-    'Relacione as colunas da planilha aos campos do CRM e escolha como tratar leads duplicados.',
-  [PASSO.REVISAR]:
-    'Confira o resumo de linhas válidas, avisos e duplicidades antes de confirmar a importação.',
-  [PASSO.PROCESSAR]:
-    'Acompanhe o processamento em segundo plano. Você pode recarregar esta página sem perder o progresso.',
+  [PASSO.MAPEAR]: 'Associe as colunas da planilha aos campos do CRM.',
+  [PASSO.REVISAR]: 'Confira o resumo antes de confirmar a importação.',
+  [PASSO.PROCESSAR]: 'Processando em segundo plano. Pode recarregar sem perder o progresso.',
 };
 
 /**
@@ -38,14 +36,43 @@ const ORIENTACAO_PASSO = {
 export default function ImportarPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [estado, dispatch] = useReducer(wizardReducer, searchParams.get(PARAM_JOB), estadoInicial);
+  const [confirmandoTroca, setConfirmandoTroca] = useState(false);
   const validar = useValidarImportacao();
   const confirmar = useConfirmarImportacao();
+  const temTrabalhoEmMemoria = estado.passo === PASSO.MAPEAR || estado.passo === PASSO.REVISAR;
+
+  useEffect(() => {
+    if (!temTrabalhoEmMemoria) {
+      return undefined;
+    }
+
+    function aoSairDaPagina(event) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+
+    window.addEventListener('beforeunload', aoSairDaPagina);
+
+    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
+  }, [temTrabalhoEmMemoria]);
 
   function reiniciar() {
     validar.reset();
     confirmar.reset();
+    setConfirmandoTroca(false);
     setSearchParams({}, { replace: true });
     dispatch({ tipo: 'reiniciar' });
+  }
+
+  function solicitarTrocarArquivo() {
+    const temMapeamento =
+      Object.values(estado.mapeamento ?? {}).some(Boolean) || Boolean(estado.baseLegalLote);
+
+    if (temMapeamento) {
+      setConfirmandoTroca(true);
+    } else {
+      reiniciar();
+    }
   }
 
   function handleValidar() {
@@ -77,7 +104,11 @@ export default function ImportarPage() {
 
   return (
     <>
-      <PageHeader eyebrow="CRM" title="Importar" description="Traga leads de uma planilha .xlsx." />
+      <PageHeader
+        trail={[{ label: 'Leads', to: ROTAS_CRM.LISTA }]}
+        title="Importar leads"
+        description="Importe contatos a partir de uma planilha .xlsx."
+      />
       <ImportacaoPassos atual={estado.passo} />
       {ORIENTACAO_PASSO[estado.passo] && (
         <p className="mb-4 text-sm text-muted-foreground">{ORIENTACAO_PASSO[estado.passo]}</p>
@@ -108,7 +139,7 @@ export default function ImportarPage() {
               validar.reset();
               dispatch({ tipo: 'mapear', coluna, chave });
             }}
-            onTrocarArquivo={reiniciar}
+            onTrocarArquivo={solicitarTrocarArquivo}
             onValidar={handleValidar}
             preview={estado.preview}
             validacao={validar}
@@ -133,6 +164,20 @@ export default function ImportarPage() {
           <ImportacaoProcessar jobId={estado.jobId} onNovaImportacao={reiniciar} />
         )}
       </div>
+
+      <ModalPresence>
+        {confirmandoTroca && (
+          <ConfirmationDialog
+            cancelLabel="Continuar mapeando"
+            confirmLabel="Trocar arquivo"
+            description="Ao escolher outro arquivo, o mapeamento das colunas e as opções preenchidas nesta etapa serão descartados."
+            onClose={() => setConfirmandoTroca(false)}
+            onConfirm={reiniciar}
+            pendingLabel="Descartando…"
+            title="Trocar arquivo e descartar mapeamento?"
+          />
+        )}
+      </ModalPresence>
     </>
   );
 }

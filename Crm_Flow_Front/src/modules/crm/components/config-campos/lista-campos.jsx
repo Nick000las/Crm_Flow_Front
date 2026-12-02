@@ -19,9 +19,10 @@ import { LinhaCampo } from './linha-campo';
  *   onReordenar: (ids: string[]) => void,
  *   onEditar: (campo: import('../../types').CampoConfigurado) => void,
  *   onExcluir: (campo: import('../../types').CampoConfigurado) => void,
+ *   onSalvo?: (mensagem: string) => void,
  * }} props
  */
-export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExcluir }) {
+export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExcluir, onSalvo }) {
   const ids = campos.map((campo) => campo.id);
   const rotuloDe = (id) => campos.find((campo) => campo.id === id)?.label ?? '';
 
@@ -70,6 +71,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onMover={mover}
+                onSalvo={onSalvo}
                 ordemOcupada={ordemOcupada}
                 total={campos.length}
               />

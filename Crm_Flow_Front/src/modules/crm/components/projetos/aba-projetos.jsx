@@ -14,10 +14,10 @@ import { formatarInstante } from '../../lib/formatadores';
  */
 export function AbaProjetos({ projetos }) {
   return (
-    <ul>
+    <ul className="grid gap-2.5">
       {projetos.map((projeto) => (
         <li
-          className="grid gap-0.5 border-b border-border py-3 last:border-b-0"
+          className="grid gap-1 rounded-xl border border-border/80 bg-surface/40 p-3.5 transition-colors hover:border-border-strong"
           key={projeto.cardId}
         >
           <Link
@@ -26,7 +26,7 @@ export function AbaProjetos({ projetos }) {
           >
             {projeto.titulo}
           </Link>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {projeto.boardNome} · {projeto.colunaNome}
           </p>
           <time className="text-xs text-muted-foreground tabular-nums" dateTime={projeto.updatedAt}>

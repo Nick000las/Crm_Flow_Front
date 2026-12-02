@@ -81,17 +81,17 @@ const MASCARA_DOCUMENTO = Object.freeze({
 });
 
 export const MENSAGENS = Object.freeze({
-  OBRIGATORIO: 'Campo obrigatório',
-  CONTATO: 'Informe e-mail ou telefone',
-  NUMERO_INVALIDO: 'Informe um número válido',
-  TELEFONE_INVALIDO: 'Informe DDD e número (10 ou 11 dígitos)',
-  CPF_INVALIDO: 'Informe os 11 dígitos do CPF',
-  CNPJ_INVALIDO: 'Informe os 14 caracteres do CNPJ',
-  CEP_INVALIDO: 'Informe os 8 dígitos do CEP',
-  PERIODO_INCOMPLETO: 'Informe o início e o fim',
-  PERIODO_INVERTIDO: 'O início precisa ser antes do fim',
-  VALOR_NEGATIVO: 'O valor não pode ser negativo',
-  PROBABILIDADE_INVALIDA: 'Informe um número inteiro de 0 a 100',
+  OBRIGATORIO: 'Campo obrigatório.',
+  CONTATO: 'Informe e-mail ou telefone.',
+  NUMERO_INVALIDO: 'Informe um número válido.',
+  TELEFONE_INVALIDO: 'Informe DDD e número (10 ou 11 dígitos).',
+  CPF_INVALIDO: 'Informe os 11 dígitos do CPF.',
+  CNPJ_INVALIDO: 'Informe os 14 caracteres do CNPJ.',
+  CEP_INVALIDO: 'Informe os 8 dígitos do CEP.',
+  PERIODO_INCOMPLETO: 'Informe o início e o fim.',
+  PERIODO_INVERTIDO: 'O início precisa ser antes do fim.',
+  VALOR_NEGATIVO: 'O valor não pode ser negativo.',
+  PROBABILIDADE_INVALIDA: 'Informe um número inteiro de 0 a 100.',
 });
 
 const MENSAGEM_DOCUMENTO = Object.freeze({

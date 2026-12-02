@@ -3,23 +3,47 @@
  * interface.
  */
 import { useId, useState } from 'react';
-import { Bookmark, ChevronDown, Filter, Save, Search, X } from 'lucide-react';
+import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { SectionIntro } from '@/components/section-intro';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
 
 import { PRIORITIES } from '../lib/card-details';
 
 const EMPTY = { query: '', priority: '', due: '', assignee: '' };
 const MAX_VIEWS = 10;
+const CHIP_ON = 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15';
 
-export function BoardFilters({ value, onChange, members, userId, boardId, total, visible }) {
+function Chip({ pressed, onClick, children, tone = CHIP_ON }) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn('h-8 rounded-full px-3 font-normal', pressed && tone)}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export function BoardFilters({
+  value,
+  onChange,
+  members,
+  userId,
+  boardId,
+  total,
+  visible,
+  extraActions = null,
+}) {
   const savedPanelId = useId();
   const storageKey = `kanban:views:${userId}:${boardId}`;
   const [views, setViews] = useState(() => {
@@ -46,11 +70,20 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
   const [error, setError] = useState('');
   const [removingView, setRemovingView] = useState(null);
   const [savedOpen, setSavedOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const morePanelId = useId();
 
   const active = Object.values(value).filter(Boolean).length;
-  const isMine = value.assignee === userId && !value.due && !value.priority && !value.query;
-  const isOverdue = value.due === 'overdue' && !value.assignee && !value.priority && !value.query;
-  const isHigh = value.priority === 'alta' && !value.assignee && !value.due && !value.query;
+  const isMine = value.assignee === userId;
+  const isOverdue = value.due === 'overdue';
+  const isHigh = value.priority === 'alta';
+  // Filtros que os atalhos não mostram: mantêm o painel aberto para ficarem visíveis.
+  const hiddenActive = [
+    value.priority && !isHigh,
+    value.assignee && !isMine,
+    value.due && !isOverdue,
+  ].filter(Boolean).length;
+  const showMore = moreOpen || hiddenActive > 0;
 
   function persist(next) {
     try {
@@ -65,161 +98,151 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
   const patch = (values) => onChange({ ...value, ...values });
 
   return (
-    <Card
-      as="section"
-      layout="plain"
+    <section
       data-tour="kanban-board-filters"
-      className="space-y-3 p-3"
+      className="space-y-2.5"
       aria-label="Busca e filtros de cards"
     >
-      <div className="flex flex-col gap-2.5">
-        {/* Linha principal: busca + 3 selects */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,1.8fr)_repeat(3,minmax(9rem,1fr))]">
-          <div className="relative">
-            <Input
-              startIcon={Search}
-              type="search"
-              aria-label="Buscar cards"
-              placeholder="Buscar por título, descrição ou etiqueta…"
-              value={value.query}
-              onChange={(e) => patch({ query: e.target.value })}
-              className="w-full text-sm placeholder:text-muted-foreground/75"
-            />
-          </div>
-
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por prioridade"
-              value={value.priority}
-              onChange={(e) => patch({ priority: e.target.value })}
-            >
-              <option value="">Prioridade: Todas</option>
-              {PRIORITIES.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por responsável"
-              value={value.assignee}
-              onChange={(e) => patch({ assignee: e.target.value })}
-            >
-              <option value="">Responsável: Todos</option>
-              <option value="unassigned">Sem responsável</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nome}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por prazo"
-              value={value.due}
-              onChange={(e) => patch({ due: e.target.value })}
-            >
-              <option value="">Prazo: Todos</option>
-              <option value="overdue">Atrasados</option>
-              <option value="today">Vencem hoje</option>
-              <option value="scheduled">No prazo</option>
-              <option value="done">Concluídos</option>
-              <option value="none">Sem prazo</option>
-            </NativeSelect>
-          </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-64">
+          <Input
+            startIcon={Search}
+            type="search"
+            aria-label="Buscar cards"
+            placeholder="Buscar cards…"
+            value={value.query}
+            onChange={(e) => patch({ query: e.target.value })}
+            className="h-8 text-sm"
+          />
         </div>
 
-        {/* Linha secundária: atalhos + contador + filtros salvos */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Atalhos de filtro"
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Atalhos de filtro"
+        >
+          <Chip pressed={isMine} onClick={() => patch({ assignee: isMine ? '' : userId })}>
+            Meus cards
+          </Chip>
+          <Chip
+            pressed={isOverdue}
+            tone="border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15"
+            onClick={() => patch({ due: isOverdue ? '' : 'overdue' })}
           >
+            Atrasados
+          </Chip>
+          <Chip pressed={isHigh} onClick={() => patch({ priority: isHigh ? '' : 'alta' })}>
+            Prioridade alta
+          </Chip>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-expanded={showMore}
+            aria-controls={morePanelId}
+            disabled={hiddenActive > 0}
+            onClick={() => setMoreOpen((open) => !open)}
+            className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+          >
+            <ListFilter className="size-3.5" aria-hidden="true" />
+            Mais filtros{hiddenActive > 0 ? ` (${hiddenActive})` : ''}
+          </Button>
+          {active > 0 && (
             <Button
               type="button"
-              size="xs"
-              variant={isMine ? 'secondary' : 'outline'}
-              className={isMine ? 'border-primary/40 bg-primary/10 text-primary' : ''}
-              onClick={() => onChange(isMine ? EMPTY : { ...EMPTY, assignee: userId })}
+              size="sm"
+              variant="ghost"
+              className="h-8 text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                onChange(EMPTY);
+                setMoreOpen(false);
+              }}
             >
-              Meus cards
+              <X className="size-3.5" aria-hidden="true" />
+              Limpar
             </Button>
-            <Button
-              type="button"
-              size="xs"
-              variant={isOverdue ? 'secondary' : 'outline'}
-              className={
-                isOverdue ? 'border-destructive/40 bg-destructive/10 text-destructive' : ''
-              }
-              onClick={() => onChange(isOverdue ? EMPTY : { ...EMPTY, due: 'overdue' })}
-            >
-              Atrasados
-            </Button>
-            <Button
-              type="button"
-              size="xs"
-              variant={isHigh ? 'secondary' : 'outline'}
-              className={isHigh ? 'border-primary/40 bg-primary/10 text-primary' : ''}
-              onClick={() => onChange(isHigh ? EMPTY : { ...EMPTY, priority: 'alta' })}
-            >
-              Prioridade alta
-            </Button>
-            {active > 0 && (
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                className="text-muted-foreground hover:text-foreground"
-                onClick={() => onChange(EMPTY)}
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                Limpar ({active})
-              </Button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
-            <span role="status" className="inline-flex items-center gap-1.5 tabular-nums">
-              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              {visible} de {total} {total === 1 ? 'card' : 'cards'}
-            </span>
-            <Button
-              type="button"
-              size="xs"
-              variant={savedOpen ? 'secondary' : 'ghost'}
-              aria-expanded={savedOpen}
-              aria-controls={savedPanelId}
-              onClick={() => setSavedOpen((open) => !open)}
-              className="gap-1.5"
-            >
-              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-              Filtros salvos ({views.length})
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${savedOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          )}
         </div>
 
-        {/* Painel expansível de filtros salvos */}
-        {savedOpen && (
-          <div id={savedPanelId} className="space-y-3 border-t border-border/70 pt-3">
-            <SectionIntro
-              heading="h3"
-              title="Reutilizar uma combinação de filtros"
-              description="Dê um nome aos filtros atuais para aplicar a mesma busca depois. Exemplo: minhas tarefas com prioridade alta."
-              icon={Bookmark}
+        <div className="ml-auto flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+          <span role="status" className="px-1 tabular-nums">
+            {active ? `${visible} de ${total}` : total} {total === 1 ? 'card' : 'cards'}
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            variant={savedOpen ? 'secondary' : 'ghost'}
+            aria-expanded={savedOpen}
+            aria-controls={savedPanelId}
+            onClick={() => setSavedOpen((open) => !open)}
+            className="gap-1.5"
+          >
+            <Bookmark className="size-3.5" aria-hidden="true" />
+            Filtros salvos{views.length > 0 ? ` (${views.length})` : ''}
+            <ChevronDown
+              className={cn('size-3.5 transition-transform', savedOpen && 'rotate-180')}
+              aria-hidden="true"
             />
-            <p className="text-xs text-muted-foreground">
-              Seus filtros ficam salvos neste navegador, com limite de 10 por quadro.
-            </p>
+          </Button>
+          {extraActions}
+        </div>
+      </div>
+
+      {showMore && (
+        <div id={morePanelId} className="grid gap-2 sm:max-w-2xl sm:grid-cols-3">
+          <NativeSelect
+            size="sm"
+            aria-label="Filtrar por prioridade"
+            value={value.priority}
+            onChange={(e) => patch({ priority: e.target.value })}
+          >
+            <option value="">Qualquer prioridade</option>
+            {PRIORITIES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            size="sm"
+            aria-label="Filtrar por responsável"
+            value={value.assignee}
+            onChange={(e) => patch({ assignee: e.target.value })}
+          >
+            <option value="">Qualquer responsável</option>
+            <option value="unassigned">Sem responsável</option>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.nome}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            size="sm"
+            aria-label="Filtrar por prazo"
+            value={value.due}
+            onChange={(e) => patch({ due: e.target.value })}
+          >
+            <option value="">Qualquer prazo</option>
+            <option value="overdue">Atrasados</option>
+            <option value="today">Vencem hoje</option>
+            <option value="scheduled">No prazo</option>
+            <option value="done">Concluídos</option>
+            <option value="none">Sem prazo</option>
+          </NativeSelect>
+        </div>
+      )}
+
+      {savedOpen && (
+        <div
+          id={savedPanelId}
+          className="space-y-3 rounded-xl border border-border bg-card p-3 shadow-2xs"
+        >
+          <p className="text-xs text-muted-foreground">
+            Salve a combinação de filtros atual para reaplicar com um clique. Fica neste navegador,
+            até 10 por quadro.
+          </p>
+          {active > 0 ? (
             <Form
               noValidate
               className="flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -243,8 +266,8 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
                 onChange={(e) => setName(e.target.value)}
                 maxLength={40}
                 required
-                placeholder="Salvar combinação atual como… (ex.: Minhas entregas)"
-                className="flex-1 text-xs placeholder:text-muted-foreground/75"
+                placeholder="Nome, ex.: Minhas entregas"
+                className="flex-1 text-xs"
               />
               <Button
                 variant="outline"
@@ -253,56 +276,54 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
                 className="shrink-0 px-3"
                 disabled={!name.trim() || views.length >= MAX_VIEWS}
               >
-                <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                <Save className="size-3.5" aria-hidden="true" />
                 Salvar filtro
               </Button>
             </Form>
+          ) : (
+            <p className="text-xs text-muted-foreground">Aplique um filtro para poder salvá-lo.</p>
+          )}
 
-            {views.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {views.map((view) => (
-                  <div
-                    key={view.id}
-                    className="inline-flex items-center overflow-hidden rounded-lg border border-border bg-muted/40"
+          {views.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {views.map((view) => (
+                <div
+                  key={view.id}
+                  className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...EMPTY, ...view.filters })}
+                    className="cursor-pointer px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...EMPTY, ...view.filters })}
-                      className="px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-                    >
-                      {view.nome}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Remover filtro ${view.nome}`}
-                      onClick={() => setRemovingView(view)}
-                      className="border-l border-border/70 px-1.5 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Você ainda não tem filtros salvos. Escolha uma combinação e dê um nome acima.
-              </p>
-            )}
+                    {view.nome}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remover filtro ${view.nome}`}
+                    onClick={() => setRemovingView(view)}
+                    className="cursor-pointer border-l border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
-            {error && (
-              <p role="alert" className="text-xs text-destructive">
-                {error}
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+          {error && (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
 
       <ModalPresence>
         {removingView && (
           <ConfirmationDialog
             title="Remover filtro salvo?"
-            description={`O filtro "${removingView.nome}" será removido deste navegador e precisará ser recriado caso queira usá-lo novamente.`}
+            description={`O filtro "${removingView.nome}" será removido deste navegador.`}
             confirmLabel="Remover filtro"
             pendingLabel="Removendo…"
             onConfirm={() => persist(views.filter((v) => v.id !== removingView.id))}
@@ -310,6 +331,6 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
           />
         )}
       </ModalPresence>
-    </Card>
+    </section>
   );
 }

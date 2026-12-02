@@ -22,7 +22,7 @@ import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '.
 import { MarcaAssistente } from '../marca-assistente';
 
 const CHIP_CLASS =
-  'border px-2 py-1 text-xs outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring/50';
+  'rounded-md border px-2.5 py-1 text-xs outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50';
 
 function Carregando() {
   return (
@@ -107,8 +107,11 @@ function Evento({ evento, nomePorId, onAbrirResposta }) {
   const itens = itensDoEvento(evento, nomePorId);
 
   return (
-    <li className="relative grid gap-1 pb-4 pl-4 last:pb-0">
-      <span aria-hidden="true" className="absolute top-1.5 -left-[3.5px] size-1.5 bg-foreground" />
+    <li className="relative grid gap-1 pb-5 pl-5 last:pb-0">
+      <span
+        aria-hidden="true"
+        className="absolute top-1.5 -left-[4.5px] size-2 rounded-full bg-primary/80 ring-2 ring-background"
+      />
       <p className="text-sm font-medium break-words">
         {comAutor && <MarcaAssistente autor={evento.autor} className="mr-1" />}
         {titulo}

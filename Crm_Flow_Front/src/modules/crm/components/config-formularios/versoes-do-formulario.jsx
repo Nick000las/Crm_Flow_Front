@@ -7,6 +7,7 @@ import { Eye } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
+import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { formatarInstante } from '../../lib/formatadores';
 import { PreviaVersaoDialog } from './previa-versao-dialog';
 
@@ -45,7 +46,7 @@ export function VersoesDoFormulario({ formulario, nomePorId }) {
                 </span>
                 {versao.publicadaPor && (
                   <span className="ml-3 text-xs text-muted-foreground">
-                    por {nomePorId.get(versao.publicadaPor) ?? 'Usuário removido'}
+                    por {nomePorId.get(versao.publicadaPor) ?? ROTULO_USUARIO_REMOVIDO}
                   </span>
                 )}
                 {versao.id === formulario.versaoAtual?.id && (

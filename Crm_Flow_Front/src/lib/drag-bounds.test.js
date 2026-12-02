@@ -47,4 +47,12 @@ test('autoscroll para quando a lista já está inteira visível, mas permite uma
   assert.equal(canScrollDragArea(outer, short), false);
   assert.equal(canScrollDragArea(outer, long), true);
   assert.equal(canScrollDragArea(outer, outer), true);
+
+  const wideOuter = { ...outer, scrollHeight: 400, scrollWidth: 600 };
+  const wideInner = {
+    getBoundingClientRect: () => ({ left: 110, top: 110, right: 560, bottom: 300 }),
+  };
+
+  assert.equal(canScrollDragArea(wideOuter, wideInner), true);
+  assert.equal(canScrollDragArea(wideOuter, wideInner, { axis: 'vertical' }), false);
 });

@@ -28,7 +28,7 @@ export function CardsBlocos({ cards, blocoAberto, onAbrirBloco }) {
             <button
               aria-pressed={aberto}
               className={cn(
-                'grid h-full w-full content-start gap-2 rounded-xl border bg-card p-4 text-left shadow-xs outline-none transition-colors duration-150',
+                'grid h-full w-full content-start gap-2 rounded-xl border bg-card p-4 text-left shadow-xs outline-none transition-colors duration-(--motion-duration-fast)',
                 'focus-visible:ring-2 focus-visible:ring-ring/50',
                 card.alerta ? 'border-warning/50' : 'border-border',
                 card.clicavel && 'cursor-pointer hover:border-primary/40 hover:bg-accent',
@@ -61,7 +61,7 @@ export function CardsBlocos({ cards, blocoAberto, onAbrirBloco }) {
                 </span>
               )}
               {card.ajuda && (
-                <span className="mt-auto pt-1 text-[11px] leading-snug text-muted-foreground/85">
+                <span className="mt-auto pt-1 text-2xs leading-snug text-muted-foreground/85">
                   {card.ajuda}
                 </span>
               )}

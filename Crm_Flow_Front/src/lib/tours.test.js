@@ -48,10 +48,14 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/crm/configuracoes').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/crm/configuracoes/campos').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/configuracoes').id, 'account-settings');
+    assert.equal(resolveTourForRoute('/atendimento').id, 'atendimento-canais');
+    assert.equal(resolveTourForRoute('/atendimento/canais').id, 'atendimento-canais');
+    assert.equal(resolveTourForRoute('/atendimento/uso-ia').id, 'atendimento-uso-ia');
     assert.equal(resolveTourForRoute('/admin').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants/t-42').id, 'admin-tenant-detail');
     assert.equal(resolveTourForRoute('/admin/armazenamento').id, 'admin-storage');
+    assert.equal(resolveTourForRoute('/admin/uso-ia').id, 'admin-ai-usage');
   });
 
   it('normaliza barras finais e aplica fallback seguro para rotas desconhecidas', () => {

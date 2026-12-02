@@ -48,7 +48,7 @@ function SeloSituacao({ situacao }) {
 
   return (
     <p className="flex items-center gap-2 text-sm">
-      <Badge className="border-destructive text-[11px] text-destructive" variant="outline">
+      <Badge className="border-destructive text-2xs text-destructive" variant="outline">
         {situacao}
       </Badge>
       <span className="text-muted-foreground">Situação cadastral na Receita</span>
@@ -83,7 +83,7 @@ function OutrosDados({ dados, comSugestoes, gestao }) {
     >
       {dados.length > 0 && (
         <>
-          <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
+          <p className="meta-label text-muted-foreground">
             {comSugestoes ? 'Outros dados da Receita' : 'Dados da Receita'}
           </p>
           <dl className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">

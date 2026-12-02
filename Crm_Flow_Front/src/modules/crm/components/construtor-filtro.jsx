@@ -1,7 +1,6 @@
 /**
- * @file Construtor de filtro em Popover. Edita um rascunho e só aplica no botão "Aplicar" —
- * cada aplicação é uma busca. Abrir de novo recomeça do filtro aplicado, descartando o que não
- * foi aplicado.
+ * @file Construtor de filtro em Popover. Edita um rascunho preservado ao fechar acidentalmente
+ * e só aplica no botão "Aplicar" (ou ao limpar tudo).
  */
 import { useState } from 'react';
 import { ListFilter, Plus } from 'lucide-react';
@@ -50,21 +49,34 @@ export function ConstrutorFiltro({
 }) {
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState(rascunhoVazio);
+  const [rascunhoPendente, setRascunhoPendente] = useState(false);
+  const [chaveDoFiltroBase, setChaveDoFiltroBase] = useState(() => JSON.stringify(filtro));
   const [erros, setErros] = useState({});
   const total = contarFiltros(filtro);
   const limiteAtingido = rascunho.linhas.length >= BUSCA_LEADS.MAX_FILTROS;
+  const chaveAtual = JSON.stringify(filtro);
 
   function handleOpenChange(proximo) {
     if (proximo) {
-      setRascunho(rascunhoDoFiltro(filtro, campos));
-      setErros({});
+      // Preserva o rascunho se o usuário fechou sem aplicar e o filtro aplicado não mudou fora daqui.
+      if (!rascunhoPendente || chaveAtual !== chaveDoFiltroBase) {
+        setRascunho(rascunhoDoFiltro(filtro, campos));
+        setChaveDoFiltroBase(chaveAtual);
+        setRascunhoPendente(false);
+        setErros({});
+      }
     }
 
     setAberto(proximo);
   }
 
+  function atualizarRascunho(transformar) {
+    setRascunho(transformar);
+    setRascunhoPendente(true);
+  }
+
   function alterarLinhas(transformar) {
-    setRascunho((atual) => ({ ...atual, linhas: transformar(atual.linhas) }));
+    atualizarRascunho((atual) => ({ ...atual, linhas: transformar(atual.linhas) }));
   }
 
   function aplicar(proximoRascunho) {
@@ -76,23 +88,57 @@ export function ConstrutorFiltro({
       return;
     }
 
+    setErros({});
+    setRascunhoPendente(false);
+    setChaveDoFiltroBase(JSON.stringify(resultado.filtro));
     onAplicar(resultado.filtro);
     setAberto(false);
   }
 
+  function limparTudo() {
+    const vazio = rascunhoVazio();
+
+    setRascunho(vazio);
+    aplicar(vazio);
+  }
+
+  function descartarRascunho() {
+    setRascunho(rascunhoDoFiltro(filtro, campos));
+    setChaveDoFiltroBase(chaveAtual);
+    setRascunhoPendente(false);
+    setErros({});
+  }
+
   return (
     <Popover onOpenChange={handleOpenChange} open={aberto}>
-      <PopoverTrigger className={cn(buttonVariants({ variant: 'outline' }), 'h-9 ')}>
+      <PopoverTrigger className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8')}>
         <ListFilter aria-hidden="true" />
         Filtros
         {total > 0 && <span className="text-xs tabular-nums">({total})</span>}
+        {rascunhoPendente && (
+          <>
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-warning"
+              title="Alterações não aplicadas"
+            />
+            <span className="sr-only">(há alterações não aplicadas)</span>
+          </>
+        )}
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
         className="w-[min(44rem,calc(100vw-2rem))] gap-3 p-3 ring-border"
       >
-        <PopoverTitle className="text-sm font-medium">Filtrar leads</PopoverTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <PopoverTitle className="text-sm font-medium">Filtrar leads</PopoverTitle>
+          {rascunhoPendente && (
+            <span className="text-xs text-muted-foreground" role="status">
+              Alterações não aplicadas
+            </span>
+          )}
+        </div>
 
         {rascunho.linhas.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum filtro por campo.</p>
@@ -139,18 +185,27 @@ export function ConstrutorFiltro({
           erros={erros}
           fixos={rascunho.fixos}
           onChange={(chave, valor) =>
-            setRascunho((atual) => ({ ...atual, fixos: { ...atual.fixos, [chave]: valor } }))
+            atualizarRascunho((atual) => ({ ...atual, fixos: { ...atual.fixos, [chave]: valor } }))
           }
           usuarios={usuarios}
         />
 
-        <footer className="flex justify-end gap-2 border-t border-border pt-3">
-          <Button onClick={() => setRascunho(rascunhoVazio())} type="button" variant="ghost">
-            Limpar tudo
-          </Button>
-          <Button onClick={() => aplicar(rascunho)} type="button">
-            Aplicar
-          </Button>
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div>
+            {rascunhoPendente && (
+              <Button onClick={descartarRascunho} size="sm" type="button" variant="ghost">
+                Descartar alterações
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button onClick={limparTudo} type="button" variant="ghost">
+              Limpar tudo
+            </Button>
+            <Button onClick={() => aplicar(rascunho)} type="button">
+              Aplicar
+            </Button>
+          </div>
         </footer>
       </PopoverContent>
     </Popover>

@@ -11,13 +11,14 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError, toApiError } from '@/services/api';
 
-import { PAPEIS_GESTAO } from '../../constants';
+import { PAPEIS_GESTAO, ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import {
   useFormulariosDisponiveis,
   useLinksDaPessoa,
@@ -33,7 +34,7 @@ import {
   STATUS_LINK,
 } from '../../lib/links-formulario';
 import { precisaRevisar, rotuloDeQuemPreencheu } from '../../lib/respostas-formulario';
-import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
+import { ROTAS_CRM } from '../../rotas';
 import { ControleTravado } from '../controle-travado';
 import { SelectSimples } from '../select-simples';
 import { TodosOsAlertas } from './alertas-da-pessoa';
@@ -62,7 +63,10 @@ function ErroDoLink({ error }) {
 
   if (toApiError(error).status === STATUS_NAO_ENCONTRADO) {
     return (
-      <p className="border border-destructive/30 px-3 py-2 text-sm text-destructive" role="alert">
+      <p
+        className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        role="alert"
+      >
         {MENSAGEM_INDISPONIVEL}
       </p>
     );
@@ -98,6 +102,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
   const [escolhido, setEscolhido] = useState('');
   const [obtido, setObtido] = useState(null);
   const [aRevogar, setARevogar] = useState(null);
+  const [avisoCopiado, setAvisoCopiado] = useState('');
 
   const erro = disponiveisQuery.error ?? linksQuery.error;
 
@@ -123,23 +128,57 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
     ? escolhido
     : (disponiveis[0]?.id ?? '');
 
-  function pedirLink(id, nome) {
-    setObtido(null);
-    obter.mutate(id, { onSuccess: (resposta) => setObtido({ ...resposta, formulario: nome }) });
+  function pedirLink(id, nome, { copiarDireto = false } = {}) {
+    setAvisoCopiado('');
+
+    if (!copiarDireto) {
+      setObtido(null);
+    }
+
+    obter.mutate(id, {
+      onSuccess: async (resposta) => {
+        setObtido({ ...resposta, formulario: nome });
+
+        if (resposta?.url && navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(resposta.url);
+
+            setAvisoCopiado(
+              copiarDireto
+                ? `Link de "${nome}" copiado para a área de transferência.`
+                : `Link gerado e copiado para a área de transferência.`,
+            );
+          } catch {
+            // Navegador bloqueou clipboard; o card EnvioDoLink segue disponível com botão Copiar.
+          }
+        }
+      },
+    });
   }
 
   return (
     <div className="grid gap-5">
+      <StatusToast message={avisoCopiado} onDismiss={() => setAvisoCopiado('')} />
       <section aria-labelledby="formularios-enviar-titulo" className="grid gap-2">
-        <h3 className="text-sm font-semibold" id="formularios-enviar-titulo">
-          Enviar um formulário
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold" id="formularios-enviar-titulo">
+            Enviar um formulário
+          </h3>
+          {gestao && disponiveis.length > 0 && (
+            <Link
+              className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              to={ROTAS_CRM.FORMULARIOS}
+            >
+              Gerenciar formulários
+            </Link>
+          )}
+        </div>
         {disponiveis.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Nenhum formulário ativo e publicado.{' '}
             {gestao && (
-              <Link className="underline underline-offset-4" to={caminhoDaSecao('formularios')}>
-                Montar em Configurações › Formulários
+              <Link className="underline underline-offset-4" to={ROTAS_CRM.FORMULARIOS}>
+                Montar em Formulários
               </Link>
             )}
           </p>
@@ -170,7 +209,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
                 loadingText="Gerando…"
               >
                 <Link2 aria-hidden="true" />
-                {'Gerar link'}
+                {'Gerar e copiar link'}
               </Button>
             </ControleTravado>
           </div>
@@ -198,11 +237,11 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
             <p className="text-sm text-muted-foreground">Nenhuma resposta ainda.</p>
           )
         ) : (
-          <ul className="grid border border-border">
+          <ul className="grid divide-y divide-border/60 overflow-hidden rounded-xl border border-border/80 bg-surface/40">
             {respostas.map((resposta) => (
-              <li className="border-b border-border last:border-b-0" key={resposta.id}>
+              <li key={resposta.id}>
                 <button
-                  className="grid w-full gap-1 px-3 py-2 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="grid w-full gap-1 px-3.5 py-2.5 text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
                   onClick={() => onAbrirResposta(resposta.id)}
                   type="button"
                 >
@@ -214,7 +253,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
                       </span>
                     </span>
                     {precisaRevisar(resposta) && (
-                      <span className="border border-foreground px-1.5 text-[11px] uppercase">
+                      <span className="rounded-md border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-3xs font-semibold tracking-wide text-warning uppercase">
                         Revisar
                       </span>
                     )}
@@ -244,18 +283,15 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
             title="Nenhum link ainda"
           />
         ) : (
-          <ul className="grid border border-border">
+          <ul className="grid divide-y divide-border/60 overflow-hidden rounded-xl border border-border/80 bg-surface/40">
             {links.map((link) => {
               const { rotulo, acao } = estadoDoLink(link);
               const criadoPor = link.criadoPor
-                ? (nomePorId.get(link.criadoPor) ?? 'Usuário removido')
+                ? (nomePorId.get(link.criadoPor) ?? ROTULO_USUARIO_REMOVIDO)
                 : null;
 
               return (
-                <li
-                  className="grid gap-2 border-b border-border px-3 py-2 text-sm last:border-b-0"
-                  key={link.id}
-                >
+                <li className="grid gap-2 px-3.5 py-3 text-sm" key={link.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span>
                       <span className="font-medium">{link.formulario.nome}</span>
@@ -298,7 +334,11 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
                     <div className="flex flex-wrap gap-2">
                       <Button
                         disabled={obter.isPending}
-                        onClick={() => pedirLink(link.formulario.id, link.formulario.nome)}
+                        onClick={() =>
+                          pedirLink(link.formulario.id, link.formulario.nome, {
+                            copiarDireto: acao === 'copiar',
+                          })
+                        }
                         size="sm"
                         type="button"
                         variant="outline"
@@ -308,7 +348,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
                         ) : (
                           <RotateCcw aria-hidden="true" />
                         )}
-                        {acao === 'copiar' ? 'Copiar de novo' : 'Gerar novo'}
+                        {acao === 'copiar' ? 'Copiar link' : 'Gerar novo'}
                         <span className="sr-only"> — {link.formulario.nome}</span>
                       </Button>
                       {acao === 'copiar' && (

@@ -36,8 +36,13 @@ Use esta skill ao trabalhar em `src/modules/kanban/`. Combine com
 - **Permissões de leitura/escrita:** participantes são `editor` ou `leitor`. Use `board.canEdit`
   para modo somente leitura mantendo o editor consultável; leitores não recebem controles de escrita
   nem lote.
-- **Filtros (`BoardFilters`):** busca, atalhos e até 10 filtros pessoais salvos por usuário/quadro
-  no navegador (sem tokens). Trocar filtros não remonta o editor e bloqueia arraste enquanto ativo.
+- **Filtros (`BoardFilters`):** barra de uma linha com busca, atalhos em chips (`aria-pressed`) e
+  "Mais filtros" (selects de prioridade/responsável/prazo, recolhidos; abrem sozinhos quando há um
+  filtro que os atalhos não mostram). Até 10 filtros salvos por usuário/quadro no navegador (sem
+  tokens). Trocar filtros não remonta o editor.
+- **Card (`KanbanCard`):** clicar em qualquer ponto abre o editor; o rodapé mostra prazo, checklist,
+  comentários (só quando há) e o avatar do responsável. Mover, atribuir, priorizar, reordenar,
+  concluir prazo e arquivar ficam no menu "⋯" do card.
 - **Limite WIP:** exibe contagem e aviso visual, sem bloquear movimentação de cards.
 - **Arraste nativo limitado:** usa `useBoundedNativeDrag`, indicador antes/depois do card ou fim da
   coluna, restauração otimista em erro e controles de movimento por teclado.

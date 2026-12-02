@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Bookmark, Save, Trash2 } from 'lucide-react';
 
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,9 +15,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -43,16 +40,20 @@ export function ViewsMenu({ visaoAtual, onAplicar }) {
   const { data: views = [], isPending, error } = useViews();
   const [salvando, setSalvando] = useState(false);
   const [viewAExcluir, setViewAExcluir] = useState(null);
-  const doUsuario = views.filter((view) => !view.sistema);
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger className={cn(buttonVariants({ variant: 'outline' }), 'h-9 ')}>
+        <DropdownMenuTrigger
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'xs' }),
+            'gap-1.5 text-muted-foreground hover:text-foreground',
+          )}
+        >
           <Bookmark aria-hidden="true" />
           Visões
         </DropdownMenuTrigger>
-        <DropdownMenuContent className={MENU_CLASS}>
+        <DropdownMenuContent align="end" className={MENU_CLASS}>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Visões salvas</DropdownMenuLabel>
             {isPending && <DropdownMenuItem disabled>Carregando…</DropdownMenuItem>}
@@ -61,14 +62,32 @@ export function ViewsMenu({ visaoAtual, onAplicar }) {
               <DropdownMenuItem disabled>Nenhuma visão salva</DropdownMenuItem>
             )}
             {views.map((view) => (
-              <DropdownMenuItem key={view.id} onClick={() => onAplicar(view.filtros)}>
-                {view.nome}
-                {view.sistema && (
-                  <span className="ml-auto text-[10px] tracking-wide text-muted-foreground uppercase">
-                    <span className="sr-only">, visão do </span>sistema
-                  </span>
+              <div className="flex items-center gap-1" key={view.id}>
+                <DropdownMenuItem
+                  className="min-w-0 flex-1"
+                  onClick={() => onAplicar(view.filtros)}
+                >
+                  <span className="truncate">{view.nome}</span>
+                  {view.sistema && (
+                    <span className="ml-auto text-3xs tracking-wide text-muted-foreground uppercase">
+                      <span className="sr-only">, visão do </span>sistema
+                    </span>
+                  )}
+                </DropdownMenuItem>
+                {!view.sistema && (
+                  <Button
+                    aria-label={`Excluir visão ${view.nome}`}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                    onClick={() => setViewAExcluir(view)}
+                    size="icon-xs"
+                    title="Excluir visão"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  </Button>
                 )}
-              </DropdownMenuItem>
+              </div>
             ))}
           </DropdownMenuGroup>
 
@@ -78,26 +97,6 @@ export function ViewsMenu({ visaoAtual, onAplicar }) {
             <Save aria-hidden="true" />
             Salvar visão atual…
           </DropdownMenuItem>
-
-          {doUsuario.length > 0 && (
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Trash2 aria-hidden="true" />
-                Excluir visão
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className={MENU_CLASS}>
-                {doUsuario.map((view) => (
-                  <DropdownMenuItem
-                    key={view.id}
-                    onClick={() => setViewAExcluir(view)}
-                    variant="destructive"
-                  >
-                    {view.nome}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

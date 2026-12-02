@@ -1,7 +1,7 @@
 /**
  * @file Filtros que não acharam nada (diferente de `vazio`, que é o tenant sem vendas).
  */
-import { BLOCOS_FORECAST } from '../constants.js';
+import { BLOCOS_FORECAST, ROTULO_SEM_RESPONSAVEL } from '../constants.js';
 import {
   AJUDA_BLOCO,
   rotuloCurtoDoMes,
@@ -182,7 +182,7 @@ export function cardsDosBlocos(blocos, veValor) {
  * @property {boolean} numerica
  */
 
-export const COLUNAS_FORECAST = Object.freeze([
+const COLUNAS_FORECAST = Object.freeze([
   { id: 'pessoa', rotulo: 'Pessoa', chave: null, numerica: false },
   { id: 'status', rotulo: 'Status', chave: 'statusLabel', numerica: false },
   { id: 'valor', rotulo: 'Valor', chave: 'valor', numerica: true },
@@ -252,7 +252,7 @@ export function celulaDaLista(item, coluna, nomePorId) {
       const respId = item.responsavelId;
 
       if (respId === null || respId === undefined) {
-        return 'Sem responsável';
+        return ROTULO_SEM_RESPONSAVEL;
       }
 
       return nomePorId.get(respId) ?? String(respId).slice(0, 8);

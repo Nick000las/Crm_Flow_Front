@@ -7,7 +7,7 @@ import { useId } from 'react';
 import { FieldError } from '@/components/field-error';
 import { Input } from '@/components/ui/input';
 
-const ROTULO = 'text-[11px] uppercase tracking-wide text-muted-foreground';
+const ROTULO = 'meta-label text-muted-foreground';
 
 function Campo({ rotulo, erro, children, id }) {
   return (

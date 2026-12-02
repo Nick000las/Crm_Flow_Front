@@ -26,7 +26,7 @@ templates canônicos em `examples/`.
    - Adicione a rota em `src/routes/(app)/app.routes.jsx` (ou `(admin)/admin.routes.jsx`), usando
      `RequireRole` quando restrita a gestão.
    - Registre a página em `src/lib/modules-registry.js` (com `roles`, `feature` e `ativoEm` se
-     houver subrotas) — nunca hardcode links no Rail/Sidebar.
+     houver subrotas) — nunca hardcode links na `AppSidebar`.
    - Consulte [navigation-and-access.md](../../patterns/navigation-and-access.md) e
      [api-contracts.md](../../references/api-contracts.md).
 3. **Estruturar a tela com componentes compartilhados**

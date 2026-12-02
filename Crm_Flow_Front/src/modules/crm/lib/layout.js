@@ -54,16 +54,18 @@ import { rotuloOpcao } from './opcoes.js';
 /** O que o editor está editando: o padrão da empresa ou o layout próprio. */
 export const MODO = Object.freeze({ PADRAO: 'padrao', MEU: 'meu' });
 
-export const PARTES_LAYOUT = Object.freeze([
+const PARTES_LAYOUT = Object.freeze([
   'identificador',
   'subtitulo',
   'destaques',
   'secoes',
   'colunas',
 ]);
+
 export const SEM_NOME = 'Lead sem nome';
 
-const SEPARADOR_SUBTITULO = ' · ';
+export const SEPARADOR_SUBTITULO = ' · ';
+
 const REF_CRIADO_EM = 'lead.criadoEm';
 
 /** Referência fixa → coluna que a tabela já conhece. */
@@ -148,7 +150,7 @@ export function textoDoValor(item, valor, nomePorId) {
 }
 
 /** @param {import('../types.js').Lead} lead @param {ItemLayout} item */
-export function valorDoItem(lead, item) {
+function valorDoItem(lead, item) {
   return lerValorDoCampo(lead, /** @type {any} */ (item));
 }
 

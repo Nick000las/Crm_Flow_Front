@@ -65,7 +65,9 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children }) {
       }}
       collisionDetection={closestCenter}
       modifiers={[limitarLista]}
-      autoScroll={{ canScroll: (element) => canScrollDragArea(element, boundary.current) }}
+      autoScroll={{
+        canScroll: (element) => canScrollDragArea(element, boundary.current, { axis: 'vertical' }),
+      }}
       onDragStart={({ active }) => {
         boundary.current = active.data.current?.dragBoundary?.();
       }}

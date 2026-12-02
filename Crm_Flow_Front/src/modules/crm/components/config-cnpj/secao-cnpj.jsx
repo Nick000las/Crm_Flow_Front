@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
-import { Button } from '@/components/ui/button';
+import { StatusToast } from '@/components/status-toast';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -16,16 +16,18 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { getFieldError, isAccessError } from '@/services/api';
 
-import { PAPEIS_GESTAO } from '../../constants';
+import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useConfigCnpj, useSalvarConfigCnpj } from '../../hooks/use-cnpj';
 import { useCamposConfigurados } from '../../hooks/use-configuracoes-campos';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { camposCompativeis, configMudou, configParaEnvio, valoresDaConfig } from '../../lib/cnpj';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
 
 const PREFIXO_ERRO = 'mapeamento.';
 
 const OPCOES_MODO = Object.freeze([
-  { valor: 'manual', rotulo: 'Lupa no formulário' },
+  { valor: 'manual', rotulo: 'Consulta manual (botão buscar no CNPJ)' },
   { valor: 'automatico', rotulo: 'Automático ao salvar' },
 ]);
 
@@ -55,6 +57,9 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
   const [valores, setValores] = useState(() => valoresDaConfig(config));
   const salvar = useSalvarConfigCnpj();
   const mudou = configMudou(valores, config);
+
+  useRegistrarRascunhoConfig(mudou);
+
   // Sem ser gestão, tudo fica travado (o PUT daria 403).
   const ocupado = salvar.isPending || !podeEditar;
   // Erro de destino vai para a linha do dado; o resto, para o alerta.
@@ -170,28 +175,15 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
       )}
 
       {podeEditar && (
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button
-            aria-busy={salvar.isPending}
-            disabled={!mudou || ocupado}
-            type="submit"
-            loading={salvar.isPending}
-            loadingText="Salvando…"
-          >
-            {'Salvar'}
-          </Button>
-          <Button
-            disabled={!mudou || ocupado}
-            onClick={() => {
-              setValores(valoresDaConfig(config));
-              salvar.reset();
-            }}
-            type="button"
-            variant="outline"
-          >
-            Descartar
-          </Button>
-        </div>
+        <BarraSalvarConfig
+          desabilitado={ocupado}
+          mudou={mudou}
+          onDescartar={() => {
+            setValores(valoresDaConfig(config));
+            salvar.reset();
+          }}
+          salvando={salvar.isPending}
+        />
       )}
     </Form>
   );
@@ -227,22 +219,12 @@ export function SecaoCnpj() {
   return (
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>
-          Com o CNPJ do lead, o CRM busca razão social, endereço e outros dados públicos na Receita
-          e preenche os campos escolhidos abaixo.
-        </p>
-        {!config.configurado && <p>A empresa ainda usa a configuração padrão.</p>}
-        {!podeEditar && <p>Só DONO e MASTER alteram o enriquecimento.</p>}
+        <p>Preenche dados públicos da Receita a partir do CNPJ do lead.</p>
+        {!config.configurado && <p>Usando configuração padrão.</p>}
+        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
-      <p
-        className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
       <FormCnpj
         campos={camposQuery.data}

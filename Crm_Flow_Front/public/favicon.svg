@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#e47720" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7C8.5 7 8.5 12.5 14 12.5H21M16.5 8.5L21 12.5L16.5 16.5"/><path d="M3 16.5H9.5C13 16.5 14 19.5 17.5 19.5" opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #101c31; }
+    .frame { stroke: none; }
+    .dot { fill: #2058f8; }
+    @media (prefers-color-scheme: dark) {
+      .frame { stroke: #ffffff; stroke-width: 4; }
+      .dot { fill: #0fb8a5; }
+    }
+  </style>
+  <rect class="bg frame" x="4" y="4" width="56" height="56" rx="16" />
+  <rect x="14" y="15" width="9.5" height="34" rx="4.75" fill="#ffffff" />
+  <rect x="27.25" y="23" width="9.5" height="26" rx="4.75" fill="#ffffff" />
+  <rect x="40.5" y="30" width="9.5" height="19" rx="4.75" fill="#ffffff" />
+  <circle class="dot" cx="45.25" cy="20.25" r="5" />
+</svg>

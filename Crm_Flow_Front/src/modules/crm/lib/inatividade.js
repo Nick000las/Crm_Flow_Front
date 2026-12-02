@@ -254,6 +254,26 @@ export function staleDaysParaEnvio(texto, salvo) {
 }
 
 /**
+ * POST de status **aberto** de pipeline com os dias (B3, opcional): vazio não
+ * manda nada; fora de 1–365 é erro de UX. Só com `crm.inatividade` e categoria
+ * `aberto` (sem a flag, `staleDays` dá 403; em status fechado, 400) — quem
+ * chama decide.
+ *
+ * @param {Record<string, unknown>} corpo
+ * @param {string} texto
+ * @returns {{ corpo: Record<string, unknown> } | { erro: string }}
+ */
+export function comStaleDaysDaCriacao(corpo, texto) {
+  const resultado = staleDaysParaEnvio(texto ?? '', null);
+
+  if (resultado && 'erro' in resultado) {
+    return { erro: resultado.erro };
+  }
+
+  return { corpo: resultado?.valor ? { ...corpo, staleDays: resultado.valor } : corpo };
+}
+
+/**
  * PUT do status de pipeline que fecha a categoria (aberto → ganho/perdido):
  * vai junto `staleDays: null`, porque status fechado não esfria (com número,
  * o back dá 400). Só com `crm.inatividade`: sem ela, `staleDays` no corpo,

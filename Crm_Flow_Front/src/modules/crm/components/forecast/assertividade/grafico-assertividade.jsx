@@ -218,6 +218,7 @@ export function GraficoAssertividade({ pontos, mesAberto, onAbrirMes }) {
       <div aria-label={resumo} className="h-80 w-full" role="img">
         <ResponsiveContainer height="100%" width="100%">
           <ComposedChart
+            accessibilityLayer={false}
             barCategoryGap="22%"
             barGap={2}
             data={dados}
@@ -292,10 +293,10 @@ export function GraficoAssertividade({ pontos, mesAberto, onAbrirMes }) {
 
           return (
             <button
-              aria-label={`${ponto.rotuloLongo}: ${resumoDoMes}`}
+              aria-label={`${ponto.rotulo}, ${ponto.rotuloLongo}: ${resumoDoMes}`}
               aria-pressed={aberto}
               className={cn(
-                'flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs font-medium tabular-nums outline-none transition-colors duration-150',
+                'flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs font-medium tabular-nums outline-none transition-colors duration-(--motion-duration-fast)',
                 'focus-visible:ring-2 focus-visible:ring-ring/50',
                 aberto
                   ? 'border-primary bg-primary/10 text-primary'

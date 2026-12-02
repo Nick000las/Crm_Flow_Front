@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
  * O resto fica no cinza da interface.
  */
 const TOM_POR_CATEGORIA = Object.freeze({
-  ganho: 'text-emerald-700 dark:text-emerald-400',
+  ganho: 'text-success',
   perdido: 'text-destructive',
 });
 
@@ -32,7 +32,7 @@ export function OpcaoBadge({ opcao, className }) {
   return (
     <Badge
       className={cn(
-        'gap-1.5 border-border px-1.5 text-[11px] font-normal',
+        'gap-1.5 border-border px-1.5 text-2xs font-normal',
         tom ?? 'text-foreground',
         className,
       )}
@@ -51,7 +51,7 @@ export function OpcaoBadge({ opcao, className }) {
       )}
       {opcao.label}
       {!opcao.ativo && (
-        <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
+        <span className="text-3xs tracking-wide text-muted-foreground uppercase">
           <span className="sr-only">, opção </span>inativa
         </span>
       )}

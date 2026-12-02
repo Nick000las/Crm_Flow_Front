@@ -25,6 +25,11 @@ let SelectContent;
 let SelectItem;
 let Textarea;
 let Alert;
+let Sheet;
+let SheetContent;
+let Tabs;
+let TabsList;
+let TabsTrigger;
 const originalGlobals = new Map();
 
 before(async () => {
@@ -107,6 +112,8 @@ before(async () => {
   ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem } = await load('ui/select'));
   ({ Textarea } = await load('ui/textarea'));
   ({ Alert } = await load('ui/alert'));
+  ({ Sheet, SheetContent } = await load('ui/sheet'));
+  ({ Tabs, TabsList, TabsTrigger } = await load('ui/tabs'));
 });
 
 async function render(element) {
@@ -478,4 +485,50 @@ test('Alert anuncia erros e preserva ações de recuperação', async () => {
 
   await act(async () => container.querySelector('button').click());
   assert.equal(retries, 1);
+});
+
+test('SheetContent aplica size e permite sobrescrever largura via className sem conflito de especificidade', async () => {
+  await render(h(Sheet, { open: true }, h(SheetContent, { size: 'xl' }, 'Conteúdo amplo')));
+
+  await act(async () => {
+    await new Promise((resolve) => dom.window.requestAnimationFrame(resolve));
+  });
+
+  const xlPopup = document.body.querySelector('[data-slot="sheet-content"]');
+
+  assert.equal(xlPopup.className.includes('lg:max-w-2xl'), true);
+  assert.equal(xlPopup.className.includes('data-[side=right]:sm:max-w-sm'), false);
+
+  await render(
+    h(Sheet, { open: true }, h(SheetContent, { className: 'sm:max-w-lg' }, 'Conteúdo customizado')),
+  );
+
+  await act(async () => {
+    await new Promise((resolve) => dom.window.requestAnimationFrame(resolve));
+  });
+
+  const customPopup = document.body.querySelector('[data-slot="sheet-content"]');
+
+  assert.equal(customPopup.className.includes('sm:max-w-lg'), true);
+  assert.equal(customPopup.className.includes('sm:max-w-md'), false);
+});
+
+test('TabsList variant="line" usa justify-start para não cortar abas em rolagem horizontal', async () => {
+  await render(
+    h(
+      Tabs,
+      { defaultValue: 'dados' },
+      h(
+        TabsList,
+        { variant: 'line' },
+        h(TabsTrigger, { value: 'dados' }, 'Dados'),
+        h(TabsTrigger, { value: 'historico' }, 'Histórico'),
+      ),
+    ),
+  );
+
+  const list = container.querySelector('[data-slot="tabs-list"]');
+
+  assert.equal(list.className.includes('justify-start'), true);
+  assert.equal(list.className.includes('justify-center'), false);
 });

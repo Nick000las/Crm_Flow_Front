@@ -2,8 +2,25 @@
  * @file Uma oportunidade. Toda chave comercial é opcional: campo oculto para o papel não vem.
  * Sem um handler (arquivada, lead anonimizado, sem permissão), o botão dele some.
  */
-import { Archive, ArchiveRestore, ArrowRightLeft, Pencil, Trash2 } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowRightLeft,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+
+import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { formatarData, formatarMoeda } from '../../lib/formatadores';
 import { humanizar, rotuloOpcao } from '../../lib/opcoes';
 import { campoDoMotivo } from '../../lib/oportunidades';
@@ -45,6 +62,7 @@ export function ItemOportunidade({
   pipelines,
   campos,
   nomePorId,
+  destacada = false,
   onEditar,
   onMudarStatus,
   onArquivar,
@@ -71,14 +89,29 @@ export function ItemOportunidade({
     ? rotuloOpcao(oportunidade.motivoPerda, campoDoMotivo(campos) ?? undefined)
     : null;
   const responsavel = oportunidade.responsavelId
-    ? (nomePorId.get(oportunidade.responsavelId) ?? 'Usuário removido')
+    ? (nomePorId.get(oportunidade.responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
     : null;
 
+  const temMenuSecundario = Boolean(onArquivar || onDesarquivar || onExcluir);
+
   return (
-    <li className="grid gap-2 border-b border-border py-3 last:border-b-0">
-      <div className="flex items-start justify-between gap-2">
-        <div className="grid min-w-0 gap-1">
-          <p className="text-sm font-medium break-words">{titulo}</p>
+    <li
+      id={`oportunidade-item-${oportunidade.id}`}
+      className={cn(
+        'grid gap-2.5 rounded-xl border border-border/80 bg-surface/40 p-3.5 transition-colors hover:border-border-strong',
+        destacada && 'border-primary/45 bg-primary/5',
+      )}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="text-sm font-medium break-words">{titulo}</p>
+            {destacada && (
+              <span className="inline-flex items-center rounded-md border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-3xs font-semibold text-primary">
+                Card aberto
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {status && <OpcaoBadge opcao={status} />}
             {oportunidade.titulo && (
@@ -89,31 +122,49 @@ export function ItemOportunidade({
             )}
           </div>
         </div>
-        <div className="flex shrink-0">
+        <div className="flex shrink-0 items-center gap-1">
           {onMudarStatus && (
-            <BotaoIcone
-              icone={ArrowRightLeft}
+            <Button
+              aria-label={`Mudar status de ${titulo}`}
               onClick={onMudarStatus}
-              rotulo={`Mudar status de ${titulo}`}
-            />
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              <ArrowRightLeft className="size-3.5" aria-hidden="true" />
+              Mudar status
+            </Button>
           )}
           {onEditar && <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${titulo}`} />}
-          {onArquivar && (
-            <BotaoIcone icone={Archive} onClick={onArquivar} rotulo={`Arquivar ${titulo}`} />
-          )}
-          {onDesarquivar && (
-            <BotaoIcone
-              icone={ArchiveRestore}
-              onClick={onDesarquivar}
-              rotulo={`Desarquivar ${titulo}`}
-            />
-          )}
-          {onExcluir && (
-            <BotaoIcone
-              icone={Trash2}
-              onClick={onExcluir}
-              rotulo={`Mover ${titulo} para a lixeira`}
-            />
+          {temMenuSecundario && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={`Mais ações de ${titulo}`}
+                className={buttonVariants({ variant: 'ghost', size: 'icon-xs' })}
+              >
+                <MoreHorizontal className="size-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44 ring-border">
+                {onArquivar && (
+                  <DropdownMenuItem onClick={onArquivar}>
+                    <Archive aria-hidden="true" />
+                    Arquivar
+                  </DropdownMenuItem>
+                )}
+                {onDesarquivar && (
+                  <DropdownMenuItem onClick={onDesarquivar}>
+                    <ArchiveRestore aria-hidden="true" />
+                    Desarquivar
+                  </DropdownMenuItem>
+                )}
+                {onExcluir && (
+                  <DropdownMenuItem onClick={onExcluir} variant="destructive">
+                    <Trash2 aria-hidden="true" />
+                    Mover para a lixeira
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>

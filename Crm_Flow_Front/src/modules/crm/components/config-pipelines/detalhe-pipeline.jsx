@@ -6,10 +6,12 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 
 import {
+  ERRO_SALVAR_ORDEM,
   ROTULOS_CATEGORIA,
   ROTULOS_TIPO_PIPELINE,
   TIPOS_LISTA,
@@ -28,7 +30,7 @@ import { AutomacaoForm } from './automacao-form';
 import { ExcluirPipelineDialog } from './excluir-pipeline-dialog';
 import { PipelineDialog } from './pipeline-dialog';
 
-const TITULO_CLASS = 'text-[11px] tracking-wide text-muted-foreground uppercase';
+const TITULO_CLASS = 'meta-label text-muted-foreground';
 
 const contagem = (total) =>
   total === 1 ? '1 oportunidade' : `${total.toLocaleString('pt-BR')} oportunidades`;
@@ -221,14 +223,17 @@ function StatusEditaveis({ pipeline, onAviso }) {
       <ApiErrorAlert
         error={reordenar.error}
         id={`pipeline-${pipeline.id}-ordem-erro`}
-        title="Não foi possível salvar a ordem. A lista voltou ao que era."
+        title={ERRO_SALVAR_ORDEM}
       />
 
       <TabelaOpcoes
         acaoVazio={botaoNovo}
         onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
         onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-        onReordenar={(ids) => reordenar.mutate(ids)}
+        onReordenar={(ids) =>
+          reordenar.mutate(ids, { onSuccess: () => onAviso('Ordem dos status salva.') })
+        }
+        onSalvo={onAviso}
         opcoes={pipeline.status}
         ordemOcupada={reordenar.isPending}
         pipelineId={pipeline.id}
@@ -277,7 +282,7 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
     <div className="grid gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-0.5">
-          <h3 className="text-sm font-medium">{pipeline.nome}</h3>
+          <h3 className="text-sm font-semibold">{pipeline.nome}</h3>
           <p className="text-sm text-muted-foreground">
             {ROTULOS_TIPO_PIPELINE[pipeline.tipo]}
             {pipeline.padrao && ' · Padrão'}
@@ -293,7 +298,10 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
       </header>
 
       <section className="grid gap-3">
-        <h4 className={TITULO_CLASS}>Status</h4>
+        <div className="flex flex-wrap items-center gap-2">
+          <h4 className={TITULO_CLASS}>Status</h4>
+          {podeEditar && <Badge variant="secondary">Salva na hora</Badge>}
+        </div>
         {podeEditar ? (
           <StatusEditaveis onAviso={onAviso} pipeline={pipeline} />
         ) : (

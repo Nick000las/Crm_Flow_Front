@@ -79,7 +79,7 @@ const objetoSimples = (valor) =>
  * Vazio para fins de obrigatoriedade: ausente, `null`, texto vazio, lista
  * vazia ou objeto (endereço, período) sem nenhuma parte preenchida.
  */
-export function valorAusente(valor) {
+function valorAusente(valor) {
   if (valor === undefined || valor === null || valor === '') {
     return true;
   }
@@ -130,7 +130,7 @@ function comparavel(tipo, valor) {
  * @param {unknown} valorRegra
  * @param {unknown} valorLead
  */
-export function avaliarCondicao(tipo, operador, valorRegra, valorLead) {
+function avaliarCondicao(tipo, operador, valorRegra, valorLead) {
   const ausente = valorAusente(valorLead);
 
   if (operador === OPERADOR.VAZIO) {
@@ -192,7 +192,7 @@ export function avaliarCondicao(tipo, operador, valorRegra, valorLead) {
 }
 
 /** @param {Record<string, any>} lead formato da API @param {CampoDaRegra} campo */
-export function valorDoCampo(lead, campo) {
+function valorDoCampo(lead, campo) {
   return campo.camada === CAMADA.CAMADA_3 ? lead.customFields?.[campo.chave] : lead[campo.chave];
 }
 

@@ -4,6 +4,8 @@
 import { useId, useState } from 'react';
 import { ListChecks } from 'lucide-react';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { SectionIntro } from '@/components/section-intro';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,7 +22,8 @@ const ACTION_HELP = {
   atribuir:
     'Define o responsável dos cards marcados. Escolha “Sem responsável” para retirar a atribuição.',
   etiquetar: 'Adiciona a mesma etiqueta aos cards marcados, mantendo as demais etiquetas.',
-  arquivar: 'Retira os cards marcados do quadro. Você pode recuperá-los pela opção “Arquivados”.',
+  arquivar:
+    'Retira os cards marcados do quadro. Você pode recuperá-los em Mais › Cards arquivados.',
 };
 
 export function BulkCardActions({
@@ -34,23 +37,44 @@ export function BulkCardActions({
   onApply,
 }) {
   const [action, setAction] = useState('mover');
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
   const panelId = useId();
   const actionHelpId = useId();
+
+  if (!enabled) {
+    return (
+      <div data-tour="kanban-board-bulk" className="flex items-center justify-end">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          aria-expanded={false}
+          aria-controls={panelId}
+          onClick={onToggle}
+          className="h-8 gap-1.5 text-xs"
+        >
+          <ListChecks className="size-3.5" aria-hidden="true" />
+          Selecionar vários cards
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <Card
       as="section"
       layout="plain"
       data-tour="kanban-board-bulk"
-      className="grid gap-3 p-3"
+      className="grid gap-3 border-primary/30 bg-primary/[0.03] p-3"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <SectionIntro
-          className="flex-1"
+          className="min-w-0 flex-1 [&_p]:hidden sm:[&_p]:block"
           title="Ações em vários cards"
           description="Selecione tarefas para mover de etapa, trocar o responsável, adicionar etiquetas ou arquivar de uma vez."
           icon={ListChecks}
@@ -66,6 +90,7 @@ export function BulkCardActions({
             aria-expanded={enabled}
             aria-controls={panelId}
             onClick={onToggle}
+            className="h-9 sm:h-8"
           >
             {enabled ? 'Encerrar seleção' : 'Selecionar cards'}
           </Button>
@@ -99,6 +124,12 @@ export function BulkCardActions({
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
+
+                if (action === 'arquivar') {
+                  setConfirmArchive(true);
+
+                  return;
+                }
 
                 const form = new FormData(event.currentTarget);
 
@@ -195,6 +226,23 @@ export function BulkCardActions({
           </>
         )}
       </div>
+
+      <ModalPresence>
+        {confirmArchive && (
+          <ConfirmationDialog
+            title={`Arquivar ${selected.length} ${selected.length === 1 ? 'card' : 'cards'}?`}
+            description="Os cards marcados sairão do quadro e poderão ser restaurados depois em Mais › Cards arquivados."
+            confirmLabel={`Arquivar ${selected.length} ${selected.length === 1 ? 'card' : 'cards'}`}
+            pendingLabel="Arquivando…"
+            busy={busy}
+            onConfirm={async () => {
+              await onApply({ acao: 'arquivar' });
+              setConfirmArchive(false);
+            }}
+            onClose={() => setConfirmArchive(false)}
+          />
+        )}
+      </ModalPresence>
     </Card>
   );
 }

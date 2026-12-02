@@ -39,6 +39,7 @@ export function TabelaOpcoes({
   onReordenar,
   onEditar,
   onExcluir,
+  onSalvo,
   acaoVazio,
   pipelineId,
 }) {
@@ -123,6 +124,7 @@ export function TabelaOpcoes({
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onMover={mover}
+                onSalvo={onSalvo}
                 opcao={opcao}
                 ordemOcupada={ordemOcupada}
                 ajudaProbabilidadeId={ajudaProbabilidadeId}

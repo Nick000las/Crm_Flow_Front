@@ -40,9 +40,19 @@ function mensagemDoErro(error) {
  *   onMover: (de: number, para: number) => void,
  *   onEditar: (campo: import('../../types').CampoConfigurado) => void,
  *   onExcluir: (campo: import('../../types').CampoConfigurado) => void,
+ *   onSalvo?: (mensagem: string) => void,
  * }} props
  */
-export function LinhaCampo({ campo, indice, total, ordemOcupada, onMover, onEditar, onExcluir }) {
+export function LinhaCampo({
+  campo,
+  indice,
+  total,
+  ordemOcupada,
+  onMover,
+  onEditar,
+  onExcluir,
+  onSalvo,
+}) {
   const atualizar = useAtualizarCampoConfigurado();
   const { linha, puxador } = useLinhaOrdenavel(campo.id, ordemOcupada);
 
@@ -60,7 +70,10 @@ export function LinhaCampo({ campo, indice, total, ordemOcupada, onMover, onEdit
   const erroId = `${idBase}-erro`;
 
   function salvar(parcial) {
-    atualizar.mutate({ id: campo.id, parcial });
+    atualizar.mutate(
+      { id: campo.id, parcial },
+      { onSuccess: () => onSalvo?.(`Campo "${campo.label}" salvo.`) },
+    );
   }
 
   return (
@@ -70,13 +83,12 @@ export function LinhaCampo({ campo, indice, total, ordemOcupada, onMover, onEdit
       </TableCell>
 
       <TableCell className="min-w-48">
-        <span className="font-medium">{campo.label}</span>
-        <span className="block text-[11px] text-muted-foreground">
-          {campo.chave}
-          {campo.labelPadrao &&
-            campo.label !== campo.labelPadrao &&
-            ` · padrão: ${campo.labelPadrao}`}
+        <span className="font-medium" title={`Chave: ${campo.chave}`}>
+          {campo.label}
         </span>
+        {campo.labelPadrao && campo.label !== campo.labelPadrao && (
+          <span className="block text-2xs text-muted-foreground">Padrão: {campo.labelPadrao}</span>
+        )}
         {atualizar.error && (
           <p className="mt-1 text-xs text-destructive" id={erroId} role="alert">
             {mensagemDoErro(atualizar.error)}
@@ -86,7 +98,7 @@ export function LinhaCampo({ campo, indice, total, ordemOcupada, onMover, onEdit
 
       <TableCell className="text-sm whitespace-nowrap">
         {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
-        <span className="block text-[11px] text-muted-foreground uppercase">
+        <span className="meta-label block text-muted-foreground">
           {personalizado ? 'Personalizado' : 'Sistema'}
         </span>
       </TableCell>

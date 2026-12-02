@@ -11,6 +11,7 @@ import {
   ShieldOff,
   Shuffle,
   Trash2,
+  UserPlus,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -22,14 +23,30 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
 import { estaArquivado } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
-import { colunaDoItem, subtituloDoLead, tituloDoLead } from '../lib/layout';
+import { colunaDoItem, SEPARADOR_SUBTITULO, subtituloDoLead, tituloDoLead } from '../lib/layout';
 import { CelulaLead } from './celula-lead';
 import { ControleTravado } from './controle-travado';
 import { SeloAnonimizado } from './selo-anonimizado';
 import { SeloEsfriando } from './selo-esfriando';
+
+// Trechos curtos (telefone, valor) ficam numa linha só; longos (e-mail) podem quebrar.
+const TRECHO_CURTO = 24;
+
+/** @param {{ texto: string }} props */
+function TrechosDoSubtitulo({ texto }) {
+  return texto.split(SEPARADOR_SUBTITULO).map((trecho, indice) => (
+    <span key={indice}>
+      {indice > 0 && SEPARADOR_SUBTITULO}
+      <span className={trecho.length <= TRECHO_CURTO ? 'whitespace-nowrap' : undefined}>
+        {trecho}
+      </span>
+    </span>
+  ));
+}
 
 const DESCRICAO = Object.freeze({
   CRIANDO: 'Preencha os dados do contato.',
@@ -37,23 +54,42 @@ const DESCRICAO = Object.freeze({
   VENDO: 'Dados do lead.',
 });
 
-/** Chips de destaque: rótulo pequeno + valor, no mesmo formato da tabela. */
+/** Iniciais do lead (até 2 letras) para ancorar visualmente o cabeçalho do drawer. */
+function iniciaisDoTitulo(titulo) {
+  const partes = String(titulo ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (partes.length === 0) {
+    return 'L';
+  }
+
+  if (partes.length === 1) {
+    return partes[0].slice(0, 1).toUpperCase();
+  }
+
+  return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+}
+
+/** Chips de destaque em grade uniforme: rótulo pequeno + valor no mesmo formato da tabela. */
 function Destaques({ lead, itens, nomePorId }) {
   if (itens.length === 0) {
     return null;
   }
 
   return (
-    <dl className="flex flex-wrap gap-2 pt-1">
+    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {itens.map((item) => {
         const coluna = colunaDoItem(item);
 
         return (
-          <div className="grid gap-0.5 border border-border px-2 py-1" key={item.ref}>
-            <dt className="text-[10px] tracking-wide text-muted-foreground uppercase">
-              {item.label}
-            </dt>
-            <dd className="text-sm">
+          <div
+            className="flex min-w-0 flex-col justify-between gap-1 rounded-lg border border-border/80 bg-background/80 px-3 py-2"
+            key={item.ref}
+          >
+            <dt className="meta-label truncate text-muted-foreground">{item.label}</dt>
+            <dd className="min-w-0 truncate text-sm font-medium text-foreground tabular-nums">
               <CelulaLead
                 coluna={coluna}
                 nomePorId={nomePorId}
@@ -69,17 +105,17 @@ function Destaques({ lead, itens, nomePorId }) {
 
 const MOTIVO_ANONIMIZADO = 'Lead anonimizado não pode ser editado';
 
-/** Menu "⋯" do lead: Excluir (com `crm.arquivo`) e Anonimizar (LGPD, gestão). */
-function MaisAcoes({ comExcluir, onExcluir, onAnonimizar }) {
-  if (!comExcluir && !onAnonimizar) {
-    return null;
-  }
-
+/** Menu "⋯" do lead: Anonimizar (LGPD, gestão) e Excluir. */
+function MaisAcoes({ onExcluir, onAnonimizar }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Mais ações do lead"
-        className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
+        className={buttonVariants({
+          variant: 'ghost',
+          size: 'icon-sm',
+          className: 'text-muted-foreground hover:text-foreground',
+        })}
       >
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
@@ -90,20 +126,18 @@ function MaisAcoes({ comExcluir, onExcluir, onAnonimizar }) {
             Anonimizar…
           </DropdownMenuItem>
         )}
-        {comExcluir && (
-          <DropdownMenuItem onClick={onExcluir} variant="destructive">
-            <Trash2 aria-hidden="true" />
-            Excluir
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onClick={onExcluir} variant="destructive">
+          <Trash2 aria-hidden="true" />
+          Excluir
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 /**
- * Ações do lead aberto. Com `crm.arquivo`, Arquivar/Desarquivar é o destaque
- * e Excluir (lixeira) vai para o "⋯"; sem a flag, Excluir em vermelho.
+ * Ações do lead aberto: Editar em destaque; com `crm.arquivo`, Arquivar/Desarquivar ao lado.
+ * Excluir fica sempre no "⋯", com a confirmação explicando o efeito.
  * `onAnonimizar` (LGPD, só gestão) entra no "⋯". Lead anonimizado: Editar
  * travado, com o motivo.
  */
@@ -126,13 +160,9 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }
 
   if (!arquivo) {
     return (
-      <div className="flex gap-2 pt-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         {editar}
-        <Button onClick={onExcluir} size="sm" variant="destructive">
-          <Trash2 aria-hidden="true" />
-          Excluir
-        </Button>
-        <MaisAcoes comExcluir={false} onAnonimizar={onAnonimizar} />
+        <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} />
       </div>
     );
   }
@@ -140,20 +170,21 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }
   const { arquivado, ocupado, onArquivar, onDesarquivar } = arquivo;
 
   return (
-    <div className="flex gap-2 pt-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       {editar}
       <Button
         aria-busy={ocupado}
+        className="text-muted-foreground hover:text-foreground"
         disabled={ocupado}
         onClick={arquivado ? onDesarquivar : onArquivar}
         size="sm"
-        variant="outline"
+        variant="ghost"
         loading={ocupado}
       >
         {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
         {arquivado ? 'Desarquivar' : 'Arquivar'}
       </Button>
-      <MaisAcoes comExcluir onAnonimizar={onAnonimizar} onExcluir={onExcluir} />
+      <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} />
     </div>
   );
 }
@@ -194,31 +225,46 @@ export function LeadCabecalho({
   const arquivado = Boolean(arquivo) && !criando && estaArquivado(lead);
 
   return (
-    <SheetHeader className="border-b border-border p-4">
-      <div className="flex flex-wrap items-center gap-2 pr-8">
-        <SheetTitle>{titulo}</SheetTitle>
-        {arquivado && (
-          <Badge variant="outline">
-            <Archive aria-hidden="true" />
-            Arquivado
-          </Badge>
-        )}
-        {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
-        {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
+    <SheetHeader className="shrink-0 gap-3.5 border-b border-border bg-surface/60 px-6 pt-5 pb-4">
+      <div className="flex items-start gap-3 pr-9">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-sm font-semibold text-primary"
+        >
+          {criando ? <UserPlus className="size-4.5" /> : iniciaisDoTitulo(titulo)}
+        </span>
+        <div className="grid min-w-0 flex-1 gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <SheetTitle className="min-w-0 break-words">{titulo}</SheetTitle>
+            {arquivado && (
+              <Badge variant="outline">
+                <Archive aria-hidden="true" />
+                Arquivado
+              </Badge>
+            )}
+            {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
+            {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
+          </div>
+          {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
+              Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}
+          <SheetDescription
+            className={cn('break-words', !subtitulo && modo === DESCRICAO.VENDO && 'sr-only')}
+          >
+            {subtitulo ? <TrechosDoSubtitulo texto={subtitulo} /> : modo}
+            {subtitulo && <span className="sr-only">. {modo}</span>}
+          </SheetDescription>
+          {/* M12: a regra de distribuição que escolheu o responsável. */}
+          {!criando && lead?.atribuido_por_regra_nome && (
+            <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
+              <Shuffle aria-hidden="true" className="size-3.5 shrink-0" />
+              <span>
+                Atribuído pela regra{' '}
+                <span className="font-medium text-foreground">{lead.atribuido_por_regra_nome}</span>
+              </span>
+            </p>
+          )}
+        </div>
       </div>
-      {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela. */}
-      <SheetDescription>
-        {subtitulo || modo}
-        {subtitulo && <span className="sr-only">. {modo}</span>}
-      </SheetDescription>
-      {/* M12: a regra de distribuição que escolheu o responsável. */}
-      {!criando && lead?.atribuido_por_regra_nome && (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Shuffle aria-hidden="true" className="size-3.5" />
-          Atribuído pela regra{' '}
-          <span className="font-medium text-foreground">{lead.atribuido_por_regra_nome}</span>
-        </p>
-      )}
 
       {lead && layout && !criando && !editando && (
         <Destaques itens={layout.destaques} lead={lead} nomePorId={nomePorId} />

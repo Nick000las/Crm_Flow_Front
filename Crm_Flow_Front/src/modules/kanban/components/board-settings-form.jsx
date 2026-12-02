@@ -5,8 +5,10 @@
 import { useState } from 'react';
 import { Info, X } from 'lucide-react';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,33 +37,54 @@ export function BoardSettingsForm({
   onSave,
   onClose,
 }) {
-  const [permissions, setPermissions] = useState(() =>
-    Object.fromEntries(
-      (board.participantes ?? []).map((member) => [member.id, member.permissao ?? 'editor']),
-    ),
+  const initialName = board.nome ?? '';
+  const initialBoardType = 'projetos';
+  const initialLayoutId = 'basico';
+  const initialSelectedIds =
+    board.participantes
+      ?.filter((member) => member.ativo && member.id !== currentUser?.id)
+      .map((member) => member.id)
+      .sort() ?? [];
+  const initialPermissions = Object.fromEntries(
+    (board.participantes ?? []).map((member) => [member.id, member.permissao ?? 'editor']),
   );
-  const [layoutId, setLayoutId] = useState('basico');
+
+  const [nome, setNome] = useState(initialName);
+  const [boardType, setBoardType] = useState(initialBoardType);
+  const [permissions, setPermissions] = useState(() => ({ ...initialPermissions }));
+  const [layoutId, setLayoutId] = useState(initialLayoutId);
   const [nameError, setNameError] = useState(null);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const selectedLayout = BOARD_LAYOUTS.find((layout) => layout.id === layoutId);
-  const [selectedIds, setSelectedIds] = useState(
-    () =>
-      new Set(
-        board.participantes
-          ?.filter((member) => member.ativo && member.id !== currentUser?.id)
-          .map((member) => member.id) ?? [],
-      ),
-  );
+  const [selectedIds, setSelectedIds] = useState(() => new Set(initialSelectedIds));
   const selectableMembers = members.filter((member) => member.id !== currentUser?.id);
   const inactiveMembers =
     board.participantes?.filter((member) => !member.ativo && member.id !== currentUser?.id) ?? [];
+
+  const currentSelectedSorted = [...selectedIds].sort();
+  const permissionsChanged = currentSelectedSorted.some(
+    (id) => (permissions[id] ?? 'editor') !== (initialPermissions[id] ?? 'editor'),
+  );
+  const dirty =
+    nome !== initialName ||
+    (!board.id && (boardType !== initialBoardType || layoutId !== initialLayoutId)) ||
+    JSON.stringify(currentSelectedSorted) !== JSON.stringify(initialSelectedIds) ||
+    permissionsChanged;
+
+  function requestClose() {
+    if (dirty) {
+      setConfirmingDiscard(true);
+    } else {
+      onClose();
+    }
+  }
 
   function submit(event) {
     event.preventDefault();
 
     const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const nome = String(form.get('nome') ?? '').trim();
-    const validationError = validateRequired(nome, 'O nome do quadro');
+    const nomeTrimmed = nome.trim();
+    const validationError = validateRequired(nomeTrimmed, 'O nome do quadro');
 
     if (validationError) {
       setNameError(validationError);
@@ -77,9 +100,9 @@ export function BoardSettingsForm({
     ];
 
     onSave({
-      nome,
+      nome: nomeTrimmed,
       ...(!board.id && {
-        boardType: form.get('boardType'),
+        boardType,
         colunasIniciais: selectedLayout.colunas,
       }),
       participantes: participantIds,
@@ -93,7 +116,7 @@ export function BoardSettingsForm({
   return (
     <EditorDialog
       busy={busy}
-      onClose={onClose}
+      onClose={requestClose}
       titleId="board-settings-title"
       className="kb-board-settings !w-[min(42rem,calc(100vw-2rem))] !p-0"
     >
@@ -117,7 +140,7 @@ export function BoardSettingsForm({
           size="icon-sm"
           aria-label="Fechar"
           disabled={busy}
-          onClick={onClose}
+          onClick={requestClose}
         >
           <X className="size-4" aria-hidden="true" />
         </Button>
@@ -126,45 +149,51 @@ export function BoardSettingsForm({
       <Form noValidate onSubmit={submit} className="!m-0 !gap-0">
         <div className="space-y-5 px-6 py-5">
           <fieldset disabled={busy} className="space-y-5">
-            <div className={cn('grid gap-4', !board.id && 'sm:grid-cols-[1fr_11rem]')}>
-              <div className="grid gap-1.5">
+            <div className={cn('grid items-start gap-4', !board.id && 'sm:grid-cols-[1fr_11rem]')}>
+              <div className="grid content-start gap-1.5">
                 <Label htmlFor="board-name-input">Nome do quadro</Label>
                 <Input
                   id="board-name-input"
                   autoFocus
                   name="nome"
                   maxLength={200}
-                  defaultValue={board.nome ?? ''}
+                  value={nome}
                   placeholder="Ex.: Operação comercial"
                   aria-invalid={Boolean(nameError)}
                   aria-describedby={nameError ? 'board-name-error' : undefined}
-                  onChange={() => setNameError(null)}
+                  onChange={(event) => {
+                    setNome(event.target.value);
+                    setNameError(null);
+                  }}
                   className="h-9.5"
                 />
                 <FieldError id="board-name-error" message={nameError} />
               </div>
 
               {!board.id && (
-                <div className="grid gap-1.5">
-                  <Label htmlFor="board-type-select">Tipo</Label>
+                <div className="grid content-start gap-1.5">
+                  <Label htmlFor="board-type-select">Categoria</Label>
                   <div className="relative">
                     <NativeSelect
                       id="board-type-select"
                       name="boardType"
-                      defaultValue="projetos"
+                      value={boardType}
+                      onChange={(event) => setBoardType(event.target.value)}
                       className="h-9.5 w-full cursor-pointer pr-8 pl-2.5 text-sm hover:border-border-strong"
                     >
                       <option value="projetos">Projetos</option>
-                      <option value="crm_leads">CRM</option>
                       <option value="postagens_agencia">Postagens</option>
                     </NativeSelect>
                   </div>
+                  <p className="text-2xs text-muted-foreground">
+                    Ajuda a identificar o propósito do quadro na galeria.
+                  </p>
                 </div>
               )}
             </div>
 
             {!board.id && (
-              <div className="space-y-3 rounded-xl border border-border bg-surface/60 p-4">
+              <div className="surface-subtle space-y-3 p-4">
                 <div>
                   <p className="text-sm font-medium text-foreground">Comece com um modelo</p>
                   <p id="board-layout-help" className="mt-0.5 text-xs text-muted-foreground">
@@ -307,7 +336,7 @@ export function BoardSettingsForm({
         </div>
 
         <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={busy} onClick={requestClose}>
             Cancelar
           </Button>
           <Button
@@ -320,6 +349,20 @@ export function BoardSettingsForm({
           </Button>
         </footer>
       </Form>
+
+      <ModalPresence>
+        {confirmingDiscard && (
+          <ConfirmationDialog
+            title="Descartar alterações do quadro?"
+            description="Você tem alterações não salvas nos dados ou na equipe deste quadro. Se sair agora, elas serão perdidas."
+            confirmLabel="Descartar alterações"
+            pendingLabel="Descartando…"
+            cancelLabel="Continuar editando"
+            onConfirm={onClose}
+            onClose={() => setConfirmingDiscard(false)}
+          />
+        )}
+      </ModalPresence>
     </EditorDialog>
   );
 }

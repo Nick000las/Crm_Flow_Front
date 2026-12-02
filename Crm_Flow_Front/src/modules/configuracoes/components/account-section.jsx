@@ -4,7 +4,8 @@
  */
 import { UserRound } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { rotuloDoRole } from '@/lib/roles';
 
 export function AccountSection({ nome, email, role }) {
   return (
@@ -14,22 +15,17 @@ export function AccountSection({ nome, email, role }) {
           <UserRound className="size-4" aria-hidden="true" />
           Conta
         </CardTitle>
-        <CardDescription>Dados vinculados ao seu acesso.</CardDescription>
       </CardHeader>
 
-      <CardContent className="grid gap-3 text-sm">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
-          <span className="text-muted-foreground">Nome</span>
-          <span className="min-w-0 break-all font-medium text-foreground">{nome}</span>
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
-          <span className="text-muted-foreground">E-mail</span>
-          <span className="min-w-0 break-all font-medium text-foreground">{email}</span>
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
-          <span className="text-muted-foreground">Perfil</span>
-          <span className="text-xs min-w-0 break-all font-medium text-foreground">{role}</span>
-        </div>
+      <CardContent>
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[8rem_1fr]">
+          <dt className="text-muted-foreground">Nome</dt>
+          <dd className="min-w-0 break-words font-medium text-foreground">{nome}</dd>
+          <dt className="text-muted-foreground">E-mail</dt>
+          <dd className="min-w-0 break-all font-medium text-foreground">{email}</dd>
+          <dt className="text-muted-foreground">Perfil</dt>
+          <dd className="min-w-0 font-medium text-foreground">{rotuloDoRole(role)}</dd>
+        </dl>
       </CardContent>
     </Card>
   );

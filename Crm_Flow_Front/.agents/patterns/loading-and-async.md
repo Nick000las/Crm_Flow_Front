@@ -19,6 +19,8 @@ requisições independentes.
   `AsyncContent` + skeletons de `src/components/loading-skeletons.jsx` (`BoardSkeleton`,
   `TableSkeleton`, `CardGridSkeleton`, `FormSkeleton`, `MetricsSkeleton`), que usam
   `useDelayedLoading` para evitar flashes em respostas rápidas.
+- **Abertura inicial da sessão:** use `AppSplashLoader` (`src/components/app-splash-loader.jsx`) nos
+  portões de restauração de sessão (`app-routes.jsx` e `admin.routes.jsx`).
 - **Spinner e estado inline:** use `Spinner` (`src/components/ui/spinner.jsx`) e `LoadingState`
   (`src/components/loading-state.jsx`, com `role="status"` e `aria-busy`). Nunca exiba “nenhum item”
   antes de a requisição concluir.
@@ -36,6 +38,7 @@ requisições independentes.
 
 ## Referência real no código
 
+- `src/components/app-splash-loader.jsx`
 - `src/components/loading-skeletons.jsx` e `src/hooks/use-delayed-loading.js`
 - `src/components/loading-state.jsx` e `src/components/ui/spinner.jsx`
 - `src/components/status-toast.jsx`

@@ -36,7 +36,11 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
     o fechamento inicial técnico e navegando só após a saída pedida pelo usuário).
   - Diálogos nativos usam `NativeDialog` envolvidos por `ModalPresence`; `Escape` fecha apenas o
     diálogo do topo (`cancel` não propaga). Bloqueie novos envios durante a saída.
-- **Altura e responsividade:** modais respeitam a altura da viewport com rolagem interna própria.
+- **Altura, largura e responsividade:** modais respeitam a altura da viewport com rolagem interna
+  própria. Painéis laterais (`SheetContent`) escolhem largura pela prop `size` (`sm`, `default`,
+  `lg`, `xl`), com classes utilitárias simples (sem prefixo `data-[side=*]:` em largura) para
+  permitir override limpo via `className`. Abas com `TabsList variant="line"` mantêm alinhamento
+  `justify-start` para nunca cortar itens em rolagem horizontal.
 
 ## Referência real no código
 

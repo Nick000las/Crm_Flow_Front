@@ -5,6 +5,7 @@
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
+import { ROTULO_SEM_RESPONSAVEL } from '../constants';
 import { useFaixasScore } from '../hooks/use-score';
 import { ORDEM_CICLOS, ROTULOS_CICLO, TEXTOS_FILTRO_CICLO } from '../lib/ciclo-textos';
 import { RESPONSAVEL_NENHUM } from '../lib/filtro';
@@ -29,7 +30,7 @@ function Faixa({ legenda, nome, de, ate, tipo, erros, onChange }) {
   return (
     <fieldset className="grid gap-1.5">
       <legend className="mb-1.5 text-sm font-medium">{legenda}</legend>
-      <div className="grid grid-cols-2 gap-2">
+      <div className={tipo === 'date' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
         <Input
           {...comum}
           aria-label={`${legenda}: de`}
@@ -82,7 +83,7 @@ export function FiltrosFixos({
   const faixas = useFaixasScore();
   // "Sem responsável" (sem dono ou dono desativado) vale mesmo sem a lista de usuários.
   const opcoesResponsavel = [
-    { valor: RESPONSAVEL_NENHUM, rotulo: 'Sem responsável' },
+    { valor: RESPONSAVEL_NENHUM, rotulo: ROTULO_SEM_RESPONSAVEL },
     ...usuarios.map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome })),
   ];
 

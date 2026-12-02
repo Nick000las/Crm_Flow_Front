@@ -27,7 +27,12 @@ export function SeletorColunas({ colunas, selecionadas, onAlternar }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(buttonVariants({ variant: 'outline' }), 'h-9 ')}>
+      <DropdownMenuTrigger
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'xs' }),
+          'gap-1.5 text-muted-foreground hover:text-foreground',
+        )}
+      >
         <Columns3 aria-hidden="true" />
         Colunas
       </DropdownMenuTrigger>

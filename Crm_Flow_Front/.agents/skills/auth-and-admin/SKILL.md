@@ -35,6 +35,9 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Escopo em todas as etapas:** login, ativação, MFA e logout enviam o escopo da área (`tenant` ou
   `admin`). `MASTER` com tenant preserva `modulosAtivos` e `featuresAtivas`; apenas usuários sem
   tenant recebem listas vazias.
+- **Releitura de `/me` (`useRecarregarSessaoAoAbrir`):** telas de configuração sensíveis a flags e
+  `AcessoIndisponivel` chamam `recarregarUsuario()` ao abrir/trocar de seção para sincronizar flags
+  alteradas depois do login (evitando cache defasado no menu).
 
 ## Fluxos de login, recuperação e MFA
 
@@ -65,12 +68,17 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Detalhe (`/admin/tenants/:tenantId`):** preserva as 4 seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection` (confirmação ao
   suspender/cancelar), `TenantModulesSection` (confirmação ao remover módulo) e
-  `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada).
+  `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada; trata
+  HTTP `503 EXTERNAL_SERVICE_UNAVAILABLE` via `tenant-exclusao.js` mantendo o diálogo aberto para
+  nova tentativa).
 - **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`), com
-  navegação integrada no `AdminShell` (`Tenants` e `Armazenamento`). Exibe o percentual devolvido
-  pelo backend sem recalcular (`nivelDoUso`: aviso ≥ 80%, cota esgotada ≥ 100%), bytes em base
-  decimal (`formatarBytes`) e tabela por empresa na ordem da resposta com linhas clicáveis
-  (`data-interactive="true"`).
+  navegação integrada no `AdminShell` (`Tenants`, `Armazenamento` e `Uso de IA`). Exibe o percentual
+  devolvido pelo backend sem recalcular (`uso-da-cota.js` + `BarraDeUso`: aviso ≥ 80%, cota esgotada
+  ≥ 100%), bytes em base decimal (`src/lib/bytes.js`) e tabela por empresa clicável.
+- **Uso de IA (`/admin/uso-ia`):** consulta `GET /admin/atendimento/uso-ia?mes=` (`useUsoIaAdmin`),
+  exibe gasto, limite, percentual e estado de permissão por empresa (`UsoIaTable`) e permite ajustar
+  o teto mensal em reais via `TetoIaDialog` (`PUT /admin/tenants/:tenantId/atendimento/teto-ia`,
+  `tetoCentavos: number | null`).
 - **Armadilhas conhecidas:**
   1. `VerificationCode` precisa propagar `sessionScope` (ex.: `admin` em `admin-login-page.jsx`).
   2. Leia o usuário autenticado por `getResponseUser(response)` para manter a normalização `userId`

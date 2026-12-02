@@ -2,7 +2,7 @@
  * @file Aba "Oportunidades" do drawer: uma pessoa pode ter várias, cada uma em um pipeline e
  * com o próprio status.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, Handshake, Plus, Trash2 } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -51,7 +51,7 @@ function Carregando() {
  *
  * @param {{ lead: import('../../types').Lead, nomePorId: Map<string, string> }} props
  */
-export function AbaOportunidades({ lead, nomePorId }) {
+export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null }) {
   const oportunidadesQuery = useOportunidades(lead.id);
   const pipelinesQuery = usePipelines();
   const camposQuery = useCampos();
@@ -64,6 +64,20 @@ export function AbaOportunidades({ lead, nomePorId }) {
   const [comLixeira, setComLixeira] = useState(false);
   const [aviso, setAviso] = useState(null);
   const acao = useAcaoDaOportunidade(lead.id);
+
+  useEffect(() => {
+    if (!oportunidadeDestacada || !oportunidadesQuery.data) {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(`oportunidade-item-${oportunidadeDestacada}`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [oportunidadeDestacada, oportunidadesQuery.data]);
 
   const erro = oportunidadesQuery.error ?? pipelinesQuery.error;
 
@@ -104,6 +118,8 @@ export function AbaOportunidades({ lead, nomePorId }) {
 
   const ativas = oportunidades.filter((item) => !item.arquivadaEm);
   const arquivadas = oportunidades.filter((item) => Boolean(item.arquivadaEm));
+  const destacadaArquivada = arquivadas.some((item) => item.id === oportunidadeDestacada);
+  const mostrarArquivadas = verArquivadas || ativas.length === 0 || destacadaArquivada;
 
   const renderItem = (oportunidade) => {
     const alteravel = podeAlterar(oportunidade, lead);
@@ -113,6 +129,7 @@ export function AbaOportunidades({ lead, nomePorId }) {
     return (
       <ItemOportunidade
         campos={campos}
+        destacada={id === oportunidadeDestacada}
         key={oportunidade.id}
         nomePorId={nomePorId}
         onArquivar={alteravel ? () => setAArquivar(oportunidade) : undefined}
@@ -149,12 +166,12 @@ export function AbaOportunidades({ lead, nomePorId }) {
         </EmptyState>
       ) : (
         <div className="grid gap-4">
-          {ativas.length > 0 && <ul>{ativas.map(renderItem)}</ul>}
+          {ativas.length > 0 && <ul className="grid gap-2.5">{ativas.map(renderItem)}</ul>}
           {arquivadas.length > 0 && (
-            <section className="grid gap-1">
+            <section className="grid gap-2">
               <Button
-                aria-expanded={verArquivadas || ativas.length === 0}
-                className="w-fit gap-1.5 px-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
+                aria-expanded={mostrarArquivadas}
+                className="eyebrow w-fit gap-1.5 px-1 text-muted-foreground"
                 onClick={() => setVerArquivadas((atual) => !atual)}
                 size="xs"
                 type="button"
@@ -162,11 +179,11 @@ export function AbaOportunidades({ lead, nomePorId }) {
               >
                 <ChevronDown
                   aria-hidden="true"
-                  className={`size-3.5 transition-transform ${verArquivadas || ativas.length === 0 ? 'rotate-180' : ''}`}
+                  className={`size-3.5 transition-transform ${mostrarArquivadas ? 'rotate-180' : ''}`}
                 />
                 Arquivadas ({arquivadas.length})
               </Button>
-              {(verArquivadas || ativas.length === 0) && <ul>{arquivadas.map(renderItem)}</ul>}
+              {mostrarArquivadas && <ul className="grid gap-2.5">{arquivadas.map(renderItem)}</ul>}
             </section>
           )}
         </div>

@@ -3,16 +3,19 @@
  * enviar; o back lê e devolve o preview.
  */
 import { useRef, useState } from 'react';
-import { FileUp } from 'lucide-react';
+import { Download, FileUp } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { salvarBlob } from '@/lib/download';
 import { cn } from '@/lib/utils';
 
 import { IMPORTACAO } from '../constants';
+import { useCampos } from '../hooks/use-campos';
 import { usePreviewImportacao } from '../hooks/use-importacao';
 import { validarArquivo } from '../lib/importacao';
+import { gerarModeloXlsx } from '../lib/modelo-xlsx';
 
 const BYTES_POR_MB = 1024 * 1024;
 const LIMITE_TEXTO =
@@ -30,6 +33,11 @@ export function ImportacaoArquivo({ onLido }) {
   const [arrastando, setArrastando] = useState(false);
   const [erroLocal, setErroLocal] = useState(null);
   const preview = usePreviewImportacao();
+  const camposQuery = useCampos();
+
+  function baixarModelo() {
+    salvarBlob(gerarModeloXlsx(camposQuery.data ?? []), 'modelo-importacao-leads.xlsx');
+  }
 
   function receber(arquivo) {
     if (!arquivo) {
@@ -51,7 +59,7 @@ export function ImportacaoArquivo({ onLido }) {
     <div className="grid gap-4">
       <div
         className={cn(
-          'grid justify-items-center gap-3 border border-dashed px-6 py-14 text-center transition-colors duration-200',
+          'grid justify-items-center gap-3 border border-dashed px-6 py-14 text-center transition-colors duration-(--motion-duration-fast)',
           arrastando ? 'border-foreground bg-muted/50' : 'border-border',
         )}
         onDragLeave={(event) => {
@@ -72,17 +80,27 @@ export function ImportacaoArquivo({ onLido }) {
         <FileUp className="size-6 text-muted-foreground" aria-hidden="true" />
         <p className="font-medium">Arraste a planilha aqui</p>
         <p className="max-w-sm text-sm text-muted-foreground">{LIMITE_TEXTO}</p>
-        <Button
-          aria-busy={preview.isPending}
-          className="mt-2"
-          disabled={preview.isPending}
-          onClick={() => inputRef.current?.click()}
-          variant="outline"
-          loading={preview.isPending}
-          loadingText="Lendo planilha…"
-        >
-          {'Escolher arquivo'}
-        </Button>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <Button
+            aria-busy={preview.isPending}
+            disabled={preview.isPending}
+            onClick={() => inputRef.current?.click()}
+            variant="outline"
+            loading={preview.isPending}
+            loadingText="Lendo planilha…"
+          >
+            {'Escolher arquivo'}
+          </Button>
+          <Button
+            disabled={preview.isPending || camposQuery.isPending}
+            onClick={baixarModelo}
+            type="button"
+            variant="ghost"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Baixar planilha modelo (.xlsx)
+          </Button>
+        </div>
         <Input
           accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="hidden"

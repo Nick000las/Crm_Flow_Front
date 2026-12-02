@@ -78,7 +78,7 @@ export function ConfirmationDialog({
     >
       <div className="confirmation-dialog-content">
         <div className="confirmation-dialog-icon">
-          <AlertTriangle size={22} aria-hidden="true" />
+          <AlertTriangle className="size-5" aria-hidden="true" />
         </div>
         <h2 id={`${id}-title`}>{title}</h2>
         <p id={`${id}-description`}>{description}</p>

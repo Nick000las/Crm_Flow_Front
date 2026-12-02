@@ -71,9 +71,7 @@ export function ListaCondicoes({
         return (
           <div className="grid gap-3 border border-border p-3" key={chaves[indice]}>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
-                Condição {indice + 1}
-              </p>
+              <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
               <BotaoIcone
                 icone={Trash2}
                 onClick={() => remover(indice)}

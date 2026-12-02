@@ -15,14 +15,10 @@ export function TenantStatusBadge({ status, className }) {
   return (
     <Badge
       data-status={status}
-      className={cn(
-        'theme-tenant-status gap-1.5 border-border px-2 text-[11px] uppercase tracking-wide',
-        tone,
-        className,
-      )}
+      className={cn('theme-tenant-status gap-1.5 border-border px-2', tone, className)}
       variant="outline"
     >
-      <span className="size-1.5 shrink-0 bg-current" aria-hidden="true" />
+      <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
       {getTenantStatusLabel(status)}
     </Badge>
   );

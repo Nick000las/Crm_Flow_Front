@@ -47,10 +47,18 @@ export function getTenantStatusLabel(status) {
  */
 export function getTenantStatusTone(status) {
   if (status === 'active') {
-    return 'text-primary';
+    return 'text-success';
+  }
+
+  if (status === 'trial') {
+    return 'text-info';
   }
 
   if (status === 'past_due') {
+    return 'text-warning';
+  }
+
+  if (status === 'suspenso') {
     return 'text-destructive';
   }
 

@@ -61,7 +61,7 @@ export function FiltrosDoQuadro({
     <section
       aria-label="Busca, filtros e ordenação do pipeline"
       data-tour="crm-pipeline-filters"
-      className="space-y-2.5 rounded-xl border border-border bg-card/80 p-3 shadow-xs"
+      className="space-y-2"
     >
       <div className="flex flex-wrap items-center gap-2">
         <BuscaLeads
@@ -84,12 +84,10 @@ export function FiltrosDoQuadro({
           visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
         />
         <div className="flex items-center gap-1.5 sm:ml-auto">
-          <span className="hidden text-xs font-medium text-muted-foreground xl:inline">
-            Ordenar
-          </span>
           <SelectSimples
             aria-label="Ordenar por"
-            className="w-48"
+            className="w-48 text-sm"
+            size="sm"
             onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
             opcoes={opcoesDeOrdem(campos)}
             value={ordem.campo}
@@ -100,7 +98,7 @@ export function FiltrosDoQuadro({
                 ? 'Ordem crescente. Mudar para decrescente'
                 : 'Ordem decrescente. Mudar para crescente'
             }
-            className="size-9"
+            className="size-8"
             onClick={() => onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })}
             size="icon"
             title={crescente ? 'Crescente' : 'Decrescente'}
@@ -113,7 +111,7 @@ export function FiltrosDoQuadro({
       </div>
 
       {chips.length > 0 && (
-        <div className="border-t border-border/60 pt-2.5">
+        <div>
           <ChipsFiltro
             chavesComErro={chavesComErro}
             chips={chips}

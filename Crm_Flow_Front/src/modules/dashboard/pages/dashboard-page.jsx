@@ -1,132 +1,209 @@
 /**
- * @file Organiza a tela de dashboard page, na área de aplicação, e coordena navegação,
- * consultas e ações do usuário.
+ * @file Tela inicial: saudação, ações mais comuns do dia, retomada do último trabalho e acesso
+ * direto aos quadros. A navegação entre módulos fica só na barra lateral.
  */
 import { useMemo } from 'react';
-import { ArrowRight, Keyboard, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, Eye, FileUp, KanbanSquare, Plus, Settings2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
-import { InteractiveCard } from '@/components/motion/interactive-card';
-import { StaggerItem, StaggerList } from '@/components/motion/stagger-list';
 import { PageHeader } from '@/components/page-header';
-import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
-import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { modulosVisiveis } from '@/lib/modules-registry';
+import { readRecentDestinations } from '@/lib/recent-destinations';
+import { cn } from '@/lib/utils';
+import { ROTAS_CRM } from '@/modules/crm/rotas';
+import { ehQuadroDeEntidade, rotaDoQuadro } from '@/modules/kanban/lib/board-modo';
+
+import { useQuadrosDoDashboard } from '../hooks/use-quadros-do-dashboard';
+
+const LIMITE_QUADROS = 6;
+const DATA_DE_HOJE = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+function temPagina(modules, moduleKey, pageKey) {
+  return Boolean(
+    modules.find((entry) => entry.key === moduleKey)?.pages.some((page) => page.key === pageKey),
+  );
+}
+
+function Secao({ id, titulo, acao, children }) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={id} className="text-sm font-semibold text-foreground">
+          {titulo}
+        </h2>
+        {acao}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function LinhaDeQuadro({ to, titulo, detalhe, icon: Icon }) {
+  return (
+    <Link
+      to={to}
+      className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-2xs outline-none transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span
+        className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+        aria-hidden="true"
+      >
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-foreground">{titulo}</span>
+        {detalhe && <span className="block truncate text-xs text-muted-foreground">{detalhe}</span>}
+      </span>
+      <ArrowRight
+        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+        aria-hidden="true"
+      />
+    </Link>
+  );
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const modules = useMemo(
-    () => modulosVisiveis(user).filter((entry) => entry.key !== 'dashboard'),
-    [user],
-  );
+  const modules = useMemo(() => modulosVisiveis(user), [user]);
+  const scopeKey = user ? `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}` : '';
+  const recentes = useMemo(() => readRecentDestinations(scopeKey).slice(0, 3), [scopeKey]);
 
-  const firstName = user?.nome ? String(user.nome).trim().split(/\s+/)[0] : null;
-  const greeting = firstName ? `Olá, ${firstName}` : 'Dashboard';
-  const shortcutLabel = isMacPlatform() ? '⌘K' : 'Ctrl+K';
+  const temKanban = modules.some((entry) => entry.key === 'kanban');
+  const podeGerirQuadros = temPagina(modules, 'kanban', 'boards');
+  const temLeads = temPagina(modules, 'crm', 'leads');
+  const quadros = useQuadrosDoDashboard(temKanban);
+
+  const primeiroNome = user?.nome ? String(user.nome).trim().split(/\s+/)[0] : null;
+  const dataPorExtenso = DATA_DE_HOJE.format(new Date());
+  const hoje = dataPorExtenso.charAt(0).toLocaleUpperCase('pt-BR') + dataPorExtenso.slice(1);
+  const acoes = [
+    temLeads && { to: ROTAS_CRM.NOVO_LEAD, label: 'Novo lead', icon: Plus, primaria: true },
+    temLeads && { to: ROTAS_CRM.IMPORTAR, label: 'Importar leads', icon: FileUp },
+    podeGerirQuadros && { to: '/kanban/quadros', label: 'Gerenciar quadros', icon: Settings2 },
+  ].filter(Boolean);
+  const listaQuadros = (quadros.data ?? []).slice(0, LIMITE_QUADROS);
+  const totalQuadros = quadros.data?.length ?? 0;
 
   return (
     <div className="space-y-8">
       <PageHeader
-        className="theme-dashboard-welcome"
-        eyebrow="Visão geral"
-        title={greeting}
-        description="Acesse rapidamente os módulos ativos e suas principais áreas no Flow CRM."
+        className="theme-dashboard-welcome border-b-0 pb-0"
+        eyebrow={hoje}
+        title={primeiroNome ? `Olá, ${primeiroNome}` : 'Início'}
         actions={
-          <span className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-muted-foreground sm:inline-flex">
-            <Keyboard className="size-3.5" aria-hidden="true" />
-            Busca rápida
-            <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-foreground">
-              {shortcutLabel}
-            </kbd>
-          </span>
+          acoes.length > 0 && (
+            <div className="flex flex-wrap gap-2" data-tour="dashboard-modules">
+              {acoes.map(({ to, label, icon: Icon, primaria }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className={cn(
+                    buttonVariants({ variant: primaria ? 'default' : 'outline', size: 'sm' }),
+                    'gap-1.5',
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          )
         }
       />
 
-      {modules.length > 0 ? (
-        <section
-          aria-labelledby="dashboard-modules-heading"
-          data-tour="dashboard-modules"
-          className="space-y-3.5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2
-              id="dashboard-modules-heading"
-              className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-            >
-              Módulos e atalhos
-            </h2>
-            <Badge variant="outline" className="text-[11px] tabular-nums">
-              {modules.length} {modules.length === 1 ? 'módulo' : 'módulos'}
-            </Badge>
+      {recentes.length > 0 && (
+        <Secao id="dashboard-recentes" titulo="Continue de onde parou">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recentes.map((item) => (
+              <LinhaDeQuadro
+                key={item.id}
+                to={item.path}
+                titulo={item.label}
+                detalhe={item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro Kanban'}
+                icon={Clock}
+              />
+            ))}
           </div>
+        </Secao>
+      )}
 
-          <StaggerList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {modules.map((entry) => {
-              const Icon = entry.icon;
-              const pages = entry.pages ?? [];
-
-              return (
-                <StaggerItem key={entry.key}>
-                  <InteractiveCard
-                    data-module={entry.key}
-                    className="theme-module-card flex h-full flex-col justify-between gap-4 p-5"
-                  >
-                    <Link
-                      to={entry.path}
-                      className="group flex items-start justify-between gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="theme-module-icon flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary">
-                          <Icon className="size-4.5" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-semibold tracking-tight text-foreground group-hover:text-primary">
-                            {entry.label}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {entry.subtitle ||
-                              `${pages.length} ${pages.length === 1 ? 'área disponível' : 'áreas disponíveis'}`}
-                          </p>
-                        </div>
-                      </div>
-                      <ArrowRight
-                        className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    {pages.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 border-t border-border/60 pt-3">
-                        {pages.map((page) => {
-                          const PageIcon = page.icon;
-
-                          return (
-                            <Link
-                              key={page.key}
-                              to={page.path}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-surface/80 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                            >
-                              {PageIcon && <PageIcon className="size-3.5" aria-hidden="true" />}
-                              <span>{page.label}</span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </InteractiveCard>
-                </StaggerItem>
-              );
-            })}
-          </StaggerList>
-        </section>
-      ) : (
-        <EmptyState
-          icon={Sparkles}
-          title="Nenhum módulo operacional ativo"
-          description="Os módulos liberados para a sua empresa aparecerão aqui assim que forem ativados."
-        />
+      {temKanban && (
+        <Secao
+          id="dashboard-quadros"
+          titulo="Seus quadros"
+          acao={
+            totalQuadros > LIMITE_QUADROS && (
+              <Link
+                to="/kanban"
+                className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'gap-1')}
+              >
+                Ver todos ({totalQuadros})
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            )
+          }
+        >
+          {quadros.isPending ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+              {[0, 1, 2].map((key) => (
+                <Skeleton key={key} className="h-15 rounded-xl" />
+              ))}
+            </div>
+          ) : quadros.isError ? (
+            <p className="text-sm text-muted-foreground">
+              Não foi possível carregar seus quadros.{' '}
+              <Link
+                to="/kanban"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Abrir Kanban
+              </Link>
+            </p>
+          ) : listaQuadros.length === 0 ? (
+            <EmptyState
+              icon={KanbanSquare}
+              title="Nenhum quadro ainda"
+              description={
+                podeGerirQuadros
+                  ? 'Crie o primeiro quadro para organizar o trabalho da equipe.'
+                  : 'Quando alguém incluir você em um quadro, ele aparece aqui.'
+              }
+              action={
+                podeGerirQuadros && (
+                  <Link to="/kanban/quadros" className={buttonVariants({ size: 'sm' })}>
+                    Criar quadro
+                  </Link>
+                )
+              }
+            />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {listaQuadros.map((board) => (
+                <LinhaDeQuadro
+                  key={board.id ?? board.quadroRef}
+                  to={rotaDoQuadro(board)}
+                  titulo={board.nome}
+                  detalhe={
+                    ehQuadroDeEntidade(board)
+                      ? 'Funil comercial'
+                      : board.canEdit === false
+                        ? 'Somente leitura'
+                        : `${board.totalParticipantes ?? 0} ${board.totalParticipantes === 1 ? 'participante' : 'participantes'}`
+                  }
+                  icon={board.canEdit === false ? Eye : KanbanSquare}
+                />
+              ))}
+            </div>
+          )}
+        </Secao>
       )}
     </div>
   );

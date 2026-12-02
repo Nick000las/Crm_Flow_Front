@@ -40,6 +40,5 @@ const sessaoAdmin = createAuthSession({
   },
 });
 
-export const AdminAuthContext = sessaoAdmin.Context;
 export const AdminAuthProvider = sessaoAdmin.Provider;
 export const useAdminAuth = sessaoAdmin.useSession;

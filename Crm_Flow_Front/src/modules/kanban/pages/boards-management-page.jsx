@@ -5,8 +5,17 @@
 import './kanban.css';
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, KanbanSquare, Pencil, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
-import { Link, Navigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  Info,
+  KanbanSquare,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -22,13 +31,17 @@ import { useAuth } from '@/hooks/useAuth';
 
 import { BoardSettingsForm } from '../components/board-settings-form';
 import { useKanbanEvents } from '../hooks/use-kanban-events';
-import { quadrosNativos } from '../lib/board-modo';
+import { ehQuadroDeEntidade, quadrosNativos } from '../lib/board-modo';
 import { getBoardTypeLabel } from '../lib/board-types';
 
+const ROTULO_PADRAO = getBoardTypeLabel(null);
+
 export default function BoardsManagementPage() {
+  const navigate = useNavigate();
   const { authApi, user } = useAuth();
   const canManage = ['DONO', 'MASTER'].includes(user?.role);
   const [boards, setBoards] = useState([]);
+  const [entityBoardsCount, setEntityBoardsCount] = useState(0);
   const [members, setMembers] = useState([]);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -56,6 +69,7 @@ export default function BoardsManagementPage() {
       .then((rows) => {
         if (active) {
           setBoards(quadrosNativos(rows));
+          setEntityBoardsCount((rows ?? []).filter(ehQuadroDeEntidade).length);
           setError('');
         }
       })
@@ -152,11 +166,13 @@ export default function BoardsManagementPage() {
     setBusy(true);
     setFormError('');
 
+    let createdBoard = null;
+
     try {
       if (editing.id) {
         await authApi.patch(`/kanban/boards/${editing.id}`, payload);
       } else {
-        await authApi.post('/kanban/boards', payload);
+        createdBoard = await authApi.post('/kanban/boards', payload);
       }
     } catch (requestError) {
       setFormError(requestError.message);
@@ -167,10 +183,17 @@ export default function BoardsManagementPage() {
     }
 
     setEditing(null);
-    setNotice('Quadro e equipe salvos.');
-    setRefresh((value) => value + 1);
     setBusy(false);
     setPendingAction(null);
+
+    if (createdBoard?.id) {
+      navigate(`/kanban?quadro=${encodeURIComponent(createdBoard.id)}`);
+
+      return;
+    }
+
+    setNotice('Quadro e equipe salvos.');
+    setRefresh((value) => value + 1);
   }
 
   async function remove(board) {
@@ -200,9 +223,9 @@ export default function BoardsManagementPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Kanban"
+        trail={[{ label: 'Quadros', to: '/kanban' }]}
         title="Gerenciar quadros"
-        description="Configure os quadros e escolha a equipe com acesso a cada um."
+        description="Crie quadros e gerencie quem tem acesso."
         actions={
           <>
             <Button
@@ -239,6 +262,32 @@ export default function BoardsManagementPage() {
       )}
 
       <StatusToast message={notice} onDismiss={() => setNotice('')} />
+
+      {entityBoardsCount > 0 && (
+        <div
+          role="note"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/70 px-4 py-3 text-xs text-muted-foreground"
+        >
+          <p className="flex items-center gap-2">
+            <Info className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              {entityBoardsCount === 1
+                ? 'Existe 1 pipeline comercial exibido na galeria do Kanban.'
+                : `Existem ${entityBoardsCount} pipelines comerciais exibidos na galeria do Kanban.`}{' '}
+              Etapas e regras comerciais são gerenciadas em CRM › Configurações › Pipelines.
+            </span>
+          </p>
+          <Button
+            variant="outline"
+            size="xs"
+            nativeButton={false}
+            render={<Link to="/crm/configuracoes/pipelines" />}
+          >
+            Gerenciar pipelines no CRM
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
 
       <AsyncContent
         loading={loading}
@@ -280,9 +329,11 @@ export default function BoardsManagementPage() {
                       <h2 className="truncate text-base font-semibold tracking-tight text-foreground">
                         {board.nome}
                       </h2>
-                      <Badge variant="secondary" className="font-normal">
-                        {getBoardTypeLabel(board.boardType)}
-                      </Badge>
+                      {board.boardType && getBoardTypeLabel(board.boardType) !== ROTULO_PADRAO && (
+                        <Badge variant="secondary" className="font-normal">
+                          {getBoardTypeLabel(board.boardType)}
+                        </Badge>
+                      )}
                     </div>
 
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
@@ -303,7 +354,7 @@ export default function BoardsManagementPage() {
                     render={<Link to={`/kanban?quadro=${board.id}`} />}
                   >
                     Abrir quadro
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Button>
 
                   <Button
@@ -316,13 +367,14 @@ export default function BoardsManagementPage() {
                     onClick={() => edit(board)}
                   >
                     <Pencil className="size-3.5" aria-hidden="true" />
-                    Editar equipe
+                    Configurar quadro
                   </Button>
 
                   <Button
                     type="button"
                     size="sm"
-                    variant="destructive"
+                    variant="ghost"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                     disabled={busy}
                     onClick={() => {
                       setError('');

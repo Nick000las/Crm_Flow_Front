@@ -67,7 +67,7 @@ export function dragBoundsModifier(getBoundary, { axis } = {}) {
 }
 
 /** Impede autoscroll de passar da área útil, preservando listas longas e quadros largos. */
-export function canScrollDragArea(element, boundary) {
+export function canScrollDragArea(element, boundary, { axis } = {}) {
   if (!boundary || element === boundary) {
     return true;
   }
@@ -82,6 +82,7 @@ export function canScrollDragArea(element, boundary) {
     element.scrollHeight > element.clientHeight &&
     (inner.top < outer.top || inner.bottom > outer.bottom);
   const horizontal =
+    axis !== 'vertical' &&
     element.scrollWidth > element.clientWidth &&
     (inner.left < outer.left || inner.right > outer.right);
 

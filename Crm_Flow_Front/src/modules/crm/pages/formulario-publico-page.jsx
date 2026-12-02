@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,12 +32,16 @@ import {
   campoDoItem,
   chaveDoItem,
   corpoDoEnvio,
+  erroFechaFormularioPublico,
   errosDoEnvio,
+  lerRascunhoPublico,
+  limparRascunhoPublico,
+  mensagemDoErroDeEnvio,
   mensagemDoErroPublico,
   QUEM_PREENCHE,
+  salvarRascunhoPublico,
   temErros,
   validarEnvio,
-  valoresIniciais,
 } from '../lib/formulario-publico';
 
 const STATUS_VALIDACAO = 400;
@@ -70,16 +75,35 @@ function Aviso({ icone: Icone, titulo, texto, children }) {
 /** Formulário montado com os dados já lidos. */
 function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
   const { versao } = dados;
-  const [valores, setValores] = useState(() => valoresIniciais(versao));
-  const [aceite, setAceite] = useState(false);
-  const [preenchidoPor, setPreenchidoPor] = useState(QUEM_PREENCHE.TITULAR);
-  const [nomeResponsavel, setNomeResponsavel] = useState('');
+  const [inicial] = useState(() => lerRascunhoPublico(token, versao));
+  const [valores, setValores] = useState(inicial.valores);
+  const [aceite, setAceite] = useState(inicial.aceite);
+  const [preenchidoPor, setPreenchidoPor] = useState(inicial.preenchidoPor);
+  const [nomeResponsavel, setNomeResponsavel] = useState(inicial.nomeResponsavel);
   const [erros, setErros] = useState(SEM_ERROS);
+  const [erroEnvio, setErroEnvio] = useState(null);
   const enviar = useMutation({ mutationFn: (corpo) => enviarRespostaPublica(token, corpo) });
   const responsavel = preenchidoPor === QUEM_PREENCHE.RESPONSAVEL;
+  const obrigatorios = versao.secoes.flatMap((secao) =>
+    secao.itens.filter((item) => item.obrigatorio),
+  );
+  const obrigatoriosPreenchidos = obrigatorios.filter((item) => {
+    const val = valores[chaveDoItem(item)];
+
+    if (Array.isArray(val)) {
+      return val.length > 0;
+    }
+
+    return val !== undefined && val !== null && String(val).trim() !== '';
+  }).length;
+
+  useEffect(() => {
+    salvarRascunhoPublico(token, { valores, aceite, preenchidoPor, nomeResponsavel });
+  }, [token, valores, aceite, preenchidoPor, nomeResponsavel]);
 
   function mudar(chave, valor) {
     setValores((atuais) => ({ ...atuais, [chave]: valor }));
+    setErroEnvio(null);
 
     if (erros.porChave[chave]) {
       setErros((atuais) => ({ ...atuais, porChave: { ...atuais.porChave, [chave]: undefined } }));
@@ -93,6 +117,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
     const locais = validarEnvio(versao, valores, envio);
 
     if (temErros(locais)) {
+      setErroEnvio(null);
       setErros({ ...locais, outros: [] });
 
       focusFirstInvalidField(event.currentTarget, [
@@ -105,16 +130,24 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
     }
 
     setErros(SEM_ERROS);
+    setErroEnvio(null);
 
     enviar.mutate(corpoDoEnvio(versao, valores, envio), {
-      onSuccess: onEnviado,
+      onSuccess: () => {
+        limparRascunhoPublico(token);
+        onEnviado();
+      },
       onError: (error) => {
         const erro = toApiError(error);
 
         if (erro.status === STATUS_VALIDACAO) {
           setErros(errosDoEnvio(erro.fields));
-        } else {
+        } else if (erroFechaFormularioPublico(erro)) {
+          limparRascunhoPublico(token);
           onFechou(erro);
+        } else {
+          // Falha transitória (rede, 5xx, 429): mantém o formulário montado com as respostas.
+          setErroEnvio(mensagemDoErroDeEnvio(erro));
         }
       },
     });
@@ -123,6 +156,12 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
   return (
     <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
       {versao.introducao && <p className="text-sm whitespace-pre-wrap">{versao.introducao}</p>}
+
+      {obrigatorios.length >= 4 && (
+        <p className="text-xs text-muted-foreground tabular-nums" role="status">
+          Campos obrigatórios preenchidos: {obrigatoriosPreenchidos} de {obrigatorios.length}
+        </p>
+      )}
 
       {versao.secoes.map((secao, indice) => (
         <fieldset className="grid gap-4" key={indice}>
@@ -168,7 +207,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
         </div>
         {responsavel && (
           <CampoForm
-            ajuda="Por exemplo, quem responde por um menor de idade."
+            ajuda="Ex.: responsável legal, procurador ou quem preenche em nome do titular."
             erro={erros.nomeResponsavel}
             id="nome-responsavel"
             label="Nome do responsável"
@@ -205,8 +244,17 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
         <FieldError id="aceite-termo-erro" message={erros.aceite} />
       </div>
 
+      {erroEnvio && (
+        <Alert icon={CircleAlert} role="alert" variant="destructive">
+          <p className="text-sm">{erroEnvio}</p>
+        </Alert>
+      )}
+
       {(erros.outros.length > 0 || temErros(erros)) && (
-        <p className="border border-destructive/30 px-3 py-2 text-sm text-destructive" role="alert">
+        <p
+          className="rounded-lg border border-destructive/30 px-3 py-2 text-sm text-destructive"
+          role="alert"
+        >
           {erros.outros[0] ?? 'Revise os campos marcados.'}
         </p>
       )}
@@ -214,12 +262,13 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
       <div>
         <Button
           aria-busy={enviar.isPending}
+          className="w-full sm:w-auto"
           disabled={enviar.isPending}
           type="submit"
           loading={enviar.isPending}
           loadingText="Enviando…"
         >
-          {'Enviar'}
+          {'Enviar respostas'}
         </Button>
       </div>
     </Form>
@@ -315,6 +364,7 @@ export default function FormularioPublicoPage() {
       </header>
       <FormularioRespondivel
         dados={dados}
+        key={token}
         onEnviado={() => setEnviado(true)}
         onFechou={setErroQueFechou}
         token={token}

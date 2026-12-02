@@ -5,6 +5,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -32,7 +34,7 @@ function LinhasDuplicadas({ duplicados, estrategia, escolhas, onEscolher }) {
 
   return (
     <section aria-labelledby="importacao-duplicadas-titulo" className="grid gap-2">
-      <h3 className="text-sm font-medium" id="importacao-duplicadas-titulo">
+      <h3 className="text-sm font-semibold" id="importacao-duplicadas-titulo">
         Parecidas com leads existentes{' '}
         <span className="text-xs text-muted-foreground tabular-nums">({duplicados.length})</span>
       </h3>
@@ -115,7 +117,17 @@ export function ImportacaoRevisar({
   const { jobId, totalLinhas, linhasValidas, erros } = validacao;
   const duplicados = validacao.duplicados ?? [];
   const [escolhas, setEscolhas] = useState({});
+  const [confirmandoVoltar, setConfirmandoVoltar] = useState(false);
   const filaFora = confirmacao.error?.code === 'QUEUE_UNAVAILABLE';
+  const totalEscolhas = Object.keys(escolhas).length;
+
+  function solicitarVoltar() {
+    if (totalEscolhas > 0) {
+      setConfirmandoVoltar(true);
+    } else {
+      onVoltar();
+    }
+  }
 
   return (
     <div className="grid gap-6">
@@ -168,7 +180,7 @@ export function ImportacaoRevisar({
       />
 
       <div className="flex flex-wrap gap-2">
-        <Button disabled={confirmacao.isPending} onClick={onVoltar} variant="outline">
+        <Button disabled={confirmacao.isPending} onClick={solicitarVoltar} variant="outline">
           Voltar ao mapeamento
         </Button>
         {jobId && (
@@ -186,6 +198,20 @@ export function ImportacaoRevisar({
           </Button>
         )}
       </div>
+
+      <ModalPresence>
+        {confirmandoVoltar && (
+          <ConfirmationDialog
+            cancelLabel="Continuar revisando"
+            confirmLabel="Voltar e descartar"
+            description={`Você definiu decisões individuais em ${totalEscolhas} ${totalEscolhas === 1 ? 'linha duplicada' : 'linhas duplicadas'}. Voltar ao mapeamento vai descartar essas escolhas.`}
+            onClose={() => setConfirmandoVoltar(false)}
+            onConfirm={onVoltar}
+            pendingLabel="Voltando…"
+            title="Descartar escolhas de duplicidade?"
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

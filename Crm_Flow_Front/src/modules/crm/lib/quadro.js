@@ -106,6 +106,47 @@ export function porNoTopo(dados, card) {
 }
 
 /**
+ * Atualiza um card no lugar dentro das páginas da coluna (ex.: `atualizadoEm`
+ * após movimento otimista, evitando falso conflito no arraste seguinte).
+ *
+ * @param {PaginasDaColuna | undefined} dados
+ * @param {string} entidadeId
+ * @param {Partial<CardQuadro>} mudancas
+ * @returns {PaginasDaColuna | undefined}
+ */
+export function atualizarCardNasPaginas(dados, entidadeId, mudancas) {
+  if (!dados) {
+    return dados;
+  }
+
+  return {
+    ...dados,
+    pages: dados.pages.map((pagina) => ({
+      ...pagina,
+      itens: pagina.itens.map((card) =>
+        card.entidadeId === entidadeId ? { ...card, ...mudancas } : card,
+      ),
+    })),
+  };
+}
+
+/**
+ * Extrai o valor monetário numérico visível no card, quando presente no layout,
+ * para atualizar a soma da coluna otimisticamente no instante do drop.
+ *
+ * @param {CardQuadro | null | undefined} card
+ * @returns {number | null}
+ */
+export function valorNumericoDoCard(card) {
+  const itens = [...(card?.destaques ?? []), ...(card?.subtitulo ?? [])];
+  const itemValor = itens.find((item) => item.chave === CHAVE_VALOR);
+
+  return typeof itemValor?.valor === 'number' && Number.isFinite(itemValor.valor)
+    ? itemValor.valor
+    : null;
+}
+
+/**
  * Para onde o card pode ir: status desativado não é destino.
  *
  * @param {ColunaQuadro[]} colunas

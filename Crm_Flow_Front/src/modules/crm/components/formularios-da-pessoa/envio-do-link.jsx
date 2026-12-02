@@ -66,7 +66,7 @@ export function EnvioDoLink({ obtido, telefone, primeiroNome }) {
   }
 
   return (
-    <div className="grid gap-3 border border-border p-3">
+    <div className="surface-subtle grid gap-3 p-3.5">
       <p className="text-sm">
         <span className="font-medium">{obtido.formulario}</span>
         <span className="ml-2 text-xs text-muted-foreground">v{obtido.link.versao.versao}</span>
@@ -136,7 +136,7 @@ export function EnvioDoLink({ obtido, telefone, primeiroNome }) {
 
       {comQr && (
         <div className="grid justify-items-start gap-2">
-          <div className="border border-border bg-white p-3" ref={qr}>
+          <div className="rounded-lg border border-border bg-white p-3" ref={qr}>
             <QRCodeSVG
               aria-label={`QR Code do link de ${obtido.formulario}`}
               role="img"
@@ -151,10 +151,6 @@ export function EnvioDoLink({ obtido, telefone, primeiroNome }) {
           </Button>
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        A página que abre este link ainda está em construção: por enquanto, ele não abre nada.
-      </p>
     </div>
   );
 }

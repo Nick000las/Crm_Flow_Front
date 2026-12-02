@@ -2,36 +2,46 @@
  * @file Renderiza app shell, na área de navegação, expondo os estados e eventos necessários à
  * interface.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleHelp, Menu } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 import { PageTransition } from '@/components/page-transition';
+import { ScreenErrorBoundary } from '@/components/screen-error-boundary';
 import { SkipLink } from '@/components/skip-link';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useGlobalShortcuts } from '@/hooks/use-global-shortcuts';
 import { useTour } from '@/hooks/use-tour';
 import { useAuth } from '@/hooks/useAuth';
 import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
 import { findActiveModule, modulosVisiveis, UTILITY_ITEMS } from '@/lib/modules-registry';
+import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
+import { SHELL_EVENT_OPEN_PALETTE, SHELL_EVENT_START_TOUR } from '@/lib/recent-destinations';
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 import { PwaStatus } from '@/pwa/pwa-status';
 
+import { AppSidebar } from './app-sidebar';
 import { CommandPalette, ShortcutsHelpDialog } from './command-palette';
-import { ModuleRail } from './module-rail';
-import { PageSidebar } from './page-sidebar';
+
+const CHAVE_MENU_RECOLHIDO = 'flow-crm:menu-recolhido';
 
 export function AppShell({ children }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const { startTour, hasTour } = useTour();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => lerPreferencia(CHAVE_MENU_RECOLHIDO) === true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const modules = useMemo(() => modulosVisiveis(user), [user]);
   const activeModule = findActiveModule(pathname, modules);
+  // Minha conta não é módulo, mas a barra do celular mostra o nome dela como nas outras telas.
+  const tituloDaBarra =
+    activeModule?.label ??
+    UTILITY_ITEMS.find((item) => pathname.startsWith(item.path))?.label ??
+    'Matiz';
   const commands = useMemo(() => buildNavigationCommands(modules, UTILITY_ITEMS), [modules]);
   const togglePalette = useCallback(() => {
     setHelpOpen(false);
@@ -51,6 +61,34 @@ export function AppShell({ children }) {
     }, 150);
   }, [startTour]);
 
+  useEffect(() => {
+    const onOpenPalette = () => {
+      setHelpOpen(false);
+      setPaletteOpen(true);
+    };
+    const onStartTourEvent = () => {
+      if (hasTour) {
+        startTour();
+      }
+    };
+
+    window.addEventListener(SHELL_EVENT_OPEN_PALETTE, onOpenPalette);
+    window.addEventListener(SHELL_EVENT_START_TOUR, onStartTourEvent);
+
+    return () => {
+      window.removeEventListener(SHELL_EVENT_OPEN_PALETTE, onOpenPalette);
+      window.removeEventListener(SHELL_EVENT_START_TOUR, onStartTourEvent);
+    };
+  }, [hasTour, startTour]);
+
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      salvarPreferencia(CHAVE_MENU_RECOLHIDO, !current);
+
+      return !current;
+    });
+  }
+
   useGlobalShortcuts({
     commands,
     activeModule,
@@ -60,38 +98,32 @@ export function AppShell({ children }) {
 
   return (
     <TooltipProvider>
-      <div className="app-safe-area flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-background text-foreground">
+      {/* `relative`: textos `sr-only` (absolute) sem ancestral posicionado escapariam do
+          overflow-hidden e alargariam a página, como nas colunas fora da tela dos quadros. */}
+      <div className="app-safe-area relative flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-background text-foreground">
         <SkipLink />
         <PwaStatus />
         <div className="flex min-h-0 min-w-0 flex-1">
-          <ModuleRail
+          <AppSidebar
             modules={modules}
+            collapsed={collapsed}
+            onToggleCollapsed={toggleCollapsed}
+            onOpenPalette={() => setPaletteOpen(true)}
             onOpenShortcuts={openHelp}
-            onStartTour={hasTour ? startTour : undefined}
-            showAccountMenu={!activeModule}
+            onStartTour={hasTour ? startTourAfterOverlay : undefined}
             className="hidden md:flex"
           />
-          {activeModule && (
-            <PageSidebar
-              module={activeModule}
-              layoutScope="desktop"
-              className="hidden md:flex"
-              onOpenPalette={() => setPaletteOpen(true)}
-              onOpenShortcuts={openHelp}
-              onStartTour={hasTour ? startTourAfterOverlay : undefined}
-            />
-          )}
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 md:hidden">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => setMobileNavOpen(true)}
-                aria-label="Abrir menu de navegação"
+                aria-label={`${tituloDaBarra}, abrir menu de navegação`}
                 className="min-w-0 gap-2 text-foreground"
               >
                 <Menu className="size-5 shrink-0" aria-hidden="true" />
-                <span className="truncate font-medium">{activeModule?.label ?? 'Flow CRM'}</span>
+                <span className="truncate font-medium">{tituloDaBarra}</span>
               </Button>
               <div className="flex items-center gap-1">
                 {hasTour && (
@@ -113,45 +145,25 @@ export function AppShell({ children }) {
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <SheetContent
                 side="left"
-                className="app-safe-area w-[min(24rem,calc(100vw-1rem))] max-w-none gap-0 overflow-hidden p-0"
+                showCloseButton={false}
+                className="app-safe-area w-[min(18rem,calc(100vw-2.5rem))] max-w-none gap-0 overflow-hidden border-r-0 p-0"
               >
-                <SheetHeader className="shrink-0 border-b border-sidebar-border px-4 py-4 pr-12">
-                  <SheetTitle>Menu do Flow CRM</SheetTitle>
-                </SheetHeader>
-                <div className="flex min-h-0 min-w-0 flex-1">
-                  <ModuleRail
-                    modules={modules}
-                    layoutScope="mobile"
-                    showAccountMenu={!activeModule}
-                    onNavigate={() => setMobileNavOpen(false)}
-                    onStartTour={hasTour ? startTourAfterOverlay : undefined}
-                    onOpenShortcuts={() => {
-                      setMobileNavOpen(false);
-                      openHelp();
-                    }}
-                  />
-                  {activeModule ? (
-                    <PageSidebar
-                      module={activeModule}
-                      layoutScope="mobile"
-                      className="flex min-w-0 w-auto flex-1 border-r-0"
-                      onNavigate={() => setMobileNavOpen(false)}
-                      onStartTour={hasTour ? startTourAfterOverlay : undefined}
-                      onOpenPalette={() => {
-                        setMobileNavOpen(false);
-                        setPaletteOpen(true);
-                      }}
-                      onOpenShortcuts={() => {
-                        setMobileNavOpen(false);
-                        openHelp();
-                      }}
-                    />
-                  ) : (
-                    <p className="min-w-0 flex-1 px-4 py-6 text-sm text-muted-foreground">
-                      Escolha um módulo ao lado para acessar suas páginas.
-                    </p>
-                  )}
-                </div>
+                <SheetTitle className="sr-only">Menu do Matiz</SheetTitle>
+                <AppSidebar
+                  modules={modules}
+                  layoutScope="mobile"
+                  className="h-full w-full"
+                  onNavigate={() => setMobileNavOpen(false)}
+                  onStartTour={hasTour ? startTourAfterOverlay : undefined}
+                  onOpenPalette={() => {
+                    setMobileNavOpen(false);
+                    setPaletteOpen(true);
+                  }}
+                  onOpenShortcuts={() => {
+                    setMobileNavOpen(false);
+                    openHelp();
+                  }}
+                />
               </SheetContent>
             </Sheet>
             <main
@@ -160,7 +172,7 @@ export function AppShell({ children }) {
               className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
             >
               <PageTransition className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-5">
-                {children}
+                <ScreenErrorBoundary resetKey={pathname}>{children}</ScreenErrorBoundary>
               </PageTransition>
             </main>
           </div>
@@ -170,6 +182,7 @@ export function AppShell({ children }) {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         commands={commands}
+        modules={modules}
         onOpenHelp={openHelp}
         onStartTour={hasTour ? startTourAfterOverlay : undefined}
       />

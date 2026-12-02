@@ -163,10 +163,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
           <caption className="sr-only">Comparação dos dois leads</caption>
           <thead>
             <tr className="border-b border-border">
-              <th
-                className="px-3 py-2 text-left text-[11px] font-normal tracking-wide text-muted-foreground uppercase"
-                scope="col"
-              >
+              <th className="meta-label px-3 py-2 text-left text-muted-foreground" scope="col">
                 Campo
               </th>
               {[LADO.A, LADO.B].map((lado) => (

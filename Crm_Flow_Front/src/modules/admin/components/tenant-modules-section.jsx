@@ -1,9 +1,8 @@
 /**
- * @file `PUT /admin/tenants/:id/modules` substitui a lista inteira; `DELETE
- * /admin/tenants/:id/modules/:moduleKey` remove um só.
+ * @file Módulos contratados do tenant: uma lista de marcação e `PUT /admin/tenants/:id/modules`,
+ * que substitui a lista inteira. Desmarcar pede confirmação antes de salvar.
  */
 import { useState } from 'react';
-import { X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -14,25 +13,23 @@ import { Form } from '@/components/ui/form';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
+import { rotuloDoModulo } from '../lib/modulos';
 import { ModulesCheckboxGroup } from './modules-checkbox-group';
 
 const SUBMIT_ERROR_ID = 'tenant-modules-error';
 
 /**
- * `PUT /admin/tenants/:id/modules` substitui a lista inteira;
- * `DELETE /admin/tenants/:id/modules/:moduleKey` remove um só. Os contratados
- * hoje aparecem como fichas removíveis, e a lista de marcação serve para
- * redefinir o conjunto — as duas rotas descrevem gestos diferentes, então cada
- * uma tem seu próprio controle em vez de uma virar atalho da outra.
+ * Uma única lista de marcação mostra o que está contratado e muda a contratação. Um módulo
+ * contratado que não está mais no catálogo continua aparecendo, para poder ser desmarcado.
  */
 export function TenantModulesSection({ tenant, adminApi, onSaved }) {
   const contratados = Array.isArray(tenant.modulosContratados) ? tenant.modulosContratados : [];
   const [selecionados, setSelecionados] = useState(contratados);
   const [submitError, setSubmitError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [removendo, setRemovendo] = useState(null);
   const [pendingRemoval, setPendingRemoval] = useState(null);
   const { modulos, carregando: loadingModules, erro: erroModulos } = useContractableModules();
+  const opcoes = [...new Set([...modulos, ...contratados])];
 
   const inalterado =
     selecionados.length === contratados.length &&
@@ -53,7 +50,7 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
 
     if (removed.length) {
       setSubmitError(null);
-      setPendingRemoval({ kind: 'selection', removed, selected: [...selecionados] });
+      setPendingRemoval({ removed, selected: [...selecionados] });
 
       return;
     }
@@ -80,26 +77,6 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
     }
   }
 
-  async function removerModulo(moduleKey) {
-    setSubmitError(null);
-    setRemovendo(moduleKey);
-
-    try {
-      await adminApi.delete(`/admin/tenants/${tenant.id}/modules/${moduleKey}`);
-      setSelecionados((atual) => atual.filter((chave) => chave !== moduleKey));
-      setPendingRemoval(null);
-      await onSaved();
-    } catch (error) {
-      if (!isAbortError(error)) {
-        setSubmitError(toApiError(error));
-      }
-
-      return false;
-    } finally {
-      setRemovendo(null);
-    }
-  }
-
   return (
     <Card>
       <CardHeader>
@@ -107,53 +84,17 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
         <CardDescription>Define o que este tenant enxerga na plataforma.</CardDescription>
       </CardHeader>
 
-      <CardContent className="grid gap-6">
-        <div className="grid gap-2">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Contratados</p>
-
-          {contratados.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum módulo contratado.</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {contratados.map((moduleKey) => (
-                <li
-                  className="flex items-center gap-1 border border-border py-1 pl-2.5 pr-1 text-xs"
-                  key={moduleKey}
-                >
-                  {moduleKey}
-                  <Button
-                    aria-label={`Remover módulo ${moduleKey}`}
-                    className="size-5"
-                    disabled={isSubmitting || Boolean(removendo)}
-                    loading={removendo === moduleKey}
-                    onClick={() => {
-                      setSubmitError(null);
-                      setPendingRemoval({ kind: 'single', moduleKey });
-                    }}
-                    size="icon-xs"
-                    type="button"
-                    variant="destructive"
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <Form className="grid gap-4 border-t border-border pt-6" noValidate onSubmit={handleSubmit}>
+      <CardContent>
+        <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
           <fieldset className="grid gap-3">
-            <legend className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              Redefinir contratação
-            </legend>
+            <legend className="sr-only">Módulos contratados</legend>
 
             <ModulesCheckboxGroup
               loading={loadingModules}
-              disabled={isSubmitting || Boolean(removendo)}
+              disabled={isSubmitting}
               erro={erroModulos}
               idPrefix={`tenant-modulo-${tenant.id}`}
-              modulos={modulos}
+              modulos={opcoes}
               onToggle={alternarModulo}
               selecionados={selecionados}
             />
@@ -164,7 +105,7 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
           <div>
             <Button
               loading={isSubmitting}
-              disabled={isSubmitting || Boolean(removendo) || inalterado || loadingModules}
+              disabled={isSubmitting || inalterado || loadingModules}
               type="submit"
             >
               {isSubmitting ? 'Salvando...' : 'Salvar módulos'}
@@ -176,20 +117,14 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
         {pendingRemoval && (
           <ConfirmationDialog
             title="Remover acesso a módulos?"
-            description={
-              pendingRemoval.kind === 'single'
-                ? `O acesso ao módulo “${pendingRemoval.moduleKey}” será desativado para esta empresa.`
-                : `Os usuários deixarão de acessar os módulos: ${pendingRemoval.removed.join(', ')}.`
-            }
+            description={`Os usuários deixarão de acessar: ${pendingRemoval.removed
+              .map(rotuloDoModulo)
+              .join(', ')}.`}
             confirmLabel="Remover acesso"
             pendingLabel="Removendo acesso…"
-            busy={isSubmitting || Boolean(removendo)}
+            busy={isSubmitting}
             error={submitError?.message}
-            onConfirm={() =>
-              pendingRemoval.kind === 'single'
-                ? removerModulo(pendingRemoval.moduleKey)
-                : salvarModulos(pendingRemoval.selected)
-            }
+            onConfirm={() => salvarModulos(pendingRemoval.selected)}
             onClose={() => setPendingRemoval(null)}
           />
         )}

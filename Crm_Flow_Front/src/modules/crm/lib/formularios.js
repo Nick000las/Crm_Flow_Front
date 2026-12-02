@@ -175,7 +175,7 @@ export function dadosDoForm(formulario) {
 }
 
 /** @param {DadosNoForm} dados */
-export function dadosParaApi(dados) {
+function dadosParaApi(dados) {
   return {
     nome: dados.nome.trim(),
     descricao: textoOuNulo(dados.descricao),
@@ -259,7 +259,7 @@ export function rascunhoDoForm(rascunho, campos = []) {
  *
  * @param {RascunhoNoForm} rascunho
  */
-export function secoesEnviadas(rascunho) {
+function secoesEnviadas(rascunho) {
   return rascunho.secoes.filter((secao) => secao.itens.length > 0 || secao.titulo.trim());
 }
 
@@ -269,7 +269,7 @@ export function secoesEnviadas(rascunho) {
  * @param {PerguntaNoForm} pergunta
  * @returns {PerguntaDaApi}
  */
-export function perguntaParaApi(pergunta) {
+function perguntaParaApi(pergunta) {
   return {
     ...(pergunta.id && { id: pergunta.id }),
     rotulo: pergunta.rotulo.trim(),
@@ -465,7 +465,7 @@ export function alterarItem(rascunho, chaveLocal, mudancas) {
  * @param {string} chaveLocal
  * @returns {{ secao: string, indice: number } | null}
  */
-export function posicaoDoItem(rascunho, chaveLocal) {
+function posicaoDoItem(rascunho, chaveLocal) {
   for (const secao of rascunho.secoes) {
     const indice = secao.itens.findIndex((item) => item.chaveLocal === chaveLocal);
 
@@ -557,7 +557,7 @@ export function itensIndisponiveis(rascunho, elegiveis) {
  * @param {CampoElegivel[]} elegiveis
  * @returns {Set<string>} `chaveLocal`
  */
-export function preenchidosProibidos(rascunho, elegiveis) {
+function preenchidosProibidos(rascunho, elegiveis) {
   const porId = new Map(elegiveis.map((campo) => [campo.id, campo]));
 
   return new Set(

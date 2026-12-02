@@ -48,7 +48,8 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 
 ## Rotas, navegação e permissões
 
-- `src/routes/(app)/app.routes.jsx` reúne Dashboard, CRM, Kanban e configurações
+- `src/routes/(app)/app.routes.jsx` reúne Dashboard, CRM, Kanban, Atendimento
+  (`/atendimento`, `/atendimento/canais`, `/atendimento/uso-ia`) e configurações
   da conta. As rotas de administração ficam em `src/routes/(admin)`.
 - `/crm` mantém `LeadsPage` montada enquanto `/crm/leads/:leadId` abre o
   `LeadSheet` por cima. Use `src/modules/crm/rotas.js` para caminhos, criação e
@@ -59,7 +60,7 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 - `/kanban` usa `KanbanLayout` e `KanbanRealtimeProvider`. A galeria abre um
   quadro por `?quadro=<id>`; `/kanban/quadros` acessa a gestão para DONO/MASTER.
 - `src/lib/modules-registry.js` define os destinos. `modulosVisiveis` filtra
-  módulos e páginas; o shell compartilha o resultado entre Rail e Sidebar,
+  módulos e páginas; o shell compartilha o resultado entre a `AppSidebar` e a paleta,
   incluindo o menu para telas pequenas. Preserve `ativoEm` nos detalhes.
 - `src/lib/acesso.js` centraliza papel, contratação e feature flags. Sem
   `modulosAtivos`, o filtro de contratação é permissivo; uma flag ausente fica
@@ -94,13 +95,15 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 - Remoção de acesso a módulos pede confirmação. Exclusão de tenant mantém
   confirmação digitada do subdomínio. Durante revalidação, preserve formulários
   e dados já carregados; mostre falhas e progresso na região correspondente.
-- O `SinoNotificacoes` permanece no rodapé do Rail para usuários autenticados.
-  `src/modules/notificacoes/lib/notificacoes.js` resolve os destinos do CRM e
-  só aceita caminhos internos no fallback `dados.rota`. Avisos `core/evento_falho`
-  (`aparenciaDaNotificacao === 'aviso'`) exibem ícone de alerta e apenas marcam
-  como lida no clique, sem navegar.
-- A área master inclui `/admin/armazenamento` (somente leitura, via `AdminShell`)
-  ao lado de `/admin/tenants`.
+- O `SinoNotificacoes` permanece no rodapé da `AppSidebar` para usuários autenticados.
+  `src/modules/notificacoes/lib/notificacoes.js` resolve os destinos de CRM, Core
+  (`core/anonimizacao_pendente` → `/crm/configuracoes/privacidade#pendencias-anonimizacao`)
+  e Atendimento (`atendimento/uso_ia_80`, `atendimento/uso_ia_100` →
+  `/atendimento/uso-ia?mes=…`), aceitando apenas caminhos internos no fallback `dados.rota`.
+  Avisos `core/evento_falho` (`aparenciaDaNotificacao === 'aviso'`) apenas marcam como lida
+  no clique, sem navegar.
+- A área master inclui `/admin/armazenamento` e `/admin/uso-ia` (com edição de teto mensal)
+  via `AdminShell` ao lado de `/admin/tenants`.
 - O contador de notificações usa recarga periódica própria. A orientação de não
   adicionar polling ao Kanban não remove essa atualização das notificações.
 

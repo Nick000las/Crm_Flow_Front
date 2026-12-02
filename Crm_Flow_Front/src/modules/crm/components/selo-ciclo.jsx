@@ -30,7 +30,7 @@ export function SeloCiclo({ lead, fuso, className }) {
 
   return (
     <Badge
-      className={cn('gap-1.5 border-border px-1.5 text-[11px] font-normal', className)}
+      className={cn('gap-1.5 border-border px-1.5 text-2xs font-normal', className)}
       variant="outline"
     >
       {resultado.ciclo === CICLOS_DE_VIDA.CLIENTE && (

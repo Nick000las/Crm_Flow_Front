@@ -68,7 +68,7 @@ function FormAnonimizar({ lead, comFormularios, onAnonimizado }) {
 
       <div className="grid gap-1.5">
         <Label htmlFor={CONFIRMACAO_ID}>
-          Para confirmar, digite <span>{esperado}</span>
+          Para confirmar, digite <span className="font-semibold">{esperado}</span>
         </Label>
         <Input
           aria-describedby={AJUDA_ID}

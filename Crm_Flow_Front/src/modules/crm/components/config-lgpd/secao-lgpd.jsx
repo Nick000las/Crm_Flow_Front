@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -15,9 +14,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
-import { PAPEIS_GESTAO } from '../../constants';
+import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useConfigLgpd, useSalvarLgpd } from '../../hooks/use-lgpd';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
+import { PendenciasAnonimizacao } from './pendencias-anonimizacao';
 
 function Carregando() {
   return (
@@ -50,6 +52,9 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
   const salvar = useSalvarLgpd();
   const mudou =
     JSON.stringify(paraEnvio(valores)) !== JSON.stringify(paraEnvio(valoresDaConfig(config)));
+
+  useRegistrarRascunhoConfig(mudou);
+
   const travado = salvar.isPending || !podeEditar;
 
   function alterar(parcial) {
@@ -110,28 +115,15 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
       <ApiErrorAlert error={salvar.error} id="lgpd-erro" title="Não foi possível salvar" />
 
       {podeEditar && (
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button
-            aria-busy={salvar.isPending}
-            disabled={!mudou || travado}
-            type="submit"
-            loading={salvar.isPending}
-            loadingText="Salvando…"
-          >
-            {'Salvar'}
-          </Button>
-          <Button
-            disabled={!mudou || travado}
-            onClick={() => {
-              setValores(valoresDaConfig(config));
-              salvar.reset();
-            }}
-            type="button"
-            variant="outline"
-          >
-            Descartar
-          </Button>
-        </div>
+        <BarraSalvarConfig
+          desabilitado={travado}
+          mudou={mudou}
+          onDescartar={() => {
+            setValores(valoresDaConfig(config));
+            salvar.reset();
+          }}
+          salvando={salvar.isPending}
+        />
       )}
     </Form>
   );
@@ -142,9 +134,7 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
  * obrigatória. Todos leem; só DONO/MASTER alteram. Anonimizar um lead fica
  * no próprio lead (menu "⋯").
  */
-export function SecaoLgpd() {
-  const { user } = useAuth();
-  const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
+function ConteudoLgpd({ podeEditar }) {
   const configQuery = useConfigLgpd();
   const [aviso, setAviso] = useState(null);
   const erro = configQuery.error;
@@ -167,14 +157,8 @@ export function SecaoLgpd() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Todo lead guarda a base legal (LGPD), a data em que ela foi registrada, a origem do
-          registro e o opt-out de marketing. Salvar mostra esses campos no detalhe, na tabela e nos
-          filtros.
-        </p>
-        <p>
-          {podeEditar
-            ? 'Para anonimizar um lead a pedido do titular, use "Anonimizar…" no menu ⋯ do lead.'
-            : 'Só DONO e MASTER alteram a privacidade.'}
+          Define a base legal (LGPD) dos leads.{' '}
+          {podeEditar ? 'Para anonimizar um lead, use o menu ⋯ na ficha.' : MENSAGEM_SOMENTE_ADMIN}
         </p>
       </div>
 
@@ -193,6 +177,18 @@ export function SecaoLgpd() {
         onSalvo={setAviso}
         podeEditar={podeEditar}
       />
+    </div>
+  );
+}
+
+export function SecaoLgpd() {
+  const { user } = useAuth();
+  const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
+
+  return (
+    <div className="grid gap-4">
+      {podeEditar && <PendenciasAnonimizacao />}
+      <ConteudoLgpd podeEditar={podeEditar} />
     </div>
   );
 }

@@ -19,7 +19,9 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isAbortError, toApiError } from '@/services/api';
+import { isAbortError } from '@/services/api';
+
+import { erroDaExclusao } from '../lib/tenant-exclusao';
 
 const CONFIRM_ERROR_ID = 'delete-tenant-confirm-error';
 const SUBMIT_ERROR_ID = 'delete-tenant-submit-error';
@@ -73,7 +75,8 @@ export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDel
       await onDeleted();
     } catch (error) {
       if (!isAbortError(error)) {
-        setSubmitError(toApiError(error));
+        // 503 do armazenamento (B8): a empresa continua; dá para tentar de novo.
+        setSubmitError(erroDaExclusao(error));
       }
     } finally {
       setIsSubmitting(false);

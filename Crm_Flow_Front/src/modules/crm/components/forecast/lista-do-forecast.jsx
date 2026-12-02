@@ -56,7 +56,7 @@ export function ListaDoForecast({
   return (
     <Card as="section" layout="plain" aria-label={titulo} className="grid gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-medium">{titulo}</h2>
+        <h2 className="text-base font-semibold">{titulo}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {acoes}
           <Button aria-label="Fechar lista" onClick={onFechar} size="icon" variant="ghost">

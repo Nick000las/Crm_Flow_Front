@@ -11,7 +11,7 @@ const HEX = /^#([0-9a-f]{6})$/i;
 const CANAL_MAXIMO = 255;
 
 /** Contraste mínimo de elemento gráfico (WCAG 1.4.11). */
-export const CONTRASTE_MINIMO_GRAFICO = 3;
+const CONTRASTE_MINIMO_GRAFICO = 3;
 
 const FUNDO_PADRAO = '#ffffff';
 

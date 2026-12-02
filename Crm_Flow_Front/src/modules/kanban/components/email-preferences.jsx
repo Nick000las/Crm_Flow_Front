@@ -3,7 +3,7 @@
  * necessários à interface.
  */
 import { useEffect, useState } from 'react';
-import { Mail, RefreshCw, Save, X } from 'lucide-react';
+import { Check, Mail, RefreshCw, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
@@ -17,6 +17,7 @@ export function EmailPreferences({ authApi, onClose }) {
   const [enabled, setEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savedFeedback, setSavedFeedback] = useState(false);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
 
@@ -48,14 +49,19 @@ export function EmailPreferences({ authApi, onClose }) {
     };
   }, [authApi, revision]);
 
-  async function handleSave() {
+  async function handleToggle(nextEnabled) {
+    const previous = enabled;
+
+    setEnabled(nextEnabled);
     setSaving(true);
+    setSavedFeedback(false);
     setError('');
 
     try {
-      await authApi.put('/kanban/email-preferences', { enabled });
-      onClose();
+      await authApi.put('/kanban/email-preferences', { enabled: nextEnabled });
+      setSavedFeedback(true);
     } catch (err) {
+      setEnabled(previous);
       setError(err.message);
     } finally {
       setSaving(false);
@@ -108,23 +114,32 @@ export function EmailPreferences({ authApi, onClose }) {
             <LoadingState label="Carregando preferência…" />
           </div>
         ) : (
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/80 bg-muted/25 p-4 transition-colors hover:border-border-strong">
-            <Checkbox
-              checked={enabled}
-              disabled={saving || !loaded}
-              onCheckedChange={(checkedValue) => setEnabled(checkedValue)}
-              className="mt-0.5"
-            />
-            <div className="min-w-0 space-y-1">
-              <span className="block text-sm font-medium text-foreground">
-                Receber e-mails do Kanban
-              </span>
-              <span className="block text-xs leading-relaxed text-muted-foreground">
-                Inclui novas atribuições, menções, atualizações dos cards que você segue e um
-                lembrete no dia do prazo. Não enviamos avisos das suas próprias atribuições.
-              </span>
-            </div>
-          </label>
+          <div className="space-y-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/80 bg-muted/25 p-4 transition-colors hover:border-border-strong">
+              <Checkbox
+                checked={enabled}
+                disabled={saving || !loaded}
+                onCheckedChange={(checkedValue) => handleToggle(Boolean(checkedValue))}
+                className="mt-0.5"
+              />
+              <div className="min-w-0 space-y-1">
+                <span className="block text-sm font-medium text-foreground">
+                  Receber e-mails do Kanban
+                </span>
+                <span className="block text-xs leading-relaxed text-muted-foreground">
+                  Inclui novas atribuições, menções, atualizações dos cards que você segue e um
+                  lembrete no dia do prazo. A preferência é salva automaticamente ao marcar ou
+                  desmarcar.
+                </span>
+              </div>
+            </label>
+            {savedFeedback && !saving && !error && (
+              <p role="status" className="flex items-center gap-1.5 text-xs text-success">
+                <Check className="size-3.5" aria-hidden="true" />
+                Preferência salva automaticamente.
+              </p>
+            )}
+          </div>
         )}
 
         {error && (
@@ -150,18 +165,7 @@ export function EmailPreferences({ authApi, onClose }) {
 
       <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-6 py-3.5">
         <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          disabled={loading || !loaded}
-          loading={saving}
-          loadingText="Salvando…"
-          onClick={handleSave}
-        >
-          <Save className="size-3.5" aria-hidden="true" />
-          Salvar preferência
+          Fechar
         </Button>
       </footer>
     </EditorDialog>

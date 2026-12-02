@@ -10,8 +10,7 @@ import { getBackendHealth, isAbortError, toApiError } from '@/services/api';
  * `modules: string[]` e é validado por `getBackendHealth` — assim a lista
  * acompanha o backend em vez de viver como constante desatualizada no front.
  *
- * As chaves são exibidas como vêm: o backend nomeia os módulos, e traduzir
- * aqui criaria um segundo lugar para manter sincronizado.
+ * Na tela, `rotuloDoModulo` dá nome legível às chaves conhecidas e capitaliza as novas.
  */
 export function useContractableModules() {
   const [state, setState] = useState({
