@@ -5,13 +5,14 @@
  */
 import { Navigate } from 'react-router-dom';
 
-import { LoadingState } from '@/components/loading-state';
+import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
 import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
+import UsoIaAdminPage from '@/modules/admin/pages/uso-ia-page';
 
 import AdminLayout from './admin-layout';
 
@@ -25,7 +26,7 @@ export function useAdminRoutes() {
   const { isAuthenticated, loading, sessionError, retrySession } = useAdminAuth();
   const sessionPending = loading || sessionError;
   const sessionLoading = loading ? (
-    <LoadingState label="Carregando sessão administrativa…" />
+    <AppSplashLoader variant="admin" label="Verificando acesso administrativo…" />
   ) : (
     <SessionRecovery error={sessionError} onRetry={retrySession} />
   );
@@ -57,6 +58,7 @@ export function useAdminRoutes() {
         { path: 'tenants', element: <TenantsPage /> },
         { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
         { path: 'armazenamento', element: <ArmazenamentoPage /> },
+        { path: 'uso-ia', element: <UsoIaAdminPage /> },
         { path: '*', element: <Navigate to="/admin" replace /> },
       ],
     },

@@ -3,11 +3,17 @@ import { test } from 'node:test';
 
 import {
   campoDoItem,
+  chaveDoRascunhoPublico,
   corpoDoEnvio,
+  erroFechaFormularioPublico,
   errosDoEnvio,
+  lerRascunhoPublico,
+  limparRascunhoPublico,
+  mensagemDoErroDeEnvio,
   mensagemDoErroPublico,
   MENSAGENS_PUBLICAS,
   QUEM_PREENCHE,
+  salvarRascunhoPublico,
   temErros,
   validarEnvio,
   valoresIniciais,
@@ -160,4 +166,53 @@ test('mensagemDoErroPublico não diferencia o motivo do 404', () => {
   );
 
   assert.equal(mensagemDoErroPublico({ status: 500 }).tentarDeNovo, true);
+});
+
+test('erroFechaFormularioPublico só fecha a página no 404 e mensagemDoErroDeEnvio orienta reenvio', () => {
+  assert.equal(erroFechaFormularioPublico({ status: 404 }), true);
+  assert.equal(erroFechaFormularioPublico({ status: 500 }), false);
+  assert.equal(erroFechaFormularioPublico({ status: 429 }), false);
+  assert.equal(erroFechaFormularioPublico({ status: null }), false);
+
+  assert.equal(mensagemDoErroDeEnvio(null), null);
+  assert.equal(mensagemDoErroDeEnvio({ status: 500 }), MENSAGENS_PUBLICAS.ERRO_ENVIO);
+  assert.equal(mensagemDoErroDeEnvio({ status: null }), MENSAGENS_PUBLICAS.ERRO_ENVIO);
+  assert.match(mensagemDoErroDeEnvio({ status: 429, retryAfter: 45 }), /45 segundos/);
+});
+
+test('rascunho público persiste, restaura filtrando chaves da versão e limpa sem expor o token', () => {
+  const mapa = new Map();
+  const storage = {
+    getItem: (chave) => mapa.get(chave) ?? null,
+    setItem: (chave, valor) => mapa.set(chave, valor),
+    removeItem: (chave) => mapa.delete(chave),
+  };
+  const token = 'tok-secreto-abc-123';
+  const chave = chaveDoRascunhoPublico(token);
+
+  assert.equal(chave.includes(token), false);
+
+  salvarRascunhoPublico(
+    token,
+    {
+      valores: { 'c-nome': 'Ana Lima', 'p-fuma': true, desconhecido: 'ignorar' },
+      aceite: true,
+      preenchidoPor: QUEM_PREENCHE.RESPONSAVEL,
+      nomeResponsavel: 'Carlos',
+    },
+    storage,
+  );
+
+  const restaurado = lerRascunhoPublico(token, VERSAO, storage);
+
+  assert.equal(restaurado.valores['c-nome'], 'Ana Lima');
+  assert.equal(restaurado.valores['p-fuma'], true);
+  assert.equal(restaurado.valores['c-tel'], '');
+  assert.equal(Object.hasOwn(restaurado.valores, 'desconhecido'), false);
+  assert.equal(restaurado.aceite, true);
+  assert.equal(restaurado.preenchidoPor, QUEM_PREENCHE.RESPONSAVEL);
+  assert.equal(restaurado.nomeResponsavel, 'Carlos');
+
+  limparRascunhoPublico(token, storage);
+  assert.equal(lerRascunhoPublico(token, VERSAO, storage).valores['c-nome'], 'Maria Souza');
 });

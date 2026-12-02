@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
+import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { CHAVE_RESPONSAVEL } from '../../lib/form-lead';
 import { textoDoCard } from '../../lib/quadro';
 import { idCardDoQuadro } from '../../rotas';
@@ -27,7 +28,7 @@ const SELOS = Object.freeze({
   ALERTA_FORMULARIO: 'alerta_formulario',
 });
 const CAIXA =
-  'grid gap-2.5 rounded-xl p-3.5 text-sm shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm';
+  'grid gap-2.5 rounded-xl p-3.5 text-sm shadow-xs transition-[border-color,box-shadow,opacity,background-color] duration-150 hover:border-border-strong hover:shadow-sm';
 
 const comTexto = (itens, campos, nomePorId) =>
   (itens ?? [])
@@ -73,7 +74,7 @@ function CorpoDoCard({ card, campos, nomePorId, titulo }) {
   );
   const responsavel =
     card.responsavelId && !responsavelNoLayout
-      ? (nomePorId.get(card.responsavelId) ?? 'Usuário removido')
+      ? (nomePorId.get(card.responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
       : null;
   const selos = card.selos ?? [];
 
@@ -118,15 +119,21 @@ function CorpoDoCard({ card, campos, nomePorId, titulo }) {
   );
 }
 
-/** Cópia do card que acompanha o ponteiro. */
+/** Cópia do card que acompanha o ponteiro, mantendo a largura real da coluna. */
 export function CardArrastado({ card, campos, nomePorId }) {
   return (
-    <Card layout="plain" className={cn(CAIXA, 'w-64 cursor-grabbing')}>
+    <Card
+      layout="plain"
+      className={cn(
+        CAIXA,
+        'w-[min(18.25rem,calc(100vw-4.75rem))] rotate-[0.75deg] cursor-grabbing select-none border-primary/50 bg-card shadow-md',
+      )}
+    >
       <CorpoDoCard
         campos={campos}
         card={card}
         nomePorId={nomePorId}
-        titulo={<p className="font-medium break-words">{card.titulo}</p>}
+        titulo={<p className="font-semibold break-words text-foreground">{card.titulo}</p>}
       />
     </Card>
   );
@@ -194,8 +201,9 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
       {...listeners}
       className={cn(
         CAIXA,
-        arrastavel ? 'cursor-grab' : 'cursor-pointer',
-        isDragging && 'opacity-40',
+        arrastavel ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+        isDragging &&
+          'select-none border-dashed border-primary/60 bg-primary/[0.03] opacity-35 shadow-none',
       )}
       onClick={(event) => {
         if (

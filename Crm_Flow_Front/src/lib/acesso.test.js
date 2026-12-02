@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { paginaVisivel, podeVer, temFeature } from './acesso.js';
+import { moduloVisivel, paginaVisivel, podeVer, temFeature } from './acesso.js';
 
 const dono = { role: 'DONO', modulosAtivos: ['crm'] };
 const operador = { role: 'OPERADOR', modulosAtivos: ['crm'] };
@@ -74,6 +74,22 @@ test('algumaFeature: basta uma das flags ligada', () => {
   assert.equal(podeVer(item, { ...dono, featuresAtivas: [] }), false);
   assert.equal(podeVer(item, dono), false);
   assert.equal(podeVer(item, { ...operador, featuresAtivas: ['crm.assistente'] }), false);
+});
+
+test('módulo sem nenhuma página visível some do Rail', () => {
+  const atendimento = {
+    moduleKey: 'atendimento',
+    pages: [{ key: 'canais', roles: ['DONO'], feature: 'atendimento.canal_whatsapp' }],
+  };
+  const comFlag = {
+    featuresAtivas: ['atendimento.canal_whatsapp'],
+    modulosAtivos: ['atendimento'],
+  };
+
+  assert.equal(moduloVisivel(atendimento, { ...dono, ...comFlag }), true);
+  assert.equal(moduloVisivel(atendimento, { ...operador, ...comFlag }), false);
+  assert.equal(moduloVisivel(atendimento, { ...dono, modulosAtivos: ['atendimento'] }), false);
+  assert.equal(moduloVisivel(atendimento, { ...dono, ...comFlag, modulosAtivos: ['crm'] }), false);
 });
 
 test('página com subseções só aparece se alguma subseção pronta for visível', () => {

@@ -3,7 +3,7 @@
  * de indexação. Entram antes do primeiro pedido.
  */
 /** Caminho da página pública do formulário (FM3), atendida fora da sessão. */
-export const PREFIXO_FORMULARIO_PUBLICO = '/f/';
+const PREFIXO_FORMULARIO_PUBLICO = '/f/';
 
 /** @param {string} pathname */
 export const ehPaginaPublica = (pathname) => pathname.startsWith(PREFIXO_FORMULARIO_PUBLICO);

@@ -1,8 +1,8 @@
 /* Identidade do modo claro. O modo escuro continua usando seus próprios tokens. */
 :root:not(.dark) {
-  --primary-soft: #fff0e6;
+  --primary-soft: #eef4ff;
   --primary-ink: var(--foreground);
-  --surface-highlight: #fffaf5;
+  --surface-highlight: #f5f8ff;
 }
 
 :root:not(.dark) .theme-dashboard-welcome {
@@ -115,7 +115,7 @@
 }
 
 :root:not(.dark) :where(.kb-filter-main select, .kb-saved-filters input, .kb-search-field) {
-  border-color: var(--input);
+  border-color: var(--border);
   background: var(--card);
 }
 
@@ -156,22 +156,26 @@
   --status-tone: var(--destructive);
 }
 
-/* A navegação mantém a mesma paleta nos dois temas. */
+/* A navegação mantém a paleta Matiz azul-marinho nos dois temas, com destaque verde-água. */
 :root :is(.theme-module-rail, .theme-page-sidebar) {
-  --background: oklch(0.185 0.014 258);
-  --foreground: oklch(0.945 0.008 255);
-  --surface: oklch(0.21 0.015 258);
-  --card: oklch(0.232 0.016 258);
-  --muted-foreground: oklch(0.715 0.014 255);
-  --accent: oklch(0.285 0.018 258);
-  --border: oklch(1 0 0 / 11%);
-  --border-strong: oklch(1 0 0 / 20%);
-  --ring: color-mix(in oklch, var(--brand-orange) 55%, transparent);
-  --sidebar: oklch(0.156 0.015 258);
-  --sidebar-foreground: oklch(0.915 0.008 255);
-  --sidebar-accent: oklch(0.235 0.017 258);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: color-mix(in oklch, var(--brand-orange) 55%, transparent);
+  --background: #0b1424;
+  --foreground: #f1f5fb;
+  --surface: #101c31;
+  --card: #15233c;
+  --muted-foreground: #9cb0ce;
+  --accent: #1e3254;
+  --primary: var(--brand-teal);
+  --primary-foreground: var(--brand-teal-foreground);
+  --border: rgb(255 255 255 / 11%);
+  --border-strong: rgb(255 255 255 / 20%);
+  --ring: color-mix(in srgb, var(--brand-teal) 55%, transparent);
+  --sidebar: #09111f;
+  --sidebar-foreground: #e4ecf8;
+  --sidebar-primary: var(--brand-teal);
+  --sidebar-primary-foreground: var(--brand-teal-foreground);
+  --sidebar-accent: #172844;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: color-mix(in srgb, var(--brand-teal) 55%, transparent);
 }
 
 :root .theme-page-sidebar {

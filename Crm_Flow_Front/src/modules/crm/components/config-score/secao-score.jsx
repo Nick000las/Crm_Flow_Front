@@ -16,7 +16,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
-import { CHAVE_SCORE, PAPEIS_GESTAO } from '../../constants';
+import { CHAVE_SCORE, MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { useConfigScore, useRecalcularScore, useSalvarScore } from '../../hooks/use-score';
 import { useUsuarios } from '../../hooks/use-usuarios';
@@ -110,11 +110,8 @@ export function SecaoScore() {
   return (
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>
-          Cada regra soma (ou tira) pontos do lead que cumpre as condições. O Lead score é calculado
-          sozinho e fica só de leitura no formulário.
-        </p>
-        {!podeEditar && <p>Só DONO e MASTER alteram a pontuação.</p>}
+        <p>Regras que somam ou subtraem pontos para calcular o Lead score automaticamente.</p>
+        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3">

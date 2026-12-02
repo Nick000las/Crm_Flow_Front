@@ -6,7 +6,9 @@ import { useId, useState } from 'react';
 import { Search, UserRound, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { LoadingState } from '@/components/loading-state';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -114,22 +116,35 @@ function BuscaDePessoa({ disabled, onLink }) {
  */
 export function CardVinculo({ vinculo, canLink, disabled, onLink, onUnlink }) {
   const tituloId = useId();
+  const [confirmandoRemocao, setConfirmandoRemocao] = useState(false);
 
   if (!vinculo && !canLink) {
     return null;
   }
 
+  const descricaoRemocao =
+    vinculo && !vinculo.restrito && vinculo.titulo
+      ? `O vínculo com "${vinculo.titulo}" será removido deste card. O cadastro no CRM e o card continuam intactos e podem ser ligados novamente depois.`
+      : 'O vínculo com este registro do CRM será removido deste card. O card continua intacto.';
+
   return (
     <section className="grid gap-3" aria-labelledby={tituloId}>
-      <h3 className="flex items-center gap-2 text-sm font-semibold" id={tituloId}>
-        <UserRound size={17} aria-hidden="true" /> Pessoa
-      </h3>
+      <div className="grid gap-0.5">
+        <h3 className="flex items-center gap-2 text-sm font-semibold" id={tituloId}>
+          <UserRound size={17} aria-hidden="true" /> Pessoa
+        </h3>
+        {canLink && (
+          <p className="text-xs text-muted-foreground">
+            Salvo automaticamente ao vincular ou remover.
+          </p>
+        )}
+      </div>
       {vinculo && <PessoaVinculada vinculo={vinculo} />}
       {vinculo && canLink && (
         <Button
           className="w-fit"
           disabled={disabled}
-          onClick={onUnlink}
+          onClick={() => setConfirmandoRemocao(true)}
           type="button"
           variant="destructive"
           size="sm"
@@ -138,6 +153,19 @@ export function CardVinculo({ vinculo, canLink, disabled, onLink, onUnlink }) {
         </Button>
       )}
       {!vinculo && canLink && <BuscaDePessoa disabled={disabled} onLink={onLink} />}
+
+      <ModalPresence>
+        {confirmandoRemocao && vinculo && (
+          <ConfirmationDialog
+            title="Remover vínculo com esta pessoa?"
+            description={descricaoRemocao}
+            confirmLabel="Remover vínculo"
+            pendingLabel="Removendo…"
+            onConfirm={onUnlink}
+            onClose={() => setConfirmandoRemocao(false)}
+          />
+        )}
+      </ModalPresence>
     </section>
   );
 }

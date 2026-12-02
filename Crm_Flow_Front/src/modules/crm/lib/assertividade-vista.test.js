@@ -88,7 +88,7 @@ test('0,9166 vira 92% no rótulo e 91,66% no tooltip', () => {
   assert.equal(p.rotuloPct, '92%');
   assert.equal(p.rotuloFaixa, 'Dentro do esperado');
   assert.equal(p.tooltip.at(-1).texto, '91,66%');
-  assert.ok(p.tooltip.some((l) => l.rotulo === 'Semana da foto' && l.texto === '05/10/2026'));
+  assert.ok(p.tooltip.some((l) => l.rotulo === 'Semana de referência' && l.texto === '05/10/2026'));
   assert.ok(p.tooltip.some((l) => l.rotulo === 'Previsto'));
 });
 

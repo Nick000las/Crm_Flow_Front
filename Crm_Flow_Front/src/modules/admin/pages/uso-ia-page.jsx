@@ -1,0 +1,130 @@
+/**
+ * @file Painel master de uso mensal de IA por empresa (`/admin/uso-ia`), com filtro por mês e
+ * edição do teto mensal via `TetoIaDialog`.
+ */
+import { useId, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { LoadingState } from '@/components/loading-state';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { ehMes } from '@/lib/mes';
+
+import { TetoIaDialog } from '../components/teto-ia-dialog';
+import { UsoIaTable } from '../components/uso-ia-table';
+import { useUsoIaAdmin } from '../hooks/use-uso-ia-admin';
+import { TEXTOS_USO_IA_ADMIN as T } from '../lib/uso-ia-textos';
+
+const ERRO_ID = 'admin-uso-ia-error';
+
+export default function UsoIaAdminPage() {
+  const { authApi } = useAdminAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const param = searchParams.get('mes');
+  const mes = ehMes(param) ? param : null;
+  const { itens, carregando, atualizando, erro, recarregar } = useUsoIaAdmin(authApi, mes);
+  const [editando, setEditando] = useState(null);
+  const [aviso, setAviso] = useState('');
+  const campoId = useId();
+
+  function trocarMes(valor) {
+    if (!ehMes(valor)) {
+      return;
+    }
+
+    setSearchParams(
+      (atual) => {
+        const proximo = new URLSearchParams(atual);
+
+        proximo.set('mes', valor);
+
+        return proximo;
+      },
+      { replace: true },
+    );
+  }
+
+  function aoSalvar() {
+    setAviso(T.salvo);
+    recarregar();
+  }
+
+  const acaoAtualizar = (
+    <Button
+      disabled={carregando || atualizando}
+      loading={atualizando}
+      loadingText="Atualizando…"
+      onClick={recarregar}
+      size="sm"
+      type="button"
+      variant="outline"
+    >
+      <RefreshCw aria-hidden="true" className="size-3.5" />
+      Atualizar
+    </Button>
+  );
+
+  return (
+    <>
+      <PageHeader actions={acaoAtualizar} description={T.subtitulo} title={T.titulo} />
+
+      <div className="mb-6 grid max-w-52 gap-1.5" data-tour="admin-ai-usage-filter">
+        <Label htmlFor={campoId}>{T.rotuloMes}</Label>
+        <Input
+          className="tabular-nums"
+          id={campoId}
+          onChange={(event) => trocarMes(event.target.value)}
+          type="month"
+          value={mes ?? ''}
+        />
+      </div>
+
+      {aviso && (
+        <p
+          className="mb-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+          role="status"
+        >
+          {aviso}
+        </p>
+      )}
+
+      <AsyncContent
+        loading={carregando}
+        skeleton={<TableSkeleton columns={6} label={T.carregando} rows={5} />}
+      >
+        {erro && !itens ? (
+          <ApiErrorAlert error={erro} id={ERRO_ID} />
+        ) : itens ? (
+          <div aria-busy={atualizando} className="grid gap-4" data-tour="admin-ai-usage-table">
+            {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
+            {atualizando && <LoadingState inline label="Atualizando uso de IA…" />}
+            <UsoIaTable
+              itens={itens}
+              onEditar={(item) => {
+                setAviso('');
+                setEditando(item);
+              }}
+            />
+          </div>
+        ) : null}
+      </AsyncContent>
+
+      <TetoIaDialog
+        adminApi={authApi}
+        item={editando}
+        onOpenChange={(aberto) => {
+          if (!aberto) {
+            setEditando(null);
+          }
+        }}
+        onSalvo={aoSalvar}
+      />
+    </>
+  );
+}

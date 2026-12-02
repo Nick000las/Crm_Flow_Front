@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,6 +22,7 @@ import { ACCESS_ERROR_CODES, isAccessError, toApiError } from '@/services/api';
 
 import { CAMADA, ROTULOS_ACESSO } from '../../constants';
 import { usePermissoes, useSalvarPermissoes } from '../../hooks/use-permissoes';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   avisosDaMatriz,
   campoTravado,
@@ -34,6 +34,7 @@ import {
   validarPermissoes,
   valoresDasPermissoes,
 } from '../../lib/permissoes';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { ControleTravado } from '../controle-travado';
 import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
@@ -61,6 +62,9 @@ function FormPermissoes({ config, onSalvo }) {
   const [erros, setErros] = useState(SEM_ERROS);
   const salvar = useSalvarPermissoes();
   const mudou = permissoesMudaram(valores, config);
+
+  useRegistrarRascunhoConfig(mudou);
+
   const errosDePapel = Object.entries(erros.porPapel);
   const comErroMapeado =
     errosDePapel.length > 0 || Object.keys(erros.porCampo).length > 0 || erros.outros.length > 0;
@@ -188,29 +192,15 @@ function FormPermissoes({ config, onSalvo }) {
         <ApiErrorAlert error={salvar.error} id="permissoes-erro" title="Não foi possível salvar" />
       )}
 
-      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        <Button
-          aria-busy={salvar.isPending}
-          disabled={!mudou || salvar.isPending}
-          type="submit"
-          loading={salvar.isPending}
-          loadingText="Salvando…"
-        >
-          {'Salvar'}
-        </Button>
-        <Button
-          disabled={!mudou || salvar.isPending}
-          onClick={() => {
-            setValores(valoresDasPermissoes(config));
-            setErros(SEM_ERROS);
-            salvar.reset();
-          }}
-          type="button"
-          variant="outline"
-        >
-          Descartar
-        </Button>
-      </div>
+      <BarraSalvarConfig
+        mudou={mudou}
+        onDescartar={() => {
+          setValores(valoresDasPermissoes(config));
+          setErros(SEM_ERROS);
+          salvar.reset();
+        }}
+        salvando={salvar.isPending}
+      />
     </Form>
   );
 }
@@ -244,10 +234,10 @@ export function SecaoPermissoes() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Para cada campo: <strong className="font-medium text-foreground">Editar</strong>,{' '}
-          <strong className="font-medium text-foreground">Só ver</strong> (aparece travado no
-          formulário) ou <strong className="font-medium text-foreground">Oculto</strong> (some do
-          lead, da tabela, dos filtros e do histórico).
+          Defina por papel se cada campo pode ser{' '}
+          <strong className="font-medium text-foreground">editado</strong>,{' '}
+          <strong className="font-medium text-foreground">visto</strong> ou fica{' '}
+          <strong className="font-medium text-foreground">oculto</strong>.
         </p>
         {avisosDaMatriz(config.papeis).map((textoAviso) => (
           <p key={textoAviso}>{textoAviso}</p>

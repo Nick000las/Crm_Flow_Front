@@ -1,0 +1,305 @@
+/**
+ * @file Página de acompanhamento de uso mensal de IA no módulo Atendimento (`/atendimento/uso-ia`),
+ * com filtro por competência, resumo de teto/consumo e detalhamento por modelo.
+ */
+import { useId } from 'react';
+import { Ban, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+
+import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraDeUso } from '@/components/barra-de-uso';
+import { EmptyState } from '@/components/empty-state';
+import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
+import { textoDeCentavos } from '@/lib/dinheiro';
+import { textoDoPercentual } from '@/lib/uso-da-cota';
+import { cn } from '@/lib/utils';
+import { isAccessError } from '@/services/api-error';
+
+import { useUsoIa } from '../hooks/use-uso-ia';
+import {
+  alertaDaBarra,
+  linhasPorModelo,
+  mesDaUrl,
+  mostraBarra,
+  motivoDoBloqueio,
+  textoDoMes,
+  textoDoTeto,
+} from '../lib/uso-ia';
+import { TEXTOS_USO_IA as T } from '../lib/uso-ia-textos';
+
+function UsoIaSkeleton() {
+  return (
+    <div aria-busy="true" aria-label={T.carregando} className="grid gap-6" role="status">
+      <Card className="grid gap-4 p-5" layout="plain">
+        <Skeleton className="h-3.5 w-28" />
+        <div className="flex flex-wrap gap-x-10 gap-y-4">
+          <div className="grid gap-2">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-9 w-36" />
+          </div>
+          <div className="grid gap-2">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-7 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-2.5 w-full rounded-full" />
+      </Card>
+      <TableSkeleton columns={6} label={T.carregando} rows={3} />
+    </div>
+  );
+}
+
+function deslocarMes(mesIso, delta) {
+  const match = /^(\d{4})-(\d{2})$/.exec(String(mesIso ?? ''));
+
+  if (!match) {
+    return null;
+  }
+
+  const data = new Date(Number(match[1]), Number(match[2]) - 1 + delta, 1);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+
+  return `${ano}-${mes}`;
+}
+
+export default function UsoIaPage() {
+  useRecarregarSessaoAoAbrir();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mes = mesDaUrl(searchParams.get('mes'));
+  const { data, isPending, error } = useUsoIa(mes);
+  const campoId = useId();
+  const mesExibido = mes ?? data?.mes ?? '';
+
+  function trocarMes(valor) {
+    const valido = mesDaUrl(valor);
+
+    if (!valido) {
+      return;
+    }
+
+    setSearchParams(
+      (atual) => {
+        const proximo = new URLSearchParams(atual);
+
+        proximo.set('mes', valido);
+
+        return proximo;
+      },
+      { replace: true },
+    );
+  }
+
+  function voltarAoMesAtual() {
+    setSearchParams(
+      (atual) => {
+        const proximo = new URLSearchParams(atual);
+
+        proximo.delete('mes');
+
+        return proximo;
+      },
+      { replace: true },
+    );
+  }
+
+  const semAcesso = Boolean(error) && isAccessError(error);
+
+  return (
+    <>
+      <PageHeader description={T.subtitulo} eyebrow="Atendimento" title={T.titulo} />
+
+      {!semAcesso && (
+        <div className="mb-6 flex flex-wrap items-end gap-2" data-tour="atendimento-ia-filter">
+          <div className="grid max-w-48 gap-1.5">
+            <Label htmlFor={campoId}>{T.rotuloMes}</Label>
+            <Input
+              className="tabular-nums"
+              id={campoId}
+              onChange={(event) => trocarMes(event.target.value)}
+              type="month"
+              value={mesExibido}
+            />
+          </div>
+          {mesExibido && (
+            <div className="flex items-center gap-1">
+              <Button
+                aria-label="Mês anterior"
+                onClick={() => trocarMes(deslocarMes(mesExibido, -1))}
+                size="icon-sm"
+                title="Mês anterior"
+                type="button"
+                variant="outline"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </Button>
+              {mes && (
+                <Button onClick={voltarAoMesAtual} size="sm" type="button" variant="outline">
+                  Mês atual
+                </Button>
+              )}
+              <Button
+                aria-label="Próximo mês"
+                onClick={() => trocarMes(deslocarMes(mesExibido, 1))}
+                size="icon-sm"
+                title="Próximo mês"
+                type="button"
+                variant="outline"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <AsyncContent loading={isPending && !error} skeleton={<UsoIaSkeleton />}>
+        {error ? (
+          semAcesso ? (
+            <AcessoIndisponivel error={error} />
+          ) : (
+            <div className="grid justify-items-start gap-3">
+              <ApiErrorAlert className="w-full" error={error} />
+              {error.status === 400 && (
+                <Button onClick={voltarAoMesAtual} type="button" variant="outline">
+                  {T.voltarAoMesAtual}
+                </Button>
+              )}
+            </div>
+          )
+        ) : data ? (
+          <ConteudoDoMes uso={data} />
+        ) : null}
+      </AsyncContent>
+    </>
+  );
+}
+
+function ConteudoDoMes({ uso }) {
+  const bloqueio = motivoDoBloqueio(uso);
+  const comBarra = mostraBarra(uso);
+  const total = textoDeCentavos(uso.totalCentavos);
+  const teto = textoDoTeto(uso);
+  const percentual = textoDoPercentual(uso.percentual);
+  const linhas = linhasPorModelo(uso);
+  const alerta = alertaDaBarra(uso);
+
+  return (
+    <div className="grid gap-6">
+      {bloqueio && (
+        <div
+          className={cn(
+            'flex items-start gap-3 rounded-lg border p-3.5 text-sm',
+            alerta === 'bloqueio'
+              ? 'border-destructive/30 bg-destructive/10 text-destructive'
+              : 'border-warning/35 bg-warning/10 text-warning-foreground dark:text-warning',
+          )}
+          role="status"
+        >
+          <Ban aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <p>{bloqueio}</p>
+        </div>
+      )}
+
+      <Card
+        aria-label={T.rotuloTotal}
+        as="section"
+        className="grid gap-4 p-5"
+        data-tour="atendimento-ia-summary"
+        layout="plain"
+      >
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {textoDoMes(uso.mes)}
+        </p>
+        <div className="flex flex-wrap gap-x-10 gap-y-4">
+          <div className="grid gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{T.rotuloTotal}</p>
+            <p className="text-3xl font-semibold tracking-tight tabular-nums">{total}</p>
+            {comBarra && <p className="text-sm text-muted-foreground tabular-nums">{percentual}</p>}
+          </div>
+          <div className="grid gap-1">
+            <p className="text-xs font-medium text-muted-foreground">{T.rotuloTeto}</p>
+            <p className="text-xl font-medium tabular-nums">{teto}</p>
+          </div>
+        </div>
+
+        {comBarra && (
+          <BarraDeUso
+            alerta={alerta}
+            ariaLabel={T.ariaBarra}
+            ariaValueText={`${percentual} — ${total} de ${teto}`}
+            aviso={T.aviso}
+            percentual={uso.percentual}
+          />
+        )}
+      </Card>
+
+      <section className="grid gap-3" data-tour="atendimento-ia-models">
+        <h2 className="text-sm font-semibold tracking-tight">{T.tituloPorModelo}</h2>
+        {linhas.length === 0 ? (
+          <EmptyState description={T.vazioDescricao} icon={Sparkles} title={T.vazioTitulo} />
+        ) : (
+          <Card className="theme-data-table overflow-x-auto" layout="plain">
+            <Table aria-label={T.tituloPorModelo}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{T.colunaModelo}</TableHead>
+                  {[
+                    T.colunaChamadas,
+                    T.colunaTokensEntrada,
+                    T.colunaTokensSaida,
+                    T.colunaTokensCache,
+                    T.colunaTotal,
+                  ].map((titulo) => (
+                    <TableHead className="text-right" key={titulo} scope="col">
+                      {titulo}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {linhas.map((linha) => (
+                  <TableRow key={linha.modelo}>
+                    <TableCell className="font-mono text-xs">{linha.modelo}</TableCell>
+                    <TableCell className="text-right text-xs tabular-nums">
+                      {linha.chamadas}
+                    </TableCell>
+                    <TableCell className="text-right text-xs tabular-nums">
+                      {linha.tokensEntrada}
+                    </TableCell>
+                    <TableCell className="text-right text-xs tabular-nums">
+                      {linha.tokensSaida}
+                    </TableCell>
+                    <TableCell className="text-right text-xs tabular-nums">
+                      {linha.tokensCache}
+                    </TableCell>
+                    <TableCell className="text-right text-xs font-medium tabular-nums">
+                      {linha.total}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        )}
+      </section>
+    </div>
+  );
+}

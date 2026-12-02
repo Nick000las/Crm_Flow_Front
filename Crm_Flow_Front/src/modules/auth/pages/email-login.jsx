@@ -2,15 +2,7 @@
  * @file Organiza a tela de email login, na área de autenticação, e coordena navegação,
  * consultas e ações do usuário.
  */
-import {
-  ArrowRight,
-  CheckCircle2,
-  KeyRound,
-  Lock,
-  Mail,
-  MailCheck,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
@@ -33,39 +25,30 @@ const EMAIL_ERROR_ID = 'email-error';
 const SUBMIT_ERROR_ID = 'login-submit-error';
 const STEP_CONTENT = {
   [LOGIN_STEP.RECOVERY]: {
-    icon: KeyRound,
     title: 'Recupere sua conta',
     description: 'Receba um código por e-mail para redefinir sua senha com segurança.',
   },
   [LOGIN_STEP.EMAIL]: {
-    icon: Mail,
     title: 'Bem-vindo de volta',
-    description: 'Informe seu e-mail corporativo para acessar sua conta.',
   },
   [LOGIN_STEP.PASSWORD]: {
-    icon: Lock,
     title: 'Digite sua senha',
-    description: 'Use a senha vinculada à sua conta para continuar.',
   },
   [LOGIN_STEP.MFA_CODE]: {
-    icon: ShieldCheck,
     title: 'Confirme sua identidade',
     description: 'Informe o código de 6 dígitos enviado para seu e-mail.',
   },
   [LOGIN_STEP.VERIFICATION_CODE]: {
-    icon: MailCheck,
     title: 'Verifique seu e-mail',
     description: 'Informe o código enviado para sua caixa de entrada.',
   },
   [LOGIN_STEP.CREATE_PASSWORD]: {
-    icon: KeyRound,
     title: 'Crie sua senha',
-    description: 'Defina uma senha forte para acessar o Flow CRM.',
+    description: 'Defina uma senha forte para acessar o Matiz.',
   },
   [LOGIN_STEP.SUCCESS]: {
-    icon: CheckCircle2,
     title: 'Acesso confirmado',
-    description: 'Sua autenticação foi concluída com sucesso.',
+    description: 'Redirecionando para o seu ambiente…',
   },
 };
 
@@ -95,9 +78,8 @@ export default function EmailLogin() {
 
   const footer =
     step === LOGIN_STEP.EMAIL ? (
-      <p className="text-center text-sm text-muted-foreground">
-        Ainda não tem uma conta?{' '}
-        <span className="font-medium text-foreground">Fale com o administrador da empresa.</span>
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Sem acesso? <span className="font-medium text-foreground">Fale com o administrador.</span>
       </p>
     ) : step !== LOGIN_STEP.SUCCESS && step !== LOGIN_STEP.RECOVERY ? (
       <div className="flex justify-center">
@@ -111,7 +93,6 @@ export default function EmailLogin() {
     <AuthShell
       variant="tenant"
       stepKey={step}
-      stepIcon={content.icon}
       title={content.title}
       description={content.description}
       email={email}
@@ -199,8 +180,6 @@ export default function EmailLogin() {
           <div className="flex size-12 items-center justify-center rounded-full bg-success/12 text-success">
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </div>
-          <p className="text-sm font-medium text-foreground">Login realizado com sucesso.</p>
-          <p className="text-xs text-muted-foreground">Redirecionando para o seu ambiente…</p>
         </div>
       )}
     </AuthShell>

@@ -10,6 +10,7 @@ import { TRANSITION_FAST } from '@/components/motion/motion-tokens';
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
+import { rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 import { getInitials } from '../lib/user-initials';
@@ -157,7 +158,7 @@ export function PageSidebar({
                     {user.nome || user.email}
                   </p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {user.role ? String(user.role).toLowerCase() : user.email}
+                    {user.role ? rotuloDoRole(user.role) : user.email}
                   </p>
                 </div>
                 <ChevronsUpDown

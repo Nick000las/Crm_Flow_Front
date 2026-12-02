@@ -62,7 +62,7 @@ export function destinoDoSelect(valor) {
  * @param {import('../types.js').Campo[]} campos
  * @returns {RegraNoForm}
  */
-export function regraParaForm(regra, campos) {
+function regraParaForm(regra, campos) {
   return {
     chaveLocal: regra.id,
     id: regra.id,

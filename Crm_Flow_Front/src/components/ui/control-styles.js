@@ -5,7 +5,7 @@ import { cva } from 'class-variance-authority';
 
 /** Aparência comum a inputs, textareas e selects nativos ou Base UI. */
 export const controlVariants = cva(
-  'w-full min-w-0 rounded-lg border border-input bg-card text-foreground shadow-xs transition-[border-color,box-shadow,background-color] duration-150 outline-none placeholder:text-muted-foreground/75 hover:enabled:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-surface dark:aria-invalid:border-destructive/60 dark:aria-invalid:ring-destructive/35',
+  'w-full min-w-0 rounded-lg border border-border bg-card text-foreground shadow-xs transition-[border-color,box-shadow,background-color] duration-150 outline-none placeholder:text-muted-foreground/75 hover:enabled:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-surface dark:aria-invalid:border-destructive/60 dark:aria-invalid:ring-destructive/35',
   {
     variants: {
       size: {

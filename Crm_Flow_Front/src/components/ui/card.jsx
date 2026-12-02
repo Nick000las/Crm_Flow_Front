@@ -4,7 +4,7 @@
  */
 import { cn } from '@/lib/utils';
 
-export const CARD_SURFACE =
+const CARD_SURFACE =
   'theme-card min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-xs';
 
 function Card({

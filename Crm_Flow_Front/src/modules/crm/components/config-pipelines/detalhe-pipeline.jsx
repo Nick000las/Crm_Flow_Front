@@ -6,10 +6,12 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 
 import {
+  ERRO_SALVAR_ORDEM,
   ROTULOS_CATEGORIA,
   ROTULOS_TIPO_PIPELINE,
   TIPOS_LISTA,
@@ -221,14 +223,17 @@ function StatusEditaveis({ pipeline, onAviso }) {
       <ApiErrorAlert
         error={reordenar.error}
         id={`pipeline-${pipeline.id}-ordem-erro`}
-        title="Não foi possível salvar a ordem. A lista voltou ao que era."
+        title={ERRO_SALVAR_ORDEM}
       />
 
       <TabelaOpcoes
         acaoVazio={botaoNovo}
         onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
         onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-        onReordenar={(ids) => reordenar.mutate(ids)}
+        onReordenar={(ids) =>
+          reordenar.mutate(ids, { onSuccess: () => onAviso('Ordem dos status salva.') })
+        }
+        onSalvo={onAviso}
         opcoes={pipeline.status}
         ordemOcupada={reordenar.isPending}
         pipelineId={pipeline.id}
@@ -293,7 +298,10 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
       </header>
 
       <section className="grid gap-3">
-        <h4 className={TITULO_CLASS}>Status</h4>
+        <div className="flex flex-wrap items-center gap-2">
+          <h4 className={TITULO_CLASS}>Status</h4>
+          {podeEditar && <Badge variant="secondary">Salva na hora</Badge>}
+        </div>
         {podeEditar ? (
           <StatusEditaveis onAviso={onAviso} pipeline={pipeline} />
         ) : (

@@ -226,7 +226,8 @@ test('menu móvel oferece módulos, páginas, notificações e volta ao conteúd
   const menu = page.getByRole('dialog');
 
   await expect(menu).toBeVisible();
-  await menu.getByRole('link', { name: 'CRM', exact: true }).click();
+  await menu.getByRole('button', { name: 'CRM', exact: true }).click();
+  await menu.getByRole('link', { name: 'Leads', exact: true }).click();
   await expect(menu).not.toBeVisible();
   await expect(page).toHaveURL(/\/crm$/);
   await page.getByRole('button', { name: 'Abrir menu de navegação' }).click();
@@ -350,7 +351,7 @@ test('painel de apresentação do login permanece escuro nos dois temas', async 
     await page.addInitScript((value) => localStorage.setItem('flow-crm:theme', value), theme);
     await page.goto('/login');
 
-    const panel = page.getByRole('complementary', { name: 'Apresentação Flow CRM' });
+    const panel = page.getByRole('complementary', { name: 'Apresentação Matiz' });
 
     await expect(panel).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'E-mail', exact: true })).toBeVisible();
@@ -563,6 +564,8 @@ test('arraste nativo limitado mantém o contrato de mover entre colunas', async 
   });
 
   expect((await moved).postDataJSON()).toMatchObject({ novaColunaId: 'c1', novaOrdem: 0 });
+  await expect(page.getByRole('button', { name: 'Atualizando…' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Nova coluna', exact: true })).toBeEnabled();
   await expect(page.locator('[data-drag-preview]')).toHaveCount(0);
 });
 
@@ -615,7 +618,7 @@ for (const editing of [false, true]) {
     await page.goto('/kanban/quadros');
 
     await page
-      .getByRole('button', { name: editing ? 'Editar equipe' : 'Novo quadro', exact: true })
+      .getByRole('button', { name: editing ? 'Configurar quadro' : 'Novo quadro', exact: true })
       .click();
 
     await expect(
@@ -692,6 +695,7 @@ test('fluxo Kanban: próxima ação, bloqueio, dependência e recorrência no ce
   );
 
   await page.getByRole('button', { name: 'Acompanhar proposta do cliente', exact: true }).click();
+  await page.getByRole('button', { name: 'Mais opções', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Definir próxima ação', exact: true }).check();
   await page.getByLabel('O que fazer', { exact: true }).fill('Ligar para o cliente');
   await page.getByLabel('Data da próxima ação', { exact: true }).fill('2026-12-01');
@@ -699,7 +703,6 @@ test('fluxo Kanban: próxima ação, bloqueio, dependência e recorrência no ce
   await page.getByLabel('Motivo do bloqueio', { exact: true }).fill('Aguardar contrato');
   await page.getByLabel('Quem precisa resolver', { exact: true }).selectOption('u1');
   await page.getByLabel('Depende da conclusão de', { exact: true }).selectOption('card2');
-  await page.getByRole('button', { name: 'Opções avançadas', exact: true }).click();
   await page.getByLabel('Repetir ao concluir o prazo', { exact: true }).selectOption('semanal');
   await expectNoPageOverflow(page);
 
@@ -728,6 +731,7 @@ test('fluxo Kanban: regras e automações da coluna preservam prazo imediato', a
   await mockFlowBoard(page);
   await page.route('**/api/kanban/colunas/c0', (route) => route.fulfill({ json: { id: 'c0' } }));
   await page.getByRole('button', { name: 'Editar Backlog', exact: true }).click();
+  await page.getByText('Regras e automação desta etapa (opcional)').click();
   await page.getByRole('checkbox', { name: 'Exigir responsável', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Exigir prazo', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Exigir checklist preenchido e concluído' }).check();
@@ -762,7 +766,7 @@ for (const action of ['mover', 'atribuir', 'etiquetar', 'arquivar']) {
       route.fulfill({ json: { total: 2 } }),
     );
 
-    await page.getByRole('button', { name: 'Selecionar cards', exact: true }).click();
+    await page.getByRole('button', { name: 'Selecionar vários cards', exact: true }).click();
     await page.getByRole('button', { name: 'Selecionar resultados', exact: true }).click();
 
     await expect(
@@ -790,6 +794,10 @@ for (const action of ['mover', 'atribuir', 'etiquetar', 'arquivar']) {
     );
 
     await page.getByRole('button', { name: 'Aplicar em 2 cards', exact: true }).click();
+
+    if (action === 'arquivar') {
+      await page.getByRole('button', { name: 'Arquivar 2 cards', exact: true }).click();
+    }
 
     const payload = (await request).postDataJSON();
 
@@ -849,19 +857,12 @@ for (const width of [393, 1440]) {
     await mockFlowBoard(page);
 
     const filters = page.getByRole('region', { name: 'Busca e filtros de cards' });
-    const bulk = page.getByRole('region', { name: 'Ações em vários cards' });
 
-    await expect(filters.getByRole('heading', { name: 'Buscar e filtrar cards' })).toBeVisible();
-    await expect(filters).toHaveAccessibleDescription(/Encontre tarefas por texto/);
-
-    await expect(bulk).toHaveAccessibleDescription(
-      /mover de etapa, trocar o responsável, adicionar etiquetas ou arquivar/,
-    );
-
+    await expect(filters.getByRole('searchbox', { name: 'Buscar cards' })).toBeVisible();
     await expectNoPageOverflow(page);
     await page.screenshot({ path: `/tmp/kanban-context-${width}.png`, fullPage: true });
 
-    const saved = filters.getByRole('button', { name: 'Filtros salvos (0)' });
+    const saved = filters.getByRole('button', { name: 'Filtros salvos', exact: true });
 
     await saved.click();
     await expect(saved).toHaveAttribute('aria-expanded', 'true');
@@ -876,9 +877,13 @@ for (const width of [393, 1440]) {
 
     await saved.click();
 
-    const select = bulk.getByRole('button', { name: 'Selecionar cards', exact: true });
+    await page.getByRole('button', { name: 'Selecionar vários cards', exact: true }).click();
 
-    await select.click();
+    const bulk = page.getByRole('region', { name: 'Ações em vários cards' });
+
+    await expect(bulk).toHaveAccessibleDescription(
+      /mover de etapa, trocar o responsável, adicionar etiquetas ou arquivar/,
+    );
 
     await expect(bulk.getByRole('button', { name: 'Encerrar seleção' })).toHaveAttribute(
       'aria-expanded',
@@ -890,7 +895,7 @@ for (const width of [393, 1440]) {
     await bulk.getByLabel('Ação', { exact: true }).selectOption('arquivar');
 
     await expect(bulk.getByLabel('Ação', { exact: true })).toHaveAccessibleDescription(
-      /Você pode recuperá-los pela opção “Arquivados”/,
+      /Você pode recuperá-los em Mais › Cards arquivados/,
     );
 
     await expect(
@@ -900,3 +905,237 @@ for (const width of [393, 1440]) {
     await expectNoPageOverflow(page);
   });
 }
+
+test('drawer de lead exibe largura adequada, abas sem corte e recolhe campos vazios', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+
+  const leadUser = {
+    ...user,
+    featuresAtivas: [
+      ...user.featuresAtivas,
+      'crm.layout',
+      'crm.arquivo',
+      'crm.atividades',
+      'crm.formularios',
+    ],
+  };
+
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({ json: { accessToken: 'test-access-token', user: leadUser } }),
+  );
+
+  await page.route('**/api/crm/layout', (route) =>
+    route.fulfill({
+      json: {
+        efetivo: {
+          identificador: {
+            ref: 'nome',
+            chave: 'nome',
+            label: 'Nome',
+            tipo: 'texto',
+            camada: 1,
+            coluna: 'nome',
+          },
+          subtitulo: [
+            {
+              ref: 'email',
+              chave: 'email',
+              label: 'E-mail',
+              tipo: 'email',
+              camada: 1,
+              coluna: 'email',
+            },
+            {
+              ref: 'telefone',
+              chave: 'telefone',
+              label: 'Telefone',
+              tipo: 'telefone',
+              camada: 1,
+              coluna: 'telefone',
+            },
+          ],
+          destaques: [
+            { ref: 'lead.valor', chave: 'valor', label: 'Valor', tipo: 'monetario' },
+            {
+              ref: 'lead.responsavel',
+              chave: 'responsavel',
+              label: 'Responsável',
+              tipo: 'usuario',
+            },
+          ],
+          secoes: [
+            {
+              nome: 'Dados do lead',
+              automatica: false,
+              campos: [
+                {
+                  ref: 'nome',
+                  chave: 'nome',
+                  label: 'Nome',
+                  tipo: 'texto',
+                  camada: 1,
+                  coluna: 'nome',
+                },
+                {
+                  ref: 'email',
+                  chave: 'email',
+                  label: 'E-mail',
+                  tipo: 'email',
+                  camada: 1,
+                  coluna: 'email',
+                },
+                {
+                  ref: 'telefone',
+                  chave: 'telefone',
+                  label: 'Telefone',
+                  tipo: 'telefone',
+                  camada: 1,
+                  coluna: 'telefone',
+                },
+                {
+                  ref: 'cpf',
+                  chave: 'cpf',
+                  label: 'CPF',
+                  tipo: 'cpf',
+                  camada: 2,
+                  coluna: 'cpf',
+                },
+                {
+                  ref: 'cidade',
+                  chave: 'cidade',
+                  label: 'Cidade',
+                  tipo: 'texto',
+                  camada: 2,
+                  coluna: 'cidade',
+                },
+              ],
+            },
+          ],
+          colunas: [],
+        },
+      },
+    }),
+  );
+
+  await page.route('**/api/crm/leads/l1', (route) =>
+    route.fulfill({
+      json: {
+        id: 'l1',
+        nome: 'Jorge',
+        email: 'jorge@tilambucano.com',
+        telefone: '47996584578',
+        responsavelId: 'u1',
+        valor: null,
+        dados: { status: 'qualificado', origem: 'organico' },
+        criadoEm: '2026-11-21T12:00:00Z',
+        updatedAt: '2026-11-22T12:00:00Z',
+      },
+    }),
+  );
+
+  await page.route('**/api/crm/leads/fields', (route) =>
+    route.fulfill({
+      json: [
+        ...fields,
+        {
+          id: 'telefone',
+          chave: 'telefone',
+          label: 'Telefone',
+          tipo: 'telefone',
+          camada: 1,
+          ativo: true,
+          obrigatorio: false,
+          ordem: 2,
+          visibilidade: { create_form: true, detail: true, table: true, filter: true },
+        },
+        {
+          id: 'cpf',
+          chave: 'cpf',
+          label: 'CPF',
+          tipo: 'cpf',
+          camada: 2,
+          ativo: true,
+          obrigatorio: false,
+          ordem: 3,
+          visibilidade: { create_form: true, detail: true, table: false, filter: false },
+        },
+        {
+          id: 'cidade',
+          chave: 'cidade',
+          label: 'Cidade',
+          tipo: 'texto',
+          camada: 2,
+          ativo: true,
+          obrigatorio: false,
+          ordem: 4,
+          visibilidade: { create_form: true, detail: true, table: false, filter: false },
+        },
+      ],
+    }),
+  );
+
+  await page.goto('/crm/leads/l1');
+
+  const drawer = page.locator('[data-slot="sheet-content"]');
+
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('heading', { name: 'Jorge' })).toBeVisible();
+
+  const drawerBox = await drawer.boundingBox();
+  const dadosTab = drawer.getByRole('tab', { name: 'Dados', exact: true });
+  const formulariosTab = drawer.getByRole('tab', { name: 'Formulários', exact: true });
+  const dadosBox = await dadosTab.boundingBox();
+  const formulariosBox = await formulariosTab.boundingBox();
+
+  expect(drawerBox.width).toBeGreaterThanOrEqual(560);
+  expect(dadosBox.x).toBeGreaterThanOrEqual(drawerBox.x);
+
+  expect(formulariosBox.x + formulariosBox.width).toBeLessThanOrEqual(
+    drawerBox.x + drawerBox.width + 1,
+  );
+
+  await expect(drawer.getByRole('link', { name: 'jorge@tilambucano.com' })).toBeVisible();
+  await expect(drawer.getByText('CPF', { exact: true })).toHaveCount(0);
+
+  const toggleEmpty = drawer.getByRole('button', { name: /Mostrar \d+ campos? vazios?/ });
+
+  await expect(toggleEmpty).toBeVisible();
+  await toggleEmpty.click();
+  await expect(drawer.getByText('CPF', { exact: true })).toBeVisible();
+  await expectNoPageOverflow(page);
+});
+
+test('configurações do CRM agrupam abas em 4 hubs e Formulários abre em página própria', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+
+  const fullUser = {
+    ...user,
+    featuresAtivas: [...user.featuresAtivas, 'crm.formularios', 'crm.regras', 'crm.layout'],
+  };
+
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({ json: { accessToken: 'test-access-token', user: fullUser } }),
+  );
+
+  await page.route('**/api/crm/configuracoes/formularios', (route) => route.fulfill({ json: [] }));
+
+  await page.goto('/crm/configuracoes/campos');
+  await expect(page.getByRole('heading', { name: 'Ficha e Campos' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Campos', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Listas', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Regras de campo', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Layout do lead', exact: true })).toBeVisible();
+  await expectNoPageOverflow(page);
+
+  // Rota antiga de formulários redireciona para a nova página de 1º nível.
+  await page.goto('/crm/configuracoes/formularios');
+  await expect(page).toHaveURL(/\/crm\/formularios$/);
+  await expect(page.getByRole('heading', { name: 'Formulários', level: 1 })).toBeVisible();
+  await expectNoPageOverflow(page);
+});

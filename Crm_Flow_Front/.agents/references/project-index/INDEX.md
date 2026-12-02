@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **486 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **530 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -19,21 +19,25 @@
 | `/crm/importar`               | `src/modules/crm/pages/importar-page.jsx`                | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
 | `/crm/configuracoes/:secao?`  | `src/modules/crm/pages/configuracoes-page.jsx`           | [crm-config-components.md](crm-config-components.md)                |
 | `/f/:token` (público)         | `src/modules/crm/pages/formulario-publico-page.jsx`      | [crm-core.md](crm-core.md)                                          |
+| `/atendimento/canais`         | `src/modules/atendimento/pages/canais-page.jsx`          | [atendimento.md](atendimento.md)                                    |
+| `/atendimento/uso-ia`         | `src/modules/atendimento/pages/uso-ia-page.jsx`          | [atendimento.md](atendimento.md)                                    |
 | `/admin/login`                | `src/modules/admin/pages/admin-login-page.jsx`           | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/admin` e `/admin/tenants`   | `src/modules/admin/pages/tenants-page.jsx`               | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/admin/tenants/:tenantId`    | `src/modules/admin/pages/tenant-detail-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/admin/armazenamento`        | `src/modules/admin/pages/armazenamento-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/admin/uso-ia`               | `src/modules/admin/pages/uso-ia-page.jsx`                | [shell-auth-admin.md](shell-auth-admin.md)                          |
 
 ## Slices particionados (arquivo → exports · finalidade)
 
 | Arquivo de índice                                    | Arquivos | O que cobre                                                                                                                                                                |
 | ---------------------------------------------------- | -------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [core-and-shared.md](core-and-shared.md)             |      104 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                             |
-| [shell-auth-admin.md](shell-auth-admin.md)           |       50 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
+| [core-and-shared.md](core-and-shared.md)             |      113 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                             |
+| [shell-auth-admin.md](shell-auth-admin.md)           |       58 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
+| [atendimento.md](atendimento.md)                     |       17 | Canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.                |
 | [kanban.md](kanban.md)                               |       39 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                         |
-| [crm-core.md](crm-core.md)                           |      136 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                               |
-| [crm-components.md](crm-components.md)               |      106 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                      |
-| [crm-config-components.md](crm-config-components.md) |       51 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                              |
+| [crm-core.md](crm-core.md)                           |      143 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                               |
+| [crm-components.md](crm-components.md)               |      108 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                      |
+| [crm-config-components.md](crm-config-components.md) |       52 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                              |
 
 ## Como manter sincronizado
 

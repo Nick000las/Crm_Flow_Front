@@ -28,7 +28,7 @@ export const MENSAGENS_PERMISSOES = Object.freeze({
 });
 
 /** Título da coluna; papel desconhecido sai como veio. */
-export const ROTULOS_PAPEL = Object.freeze({
+const ROTULOS_PAPEL = Object.freeze({
   [PAPEIS_PERMISSAO.OPERADOR]: 'Operador',
   [PAPEIS_PERMISSAO.BOT]: 'Assistente',
 });
@@ -70,7 +70,7 @@ export function campoTravado(campo, papel) {
  * @returns {string[]}
  */
 export function avisosDaMatriz(papeis) {
-  const avisos = ['DONO e MASTER sempre veem e editam tudo.'];
+  const avisos = ['Administradores sempre veem e editam tudo.'];
 
   if (papeis.includes(PAPEIS_PERMISSAO.OPERADOR)) {
     avisos.push('Para o Operador, e-mail ou telefone precisa continuar editável.');

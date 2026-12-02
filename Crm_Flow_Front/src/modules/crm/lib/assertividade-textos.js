@@ -11,7 +11,7 @@ export const TEXTOS_ASSERTIVIDADE = Object.freeze({
   todosSemDados:
     'As previsões começam a ser guardadas toda segunda-feira. Volte depois do primeiro mês completo.',
   ajudaSnapshot:
-    'O previsto é uma foto do forecast tirada na primeira segunda-feira do mês e não muda depois.',
+    'O previsto é o registro do forecast salvo na primeira segunda-feira do mês e não muda depois.',
   ajudaLeitura: 'A assertividade é o realizado dividido pelo previsto.',
   semResponsaveis: 'Nenhum responsável neste mês.',
   escolhaUmMes: 'Clique em um mês para ver por responsável.',
@@ -30,17 +30,17 @@ export const COLUNAS_RESPONSAVEL = Object.freeze({
 export const ROTULOS_SERIE_ASSERTIVIDADE = Object.freeze({
   previsto: 'Previsto',
   realizado: 'Realizado',
-  realizadoNoSnapshot: 'Realizado na foto',
-  ponderadoNoSnapshot: 'Ponderado na foto',
-  semana: 'Semana da foto',
+  realizadoNoSnapshot: 'Realizado no início do mês',
+  ponderadoNoSnapshot: 'Ponderado no início do mês',
+  semana: 'Semana de referência',
   assertividade: 'Assertividade',
 });
 
 /** Rótulo de cada faixa de assertividade. */
 export const ROTULOS_FAIXA = Object.freeze({
-  otimista: 'Otimista',
+  otimista: 'Previsão otimista (vendeu abaixo)',
   boa: 'Dentro do esperado',
-  pessimista: 'Pessimista',
+  pessimista: 'Previsão conservadora (vendeu acima)',
 });
 
 const porcentagem = (razao) => Math.round(razao * 100);

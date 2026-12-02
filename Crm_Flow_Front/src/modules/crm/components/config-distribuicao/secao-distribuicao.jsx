@@ -12,7 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
-import { PAPEIS_GESTAO, TIPOS_DESTINO } from '../../constants';
+import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO, TIPOS_DESTINO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { useDistribuicao } from '../../hooks/use-distribuicao';
 import { useUsuarios } from '../../hooks/use-usuarios';
@@ -78,12 +78,9 @@ export function SecaoDistribuicao() {
   return (
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>
-          Escolhe o responsável de cada lead novo (no cadastro e no import) quando ninguém foi
-          escolhido à mão.
-        </p>
-        {!config.configurado && <p>A empresa ainda usa a configuração padrão (desligada).</p>}
-        {!podeEditar && <p>Só DONO e MASTER alteram a distribuição.</p>}
+        <p>Define automaticamente o responsável de leads novos sem atribuição manual.</p>
+        {!config.configurado && <p>Distribuição desligada (padrão).</p>}
+        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
       <p

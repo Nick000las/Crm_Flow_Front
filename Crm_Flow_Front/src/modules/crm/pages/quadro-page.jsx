@@ -2,10 +2,18 @@
  * @file Apresenta o quadro comercial do CRM e coordena a movimentação de cards pelo provedor de
  * entidades.
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, KanbanSquare, RefreshCw, Settings2 } from 'lucide-react';
+import { ArrowLeft, KanbanSquare, List, RefreshCw, Settings2 } from 'lucide-react';
 import {
   Link,
   Outlet,
@@ -21,9 +29,11 @@ import { EmptyState } from '@/components/empty-state';
 import { BoardSkeleton } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
+import { recordRecentDestination } from '@/lib/recent-destinations';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { FiltroComCampoOculto } from '../components/filtro-com-campo-oculto';
@@ -43,7 +53,7 @@ import { useTempoRealDoQuadro } from '../hooks/use-tempo-real-do-quadro';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { chavesComErro, chavesForaDosCampos, filtroSemChaves } from '../lib/filtro';
 import { podeMudarStatus } from '../lib/oportunidades';
-import { statusDoPipeline } from '../lib/pipelines';
+import { pipelinesAtivos, statusDoPipeline } from '../lib/pipelines';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../lib/quadro';
 import { avisoDoMovimento, montarConsulta } from '../lib/quadro-consulta';
 import { crmKeys } from '../query-keys';
@@ -51,8 +61,15 @@ import { ABAS_LEAD, idCardDoQuadro, ROTAS_CRM } from '../rotas';
 
 const CAMPOS_VAZIOS = [];
 const STATUS_NAO_ENCONTRADO = 404;
-// Um clique no título não deve virar arrasto sem querer.
-const DISTANCIA_MINIMA_PX = 8;
+// Distância curta para arraste ágil sem capturar cliques no título.
+const DISTANCIA_MINIMA_PX = 5;
+
+/** Prioriza a coluna sob o ponteiro e cai para `closestCorners` ao arrastar perto das bordas. */
+function detectarColunaDeDestino(args) {
+  const sobPonteiro = pointerWithin(args);
+
+  return sobPonteiro.length > 0 ? sobPonteiro : closestCorners(args);
+}
 
 function Carregando() {
   return <BoardSkeleton label="Carregando quadro…" />;
@@ -131,9 +148,26 @@ export default function QuadroPage() {
   const errosDeFiltro = chavesComErro(erroDosCards?.fields);
   const ocultosNoFiltro = chavesForaDosCampos(erroDosCards?.fields, campos);
   const pipeline = pipelinesQuery.data?.find((item) => item.id === quadroRef);
+  const outrosPipelines = useMemo(
+    () => pipelinesAtivos(pipelinesQuery.data ?? []),
+    [pipelinesQuery.data],
+  );
   // Criar na coluna escolhe um status. Arrastar é por card (`podeMover`).
   const podeAdicionar = podeMudarStatus(campos);
   const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
+
+  useEffect(() => {
+    if (pipeline?.id && pipeline?.nome && user) {
+      const scopeKey = `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}`;
+
+      recordRecentDestination(scopeKey, {
+        id: `pipeline:${pipeline.id}`,
+        path: ROTAS_CRM.quadro(pipeline.id),
+        label: pipeline.nome,
+        kind: 'pipeline',
+      });
+    }
+  }, [pipeline?.id, pipeline?.nome, user]);
 
   function moverCard(card, de, destino, { devolverFoco = false } = {}) {
     setAviso(null);
@@ -187,6 +221,7 @@ export default function QuadroPage() {
       {
         state: {
           aba: ABAS_LEAD.OPORTUNIDADES,
+          oportunidadeId: card.entidadeId,
           focoAoFechar: idCardDoQuadro(card.entidadeId),
         },
       },
@@ -195,6 +230,10 @@ export default function QuadroPage() {
 
   const acoes = (
     <>
+      <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={ROTAS_CRM.LISTA}>
+        <List className="size-3.5" aria-hidden="true" />
+        Ver lista
+      </Link>
       <Button
         onClick={() => queryClient.invalidateQueries({ queryKey: crmKeys.quadro(quadroRef) })}
         size="sm"
@@ -210,7 +249,7 @@ export default function QuadroPage() {
           to={ROTAS_CRM.pipelineNaConfiguracao(quadroRef)}
         >
           <Settings2 className="size-3.5" aria-hidden="true" />
-          Editar estrutura
+          Configurar etapas
         </Link>
       )}
     </>
@@ -238,6 +277,7 @@ export default function QuadroPage() {
   } else {
     conteudo = (
       <DndContext
+        collisionDetection={detectarColunaDeDestino}
         modifiers={[limitDrag]}
         autoScroll={{ canScroll: (element) => canScrollDragArea(element, boardBoundary.current) }}
         onDragCancel={() => setArrastado(null)}
@@ -288,18 +328,38 @@ export default function QuadroPage() {
             Voltar aos quadros
           </Button>
           <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-            Pipeline comercial
+            {pipeline?.tipo === 'atendimento' ? 'Pipeline de atendimento' : 'Pipeline comercial'}
           </span>
         </div>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 space-y-1">
-            <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
-              {pipeline?.nome ?? 'Quadro'}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Arraste os cards ou use “Mover para…”. Cada coluna representa um status do pipeline.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {outrosPipelines.length > 1 ? (
+                <h1 className="min-w-0">
+                  <NativeSelect
+                    aria-label="Selecionar funil"
+                    className="h-10 w-auto max-w-80 border-transparent bg-transparent pl-1 text-2xl font-semibold tracking-tight text-foreground hover:border-border"
+                    onChange={(event) => {
+                      if (event.target.value && event.target.value !== quadroRef) {
+                        navigate(ROTAS_CRM.quadro(event.target.value));
+                      }
+                    }}
+                    value={quadroRef ?? ''}
+                  >
+                    {outrosPipelines.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.nome}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </h1>
+              ) : (
+                <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+                  {pipeline?.nome ?? 'Quadro'}
+                </h1>
+              )}
+            </div>
           </div>
           <div data-tour="crm-pipeline-actions" className="flex flex-wrap items-center gap-2">
             {acoes}

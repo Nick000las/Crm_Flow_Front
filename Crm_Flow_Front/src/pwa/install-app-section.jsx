@@ -40,9 +40,7 @@ export function InstallAppSection() {
           <Smartphone aria-hidden="true" className="size-4" />
           Aplicativo no celular
         </CardTitle>
-        <CardDescription>
-          Abra o Flow CRM pela tela inicial, com uma janela própria e acesso rápido à sua operação.
-        </CardDescription>
+        <CardDescription>Abra direto pela tela inicial como aplicativo.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
         {installed ? (
@@ -72,8 +70,7 @@ export function InstallAppSection() {
           </Alert>
         )}
         <p className="text-xs text-muted-foreground">
-          A conexão com a internet é necessária para consultar dados atualizados e salvar
-          alterações.
+          Requer conexão com a internet para atualizar e salvar dados.
         </p>
       </CardContent>
     </Card>

@@ -44,6 +44,20 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
     );
   }
 
+  function definirGrupo(features, ligar) {
+    setSubmitError(null);
+
+    setSelecionadas((atual) => {
+      if (ligar) {
+        return Array.from(new Set([...atual, ...features]));
+      }
+
+      const remover = new Set(features);
+
+      return atual.filter((chave) => !remover.has(chave));
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -70,8 +84,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
       <CardHeader>
         <CardTitle>Feature flags</CardTitle>
         <CardDescription>
-          Libera funcionalidades novas para este tenant antes dos demais. Desligar volta ao
-          comportamento anterior na hora.
+          Ative ou desative recursos para este tenant em tempo real.
         </CardDescription>
       </CardHeader>
 
@@ -87,34 +100,51 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
           ) : grupos.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum módulo declara feature flags.</p>
           ) : (
-            grupos.map(({ moduleKey, features }) => (
-              <fieldset className="grid gap-3" key={moduleKey}>
-                <legend className="mb-3 text-[11px] uppercase tracking-wide text-muted-foreground">
-                  {moduleKey}
-                  {!contratados.includes(moduleKey) && ' · não contratado'}
-                </legend>
+            grupos.map(({ moduleKey, features }) => {
+              const todasLigadas = features.every((chave) => selecionadas.includes(chave));
 
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {features.map((featureKey) => {
-                    const id = `tenant-feature-${tenant.id}-${featureKey}`;
+              return (
+                <fieldset className="grid gap-3" key={moduleKey}>
+                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                    <legend className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      {moduleKey}
+                      {!contratados.includes(moduleKey) && ' · não contratado'}
+                    </legend>
+                    {features.length > 1 && (
+                      <Button
+                        disabled={isSubmitting}
+                        onClick={() => definirGrupo(features, !todasLigadas)}
+                        size="xs"
+                        type="button"
+                        variant="ghost"
+                      >
+                        {todasLigadas ? 'Desativar todas' : 'Ativar todas'}
+                      </Button>
+                    )}
+                  </div>
 
-                    return (
-                      <div className="flex items-center gap-2.5" key={featureKey}>
-                        <Checkbox
-                          checked={selecionadas.includes(featureKey)}
-                          disabled={isSubmitting}
-                          id={id}
-                          onCheckedChange={(marcado) => alternar(featureKey, marcado)}
-                        />
-                        <Label className="text-xs font-normal" htmlFor={id}>
-                          {featureKey}
-                        </Label>
-                      </div>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {features.map((featureKey) => {
+                      const id = `tenant-feature-${tenant.id}-${featureKey}`;
+
+                      return (
+                        <div className="flex items-center gap-2.5" key={featureKey}>
+                          <Checkbox
+                            checked={selecionadas.includes(featureKey)}
+                            disabled={isSubmitting}
+                            id={id}
+                            onCheckedChange={(marcado) => alternar(featureKey, marcado)}
+                          />
+                          <Label className="text-xs font-normal" htmlFor={id}>
+                            {featureKey}
+                          </Label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              );
+            })
           )}
 
           <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />

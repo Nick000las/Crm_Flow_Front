@@ -40,13 +40,13 @@
 - `src/modules/kanban/lib/card-details.js` — `PRIORITIES, LABEL_COLORS, getCardDetails, getDueState, formatDueDate, hasNewerCardVersion` · Respostas paralelas podem chegar fora de ordem; só uma versão mais nova é conflito.
 - `src/modules/kanban/lib/flow.js` — `getStageAge, columnRulesFromForm`
 - `src/modules/kanban/lib/kanban-realtime-context.js` — `KanbanRealtimeContext`
+- `src/modules/kanban/lib/notificacoes.js` — `TIPO_KANBAN_CARD_ATRIBUIDO, TIPO_KANBAN_CARD_MOVIDO, TIPO_KANBAN_CARD_BLOQUEADO, TIPO_KANBAN_COMENTARIO, TIPO_KANBAN_MENCAO, TIPO_KANBAN_PRAZO_HOJE +2` · Regras puras das notificações in-app emitidas pelo módulo Kanban: tipos conhecidos e resolução do destin…
 - `src/modules/kanban/lib/team-selection.js` — `TEAM_PAGE_SIZE, filterTeamMembers, updateTeamSelection`
 - `src/modules/kanban/lib/vinculo.js` — `FLAG_VINCULO, TIPO_PESSOA, podeVincular, contatoDaPessoa` · Segunda linha de um resultado da busca.
 
 ## Páginas e CSS (`pages/`)
 
 - `src/modules/kanban/pages/boards-gallery-page.jsx` — `BoardsGalleryPage`
-- `src/modules/kanban/pages/boards-gallery.css` — Folha de estilos.
 - `src/modules/kanban/pages/boards-management-page.jsx` — `BoardsManagementPage` · Gerencia criação e edição de quadros nativos e a seleção de participantes com acesso automático do autor.
 - `src/modules/kanban/pages/boards-management-route.jsx` — `BoardsManagementRoute`
 - `src/modules/kanban/pages/kanban-entry-page.jsx` — `KanbanEntryPage`

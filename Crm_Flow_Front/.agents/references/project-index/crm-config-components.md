@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (51 arquivos).
+> Gerado automaticamente por `pnpm index:update` (52 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -61,6 +61,7 @@
 
 ## `config-lgpd/`
 
+- `src/modules/crm/components/config-lgpd/pendencias-anonimizacao.jsx` — `PendenciasAnonimizacao` · Cartão somente leitura de pendências de anonimização LGPD em retentativa automática.
 - `src/modules/crm/components/config-lgpd/secao-lgpd.jsx` — `SecaoLgpd` · Configurações › Privacidade ('crm.lgpd'): base legal padrão e se ela é obrigatória. Todos leem; só DONO/…
 
 ## `config-listas/`

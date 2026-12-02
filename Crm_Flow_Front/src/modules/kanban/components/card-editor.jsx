@@ -1,7 +1,7 @@
 /**
  * @file Renderiza o editor de cards, preserva rascunhos e valida dados antes do envio.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlignLeft,
   Archive,
@@ -33,6 +33,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
+import { semChave } from '@/lib/objetos';
 
 import {
   formatDueDate,
@@ -70,6 +71,7 @@ export function CardEditor({
   card,
   canLink = false,
   onChangeLink,
+  onMoveColumn,
   initialTab = 'details',
   columns = [],
   cards = [],
@@ -101,9 +103,11 @@ export function CardEditor({
   onDeleteComment,
 }) {
   const isNew = !card.id;
+  const cardDetails = getCardDetails(card);
+  const hideLegacyLead = Boolean(canLink || card.vinculo || !cardDetails.leadId);
   const [title, setTitle] = useState(card.titulo ?? '');
   const [assignee, setAssignee] = useState(card.responsavelId ?? '');
-  const [details, setDetails] = useState(() => getCardDetails(card));
+  const [details, setDetails] = useState(() => cardDetails);
   const [labelName, setLabelName] = useState('');
   const [labelColor, setLabelColor] = useState('azul');
   const [itemTitle, setItemTitle] = useState('');
@@ -111,26 +115,28 @@ export function CardEditor({
   const [hasCommentDraft, setHasCommentDraft] = useState(false);
   const [hasExtensionDraft, setHasExtensionDraft] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const [showExtensions, setShowExtensions] = useState(() => {
-    const initialDetails = getCardDetails(card);
-
-    return Boolean(
-      initialDetails.bloqueio ||
-      initialDetails.leadId ||
-      initialDetails.links?.length ||
-      initialDetails.anexos?.length ||
-      (initialDetails.recorrencia && initialDetails.recorrencia !== 'nenhuma') ||
-      initialDetails.automacoes?.length,
-    );
-  });
+  const [showExtensions, setShowExtensions] = useState(() =>
+    Boolean(
+      cardDetails.modelo ||
+      cardDetails.proximaAcao ||
+      cardDetails.bloqueio ||
+      cardDetails.dependencias?.length ||
+      (!hideLegacyLead && cardDetails.leadId) ||
+      cardDetails.links?.length ||
+      cardDetails.anexos?.length ||
+      (cardDetails.recorrencia && cardDetails.recorrencia !== 'nenhuma') ||
+      cardDetails.automacoes?.length,
+    ),
+  );
 
   const initial = {
     title: card.titulo ?? '',
     assignee: card.responsavelId ?? '',
-    details: getCardDetails(card),
+    details: semChave(cardDetails, 'seguidores'),
   };
   const dirty =
-    JSON.stringify({ title, assignee, details }) !== JSON.stringify(initial) ||
+    JSON.stringify({ title, assignee, details: semChave(details, 'seguidores') }) !==
+      JSON.stringify(initial) ||
     Boolean(labelName || itemTitle || hasCommentDraft || hasExtensionDraft);
   const changedElsewhere = hasNewerCardVersion(card, latestCard);
   const due = getDueState(details.prazo, details.prazoConcluido);
@@ -139,7 +145,24 @@ export function CardEditor({
     ? Math.round((completed / details.checklist.length) * 100)
     : 0;
   const canManage = ['DONO', 'MASTER'].includes(user?.role);
-  const following = Boolean(user?.id && details.seguidores?.includes(user.id));
+  // Seguidores têm rota própria (`PUT /seguir`): lê da prop `card`, não do rascunho.
+  const following = Boolean(user?.id && cardDetails.seguidores?.includes(user.id));
+
+  useEffect(() => {
+    if (isNew || initialTab !== 'comments') {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      const heading = document.getElementById('kb-comments-title');
+      const input = document.getElementById('kb-comment-input');
+
+      heading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      (input ?? heading)?.focus({ preventScroll: true });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isNew, initialTab]);
 
   function updateDetails(patch) {
     setDetails((previous) => ({ ...previous, ...patch }));
@@ -208,45 +231,87 @@ export function CardEditor({
     }
   }
 
+  function focusField(ids) {
+    requestAnimationFrame(() => {
+      for (const id of ids) {
+        const element = document.getElementById(id);
+
+        if (element) {
+          element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          element.focus({ preventScroll: true });
+
+          return;
+        }
+      }
+    });
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
     if (!title.trim()) {
       setFieldError('Informe um título para o card.');
+      focusField(['kb-card-title']);
 
       return;
     }
 
-    if (labelName.trim() || itemTitle.trim()) {
-      setFieldError('Adicione ou limpe a etiqueta e o item de checklist antes de salvar.');
-
-      return;
-    }
+    const pendingLabel = labelName.trim();
+    const pendingItem = itemTitle.trim();
+    const nextDetails = {
+      ...details,
+      ...(pendingLabel && details.etiquetas.length < 20
+        ? {
+            etiquetas: [
+              ...details.etiquetas,
+              { id: crypto.randomUUID(), nome: pendingLabel, cor: labelColor },
+            ],
+          }
+        : {}),
+      ...(pendingItem && details.checklist.length < 100
+        ? {
+            checklist: [
+              ...details.checklist,
+              { id: crypto.randomUUID(), titulo: pendingItem, concluido: false },
+            ],
+          }
+        : {}),
+    };
 
     if (hasExtensionDraft) {
+      setShowExtensions(true);
+
       setFieldError(
-        'Conclua ou limpe o link/lead em rascunho nas opções avançadas antes de salvar.',
+        hideLegacyLead
+          ? 'Conclua ou limpe o link em rascunho nas opções avançadas antes de salvar.'
+          : 'Conclua ou limpe o link/lead em rascunho nas opções avançadas antes de salvar.',
       );
+
+      focusField(['kb-link-name', 'kb-link-url', 'kb-lead']);
 
       return;
     }
 
     if (hasCommentDraft) {
       setFieldError('Publique ou limpe o comentário em rascunho antes de salvar o card.');
+      focusField(['kb-comment-edit', 'kb-comment-input']);
 
       return;
     }
 
-    if (details.proximaAcao && (!details.proximaAcao.titulo.trim() || !details.proximaAcao.data)) {
+    if (
+      nextDetails.proximaAcao &&
+      (!nextDetails.proximaAcao.titulo.trim() || !nextDetails.proximaAcao.data)
+    ) {
       setFieldError('Informe o título e a data da próxima ação.');
 
       return;
     }
 
     if (
-      details.proximaAcao?.lembrar &&
-      !details.proximaAcao.concluida &&
-      !details.prazoConcluido &&
+      nextDetails.proximaAcao?.lembrar &&
+      !nextDetails.proximaAcao.concluida &&
+      !nextDetails.prazoConcluido &&
       !assignee
     ) {
       setFieldError('Defina um responsável para receber o lembrete.');
@@ -256,10 +321,24 @@ export function CardEditor({
 
     setFieldError('');
 
+    if (pendingLabel) {
+      setLabelName('');
+    }
+
+    if (pendingItem) {
+      setItemTitle('');
+    }
+
+    const dadosExtras = {
+      ...semChave(nextDetails, 'seguidores'),
+      ...('seguidores' in cardDetails && { seguidores: cardDetails.seguidores }),
+      prazo: nextDetails.prazo || null,
+    };
+
     onSave({
       titulo: title.trim(),
       responsavelId: assignee || null,
-      dadosExtras: { ...details, prazo: details.prazo || null },
+      dadosExtras,
       ...(card.updatedAt && { expectedUpdatedAt: card.updatedAt }),
     });
   }
@@ -273,10 +352,37 @@ export function CardEditor({
       <header className="relative flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-4 sm:px-6">
         <div className="min-w-0 flex-1 space-y-1 pr-12 sm:pr-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              <Columns3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{columnName || 'Card do quadro'}</span>
-            </span>
+            {!isNew && !readOnly && columns.length > 1 && onMoveColumn ? (
+              <div className="inline-flex items-center gap-1.5">
+                <Columns3
+                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <NativeSelect
+                  aria-label="Etapa do card"
+                  size="sm"
+                  disabled={busy}
+                  value={card.colunaId ?? ''}
+                  onChange={(event) => {
+                    if (event.target.value && event.target.value !== card.colunaId) {
+                      onMoveColumn(event.target.value);
+                    }
+                  }}
+                  className="h-7 w-auto max-w-48 pr-7 text-xs font-medium"
+                >
+                  {columns.map((col) => (
+                    <option key={col.id} value={col.id}>
+                      {col.nome}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                <Columns3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{columnName || 'Card do quadro'}</span>
+              </span>
+            )}
             {card.id && (
               <span className="font-mono text-xs text-muted-foreground/80">
                 #{card.id.slice(0, 6).toUpperCase()}
@@ -314,7 +420,7 @@ export function CardEditor({
               variant="outline"
               size="sm"
               disabled={busy}
-              onClick={() => onDuplicate(card)}
+              onClick={() => (dirty ? setPendingAction('duplicate') : onDuplicate(false))}
             >
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               Duplicar
@@ -347,10 +453,16 @@ export function CardEditor({
             description={
               pendingAction === 'archive'
                 ? 'O card será arquivado e suas alterações não salvas serão descartadas. Você poderá restaurar o card no arquivo.'
-                : 'As alterações não salvas deste card serão descartadas. Esta ação não pode ser desfeita.'
+                : pendingAction === 'duplicate'
+                  ? 'Uma cópia será criada a partir da versão salva do card e suas alterações não salvas serão descartadas.'
+                  : 'As alterações não salvas deste card serão descartadas. Esta ação não pode ser desfeita.'
             }
             confirmLabel={
-              pendingAction === 'archive' ? 'Descartar e arquivar' : 'Descartar alterações'
+              pendingAction === 'archive'
+                ? 'Descartar e arquivar'
+                : pendingAction === 'duplicate'
+                  ? 'Descartar e duplicar'
+                  : 'Descartar alterações'
             }
             pendingLabel="Descartando…"
             cancelLabel="Continuar editando"
@@ -361,7 +473,9 @@ export function CardEditor({
                 ? onClose()
                 : pendingAction === 'archive'
                   ? onArchive()
-                  : onReload()
+                  : pendingAction === 'duplicate'
+                    ? onDuplicate(false)
+                    : onReload()
             }
             onClose={() => setPendingAction(null)}
           />
@@ -400,12 +514,12 @@ export function CardEditor({
       )}
 
       <div
-        className={`grid min-h-0 flex-1 ${
+        className={`grid min-h-0 flex-1 overflow-y-auto lg:overflow-hidden ${
           isNew ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(19rem,1fr)]'
         }`}
       >
-        <Form className="flex min-h-0 min-w-0 flex-col" noValidate onSubmit={handleSubmit}>
-          <div className="flex-1 overflow-y-auto px-6 py-5">
+        <Form className="flex min-w-0 flex-col lg:min-h-0" noValidate onSubmit={handleSubmit}>
+          <div className="px-4 py-4 sm:px-6 sm:py-5 lg:flex-1 lg:overflow-y-auto">
             <fieldset disabled={busy || readOnly} className="min-w-0 space-y-5">
               {/* Bloco principal: Título + Descrição */}
               <div className="space-y-3.5">
@@ -606,6 +720,7 @@ export function CardEditor({
                 {details.etiquetas.length < 12 && (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Input
+                      id="kb-new-label"
                       aria-label="Nome da etiqueta"
                       placeholder="Ex.: Cliente, Financeiro…"
                       maxLength={30}
@@ -748,6 +863,7 @@ export function CardEditor({
                 {details.checklist.length < 100 && (
                   <div className="flex items-center gap-2">
                     <Input
+                      id="kb-new-checklist-item"
                       aria-label="Novo item do checklist"
                       maxLength={200}
                       placeholder="Adicionar uma etapa da tarefa…"
@@ -771,25 +887,26 @@ export function CardEditor({
                 )}
               </section>
 
-              {/* Modelo + opções avançadas (Lead, Links, Anexos, Recorrência, Automações) */}
+              {/* Opções avançadas (Modelo, Fluxo, Links, Anexos, Recorrência, Automações) */}
               <div className="space-y-3 border-t border-border/70 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                    <Checkbox
-                      checked={details.modelo === true}
-                      onCheckedChange={(checkedValue) => updateDetails({ modelo: checkedValue })}
-                    />
-                    Salvar como modelo reutilizável
-                  </label>
+                <div className="flex items-center justify-end">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setShowExtensions((open) => !open)}
+                    onClick={() =>
+                      setShowExtensions((open) => {
+                        if (open) {
+                          setHasExtensionDraft(false);
+                        }
+
+                        return !open;
+                      })
+                    }
                     className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    {showExtensions ? 'Ocultar opções avançadas' : 'Opções avançadas'}
+                    {showExtensions ? 'Ocultar opções avançadas' : 'Mais opções'}
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform ${showExtensions ? 'rotate-180' : ''}`}
                       aria-hidden="true"
@@ -797,30 +914,39 @@ export function CardEditor({
                   </Button>
                 </div>
 
-                <CardFlowFields
-                  cardId={card.id}
-                  details={details}
-                  onChange={updateDetails}
-                  cards={[
-                    ...cards,
-                    ...(
-                      latestCard?.dependenciasResolvidas ??
-                      card.dependenciasResolvidas ??
-                      []
-                    ).filter((item) => !cards.some((existing) => existing.id === item.id)),
-                  ]}
-                  members={members}
-                />
-
                 {showExtensions && (
-                  <CardExtensions
-                    details={details}
-                    onChange={updateDetails}
-                    columns={columns}
-                    members={members}
-                    authApi={authApi}
-                    onDraftChange={setHasExtensionDraft}
-                  />
+                  <div className="space-y-4">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                      <Checkbox
+                        checked={details.modelo === true}
+                        onCheckedChange={(checkedValue) => updateDetails({ modelo: checkedValue })}
+                      />
+                      Salvar como modelo reutilizável
+                    </label>
+                    <CardFlowFields
+                      cardId={card.id}
+                      details={details}
+                      onChange={updateDetails}
+                      cards={[
+                        ...cards,
+                        ...(
+                          latestCard?.dependenciasResolvidas ??
+                          card.dependenciasResolvidas ??
+                          []
+                        ).filter((item) => !cards.some((existing) => existing.id === item.id)),
+                      ]}
+                      members={members}
+                    />
+                    <CardExtensions
+                      details={details}
+                      onChange={updateDetails}
+                      columns={columns}
+                      members={members}
+                      authApi={authApi}
+                      hideLegacyLead={hideLegacyLead}
+                      onDraftChange={setHasExtensionDraft}
+                    />
+                  </div>
                 )}
               </div>
             </fieldset>
@@ -874,9 +1000,16 @@ export function CardEditor({
 
         {!isNew && (
           <aside
-            className="min-h-0 min-w-0 space-y-6 overflow-y-auto border-t border-border bg-muted/25 p-5 lg:border-l lg:border-t-0"
+            className="min-w-0 space-y-6 border-t border-border bg-muted/25 p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0"
             aria-label="Conversa e ações do card"
           >
+            <CardVinculo
+              vinculo={card.vinculo}
+              canLink={canLink && !readOnly}
+              disabled={busy}
+              onLink={onChangeLink}
+              onUnlink={() => onChangeLink(null)}
+            />
             <CardComments
               comments={comments}
               members={members}
@@ -891,13 +1024,6 @@ export function CardEditor({
               onEdit={onEditComment}
               onDelete={onDeleteComment}
               onDraftChange={setHasCommentDraft}
-            />
-            <CardVinculo
-              vinculo={card.vinculo}
-              canLink={canLink && !readOnly}
-              disabled={busy}
-              onLink={onChangeLink}
-              onUnlink={() => onChangeLink(null)}
             />
             <CardActivity
               cardId={card.id}

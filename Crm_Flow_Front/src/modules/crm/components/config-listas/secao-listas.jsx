@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { isAccessError } from '@/services/api';
 
-import { ROTULOS_LISTA, TIPOS_LISTA } from '../../constants';
+import { ERRO_SALVAR_ORDEM, ROTULOS_LISTA, TIPOS_LISTA } from '../../constants';
 import { useListas, useReordenarOpcoes } from '../../hooks/use-listas';
 import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
 import { ExcluirOpcaoDialog } from './excluir-opcao-dialog';
@@ -107,12 +107,11 @@ export function SecaoListas() {
       <TabsContent className="grid gap-4" value={tipo}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-2xl text-sm text-muted-foreground">
-            A ordem daqui é a dos seletores. Renomear não muda os leads; desativar tira a opção dos
-            seletores, e quem já a tem continua com ela.
+            Ordem e opções exibidas nos seletores.
             {tipo === TIPOS_LISTA.STATUS && (
               <>
                 {' '}
-                Estes são os status do pipeline padrão; os demais ficam em{' '}
+                Status do pipeline padrão; os demais ficam em{' '}
                 <Link
                   className="font-medium text-primary underline-offset-4 hover:underline"
                   to={caminhoDaSecao('pipelines')}
@@ -130,14 +129,17 @@ export function SecaoListas() {
         <ApiErrorAlert
           error={reordenar.error}
           id="config-listas-ordem-erro"
-          title="Não foi possível salvar a ordem. A lista voltou ao que era."
+          title={ERRO_SALVAR_ORDEM}
         />
 
         <TabelaOpcoes
           acaoVazio={botaoNovo}
           onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
           onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-          onReordenar={(ids) => reordenar.mutate({ tipo, ids })}
+          onReordenar={(ids) =>
+            reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
+          }
+          onSalvo={setAviso}
           opcoes={opcoes}
           ordemOcupada={reordenar.isPending}
           tipo={tipo}

@@ -22,6 +22,9 @@ Sempre que criar ou estilizar páginas, cards, botões, inputs, tabelas, badges 
   `"section"`, `"li"` ou `"fieldset"` para semântica) e `Button`. Ao renderizar `Link`/`<a>` via
   `render` no `Button` Base UI, passe `nativeButton={false}`. Ações de exclusão usam
   `variant="destructive"` desde o gatilho (ou `kb-button-danger` em trechos legados do Kanban).
+  `buttonVariants()` já resolve conflitos de classe (via `cn`), então links e gatilhos de menu com
+  aparência de botão herdam a mesma borda e o mesmo hover do `Button`. Ações ocasionais de uma tela
+  ficam num menu "Mais"; o cabeçalho mostra só as ações diárias e a principal.
 - **Layout e cabeçalhos:** áreas autenticadas usam toda a largura disponível após o shell (sem
   `max-w-*` centralizando o conteúdo). `PageHeader` mantém `eyebrow` em `text-muted-foreground`,
   sem fundo colorido. Áreas cujo uso não é evidente usam `SectionIntro` (título + descrição visível;

@@ -2,9 +2,10 @@
  * @file Tela de armazenamento de arquivos da área master (`/admin/armazenamento`), somente
  * leitura, exibindo uso agregado frente à cota da plataforma e consumo por empresa.
  */
-import { CircleAlert, RefreshCw, TriangleAlert } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraDeUso } from '@/components/barra-de-uso';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
@@ -13,11 +14,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { cn } from '@/lib/utils';
 
 import { ArmazenamentoTable } from '../components/armazenamento-table';
 import { useArmazenamento } from '../hooks/use-armazenamento';
-import { larguraDaBarra, nivelDoUso, textoDoPercentual, textoDoUso } from '../lib/armazenamento';
+import { nivelDoUso, textoDoPercentual, textoDoUso } from '../lib/armazenamento';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
 
 const ERRO_ID = 'admin-armazenamento-error';
@@ -26,12 +26,6 @@ const SELO_POR_NIVEL = Object.freeze({
   normal: { variant: 'secondary', label: 'Dentro da cota' },
   aviso: { variant: 'warning', label: 'Atenção' },
   cheio: { variant: 'destructive', label: 'Cota esgotada' },
-});
-
-const BARRA_POR_NIVEL = Object.freeze({
-  normal: 'bg-primary',
-  aviso: 'bg-warning',
-  cheio: 'bg-destructive',
 });
 
 function ArmazenamentoSkeleton() {
@@ -101,7 +95,6 @@ function ResumoDeUso({ resumo }) {
   const selo = SELO_POR_NIVEL[nivel];
   const percentual = textoDoPercentual(resumo.percentual);
   const uso = textoDoUso(resumo);
-  const largura = larguraDaBarra(resumo.percentual);
 
   return (
     <Card
@@ -123,42 +116,13 @@ function ResumoDeUso({ resumo }) {
         <Badge variant={selo.variant}>{selo.label}</Badge>
       </div>
 
-      <div
-        aria-label={T.ariaBarra}
-        aria-valuemax={100}
-        aria-valuemin={0}
-        aria-valuenow={largura}
-        aria-valuetext={`${percentual} — ${uso}`}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-      >
-        <div
-          className={cn(
-            'h-full rounded-full transition-[width] duration-200',
-            BARRA_POR_NIVEL[nivel],
-          )}
-          style={{ width: `${largura}%` }}
-        />
-      </div>
-
-      {nivel === 'aviso' && (
-        <div
-          className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground dark:text-warning"
-          role="status"
-        >
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p className="font-medium">{T.aviso}</p>
-        </div>
-      )}
-      {nivel === 'cheio' && (
-        <div
-          className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-          role="alert"
-        >
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p className="font-medium">{T.alertaCheio}</p>
-        </div>
-      )}
+      <BarraDeUso
+        alerta={T.alertaCheio}
+        ariaLabel={T.ariaBarra}
+        ariaValueText={`${percentual} — ${uso}`}
+        aviso={T.aviso}
+        percentual={resumo.percentual}
+      />
 
       <p className="text-xs text-muted-foreground">{T.ajudaSomenteLeitura}</p>
     </Card>

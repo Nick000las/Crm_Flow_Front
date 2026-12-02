@@ -92,3 +92,15 @@ export function paginaVisivel(page, user) {
 
   return page.secoes.some((secao) => secao.pronta !== false && podeVer(secao, user));
 }
+
+/**
+ * Módulo do Rail: além do próprio `podeVer`, precisa de ao menos uma página
+ * visível — senão o OPERADOR (ou o tenant sem a flag) veria um ícone que
+ * leva a lugar nenhum (ex.: Atendimento só com Canais, que é de gestão).
+ *
+ * @param {Parameters<typeof podeVer>[0] & { pages: readonly Parameters<typeof paginaVisivel>[0][] }} modulo
+ * @param {Parameters<typeof podeVer>[1]} user
+ */
+export function moduloVisivel(modulo, user) {
+  return podeVer(modulo, user) && modulo.pages.some((page) => paginaVisivel(page, user));
+}

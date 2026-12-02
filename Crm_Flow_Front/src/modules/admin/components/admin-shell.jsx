@@ -8,6 +8,7 @@ import { CircleHelp, LogOut } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { MatizLogo } from '@/components/matiz-brand';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageTransition } from '@/components/page-transition';
 import { SkipLink } from '@/components/skip-link';
@@ -20,10 +21,11 @@ import { cn } from '@/lib/utils';
 import { PwaStatus } from '@/pwa/pwa-status';
 
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
+import { TEXTOS_USO_IA_ADMIN } from '../lib/uso-ia-textos';
 
 const NAV_CLASS = ({ isActive }) =>
   cn(
-    'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-150',
+    'inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-150',
     'focus-visible:ring-2 focus-visible:ring-sidebar-ring',
     isActive
       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
@@ -49,12 +51,7 @@ export function AdminShell({ children }) {
           className="flex shrink-0 items-center gap-2.5 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
           to="/admin"
         >
-          <span className="inline-flex items-baseline gap-1 text-base tracking-tight text-foreground">
-            <span className="font-semibold">Flow</span>
-            <span className="text-xs font-medium tracking-[0.14em] text-primary uppercase">
-              CRM
-            </span>
-          </span>
+          <MatizLogo layout="horizontal" className="h-6.5" alt="Matiz" />
           <Badge variant="outline" className="text-[10px] tracking-[0.14em] uppercase">
             master
           </Badge>
@@ -70,6 +67,9 @@ export function AdminShell({ children }) {
           </NavLink>
           <NavLink className={NAV_CLASS} to="/admin/armazenamento">
             {T.navArmazenamento}
+          </NavLink>
+          <NavLink className={NAV_CLASS} to="/admin/uso-ia">
+            {TEXTOS_USO_IA_ADMIN.navUsoIa}
           </NavLink>
         </nav>
 

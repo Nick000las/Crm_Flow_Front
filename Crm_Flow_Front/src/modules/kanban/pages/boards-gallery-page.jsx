@@ -4,50 +4,139 @@
  */
 import './kanban.css';
 
-import { useState } from 'react';
-import { KanbanSquare, RefreshCw, Search, Settings2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { KanbanSquare, Plus, RefreshCw, Search, Settings2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, CardGridSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StaggerItem, StaggerList } from '@/components/motion/stagger-list';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 
 import { AvailableBoardCard } from '../components/available-board-card';
+import { BoardSettingsForm } from '../components/board-settings-form';
 import { useAvailableBoards } from '../hooks/use-available-boards';
 
 export default function BoardsGalleryPage() {
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { authApi, user } = useAuth();
   const { boards, loading, refreshing, error, refresh } = useAvailableBoards();
   const [query, setQuery] = useState('');
+  const [creatingOpen, setCreatingOpen] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [membersLoaded, setMembersLoaded] = useState(false);
+  const [membersError, setMembersError] = useState('');
+  const [membersRevision, setMembersRevision] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
   const canManage = ['DONO', 'MASTER'].includes(user?.role);
+  const creating = canManage && (creatingOpen || searchParams.get('novo') === '1');
+  const membersLoading = creating && !membersLoaded && !membersError;
   const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
   const visibleBoards = boards.filter((board) =>
     board.nome.toLocaleLowerCase('pt-BR').includes(normalizedQuery),
   );
 
+  function closeCreating() {
+    setCreatingOpen(false);
+
+    if (searchParams.get('novo') === '1') {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+
+          next.delete('novo');
+
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }
+
+  useEffect(() => {
+    if (!creating || !canManage) {
+      return;
+    }
+
+    let active = true;
+
+    authApi
+      .get('/kanban/membros')
+      .then((users) => {
+        if (active) {
+          setMembers(users ?? []);
+          setMembersError('');
+          setMembersLoaded(true);
+        }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setMembersError(requestError.message);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authApi, creating, canManage, membersRevision]);
+
+  async function handleCreateBoard(payload) {
+    setSaving(true);
+    setFormError('');
+
+    try {
+      const created = await authApi.post('/kanban/boards', payload);
+
+      closeCreating();
+
+      if (created?.id) {
+        navigate(`/kanban?quadro=${encodeURIComponent(created.id)}`);
+
+        return;
+      }
+
+      refresh();
+    } catch (requestError) {
+      setFormError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Operação visual"
         title="Kanban"
-        description="Escolha um quadro para acompanhar etapas, prioridades e entregas da equipe."
         actions={
           canManage ? (
-            <Button
-              data-tour="kanban-gallery-manage"
-              variant="outline"
-              nativeButton={false}
-              render={<Link to="/kanban/quadros" />}
-            >
-              <Settings2 className="size-4" aria-hidden="true" />
-              Gerenciar quadros
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                data-tour="kanban-gallery-manage"
+                variant="outline"
+                nativeButton={false}
+                render={<Link to="/kanban/quadros" />}
+              >
+                <Settings2 className="size-4" aria-hidden="true" />
+                Gerenciar quadros
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  setFormError('');
+                  setCreatingOpen(true);
+                }}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                Novo quadro
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -112,13 +201,20 @@ export default function BoardsGalleryPage() {
             title="Nenhum quadro disponível"
             description={
               canManage
-                ? 'Crie um quadro e escolha a equipe na página Gerenciar quadros.'
+                ? 'Crie seu primeiro quadro em poucos segundos e convide a equipe.'
                 : 'Peça ao administrador para incluir você na equipe de um quadro.'
             }
             action={
               canManage ? (
-                <Button nativeButton={false} render={<Link to="/kanban/quadros" />}>
-                  Ir para gestão de quadros
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setFormError('');
+                    setCreatingOpen(true);
+                  }}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Novo quadro
                 </Button>
               ) : null
             }
@@ -131,9 +227,6 @@ export default function BoardsGalleryPage() {
                   ? `${visibleBoards.length} de ${boards.length} quadros`
                   : `${boards.length} ${boards.length === 1 ? 'quadro disponível' : 'quadros disponíveis'}`}
               </p>
-              <Badge variant="outline" className="text-[11px] tabular-nums">
-                {visibleBoards.length}
-              </Badge>
             </div>
 
             {visibleBoards.length > 0 ? (
@@ -162,6 +255,28 @@ export default function BoardsGalleryPage() {
           </div>
         )}
       </AsyncContent>
+
+      <ModalPresence>
+        {creating && (
+          <BoardSettingsForm
+            board={{ participantes: [] }}
+            currentUser={user}
+            members={members}
+            busy={saving}
+            saving={saving}
+            membersLoading={membersLoading}
+            membersError={membersError}
+            onRetryMembers={() => {
+              setMembersError('');
+              setMembersLoaded(false);
+              setMembersRevision((value) => value + 1);
+            }}
+            error={formError}
+            onSave={handleCreateBoard}
+            onClose={closeCreating}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

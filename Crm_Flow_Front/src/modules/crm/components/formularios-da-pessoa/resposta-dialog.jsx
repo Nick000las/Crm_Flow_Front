@@ -21,6 +21,7 @@ import { toApiError } from '@/services/api';
 import { useCampos } from '../../hooks/use-campos';
 import { useAtualizarLead } from '../../hooks/use-lead-mutations';
 import { useRespostaDeFormulario } from '../../hooks/use-links-formulario';
+import { lerValorDoCampo } from '../../lib/colunas';
 import { payloadDeUmCampo, podeEditarCampo, versaoDoLead } from '../../lib/form-lead';
 import { formatarInstante } from '../../lib/formatadores';
 import { textoDoValor } from '../../lib/layout';
@@ -80,6 +81,11 @@ function Item({ item, lead, campos, nomePorId, usados, onUsado, apagada }) {
   const escrita = pergunta ? null : textoDaEscrita(item.escrita);
   // O campo de agora, em `/fields`: sem ele (oculto) ou só de ver, não dá para gravar.
   const campoAtual = pergunta ? null : campos.find((atual) => atual.id === item.campoId);
+  const emRevisao = item.escrita?.resultado === 'revisao' && !usados.has(item.campoId);
+  const textoAtual =
+    emRevisao && !apagada && !item.oculto && campoAtual
+      ? textoDoValor(campoAtual, lerValorDoCampo(lead, campoAtual), nomePorId)
+      : undefined;
   const usavel =
     !apagada &&
     !usados.has(item.campoId) &&
@@ -88,13 +94,32 @@ function Item({ item, lead, campos, nomePorId, usados, onUsado, apagada }) {
     podeEditarCampo(campoAtual);
 
   return (
-    <li className="grid gap-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+    <li className="grid gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
       <div className="flex flex-wrap items-baseline gap-2">
         <span className={MARCA}>{pergunta ? 'Pergunta' : 'Campo do CRM'}</span>
         <span className="font-medium">{rotulo}</span>
       </div>
       {item.oculto ? (
         <p className="text-muted-foreground">Restrito</p>
+      ) : !apagada && textoAtual !== undefined ? (
+        <div className="grid gap-2 rounded-md border border-border bg-card p-2.5 sm:grid-cols-2">
+          <div className="grid gap-0.5">
+            <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              Atual na ficha
+            </span>
+            <p className="break-words whitespace-pre-wrap text-muted-foreground">
+              {textoAtual ?? 'Vazio'}
+            </p>
+          </div>
+          <div className="grid gap-0.5 sm:border-l sm:border-border sm:pl-2.5">
+            <span className="text-[11px] font-medium tracking-wide text-primary uppercase">
+              Respondido no formulário
+            </span>
+            <p className="break-words whitespace-pre-wrap font-medium text-foreground">
+              {texto ?? <span className="text-muted-foreground">Sem resposta</span>}
+            </p>
+          </div>
+        </div>
       ) : (
         !apagada && (
           <p className="break-words whitespace-pre-wrap">

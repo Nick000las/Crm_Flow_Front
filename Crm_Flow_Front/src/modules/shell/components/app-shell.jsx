@@ -2,9 +2,9 @@
  * @file Renderiza app shell, na área de navegação, expondo os estados e eventos necessários à
  * interface.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleHelp, Menu } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { PageTransition } from '@/components/page-transition';
 import { SkipLink } from '@/components/skip-link';
@@ -16,6 +16,7 @@ import { useTour } from '@/hooks/use-tour';
 import { useAuth } from '@/hooks/useAuth';
 import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
 import { findActiveModule, modulosVisiveis, UTILITY_ITEMS } from '@/lib/modules-registry';
+import { SHELL_EVENT_OPEN_PALETTE, SHELL_EVENT_START_TOUR } from '@/lib/recent-destinations';
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 import { PwaStatus } from '@/pwa/pwa-status';
 
@@ -25,13 +26,18 @@ import { PageSidebar } from './page-sidebar';
 
 export function AppShell({ children }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { startTour, hasTour } = useTour();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileModuleKey, setMobileModuleKey] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const modules = useMemo(() => modulosVisiveis(user), [user]);
   const activeModule = findActiveModule(pathname, modules);
+  const showDesktopSidebar = Boolean(activeModule && activeModule.pages.length > 1);
+  const mobileModule =
+    modules.find((entry) => entry.key === mobileModuleKey) ?? activeModule ?? modules[0] ?? null;
   const commands = useMemo(() => buildNavigationCommands(modules, UTILITY_ITEMS), [modules]);
   const togglePalette = useCallback(() => {
     setHelpOpen(false);
@@ -51,6 +57,42 @@ export function AppShell({ children }) {
     }, 150);
   }, [startTour]);
 
+  useEffect(() => {
+    const onOpenPalette = () => {
+      setHelpOpen(false);
+      setPaletteOpen(true);
+    };
+    const onStartTourEvent = () => {
+      if (hasTour) {
+        startTour();
+      }
+    };
+
+    window.addEventListener(SHELL_EVENT_OPEN_PALETTE, onOpenPalette);
+    window.addEventListener(SHELL_EVENT_START_TOUR, onStartTourEvent);
+
+    return () => {
+      window.removeEventListener(SHELL_EVENT_OPEN_PALETTE, onOpenPalette);
+      window.removeEventListener(SHELL_EVENT_START_TOUR, onStartTourEvent);
+    };
+  }, [hasTour, startTour]);
+
+  function openMobileNav() {
+    setMobileModuleKey(activeModule?.key ?? modules[0]?.key ?? null);
+    setMobileNavOpen(true);
+  }
+
+  function handleSelectMobileModule(entry) {
+    if (entry.pages.length <= 1) {
+      setMobileNavOpen(false);
+      navigate(entry.path);
+
+      return;
+    }
+
+    setMobileModuleKey(entry.key);
+  }
+
   useGlobalShortcuts({
     commands,
     activeModule,
@@ -68,10 +110,10 @@ export function AppShell({ children }) {
             modules={modules}
             onOpenShortcuts={openHelp}
             onStartTour={hasTour ? startTour : undefined}
-            showAccountMenu={!activeModule}
+            showAccountMenu={!showDesktopSidebar}
             className="hidden md:flex"
           />
-          {activeModule && (
+          {showDesktopSidebar && (
             <PageSidebar
               module={activeModule}
               layoutScope="desktop"
@@ -86,12 +128,12 @@ export function AppShell({ children }) {
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => setMobileNavOpen(true)}
+                onClick={openMobileNav}
                 aria-label="Abrir menu de navegação"
                 className="min-w-0 gap-2 text-foreground"
               >
                 <Menu className="size-5 shrink-0" aria-hidden="true" />
-                <span className="truncate font-medium">{activeModule?.label ?? 'Flow CRM'}</span>
+                <span className="truncate font-medium">{activeModule?.label ?? 'Matiz'}</span>
               </Button>
               <div className="flex items-center gap-1">
                 {hasTour && (
@@ -116,13 +158,15 @@ export function AppShell({ children }) {
                 className="app-safe-area w-[min(24rem,calc(100vw-1rem))] max-w-none gap-0 overflow-hidden p-0"
               >
                 <SheetHeader className="shrink-0 border-b border-sidebar-border px-4 py-4 pr-12">
-                  <SheetTitle>Menu do Flow CRM</SheetTitle>
+                  <SheetTitle>Menu do Matiz</SheetTitle>
                 </SheetHeader>
                 <div className="flex min-h-0 min-w-0 flex-1">
                   <ModuleRail
                     modules={modules}
+                    activeModuleKey={mobileModule?.key ?? null}
+                    onSelectModule={handleSelectMobileModule}
                     layoutScope="mobile"
-                    showAccountMenu={!activeModule}
+                    showAccountMenu={!mobileModule}
                     onNavigate={() => setMobileNavOpen(false)}
                     onStartTour={hasTour ? startTourAfterOverlay : undefined}
                     onOpenShortcuts={() => {
@@ -130,9 +174,9 @@ export function AppShell({ children }) {
                       openHelp();
                     }}
                   />
-                  {activeModule ? (
+                  {mobileModule ? (
                     <PageSidebar
-                      module={activeModule}
+                      module={mobileModule}
                       layoutScope="mobile"
                       className="flex min-w-0 w-auto flex-1 border-r-0"
                       onNavigate={() => setMobileNavOpen(false)}
@@ -170,6 +214,7 @@ export function AppShell({ children }) {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         commands={commands}
+        modules={modules}
         onOpenHelp={openHelp}
         onStartTour={hasTour ? startTourAfterOverlay : undefined}
       />

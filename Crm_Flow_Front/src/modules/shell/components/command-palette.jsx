@@ -5,12 +5,16 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CircleHelp,
+  Clock,
   CornerDownLeft,
+  KanbanSquare,
   Keyboard,
   Monitor,
   Moon,
+  Plus,
   Search,
   Sun,
+  Upload,
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +29,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
 import { filterCommands, isComposingKeyEvent, isMacPlatform } from '@/lib/keyboard-shortcuts';
+import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 
 function KeyCap({ children, className }) {
@@ -45,15 +52,84 @@ function KeyCap({ children, className }) {
  * Paleta de comandos global (`⌘K` / `Ctrl+K`) para navegar entre módulos,
  * páginas, alternar tema e consultar atalhos usando apenas o teclado.
  */
-export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onStartTour }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+  commands,
+  modules = [],
+  onOpenHelp,
+  onStartTour,
+}) {
   const listId = useId();
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { setTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const recentScope = user ? `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}` : '';
 
   const allItems = useMemo(() => {
+    const hasCrm = modules.some((mod) => mod.key === 'crm');
+    const hasKanban = modules.some((mod) => mod.key === 'kanban');
+    const isGestao = podeVer({ roles: ['DONO', 'MASTER'] }, user);
+
+    const quickActions = [
+      ...(hasCrm
+        ? [
+            {
+              id: 'action:new-lead',
+              group: 'Ações rápidas',
+              label: 'Novo lead',
+              subtitle: 'CRM',
+              icon: Plus,
+              keywords: 'criar cadastrar adicionar novo lead contato cliente',
+              run: () => navigate('/crm/leads/novo'),
+            },
+          ]
+        : []),
+      ...(hasKanban && isGestao
+        ? [
+            {
+              id: 'action:new-board',
+              group: 'Ações rápidas',
+              label: 'Novo quadro Kanban',
+              subtitle: 'Kanban',
+              icon: KanbanSquare,
+              keywords: 'criar novo quadro kanban board projetos',
+              run: () => navigate('/kanban?novo=1'),
+            },
+          ]
+        : []),
+      ...(hasCrm && isGestao
+        ? [
+            {
+              id: 'action:import-leads',
+              group: 'Ações rápidas',
+              label: 'Importar leads por planilha',
+              subtitle: 'CRM',
+              icon: Upload,
+              keywords: 'importar planilha xlsx excel lote leads',
+              run: () => navigate('/crm/importar'),
+            },
+          ]
+        : []),
+    ];
+
+    const recents = open
+      ? readRecentDestinations(recentScope)
+          .slice(0, 4)
+          .map((item) => ({
+            id: `recent:${item.id}`,
+            group: 'Acessados recentemente',
+            label: item.label,
+            subtitle: item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro Kanban',
+            icon: Clock,
+            keywords: `recente ultimo quadro funil pipeline ${item.label}`,
+            run: () => navigate(item.path),
+          }))
+      : [];
+
     const helpItems = [
       ...(onStartTour
         ? [
@@ -115,8 +191,8 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
       run: () => navigate(cmd.path),
     }));
 
-    return [...navItems, ...helpItems, ...themeItems];
-  }, [commands, navigate, setTheme, onOpenHelp, onStartTour]);
+    return [...quickActions, ...recents, ...navItems, ...helpItems, ...themeItems];
+  }, [commands, modules, user, open, recentScope, navigate, setTheme, onOpenHelp, onStartTour]);
 
   const filtered = useMemo(() => filterCommands(allItems, query), [allItems, query]);
   const safeIndex = filtered.length > 0 ? Math.min(selectedIndex, filtered.length - 1) : 0;
@@ -398,7 +474,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
         <DialogHeader>
           <DialogTitle>Atalhos de teclado</DialogTitle>
           <DialogDescription>
-            Navegue pelo Flow CRM sem tirar as mãos do teclado. Atalhos de letra única ficam
+            Navegue pelo Matiz sem tirar as mãos do teclado. Atalhos de letra única ficam
             desativados enquanto você digita em campos de texto.
           </DialogDescription>
         </DialogHeader>

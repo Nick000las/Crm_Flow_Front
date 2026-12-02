@@ -92,13 +92,7 @@ export function ListaFormularios({ onAbrir }) {
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Um formulário escolhe campos da pessoa que o CRM já tem, e a resposta grava neles. Para
-          uma pergunta nova, crie antes um campo personalizado em Campos.
-        </p>
-        {formularios.length > 0 && botaoNovo}
-      </div>
+      {formularios.length > 0 && <div className="flex justify-end">{botaoNovo}</div>}
 
       {formularios.length === 0 ? (
         <EmptyState

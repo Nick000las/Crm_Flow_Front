@@ -125,7 +125,7 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
           <Button
             aria-busy={confirmar.isPending}
             disabled={confirmar.isPending}
-            onClick={() => confirmar.mutate(jobId)}
+            onClick={() => confirmar.mutate({ jobId, acoes: null })}
             loading={confirmar.isPending}
           >
             {confirmar.isPending

@@ -3,7 +3,7 @@
  * interface.
  */
 import { useId, useState } from 'react';
-import { Bookmark, ChevronDown, Filter, Save, Search, X } from 'lucide-react';
+import { Bookmark, ChevronDown, Filter, Info, Save, Search, X } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
@@ -19,7 +19,17 @@ import { PRIORITIES } from '../lib/card-details';
 const EMPTY = { query: '', priority: '', due: '', assignee: '' };
 const MAX_VIEWS = 10;
 
-export function BoardFilters({ value, onChange, members, userId, boardId, total, visible }) {
+export function BoardFilters({
+  value,
+  onChange,
+  members,
+  userId,
+  boardId,
+  total,
+  visible,
+  canEdit = false,
+  extraActions = null,
+}) {
   const savedPanelId = useId();
   const storageKey = `kanban:views:${userId}:${boardId}`;
   const [views, setViews] = useState(() => {
@@ -46,11 +56,13 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
   const [error, setError] = useState('');
   const [removingView, setRemovingView] = useState(null);
   const [savedOpen, setSavedOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const mobileFiltersId = useId();
 
   const active = Object.values(value).filter(Boolean).length;
-  const isMine = value.assignee === userId && !value.due && !value.priority && !value.query;
-  const isOverdue = value.due === 'overdue' && !value.assignee && !value.priority && !value.query;
-  const isHigh = value.priority === 'alta' && !value.assignee && !value.due && !value.query;
+  const isMine = value.assignee === userId;
+  const isOverdue = value.due === 'overdue';
+  const isHigh = value.priority === 'alta';
 
   function persist(next) {
     try {
@@ -73,68 +85,87 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
       aria-label="Busca e filtros de cards"
     >
       <div className="flex flex-col gap-2.5">
-        {/* Linha principal: busca + 3 selects */}
+        {/* Linha principal: busca + toggle mobile + 3 selects */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,1.8fr)_repeat(3,minmax(9rem,1fr))]">
-          <div className="relative">
-            <Input
-              startIcon={Search}
-              type="search"
-              aria-label="Buscar cards"
-              placeholder="Buscar por título, descrição ou etiqueta…"
-              value={value.query}
-              onChange={(e) => patch({ query: e.target.value })}
-              className="w-full text-sm placeholder:text-muted-foreground/75"
-            />
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Input
+                startIcon={Search}
+                type="search"
+                aria-label="Buscar cards"
+                placeholder="Buscar por título, descrição ou etiqueta…"
+                value={value.query}
+                onChange={(e) => patch({ query: e.target.value })}
+                className="w-full text-sm placeholder:text-muted-foreground/75"
+              />
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant={mobileFiltersOpen || active > 0 ? 'secondary' : 'outline'}
+              aria-expanded={mobileFiltersOpen}
+              aria-controls={mobileFiltersId}
+              onClick={() => setMobileFiltersOpen((open) => !open)}
+              className="h-9 shrink-0 gap-1.5 sm:hidden"
+            >
+              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+              Filtros{active > 0 ? ` (${active})` : ''}
+            </Button>
           </div>
 
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por prioridade"
-              value={value.priority}
-              onChange={(e) => patch({ priority: e.target.value })}
-            >
-              <option value="">Prioridade: Todas</option>
-              {PRIORITIES.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
+          <div
+            id={mobileFiltersId}
+            className={`${mobileFiltersOpen ? 'grid' : 'hidden'} grid-cols-1 gap-2 sm:contents`}
+          >
+            <div className="relative">
+              <NativeSelect
+                aria-label="Filtrar por prioridade"
+                value={value.priority}
+                onChange={(e) => patch({ priority: e.target.value })}
+              >
+                <option value="">Prioridade: Todas</option>
+                {PRIORITIES.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
 
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por responsável"
-              value={value.assignee}
-              onChange={(e) => patch({ assignee: e.target.value })}
-            >
-              <option value="">Responsável: Todos</option>
-              <option value="unassigned">Sem responsável</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nome}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
+            <div className="relative">
+              <NativeSelect
+                aria-label="Filtrar por responsável"
+                value={value.assignee}
+                onChange={(e) => patch({ assignee: e.target.value })}
+              >
+                <option value="">Responsável: Todos</option>
+                <option value="unassigned">Sem responsável</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nome}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
 
-          <div className="relative">
-            <NativeSelect
-              aria-label="Filtrar por prazo"
-              value={value.due}
-              onChange={(e) => patch({ due: e.target.value })}
-            >
-              <option value="">Prazo: Todos</option>
-              <option value="overdue">Atrasados</option>
-              <option value="today">Vencem hoje</option>
-              <option value="scheduled">No prazo</option>
-              <option value="done">Concluídos</option>
-              <option value="none">Sem prazo</option>
-            </NativeSelect>
+            <div className="relative">
+              <NativeSelect
+                aria-label="Filtrar por prazo"
+                value={value.due}
+                onChange={(e) => patch({ due: e.target.value })}
+              >
+                <option value="">Prazo: Todos</option>
+                <option value="overdue">Atrasados</option>
+                <option value="today">Vencem hoje</option>
+                <option value="scheduled">No prazo</option>
+                <option value="done">Concluídos</option>
+                <option value="none">Sem prazo</option>
+              </NativeSelect>
+            </div>
           </div>
         </div>
 
-        {/* Linha secundária: atalhos + contador + filtros salvos */}
+        {/* Linha secundária: atalhos combináveis + contador + filtros salvos */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             className="flex flex-wrap items-center gap-1.5"
@@ -146,7 +177,7 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
               size="xs"
               variant={isMine ? 'secondary' : 'outline'}
               className={isMine ? 'border-primary/40 bg-primary/10 text-primary' : ''}
-              onClick={() => onChange(isMine ? EMPTY : { ...EMPTY, assignee: userId })}
+              onClick={() => patch({ assignee: isMine ? '' : userId })}
             >
               Meus cards
             </Button>
@@ -157,7 +188,7 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
               className={
                 isOverdue ? 'border-destructive/40 bg-destructive/10 text-destructive' : ''
               }
-              onClick={() => onChange(isOverdue ? EMPTY : { ...EMPTY, due: 'overdue' })}
+              onClick={() => patch({ due: isOverdue ? '' : 'overdue' })}
             >
               Atrasados
             </Button>
@@ -166,7 +197,7 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
               size="xs"
               variant={isHigh ? 'secondary' : 'outline'}
               className={isHigh ? 'border-primary/40 bg-primary/10 text-primary' : ''}
-              onClick={() => onChange(isHigh ? EMPTY : { ...EMPTY, priority: 'alta' })}
+              onClick={() => patch({ priority: isHigh ? '' : 'alta' })}
             >
               Prioridade alta
             </Button>
@@ -187,7 +218,7 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
             <span role="status" className="inline-flex items-center gap-1.5 tabular-nums">
               <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              {visible} de {total} {total === 1 ? 'card' : 'cards'}
+              {active ? `${visible} de ${total}` : total} {total === 1 ? 'card' : 'cards'}
             </span>
             <Button
               type="button"
@@ -199,14 +230,28 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
               className="gap-1.5"
             >
               <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-              Filtros salvos ({views.length})
+              Filtros salvos{views.length > 0 ? ` (${views.length})` : ''}
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${savedOpen ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
             </Button>
+            {extraActions}
           </div>
         </div>
+
+        {active > 0 && canEdit && (
+          <p
+            role="status"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground"
+          >
+            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Com filtros ativos você continua podendo arrastar cards para outra coluna (eles entram
+              no fim da etapa destino).
+            </span>
+          </p>
+        )}
 
         {/* Painel expansível de filtros salvos */}
         {savedOpen && (
@@ -220,43 +265,49 @@ export function BoardFilters({ value, onChange, members, userId, boardId, total,
             <p className="text-xs text-muted-foreground">
               Seus filtros ficam salvos neste navegador, com limite de 10 por quadro.
             </p>
-            <Form
-              noValidate
-              className="flex flex-col gap-2 sm:flex-row sm:items-center"
-              onSubmit={(e) => {
-                e.preventDefault();
+            {active > 0 ? (
+              <Form
+                noValidate
+                className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                onSubmit={(e) => {
+                  e.preventDefault();
 
-                if (name.trim() && views.length < MAX_VIEWS) {
-                  persist([
-                    ...views,
-                    { id: crypto.randomUUID(), nome: name.trim(), filters: value },
-                  ]);
+                  if (name.trim() && views.length < MAX_VIEWS) {
+                    persist([
+                      ...views,
+                      { id: crypto.randomUUID(), nome: name.trim(), filters: value },
+                    ]);
 
-                  setName('');
-                }
-              }}
-            >
-              <Input
-                size="sm"
-                aria-label="Nome do filtro"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={40}
-                required
-                placeholder="Salvar combinação atual como… (ex.: Minhas entregas)"
-                className="flex-1 text-xs placeholder:text-muted-foreground/75"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                type="submit"
-                className="shrink-0 px-3"
-                disabled={!name.trim() || views.length >= MAX_VIEWS}
+                    setName('');
+                  }
+                }}
               >
-                <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                Salvar filtro
-              </Button>
-            </Form>
+                <Input
+                  size="sm"
+                  aria-label="Nome do filtro"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={40}
+                  required
+                  placeholder="Salvar combinação atual como… (ex.: Minhas entregas)"
+                  className="flex-1 text-xs placeholder:text-muted-foreground/75"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="submit"
+                  className="shrink-0 px-3"
+                  disabled={!name.trim() || views.length >= MAX_VIEWS}
+                >
+                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  Salvar filtro
+                </Button>
+              </Form>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Aplique ao menos um filtro acima para poder salvá-lo como atalho.
+              </p>
+            )}
 
             {views.length > 0 ? (
               <div className="flex flex-wrap items-center gap-1.5">

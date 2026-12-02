@@ -33,7 +33,7 @@ export function PwaStatus() {
           className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-b border-info/25 bg-info/10 px-4 py-2 text-xs text-foreground"
         >
           <RefreshCw aria-hidden="true" className="size-4 text-info" />
-          <p>Uma nova versão do Flow CRM está disponível.</p>
+          <p>Uma nova versão do Matiz está disponível.</p>
           <Button size="sm" variant="outline" onClick={() => setConfirmUpdate(true)}>
             Atualizar aplicativo
           </Button>

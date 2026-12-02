@@ -54,6 +54,8 @@ export function useAnonimizarLead() {
       queryClient.invalidateQueries({ queryKey: crmKeys.linksDeFormulario(id) });
       // Os mesclados nele também mudam: o prefixo de todos os históricos.
       queryClient.invalidateQueries({ queryKey: crmKeys.historicos() });
+      // B8: outro módulo pode ter falhado e deixado uma pendência.
+      queryClient.invalidateQueries({ queryKey: crmKeys.anonimizacoesPendentes() });
     },
   });
 }

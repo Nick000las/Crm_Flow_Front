@@ -4,6 +4,7 @@
 import {
   CATEGORIAS_STATUS,
   REGRAS_DONO_ATENDIMENTO,
+  ROTULO_USUARIO_REMOVIDO,
   ROTULOS_REGRA_DONO,
   TIPOS_PIPELINE,
 } from '../constants.js';
@@ -126,7 +127,7 @@ export function resumoDaAutomacao({ id, automacao }, pipelines, nomePorId) {
   const status = statusDoPipeline(pipelines, id, automacao.statusInicial)?.label ?? 'sem status';
   const dono =
     automacao.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO
-      ? (nomePorId.get(automacao.donoId) ?? 'Usuário removido')
+      ? (nomePorId.get(automacao.donoId) ?? ROTULO_USUARIO_REMOVIDO)
       : ROTULOS_REGRA_DONO[automacao.regraDoDono];
 
   return `Venda ganha em ${origem} cria um card em ${status}. Responsável: ${dono}.`;

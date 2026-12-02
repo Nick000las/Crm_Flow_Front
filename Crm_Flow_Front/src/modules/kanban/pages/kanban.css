@@ -40,6 +40,7 @@
   min-width: 0;
   gap: 1rem;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
   align-items: stretch;
   padding-bottom: 1.5rem;
   min-height: 24rem;
@@ -47,12 +48,22 @@
 .kb-column {
   display: flex;
   flex-direction: column;
-  flex: 0 0 19.5rem;
+  flex: 0 0 min(19.5rem, calc(100vw - 2.5rem));
+  scroll-snap-align: start;
   background: var(--surface);
   border: 1px solid var(--border);
   padding: 0.85rem;
   border-radius: var(--radius-xl);
   min-height: 15rem;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.kb-column[data-drag-over='true'] {
+  border-color: color-mix(in oklch, var(--primary) 65%, transparent);
+  background: color-mix(in oklch, var(--primary) 4%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 16%, transparent);
 }
 .kb-column header {
   justify-content: space-between;
@@ -88,6 +99,15 @@
 }
 .kb-card {
   box-shadow: var(--elevation-xs);
+}
+.kb-card[draggable='true'] {
+  cursor: grab;
+}
+.kb-card[data-dragging='true'] {
+  opacity: 0.4;
+  border-style: dashed;
+  border-color: var(--primary);
+  cursor: grabbing;
 }
 .kb-card small,
 .kb-hint {
@@ -141,7 +161,7 @@
   width: min(36rem, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: var(--elevation-lg);
+  box-shadow: var(--elevation-md);
   outline: none;
 }
 .kb-editor:not(.kb-board-settings):not(.kb-card-editor) header {
@@ -763,8 +783,7 @@
   bottom: -0.4rem;
 }
 .kb-column[data-drop-end='true'] {
-  outline: 2px dashed var(--primary);
-  outline-offset: -2px;
+  border-color: var(--primary);
 }
 .kb-wip-warning {
   padding: 0.5rem;

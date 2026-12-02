@@ -15,7 +15,15 @@ import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 const MAX_FILE_BYTES = 200000;
 
-export function CardExtensions({ details, onChange, columns, members, authApi, onDraftChange }) {
+export function CardExtensions({
+  details,
+  onChange,
+  columns,
+  members,
+  authApi,
+  hideLegacyLead = false,
+  onDraftChange,
+}) {
   const [linkName, setLinkName] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [lead, setLead] = useState(details.leadId ?? '');
@@ -26,7 +34,11 @@ export function CardExtensions({ details, onChange, columns, members, authApi, o
   const rules = details.automacoes ?? [];
 
   function reportDraft(nextName = linkName, nextUrl = linkUrl, nextLead = lead, reading = false) {
-    onDraftChange(Boolean(nextName || nextUrl || nextLead !== (details.leadId ?? '') || reading));
+    onDraftChange(
+      Boolean(
+        nextName || nextUrl || (!hideLegacyLead && nextLead !== (details.leadId ?? '')) || reading,
+      ),
+    );
   }
 
   async function addFile(event) {
@@ -78,74 +90,76 @@ export function CardExtensions({ details, onChange, columns, members, authApi, o
 
   return (
     <div className="space-y-5 border-t border-border pt-5">
-      {/* Lead vinculado */}
-      <section className="space-y-2" aria-label="Lead vinculado">
-        <label
-          htmlFor="kb-lead"
-          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-        >
-          <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Lead do CRM (ID)
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Input
-            id="kb-lead"
-            value={lead}
-            className="flex-1"
-            onChange={(event) => {
-              setLead(event.target.value);
-              reportDraft(linkName, linkUrl, event.target.value);
-            }}
-            placeholder="Cole o ID do lead"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            className="shrink-0"
-            loading={loading}
-            loadingText="Verificando…"
-            onClick={async () => {
-              if (!lead.trim()) {
-                onChange({ leadId: null });
-                onDraftChange(Boolean(linkName || linkUrl));
-
-                return;
-              }
-
-              if (!/^[0-9a-f-]{36}$/i.test(lead.trim())) {
-                setError('Informe um ID válido de lead.');
-
-                return;
-              }
-
-              setLoading(true);
-
-              try {
-                await authApi.get(`/crm/leads/${encodeURIComponent(lead.trim())}`);
-                onChange({ leadId: lead.trim() });
-                onDraftChange(Boolean(linkName || linkUrl));
-                setError('');
-              } catch (err) {
-                setError(err.message);
-              } finally {
-                setLoading(false);
-              }
-            }}
+      {/* Lead vinculado (legado — oculto quando CardVinculo moderno está ativo) */}
+      {!hideLegacyLead && (
+        <section className="space-y-2" aria-label="Lead vinculado">
+          <label
+            htmlFor="kb-lead"
+            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            Vincular lead
-          </Button>
-        </div>
-        {details.leadId && (
-          <Link
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-            to={ROTAS_CRM.lead(details.leadId)}
-          >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            Abrir lead vinculado
-          </Link>
-        )}
-      </section>
+            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Lead do CRM (ID)
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              id="kb-lead"
+              value={lead}
+              className="flex-1"
+              onChange={(event) => {
+                setLead(event.target.value);
+                reportDraft(linkName, linkUrl, event.target.value);
+              }}
+              placeholder="Cole o ID do lead"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              className="shrink-0"
+              loading={loading}
+              loadingText="Verificando…"
+              onClick={async () => {
+                if (!lead.trim()) {
+                  onChange({ leadId: null });
+                  onDraftChange(Boolean(linkName || linkUrl));
+
+                  return;
+                }
+
+                if (!/^[0-9a-f-]{36}$/i.test(lead.trim())) {
+                  setError('Informe um ID válido de lead.');
+
+                  return;
+                }
+
+                setLoading(true);
+
+                try {
+                  await authApi.get(`/crm/leads/${encodeURIComponent(lead.trim())}`);
+                  onChange({ leadId: lead.trim() });
+                  onDraftChange(Boolean(linkName || linkUrl));
+                  setError('');
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            >
+              Vincular lead
+            </Button>
+          </div>
+          {details.leadId && (
+            <Link
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+              to={ROTAS_CRM.lead(details.leadId)}
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Abrir lead vinculado
+            </Link>
+          )}
+        </section>
+      )}
 
       {/* Links e anexos */}
       <section className="space-y-3" aria-label="Links e anexos">
@@ -155,6 +169,7 @@ export function CardExtensions({ details, onChange, columns, members, authApi, o
         </h3>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
           <Input
+            id="kb-link-name"
             aria-label="Nome do link"
             placeholder="Nome do link"
             maxLength={200}
@@ -165,6 +180,7 @@ export function CardExtensions({ details, onChange, columns, members, authApi, o
             }}
           />
           <Input
+            id="kb-link-url"
             aria-label="Endereço do link"
             placeholder="https://…"
             maxLength={2000}

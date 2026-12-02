@@ -5,9 +5,11 @@
 import { useState } from 'react';
 import {
   AlertOctagon,
+  Archive,
   ArrowDown,
   ArrowUp,
   CalendarDays,
+  CheckCircle2,
   CheckSquare,
   MessageSquare,
   SlidersHorizontal,
@@ -36,6 +38,7 @@ export function KanbanCard({
   draggable,
   onOpen,
   onMove,
+  onArchive,
   members = [],
   onQuickUpdate,
   onDropTarget,
@@ -58,6 +61,7 @@ export function KanbanCard({
   const due = getDueState(details.prazo, details.prazoConcluido);
   const completed = details.checklist.filter((item) => item.concluido).length;
   const priority = PRIORITIES.find((item) => item.value === details.prioridade);
+  const hasPriority = Boolean(priority && priority.value !== 'sem_prioridade');
   const commentsCount = card.commentsCount ?? 0;
 
   return (
@@ -101,21 +105,14 @@ export function KanbanCard({
           {stageAge.stale ? ' · Sem movimentação' : ''}
         </p>
       )}
-      {/* Topo: código do card + prioridade */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground/75">
-          #{card.id.slice(0, 6).toUpperCase()}
-        </span>
-        {priority && priority.value !== 'sem_prioridade' && (
-          <span className="kb-priority" data-priority={priority.value}>
-            {priority.label}
-          </span>
-        )}
-      </div>
-
-      {/* Etiquetas */}
-      {details.etiquetas.length > 0 && (
-        <div className="mb-2 flex flex-wrap items-center gap-1" aria-label="Etiquetas">
+      {/* Prioridade e etiquetas numa única linha; o código do card fica no editor. */}
+      {(hasPriority || details.etiquetas.length > 0) && (
+        <div className="mb-2 flex flex-wrap items-center gap-1">
+          {hasPriority && (
+            <span className="kb-priority" data-priority={priority.value}>
+              {priority.label}
+            </span>
+          )}
           {details.etiquetas.map((label) => (
             <span key={label.id} className="kb-label" data-color={label.cor}>
               {label.nome}
@@ -212,7 +209,7 @@ export function KanbanCard({
             disabled={busy}
             aria-label={`Comentários (${commentsCount})`}
             onClick={() => onOpen('comments')}
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="h-9 gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground sm:h-7 sm:px-2"
           >
             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="tabular-nums">{commentsCount}</span>
@@ -221,15 +218,16 @@ export function KanbanCard({
             <Button
               type="button"
               variant={controlsOpen ? 'secondary' : 'ghost'}
-              size="icon-xs"
+              size="xs"
               disabled={busy}
               aria-expanded={controlsOpen}
               aria-label="Ações rápidas e movimentação"
-              title="Ações rápidas e mover"
+              title="Ações rápidas: mover, atribuir, prazo e arquivar"
               onClick={() => setControlsOpen((open) => !open)}
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              className="h-9 gap-1 px-2.5 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7 sm:px-0"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="text-xs sm:hidden">Ações</span>
             </Button>
           )}
         </div>
@@ -323,12 +321,12 @@ export function KanbanCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 pt-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             <Button
               type="button"
               variant="outline"
               size="xs"
-              className="flex-1"
+              className="h-9 flex-1 sm:h-7"
               disabled={busy || column.cards[0].id === card.id}
               onClick={() => onMove(column.id, column.cards.indexOf(card) - 1)}
             >
@@ -339,7 +337,7 @@ export function KanbanCard({
               type="button"
               variant="outline"
               size="xs"
-              className="flex-1"
+              className="h-9 flex-1 sm:h-7"
               disabled={busy || column.cards.at(-1).id === card.id}
               onClick={() => onMove(column.id, column.cards.indexOf(card) + 1)}
             >
@@ -347,6 +345,41 @@ export function KanbanCard({
               Descer
             </Button>
           </div>
+
+          {(details.prazo || onArchive) && (
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2">
+              {details.prazo && (
+                <Button
+                  type="button"
+                  variant={details.prazoConcluido ? 'secondary' : 'outline'}
+                  size="xs"
+                  className="h-8 flex-1 text-xs sm:h-7"
+                  disabled={busy}
+                  onClick={() =>
+                    onQuickUpdate({
+                      dadosExtras: { prazoConcluido: !details.prazoConcluido },
+                    })
+                  }
+                >
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  {details.prazoConcluido ? 'Reabrir prazo' : 'Concluir prazo'}
+                </Button>
+              )}
+              {onArchive && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="h-8 text-xs text-muted-foreground hover:text-foreground sm:h-7"
+                  disabled={busy}
+                  onClick={onArchive}
+                >
+                  <Archive className="h-3 w-3" aria-hidden="true" />
+                  Arquivar
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </Card>

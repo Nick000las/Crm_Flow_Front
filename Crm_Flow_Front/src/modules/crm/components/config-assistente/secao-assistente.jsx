@@ -8,7 +8,6 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
@@ -17,12 +16,14 @@ import { Switch } from '@/components/ui/switch';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { useAcoesDoAssistente, useSalvarAcoesDoAssistente } from '../../hooks/use-assistente';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   acoesQueMudaram,
   errosDasAcoes,
   TEXTOS_ASSISTENTE,
   valoresDasAcoes,
 } from '../../lib/assistente';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 
 const SEM_ERROS = Object.freeze({ porAcao: {}, geral: [] });
 
@@ -37,13 +38,20 @@ function Carregando() {
   );
 }
 
-/** O rascunho dos interruptores. Montado com `key` pela resposta: salvar recomeça limpo. */
-function FormAssistente({ config, onSalvo }) {
+/**
+ * O rascunho dos interruptores. Montado com `key` pela resposta: salvar
+ * recomeça limpo. O 403 de flag no PUT (desligada depois de a tela abrir)
+ * sobe por `onSemAcesso`: a tela some, como no GET.
+ */
+function FormAssistente({ config, onSalvo, onSemAcesso }) {
   const [valores, setValores] = useState(() => valoresDasAcoes(config));
   const [erros, setErros] = useState(SEM_ERROS);
   const salvar = useSalvarAcoesDoAssistente();
   const acoes = acoesQueMudaram(valores, config);
   const mudou = Object.keys(acoes).length > 0;
+
+  useRegistrarRascunhoConfig(mudou);
+
   const comErroMapeado = Object.keys(erros.porAcao).length > 0 || erros.geral.length > 0;
 
   function alterar(acao, ligado) {
@@ -64,7 +72,15 @@ function FormAssistente({ config, onSalvo }) {
 
     salvar.mutate(acoes, {
       onSuccess: () => onSalvo(TEXTOS_ASSISTENTE.SALVO),
-      onError: (erro) => setErros(errosDasAcoes(toApiError(erro).fields, config)),
+      onError: (erro) => {
+        if (isAccessError(erro)) {
+          onSemAcesso(erro);
+
+          return;
+        }
+
+        setErros(errosDasAcoes(toApiError(erro).fields, config));
+      },
     });
   }
 
@@ -128,9 +144,6 @@ function FormAssistente({ config, onSalvo }) {
           <h3 className="text-sm font-medium" id="assistente-nunca">
             {TEXTOS_ASSISTENTE.NUNCA_PODE}
           </h3>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            {TEXTOS_ASSISTENTE.NUNCA_PODE_AJUDA}
-          </p>
           <Card layout="plain" className="overflow-hidden">
             <ul className="divide-y divide-border">
               {config.proibidas.map((item) => (
@@ -157,29 +170,15 @@ function FormAssistente({ config, onSalvo }) {
         />
       )}
 
-      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        <Button
-          aria-busy={salvar.isPending}
-          disabled={!mudou || salvar.isPending}
-          loading={salvar.isPending}
-          loadingText="Salvando…"
-          type="submit"
-        >
-          Salvar
-        </Button>
-        <Button
-          disabled={!mudou || salvar.isPending}
-          onClick={() => {
-            setValores(valoresDasAcoes(config));
-            setErros(SEM_ERROS);
-            salvar.reset();
-          }}
-          type="button"
-          variant="outline"
-        >
-          Descartar
-        </Button>
-      </div>
+      <BarraSalvarConfig
+        mudou={mudou}
+        onDescartar={() => {
+          setValores(valoresDasAcoes(config));
+          setErros(SEM_ERROS);
+          salvar.reset();
+        }}
+        salvando={salvar.isPending}
+      />
     </Form>
   );
 }
@@ -192,7 +191,8 @@ function FormAssistente({ config, onSalvo }) {
 export function SecaoAssistente() {
   const acoesQuery = useAcoesDoAssistente();
   const [aviso, setAviso] = useState(null);
-  const erro = acoesQuery.error;
+  const [semAcesso, setSemAcesso] = useState(null);
+  const erro = semAcesso ?? acoesQuery.error;
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -221,7 +221,12 @@ export function SecaoAssistente() {
         {aviso}
       </p>
 
-      <FormAssistente config={config} key={JSON.stringify(config)} onSalvo={setAviso} />
+      <FormAssistente
+        config={config}
+        key={JSON.stringify(config)}
+        onSalvo={setAviso}
+        onSemAcesso={setSemAcesso}
+      />
     </div>
   );
 }

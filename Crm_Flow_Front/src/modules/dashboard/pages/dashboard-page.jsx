@@ -1,19 +1,24 @@
 /**
- * @file Organiza a tela de dashboard page, na área de aplicação, e coordena navegação,
- * consultas e ações do usuário.
+ * @file Visão inicial limpa do Flow CRM com acesso à busca rápida, tour sob demanda, últimos
+ * quadros/funis visitados e cartões de módulos ativos.
  */
 import { useMemo } from 'react';
-import { ArrowRight, Keyboard, Sparkles } from 'lucide-react';
+import { ArrowRight, CircleHelp, Clock, Keyboard, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
 import { InteractiveCard } from '@/components/motion/interactive-card';
 import { StaggerItem, StaggerList } from '@/components/motion/stagger-list';
 import { PageHeader } from '@/components/page-header';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { modulosVisiveis } from '@/lib/modules-registry';
+import {
+  readRecentDestinations,
+  requestOpenCommandPalette,
+  requestStartTour,
+} from '@/lib/recent-destinations';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -21,6 +26,8 @@ export default function DashboardPage() {
     () => modulosVisiveis(user).filter((entry) => entry.key !== 'dashboard'),
     [user],
   );
+  const scopeKey = user ? `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}` : '';
+  const recentItems = useMemo(() => readRecentDestinations(scopeKey).slice(0, 4), [scopeKey]);
 
   const firstName = user?.nome ? String(user.nome).trim().split(/\s+/)[0] : null;
   const greeting = firstName ? `Olá, ${firstName}` : 'Dashboard';
@@ -32,17 +39,71 @@ export default function DashboardPage() {
         className="theme-dashboard-welcome"
         eyebrow="Visão geral"
         title={greeting}
-        description="Acesse rapidamente os módulos ativos e suas principais áreas no Flow CRM."
         actions={
-          <span className="hidden items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-muted-foreground sm:inline-flex">
-            <Keyboard className="size-3.5" aria-hidden="true" />
-            Busca rápida
-            <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-foreground">
-              {shortcutLabel}
-            </kbd>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={requestStartTour}
+              className="gap-1.5 text-muted-foreground hover:text-foreground"
+            >
+              <CircleHelp className="size-3.5" aria-hidden="true" />
+              <span>Tour guiado</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={requestOpenCommandPalette}
+              className="gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <Keyboard className="size-3.5" aria-hidden="true" />
+              <span>Busca rápida</span>
+              <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+                {shortcutLabel}
+              </kbd>
+            </Button>
+          </div>
         }
       />
+
+      {recentItems.length > 0 && (
+        <section aria-labelledby="dashboard-recent-heading" className="space-y-3">
+          <h2
+            id="dashboard-recent-heading"
+            className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+          >
+            Continue de onde parou
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {recentItems.map((item) => (
+              <Link
+                key={item.id}
+                to={item.path}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left shadow-2xs outline-none transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Clock
+                    className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">{item.label}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro Kanban'}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {modules.length > 0 ? (
         <section
@@ -57,9 +118,6 @@ export default function DashboardPage() {
             >
               Módulos e atalhos
             </h2>
-            <Badge variant="outline" className="text-[11px] tabular-nums">
-              {modules.length} {modules.length === 1 ? 'módulo' : 'módulos'}
-            </Badge>
           </div>
 
           <StaggerList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -125,7 +183,7 @@ export default function DashboardPage() {
         <EmptyState
           icon={Sparkles}
           title="Nenhum módulo operacional ativo"
-          description="Os módulos liberados para a sua empresa aparecerão aqui assim que forem ativados."
+          description="Seus módulos aparecerão aqui quando forem ativados."
         />
       )}
     </div>

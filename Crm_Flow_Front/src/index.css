@@ -77,127 +77,126 @@
 
 :root {
   color-scheme: light;
-  --brand-orange: oklch(0.68 0.168 54);
-  --brand-orange-foreground: #ffffff;
+  --brand-primary: #2058f8;
+  --brand-primary-foreground: #ffffff;
+  --brand-teal: #0fb8a5;
+  --brand-teal-foreground: #07131f;
   --background: #ffffff;
-  --foreground: #192b45;
-  --surface: #fafafa;
+  --foreground: #101c31;
+  --surface: #f8fafd;
   --surface-elevated: #ffffff;
 
   --card: #ffffff;
-  --card-foreground: #192b45;
+  --card-foreground: #101c31;
   --popover: #ffffff;
-  --popover-foreground: #192b45;
+  --popover-foreground: #101c31;
 
-  --primary: var(--brand-orange);
-  --primary-foreground: var(--brand-orange-foreground);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
 
-  --secondary: #f4f4f5;
-  --secondary-foreground: #2c4369;
+  --secondary: #f1f5fb;
+  --secondary-foreground: #1f3354;
 
-  --muted: #f5f5f5;
-  --muted-foreground: #52627a;
+  --muted: #f3f6fb;
+  --muted-foreground: #4c5f7d;
 
-  --accent: #f4f4f5;
-  --accent-foreground: #203a60;
+  --accent: #eef3fb;
+  --accent-foreground: #101c31;
 
   --destructive: #c12c40;
   --destructive-foreground: #ffffff;
-  --success: #14714e;
+  --success: #0e7c66;
   --success-foreground: #ffffff;
   --warning: #aa6808;
   --warning-foreground: #563300;
-  --info: #245fc2;
+  --info: #2058f8;
   --info-foreground: #ffffff;
 
   --border: #dce4f0;
   --border-strong: #bccbe0;
-  --input: #778ba8;
-  --ring: var(--brand-orange);
+  --input: #b4c2d6;
+  --ring: var(--brand-primary);
 
-  --sidebar: #eef1f8;
-  --sidebar-foreground: #2c4369;
-  --sidebar-primary: var(--brand-orange);
-  --sidebar-primary-foreground: var(--brand-orange-foreground);
-  --sidebar-accent: #dfe9f8;
-  --sidebar-accent-foreground: #203a60;
+  --sidebar: #eef2f9;
+  --sidebar-foreground: #1f3354;
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: var(--brand-primary-foreground);
+  --sidebar-accent: #dfe8f7;
+  --sidebar-accent-foreground: #101c31;
   --sidebar-border: #d5dfef;
-  --sidebar-ring: var(--brand-orange);
+  --sidebar-ring: var(--brand-primary);
 
-  --chart-1: var(--brand-orange);
-  --chart-2: #245fc2;
+  --chart-1: var(--brand-primary);
+  --chart-2: var(--brand-teal);
   --chart-3: #14714e;
   --chart-4: #7650c8;
   --chart-5: #a36a05;
 
   --radius: 0.5rem;
 
-  --elevation-xs: 0 1px 3px rgb(30 57 95 / 6%);
-  --elevation-sm: 0 3px 10px -3px rgb(30 57 95 / 10%), 0 1px 3px rgb(30 57 95 / 4%);
-  --elevation-md: 0 10px 28px -8px rgb(30 57 95 / 16%), 0 3px 8px -3px rgb(30 57 95 / 7%);
-  --elevation-lg: 0 22px 55px -14px rgb(30 57 95 / 22%), 0 6px 18px -6px rgb(30 57 95 / 10%);
+  --elevation-xs: 0 1px 2px rgb(16 28 49 / 4%);
+  --elevation-sm: 0 2px 6px -1px rgb(16 28 49 / 6%);
+  --elevation-md: 0 4px 12px -2px rgb(16 28 49 / 8%);
+  --elevation-lg: 0 8px 20px -4px rgb(16 28 49 / 10%);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.185 0.014 258);
-  --foreground: oklch(0.945 0.008 255);
-  --surface: oklch(0.21 0.015 258);
-  --surface-elevated: oklch(0.255 0.017 258);
+  --background: #0b1424;
+  --foreground: #f1f5fb;
+  --surface: #101c31;
+  --surface-elevated: #192a47;
 
-  --card: oklch(0.232 0.016 258);
-  --card-foreground: oklch(0.945 0.008 255);
-  --popover: oklch(0.252 0.017 258);
-  --popover-foreground: oklch(0.945 0.008 255);
+  --card: #15233c;
+  --card-foreground: #f1f5fb;
+  --popover: #162642;
+  --popover-foreground: #f1f5fb;
 
-  --primary: var(--brand-orange);
-  --primary-foreground: var(--brand-orange-foreground);
+  --primary: var(--brand-teal);
+  --primary-foreground: var(--brand-teal-foreground);
 
-  --secondary: oklch(0.268 0.016 258);
-  --secondary-foreground: oklch(0.93 0.008 255);
+  --secondary: #1a2b48;
+  --secondary-foreground: #e6eef9;
 
-  --muted: oklch(0.262 0.016 258);
-  --muted-foreground: oklch(0.715 0.014 255);
+  --muted: #172742;
+  --muted-foreground: #9cb0ce;
 
-  --accent: oklch(0.285 0.018 258);
-  --accent-foreground: oklch(0.96 0.008 255);
+  --accent: #1e3254;
+  --accent-foreground: #f8fafd;
 
   --destructive: oklch(0.68 0.19 23);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.7 0.16 152);
-  --success-foreground: oklch(0.15 0.02 152);
+  --success: #22c4a8;
+  --success-foreground: #07131f;
   --warning: oklch(0.78 0.155 75);
   --warning-foreground: oklch(0.17 0.02 75);
-  --info: oklch(0.72 0.155 248);
-  --info-foreground: oklch(0.15 0.02 248);
+  --info: #5d8eff;
+  --info-foreground: #07131f;
 
-  --border: oklch(1 0 0 / 11%);
-  --border-strong: oklch(1 0 0 / 20%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.75 0.168 54 / 55%);
+  --border: rgb(255 255 255 / 11%);
+  --border-strong: rgb(255 255 255 / 20%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: color-mix(in srgb, var(--brand-teal) 55%, transparent);
 
-  --sidebar: oklch(0.156 0.015 258);
-  --sidebar-foreground: oklch(0.915 0.008 255);
-  --sidebar-primary: var(--brand-orange);
-  --sidebar-primary-foreground: var(--brand-orange-foreground);
-  --sidebar-accent: oklch(0.235 0.017 258);
-  --sidebar-accent-foreground: oklch(0.96 0.008 255);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.75 0.168 54 / 55%);
+  --sidebar: #09111f;
+  --sidebar-foreground: #e4ecf8;
+  --sidebar-primary: var(--brand-teal);
+  --sidebar-primary-foreground: var(--brand-teal-foreground);
+  --sidebar-accent: #172844;
+  --sidebar-accent-foreground: #f8fafd;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: color-mix(in srgb, var(--brand-teal) 55%, transparent);
 
-  --chart-1: var(--brand-orange);
-  --chart-2: oklch(0.72 0.155 248);
-  --chart-3: oklch(0.7 0.16 152);
+  --chart-1: var(--brand-teal);
+  --chart-2: #5d8eff;
+  --chart-3: #22c4a8;
   --chart-4: oklch(0.72 0.145 300);
   --chart-5: oklch(0.65 0.018 258);
 
-  --elevation-xs: 0 1px 2px oklch(0.08 0.02 258 / 30%);
-  --elevation-sm:
-    0 2px 6px -1px oklch(0.08 0.02 258 / 40%), 0 1px 2px -1px oklch(0.08 0.02 258 / 28%);
-  --elevation-md:
-    0 8px 20px -4px oklch(0.08 0.02 258 / 48%), 0 2px 6px -2px oklch(0.08 0.02 258 / 32%);
-  --elevation-lg:
-    0 20px 44px -10px oklch(0.08 0.02 258 / 60%), 0 6px 16px -6px oklch(0.08 0.02 258 / 38%);
+  --elevation-xs: 0 1px 2px rgb(4 9 18 / 18%);
+  --elevation-sm: 0 2px 6px -1px rgb(4 9 18 / 24%);
+  --elevation-md: 0 4px 12px -2px rgb(4 9 18 / 30%);
+  --elevation-lg: 0 8px 20px -4px rgb(4 9 18 / 36%);
 }
 
 @layer base {

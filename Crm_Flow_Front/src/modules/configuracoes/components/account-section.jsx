@@ -4,7 +4,8 @@
  */
 import { UserRound } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { rotuloDoRole } from '@/lib/roles';
 
 export function AccountSection({ nome, email, role }) {
   return (
@@ -14,7 +15,6 @@ export function AccountSection({ nome, email, role }) {
           <UserRound className="size-4" aria-hidden="true" />
           Conta
         </CardTitle>
-        <CardDescription>Dados vinculados ao seu acesso.</CardDescription>
       </CardHeader>
 
       <CardContent className="grid gap-3 text-sm">
@@ -28,7 +28,9 @@ export function AccountSection({ nome, email, role }) {
         </div>
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
           <span className="text-muted-foreground">Perfil</span>
-          <span className="text-xs min-w-0 break-all font-medium text-foreground">{role}</span>
+          <span className="min-w-0 break-all font-medium text-foreground">
+            {rotuloDoRole(role)}
+          </span>
         </div>
       </CardContent>
     </Card>

@@ -41,8 +41,8 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
     return (
       <ModulePlaceholder
         icon={Building2}
-        title="Nenhum tenant provisionado"
-        description="Crie o primeiro tenant para liberar o acesso de uma empresa à plataforma."
+        title="Nenhum tenant cadastrado"
+        description="Crie o primeiro tenant para começar."
       >
         {acaoVazio}
       </ModulePlaceholder>

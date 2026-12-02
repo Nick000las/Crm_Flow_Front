@@ -3,7 +3,7 @@
  * `coluna`.
  */
 import { useState } from 'react';
-import { UserCheck, X } from 'lucide-react';
+import { Plus, UserCheck, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
@@ -54,21 +54,36 @@ const CHAVES_DO_FORM = Object.freeze([
 ]);
 const AVISO_CRIADO = 'Card criado.';
 
-/** Lista de pessoas: a escolha fica marcada, com `aria-pressed`. */
-function ResultadosDaBusca({ termo, escolhida, onEscolher }) {
+/** Lista de leads: a escolha fica marcada, com `aria-pressed`. */
+function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
   const busca = useBuscaDePessoas(termo);
   const pessoas = busca.data?.itens ?? [];
 
   if (termo.trim().length < 2) {
-    return <p className="text-sm text-muted-foreground">Digite ao menos 2 letras.</p>;
+    return <p className="text-sm text-muted-foreground">Digite ao menos 2 letras para buscar.</p>;
   }
 
   if (busca.isPending) {
-    return <LoadingState inline label="Buscando pessoas…" />;
+    return <LoadingState inline label="Buscando leads…" />;
   }
 
   if (pessoas.length === 0) {
-    return <p className="text-sm text-muted-foreground">Ninguém encontrado.</p>;
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-surface/60 px-3 py-2.5 text-sm">
+        <span className="text-muted-foreground">Nenhum lead encontrado.</span>
+        {onCriarNovo && (
+          <Button
+            onClick={() => onCriarNovo(termo.trim())}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Criar “{termo.trim()}” como novo lead
+          </Button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -93,8 +108,8 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher }) {
   );
 }
 
-/** Pessoa que já existe: ganha uma oportunidade neste pipeline, nesta coluna. */
-function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo }) {
+/** Lead que já existe: ganha uma oportunidade neste pipeline, nesta coluna. */
+function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }) {
   const criar = useCriarCard(quadroRef);
   const { usuarios } = useUsuarios();
   const [termo, setTermo] = useState('');
@@ -160,7 +175,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo }) {
       <CampoForm
         erro={errosCliente.leadId ?? porCampo.leadId}
         id="quadro-busca-pessoa"
-        label="Pessoa"
+        label="Lead"
         obrigatorio
       >
         {(controle) => (
@@ -169,22 +184,23 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo }) {
             autoFocus
             className={INPUT_CLASS}
             onChange={(event) => setTermo(event.target.value)}
+            placeholder="Digite nome, e-mail ou telefone…"
             type="search"
             value={termo}
           />
         )}
       </CampoForm>
-      {pessoa && (
+      {pessoa ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
           <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
             <UserCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">
-              Selecionada: {pessoa.nome ?? 'Lead sem nome'}
+              Selecionado: {pessoa.nome ?? 'Lead sem nome'}
               {pessoa.email ? ` (${pessoa.email})` : ''}
             </span>
           </span>
           <Button
-            aria-label="Remover pessoa selecionada"
+            aria-label="Trocar lead selecionado"
             onClick={() => setPessoa(null)}
             size="icon-xs"
             type="button"
@@ -193,8 +209,14 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo }) {
             <X className="size-3.5" aria-hidden="true" />
           </Button>
         </div>
+      ) : (
+        <ResultadosDaBusca
+          escolhida={pessoa}
+          onCriarNovo={onCriarNovo}
+          onEscolher={escolher}
+          termo={termo}
+        />
       )}
-      <ResultadosDaBusca escolhida={pessoa} onEscolher={escolher} termo={termo} />
 
       <CamposOportunidade
         acesso={acesso}
@@ -234,16 +256,17 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo }) {
  * Pessoa nova: o form de Novo lead, com duplicidade e erros por campo. Ela nasce
  * só neste pipeline, e o status é a coluna.
  */
-function FormPessoaNova({ quadroRef, coluna, onCancelar, onSalvo }) {
+function FormPessoaNova({ quadroRef, coluna, nomeInicial = '', onCancelar, onSalvo }) {
   const criar = useCriarCard(quadroRef);
   const { usuarios } = useUsuarios();
   const { abrirLead } = useNavegacaoLeads();
   const { campos, iniciais, avaliarRegras, comLgpd, distribuicaoLigada, esperando } =
     useContextoDoForm({ criando: true });
   const daPessoa = camposDaPessoaNova(campos);
+  const iniciaisComNome = nomeInicial ? { ...iniciais, nome: nomeInicial } : iniciais;
 
   if (esperando) {
-    return <LoadingState label="Carregando campos da pessoa…" />;
+    return <LoadingState label="Carregando campos do lead…" />;
   }
 
   async function salvar(valores, { ignorarDuplicados = false } = {}) {
@@ -266,7 +289,8 @@ function FormPessoaNova({ quadroRef, coluna, onCancelar, onSalvo }) {
         comLgpd={comLgpd}
         distribuicaoLigada={distribuicaoLigada}
         enviando={criar.isPending}
-        iniciais={iniciais}
+        iniciais={iniciaisComNome}
+        key={nomeInicial || 'novo'}
         modo="criar"
         onAbrirLead={(id) => abrirLead(id)}
         onCancelar={onCancelar}
@@ -277,41 +301,42 @@ function FormPessoaNova({ quadroRef, coluna, onCancelar, onSalvo }) {
   );
 }
 
-/**
- * "Adicionar" da coluna: pessoa que já existe ou pessoa nova. Aberto enquanto
- * houver `coluna`.
- *
- * @param {{
- *   coluna: import('../../api/quadro.api').ColunaQuadro | null,
- *   quadroRef: string,
- *   campos: import('../../types').Campo[],
- *   onFechar: () => void,
- *   onSalvo: (aviso: string) => void,
- * }} props
- */
 export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo }) {
-  const salvo = (aviso) => {
+  const [aba, setAba] = useState(ABA.EXISTENTE);
+  const [nomeInicial, setNomeInicial] = useState('');
+
+  const fechar = () => {
+    setAba(ABA.EXISTENTE);
+    setNomeInicial('');
     onFechar();
+  };
+
+  const salvo = (aviso) => {
+    fechar();
     onSalvo(aviso);
   };
 
   return (
-    <Dialog onOpenChange={(aberto) => !aberto && onFechar()} open={Boolean(coluna)}>
+    <Dialog onOpenChange={(aberto) => !aberto && fechar()} open={Boolean(coluna)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Adicionar em {coluna?.nome}</DialogTitle>
-          <DialogDescription>O card entra nesta coluna, neste pipeline.</DialogDescription>
+          <DialogDescription>O card entra nesta coluna, neste funil.</DialogDescription>
         </DialogHeader>
         {coluna && (
-          <Tabs className="gap-3" defaultValue={ABA.EXISTENTE}>
+          <Tabs className="gap-3" onValueChange={setAba} value={aba}>
             <TabsList variant="line">
-              <TabsTrigger value={ABA.EXISTENTE}>Pessoa existente</TabsTrigger>
-              <TabsTrigger value={ABA.NOVA}>Pessoa nova</TabsTrigger>
+              <TabsTrigger value={ABA.EXISTENTE}>Lead existente</TabsTrigger>
+              <TabsTrigger value={ABA.NOVA}>Novo lead</TabsTrigger>
             </TabsList>
             <TabsContent value={ABA.EXISTENTE}>
               <FormPessoaExistente
                 campos={campos}
                 coluna={coluna}
+                onCriarNovo={(termo) => {
+                  setNomeInicial(termo);
+                  setAba(ABA.NOVA);
+                }}
                 onSalvo={salvo}
                 quadroRef={quadroRef}
               />
@@ -319,7 +344,8 @@ export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo })
             <TabsContent value={ABA.NOVA}>
               <FormPessoaNova
                 coluna={coluna}
-                onCancelar={onFechar}
+                nomeInicial={nomeInicial}
+                onCancelar={fechar}
                 onSalvo={salvo}
                 quadroRef={quadroRef}
               />

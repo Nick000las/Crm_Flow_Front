@@ -66,8 +66,8 @@ export function ColunaQuadro({
     <section
       aria-label={coluna.nome}
       className={cn(
-        'flex max-h-[calc(100dvh-15rem)] min-h-[24rem] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-colors duration-150',
-        isOver && 'border-primary bg-primary/5 ring-2 ring-primary/20',
+        'flex max-h-[calc(100dvh-15rem)] min-h-[24rem] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-150',
+        isOver && 'border-primary/80 bg-primary/[0.05] ring-2 ring-primary/20',
       )}
       ref={setNodeRef}
     >
@@ -101,8 +101,19 @@ export function ColunaQuadro({
         ) : cardsQuery.error ? (
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
         ) : cards.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
-            {consulta?.filtros ? 'Nenhum card neste filtro.' : 'Nenhum card nesta etapa.'}
+          <div
+            className={cn(
+              'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-8 text-center text-xs transition-colors duration-150',
+              isOver
+                ? 'border-primary/60 bg-primary/[0.06] font-medium text-primary'
+                : 'border-border/70 bg-background/30 text-muted-foreground',
+            )}
+          >
+            {isOver
+              ? 'Solte o card aqui'
+              : consulta?.filtros
+                ? 'Nenhum card neste filtro.'
+                : 'Nenhum card nesta etapa.'}
           </div>
         ) : (
           <ul className="flex flex-col gap-2.5">

@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   aparenciaDaNotificacao,
   destinoDaNotificacao,
+  rotuloDoModuloNotificacao,
   rotuloDoSino,
   textoDoContador,
   totalDePaginasNotificacoes,
@@ -72,6 +73,36 @@ test('módulo sem regra usa dados.rota interna; externa ou ausente não navega',
   assert.equal(destinoDaNotificacao({ modulo: 'agenda', dados: null }), null);
 });
 
+test('atendimento: aviso de uso de IA abre a tela no mês do aviso', () => {
+  const aviso = (tipo, dados) => destinoDaNotificacao({ modulo: 'atendimento', tipo, dados });
+
+  assert.equal(
+    aviso('uso_ia_80', { mes: '2026-11', nivel: 80 }),
+    '/atendimento/uso-ia?mes=2026-11',
+  );
+
+  assert.equal(
+    aviso('uso_ia_100', { mes: '2026-11', nivel: 100 }),
+    '/atendimento/uso-ia?mes=2026-11',
+  );
+
+  assert.equal(aviso('uso_ia_80', { mes: 'lixo' }), '/atendimento/uso-ia');
+  assert.equal(aviso('uso_ia_80', null), '/atendimento/uso-ia');
+  // Outro tipo do atendimento não tem regra: só `dados.rota` interna.
+  assert.equal(aviso('outro', { mes: '2026-11' }), null);
+  assert.equal(aviso('outro', { rota: '/atendimento/canais' }), '/atendimento/canais');
+});
+
+test('core/anonimizacao_pendente leva ao cartão de pendências', () => {
+  const destino = destinoDaNotificacao({
+    modulo: 'core',
+    tipo: 'anonimizacao_pendente',
+    dados: { pendenciaId: 'p1' },
+  });
+
+  assert.equal(destino, '/crm/configuracoes/privacidade#pendencias-anonimizacao');
+});
+
 test('contador e rótulo do sino', () => {
   assert.equal(textoDoContador(0), '');
   assert.equal(textoDoContador(3), '3');
@@ -100,10 +131,31 @@ test('CRM sem responsável: o filtro vai inteiro para a URL', () => {
   });
 });
 
-test('aparência: só core/evento_falho é aviso', () => {
+test('aparência: um ícone por tipo novo, pelo módulo e pelo tipo', () => {
   assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'evento_falho' }), 'aviso');
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'core', tipo: 'anonimizacao_pendente' }),
+    'pendencia',
+  );
+
+  assert.equal(aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'uso_ia_80' }), 'uso');
+  assert.equal(aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'uso_ia_100' }), 'limite');
   assert.equal(aparenciaDaNotificacao({ modulo: 'crm', tipo: 'evento_falho' }), null);
+  assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'uso_ia_80' }), null);
   assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'outro' }), null);
+  assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'toString' }), null);
+});
+
+test('só o evento falho deixa de navegar; os outros tipos novos levam à tela', () => {
+  const destinos = [
+    { modulo: 'core', tipo: 'anonimizacao_pendente', dados: { pendenciaId: 'p1' } },
+    { modulo: 'atendimento', tipo: 'uso_ia_80', dados: { mes: '2026-11', nivel: 80 } },
+    { modulo: 'atendimento', tipo: 'uso_ia_100', dados: { mes: '2026-11', nivel: 100 } },
+  ].map(destinoDaNotificacao);
+
+  assert.ok(destinos.every((destino) => typeof destino === 'string'));
+  assert.equal(destinoDaNotificacao({ modulo: 'core', tipo: 'evento_falho', dados: {} }), null);
 });
 
 test('core/evento_falho nunca navega, nem com dados.rota', () => {
@@ -112,4 +164,119 @@ test('core/evento_falho nunca navega, nem com dados.rota', () => {
   assert.equal(destinoDaNotificacao({ ...base, dados: {} }), null);
   assert.equal(destinoDaNotificacao({ ...base, dados: null }), null);
   assert.equal(destinoDaNotificacao({ ...base, dados: { rota: '/crm' } }), null);
+});
+
+test('rotuloDoModuloNotificacao devolve rótulo legível para módulos conhecidos e fallback seguro', () => {
+  assert.equal(rotuloDoModuloNotificacao('crm'), 'CRM');
+  assert.equal(rotuloDoModuloNotificacao('atendimento'), 'Atendimento');
+  assert.equal(rotuloDoModuloNotificacao('kanban'), 'Kanban');
+  assert.equal(rotuloDoModuloNotificacao('core'), 'Sistema');
+  assert.equal(rotuloDoModuloNotificacao('agenda'), 'Agenda');
+  assert.equal(rotuloDoModuloNotificacao(''), null);
+  assert.equal(rotuloDoModuloNotificacao(null), null);
+});
+
+test('Kanban: abre o quadro e o card indicado na notificação', () => {
+  assert.equal(
+    destinoDaNotificacao({
+      modulo: 'kanban',
+      tipo: 'kanban.card_atribuido',
+      dados: { boardId: 'b-1', cardId: 'c-9' },
+    }),
+    '/kanban?quadro=b-1&card=c-9',
+  );
+
+  assert.equal(
+    destinoDaNotificacao({
+      modulo: 'kanban',
+      tipo: 'kanban.card_movido',
+      dados: { boardId: 'b-1' },
+    }),
+    '/kanban?quadro=b-1',
+  );
+
+  assert.equal(
+    destinoDaNotificacao({
+      modulo: 'kanban',
+      tipo: 'kanban.comentario',
+      dados: { cardId: 'c-9' },
+    }),
+    null,
+  );
+});
+
+test('CRM pipeline/atendimento: abre o pipeline e a ficha do lead quando houver', () => {
+  assert.equal(
+    destinoDaNotificacao({
+      modulo: 'crm',
+      tipo: 'crm.atendimento_criado',
+      dados: {
+        rota: '/kanban/pipeline',
+        pipelineId: 'pipe-atend',
+        leadId: 'lead-1',
+        oportunidadeId: 'op-1',
+      },
+    }),
+    '/kanban/pipeline/pipe-atend/leads/lead-1',
+  );
+
+  assert.equal(
+    destinoDaNotificacao({
+      modulo: 'crm',
+      tipo: 'crm.origem_reaberta',
+      dados: {
+        rota: '/kanban/pipeline',
+        pipelineId: 'pipe-atend',
+      },
+    }),
+    '/kanban/pipeline/pipe-atend',
+  );
+});
+
+test('aparência semântica para notificações de Kanban e pipeline de atendimento', () => {
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.card_atribuido' }),
+    'atribuicao',
+  );
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.card_movido' }),
+    'movimento',
+  );
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.card_bloqueado' }),
+    'bloqueio',
+  );
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.comentario' }),
+    'comentario',
+  );
+
+  assert.equal(aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.mencao' }), 'mencao');
+
+  assert.equal(aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.prazo_hoje' }), 'lembrete');
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'kanban', tipo: 'kanban.proxima_acao' }),
+    'lembrete',
+  );
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'crm', tipo: 'crm.atendimento_criado' }),
+    'atendimento',
+  );
+
+  assert.equal(aparenciaDaNotificacao({ modulo: 'crm', tipo: 'crm.origem_reaberta' }), 'aviso');
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'crm', tipo: 'crm.oportunidade_atribuida' }),
+    'atribuicao',
+  );
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'crm', tipo: 'crm.oportunidade_movida' }),
+    'movimento',
+  );
 });

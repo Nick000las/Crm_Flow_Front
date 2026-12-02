@@ -10,7 +10,7 @@ import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
 import { isAbortError, toApiError } from '@/services/api';
 
-import { TIPOS_CAMPO } from '../constants';
+import { ROTULO_SEM_RESPONSAVEL, TIPOS_CAMPO } from '../constants';
 import { useChecarDuplicados } from '../hooks/use-duplicidade';
 import {
   checaDuplicidade,
@@ -92,7 +92,7 @@ const POR_MODO = Object.freeze({
   },
   editar: {
     rotuloEnviar: 'Salvar alterações',
-    responsavelVazio: 'Sem responsável',
+    responsavelVazio: ROTULO_SEM_RESPONSAVEL,
   },
 });
 
@@ -125,7 +125,6 @@ const RESPONSAVEL_AUTOMATICO = Object.freeze({
  *   enviando: boolean,
  *   onSalvar: (valores: Record<string, unknown>, opcoes?: { ignorarDuplicados?: boolean }) => Promise<unknown>,
  *   onCancelar: () => void,
- *   onAbrirLead: (id: string) => void,
  *   leadId?: string,
  *   avaliarRegras?: (valores: Record<string, unknown>) => { obrigatorios: string[], ocultos: string[] },
  *   distribuicaoLigada?: boolean,
@@ -143,7 +142,6 @@ export function LeadForm({
   onSalvar,
   onCancelar,
   onDirtyChange,
-  onAbrirLead,
   leadId,
   avaliarRegras,
   distribuicaoLigada = false,
@@ -283,7 +281,7 @@ export function LeadForm({
       noValidate
       onSubmit={handleSubmit}
     >
-      <div className="grid flex-1 content-start gap-4 overflow-y-auto px-4 pb-4">
+      <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-5">
         <ApiErrorAlert error={erroGeral} id={ERRO_GERAL_ID} title="Não foi possível salvar" />
         <ParecidosAoVivo candidatos={parecidos} />
 
@@ -313,13 +311,12 @@ export function LeadForm({
 
       <DuplicadosDialog
         erro={duplicidade}
-        onAbrirLead={onAbrirLead}
         onFechar={() => setDuplicidade(null)}
         onSalvarMesmoAssim={() => enviar({ ignorarDuplicados: true })}
         salvando={enviando}
       />
 
-      <footer className="flex justify-end gap-2 border-t border-border px-4 py-3">
+      <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-surface/60 px-6 py-3.5">
         <Button disabled={enviando} onClick={onCancelar} type="button" variant="outline">
           Cancelar
         </Button>

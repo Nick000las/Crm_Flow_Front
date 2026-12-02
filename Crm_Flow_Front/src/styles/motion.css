@@ -161,7 +161,7 @@
       box-shadow var(--motion-duration-fast) ease-out;
   }
 
-  :where(.motion-interactive-card, .kb-gallery-card, .kb-card) {
+  :where(.motion-interactive-card, .kb-card) {
     transition:
       border-color var(--motion-duration-fast) ease-out,
       box-shadow var(--motion-duration-fast) ease-out;
@@ -179,7 +179,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(.motion-interactive-card, .kb-gallery-card):hover {
+  :where(.motion-interactive-card):hover {
     border-color: var(--border-strong);
     box-shadow: var(--elevation-sm);
   }
@@ -188,6 +188,53 @@
     border-color: var(--primary);
     box-shadow: var(--elevation-sm);
   }
+}
+
+@keyframes flow-loading-bar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(270%);
+  }
+}
+
+@keyframes flow-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.flow-splash-enter {
+  animation: feedback-enter var(--motion-duration-slow) var(--motion-ease-standard) both;
+}
+
+.flow-loading-bar-indicator {
+  animation: flow-loading-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.flow-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.flow-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklch, var(--foreground) 6%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: flow-skeleton-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Inclui os utilitários CSS e os pseudo-elementos de diálogos nativos. */
@@ -199,5 +246,15 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .flow-loading-bar-indicator {
+    width: 100%;
+    transform: none;
+    opacity: 0.65;
+  }
+
+  .flow-skeleton::after {
+    display: none;
   }
 }

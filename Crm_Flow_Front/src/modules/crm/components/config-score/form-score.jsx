@@ -15,6 +15,7 @@ import { semChave } from '@/lib/objetos';
 import { toApiError } from '@/services/api';
 
 import { SCORE } from '../../constants';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { descreverCondicoes } from '../../lib/condicoes';
 import { errosPorItem } from '../../lib/erros-de-lista';
 import {
@@ -25,6 +26,7 @@ import {
   textoDosPontos,
   valoresDoScore,
 } from '../../lib/score';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
 import { RegraScoreDialog } from './regra-score-dialog';
 import { TabelaFaixas } from './tabela-faixas';
@@ -129,6 +131,9 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
   const [emEdicao, setEmEdicao] = useState(undefined);
   const novos = useRef(0);
   const mudou = scoreMudou(valores, config, campos);
+
+  useRegistrarRascunhoConfig(mudou);
+
   const travado = ocupado || !podeEditar;
   const comErro =
     erros.geral.length > 0 ||
@@ -226,14 +231,9 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
       <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
         <section aria-labelledby="score-regras-titulo" className="grid gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="grid gap-0.5">
-              <h3 className="text-sm font-medium" id="score-regras-titulo">
-                Regras
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                O score do lead é a soma dos pontos de todas as regras ligadas que ele cumpre.
-              </p>
-            </div>
+            <h3 className="text-sm font-medium" id="score-regras-titulo">
+              Regras
+            </h3>
             {valores.regras.length > 0 && botaoNovaRegra}
           </div>
 
@@ -312,30 +312,14 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
         )}
 
         {podeEditar && (
-          <div className="grid gap-2 border-t border-border pt-4">
-            <div className="flex flex-wrap gap-2">
-              <Button
-                aria-busy={salvar.isPending}
-                disabled={!mudou || travado}
-                type="submit"
-                loading={salvar.isPending}
-                loadingText="Salvando e recalculando…"
-              >
-                {'Salvar'}
-              </Button>
-              <Button
-                disabled={!mudou || travado}
-                onClick={descartar}
-                type="button"
-                variant="outline"
-              >
-                Descartar
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Salvar recalcula a pontuação de todos os leads.
-            </p>
-          </div>
+          <BarraSalvarConfig
+            ajuda="Salvar recalcula a pontuação de todos os leads."
+            desabilitado={travado}
+            mudou={mudou}
+            onDescartar={descartar}
+            rotuloSalvando="Salvando e recalculando…"
+            salvando={salvar.isPending}
+          />
         )}
       </Form>
 

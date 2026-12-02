@@ -4,6 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
@@ -22,6 +23,7 @@ import { getTenantStatusLabel, TENANT_STATUS_OPTIONS } from '../lib/tenant-statu
 const TENANTS_ERROR_ID = 'admin-tenants-error';
 
 export default function TenantsPage() {
+  const navigate = useNavigate();
   const { authApi } = useAdminAuth();
   const { tenants, carregando, atualizando, erro, recarregar } = useTenants(authApi);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -60,11 +62,7 @@ export default function TenantsPage() {
 
   return (
     <>
-      <PageHeader
-        actions={botaoNovo}
-        description="Contas provisionadas na plataforma."
-        title="Tenants"
-      />
+      <PageHeader actions={botaoNovo} title="Tenants" />
 
       <AsyncContent
         loading={carregando}
@@ -123,7 +121,15 @@ export default function TenantsPage() {
 
       <CreateTenantDialog
         adminApi={authApi}
-        onCreated={recarregar}
+        onCreated={async (created) => {
+          await recarregar();
+
+          const createdId = created?.tenantId ?? created?.id;
+
+          if (createdId) {
+            navigate(`/admin/tenants/${encodeURIComponent(createdId)}`);
+          }
+        }}
         onOpenChange={setIsCreateOpen}
         open={isCreateOpen}
       />

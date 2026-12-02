@@ -8,6 +8,9 @@ export const MODULO_CORE = 'core';
 /** `tipo` do aviso de automação que falhou de vez (sem rota, só marca como lida). */
 export const TIPO_EVENTO_FALHO = 'evento_falho';
 
+/** `tipo` do aviso de anonimização pendente (B8, `dados.pendenciaId`): leva ao cartão. */
+export const TIPO_ANONIMIZACAO_PENDENTE = 'anonimizacao_pendente';
+
 /** Textos só para leitor de tela (não aparecem na tela). */
 export const TEXTOS_NOTIFICACAO = Object.freeze({
   prefixoAviso: 'Aviso: ',

@@ -26,7 +26,7 @@ import { SeloScore } from './selo-score';
 
 const MAX_BADGES = 2;
 const TAMANHO_ID_CURTO = 8;
-const DADO = 'text-xs tabular-nums';
+const DADO = 'tabular-nums';
 /** Documentos (M11) chegam sem máscara: o front aplica pelo tipo. */
 const MASCARA_POR_TIPO = Object.freeze({
   [TIPOS_CAMPO.CPF]: formatarCpf,
@@ -58,7 +58,7 @@ function Opcoes({ valores, campo }) {
       ))}
       {restantes > 0 && (
         <span
-          className={`${DADO} text-muted-foreground`}
+          className={`${DADO} text-xs text-muted-foreground`}
           title={valores
             .slice(MAX_BADGES)
             .map((valor) => opcaoDoCampo(campo, valor).label)
@@ -80,7 +80,7 @@ function Responsavel({ id, nomePorId }) {
 
   // Sem `/crm/usuarios` (ou usuário removido), o ID curto ainda identifica.
   return (
-    <span className={`${DADO} text-muted-foreground`} title={id}>
+    <span className={`${DADO} text-xs text-muted-foreground`} title={id}>
       {id.slice(0, TAMANHO_ID_CURTO)}
     </span>
   );

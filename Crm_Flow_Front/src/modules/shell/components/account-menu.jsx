@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/useAuth';
+import { rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 const THEME_OPTIONS = [
@@ -42,7 +43,7 @@ export function AccountMenu({
   }
 
   const displayName = user.nome || user.email || 'Conta';
-  const roleLabel = user.role ? String(user.role).toLowerCase() : null;
+  const roleLabel = user.role ? rotuloDoRole(user.role) : null;
 
   return (
     <>
@@ -79,7 +80,7 @@ export function AccountMenu({
             }}
           >
             <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>Configurações e segurança</span>
+            <span>Minha conta e segurança</span>
           </DropdownMenuItem>
 
           {onStartTour && (

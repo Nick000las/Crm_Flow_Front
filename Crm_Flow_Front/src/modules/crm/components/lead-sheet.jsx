@@ -47,7 +47,7 @@ import { LeadForm } from './lead-form';
 
 function Carregando() {
   return (
-    <div className="px-4 py-2">
+    <div className="px-6 py-5">
       <FormSkeleton fields={6} label="Carregando lead…" />
     </div>
   );
@@ -207,7 +207,8 @@ function SheetDoLead({ leadId }) {
       open={aberto}
     >
       <SheetContent
-        className="w-full gap-0 p-0 sm:max-w-xl"
+        className="gap-0 p-0"
+        size="xl"
         // Devolve o foco a quem abriu; se a linha sumiu (exclusão), o padrão.
         finalFocus={() =>
           document.getElementById(
@@ -234,11 +235,11 @@ function SheetDoLead({ leadId }) {
           onExcluir={() => setExcluindo(true)}
         />
 
-        <div className="flex min-h-0 flex-1 flex-col pt-4">
+        <div className="flex min-h-0 flex-1 flex-col">
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
           {maisNovo && mostrarForm && (
             <div
-              className="mx-4 mb-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2"
+              className="mx-6 mt-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5"
               role="alert"
             >
               <p className="text-sm">Outra pessoa alterou este lead enquanto você editava.</p>
@@ -248,14 +249,14 @@ function SheetDoLead({ leadId }) {
             </div>
           )}
           <ApiErrorAlert
-            className="mx-4 mb-4"
+            className="mx-6 mt-4"
             error={erroDeArquivo}
             id="lead-sheet-arquivo-erro"
             title="Não foi possível mudar o arquivo do lead"
           />
 
           {erro ? (
-            <ApiErrorAlert className="mx-4" error={erro} id="lead-sheet-erro" />
+            <ApiErrorAlert className="mx-6 mt-4" error={erro} id="lead-sheet-erro" />
           ) : carregando ? (
             <Carregando />
           ) : mostrarForm ? (
@@ -285,6 +286,7 @@ function SheetDoLead({ leadId }) {
               layout={layout}
               lead={lead}
               nomePorId={nomePorId}
+              oportunidadeDestacada={location.state?.oportunidadeId}
             />
           )}
         </div>

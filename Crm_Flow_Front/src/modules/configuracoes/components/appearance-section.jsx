@@ -13,19 +13,17 @@ const OPCOES = [
   {
     value: 'light',
     label: 'Claro',
-    description: 'Superfícies claras para ambientes iluminados.',
     icon: Sun,
   },
   {
     value: 'dark',
     label: 'Escuro',
-    description: 'Baixo brilho para longas jornadas de operação.',
     icon: Moon,
   },
   {
     value: 'system',
     label: 'Sistema',
-    description: 'Acompanha automaticamente o sistema operacional.',
+    description: 'Segue o dispositivo.',
     icon: Monitor,
   },
 ];
@@ -37,10 +35,7 @@ export function AppearanceSection() {
     <Card data-tour="settings-appearance">
       <CardHeader>
         <CardTitle>Aparência</CardTitle>
-        <CardDescription>
-          Escolha entre modo claro, modo escuro ou seguir a preferência do seu dispositivo. A
-          preferência fica salva apenas neste navegador.
-        </CardDescription>
+        <CardDescription>Salvo apenas neste navegador.</CardDescription>
       </CardHeader>
       <CardContent>
         <div role="radiogroup" aria-label="Tema da interface" className="grid gap-3 sm:grid-cols-3">
@@ -113,9 +108,11 @@ export function AppearanceSection() {
                 </div>
                 <div>
                   <p className="text-sm font-medium">{label}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
+                  {description && (
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                      {description}
+                    </p>
+                  )}
                 </div>
               </button>
             );

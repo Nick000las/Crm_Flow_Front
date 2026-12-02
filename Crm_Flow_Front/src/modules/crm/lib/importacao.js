@@ -180,7 +180,7 @@ export const PASSOS = Object.freeze([
   { id: PASSO.PROCESSAR, rotulo: 'Processar' },
 ]);
 
-export const ESTRATEGIA_PADRAO = 'pular';
+const ESTRATEGIA_PADRAO = 'pular';
 
 /** @param {string | null} [jobId] retomar o acompanhamento de um job da URL */
 export function estadoInicial(jobId = null) {

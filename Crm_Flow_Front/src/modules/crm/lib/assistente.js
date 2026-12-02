@@ -7,8 +7,7 @@
  */
 
 export const TEXTOS_ASSISTENTE = Object.freeze({
-  INTRO:
-    'Escolha o que o Assistente pode fazer no CRM. Toda ação começa desligada. O que ele vê de cada pessoa é definido em Permissões por campo.',
+  INTRO: 'Libere o que o Assistente pode fazer no CRM. Visibilidade de campos fica em Permissões.',
   PODE_FAZER: 'Pode fazer',
   NUNCA_PODE: 'Nunca pode fazer',
   NUNCA_PODE_AJUDA: 'Estas ações ficam sempre com a equipe, sem opção de liberar.',

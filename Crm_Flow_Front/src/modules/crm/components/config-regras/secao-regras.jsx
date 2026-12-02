@@ -136,8 +136,7 @@ export function SecaoRegras() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Valem no formulário do lead, na edição e no import. Campo obrigatório por regra ganha
-          asterisco; campo que só aparece com a condição fica escondido até ela valer.
+          Campos obrigatórios ou condicionais na criação, edição e importação.
         </p>
         {regras.length > 0 && botaoNova}
       </div>

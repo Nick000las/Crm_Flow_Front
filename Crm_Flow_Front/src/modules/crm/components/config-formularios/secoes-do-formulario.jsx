@@ -18,14 +18,16 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { MessageSquarePlus, Plus, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { MessageSquarePlus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
 import { cn } from '@/lib/utils';
 
+import { useCamposConfigurados } from '../../hooks/use-configuracoes-campos';
+import { proximaOrdem } from '../../lib/campos-config';
 import {
   adicionarItem,
   adicionarPergunta,
@@ -40,8 +42,8 @@ import {
   renomearSecao,
   rotuloDoItem,
 } from '../../lib/formularios';
-import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
 import { BotaoIcone } from '../botao-icone';
+import { DefinicaoDialog } from '../definicao-dialog';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { SelectSimples } from '../select-simples';
 import { ItemDoFormulario } from './item-do-formulario';
@@ -113,6 +115,9 @@ export function SecoesDoFormulario({
   );
   // `secao` = criar nela; `chaveLocal` = editar a pergunta.
   const [perguntaAberta, setPerguntaAberta] = useState(null);
+  const [criandoCampo, setCriandoCampo] = useState(false);
+  const [avisoCampo, setAvisoCampo] = useState('');
+  const camposConfigQuery = useCamposConfigurados();
   const campoPorId = new Map(elegiveis.map((campo) => [campo.id, campo]));
   const disponiveis = camposDisponiveis(elegiveis, rascunho);
   const itens = rascunho.secoes.flatMap((secao) => secao.itens);
@@ -300,15 +305,21 @@ export function SecoesDoFormulario({
                   Adicionar pergunta
                   <span className="sr-only"> em {nome}</span>
                 </Button>
+                <Button
+                  className="bg-background"
+                  onClick={() => setCriandoCampo(true)}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  <SlidersHorizontal aria-hidden="true" />
+                  Novo campo do CRM
+                </Button>
               </div>
               {disponiveis.length === 0 && indiceSecao === rascunho.secoes.length - 1 && (
                 <p className="text-xs text-muted-foreground">
-                  Todos os campos do CRM já estão no formulário. Para gravar a resposta num campo
-                  novo da pessoa, crie um campo personalizado em{' '}
-                  <Link className="underline underline-offset-4" to={caminhoDaSecao('campos')}>
-                    Campos
-                  </Link>
-                  .
+                  Todos os campos existentes do CRM já estão neste formulário. Use “Novo campo do
+                  CRM” acima para criar um campo personalizado sem sair daqui.
                 </p>
               )}
             </section>
@@ -328,12 +339,22 @@ export function SecoesDoFormulario({
         </Button>
       </div>
 
+      <StatusToast message={avisoCampo} onDismiss={() => setAvisoCampo('')} />
+
       <PerguntaDialog
         key={perguntaAberta?.chaveLocal ?? perguntaAberta?.secao ?? 'fechado'}
         onConfirmar={confirmarPergunta}
         onOpenChange={(aberto) => !aberto && setPerguntaAberta(null)}
         open={Boolean(perguntaAberta)}
         pergunta={emEdicao ?? null}
+      />
+
+      <DefinicaoDialog
+        definicao={null}
+        onOpenChange={setCriandoCampo}
+        onSalvo={() => setAvisoCampo('Campo criado e já disponível na lista de campos do CRM.')}
+        open={criandoCampo}
+        proximaOrdem={proximaOrdem(camposConfigQuery.data ?? [])}
       />
     </div>
   );

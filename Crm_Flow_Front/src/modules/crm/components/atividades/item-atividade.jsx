@@ -53,7 +53,7 @@ export function ItemAtividade({ atividade, tipos, ocupado, onAlternar, onEditar,
   const id = `atividade-${atividade.id}`;
 
   return (
-    <li className="flex gap-3 border-b border-border py-3 last:border-b-0">
+    <li className="flex gap-3 py-3">
       <Checkbox
         aria-busy={ocupado}
         aria-label={`${concluida ? 'Reabrir' : 'Concluir'} ${atividade.titulo}`}

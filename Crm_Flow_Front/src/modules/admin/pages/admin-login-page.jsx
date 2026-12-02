@@ -2,15 +2,7 @@
  * @file Organiza a tela de admin login page, na área de administração, e coordena navegação,
  * consultas e ações do usuário.
  */
-import {
-  ArrowRight,
-  CheckCircle2,
-  KeyRound,
-  Lock,
-  Mail,
-  MailCheck,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
@@ -32,37 +24,29 @@ const EMAIL_ERROR_ID = 'admin-email-error';
 const SUBMIT_ERROR_ID = 'admin-login-submit-error';
 const STEP_CONTENT = {
   [LOGIN_STEP.RECOVERY]: {
-    icon: KeyRound,
     title: 'Recupere sua conta',
     description: 'Receba um código por e-mail para redefinir sua senha.',
   },
   [LOGIN_STEP.EMAIL]: {
-    icon: ShieldCheck,
     title: 'Acesso administrativo',
     description: 'Área master da plataforma, isolada do acesso dos tenants.',
   },
   [LOGIN_STEP.PASSWORD]: {
-    icon: Lock,
     title: 'Digite sua senha',
-    description: 'Use a senha vinculada à sua conta master.',
   },
   [LOGIN_STEP.MFA_CODE]: {
-    icon: ShieldCheck,
     title: 'Confirme sua identidade',
     description: 'Informe o código de 6 dígitos enviado para seu e-mail.',
   },
   [LOGIN_STEP.VERIFICATION_CODE]: {
-    icon: MailCheck,
     title: 'Verifique seu e-mail',
     description: 'Informe o código enviado para sua caixa de entrada.',
   },
   [LOGIN_STEP.CREATE_PASSWORD]: {
-    icon: KeyRound,
     title: 'Crie sua senha',
     description: 'Defina uma senha segura para a conta master.',
   },
   [LOGIN_STEP.SUCCESS]: {
-    icon: CheckCircle2,
     title: 'Acesso confirmado',
     description: 'Abrindo a área administrativa.',
   },
@@ -105,7 +89,6 @@ export default function AdminLoginPage() {
     <AuthShell
       variant="admin"
       stepKey={step}
-      stepIcon={content.icon}
       title={content.title}
       description={content.description}
       email={email}

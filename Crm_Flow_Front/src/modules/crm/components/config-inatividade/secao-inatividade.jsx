@@ -20,9 +20,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { getFieldError, isAccessError } from '@/services/api';
 
-import { INATIVIDADE, PAPEIS_GESTAO } from '../../constants';
+import { INATIVIDADE, MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useInatividade, useSalvarInatividade } from '../../hooks/use-inatividade';
 import { usePipelines } from '../../hooks/use-pipelines';
+import { useRascunhoConfig, useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   alternarStatus,
   erroDoPipeline,
@@ -34,6 +35,7 @@ import {
   valoresDaInatividade,
 } from '../../lib/inatividade';
 import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { OpcaoBadge } from '../opcao-badge';
 import { SelectSimples } from '../select-simples';
 
@@ -61,7 +63,7 @@ function LinhaStatus({ status, valor, erro, desabilitado, onChange }) {
 
   return (
     <li className="grid gap-2 border-b border-border px-4 py-3 last:border-b-0">
-      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_9rem]">
+      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_9rem]">
         <span>
           <OpcaoBadge opcao={status} />
         </span>
@@ -121,6 +123,9 @@ function FormInatividade({ lista, pipelineId, podeEditar, onSalvo }) {
   const [tentou, setTentou] = useState(false);
   const salvar = useSalvarInatividade(pipelineId);
   const mudancas = inatividadeParaEnvio(valores, lista);
+
+  useRegistrarRascunhoConfig(Boolean(mudancas));
+
   const erros = tentou ? errosLocais(valores) : {};
   // Erro do back sem campo (rede, permissão) vai para o alerta; o de campo, para a linha.
   const temErroDeCampo =
@@ -180,29 +185,15 @@ function FormInatividade({ lista, pipelineId, podeEditar, onSalvo }) {
       )}
 
       {podeEditar && (
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button
-            aria-busy={salvar.isPending}
-            disabled={!mudancas || salvar.isPending}
-            type="submit"
-            loading={salvar.isPending}
-            loadingText="Salvando…"
-          >
-            {'Salvar'}
-          </Button>
-          <Button
-            disabled={!mudancas || salvar.isPending}
-            onClick={() => {
-              setValores(valoresDaInatividade(lista));
-              setTentou(false);
-              salvar.reset();
-            }}
-            type="button"
-            variant="outline"
-          >
-            Descartar
-          </Button>
-        </div>
+        <BarraSalvarConfig
+          mudou={Boolean(mudancas)}
+          onDescartar={() => {
+            setValores(valoresDaInatividade(lista));
+            setTentou(false);
+            salvar.reset();
+          }}
+          salvando={salvar.isPending}
+        />
       )}
     </Form>
   );
@@ -267,11 +258,9 @@ function ConteudoInatividade({ pipelineId, opcoesPipeline, escolherPipeline }) {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Um lead <strong>esfria</strong> quando fica esses dias sem nenhuma interação enquanto está
-          no status. Ele ganha o selo &ldquo;Esfriando&rdquo;, entra na view Esfriando e o
-          responsável recebe um resumo diário no sino.
+          Dias sem interação por status para marcar o lead como Esfriando e avisar o responsável.
         </p>
-        {!podeEditar && <p>Só DONO e MASTER alteram os dias.</p>}
+        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
       {seletor}
@@ -302,25 +291,32 @@ function ConteudoInatividade({ pipelineId, opcoesPipeline, escolherPipeline }) {
  */
 export function SecaoInatividade() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { confirmarDescarte } = useRascunhoConfig();
   const pipelinesQuery = usePipelines();
   const pipeline = pipelineDaConsulta(pipelinesQuery.data, searchParams.get(PARAM_PIPELINE));
   const opcoesPipeline = pipelinesDoSeletor(pipelinesQuery.data);
 
   function escolherPipeline(id) {
-    setSearchParams(
-      (atuais) => {
-        const proximos = new URLSearchParams(atuais);
+    if ((id || null) === (pipeline?.id ?? null)) {
+      return;
+    }
 
-        if (id) {
-          proximos.set(PARAM_PIPELINE, id);
-        } else {
-          proximos.delete(PARAM_PIPELINE);
-        }
+    confirmarDescarte(() => {
+      setSearchParams(
+        (atuais) => {
+          const proximos = new URLSearchParams(atuais);
 
-        return proximos;
-      },
-      { replace: true },
-    );
+          if (id) {
+            proximos.set(PARAM_PIPELINE, id);
+          } else {
+            proximos.delete(PARAM_PIPELINE);
+          }
+
+          return proximos;
+        },
+        { replace: true },
+      );
+    });
   }
 
   // Sem esperar os pipelines, buscaria o padrão e depois o escolhido.

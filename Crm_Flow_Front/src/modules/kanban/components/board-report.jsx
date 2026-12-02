@@ -144,10 +144,25 @@ export function BoardReport({ board, authApi, onClose }) {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Etapa</TableHead>
-                        <TableHead className="text-right">Cards no histórico</TableHead>
-                        <TableHead className="text-right">Permanência média (h)</TableHead>
-                        <TableHead className="text-right">Em aberto</TableHead>
-                        <TableHead className="text-right">Idade atual média (h)</TableHead>
+                        <TableHead
+                          className="text-right"
+                          title="Total de cards que já passaram por esta etapa desde o início do quadro"
+                        >
+                          Total que passou
+                        </TableHead>
+                        <TableHead
+                          className="text-right"
+                          title="Tempo médio que um card leva antes de sair desta etapa"
+                        >
+                          Tempo médio na etapa (h)
+                        </TableHead>
+                        <TableHead className="text-right">Em aberto agora</TableHead>
+                        <TableHead
+                          className="text-right"
+                          title="Há quantas horas, em média, os cards abertos estão parados nesta etapa"
+                        >
+                          Tempo parado atual (h)
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
