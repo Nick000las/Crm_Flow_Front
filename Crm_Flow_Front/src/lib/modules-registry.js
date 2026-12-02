@@ -6,9 +6,12 @@ import {
   Activity,
   Construction,
   ContactRound,
+  Cpu,
   KanbanSquare,
   LayoutDashboard,
   LayoutGrid,
+  MessageCircle,
+  MessagesSquare,
   Settings,
   Settings2,
   SlidersHorizontal,
@@ -17,11 +20,17 @@ import {
   Users,
 } from 'lucide-react';
 
+import {
+  ATENDIMENTO_FEATURES,
+  MODULO_ATENDIMENTO,
+  PAPEIS_CANAIS,
+  ROTAS_ATENDIMENTO,
+} from '@/modules/atendimento/constants';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
-import { paginaVisivel, podeVer } from './acesso';
+import { moduloVisivel, paginaVisivel } from './acesso';
 
 /**
  * Fonte única de verdade da navegação. O Rail (nível 1) e a Sidebar
@@ -120,6 +129,33 @@ export const MODULES = [
       },
     ],
   },
+  {
+    key: 'atendimento',
+    moduleKey: MODULO_ATENDIMENTO,
+    label: 'Atendimento',
+    subtitle: 'Canais e IA',
+    icon: MessagesSquare,
+    path: ROTAS_ATENDIMENTO.RAIZ,
+    // A caixa de entrada (B9) entra aqui; por enquanto, só páginas de gestão.
+    pages: [
+      {
+        key: 'canais',
+        label: 'Canais do WhatsApp',
+        path: ROTAS_ATENDIMENTO.CANAIS,
+        icon: MessageCircle,
+        roles: PAPEIS_CANAIS,
+        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
+      },
+      {
+        key: 'uso-ia',
+        label: 'Uso de IA',
+        path: ROTAS_ATENDIMENTO.USO_IA,
+        icon: Cpu,
+        roles: PAPEIS_CANAIS,
+        feature: ATENDIMENTO_FEATURES.IA,
+      },
+    ],
+  },
 ];
 
 /**
@@ -148,7 +184,8 @@ export const PLACEHOLDER_ICON = Construction;
  * @returns {ModuleEntry[]}
  */
 export function modulosVisiveis(user) {
-  return MODULES.filter((entry) => podeVer(entry, user)).map((entry) => ({
+  // Módulo sem página visível some: nada de ícone que leva a lugar nenhum.
+  return MODULES.filter((entry) => moduloVisivel(entry, user)).map((entry) => ({
     ...entry,
     pages: entry.pages.filter((page) => paginaVisivel(page, user)),
   }));

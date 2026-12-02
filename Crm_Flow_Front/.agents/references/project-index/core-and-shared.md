@@ -1,6 +1,6 @@
 # Índice do Projeto — Core, Rotas e Componentes Compartilhados
 
-> Gerado automaticamente por `pnpm index:update` (104 arquivos).
+> Gerado automaticamente por `pnpm index:update` (110 arquivos).
 > Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
 
 ## Entrada (`src/`)
@@ -14,6 +14,7 @@
 
 - `src/components/acesso-indisponivel.jsx` — `AcessoIndisponivel` · Estado de página para 403 'MODULE_NOT_ENABLED' / 'FEATURE_NOT_ENABLED' (detectar com 'isAccessError'). N…
 - `src/components/api-error-alert.jsx` — `ApiErrorAlert`
+- `src/components/barra-de-uso.jsx` — `BarraDeUso` · Barra semântica de uso de cota (armazenamento e uso mensal de IA) com alertas acessíveis para os patamar…
 - `src/components/confirmation-dialog.css` — Folha de estilos.
 - `src/components/confirmation-dialog.jsx` — `ConfirmationDialog` · Confirmação compartilhada. Renderiza na top layer para funcionar também quando a ação parte de um editor…
 - `src/components/empty-state.jsx` — `EmptyState` · Estado vazio padronizado para listas, quadros, tabelas e módulos sem dados.
@@ -81,6 +82,7 @@
 - `src/hooks/use-dialog-open-transition.js` — `useDialogOpenTransition` · Rotas podem montar o diálogo já aberto; prepara a primeira entrada do Base UI.
 - `src/hooks/use-global-shortcuts.js` — `useGlobalShortcuts` · Registra atalhos globais de navegação do AppShell: - '⌘K' / 'Ctrl+K': abre ou fecha a paleta de comandos…
 - `src/hooks/use-login-flow.js` — `LOGIN_STEP, useLoginFlow` · Orquestração do login, compartilhada pelo login do tenant e pelo da área master.
+- `src/hooks/use-recarregar-sessao.js` — `useRecarregarSessaoAoAbrir` · Hook que relê '/me' ao abrir telas de configuração ou acesso indisponível para sincronizar flags do back…
 - `src/hooks/use-theme.js` — `THEME_STORAGE_KEY, THEME_OPTIONS, ThemeContext, isValidTheme, resolveTheme, readStoredTheme +1`
 - `src/hooks/use-tour.js` — `useTour` · Gerencia o ciclo de vida do tutorial interativo (Driver.js) para a rota atual, respeitando elementos vis…
 - `src/hooks/use-visivel-uma-vez.js` — `useVisivelUmaVez` · Vira 'true' na primeira vez que o elemento aparece e não volta: serve para adiar uma busca até ela ser n…
@@ -88,15 +90,18 @@
 
 ## Utilitários puros (`src/lib/`)
 
-- `src/lib/acesso.js` — `podeVer, temFeature, paginaVisivel` · Página de navegação com subseções próprias (CRM › Configurações): só aparece se o usuário enxerga ao men…
+- `src/lib/acesso.js` — `podeVer, temFeature, paginaVisivel, moduloVisivel` · Página de navegação com subseções próprias (CRM › Configurações): só aparece se o usuário enxerga ao men…
 - `src/lib/botao-de-envio.js` — `estadoDoBotao, anuncioDoBloqueio, comMensagemDoLimite` · Regras puras do estado visual, anúncio acessível e mensagem padrão do botão de envio sob bloqueio de lim…
+- `src/lib/bytes.js` — `formatarBytes` · Formatação pura de tamanhos de arquivo em base decimal (1 GB = 10^9 bytes) para cotas de armazenamento.
 - `src/lib/contraste.js` — `CONTRASTE_MINIMO_GRAFICO, corValida, luminancia, razaoDeContraste, marcadorPrecisaContorno` · Marcador de cor que some no fundo (amarelo-claro no branco) ganha contorno.
+- `src/lib/dinheiro.js` — `textoDeCentavos, reaisDeCentavos, centavosDeReais` · Formatação e conversão puras de valores monetários em centavos de real (BRL) para cotas e tetos de IA.
 - `src/lib/download.js` — `salvarBlob, salvarCsv` · Dispara o download de um Blob no navegador, sem abrir aba nova.
 - `src/lib/drag-bounds.js` — `clampDragTransform, visibleDragBounds, dragBoundsModifier, canScrollDragArea` · Impede autoscroll de passar da área útil, preservando listas longas e quadros largos.
 - `src/lib/form-validation.js` — `validateRequired, validateEmail, validateMinLength, validateExactDigits, validatePasswordMatch, focusFirstInvalidField` · Move o foco para o primeiro campo com erro dentro de um formulário.
 - `src/lib/keyboard-shortcuts.js` — `isComposingKeyEvent, normalizeQuery, isEditableTarget, hasOpenModal, hasOpenOverlay, buildNavigationCommands +3` · Filtra comandos ignorando acentos e maiúsculas/minúsculas.
 - `src/lib/limite-tentativas-textos.js` — `TEXTOS_LIMITE, textoDoBotaoBloqueado, textoDaEspera` · Textos do limite de tentativas no login (HTTP 429 'RATE_LIMITED'), mantendo resposta neutra sem expor ex…
 - `src/lib/limite-tentativas.js` — `LIMITE, ehLimiteDeTentativas, segundosDeEspera, prazoDoBloqueio, segundosRestantes, partesDaEspera +1` · Limite de tentativas do login (B0): cálculo puro de prazo, segundos restantes e formatação da contagem r…
+- `src/lib/mes.js` — `ehMes, textoDoMes` · Validação e formatação puras de competências mensais no formato 'AAAA-MM'.
 - `src/lib/modules-registry.js` — `MODULES, UTILITY_ITEMS, PLACEHOLDER_ICON, modulosVisiveis, isPageActive, findActiveModule` · A página casa pelo caminho exato ou por um prefixo de 'ativoEm'. Casar por prefixo do próprio 'path' não…
 - `src/lib/objetos.js` — `semChave` · Cópia sem 'chave'. Devolve o mesmo objeto se a chave não existe, para um 'setState' não renderizar à toa.
 - `src/lib/pagina-publica.js` — `PREFIXO_FORMULARIO_PUBLICO, ehPaginaPublica, prepararCabecalhoPublico` · Metas da página pública: o token está na URL, então nada de 'Referer' para fora e nada de indexação. Ent…
@@ -104,6 +109,7 @@
 - `src/lib/query-client.js` — `shouldRetry, createQueryClient, queryClient` · Instância compartilhada pelo bootstrap e pela limpeza da sessão tenant.
 - `src/lib/roles.js` — `ROLES` · Espelho de 'ROLES' do back ('Back/src/shared/constants/index.js').
 - `src/lib/tours.js` — `TOURS, resolveTourForRoute, isTourElementVisible, resolveVisibleTourSteps, createDriverOptions` · Definições declarativas de tutoriais interativos (Driver.js) por tela e helpers puros para resolução por…
+- `src/lib/uso-da-cota.js` — `LIMITE_AVISO, LIMITE_CHEIO, nivelDoUso, larguraDaBarra, textoDoPercentual` · Cálculo puro de níveis (normal, aviso >=80%, cheio >=100%) e texto percentual de cotas de uso.
 - `src/lib/utils.js` — `cn`
 
 ## PWA (`src/pwa/`)

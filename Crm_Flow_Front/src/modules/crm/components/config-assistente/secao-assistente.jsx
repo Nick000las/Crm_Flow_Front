@@ -37,8 +37,12 @@ function Carregando() {
   );
 }
 
-/** O rascunho dos interruptores. Montado com `key` pela resposta: salvar recomeça limpo. */
-function FormAssistente({ config, onSalvo }) {
+/**
+ * O rascunho dos interruptores. Montado com `key` pela resposta: salvar
+ * recomeça limpo. O 403 de flag no PUT (desligada depois de a tela abrir)
+ * sobe por `onSemAcesso`: a tela some, como no GET.
+ */
+function FormAssistente({ config, onSalvo, onSemAcesso }) {
   const [valores, setValores] = useState(() => valoresDasAcoes(config));
   const [erros, setErros] = useState(SEM_ERROS);
   const salvar = useSalvarAcoesDoAssistente();
@@ -64,7 +68,15 @@ function FormAssistente({ config, onSalvo }) {
 
     salvar.mutate(acoes, {
       onSuccess: () => onSalvo(TEXTOS_ASSISTENTE.SALVO),
-      onError: (erro) => setErros(errosDasAcoes(toApiError(erro).fields, config)),
+      onError: (erro) => {
+        if (isAccessError(erro)) {
+          onSemAcesso(erro);
+
+          return;
+        }
+
+        setErros(errosDasAcoes(toApiError(erro).fields, config));
+      },
     });
   }
 
@@ -192,7 +204,8 @@ function FormAssistente({ config, onSalvo }) {
 export function SecaoAssistente() {
   const acoesQuery = useAcoesDoAssistente();
   const [aviso, setAviso] = useState(null);
-  const erro = acoesQuery.error;
+  const [semAcesso, setSemAcesso] = useState(null);
+  const erro = semAcesso ?? acoesQuery.error;
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -221,7 +234,12 @@ export function SecaoAssistente() {
         {aviso}
       </p>
 
-      <FormAssistente config={config} key={JSON.stringify(config)} onSalvo={setAviso} />
+      <FormAssistente
+        config={config}
+        key={JSON.stringify(config)}
+        onSalvo={setAviso}
+        onSemAcesso={setSemAcesso}
+      />
     </div>
   );
 }

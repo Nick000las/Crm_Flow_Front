@@ -3,6 +3,10 @@
  */
 import { Navigate } from 'react-router-dom';
 
+import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
+import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
+import CanaisPage from '@/modules/atendimento/pages/canais-page';
+import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
 import { PAPEIS_GESTAO } from '@/modules/crm/constants';
@@ -69,6 +73,36 @@ export const appRoutes = [
         path: 'configuracoes/:secao?',
         // Papel por subseção (o OPERADOR edita o próprio layout): a página decide.
         element: <ConfiguracoesCrmPage />,
+      },
+    ],
+  },
+  {
+    path: 'atendimento',
+    children: [
+      { index: true, element: <AtendimentoEntrada /> },
+      {
+        path: 'canais',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+            fallback="/dashboard"
+          >
+            <CanaisPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'uso-ia',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.IA}
+            fallback="/dashboard"
+          >
+            <UsoIaPage />
+          </RequireRole>
+        ),
       },
     ],
   },

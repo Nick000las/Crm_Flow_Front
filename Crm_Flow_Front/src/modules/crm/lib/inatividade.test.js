@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   alternarStatus,
   comStaleDaysDaCategoria,
+  comStaleDaysDaCriacao,
   diasDoStatus,
   diasEsfriando,
   erroDoPipeline,
@@ -197,4 +198,17 @@ test('comStaleDaysDaCategoria: aberto → fechado leva staleDays null', () => {
   });
 
   assert.equal(comStaleDaysDaCategoria(null, aberto), null);
+});
+
+test('comStaleDaysDaCriacao: dias opcionais no POST do status aberto', () => {
+  const corpo = { label: 'Proposta', category: 'aberto' };
+
+  assert.deepEqual(comStaleDaysDaCriacao(corpo, ''), { corpo });
+  assert.deepEqual(comStaleDaysDaCriacao(corpo, '  '), { corpo });
+  assert.deepEqual(comStaleDaysDaCriacao(corpo, '7'), { corpo: { ...corpo, staleDays: 7 } });
+  assert.deepEqual(comStaleDaysDaCriacao(corpo, '365'), { corpo: { ...corpo, staleDays: 365 } });
+
+  for (const texto of ['0', '366', '2,5', 'abc']) {
+    assert.ok('erro' in comStaleDaysDaCriacao(corpo, texto), texto);
+  }
 });

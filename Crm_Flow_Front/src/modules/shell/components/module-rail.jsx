@@ -149,7 +149,7 @@ export function ModuleRail({
         )}
 
         {/* Core, sem flag: todo usuário logado tem o sino. */}
-        <SinoNotificacoes triggerClassName={cn(ITEM_BASE, ITEM_INACTIVE)} />
+        <SinoNotificacoes onNavigate={onNavigate} triggerClassName={cn(ITEM_BASE, ITEM_INACTIVE)} />
 
         {/* Quando não há PageSidebar (ex.: em /configuracoes), o menu da conta fica acessível pelo avatar no Rail. */}
         {showAccountMenu && user && (

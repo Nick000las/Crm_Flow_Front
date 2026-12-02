@@ -577,7 +577,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Navegação da área master',
           description:
-            'Alterne entre a gestão de Tenants e o monitoramento de Armazenamento a qualquer momento.',
+            'Alterne entre a gestão de Tenants, o monitoramento de Armazenamento e o Uso de IA a qualquer momento.',
           side: 'bottom',
           align: 'start',
         },
@@ -598,6 +598,128 @@ export const TOURS = Object.freeze({
           title: 'Consumo por empresa',
           description:
             'As empresas aparecem ordenadas do maior para o menor consumo. Clique em qualquer linha para abrir os detalhes do tenant.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'admin-ai-usage': {
+    id: 'admin-ai-usage',
+    title: 'Uso de IA da plataforma',
+    steps: [
+      {
+        popover: {
+          title: 'Controle de consumo e tetos de IA',
+          description:
+            'Acompanhe o gasto mensal de inteligência artificial de cada empresa e ajuste o teto em reais para controlar o bloqueio automático.',
+        },
+      },
+      {
+        element: '[data-tour="admin-nav"]',
+        popover: {
+          title: 'Navegação da área master',
+          description:
+            'Alterne entre Tenants, Armazenamento e Uso de IA sem sair do painel administrativo.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="admin-ai-usage-filter"]',
+        popover: {
+          title: 'Competência mensal',
+          description:
+            'Selecione o mês desejado para consultar o consumo acumulado e o percentual em relação ao teto daquele período.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="admin-ai-usage-table"]',
+        popover: {
+          title: 'Consumo e edição de limite por empresa',
+          description:
+            'Veja o gasto, o limite configurado, o estado de permissão da IA e clique em “Definir limite” ou “Alterar limite” para ajustar o teto da empresa.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'atendimento-canais': {
+    id: 'atendimento-canais',
+    title: 'Canais do WhatsApp',
+    steps: [
+      {
+        popover: {
+          title: 'Canais do Atendimento',
+          description:
+            'Cadastre e gerencie os números do WhatsApp Business conectados à sua empresa e controle quando cada canal está ativo.',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-canais-new"]',
+        popover: {
+          title: 'Cadastrar novo canal',
+          description:
+            'Informe nome, Phone Number ID, número de exibição, WABA ID e token de acesso da Meta para conectar um novo canal.',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-canais-table"]',
+        popover: {
+          title: 'Status e ações por canal',
+          description:
+            'Acompanhe o estado de cada canal (ativo, inativo ou erro), confira se há token configurado e ative, desative ou edite os dados quando precisar.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'atendimento-uso-ia': {
+    id: 'atendimento-uso-ia',
+    title: 'Uso de IA no Atendimento',
+    steps: [
+      {
+        popover: {
+          title: 'Acompanhamento de uso de IA',
+          description:
+            'Consulte quanto a IA do atendimento consumiu no mês, compare com o limite configurado para a empresa e acompanhe o detalhamento por modelo.',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-ia-filter"]',
+        popover: {
+          title: 'Escolher o mês',
+          description:
+            'Troque a competência para consultar meses anteriores ou acompanhar o gasto do mês atual.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-ia-summary"]',
+        popover: {
+          title: 'Resumo e barra de limite',
+          description:
+            'Veja o total gasto no período, o limite mensal definido e alertas automáticos quando o consumo atinge 80% ou 100%.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-ia-models"]',
+        popover: {
+          title: 'Detalhamento por modelo',
+          description:
+            'Confira chamadas, tokens de entrada, saída e cache e o custo consolidado de cada modelo utilizado no mês.',
           side: 'top',
           align: 'start',
         },
@@ -648,12 +770,24 @@ export function resolveTourForRoute(pathname = '', search = '') {
     return TOURS['crm-leads'];
   }
 
+  if (path === '/atendimento/canais' || path === '/atendimento') {
+    return TOURS['atendimento-canais'];
+  }
+
+  if (path === '/atendimento/uso-ia') {
+    return TOURS['atendimento-uso-ia'];
+  }
+
   if (path === '/configuracoes') {
     return TOURS['account-settings'];
   }
 
   if (path === '/admin/armazenamento') {
     return TOURS['admin-storage'];
+  }
+
+  if (path === '/admin/uso-ia') {
+    return TOURS['admin-ai-usage'];
   }
 
   if (path.startsWith('/admin/tenants/') && path !== '/admin/tenants') {

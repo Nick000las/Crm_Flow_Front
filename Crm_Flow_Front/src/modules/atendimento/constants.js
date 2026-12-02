@@ -1,0 +1,35 @@
+/**
+ * @file Constantes do módulo Atendimento: chave de módulo, feature flags, estados de canal, motivos de IA e rotas.
+ */
+import { ROLES } from '../../lib/roles.js';
+
+/** Chave do módulo contratável no back (`tenant_modules`). */
+export const MODULO_ATENDIMENTO = 'atendimento';
+
+export const ATENDIMENTO_FEATURES = Object.freeze({
+  CANAL_WHATSAPP: 'atendimento.canal_whatsapp',
+  IA: 'atendimento.ia',
+});
+
+/** `erro` só o sistema grava; o usuário sai dele mandando `ativo` ou `inativo`. */
+export const ESTADOS_CANAL = Object.freeze({
+  ATIVO: 'ativo',
+  INATIVO: 'inativo',
+  ERRO: 'erro',
+});
+
+/** Cadastro de canais e uso de IA: só gestão (o OPERADOR recebe 403). */
+export const PAPEIS_CANAIS = Object.freeze([ROLES.DONO, ROLES.MASTER]);
+
+export const ROTAS_ATENDIMENTO = Object.freeze({
+  RAIZ: '/atendimento',
+  CANAIS: '/atendimento/canais',
+  USO_IA: '/atendimento/uso-ia',
+});
+
+/** `motivo` do bloqueio da IA (B7), quando `permitido: false`. */
+export const MOTIVOS_IA = Object.freeze({
+  IA_DESLIGADA: 'ia_desligada',
+  TETO_NAO_DEFINIDO: 'teto_nao_definido',
+  TETO_MENSAL: 'teto_mensal',
+});

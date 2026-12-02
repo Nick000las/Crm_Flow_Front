@@ -18,6 +18,7 @@ import { isAccessError } from '@/services/api';
 import { PAPEIS_GESTAO } from '../../constants';
 import { useConfigLgpd, useSalvarLgpd } from '../../hooks/use-lgpd';
 import { SelectSimples } from '../select-simples';
+import { PendenciasAnonimizacao } from './pendencias-anonimizacao';
 
 function Carregando() {
   return (
@@ -142,9 +143,7 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
  * obrigatória. Todos leem; só DONO/MASTER alteram. Anonimizar um lead fica
  * no próprio lead (menu "⋯").
  */
-export function SecaoLgpd() {
-  const { user } = useAuth();
-  const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
+function ConteudoLgpd({ podeEditar }) {
   const configQuery = useConfigLgpd();
   const [aviso, setAviso] = useState(null);
   const erro = configQuery.error;
@@ -193,6 +192,18 @@ export function SecaoLgpd() {
         onSalvo={setAviso}
         podeEditar={podeEditar}
       />
+    </div>
+  );
+}
+
+export function SecaoLgpd() {
+  const { user } = useAuth();
+  const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
+
+  return (
+    <div className="grid gap-4">
+      {podeEditar && <PendenciasAnonimizacao />}
+      <ConteudoLgpd podeEditar={podeEditar} />
     </div>
   );
 }

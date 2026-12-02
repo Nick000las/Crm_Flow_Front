@@ -7,6 +7,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
 import { PageHeader } from '@/components/page-header';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
@@ -150,6 +151,9 @@ function NavegacaoSecoes({ secoes, ativa }) {
 export default function ConfiguracoesCrmPage() {
   const { secao } = useParams();
   const { user } = useAuth();
+
+  useRecarregarSessaoAoAbrir(secao);
+
   const secoes = secoesVisiveis(user);
   const atual = secoes.find((item) => item.key === secao);
 

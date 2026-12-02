@@ -356,6 +356,73 @@ export function createAuthSession({
       restaurarSessao();
     }, [forceLogout, restorationAttempt]);
 
+    const recarregandoRef = useRef(null);
+
+    /**
+     * Relê o usuário da sessão (`/me`): o back guarda as flags em cache por
+     * 30 s, e uma tela de configuração ou um 403 de flag/módulo pede o estado
+     * de agora. Uma por vez; erro não derruba nada (o 401 renova uma vez, e o
+     * refresh que falha já encerra a sessão). A resposta de uma sessão que
+     * mudou no meio é descartada, e um usuário igual não troca a referência.
+     *
+     * @returns {Promise<unknown | null>} o usuário aplicado, ou `null`
+     */
+    const recarregarUsuario = useCallback(() => {
+      if (!accessTokenRef.current) {
+        return Promise.resolve(null);
+      }
+
+      if (recarregandoRef.current) {
+        return recarregandoRef.current;
+      }
+
+      const revision = sessionRevision.current;
+      const atual = async () => {
+        try {
+          return await resolverUsuario(accessTokenRef.current, null);
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 401) {
+            throw error;
+          }
+
+          const token = await authApi.refreshAccessToken();
+
+          if (!token || revision !== sessionRevision.current) {
+            return null;
+          }
+
+          return resolverUsuario(token, null);
+        }
+      };
+
+      const promessa = atual()
+        .then((nextUser) => {
+          if (revision !== sessionRevision.current || !nextUser || typeof nextUser !== 'object') {
+            return null;
+          }
+
+          setUser((anterior) =>
+            JSON.stringify(anterior) === JSON.stringify(nextUser) ? anterior : nextUser,
+          );
+
+          if (typeof nextUser.mfaAtivo === 'boolean') {
+            setMfaEnabled(nextUser.mfaAtivo);
+          }
+
+          return nextUser;
+        })
+        .catch(() => null)
+        .finally(() => {
+          if (recarregandoRef.current === promessa) {
+            recarregandoRef.current = null;
+          }
+        });
+
+      recarregandoRef.current = promessa;
+
+      return promessa;
+    }, [authApi]);
+
     const logout = useCallback(async () => {
       // Invalida restaurações e refreshes ainda pendentes antes do HTTP.
       sessionRevision.current += 1;
@@ -380,11 +447,23 @@ export function createAuthSession({
         loading,
         sessionError,
         retrySession,
+        recarregarUsuario,
         mfaEnabled,
         syncMfaEnabled: setMfaEnabled,
         isAuthenticated: Boolean(user),
       }),
-      [user, accessToken, authApi, login, logout, loading, sessionError, retrySession, mfaEnabled],
+      [
+        user,
+        accessToken,
+        authApi,
+        login,
+        logout,
+        loading,
+        sessionError,
+        retrySession,
+        recarregarUsuario,
+        mfaEnabled,
+      ],
     );
 
     // `authApi` fecha sobre os refs de token, mas só os lê dentro de callbacks

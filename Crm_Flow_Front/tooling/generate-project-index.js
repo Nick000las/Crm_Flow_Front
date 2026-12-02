@@ -75,6 +75,30 @@ const SLICES = [
     },
   },
   {
+    file: 'atendimento.md',
+    title: 'Índice do Projeto — Módulo Atendimento (Canais e IA)',
+    description:
+      'Canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.',
+    match: (rel) => rel.startsWith('src/modules/atendimento/'),
+    groupOf: (rel) => {
+      const parts = rel.split('/');
+
+      if (parts.length === 4) {
+        return 'Base do módulo (`src/modules/atendimento/`)';
+      }
+
+      const labels = {
+        pages: 'Páginas (`pages/`)',
+        components: 'Componentes (`components/`)',
+        api: 'Transporte HTTP (`api/`)',
+        hooks: 'Hooks (`hooks/`)',
+        lib: 'Regras puras (`lib/`)',
+      };
+
+      return labels[parts[3]] ?? parts[3];
+    },
+  },
+  {
     file: 'kanban.md',
     title: 'Índice do Projeto — Módulo Kanban Nativo',
     description:
@@ -347,10 +371,13 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/crm/importar` | `src/modules/crm/pages/importar-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/configuracoes/:secao?` | `src/modules/crm/pages/configuracoes-page.jsx` | [crm-config-components.md](crm-config-components.md) |',
     '| `/f/:token` (público) | `src/modules/crm/pages/formulario-publico-page.jsx` | [crm-core.md](crm-core.md) |',
+    '| `/atendimento/canais` | `src/modules/atendimento/pages/canais-page.jsx` | [atendimento.md](atendimento.md) |',
+    '| `/atendimento/uso-ia` | `src/modules/atendimento/pages/uso-ia-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin` e `/admin/tenants` | `src/modules/admin/pages/tenants-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/uso-ia` | `src/modules/admin/pages/uso-ia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '',
     '## Slices particionados (arquivo → exports · finalidade)',
     '',

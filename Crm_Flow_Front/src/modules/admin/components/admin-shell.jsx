@@ -20,10 +20,11 @@ import { cn } from '@/lib/utils';
 import { PwaStatus } from '@/pwa/pwa-status';
 
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
+import { TEXTOS_USO_IA_ADMIN } from '../lib/uso-ia-textos';
 
 const NAV_CLASS = ({ isActive }) =>
   cn(
-    'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-150',
+    'inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-150',
     'focus-visible:ring-2 focus-visible:ring-sidebar-ring',
     isActive
       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
@@ -70,6 +71,9 @@ export function AdminShell({ children }) {
           </NavLink>
           <NavLink className={NAV_CLASS} to="/admin/armazenamento">
             {T.navArmazenamento}
+          </NavLink>
+          <NavLink className={NAV_CLASS} to="/admin/uso-ia">
+            {TEXTOS_USO_IA_ADMIN.navUsoIa}
           </NavLink>
         </nav>
 

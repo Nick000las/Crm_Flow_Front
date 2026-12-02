@@ -11,75 +11,28 @@
  *
  * @typedef {{ tenantId: string, nome: string, bytes: number, arquivos: number }} UsoDoTenant
  * @typedef {{ usadoBytes: number | null, cotaBytes: number | null, percentual: number | null, porTenant: UsoDoTenant[] }} ResumoArmazenamento
- * @typedef {'normal' | 'aviso' | 'cheio'} NivelDoUso
  */
 
-export const LIMITE_AVISO = 80;
-export const LIMITE_CHEIO = 100;
+import { formatarBytes } from '../../../lib/bytes.js';
 
-const MB = 1e6;
-const GB = 1e9;
+// A regra de % é comum com o uso de IA (B7): mora em `src/lib/uso-da-cota.js`.
+export {
+  larguraDaBarra,
+  LIMITE_AVISO,
+  LIMITE_CHEIO,
+  nivelDoUso,
+  textoDoPercentual,
+} from '../../../lib/uso-da-cota.js';
+
+// Bytes em base decimal: comum, em `src/lib/bytes.js`.
+export { formatarBytes };
+
 const VAZIO = '—';
 
 const numero = (valor) => (typeof valor === 'number' && Number.isFinite(valor) ? valor : null);
 
 const formatar = (valor, casas) =>
   new Intl.NumberFormat('pt-BR', { maximumFractionDigits: casas }).format(valor);
-
-/**
- * MB abaixo de 1 GB (até 1 casa), GB a partir dele (até 2 casas). Um
- * arquivo pequeno não some como "0 MB": vira "< 0,1 MB".
- *
- * @param {unknown} bytes
- */
-export function formatarBytes(bytes) {
-  const valor = numero(bytes);
-
-  if (valor === null || valor < 0) {
-    return VAZIO;
-  }
-
-  if (valor >= GB) {
-    return `${formatar(valor / GB, 2)} GB`;
-  }
-
-  if (valor > 0 && valor < MB / 10) {
-    return `< ${formatar(0.1, 1)} MB`;
-  }
-
-  return `${formatar(valor / MB, 1)} MB`;
-}
-
-/**
- * Aviso a partir de 80%, alerta a partir de 100%. Sem número, `normal`:
- * nunca inventa um alerta.
- *
- * @param {unknown} percentual
- * @returns {NivelDoUso}
- */
-export function nivelDoUso(percentual) {
-  const valor = numero(percentual);
-
-  if (valor === null || valor < LIMITE_AVISO) {
-    return 'normal';
-  }
-
-  return valor >= LIMITE_CHEIO ? 'cheio' : 'aviso';
-}
-
-/** Largura da barra, de 0 a 100 (a cota pode estourar). @param {unknown} percentual */
-export function larguraDaBarra(percentual) {
-  const valor = numero(percentual);
-
-  return valor === null ? 0 : Math.min(Math.max(valor, 0), 100);
-}
-
-/** "53,69%", como vem. @param {unknown} percentual */
-export function textoDoPercentual(percentual) {
-  const valor = numero(percentual);
-
-  return valor === null ? VAZIO : `${formatar(valor, 2)}%`;
-}
 
 /** "5,37 GB de 10 GB". @param {Pick<ResumoArmazenamento, 'usadoBytes' | 'cotaBytes'>} resumo */
 export function textoDoUso(resumo) {

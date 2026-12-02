@@ -1,10 +1,11 @@
 # Índice do Projeto — CRM (Páginas, APIs, Hooks e Libs)
 
-> Gerado automaticamente por `pnpm index:update` (136 arquivos).
+> Gerado automaticamente por `pnpm index:update` (140 arquivos).
 > Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.
 
 ## Transporte HTTP (`api/`)
 
+- `src/modules/crm/api/anonimizacoes.api.js` — `listarPendenciasDeAnonimizacao` · Cliente HTTP de leitura das pendências de anonimização LGPD entre módulos.
 - `src/modules/crm/api/assertividade.api.js` — `buscarAssertividade` · 'GET /crm/forecast/assertividade'. Sem 'de'/'ate', o back aplica o padrão (os 6 meses fechados antes do…
 - `src/modules/crm/api/assistente.api.js` — `obterAcoesDoAssistente, salvarAcoesDoAssistente` · Chamadas HTTP das ações configuráveis do Assistente ('crm.assistente', DONO/MASTER).
 - `src/modules/crm/api/atividades.api.js` — `listarAtividades, criarAtividade, editarAtividade, excluirAtividade, listarHistorico, listarCategoriasHistorico` · Categorias do filtro do histórico (flag 'crm.timeline').
@@ -75,6 +76,7 @@
 - `src/modules/crm/hooks/use-navegacao-leads.js` — `useNavegacaoLeads` · Navegação entre a lista e o Sheet preservando a query string: abrir um lead e voltar mantém busca, págin…
 - `src/modules/crm/hooks/use-oportunidades.js` — `useOportunidades, useLixeiraDeOportunidades, useAcaoDaOportunidade, useCriarOportunidade, useEditarOportunidade, useMudarStatusDaOportunidade` · Arquivar, desarquivar, excluir e restaurar.
 - `src/modules/crm/hooks/use-ordem-do-quadro.js` — `useOrdemDoQuadro` · Ordem escolhida, por tenant e por quadro. Fica no 'localStorage' porque é conveniência de quem está vend…
+- `src/modules/crm/hooks/use-pendencias-anonimizacao.js` — `usePendenciasAnonimizacao` · Hook TanStack Query para buscar pendências de anonimização LGPD para perfis de gestão.
 - `src/modules/crm/hooks/use-permissoes.js` — `usePermissoes, useSalvarPermissoes` · A resposta é a matriz inteira: vira o cache; os campos do lead mudam de 'acesso'.
 - `src/modules/crm/hooks/use-pipelines.js` — `usePipelines, useCriarPipeline, useAtualizarPipeline, useExcluirPipeline, useReordenarStatus` · Otimista, como a ordem de Listas: muda ao soltar e volta se o back recusar.
 - `src/modules/crm/hooks/use-projetos-do-lead.js` — `useProjetosDoLead` · Cards ligados ao lead, para a aba Projetos. Qualquer erro (403 de flag ou de módulo) conta como lista va…
@@ -121,7 +123,7 @@
 - `src/modules/crm/lib/historico.js` — `autorDoEvento, tituloDoEvento, detalheDoEvento, itemDoDiff, itensDoEvento` · O diff do evento, item a item. A anonimização não mostra diff (os valores eram os dados pessoais).
 - `src/modules/crm/lib/importacao.js` — `validarArquivo, normalizar, autoMapear, mapeamentoParaEnvio, problemasDoMapeamento, relatorioCsv +7` · Regras puras do import de planilha: arquivo, mapeamento, relatório, progresso e a máquina de passos do w…
 - `src/modules/crm/lib/inatividade-textos.js` — `TEXTOS_INATIVIDADE, rotuloDosDias` · Textos da inatividade por pipeline (B3): seletor na tela de Inatividade e coluna de dias no editor de st…
-- `src/modules/crm/lib/inatividade.js` — `filtroDaBusca, diasEsfriando, textoEsfriando, statusEsfria, valoresDaInatividade, alternarStatus +8` · Corpo do PUT: só os status que mudaram, 'null' para desligar. 'null' quando nada mudou. Status fechado n…
+- `src/modules/crm/lib/inatividade.js` — `filtroDaBusca, diasEsfriando, textoEsfriando, statusEsfria, valoresDaInatividade, alternarStatus +9` · Corpo do PUT: só os status que mudaram, 'null' para desligar. 'null' quando nada mudou. Status fechado n…
 - `src/modules/crm/lib/layout.js` — `MODO, PARTES_LAYOUT, SEM_NOME, MENSAGENS_LAYOUT, textoDoValor, valorDoItem +13` · 400 do back por parte do layout: 'fields.secoes.0.nome' vira 'secoes'. O que não for de uma parte conhec…
 - `src/modules/crm/lib/lgpd.js` — `textoDeConfirmacao, confirmacaoBate, resumoDaAnonimizacao, exigeLote, MENSAGEM_LOTE, problemaDoLote` · O problema do passo de mapeamento quando o lote é exigido e ficou vazio.
 - `src/modules/crm/lib/links-formulario.js` — `STATUS_LINK, MOTIVOS_LINK, estadoDoLink, urlAbsoluta, telefoneDoWhatsapp, linkDoWhatsapp +3` · Por que não dá para gerar link (o back daria 409), ou 'null'.
@@ -132,6 +134,8 @@
 - `src/modules/crm/lib/opcoes.js` — `humanizar, opcaoDoCampo, rotuloOpcao, campoDoStatus, categoriaDoStatus, opcoesDoSeletor +3` · Nomes das opções ativas, para autocompletar a entrada livre.
 - `src/modules/crm/lib/oportunidades.js` — `acessoAosDados, podeMudarStatus, campoDoMotivo, valoresDaOportunidade, validarOportunidade, payloadDaCriacao +7` · Separa os 'fields' do erro: os que têm campo no dialog e os demais, que 'CAMPOS_OBRIGATORIOS' pode traze…
 - `src/modules/crm/lib/ordem.js` — `moverPara, ordenarPorIds` · Lista na ordem de 'ids' — o estado otimista enquanto o 'PUT /ordem' não volta.
+- `src/modules/crm/lib/pendencias-anonimizacao-textos.js` — `TEXTOS_PENDENCIAS_ANONIMIZACAO` · Catálogo de textos de UI do cartão de pendências de anonimização na aba Privacidade (LGPD).
+- `src/modules/crm/lib/pendencias-anonimizacao.js` — `ANCORA_PENDENCIAS, rotuloDoModulo, textoDoErro, textoDoInstante, mostraCartao, linhasDasPendencias` · Regras puras de exibição, ordenação e formatação das pendências de anonimização LGPD.
 - `src/modules/crm/lib/permissoes.js` — `MENSAGENS_PERMISSOES, ROTULOS_PAPEL, rotuloDoPapel, valoresDasPermissoes, campoTravado, avisosDaMatriz +4` · Regras puras da matriz de permissões por campo (Operador e Assistente/BOT) e mapeamento de erros 400 ('<…
 - `src/modules/crm/lib/pipelines.js` — `statusDoPipeline, statusAbertos, statusDisponiveis, pipelinesAtivos, origensDaAutomacao, valoresDaAutomacao +5` · Nova ordem dos status de um pipeline, para o cache otimista.
 - `src/modules/crm/lib/probabilidade.js` — `CODIGO_PROBABILIDADE_REDEFINIDA, AJUDA_PROBABILIDADE_PADRAO, probabilidadeFixa, comPorcento, avisoDeProbabilidade, juntarAvisos +4` · Inteiro de 0 a 100, como o back. Vazio é válido: quem chama decide se vale.

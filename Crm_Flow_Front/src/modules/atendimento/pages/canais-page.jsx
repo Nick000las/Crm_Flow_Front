@@ -1,0 +1,101 @@
+/**
+ * @file Página de gestão de canais do WhatsApp (`/atendimento/canais`), restrita a gestão com
+ * flag `atendimento.canal_whatsapp`.
+ */
+import { useState } from 'react';
+import { MessageCircle, Plus } from 'lucide-react';
+
+import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { EmptyState } from '@/components/empty-state';
+import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
+import { isAccessError } from '@/services/api-error';
+
+import { CanalDialog } from '../components/canal-dialog';
+import { TabelaCanais } from '../components/tabela-canais';
+import { useCanais } from '../hooks/use-canais';
+import { TEXTOS_CANAIS as T } from '../lib/canais-textos';
+
+export default function CanaisPage() {
+  useRecarregarSessaoAoAbrir();
+
+  const { data: canais, isPending, error } = useCanais();
+  const [dialog, setDialog] = useState({ aberto: false, canal: null, abertura: 0 });
+  const [aviso, setAviso] = useState('');
+
+  function abrir(canal = null) {
+    setAviso('');
+    setDialog((atual) => ({ aberto: true, canal, abertura: atual.abertura + 1 }));
+  }
+
+  function aoSalvar(texto) {
+    setAviso(texto ?? '');
+  }
+
+  const botaoNovo = (
+    <Button data-tour="atendimento-canais-new" onClick={() => abrir(null)} type="button">
+      <Plus aria-hidden="true" data-icon="inline-start" />
+      {T.novoCanal}
+    </Button>
+  );
+
+  let conteudo = null;
+
+  if (error) {
+    conteudo = isAccessError(error) ? (
+      <AcessoIndisponivel error={error} />
+    ) : (
+      <ApiErrorAlert error={error} />
+    );
+  } else if (canais) {
+    conteudo =
+      canais.length === 0 ? (
+        <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
+          {botaoNovo}
+        </EmptyState>
+      ) : (
+        <div data-tour="atendimento-canais-table">
+          <TabelaCanais canais={canais} onAviso={setAviso} onEditar={abrir} />
+        </div>
+      );
+  }
+
+  return (
+    <TooltipProvider>
+      <PageHeader
+        actions={!error ? botaoNovo : null}
+        description={T.subtitulo}
+        eyebrow="Atendimento"
+        title={T.titulo}
+      />
+
+      {aviso && (
+        <p
+          className="mb-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+          role="status"
+        >
+          {aviso}
+        </p>
+      )}
+
+      <AsyncContent
+        loading={isPending && !error}
+        skeleton={<TableSkeleton columns={6} label={T.carregando} rows={4} />}
+      >
+        {conteudo}
+      </AsyncContent>
+
+      <CanalDialog
+        abertura={dialog.abertura}
+        canal={dialog.canal}
+        onOpenChange={(aberto) => setDialog((atual) => ({ ...atual, aberto }))}
+        onSalvo={aoSalvar}
+        open={dialog.aberto}
+      />
+    </TooltipProvider>
+  );
+}

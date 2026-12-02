@@ -12,6 +12,7 @@ import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
 import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
+import UsoIaAdminPage from '@/modules/admin/pages/uso-ia-page';
 
 import AdminLayout from './admin-layout';
 
@@ -57,6 +58,7 @@ export function useAdminRoutes() {
         { path: 'tenants', element: <TenantsPage /> },
         { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
         { path: 'armazenamento', element: <ArmazenamentoPage /> },
+        { path: 'uso-ia', element: <UsoIaAdminPage /> },
         { path: '*', element: <Navigate to="/admin" replace /> },
       ],
     },
