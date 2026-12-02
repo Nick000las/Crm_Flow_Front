@@ -23,7 +23,8 @@ import { getFieldError } from '@/services/api';
 
 import { CATEGORIAS_STATUS, CRM_FEATURES, ROTULOS_CATEGORIA } from '../../constants';
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
-import { comStaleDaysDaCategoria } from '../../lib/inatividade';
+import { comStaleDaysDaCategoria, comStaleDaysDaCriacao } from '../../lib/inatividade';
+import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
 import {
   payloadDaOpcao,
   pedeProbabilidade,
@@ -35,7 +36,7 @@ import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 
-const CAMPOS_DO_SERVIDOR = ['label', 'color', 'category', 'probabilidadePadrao'];
+const CAMPOS_DO_SERVIDOR = ['label', 'color', 'category', 'probabilidadePadrao', 'staleDays'];
 const OPCOES_CATEGORIA = Object.values(CATEGORIAS_STATUS).map((valor) => ({
   valor,
   rotulo: ROTULOS_CATEGORIA[valor],
@@ -81,6 +82,10 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
   const comDias = Boolean(pipelineId) && temFeature(user, CRM_FEATURES.INATIVIDADE);
   // Só ao criar status de pipeline: na edição, a probabilidade é a coluna da tabela.
   const comProbabilidade = Boolean(pipelineId) && !editando && pedeProbabilidade(tipo, valores);
+  // Também só ao criar: na edição, os dias são a coluna "Esfria após" da tabela.
+  const [dias, setDias] = useState('');
+  const comDiasNaCriacao =
+    comDias && !editando && temCategoria(tipo) && valores.category === CATEGORIAS_STATUS.ABERTO;
 
   const erroDe = (campo) =>
     errosCliente[campo] ?? (mutacao.error ? getFieldError(mutacao.error, campo) : null);
@@ -102,6 +107,11 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
     // Fora de status de pipeline, o campo não aparece e não vai.
     const enviados = comProbabilidade ? valores : { ...valores, probabilidadePadrao: '' };
     const erros = validarOpcao(tipo, enviados);
+    const comDiasValidos = comDiasNaCriacao ? comStaleDaysDaCriacao({}, dias) : null;
+
+    if (comDiasValidos && 'erro' in comDiasValidos) {
+      erros.staleDays = comDiasValidos.erro;
+    }
 
     if (Object.keys(erros).length > 0) {
       setErrosCliente(erros);
@@ -127,7 +137,12 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
         { onSuccess: onSalvo },
       );
     } else {
-      criar.mutate({ tipo, corpo }, { onSuccess: onSalvo });
+      const comDiasNoCorpo = comDiasNaCriacao ? comStaleDaysDaCriacao(corpo, dias) : null;
+
+      criar.mutate(
+        { tipo, corpo: comDiasNoCorpo && 'corpo' in comDiasNoCorpo ? comDiasNoCorpo.corpo : corpo },
+        { onSuccess: onSalvo },
+      );
     }
   }
 
@@ -189,6 +204,32 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
               inputMode="numeric"
               onChange={(event) => alterar('probabilidadePadrao', event.target.value)}
               value={valores.probabilidadePadrao}
+            />
+          )}
+        </CampoForm>
+      )}
+
+      {comDiasNaCriacao && (
+        <CampoForm
+          ajuda={TEXTOS_INATIVIDADE.ajudaColunaDias}
+          erro={erroDe('staleDays')}
+          id="opcao-dias"
+          label={`${TEXTOS_INATIVIDADE.colunaDias} (${TEXTOS_INATIVIDADE.dias})`}
+        >
+          {(controle) => (
+            <Input
+              {...controle}
+              className="w-24 tabular-nums"
+              inputMode="numeric"
+              onChange={(event) => {
+                setDias(event.target.value);
+                setErrosCliente((atuais) => semChave(atuais, 'staleDays'));
+
+                if (mutacao.error) {
+                  mutacao.reset();
+                }
+              }}
+              value={dias}
             />
           )}
         </CampoForm>

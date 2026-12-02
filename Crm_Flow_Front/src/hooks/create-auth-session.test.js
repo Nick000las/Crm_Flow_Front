@@ -220,3 +220,80 @@ test('normaliza userId da sessão real sem alterar o usuário original ou sobres
 
   assert.equal((await auth.login({ accessToken: 'valid' })).id, 'u1');
 });
+
+test('recarregarUsuario relê o usuário e devolve o de agora', async () => {
+  let chamadas = 0;
+  const auth = session({
+    resolverUsuario: async () => {
+      chamadas += 1;
+
+      return { role: 'DONO', featuresAtivas: chamadas === 1 ? ['crm.score'] : [] };
+    },
+  });
+
+  await auth.login({ accessToken: 'tok' });
+
+  const usuario = await auth.recarregarUsuario();
+
+  assert.deepEqual(usuario, { role: 'DONO', featuresAtivas: [] });
+  assert.equal(chamadas, 2);
+});
+
+test('recarregarUsuario sem sessão não chama o back', async () => {
+  let chamadas = 0;
+  const auth = session({
+    resolverUsuario: async () => {
+      chamadas += 1;
+
+      return { role: 'DONO' };
+    },
+  });
+
+  assert.equal(await auth.recarregarUsuario(), null);
+  assert.equal(chamadas, 0);
+});
+
+test('recarregarUsuario descarta a resposta de uma sessão encerrada', async () => {
+  const pendente = deferred();
+  let chamadas = 0;
+  const auth = session({
+    resolverUsuario: () => {
+      chamadas += 1;
+
+      return chamadas === 1 ? { role: 'DONO' } : pendente.promise;
+    },
+  });
+
+  await auth.login({ accessToken: 'tok' });
+
+  const recarga = auth.recarregarUsuario();
+
+  globalThis.fetch = async () => ok({});
+  await auth.logout();
+  pendente.resolve({ role: 'DONO' });
+
+  assert.equal(await recarga, null);
+});
+
+test('recarregarUsuario: uma leitura por vez, e erro não derruba', async () => {
+  const pendente = deferred();
+  let chamadas = 0;
+  const auth = session({
+    resolverUsuario: () => {
+      chamadas += 1;
+
+      return chamadas === 1 ? { role: 'DONO' } : pendente.promise;
+    },
+  });
+
+  await auth.login({ accessToken: 'tok' });
+
+  const primeira = auth.recarregarUsuario();
+  const segunda = auth.recarregarUsuario();
+
+  pendente.reject(new Error('rede'));
+
+  assert.equal(primeira, segunda);
+  assert.equal(await primeira, null);
+  assert.equal(chamadas, 2);
+});

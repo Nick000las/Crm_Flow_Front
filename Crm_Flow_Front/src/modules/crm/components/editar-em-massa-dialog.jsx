@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 
+import { ROTULO_SEM_RESPONSAVEL } from '../constants';
 import { useEditarEmMassa } from '../hooks/use-lead-mutations';
 import { RESPONSAVEL_NENHUM } from '../lib/filtro';
 import { podeEditarCampo } from '../lib/form-lead';
@@ -208,7 +209,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
               disabled={ocupado}
               onChange={(valor) => alterar('responsavel', { valor })}
               opcoes={[
-                { valor: RESPONSAVEL_NENHUM, rotulo: 'Sem responsável' },
+                { valor: RESPONSAVEL_NENHUM, rotulo: ROTULO_SEM_RESPONSAVEL },
                 ...usuarios.map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome })),
               ]}
               value={form.responsavel.valor}
@@ -229,7 +230,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <label className="text-xs text-muted-foreground" htmlFor="massa-tags-adicionar">
-                    Somar
+                    Adicionar
                   </label>
                   <TagsInput
                     {...acessivel}
@@ -242,7 +243,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
                 </div>
                 <div className="grid gap-1.5">
                   <label className="text-xs text-muted-foreground" htmlFor="massa-tags-remover">
-                    Tirar
+                    Remover
                   </label>
                   <TagsInput
                     {...acessivel}

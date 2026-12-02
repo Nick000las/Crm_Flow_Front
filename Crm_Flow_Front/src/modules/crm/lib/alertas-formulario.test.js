@@ -205,7 +205,7 @@ test('validarAlertas: alvo, operador do tipo, valor, texto e limite', () => {
     'alerta-novo-1': { campo: MENSAGENS_ALERTA.ALVO },
     'alerta:a1': { campo: MENSAGENS_ALERTA.ALVO_SAIU },
     'alerta:a2': { operador: MENSAGENS_ALERTA.OPERADOR },
-    'sem-valor': { valor: 'Informe um valor' },
+    'sem-valor': { valor: 'Informe um valor.' },
     texto: { texto: MENSAGENS_ALERTA.TEXTO_LONGO },
     vazio: { texto: MENSAGENS_ALERTA.TEXTO },
   });

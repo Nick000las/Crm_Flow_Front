@@ -5,12 +5,16 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CircleHelp,
+  Clock,
   CornerDownLeft,
+  KanbanSquare,
   Keyboard,
   Monitor,
   Moon,
+  Plus,
   Search,
   Sun,
+  Upload,
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -25,14 +29,17 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
 import { filterCommands, isComposingKeyEvent, isMacPlatform } from '@/lib/keyboard-shortcuts';
+import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 
 function KeyCap({ children, className }) {
   return (
     <kbd
       className={cn(
-        'inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border bg-surface px-1.5 font-sans text-[11px] font-medium text-muted-foreground shadow-2xs',
+        'inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border bg-surface px-1.5 font-sans text-2xs font-medium text-muted-foreground shadow-2xs',
         className,
       )}
     >
@@ -45,15 +52,84 @@ function KeyCap({ children, className }) {
  * Paleta de comandos global (`⌘K` / `Ctrl+K`) para navegar entre módulos,
  * páginas, alternar tema e consultar atalhos usando apenas o teclado.
  */
-export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onStartTour }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+  commands,
+  modules = [],
+  onOpenHelp,
+  onStartTour,
+}) {
   const listId = useId();
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { setTheme } = useTheme();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const recentScope = user ? `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}` : '';
 
   const allItems = useMemo(() => {
+    const hasCrm = modules.some((mod) => mod.key === 'crm');
+    const hasKanban = modules.some((mod) => mod.key === 'kanban');
+    const isGestao = podeVer({ roles: ['DONO', 'MASTER'] }, user);
+
+    const quickActions = [
+      ...(hasCrm
+        ? [
+            {
+              id: 'action:new-lead',
+              group: 'Ações rápidas',
+              label: 'Novo lead',
+              subtitle: 'CRM',
+              icon: Plus,
+              keywords: 'criar cadastrar adicionar novo lead contato cliente',
+              run: () => navigate('/crm/leads/novo'),
+            },
+          ]
+        : []),
+      ...(hasKanban && isGestao
+        ? [
+            {
+              id: 'action:new-board',
+              group: 'Ações rápidas',
+              label: 'Novo quadro Kanban',
+              subtitle: 'Kanban',
+              icon: KanbanSquare,
+              keywords: 'criar novo quadro kanban board projetos',
+              run: () => navigate('/kanban?novo=1'),
+            },
+          ]
+        : []),
+      ...(hasCrm && isGestao
+        ? [
+            {
+              id: 'action:import-leads',
+              group: 'Ações rápidas',
+              label: 'Importar leads por planilha',
+              subtitle: 'CRM',
+              icon: Upload,
+              keywords: 'importar planilha xlsx excel lote leads',
+              run: () => navigate('/crm/importar'),
+            },
+          ]
+        : []),
+    ];
+
+    const recents = open
+      ? readRecentDestinations(recentScope)
+          .slice(0, 4)
+          .map((item) => ({
+            id: `recent:${item.id}`,
+            group: 'Acessados recentemente',
+            label: item.label,
+            subtitle: item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro Kanban',
+            icon: Clock,
+            keywords: `recente ultimo quadro funil pipeline ${item.label}`,
+            run: () => navigate(item.path),
+          }))
+      : [];
+
     const helpItems = [
       ...(onStartTour
         ? [
@@ -115,8 +191,8 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
       run: () => navigate(cmd.path),
     }));
 
-    return [...navItems, ...helpItems, ...themeItems];
-  }, [commands, navigate, setTheme, onOpenHelp, onStartTour]);
+    return [...quickActions, ...recents, ...navItems, ...helpItems, ...themeItems];
+  }, [commands, modules, user, open, recentScope, navigate, setTheme, onOpenHelp, onStartTour]);
 
   const filtered = useMemo(() => filterCommands(allItems, query), [allItems, query]);
   const safeIndex = filtered.length > 0 ? Math.min(selectedIndex, filtered.length - 1) : 0;
@@ -186,7 +262,7 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         data-command-palette=""
-        className="flex flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl sm:max-w-xl"
+        className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
@@ -276,9 +352,7 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
             <div className="space-y-3">
               {groups.map(([groupName, items]) => (
                 <div key={groupName} className="space-y-0.5">
-                  <p className="px-2.5 pt-1 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
-                    {groupName}
-                  </p>
+                  <p className="eyebrow px-2.5 pt-1 pb-1 text-muted-foreground/80">{groupName}</p>
                   {items.map((item) => {
                     const Icon = item.icon;
                     const active = item.flatIndex === safeIndex;
@@ -318,7 +392,7 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
                               {item.label}
                             </span>
                             {item.subtitle && item.subtitle !== item.label && (
-                              <span className="shrink-0 rounded-md bg-muted/70 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                              <span className="shrink-0 rounded-md bg-muted/70 px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
                                 {item.subtitle}
                               </span>
                             )}
@@ -355,7 +429,7 @@ export function CommandPalette({ open, onOpenChange, commands, onOpenHelp, onSta
         </div>
 
         {/* Rodapé com legenda de teclado e acesso rápido aos atalhos */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-surface/80 px-4 py-2.5 text-[11px] text-muted-foreground">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-surface/80 px-4 py-2.5 text-2xs text-muted-foreground">
           <span className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <KeyCap>↑</KeyCap>
@@ -398,7 +472,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
         <DialogHeader>
           <DialogTitle>Atalhos de teclado</DialogTitle>
           <DialogDescription>
-            Navegue pelo Flow CRM sem tirar as mãos do teclado. Atalhos de letra única ficam
+            Navegue pelo Matiz sem tirar as mãos do teclado. Atalhos de letra única ficam
             desativados enquanto você digita em campos de texto.
           </DialogDescription>
         </DialogHeader>
@@ -407,7 +481,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/70 px-3.5 py-2.5">
             <div className="min-w-0">
               <p className="text-xs font-medium text-foreground">Prefere um tour guiado?</p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 Veja passo a passo como usar os controles desta tela.
               </p>
             </div>
@@ -428,9 +502,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
 
         <div className="grid gap-5 py-1">
           <section className="grid gap-2.5">
-            <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-              Geral
-            </h3>
+            <h3 className="eyebrow text-muted-foreground">Geral</h3>
             <ul className="grid gap-2 text-sm">
               <li className="flex items-center justify-between gap-4">
                 <span className="text-foreground">Abrir busca rápida / comandos</span>
@@ -467,9 +539,7 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
 
           {navShortcuts.length > 0 && (
             <section className="grid gap-2.5 border-t border-border pt-4">
-              <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Ir para
-              </h3>
+              <h3 className="eyebrow text-muted-foreground">Ir para</h3>
               <ul className="grid gap-2 text-sm">
                 {navShortcuts.map((cmd) => (
                   <li key={cmd.id} className="flex items-center justify-between gap-4">

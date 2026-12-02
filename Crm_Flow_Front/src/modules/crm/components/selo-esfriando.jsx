@@ -25,10 +25,7 @@ export function SeloEsfriando({ esfriandoDesde, className }) {
 
   return (
     <Badge
-      className={cn(
-        ' border-border px-1.5 text-[11px] font-normal text-muted-foreground',
-        className,
-      )}
+      className={cn(' border-border px-1.5 text-2xs font-normal text-muted-foreground', className)}
       title={`Esfriando desde ${formatarInstante(esfriandoDesde) ?? ''}`}
       variant="outline"
     >

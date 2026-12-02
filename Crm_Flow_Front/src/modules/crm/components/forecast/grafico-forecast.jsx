@@ -72,7 +72,7 @@ function DicaDoGrafico({ active, payload }) {
     <div className="grid min-w-44 gap-1.5 rounded-xl border border-border bg-popover p-3 shadow-lg text-xs text-popover-foreground">
       <p className="flex items-center justify-between gap-3 font-medium">
         <span>{ponto.rotuloLongo}</span>
-        {ponto.atual && <span className="text-[10px] uppercase">Mês atual</span>}
+        {ponto.atual && <span className="text-3xs uppercase">Mês atual</span>}
       </p>
       <dl className="grid gap-1">
         {ponto.tooltip.map((linha) => (
@@ -167,7 +167,11 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
     <div data-tour="crm-forecast-chart" className="grid gap-3">
       <div aria-label={resumo} className="h-72 w-full" role="img">
         <ResponsiveContainer height="100%" width="100%">
-          <ComposedChart data={dados} margin={{ top: 12, right: 8, bottom: 0, left: 0 }}>
+          <ComposedChart
+            accessibilityLayer={false}
+            data={dados}
+            margin={{ top: 12, right: 8, bottom: 0, left: 0 }}
+          >
             <CartesianGrid stroke={COR_GRADE} strokeDasharray="0" vertical={false} />
             {atual && (
               <ReferenceArea
@@ -250,10 +254,9 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
           return (
             <button
               aria-current={ponto.atual ? 'date' : undefined}
-              aria-label={`${ponto.rotuloLongo}${ponto.atual ? ' (mês atual)' : ''}`}
               aria-pressed={aberto}
               className={cn(
-                'h-8 cursor-pointer rounded-lg border px-2.5 text-xs font-medium tabular-nums outline-none transition-colors duration-150',
+                'h-8 cursor-pointer rounded-lg border px-2.5 text-xs font-medium tabular-nums outline-none transition-colors duration-(--motion-duration-fast)',
                 'focus-visible:ring-2 focus-visible:ring-ring/50',
                 aberto
                   ? 'border-primary bg-primary/10 text-primary'
@@ -266,13 +269,11 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
             >
               {ponto.rotulo}
               {ponto.atual && (
-                <span
-                  aria-hidden="true"
-                  className="ml-1.5 rounded bg-primary/15 px-1 py-0.5 text-[10px] font-semibold text-primary"
-                >
+                <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-3xs font-semibold text-foreground dark:text-primary">
                   Atual
                 </span>
               )}
+              <span className="sr-only">, {ponto.rotuloLongo}</span>
             </button>
           );
         })}

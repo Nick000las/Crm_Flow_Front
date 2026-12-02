@@ -66,9 +66,7 @@ export function MfaSection({ initialEnabled, syncMfaEnabled, authApi }) {
               <ShieldCheck className="size-4" aria-hidden="true" />
               Verificação em duas etapas
             </CardTitle>
-            <CardDescription>
-              Ao entrar, enviamos um código de 6 dígitos para o seu e-mail.
-            </CardDescription>
+            <CardDescription>Código de 6 dígitos por e-mail ao entrar.</CardDescription>
           </div>
 
           <Switch
@@ -80,15 +78,13 @@ export function MfaSection({ initialEnabled, syncMfaEnabled, authApi }) {
         </div>
       </CardHeader>
 
-      <CardContent className="grid gap-4">
-        {isSubmitting && <LoadingState inline label="Ativando verificação em duas etapas…" />}
-        <p className="text-sm text-muted-foreground">
-          Status:{' '}
-          <span className="font-medium text-foreground">{enabled ? 'Ativada' : 'Desativada'}</span>
-        </p>
+      {(isSubmitting || submitError) && (
+        <CardContent className="grid gap-4">
+          {isSubmitting && <LoadingState inline label="Ativando verificação em duas etapas…" />}
 
-        <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
-      </CardContent>
+          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+        </CardContent>
+      )}
 
       <DisableMfaDialog
         open={isDisableDialogOpen}

@@ -45,7 +45,7 @@ const DIAS = 'staleDays';
  *   ajudaId?: string,
  * }} props
  */
-function CampoProbabilidadePadrao({ opcao, pipelineId, ajudaId }) {
+function CampoProbabilidadePadrao({ opcao, pipelineId, ajudaId, onSalvo }) {
   const atualizar = useAtualizarOpcao(pipelineId);
   const salva = opcao.probabilidadePadrao;
   const textoSalvo = typeof salva === 'number' ? String(salva) : '';
@@ -69,7 +69,7 @@ function CampoProbabilidadePadrao({ opcao, pipelineId, ajudaId }) {
 
     if (valor === null) {
       setTexto(textoSalvo);
-      setErroLocal(null);
+      setErroLocal(textoSalvo ? 'A probabilidade não pode ficar vazia.' : null);
 
       return;
     }
@@ -82,7 +82,10 @@ function CampoProbabilidadePadrao({ opcao, pipelineId, ajudaId }) {
       return;
     }
 
-    atualizar.mutate({ id: opcao.id, parcial: { [PROBABILIDADE]: valor } });
+    atualizar.mutate(
+      { id: opcao.id, parcial: { [PROBABILIDADE]: valor } },
+      { onSuccess: () => onSalvo?.(`Probabilidade de "${opcao.label}" salva.`) },
+    );
   }
 
   return (
@@ -133,7 +136,7 @@ function CampoProbabilidadePadrao({ opcao, pipelineId, ajudaId }) {
  *   ajudaId?: string,
  * }} props
  */
-function CampoDiasDeEsfriar({ opcao, pipelineId, dias, carregado, ajudaId }) {
+function CampoDiasDeEsfriar({ opcao, pipelineId, dias, carregado, ajudaId, onSalvo }) {
   const atualizar = useAtualizarOpcao(pipelineId);
   const [texto, setTexto] = useState(typeof dias === 'number' ? String(dias) : '');
   const [erroLocal, setErroLocal] = useState(null);
@@ -165,7 +168,11 @@ function CampoDiasDeEsfriar({ opcao, pipelineId, dias, carregado, ajudaId }) {
     }
 
     setErroLocal(null);
-    atualizar.mutate({ id: opcao.id, parcial: { [DIAS]: resultado.valor } });
+
+    atualizar.mutate(
+      { id: opcao.id, parcial: { [DIAS]: resultado.valor } },
+      { onSuccess: () => onSalvo?.(`Inatividade de "${opcao.label}" salva.`) },
+    );
   }
 
   return (
@@ -204,7 +211,7 @@ function CampoDiasDeEsfriar({ opcao, pipelineId, dias, carregado, ajudaId }) {
 }
 
 /** Lê a inatividade do pipeline (uma busca, repartida pelo cache) e remonta o campo com o valor. */
-function CelulaDias({ opcao, pipelineId, ajudaId }) {
+function CelulaDias({ opcao, pipelineId, ajudaId, onSalvo }) {
   const inatividade = useInatividade(pipelineId);
   const dias = diasDoStatus(inatividade.data, opcao.id);
 
@@ -214,6 +221,7 @@ function CelulaDias({ opcao, pipelineId, ajudaId }) {
       carregado={Boolean(inatividade.data)}
       dias={dias}
       key={`${opcao.category}-${dias}`}
+      onSalvo={onSalvo}
       opcao={opcao}
       pipelineId={pipelineId}
     />
@@ -249,6 +257,7 @@ export function LinhaOpcao({
   onMover,
   onEditar,
   onExcluir,
+  onSalvo,
   pipelineId,
   ajudaProbabilidadeId,
   comDias,
@@ -267,8 +276,9 @@ export function LinhaOpcao({
       </TableCell>
 
       <TableCell className="min-w-48">
-        <OpcaoBadge opcao={{ ...opcao, ativo }} />
-        <span className="mt-0.5 block text-[11px] text-muted-foreground">{opcao.key}</span>
+        <span title={`Chave: ${opcao.key}`}>
+          <OpcaoBadge opcao={{ ...opcao, ativo }} />
+        </span>
         {atualizar.error && (
           <p className="mt-1 text-xs text-destructive" role="alert">
             {toApiError(atualizar.error).message}
@@ -285,6 +295,7 @@ export function LinhaOpcao({
           <CampoProbabilidadePadrao
             ajudaId={ajudaProbabilidadeId}
             key={`${opcao.category}-${opcao.probabilidadePadrao}`}
+            onSalvo={onSalvo}
             opcao={opcao}
             pipelineId={pipelineId}
           />
@@ -293,7 +304,12 @@ export function LinhaOpcao({
 
       {comDias && (
         <TableCell className="text-right">
-          <CelulaDias ajudaId={ajudaDiasId} opcao={opcao} pipelineId={pipelineId} />
+          <CelulaDias
+            ajudaId={ajudaDiasId}
+            onSalvo={onSalvo}
+            opcao={opcao}
+            pipelineId={pipelineId}
+          />
         </TableCell>
       )}
 
@@ -308,7 +324,13 @@ export function LinhaOpcao({
           disabled={atualizar.isPending}
           id={`${idBase}-ativa`}
           onCheckedChange={(proximo) =>
-            atualizar.mutate({ tipo, id: opcao.id, parcial: { ativo: proximo } })
+            atualizar.mutate(
+              { tipo, id: opcao.id, parcial: { ativo: proximo } },
+              {
+                onSuccess: () =>
+                  onSalvo?.(proximo ? `"${opcao.label}" ativada.` : `"${opcao.label}" desativada.`),
+              },
+            )
           }
         />
       </TableCell>

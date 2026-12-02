@@ -3,20 +3,49 @@
  * interface.
  */
 import { useEffect, useState } from 'react';
-import { Archive, RefreshCw, RotateCcw, X } from 'lucide-react';
+import { Archive, Columns3, RefreshCw, RotateCcw, Search, UserRound, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 import { EditorDialog } from './editor-dialog';
 
-export function BoardArchives({ boardId, authApi, canEdit, onClose, onRestored }) {
+export function BoardArchives({
+  boardId,
+  authApi,
+  canEdit,
+  columns = [],
+  members = [],
+  onClose,
+  onRestored,
+}) {
   const [rows, setRows] = useState([]);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(null);
   const [revision, setRevision] = useState(0);
+
+  const columnNameById = new Map(columns.map((column) => [column.id, column.nome]));
+  const memberNameById = new Map(members.map((member) => [member.id, member.nome]));
+  const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
+  const visibleRows = rows.filter((card) => {
+    if (!normalizedQuery) {
+      return true;
+    }
+
+    const columnName = columnNameById.get(card.colunaId) ?? card.colunaNome ?? '';
+    const memberName = memberNameById.get(card.responsavelId) ?? card.responsavelNome ?? '';
+    const code = `#${card.id.slice(0, 6)}`;
+
+    return [card.titulo, code, columnName, memberName].some((value) =>
+      String(value ?? '')
+        .toLocaleLowerCase('pt-BR')
+        .includes(normalizedQuery),
+    );
+  });
 
   useEffect(() => {
     let active = true;
@@ -87,7 +116,7 @@ export function BoardArchives({ boardId, authApi, canEdit, onClose, onRestored }
                 Cards arquivados
               </h2>
               {!loading && rows.length > 0 && (
-                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
                   {rows.length}
                 </span>
               )}
@@ -137,46 +166,90 @@ export function BoardArchives({ boardId, authApi, canEdit, onClose, onRestored }
             </p>
           </div>
         ) : (
-          <ul className="space-y-2">
-            {rows.map((card) => (
-              <li
-                key={card.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-border-strong"
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-muted-foreground/75">
-                      #{card.id.slice(0, 6).toUpperCase()}
-                    </span>
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {card.titulo}
-                    </span>
-                  </div>
-                  {card.updatedAt && (
-                    <p className="text-xs text-muted-foreground">
-                      Arquivado em {new Date(card.updatedAt).toLocaleString('pt-BR')}
-                    </p>
-                  )}
-                </div>
+          <div className="space-y-3">
+            <Input
+              startIcon={Search}
+              type="search"
+              aria-label="Buscar cards arquivados"
+              placeholder="Buscar por título, código, etapa ou responsável…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
 
-                {canEdit && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={Boolean(pending)}
-                    loading={pending === card.id}
-                    loadingText="Restaurando…"
-                    onClick={() => restore(card)}
-                    className="shrink-0"
-                  >
-                    <RotateCcw className="size-3.5" aria-hidden="true" />
-                    Restaurar
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
+            {visibleRows.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
+                <p className="text-sm font-medium text-foreground">Nenhum card encontrado</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Tente outro termo ou limpe a busca.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {visibleRows.map((card) => {
+                  const columnName = columnNameById.get(card.colunaId) ?? card.colunaNome ?? null;
+                  const memberName =
+                    memberNameById.get(card.responsavelId) ?? card.responsavelNome ?? null;
+
+                  return (
+                    <li
+                      key={card.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-border-strong"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-2xs text-muted-foreground/75">
+                            #{card.id.slice(0, 6).toUpperCase()}
+                          </span>
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {card.titulo}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          {columnName && (
+                            <span className="inline-flex items-center gap-1">
+                              <Columns3 className="size-3 shrink-0" aria-hidden="true" />
+                              {columnName}
+                            </span>
+                          )}
+                          {memberName && (
+                            <span className="inline-flex items-center gap-1">
+                              <UserRound className="size-3 shrink-0" aria-hidden="true" />
+                              {memberName}
+                            </span>
+                          )}
+                          {card.updatedAt && (
+                            <span>
+                              Arquivado em{' '}
+                              {new Date(card.updatedAt).toLocaleString('pt-BR', {
+                                dateStyle: 'short',
+                                timeStyle: 'short',
+                              })}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {canEdit && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={Boolean(pending)}
+                          loading={pending === card.id}
+                          loadingText="Restaurando…"
+                          onClick={() => restore(card)}
+                          className="shrink-0"
+                        >
+                          <RotateCcw className="size-3.5" aria-hidden="true" />
+                          Restaurar
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         )}
       </div>
 

@@ -29,7 +29,7 @@ export function SeloScore({ valor }) {
 
   return (
     <Badge
-      className="gap-1.5 border-border px-1.5 text-[11px] font-normal text-foreground"
+      className="gap-1.5 border-border px-1.5 text-2xs font-normal text-foreground"
       variant="outline"
     >
       <span

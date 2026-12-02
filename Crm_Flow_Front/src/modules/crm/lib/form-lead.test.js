@@ -385,7 +385,7 @@ describe('errosDoServidor', () => {
     const { porCampo, gerais } = errosDoServidor(
       {
         email: ['O lead precisa manter e-mail ou telefone'],
-        leadScore: ['Informe um número válido'],
+        leadScore: ['Informe um número válido.'],
         usuarioResponsavelId: ['Escolha um usuário ativo desta conta'],
         customFields: ['"Renda" é obrigatório e não pode ser limpo'],
         funilEstagioId: ['Informe o estágio do funil'],
@@ -395,7 +395,7 @@ describe('errosDoServidor', () => {
 
     assert.deepEqual(porCampo, {
       email: 'O lead precisa manter e-mail ou telefone',
-      leadScore: 'Informe um número válido',
+      leadScore: 'Informe um número válido.',
       usuarioResponsavelId: 'Escolha um usuário ativo desta conta',
     });
 
@@ -509,7 +509,7 @@ describe('obrigatoriedade configurada pelo DONO', () => {
 
   test('o 400 de nativo obrigatório cai no próprio campo do form', () => {
     const { porCampo, gerais } = errosDoServidor(
-      { status: ['Campo obrigatório'], fonteLead: ['Campo obrigatório'] },
+      { status: ['Campo obrigatório.'], fonteLead: ['Campo obrigatório.'] },
       [
         ...campos,
         {
@@ -524,7 +524,7 @@ describe('obrigatoriedade configurada pelo DONO', () => {
       ],
     );
 
-    assert.deepEqual(porCampo, { status: 'Campo obrigatório', fonteLead: 'Campo obrigatório' });
+    assert.deepEqual(porCampo, { status: 'Campo obrigatório.', fonteLead: 'Campo obrigatório.' });
     assert.deepEqual(gerais, []);
   });
 });

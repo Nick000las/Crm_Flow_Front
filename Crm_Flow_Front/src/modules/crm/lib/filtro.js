@@ -2,7 +2,12 @@
  * @file O filtro sem os itens dessas chaves ("Tirar este filtro"). Chave fixa do ciclo de vida
  * (FC4) também sai, com o grupo dela: tirar `clienteDesdeDe` tira o intervalo inteiro.
  */
-import { BUSCA_LEADS, OPERADORES_POR_TIPO, TIPOS_CAMPO } from '../constants.js';
+import {
+  BUSCA_LEADS,
+  OPERADORES_POR_TIPO,
+  ROTULO_SEM_RESPONSAVEL,
+  TIPOS_CAMPO,
+} from '../constants.js';
 import {
   MENSAGENS_CICLO,
   ORDEM_CICLOS,
@@ -90,10 +95,10 @@ export const ROTULOS_OPERADOR = Object.freeze({
 });
 
 export const MENSAGENS_FILTRO = Object.freeze({
-  VALOR: 'Informe um valor',
-  NUMERO: 'Informe um número válido',
-  LIMITE: 'Informe ao menos um limite',
-  LISTA: 'Escolha ao menos um valor',
+  VALOR: 'Informe um valor.',
+  NUMERO: 'Informe um número válido.',
+  LIMITE: 'Informe ao menos um limite.',
+  LISTA: 'Escolha ao menos um valor.',
 });
 
 const OPERADORES_VALIDOS = new Set(Object.values(OPERADOR));
@@ -744,7 +749,11 @@ export function chipsDoFiltro(filtro, campos, nomePorId, faixas = null) {
   }
 
   if (filtro.semResponsavel) {
-    chips.push({ id: 'sem-responsavel', texto: 'Sem responsável', remover: sem('semResponsavel') });
+    chips.push({
+      id: 'sem-responsavel',
+      texto: ROTULO_SEM_RESPONSAVEL,
+      remover: sem('semResponsavel'),
+    });
   }
 
   if (filtro.valorMin !== undefined || filtro.valorMax !== undefined) {

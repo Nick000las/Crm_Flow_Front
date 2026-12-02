@@ -2,6 +2,8 @@
  * @file `1 Arquivo · 2 Mapear · 3 Revisar · 4 Processar`. Informativo: a navegação entre passos
  * é pelos botões de cada um.
  */
+import { Check } from 'lucide-react';
+
 import { cn } from '@/lib/utils';
 
 import { PASSOS } from '../lib/importacao';
@@ -19,7 +21,7 @@ export function ImportacaoPassos({ atual }) {
     <ol
       aria-label="Etapas da importação"
       data-tour="crm-import-steps"
-      className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+      className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:gap-x-0"
     >
       {PASSOS.map((passo, indice) => {
         const ativo = indice === indiceAtual;
@@ -34,14 +36,24 @@ export function ImportacaoPassos({ atual }) {
             )}
             key={passo.id}
           >
+            {indice > 0 && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mx-2 hidden h-px w-10 sm:block',
+                  feito || ativo ? 'bg-primary/50' : 'bg-border',
+                )}
+              />
+            )}
             <span
               className={cn(
-                'grid size-5 place-items-center border text-[11px] tabular-nums',
-                ativo ? 'border-foreground' : 'border-border',
-                feito && 'bg-muted',
+                'grid size-6 place-items-center rounded-full border text-xs font-medium tabular-nums',
+                ativo && 'border-primary bg-primary text-primary-foreground',
+                feito && 'border-primary/30 bg-primary/10 text-primary',
+                !ativo && !feito && 'border-border bg-card',
               )}
             >
-              {indice + 1}
+              {feito ? <Check className="size-3.5" aria-hidden="true" /> : indice + 1}
             </span>
             {passo.rotulo}
             {feito && <span className="sr-only">(concluída)</span>}

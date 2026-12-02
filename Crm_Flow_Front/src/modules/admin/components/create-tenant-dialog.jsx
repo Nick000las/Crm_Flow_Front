@@ -26,6 +26,16 @@ import { ModulesCheckboxGroup } from './modules-checkbox-group';
 
 const SUBMIT_ERROR_ID = 'create-tenant-submit-error';
 
+function gerarSubdominio(nome) {
+  return String(nome ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
 /**
  * `POST /admin/tenants` — provisiona o tenant e a conta do responsável numa
  * tacada só. O Zod do servidor é quem valida; o formulário apenas espelha as
@@ -34,8 +44,19 @@ const SUBMIT_ERROR_ID = 'create-tenant-submit-error';
 export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) {
   const [submitError, setSubmitError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [nome, setNome] = useState('');
+  const [subdomain, setSubdomain] = useState('');
+  const [subdomainEditado, setSubdomainEditado] = useState(false);
   const [modulosSelecionados, setModulosSelecionados] = useState([]);
   const { modulos, carregando: loadingModules, erro: erroModulos } = useContractableModules();
+
+  function limparCampos() {
+    setSubmitError(null);
+    setNome('');
+    setSubdomain('');
+    setSubdomainEditado(false);
+    setModulosSelecionados([]);
+  }
 
   function handleOpenChange(nextOpen) {
     if (isSubmitting) {
@@ -43,8 +64,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
     }
 
     if (!nextOpen) {
-      setSubmitError(null);
-      setModulosSelecionados([]);
+      limparCampos();
     }
 
     onOpenChange(nextOpen);
@@ -67,9 +87,9 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
     setIsSubmitting(true);
 
     try {
-      await adminApi.post('/admin/tenants', {
-        nome: String(formData.get('nome') ?? '').trim(),
-        subdomain: String(formData.get('subdomain') ?? '').trim(),
+      const created = await adminApi.post('/admin/tenants', {
+        nome: nome.trim(),
+        subdomain: subdomain.trim(),
         owner: {
           nome: String(formData.get('ownerNome') ?? '').trim(),
           email: String(formData.get('ownerEmail') ?? '').trim(),
@@ -77,9 +97,9 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
         modulosContratados: modulosSelecionados,
       });
 
-      await onCreated();
+      await onCreated(created);
       onOpenChange(false);
-      setModulosSelecionados([]);
+      limparCampos();
     } catch (error) {
       if (!isAbortError(error)) {
         setSubmitError(toApiError(error));
@@ -107,8 +127,18 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
               id="tenant-nome"
               label="Nome da empresa"
               name="nome"
-              onChange={() => setSubmitError(null)}
+              onChange={(event) => {
+                const proximo = event.target.value;
+
+                setNome(proximo);
+                setSubmitError(null);
+
+                if (!subdomainEditado) {
+                  setSubdomain(gerarSubdominio(proximo));
+                }
+              }}
               placeholder="Acme Ltda"
+              value={nome}
             />
 
             <Campo
@@ -117,14 +147,17 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
               id="tenant-subdomain"
               label="Subdomínio"
               name="subdomain"
-              onChange={() => setSubmitError(null)}
+              onChange={(event) => {
+                setSubdomainEditado(true);
+                setSubdomain(event.target.value);
+                setSubmitError(null);
+              }}
               placeholder="acme"
+              value={subdomain}
             />
 
             <fieldset className="grid gap-4 border-t border-border pt-4">
-              <legend className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Responsável
-              </legend>
+              <legend className="meta-label text-muted-foreground">Responsável</legend>
 
               <Campo
                 disabled={isSubmitting}
@@ -149,9 +182,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
             </fieldset>
 
             <fieldset className="grid gap-3 border-t border-border pt-4">
-              <legend className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Módulos contratados
-              </legend>
+              <legend className="meta-label text-muted-foreground">Módulos contratados</legend>
 
               <ModulesCheckboxGroup
                 loading={loadingModules}

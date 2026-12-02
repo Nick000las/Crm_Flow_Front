@@ -5,24 +5,41 @@
 import { useState } from 'react';
 import {
   AlertOctagon,
+  Archive,
   ArrowDown,
+  ArrowRightLeft,
   ArrowUp,
   CalendarDays,
+  CheckCircle2,
   CheckSquare,
+  Flag,
   MessageSquare,
-  SlidersHorizontal,
+  MoreHorizontal,
   UserRound,
 } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useBoundedNativeDrag } from '@/hooks/use-bounded-native-drag';
+import { cn } from '@/lib/utils';
 
 import { formatDueDate, getCardDetails, getDueState, PRIORITIES } from '../lib/card-details';
 import { getStageAge } from '../lib/flow';
 import { MemberAvatar } from './member-avatar';
+
+const ROTULO_SEM_RESPONSAVEL = 'Sem responsável';
 
 export function KanbanCard({
   card,
@@ -36,6 +53,7 @@ export function KanbanCard({
   draggable,
   onOpen,
   onMove,
+  onArchive,
   members = [],
   onQuickUpdate,
   onDropTarget,
@@ -44,7 +62,6 @@ export function KanbanCard({
 }) {
   const [dragging, setDragging] = useState(false);
   const boundedDrag = useBoundedNativeDrag(draggable);
-  const [controlsOpen, setControlsOpen] = useState(false);
   const details = getCardDetails(card);
   const stageAge = getStageAge(card, now, column.regrasFluxo?.diasSemMovimento);
   const dependencies = details.dependencias ?? [];
@@ -58,13 +75,14 @@ export function KanbanCard({
   const due = getDueState(details.prazo, details.prazoConcluido);
   const completed = details.checklist.filter((item) => item.concluido).length;
   const priority = PRIORITIES.find((item) => item.value === details.prioridade);
+  const hasPriority = Boolean(priority && priority.value !== 'sem_prioridade');
   const commentsCount = card.commentsCount ?? 0;
 
   return (
     <Card
       as="article"
       layout="plain"
-      className="kb-card group p-3.5 transition-all hover:border-border-strong hover:shadow-sm"
+      className="kb-card group relative p-3.5"
       aria-busy={moving}
       data-dragging={dragging}
       draggable={draggable}
@@ -95,27 +113,20 @@ export function KanbanCard({
       {selectionControl}
       {stageAge && (
         <p
-          className={`mb-2 text-[11px] ${stageAge.stale ? 'font-medium text-warning' : 'text-muted-foreground'}`}
+          className={`mb-2 text-2xs ${stageAge.stale ? 'font-medium text-warning' : 'text-muted-foreground'}`}
         >
           {stageAge.label}
           {stageAge.stale ? ' · Sem movimentação' : ''}
         </p>
       )}
-      {/* Topo: código do card + prioridade */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground/75">
-          #{card.id.slice(0, 6).toUpperCase()}
-        </span>
-        {priority && priority.value !== 'sem_prioridade' && (
-          <span className="kb-priority" data-priority={priority.value}>
-            {priority.label}
-          </span>
-        )}
-      </div>
-
-      {/* Etiquetas */}
-      {details.etiquetas.length > 0 && (
-        <div className="mb-2 flex flex-wrap items-center gap-1" aria-label="Etiquetas">
+      {/* Prioridade e etiquetas numa única linha; o código do card fica no editor. */}
+      {(hasPriority || details.etiquetas.length > 0) && (
+        <div className="mb-2 flex flex-wrap items-center gap-1">
+          {hasPriority && (
+            <span className="kb-priority" data-priority={priority.value}>
+              {priority.label}
+            </span>
+          )}
           {details.etiquetas.map((label) => (
             <span key={label.id} className="kb-label" data-color={label.cor}>
               {label.nome}
@@ -124,12 +135,12 @@ export function KanbanCard({
         </div>
       )}
 
-      {/* Título clicável limpo (sem caixa de botão) */}
+      {/* O título cobre o card inteiro (after:inset-0): clicar em qualquer ponto abre o card. */}
       <button
         type="button"
         disabled={busy}
         onClick={() => onOpen('details')}
-        className="block w-full cursor-pointer text-left text-sm font-semibold leading-snug text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-sm"
+        className="block w-full cursor-pointer rounded-sm text-left text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         {card.titulo}
       </button>
@@ -157,7 +168,7 @@ export function KanbanCard({
       )}
       {/* Bloqueio */}
       {details.bloqueio && (
-        <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/25 bg-destructive/10 px-2 py-1.5 text-[11px] font-medium text-destructive">
+        <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/25 bg-destructive/10 px-2 py-1.5 text-2xs font-medium text-destructive">
           <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="line-clamp-2">
             {details.bloqueio}
@@ -167,188 +178,175 @@ export function KanbanCard({
         </div>
       )}
 
-      {/* Metadados: prazo e checklist */}
-      {(due || details.checklist.length > 0) && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+      {/* Rodapé: prazo, checklist e comentários à esquerda; responsável e ações à direita. */}
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {due && (
             <span className="kb-due" data-state={due.key} title={due.label}>
               <CalendarDays className="h-3 w-3" aria-hidden="true" />
+              <span className="sr-only">Prazo: </span>
               {formatDueDate(details.prazo)}
+              <span className="sr-only">. {due.label}</span>
             </span>
           )}
           {details.checklist.length > 0 && (
-            <span
-              className="kb-checklist-count"
-              aria-label={`${completed} de ${details.checklist.length} itens concluídos`}
-            >
+            <span className="kb-checklist-count">
               <CheckSquare className="h-3 w-3" aria-hidden="true" />
-              {completed}/{details.checklist.length}
+              <span aria-hidden="true">
+                {completed}/{details.checklist.length}
+              </span>
+              <span className="sr-only">
+                Checklist: {completed} de {details.checklist.length} itens concluídos
+              </span>
             </span>
           )}
-        </div>
-      )}
-
-      {/* Rodapé compacto: responsável + comentários + ações rápidas */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {member ? (
-            <>
-              <MemberAvatar name={member.nome} className="!h-5 !w-5 !flex-none !text-[10px]" />
-              <span className="truncate font-medium text-foreground/85">{member.nome}</span>
-            </>
-          ) : (
-            <>
-              <UserRound className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
-              <span className="truncate">Sem responsável</span>
-            </>
+          {commentsCount > 0 && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onOpen('comments')}
+              className="relative z-10 inline-flex cursor-pointer items-center gap-1 rounded-md px-1 text-xs text-muted-foreground tabular-nums outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              {commentsCount}
+              <span className="sr-only">
+                {commentsCount === 1 ? ' comentário' : ' comentários'}
+              </span>
+            </button>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            disabled={busy}
-            aria-label={`Comentários (${commentsCount})`}
-            onClick={() => onOpen('comments')}
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="tabular-nums">{commentsCount}</span>
-          </Button>
-          {!readOnly && (
-            <Button
-              type="button"
-              variant={controlsOpen ? 'secondary' : 'ghost'}
-              size="icon-xs"
-              disabled={busy}
-              aria-expanded={controlsOpen}
-              aria-label="Ações rápidas e movimentação"
-              title="Ações rápidas e mover"
-              onClick={() => setControlsOpen((open) => !open)}
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+        <div className="relative z-10 flex shrink-0 items-center gap-0.5">
+          {member ? (
+            <span title={`Responsável: ${member.nome}`} className="inline-flex">
+              <MemberAvatar
+                name={member.nome}
+                className="size-6! flex-none! bg-primary/12! text-3xs! text-primary!"
+              />
+              <span className="sr-only">Responsável: {member.nome}</span>
+            </span>
+          ) : (
+            <span
+              title={ROTULO_SEM_RESPONSAVEL}
+              className="grid size-6 place-items-center rounded-full border border-dashed border-border-strong text-muted-foreground"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
+              <UserRound className="h-3 w-3" aria-hidden="true" />
+              <span className="sr-only">{ROTULO_SEM_RESPONSAVEL}</span>
+            </span>
+          )}
+
+          {!readOnly && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                disabled={busy}
+                aria-label={`Ações do card ${card.titulo}`}
+                title="Mover, atribuir, priorizar ou arquivar"
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
+                  'size-8 text-muted-foreground hover:text-foreground sm:size-6.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 data-popup-open:opacity-100',
+                )}
+              >
+                <MoreHorizontal className="size-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <ArrowRightLeft aria-hidden="true" />
+                    Mover para
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuRadioGroup
+                      value={column.id}
+                      onValueChange={(columnId) =>
+                        onMove(columnId, columns.find((item) => item.id === columnId).cards.length)
+                      }
+                    >
+                      {columns.map((item) => (
+                        <DropdownMenuRadioItem closeOnClick key={item.id} value={item.id}>
+                          {item.nome}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <UserRound aria-hidden="true" />
+                    Responsável
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+                    <DropdownMenuRadioGroup
+                      value={card.responsavelId ?? ''}
+                      onValueChange={(id) => onQuickUpdate({ responsavelId: id || null })}
+                    >
+                      <DropdownMenuRadioItem closeOnClick value="">
+                        {ROTULO_SEM_RESPONSAVEL}
+                      </DropdownMenuRadioItem>
+                      {members.map((item) => (
+                        <DropdownMenuRadioItem closeOnClick key={item.id} value={item.id}>
+                          {item.nome}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Flag aria-hidden="true" />
+                    Prioridade
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuRadioGroup
+                      value={details.prioridade}
+                      onValueChange={(prioridade) => onQuickUpdate({ dadosExtras: { prioridade } })}
+                    >
+                      {PRIORITIES.map((item) => (
+                        <DropdownMenuRadioItem closeOnClick key={item.value} value={item.value}>
+                          {item.label}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={column.cards[0].id === card.id}
+                  onClick={() => onMove(column.id, column.cards.indexOf(card) - 1)}
+                >
+                  <ArrowUp aria-hidden="true" />
+                  Subir na coluna
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={column.cards.at(-1).id === card.id}
+                  onClick={() => onMove(column.id, column.cards.indexOf(card) + 1)}
+                >
+                  <ArrowDown aria-hidden="true" />
+                  Descer na coluna
+                </DropdownMenuItem>
+                {details.prazo && (
+                  <DropdownMenuItem
+                    onClick={() =>
+                      onQuickUpdate({ dadosExtras: { prazoConcluido: !details.prazoConcluido } })
+                    }
+                  >
+                    <CheckCircle2 aria-hidden="true" />
+                    {details.prazoConcluido ? 'Reabrir prazo' : 'Concluir prazo'}
+                  </DropdownMenuItem>
+                )}
+                {onArchive && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={onArchive}>
+                      <Archive aria-hidden="true" />
+                      Arquivar
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
-
-      {/* Gaveta compacta de ações rápidas e movimentação */}
-      {!readOnly && controlsOpen && (
-        <div className="mt-2.5 space-y-2.5 border-t border-border/60 pt-2.5">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-muted-foreground">
-                Responsável
-              </label>
-              <div className="relative">
-                <NativeSelect
-                  disabled={busy}
-                  value={card.responsavelId ?? ''}
-                  onChange={(event) => onQuickUpdate({ responsavelId: event.target.value || null })}
-                  size="sm"
-                >
-                  <option value="">Sem responsável</option>
-                  {members.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nome}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-muted-foreground">
-                Prioridade
-              </label>
-              <div className="relative">
-                <NativeSelect
-                  disabled={busy}
-                  value={details.prioridade}
-                  onChange={(event) =>
-                    onQuickUpdate({ dadosExtras: { prioridade: event.target.value } })
-                  }
-                  size="sm"
-                >
-                  {PRIORITIES.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-muted-foreground">Prazo</label>
-              <Input
-                size="sm"
-                type="date"
-                disabled={busy}
-                value={details.prazo}
-                onChange={(event) =>
-                  onQuickUpdate({ dadosExtras: { prazo: event.target.value || null } })
-                }
-                className="w-full px-2 text-xs"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-muted-foreground">Etapa</label>
-              <div className="relative">
-                <NativeSelect
-                  aria-label={`Mover ${card.titulo}`}
-                  disabled={busy}
-                  value={column.id}
-                  onChange={(event) =>
-                    onMove(
-                      event.target.value,
-                      columns.find((item) => item.id === event.target.value).cards.length,
-                    )
-                  }
-                  size="sm"
-                >
-                  {columns.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nome}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 pt-0.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              className="flex-1"
-              disabled={busy || column.cards[0].id === card.id}
-              onClick={() => onMove(column.id, column.cards.indexOf(card) - 1)}
-            >
-              <ArrowUp className="h-3 w-3" aria-hidden="true" />
-              Subir
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              className="flex-1"
-              disabled={busy || column.cards.at(-1).id === card.id}
-              onClick={() => onMove(column.id, column.cards.indexOf(card) + 1)}
-            >
-              <ArrowDown className="h-3 w-3" aria-hidden="true" />
-              Descer
-            </Button>
-          </div>
-        </div>
-      )}
     </Card>
   );
 }

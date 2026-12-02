@@ -4,7 +4,7 @@
  */
 import { Navigate, useLocation, useRoutes } from 'react-router-dom';
 
-import { LoadingState } from '@/components/loading-state';
+import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -36,11 +36,7 @@ export default function AppRoutes() {
   ]);
 
   if (!isAdminRoute && loading) {
-    return (
-      <main className="grid min-h-svh place-items-center bg-muted/40">
-        <LoadingState label="Carregando sessão…" />
-      </main>
-    );
+    return <AppSplashLoader label="Preparando seu ambiente…" />;
   }
 
   if (!isAdminRoute && sessionError) {

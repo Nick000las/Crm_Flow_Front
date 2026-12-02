@@ -1,7 +1,9 @@
 /**
- * @file 409 de duplicidade ao salvar: os parecidos, com "Abrir" em cada um. No aviso há "Salvar
- * mesmo assim" (reenvia com `ignorarDuplicados`); no bloqueio, não.
+ * @file 409 de duplicidade ao salvar: lista os parecidos abrindo cada um em nova aba para
+ * preservar o rascunho atual. No aviso há "Salvar mesmo assim"; no bloqueio, não.
  */
+import { ExternalLink } from 'lucide-react';
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,35 +13,38 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import { candidatosDoErro, descreverCandidato, ehBloqueio } from '../lib/duplicidade';
+import { ROTAS_CRM } from '../rotas';
 
 const TEXTO = Object.freeze({
   aviso: {
     titulo: 'Já existe um lead parecido',
-    descricao: 'Confira se não é o mesmo contato. Dá para salvar mesmo assim.',
+    descricao:
+      'Confira em uma nova aba se não é o mesmo contato — seus dados preenchidos continuam preservados aqui.',
   },
   bloqueio: {
     titulo: 'Já existe um lead com esses dados',
-    descricao: 'As regras de duplicidade da empresa não deixam salvar. Abra o lead que já existe.',
+    descricao:
+      'As regras de duplicidade da empresa não deixam salvar. Abra o lead existente em uma nova aba para conferir.',
   },
 });
 
 /**
- * 409 de duplicidade ao salvar: os parecidos, com "Abrir" em cada um. No
- * aviso há "Salvar mesmo assim" (reenvia com `ignorarDuplicados`); no
- * bloqueio, não.
+ * 409 de duplicidade ao salvar: os parecidos abrem em nova aba para não perder
+ * o rascunho em edição. No aviso há "Salvar mesmo assim" (reenvia com
+ * `ignorarDuplicados`); no bloqueio, não.
  *
  * @param {{
  *   erro: import('@/services/api-error').ApiError | null,
  *   salvando: boolean,
  *   onFechar: () => void,
  *   onSalvarMesmoAssim: () => void,
- *   onAbrirLead: (id: string) => void,
  * }} props aberto enquanto houver `erro`
  */
-export function DuplicadosDialog({ erro, salvando, onFechar, onSalvarMesmoAssim, onAbrirLead }) {
+export function DuplicadosDialog({ erro, salvando, onFechar, onSalvarMesmoAssim }) {
   const bloqueio = ehBloqueio(erro);
   const { titulo, descricao } = bloqueio ? TEXTO.bloqueio : TEXTO.aviso;
   const candidatos = candidatosDoErro(erro);
@@ -53,7 +58,7 @@ export function DuplicadosDialog({ erro, salvando, onFechar, onSalvarMesmoAssim,
         </AlertDialogHeader>
 
         {candidatos.length > 0 && (
-          <ul className="border border-border">
+          <ul className="rounded-lg border border-border">
             {candidatos.map((candidato) => (
               <li
                 className="flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-b-0"
@@ -65,15 +70,22 @@ export function DuplicadosDialog({ erro, salvando, onFechar, onSalvarMesmoAssim,
                     {descreverCandidato(candidato)}
                   </span>
                 </div>
-                <Button
-                  aria-label={`Abrir ${candidato.nome}`}
-                  disabled={salvando}
-                  onClick={() => onAbrirLead(candidato.id)}
-                  size="sm"
-                  variant="outline"
+                <a
+                  aria-disabled={salvando || undefined}
+                  aria-label={`Abrir ${candidato.nome} em nova aba`}
+                  className={cn(
+                    buttonVariants({ size: 'sm', variant: 'outline' }),
+                    'shrink-0',
+                    salvando && 'pointer-events-none opacity-50',
+                  )}
+                  href={ROTAS_CRM.lead(candidato.id)}
+                  rel="noopener noreferrer"
+                  tabIndex={salvando ? -1 : undefined}
+                  target="_blank"
                 >
-                  {bloqueio ? 'Abrir o existente' : 'Abrir'}
-                </Button>
+                  {bloqueio ? 'Abrir existente' : 'Abrir'}
+                  <ExternalLink aria-hidden="true" className="size-3.5" />
+                </a>
               </li>
             ))}
           </ul>

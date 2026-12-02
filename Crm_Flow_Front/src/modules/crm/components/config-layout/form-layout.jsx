@@ -6,12 +6,12 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { toApiError } from '@/services/api';
 
 import { LIMITES_LAYOUT } from '../../constants';
 import { useSalvarMeu, useSalvarPadrao } from '../../hooks/use-layout';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   errosPorParte,
   layoutParaEnvio,
@@ -19,6 +19,7 @@ import {
   parcialDoMeu,
   validarLayout,
 } from '../../lib/layout';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 import { EditorSecoes } from './editor-secoes';
@@ -51,6 +52,8 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
   const doServidor = errosPorParte(mutacao.error ? toApiError(mutacao.error).fields : undefined);
   const erroDe = (parte) => errosCliente[parte] ?? doServidor.porParte[parte] ?? null;
   const alterado = JSON.stringify(layout) !== JSON.stringify(base);
+
+  useRegistrarRascunhoConfig(alterado);
 
   function alterar(parte, valor) {
     setLayout((atual) => ({ ...atual, [parte]: valor }));
@@ -96,7 +99,7 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
         <CampoForm
           erro={erroDe('identificador')}
           id="layout-identificador"
-          label="Identificador"
+          label="Título principal do lead"
           obrigatorio
         >
           {(controle) => (
@@ -123,7 +126,7 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
           valor={layout.subtitulo}
         />
         <SeletorOrdenado
-          ajuda="Chips no topo do drawer."
+          ajuda="Informações em destaque no topo da ficha do lead."
           erro={erroDe('destaques')}
           id="layout-destaques"
           legenda="Destaques"
@@ -160,32 +163,16 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
         />
       )}
 
-      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        <Button
-          aria-busy={mutacao.isPending}
-          disabled={!alterado || mutacao.isPending}
-          type="submit"
-          loading={mutacao.isPending}
-        >
-          {mutacao.isPending
-            ? 'Salvando…'
-            : modo === MODO.PADRAO
-              ? 'Salvar padrão da empresa'
-              : 'Salvar meu layout'}
-        </Button>
-        <Button
-          disabled={!alterado || mutacao.isPending}
-          onClick={() => {
-            setLayout(base);
-            setErrosCliente({});
-            mutacao.reset();
-          }}
-          type="button"
-          variant="outline"
-        >
-          Descartar
-        </Button>
-      </div>
+      <BarraSalvarConfig
+        mudou={alterado}
+        onDescartar={() => {
+          setLayout(base);
+          setErrosCliente({});
+          mutacao.reset();
+        }}
+        rotuloSalvar={modo === MODO.PADRAO ? 'Salvar padrão da empresa' : 'Salvar meu layout'}
+        salvando={mutacao.isPending}
+      />
     </Form>
   );
 }

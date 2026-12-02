@@ -11,7 +11,7 @@ import { TEXTOS_ASSERTIVIDADE } from '../../../lib/assertividade-textos';
  */
 export function LeituraAssertividade({ mes }) {
   return (
-    <div className="grid gap-2 rounded-xl border border-border bg-surface p-4 text-sm">
+    <div className="surface-subtle grid gap-2 p-4 text-sm">
       {mes && <p className="text-foreground">{textoDeLeitura(mes)}</p>}
       <p className="text-xs text-muted-foreground">{TEXTOS_ASSERTIVIDADE.ajudaSnapshot}</p>
       <p className="text-xs text-muted-foreground">{TEXTOS_ASSERTIVIDADE.ajudaLeitura}</p>

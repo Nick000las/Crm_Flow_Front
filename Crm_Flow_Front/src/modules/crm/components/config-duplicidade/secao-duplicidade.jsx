@@ -8,7 +8,6 @@ import { useState } from 'react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -16,9 +15,16 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
-import { ACOES_DUPLICIDADE, PAPEIS_GESTAO, ROTULOS_ACAO_DUPLICIDADE } from '../../constants';
+import {
+  ACOES_DUPLICIDADE,
+  MENSAGEM_SOMENTE_ADMIN,
+  PAPEIS_GESTAO,
+  ROTULOS_ACAO_DUPLICIDADE,
+} from '../../constants';
 import { useRegrasDuplicidade, useSalvarRegras } from '../../hooks/use-duplicidade';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { regrasParaEnvio, valoresDasRegras } from '../../lib/duplicidade';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
 
 const OPCOES_ACAO = Object.values(ACOES_DUPLICIDADE).map((valor) => ({
@@ -46,6 +52,8 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
   const salvar = useSalvarRegras();
   const mudancas = regrasParaEnvio(valores, regras);
 
+  useRegistrarRascunhoConfig(Boolean(mudancas));
+
   function alterar(campo, parcial) {
     setValores((atuais) => ({ ...atuais, [campo]: { ...atuais[campo], ...parcial } }));
 
@@ -72,7 +80,7 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
 
           return (
             <li
-              className="grid items-center gap-3 border-b border-border px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto_12rem]"
+              className="grid items-center gap-3 border-b border-border px-3 py-2 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_8.5rem_12rem]"
               key={campo}
             >
               <span className="text-sm font-medium">{label}</span>
@@ -106,28 +114,15 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
       />
 
       {podeEditar && (
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button
-            aria-busy={salvar.isPending}
-            disabled={!mudancas || salvar.isPending}
-            type="submit"
-            loading={salvar.isPending}
-            loadingText="Salvando…"
-          >
-            {'Salvar regras'}
-          </Button>
-          <Button
-            disabled={!mudancas || salvar.isPending}
-            onClick={() => {
-              setValores(valoresDasRegras(regras));
-              salvar.reset();
-            }}
-            type="button"
-            variant="outline"
-          >
-            Descartar
-          </Button>
-        </div>
+        <BarraSalvarConfig
+          mudou={Boolean(mudancas)}
+          onDescartar={() => {
+            setValores(valoresDasRegras(regras));
+            salvar.reset();
+          }}
+          rotuloSalvar="Salvar regras"
+          salvando={salvar.isPending}
+        />
       )}
     </Form>
   );
@@ -162,12 +157,11 @@ export function SecaoDuplicidade() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Ao criar, editar ou importar um lead, o CRM procura outro com o mesmo dado.{' '}
-          <strong>Avisar</strong> mostra os parecidos e deixa salvar mesmo assim;{' '}
-          <strong>Bloquear</strong> não deixa salvar.
+          Detecta leads repetidos por campo: <strong>Avisar</strong> permite salvar;{' '}
+          <strong>Bloquear</strong> impede.
         </p>
-        {!configurado && <p>A empresa ainda usa as regras padrão do CRM.</p>}
-        {!podeEditar && <p>Só DONO e MASTER alteram as regras.</p>}
+        {!configurado && <p>Usando regras padrão do CRM.</p>}
+        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
       <p

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  atualizarCardNasPaginas,
   camposDaPessoaNova,
   camposDoMover,
   colunasDeDestino,
@@ -11,6 +12,7 @@ import {
   somaDoResumo,
   textoDoCard,
   tirarDasPaginas,
+  valorNumericoDoCard,
 } from './quadro.js';
 
 const card = (entidadeId) => ({ entidadeId, atualizadoEm: '2026-11-06T12:00:00.000Z' });
@@ -218,4 +220,30 @@ test('pedeOutrosCampos só com chave fora do form', () => {
   assert.equal(pedeOutrosCampos({ motivoPerda: ['x'] }, chaves), false);
   assert.equal(pedeOutrosCampos({ motivoPerda: ['x'], empresa: ['y'] }, chaves), true);
   assert.equal(pedeOutrosCampos(undefined, chaves), false);
+});
+
+test('atualizarCardNasPaginas atualiza campos do card no lugar sem reordenar', () => {
+  const original = dados(pagina('a', 'b'), pagina('c'));
+  const atualizado = atualizarCardNasPaginas(original, 'b', {
+    atualizadoEm: '2026-12-05T15:00:00.000Z',
+  });
+
+  assert.deepEqual(ids(atualizado), [['a', 'b'], ['c']]);
+  assert.equal(atualizado.pages[0].itens[1].atualizadoEm, '2026-12-05T15:00:00.000Z');
+  assert.equal(atualizarCardNasPaginas(undefined, 'a', { atualizadoEm: 'x' }), undefined);
+});
+
+test('valorNumericoDoCard extrai o valor numérico visível nos destaques ou subtítulo', () => {
+  assert.equal(
+    valorNumericoDoCard({ destaques: [{ chave: 'valor', valor: 2500.5 }], subtitulo: [] }),
+    2500.5,
+  );
+
+  assert.equal(
+    valorNumericoDoCard({ destaques: [], subtitulo: [{ chave: 'valor', valor: 800 }] }),
+    800,
+  );
+
+  assert.equal(valorNumericoDoCard({ destaques: [{ chave: 'valor', valor: null }] }), null);
+  assert.equal(valorNumericoDoCard({ destaques: [] }), null);
 });

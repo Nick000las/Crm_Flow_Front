@@ -20,7 +20,7 @@ import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
 
 const MARCA =
-  'rounded-md border border-border bg-surface px-1.5 text-[11px] text-muted-foreground uppercase';
+  'rounded-md border border-border bg-surface px-1.5 text-2xs text-muted-foreground uppercase';
 
 /** Um interruptor com rótulo, no tamanho pequeno da linha. */
 function Interruptor({ id, rotulo, checked, disabled = false, onChange, describedBy }) {
@@ -114,7 +114,7 @@ export function ItemDoFormulario({
             {rotulo}
           </span>
           {tipo && (
-            <span className="ml-2 text-[11px] text-muted-foreground">
+            <span className="ml-2 text-2xs text-muted-foreground">
               {ROTULOS_TIPO[tipo] ?? tipo}
             </span>
           )}

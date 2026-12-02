@@ -39,7 +39,7 @@
  * }} RespostaDetalhe  `origem` só para a gestão
  */
 
-export const RESULTADOS_ESCRITA = Object.freeze({
+const RESULTADOS_ESCRITA = Object.freeze({
   GRAVADO: 'gravado',
   IGNORADO: 'ignorado',
   REVISAO: 'revisao',

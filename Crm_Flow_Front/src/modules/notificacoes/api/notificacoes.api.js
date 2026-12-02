@@ -1,5 +1,6 @@
 /**
- * @file A de outro usuário (ou inexistente) é 404.
+ * @file Cliente HTTP das notificações do sino: listagem paginada e marcação de leitura do usuário
+ * autenticado.
  */
 /**
  * Notificações do usuário logado (core, sem flag). O back só devolve e marca

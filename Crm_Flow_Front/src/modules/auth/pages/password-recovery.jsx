@@ -178,7 +178,7 @@ export function PasswordRecovery({
           <p className="text-xs text-muted-foreground">
             {isSubmitting
               ? 'Entrando na sua conta…'
-              : 'Você já pode acessar o Flow CRM com a sua nova senha.'}
+              : 'Você já pode acessar o Matiz com a sua nova senha.'}
           </p>
         </div>
         <ApiErrorAlert
@@ -246,7 +246,7 @@ export function PasswordRecovery({
             <Label htmlFor="recovery-code">Código de recuperação</Label>
             <Input
               size="lg"
-              className="text-center font-mono text-base tracking-[0.4em] tabular-nums"
+              className="text-center text-base tracking-[0.4em] tabular-nums"
               id="recovery-code"
               name="verificationCode"
               inputMode="numeric"

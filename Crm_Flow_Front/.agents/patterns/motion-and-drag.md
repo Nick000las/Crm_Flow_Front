@@ -17,6 +17,15 @@ quadros Kanban/CRM.
   - Feedback rápido: `120 ms` · Conteúdo: `180 ms` · Saída de menus: `100 ms`.
   - Modais e painéis: `MODAL_ENTER` (`240 ms`) e `MODAL_EXIT` (`220 ms`, `ease-in-out`, fade +
     deslocamento máximo de `12 px`, sem zoom, sem blur animado, sem sombra animada).
+- **Duração em classes:** use `duration-(--motion-duration-fast)` (hover, foco, cores) ou
+  `duration-(--motion-duration-standard)` (barras de progresso, largura, opacidade de conteúdo),
+  nunca `duration-150`/`duration-200` fixos. `transition`/`transition-colors` sem duração já usam o
+  token rápido (`--default-transition-duration` no `@theme` de `src/index.css`). Liste as
+  propriedades (`transition-[width]`, `transition-[opacity,translate]`), nunca `transition-all`.
+- **Hover de cards de quadro:** borda `--border-strong` + `--elevation-sm`, igual em Kanban, quadro
+  comercial e `InteractiveCard`. O do `.kb-card` mora em `motion.css`; não repita com utilitários
+  no JSX nem aumente a especificidade de `.kb-card` no tema claro (use `:where`).
+- **Giro de carregamento:** `motion-safe:animate-spin` (como o `Spinner`).
 - **Primitivos compartilhados:**
   - `ContentTransition` faz fade discreto sem esconder/mover/remontar.
   - `PageTransition` reage apenas ao `pathname` (filtros, busca e paginação não animam a página).
@@ -48,6 +57,7 @@ quadros Kanban/CRM.
 
 ## Anti-padrões
 
-- Usar `transition-all`, molas elásticas, zoom em controles ou cascatas em listas de trabalho.
+- Usar `transition-all`, molas elásticas, zoom em controles (inclusive `hover:scale-*` e
+  `scale-110` em seleção) ou cascatas em listas de trabalho.
 - Animar genericamente `[role="status"]` (erros e contadores entram/saem instantaneamente).
 - Limitar apenas o drop deixando a prévia arrastada vazar pela tela inteira.

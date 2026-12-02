@@ -37,7 +37,7 @@ function Progresso({ job }) {
         role="progressbar"
       >
         <div
-          className="h-full bg-foreground transition-[width] duration-200"
+          className="h-full bg-foreground transition-[width] duration-(--motion-duration-standard)"
           style={{ width: `${percentual}%` }}
         />
       </div>
@@ -53,7 +53,7 @@ function Contadores({ job }) {
     <dl className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
       {CONTADORES.map(({ chave, rotulo }) => (
         <div className="grid gap-1 p-3" key={chave}>
-          <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">{rotulo}</dt>
+          <dt className="meta-label text-muted-foreground">{rotulo}</dt>
           <dd className="text-xl font-semibold tabular-nums">{formatar(job[chave])}</dd>
         </div>
       ))}
@@ -125,7 +125,7 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
           <Button
             aria-busy={confirmar.isPending}
             disabled={confirmar.isPending}
-            onClick={() => confirmar.mutate(jobId)}
+            onClick={() => confirmar.mutate({ jobId, acoes: null })}
             loading={confirmar.isPending}
           >
             {confirmar.isPending

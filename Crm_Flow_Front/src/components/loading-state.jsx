@@ -6,20 +6,34 @@ import { cn } from '@/lib/utils';
 
 /** Carregamento limitado à área que consulta dados; nunca cobre a aplicação. */
 export function LoadingState({ label = 'Carregando…', inline = false, className }) {
+  if (inline) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className={cn('inline-flex items-center gap-2 text-xs text-muted-foreground', className)}
+      >
+        <Spinner className="size-3.5 text-primary" />
+        <span>{label}</span>
+      </div>
+    );
+  }
+
   return (
     <div
       role="status"
       aria-live="polite"
       aria-busy="true"
       className={cn(
-        'flex items-center gap-2.5 text-sm text-muted-foreground',
-        !inline &&
-          'min-h-28 justify-center rounded-xl border border-border bg-surface/60 px-6 py-8',
+        'flex min-h-24 flex-col items-center justify-center gap-2.5 px-4 py-6 text-center',
         className,
       )}
     >
-      <Spinner className="size-4 text-primary" />
-      <span>{label}</span>
+      <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-primary">
+        <Spinner className="size-4 text-primary" />
+      </span>
+      <span className="text-xs font-medium tracking-tight text-muted-foreground">{label}</span>
     </div>
   );
 }

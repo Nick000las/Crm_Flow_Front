@@ -5,13 +5,13 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { getFieldError } from '@/services/api';
 
 import { REGRAS_DONO_ATENDIMENTO, ROTULOS_REGRA_DONO } from '../../constants';
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import {
   origensDaAutomacao,
@@ -20,6 +20,7 @@ import {
   statusAbertos,
   valoresDaAutomacao,
 } from '../../lib/pipelines';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 
@@ -44,6 +45,12 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
   const { usuarios, nomePorId } = useUsuarios();
   const salvar = useAtualizarPipeline();
   const [valores, setValores] = useState(() => valoresDaAutomacao(pipeline.automacao));
+  const mudou =
+    podeEditar &&
+    JSON.stringify(payloadDaAutomacao(valores)) !==
+      JSON.stringify(payloadDaAutomacao(valoresDaAutomacao(pipeline.automacao)));
+
+  useRegistrarRascunhoConfig(mudou);
 
   if (!podeEditar) {
     return (
@@ -146,17 +153,16 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
         />
       )}
 
-      <div>
-        <Button
-          aria-busy={salvar.isPending}
-          disabled={salvar.isPending}
-          type="submit"
-          loading={salvar.isPending}
-          loadingText="Salvando…"
-        >
-          {'Salvar automação'}
-        </Button>
-      </div>
+      <BarraSalvarConfig
+        mudou={mudou}
+        onDescartar={() => {
+          setValores(valoresDaAutomacao(pipeline.automacao));
+          salvar.reset();
+          onAviso(null);
+        }}
+        rotuloSalvar="Salvar automação"
+        salvando={salvar.isPending}
+      />
     </Form>
   );
 }

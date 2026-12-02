@@ -26,6 +26,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   corpoDoPut,
   dadosDoForm,
@@ -93,6 +94,9 @@ export function EditorFormulario({
   );
   const corpo = corpoDoPut(dados, rascunho, campos);
   const mudou = formularioMudou(inicial, corpo);
+
+  useRegistrarRascunhoConfig(mudou);
+
   const indisponiveis = itensIndisponiveis(rascunho, elegiveis);
   const situacao = situacaoDoFormulario(detalhe);
   const nadaNovo = !mudou && Boolean(detalhe.versaoAtual) && !detalhe.alteracoesNaoPublicadas;
@@ -163,33 +167,6 @@ export function EditorFormulario({
               )}
             </span>
           </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            aria-busy={ocupado}
-            disabled={!mudou || ocupado}
-            type="submit"
-            variant="outline"
-            loading={ocupado}
-          >
-            Salvar
-          </Button>
-          <ControleTravado
-            motivo={nadaNovo ? MOTIVO_NADA_NOVO : null}
-            motivoId="formulario-publicar-motivo"
-          >
-            <Button
-              aria-busy={ocupado}
-              aria-describedby={nadaNovo ? 'formulario-publicar-motivo' : undefined}
-              className={nadaNovo ? 'pointer-events-none' : undefined}
-              disabled={nadaNovo || ocupado}
-              onClick={() => gravar(true)}
-              type="button"
-              loading={ocupado}
-            >
-              {mudou ? 'Salvar e publicar' : 'Publicar'}
-            </Button>
-          </ControleTravado>
         </div>
       </div>
 
@@ -323,6 +300,45 @@ export function EditorFormulario({
       />
 
       <VersoesDoFormulario formulario={detalhe} nomePorId={nomePorId} />
+
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-md backdrop-blur">
+        <p className="text-xs text-muted-foreground">
+          {mudou
+            ? 'Você tem alterações não salvas neste formulário.'
+            : nadaNovo
+              ? 'Nenhuma alteração pendente.'
+              : 'Rascunho pronto para publicar uma nova versão.'}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            aria-busy={ocupado}
+            disabled={!mudou || ocupado}
+            loading={ocupado}
+            size="sm"
+            type="submit"
+            variant="outline"
+          >
+            Salvar
+          </Button>
+          <ControleTravado
+            motivo={nadaNovo ? MOTIVO_NADA_NOVO : null}
+            motivoId="formulario-publicar-motivo"
+          >
+            <Button
+              aria-busy={ocupado}
+              aria-describedby={nadaNovo ? 'formulario-publicar-motivo' : undefined}
+              className={nadaNovo ? 'pointer-events-none' : undefined}
+              disabled={nadaNovo || ocupado}
+              loading={ocupado}
+              onClick={() => gravar(true)}
+              size="sm"
+              type="button"
+            >
+              {mudou ? 'Salvar e publicar' : 'Publicar'}
+            </Button>
+          </ControleTravado>
+        </div>
+      </div>
 
       <AlertDialog onOpenChange={setConfirmandoSaida} open={confirmandoSaida}>
         <AlertDialogContent>

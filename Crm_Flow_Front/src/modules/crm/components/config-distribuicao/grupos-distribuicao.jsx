@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { BotaoIcone } from '../botao-icone';
@@ -60,12 +61,13 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-0.5">
-          <h3 className="text-sm font-medium" id="distribuicao-grupos-titulo">
-            Grupos
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            Usuários que recebem em rodízio. Salvam na hora.
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold" id="distribuicao-grupos-titulo">
+              Grupos
+            </h3>
+            <Badge variant="secondary">Salva na hora</Badge>
+          </div>
+          <p className="text-xs text-muted-foreground">Usuários que recebem leads em rodízio.</p>
         </div>
         {grupos.length > 0 && botaoNovo}
       </div>

@@ -59,7 +59,7 @@ export function SeloAlerta({ nivel, prefixo, className }) {
   return (
     <span
       className={cn(
-        'inline-flex w-fit items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium',
+        'inline-flex w-fit items-center gap-1 rounded-md border px-1.5 text-2xs font-medium',
         classes,
         className,
       )}

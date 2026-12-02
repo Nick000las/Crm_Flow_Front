@@ -13,8 +13,9 @@ teclado.
 ## Invariantes
 
 - **Fonte única de navegação:** declare módulos e páginas em `src/lib/modules-registry.js`. O
-  `AppShell` calcula `modulosVisiveis(user)` uma vez e entrega a mesma lista ao `ModuleRail`, à
-  `PageSidebar`, ao menu mobile (`< md`) e à `CommandPalette`.
+  `AppShell` calcula `modulosVisiveis(user)` uma vez e entrega a mesma lista à `AppSidebar`
+  (barra única com todos os módulos e páginas; recolhível no desktop e em `Sheet` no mobile) e à
+  `CommandPalette`.
 - **Visibilidade centralizada:** use `modulosVisiveis`, `paginaVisivel`, `podeVer` e `temFeature`
   (`src/lib/acesso.js`). Use `ativoEm` para rotas filhas (ex.: `/crm/leads/:id` mantém “Leads”
   ativa sem acender `/crm` em `/crm/configuracoes`).
@@ -37,7 +38,7 @@ teclado.
 ## Referência real no código
 
 - `src/lib/modules-registry.js` e `src/lib/acesso.js`
-- `src/modules/shell/components/app-shell.jsx`, `module-rail.jsx`, `page-sidebar.jsx`, `command-palette.jsx`
+- `src/modules/shell/components/app-shell.jsx`, `app-sidebar.jsx`, `command-palette.jsx`
 - `src/hooks/use-global-shortcuts.js` e `src/lib/keyboard-shortcuts.js`
 
 ## Anti-padrões

@@ -19,6 +19,7 @@ import { isAccessError } from '@/services/api';
 import { CONTEXTO, PAPEIS_GESTAO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { useLayout } from '../../hooks/use-layout';
+import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { camposDoContexto } from '../../lib/contextos';
 import { identificadorPermitido, layoutDoEditor, MODO, opcoesDoEditor } from '../../lib/layout';
 import { FormLayout } from './form-layout';
@@ -66,6 +67,7 @@ function useOpcoesDoEditor() {
  */
 export function SecaoLayout() {
   const { user } = useAuth();
+  const { confirmarDescarte } = useRascunhoConfig();
   const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
   const layoutQuery = useLayout();
   const opcoes = useOpcoesDoEditor();
@@ -104,11 +106,8 @@ export function SecaoLayout() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1 text-sm text-muted-foreground">
-          <p>
-            Como o lead aparece na tabela e no drawer: título, subtítulo, destaques, seções e
-            colunas.
-          </p>
-          {!padraoConfigurado && <p>A empresa ainda usa o layout inicial do CRM.</p>}
+          <p>Personalize colunas da tabela, cabeçalho e seções da ficha do lead.</p>
+          {!padraoConfigurado && <p>Usando o layout inicial do CRM.</p>}
         </div>
         {meu && (
           <Button
@@ -136,8 +135,14 @@ export function SecaoLayout() {
       {gestao ? (
         <Tabs
           onValueChange={(proximo) => {
-            setAviso(null);
-            setModo(proximo);
+            if (proximo === modo) {
+              return;
+            }
+
+            confirmarDescarte(() => {
+              setAviso(null);
+              setModo(proximo);
+            });
           }}
           value={modo}
         >

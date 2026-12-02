@@ -44,10 +44,7 @@ export function CampoTextoLongo({ value, onChange, controle }) {
         onChange={(event) => onChange(event.target.value)}
         value={value}
       />
-      <p
-        className="justify-self-end text-[11px] text-muted-foreground tabular-nums"
-        id={contadorId}
-      >
+      <p className="justify-self-end text-2xs text-muted-foreground tabular-nums" id={contadorId}>
         {value.length.toLocaleString('pt-BR')}/{LIMITE_TEXTO_LONGO.toLocaleString('pt-BR')}
       </p>
     </div>

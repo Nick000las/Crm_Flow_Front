@@ -6,6 +6,8 @@ import { LoadingState } from '@/components/loading-state';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
+import { rotuloDoModulo } from '../lib/modulos';
+
 /**
  * Seleção de módulos contratados, compartilhada pela criação e pela edição.
  *
@@ -49,8 +51,8 @@ export function ModulesCheckboxGroup({
               id={id}
               onCheckedChange={(marcado) => onToggle(moduleKey, marcado)}
             />
-            <Label className="text-xs font-normal" htmlFor={id}>
-              {moduleKey}
+            <Label className="font-normal" htmlFor={id}>
+              {rotuloDoModulo(moduleKey)}
             </Label>
           </div>
         );

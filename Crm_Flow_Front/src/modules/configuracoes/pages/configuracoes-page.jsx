@@ -21,14 +21,7 @@ export default function ConfiguracoesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Preferências"
-        title="Configurações"
-        description="Gerencie a aparência da interface e a segurança da sua conta."
-      />
-
-      <AppearanceSection />
-      <InstallAppSection />
+      <PageHeader eyebrow="Preferências" title="Minha conta" />
 
       <AsyncContent
         loading={carregando}
@@ -41,7 +34,7 @@ export default function ConfiguracoesPage() {
       >
         {erro ? (
           <ApiErrorAlert error={erro} id={SETTINGS_ERROR_ID} />
-        ) : (
+        ) : settings ? (
           <div className="grid gap-6">
             <AccountSection nome={settings.nome} email={settings.email} role={settings.role} />
             <MfaSection
@@ -50,8 +43,11 @@ export default function ConfiguracoesPage() {
               authApi={authApi}
             />
           </div>
-        )}
+        ) : null}
       </AsyncContent>
+
+      <AppearanceSection />
+      <InstallAppSection />
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function AlertasDaPessoa({ leadId, onAbrirResposta }) {
   if (alertasQuery.error) {
     return (
       <ApiErrorAlert
-        className="mx-4 mb-3"
+        className="mx-6 mt-4"
         error={alertasQuery.error}
         id="alertas-pessoa-erro"
         title="Não foi possível carregar os alertas"
@@ -114,7 +114,7 @@ export function AlertasDaPessoa({ leadId, onAbrirResposta }) {
   }
 
   return (
-    <section aria-labelledby="alertas-pessoa-titulo" className="mx-4 mb-3 grid gap-1.5">
+    <section aria-labelledby="alertas-pessoa-titulo" className="mx-6 mt-4 grid gap-1.5">
       <h3 className="sr-only" id="alertas-pessoa-titulo">
         Alertas do formulário
       </h3>

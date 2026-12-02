@@ -239,7 +239,7 @@ export function LeadsTable({
   return (
     <div
       className={cn(
-        'theme-data-table overflow-x-auto rounded-xl border border-border bg-card shadow-xs transition-opacity duration-200',
+        'theme-data-table overflow-x-auto rounded-xl border border-border bg-card shadow-xs transition-opacity duration-(--motion-duration-standard)',
         atualizando && 'opacity-60',
       )}
       aria-busy={atualizando}
@@ -260,7 +260,8 @@ export function LeadsTable({
             return (
               <TableRow
                 data-selected={selecao?.ids.has(lead.id) || undefined}
-                className={lixeira ? undefined : 'cursor-pointer hover:bg-muted/40'}
+                className={lixeira ? undefined : 'hover:bg-muted/40'}
+                data-interactive={lixeira ? undefined : 'true'}
                 key={lead.id}
                 onClick={
                   lixeira ? undefined : (event) => !cliqueEmControle(event) && onAbrir(lead.id)

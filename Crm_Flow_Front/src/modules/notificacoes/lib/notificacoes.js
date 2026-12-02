@@ -1,8 +1,36 @@
 /**
- * @file "3", "9+" ou vazio (sem não lidas, o contador some).
+ * @file Regras puras das notificações do sino: aparência por `modulo/tipo`, resolução de
+ * destino e formatação de contadores.
  */
-import { destinoCrm } from '../../crm/lib/notificacoes.js';
-import { MODULO_CORE, TIPO_EVENTO_FALHO } from './notificacoes-textos.js';
+import {
+  destinoAtendimento,
+  TIPO_USO_IA_80,
+  TIPO_USO_IA_100,
+} from '../../atendimento/lib/notificacoes.js';
+import {
+  destinoCrm,
+  TIPO_CRM_ATENDIMENTO_CRIADO,
+  TIPO_CRM_OPORTUNIDADE_ATRIBUIDA,
+  TIPO_CRM_OPORTUNIDADE_MOVIDA,
+  TIPO_CRM_ORIGEM_REABERTA,
+} from '../../crm/lib/notificacoes.js';
+import { ANCORA_PENDENCIAS } from '../../crm/lib/pendencias-anonimizacao.js';
+import { caminhoDaSecao } from '../../crm/lib/secoes-configuracoes.js';
+import {
+  destinoKanban,
+  TIPO_KANBAN_CARD_ATRIBUIDO,
+  TIPO_KANBAN_CARD_BLOQUEADO,
+  TIPO_KANBAN_CARD_MOVIDO,
+  TIPO_KANBAN_COMENTARIO,
+  TIPO_KANBAN_MENCAO,
+  TIPO_KANBAN_PRAZO_HOJE,
+  TIPO_KANBAN_PROXIMA_ACAO,
+} from '../../kanban/lib/notificacoes.js';
+import {
+  MODULO_CORE,
+  TIPO_ANONIMIZACAO_PENDENTE,
+  TIPO_EVENTO_FALHO,
+} from './notificacoes-textos.js';
 
 /**
  * Notificações in-app (sino do shell). São do core: qualquer módulo gera, e
@@ -30,18 +58,78 @@ const MAX_CONTADOR = 9;
 /** Recarga periódica do contador — não há push. */
 export const INTERVALO_NOTIFICACOES_MS = 60_000;
 
-/** @type {Readonly<Record<string, (dados: Notificacao['dados']) => string | null>>} */
-const DESTINO_POR_MODULO = Object.freeze({ crm: destinoCrm });
+/** @type {Readonly<Record<string, (dados: Notificacao['dados'], tipo: string) => string | null>>} */
+const DESTINO_POR_MODULO = Object.freeze({
+  crm: destinoCrm,
+  atendimento: destinoAtendimento,
+  kanban: destinoKanban,
+  core: destinoCore,
+});
 
 /**
- * Aparência do item no sino: `'aviso'` para o evento falho do core, senão
- * `null` (aparência comum).
+ * Core: a anonimização pendente (B8) leva ao cartão de pendências em
+ * Privacidade (LGPD). O `evento_falho` nunca chega aqui (não navega).
+ *
+ * @param {Notificacao['dados']} _dados
+ * @param {string} tipo
+ */
+function destinoCore(_dados, tipo) {
+  return tipo === TIPO_ANONIMIZACAO_PENDENTE
+    ? `${caminhoDaSecao('privacidade')}#${ANCORA_PENDENCIAS}`
+    : null;
+}
+
+/**
+ * @typedef {(
+ *   | 'aviso'
+ *   | 'uso'
+ *   | 'limite'
+ *   | 'pendencia'
+ *   | 'atribuicao'
+ *   | 'movimento'
+ *   | 'bloqueio'
+ *   | 'comentario'
+ *   | 'mencao'
+ *   | 'lembrete'
+ *   | 'atendimento'
+ * )} AparenciaDaNotificacao
+ */
+
+/** Ícone por `modulo/tipo`; o que não está aqui tem a aparência comum. */
+const APARENCIA_POR_TIPO = Object.freeze({
+  [`${MODULO_CORE}/${TIPO_EVENTO_FALHO}`]: 'aviso',
+  [`${MODULO_CORE}/${TIPO_ANONIMIZACAO_PENDENTE}`]: 'pendencia',
+  [`atendimento/${TIPO_USO_IA_80}`]: 'uso',
+  [`atendimento/${TIPO_USO_IA_100}`]: 'limite',
+  [`kanban/${TIPO_KANBAN_CARD_ATRIBUIDO}`]: 'atribuicao',
+  [`kanban/${TIPO_KANBAN_CARD_MOVIDO}`]: 'movimento',
+  [`kanban/${TIPO_KANBAN_CARD_BLOQUEADO}`]: 'bloqueio',
+  [`kanban/${TIPO_KANBAN_COMENTARIO}`]: 'comentario',
+  [`kanban/${TIPO_KANBAN_MENCAO}`]: 'mencao',
+  [`kanban/${TIPO_KANBAN_PRAZO_HOJE}`]: 'lembrete',
+  [`kanban/${TIPO_KANBAN_PROXIMA_ACAO}`]: 'lembrete',
+  [`crm/${TIPO_CRM_ATENDIMENTO_CRIADO}`]: 'atendimento',
+  [`crm/${TIPO_CRM_ORIGEM_REABERTA}`]: 'aviso',
+  [`crm/${TIPO_CRM_OPORTUNIDADE_ATRIBUIDA}`]: 'atribuicao',
+  [`crm/${TIPO_CRM_OPORTUNIDADE_MOVIDA}`]: 'movimento',
+});
+
+/**
+ * Ícone do item no sino (B1, B7, B8), ou `null` (aparência comum). Só o
+ * ícone muda: título e corpo são sempre os do back.
  *
  * @param {Pick<Notificacao, 'modulo' | 'tipo'>} notificacao
- * @returns {'aviso' | null}
+ * @returns {AparenciaDaNotificacao | null}
  */
 export function aparenciaDaNotificacao({ modulo, tipo }) {
-  return modulo === MODULO_CORE && tipo === TIPO_EVENTO_FALHO ? 'aviso' : null;
+  return Object.hasOwn(APARENCIA_POR_TIPO, `${modulo}/${tipo}`)
+    ? APARENCIA_POR_TIPO[`${modulo}/${tipo}`]
+    : null;
+}
+
+/** O evento falho do core nunca navega (B1). @param {Pick<Notificacao, 'modulo' | 'tipo'>} n */
+function ehEventoFalho({ modulo, tipo }) {
+  return modulo === MODULO_CORE && tipo === TIPO_EVENTO_FALHO;
 }
 
 /**
@@ -54,11 +142,11 @@ export function aparenciaDaNotificacao({ modulo, tipo }) {
  * @param {Pick<Notificacao, 'modulo' | 'tipo' | 'dados'>} notificacao
  */
 export function destinoDaNotificacao({ modulo, tipo, dados }) {
-  if (aparenciaDaNotificacao({ modulo, tipo })) {
+  if (ehEventoFalho({ modulo, tipo })) {
     return null;
   }
 
-  const doModulo = DESTINO_POR_MODULO[modulo]?.(dados);
+  const doModulo = DESTINO_POR_MODULO[modulo]?.(dados, tipo);
 
   if (doModulo) {
     return doModulo;
@@ -90,4 +178,30 @@ export function rotuloDoSino(naoLidas) {
 /** @param {number} total @param {number} tamanho */
 export function totalDePaginasNotificacoes(total, tamanho = TAMANHO_NOTIFICACOES) {
   return Math.max(1, Math.ceil((Number(total) || 0) / tamanho));
+}
+
+const ROTULO_POR_MODULO = Object.freeze({
+  crm: 'CRM',
+  atendimento: 'Atendimento',
+  kanban: 'Kanban',
+  core: 'Sistema',
+});
+
+/** Rótulo legível do módulo de origem para a etiqueta discreta no item do sino. */
+export function rotuloDoModuloNotificacao(modulo) {
+  if (typeof modulo !== 'string') {
+    return null;
+  }
+
+  const chave = modulo.trim().toLowerCase();
+
+  if (!chave) {
+    return null;
+  }
+
+  if (Object.hasOwn(ROTULO_POR_MODULO, chave)) {
+    return ROTULO_POR_MODULO[chave];
+  }
+
+  return `${chave[0].toUpperCase()}${chave.slice(1)}`;
 }

@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -18,6 +19,7 @@ import { isAccessError } from '@/services/api';
 
 import { LIMITE_PIPELINES, PAPEIS_GESTAO } from '../../constants';
 import { usePipelines } from '../../hooks/use-pipelines';
+import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ControleTravado } from '../controle-travado';
 import { DetalhePipeline } from './detalhe-pipeline';
 import { PipelineDialog } from './pipeline-dialog';
@@ -42,6 +44,7 @@ function Carregando() {
  */
 export function SecaoPipelines() {
   const { user } = useAuth();
+  const { confirmarDescarte } = useRascunhoConfig();
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
   const [searchParams, setSearchParams] = useSearchParams();
   const pipelinesQuery = usePipelines();
@@ -67,15 +70,21 @@ export function SecaoPipelines() {
   const motivoNovo = noLimite ? MOTIVO_LIMITE : null;
 
   function abrirPipeline(id) {
-    setAviso(null);
-    setSearchParams({ [PARAM_PIPELINE]: id }, { replace: true });
+    if (id === atual?.id) {
+      return;
+    }
+
+    confirmarDescarte(() => {
+      setAviso(null);
+      setSearchParams({ [PARAM_PIPELINE]: id }, { replace: true });
+    });
   }
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Cada pipeline tem os próprios status. Uma pessoa pode ter oportunidades em vários deles.
+          Configure funis e etapas das oportunidades.
         </p>
         {podeEditar && (
           <ControleTravado motivo={motivoNovo} motivoId="pipeline-novo-motivo">
@@ -95,14 +104,7 @@ export function SecaoPipelines() {
         )}
       </div>
 
-      <p
-        className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
       <Tabs onValueChange={abrirPipeline} value={atual?.id}>
         <TabsList className="mb-4 flex-wrap" variant="line">

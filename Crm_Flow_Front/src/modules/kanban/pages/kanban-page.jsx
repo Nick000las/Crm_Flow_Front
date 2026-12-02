@@ -13,27 +13,37 @@ import {
   Columns3,
   Eye,
   FileText,
+  ListChecks,
   Mail,
+  MoreHorizontal,
   Pencil,
   Plus,
   RefreshCw,
   Trash2,
   X,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { BoardSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/hooks/useAuth';
+import { recordRecentDestination } from '@/lib/recent-destinations';
 
 import { BoardArchives } from '../components/board-archives';
 import { BoardFilters } from '../components/board-filters';
@@ -45,7 +55,6 @@ import { EditorDialog } from '../components/editor-dialog';
 import { EmailPreferences } from '../components/email-preferences';
 import { KanbanCard } from '../components/kanban-card';
 import { useKanbanEvents } from '../hooks/use-kanban-events';
-import { getBoardTypeLabel } from '../lib/board-types';
 import { getCardDetails, getDueState } from '../lib/card-details';
 import { columnRulesFromForm } from '../lib/flow';
 import { podeVincular, TIPO_PESSOA } from '../lib/vinculo';
@@ -71,7 +80,8 @@ export default function KanbanPage({ boardId }) {
   const [loading, setLoading] = useState(true);
   const [pendingOperation, setPendingOperation] = useState(null);
   const busy = pendingOperation !== null;
-  const [boardRequests, setBoardRequests] = useState(0);
+  const inFlightMutations = useRef(0);
+  const quickAddInputRef = useRef(null);
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentsError, setCommentsError] = useState('');
   const [editor, setEditor] = useState(null);
@@ -80,6 +90,8 @@ export default function KanbanPage({ boardId }) {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [dropTarget, setDropTarget] = useState(null);
+  const [quickAddColumnId, setQuickAddColumnId] = useState(null);
+  const [quickAddTitle, setQuickAddTitle] = useState('');
   const [query, setQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [dueFilter, setDueFilter] = useState('');
@@ -98,8 +110,6 @@ export default function KanbanPage({ boardId }) {
 
       const version = ++requestVersion.current;
 
-      setBoardRequests((count) => count + 1);
-
       try {
         const result = await authApi.get(`/kanban/boards/${boardId}`);
 
@@ -116,8 +126,6 @@ export default function KanbanPage({ boardId }) {
         }
 
         throw error;
-      } finally {
-        setBoardRequests((count) => count - 1);
       }
     },
     [authApi, boardId],
@@ -250,7 +258,18 @@ export default function KanbanPage({ boardId }) {
         );
       }
 
-      if (busy) {
+      const selfHandledEvent =
+        event.actorId === user?.id &&
+        !event.conflito &&
+        ['card.move', 'card.create', 'card.update', 'card.archive', 'column.reorder'].includes(
+          event.type,
+        );
+
+      if (selfHandledEvent) {
+        return;
+      }
+
+      if (busy || inFlightMutations.current > 0) {
         pendingSync.current = true;
 
         return;
@@ -329,6 +348,10 @@ export default function KanbanPage({ boardId }) {
   }
 
   async function openCard(card, tab = 'details') {
+    if (String(card.id).startsWith('temp-')) {
+      return;
+    }
+
     setEditor({ kind: 'card', ...card, initialTab: tab });
 
     setSearchParams(
@@ -392,13 +415,15 @@ export default function KanbanPage({ boardId }) {
     );
   }
 
-  async function duplicateCard(modelo) {
+  async function duplicateCard(modelo = false) {
+    const asModel = modelo === true;
+
     return run(async () => {
-      const copy = await authApi.post(`/kanban/cards/${editor.id}/duplicar`, { modelo });
+      const copy = await authApi.post(`/kanban/cards/${editor.id}/duplicar`, { modelo: asModel });
 
       await reload();
 
-      if (modelo) {
+      if (asModel) {
         setNotice('Modelo salvo. Use a opção Modelos do quadro.');
       } else {
         await openCard(copy);
@@ -406,15 +431,246 @@ export default function KanbanPage({ boardId }) {
     }, 'card.duplicate');
   }
 
+  useEffect(() => {
+    if (board?.id && board?.nome && user) {
+      const scopeKey = `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}`;
+
+      recordRecentDestination(scopeKey, {
+        id: `board:${board.id}`,
+        path: `/kanban?quadro=${encodeURIComponent(board.id)}`,
+        label: board.nome,
+        kind: 'board',
+      });
+    }
+  }, [board?.id, board?.nome, user]);
+
+  /** Evita re-renders a cada pixel de `dragover` quando o alvo de soltura não mudou. */
+  const updateDropTarget = useCallback((next) => {
+    setDropTarget((current) => {
+      if (!next) {
+        return current ? null : current;
+      }
+
+      if (
+        current?.columnId === next.columnId &&
+        current?.cardId === next.cardId &&
+        current?.side === next.side
+      ) {
+        return current;
+      }
+
+      return next;
+    });
+  }, []);
+
+  /**
+   * Executa uma mutação otimista sem travar o quadro nem exibir loading global;
+   * sincroniza silenciosamente em segundo plano quando a última mutação em voo terminar.
+   */
+  async function runOptimistic(operation, { onSettledReload = true } = {}) {
+    inFlightMutations.current += 1;
+
+    try {
+      await operation();
+
+      return true;
+    } catch (e) {
+      setError(e.message);
+
+      return false;
+    } finally {
+      inFlightMutations.current -= 1;
+
+      if (inFlightMutations.current === 0 && onSettledReload) {
+        pendingSync.current = false;
+        reload({ clearError: false }).catch(() => {});
+      }
+    }
+  }
+
+  async function quickCreateCard(columnId) {
+    const trimmed = quickAddTitle.trim();
+
+    if (!trimmed || busy) {
+      return;
+    }
+
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const optimisticCard = {
+      id: tempId,
+      titulo: trimmed,
+      colunaId: columnId,
+      responsavelId: null,
+      dadosExtras: {},
+      commentsCount: 0,
+      updatedAt: new Date().toISOString(),
+    };
+
+    setError('');
+    setQuickAddTitle('');
+    quickAddInputRef.current?.focus();
+
+    setBoard((current) =>
+      current
+        ? {
+            ...current,
+            colunas: current.colunas.map((col) =>
+              col.id === columnId ? { ...col, cards: [...col.cards, optimisticCard] } : col,
+            ),
+          }
+        : current,
+    );
+
+    const ok = await runOptimistic(async () => {
+      const created = await authApi.post(`/kanban/boards/${boardId}/cards`, {
+        titulo: trimmed,
+        colunaId: columnId,
+      });
+
+      if (created?.id) {
+        setBoard((current) =>
+          current
+            ? {
+                ...current,
+                colunas: current.colunas.map((col) =>
+                  col.id === columnId
+                    ? {
+                        ...col,
+                        cards: col.cards.map((item) =>
+                          item.id === tempId ? { ...optimisticCard, ...created } : item,
+                        ),
+                      }
+                    : col,
+                ),
+              }
+            : current,
+        );
+      }
+    });
+
+    if (!ok) {
+      setQuickAddColumnId(columnId);
+      setQuickAddTitle(trimmed);
+    }
+  }
+
+  async function archiveQuickCard(card) {
+    if (busy) {
+      return;
+    }
+
+    setError('');
+
+    setBoard((current) =>
+      current
+        ? {
+            ...current,
+            colunas: current.colunas.map((col) => ({
+              ...col,
+              cards: col.cards.filter((item) => item.id !== card.id),
+            })),
+          }
+        : current,
+    );
+
+    const ok = await runOptimistic(async () => {
+      await authApi.patch(`/kanban/cards/${card.id}/arquivar`, {
+        expectedUpdatedAt: card.updatedAt,
+      });
+    });
+
+    if (ok) {
+      setNotice('Card arquivado. Você pode restaurá-lo em Mais › Cards arquivados.');
+    }
+  }
+
+  async function moveEditorCardToColumn(nextColumnId) {
+    if (!editor?.id || !board) {
+      return;
+    }
+
+    const targetCol = board.colunas.find((col) => col.id === nextColumnId);
+
+    if (!targetCol) {
+      return;
+    }
+
+    await run(async () => {
+      await authApi.patch(`/kanban/cards/${editor.id}/mover`, {
+        novaColunaId: nextColumnId,
+        novaOrdem: targetCol.cards.length,
+        ...(editor.updatedAt ? { expectedUpdatedAt: editor.updatedAt } : {}),
+      });
+
+      const refreshed = await authApi.get(`/kanban/cards/${editor.id}`);
+
+      setEditor((current) =>
+        current && current.id === editor.id
+          ? {
+              ...current,
+              ...refreshed,
+              kind: 'card',
+              vinculo: refreshed.vinculo ?? current.vinculo,
+            }
+          : current,
+      );
+
+      setNotice(`Card movido para ${targetCol.nome}.`);
+      await reload();
+    }, 'card.move');
+  }
+
   async function quickUpdate(card, patch) {
-    return run(async () => {
-      await authApi.patch(`/kanban/cards/${card.id}`, {
+    if (busy) {
+      return false;
+    }
+
+    setError('');
+
+    setBoard((current) =>
+      current
+        ? {
+            ...current,
+            colunas: current.colunas.map((col) => ({
+              ...col,
+              cards: col.cards.map((item) =>
+                item.id === card.id
+                  ? {
+                      ...item,
+                      ...patch,
+                      ...(patch.dadosExtras
+                        ? { dadosExtras: { ...item.dadosExtras, ...patch.dadosExtras } }
+                        : {}),
+                    }
+                  : item,
+              ),
+            })),
+          }
+        : current,
+    );
+
+    return runOptimistic(async () => {
+      const updated = await authApi.patch(`/kanban/cards/${card.id}`, {
         ...patch,
         expectedUpdatedAt: card.updatedAt,
       });
 
-      await reload();
-    }, 'card.quick-update');
+      if (updated?.updatedAt) {
+        setBoard((current) =>
+          current
+            ? {
+                ...current,
+                colunas: current.colunas.map((col) => ({
+                  ...col,
+                  cards: col.cards.map((item) =>
+                    item.id === card.id ? { ...item, ...updated } : item,
+                  ),
+                })),
+              }
+            : current,
+        );
+      }
+    });
   }
 
   async function move(card, columnId, position) {
@@ -422,37 +678,70 @@ export default function KanbanPage({ boardId }) {
       return;
     }
 
-    const previous = board;
-    const next = {
-      ...board,
-      colunas: board.colunas.map((c) => ({ ...c, cards: c.cards.filter((k) => k.id !== card.id) })),
-    };
+    setError('');
+    setNotice('');
 
-    next.colunas
-      .find((c) => c.id === columnId)
-      .cards.splice(position, 0, { ...card, colunaId: columnId });
-
-    setBoard(next);
-
-    await run(async () => {
-      try {
-        const moved = await authApi.patch(`/kanban/cards/${card.id}/mover`, {
-          novaColunaId: columnId,
-          novaOrdem: position,
-          ...(card.updatedAt ? { expectedUpdatedAt: card.updatedAt } : {}),
-        });
-
-        if (moved.conflito) {
-          setNotice('Este card foi alterado por outra pessoa. Sua movimentação foi salva.');
-        }
-      } catch (e) {
-        setBoard(previous);
-
-        throw e;
+    setBoard((current) => {
+      if (!current) {
+        return current;
       }
 
-      await reload();
-    }, `card.move:${card.id}`);
+      const target = current.colunas.find((c) => c.id === columnId);
+
+      if (!target) {
+        return current;
+      }
+
+      return {
+        ...current,
+        colunas: current.colunas.map((c) => {
+          const withoutCard = c.cards.filter((k) => k.id !== card.id);
+
+          if (c.id !== columnId) {
+            return { ...c, cards: withoutCard };
+          }
+
+          const nextCards = [...withoutCard];
+          const targetIndex = Math.min(Math.max(0, position), nextCards.length);
+
+          nextCards.splice(targetIndex, 0, { ...card, colunaId: columnId });
+
+          return { ...c, cards: nextCards };
+        }),
+      };
+    });
+
+    await runOptimistic(async () => {
+      const moved = await authApi.patch(`/kanban/cards/${card.id}/mover`, {
+        novaColunaId: columnId,
+        novaOrdem: position,
+        ...(card.updatedAt ? { expectedUpdatedAt: card.updatedAt } : {}),
+      });
+
+      if (moved?.conflito) {
+        setNotice('Este card foi alterado por outra pessoa. Sua movimentação foi salva.');
+      }
+
+      const updatedCard = moved?.card ?? (moved?.updatedAt ? moved : null);
+
+      if (updatedCard?.updatedAt) {
+        setBoard((current) => {
+          if (!current) {
+            return current;
+          }
+
+          return {
+            ...current,
+            colunas: current.colunas.map((c) => ({
+              ...c,
+              cards: c.cards.map((k) =>
+                k.id === card.id ? { ...k, ...updatedCard, colunaId: columnId } : k,
+              ),
+            })),
+          };
+        });
+      }
+    });
   }
 
   async function saveColumn(event) {
@@ -573,128 +862,138 @@ export default function KanbanPage({ boardId }) {
   }
 
   async function reorderColumn(index, offset) {
+    if (busy || !board) {
+      return;
+    }
+
+    const nextIndex = index + offset;
+
+    if (nextIndex < 0 || nextIndex >= board.colunas.length) {
+      return;
+    }
+
     const ids = board.colunas.map((c) => c.id);
 
-    [ids[index], ids[index + offset]] = [ids[index + offset], ids[index]];
+    [ids[index], ids[nextIndex]] = [ids[nextIndex], ids[index]];
+    setError('');
 
-    await run(async () => {
+    setBoard((current) => {
+      if (!current) {
+        return current;
+      }
+
+      const colunas = [...current.colunas];
+
+      [colunas[index], colunas[nextIndex]] = [colunas[nextIndex], colunas[index]];
+
+      return { ...current, colunas };
+    });
+
+    await runOptimistic(async () => {
       await authApi.patch(`/kanban/boards/${boardId}/colunas/reordenar`, { ids });
-      await reload();
-    }, `column.move:${board.colunas[index].id}`);
+    });
   }
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
-      <header className="space-y-3 border-b border-border pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            size="xs"
-            nativeButton={false}
-            render={<Link to="/kanban" />}
-            className="-ml-2 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Voltar aos quadros
-          </Button>
-          {board?.boardType && (
-            <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {getBoardTypeLabel(board.boardType)}
-            </span>
-          )}
-          {board && !canEdit && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              <Eye className="h-3 w-3" aria-hidden="true" />
-              Somente leitura
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0 space-y-1">
-            <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <PageTrail
+            items={[{ label: 'Quadros', to: '/kanban' }]}
+            current={board?.nome ?? 'Quadro'}
+          />
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {board?.nome ?? 'Quadro Kanban'}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Acompanhe as etapas e organize o trabalho da equipe.
-            </p>
-          </div>
-
-          <div data-tour="kanban-board-actions" className="flex flex-wrap items-center gap-2">
-            {board && canEdit && (board.modelos ?? []).length > 0 && (
-              <div className="relative">
-                <FileText
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <NativeSelect
-                  size="sm"
-                  aria-label="Criar card a partir de modelo"
-                  value=""
-                  disabled={busy}
-                  onChange={(event) => {
-                    const model = board.modelos.find((item) => item.id === event.target.value);
-
-                    if (model) {
-                      setEditor({
-                        kind: 'card',
-                        titulo: model.titulo,
-                        responsavelId: model.responsavelId,
-                        colunaId: model.colunaId,
-                        dadosExtras: { ...model.dadosExtras, modelo: false, seguidores: [] },
-                      });
-                    }
-                  }}
-                  className="pl-8 pr-8 text-xs font-medium hover:bg-accent"
-                >
-                  <option value="">Usar modelo…</option>
-                  {board.modelos.map((model) => (
-                    <option key={model.id} value={model.id}>
-                      {model.titulo}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
+            {board && !canEdit && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+                <Eye className="h-3 w-3" aria-hidden="true" />
+                Somente leitura
+              </span>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || loading}
-              loading={boardRequests > 0 || pendingOperation === 'board.refresh'}
-              loadingText="Atualizando…"
-              onClick={() => run(reload)}
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Atualizar
-            </Button>
-            {board && (
-              <Button
-                variant="outline"
+          </div>
+        </div>
+
+        <div data-tour="kanban-board-actions" className="flex flex-wrap items-center gap-2">
+          {board && canEdit && (board.modelos ?? []).length > 0 && (
+            <div className="relative">
+              <FileText
+                className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <NativeSelect
                 size="sm"
+                aria-label="Criar card a partir de modelo"
+                value=""
                 disabled={busy}
-                onClick={() => setArchiveOpen(true)}
+                onChange={(event) => {
+                  const model = board.modelos.find((item) => item.id === event.target.value);
+
+                  if (model) {
+                    setEditor({
+                      kind: 'card',
+                      titulo: model.titulo,
+                      responsavelId: model.responsavelId,
+                      colunaId: model.colunaId,
+                      dadosExtras: { ...model.dadosExtras, modelo: false, seguidores: [] },
+                    });
+                  }
+                }}
+                className="pl-8 pr-8 text-xs font-medium hover:bg-accent"
               >
-                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-                Arquivados
-              </Button>
-            )}
-            <Button variant="outline" size="sm" onClick={() => setEmailOpen(true)}>
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              E-mails
+                <option value="">Usar modelo…</option>
+                {board.modelos.map((model) => (
+                  <option key={model.id} value={model.id}>
+                    {model.titulo}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          )}
+          {board && (
+            <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              Relatório
             </Button>
-            {board && (
-              <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
-                <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-                Relatório
-              </Button>
-            )}
-            {board && canManage && (
-              <Button size="sm" disabled={busy} onClick={() => setEditor({ kind: 'column' })}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Nova coluna
-              </Button>
-            )}
-          </div>
+          )}
+          {/* Ações ocasionais ficam no menu para o cabeçalho destacar o que é diário. */}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              disabled={loading}
+            >
+              {pendingOperation === 'board.refresh' ? (
+                <RefreshCw className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
+              ) : (
+                <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Mais
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              {board && (
+                <DropdownMenuItem disabled={busy} onClick={() => setArchiveOpen(true)}>
+                  <Archive aria-hidden="true" />
+                  Cards arquivados
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setEmailOpen(true)}>
+                <Mail aria-hidden="true" />
+                Avisos por e-mail
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled={busy} onClick={() => run(reload)}>
+                <RefreshCw aria-hidden="true" />
+                Recarregar quadro
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {board && canManage && (
+            <Button size="sm" disabled={busy} onClick={() => setEditor({ kind: 'column' })}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Nova coluna
+            </Button>
+          )}
         </div>
       </header>
       {board && (
@@ -710,6 +1009,25 @@ export default function KanbanPage({ boardId }) {
             setDueFilter(value.due);
             setAssigneeFilter(value.assignee);
           }}
+          extraActions={
+            canEdit && !selectionMode ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                data-tour="kanban-board-bulk"
+                disabled={busy}
+                onClick={() => {
+                  setSelectionMode(true);
+                  setSelection(new Set());
+                }}
+                className="gap-1.5"
+              >
+                <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                Selecionar vários cards
+              </Button>
+            ) : null
+          }
           total={board.colunas.reduce((count, column) => count + column.cards.length, 0)}
           visible={board.colunas.reduce(
             (count, column) => count + column.cards.filter(matchesFilters).length,
@@ -728,6 +1046,8 @@ export default function KanbanPage({ boardId }) {
             boardId={boardId}
             authApi={authApi}
             canEdit={canEdit}
+            columns={board?.colunas ?? []}
+            members={members}
             onClose={() => setArchiveOpen(false)}
             onRestored={reload}
           />
@@ -751,7 +1071,7 @@ export default function KanbanPage({ boardId }) {
         </div>
       ) : (
         <>
-          {board && canEdit && (
+          {board && canEdit && selectionMode && (
             <BulkCardActions
               enabled={selectionMode}
               onToggle={() => {
@@ -790,6 +1110,7 @@ export default function KanbanPage({ boardId }) {
                   });
 
                   setSelection(new Set());
+                  setSelectionMode(false);
                   setNotice(`${cards.length} cards atualizados.`);
                   await reload({ clearError: false });
                 }, 'card.batch')
@@ -804,21 +1125,28 @@ export default function KanbanPage({ boardId }) {
               return (
                 <section
                   key={column.id}
-                  className="kb-column"
-                  aria-busy={pendingOperation === `column.move:${column.id}`}
+                  className="kb-column group/column"
                   aria-label={column.nome}
                   data-wip-exceeded={wipExceeded ? true : undefined}
+                  data-drag-over={dropTarget?.columnId === column.id ? true : undefined}
                   data-drop-end={dropTarget?.columnId === column.id && !dropTarget.cardId}
                   onDragOver={(e) => {
-                    if (canEdit && !busy && !filtered) {
+                    if (canEdit && !busy && !selectionMode) {
                       e.preventDefault();
-                      setDropTarget({ columnId: column.id });
+                      updateDropTarget({ columnId: column.id });
+                    }
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setDropTarget((current) =>
+                        current?.columnId === column.id ? null : current,
+                      );
                     }
                   }}
                   onDrop={(e) => {
                     e.preventDefault();
 
-                    if (!canEdit || busy || filtered) {
+                    if (!canEdit || busy || selectionMode) {
                       return;
                     }
 
@@ -826,9 +1154,15 @@ export default function KanbanPage({ boardId }) {
                     const card = board.colunas.flatMap((c) => c.cards).find((c) => c.id === id);
 
                     if (card) {
+                      if (filtered && card.colunaId === column.id) {
+                        updateDropTarget(null);
+
+                        return;
+                      }
+
                       const targetCards = column.cards.filter((c) => c.id !== id);
                       const targetIndex =
-                        dropTarget?.columnId === column.id && dropTarget.cardId
+                        !filtered && dropTarget?.columnId === column.id && dropTarget.cardId
                           ? targetCards.findIndex((item) => item.id === dropTarget.cardId)
                           : -1;
                       const position =
@@ -840,7 +1174,7 @@ export default function KanbanPage({ boardId }) {
                         move(card, column.id, position);
                       }
 
-                      setDropTarget(null);
+                      updateDropTarget(null);
                     }
                   }}
                 >
@@ -848,7 +1182,7 @@ export default function KanbanPage({ boardId }) {
                     <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
                       <span className="truncate">{column.nome}</span>
                       <span
-                        className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ${
+                        className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-medium tabular-nums ${
                           wipExceeded
                             ? 'bg-destructive/15 text-destructive'
                             : 'bg-muted text-muted-foreground'
@@ -857,12 +1191,9 @@ export default function KanbanPage({ boardId }) {
                         {column.cards.length}
                         {column.wipLimit ? `/${column.wipLimit}` : ''}
                       </span>
-                      {pendingOperation === `column.move:${column.id}` && (
-                        <Spinner className="ml-1 inline-block shrink-0" />
-                      )}
                     </h2>
                     {canManage && (
-                      <div className="flex shrink-0 items-center gap-0.5">
+                      <div className="flex shrink-0 items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/column:opacity-100 [@media(hover:hover)]:group-focus-within/column:opacity-100">
                         <Button
                           type="button"
                           variant="ghost"
@@ -870,7 +1201,7 @@ export default function KanbanPage({ boardId }) {
                           aria-label="Mover coluna para esquerda"
                           disabled={busy || index === 0}
                           onClick={() => reorderColumn(index, -1)}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
                         >
                           <ArrowLeft className="h-3.5 w-3.5" />
                         </Button>
@@ -881,7 +1212,7 @@ export default function KanbanPage({ boardId }) {
                           aria-label="Mover coluna para direita"
                           disabled={busy || index === board.colunas.length - 1}
                           onClick={() => reorderColumn(index, 1)}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
                         >
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Button>
@@ -892,7 +1223,7 @@ export default function KanbanPage({ boardId }) {
                           aria-label={`Editar ${column.nome}`}
                           disabled={busy}
                           onClick={() => setEditor({ kind: 'column', ...column })}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
@@ -910,7 +1241,7 @@ export default function KanbanPage({ boardId }) {
                               name: column.nome,
                             })
                           }
-                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="size-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-6"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -941,7 +1272,7 @@ export default function KanbanPage({ boardId }) {
                           now={now}
                           selectionControl={
                             selectionMode && canEdit ? (
-                              <label className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                              <label className="relative z-10 mb-2 flex items-center gap-2 text-xs text-muted-foreground">
                                 <Checkbox
                                   aria-label={`Selecionar ${card.titulo}`}
                                   checked={selection.has(card.id)}
@@ -970,24 +1301,24 @@ export default function KanbanPage({ boardId }) {
                           columns={board.colunas}
                           member={members.find((member) => member.id === card.responsavelId)}
                           busy={busy}
-                          moving={pendingOperation === `card.move:${card.id}`}
-                          draggable={canEdit && !busy && !filtered && !selectionMode}
+                          draggable={canEdit && !busy && !selectionMode}
                           readOnly={!canEdit}
                           onDropTarget={(cardId, side) =>
-                            setDropTarget({ columnId: column.id, cardId, side })
+                            updateDropTarget({ columnId: column.id, cardId, side })
                           }
-                          onDragStop={() => setDropTarget(null)}
+                          onDragStop={() => updateDropTarget(null)}
                           onOpen={(tab) =>
                             openCard(card, typeof tab === 'string' ? tab : 'details')
                           }
                           members={members}
                           onQuickUpdate={(patch) => quickUpdate(card, patch)}
+                          onArchive={() => archiveQuickCard(card)}
                           onMove={(columnId, position) => move(card, columnId, position)}
                         />
                       </div>
                     ))}
                     {visibleCards.length === 0 && (
-                      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
+                      <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
                         {column.cards.length
                           ? 'Nenhum card corresponde aos filtros'
                           : 'Nenhum card nesta etapa'}
@@ -995,17 +1326,95 @@ export default function KanbanPage({ boardId }) {
                     )}
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={busy || !canEdit}
-                    onClick={() => setEditor({ kind: 'card', colunaId: column.id })}
-                    className="mt-auto w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    Adicionar card
-                  </Button>
+                  {quickAddColumnId === column.id ? (
+                    <Form
+                      noValidate
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        quickCreateCard(column.id);
+                      }}
+                      className="mt-auto space-y-2 rounded-lg border border-primary/35 bg-card p-2.5 shadow-xs"
+                    >
+                      <Input
+                        ref={quickAddInputRef}
+                        autoFocus
+                        size="sm"
+                        maxLength={200}
+                        disabled={busy}
+                        aria-label={`Título do novo card em ${column.nome}`}
+                        placeholder="Digite o título e pressione Enter…"
+                        value={quickAddTitle}
+                        onChange={(event) => setQuickAddTitle(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Escape') {
+                            setQuickAddColumnId(null);
+                            setQuickAddTitle('');
+                          }
+                        }}
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="submit"
+                            size="xs"
+                            disabled={busy || !quickAddTitle.trim()}
+                            loading={pendingOperation === 'card.quick-create'}
+                            loadingText="Criando…"
+                          >
+                            Criar
+                          </Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            disabled={busy}
+                            onClick={() => {
+                              setQuickAddColumnId(null);
+                              setQuickAddTitle('');
+                            }}
+                          >
+                            Cancelar
+                          </Button>
+                        </div>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="link"
+                          className="h-auto px-1 text-2xs"
+                          disabled={busy}
+                          onClick={() => {
+                            const draftTitle = quickAddTitle.trim();
+
+                            setQuickAddColumnId(null);
+                            setQuickAddTitle('');
+
+                            setEditor({
+                              kind: 'card',
+                              colunaId: column.id,
+                              ...(draftTitle ? { titulo: draftTitle } : {}),
+                            });
+                          }}
+                        >
+                          Mais detalhes
+                        </Button>
+                      </div>
+                    </Form>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy || !canEdit}
+                      onClick={() => {
+                        setQuickAddTitle('');
+                        setQuickAddColumnId(column.id);
+                      }}
+                      className="mt-auto w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Adicionar card
+                    </Button>
+                  )}
                 </section>
               );
             })}
@@ -1016,8 +1425,22 @@ export default function KanbanPage({ boardId }) {
                 Este quadro ainda não tem colunas.
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Crie uma nova coluna acima para começar a organizar seus cards.
+                {canManage
+                  ? 'Crie sua primeira etapa para começar a organizar seus cards.'
+                  : 'Peça a um gestor para criar as etapas deste quadro.'}
               </p>
+              {canManage && (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-4"
+                  disabled={busy}
+                  onClick={() => setEditor({ kind: 'column' })}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Criar primeira coluna
+                </Button>
+              )}
             </div>
           )}
         </>
@@ -1027,6 +1450,7 @@ export default function KanbanPage({ boardId }) {
           <CardEditor
             canLink={podeVincular(user, canEdit)}
             onChangeLink={changeLink}
+            onMoveColumn={moveEditorCardToColumn}
             key={`${editor.id || 'new'}-${editor.editorRevision ?? editor.colunaId}`}
             card={editor}
             initialTab={editor.initialTab}
@@ -1039,7 +1463,17 @@ export default function KanbanPage({ boardId }) {
                   seguindo,
                 });
 
-                setEditor({ kind: 'card', ...updated });
+                setEditor((current) =>
+                  current && current.id === updated.id
+                    ? {
+                        ...current,
+                        ...updated,
+                        kind: 'card',
+                        vinculo: updated.vinculo ?? current.vinculo,
+                      }
+                    : current,
+                );
+
                 await reload();
               }, 'card.follow')
             }

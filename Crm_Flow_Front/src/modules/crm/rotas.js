@@ -22,6 +22,7 @@ export const ABAS_LEAD = Object.freeze({
 export const ROTAS_CRM = Object.freeze({
   LISTA: '/crm',
   IMPORTAR: '/crm/importar',
+  FORMULARIOS: '/crm/formularios',
   CONFIGURACOES: '/crm/configuracoes',
   FORECAST: '/crm/forecast',
   NOVO_LEAD: `/crm/leads/${ID_NOVO_LEAD}`,

@@ -14,7 +14,13 @@ import { useAuth } from '@/hooks/useAuth';
 
 import { pesquisarLeads } from '../api/leads.api';
 import { buscarCards, criarCard, listarColunas, moverCard, resumirColuna } from '../api/quadro.api';
-import { porNoTopo, tirarDasPaginas } from '../lib/quadro';
+import {
+  atualizarCardNasPaginas,
+  porNoTopo,
+  tirarDasPaginas,
+  valorNumericoDoCard,
+} from '../lib/quadro';
+import { ordenaPorAtualizacao } from '../lib/quadro-tempo-real';
 import { crmKeys } from '../query-keys';
 
 const CARDS_POR_PAGINA = 50;
@@ -30,17 +36,39 @@ const PESSOAS_NA_BUSCA = 8;
  * @param {string} quadroRef
  * @param {string[]} colunas
  */
-function recarregarColunas(queryClient, quadroRef, colunas) {
+function recarregarColunas(queryClient, quadroRef, colunas, { incluirCards = true } = {}) {
   queryClient.invalidateQueries({ queryKey: crmKeys.leads(), refetchType: 'none' });
 
   return Promise.all(
     colunas
       .flatMap((coluna) => [
-        crmKeys.quadroCards(quadroRef, coluna),
+        ...(incluirCards ? [crmKeys.quadroCards(quadroRef, coluna)] : []),
         crmKeys.quadroResumo(quadroRef, coluna),
       ])
       .map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
+}
+
+/**
+ * Ajusta total e soma da coluna otimisticamente; nunca inventa soma quando ela é `null` (papel sem acesso a Valor).
+ *
+ * @param {import('../api/quadro.api').ResumoDaColuna | undefined} resumo
+ * @param {number} deltaTotal
+ * @param {number | null} deltaValor
+ */
+function ajustarResumo(resumo, deltaTotal, deltaValor) {
+  if (!resumo || typeof resumo.total !== 'number') {
+    return resumo;
+  }
+
+  return {
+    ...resumo,
+    total: Math.max(0, resumo.total + deltaTotal),
+    soma:
+      typeof resumo.soma === 'number' && deltaValor !== null
+        ? Math.max(0, Math.round((resumo.soma + deltaValor) * 100) / 100)
+        : resumo.soma,
+  };
 }
 
 /** @param {string} quadroRef */
@@ -119,6 +147,7 @@ export function useMoverCard(quadroRef, consulta) {
   const { authApi } = useAuth();
   const queryClient = useQueryClient();
   const colunasTocadas = useRef(new Set());
+  const precisaRecarregarCards = useRef(false);
   const filtros = consulta?.filtros;
   const mutationKey = [...crmKeys.quadro(quadroRef), 'mover'];
   const chaveDaColuna = (colunaRef) =>
@@ -139,6 +168,7 @@ export function useMoverCard(quadroRef, consulta) {
       const destino = chaveDaColuna(para);
       const resumoOrigem = chaveDoResumo(de);
       const resumoDestino = chaveDoResumo(para);
+      const valor = valorNumericoDoCard(card);
 
       // Cancela buscas pendentes sem `await`: a troca de coluna acontece no mesmo frame do drop.
       for (const colunaRef of [de, para]) {
@@ -157,16 +187,10 @@ export function useMoverCard(quadroRef, consulta) {
       queryClient.setQueryData(destino, (dados) => porNoTopo(dados, card));
 
       queryClient.setQueryData(resumoOrigem, (resumo) =>
-        resumo && typeof resumo.total === 'number'
-          ? { ...resumo, total: Math.max(0, resumo.total - 1) }
-          : resumo,
+        ajustarResumo(resumo, -1, valor === null ? null : -valor),
       );
 
-      queryClient.setQueryData(resumoDestino, (resumo) =>
-        resumo && typeof resumo.total === 'number'
-          ? { ...resumo, total: resumo.total + 1 }
-          : resumo,
-      );
+      queryClient.setQueryData(resumoDestino, (resumo) => ajustarResumo(resumo, 1, valor));
 
       return antes;
     },
@@ -176,16 +200,32 @@ export function useMoverCard(quadroRef, consulta) {
       queryClient.setQueryData(chaveDoResumo(de), antes?.resumoOrigem);
       queryClient.setQueryData(chaveDoResumo(para), antes?.resumoDestino);
     },
-    onSuccess: ({ saiuDoFiltro }, { card, para }) => {
+    onSuccess: ({ atualizadoEm, saiuDoFiltro }, { card, para }) => {
       if (saiuDoFiltro) {
+        const valor = valorNumericoDoCard(card);
+
         queryClient.setQueryData(chaveDaColuna(para), (dados) =>
           tirarDasPaginas(dados, card.entidadeId),
         );
+
+        queryClient.setQueryData(chaveDoResumo(para), (resumo) =>
+          ajustarResumo(resumo, -1, valor === null ? null : -valor),
+        );
+      } else if (atualizadoEm) {
+        queryClient.setQueryData(chaveDaColuna(para), (dados) =>
+          atualizarCardNasPaginas(dados, card.entidadeId, { atualizadoEm }),
+        );
       }
     },
-    onSettled: (_resposta, _erro, { card, de, para }) => {
+    onSettled: (resposta, erro, { card, de, para }) => {
       colunasTocadas.current.add(de);
       colunasTocadas.current.add(para);
+
+      // Na ordem padrão (atualizadoEm desc) e sem conflito/erro, o card já está no lugar certo:
+      // sincronizamos só os resumos em segundo plano, sem reler os cards nem piscar as colunas.
+      if (erro || resposta?.conflito || !ordenaPorAtualizacao(consulta?.ordem)) {
+        precisaRecarregarCards.current = true;
+      }
 
       const leadInvalidations = [
         crmKeys.lead(card.leadId),
@@ -200,11 +240,13 @@ export function useMoverCard(quadroRef, consulta) {
       }
 
       const tocadas = [...colunasTocadas.current];
+      const incluirCards = precisaRecarregarCards.current;
 
       colunasTocadas.current.clear();
+      precisaRecarregarCards.current = false;
 
       return Promise.all([
-        recarregarColunas(queryClient, quadroRef, tocadas),
+        recarregarColunas(queryClient, quadroRef, tocadas, { incluirCards }),
         ...leadInvalidations,
       ]);
     },

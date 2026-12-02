@@ -3,10 +3,6 @@
  */
 import api, { ApiError } from './api.js';
 
-export function sessionPath(scope = 'tenant') {
-  return scope === 'admin' ? '/me?scope=admin' : '/me';
-}
-
 /** /auth/session recebe também cookies antigos com Path=/auth. */
 export async function restoreSession(
   scope = 'tenant',

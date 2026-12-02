@@ -40,7 +40,7 @@ export function ImportacaoErros({ erros, nomeRelatorio, titulo }) {
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">
+        <h2 className="text-sm font-semibold">
           {titulo} <span className="text-muted-foreground tabular-nums">({erros.length})</span>
         </h2>
         <Button

@@ -39,13 +39,15 @@ export const MENSAGENS_PUBLICAS = Object.freeze({
   INDISPONIVEL: 'Este link não está mais disponível. Peça um novo a quem enviou.',
   MUITAS_TENTATIVAS: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
   GENERICA: 'Não foi possível carregar o formulário.',
+  ERRO_ENVIO:
+    'Não foi possível enviar suas respostas. Suas respostas continuam preenchidas — tente novamente.',
   OBRIGATORIA: 'Responda esta pergunta',
   ACEITE: 'É preciso aceitar o termo para enviar',
   RESPONSAVEL: 'Informe o nome de quem está preenchendo',
 });
 
 /** @param {ItemPublico} item */
-export const ehPerguntaPublica = (item) => 'pergunta' in item;
+const ehPerguntaPublica = (item) => 'pergunta' in item;
 
 /** A chave do item no corpo do envio e nos erros: `campoId` ou `pergunta.id`. */
 export function chaveDoItem(item) {
@@ -212,4 +214,153 @@ export function mensagemDoErroPublico(erro) {
   }
 
   return { texto: MENSAGENS_PUBLICAS.GENERICA, tentarDeNovo: true };
+}
+
+/**
+ * Só o 404 encerra o formulário no envio (link vencido, revogado ou já respondido).
+ * Falhas de rede, 5xx ou 429 mantêm o formulário montado para preservar o rascunho.
+ *
+ * @param {{ status?: number | null } | null | undefined} erro
+ */
+export function erroFechaFormularioPublico(erro) {
+  return Boolean(erro && erro.status === STATUS_INDISPONIVEL);
+}
+
+/**
+ * Mensagem inline para falha transitória no envio, mantendo as respostas preenchidas.
+ *
+ * @param {{ status?: number | null, retryAfter?: number | null } | null | undefined} erro
+ * @returns {string | null}
+ */
+export function mensagemDoErroDeEnvio(erro) {
+  if (!erro) {
+    return null;
+  }
+
+  if (erro.status === STATUS_MUITAS_TENTATIVAS) {
+    return mensagemDoErroPublico(erro)?.texto ?? MENSAGENS_PUBLICAS.MUITAS_TENTATIVAS;
+  }
+
+  return MENSAGENS_PUBLICAS.ERRO_ENVIO;
+}
+
+const PREFIXO_RASCUNHO = 'crm:formulario-publico:rascunho:';
+
+/** Hash determinístico (FNV-1a 32-bit) para isolar o rascunho sem gravar o token cru no storage. */
+export function chaveDoRascunhoPublico(token) {
+  let hash = 0x811c9dc5;
+  const texto = String(token ?? '');
+
+  for (let indice = 0; indice < texto.length; indice += 1) {
+    hash ^= texto.charCodeAt(indice);
+    hash = Math.imul(hash, 0x01000193);
+  }
+
+  return `${PREFIXO_RASCUNHO}${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+function storagePadrao() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Restaura o rascunho salvo em `sessionStorage` para esta aba, mantendo apenas
+ * chaves válidas da versão atual do formulário.
+ *
+ * @param {string} token
+ * @param {VersaoPublica} versao
+ * @param {Pick<Storage, 'getItem'> | null} [storage]
+ */
+export function lerRascunhoPublico(token, versao, storage = storagePadrao()) {
+  const base = valoresIniciais(versao);
+  const padrao = {
+    valores: base,
+    aceite: false,
+    preenchidoPor: QUEM_PREENCHE.TITULAR,
+    nomeResponsavel: '',
+  };
+
+  if (!token || !storage) {
+    return padrao;
+  }
+
+  try {
+    const bruto = storage.getItem(chaveDoRascunhoPublico(token));
+
+    if (!bruto) {
+      return padrao;
+    }
+
+    const salvo = JSON.parse(bruto);
+
+    if (!salvo || typeof salvo !== 'object') {
+      return padrao;
+    }
+
+    const valores = { ...base };
+
+    if (salvo.valores && typeof salvo.valores === 'object') {
+      for (const chave of Object.keys(base)) {
+        if (Object.hasOwn(salvo.valores, chave)) {
+          valores[chave] = salvo.valores[chave];
+        }
+      }
+    }
+
+    const preenchidoPor =
+      salvo.preenchidoPor === QUEM_PREENCHE.RESPONSAVEL
+        ? QUEM_PREENCHE.RESPONSAVEL
+        : QUEM_PREENCHE.TITULAR;
+
+    return {
+      valores,
+      aceite: salvo.aceite === true,
+      preenchidoPor,
+      nomeResponsavel: typeof salvo.nomeResponsavel === 'string' ? salvo.nomeResponsavel : '',
+    };
+  } catch {
+    return padrao;
+  }
+}
+
+/**
+ * Persiste o rascunho temporário na aba (`sessionStorage`). Falhas de cota ou
+ * modo privado são ignoradas sem interromper o preenchimento.
+ *
+ * @param {string} token
+ * @param {{ valores: Record<string, unknown>, aceite: boolean, preenchidoPor: QuemPreenche, nomeResponsavel: string }} rascunho
+ * @param {Pick<Storage, 'setItem'> | null} [storage]
+ */
+export function salvarRascunhoPublico(token, rascunho, storage = storagePadrao()) {
+  if (!token || !storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(chaveDoRascunhoPublico(token), JSON.stringify(rascunho));
+  } catch {
+    // Storage indisponível (navegação privada/cota cheia): o formulário segue em memória.
+  }
+}
+
+/**
+ * Remove o rascunho temporário após envio confirmado ou encerramento do link.
+ *
+ * @param {string} token
+ * @param {Pick<Storage, 'removeItem'> | null} [storage]
+ */
+export function limparRascunhoPublico(token, storage = storagePadrao()) {
+  if (!token || !storage) {
+    return;
+  }
+
+  try {
+    storage.removeItem(chaveDoRascunhoPublico(token));
+  } catch {
+    // Ignora falha de acesso ao storage.
+  }
 }

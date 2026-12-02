@@ -17,6 +17,7 @@ import { toApiError } from '@/services/api';
 
 import { DISTRIBUICAO, ROTULOS_FALLBACK } from '../../constants';
 import { useSalvarDistribuicao } from '../../hooks/use-distribuicao';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   descreverCondicoes,
   distribuicaoMudou,
@@ -28,6 +29,7 @@ import {
   valoresDaDistribuicao,
 } from '../../lib/distribuicao';
 import { moverPara } from '../../lib/ordem';
+import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
@@ -156,6 +158,9 @@ export function FormDistribuicao({
   const novas = useRef(0);
   const salvar = useSalvarDistribuicao();
   const mudou = distribuicaoMudou(valores, config, campos);
+
+  useRegistrarRascunhoConfig(mudou);
+
   const ocupado = salvar.isPending || !podeEditar;
   const ids = valores.regras.map((regra) => regra.chaveLocal);
   const comErroDeRegra = Object.keys(erros.porRegra).length > 0;
@@ -275,7 +280,7 @@ export function FormDistribuicao({
         <section aria-labelledby="distribuicao-regras-titulo" className="grid gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="grid gap-0.5">
-              <h3 className="text-sm font-medium" id="distribuicao-regras-titulo">
+              <h3 className="text-sm font-semibold" id="distribuicao-regras-titulo">
                 Regras
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -366,25 +371,12 @@ export function FormDistribuicao({
         )}
 
         {podeEditar && (
-          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-            <Button
-              aria-busy={salvar.isPending}
-              disabled={!mudou || ocupado}
-              type="submit"
-              loading={salvar.isPending}
-              loadingText="Salvando…"
-            >
-              {'Salvar'}
-            </Button>
-            <Button
-              disabled={!mudou || ocupado}
-              onClick={descartar}
-              type="button"
-              variant="outline"
-            >
-              Descartar
-            </Button>
-          </div>
+          <BarraSalvarConfig
+            desabilitado={ocupado}
+            mudou={mudou}
+            onDescartar={descartar}
+            salvando={salvar.isPending}
+          />
         )}
       </Form>
 

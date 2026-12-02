@@ -64,7 +64,7 @@ export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
         {opcoes.map((opcao, indice) => (
           // Índice como key: as linhas não têm id próprio e só mudam pelo próprio editor.
           <li className="flex items-center gap-1.5" key={indice}>
-            <span className="w-5 text-right text-[11px] text-muted-foreground tabular-nums">
+            <span className="w-5 text-right text-2xs text-muted-foreground tabular-nums">
               {indice + 1}
             </span>
             <Input

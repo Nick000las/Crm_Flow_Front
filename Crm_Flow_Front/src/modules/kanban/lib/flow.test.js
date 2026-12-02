@@ -19,6 +19,19 @@ test('idade usa a entrada na etapa e não a última edição; concluídos não f
   assert.equal(getStageAge({ createdAt: '2026-11-23T00:00:00Z' }, now).hours, 0);
 });
 
+test('rótulo da etapa: horas no primeiro dia e "agora" na primeira hora', () => {
+  const now = Date.parse('2026-11-22T12:00:00Z');
+
+  assert.equal(getStageAge({ etapaDesde: '2026-11-22T09:00:00Z' }, now).label, '3 h nesta etapa');
+
+  assert.equal(
+    getStageAge({ etapaDesde: '2026-11-22T11:40:00Z' }, now).label,
+    'Entrou agora nesta etapa',
+  );
+
+  assert.equal(getStageAge({ etapaDesde: '2026-11-21T11:00:00Z' }, now).label, '1 dia nesta etapa');
+});
+
 test('formulário distingue prazo imediato de automação sem prazo e mantém flags', () => {
   const form = new FormData();
 

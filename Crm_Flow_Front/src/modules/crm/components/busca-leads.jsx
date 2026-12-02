@@ -28,9 +28,11 @@ export function BuscaLeads({ busca, onBuscaChange, placeholder }) {
   }
 
   return (
-    <div className="relative w-full sm:max-w-xs">
+    <div className="relative w-full sm:w-80">
       <Input
         startIcon={Search}
+        size="sm"
+        className="text-sm"
         aria-label="Buscar leads"
 
         onChange={(event) => {

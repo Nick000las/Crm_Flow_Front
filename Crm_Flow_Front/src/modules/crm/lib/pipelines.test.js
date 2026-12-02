@@ -7,6 +7,7 @@ import {
   motivoNaoExclui,
   origensDaAutomacao,
   payloadDaAutomacao,
+  pipelinePrincipal,
   pipelinesAtivos,
   resumoDaAutomacao,
   statusAbertos,
@@ -153,4 +154,15 @@ test('comStatusReordenados só mexe no pipeline certo', () => {
   );
 
   assert.equal(atendimento, ATENDIMENTO);
+});
+
+test('pipelinePrincipal devolve o pipeline completo: o padrão ativo, ou o primeiro ativo', () => {
+  const vendas = { id: 'p1', nome: 'Vendas', ativo: true, padrao: false };
+  const padrao = { id: 'p2', nome: 'Principal', ativo: true, padrao: true };
+  const inativo = { id: 'p3', nome: 'Antigo', ativo: false, padrao: false };
+
+  assert.equal(pipelinePrincipal([vendas, padrao]), padrao);
+  assert.equal(pipelinePrincipal([inativo, vendas]).id, 'p1');
+  assert.equal(pipelinePrincipal([inativo]), null);
+  assert.equal(pipelinePrincipal([]), null);
 });

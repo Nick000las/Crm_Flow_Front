@@ -47,10 +47,10 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
   return (
     <section aria-labelledby="layout-secoes-titulo" className="grid gap-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium" id="layout-secoes-titulo">
+        <h3 className="text-sm font-semibold" id="layout-secoes-titulo">
           Seções da ficha
         </h3>
-        <span className="text-[11px] text-muted-foreground tabular-nums">
+        <span className="text-2xs text-muted-foreground tabular-nums">
           {secoes.length}/{LIMITES_LAYOUT.SECOES}
         </span>
       </div>

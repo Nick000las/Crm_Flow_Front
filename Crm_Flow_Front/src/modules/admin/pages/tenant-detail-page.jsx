@@ -3,8 +3,7 @@
  * consultas e ações do usuário.
  */
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FormSkeleton } from '@/components/loading-skeletons';
@@ -30,17 +29,12 @@ export default function TenantDetailPage() {
   const { tenant, carregando, atualizando, erro, recarregar } = useTenant(authApi, tenantId);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const voltar = (
-    <Button nativeButton={false} render={<Link to="/admin/tenants" />} size="sm" variant="outline">
-      <ArrowLeft aria-hidden="true" />
-      Todos os tenants
-    </Button>
-  );
+  const trilha = [{ label: 'Tenants', to: '/admin/tenants' }];
 
   if (carregando) {
     return (
       <>
-        <PageHeader actions={voltar} title="Tenant" />
+        <PageHeader trail={trilha} title="Tenant" />
         <div className="grid gap-6">
           <FormSkeleton fields={4} label="Carregando dados do tenant…" />
           <FormSkeleton fields={2} label="Carregando módulos e recursos…" />
@@ -52,7 +46,7 @@ export default function TenantDetailPage() {
   if (erro && !tenant) {
     return (
       <>
-        <PageHeader actions={voltar} title="Tenant" />
+        <PageHeader trail={trilha} title="Tenant" />
         <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
       </>
     );
@@ -60,7 +54,7 @@ export default function TenantDetailPage() {
 
   return (
     <>
-      <PageHeader actions={voltar} description={tenant.subdomain} title={tenant.nome} />
+      <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
       <div className="grid gap-6" aria-busy={atualizando}>
         {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}

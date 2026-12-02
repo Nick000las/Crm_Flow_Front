@@ -36,8 +36,6 @@ do subdomínio afetado pela tarefa.
 - **Rotas e layout persistente:** `LeadsPage` (`/crm`) é rota-layout de `LeadSheet`
   (`/crm/leads/:leadId`), mantendo a lista montada ao abrir/fechar o drawer. Use
   `src/modules/crm/rotas.js` para caminhos e retorno de foco.
-- **A página legada `crm-page.jsx` não substitui** as telas de leads, importação, forecast ou
-  configurações.
 - **TanStack Query centralizado:** reutilize `src/modules/crm/api/`, hooks existentes e `crmKeys` em
   `src/modules/crm/query-keys.js`. Chaves fora do prefixo `lead(id)` (`atividades`, `historico`,
   `linksDeFormulario`) precisam de invalidação própria; `quadro*` e `forecast*` moram sob `leads()`.

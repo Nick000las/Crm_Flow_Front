@@ -2,7 +2,12 @@
  * @file O diff do evento, item a item. A anonimização não mostra diff (os valores eram os dados
  * pessoais).
  */
-import { ORIGEM_DISTRIBUICAO, ORIGEM_FORMULARIO, TIPOS_EVENTO } from '../constants.js';
+import {
+  ORIGEM_DISTRIBUICAO,
+  ORIGEM_FORMULARIO,
+  ROTULO_USUARIO_REMOVIDO,
+  TIPOS_EVENTO,
+} from '../constants.js';
 import { formatarCnpj } from './formatadores.js';
 import { textoDoValor } from './layout.js';
 
@@ -17,7 +22,6 @@ import { textoDoValor } from './layout.js';
  */
 
 const AUTOR_SISTEMA = 'Sistema';
-const USUARIO_REMOVIDO = 'Usuário removido';
 const MAX_VALOR = 80;
 
 /** Título dos eventos que não trazem o autor (ele vai na linha de meta). */
@@ -141,7 +145,7 @@ function ladoDoDiff(item, valor, nome, nomePorId) {
     return resumir(texto);
   }
 
-  return item.tipo === 'usuario' ? USUARIO_REMOVIDO : resumir(String(valor));
+  return item.tipo === 'usuario' ? ROTULO_USUARIO_REMOVIDO : resumir(String(valor));
 }
 
 /**

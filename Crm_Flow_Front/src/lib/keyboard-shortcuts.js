@@ -18,7 +18,7 @@ export function isComposingKeyEvent(event) {
   return Boolean(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229);
 }
 
-export function normalizeQuery(text) {
+function normalizeQuery(text) {
   return String(text ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -52,7 +52,7 @@ export function isEditableTarget(target) {
   return false;
 }
 
-export function hasOpenModal() {
+function hasOpenModal() {
   return hasVisibleOverlay(
     'dialog[open], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [role="dialog"][aria-modal="true"], .driver-popover',
   );

@@ -119,7 +119,7 @@ function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, 
 
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>
-        <Button type="submit">Concluir</Button>
+        <Button type="submit">Aplicar no rascunho</Button>
       </DialogFooter>
     </Form>
   );

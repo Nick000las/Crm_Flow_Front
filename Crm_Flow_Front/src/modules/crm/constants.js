@@ -220,12 +220,6 @@ export const TAMANHOS_PAGINA = Object.freeze([25, 50, 100, 200]);
 /** Espera entre a última tecla na busca e a nova consulta. */
 export const BUSCA_DEBOUNCE_MS = 300;
 
-/** Colunas de planilha fora de `/crm/leads/fields` (import/export). */
-export const CAMPOS_EXTRAS_PLANILHA = Object.freeze([
-  { chave: 'valor', label: 'Valor', tipo: TIPOS_CAMPO.NUMERO, obrigatorio: false },
-  { chave: 'funilEstagio', label: 'Estágio do funil', tipo: TIPOS_CAMPO.TEXTO, obrigatorio: false },
-]);
-
 export const ESTRATEGIAS_DUPLICATA = Object.freeze(['pular', 'atualizar', 'criar']);
 
 /** Duplicata = mesmo e-mail ou mesmo telefone (só dígitos) de um lead existente. */
@@ -313,13 +307,8 @@ export const MENSAGEM_SOMENTE_LEITURA = 'Preenchido pelo sistema';
 export const DISTRIBUICAO = Object.freeze({ MAX_REGRAS: 50, MAX_CONDICOES: 10 });
 
 /** O que acontece quando nenhuma regra de distribuição casa. */
-export const FALLBACK_DISTRIBUICAO = Object.freeze({
-  RODIZIO_GERAL: 'rodizio_geral',
-  SEM_RESPONSAVEL: 'sem_responsavel',
-});
-
 export const ROTULOS_FALLBACK = Object.freeze({
-  rodizio_geral: 'Rodízio geral (DONO e OPERADOR ativos)',
+  rodizio_geral: 'Rodízio geral (todos os usuários ativos)',
   sem_responsavel: 'Deixar sem responsável',
 });
 
@@ -518,3 +507,9 @@ export const CHAVE_DATA_CONVERSAO = 'dataConversao';
 
 /** Fuso de exibição quando o do tenant não vem ou não vale (FC4; também usado pela assertividade). */
 export const FUSO_PADRAO = 'America/Sao_Paulo';
+
+/** Rótulos compartilhados de responsável ausente ou removido. */
+export const ROTULO_USUARIO_REMOVIDO = 'Usuário removido';
+export const ROTULO_SEM_RESPONSAVEL = 'Sem responsável';
+export const MENSAGEM_SOMENTE_ADMIN = 'Somente administradores podem alterar.';
+export const ERRO_SALVAR_ORDEM = 'Não foi possível salvar a ordem. A lista voltou ao que era.';

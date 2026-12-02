@@ -4,6 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
@@ -22,6 +23,7 @@ import { getTenantStatusLabel, TENANT_STATUS_OPTIONS } from '../lib/tenant-statu
 const TENANTS_ERROR_ID = 'admin-tenants-error';
 
 export default function TenantsPage() {
+  const navigate = useNavigate();
   const { authApi } = useAdminAuth();
   const { tenants, carregando, atualizando, erro, recarregar } = useTenants(authApi);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -60,11 +62,7 @@ export default function TenantsPage() {
 
   return (
     <>
-      <PageHeader
-        actions={botaoNovo}
-        description="Contas provisionadas na plataforma."
-        title="Tenants"
-      />
+      <PageHeader actions={botaoNovo} title="Tenants" />
 
       <AsyncContent
         loading={carregando}
@@ -79,19 +77,22 @@ export default function TenantsPage() {
             {tenants && tenants.length > 0 && (
               <div
                 data-tour="admin-tenants-filters"
-                className="flex flex-col gap-2 rounded-xl border border-border bg-card/80 p-3 sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 sm:flex-row sm:items-center"
               >
                 <Input
                   aria-label="Buscar tenants"
                   onChange={(event) => setBusca(event.target.value)}
                   placeholder="Buscar por nome ou subdomínio…"
                   startIcon={Search}
+                  size="sm"
+                  className="text-sm"
                   type="search"
                   value={busca}
-                  wrapperClassName="flex-1"
+                  wrapperClassName="sm:w-72 sm:flex-none"
                 />
                 <div className="sm:w-44">
                   <NativeSelect
+                    size="sm"
                     aria-label="Filtrar por status"
                     onChange={(event) => setStatusFiltro(event.target.value)}
                     value={statusFiltro}
@@ -123,7 +124,15 @@ export default function TenantsPage() {
 
       <CreateTenantDialog
         adminApi={authApi}
-        onCreated={recarregar}
+        onCreated={async (created) => {
+          await recarregar();
+
+          const createdId = created?.tenantId ?? created?.id;
+
+          if (createdId) {
+            navigate(`/admin/tenants/${encodeURIComponent(createdId)}`);
+          }
+        }}
         onOpenChange={setIsCreateOpen}
         open={isCreateOpen}
       />

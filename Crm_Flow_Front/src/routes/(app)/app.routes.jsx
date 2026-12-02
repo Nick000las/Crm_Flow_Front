@@ -3,11 +3,17 @@
  */
 import { Navigate } from 'react-router-dom';
 
+import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
+import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
+import CanaisPage from '@/modules/atendimento/pages/canais-page';
+import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
-import { PAPEIS_GESTAO } from '@/modules/crm/constants';
+import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
 import ForecastPage from '@/modules/crm/pages/forecast-page';
+import FormulariosPage from '@/modules/crm/pages/formularios-page';
+import FunilEntradaPage from '@/modules/crm/pages/funil-entrada-page';
 import ImportarPage from '@/modules/crm/pages/importar-page';
 import LeadsPage from '@/modules/crm/pages/leads-page';
 import QuadroPage from '@/modules/crm/pages/quadro-page';
@@ -49,10 +55,26 @@ export const appRoutes = [
         ],
       },
       {
+        path: 'funil',
+        element: <FunilEntradaPage />,
+      },
+      {
         // FC2: atrás de `crm.forecast` no menu; o 403 vira estado da página.
         path: 'forecast',
         element: <ForecastPage />,
         children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+      },
+      {
+        path: 'formularios',
+        element: (
+          <RequireRole
+            roles={PAPEIS_GESTAO}
+            feature={CRM_FEATURES.FORMULARIOS}
+            fallback={ROTAS_CRM.LISTA}
+          >
+            <FormulariosPage />
+          </RequireRole>
+        ),
       },
       {
         path: 'importar',
@@ -69,6 +91,36 @@ export const appRoutes = [
         path: 'configuracoes/:secao?',
         // Papel por subseção (o OPERADOR edita o próprio layout): a página decide.
         element: <ConfiguracoesCrmPage />,
+      },
+    ],
+  },
+  {
+    path: 'atendimento',
+    children: [
+      { index: true, element: <AtendimentoEntrada /> },
+      {
+        path: 'canais',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+            fallback="/dashboard"
+          >
+            <CanaisPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'uso-ia',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.IA}
+            fallback="/dashboard"
+          >
+            <UsoIaPage />
+          </RequireRole>
+        ),
       },
     ],
   },

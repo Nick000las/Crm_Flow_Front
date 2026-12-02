@@ -105,7 +105,7 @@ function Conteudo({ formularioId, versaoId }) {
                           <span className="sr-only">(obrigatório)</span>
                         </>
                       )}
-                      <span className="ml-2 text-[11px] text-muted-foreground">
+                      <span className="ml-2 text-2xs text-muted-foreground">
                         {ROTULOS_TIPO[dados.tipo] ?? dados.tipo}
                       </span>
                       {dados.sensivel && <SeloSensivel className="ml-2" />}

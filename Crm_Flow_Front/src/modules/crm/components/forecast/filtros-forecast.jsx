@@ -5,11 +5,44 @@
 import { useId } from 'react';
 
 import { FieldError } from '@/components/field-error';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 import { SelectSimples } from '../select-simples';
 
-const ROTULO = 'text-[11px] uppercase tracking-wide text-muted-foreground';
+const ROTULO = 'meta-label text-muted-foreground';
+
+function formatarMes(ano, mesZeroBased) {
+  const data = new Date(ano, mesZeroBased, 1);
+
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function presetsDePeriodo() {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = agora.getMonth();
+  const inicioTrimestre = Math.floor(mes / 3) * 3;
+
+  return [
+    {
+      rotulo: 'Próximos 3 meses',
+      de: formatarMes(ano, mes),
+      ate: formatarMes(ano, mes + 2),
+    },
+    {
+      rotulo: 'Trimestre atual',
+      de: formatarMes(ano, inicioTrimestre),
+      ate: formatarMes(ano, inicioTrimestre + 2),
+    },
+    {
+      rotulo: 'Este ano',
+      de: formatarMes(ano, 0),
+      ate: formatarMes(ano, 11),
+    },
+  ];
+}
 
 function Campo({ rotulo, erro, children, id }) {
   return (
@@ -67,56 +100,85 @@ export function FiltrosForecast({
     agrupar: `${base}-agrupar`,
   };
 
+  const presets = presetsDePeriodo();
+
   return (
-    <div data-tour="crm-forecast-filters" className="flex flex-wrap items-start gap-3">
-      <Campo erro={erros.de} id={ids.de} rotulo="De">
-        <Input
-          aria-describedby={erros.de ? `${ids.de}-erro` : undefined}
-          aria-invalid={Boolean(erros.de)}
+    <div data-tour="crm-forecast-filters" className="grid gap-3">
+      <div
+        className="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="Períodos rápidos"
+      >
+        {presets.map((preset) => {
+          const ativo = de === preset.de && ate === preset.ate;
 
-          id={ids.de}
-          onChange={(event) => onPeriodo({ de: event.target.value, ate })}
-          type="month"
-          value={de}
-        />
-      </Campo>
-      <Campo erro={erros.ate} id={ids.ate} rotulo="Até">
-        <Input
-          aria-describedby={erros.ate ? `${ids.ate}-erro` : undefined}
-          aria-invalid={Boolean(erros.ate)}
+          return (
+            <Button
+              key={preset.rotulo}
+              aria-pressed={ativo}
+              className={cn(
+                'h-8 rounded-full px-3 font-normal',
+                ativo && 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+              )}
+              onClick={() => onPeriodo({ de: preset.de, ate: preset.ate })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {preset.rotulo}
+            </Button>
+          );
+        })}
+      </div>
 
-          id={ids.ate}
-          onChange={(event) => onPeriodo({ de, ate: event.target.value })}
-          type="month"
-          value={ate}
-        />
-      </Campo>
-      <Campo id={ids.pipeline} rotulo="Pipeline">
-        <SelectSimples
-          id={ids.pipeline}
-          onChange={onPipeline}
-          opcoes={pipelines}
-          value={pipelineId}
-          vazio="Todos os pipelines"
-        />
-      </Campo>
-      <Campo id={ids.responsavel} rotulo="Responsável">
-        <SelectSimples
-          id={ids.responsavel}
-          onChange={onResponsavel}
-          opcoes={usuarios}
-          value={responsavelId}
-          vazio="Todos"
-        />
-      </Campo>
-      <Campo id={ids.agrupar} rotulo="Agrupar">
-        <SelectSimples
-          id={ids.agrupar}
-          onChange={onAgrupar}
-          opcoes={opcoesAgrupar}
-          value={agrupar}
-        />
-      </Campo>
+      <div className="flex flex-wrap items-start gap-3">
+        <Campo erro={erros.de} id={ids.de} rotulo="De">
+          <Input
+            aria-describedby={erros.de ? `${ids.de}-erro` : undefined}
+            aria-invalid={Boolean(erros.de)}
+            id={ids.de}
+            onChange={(event) => onPeriodo({ de: event.target.value, ate })}
+            type="month"
+            value={de}
+          />
+        </Campo>
+        <Campo erro={erros.ate} id={ids.ate} rotulo="Até">
+          <Input
+            aria-describedby={erros.ate ? `${ids.ate}-erro` : undefined}
+            aria-invalid={Boolean(erros.ate)}
+            id={ids.ate}
+            onChange={(event) => onPeriodo({ de, ate: event.target.value })}
+            type="month"
+            value={ate}
+          />
+        </Campo>
+        <Campo id={ids.pipeline} rotulo="Pipeline">
+          <SelectSimples
+            id={ids.pipeline}
+            onChange={onPipeline}
+            opcoes={pipelines}
+            value={pipelineId}
+            vazio="Todos os pipelines"
+          />
+        </Campo>
+        <Campo id={ids.responsavel} rotulo="Responsável">
+          <SelectSimples
+            id={ids.responsavel}
+            onChange={onResponsavel}
+            opcoes={usuarios}
+            value={responsavelId}
+            vazio="Todos"
+          />
+        </Campo>
+        <Campo id={ids.agrupar} rotulo="Agrupar">
+          <SelectSimples
+            id={ids.agrupar}
+            onChange={onAgrupar}
+            opcoes={opcoesAgrupar}
+            value={agrupar}
+          />
+        </Campo>
+      </div>
     </div>
   );
 }

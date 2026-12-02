@@ -34,7 +34,7 @@ diária intensa.
 
 - Claro e escuro compartilham **exatamente** estrutura, espaçamentos, tipografia, raios
   (`--radius: 0.5rem`) e navegação lateral — altere apenas cores semânticas entre temas.
-- O **Rail e a Sidebar** mantêm a paleta escura fixa nos dois temas (incluindo seleção e hover).
+- A **`AppSidebar`** mantém a paleta escura fixa nos dois temas (incluindo seleção e hover).
 - O painel institucional do login (`AuthShell`, tenant e admin) usa escopo `.dark` local e permanece
   escuro mesmo quando o formulário usa tema claro.
 - No **modo claro** (`src/styles/light-theme.css`, escopado em `:root:not(.dark)`): páginas usam

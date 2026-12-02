@@ -9,11 +9,12 @@ import { Plus, RotateCcw } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { isAccessError } from '@/services/api';
 
-import { CAMADA } from '../../constants';
+import { CAMADA, ERRO_SALVAR_ORDEM } from '../../constants';
 import { useCamposConfigurados, useReordenarCampos } from '../../hooks/use-configuracoes-campos';
 import { proximaOrdem } from '../../lib/campos-config';
 import { DefinicaoDialog } from '../definicao-dialog';
@@ -80,9 +81,7 @@ export function SecaoCampos() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Escolha em que telas cada campo aparece e a ordem dele no formulário. Desligar uma tela
-          não apaga os dados já preenchidos. Campo sensível fica oculto para o Operador e fora da
-          exportação padrão.
+          Defina visibilidade, obrigatoriedade e ordem dos campos. Alterações salvam na hora.
         </p>
         <div className="flex gap-2">
           <Button onClick={() => abrir(() => setRestaurando(true))} variant="outline">
@@ -96,25 +95,19 @@ export function SecaoCampos() {
         </div>
       </div>
 
-      <p
-        className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
       <ApiErrorAlert
         error={reordenar.error}
         id="config-campos-ordem-erro"
-        title="Não foi possível salvar a ordem. A lista voltou ao que era."
+        title={ERRO_SALVAR_ORDEM}
       />
 
       <ListaCampos
         campos={campos}
         onEditar={editar}
         onExcluir={(campo) => abrir(() => setAExcluir(campo))}
-        onReordenar={(ids) => reordenar.mutate(ids)}
+        onReordenar={(ids) => reordenar.mutate(ids, { onSuccess: () => setAviso('Ordem salva.') })}
+        onSalvo={setAviso}
         ordemOcupada={reordenar.isPending}
       />
 

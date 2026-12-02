@@ -10,3 +10,15 @@ export const ROLES = Object.freeze({
   // como autor (`autor.papel`) e como coluna em Permissões por campo.
   BOT: 'BOT',
 });
+
+const ROTULOS_ROLE = Object.freeze({
+  [ROLES.MASTER]: 'Administrador da plataforma',
+  [ROLES.DONO]: 'Proprietário',
+  [ROLES.OPERADOR]: 'Operador',
+  [ROLES.BOT]: 'Assistente',
+});
+
+/** Nome legível do papel para exibir ao usuário (nunca o código cru do back). */
+export function rotuloDoRole(role) {
+  return role ? (ROTULOS_ROLE[role] ?? String(role)) : '';
+}

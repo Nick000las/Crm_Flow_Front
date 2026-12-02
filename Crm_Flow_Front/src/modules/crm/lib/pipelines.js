@@ -4,6 +4,7 @@
 import {
   CATEGORIAS_STATUS,
   REGRAS_DONO_ATENDIMENTO,
+  ROTULO_USUARIO_REMOVIDO,
   ROTULOS_REGRA_DONO,
   TIPOS_PIPELINE,
 } from '../constants.js';
@@ -62,7 +63,19 @@ export function statusDisponiveis(pipeline, atual) {
     .map(paraSeletor);
 }
 
-/** @param {Pipeline[]} pipelines */
+/**
+ * O funil que abre por padrão: o pipeline padrão ativo, ou o primeiro ativo.
+ *
+ * @param {Pipeline[]} pipelines
+ * @returns {Pipeline | null}
+ */
+export function pipelinePrincipal(pipelines) {
+  const ativos = pipelines.filter((pipeline) => pipeline.ativo);
+
+  return ativos.find((pipeline) => pipeline.padrao) ?? ativos[0] ?? null;
+}
+
+/** Opções `{ valor, rotulo }` para seletores. @param {Pipeline[]} pipelines */
 export function pipelinesAtivos(pipelines) {
   return pipelines
     .filter((pipeline) => pipeline.ativo)
@@ -126,7 +139,7 @@ export function resumoDaAutomacao({ id, automacao }, pipelines, nomePorId) {
   const status = statusDoPipeline(pipelines, id, automacao.statusInicial)?.label ?? 'sem status';
   const dono =
     automacao.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO
-      ? (nomePorId.get(automacao.donoId) ?? 'Usuário removido')
+      ? (nomePorId.get(automacao.donoId) ?? ROTULO_USUARIO_REMOVIDO)
       : ROTULOS_REGRA_DONO[automacao.regraDoDono];
 
   return `Venda ganha em ${origem} cria um card em ${status}. Responsável: ${dono}.`;

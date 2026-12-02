@@ -1,6 +1,6 @@
 # Índice do Projeto — Módulo Kanban Nativo
 
-> Gerado automaticamente por `pnpm index:update` (39 arquivos).
+> Gerado automaticamente por `pnpm index:update` (40 arquivos).
 > Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.
 
 ## Componentes (`components/`)
@@ -11,7 +11,7 @@
 - `src/modules/kanban/components/board-report.jsx` — `BoardReport`
 - `src/modules/kanban/components/board-settings-form.jsx` — `BoardSettingsForm` · Edita os dados e a equipe do quadro, incluindo o usuário atual como editor sem seleção manual.
 - `src/modules/kanban/components/bulk-card-actions.jsx` — `BulkCardActions` · Orienta a seleção de cards e explica o efeito das ações em lote antes de aplicá-las.
-- `src/modules/kanban/components/card-activity.jsx` — `CardActivity`
+- `src/modules/kanban/components/card-activity.jsx` — `CardActivity` · Histórico do card: quem fez o quê e quando, com a etapa de destino nas movimentações.
 - `src/modules/kanban/components/card-comments.jsx` — `CardComments`
 - `src/modules/kanban/components/card-editor.jsx` — `CardEditor` · Renderiza o editor de cards, preserva rascunhos e valida dados antes do envio.
 - `src/modules/kanban/components/card-extensions.jsx` — `CardExtensions`
@@ -37,16 +37,17 @@
 - `src/modules/kanban/lib/board-layouts.js` — `BOARD_LAYOUTS`
 - `src/modules/kanban/lib/board-modo.js` — `modoDoQuadro, quadrosNativos, ehQuadroDeEntidade, rotaDoQuadro, quadrosDaGaleria` · Os quadros que a galeria sabe abrir.
 - `src/modules/kanban/lib/board-types.js` — `getBoardTypeLabel`
+- `src/modules/kanban/lib/card-activity.js` — `reordenou, agruparAtividades` · Regras do histórico do card: o que é reordenação e como agrupar eventos repetidos.
 - `src/modules/kanban/lib/card-details.js` — `PRIORITIES, LABEL_COLORS, getCardDetails, getDueState, formatDueDate, hasNewerCardVersion` · Respostas paralelas podem chegar fora de ordem; só uma versão mais nova é conflito.
 - `src/modules/kanban/lib/flow.js` — `getStageAge, columnRulesFromForm`
 - `src/modules/kanban/lib/kanban-realtime-context.js` — `KanbanRealtimeContext`
+- `src/modules/kanban/lib/notificacoes.js` — `TIPO_KANBAN_CARD_ATRIBUIDO, TIPO_KANBAN_CARD_MOVIDO, TIPO_KANBAN_CARD_BLOQUEADO, TIPO_KANBAN_COMENTARIO, TIPO_KANBAN_MENCAO, TIPO_KANBAN_PRAZO_HOJE +2` · Regras puras das notificações in-app emitidas pelo módulo Kanban: tipos conhecidos e resolução do destin…
 - `src/modules/kanban/lib/team-selection.js` — `TEAM_PAGE_SIZE, filterTeamMembers, updateTeamSelection`
 - `src/modules/kanban/lib/vinculo.js` — `FLAG_VINCULO, TIPO_PESSOA, podeVincular, contatoDaPessoa` · Segunda linha de um resultado da busca.
 
 ## Páginas e CSS (`pages/`)
 
 - `src/modules/kanban/pages/boards-gallery-page.jsx` — `BoardsGalleryPage`
-- `src/modules/kanban/pages/boards-gallery.css` — Folha de estilos.
 - `src/modules/kanban/pages/boards-management-page.jsx` — `BoardsManagementPage` · Gerencia criação e edição de quadros nativos e a seleção de participantes com acesso automático do autor.
 - `src/modules/kanban/pages/boards-management-route.jsx` — `BoardsManagementRoute`
 - `src/modules/kanban/pages/kanban-entry-page.jsx` — `KanbanEntryPage`

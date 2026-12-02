@@ -3,7 +3,7 @@
  * dinâmicos.
  */
 import { useMemo, useState } from 'react';
-import { Download, Plus } from 'lucide-react';
+import { Download, KanbanSquare, Plus, Upload } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -34,6 +34,7 @@ import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useLeadsSearch } from '../hooks/use-leads-search';
 import { useNavegacaoLeads } from '../hooks/use-navegacao-leads';
+import { usePipelines } from '../hooks/use-pipelines';
 import { useFaixasScore } from '../hooks/use-score';
 import { useSelecaoLeads } from '../hooks/use-selecao-leads';
 import { useUsuarios } from '../hooks/use-usuarios';
@@ -41,7 +42,8 @@ import { situacaoDaBusca } from '../lib/arquivo';
 import { chavesComErro, chavesForaDosCampos, chipsDoFiltro, FILTRO_VAZIO } from '../lib/filtro';
 import { placeholderDaBusca } from '../lib/layout';
 import { avisoDoResultado } from '../lib/massa';
-import { ID_BOTAO_NOVO_LEAD } from '../rotas';
+import { pipelinePrincipal } from '../lib/pipelines';
+import { ID_BOTAO_NOVO_LEAD, ROTAS_CRM } from '../rotas';
 
 const CAMPOS_VAZIOS = [];
 /** Sem `crm.massa`, a seleção serve só para mesclar. */
@@ -73,6 +75,11 @@ export default function LeadsPage() {
   const naLixeira = situacao === SITUACOES_LEAD.LIXEIRA;
   const { destinos, abrirLead, voltarParaLista } = useNavegacaoLeads();
   const leadsQuery = useLeadsSearch(estado);
+  const pipelinesQuery = usePipelines();
+  const funilPrincipal = useMemo(
+    () => pipelinePrincipal(pipelinesQuery.data ?? []),
+    [pipelinesQuery.data],
+  );
   const arquivo = useAcoesDeArquivo(voltarParaLista, { confirmarArquivo: comFormularios });
   const { usuarios, nomePorId } = useUsuarios();
   const [leadAExcluir, setLeadAExcluir] = useState(null);
@@ -166,7 +173,22 @@ export default function LeadsPage() {
 
   const acoesDoCabecalho = (
     <div data-tour="crm-leads-actions" className="flex flex-wrap items-center gap-2">
-      {/* A lixeira não se exporta (o back dá 400). */}
+      {funilPrincipal && (
+        <Link
+          className={buttonVariants({ variant: 'outline' })}
+          to={ROTAS_CRM.quadro(funilPrincipal.id)}
+        >
+          <KanbanSquare aria-hidden="true" />
+          Ver funil
+        </Link>
+      )}
+      {/* Importar e Exportar ficam próximos à tabela de leads (a lixeira não se exporta). */}
+      {gestao && (
+        <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_CRM.IMPORTAR}>
+          <Upload aria-hidden="true" />
+          Importar
+        </Link>
+      )}
       {gestao && !naLixeira && (
         <Button onClick={() => setExportando(true)} variant="outline">
           <Download aria-hidden="true" />
@@ -256,7 +278,7 @@ export default function LeadsPage() {
   if (isAccessError(erro)) {
     return (
       <>
-        <PageHeader eyebrow="CRM" title="Leads" description="Contatos e oportunidades do CRM." />
+        <PageHeader eyebrow="CRM" title="Leads" />
         <AcessoIndisponivel error={erro} />
       </>
     );
@@ -264,12 +286,7 @@ export default function LeadsPage() {
 
   return (
     <>
-      <PageHeader
-        actions={acoesDoCabecalho}
-        eyebrow="CRM"
-        title="Leads"
-        description="Contatos e oportunidades do CRM."
-      />
+      <PageHeader actions={acoesDoCabecalho} eyebrow="CRM" title="Leads" />
       {comArquivo ? (
         <AbasSituacao
           onChange={(proxima) => {

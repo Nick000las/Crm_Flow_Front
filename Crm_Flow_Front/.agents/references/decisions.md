@@ -38,7 +38,7 @@ Decisões intencionais que **não devem ser revertidas** em refatorações sem s
 
 ## ADR-06: Navegação lateral escura nos dois temas e `AuthShell` com `.dark` local
 
-- **Por quê:** identidade visual aprovada do produto. O Rail e a Sidebar preservam a mesma paleta
+- **Por quê:** identidade visual aprovada do produto. A `AppSidebar` preserva a mesma paleta
   escura nos modos claro e escuro; o painel de apresentação do login mantém `.dark` local.
 - **Referência:** `src/styles/light-theme.css`, `src/modules/auth/components/auth-shell.jsx`.
 

@@ -18,7 +18,7 @@ import { LeadDetalhe } from './lead-detalhe';
 import { AbaOportunidades } from './oportunidades/aba-oportunidades';
 import { AbaProjetos } from './projetos/aba-projetos';
 
-const PAINEL_CLASS = 'min-h-0 overflow-y-auto px-4 pb-4';
+const PAINEL_CLASS = 'min-h-0 flex-1 overflow-y-auto px-6 py-5';
 
 /**
  * Corpo do drawer no modo de ver: Dados e Oportunidades sempre (M2.5, sem
@@ -44,6 +44,7 @@ export function LeadAbas({
   campos,
   layout,
   nomePorId,
+  oportunidadeDestacada,
 }) {
   const [aba, setAba] = useState(abaInicial);
   // Resposta de formulário aberta: a aba Formulários e o histórico abrem uma.
@@ -67,19 +68,28 @@ export function LeadAbas({
     <>
       {comFormularios && <AlertasDaPessoa leadId={lead.id} onAbrirResposta={abrirResposta} />}
       <Tabs className="min-h-0 flex-1 gap-0" onValueChange={setAba} value={abaAtual}>
-        <TabsList className="mx-4 mb-3 max-w-[calc(100%-2rem)] overflow-x-auto" variant="line">
-          <TabsTrigger value={ABA.DADOS}>Dados</TabsTrigger>
-          <TabsTrigger value={ABA.OPORTUNIDADES}>Oportunidades</TabsTrigger>
-          {comAtividades && <TabsTrigger value={ABA.ATIVIDADES}>Atividades</TabsTrigger>}
-          {comAtividades && <TabsTrigger value={ABA.HISTORICO}>Histórico</TabsTrigger>}
-          {comFormularios && <TabsTrigger value={ABA.FORMULARIOS}>Formulários</TabsTrigger>}
-          {comProjetos && <TabsTrigger value={ABA.PROJETOS}>Projetos</TabsTrigger>}
-        </TabsList>
-        <TabsContent className="min-h-0 overflow-y-auto" value={ABA.DADOS}>
+        <div className="shrink-0 border-b border-border bg-surface/30 px-6">
+          <TabsList
+            className="flex w-full justify-start gap-1 overflow-x-auto border-b-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            variant="line"
+          >
+            <TabsTrigger value={ABA.DADOS}>Dados</TabsTrigger>
+            <TabsTrigger value={ABA.OPORTUNIDADES}>Oportunidades</TabsTrigger>
+            {comAtividades && <TabsTrigger value={ABA.ATIVIDADES}>Atividades</TabsTrigger>}
+            {comAtividades && <TabsTrigger value={ABA.HISTORICO}>Histórico</TabsTrigger>}
+            {comFormularios && <TabsTrigger value={ABA.FORMULARIOS}>Formulários</TabsTrigger>}
+            {comProjetos && <TabsTrigger value={ABA.PROJETOS}>Projetos</TabsTrigger>}
+          </TabsList>
+        </div>
+        <TabsContent className={PAINEL_CLASS} value={ABA.DADOS}>
           <LeadDetalhe campos={campos} layout={layout} lead={lead} nomePorId={nomePorId} />
         </TabsContent>
         <TabsContent className={PAINEL_CLASS} value={ABA.OPORTUNIDADES}>
-          <AbaOportunidades lead={lead} nomePorId={nomePorId} />
+          <AbaOportunidades
+            lead={lead}
+            nomePorId={nomePorId}
+            oportunidadeDestacada={oportunidadeDestacada}
+          />
         </TabsContent>
         {comAtividades && (
           <TabsContent className={PAINEL_CLASS} value={ABA.ATIVIDADES}>

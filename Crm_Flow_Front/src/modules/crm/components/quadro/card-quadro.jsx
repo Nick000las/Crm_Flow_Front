@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
+import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { CHAVE_RESPONSAVEL } from '../../lib/form-lead';
 import { textoDoCard } from '../../lib/quadro';
 import { idCardDoQuadro } from '../../rotas';
@@ -27,10 +28,14 @@ const SELOS = Object.freeze({
   ALERTA_FORMULARIO: 'alerta_formulario',
 });
 const CAIXA =
-  'grid gap-2.5 rounded-xl p-3.5 text-sm shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm';
+  'grid gap-2.5 rounded-xl p-3.5 text-sm shadow-xs transition-[border-color,box-shadow,opacity,background-color] duration-(--motion-duration-fast) hover:border-border-strong hover:shadow-sm';
+
+// No quadro, a coluna já é o status: repetir "Status: Novo" dentro da coluna "Novo" só ocupa espaço.
+const CHAVE_STATUS = 'status';
 
 const comTexto = (itens, campos, nomePorId) =>
   (itens ?? [])
+    .filter((item) => item.chave !== CHAVE_STATUS)
     .map((item) => ({ item, texto: textoDoCard(item, campos, nomePorId) }))
     .filter(({ texto }) => texto);
 
@@ -42,7 +47,7 @@ function Selo({ selo }) {
   switch (selo.tipo) {
     case SELOS.ORIGEM_REABERTA:
       return (
-        <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+        <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
           Venda reaberta
         </span>
       );
@@ -73,7 +78,7 @@ function CorpoDoCard({ card, campos, nomePorId, titulo }) {
   );
   const responsavel =
     card.responsavelId && !responsavelNoLayout
-      ? (nomePorId.get(card.responsavelId) ?? 'Usuário removido')
+      ? (nomePorId.get(card.responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
       : null;
   const selos = card.selos ?? [];
 
@@ -118,15 +123,21 @@ function CorpoDoCard({ card, campos, nomePorId, titulo }) {
   );
 }
 
-/** Cópia do card que acompanha o ponteiro. */
+/** Cópia do card que acompanha o ponteiro, mantendo a largura real da coluna. */
 export function CardArrastado({ card, campos, nomePorId }) {
   return (
-    <Card layout="plain" className={cn(CAIXA, 'w-64 cursor-grabbing')}>
+    <Card
+      layout="plain"
+      className={cn(
+        CAIXA,
+        'w-[min(18.25rem,calc(100vw-4.75rem))] rotate-[0.75deg] cursor-grabbing select-none border-primary/50 bg-card shadow-md',
+      )}
+    >
       <CorpoDoCard
         campos={campos}
         card={card}
         nomePorId={nomePorId}
-        titulo={<p className="font-medium break-words">{card.titulo}</p>}
+        titulo={<p className="font-semibold break-words text-foreground">{card.titulo}</p>}
       />
     </Card>
   );
@@ -141,7 +152,11 @@ function MenuMover({ titulo, destinos, onMover }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Mover ${titulo}`}
-        className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+          // Aparece no hover/foco em quem tem mouse; no toque fica sempre visível.
+          '-mt-1 -mr-1 shrink-0 text-muted-foreground opacity-100 data-popup-open:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100',
+        )}
         title="Mover para…"
       >
         <ArrowRightLeft aria-hidden="true" />
@@ -194,8 +209,10 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
       {...listeners}
       className={cn(
         CAIXA,
-        arrastavel ? 'cursor-grab' : 'cursor-pointer',
-        isDragging && 'opacity-40',
+        'group',
+        arrastavel ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+        isDragging &&
+          'select-none border-dashed border-primary/60 bg-primary/[0.03] opacity-35 shadow-none',
       )}
       onClick={(event) => {
         if (
