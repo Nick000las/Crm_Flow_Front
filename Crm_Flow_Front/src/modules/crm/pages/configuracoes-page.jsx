@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 
 import { SecaoAssistente } from '../components/config-assistente/secao-assistente';
 import { SecaoCampos } from '../components/config-campos/secao-campos';
+import { SecaoCatalogo } from '../components/config-catalogo/secao-catalogo';
 import { SecaoCnpj } from '../components/config-cnpj/secao-cnpj';
 import { SecaoDistribuicao } from '../components/config-distribuicao/secao-distribuicao';
 import { SecaoDuplicidade } from '../components/config-duplicidade/secao-duplicidade';
@@ -47,6 +48,7 @@ const TELA_DA_SECAO = Object.freeze({
   enriquecimento: SecaoCnpj,
   privacidade: SecaoLgpd,
   assistente: SecaoAssistente,
+  catalogo: SecaoCatalogo,
 });
 
 /**
@@ -78,9 +80,9 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'dados',
     label: 'Dados e Governança',
-    description: 'Duplicidade, CNPJ, LGPD e bot.',
+    description: 'Duplicidade, CNPJ, LGPD, bot e catálogo.',
     icon: ShieldCheck,
-    keys: ['duplicidade', 'enriquecimento', 'privacidade', 'assistente'],
+    keys: ['duplicidade', 'enriquecimento', 'privacidade', 'assistente', 'catalogo'],
   },
 ];
 

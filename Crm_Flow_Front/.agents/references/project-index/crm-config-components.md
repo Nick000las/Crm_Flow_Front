@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (52 arquivos).
+> Gerado automaticamente por `pnpm index:update` (57 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -15,6 +15,14 @@
 - `src/modules/crm/components/config-campos/renomear-campo-dialog.jsx` — `RenomearCampoDialog` · Renomear um campo do sistema. Muda só o rótulo exibido nas telas.
 - `src/modules/crm/components/config-campos/restaurar-ordem-dialog.jsx` — `RestaurarOrdemDialog` · "Voltar ao padrão" desfaz toda a ordem personalizada de uma vez — por isso pede confirmação. Nomes, tela…
 - `src/modules/crm/components/config-campos/secao-campos.jsx` — `SecaoCampos` · Configurações › Campos: em que telas cada campo aparece, obrigatoriedade, nome e ordem — sistema e perso…
+
+## `config-catalogo/`
+
+- `src/modules/crm/components/config-catalogo/excluir-item-dialog.jsx` — `ExcluirItemDialog` · Excluir um item do catálogo, com confirmação. Apaga de vez; para só tirar do Assistente, desative.
+- `src/modules/crm/components/config-catalogo/item-dialog.jsx` — `ItemDialog` · Criar ou editar um item do catálogo: nome, descrição, preço em reais e "a partir de".
+- `src/modules/crm/components/config-catalogo/linha-item.jsx` — `LinhaItem` · Um item do catálogo. "Ativo" salva na hora; o menu "⋯" edita, desativa/reativa e exclui.
+- `src/modules/crm/components/config-catalogo/secao-catalogo.jsx` — `SecaoCatalogo` · Configurações › Catálogo: produtos e serviços com preço, de onde o Assistente tira o que pode dizer sobr…
+- `src/modules/crm/components/config-catalogo/tabela-catalogo.jsx` — `TabelaCatalogo` · Itens do catálogo, por nome. Sem gestão, só leitura (sem ações nem troca de "Ativo").
 
 ## `config-cnpj/`
 

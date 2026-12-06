@@ -1,34 +1,45 @@
 # Índice do Projeto — Módulo Atendimento (Canais e IA)
 
-> Gerado automaticamente por `pnpm index:update` (23 arquivos).
+> Gerado automaticamente por `pnpm index:update` (34 arquivos).
 > Canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.
 
 ## Transporte HTTP (`api/`)
 
+- `src/modules/atendimento/api/bot.api.js` — `obterConfiguracaoBot, definirBotGeral, definirBotDoCanal` · Cliente HTTP da chave do bot no módulo Atendimento (geral e por canal, só DONO).
 - `src/modules/atendimento/api/canais.api.js` — `listarCanais, criarCanal, atualizarCanal` · Cliente HTTP de canais do WhatsApp no módulo Atendimento (listagem, criação e atualização sem retorno de…
+- `src/modules/atendimento/api/conhecimento.api.js` — `TIPOS_DA_BASE, obterBase, criarItemDaBase, editarItemDaBase, excluirItemDaBase` · Cliente HTTP da base de conhecimento do bot ('/atendimento/conhecimento'): FAQ e dados fixos.
 - `src/modules/atendimento/api/uso-ia.api.js` — `obterUsoIa` · Cliente HTTP de uso mensal de IA do tenant ('GET /atendimento/uso-ia').
 
 ## Componentes (`components/`)
 
 - `src/modules/atendimento/components/atendimento-em-breve.jsx` — `AtendimentoEmBreve` · Estado vazio das telas do Atendimento que chegam na Sprint 1 (Inbox, Templates e seções de Configurações…
 - `src/modules/atendimento/components/canal-dialog.jsx` — `CanalDialog` · Diálogo de criação e edição de canal WhatsApp no módulo Atendimento, com validação por campo e remoção s…
+- `src/modules/atendimento/components/configuracoes/bloco-base.jsx` — `BlocoBase` · Bloco da base de conhecimento (lista de FAQ ou de dados fixos) com criar, editar e excluir no menu "⋯",…
+- `src/modules/atendimento/components/configuracoes/dialog-item-base.jsx` — `DialogItemBase` · Diálogo de criação e edição de um item da base de conhecimento (pergunta frequente ou dado fixo), com va…
+- `src/modules/atendimento/components/configuracoes/secao-base.jsx` — `SecaoBase` · Seção "Base de conhecimento" das Configurações do Atendimento (BC-01 e BC-11): FAQ e dados fixos que o b…
+- `src/modules/atendimento/components/configuracoes/secao-bot.jsx` — `SecaoBot` · Seção Bot das Configurações do Atendimento: chave geral e uma chave por canal (só DONO, flag 'atendiment…
 - `src/modules/atendimento/components/selo-estado-canal.jsx` — `SeloEstadoCanal` · Selo semântico de estado operacional de um canal WhatsApp ('ativo', 'inativo', 'erro').
 - `src/modules/atendimento/components/tabela-canais.jsx` — `TabelaCanais` · Tabela de canais WhatsApp configurados na empresa, com edição e troca de estado.
 
 ## Base do módulo (`src/modules/atendimento/`)
 
-- `src/modules/atendimento/constants.js` — `MODULO_ATENDIMENTO, ATENDIMENTO_FEATURES, ESTADOS_CANAL, PAPEIS_CANAIS, ROTAS_ATENDIMENTO, MOTIVOS_IA` · Constantes do módulo Atendimento: chave de módulo, feature flags, estados de canal, motivos de IA e rota…
+- `src/modules/atendimento/constants.js` — `MODULO_ATENDIMENTO, ATENDIMENTO_FEATURES, ESTADOS_CANAL, PAPEIS_CANAIS, PAPEIS_GESTAO_BOT, ROTAS_ATENDIMENTO +1` · Constantes do módulo Atendimento: chave de módulo, feature flags, estados de canal, motivos de IA e rota…
 - `src/modules/atendimento/query-keys.js` — `atendimentoKeys` · Fábrica de query keys do TanStack Query para o módulo Atendimento.
 
 ## Hooks (`hooks/`)
 
+- `src/modules/atendimento/hooks/use-bot.js` — `useConfiguracaoBot, useDefinirBotGeral, useDefinirBotDoCanal` · Hooks TanStack Query da chave do bot no Atendimento: leitura e ligar/desligar (geral e por canal) com at…
 - `src/modules/atendimento/hooks/use-canais.js` — `useCanais, useCriarCanal, useAtualizarCanal` · Hooks TanStack Query para listar, criar e atualizar canais WhatsApp no módulo Atendimento.
+- `src/modules/atendimento/hooks/use-conhecimento.js` — `useBaseDeConhecimento, useCriarItemDaBase, useEditarItemDaBase, useExcluirItemDaBase` · Hooks TanStack Query da base de conhecimento do bot: leitura e gravação de FAQ e dados fixos.
 - `src/modules/atendimento/hooks/use-uso-ia.js` — `useUsoIa` · Hook TanStack Query para consultar o uso mensal de IA do tenant com 'keepPreviousData'.
 
 ## Regras puras (`lib/`)
 
+- `src/modules/atendimento/lib/bot.js` — `canalResponde, aplicarChaveGeral, aplicarChaveDoCanal` · Regras puras da chave do bot no Atendimento: quem responde de fato e a atualização otimista.
 - `src/modules/atendimento/lib/canais-textos.js` — `TEXTOS_CANAIS` · Catálogo de textos de UI da tela de gestão de Canais do WhatsApp.
 - `src/modules/atendimento/lib/canais.js` — `valoresDoCanal, validarCanal, payloadDeCriacao, payloadDeEdicao, acoesDeEstado, podeRemoverToken +4` · Regras puras de validação, payloads de criação/edição, ações de estado e erros dos canais WhatsApp.
+- `src/modules/atendimento/lib/conhecimento-textos.js` — `TEXTOS_BASE` · Catálogo de textos de UI da seção Base de conhecimento (FAQ e dados fixos).
+- `src/modules/atendimento/lib/conhecimento.js` — `tiposDaBase, valoresDoItem, validarItem, corpoDoItem, quantidadeQueConta, erroDaBase` · Regras puras da seção Base de conhecimento: descrição de cada tipo de item, validação dos campos contra…
 - `src/modules/atendimento/lib/notificacoes.js` — `TIPO_USO_IA_80, TIPO_USO_IA_100, destinoAtendimento` · Constantes e resolução de destino das notificações de uso de IA ('uso_ia_80' e 'uso_ia_100').
 - `src/modules/atendimento/lib/secoes-configuracoes.js` — `SECOES_CONFIGURACOES_ATENDIMENTO, SECAO_PADRAO_ATENDIMENTO, buscarSecaoAtendimento, caminhoDaSecaoAtendimento` · Subseções da área Configurações do Atendimento ('/atendimento/configuracoes/:secao'), no mesmo formato d…
 - `src/modules/atendimento/lib/uso-ia-textos.js` — `TEXTOS_USO_IA` · Catálogo de textos de UI da tela de Uso de IA do módulo Atendimento.

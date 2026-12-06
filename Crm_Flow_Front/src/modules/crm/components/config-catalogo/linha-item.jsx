@@ -1,0 +1,107 @@
+/**
+ * @file Um item do catálogo. "Ativo" salva na hora; o menu "⋯" edita, desativa/reativa e exclui.
+ */
+import { Ban, CircleCheck, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Switch } from '@/components/ui/switch';
+import { TableCell, TableRow } from '@/components/ui/table';
+import { toApiError } from '@/services/api';
+
+import { useAtualizarItem } from '../../hooks/use-catalogo';
+import { textoDoPreco } from '../../lib/catalogo';
+
+/**
+ * @param {{
+ *   item: import('../../lib/catalogo').ItemDoCatalogo,
+ *   podeEditar: boolean,
+ *   onEditar: (item: import('../../lib/catalogo').ItemDoCatalogo) => void,
+ *   onExcluir: (item: import('../../lib/catalogo').ItemDoCatalogo) => void,
+ *   onSalvo: (aviso: string) => void,
+ * }} props
+ */
+export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
+  const atualizar = useAtualizarItem();
+  const ativo = atualizar.isPending ? atualizar.variables.parcial.ativo : item.ativo;
+
+  function alternar(proximo) {
+    atualizar.mutate(
+      { id: item.id, parcial: { ativo: proximo } },
+      {
+        onSuccess: () =>
+          onSalvo?.(proximo ? `"${item.nome}" reativado.` : `"${item.nome}" desativado.`),
+      },
+    );
+  }
+
+  return (
+    <TableRow>
+      <TableCell className="min-w-48 whitespace-normal">
+        <p className="text-sm font-medium">{item.nome}</p>
+        {item.descricao && (
+          <p className="mt-0.5 line-clamp-2 max-w-md text-xs text-muted-foreground">
+            {item.descricao}
+          </p>
+        )}
+        {atualizar.error && (
+          <p className="mt-1 text-xs text-destructive" role="alert">
+            {toApiError(atualizar.error).message}
+          </p>
+        )}
+      </TableCell>
+
+      <TableCell className="text-right text-sm tabular-nums whitespace-nowrap">
+        {textoDoPreco(item.preco)}
+      </TableCell>
+
+      <TableCell className="text-center">
+        {podeEditar ? (
+          <Switch
+            aria-label={`Ativo: ${item.nome}`}
+            checked={ativo}
+            disabled={atualizar.isPending}
+            onCheckedChange={alternar}
+          />
+        ) : (
+          <Badge variant={item.ativo ? 'secondary' : 'outline'}>
+            {item.ativo ? 'Ativo' : 'Inativo'}
+          </Badge>
+        )}
+      </TableCell>
+
+      {podeEditar && (
+        <TableCell className="text-right">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={`Ações de ${item.nome}`}
+              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44 ring-border">
+              <DropdownMenuItem onClick={() => onEditar(item)}>
+                <Pencil aria-hidden="true" />
+                Editar
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => alternar(!item.ativo)}>
+                {item.ativo ? <Ban aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
+                {item.ativo ? 'Desativar' : 'Reativar'}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onExcluir(item)} variant="destructive">
+                <Trash2 aria-hidden="true" />
+                Excluir
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TableCell>
+      )}
+    </TableRow>
+  );
+}

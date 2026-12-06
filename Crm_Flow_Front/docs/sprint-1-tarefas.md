@@ -62,21 +62,23 @@ Cada um tem dono; os outros só não podem quebrá-lo.
 
 ### Migrations reservadas
 
+> Renumeradas em 06/12/2026: o Prisma aplica pela ordem do número, então toda migration da Sprint 1 vem depois da última aplicada (`0073`). Com os números antigos, a `0062` (chave do bot) rodava antes da tabela de canais (`0070`) num banco novo e falhava.
+
 | Número    | Tarefa        | Número    | Tarefa        |
 | --------- | ------------- | --------- | ------------- |
-| 0056      | S1-B12-back   | 0074      | S1-A02        |
-| 0057      | S1-B07-back   | 0075      | S1-A03        |
-| 0058      | S1-E03        | 0076      | C6V2-back     |
-| 0059      | S1-F01-back   | 0077      | S1-C01        |
-| 0060      | S1-F02        | 0078      | S1-C03        |
-| 0061      | C11-back      | 0079      | S1-C05        |
-| 0062      | S1-G01-back   | 0080      | S1-D01-back   |
-| 0063      | S1-G04        | 0081      | S1-D02        |
-| 0064      | S1-G05-back   | 0082      | S1-D04        |
-| 0065      | S1-G03        | 0083      | S1-D07        |
-| 0066      | S1-E06-back   | 0084      | S1-D09        |
-| 0067      | S1-B03        | 0085      | S1-C09        |
-| 0068–0069 | reserva Dev A |           |               |
+| 0090      | S1-B12-back   | 0074      | S1-A02        |
+| 0094      | S1-B07-back   | 0075      | S1-A03        |
+| 0095      | S1-E03        | 0076      | C6V2-back     |
+| 0096      | S1-F01-back   | 0077      | S1-C01        |
+| 0097      | S1-F02        | 0078      | S1-C03        |
+| 0091      | C11-back      | 0079      | S1-C05        |
+| 0092      | S1-G01-back   | 0080      | S1-D01-back   |
+| 0098      | S1-G04        | 0081      | S1-D02        |
+| 0099      | S1-G05-back   | 0082      | S1-D04        |
+| 0100      | S1-G03        | 0083      | S1-D07        |
+| 0101      | S1-E06-back   | 0084      | S1-D09        |
+| 0093      | S1-B03        | 0085      | S1-C09        |
+| 0102–0103 | reserva Dev A |           |               |
 |           |               | 0086      | S1-C11        |
 |           |               | 0087–0089 | reserva Dev B |
 
@@ -210,7 +212,7 @@ Arquivos: `nucleo/crm/` (API pública)
 - [ ] Normalizar antes de buscar e antes de criar
 - [ ] Pronto: mesmo número com e sem o 9 vira uma pessoa só (teste)
 
-#### S1-B03 · Telefone internacional no CRM — **Sonnet 5.5** · back + front · Migration 0067
+#### S1-B03 · Telefone internacional no CRM — **Sonnet 5.5** · back + front · Migration 0093
 
 - [ ] Back: tipo Telefone aceita E.164 internacional; brasileiro continua igual
 - [ ] Front: campo Telefone da ficha e do formulário aceita `+` e DDI, com máscara só para +55
@@ -234,7 +236,7 @@ Arquivos: `nucleo/crm/` (API pública)
 - [ ] **T3:** BOT só faz o que foi liberado
 - [ ] Pronto: campo sem permissão dá 403 e vai para o atendente
 
-#### S1-B07-back · Oportunidade criada pelo bot + segunda venda (CRM-03) — **Opus 5.5** · back · Depende: CT-01 · Migration 0057
+#### S1-B07-back · Oportunidade criada pelo bot + segunda venda (CRM-03) — **Opus 5.5** · back · Depende: CT-01 · Migration 0094
 
 - [ ] Config de destino (pipeline e etapa) por ação; `obterDestinoOportunidade`
 - [ ] Se já há oportunidade **aberta** no pipeline, atualiza; senão cria
@@ -264,7 +266,7 @@ Arquivos: CRM → Configurações → Assistente
 - [ ] Evento de aviso para o inbox (via C12)
 - [ ] Pronto: escrita não acontece e há aviso no inbox
 
-#### S1-B12-back · Catálogo de produtos e serviços (CAT-01) — **Sonnet 5.5** · back · Migration 0056
+#### S1-B12-back · Catálogo de produtos e serviços (CAT-01) — **Sonnet 5.5** · back · Migration 0090
 
 - [ ] Tabela com nome, descrição, preço ou "a partir de", ativo; RLS
 - [ ] CRUD com permissão de DONO
@@ -452,7 +454,7 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 - [ ] Minhas, sem dono, com bot, aguardando humano, encerradas, com contagem
 - [ ] Pronto: cinco filtros com contagem
 
-#### S1-E03 · Atribuir e transferir (INB-08) — **Sonnet 5.5** · back + front · Depende: S1-E01-front · Migration 0058
+#### S1-E03 · Atribuir e transferir (INB-08) — **Sonnet 5.5** · back + front · Depende: S1-E01-front · Migration 0095
 
 - [ ] Atribuir, transferir com nota opcional; histórico na conversa
 - [ ] Pronto: transferência com nota
@@ -473,7 +475,7 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 - [ ] Remove a regra provisória do B5
 - [ ] Pronto: testes de permissão por papel
 
-#### S1-E06-back · Vincular conversa à mão — **Haiku 5.5** · back · Depende: CT-01 · Migration 0066
+#### S1-E06-back · Vincular conversa à mão — **Haiku 5.5** · back · Depende: CT-01 · Migration 0101
 
 - [ ] Endpoint usando `buscarPessoasParaVinculo`
 - [ ] Pronto: contato sem pessoa ganha vínculo
@@ -507,7 +509,7 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 ### 5.6 Bloco F — Templates (Dev A)
 
-#### S1-F01-back · Cadastrar template e enviar à Meta (PRO-01) — **Sonnet 5.5** · back · Depende: CT-01, S1-A01 · Migration 0059
+#### S1-F01-back · Cadastrar template e enviar à Meta (PRO-01) — **Sonnet 5.5** · back · Depende: CT-01, S1-A01 · Migration 0096
 
 - [ ] Texto, variáveis, botões, categoria; envio para aprovação
 - [ ] Pronto: template vai para aprovação
@@ -517,7 +519,7 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 - [ ] Lista, criar e editar com prévia da mensagem
 - [ ] Pronto: e2e de criação
 
-#### S1-F02 · Status e motivo de rejeição (PRO-02) — **Haiku 5.5** · back + front · Depende: S1-F01-back · Migration 0060
+#### S1-F02 · Status e motivo de rejeição (PRO-02) — **Haiku 5.5** · back + front · Depende: S1-F01-back · Migration 0097
 
 - [ ] Webhook `message_template_status_update`; selo Pendente/Aprovado/Rejeitado com motivo
 - [ ] Pronto: status sincroniza
@@ -542,7 +544,7 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 ### 5.7 Bloco G — Configuração, base e teste (Dev A)
 
-#### C11-back · Contexto do negócio (C11) — **Sonnet 5.5** · back · Depende: CT-01 · Migration 0061
+#### C11-back · Contexto do negócio (C11) — **Sonnet 5.5** · back · Depende: CT-01 · Migration 0091
 
 Arquivos: `atendimento/conhecimento/`
 
@@ -554,7 +556,7 @@ Arquivos: `atendimento/conhecimento/`
 - [ ] CRUD da FAQ e dos dados fixos; seção Base nas configurações
 - [ ] Pronto: editar a base reflete na próxima resposta
 
-#### S1-G01-back · Ligar/desligar o bot (CFG-02) — **Haiku 5.5** · back · Migration 0062
+#### S1-G01-back · Ligar/desligar o bot (CFG-02) — **Haiku 5.5** · back · Migration 0092
 
 - [ ] Chave geral e por canal; vale na hora
 - [ ] Pronto: desligar vale na hora (teste)
@@ -569,17 +571,17 @@ Arquivos: `atendimento/conhecimento/`
 - [ ] Editor com exemplos na tela; salva no contexto do C11
 - [ ] Pronto: com exemplos na tela
 
-#### S1-G03 · Campos que o bot coleta (CFG-05) — **Sonnet 5.5** · back + front · Depende: S1-B06 · Migration 0065
+#### S1-G03 · Campos que o bot coleta (CFG-05) — **Sonnet 5.5** · back + front · Depende: S1-B06 · Migration 0100
 
 - [ ] Só campos liberados ao BOT; obrigatório ou opcional
 - [ ] Pronto: só aparecem campos liberados
 
-#### S1-G04 · Tom e persona (RESP-01, 02) — **Haiku 5.5** · back + front · Depende: C11-back · Migration 0063
+#### S1-G04 · Tom e persona (RESP-01, 02) — **Haiku 5.5** · back + front · Depende: C11-back · Migration 0098
 
 - [ ] Nome do assistente, tom; aparece na conversa
 - [ ] Pronto: nome aparece na conversa
 
-#### S1-G05-back · Horário e feriados (EQP-01) — **Sonnet 5.5** · back · Depende: C11-back · Migration 0064
+#### S1-G05-back · Horário e feriados (EQP-01) — **Sonnet 5.5** · back · Depende: C11-back · Migration 0099
 
 - [ ] Horário por dia, feriados, fuso da empresa; `haHumanoDisponivel(agora)`
 - [ ] Pronto: testes de fuso e feriado

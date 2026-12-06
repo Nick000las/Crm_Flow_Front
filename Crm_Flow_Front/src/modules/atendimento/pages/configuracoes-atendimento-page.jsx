@@ -9,6 +9,8 @@ import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
+import { SecaoBase } from '../components/configuracoes/secao-base';
+import { SecaoBot } from '../components/configuracoes/secao-bot';
 import {
   buscarSecaoAtendimento,
   caminhoDaSecaoAtendimento,
@@ -16,9 +18,13 @@ import {
   SECOES_CONFIGURACOES_ATENDIMENTO,
 } from '../lib/secoes-configuracoes';
 
+/** Seções já prontas; as outras mostram o aviso "em breve". */
+const TELA_DA_SECAO = Object.freeze({ bot: SecaoBot, base: SecaoBase });
+
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();
   const atual = buscarSecaoAtendimento(secao);
+  const TelaDaSecao = atual ? TELA_DA_SECAO[atual.key] : null;
 
   if (!atual) {
     return <Navigate to={caminhoDaSecaoAtendimento(SECAO_PADRAO_ATENDIMENTO)} replace />;
@@ -61,7 +67,7 @@ export default function ConfiguracoesAtendimentoPage() {
           >
             {atual.label}
           </h2>
-          <AtendimentoEmBreve icon={Settings2} />
+          {TelaDaSecao ? <TelaDaSecao /> : <AtendimentoEmBreve icon={Settings2} />}
         </section>
       </div>
     </>

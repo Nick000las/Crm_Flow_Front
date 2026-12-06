@@ -7,6 +7,8 @@ export const atendimentoKeys = {
   inbox: () => ['atendimento', 'inbox'],
   templates: () => ['atendimento', 'templates'],
   configuracoes: () => ['atendimento', 'configuracoes'],
+  botConfiguracao: () => ['atendimento', 'configuracoes', 'bot'],
   canais: () => ['atendimento', 'canais'],
+  conhecimento: () => ['atendimento', 'conhecimento'],
   usoIa: (mes) => ['atendimento', 'uso-ia', mes ?? 'atual'],
 };

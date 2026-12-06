@@ -21,6 +21,9 @@ export const ESTADOS_CANAL = Object.freeze({
 /** Cadastro de canais e uso de IA: só gestão (o OPERADOR recebe 403). */
 export const PAPEIS_CANAIS = Object.freeze([ROLES.DONO, ROLES.MASTER]);
 
+/** Configurações do bot (chaves e base de conhecimento): só o DONO, como no back. */
+export const PAPEIS_GESTAO_BOT = Object.freeze([ROLES.DONO]);
+
 export const ROTAS_ATENDIMENTO = Object.freeze({
   RAIZ: '/atendimento',
   INBOX: '/atendimento/inbox',
