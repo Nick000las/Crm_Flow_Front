@@ -125,7 +125,7 @@ export const appRoutes = [
         element: (
           <RequireRole
             roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+            feature={ATENDIMENTO_FEATURES.IA}
             fallback="/dashboard"
           >
             <ConfiguracoesAtendimentoRoute />

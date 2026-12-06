@@ -17,7 +17,7 @@ const DONO = {
   id: 'u-1',
   role: 'DONO',
   modulosAtivos: ['atendimento'],
-  featuresAtivas: [ATENDIMENTO_FEATURES.CANAL_WHATSAPP],
+  featuresAtivas: [ATENDIMENTO_FEATURES.CANAL_WHATSAPP, ATENDIMENTO_FEATURES.IA],
 };
 const OPERADOR = { ...DONO, id: 'u-2', role: 'OPERADOR' };
 
@@ -67,5 +67,15 @@ describe('rotas do Atendimento', () => {
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.INBOX));
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.TEMPLATES));
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
+  });
+
+  it('Configurações é do bot: some sem a flag `atendimento.ia`, como as rotas do back', () => {
+    const semIA = { ...DONO, featuresAtivas: [ATENDIMENTO_FEATURES.CANAL_WHATSAPP] };
+    const paginas = modulosVisiveis(semIA)
+      .find((m) => m.key === 'atendimento')
+      .pages.map((p) => p.path);
+
+    assert.ok(paginas.includes(ROTAS_ATENDIMENTO.TEMPLATES));
+    assert.ok(!paginas.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
   });
 });
