@@ -18,6 +18,7 @@ import {
   mascararCpf,
   mascararTelefone,
   paraNumero,
+  telefoneValido,
   urlSegura,
 } from './formatadores.js';
 
@@ -60,7 +61,8 @@ test('mascararTelefone formata aos poucos, enquanto se digita', () => {
 test('formatarTelefone: fixo e celular BR; o resto como veio', () => {
   assert.equal(formatarTelefone('1123456789'), '(11) 2345-6789');
   assert.equal(formatarTelefone('11923456789'), '(11) 92345-6789');
-  assert.equal(formatarTelefone('+1 555 0100'), '+1 555 0100');
+  assert.equal(formatarTelefone('+1 555 0100'), '+15550100');
+  assert.equal(formatarTelefone('+12'), '+12'); // curto demais: como veio
   assert.equal(formatarTelefone(null), null);
 });
 
@@ -123,4 +125,37 @@ test('formatarIntervalo e formatarEndereco', () => {
 
   assert.equal(formatarEndereco({ cidade: 'Recife' }), 'Recife');
   assert.equal(formatarEndereco({}), null);
+});
+
+test('mascararTelefone: +55 usa a máscara BR; outro DDI é E.164', () => {
+  assert.equal(mascararTelefone('+'), '+');
+  assert.equal(mascararTelefone('+55'), '+55');
+  assert.equal(mascararTelefone('+5511923456789'), '+55 (11) 92345-6789');
+  assert.equal(mascararTelefone('+55 (11) 92345-6789'), '+55 (11) 92345-6789');
+  assert.equal(mascararTelefone('+14155550123'), '+1 (415) 555-0123');
+  assert.equal(mascararTelefone('+1 (415)'), '+1 (415');
+  assert.equal(mascararTelefone('+351912345678'), '+351912345678');
+  assert.equal(mascararTelefone('+54 9 11 5555-1234'), '+5491155551234');
+  assert.equal(mascararTelefone('+4412345678901234567'), '+441234567890123');
+  // Sem '+': 14155550123 continua sendo DDD 14 (BR).
+  assert.equal(mascararTelefone('14155550123'), '(14) 15555-0123');
+});
+
+test('formatarTelefone: estrangeiro gravado em E.164 sai formatado', () => {
+  assert.equal(formatarTelefone('+14155550123'), '+1 (415) 555-0123');
+  assert.equal(formatarTelefone('+351912345678'), '+351912345678');
+  assert.equal(formatarTelefone('+5491155551234'), '+5491155551234');
+});
+
+test('telefoneValido: BR com DDD, +55 e E.164', () => {
+  assert.equal(telefoneValido('(11) 2345-6789'), true);
+  assert.equal(telefoneValido('11923456789'), true);
+  assert.equal(telefoneValido('2345-6789'), false);
+  assert.equal(telefoneValido('+55 11 92345-6789'), true);
+  assert.equal(telefoneValido('+55 2345-6789'), false);
+  assert.equal(telefoneValido('+1 415 555 0123'), true);
+  assert.equal(telefoneValido('+351 912 345 678'), true);
+  assert.equal(telefoneValido('+1234567'), false);
+  assert.equal(telefoneValido('+1234567890123456'), false);
+  assert.equal(telefoneValido('+0123456789'), false);
 });

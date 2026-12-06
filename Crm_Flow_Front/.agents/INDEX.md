@@ -7,15 +7,15 @@ ir direto ao arquivo exato (todos os arquivos de produção em `src/` mapeados c
 
 ## 1. Localizar arquivos do projeto (Project Index particionado)
 
-| Área do código                                                        | Índice de arquivos (1 linha/arquivo)                                          | Mapa rápido de rotas                                  |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Rotas, `components/ui`, `components`, `hooks`, `lib`, `services`, PWA | [core-and-shared.md](references/project-index/core-and-shared.md)             | `main.jsx`, `app.jsx`, `routes/`                      |
-| Shell, Dashboard, Auth, Conta, Notificações, Admin Master             | [shell-auth-admin.md](references/project-index/shell-auth-admin.md)           | `/login`, `/dashboard`, `/configuracoes`, `/admin/*`  |
-| Atendimento (Canais do WhatsApp e Uso de IA)                          | [atendimento.md](references/project-index/atendimento.md)                     | `/atendimento/canais`, `/atendimento/uso-ia`          |
-| Kanban nativo (galeria, quadro, gestão, cards, lote, realtime)        | [kanban.md](references/project-index/kanban.md)                               | `/kanban`, `/kanban?quadro=:id`, `/kanban/quadros`    |
-| CRM — Páginas, APIs (`.api.js`), Hooks e Libs puras                   | [crm-core.md](references/project-index/crm-core.md)                           | `/crm`, `/crm/forecast`, `/crm/importar`, `/f/:token` |
-| CRM — Componentes operacionais (Leads, Quadro, Forecast, etc.)        | [crm-components.md](references/project-index/crm-components.md)               | `/crm/leads/:id`, `/kanban/pipeline/:ref`             |
-| CRM — Componentes das 14 seções de Configurações                      | [crm-config-components.md](references/project-index/crm-config-components.md) | `/crm/configuracoes/:secao`                           |
+| Área do código                                                        | Índice de arquivos (1 linha/arquivo)                                          | Mapa rápido de rotas                                                                                                       |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Rotas, `components/ui`, `components`, `hooks`, `lib`, `services`, PWA | [core-and-shared.md](references/project-index/core-and-shared.md)             | `main.jsx`, `app.jsx`, `routes/`                                                                                           |
+| Shell, Dashboard, Auth, Conta, Notificações, Admin Master             | [shell-auth-admin.md](references/project-index/shell-auth-admin.md)           | `/login`, `/dashboard`, `/configuracoes`, `/admin/*`                                                                       |
+| Atendimento (Inbox, Templates, Configurações, Canais e Uso de IA)     | [atendimento.md](references/project-index/atendimento.md)                     | `/atendimento/inbox`, `/atendimento/templates`, `/atendimento/configuracoes`, `/atendimento/canais`, `/atendimento/uso-ia` |
+| Kanban nativo (galeria, quadro, gestão, cards, lote, realtime)        | [kanban.md](references/project-index/kanban.md)                               | `/kanban`, `/kanban?quadro=:id`, `/kanban/quadros`                                                                         |
+| CRM — Páginas, APIs (`.api.js`), Hooks e Libs puras                   | [crm-core.md](references/project-index/crm-core.md)                           | `/crm`, `/crm/forecast`, `/crm/importar`, `/f/:token`                                                                      |
+| CRM — Componentes operacionais (Leads, Quadro, Forecast, etc.)        | [crm-components.md](references/project-index/crm-components.md)               | `/crm/leads/:id`, `/kanban/pipeline/:ref`                                                                                  |
+| CRM — Componentes das 14 seções de Configurações                      | [crm-config-components.md](references/project-index/crm-config-components.md) | `/crm/configuracoes/:secao`                                                                                                |
 
 > Índice completo de rotas (URL → Página) em [project-index/INDEX.md](references/project-index/INDEX.md).
 > Ao criar, mover ou apagar arquivos em `src/`, rode `pnpm index:update`.

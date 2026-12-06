@@ -1,0 +1,35 @@
+/**
+ * @file Entradas lazy das telas novas do Atendimento (Inbox, Templates e Configurações). Cada
+ * uma carrega a própria tela sob demanda, com esqueleto enquanto isso.
+ */
+import { lazy, Suspense } from 'react';
+
+import { FormSkeleton, TableSkeleton } from '@/components/loading-skeletons';
+
+const InboxPage = lazy(() => import('./inbox-page'));
+const TemplatesPage = lazy(() => import('./templates-page'));
+const ConfiguracoesAtendimentoPage = lazy(() => import('./configuracoes-atendimento-page'));
+
+export function InboxRoute() {
+  return (
+    <Suspense fallback={<TableSkeleton columns={3} label="Carregando inbox…" rows={3} />}>
+      <InboxPage />
+    </Suspense>
+  );
+}
+
+export function TemplatesRoute() {
+  return (
+    <Suspense fallback={<TableSkeleton columns={3} label="Carregando templates…" rows={3} />}>
+      <TemplatesPage />
+    </Suspense>
+  );
+}
+
+export function ConfiguracoesAtendimentoRoute() {
+  return (
+    <Suspense fallback={<FormSkeleton fields={3} label="Carregando configurações…" />}>
+      <ConfiguracoesAtendimentoPage />
+    </Suspense>
+  );
+}

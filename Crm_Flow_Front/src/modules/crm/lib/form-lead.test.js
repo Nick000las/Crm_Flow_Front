@@ -544,6 +544,17 @@ describe('telefone com DDD', () => {
     );
   });
 
+  test('aceita telefone internacional com + e DDI', () => {
+    for (const telefone of ['+1 (415) 555-0123', '+351912345678', '+55 11 92345-6789']) {
+      assert.equal(validarNoCliente(campos, { ...base(), telefone }).telefone, undefined);
+    }
+
+    assert.equal(
+      validarNoCliente(campos, { ...base(), telefone: '+123' }).telefone,
+      MENSAGENS.TELEFONE_INVALIDO,
+    );
+  });
+
   test('recusa número sem DDD antes de ir ao back', () => {
     assert.equal(
       validarNoCliente(campos, { ...base(), telefone: '2345-6789' }).telefone,

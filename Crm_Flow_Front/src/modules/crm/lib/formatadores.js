@@ -72,17 +72,21 @@ const TELEFONE_FIXO = 10;
 const TELEFONE_CELULAR = 11;
 const PROTOCOLOS_SEGUROS = Object.freeze(['http:', 'https:']);
 
-/**
- * Máscara BR progressiva, para o input: aplica o que der com os dígitos que
- * já existem (`11`, `(11) 9`, `(11) 9234-5`, `(11) 92345-6789`).
- *
- * @param {unknown} valor
- */
-export function mascararTelefone(valor) {
-  const digitos = String(valor ?? '')
-    .replace(/\D/g, '')
-    .slice(0, TELEFONE_CELULAR);
+const DDI_BRASIL = '55';
+const DDI_EUA = '1';
+const MAX_DIGITOS_E164 = 15;
+const MIN_DIGITOS_E164 = 8;
+const DIGITOS_EUA = 11;
 
+/** Telefone digitado/gravado começando por `+` (E.164). */
+export function telefoneInternacional(valor) {
+  return String(valor ?? '')
+    .trim()
+    .startsWith('+');
+}
+
+/** Máscara BR progressiva sobre os dígitos de DDD + número (sem DDI). */
+function mascararNacional(digitos) {
   if (digitos.length <= DDD) {
     return digitos;
   }
@@ -99,9 +103,83 @@ export function mascararTelefone(valor) {
   return `(${ddd}) ${numero.slice(0, tamanhoPrefixo)}-${numero.slice(tamanhoPrefixo)}`;
 }
 
+/** Plano norte-americano (+1), progressivo: `+1`, `+1 (415`, `+1 (415) 5`, `+1 (415) 555-0123`. O `)` só entra com o 5º dígito, para o backspace não travar. */
+function mascararAmericano(digitos) {
+  const area = digitos.slice(1, 4);
+  const prefixo = digitos.slice(4, 7);
+  const final = digitos.slice(7, DIGITOS_EUA);
+
+  if (digitos.length <= 1) {
+    return '+1';
+  }
+
+  if (digitos.length <= 4) {
+    return `+1 (${area}`;
+  }
+
+  return `+1 (${area}) ${prefixo}${final ? `-${final}` : ''}`;
+}
+
 /**
- * Telefone gravado pelo back (só dígitos, sem DDI) para exibição. Fora de
- * 10/11 dígitos (dado antigo, número estrangeiro), mostra como veio.
+ * Máscara progressiva para o input. Sem `+`: BR (`11`, `(11) 9`, `(11) 9234-5`,
+ * `(11) 92345-6789`). Com `+55`: a mesma máscara BR depois do DDI
+ * (`+55 (11) 92345-6789`). Com outro DDI: E.164, `+1` no formato americano e
+ * o resto `+` e os dígitos (até 15).
+ *
+ * @param {unknown} valor
+ */
+export function mascararTelefone(valor) {
+  const texto = String(valor ?? '');
+  const digitos = texto.replace(/\D/g, '');
+
+  if (!telefoneInternacional(texto)) {
+    return mascararNacional(digitos.slice(0, TELEFONE_CELULAR));
+  }
+
+  if (digitos.startsWith(DDI_BRASIL)) {
+    const nacional = mascararNacional(digitos.slice(DDI_BRASIL.length).slice(0, TELEFONE_CELULAR));
+
+    return `+${DDI_BRASIL}${nacional ? ` ${nacional}` : ''}`;
+  }
+
+  if (digitos.startsWith(DDI_EUA)) {
+    return mascararAmericano(digitos.slice(0, DIGITOS_EUA));
+  }
+
+  return `+${digitos.slice(0, MAX_DIGITOS_E164)}`;
+}
+
+/**
+ * O que o back aceita: BR com DDD (fixo 10 ou celular 11), com ou sem `+55`;
+ * ou `+` com DDI diferente de 55 e de 8 a 15 dígitos.
+ *
+ * @param {unknown} valor
+ */
+export function telefoneValido(valor) {
+  const texto = String(valor ?? '');
+  const digitos = texto.replace(/\D/g, '');
+
+  if (!telefoneInternacional(texto)) {
+    return digitos.length === TELEFONE_FIXO || digitos.length === TELEFONE_CELULAR;
+  }
+
+  if (digitos.startsWith(DDI_BRASIL)) {
+    const nacional = digitos.length - DDI_BRASIL.length;
+
+    return nacional === TELEFONE_FIXO || nacional === TELEFONE_CELULAR;
+  }
+
+  return (
+    digitos.length >= MIN_DIGITOS_E164 &&
+    digitos.length <= MAX_DIGITOS_E164 &&
+    !digitos.startsWith('0')
+  );
+}
+
+/**
+ * Telefone gravado pelo back para exibição: BR (só dígitos, sem DDI) com
+ * máscara; estrangeiro (`+` e dígitos) formatado. Fora disso (dado antigo),
+ * mostra como veio.
  *
  * @param {unknown} valor
  * @returns {string | null}
@@ -113,6 +191,18 @@ export function formatarTelefone(valor) {
 
   const texto = String(valor);
   const digitos = texto.replace(/\D/g, '');
+
+  if (telefoneInternacional(texto)) {
+    if (!telefoneValido(texto)) {
+      return texto;
+    }
+
+    // +1 incompleto não é plano americano: só `+` e os dígitos.
+    return digitos.startsWith(DDI_EUA) && digitos.length !== DIGITOS_EUA
+      ? `+${digitos}`
+      : mascararTelefone(texto);
+  }
+
   const conhecido = digitos.length === TELEFONE_FIXO || digitos.length === TELEFONE_CELULAR;
 
   return conhecido ? mascararTelefone(digitos) : texto;
