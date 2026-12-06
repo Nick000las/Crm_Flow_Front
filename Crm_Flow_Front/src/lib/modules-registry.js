@@ -185,7 +185,8 @@ const MODULES = [
         path: ROTAS_ATENDIMENTO.CONFIGURACOES,
         icon: Settings2,
         roles: PAPEIS_CANAIS,
-        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
+        // As seções são todas do bot: a mesma flag das rotas do back (G01, C11).
+        feature: ATENDIMENTO_FEATURES.IA,
         ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
       },
     ],
