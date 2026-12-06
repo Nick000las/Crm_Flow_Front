@@ -19,6 +19,7 @@ import {
   mascararCnpj,
   mascararCpf,
   paraNumero,
+  telefoneValido,
 } from './formatadores.js';
 import { campoDoStatus, categoriaDoStatus, ehListaLivre, rotuloOpcao } from './opcoes.js';
 
@@ -64,8 +65,6 @@ const PREFIXO_CUSTOM = 'custom.';
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}/;
 const MILHAR_COM_PONTO = /^-?\d{1,3}(\.\d{3})+$/;
 const CENTAVOS = 100;
-/** O back só aceita telefone BR com DDD: fixo (10) ou celular (11), sem DDI. */
-const DIGITOS_TELEFONE = Object.freeze([10, 11]);
 const CHAVES_CONTATO = Object.freeze(['email', 'telefone']);
 const TAMANHO_DIA = 10;
 /** Tamanho do documento sem máscara (o back confere o DV). */
@@ -84,7 +83,7 @@ export const MENSAGENS = Object.freeze({
   OBRIGATORIO: 'Campo obrigatório.',
   CONTATO: 'Informe e-mail ou telefone.',
   NUMERO_INVALIDO: 'Informe um número válido.',
-  TELEFONE_INVALIDO: 'Informe DDD e número (10 ou 11 dígitos).',
+  TELEFONE_INVALIDO: 'Informe DDD e número (10 ou 11 dígitos) ou + e o código do país.',
   CPF_INVALIDO: 'Informe os 11 dígitos do CPF.',
   CNPJ_INVALIDO: 'Informe os 14 caracteres do CNPJ.',
   CEP_INVALIDO: 'Informe os 8 dígitos do CEP.',
@@ -619,9 +618,4 @@ function erroDoTipo(tipo, valor) {
   }
 
   return null;
-}
-
-/** @param {string} texto */
-function telefoneValido(texto) {
-  return DIGITOS_TELEFONE.includes(texto.replace(/\D/g, '').length);
 }

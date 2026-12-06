@@ -8,6 +8,8 @@ import {
   Construction,
   ContactRound,
   Cpu,
+  FileText,
+  Inbox,
   KanbanSquare,
   LayoutDashboard,
   LayoutGrid,
@@ -144,8 +146,14 @@ const MODULES = [
     subtitle: 'Canais e IA',
     icon: MessagesSquare,
     path: ROTAS_ATENDIMENTO.RAIZ,
-    // A caixa de entrada (B9) entra aqui; por enquanto, só páginas de gestão.
     pages: [
+      {
+        // Caixa de entrada: visível a quem tem o módulo (sem papel nem flag extra).
+        key: 'inbox',
+        label: 'Inbox',
+        path: ROTAS_ATENDIMENTO.INBOX,
+        icon: Inbox,
+      },
       {
         key: 'canais',
         label: 'Canais do WhatsApp',
@@ -161,6 +169,24 @@ const MODULES = [
         icon: Cpu,
         roles: PAPEIS_CANAIS,
         feature: ATENDIMENTO_FEATURES.IA,
+      },
+      {
+        key: 'templates',
+        label: 'Templates',
+        path: ROTAS_ATENDIMENTO.TEMPLATES,
+        icon: FileText,
+        roles: PAPEIS_CANAIS,
+        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
+      },
+      {
+        key: 'configuracoes-atendimento',
+        label: 'Configurações',
+        // A página leva à primeira seção; o segmento `:secao` fica na URL.
+        path: ROTAS_ATENDIMENTO.CONFIGURACOES,
+        icon: Settings2,
+        roles: PAPEIS_CANAIS,
+        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
+        ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
       },
     ],
   },

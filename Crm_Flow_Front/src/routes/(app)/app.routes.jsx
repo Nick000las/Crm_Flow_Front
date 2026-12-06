@@ -6,6 +6,11 @@ import { Navigate } from 'react-router-dom';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
 import CanaisPage from '@/modules/atendimento/pages/canais-page';
+import {
+  ConfiguracoesAtendimentoRoute,
+  InboxRoute,
+  TemplatesRoute,
+} from '@/modules/atendimento/pages/rotas-lazy';
 import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
@@ -98,6 +103,35 @@ export const appRoutes = [
     path: 'atendimento',
     children: [
       { index: true, element: <AtendimentoEntrada /> },
+      {
+        path: 'inbox',
+        element: <InboxRoute />,
+      },
+      {
+        path: 'templates',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+            fallback="/dashboard"
+          >
+            <TemplatesRoute />
+          </RequireRole>
+        ),
+      },
+      {
+        // Sem `:secao` (ou com um inexistente), a página leva à primeira seção.
+        path: 'configuracoes/:secao?',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+            fallback="/dashboard"
+          >
+            <ConfiguracoesAtendimentoRoute />
+          </RequireRole>
+        ),
+      },
       {
         path: 'canais',
         element: (

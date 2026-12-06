@@ -23,6 +23,9 @@ export const PAPEIS_CANAIS = Object.freeze([ROLES.DONO, ROLES.MASTER]);
 
 export const ROTAS_ATENDIMENTO = Object.freeze({
   RAIZ: '/atendimento',
+  INBOX: '/atendimento/inbox',
+  TEMPLATES: '/atendimento/templates',
+  CONFIGURACOES: '/atendimento/configuracoes',
   CANAIS: '/atendimento/canais',
   USO_IA: '/atendimento/uso-ia',
 });
