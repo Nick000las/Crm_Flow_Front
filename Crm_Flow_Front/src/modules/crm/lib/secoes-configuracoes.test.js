@@ -170,3 +170,12 @@ test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente,
     'pipelines',
   ]);
 });
+
+test('Catálogo aparece só com crm.catalogo, para todos os papéis (só gestão edita, na tela)', () => {
+  assert.equal(chaves(dono).includes('catalogo'), false);
+
+  const comFlag = { ...dono, featuresAtivas: ['crm.catalogo'] };
+
+  assert.equal(chaves(comFlag).includes('catalogo'), true);
+  assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), true);
+});

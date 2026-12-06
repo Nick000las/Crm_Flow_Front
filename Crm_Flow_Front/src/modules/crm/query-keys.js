@@ -69,6 +69,7 @@ export const crmKeys = {
   camposConfigurados: () => ['crm', 'configuracoes', 'campos'],
   listas: () => ['crm', 'configuracoes', 'listas'],
   pipelines: () => ['crm', 'configuracoes', 'pipelines'],
+  catalogo: () => ['crm', 'catalogo'],
   layout: () => ['crm', 'layout'],
   duplicidade: () => ['crm', 'configuracoes', 'duplicidade'],
   regras: () => ['crm', 'configuracoes', 'regras'],

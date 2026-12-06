@@ -66,6 +66,8 @@ export const SECOES_CONFIGURACOES = Object.freeze([
     pronta: true,
     roles: null,
   }),
+  // Leitura para todos; criar, editar e excluir, só gestão (decidido na tela).
+  secao('catalogo', 'Catálogo', CRM_FEATURES.CATALOGO, { pronta: true, roles: null }),
   secao('privacidade', 'Privacidade (LGPD)', CRM_FEATURES.LGPD, { pronta: true, roles: null }),
 ]);
 
