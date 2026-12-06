@@ -73,7 +73,7 @@ export function CampoMonetario({ value, onChange, controle }) {
   );
 }
 
-/** Máscara BR enquanto digita; o back grava só os dígitos. */
+/** Máscara BR enquanto digita (e +55); com `+` e outro DDI, E.164. O back normaliza. */
 export function CampoTelefone({ value, onChange, controle }) {
   return (
     <Input
@@ -82,7 +82,7 @@ export function CampoTelefone({ value, onChange, controle }) {
       className={cn(INPUT_CLASS, 'tabular-nums')}
       inputMode="tel"
       onChange={(event) => onChange(mascararTelefone(event.target.value))}
-      placeholder="(11) 91234-5678"
+      placeholder="(11) 91234-5678 ou +1 415 555 0123"
       type="tel"
       value={value}
     />

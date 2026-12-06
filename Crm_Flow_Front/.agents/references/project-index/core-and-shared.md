@@ -7,7 +7,7 @@
 
 - `src/app.jsx` — Implementa a integração de app, na área de aplicação, mantendo seus recursos e contratos compartilhados.
 - `src/formulario-publico-app.jsx` — `FormularioPublicoApp` · Árvore só da página pública do formulário ('/f/:token'): sem 'AuthProvider', então sem restaurar sessão,…
-- `src/index.css` — Foco de teclado também nos controles nativos e links dos módulos legados.
+- `src/index.css` — Escala abaixo de 'text-xs' (12 px): rótulos, metadados e selos. Nunca 'text-[Npx]'.
 - `src/main.jsx` — Implementa a integração de main, na área de aplicação, mantendo seus recursos e contratos compartilhados.
 
 ## Componentes compartilhados (`src/components/`)
