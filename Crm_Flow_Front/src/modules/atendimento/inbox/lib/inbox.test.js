@@ -6,6 +6,7 @@ import {
   agruparPorDia,
   caminhoDaFicha,
   conversasEmOrdem,
+  detalheDoEvento,
   estadoDaJanela,
   janelaDoErro,
   linhaDoTempo,
@@ -273,6 +274,40 @@ describe('linhaDoTempo e textoDoEvento (S1-E03)', () => {
       textoDoEvento({ tipo: 'atribuicao', autor: ana, para: ana }),
       'Ana pegou a conversa',
     );
+  });
+
+  it('descreve o transbordo pelo gatilho, sem autor, e mostra o termo como detalhe (S1-D04)', () => {
+    const transbordo = (gatilho, termo = null) => ({
+      tipo: 'transbordo',
+      autor: null,
+      para: null,
+      nota: null,
+      transbordo: gatilho ? { gatilho, motivo: null, termo } : null,
+    });
+
+    assert.equal(
+      textoDoEvento(transbordo('pedido_do_cliente')),
+      'O cliente pediu atendimento humano',
+    );
+
+    assert.equal(
+      textoDoEvento(transbordo('palavra_de_risco', 'procon')),
+      'Palavra de risco levou a conversa para a equipe',
+    );
+
+    assert.equal(textoDoEvento(transbordo('regra')), 'O bot passou a conversa para a equipe');
+    // Gatilho novo ou ausente nunca deixa o item em branco.
+    assert.equal(textoDoEvento(transbordo('outro')), 'O bot passou a conversa para a equipe');
+    assert.equal(textoDoEvento(transbordo(null)), 'O bot passou a conversa para a equipe');
+    assert.equal(detalheDoEvento(transbordo('palavra_de_risco', 'procon')), 'procon');
+    assert.equal(detalheDoEvento(transbordo('regra')), null);
+
+    assert.equal(
+      detalheDoEvento({ tipo: 'transferencia', nota: 'proposta anual' }),
+      'proposta anual',
+    );
+
+    assert.equal(detalheDoEvento({ tipo: 'atribuicao', nota: null }), null);
   });
 
   it('regras de quem vê os botões', () => {

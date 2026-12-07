@@ -68,6 +68,12 @@ export const TEXTOS_INBOX = Object.freeze({
   eventoPegou: (autor) => `${autor} pegou a conversa`,
   eventoAtribuiu: (autor, para) => `${autor} atribuiu a conversa a ${para}`,
   eventoTransferiu: (autor, para) => `${autor} transferiu para ${para}`,
+  // Transbordo para a equipe (S1-D04), pelo gatilho; gatilho desconhecido usa o da regra.
+  eventoTransbordo: {
+    pedido_do_cliente: 'O cliente pediu atendimento humano',
+    palavra_de_risco: 'Palavra de risco levou a conversa para a equipe',
+    regra: 'O bot passou a conversa para a equipe',
+  },
   statusDaConversa: { aberta: 'Aberta', pausada: 'Pausada', resolvida: 'Resolvida' },
   // Contexto da venda na linha (S1-E08)
   trocarEtapa: 'Trocar etapa da oportunidade',

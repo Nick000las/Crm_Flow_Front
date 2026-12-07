@@ -1,11 +1,12 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (57 arquivos).
+> Gerado automaticamente por `pnpm index:update` (58 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
 
 - `src/modules/crm/components/config-assistente/secao-assistente.jsx` — `SecaoAssistente` · Configurações › Assistente ('crm.assistente', DONO/MASTER): libera ou restringe ações do usuário técnico…
+- `src/modules/crm/components/config-assistente/secao-destinos.jsx` — `SecaoDestinos` · Configurações › Assistente: o pipeline e a etapa de destino da oportunidade por ação do Assistente (S1-B…
 
 ## `config-campos/`
 

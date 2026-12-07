@@ -10,6 +10,7 @@ import {
   DIRECOES,
   ERRO_JANELA_FECHADA,
   ESTADOS_DO_ENVIO,
+  GATILHOS_DE_TRANSBORDO,
   MODULO_CRM,
   PAPEIS_DO_INBOX,
   PAPEIS_QUE_ATRIBUEM,
@@ -357,11 +358,20 @@ export function linhaDoTempo(mensagens, eventos) {
 }
 
 /**
- * O texto do evento: "Ana transferiu para Beto". A nota vai à parte (`evento.nota`).
+ * O texto do evento: "Ana transferiu para Beto". A nota vai à parte (`evento.nota`). O
+ * transbordo (S1-D04) não tem autor: o texto sai do gatilho.
  *
  * @param {import('../api/inbox.api').EventoDaConversa} evento
  */
 export function textoDoEvento(evento) {
+  if (evento.tipo === TIPOS_DE_EVENTO.TRANSBORDO) {
+    const gatilho = evento.transbordo?.gatilho;
+
+    return Object.hasOwn(T.eventoTransbordo, gatilho ?? '')
+      ? T.eventoTransbordo[gatilho]
+      : T.eventoTransbordo[GATILHOS_DE_TRANSBORDO.REGRA];
+  }
+
   const autor = evento.autor?.nome ?? T.alguem;
   const para = evento.para?.nome ?? T.usuarioRemovido;
 
@@ -372,6 +382,21 @@ export function textoDoEvento(evento) {
   return evento.autor?.id && evento.autor.id === evento.para?.id
     ? T.eventoPegou(autor)
     : T.eventoAtribuiu(autor, para);
+}
+
+/**
+ * O detalhe depois do texto do evento: a nota da transferência ou o termo que disparou o
+ * transbordo (S1-D04). `null` sem nenhum.
+ *
+ * @param {import('../api/inbox.api').EventoDaConversa} evento
+ * @returns {string | null}
+ */
+export function detalheDoEvento(evento) {
+  if (evento.tipo === TIPOS_DE_EVENTO.TRANSBORDO) {
+    return evento.transbordo?.termo || null;
+  }
+
+  return evento.nota || null;
 }
 
 /**

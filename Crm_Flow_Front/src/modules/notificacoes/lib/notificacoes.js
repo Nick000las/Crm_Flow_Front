@@ -4,6 +4,8 @@
  */
 import {
   destinoAtendimento,
+  TIPO_DADOS_PARA_REVISAR,
+  TIPO_LEAD_QUENTE,
   TIPO_USO_IA_80,
   TIPO_USO_IA_100,
 } from '../../atendimento/lib/notificacoes.js';
@@ -92,6 +94,8 @@ function destinoCore(_dados, tipo) {
  *   | 'mencao'
  *   | 'lembrete'
  *   | 'atendimento'
+ *   | 'lead'
+ *   | 'revisao'
  * )} AparenciaDaNotificacao
  */
 
@@ -101,6 +105,8 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`${MODULO_CORE}/${TIPO_ANONIMIZACAO_PENDENTE}`]: 'pendencia',
   [`atendimento/${TIPO_USO_IA_80}`]: 'uso',
   [`atendimento/${TIPO_USO_IA_100}`]: 'limite',
+  [`atendimento/${TIPO_LEAD_QUENTE}`]: 'lead',
+  [`atendimento/${TIPO_DADOS_PARA_REVISAR}`]: 'revisao',
   [`kanban/${TIPO_KANBAN_CARD_ATRIBUIDO}`]: 'atribuicao',
   [`kanban/${TIPO_KANBAN_CARD_MOVIDO}`]: 'movimento',
   [`kanban/${TIPO_KANBAN_CARD_BLOQUEADO}`]: 'bloqueio',

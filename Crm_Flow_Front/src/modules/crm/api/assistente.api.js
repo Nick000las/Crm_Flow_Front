@@ -30,3 +30,45 @@ export function obterAcoesDoAssistente(authApi, options) {
 export function salvarAcoesDoAssistente(authApi, acoes) {
   return authApi.put(BASE, { acoes });
 }
+
+/**
+ * @typedef {{ pipelineId: string, statusKey: string, valido: boolean, causa: string | null, atualizadoEm: string }} DestinoDaAcao
+ * @typedef {{ acao: string, label: string, destino: DestinoDaAcao | null }} AcaoComDestino
+ * @typedef {{ acoes: AcaoComDestino[] }} DestinosDoAssistente
+ */
+
+const DESTINOS = '/crm/configuracoes/assistente/destinos';
+
+/**
+ * Destino de cada ação com destino configurável (S1-B08). `destino: null` = não configurado.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<DestinosDoAssistente>}
+ */
+export function obterDestinosDoAssistente(authApi, options) {
+  return authApi.get(DESTINOS, options);
+}
+
+/**
+ * Grava o destino de uma ação. Responde a lista inteira.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} acao
+ * @param {{ pipelineId: string, statusKey: string }} corpo
+ * @returns {Promise<DestinosDoAssistente>}
+ */
+export function salvarDestinoDoAssistente(authApi, acao, corpo) {
+  return authApi.put(`${DESTINOS}/${encodeURIComponent(acao)}`, corpo);
+}
+
+/**
+ * Tira o destino: a ação volta a "não configurado". Responde a lista inteira.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} acao
+ * @returns {Promise<DestinosDoAssistente>}
+ */
+export function removerDestinoDoAssistente(authApi, acao) {
+  return authApi.delete(`${DESTINOS}/${encodeURIComponent(acao)}`);
+}
