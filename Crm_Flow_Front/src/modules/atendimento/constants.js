@@ -9,6 +9,8 @@ export const MODULO_ATENDIMENTO = 'atendimento';
 export const ATENDIMENTO_FEATURES = Object.freeze({
   CANAL_WHATSAPP: 'atendimento.canal_whatsapp',
   IA: 'atendimento.ia',
+  /** Caixa de entrada e socket `/atendimento` (S1-E01, D-C12-5). Nasce desligada. */
+  INBOX: 'atendimento.inbox',
 });
 
 /** `erro` só o sistema grava; o usuário sai dele mandando `ativo` ou `inativo`. */

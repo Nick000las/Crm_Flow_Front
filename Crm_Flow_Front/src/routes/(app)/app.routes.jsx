@@ -4,6 +4,7 @@
 import { Navigate } from 'react-router-dom';
 
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
+import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
 import CanaisPage from '@/modules/atendimento/pages/canais-page';
 import {
@@ -105,7 +106,15 @@ export const appRoutes = [
       { index: true, element: <AtendimentoEntrada /> },
       {
         path: 'inbox',
-        element: <InboxRoute />,
+        element: (
+          <RequireRole
+            roles={PAPEIS_DO_INBOX}
+            feature={ATENDIMENTO_FEATURES.INBOX}
+            fallback="/dashboard"
+          >
+            <InboxRoute />
+          </RequireRole>
+        ),
       },
       {
         path: 'templates',

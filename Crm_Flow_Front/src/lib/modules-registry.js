@@ -28,6 +28,7 @@ import {
   PAPEIS_CANAIS,
   ROTAS_ATENDIMENTO,
 } from '@/modules/atendimento/constants';
+import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
@@ -148,11 +149,13 @@ const MODULES = [
     path: ROTAS_ATENDIMENTO.RAIZ,
     pages: [
       {
-        // Caixa de entrada: visível a quem tem o módulo (sem papel nem flag extra).
+        // Caixa de entrada: a equipe (MASTER, DONO, OPERADOR) com a flag do inbox, como o back.
         key: 'inbox',
         label: 'Inbox',
         path: ROTAS_ATENDIMENTO.INBOX,
         icon: Inbox,
+        roles: PAPEIS_DO_INBOX,
+        feature: ATENDIMENTO_FEATURES.INBOX,
       },
       {
         key: 'canais',

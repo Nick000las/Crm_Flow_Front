@@ -1,0 +1,192 @@
+/**
+ * @file Coluna da lista de conversas do inbox: itens com nome, prévia, hora e tiques; rolagem
+ * infinita para baixo e estados de carregando, vazio e erro.
+ */
+import { useRef } from 'react';
+import { MessagesSquare } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { EmptyState } from '@/components/empty-state';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+
+import { PARAMETRO_DA_CONVERSA, STATUS_DA_CONVERSA } from '../constants';
+import { useAoAparecer } from '../hooks/use-ao-aparecer';
+import { useConversas } from '../hooks/use-inbox';
+import {
+  conversasEmOrdem,
+  nomeDaConversa,
+  quandoNaLista,
+  resumoDaUltima,
+  tiqueDaMensagem,
+} from '../lib/inbox';
+import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { EspacoDosFiltros } from './espacos-reservados';
+import { TiqueDeEntrega } from './tique-de-entrega';
+
+const ITENS_DO_ESQUELETO = 6;
+
+function EsqueletoDaLista() {
+  return (
+    <div aria-busy="true" className="grid gap-1 p-2" role="status">
+      <span className="sr-only">{T.carregandoConversas}</span>
+      {Array.from({ length: ITENS_DO_ESQUELETO }, (_, indice) => (
+        <div key={indice} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
+          <Skeleton className="size-9 rounded-full" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-3 w-5/6" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Iniciais do nome para o avatar (até duas letras). @param {string} nome */
+function iniciais(nome) {
+  const partes = nome
+    .replace(/[^\p{L}\s]/gu, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (partes.length === 0) {
+    return '#';
+  }
+
+  return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+}
+
+/** @param {{ conversa: import('../api/inbox.api').Conversa, aberta: boolean }} props */
+function ItemDaConversa({ conversa, aberta }) {
+  const nome = nomeDaConversa(conversa);
+  const ultima = conversa.ultimaMensagem;
+  const tique = ultima ? tiqueDaMensagem(ultima) : null;
+  const encerrada = conversa.status !== STATUS_DA_CONVERSA.ABERTA;
+
+  return (
+    <li>
+      <Link
+        aria-current={aberta ? 'page' : undefined}
+        className={cn(
+          'flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40',
+          aberta ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
+        )}
+        data-conversa-id={conversa.id}
+        to={`?${PARAMETRO_DA_CONVERSA}=${encodeURIComponent(conversa.id)}`}
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-xs font-semibold text-muted-foreground"
+        >
+          {iniciais(nome)}
+        </span>
+        <span className="grid min-w-0 flex-1 gap-0.5">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="truncate text-sm font-medium text-foreground">{nome}</span>
+            <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
+              {quandoNaLista(ultima?.em ?? conversa.atividadeEm)}
+            </span>
+          </span>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <TiqueDeEntrega tique={tique} />
+            <span className="truncate">{resumoDaUltima(ultima)}</span>
+            {encerrada && (
+              <Badge className="ml-auto" variant="outline">
+                {T.statusDaConversa[conversa.status] ?? conversa.status}
+              </Badge>
+            )}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** @param {{ conversaAbertaId: string | null, className?: string }} props */
+export function ListaDeConversas({ conversaAbertaId, className }) {
+  const consulta = useConversas();
+  const rolagemRef = useRef(null);
+  const maisRef = useRef(null);
+  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
+    consulta;
+  const conversas = conversasEmOrdem(data?.pages);
+
+  useAoAparecer(maisRef, () => void fetchNextPage(), {
+    ativo: Boolean(hasNextPage) && !isFetchingNextPage,
+    raizRef: rolagemRef,
+  });
+
+  let conteudo;
+
+  if (isPending) {
+    conteudo = <EsqueletoDaLista />;
+  } else if (error && conversas.length === 0) {
+    conteudo = (
+      <div className="grid gap-3 p-3">
+        <ApiErrorAlert error={error} title={T.erroConversas} />
+        <Button onClick={() => void refetch()} size="sm" type="button" variant="outline">
+          {T.tentarDeNovo}
+        </Button>
+      </div>
+    );
+  } else if (conversas.length === 0) {
+    conteudo = (
+      <EmptyState
+        className="m-3 py-10"
+        description={T.semConversasDescricao}
+        icon={MessagesSquare}
+        title={T.semConversasTitulo}
+      />
+    );
+  } else {
+    conteudo = (
+      <>
+        <ul aria-label={T.conversas} className="grid gap-0.5 p-2">
+          {conversas.map((conversa) => (
+            <ItemDaConversa
+              key={conversa.id}
+              aberta={conversa.id === conversaAbertaId}
+              conversa={conversa}
+            />
+          ))}
+        </ul>
+        {hasNextPage && (
+          <div className="px-2 pb-3">
+            <Button
+              ref={maisRef}
+              className="w-full"
+              loading={isFetchingNextPage}
+              loadingText={T.carregandoMais}
+              onClick={() => void fetchNextPage()}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              {T.carregarMaisConversas}
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <section
+      aria-label={T.conversas}
+      className={cn('flex min-h-0 flex-col border-border bg-card', className)}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2.5">
+        <h2 className="text-sm font-semibold">{T.conversas}</h2>
+      </div>
+      <EspacoDosFiltros />
+      <div ref={rolagemRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {conteudo}
+      </div>
+    </section>
+  );
+}

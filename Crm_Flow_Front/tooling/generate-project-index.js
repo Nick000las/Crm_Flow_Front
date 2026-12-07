@@ -76,9 +76,9 @@ const SLICES = [
   },
   {
     file: 'atendimento.md',
-    title: 'Índice do Projeto — Módulo Atendimento (Canais e IA)',
+    title: 'Índice do Projeto — Módulo Atendimento (Inbox, Canais e IA)',
     description:
-      'Canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.',
+      'Caixa de entrada com tempo real (`/atendimento/inbox`, pasta `inbox/`), canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.',
     match: (rel) => rel.startsWith('src/modules/atendimento/'),
     groupOf: (rel) => {
       const parts = rel.split('/');
@@ -93,6 +93,7 @@ const SLICES = [
         api: 'Transporte HTTP (`api/`)',
         hooks: 'Hooks (`hooks/`)',
         lib: 'Regras puras (`lib/`)',
+        inbox: 'Caixa de entrada (`inbox/`)',
       };
 
       return labels[parts[3]] ?? parts[3];
@@ -135,6 +136,7 @@ const SLICES = [
         api: 'Transporte HTTP (`api/`)',
         hooks: 'Hooks (`hooks/`)',
         lib: 'Regras puras (`lib/`)',
+        inbox: 'Caixa de entrada (`inbox/`)',
       };
 
       return labels[parts[3]] ?? parts[3];
@@ -371,6 +373,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/crm/importar` | `src/modules/crm/pages/importar-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/configuracoes/:secao?` | `src/modules/crm/pages/configuracoes-page.jsx` | [crm-config-components.md](crm-config-components.md) |',
     '| `/f/:token` (público) | `src/modules/crm/pages/formulario-publico-page.jsx` | [crm-core.md](crm-core.md) |',
+    '| `/atendimento/inbox?conversa=:id` | `src/modules/atendimento/pages/inbox-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/canais` | `src/modules/atendimento/pages/canais-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/uso-ia` | `src/modules/atendimento/pages/uso-ia-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
