@@ -14,7 +14,9 @@ import {
   CheckCheck,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Clock,
+  Flame,
   Gauge,
   Headphones,
   MessageSquare,
@@ -101,6 +103,14 @@ const VISUAL_DA_APARENCIA = Object.freeze({
   atendimento: {
     icone: Headphones,
     caixa: 'border-success/30 bg-success/10 text-success',
+  },
+  lead: {
+    icone: Flame,
+    caixa: 'border-success/30 bg-success/10 text-success',
+  },
+  revisao: {
+    icone: ClipboardList,
+    caixa: 'border-warning/30 bg-warning/10 text-warning',
   },
 });
 

@@ -14,8 +14,11 @@ import { cn } from '@/lib/utils';
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
+import { SecaoCampos } from '../components/configuracoes/secao-campos';
+import { SecaoHorario } from '../components/configuracoes/secao-horario';
 import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
 import { SecaoPersona } from '../components/configuracoes/secao-persona';
+import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import {
   buscarSecaoAtendimento,
@@ -30,7 +33,12 @@ const TELA_DA_SECAO = Object.freeze({
   persona: SecaoPersona,
   instrucoes: SecaoInstrucoes,
   base: SecaoBase,
+  horario: SecaoHorario,
+  campos: SecaoCampos,
 });
+
+/** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */
+const DESCARTE_DA_SECAO = Object.freeze({ horario: TEXTOS_HORARIO.descartarDescricao });
 
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();
@@ -113,7 +121,7 @@ export default function ConfiguracoesAtendimentoPage() {
           <ConfirmationDialog
             cancelLabel={T.continuarEditando}
             confirmLabel={T.descartarConfirmar}
-            description={T.descartarDescricao}
+            description={DESCARTE_DA_SECAO[atual.key] ?? T.descartarDescricao}
             onClose={() => setDestino(null)}
             onConfirm={confirmarTroca}
             pendingLabel="Descartando…"

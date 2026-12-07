@@ -93,6 +93,26 @@ test('atendimento: aviso de uso de IA abre a tela no mês do aviso', () => {
   assert.equal(aviso('outro', { rota: '/atendimento/canais' }), '/atendimento/canais');
 });
 
+test('atendimento: lead quente e dados para revisar abrem a conversa no inbox', () => {
+  const aviso = (tipo, dados) => destinoDaNotificacao({ modulo: 'atendimento', tipo, dados });
+  const dados = { conversaId: 'c-1', pessoaId: 'p-1', rodadaId: 'r-1' };
+
+  assert.equal(
+    aviso('lead_quente', { ...dados, oportunidadeId: null }),
+    '/atendimento/inbox?conversa=c-1',
+  );
+
+  assert.equal(
+    aviso('dados_para_revisar', { ...dados, itens: [] }),
+    '/atendimento/inbox?conversa=c-1',
+  );
+
+  // Sem conversa válida, o inbox; `dados.rota` não manda aqui.
+  assert.equal(aviso('lead_quente', null), '/atendimento/inbox');
+  assert.equal(aviso('dados_para_revisar', { conversaId: 42, rota: '/crm' }), '/atendimento/inbox');
+  assert.equal(aviso('lead_quente', { conversaId: 'a&b' }), '/atendimento/inbox?conversa=a%26b');
+});
+
 test('core/anonimizacao_pendente leva ao cartão de pendências', () => {
   const destino = destinoDaNotificacao({
     modulo: 'core',
@@ -141,6 +161,13 @@ test('aparência: um ícone por tipo novo, pelo módulo e pelo tipo', () => {
 
   assert.equal(aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'uso_ia_80' }), 'uso');
   assert.equal(aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'uso_ia_100' }), 'limite');
+  assert.equal(aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'lead_quente' }), 'lead');
+
+  assert.equal(
+    aparenciaDaNotificacao({ modulo: 'atendimento', tipo: 'dados_para_revisar' }),
+    'revisao',
+  );
+
   assert.equal(aparenciaDaNotificacao({ modulo: 'crm', tipo: 'evento_falho' }), null);
   assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'uso_ia_80' }), null);
   assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo: 'outro' }), null);

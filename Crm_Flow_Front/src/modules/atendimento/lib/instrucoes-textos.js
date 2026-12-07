@@ -21,7 +21,7 @@ export const TEXTOS_INSTRUCOES = Object.freeze({
   carregando: 'Carregando as instruções…',
   descartarTitulo: 'Descartar alterações não salvas?',
   descartarDescricao:
-    'Você tem alterações não salvas nas instruções. Se continuar, elas serão perdidas.',
+    'Você tem alterações não salvas nesta seção. Se continuar, elas serão perdidas.',
   descartarConfirmar: 'Descartar alterações',
   continuarEditando: 'Continuar editando',
   erroSalvar: 'Não foi possível salvar as instruções. Seu texto continua aqui.',

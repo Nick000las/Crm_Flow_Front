@@ -99,7 +99,10 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   `src/modules/notificacoes/lib/notificacoes.js` resolve os destinos de CRM, Core
   (`core/anonimizacao_pendente` → `/crm/configuracoes/privacidade#pendencias-anonimizacao`)
   e Atendimento (`atendimento/uso_ia_80`, `atendimento/uso_ia_100` →
-  `/atendimento/uso-ia?mes=…`), aceitando apenas caminhos internos no fallback `dados.rota`.
+  `/atendimento/uso-ia?mes=…`; `atendimento/template_status` → `/atendimento/templates`;
+  `atendimento/lead_quente` e `atendimento/dados_para_revisar` →
+  `/atendimento/inbox?conversa=<dados.conversaId>`), aceitando apenas caminhos internos no
+  fallback `dados.rota`.
   Avisos `core/evento_falho` (`aparenciaDaNotificacao === 'aviso'`) apenas marcam como lida
   no clique, sem navegar.
 - A área master inclui `/admin/armazenamento` e `/admin/uso-ia` (com edição de teto mensal)

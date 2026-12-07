@@ -49,8 +49,14 @@ function conversa(id, nome, janelaAbertaAte, ultima) {
     atividadeEm: ultima.em,
     criadaEm: ultima.em,
     janelaAbertaAte,
+    // S1-D04 e S1-D01: o back já devolve; a tela da onda 7 é que os usa.
+    transbordo: null,
+    rascunhoPendenteId: null,
   };
 }
+
+/** "Com bot" (S1-D04): autopiloto sem transbordo pendente; o transbordo é "Aguardando humano". */
+const comBot = (conversa) => conversa.modoIa === 'autopilot' && !conversa.transbordo;
 
 function mensagem(campos) {
   const saida = campos.direcao === 'saida';
@@ -203,11 +209,11 @@ function criarBackend({ usuario = user, pessoa = null } = {}) {
             return false;
           }
 
-          if (recorte === 'com_bot' && conversa.modoIa !== 'autopilot') {
+          if (recorte === 'com_bot' && !comBot(conversa)) {
             return false;
           }
 
-          if (recorte === 'aguardando_humano' && conversa.modoIa === 'autopilot') {
+          if (recorte === 'aguardando_humano' && !conversa.transbordo) {
             return false;
           }
 
@@ -224,8 +230,11 @@ function criarBackend({ usuario = user, pessoa = null } = {}) {
       return {
         minhas: conta(ativas.filter((conversa) => conversa.responsavel?.id === user.id)),
         semDono: conta(ativas.filter((conversa) => conversa.responsavel === null)),
-        comBot: conta(ativas.filter((conversa) => conversa.modoIa === 'autopilot')),
-        aguardandoHumano: conta(ativas.filter((conversa) => conversa.modoIa !== 'autopilot')),
+        comBot: conta(ativas.filter(comBot)),
+        aguardandoHumano: conta(ativas.filter((conversa) => conversa.transbordo !== null)),
+        aguardandoAprovacao: conta(
+          ativas.filter((conversa) => conversa.rascunhoPendenteId !== null),
+        ),
         encerradas: conta(conversas.filter((conversa) => conversa.status === 'resolvida')),
       };
     },
@@ -640,9 +649,16 @@ test('no celular mostra uma coluna por vez', async ({ page }) => {
 test('os cinco filtros mostram a contagem, trocam a lista pela URL e atualizam pelo socket', async ({
   page,
 }) => {
-  // O Bruno já está com o bot (autopiloto) antes da tela abrir.
+  // O Bruno já está com o bot (autopiloto); a Ana transbordou para a equipe.
   const { backend, socket } = await abrirInbox(page, (dados) => {
     dados.conversas[BRUNO].modoIa = 'autopilot';
+
+    dados.conversas[ANA].transbordo = {
+      desde: new Date().toISOString(),
+      gatilho: 'pedido_do_cliente',
+      motivo: 'pedido_do_cliente',
+      termo: 'atendente',
+    };
   });
   const lista = page.getByRole('list', { name: 'Conversas' });
   const chip = (nome) => page.getByRole('button', { name: new RegExp(nome) });
@@ -663,8 +679,9 @@ test('os cinco filtros mostram a contagem, trocam a lista pela URL e atualizam p
   await expect(lista.getByRole('link')).toHaveCount(1);
   await expect(lista.getByRole('link').first()).toContainText('Bruno Lima');
 
-  // A Ana passa para o bot: o aviso de conversa atualiza a contagem e a lista, sem recarregar.
+  // A Ana volta para o bot: o aviso de conversa atualiza a contagem e a lista, sem recarregar.
   backend.conversas[ANA].modoIa = 'autopilot';
+  backend.conversas[ANA].transbordo = null;
   socket.avisar('conversa', ANA);
   await expect(chip('Com bot')).toContainText('2');
   await expect(lista.getByRole('link')).toHaveCount(2);
@@ -700,6 +717,36 @@ test('pega a conversa sem dono com "Atribuir a mim" e o evento aparece na conver
   await expect(conversa.getByText('Olívia Operadora pegou a conversa')).toBeVisible();
   await expect(conversa.getByRole('button', { name: 'Atribuir a mim' })).toHaveCount(0);
   expect(backend.atribuicoes).toEqual([ANA]);
+});
+
+test('o transbordo para a equipe aparece no histórico com o termo', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+  const item = (gatilho, termo) => ({
+    id: uuid(),
+    tipo: 'transbordo',
+    criadoEm: new Date().toISOString(),
+    nota: null,
+    autor: null,
+    de: null,
+    para: null,
+    transbordo: { gatilho, motivo: gatilho, termo },
+  });
+
+  backend.historico[ANA] = [item('palavra_de_risco', 'procon'), item('gatilho_novo', null)];
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+  const eventos = conversa.locator('[data-evento="transbordo"]');
+
+  await expect(eventos).toHaveCount(2);
+
+  await expect(eventos.first()).toContainText(
+    'Palavra de risco levou a conversa para a equipe: procon',
+  );
+
+  // Gatilho que a tela ainda não conhece cai no texto da regra, nunca em branco.
+  await expect(eventos.last()).toContainText('O bot passou a conversa para a equipe');
 });
 
 test('transfere a conversa com nota e vê o evento na linha do tempo', async ({ page }) => {

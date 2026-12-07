@@ -1,13 +1,13 @@
 # Índice do Projeto — CRM (Páginas, APIs, Hooks e Libs)
 
-> Gerado automaticamente por `pnpm index:update` (146 arquivos).
+> Gerado automaticamente por `pnpm index:update` (147 arquivos).
 > Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.
 
 ## Transporte HTTP (`api/`)
 
 - `src/modules/crm/api/anonimizacoes.api.js` — `listarPendenciasDeAnonimizacao` · Cliente HTTP de leitura das pendências de anonimização LGPD entre módulos.
 - `src/modules/crm/api/assertividade.api.js` — `buscarAssertividade` · 'GET /crm/forecast/assertividade'. Sem 'de'/'ate', o back aplica o padrão (os 6 meses fechados antes do…
-- `src/modules/crm/api/assistente.api.js` — `obterAcoesDoAssistente, salvarAcoesDoAssistente` · Chamadas HTTP das ações configuráveis do Assistente ('crm.assistente', DONO/MASTER).
+- `src/modules/crm/api/assistente.api.js` — `obterAcoesDoAssistente, salvarAcoesDoAssistente, obterDestinosDoAssistente, salvarDestinoDoAssistente, removerDestinoDoAssistente` · Chamadas HTTP das ações configuráveis do Assistente ('crm.assistente', DONO/MASTER).
 - `src/modules/crm/api/atividades.api.js` — `listarAtividades, criarAtividade, editarAtividade, excluirAtividade, listarHistorico, listarCategoriasHistorico` · Categorias do filtro do histórico (flag 'crm.timeline').
 - `src/modules/crm/api/campos-config.api.js` — `criarDefinicao, editarDefinicao, excluirDefinicao` · Os dados já preenchidos ficam nos leads; o back devolve um 'aviso' dizendo isso.
 - `src/modules/crm/api/campos.api.js` — `listarCampos` · Campos ativos do tenant (Camadas 1, 2 visível e 3), já ordenados.
@@ -48,7 +48,7 @@
 
 - `src/modules/crm/hooks/use-acoes-de-arquivo.js` — `useAcoesDeArquivo` · Arquiva o lead confirmado; o erro vai para o dialog (que fica aberto).
 - `src/modules/crm/hooks/use-assertividade.js` — `useAssertividade` · 'GET /crm/forecast/assertividade' (FC3, só gestão).
-- `src/modules/crm/hooks/use-assistente.js` — `useAcoesDoAssistente, useSalvarAcoesDoAssistente` · Hooks TanStack Query das ações do Assistente ('crm.assistente', DONO/MASTER).
+- `src/modules/crm/hooks/use-assistente.js` — `useAcoesDoAssistente, useSalvarAcoesDoAssistente, useDestinosDoAssistente, useSalvarDestinoDoAssistente, useRemoverDestinoDoAssistente` · Hooks TanStack Query das ações do Assistente ('crm.assistente', DONO/MASTER).
 - `src/modules/crm/hooks/use-atividades.js` — `useAtividades, useCriarAtividade, useEditarAtividade, useExcluirAtividade` · Editar no dialog e o checkbox de concluir/reabrir.
 - `src/modules/crm/hooks/use-campos-config.js` — `useCriarDefinicao, useEditarDefinicao, useExcluirDefinicao` · Mudar um campo personalizado faz coluna aparecer ou sumir em todo lugar: form, filtro, colunas da tabela…
 - `src/modules/crm/hooks/use-campos.js` — `useCampos` · Fonte única dos campos do lead: lista, form, filtro e export leem daqui.
@@ -112,6 +112,7 @@
 - `src/modules/crm/lib/condicoes.js` — `condicaoParaForm, condicaoParaEnvio, validarCondicoes, descreverCondicoes` · Frase das condições: "Origem é Site e UF é SP"; sem condição, "Todos os leads". Condição incompleta apar…
 - `src/modules/crm/lib/configuracoes-campos.js` — `CONTEXTOS, MOTIVOS, bloqueios, parcialDeVisibilidade, parcialDoNome, substituirCampo` · Regras da subseção Configurações › Campos. O back valida tudo de novo (400 em 'fields.visibilidade/obrig…
 - `src/modules/crm/lib/contextos.js` — `camposDoContexto` · Campos de uma tela. '/crm/leads/fields' já traz 'visibilidade' por campo; filtrar aqui dá o mesmo result…
+- `src/modules/crm/lib/destino-assistente.js` — `TEXTOS_DESTINO, CAUSAS_DESTINO_TEXTO, pipelinesDoDestino, etapasDoDestino, valoresDoDestino, mudouDestino +2` · Regras puras e textos do destino da oportunidade do Assistente (S1-B08): quais pipelines e etapas o sele…
 - `src/modules/crm/lib/distribuicao.js` — `MENSAGENS_DISTRIBUICAO, destinoParaSelect, destinoDoSelect, novaRegra, valoresDaDistribuicao, validarRegraDistribuicao +7` · Nome do destino para a lista: o usuário ('nomePorId') ou "Grupo X".
 - `src/modules/crm/lib/duplicidade.js` — `ehErroDeDuplicidade, ehBloqueio, candidatosDoErro, descreverCandidato, consultaDeDuplicados, checaDuplicidade +5` · Regras de duplicidade no front ('crm.duplicidade'). O back decide o que é duplicado (normaliza telefone,…
 - `src/modules/crm/lib/erros-de-lista.js` — `errosPorItem` · 400 de um PUT que leva uma lista inteira (regras da distribuição, regras e faixas da pontuação) → erros…

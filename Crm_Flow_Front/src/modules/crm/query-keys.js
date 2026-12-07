@@ -85,6 +85,7 @@ export const crmKeys = {
   distribuicao: () => ['crm', 'configuracoes', 'distribuicao'],
   permissoes: () => ['crm', 'configuracoes', 'permissoes'],
   assistenteAcoes: () => ['crm', 'configuracoes', 'assistente', 'acoes'],
+  assistenteDestinos: () => ['crm', 'configuracoes', 'assistente', 'destinos'],
   configScore: () => ['crm', 'configuracoes', 'score'],
   lgpd: () => ['crm', 'configuracoes', 'lgpd'],
   // B8: anonimizar pode deixar pendência em outro módulo.

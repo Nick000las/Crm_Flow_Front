@@ -5,14 +5,17 @@
 /**
  * @typedef {{ id: string, nome: string | null }} PessoaDoEvento
  *
+ * @typedef {{ gatilho: string, motivo: string | null, termo: string | null }} TransbordoDoEvento
+ *
  * @typedef {{
  *   id: string,
- *   tipo: 'atribuicao' | 'transferencia',
+ *   tipo: 'atribuicao' | 'transferencia' | 'transbordo',
  *   criadoEm: string,
  *   nota: string | null,
  *   autor: PessoaDoEvento | null,
  *   de: PessoaDoEvento | null,
  *   para: PessoaDoEvento | null,
+ *   transbordo?: TransbordoDoEvento | null,
  * }} EventoDaConversa
  *
  * @typedef {{ id: string, nome: string, papel: string }} Destino

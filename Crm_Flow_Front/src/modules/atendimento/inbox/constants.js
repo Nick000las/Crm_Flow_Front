@@ -25,10 +25,18 @@ export const PAPEIS_QUE_ATRIBUEM = Object.freeze([ROLES.DONO, ROLES.OPERADOR]);
 /** Tamanho máximo da nota da transferência. */
 export const NOTA_DA_TRANSFERENCIA_MAXIMO = 500;
 
-/** `conversa_eventos.tipo`. */
+/** `tipo` do item do histórico: `conversa_eventos.tipo` e o transbordo (`transbordos`, S1-D04). */
 export const TIPOS_DE_EVENTO = Object.freeze({
   ATRIBUICAO: 'atribuicao',
   TRANSFERENCIA: 'transferencia',
+  TRANSBORDO: 'transbordo',
+});
+
+/** `transbordos.gatilho` (S1-D04): o que fez a conversa ir para a equipe. */
+export const GATILHOS_DE_TRANSBORDO = Object.freeze({
+  PEDIDO_DO_CLIENTE: 'pedido_do_cliente',
+  REGRA: 'regra',
+  PALAVRA_DE_RISCO: 'palavra_de_risco',
 });
 
 /** Itens por página (os padrões do back). */
