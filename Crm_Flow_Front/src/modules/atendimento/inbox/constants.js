@@ -7,11 +7,29 @@ import { ROLES } from '../../../lib/roles.js';
 /** Quem abre o inbox e conecta no socket: a equipe. O BOT não tem login. */
 export const PAPEIS_DO_INBOX = Object.freeze([ROLES.MASTER, ROLES.DONO, ROLES.OPERADOR]);
 
+/** Módulo do CRM: o atalho "Abrir ficha" da conversa só aparece com ele contratado. */
+export const MODULO_CRM = 'crm';
+
 /**
  * Quem responde e marca como lida (`PAPEIS_DO_ENVIO` do back). O MASTER é a equipe da
  * plataforma: lê as conversas, mas não fala com o cliente da empresa.
  */
 export const PAPEIS_DO_ENVIO = Object.freeze([ROLES.DONO, ROLES.OPERADOR]);
+
+/**
+ * Quem atribui e transfere (`PAPEIS_QUE_ATRIBUEM` do back). O MASTER só lê; o OPERADOR só pega
+ * conversa sem dono e transfere as suas (o back confere de novo).
+ */
+export const PAPEIS_QUE_ATRIBUEM = Object.freeze([ROLES.DONO, ROLES.OPERADOR]);
+
+/** Tamanho máximo da nota da transferência. */
+export const NOTA_DA_TRANSFERENCIA_MAXIMO = 500;
+
+/** `conversa_eventos.tipo`. */
+export const TIPOS_DE_EVENTO = Object.freeze({
+  ATRIBUICAO: 'atribuicao',
+  TRANSFERENCIA: 'transferencia',
+});
 
 /** Itens por página (os padrões do back). */
 export const PAGINACAO_DO_INBOX = Object.freeze({
@@ -77,12 +95,30 @@ export const STATUS_DA_CONVERSA = Object.freeze({
   RESOLVIDA: 'resolvida',
 });
 
-/** Recorte da lista (`?escopo=`). Os filtros com contagem chegam no S1-E02. */
+/** Recorte da lista (`?escopo=`). */
 export const ESCOPOS_DA_LISTA = Object.freeze({
   TODAS: 'todas',
   MINHAS: 'minhas',
   SEM_DONO: 'sem_dono',
 });
+
+/**
+ * Filtros da lista com contagem (INB-03), na ordem dos chips. A chave vai na URL (`?filtro=`) e
+ * no key da query; `lib/filtros.js` traduz cada uma para os parâmetros do back.
+ */
+export const FILTROS_DA_LISTA = Object.freeze({
+  MINHAS: 'minhas',
+  SEM_DONO: 'sem_dono',
+  COM_BOT: 'com_bot',
+  AGUARDANDO_HUMANO: 'aguardando_humano',
+  ENCERRADAS: 'encerradas',
+});
+
+/** Parâmetro da URL com o filtro escolhido. Sem ele, nenhum chip marcado: as conversas ativas. */
+export const PARAMETRO_DO_FILTRO = 'filtro';
+
+/** `conversas.status` que o filtro mostra por padrão: as não resolvidas (as encerradas têm chip). */
+export const STATUS_ATIVAS = Object.freeze([STATUS_DA_CONVERSA.ABERTA, STATUS_DA_CONVERSA.PAUSADA]);
 
 /** Código do 422 de texto livre fora da janela de 24 h (S1-A08). */
 export const ERRO_JANELA_FECHADA = 'JANELA_FECHADA';
@@ -117,3 +153,15 @@ export const ESPERA_PARA_RECONECTAR_MS = 3000;
 
 /** Distância (px) do fim da conversa em que uma mensagem nova ainda rola a tela sozinha. */
 export const PERTO_DO_FIM_PX = 120;
+
+/**
+ * Quem vincula a conversa a uma pessoa do CRM (S1-E06). Igual ao back (S1-E05): só DONO e
+ * OPERADOR. O MASTER é a equipe da plataforma e só lê; o back recusa o vínculo dele.
+ */
+export const PAPEIS_DO_VINCULO = Object.freeze([ROLES.DONO, ROLES.OPERADOR]);
+
+/** Busca de pessoa para vínculo: o mínimo de caracteres é o do CRM (`BUSCA_MIN_LENGTH`). */
+export const BUSCA_DE_PESSOA = Object.freeze({
+  MINIMO_DE_CARACTERES: 2,
+  ESPERA_MS: 300,
+});

@@ -7,11 +7,12 @@ import { criarMemoriaDeAvisos, queriesDoAviso } from './tempo-real.js';
 const ID = 'c1';
 
 describe('queriesDoAviso', () => {
-  it('mensagem: lista, mensagens e cabeçalho (a janela reabre)', () => {
+  it('mensagem: lista, mensagens, cabeçalho (a janela reabre) e contagens', () => {
     assert.deepEqual(queriesDoAviso({ tipo: 'mensagem', conversaId: ID }), [
       inboxKeys.listas(),
       inboxKeys.mensagens(ID),
       inboxKeys.cabecalho(ID),
+      inboxKeys.contagens(),
     ]);
   });
 
@@ -29,13 +30,23 @@ describe('queriesDoAviso', () => {
     ]);
   });
 
-  it('conversa, transbordo, atribuição e tipo novo: a conversa inteira', () => {
+  it('conversa, transbordo, atribuição e tipo novo: a conversa inteira e as contagens', () => {
     for (const tipo of ['conversa', 'transbordo', 'atribuicao', 'tipo_futuro']) {
       assert.deepEqual(queriesDoAviso({ tipo, conversaId: ID }), [
         inboxKeys.listas(),
         inboxKeys.conversa(ID),
+        inboxKeys.contagens(),
       ]);
     }
+  });
+
+  it('status de entrega não muda contagem: a lista e as mensagens, sem contagens', () => {
+    assert.equal(
+      queriesDoAviso({ tipo: 'status', conversaId: ID }).some((chave) =>
+        chave.includes('contagens'),
+      ),
+      false,
+    );
   });
 
   it('aviso com código não relê nada (é só um recado na tela)', () => {

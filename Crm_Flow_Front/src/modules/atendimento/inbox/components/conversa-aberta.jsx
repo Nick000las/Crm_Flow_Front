@@ -3,24 +3,58 @@
  * para cima, espaço do rascunho do bot e campo de resposta com a janela de 24 h.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  ContactRound,
+  MoreHorizontal,
+  Paperclip,
+  UserPlus,
+} from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
 import { PAPEIS_DO_ENVIO, PERTO_DO_FIM_PX, STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
-import { useConversa, useMarcarComoLida, useMensagens } from '../hooks/use-inbox';
-import { agruparPorDia, estadoDaJanela, mensagensEmOrdem, nomeDaConversa } from '../lib/inbox';
+import {
+  useAtribuirAMim,
+  useConversa,
+  useHistorico,
+  useMarcarComoLida,
+  useMensagens,
+} from '../hooks/use-inbox';
+import { arquivosDaLista, validarAnexo } from '../lib/anexo';
+import {
+  agruparPorDia,
+  caminhoDaFicha,
+  estadoDaJanela,
+  linhaDoTempo,
+  mensagensEmOrdem,
+  nomeDaConversa,
+  podeAbrirFicha,
+  podeAtribuirAMim,
+  podeTransferir,
+} from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { podeVincularPessoa } from '../lib/vinculo';
 import { BolhaDaMensagem } from './bolha-da-mensagem';
 import { CampoDeResposta } from './campo-de-resposta';
 import { EspacoDoRascunho } from './espacos-reservados';
+import { EventoDaConversa } from './evento-da-conversa';
+import { TransferirDialog } from './transferir-dialog';
+import { VincularPessoaDialog } from './vincular-pessoa-dialog';
 
 /**
  * Re-renderiza quando a janela de 24 h fecha, para o campo de resposta travar na hora.
@@ -45,10 +79,30 @@ function useJanela(janelaAbertaAte) {
   return janela;
 }
 
-/** @param {{ conversa: import('../api/inbox.api').Conversa, voltarPara: string }} props */
-function Cabecalho({ conversa, voltarPara }) {
+/**
+ * Cabeçalho da conversa: nome, telefone, canal e responsável à esquerda; à direita as ações do
+ * dia a dia ("Abrir ficha" e "Atribuir a mim"), o status e o menu "⋯" com as ocasionais
+ * ("Transferir" e "Vincular pessoa"). No celular, "Abrir ficha" vai para o menu e "Atribuir a
+ * mim" fica só com o ícone. O back confere o papel de novo em cada ação.
+ *
+ * @param {{
+ *   conversa: import('../api/inbox.api').Conversa,
+ *   voltarPara: string,
+ *   onVincular: (() => void) | null,
+ *   fichaPara: { pathname: string, search: string } | null,
+ * }} props
+ *   `onVincular`: abre o "Vincular pessoa" (S1-E06), ou `null` quando não cabe.
+ */
+function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [transferindo, setTransferindo] = useState(false);
+  const atribuir = useAtribuirAMim(conversa.id);
+  const mostrarAtribuir = podeAtribuirAMim(conversa, user?.role);
+  const mostrarTransferir = podeTransferir(conversa, user);
   const nome = nomeDaConversa(conversa);
   const detalhes = [conversa.contato?.telefone, conversa.canal?.nome].filter(Boolean).join(' · ');
+  const temAcaoOcasional = mostrarTransferir || Boolean(onVincular);
 
   return (
     <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
@@ -61,16 +115,89 @@ function Cabecalho({ conversa, voltarPara }) {
       </Link>
       <div className="grid min-w-0 flex-1 gap-0.5">
         <h2 className="truncate text-sm font-semibold">{nome}</h2>
-        {detalhes && <p className="truncate text-xs text-muted-foreground">{detalhes}</p>}
+        <p className="truncate text-xs text-muted-foreground">
+          {detalhes && `${detalhes} · `}
+          <span data-responsavel="">
+            {conversa.responsavel
+              ? `${T.responsavel}: ${conversa.responsavel.nome ?? ''}`
+              : T.semResponsavel}
+          </span>
+        </p>
       </div>
-      <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-        <span className="hidden sm:inline">
-          {T.responsavel}: {conversa.responsavel?.nome ?? T.semResponsavel}
-        </span>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {fichaPara && (
+          <Link
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              'hidden sm:inline-flex',
+            )}
+            to={fichaPara}
+          >
+            <ContactRound aria-hidden="true" data-icon="inline-start" />
+            {T.abrirFicha}
+            <span className="sr-only"> de {nome}</span>
+          </Link>
+        )}
+        {mostrarAtribuir && (
+          <Button
+            className="max-sm:w-8 max-sm:px-0"
+            loading={atribuir.isPending}
+            loadingText={T.atribuindo}
+            onClick={() => atribuir.mutate()}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <UserPlus aria-hidden="true" className="max-sm:m-0" data-icon="inline-start" />
+            <span className="max-sm:sr-only">{T.atribuirAMim}</span>
+          </Button>
+        )}
         <Badge variant={conversa.status === STATUS_DA_CONVERSA.ABERTA ? 'success' : 'outline'}>
           {T.statusDaConversa[conversa.status] ?? conversa.status}
         </Badge>
+        {(temAcaoOcasional || fichaPara) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={T.maisAcoes}
+              className={cn(
+                buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+                // Só "Abrir ficha" no menu: no desktop ela já está à vista.
+                !temAcaoOcasional && 'sm:hidden',
+              )}
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44 ring-border">
+              {fichaPara && (
+                <DropdownMenuItem className="sm:hidden" onClick={() => navigate(fichaPara)}>
+                  <ContactRound aria-hidden="true" />
+                  {T.abrirFicha}
+                </DropdownMenuItem>
+              )}
+              {mostrarTransferir && (
+                <DropdownMenuItem onClick={() => setTransferindo(true)}>
+                  <ArrowRightLeft aria-hidden="true" />
+                  {T.transferir}
+                </DropdownMenuItem>
+              )}
+              {onVincular && (
+                <DropdownMenuItem onClick={onVincular}>
+                  <UserPlus aria-hidden="true" />
+                  {T.vincularPessoa}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
+      {mostrarTransferir && (
+        <TransferirDialog
+          conversaId={conversa.id}
+          onOpenChange={setTransferindo}
+          open={transferindo}
+          responsavelId={conversa.responsavel?.id ?? null}
+        />
+      )}
     </header>
   );
 }
@@ -100,8 +227,9 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   const anterior = useRef({ primeiraId: null, ultimaId: null, altura: 0 });
   const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
     consulta;
+  const historico = useHistorico(conversaId);
   const mensagens = mensagensEmOrdem(data?.pages);
-  const grupos = agruparPorDia(mensagens);
+  const grupos = agruparPorDia(linhaDoTempo(mensagens, historico.data?.itens));
   const primeiraId = mensagens[0]?.id ?? null;
   const ultimaId = mensagens[mensagens.length - 1]?.id ?? null;
 
@@ -205,13 +333,18 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
                   </span>
                 </p>
                 <ol className="grid gap-2">
-                  {grupo.mensagens.map((mensagem) => (
-                    <BolhaDaMensagem
-                      key={mensagem.id}
-                      mensagem={mensagem}
-                      usuarioLogadoId={usuarioLogadoId}
-                    />
-                  ))}
+                  {grupo.mensagens.map((item) =>
+                    item.tipoDoItem === 'evento' ? (
+                      <EventoDaConversa key={`evento-${item.id}`} evento={item} />
+                    ) : (
+                      <BolhaDaMensagem
+                        key={item.id}
+                        conversaId={conversaId}
+                        mensagem={item}
+                        usuarioLogadoId={usuarioLogadoId}
+                      />
+                    ),
+                  )}
                 </ol>
               </li>
             ))}
@@ -238,11 +371,87 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
  */
 export function ConversaAberta({ conversaId, voltarPara, className }) {
   const { user } = useAuth();
+  const { search } = useLocation();
   const consulta = useConversa(conversaId);
   const marcarComoLida = useMarcarComoLida();
   const podeEnviar = PAPEIS_DO_ENVIO.includes(user?.role);
   const janela = useJanela(consulta.data?.janelaAbertaAte);
   const marcar = marcarComoLida.mutate;
+  const aceitaAnexo = podeEnviar && janela.aberta;
+  const [anexo, setAnexo] = useState(null);
+  const [avisoDoAnexo, setAvisoDoAnexo] = useState(null);
+  const [arrastando, setArrastando] = useState(false);
+  const profundidade = useRef(0);
+
+  /** Escolher, arrastar e colar caem aqui: valida e abre a prévia (um arquivo por vez). */
+  function receberArquivos(arquivos) {
+    const [primeiro] = arquivos;
+
+    if (!primeiro || !aceitaAnexo) {
+      return;
+    }
+
+    const validacao = validarAnexo(primeiro);
+
+    if (!validacao.ok) {
+      setAvisoDoAnexo(validacao.motivo);
+
+      return;
+    }
+
+    setAvisoDoAnexo(arquivos.length > 1 ? T.anexo.soUm : null);
+    setAnexo(primeiro);
+  }
+
+  const temArquivo = (evento) => Array.from(evento.dataTransfer?.types ?? []).includes('Files');
+
+  function aoColar(evento) {
+    const { files, types } = evento.clipboardData ?? {};
+    const tipos = Array.from(types ?? []);
+    // Copiar de planilha ou editor traz texto e HTML mais uma imagem: aí o texto é que vale.
+    const textoRico = tipos.includes('text/plain') && tipos.includes('text/html');
+
+    if (!aceitaAnexo || !files?.length || textoRico) {
+      return;
+    }
+
+    evento.preventDefault();
+    receberArquivos(arquivosDaLista(files));
+  }
+
+  function aoArrastar(evento) {
+    if (!aceitaAnexo || !temArquivo(evento)) {
+      return;
+    }
+
+    evento.preventDefault();
+
+    if (evento.type === 'dragenter') {
+      profundidade.current += 1;
+      setArrastando(true);
+    } else if (evento.type === 'dragleave') {
+      profundidade.current = Math.max(0, profundidade.current - 1);
+      setArrastando(profundidade.current > 0);
+    }
+  }
+
+  function aoSoltar(evento) {
+    if (!aceitaAnexo || !temArquivo(evento)) {
+      return;
+    }
+
+    evento.preventDefault();
+    profundidade.current = 0;
+    setArrastando(false);
+    receberArquivos(arquivosDaLista(evento.dataTransfer.files));
+  }
+
+  const [vinculando, setVinculando] = useState(false);
+  const podeVincular = podeVincularPessoa(consulta.data, user?.role);
+  // A ficha abre por cima, com `?conversa=` na URL: fechar volta para esta conversa.
+  const fichaPara = podeAbrirFicha(consulta.data, user)
+    ? { pathname: caminhoDaFicha(consulta.data.pessoa.id), search }
+    : null;
 
   useEffect(() => {
     if (podeEnviar) {
@@ -278,11 +487,30 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
   return (
     <section
       aria-label={conversa ? nomeDaConversa(conversa) : T.carregandoMensagens}
-      className={cn('flex min-h-0 flex-col bg-card', className)}
+      className={cn('relative flex min-h-0 flex-col bg-card', className)}
       data-conversa-aberta={conversaId}
+      onDragEnter={aoArrastar}
+      onDragLeave={aoArrastar}
+      onDragOver={aoArrastar}
+      onDrop={aoSoltar}
+      onPaste={aoColar}
     >
+      {arrastando && (
+        <div
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary"
+          data-soltar-arquivo=""
+        >
+          <Paperclip aria-hidden="true" className="size-4" />
+          {T.anexo.soltar}
+        </div>
+      )}
       {conversa ? (
-        <Cabecalho conversa={conversa} voltarPara={voltarPara} />
+        <Cabecalho
+          conversa={conversa}
+          fichaPara={fichaPara}
+          onVincular={podeVincular ? () => setVinculando(true) : null}
+          voltarPara={voltarPara}
+        />
       ) : (
         <div className="flex h-14 shrink-0 items-center border-b border-border px-3">
           <Skeleton className="h-4 w-40" />
@@ -291,7 +519,23 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
       <Mensagens conversaId={conversaId} usuarioLogadoId={user?.id} />
       <EspacoDoRascunho conversaId={conversaId} />
       {conversa && (
-        <CampoDeResposta conversaId={conversaId} janela={janela} podeEnviar={podeEnviar} />
+        <CampoDeResposta
+          anexo={anexo}
+          aviso={avisoDoAnexo}
+          conversaId={conversaId}
+          janela={janela}
+          onAnexo={setAnexo}
+          onArquivos={receberArquivos}
+          onAviso={setAvisoDoAnexo}
+          podeEnviar={podeEnviar}
+        />
+      )}
+      {podeVincular && (
+        <VincularPessoaDialog
+          aberto={vinculando}
+          conversaId={conversaId}
+          onAbertoChange={setVinculando}
+        />
       )}
     </section>
   );

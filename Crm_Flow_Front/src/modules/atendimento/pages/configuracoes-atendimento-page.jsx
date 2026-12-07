@@ -2,15 +2,21 @@
  * @file Configurações do Atendimento (`/atendimento/configuracoes/:secao`). Navegação interna por
  * seções, no padrão das Configurações do CRM; cada seção é um esqueleto vazio até a Sprint 1.
  */
+import { useState } from 'react';
 import { Settings2 } from 'lucide-react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
+import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
+import { SecaoPersona } from '../components/configuracoes/secao-persona';
+import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import {
   buscarSecaoAtendimento,
   caminhoDaSecaoAtendimento,
@@ -19,15 +25,41 @@ import {
 } from '../lib/secoes-configuracoes';
 
 /** Seções já prontas; as outras mostram o aviso "em breve". */
-const TELA_DA_SECAO = Object.freeze({ bot: SecaoBot, base: SecaoBase });
+const TELA_DA_SECAO = Object.freeze({
+  bot: SecaoBot,
+  persona: SecaoPersona,
+  instrucoes: SecaoInstrucoes,
+  base: SecaoBase,
+});
 
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();
+  const navigate = useNavigate();
   const atual = buscarSecaoAtendimento(secao);
   const TelaDaSecao = atual ? TELA_DA_SECAO[atual.key] : null;
+  const [sujo, setSujo] = useState(false);
+  const [destino, setDestino] = useState(null);
 
   if (!atual) {
     return <Navigate to={caminhoDaSecaoAtendimento(SECAO_PADRAO_ATENDIMENTO)} replace />;
+  }
+
+  /** Trocar de seção com texto não salvo pede confirmação antes. */
+  function aoTrocarDeSecao(event, key) {
+    if (!sujo || key === atual.key) {
+      return;
+    }
+
+    event.preventDefault();
+    setDestino(key);
+  }
+
+  function confirmarTroca() {
+    const proxima = destino;
+
+    setSujo(false);
+    setDestino(null);
+    navigate(caminhoDaSecaoAtendimento(proxima));
   }
 
   return (
@@ -50,6 +82,7 @@ export default function ConfiguracoesAtendimentoPage() {
                         ? 'bg-surface-elevated font-medium text-foreground'
                         : 'text-muted-foreground hover:bg-surface-elevated hover:text-foreground',
                     )}
+                    onClick={(event) => aoTrocarDeSecao(event, item.key)}
                     to={caminhoDaSecaoAtendimento(item.key)}
                   >
                     {item.label}
@@ -67,9 +100,27 @@ export default function ConfiguracoesAtendimentoPage() {
           >
             {atual.label}
           </h2>
-          {TelaDaSecao ? <TelaDaSecao /> : <AtendimentoEmBreve icon={Settings2} />}
+          {TelaDaSecao ? (
+            <TelaDaSecao onSujoChange={setSujo} />
+          ) : (
+            <AtendimentoEmBreve icon={Settings2} />
+          )}
         </section>
       </div>
+
+      <ModalPresence>
+        {destino && (
+          <ConfirmationDialog
+            cancelLabel={T.continuarEditando}
+            confirmLabel={T.descartarConfirmar}
+            description={T.descartarDescricao}
+            onClose={() => setDestino(null)}
+            onConfirm={confirmarTroca}
+            pendingLabel="Descartando…"
+            title={T.descartarTitulo}
+          />
+        )}
+      </ModalPresence>
     </>
   );
 }

@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { FILTROS_DA_LISTA, STATUS_DA_CONVERSA } from '../constants.js';
+import { filtroDaUrl, linkDaConversa, parametrosDoFiltro, proximoFiltro } from './filtros.js';
+
+const ATIVAS = 'aberta,pausada';
+
+describe('parametrosDoFiltro', () => {
+  it('minhas e sem dono: o escopo do back sobre as ativas', () => {
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.MINHAS), {
+      escopo: 'minhas',
+      status: ATIVAS,
+    });
+
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.SEM_DONO), {
+      escopo: 'sem_dono',
+      status: ATIVAS,
+    });
+  });
+
+  it('com bot e aguardando humano: o recorte do bot sobre as ativas, de todas', () => {
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.COM_BOT), {
+      escopo: 'todas',
+      recorte: 'com_bot',
+      status: ATIVAS,
+    });
+
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.AGUARDANDO_HUMANO), {
+      escopo: 'todas',
+      recorte: 'aguardando_humano',
+      status: ATIVAS,
+    });
+  });
+
+  it('encerradas: só a resolvida, sem recorte', () => {
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.ENCERRADAS), {
+      escopo: 'todas',
+      status: STATUS_DA_CONVERSA.RESOLVIDA,
+    });
+  });
+
+  it('sem chip marcado: todas as ativas', () => {
+    assert.deepEqual(parametrosDoFiltro(null), { escopo: 'todas', status: ATIVAS });
+  });
+});
+
+describe('filtroDaUrl', () => {
+  it('aceita as cinco chaves e descarta o resto como "sem filtro"', () => {
+    for (const chave of Object.values(FILTROS_DA_LISTA)) {
+      assert.equal(filtroDaUrl(chave), chave);
+    }
+
+    assert.equal(filtroDaUrl('todas'), null);
+    assert.equal(filtroDaUrl('MINHAS'), null);
+    assert.equal(filtroDaUrl(''), null);
+    assert.equal(filtroDaUrl(null), null);
+    assert.equal(filtroDaUrl(undefined), null);
+  });
+});
+
+describe('proximoFiltro', () => {
+  it('clicar num chip marca; clicar no marcado desmarca', () => {
+    assert.equal(proximoFiltro(null, FILTROS_DA_LISTA.COM_BOT), FILTROS_DA_LISTA.COM_BOT);
+
+    assert.equal(
+      proximoFiltro(FILTROS_DA_LISTA.COM_BOT, FILTROS_DA_LISTA.SEM_DONO),
+      FILTROS_DA_LISTA.SEM_DONO,
+    );
+
+    assert.equal(proximoFiltro(FILTROS_DA_LISTA.COM_BOT, FILTROS_DA_LISTA.COM_BOT), null);
+  });
+});
+
+describe('linkDaConversa', () => {
+  it('leva o filtro marcado junto com a conversa', () => {
+    assert.equal(linkDaConversa('c-1', FILTROS_DA_LISTA.COM_BOT), '?filtro=com_bot&conversa=c-1');
+    assert.equal(linkDaConversa('c-1', null), '?conversa=c-1');
+  });
+});

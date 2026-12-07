@@ -2,12 +2,19 @@
  * @file Regras puras da caixa de entrada: ordem e agrupamento das mensagens por dia, tiques de
  * entrega, janela de 24 h, horários e nomes exibidos na lista.
  */
+import { podeVer } from '../../../../lib/acesso.js';
+import { ROLES } from '../../../../lib/roles.js';
+import { ROTAS_ATENDIMENTO } from '../../constants.js';
 import {
   AUTORES,
   DIRECOES,
   ERRO_JANELA_FECHADA,
   ESTADOS_DO_ENVIO,
+  MODULO_CRM,
+  PAPEIS_DO_INBOX,
+  PAPEIS_QUE_ATRIBUEM,
   STATUS_DE_ENTREGA,
+  TIPOS_DE_EVENTO,
   TIQUES,
 } from '../constants.js';
 import { TEXTOS_INBOX as T } from './inbox-textos.js';
@@ -319,10 +326,101 @@ export function nomeDoAutor(autor, usuarioLogadoId) {
         ? T.voce
         : autor.nome || T.atendente;
     case AUTORES.BOT:
-      return T.bot;
+      // O nome do assistente na conversa (S1-G04); sem nome, o rótulo genérico.
+      return autor.nome || T.bot;
     case AUTORES.SISTEMA:
       return T.sistema;
     default:
       return null;
   }
+}
+
+/**
+ * A linha do tempo da conversa: as mensagens e os eventos (atribuição, transferência) juntos,
+ * em ordem crescente. Cada item tem `criadaEm` (para agrupar por dia) e `tipoDoItem`.
+ *
+ * @param {import('../api/inbox.api').Mensagem[]} mensagens  já em ordem
+ * @param {import('../api/inbox.api').EventoDaConversa[] | undefined} eventos
+ */
+export function linhaDoTempo(mensagens, eventos) {
+  const itens = [
+    ...mensagens.map((mensagem) => ({ ...mensagem, tipoDoItem: 'mensagem' })),
+    ...(eventos ?? []).map((evento) => ({
+      ...evento,
+      criadaEm: evento.criadoEm,
+      tipoDoItem: 'evento',
+    })),
+  ];
+
+  // `sort` é estável: no mesmo instante a mensagem fica antes do evento.
+  return itens.sort((a, b) => Date.parse(a.criadaEm) - Date.parse(b.criadaEm));
+}
+
+/**
+ * O texto do evento: "Ana transferiu para Beto". A nota vai à parte (`evento.nota`).
+ *
+ * @param {import('../api/inbox.api').EventoDaConversa} evento
+ */
+export function textoDoEvento(evento) {
+  const autor = evento.autor?.nome ?? T.alguem;
+  const para = evento.para?.nome ?? T.usuarioRemovido;
+
+  if (evento.tipo === TIPOS_DE_EVENTO.TRANSFERENCIA) {
+    return T.eventoTransferiu(autor, para);
+  }
+
+  return evento.autor?.id && evento.autor.id === evento.para?.id
+    ? T.eventoPegou(autor)
+    : T.eventoAtribuiu(autor, para);
+}
+
+/**
+ * Pode atribuir ("Atribuir a mim"): conversa sem dono e papel que atribui.
+ *
+ * @param {{ responsavel: unknown } | null | undefined} conversa
+ * @param {string | undefined} papel
+ */
+export function podeAtribuirAMim(conversa, papel) {
+  return Boolean(conversa) && !conversa.responsavel && PAPEIS_QUE_ATRIBUEM.includes(papel);
+}
+
+/**
+ * Pode transferir: o DONO, qualquer conversa; o OPERADOR, as suas.
+ *
+ * @param {{ responsavel: { id: string } | null } | null | undefined} conversa
+ * @param {{ id?: string, role?: string } | null | undefined} usuario
+ */
+export function podeTransferir(conversa, usuario) {
+  if (!conversa || !usuario) {
+    return false;
+  }
+
+  if (usuario.role === ROLES.DONO) {
+    return true;
+  }
+
+  return usuario.role === ROLES.OPERADOR && conversa.responsavel?.id === usuario.id;
+}
+
+/**
+ * Caminho da ficha do lead (`LeadSheet`) como rota filha da caixa: a conversa continua montada
+ * atrás do Sheet, e fechar a ficha volta para a mesma URL (com `?conversa=`).
+ *
+ * @param {string} pessoaId
+ */
+export const caminhoDaFicha = (pessoaId) =>
+  `${ROTAS_ATENDIMENTO.INBOX}/leads/${encodeURIComponent(pessoaId)}`;
+
+/**
+ * O atalho "Abrir ficha" aparece só com a pessoa ligada à conversa e o CRM liberado para quem
+ * usa o inbox (MASTER, DONO e OPERADOR). É UX: o back do CRM continua valendo.
+ *
+ * @param {Pick<import('../api/inbox.api').Conversa, 'pessoa'> | null | undefined} conversa
+ * @param {Parameters<typeof podeVer>[1]} user
+ */
+export function podeAbrirFicha(conversa, user) {
+  return (
+    Boolean(conversa?.pessoa?.id) &&
+    podeVer({ moduleKey: MODULO_CRM, roles: PAPEIS_DO_INBOX }, user)
+  );
 }

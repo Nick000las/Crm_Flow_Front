@@ -1,8 +1,14 @@
 /**
- * @file E2E da caixa de entrada do Atendimento (S1-E01) com a API mockada e um socket.io falso
- * (`page.routeWebSocket` falando o protocolo do engine.io): abrir conversa, mensagem nova
- * chegando sem recarregar, tiques mudando pelo aviso `status` e envio fora da janela bloqueado.
+ * @file E2E da caixa de entrada do Atendimento (S1-E01 e INB-03) com a API mockada e um socket.io
+ * falso (`page.routeWebSocket` falando o protocolo do engine.io): abrir conversa, mensagem nova
+ * chegando sem recarregar, tiques mudando pelo aviso `status`, envio fora da janela bloqueado,
+ * e os filtros com contagem trocando a lista e atualizando pelo socket.
+ * Mídia (S1-E04-front): colar, escolher ou arrastar um arquivo abre a prévia e envia em dois
+ * passos; a mídia recebida mostra a miniatura da imagem, o player do áudio e o link do PDF.
+ * Atalho "Abrir ficha" da pessoa ligada (S1-E07).
  */
+import { Buffer } from 'node:buffer';
+
 import { expect, test } from '@playwright/test';
 
 const user = {
@@ -17,7 +23,15 @@ const user = {
 
 const ANA = '11111111-1111-4111-8111-111111111111';
 const BRUNO = '22222222-2222-4222-8222-222222222222';
+const userComCrm = { ...user, modulosAtivos: ['atendimento', 'crm'] };
 const HORA = 3_600_000;
+const DESTINOS = [
+  { id: 'u1', nome: 'Olívia Operadora', papel: 'OPERADOR' },
+  { id: 'u2', nome: 'Beltrano Santos', papel: 'OPERADOR' },
+];
+const PIPELINE = '33333333-3333-4333-8333-333333333333';
+const PESSOA_ANA = '44444444-4444-4444-8444-444444444444';
+const OPORTUNIDADE_ANA = '55555555-5555-4555-8555-555555555555';
 
 let sequencia = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(++sequencia).padStart(12, '0')}`;
@@ -61,7 +75,7 @@ function mensagem(campos) {
   };
 }
 
-function criarBackend() {
+function criarBackend({ usuario = user, pessoa = null } = {}) {
   const agora = Date.now();
   const em = (horasAtras) => new Date(agora - horasAtras * HORA).toISOString();
 
@@ -92,20 +106,58 @@ function criarBackend() {
   ];
 
   return {
+    usuario,
     lidas: [],
     envios: [],
+    historico: {},
+    transferencias: [],
+    atribuicoes: [],
+    /** Uploads do passo 1 (`POST .../arquivos`): `{ id, mime, nome, bytes }`. */
+    uploads: [],
+    /** `GET .../midia` por mensagem, para provar que a URL só é pedida quando a bolha aparece. */
+    pedidosDeMidia: [],
+    /** Mídia de cada mensagem recebida: `{ url, mime, nome, tamanho }` ou um status de erro. */
+    midias: {},
+    /** Fichas do CRM (`GET /crm/leads/:id`), por id da pessoa ligada. */
+    leads: {
+      [PESSOA_ANA]: {
+        id: PESSOA_ANA,
+        nome: 'Ana Souza',
+        situacao: 'ativo',
+        criado_em: em(500),
+        atualizado_em: em(1),
+      },
+    },
+    // S1-E08: trocas de etapa pela lista; `recusarTroca` faz o CRM responder erro.
+    trocas: [],
+    recusarTroca: false,
+    pipelines: [
+      {
+        id: PIPELINE,
+        nome: 'Vendas',
+        status: [
+          { key: 'novo', label: 'Novo', category: 'aberto' },
+          { key: 'proposta', label: 'Proposta', category: 'aberto' },
+          { key: 'ganho', label: 'Ganho', category: 'ganho' },
+          { key: 'perdido', label: 'Perdido', category: 'perdido' },
+        ],
+      },
+    ],
     // Fecha a janela só no envio (o back sabe antes do cabeçalho): o 422 do S1-A08.
     janelaFechaNoEnvio: false,
     conversas: {
-      [ANA]: conversa(ANA, 'Ana Souza', new Date(agora + 20 * HORA).toISOString(), {
-        id: 'u-ana',
-        direcao: 'saida',
-        tipo: 'texto',
-        resumo: 'Segue a proposta.',
-        statusEntrega: 'enviado',
-        envioEstado: 'falhou',
-        em: em(2.7),
-      }),
+      [ANA]: {
+        ...conversa(ANA, 'Ana Souza', new Date(agora + 20 * HORA).toISOString(), {
+          id: 'u-ana',
+          direcao: 'saida',
+          tipo: 'texto',
+          resumo: 'Segue a proposta.',
+          statusEntrega: 'enviado',
+          envioEstado: 'falhou',
+          em: em(2.7),
+        }),
+        pessoa: pessoa ? { id: pessoa, nome: 'Ana Souza', situacao: 'ativo' } : null,
+      },
       [BRUNO]: conversa(BRUNO, 'Bruno Lima', new Date(agora - 2 * HORA).toISOString(), {
         id: 'u-bruno',
         direcao: 'entrada',
@@ -135,10 +187,47 @@ function criarBackend() {
         ? { itens: todas.slice(0, corte), proximoCursor: 'antigas' }
         : { itens: todas, proximoCursor: null };
     },
-    lista() {
-      return Object.values(this.conversas).sort((a, b) =>
-        b.atividadeEm.localeCompare(a.atividadeEm),
-      );
+    /** Filtra como o back: escopo, recorte do bot e status (`?status=` separado por vírgula). */
+    lista(params = new URLSearchParams()) {
+      const escopo = params.get('escopo');
+      const recorte = params.get('recorte');
+      const status = params.get('status')?.split(',') ?? null;
+
+      return Object.values(this.conversas)
+        .filter((conversa) => {
+          if (escopo === 'minhas' && conversa.responsavel?.id !== user.id) {
+            return false;
+          }
+
+          if (escopo === 'sem_dono' && conversa.responsavel !== null) {
+            return false;
+          }
+
+          if (recorte === 'com_bot' && conversa.modoIa !== 'autopilot') {
+            return false;
+          }
+
+          if (recorte === 'aguardando_humano' && conversa.modoIa === 'autopilot') {
+            return false;
+          }
+
+          return !status || status.includes(conversa.status);
+        })
+        .sort((a, b) => b.atividadeEm.localeCompare(a.atividadeEm));
+    },
+    /** As cinco contagens dos filtros, com as mesmas regras do back (não resolvida, exceto encerradas). */
+    contagens() {
+      const conversas = Object.values(this.conversas);
+      const ativas = conversas.filter((conversa) => conversa.status !== 'resolvida');
+      const conta = (lista) => lista.length;
+
+      return {
+        minhas: conta(ativas.filter((conversa) => conversa.responsavel?.id === user.id)),
+        semDono: conta(ativas.filter((conversa) => conversa.responsavel === null)),
+        comBot: conta(ativas.filter((conversa) => conversa.modoIa === 'autopilot')),
+        aguardandoHumano: conta(ativas.filter((conversa) => conversa.modoIa !== 'autopilot')),
+        encerradas: conta(conversas.filter((conversa) => conversa.status === 'resolvida')),
+      };
     },
   };
 }
@@ -149,25 +238,103 @@ async function mockApi(page, backend) {
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api/, '');
     const metodo = request.method();
+    const eu = backend.usuario;
     let data = [];
     let status = 200;
+    const doArquivo = path.match(/^\/atendimento\/conversas\/([^/]+)\/arquivos$/);
+    const daMidia = path.match(/^\/atendimento\/conversas\/([^/]+)\/mensagens\/([^/]+)\/midia$/);
     const daConversa = path.match(/^\/atendimento\/conversas\/([^/]+)(\/[a-z]+)?$/);
+    const daFicha = path.match(/^\/crm\/leads\/([^/]+)$/);
 
     if (path === '/auth/session') {
       data =
         url.searchParams.get('scope') === 'admin'
           ? { accessToken: null, user: null }
-          : { accessToken: 'test-access-token', user };
+          : { accessToken: 'test-access-token', user: eu };
     } else if (path === '/me') {
-      data = user;
+      data = eu;
     } else if (path === '/auth/settings') {
-      data = { email: user.email, mfaEnabled: false, mfa: { enabled: false } };
+      data = { email: eu.email, mfaEnabled: false, mfa: { enabled: false } };
+    } else if (daFicha && backend.leads[daFicha[1]] && metodo === 'GET') {
+      data = backend.leads[daFicha[1]];
     } else if (path === '/notificacoes') {
       data = { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 };
     } else if (path === '/notificacoes/nao-lidas') {
       data = { total: 0 };
+    } else if (path === '/atendimento/usuarios-para-transferencia') {
+      data = { itens: DESTINOS };
+    } else if (path === '/crm/configuracoes/pipelines') {
+      data = backend.pipelines;
+    } else if (path === `/crm/oportunidades/${OPORTUNIDADE_ANA}/status` && metodo === 'PATCH') {
+      const { status: etapa } = request.postDataJSON();
+
+      backend.trocas.push(etapa);
+
+      if (backend.recusarTroca) {
+        await route.fulfill({
+          status: 422,
+          json: { statusCode: 422, error: { code: 'VALIDATION_ERROR', message: 'Recusado.' } },
+        });
+
+        return;
+      }
+
+      const rotulo = backend.pipelines[0].status.find((item) => item.key === etapa).label;
+
+      Object.assign(backend.conversas[ANA].oportunidade, { etapaId: etapa, etapaNome: rotulo });
+      data = { id: OPORTUNIDADE_ANA, status: etapa, conflito: false, avisos: [] };
     } else if (path === '/atendimento/conversas') {
-      data = { itens: backend.lista(), proximoCursor: null };
+      data = { itens: backend.lista(url.searchParams), proximoCursor: null };
+    } else if (path === '/atendimento/conversas/contagens') {
+      data = backend.contagens();
+    } else if (doArquivo && metodo === 'POST') {
+      const corpo = request.postDataBuffer().toString('latin1');
+      const nome = corpo.match(/filename="([^"]*)"/)?.[1];
+      const mime = corpo.match(/Content-Type: ([^\r\n]+)/)?.[1];
+
+      if (!/name="arquivo"/.test(corpo)) {
+        await route.fulfill({
+          status: 400,
+          json: { statusCode: 400, error: { code: 'VALIDATION_ERROR' } },
+        });
+
+        return;
+      }
+
+      const arquivoId = uuid();
+
+      backend.uploads.push({ id: doArquivo[1], arquivoId, mime, nome });
+      status = 201;
+
+      data = {
+        arquivoId,
+        midia: mime.startsWith('image/')
+          ? 'imagem'
+          : mime.startsWith('audio/')
+            ? 'audio'
+            : 'documento',
+        mime,
+        tamanho: 100,
+      };
+    } else if (daMidia && metodo === 'GET') {
+      const [, , mensagemId] = daMidia;
+      const midia = backend.midias[mensagemId];
+
+      backend.pedidosDeMidia.push(mensagemId);
+
+      if (typeof midia === 'number') {
+        await route.fulfill({
+          status: midia,
+          json: {
+            statusCode: midia,
+            error: { code: 'NOT_FOUND', message: 'Arquivo indisponível' },
+          },
+        });
+
+        return;
+      }
+
+      data = { expiraEm: new Date(Date.now() + 10 * 60_000).toISOString(), ...midia };
     } else if (daConversa) {
       const [, id, sufixo] = daConversa;
 
@@ -202,9 +369,19 @@ async function mockApi(page, backend) {
           return;
         }
 
+        const ehMidia = corpo.tipo === 'midia';
         const nova = mensagem({
           direcao: 'saida',
-          conteudo: corpo.texto,
+          tipo: ehMidia ? corpo.midia : 'texto',
+          midia: ehMidia
+            ? {
+                arquivoId: corpo.arquivoId,
+                mime: null,
+                nome: corpo.nomeDoArquivo ?? null,
+                disponivel: true,
+              }
+            : null,
+          conteudo: ehMidia ? (corpo.legenda ?? null) : corpo.texto,
           statusEntrega: 'enviado',
           envioEstado: 'pendente',
           criadaEm: new Date().toISOString(),
@@ -221,6 +398,47 @@ async function mockApi(page, backend) {
           erroCodigo: null,
           erroMotivo: null,
         };
+      } else if (sufixo === '/historico') {
+        data = { itens: backend.historico[id] ?? [] };
+      } else if (sufixo === '/atribuir') {
+        backend.atribuicoes.push(id);
+        backend.conversas[id].responsavel = { id: user.id, nome: user.nome };
+
+        backend.historico[id] = [
+          ...(backend.historico[id] ?? []),
+          {
+            id: uuid(),
+            tipo: 'atribuicao',
+            criadoEm: new Date().toISOString(),
+            nota: null,
+            autor: { id: user.id, nome: user.nome },
+            de: null,
+            para: { id: user.id, nome: user.nome },
+          },
+        ];
+
+        data = { conversaId: id, responsavelId: user.id, alterou: true };
+      } else if (sufixo === '/transferir') {
+        const corpo = request.postDataJSON();
+        const destino = DESTINOS.find((item) => item.id === corpo.paraUsuarioId);
+
+        backend.transferencias.push({ id, corpo });
+        backend.conversas[id].responsavel = { id: destino.id, nome: destino.nome };
+
+        backend.historico[id] = [
+          ...(backend.historico[id] ?? []),
+          {
+            id: uuid(),
+            tipo: 'transferencia',
+            criadoEm: new Date().toISOString(),
+            nota: corpo.nota ?? null,
+            autor: { id: user.id, nome: user.nome },
+            de: { id: user.id, nome: user.nome },
+            para: { id: destino.id, nome: destino.nome },
+          },
+        ];
+
+        data = { conversaId: id, responsavelId: destino.id, alterou: true };
       } else if (sufixo === '/lida') {
         backend.lidas.push(id);
         data = { marcada: true };
@@ -273,10 +491,25 @@ async function socketFalso(page) {
   };
 }
 
-async function abrirInbox(page) {
-  const backend = criarBackend();
+const PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {((backend: object) => void) | { usuario?: object, pessoa?: string | null }} [preparar]
+ *   Ajusta o backend falso antes da tela abrir, ou passa as opções de `criarBackend`.
+ */
+async function abrirInbox(page, preparar = () => {}) {
+  const ajustar = typeof preparar === 'function' ? preparar : () => {};
+  const backend = criarBackend(typeof preparar === 'function' ? {} : preparar);
+
+  ajustar(backend);
 
   await mockApi(page, backend);
+
+  await page.route('https://midia.test/**', (route) =>
+    route.fulfill({ body: Buffer.from(PNG_BASE64, 'base64'), contentType: 'image/png' }),
+  );
 
   const socket = await socketFalso(page);
 
@@ -402,4 +635,555 @@ test('no celular mostra uma coluna por vez', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Voltar às conversas' }).click();
   await expect(lista).toBeVisible();
+});
+
+test('os cinco filtros mostram a contagem, trocam a lista pela URL e atualizam pelo socket', async ({
+  page,
+}) => {
+  // O Bruno já está com o bot (autopiloto) antes da tela abrir.
+  const { backend, socket } = await abrirInbox(page, (dados) => {
+    dados.conversas[BRUNO].modoIa = 'autopilot';
+  });
+  const lista = page.getByRole('list', { name: 'Conversas' });
+  const chip = (nome) => page.getByRole('button', { name: new RegExp(nome) });
+
+  await socket.conectado();
+
+  await expect(lista.getByRole('link')).toHaveCount(2);
+  await expect(chip('Minhas')).toContainText('0');
+  await expect(chip('Sem dono')).toContainText('2');
+  await expect(chip('Com bot')).toContainText('1');
+  await expect(chip('Aguardando humano')).toContainText('1');
+  await expect(chip('Encerradas')).toContainText('0');
+
+  // Com bot: a URL leva o filtro, o chip fica marcado e a lista é só a do bot.
+  await chip('Com bot').click();
+  await expect(page).toHaveURL(/filtro=com_bot/);
+  await expect(chip('Com bot')).toHaveAttribute('aria-pressed', 'true');
+  await expect(lista.getByRole('link')).toHaveCount(1);
+  await expect(lista.getByRole('link').first()).toContainText('Bruno Lima');
+
+  // A Ana passa para o bot: o aviso de conversa atualiza a contagem e a lista, sem recarregar.
+  backend.conversas[ANA].modoIa = 'autopilot';
+  socket.avisar('conversa', ANA);
+  await expect(chip('Com bot')).toContainText('2');
+  await expect(lista.getByRole('link')).toHaveCount(2);
+
+  // Clicar no chip marcado desmarca e tira o filtro da URL.
+  await chip('Com bot').click();
+  await expect(page).not.toHaveURL(/filtro=/);
+  await expect(chip('Com bot')).toHaveAttribute('aria-pressed', 'false');
+
+  // Sem dono: a lista muda pelo filtro, a conversa aberta fica no link.
+  await chip('Sem dono').click();
+  await expect(page).toHaveURL(/filtro=sem_dono/);
+  await expect(lista.getByRole('link')).toHaveCount(2);
+
+  // Encerradas: nenhuma hoje, a lista vazia aparece.
+  await chip('Encerradas').click();
+  await expect(page).toHaveURL(/filtro=encerradas/);
+  await expect(page.getByText('Nenhuma conversa ainda')).toBeVisible();
+});
+
+test('pega a conversa sem dono com "Atribuir a mim" e o evento aparece na conversa', async ({
+  page,
+}) => {
+  const { backend } = await abrirInbox(page);
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByText('Sem responsável')).toBeVisible();
+  await conversa.getByRole('button', { name: 'Atribuir a mim' }).click();
+
+  await expect(conversa.getByText('Olívia Operadora pegou a conversa')).toBeVisible();
+  await expect(conversa.getByRole('button', { name: 'Atribuir a mim' })).toHaveCount(0);
+  expect(backend.atribuicoes).toEqual([ANA]);
+});
+
+test('transfere a conversa com nota e vê o evento na linha do tempo', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  backend.conversas[ANA].responsavel = { id: user.id, nome: user.nome };
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByRole('button', { name: 'Atribuir a mim' })).toHaveCount(0);
+  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
+  await page.getByRole('menuitem', { name: 'Transferir' }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Transferir conversa' });
+
+  await expect(dialogo.getByRole('button', { name: 'Transferir conversa' })).toBeDisabled();
+
+  // A própria pessoa (responsável) não é destino.
+  await expect(dialogo.getByRole('option', { name: 'Olívia Operadora' })).toHaveCount(0);
+  await dialogo.getByLabel('Transferir para').selectOption({ label: 'Beltrano Santos' });
+  await dialogo.getByLabel('Nota (opcional)').fill('Cliente quer proposta anual');
+  await dialogo.getByRole('button', { name: 'Transferir conversa' }).click();
+
+  await expect(dialogo).toBeHidden();
+
+  await expect(
+    conversa.getByText('Olívia Operadora transferiu para Beltrano Santos', { exact: false }),
+  ).toBeVisible();
+
+  await expect(conversa.getByText('Cliente quer proposta anual')).toBeVisible();
+  await expect(conversa.getByText('Responsável: Beltrano Santos')).toBeVisible();
+
+  expect(backend.transferencias).toEqual([
+    { id: ANA, corpo: { paraUsuarioId: 'u2', nota: 'Cliente quer proposta anual' } },
+  ]);
+});
+
+/** Dispara o Ctrl/⌘+V de um arquivo no campo de resposta (o que o navegador faz com uma captura). */
+function colarArquivo(campo, { nome, tipo, base64 }) {
+  return campo.evaluate(
+    (el, arquivo) => {
+      const bytes = Uint8Array.from(atob(arquivo.base64), (c) => c.charCodeAt(0));
+      const dados = new DataTransfer();
+
+      dados.items.add(new File([bytes], arquivo.nome, { type: arquivo.tipo }));
+
+      el.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: dados, bubbles: true, cancelable: true }),
+      );
+    },
+    { nome, tipo, base64 },
+  );
+}
+
+test('colar uma imagem abre a prévia e envia em dois passos', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await colarArquivo(conversa.getByLabel('Resposta'), {
+    nome: 'captura.png',
+    tipo: 'image/png',
+    base64: PNG_BASE64,
+  });
+
+  const previa = conversa.getByRole('region', { name: 'Anexo para enviar' });
+
+  await expect(previa).toBeVisible();
+  await expect(previa.getByText('captura.png', { exact: true })).toBeVisible();
+  await expect(previa.getByText(/Imagem · \d+ B/)).toBeVisible();
+  await expect(previa.getByRole('img', { name: 'captura.png' })).toBeVisible();
+  expect(backend.uploads).toHaveLength(0);
+
+  await previa.getByLabel('Legenda (opcional)').fill('Segue a captura');
+  await previa.getByRole('button', { name: 'Enviar arquivo' }).click();
+
+  await expect(previa).toBeHidden();
+  expect(backend.uploads).toHaveLength(1);
+  expect(backend.uploads[0]).toMatchObject({ id: ANA, mime: 'image/png', nome: 'captura.png' });
+  expect(backend.envios).toHaveLength(1);
+
+  expect(backend.envios[0].corpo).toEqual({
+    tipo: 'midia',
+    midia: 'imagem',
+    arquivoId: backend.uploads[0].arquivoId,
+    legenda: 'Segue a captura',
+  });
+
+  const enviada = conversa.locator('[data-mensagem-id][data-tique="pendente"]');
+
+  await expect(enviada).toBeVisible();
+  await expect(enviada.getByText('Segue a captura')).toBeVisible();
+});
+
+test('escolher arquivo de tipo ou tamanho inválido mostra o erro e não envia', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+  const seletor = conversa.locator('[data-seletor-de-anexo]');
+
+  await seletor.setInputFiles({
+    name: 'anim.gif',
+    mimeType: 'image/gif',
+    buffer: Buffer.from('GIF89a'),
+  });
+
+  await expect(conversa.getByText(/Tipo de arquivo não aceito/)).toBeVisible();
+
+  await seletor.setInputFiles({
+    name: 'grande.png',
+    mimeType: 'image/png',
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  });
+
+  await expect(conversa.getByText('Imagem acima do limite de 5 MB.')).toBeVisible();
+  await expect(conversa.getByRole('region', { name: 'Anexo para enviar' })).toBeHidden();
+
+  // Um PDF válido abre a prévia com nome e tamanho, e Cancelar descarta sem enviar.
+  await seletor.setInputFiles({
+    name: 'proposta.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.alloc(2048),
+  });
+
+  const previa = conversa.getByRole('region', { name: 'Anexo para enviar' });
+
+  await expect(previa.getByText('proposta.pdf')).toBeVisible();
+  await expect(previa.getByText('Documento · 2 KB')).toBeVisible();
+  await previa.getByRole('button', { name: 'Cancelar', exact: true }).last().click();
+  await expect(previa).toBeHidden();
+  expect(backend.uploads).toHaveLength(0);
+  expect(backend.envios).toHaveLength(0);
+});
+
+test('arrastar um arquivo sobre a conversa abre a prévia', async ({ page }) => {
+  await abrirInbox(page);
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+  const dados = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+
+    dt.items.add(new File([new Uint8Array(10)], 'ligacao.mp3', { type: 'audio/mpeg' }));
+
+    return dt;
+  });
+
+  const arrastar = (tipo) =>
+    conversa.evaluate(
+      (el, [evento, dt]) =>
+        el.dispatchEvent(
+          new DragEvent(evento, { dataTransfer: dt, bubbles: true, cancelable: true }),
+        ),
+      [tipo, dados],
+    );
+
+  await arrastar('dragenter');
+  await expect(conversa.getByText('Solte o arquivo para anexar')).toBeVisible();
+  await arrastar('drop');
+
+  const previa = conversa.getByRole('region', { name: 'Anexo para enviar' });
+
+  await expect(previa.getByText('ligacao.mp3')).toBeVisible();
+  await expect(previa.getByText('Áudio é enviado sem legenda.')).toBeVisible();
+  await expect(conversa.getByText('Solte o arquivo para anexar')).toBeHidden();
+});
+
+test('janela fechada no envio do anexo trava o campo como no texto', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  backend.janelaFechaNoEnvio = true;
+
+  await colarArquivo(conversa.getByLabel('Resposta'), {
+    nome: 'tarde.png',
+    tipo: 'image/png',
+    base64: PNG_BASE64,
+  });
+
+  await conversa.getByRole('button', { name: 'Enviar arquivo' }).click();
+
+  await expect(conversa.getByText('Janela de 24 horas fechada')).toBeVisible();
+  await expect(conversa.getByLabel('Resposta')).toBeDisabled();
+  await expect(conversa.getByRole('region', { name: 'Anexo para enviar' })).toBeHidden();
+  await expect(conversa.getByRole('button', { name: 'Anexar arquivo' })).toBeDisabled();
+});
+
+test('mídia recebida mostra miniatura, player, link e arquivo indisponível', async ({ page }) => {
+  const ids = {};
+
+  const { backend } = await abrirInbox(page, (b) => {
+    const base = Date.now() - 1000;
+    const nova = (chave, campos) => {
+      const m = mensagem({
+        direcao: 'entrada',
+        criadaEm: new Date(base + Object.keys(ids).length).toISOString(),
+        ...campos,
+      });
+
+      ids[chave] = m.id;
+      b.mensagens[ANA].push(m);
+
+      return m;
+    };
+    const midia = (mime, nome) => ({ arquivoId: uuid(), mime, nome, disponivel: true });
+
+    nova('foto', { tipo: 'imagem', midia: midia('image/png', 'foto.png') });
+    nova('pdf', { tipo: 'documento', midia: midia('application/pdf', 'contrato.pdf') });
+    nova('sumiu', { tipo: 'imagem', midia: midia('image/png', null) });
+
+    b.midias[ids.foto] = {
+      url: 'https://midia.test/foto.png',
+      mime: 'image/png',
+      nome: 'foto.png',
+      tamanho: 100,
+    };
+
+    b.midias[ids.pdf] = {
+      url: 'https://midia.test/contrato.pdf',
+      mime: 'application/pdf',
+      nome: 'contrato.pdf',
+      tamanho: 2.5 * 1024 * 1024,
+    };
+
+    b.midias[ids.sumiu] = 410;
+  });
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+  const foto = conversa.locator(`[data-mensagem-id="${ids.foto}"]`);
+
+  const miniatura = foto.getByRole('img', { name: 'foto.png' });
+
+  await expect(miniatura).toBeVisible();
+  await expect(miniatura).toHaveAttribute('src', 'https://midia.test/foto.png');
+
+  await foto.getByRole('button', { name: /Abrir imagem/ }).click();
+  await expect(page.getByRole('dialog').getByRole('img', { name: 'foto.png' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const pdf = conversa.locator(`[data-mensagem-id="${ids.pdf}"]`);
+
+  await expect(pdf.getByRole('link', { name: /Abrir arquivo/ })).toHaveAttribute(
+    'href',
+    'https://midia.test/contrato.pdf',
+  );
+
+  await expect(pdf.getByText('2,5 MB')).toBeVisible();
+
+  await expect(
+    conversa.locator(`[data-mensagem-id="${ids.sumiu}"]`).getByText('Arquivo indisponível'),
+  ).toBeVisible();
+
+  expect(backend.pedidosDeMidia).toEqual(expect.arrayContaining([ids.foto, ids.pdf, ids.sumiu]));
+});
+
+test('com pessoa ligada e CRM, "Abrir ficha" abre a ficha por cima e fechar volta à conversa', async ({
+  page,
+}) => {
+  await abrirInbox(page, { usuario: userComCrm, pessoa: PESSOA_ANA });
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible();
+  await conversa.getByRole('link', { name: 'Abrir ficha de Ana Souza' }).click();
+
+  await expect(page).toHaveURL(
+    new RegExp(`/atendimento/inbox/leads/${PESSOA_ANA}\\?conversa=${ANA}`),
+  );
+
+  const ficha = page.getByRole('dialog');
+
+  await expect(ficha.getByText('Ana Souza').first()).toBeVisible();
+  // A conversa continua montada atrás da ficha: nada se perde.
+  await expect(conversa.getByText('Olá, tudo bem?')).toBeAttached();
+
+  await ficha.getByRole('button', { name: 'Fechar' }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/atendimento/inbox\\?conversa=${ANA}$`));
+  await expect(conversa.getByText('Olá, tudo bem?')).toBeVisible();
+});
+
+test('sem pessoa ligada, o atalho "Abrir ficha" não aparece', async ({ page }) => {
+  await abrirInbox(page, { usuario: userComCrm });
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible();
+  await expect(conversa.getByRole('link', { name: /Abrir ficha/ })).toHaveCount(0);
+});
+
+test('sem o módulo CRM na sessão, o atalho não aparece mesmo com pessoa ligada', async ({
+  page,
+}) => {
+  await abrirInbox(page, { pessoa: PESSOA_ANA });
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible();
+  await expect(conversa.getByRole('link', { name: /Abrir ficha/ })).toHaveCount(0);
+});
+
+test('troca a etapa da oportunidade pela lista, sem abrir a conversa; erro desfaz', async ({
+  page,
+}) => {
+  const backend = criarBackend();
+
+  Object.assign(backend.conversas[ANA], {
+    pessoa: { id: PESSOA_ANA, nome: 'Ana Souza', situacao: 'ativa' },
+    oportunidade: {
+      oportunidadeId: OPORTUNIDADE_ANA,
+      pipelineId: PIPELINE,
+      pipelineNome: 'Vendas',
+      etapaId: 'novo',
+      etapaNome: 'Novo',
+      valor: 1500,
+      moeda: 'BRL',
+    },
+  });
+
+  await mockApi(page, backend);
+  await socketFalso(page);
+  await page.goto('/atendimento/inbox');
+
+  const linha = page.locator('li', { has: page.locator(`[data-conversa-id="${ANA}"]`) });
+  const chip = linha.getByRole('button', { name: /Etapa: Novo/ });
+
+  await expect(chip).toBeVisible();
+  await expect(linha).toContainText(/R\$\s1\.500,00/);
+  // Bruno não tem venda: sem chip.
+  await expect(page.getByRole('button', { name: /Etapa:/ })).toHaveCount(1);
+
+  // Pelo teclado: abre o menu, escolhe a etapa e a conversa continua fechada.
+  await chip.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem')).toHaveText(['Novo', 'Proposta']);
+  await page.getByRole('menuitem', { name: 'Proposta' }).click();
+
+  await expect(linha.getByRole('button', { name: /Etapa: Proposta/ })).toBeVisible();
+  await expect(page).not.toHaveURL(/conversa=/);
+  expect(backend.trocas).toEqual(['proposta']);
+
+  // O back recusa: a etapa volta e avisa.
+  backend.recusarTroca = true;
+  await linha.getByRole('button', { name: /Etapa: Proposta/ }).click();
+  await page.getByRole('menuitem', { name: 'Novo' }).click();
+
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Não foi possível trocar' }),
+  ).toBeVisible();
+
+  await expect(linha.getByRole('button', { name: /Etapa: Proposta/ })).toBeVisible();
+  await expect(page).not.toHaveURL(/conversa=/);
+});
+
+test('J e K trocam de conversa sem o mouse', async ({ page }) => {
+  await abrirInbox(page);
+  await expect(page.getByRole('link', { name: /Ana Souza/ })).toBeVisible();
+
+  // A lista vai da conversa mais recente para a mais antiga: Ana, depois Bruno.
+  await page.keyboard.press('j');
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+
+  await page.keyboard.press('j');
+  await expect(page).toHaveURL(new RegExp(`conversa=${BRUNO}`));
+  await expect(page.locator(`[data-conversa-aberta="${BRUNO}"]`)).toBeVisible();
+
+  await page.keyboard.press('k');
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+});
+
+test('J dentro do campo de resposta digita "j" e não troca de conversa', async ({ page }) => {
+  await abrirInbox(page);
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+
+  const resposta = page.locator(`[data-conversa-aberta="${ANA}"]`).getByLabel('Resposta');
+
+  await expect(resposta).toBeVisible();
+  await resposta.click();
+  await page.keyboard.press('j');
+  await expect(resposta).toHaveValue('j');
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+});
+
+test('⌘E foca o campo de resposta e ⌘↵ envia o texto digitado', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByLabel('Resposta')).toBeVisible();
+
+  await page.keyboard.press('ControlOrMeta+e');
+  await expect(conversa.getByLabel('Resposta')).toBeFocused();
+
+  await page.keyboard.type('Envio pelo teclado');
+  await page.keyboard.press('ControlOrMeta+Enter');
+  await expect(conversa.getByLabel('Resposta')).toHaveValue('');
+
+  expect(backend.envios.at(-1)).toEqual({
+    id: ANA,
+    corpo: { tipo: 'texto', texto: 'Envio pelo teclado' },
+  });
+});
+
+test('⌘/ abre a lista de atalhos, que fecha com Escape e não trava o J', async ({ page }) => {
+  await abrirInbox(page);
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+  await expect(page.locator(`[data-conversa-aberta="${ANA}"]`)).toBeVisible();
+
+  await page.keyboard.press('ControlOrMeta+/');
+
+  const lista = page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' });
+
+  await expect(lista).toBeVisible();
+  await expect(lista.getByText('Próxima conversa')).toBeVisible();
+  await expect(lista.getByText('Ir para o campo de resposta')).toBeVisible();
+
+  // Com o diálogo aberto, J não troca de conversa.
+  await page.keyboard.press('j');
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+
+  await page.keyboard.press('Escape');
+  await expect(lista).toBeHidden();
+});
+
+test('com o diálogo de transferência aberto, J, ⌘E e ⌘/ não disparam', async ({ page }) => {
+  const { backend } = await abrirInbox(page);
+
+  backend.conversas[ANA].responsavel = { id: user.id, nome: user.nome };
+
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
+  await page.getByRole('menuitem', { name: 'Transferir' }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Transferir conversa' });
+
+  await expect(dialogo).toBeVisible();
+
+  await page.keyboard.press('j');
+  await page.keyboard.press('ControlOrMeta+e');
+  await page.keyboard.press('ControlOrMeta+/');
+
+  await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
+  await expect(conversa.getByLabel('Resposta')).not.toBeFocused();
+  await expect(page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' })).toHaveCount(0);
+  await expect(dialogo).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+});
+
+test('o botão Atalhos abre a mesma lista', async ({ page }) => {
+  await abrirInbox(page);
+
+  await page.getByRole('button', { name: 'Atalhos' }).click();
+  await expect(page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' })).toBeVisible();
+});
+
+test('⌘K continua abrindo a paleta de comandos dentro do inbox', async ({ page }) => {
+  await abrirInbox(page);
+  await expect(page.getByRole('link', { name: /Ana Souza/ })).toBeVisible();
+
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.locator('[data-command-palette]')).toBeVisible();
 });

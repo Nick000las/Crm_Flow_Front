@@ -19,6 +19,7 @@ import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
 import { findActiveModule, modulosVisiveis, UTILITY_ITEMS } from '@/lib/modules-registry';
 import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
 import { SHELL_EVENT_OPEN_PALETTE, SHELL_EVENT_START_TOUR } from '@/lib/recent-destinations';
+import { NotificadorDoInbox } from '@/modules/atendimento/inbox/components/notificador-do-inbox';
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 import { PwaStatus } from '@/pwa/pwa-status';
 
@@ -103,6 +104,7 @@ export function AppShell({ children }) {
       <div className="app-safe-area relative flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-background text-foreground">
         <SkipLink />
         <PwaStatus />
+        <NotificadorDoInbox />
         <div className="flex min-h-0 min-w-0 flex-1">
           <AppSidebar
             modules={modules}
