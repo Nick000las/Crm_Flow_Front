@@ -32,19 +32,21 @@ const E = ESTADOS_DO_TEMPO_REAL;
  * @param {{
  *   ativo: boolean,
  *   onAviso?: (aviso: { tipo: string, conversaId: string, codigo?: string }) => void,
+ *   onConversa?: (aviso: { tipo: string, conversaId: string, mensagemId?: string }) => void,
  *   onAcessoRevogado?: (conversaId: string) => void,
- * }} opcoes  `onAviso` recebe os avisos de tipo `aviso` (com `codigo`).
+ * }} opcoes  `onAviso` recebe os avisos de tipo `aviso` (com `codigo`); `onConversa`, todo
+ *   aviso novo (já sem repetidos), para quem notifica o atendente.
  * @returns {string} um valor de `ESTADOS_DO_TEMPO_REAL`
  */
-export function useInboxTempoReal({ ativo, onAviso, onAcessoRevogado }) {
+export function useInboxTempoReal({ ativo, onAviso, onConversa, onAcessoRevogado }) {
   const { accessToken, authApi } = useAuth();
   const queryClient = useQueryClient();
   const [estado, setEstado] = useState(E.CONECTANDO);
-  const callbacks = useRef({ onAviso, onAcessoRevogado });
+  const callbacks = useRef({ onAviso, onConversa, onAcessoRevogado });
 
   useEffect(() => {
-    callbacks.current = { onAviso, onAcessoRevogado };
-  }, [onAviso, onAcessoRevogado]);
+    callbacks.current = { onAviso, onConversa, onAcessoRevogado };
+  }, [onAviso, onConversa, onAcessoRevogado]);
 
   useEffect(() => {
     if (!ativo || !accessToken) {
@@ -106,6 +108,8 @@ export function useInboxTempoReal({ ativo, onAviso, onAcessoRevogado }) {
       if (aviso.tipo === TIPOS_DE_AVISO.AVISO) {
         callbacks.current.onAviso?.(aviso);
       }
+
+      callbacks.current.onConversa?.(aviso);
     }
 
     function aoPerderAcesso(evento) {
@@ -117,6 +121,7 @@ export function useInboxTempoReal({ ativo, onAviso, onAcessoRevogado }) {
 
       queryClient.removeQueries({ queryKey: inboxKeys.conversa(conversaId) });
       void queryClient.invalidateQueries({ queryKey: inboxKeys.listas() });
+      void queryClient.invalidateQueries({ queryKey: inboxKeys.contagens() });
       callbacks.current.onAcessoRevogado?.(conversaId);
     }
 

@@ -18,12 +18,14 @@ import { invalidarStatus } from './use-listas';
 
 const CHAVE = crmKeys.pipelines();
 
-export function usePipelines() {
+/** @param {{ enabled?: boolean }} [opcoes]  `enabled: false` adia a leitura (ex.: até abrir um menu) */
+export function usePipelines({ enabled = true } = {}) {
   const { authApi } = useAuth();
 
   return useQuery({
     queryKey: CHAVE,
     queryFn: ({ signal }) => listarPipelines(authApi, { signal }),
+    enabled,
   });
 }
 

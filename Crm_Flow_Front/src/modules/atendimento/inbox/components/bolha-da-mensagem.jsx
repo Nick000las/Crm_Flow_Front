@@ -2,54 +2,27 @@
  * @file Bolha de uma mensagem da conversa: texto, mídia (com a transcrição do áudio abaixo do
  * player), template, autor, hora, tique de entrega e o motivo do erro em português.
  */
-import { CircleAlert, File, FileText, Image, LayoutTemplate, Mic, Video } from 'lucide-react';
+import { CircleAlert, LayoutTemplate } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
 import { DIRECOES, TIPOS_DA_MENSAGEM, TIQUES } from '../constants';
 import { horaDaMensagem, nomeDoAutor, rotuloDoTique, tiqueDaMensagem } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { MidiaDaBolha } from './midia-da-bolha';
 import { TiqueDeEntrega } from './tique-de-entrega';
 
-const ICONES_DA_MIDIA = Object.freeze({
-  [TIPOS_DA_MENSAGEM.IMAGEM]: Image,
-  [TIPOS_DA_MENSAGEM.AUDIO]: Mic,
-  [TIPOS_DA_MENSAGEM.VIDEO]: Video,
-  [TIPOS_DA_MENSAGEM.DOCUMENTO]: FileText,
-});
+const TIPOS_COM_MIDIA = Object.freeze([
+  TIPOS_DA_MENSAGEM.IMAGEM,
+  TIPOS_DA_MENSAGEM.AUDIO,
+  TIPOS_DA_MENSAGEM.VIDEO,
+  TIPOS_DA_MENSAGEM.DOCUMENTO,
+]);
 
-/**
- * A mídia ainda sem prévia: o back não expõe a URL assinada do arquivo para o inbox (ver
- * `docs`). Mostra tipo, nome e se o arquivo está disponível.
- *
- * @param {{ mensagem: import('../api/inbox.api').Mensagem }} props
- */
-function Midia({ mensagem }) {
-  const { midia, tipo } = mensagem;
-  const Icone = ICONES_DA_MIDIA[tipo] ?? File;
-
-  return (
-    <div
-      className="surface-subtle flex min-w-48 items-center gap-2.5 rounded-lg px-2.5 py-2"
-      data-midia={tipo}
-    >
-      <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      <span className="grid min-w-0 gap-0.5">
-        <span className="truncate text-sm font-medium">
-          {midia?.nome || T.tipos[tipo] || T.tipos.outro}
-        </span>
-        <span className="text-2xs text-muted-foreground">
-          {midia && !midia.disponivel ? T.midiaIndisponivel : T.previaEmBreve}
-        </span>
-      </span>
-    </div>
-  );
-}
-
-/** @param {{ mensagem: import('../api/inbox.api').Mensagem }} props */
-function Conteudo({ mensagem }) {
+/** @param {{ conversaId: string, mensagem: import('../api/inbox.api').Mensagem }} props */
+function Conteudo({ conversaId, mensagem }) {
   const { tipo, conteudo, transcricao, template } = mensagem;
-  const temMidia = Boolean(ICONES_DA_MIDIA[tipo]) || Boolean(mensagem.midia);
+  const temMidia = TIPOS_COM_MIDIA.includes(tipo) || Boolean(mensagem.midia);
 
   if (tipo === TIPOS_DA_MENSAGEM.OUTRO) {
     return <p className="text-sm text-muted-foreground italic">{T.naoSuportada}</p>;
@@ -63,7 +36,7 @@ function Conteudo({ mensagem }) {
           {T.tipos.template}: {template.nome}
         </p>
       )}
-      {temMidia && <Midia mensagem={mensagem} />}
+      {temMidia && <MidiaDaBolha conversaId={conversaId} mensagem={mensagem} />}
       {transcricao && (
         <div className="grid gap-0.5" data-transcricao="">
           <p className="meta-label text-muted-foreground">{T.transcricao}</p>
@@ -80,10 +53,11 @@ function Conteudo({ mensagem }) {
 /**
  * @param {{
  *   mensagem: import('../api/inbox.api').Mensagem,
+ *   conversaId: string,
  *   usuarioLogadoId?: string,
  * }} props
  */
-export function BolhaDaMensagem({ mensagem, usuarioLogadoId }) {
+export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
   const saida = mensagem.direcao === DIRECOES.SAIDA;
   const tique = tiqueDaMensagem(mensagem);
   const falhou = tique === TIQUES.FALHOU;
@@ -105,7 +79,7 @@ export function BolhaDaMensagem({ mensagem, usuarioLogadoId }) {
         )}
       >
         {autor && <p className="text-2xs font-medium text-muted-foreground">{autor}</p>}
-        <Conteudo mensagem={mensagem} />
+        <Conteudo conversaId={conversaId} mensagem={mensagem} />
         <p className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
           <time dateTime={mensagem.criadaEm}>{horaDaMensagem(mensagem.criadaEm)}</time>
           <TiqueDeEntrega tique={tique} />

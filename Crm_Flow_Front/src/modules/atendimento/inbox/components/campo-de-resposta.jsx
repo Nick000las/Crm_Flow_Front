@@ -1,8 +1,9 @@
 /**
  * @file Campo de resposta da conversa: texto livre dentro da janela de 24 h; fora dela, o aviso
- * com o caminho para o template (S1-F04). Anexo de mídia reservado ao S1-E04-front.
+ * com o caminho para o template (S1-F04). Anexo de imagem, áudio e documento com prévia e legenda
+ * (S1-E04-front): o arquivo chega por escolha, arrasto ou colagem, tratados em `ConversaAberta`.
  */
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Clock, LayoutTemplate, Paperclip, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -10,12 +11,19 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 
-import { useEnviarMensagem } from '../hooks/use-inbox';
+import { ACCEPT_DO_ANEXO } from '../anexo-constants';
+import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
+import { arquivosDaLista } from '../lib/anexo';
+import { rotuloDoModificador } from '../lib/atalhos';
 import { janelaDoErro, rotuloDaJanela } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { PreviaDoAnexo } from './previa-do-anexo';
 
 /**
  * Fora da janela só template aprovado sai. O envio de template pelo inbox é do S1-F04: o botão
@@ -59,18 +67,38 @@ function AvisoDaJanelaFechada({ nuncaAbriu, id }) {
  *   conversaId: string,
  *   janela: ReturnType<typeof import('../lib/inbox').estadoDaJanela>,
  *   podeEnviar: boolean,
- * }} props  `podeEnviar: false` para o MASTER (lê, mas não responde ao cliente).
+ *   anexo?: File | null,
+ *   aviso?: string | null,
+ *   onAnexo?: (arquivo: File | null) => void,
+ *   onArquivos?: (arquivos: File[]) => void,
+ *   onAviso?: (aviso: string | null) => void,
+ * }} props  `podeEnviar: false` para o MASTER (lê, mas não responde ao cliente). O anexo e o
+ *   aviso de validação vivem em `ConversaAberta`, que também recebe o arrasto e a colagem.
  */
-export function CampoDeResposta({ conversaId, janela, podeEnviar }) {
+export function CampoDeResposta({
+  conversaId,
+  janela,
+  podeEnviar,
+  anexo = null,
+  aviso = null,
+  onAnexo = () => {},
+  onArquivos = () => {},
+  onAviso = () => {},
+}) {
   const [texto, setTexto] = useState('');
   const envio = useEnviarMensagem(conversaId);
+  const envioDoAnexo = useEnviarAnexo(conversaId);
+  const seletorRef = useRef(null);
   const id = useId();
   const campoId = `${id}-resposta`;
   const avisoId = `${id}-janela`;
   const dicaId = `${id}-dica`;
   const fechadaPeloEnvio = janelaDoErro(envio.error) !== undefined;
+  const enviandoAnexo = envioDoAnexo.isPending;
   const bloqueada = !janela.aberta;
   const vazio = texto.trim().length === 0;
+  const mac = isMacPlatform();
+  const modificador = rotuloDoModificador(mac);
 
   if (!podeEnviar) {
     return (
@@ -90,8 +118,44 @@ export function CampoDeResposta({ conversaId, janela, podeEnviar }) {
     envio.mutate(texto.trim(), { onSuccess: () => setTexto('') });
   }
 
+  function cancelarAnexo() {
+    envioDoAnexo.reset();
+    onAviso(null);
+    onAnexo(null);
+  }
+
+  function enviarAnexo(legenda) {
+    onAviso(null);
+
+    envioDoAnexo.mutate(
+      { arquivo: anexo, legenda },
+      {
+        onSuccess: () => onAnexo(null),
+        // Janela fechada: o aviso do campo já explica; não há o que reenviar.
+        onError: (erro) => (janelaDoErro(erro) === undefined ? undefined : onAnexo(null)),
+      },
+    );
+  }
+
   return (
     <div className="grid shrink-0 gap-2 border-t border-border px-3 py-3">
+      {aviso && (
+        <Alert id={`${id}-aviso-anexo`} variant="warning">
+          {aviso}
+        </Alert>
+      )}
+      {anexo && !bloqueada && (
+        <PreviaDoAnexo
+          arquivo={anexo}
+          enviando={enviandoAnexo}
+          erro={envioDoAnexo.error}
+          etapa={envioDoAnexo.etapa}
+          id={id}
+          onCancelar={cancelarAnexo}
+          onEnviar={enviarAnexo}
+          onTrocar={() => seletorRef.current?.click()}
+        />
+      )}
       {bloqueada && <AvisoDaJanelaFechada id={avisoId} nuncaAbriu={janela.nuncaAbriu} />}
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
@@ -104,16 +168,33 @@ export function CampoDeResposta({ conversaId, janela, podeEnviar }) {
           <Button
             aria-describedby={dicaId}
             aria-label={T.anexar}
-            disabled
+            disabled={bloqueada || enviandoAnexo}
+            onClick={() => seletorRef.current?.click()}
             size="icon"
             type="button"
             variant="ghost"
           >
             <Paperclip aria-hidden="true" />
           </Button>
+          <Input
+            accept={ACCEPT_DO_ANEXO}
+            aria-hidden="true"
+            className="hidden"
+            data-seletor-de-anexo=""
+            onChange={(evento) => {
+              onArquivos(arquivosDaLista(evento.target.files));
+              // Permite escolher o mesmo arquivo de novo.
+              evento.target.value = '';
+            }}
+            ref={seletorRef}
+            tabIndex={-1}
+            type="file"
+          />
           <Textarea
             aria-describedby={bloqueada ? avisoId : dicaId}
+            aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
             className="max-h-40 min-h-10 flex-1 resize-none"
+            data-campo-de-resposta=""
             disabled={bloqueada}
             id={campoId}
             onChange={(evento) => setTexto(evento.target.value)}
@@ -121,19 +202,24 @@ export function CampoDeResposta({ conversaId, janela, podeEnviar }) {
             rows={1}
             value={texto}
           />
-          <Button
-            disabled={bloqueada || vazio}
-            loading={envio.isPending}
-            loadingText={T.enviando}
-            type="submit"
-          >
-            <SendHorizontal aria-hidden="true" data-icon="inline-start" />
-            {T.enviar}
-          </Button>
+          <Tooltip>
+            <TooltipTrigger render={<span className="inline-flex" />}>
+              <Button
+                disabled={bloqueada || vazio}
+                loading={envio.isPending}
+                loadingText={T.enviando}
+                type="submit"
+              >
+                <SendHorizontal aria-hidden="true" data-icon="inline-start" />
+                {T.enviar}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{`${T.enviar} (${modificador} + Enter)`}</TooltipContent>
+          </Tooltip>
         </div>
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
-          {T.atalhoEnviar} {T.anexarEmBreve}
+          {T.atalhoEnviar(modificador)} {T.anexarDica}
         </p>
       </Form>
     </div>

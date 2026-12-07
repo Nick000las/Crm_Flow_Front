@@ -4,15 +4,22 @@ import { describe, it } from 'node:test';
 import { TIQUES } from '../constants.js';
 import {
   agruparPorDia,
+  caminhoDaFicha,
   conversasEmOrdem,
   estadoDaJanela,
   janelaDoErro,
+  linhaDoTempo,
   mensagensEmOrdem,
   nomeDaConversa,
+  nomeDoAutor,
+  podeAbrirFicha,
+  podeAtribuirAMim,
+  podeTransferir,
   quandoNaLista,
   resumoDaUltima,
   rotuloDaJanela,
   rotuloDoDia,
+  textoDoEvento,
   tiqueDaMensagem,
 } from './inbox.js';
 
@@ -225,5 +232,109 @@ describe('lista de conversas', () => {
     assert.equal(resumoDaUltima({ resumo: 'Oi', tipo: 'texto' }), 'Oi');
     assert.equal(resumoDaUltima({ resumo: null, tipo: 'audio' }), 'Áudio');
     assert.equal(resumoDaUltima(null), 'Sem mensagens');
+  });
+});
+
+describe('linhaDoTempo e textoDoEvento (S1-E03)', () => {
+  it('intercala eventos e mensagens em ordem de horário', () => {
+    const itens = linhaDoTempo(
+      [
+        { id: 'm1', criadaEm: local(6, 9) },
+        { id: 'm2', criadaEm: local(6, 11) },
+      ],
+      [{ id: 'e1', tipo: 'transferencia', criadoEm: local(6, 10) }],
+    );
+
+    assert.deepEqual(
+      itens.map((item) => [item.id, item.tipoDoItem]),
+      [
+        ['m1', 'mensagem'],
+        ['e1', 'evento'],
+        ['m2', 'mensagem'],
+      ],
+    );
+  });
+
+  it('descreve transferência, atribuição a outro e "pegou"', () => {
+    const ana = { id: 'a', nome: 'Ana' };
+    const beto = { id: 'b', nome: 'Beto' };
+
+    assert.equal(
+      textoDoEvento({ tipo: 'transferencia', autor: ana, para: beto }),
+      'Ana transferiu para Beto',
+    );
+
+    assert.equal(
+      textoDoEvento({ tipo: 'atribuicao', autor: ana, para: beto }),
+      'Ana atribuiu a conversa a Beto',
+    );
+
+    assert.equal(
+      textoDoEvento({ tipo: 'atribuicao', autor: ana, para: ana }),
+      'Ana pegou a conversa',
+    );
+  });
+
+  it('regras de quem vê os botões', () => {
+    const semDono = { responsavel: null };
+    const minha = { responsavel: { id: 'u1' } };
+
+    assert.equal(podeAtribuirAMim(semDono, 'OPERADOR'), true);
+    assert.equal(podeAtribuirAMim(semDono, 'MASTER'), false);
+    assert.equal(podeAtribuirAMim(minha, 'OPERADOR'), false);
+    assert.equal(podeTransferir(minha, { id: 'u1', role: 'OPERADOR' }), true);
+    assert.equal(podeTransferir(minha, { id: 'u2', role: 'OPERADOR' }), false);
+    assert.equal(podeTransferir(semDono, { id: 'u2', role: 'OPERADOR' }), false);
+    assert.equal(podeTransferir(minha, { id: 'u2', role: 'DONO' }), true);
+    assert.equal(podeTransferir(minha, { id: 'u3', role: 'MASTER' }), false);
+  });
+});
+
+describe('ficha da pessoa a partir da conversa (S1-E07)', () => {
+  const equipe = (role, modulosAtivos = ['atendimento', 'crm']) => ({ role, modulosAtivos });
+  const comPessoa = { pessoa: { id: 'p-1', nome: 'Ana', situacao: 'ativo' } };
+
+  it('caminhoDaFicha: rota filha da caixa, com o id codificado', () => {
+    assert.equal(caminhoDaFicha('p-1'), '/atendimento/inbox/leads/p-1');
+    assert.equal(caminhoDaFicha('a/b'), '/atendimento/inbox/leads/a%2Fb');
+  });
+
+  it('podeAbrirFicha: com pessoa, CRM contratado e papel da equipe', () => {
+    for (const role of ['MASTER', 'DONO', 'OPERADOR']) {
+      assert.equal(podeAbrirFicha(comPessoa, equipe(role)), true, role);
+    }
+  });
+
+  it('podeAbrirFicha: sem pessoa ligada, não mostra', () => {
+    assert.equal(podeAbrirFicha({ pessoa: null }, equipe('DONO')), false);
+    assert.equal(podeAbrirFicha({ pessoa: { id: null } }, equipe('DONO')), false);
+    assert.equal(podeAbrirFicha(null, equipe('DONO')), false);
+  });
+
+  it('podeAbrirFicha: sem o módulo CRM na sessão, não mostra', () => {
+    assert.equal(podeAbrirFicha(comPessoa, equipe('DONO', ['atendimento'])), false);
+  });
+
+  it('podeAbrirFicha: papel fora da equipe do inbox (BOT), não mostra', () => {
+    assert.equal(podeAbrirFicha(comPessoa, equipe('BOT')), false);
+  });
+});
+
+describe('nomeDoAutor', () => {
+  it('bot: o nome do assistente na conversa (S1-G04); sem nome, o rótulo genérico', () => {
+    assert.equal(nomeDoAutor({ tipo: 'bot', usuarioId: null, nome: 'Luna' }, 'eu'), 'Luna');
+    assert.equal(nomeDoAutor({ tipo: 'bot', usuarioId: null, nome: null }, 'eu'), 'Assistente');
+  });
+
+  it('atendente, sistema e cliente seguem como antes', () => {
+    assert.equal(nomeDoAutor({ tipo: 'atendente', usuarioId: 'eu', nome: 'Bia' }, 'eu'), 'Você');
+
+    assert.equal(
+      nomeDoAutor({ tipo: 'atendente', usuarioId: 'outro', nome: 'Caio' }, 'eu'),
+      'Caio',
+    );
+
+    assert.equal(nomeDoAutor({ tipo: 'sistema', usuarioId: null, nome: null }, 'eu'), 'Automação');
+    assert.equal(nomeDoAutor({ tipo: 'cliente', usuarioId: null, nome: null }, 'eu'), null);
   });
 });

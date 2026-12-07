@@ -3,41 +3,83 @@
  * conversa aberta lado a lado no desktop e uma coluna por vez no celular, atualizadas pelo
  * socket `/atendimento` (C12).
  */
-import { useCallback, useState } from 'react';
-import { MessagesSquare } from 'lucide-react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Keyboard, MessagesSquare } from 'lucide-react';
+import { Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
+import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 
+import { ROTAS_ATENDIMENTO } from '../constants';
+import { AtalhosDoInboxDialog, TeclasDoAtalho } from '../inbox/components/atalhos-do-inbox-dialog';
 import { ConversaAberta } from '../inbox/components/conversa-aberta';
 import { ListaDeConversas } from '../inbox/components/lista-de-conversas';
-import { PARAMETRO_DA_CONVERSA } from '../inbox/constants';
-import { usePodeUsarInbox } from '../inbox/hooks/use-inbox';
+import { PreferenciasDeAviso } from '../inbox/components/preferencias-de-aviso';
+import { PARAMETRO_DA_CONVERSA, PARAMETRO_DO_FILTRO } from '../inbox/constants';
+import { useAtalhosDoInbox } from '../inbox/hooks/use-atalhos-do-inbox';
+import { useAvisosDoInbox, useMarcarComoVista } from '../inbox/hooks/use-avisos-do-inbox';
+import { useFiltroDaLista } from '../inbox/hooks/use-filtro-da-lista';
+import { useConversas, usePodeUsarInbox } from '../inbox/hooks/use-inbox';
 import { ESTADOS_DO_TEMPO_REAL, useInboxTempoReal } from '../inbox/hooks/use-inbox-tempo-real';
+import { linkDaConversa } from '../inbox/lib/filtros';
+import { conversasEmOrdem } from '../inbox/lib/inbox';
 import { TEXTOS_INBOX as T } from '../inbox/lib/inbox-textos';
 
 export default function InboxPage() {
   useRecarregarSessaoAoAbrir();
 
   const [params] = useSearchParams();
-  const { pathname } = useLocation();
+  // Base da caixa: a ficha do lead é rota filha (`/leads/:id`), e a conversa volta para cá.
+  const baseDaCaixa = ROTAS_ATENDIMENTO.INBOX;
   const navigate = useNavigate();
   const conversaId = params.get(PARAMETRO_DA_CONVERSA);
   const [aviso, setAviso] = useState('');
+  const [ajudaAberta, setAjudaAberta] = useState(false);
+  const mac = isMacPlatform();
+  const raizRef = useRef(null);
+  // J/K seguem a lista que está na tela: o mesmo filtro (`?filtro=`) e a mesma query.
+  const [filtro] = useFiltroDaLista();
+  const consultaDaLista = useConversas(filtro);
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = consultaDaLista;
+  const conversaIds = useMemo(
+    () => conversasEmOrdem(data?.pages).map((conversa) => conversa.id),
+    [data],
+  );
+
+  const abrirConversa = useCallback(
+    (id) => navigate(linkDaConversa(id, filtro)),
+    [navigate, filtro],
+  );
+
+  const carregarMais = useCallback(() => {
+    if (!isFetchingNextPage) {
+      void fetchNextPage();
+    }
+  }, [fetchNextPage, isFetchingNextPage]);
+
+  useAtalhosDoInbox({
+    raizRef,
+    conversaIds,
+    temMais: Boolean(hasNextPage),
+    carregarMais,
+    abrirConversa,
+    abrirAjuda: () => setAjudaAberta(true),
+  });
 
   const aoPerderAcesso = useCallback(
     (perdidaId) => {
       if (perdidaId === conversaId) {
         setAviso(T.acessoRevogado);
-        navigate(pathname, { replace: true });
+        navigate(baseDaCaixa, { replace: true });
       }
     },
-    [conversaId, navigate, pathname],
+    [conversaId, navigate, baseDaCaixa],
   );
 
   const aoReceberAviso = useCallback(
@@ -51,9 +93,12 @@ export default function InboxPage() {
     [conversaId],
   );
 
+  useMarcarComoVista(conversaId);
+
   const tempoReal = useInboxTempoReal({
     ativo: usePodeUsarInbox(),
     onAviso: aoReceberAviso,
+    onConversa: useAvisosDoInbox(),
     onAcessoRevogado: aoPerderAcesso,
   });
   const foraDoAr =
@@ -62,7 +107,31 @@ export default function InboxPage() {
 
   return (
     <>
-      <PageHeader className="mb-4" eyebrow="Atendimento" title={T.titulo} />
+      <PageHeader
+        actions={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <PreferenciasDeAviso />
+            {/* Atalhos de teclado não servem no toque: o botão fica do tablet para cima. */}
+            <Button
+              aria-keyshortcuts={mac ? 'Meta+/' : 'Control+/'}
+              className="hidden md:inline-flex"
+              onClick={() => setAjudaAberta(true)}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              <Keyboard aria-hidden="true" data-icon="inline-start" />
+              {T.atalhos}
+              <TeclasDoAtalho className="hidden sm:flex" mac={mac} teclas={['Mod', '/']} />
+            </Button>
+          </div>
+        }
+        className="mb-4"
+        eyebrow="Atendimento"
+        title={T.titulo}
+      />
+
+      <AtalhosDoInboxDialog onOpenChange={setAjudaAberta} open={ajudaAberta} />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 
@@ -75,6 +144,7 @@ export default function InboxPage() {
       <div
         className="grid h-[calc(100dvh-12rem)] min-h-[26rem] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]"
         data-inbox=""
+        ref={raizRef}
         data-tempo-real={tempoReal}
       >
         <ListaDeConversas
@@ -86,7 +156,7 @@ export default function InboxPage() {
             key={conversaId}
             className="flex"
             conversaId={conversaId}
-            voltarPara={pathname}
+            voltarPara={filtro ? `${baseDaCaixa}?${PARAMETRO_DO_FILTRO}=${filtro}` : baseDaCaixa}
           />
         ) : (
           <div className="hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex">
@@ -99,6 +169,8 @@ export default function InboxPage() {
           </div>
         )}
       </div>
+      {/* A ficha do lead (`/leads/:id`) abre por cima; a conversa segue montada atrás dela. */}
+      <Outlet context={{ baseDoLead: baseDaCaixa }} />
     </>
   );
 }

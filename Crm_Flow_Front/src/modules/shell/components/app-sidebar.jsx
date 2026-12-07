@@ -12,6 +12,8 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
 import { rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
+import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
+import { ContadorDoInbox } from '@/modules/atendimento/inbox/components/contador-do-inbox';
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 
 import { getInitials } from '../lib/user-initials';
@@ -38,7 +40,7 @@ function WithTooltip({ show, label, children }) {
   );
 }
 
-function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate }) {
+function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate, trailing }) {
   return (
     <WithTooltip show={collapsed} label={label}>
       <Link
@@ -64,6 +66,7 @@ function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate }) {
           />
         )}
         {!collapsed && <span className="truncate">{label}</span>}
+        {!collapsed && trailing}
       </Link>
     </WithTooltip>
   );
@@ -188,6 +191,11 @@ export function AppSidebar({
                 active={single ? isPageActive(entry.pages[0] ?? entry, pathname) : moduleActive}
                 collapsed={collapsed}
                 onNavigate={onNavigate}
+                trailing={
+                  single && entry.pages[0]?.path === ROTAS_ATENDIMENTO.INBOX ? (
+                    <ContadorDoInbox />
+                  ) : undefined
+                }
               />
             );
           }
@@ -213,6 +221,9 @@ export function AppSidebar({
                     active={isPageActive(page, pathname)}
                     collapsed={false}
                     onNavigate={onNavigate}
+                    trailing={
+                      page.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorDoInbox /> : undefined
+                    }
                   />
                 ))}
               </div>

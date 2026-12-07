@@ -2,20 +2,23 @@
  * @file Coluna da lista de conversas do inbox: itens com nome, prévia, hora e tiques; rolagem
  * infinita para baixo e estados de carregando, vazio e erro.
  */
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MessagesSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-import { PARAMETRO_DA_CONVERSA, STATUS_DA_CONVERSA } from '../constants';
+import { STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
+import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useConversas } from '../hooks/use-inbox';
+import { linkDaConversa } from '../lib/filtros';
 import {
   conversasEmOrdem,
   nomeDaConversa,
@@ -26,6 +29,7 @@ import {
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { EspacoDosFiltros } from './espacos-reservados';
 import { TiqueDeEntrega } from './tique-de-entrega';
+import { VendaDaConversa } from './venda-da-conversa';
 
 const ITENS_DO_ESQUELETO = 6;
 
@@ -61,23 +65,44 @@ function iniciais(nome) {
   return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
 }
 
-/** @param {{ conversa: import('../api/inbox.api').Conversa, aberta: boolean }} props */
-function ItemDaConversa({ conversa, aberta }) {
+/**
+ * O link leva o filtro da lista junto (a abertura de uma conversa não tira o chip marcado).
+ *
+ * @param {{
+ *   conversa: import('../api/inbox.api').Conversa,
+ *   aberta: boolean,
+ *   filtro: string | null,
+ *   aoFalharTroca?: (erro: unknown) => void,
+ * }} props
+ */
+function ItemDaConversa({ conversa, aberta, filtro, aoFalharTroca }) {
   const nome = nomeDaConversa(conversa);
   const ultima = conversa.ultimaMensagem;
   const tique = ultima ? tiqueDaMensagem(ultima) : null;
   const encerrada = conversa.status !== STATUS_DA_CONVERSA.ABERTA;
+  const venda = conversa.pessoa && conversa.oportunidade ? conversa.oportunidade : null;
+  const linkRef = useRef(null);
+
+  // J e K trazem a conversa aberta para a vista da lista.
+  useEffect(() => {
+    if (aberta) {
+      linkRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [aberta]);
 
   return (
-    <li>
+    <li
+      className={cn(
+        'relative rounded-lg transition-colors',
+        aberta ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
+      )}
+    >
       <Link
         aria-current={aberta ? 'page' : undefined}
-        className={cn(
-          'flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40',
-          aberta ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
-        )}
+        ref={linkRef}
+        className="flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/40"
         data-conversa-id={conversa.id}
-        to={`?${PARAMETRO_DA_CONVERSA}=${encodeURIComponent(conversa.id)}`}
+        to={linkDaConversa(conversa.id, filtro)}
       >
         <span
           aria-hidden="true"
@@ -103,14 +128,21 @@ function ItemDaConversa({ conversa, aberta }) {
           </span>
         </span>
       </Link>
+      {venda && conversa.pessoa && (
+        <div className="relative z-10 -mt-1 flex pb-1.5 pl-[3.625rem] pr-2.5">
+          <VendaDaConversa aoFalhar={aoFalharTroca} pessoaId={conversa.pessoa.id} venda={venda} />
+        </div>
+      )}
     </li>
   );
 }
 
 /** @param {{ conversaAbertaId: string | null, className?: string }} props */
 export function ListaDeConversas({ conversaAbertaId, className }) {
-  const consulta = useConversas();
+  const [filtro] = useFiltroDaLista();
+  const consulta = useConversas(filtro);
   const rolagemRef = useRef(null);
+  const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
   const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
     consulta;
@@ -151,7 +183,9 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
             <ItemDaConversa
               key={conversa.id}
               aberta={conversa.id === conversaAbertaId}
+              aoFalharTroca={() => setAvisoDaTroca(T.erroTrocaDeEtapa)}
               conversa={conversa}
+              filtro={filtro}
             />
           ))}
         </ul>
@@ -187,6 +221,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
       <div ref={rolagemRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {conteudo}
       </div>
+      <StatusToast message={avisoDaTroca} onDismiss={() => setAvisoDaTroca('')} />
     </section>
   );
 }

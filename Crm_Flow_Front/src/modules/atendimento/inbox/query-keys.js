@@ -6,13 +6,34 @@ import { atendimentoKeys } from '../query-keys.js';
 
 export const inboxKeys = {
   all: () => atendimentoKeys.inbox(),
-  /** Todas as listas, de qualquer recorte. */
+  /** Todas as listas, de qualquer filtro. */
   listas: () => [...atendimentoKeys.inbox(), 'conversas'],
-  lista: (escopo) => [...atendimentoKeys.inbox(), 'conversas', escopo],
+  /** A lista de um filtro (chave de `FILTROS_DA_LISTA`, ou `null` sem chip). */
+  lista: (filtro) => [...atendimentoKeys.inbox(), 'conversas', filtro ?? 'ativas'],
+  /** As cinco contagens dos filtros (INB-03). Não casa com `listas()`: são queries separadas. */
+  contagens: () => [...atendimentoKeys.inbox(), 'contagens'],
   /** Tudo de uma conversa: cabeçalho, mensagens e (Bloco D) rascunho. */
   conversa: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId],
   cabecalho: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'cabecalho'],
   mensagens: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'mensagens'],
+  historico: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'historico'],
+  /** Usuários que podem receber uma conversa (seletor da transferência). */
+  destinos: () => [...atendimentoKeys.inbox(), 'destinos'],
+  /** URL assinada da mídia de uma mensagem (expira; renovada pelo hook). */
+  midia: (conversaId, mensagemId) => [
+    ...atendimentoKeys.inbox(),
+    'conversa',
+    conversaId,
+    'midia',
+    mensagemId,
+  ],
   /** Reservada ao painel do rascunho (S1-D01-front). */
   rascunho: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'rascunho'],
+  /** Candidatas ao vínculo manual (S1-E06), por conversa e texto da busca. */
+  pessoasParaVinculo: (conversaId, busca) => [
+    ...atendimentoKeys.inbox(),
+    'pessoas-para-vinculo',
+    conversaId,
+    busca,
+  ],
 };

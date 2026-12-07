@@ -115,6 +115,8 @@ export const appRoutes = [
             <InboxRoute />
           </RequireRole>
         ),
+        // Ficha do lead por cima da caixa (`?conversa=` segue na URL): fechar volta à conversa.
+        children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
       },
       {
         path: 'templates',

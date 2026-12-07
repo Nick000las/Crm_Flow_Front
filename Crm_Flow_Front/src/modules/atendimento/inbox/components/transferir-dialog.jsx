@@ -1,0 +1,140 @@
+/**
+ * @file Diálogo de transferência da conversa (S1-E03): escolher a pessoa e, se quiser, deixar uma
+ * nota de até 500 caracteres. Quem perde a corrida (409) vê a mensagem do back e a tela relê.
+ */
+import { useId, useState } from 'react';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Form } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+
+import { NOTA_DA_TRANSFERENCIA_MAXIMO } from '../constants';
+import { useDestinos, useTransferir } from '../hooks/use-inbox';
+import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+
+/**
+ * Conteúdo do diálogo. Montado a cada abertura: começa sem pessoa e sem nota.
+ *
+ * @param {{ conversaId: string, responsavelId: string | null, onTransferida: () => void }} props
+ */
+function FormTransferir({ conversaId, responsavelId, onTransferida }) {
+  const id = useId();
+  const [destino, setDestino] = useState('');
+  const [nota, setNota] = useState('');
+  const destinos = useDestinos(true);
+  const transferir = useTransferir(conversaId);
+  const opcoes = (destinos.data?.itens ?? []).filter((item) => item.id !== responsavelId);
+
+  function enviar(evento) {
+    evento.preventDefault();
+
+    if (!destino || transferir.isPending) {
+      return;
+    }
+
+    transferir.mutate(
+      { paraUsuarioId: destino, ...(nota.trim() && { nota: nota.trim() }) },
+      { onSuccess: onTransferida },
+    );
+  }
+
+  return (
+    <Form className="grid gap-4" onSubmit={enviar}>
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${id}-destino`}>{T.transferirPara}</Label>
+        <NativeSelect
+          aria-describedby={`${id}-ajuda`}
+          disabled={destinos.isPending}
+          id={`${id}-destino`}
+          onChange={(evento) => setDestino(evento.target.value)}
+          required
+          value={destino}
+        >
+          <option value="">{destinos.isPending ? T.carregandoUsuarios : T.escolhaUsuario}</option>
+          {opcoes.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.nome}
+            </option>
+          ))}
+        </NativeSelect>
+        <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+          {destinos.data && opcoes.length === 0 ? T.semDestinos : T.transferirDescricao}
+        </p>
+      </div>
+
+      <ApiErrorAlert error={destinos.error} title={T.erroDestinos} />
+
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${id}-nota`}>{T.nota}</Label>
+        <Textarea
+          aria-describedby={`${id}-contador`}
+          id={`${id}-nota`}
+          maxLength={NOTA_DA_TRANSFERENCIA_MAXIMO}
+          onChange={(evento) => setNota(evento.target.value)}
+          placeholder={T.placeholderNota}
+          rows={3}
+          value={nota}
+        />
+        <p className="text-right text-2xs text-muted-foreground tabular-nums" id={`${id}-contador`}>
+          {T.notaContador(nota.length, NOTA_DA_TRANSFERENCIA_MAXIMO)}
+        </p>
+      </div>
+
+      <ApiErrorAlert error={transferir.error} title={T.erroTransferir} />
+
+      <DialogFooter>
+        <DialogClose
+          render={<Button disabled={transferir.isPending} type="button" variant="outline" />}
+        >
+          {T.cancelar}
+        </DialogClose>
+        <Button
+          disabled={!destino || transferir.isPending}
+          loading={transferir.isPending}
+          loadingText={T.transferindo}
+          type="submit"
+        >
+          {T.confirmarTransferencia}
+        </Button>
+      </DialogFooter>
+    </Form>
+  );
+}
+
+/**
+ * @param {{
+ *   open: boolean,
+ *   onOpenChange: (open: boolean) => void,
+ *   conversaId: string,
+ *   responsavelId: string | null,
+ * }} props
+ */
+export function TransferirDialog({ open, onOpenChange, conversaId, responsavelId }) {
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{T.transferirTitulo}</DialogTitle>
+          <DialogDescription>{T.transferirDescricao}</DialogDescription>
+        </DialogHeader>
+        <FormTransferir
+          conversaId={conversaId}
+          onTransferida={() => onOpenChange(false)}
+          responsavelId={responsavelId}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}

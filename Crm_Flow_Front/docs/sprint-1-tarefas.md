@@ -487,8 +487,8 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 #### S1-E07 · Atalho "abrir ficha" — **Haiku 5.5** · front · Depende: S1-E01-front
 
-- [ ] Um clique abre a ficha da pessoa
-- [ ] Pronto: e2e do atalho
+- [x] Um clique abre a ficha da pessoa
+- [x] Pronto: e2e do atalho
 
 #### S1-E08 · Contexto da venda na lista (referência: Close) — **Sonnet 5.5** · back + front · Depende: S1-E01-front
 
@@ -502,8 +502,10 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 #### S1-E10 · Notificar o atendente (TRA-10) — **Sonnet 5.5** · front · Depende: S1-E01-front, C12-back
 
-- [ ] Sino, notificação do navegador (com permissão) e contador; som opcional
-- [ ] Pronto: som e notificação do navegador
+- [x] Sino, notificação do navegador (com permissão) e contador; som opcional
+- [x] Pronto: som e notificação do navegador
+
+> Feito no front: contador no menu (derivado da lista, ver abaixo), notificação do navegador pedida só no botão "Ativar notificações" do inbox, som opcional (Web Audio, desligado). O socket agora também roda fora do inbox (`NotificadorDoInbox` no shell). O back ainda não manda contagem de não lidas: o contador usa "última mensagem é do cliente e ainda não vista neste navegador" nas conversas carregadas (20 por página, mostra `20+` se há mais). Pedido ao back: `naoLidas` por conversa e total em `GET /atendimento/conversas`, e `mensagemId` no aviso `mensagem` do C12.
 
 ---
 
