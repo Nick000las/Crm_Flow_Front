@@ -49,7 +49,7 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 ## Rotas, navegação e permissões
 
 - `src/routes/(app)/app.routes.jsx` reúne Dashboard, CRM, Kanban, Atendimento
-  (`/atendimento`, `/atendimento/canais`, `/atendimento/uso-ia`) e configurações
+  (`/atendimento`, `/atendimento/inbox`, `/atendimento/canais`, `/atendimento/uso-ia`) e configurações
   da conta. As rotas de administração ficam em `src/routes/(admin)`.
 - `/crm` mantém `LeadsPage` montada enquanto `/crm/leads/:leadId` abre o
   `LeadSheet` por cima. Use `src/modules/crm/rotas.js` para caminhos, criação e

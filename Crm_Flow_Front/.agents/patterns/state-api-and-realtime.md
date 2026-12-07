@@ -35,12 +35,18 @@ Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de even
   - Eventos invalidam/reconsultam dados pela API — nunca crie polling periódico no Kanban nem abra
     outro socket por componente.
   - Não exiba badge verde “Conectado”; mostre aviso apenas em indisponibilidade real.
+- **Tempo real (Inbox do Atendimento, C12):** um socket por tela em `useInboxTempoReal`
+  (namespace `/atendimento`, mesma autenticação e reconexão do Kanban). O aviso só traz ids:
+  `queriesDoAviso` (`inbox/lib/tempo-real.js`) diz o que invalidar em `inboxKeys`; ao reconectar
+  (`connect` seguinte ou `realtime:ready`), relê o prefixo inteiro. Aviso repetido é descartado
+  pelo `id`. No E2E, o socket é simulado com `page.routeWebSocket` (`e2e/atendimento-inbox.spec.js`).
 
 ## Referência real no código
 
 - `src/hooks/create-auth-session.js`, `src/services/session.js`, `src/services/api.js`, `src/services/api-error.js`
 - `src/modules/crm/query-keys.js`
 - `src/modules/kanban/components/kanban-realtime-provider.jsx` e `src/modules/kanban/hooks/use-kanban-events.js`
+- `src/modules/atendimento/inbox/hooks/use-inbox-tempo-real.js` e `src/modules/atendimento/inbox/lib/tempo-real.js`
 
 ## Anti-padrões
 
