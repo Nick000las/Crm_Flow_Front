@@ -1,0 +1,70 @@
+/**
+ * @file Catálogo de textos da seção Simulador das Configurações do Atendimento (S1-G06, TST-01).
+ */
+export const TEXTOS_SIMULADOR = Object.freeze({
+  soGestao: 'Só o proprietário e a gestão da conta usam o simulador.',
+  titulo: 'Conversa de teste',
+  descricao: 'Escreva como se fosse o cliente e veja o que o bot faria.',
+  semEfeito: 'Nada é enviado ao WhatsApp nem gravado no CRM.',
+  semEfeitoDetalhe:
+    'A base de conhecimento e a IA são as reais: cada mensagem de teste gasta IA e conta no uso do mês. Limite de 10 testes por minuto e 200 por dia.',
+  conversa: 'Mensagens do teste',
+  vazio: 'Nenhuma mensagem ainda. Comece com o que um cliente perguntaria.',
+  cliente: 'Cliente (você)',
+  bot: 'Bot',
+  rascunho: 'Rascunho do bot (aguardaria aprovação)',
+  avisoAoCliente: 'Bot (aviso que o cliente receberia)',
+  respondendo: 'O bot está respondendo…',
+  campo: 'Mensagem do cliente',
+  campoAjuda: 'Enter envia; Shift + Enter quebra a linha.',
+  enviar: 'Enviar',
+  recomecar: 'Recomeçar',
+  tentarDeNovo: 'Tentar de novo',
+  modo: 'Modo do bot',
+  modoAutopilot: 'Piloto automático',
+  modoSombra: 'Sombra',
+  modoSombraAjuda: 'No teste, o rascunho conta como aprovado nas mensagens seguintes.',
+  falha: 'O teste não rodou',
+  transbordo: 'Transbordo: o bot passaria a conversa para uma pessoa',
+  transbordoDepois:
+    'Depois do transbordo o bot real fica calado. Use "Recomeçar" para um novo teste.',
+  textoRetido: 'Texto que o modelo escreveu e o cliente não receberia',
+  ignorada: 'O bot não responderia a esta mensagem.',
+  leadQuente: 'O bot marcaria um lead quente e avisaria a equipe (nada foi feito no teste).',
+  anotariaDados: 'O bot anotaria dados do cliente (nada foi gravado no teste).',
+  espera: (tempo) =>
+    `Muitos testes seguidos no simulador. Tente de novo em ${tempo}. O limite é por empresa.`,
+  motivos: Object.freeze({
+    decisao_do_modelo: 'O assistente decidiu chamar uma pessoa.',
+    resposta_invalida: 'A IA devolveu uma resposta inválida.',
+    sem_ia: 'A IA não está disponível.',
+    ia_falhou: 'A IA falhou ao responder.',
+    sem_informacao: 'Falta informação na base de conhecimento para responder.',
+    promessa_proibida: 'A resposta teria uma promessa que o bot não pode fazer.',
+    preco_fora_do_catalogo: 'A resposta citava um preço fora do catálogo e da base.',
+    pedido_do_cliente: 'O cliente pediu para falar com uma pessoa.',
+    palavra_de_risco: 'A mensagem tem uma palavra de risco.',
+    assunto_do_dono: 'O assunto está na sua lista de transbordo.',
+  }),
+  motivoDesconhecido: 'O bot não deve responder este caso sozinho.',
+  catalogo: Object.freeze({
+    titulo: 'Catálogo usado no teste',
+    carregando: 'Carregando o catálogo…',
+    enviando: (total) =>
+      total === 1 ? '1 item ativo vai no teste.' : `${total} itens ativos vão no teste.`,
+    truncado: (total) => `Só os primeiros ${total} itens ativos vão no teste.`,
+    vazio: 'Nenhum item ativo: o teste roda sem preços.',
+    indisponivel: 'Catálogo não disponível para a sua empresa: o teste roda sem preços.',
+    erro: 'Não foi possível carregar o catálogo: o teste roda sem preços.',
+  }),
+  uso: Object.freeze({
+    titulo: 'Custo estimado de IA',
+    carregando: 'Carregando o uso do mês…',
+    mes: 'Gasto no mês',
+    teto: 'Teto do mês',
+    ajuda:
+      'Valor da empresa no mês, com o bot e os testes. O simulador não informa o custo de cada resposta.',
+    erro: 'Não foi possível carregar o uso do mês.',
+    detalhes: 'Ver uso de IA',
+  }),
+});

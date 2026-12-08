@@ -10,7 +10,8 @@ import {
   STATUS_DA_CONVERSA,
 } from '../constants.js';
 
-const { MINHAS, SEM_DONO, COM_BOT, AGUARDANDO_HUMANO, ENCERRADAS } = FILTROS_DA_LISTA;
+const { MINHAS, SEM_DONO, COM_BOT, AGUARDANDO_HUMANO, AGUARDANDO_APROVACAO, ENCERRADAS } =
+  FILTROS_DA_LISTA;
 
 /** Valores aceitos em `?filtro=`; qualquer outro vale como "sem filtro". */
 const CHAVES_ACEITAS = Object.freeze(Object.values(FILTROS_DA_LISTA));
@@ -34,6 +35,8 @@ export function parametrosDoFiltro(filtro) {
       return { escopo: 'todas', recorte: 'com_bot', status: ativas };
     case AGUARDANDO_HUMANO:
       return { escopo: 'todas', recorte: 'aguardando_humano', status: ativas };
+    case AGUARDANDO_APROVACAO:
+      return { escopo: 'todas', recorte: 'aguardando_aprovacao', status: ativas };
     case ENCERRADAS:
       return { escopo: 'todas', status: STATUS_DA_CONVERSA.RESOLVIDA };
     default:

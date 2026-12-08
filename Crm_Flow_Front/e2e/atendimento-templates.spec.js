@@ -139,3 +139,21 @@ test('mostra o status rejeitado com o motivo da Meta', async ({ page }) => {
     'A categoria não combina com o texto.',
   );
 });
+
+test('o cadastro avisa o custo da categoria antes do envio', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mockApi(page);
+  await page.goto('/atendimento/templates');
+  await page.getByRole('button', { name: 'Novo template' }).first().click();
+
+  const dialog = page.getByRole('dialog');
+  const aviso = dialog.locator('[data-aviso-de-custo]');
+
+  await expect(aviso).toContainText('Categoria: Utilidade');
+  await expect(aviso).toContainText('9 vezes a utilidade');
+
+  await dialog.getByLabel('Categoria', { exact: true }).selectOption('marketing');
+
+  await expect(aviso).toContainText('Categoria: Marketing');
+  await expect(aviso).toContainText('9 vezes uma de utilidade');
+});

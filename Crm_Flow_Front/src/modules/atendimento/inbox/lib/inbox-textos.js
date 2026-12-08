@@ -11,6 +11,7 @@ export const TEXTOS_INBOX = Object.freeze({
     semDono: 'Sem dono',
     comBot: 'Com bot',
     aguardandoHumano: 'Aguardando humano',
+    aguardandoAprovacao: 'Aguardando aprovação',
     encerradas: 'Encerradas',
   },
   mensagens: 'Mensagens',
@@ -100,8 +101,6 @@ export const TEXTOS_INBOX = Object.freeze({
   janelaNuncaAberta:
     'O cliente ainda não escreveu nesta conversa. Para iniciar o contato, envie um template aprovado.',
   janelaAbertaAte: (hora) => `Resposta livre até ${hora}.`,
-  enviarTemplate: 'Enviar template',
-  templateEmBreve: 'O envio de template pelo inbox chega em breve.',
   // Mídia
   midiaIndisponivel: 'Arquivo indisponível',
   carregandoMidia: 'Carregando arquivo…',

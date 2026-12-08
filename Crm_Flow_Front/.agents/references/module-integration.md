@@ -68,6 +68,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 - `RequireRole` protege a apresentação das rotas aplicáveis. O backend autoriza
   as operações. Erros `MODULE_NOT_ENABLED` e `FEATURE_NOT_ENABLED` mantêm o
   tratamento por `isAccessError` e pelo estado `AcessoIndisponivel`.
+- Simulador (`/atendimento/configuracoes/simulador`, DONO/MASTER com `atendimento.ia`):
+  `POST /atendimento/simulador` não guarda a conversa, então cada rodada envia o histórico
+  (até 20 mensagens) e, com o módulo CRM e `crm.catalogo`, os itens ativos do catálogo. A
+  resposta não traz custo: a tela mostra o total do mês de `/atendimento/uso-ia`, relido a cada
+  rodada. 429 usa o `Retry-After` inteiro (o limite diário pede horas).
 
 ## Dados e funcionalidades do CRM
 

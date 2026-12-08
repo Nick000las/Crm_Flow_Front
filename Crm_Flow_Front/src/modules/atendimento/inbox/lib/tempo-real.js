@@ -9,7 +9,8 @@ import { inboxKeys } from '../query-keys.js';
  * As queries que um aviso `atendimento:conversa` deixa velhas. O aviso só traz ids: a tela relê
  * pela API, que aplica a visibilidade de novo. A lista sempre muda (ordem, prévia, tiques). As
  * contagens dos filtros (INB-03) mudam quando entra mensagem (conversa nova ou reaberta), quando
- * o responsável ou o bot mudam e quando o transbordo muda; o status de entrega não as altera.
+ * o responsável ou o bot mudam e quando o transbordo ou o rascunho mudam; o status de entrega não
+ * as altera.
  * Invalidar uma query sem tela aberta só a marca como velha: nada é buscado à toa.
  *
  * @param {{ tipo: string, conversaId: string }} aviso
@@ -21,17 +22,21 @@ export function queriesDoAviso(aviso) {
 
   switch (tipo) {
     case TIPOS_DE_AVISO.MENSAGEM:
-      // Mensagem recebida também reabre a janela de 24 h (cabeçalho).
+      // Mensagem recebida também reabre a janela de 24 h (cabeçalho); a resposta de uma pessoa
+      // cala o bot (S1-D07).
       return [
         lista,
         inboxKeys.mensagens(conversaId),
         inboxKeys.cabecalho(conversaId),
         inboxKeys.contagens(),
+        // Mensagem nova (do cliente ou da equipe) supera o rascunho pendente.
+        inboxKeys.rascunho(conversaId),
+        inboxKeys.bot(conversaId),
       ];
     case TIPOS_DE_AVISO.STATUS:
       return [lista, inboxKeys.mensagens(conversaId)];
     case TIPOS_DE_AVISO.RASCUNHO:
-      return [lista, inboxKeys.rascunho(conversaId)];
+      return [lista, inboxKeys.rascunho(conversaId), inboxKeys.contagens()];
     case TIPOS_DE_AVISO.AVISO:
       return [];
     default:

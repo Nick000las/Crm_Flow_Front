@@ -119,6 +119,7 @@ export const FILTROS_DA_LISTA = Object.freeze({
   SEM_DONO: 'sem_dono',
   COM_BOT: 'com_bot',
   AGUARDANDO_HUMANO: 'aguardando_humano',
+  AGUARDANDO_APROVACAO: 'aguardando_aprovacao',
   ENCERRADAS: 'encerradas',
 });
 

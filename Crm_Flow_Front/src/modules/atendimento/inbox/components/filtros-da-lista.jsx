@@ -1,7 +1,7 @@
 /**
- * @file Chips dos filtros da lista do inbox (INB-03): Minhas, Sem dono, Com bot, Aguardando humano
- * e Encerradas, cada um com a contagem do back (`/atendimento/conversas/contagens`). O filtro vive
- * na URL; um aviso do socket atualiza a contagem pela query.
+ * @file Chips dos filtros da lista do inbox (INB-03): Minhas, Sem dono, Com bot, Aguardando humano,
+ * Aguardando aprovação (fila do S1-D03) e Encerradas, cada um com a contagem do back
+ * (`/atendimento/conversas/contagens`). O filtro vive na URL; um aviso do socket atualiza a contagem pela query.
  */
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -23,6 +23,11 @@ const CHIPS = Object.freeze([
     filtro: FILTROS_DA_LISTA.AGUARDANDO_HUMANO,
     rotulo: T.filtros.aguardandoHumano,
     contagem: 'aguardandoHumano',
+  },
+  {
+    filtro: FILTROS_DA_LISTA.AGUARDANDO_APROVACAO,
+    rotulo: T.filtros.aguardandoAprovacao,
+    contagem: 'aguardandoAprovacao',
   },
   { filtro: FILTROS_DA_LISTA.ENCERRADAS, rotulo: T.filtros.encerradas, contagem: 'encerradas' },
 ]);

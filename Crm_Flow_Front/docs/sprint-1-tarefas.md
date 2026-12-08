@@ -344,9 +344,9 @@ Arquivos: `atendimento/bot/`
 
 #### S1-C09 · Boas-vindas, inatividade e fora do horário (CAN-10, RESP-14, 16) — **Sonnet 5.5** · back + front · Depende: S1-C01, S1-G05-back · Migration 0085
 
-- [ ] Back: três textos configuráveis e os gatilhos
-- [ ] Front: campos na seção Bot das configurações
-- [ ] Pronto: os três textos são configuráveis
+- [x] Back: três textos configuráveis e os gatilhos
+- [x] Front: campos na seção Bot das configurações
+- [x] Pronto: os três textos são configuráveis
 
 #### S1-C10 · Qualificação, preço e lead quente (VEN-01, 04, 09) — **Opus 5.5** · back · Depende: S1-C01, S1-B13
 
@@ -380,19 +380,19 @@ Arquivos: `atendimento/bot/`
 
 Arquivos: componente próprio montado no espaço deixado pelo inbox
 
-- [ ] Mostrar rascunho com Aprovar, Editar e Assumir; atalhos de teclado
-- [ ] Pronto: rascunho aprovado pelo inbox sai para o cliente (e2e)
+- [x] Mostrar rascunho com Aprovar, Editar e Assumir; atalhos de teclado
+- [x] Pronto: rascunho aprovado pelo inbox sai para o cliente (e2e)
 
 #### S1-D02 · Prazo de aprovação (SOM-07) — **Sonnet 5.5** · back + front · Depende: S1-D01-back · Migration 0081
 
-- [ ] Back: job do prazo com as opções enviar, segurar ou avisar o cliente
-- [ ] Front: escolha nas configurações do Bot
-- [ ] Pronto: configurável e testado
+- [x] Back: job do prazo com as opções enviar, segurar ou avisar o cliente
+- [x] Front: escolha nas configurações do Bot
+- [x] Pronto: configurável e testado
 
 #### S1-D03 · Fila de aprovações (SOM-08) — **Haiku 5.5** · front · Depende: S1-D01-back, S1-E02
 
-- [ ] Filtro "aguardando aprovação" com contador
-- [ ] Pronto: filtro com contador
+- [x] Filtro "aguardando aprovação" com contador
+- [x] Pronto: filtro com contador
 
 #### S1-D04 · Pedir humano, regra e palavras de risco (TRA-01, 02, 12) — **Opus 5.5** · back · Depende: S1-C01 · Migration 0082
 
@@ -401,26 +401,26 @@ Arquivos: componente próprio montado no espaço deixado pelo inbox
 
 #### S1-D05 · Resumo para o atendente (TRA-03) — **Sonnet 5.5** · back + front · Depende: S1-D04
 
-- [ ] Motivo, resumo e dados coletados; exibido no topo da conversa no inbox
-- [ ] Pronto: atendente vê o resumo ao assumir
+- [x] Motivo, resumo e dados coletados; exibido no topo da conversa no inbox
+- [x] Pronto: atendente vê o resumo ao assumir
 
 #### S1-D06 · Transbordo fora do horário (TRA-05) — **Haiku 5.5** · back · Depende: S1-D04, S1-G05-back
 
-- [ ] Mensagem com promessa de retorno (próximo horário útil)
-- [ ] Pronto: cliente sabe quando a equipe responde
+- [x] Mensagem com promessa de retorno (próximo horário útil)
+- [x] Pronto: cliente sabe quando a equipe responde
 
 #### S1-D07 · Devolver ao bot, bot calado e pausa (TRA-06, 07, 13) — **Opus 5.5** · back + front · Depende: S1-D04 · Migration 0083
 
-- [ ] Back: humano na conversa cala o bot; pausa usa modo `desativado` com prazo
-- [ ] Front: botões "Devolver ao bot" e "Pausar bot" na conversa
-- [ ] **T6:** bot calado com humano na conversa
-- [ ] Pronto: T6 passa
+- [x] Back: humano na conversa cala o bot; pausa usa modo `desativado` com prazo
+- [x] Front: botões "Devolver ao bot" e "Pausar bot" na conversa
+- [x] **T6:** bot calado com humano na conversa
+- [x] Pronto: T6 passa
 
 #### S1-D09 · Auditoria das respostas do bot (SEG-05) — **Sonnet 5.5** · back · Depende: S1-D01-back · Migration 0084
 
-- [ ] Por resposta: o que respondeu, com base em quê, quem aprovou; sem o prompt no log
-- [ ] Consulta por conversa
-- [ ] Pronto: consulta funcionando com teste
+- [x] Por resposta: o que respondeu, com base em quê, quem aprovou; sem o prompt no log
+- [x] Consulta por conversa
+- [x] Pronto: consulta funcionando com teste
 
 ---
 
@@ -533,14 +533,14 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 #### S1-F04 · Enviar template pelo inbox (INB-12) — **Sonnet 5.5** · front + back · Depende: S1-F01-front, S1-A08, S1-E01-front
 
-- [ ] Fora da janela: escolher template aprovado, preencher variáveis e enviar
-- [ ] Respeita opt-out (T4)
-- [ ] Pronto: e2e fora da janela
+- [x] Fora da janela: escolher template aprovado, preencher variáveis e enviar
+- [x] Respeita opt-out (T4)
+- [x] Pronto: e2e fora da janela
 
 #### S1-F05 · Aviso de custo por categoria — **Haiku 5.5** · front · Depende: S1-F01-front
 
-- [ ] Aviso: marketing custa cerca de 9 vezes a utilidade
-- [ ] Pronto: dono vê a categoria antes de enviar
+- [x] Aviso: marketing custa cerca de 9 vezes a utilidade
+- [x] Pronto: dono vê a categoria antes de enviar
 
 ---
 
@@ -600,8 +600,8 @@ Arquivos: `atendimento/conhecimento/`
 
 #### S1-G06-front · Simulador nas Configurações — **Sonnet 5.5** · front · Depende: S1-G06-back
 
-- [ ] Conversa de teste com o bot, botão "recomeçar", custo estimado (C6 v2)
-- [ ] Pronto: e2e de uma rodada
+- [x] Conversa de teste com o bot, botão "recomeçar", custo estimado (C6 v2)
+- [x] Pronto: e2e de uma rodada
 
 #### S1-C13 · Conferir SEG-13 no provedor — **Sonnet 5.5** · pesquisa (sem código)
 

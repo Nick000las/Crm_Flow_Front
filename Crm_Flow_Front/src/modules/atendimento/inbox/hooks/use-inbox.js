@@ -78,7 +78,7 @@ export function useConversas(filtro = null) {
   });
 }
 
-/** Contagens dos cinco filtros; o socket invalida esta query (`lib/tempo-real.js`). */
+/** Contagens dos filtros; o socket invalida esta query (`lib/tempo-real.js`). */
 export function useContagensDasConversas() {
   const { authApi } = useAuth();
   const habilitado = usePodeUsarInbox();
@@ -124,7 +124,7 @@ export function useMensagens(conversaId) {
 }
 
 /** No 422 `JANELA_FECHADA` o cabeçalho passa a mostrar a janela fechada na hora. */
-function travarJanelaFechada(queryClient, conversaId, erro) {
+export function travarJanelaFechada(queryClient, conversaId, erro) {
   const janelaAbertaAte = janelaDoErro(erro);
 
   if (janelaAbertaAte === undefined) {
@@ -152,6 +152,8 @@ export function useEnviarMensagem(conversaId) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: inboxKeys.mensagens(conversaId) }),
         queryClient.invalidateQueries({ queryKey: inboxKeys.listas() }),
+        // A resposta manual deixa o rascunho do bot obsoleto.
+        queryClient.invalidateQueries({ queryKey: inboxKeys.rascunho(conversaId) }),
       ]),
     onError: (erro) => travarJanelaFechada(queryClient, conversaId, erro),
   });
@@ -191,6 +193,7 @@ export function useEnviarAnexo(conversaId) {
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: inboxKeys.mensagens(conversaId) }),
         queryClient.invalidateQueries({ queryKey: inboxKeys.listas() }),
+        queryClient.invalidateQueries({ queryKey: inboxKeys.rascunho(conversaId) }),
       ]);
     },
     onError: (erro) => travarJanelaFechada(queryClient, conversaId, erro),

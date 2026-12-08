@@ -1,6 +1,6 @@
 /**
  * @file Coluna da conversa aberta: cabeçalho, mensagens agrupadas por dia com rolagem infinita
- * para cima, espaço do rascunho do bot e campo de resposta com a janela de 24 h.
+ * para cima, painel do rascunho do bot e campo de resposta com a janela de 24 h.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -50,9 +50,11 @@ import {
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { podeVincularPessoa } from '../lib/vinculo';
 import { BolhaDaMensagem } from './bolha-da-mensagem';
+import { BotDaConversa } from './bot-da-conversa';
 import { CampoDeResposta } from './campo-de-resposta';
 import { EspacoDoRascunho } from './espacos-reservados';
 import { EventoDaConversa } from './evento-da-conversa';
+import { ResumoDoTransbordo } from './resumo-do-transbordo';
 import { TransferirDialog } from './transferir-dialog';
 import { VincularPessoaDialog } from './vincular-pessoa-dialog';
 
@@ -357,7 +359,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   return (
     <div
       ref={rolagemRef}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/60"
+      className="relative min-h-16 flex-1 overflow-y-auto overscroll-contain bg-background/60"
       onScroll={aoRolar}
     >
       {conteudo}
@@ -487,7 +489,8 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
   return (
     <section
       aria-label={conversa ? nomeDaConversa(conversa) : T.carregandoMensagens}
-      className={cn('relative flex min-h-0 flex-col bg-card', className)}
+      // O resumo e as mensagens cedem altura; a rolagem da coluna é o último recurso em tela baixa.
+      className={cn('relative flex min-h-0 flex-col overflow-y-auto bg-card', className)}
       data-conversa-aberta={conversaId}
       onDragEnter={aoArrastar}
       onDragLeave={aoArrastar}
@@ -516,8 +519,13 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
           <Skeleton className="h-4 w-40" />
         </div>
       )}
+      <BotDaConversa conversaId={conversaId} />
+      {conversa && <ResumoDoTransbordo conversa={conversa} />}
       <Mensagens conversaId={conversaId} usuarioLogadoId={user?.id} />
-      <EspacoDoRascunho conversaId={conversaId} />
+      <EspacoDoRascunho
+        conversaId={conversaId}
+        janelaFechada={Boolean(conversa) && !janela.aberta}
+      />
       {conversa && (
         <CampoDeResposta
           anexo={anexo}
