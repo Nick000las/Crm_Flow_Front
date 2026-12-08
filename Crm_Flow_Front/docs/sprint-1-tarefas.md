@@ -122,9 +122,9 @@ Cada um tem dono; os outros só não podem quebrá-lo.
 
 #### INT-F2 · Integração final do front — **Sonnet 5.5** · front · Onda 8
 
-- [ ] Revisar menu, tutoriais (`src/lib/tours.js`) e estados vazios das telas novas
-- [ ] e2e do fluxo: mensagem chega no inbox → rascunho do bot → aprovar → enviado
-- [ ] Pronto: `pnpm check` e `pnpm test:e2e` verdes
+- [x] Revisar menu, tutoriais (`src/lib/tours.js`) e estados vazios das telas novas
+- [x] e2e do fluxo: mensagem chega no inbox → rascunho do bot → aprovar → enviado
+- [x] Pronto: `pnpm check` e `pnpm test:e2e` verdes
 
 #### FIM-01 · Critério de saída e docs — **Sonnet 5.5** · back + front
 

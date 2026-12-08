@@ -1,6 +1,7 @@
 /**
  * @file Configurações do Atendimento (`/atendimento/configuracoes/:secao`). Navegação interna por
- * seções, no padrão das Configurações do CRM; cada seção é um esqueleto vazio até a Sprint 1.
+ * seções, no padrão das Configurações do CRM; cada seção é uma tela própria (`components/configuracoes/`)
+ * com os próprios estados de carregamento, erro e acesso por papel.
  */
 import { useState } from 'react';
 import { Settings2 } from 'lucide-react';
@@ -28,7 +29,7 @@ import {
   SECOES_CONFIGURACOES_ATENDIMENTO,
 } from '../lib/secoes-configuracoes';
 
-/** Seções já prontas; as outras mostram o aviso "em breve". */
+/** Uma tela por seção; o aviso "em breve" fica só como reserva para chave sem tela. */
 const TELA_DA_SECAO = Object.freeze({
   bot: SecaoBot,
   persona: SecaoPersona,
@@ -77,7 +78,11 @@ export default function ConfiguracoesAtendimentoPage() {
       <PageHeader eyebrow="Atendimento" title="Configurações do atendimento" />
 
       <div className="grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav aria-label="Seções de configuração do atendimento" className="min-w-0">
+        <nav
+          aria-label="Seções de configuração do atendimento"
+          className="min-w-0"
+          data-tour="atendimento-config-nav"
+        >
           <ul className="flex flex-wrap gap-1.5 xl:grid">
             {SECOES_CONFIGURACOES_ATENDIMENTO.map((item) => {
               const ativa = item.key === atual.key;
@@ -103,7 +108,11 @@ export default function ConfiguracoesAtendimentoPage() {
           </ul>
         </nav>
 
-        <section aria-labelledby="titulo-secao-atendimento" className="min-w-0">
+        <section
+          aria-labelledby="titulo-secao-atendimento"
+          className="min-w-0"
+          data-tour="atendimento-config-conteudo"
+        >
           <h2
             className="mb-4 text-base font-semibold text-foreground"
             id="titulo-secao-atendimento"

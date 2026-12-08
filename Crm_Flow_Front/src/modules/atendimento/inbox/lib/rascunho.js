@@ -1,13 +1,15 @@
 /**
  * @file Regras puras do painel do rascunho (S1-D01-front): o que o erro de uma ação significa,
- * quais ações estão disponíveis e qual ação uma tecla pede.
+ * o aviso depois da decisão, quais ações estão disponíveis e qual ação uma tecla pede.
  */
+import { ESTADOS_DO_ENVIO } from '../constants.js';
 import {
   ACOES_DO_RASCUNHO,
   CONFLITOS_DO_RASCUNHO,
   PAPEIS_QUE_DECIDEM_RASCUNHO,
   TECLAS_DO_RASCUNHO,
 } from '../rascunho-constants.js';
+import { TEXTOS_RASCUNHO as T } from './rascunho-textos.js';
 
 const HTTP_CONFLITO = 409;
 const HTTP_ERRO_DO_SERVIDOR = 500;
@@ -34,6 +36,21 @@ export function envioIncerto(erro) {
   const status = /** @type {{ status?: number | null }} */ (erro)?.status;
 
   return !status || status >= HTTP_ERRO_DO_SERVIDOR;
+}
+
+/**
+ * O aviso de uma decisão que o back aceitou. Aprovar e editar respondem 200 mesmo quando o envio
+ * falha na hora (fila fora): aí o aviso não pode dizer que a mensagem foi enviada.
+ *
+ * @param {string} acao  um valor de `ACOES_DO_RASCUNHO`
+ * @param {{ envioEstado?: string | null, erroMotivo?: string | null }} [envio]  ausente ao assumir
+ */
+export function avisoDaDecisao(acao, envio) {
+  if (envio?.envioEstado === ESTADOS_DO_ENVIO.FALHOU) {
+    return T.envioFalhou(envio.erroMotivo);
+  }
+
+  return T.feito[acao];
 }
 
 /**

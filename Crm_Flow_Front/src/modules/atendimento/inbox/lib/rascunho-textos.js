@@ -28,9 +28,14 @@ export const TEXTOS_RASCUNHO = Object.freeze({
   erroAcao: 'Não foi possível concluir a ação no rascunho',
   erroIncerto: 'Confira a conversa antes de responder: a mensagem pode ter saído',
   tentarDeNovo: 'Tentar de novo',
-  aprovado: 'Rascunho aprovado e enviado.',
-  editado: 'Texto editado enviado.',
-  assumido: 'Você assumiu a resposta. O rascunho foi descartado.',
+  /** Por ação (`ACOES_DO_RASCUNHO`). */
+  feito: {
+    aprovar: 'Rascunho aprovado e enviado.',
+    editar: 'Texto editado enviado.',
+    assumir: 'Você assumiu a resposta. O rascunho foi descartado.',
+  },
+  envioFalhou: (motivo) =>
+    ['Rascunho decidido, mas a mensagem não foi enviada.', motivo].filter(Boolean).join(' '),
   conflitos: {
     rascunho_ja_decidido: 'Este rascunho já foi decidido por outra pessoa.',
     rascunho_obsoleto:

@@ -49,7 +49,9 @@ export function obterRascunho(authApi, conversaId, options) {
  * @param {string} conversaId
  * @param {{ acao: 'aprovar' | 'editar' | 'assumir', rascunhoId: string, texto?: string }} pedido
  * @returns {Promise<{ rascunho: Rascunho | null, responsavelId: string | null,
- *   envio?: { mensagemId: string, envioEstado: string | null, erroMotivo: string | null } }>}
+ *   envio?: { mensagemId: string, envioEstado: string | null, statusEntrega: string | null,
+ *     erroCodigo: string | null, erroMotivo: string | null } }>}
+ *   `envio.envioEstado: 'falhou'` vem com 200: o rascunho foi decidido, a mensagem não saiu.
  */
 export function decidirRascunho(authApi, conversaId, { acao, rascunhoId, texto }) {
   return authApi.post(daAcao(conversaId, rascunhoId, acao), texto === undefined ? {} : { texto });
