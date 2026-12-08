@@ -33,6 +33,14 @@ describe('parametrosDoFiltro', () => {
     });
   });
 
+  it('aguardando aprovação: o recorte do rascunho pendente sobre as ativas (S1-D03)', () => {
+    assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.AGUARDANDO_APROVACAO), {
+      escopo: 'todas',
+      recorte: 'aguardando_aprovacao',
+      status: ATIVAS,
+    });
+  });
+
   it('encerradas: só a resolvida, sem recorte', () => {
     assert.deepEqual(parametrosDoFiltro(FILTROS_DA_LISTA.ENCERRADAS), {
       escopo: 'todas',
@@ -46,7 +54,7 @@ describe('parametrosDoFiltro', () => {
 });
 
 describe('filtroDaUrl', () => {
-  it('aceita as cinco chaves e descarta o resto como "sem filtro"', () => {
+  it('aceita as seis chaves e descarta o resto como "sem filtro"', () => {
     for (const chave of Object.values(FILTROS_DA_LISTA)) {
       assert.equal(filtroDaUrl(chave), chave);
     }

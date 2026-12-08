@@ -18,6 +18,7 @@ import { SecaoCampos } from '../components/configuracoes/secao-campos';
 import { SecaoHorario } from '../components/configuracoes/secao-horario';
 import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
 import { SecaoPersona } from '../components/configuracoes/secao-persona';
+import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
 import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import {
@@ -35,6 +36,7 @@ const TELA_DA_SECAO = Object.freeze({
   base: SecaoBase,
   horario: SecaoHorario,
   campos: SecaoCampos,
+  simulador: SecaoSimulador,
 });
 
 /** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */

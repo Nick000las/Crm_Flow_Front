@@ -6,6 +6,8 @@
  * Mídia (S1-E04-front): colar, escolher ou arrastar um arquivo abre a prévia e envia em dois
  * passos; a mídia recebida mostra a miniatura da imagem, o player do áudio e o link do PDF.
  * Atalho "Abrir ficha" da pessoa ligada (S1-E07).
+ * Rascunho do bot (S1-D01-front): aprovar, editar e assumir (botões e atalhos), 409, 422, MASTER
+ * só lendo, aviso `rascunho` e a fila "Aguardando aprovação" (S1-D03).
  */
 import { Buffer } from 'node:buffer';
 
@@ -118,6 +120,10 @@ function criarBackend({ usuario = user, pessoa = null } = {}) {
     historico: {},
     transferencias: [],
     atribuicoes: [],
+    // S1-D01: o rascunho pendente por conversa, os pedidos feitos e a recusa do próximo.
+    rascunhos: {},
+    decisoes: [],
+    recusaDoRascunho: null,
     /** Uploads do passo 1 (`POST .../arquivos`): `{ id, mime, nome, bytes }`. */
     uploads: [],
     /** `GET .../midia` por mensagem, para provar que a URL só é pedida quando a bolha aparece. */
@@ -217,11 +223,15 @@ function criarBackend({ usuario = user, pessoa = null } = {}) {
             return false;
           }
 
+          if (recorte === 'aguardando_aprovacao' && !conversa.rascunhoPendenteId) {
+            return false;
+          }
+
           return !status || status.includes(conversa.status);
         })
         .sort((a, b) => b.atividadeEm.localeCompare(a.atividadeEm));
     },
-    /** As cinco contagens dos filtros, com as mesmas regras do back (não resolvida, exceto encerradas). */
+    /** As contagens dos filtros, com as mesmas regras do back (não resolvida, exceto encerradas). */
     contagens() {
       const conversas = Object.values(this.conversas);
       const ativas = conversas.filter((conversa) => conversa.status !== 'resolvida');
@@ -254,6 +264,9 @@ async function mockApi(page, backend) {
     const daMidia = path.match(/^\/atendimento\/conversas\/([^/]+)\/mensagens\/([^/]+)\/midia$/);
     const daConversa = path.match(/^\/atendimento\/conversas\/([^/]+)(\/[a-z]+)?$/);
     const daFicha = path.match(/^\/crm\/leads\/([^/]+)$/);
+    const daDecisao = path.match(
+      /^\/atendimento\/conversas\/([^/]+)\/rascunhos\/([^/]+)\/(aprovar|editar|assumir)$/,
+    );
 
     if (path === '/auth/session') {
       data =
@@ -292,10 +305,59 @@ async function mockApi(page, backend) {
 
       Object.assign(backend.conversas[ANA].oportunidade, { etapaId: etapa, etapaNome: rotulo });
       data = { id: OPORTUNIDADE_ANA, status: etapa, conflito: false, avisos: [] };
+    } else if (path.endsWith('/resumo-do-transbordo')) {
+      data = {
+        transbordo: backend.conversas[path.split('/')[3]].transbordo,
+        intencao: null,
+        resumo: { origem: 'mensagens', linhas: ['quero falar com um atendente'] },
+        podeResumirComIa: false,
+        dados: { situacao: 'sem_pessoa', itens: [] },
+      };
     } else if (path === '/atendimento/conversas') {
       data = { itens: backend.lista(url.searchParams), proximoCursor: null };
     } else if (path === '/atendimento/conversas/contagens') {
       data = backend.contagens();
+    } else if (daDecisao && metodo === 'POST') {
+      const [, id, rascunhoId, acao] = daDecisao;
+      const corpo = request.postDataJSON();
+      const recusa = backend.recusaDoRascunho;
+
+      backend.decisoes.push({ id, rascunhoId, acao, corpo });
+
+      if (recusa) {
+        backend.recusaDoRascunho = null;
+        recusa.aplicar?.();
+
+        await route.fulfill({
+          status: recusa.status,
+          json: {
+            statusCode: recusa.status,
+            error: { code: recusa.code, message: 'Recusado.', details: recusa.details },
+          },
+        });
+
+        return;
+      }
+
+      const rascunho = backend.rascunhos[id];
+
+      delete backend.rascunhos[id];
+      backend.conversas[id].rascunhoPendenteId = null;
+      backend.conversas[id].responsavel ??= { id: user.id, nome: user.nome };
+      data = { rascunho: { ...rascunho, estado: acao }, responsavelId: user.id };
+
+      if (acao !== 'assumir') {
+        const nova = mensagem({
+          direcao: 'saida',
+          conteudo: corpo.texto ?? rascunho.texto,
+          autor: { tipo: 'bot', usuarioId: null, nome: null },
+          envioEstado: 'pendente',
+          criadaEm: new Date().toISOString(),
+        });
+
+        backend.mensagens[id].push(nova);
+        data.envio = { mensagemId: nova.id, envioEstado: 'pendente', erroMotivo: null };
+      }
     } else if (doArquivo && metodo === 'POST') {
       const corpo = request.postDataBuffer().toString('latin1');
       const nome = corpo.match(/filename="([^"]*)"/)?.[1];
@@ -407,6 +469,8 @@ async function mockApi(page, backend) {
           erroCodigo: null,
           erroMotivo: null,
         };
+      } else if (sufixo === '/rascunho') {
+        data = { rascunho: backend.rascunhos[id] ?? null };
       } else if (sufixo === '/historico') {
         data = { itens: backend.historico[id] ?? [] };
       } else if (sufixo === '/atribuir') {
@@ -617,7 +681,7 @@ test('fora da janela de 24 h o texto livre fica bloqueado, com o caminho para te
   await expect(conversa.getByText('Janela de 24 horas fechada')).toBeVisible();
   await expect(conversa.getByLabel('Resposta')).toBeDisabled();
   await expect(conversa.getByRole('button', { name: 'Enviar', exact: true })).toBeDisabled();
-  await expect(conversa.getByRole('button', { name: 'Enviar template' })).toBeDisabled();
+  await expect(conversa.getByRole('button', { name: 'Enviar template' })).toBeEnabled();
   expect(backend.envios).toHaveLength(0);
 
   // A janela fechou no back depois que a tela abriu: o 422 trava o campo na hora.
@@ -646,7 +710,7 @@ test('no celular mostra uma coluna por vez', async ({ page }) => {
   await expect(lista).toBeVisible();
 });
 
-test('os cinco filtros mostram a contagem, trocam a lista pela URL e atualizam pelo socket', async ({
+test('os filtros mostram a contagem, trocam a lista pela URL e atualizam pelo socket', async ({
   page,
 }) => {
   // O Bruno já está com o bot (autopiloto); a Ana transbordou para a equipe.
@@ -1233,4 +1297,310 @@ test('⌘K continua abrindo a paleta de comandos dentro do inbox', async ({ page
 
   await page.keyboard.press('ControlOrMeta+k');
   await expect(page.locator('[data-command-palette]')).toBeVisible();
+});
+
+const TEXTO_DO_BOT = 'O plano anual sai por R$ 990.';
+
+/** Deixa um rascunho pendente do bot na conversa, como o orquestrador em `shadow`. */
+function comRascunho(backend, conversaId = ANA, texto = TEXTO_DO_BOT) {
+  const rascunho = {
+    id: uuid(),
+    conversaId,
+    rodadaId: uuid(),
+    estado: 'pendente',
+    texto,
+    textoEditado: null,
+    motivo: null,
+    criadoEm: new Date().toISOString(),
+    decididoEm: null,
+    decididoPor: null,
+    mensagemId: null,
+  };
+
+  backend.rascunhos[conversaId] = rascunho;
+  backend.conversas[conversaId].rascunhoPendenteId = rascunho.id;
+
+  return rascunho;
+}
+
+/** Abre o inbox com um rascunho na conversa da Ana e já dentro dela. */
+async function abrirRascunho(page, preparar = () => {}, opcoes = {}) {
+  const backend = criarBackend(opcoes);
+  const rascunho = comRascunho(backend);
+
+  preparar(backend);
+  await mockApi(page, backend);
+
+  const socket = await socketFalso(page);
+
+  await page.goto(`/atendimento/inbox?conversa=${ANA}`);
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+  const painel = conversa.getByRole('region', { name: 'Rascunho do bot' });
+
+  await expect(painel).toBeVisible();
+
+  return { backend, socket, conversa, painel, rascunho };
+}
+
+const aviso = (page, texto) => page.getByRole('status').filter({ hasText: texto });
+
+test('rascunho aprovado pelo inbox sai para o cliente', async ({ page }) => {
+  const { backend, socket, conversa, painel, rascunho } = await abrirRascunho(page);
+  const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+
+  await socket.conectado();
+  await expect(painel.getByText(TEXTO_DO_BOT)).toBeVisible();
+  await expect(fila).toContainText('1');
+  expect(backend.decisoes).toHaveLength(0);
+
+  await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+  await expect(painel).toHaveCount(0);
+  await expect(aviso(page, 'Rascunho aprovado e enviado.')).toBeVisible();
+  await expect(fila).toContainText('0');
+
+  expect(backend.decisoes).toEqual([
+    { id: ANA, rascunhoId: rascunho.id, acao: 'aprovar', corpo: {} },
+  ]);
+
+  const enviada = conversa.locator('li[data-mensagem-id]', { hasText: TEXTO_DO_BOT });
+
+  await expect(enviada).toHaveAttribute('data-tique', 'pendente');
+
+  const gravada = backend.mensagens[ANA].at(-1);
+
+  gravada.envioEstado = 'enviado';
+  gravada.statusEntrega = 'entregue';
+  socket.avisar('status', ANA, { mensagemId: gravada.id });
+  await expect(enviada).toHaveAttribute('data-tique', 'entregue');
+});
+
+test('A não aprova durante a digitação nem com diálogo aberto; fora disso, aprova', async ({
+  page,
+}) => {
+  const { backend, conversa, painel } = await abrirRascunho(page);
+  const resposta = conversa.getByLabel('Resposta');
+
+  await resposta.click();
+  await page.keyboard.press('a');
+  await page.keyboard.press('e');
+  await page.keyboard.press('u');
+  await expect(resposta).toHaveValue('aeu');
+
+  await page.keyboard.press('ControlOrMeta+/');
+
+  const atalhos = page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' });
+
+  await expect(atalhos.getByText('Aprovar o rascunho')).toBeVisible();
+  await page.keyboard.press('a');
+  await page.keyboard.press('u');
+  await page.keyboard.press('Escape');
+  await expect(atalhos).toBeHidden();
+  expect(backend.decisoes).toHaveLength(0);
+
+  await painel.getByRole('heading', { name: 'Rascunho do bot' }).click();
+  await page.keyboard.press('a');
+  await expect(painel).toHaveCount(0);
+  expect(backend.decisoes.map((item) => item.acao)).toEqual(['aprovar']);
+});
+
+test('E edita o rascunho e ⌘↵ envia o texto editado; Escape cancela', async ({ page }) => {
+  const { backend, conversa, painel } = await abrirRascunho(page);
+  const campo = painel.getByLabel('Texto do rascunho');
+
+  await page.keyboard.press('e');
+  await expect(campo).toBeFocused();
+  await expect(campo).toHaveValue(TEXTO_DO_BOT);
+  await page.keyboard.press('Escape');
+  await expect(campo).toHaveCount(0);
+
+  await page.keyboard.press('e');
+  await campo.fill('O plano anual sai por R$ 990, em até 10 vezes.');
+  await page.keyboard.press('ControlOrMeta+Enter');
+
+  await expect(painel).toHaveCount(0);
+  await expect(conversa.getByRole('log').getByText('em até 10 vezes')).toBeVisible();
+
+  expect(backend.decisoes.map(({ acao, corpo }) => ({ acao, corpo }))).toEqual([
+    { acao: 'editar', corpo: { texto: 'O plano anual sai por R$ 990, em até 10 vezes.' } },
+  ]);
+});
+
+test('U assume: nada é enviado e o campo de resposta recebe o foco', async ({ page }) => {
+  const { backend, conversa, painel } = await abrirRascunho(page);
+  const antes = backend.mensagens[ANA].length;
+
+  await page.keyboard.press('u');
+
+  await expect(painel).toHaveCount(0);
+  await expect(conversa.getByLabel('Resposta')).toBeFocused();
+  expect(backend.decisoes.map((item) => item.acao)).toEqual(['assumir']);
+  expect(backend.mensagens[ANA]).toHaveLength(antes);
+});
+
+for (const [codigo, texto] of [
+  ['rascunho_ja_decidido', 'já foi decidido por outra pessoa'],
+  ['rascunho_obsoleto', 'ficou desatualizado'],
+]) {
+  test(`409 ${codigo}: avisa e o painel sai`, async ({ page }) => {
+    const { backend, painel } = await abrirRascunho(page);
+
+    backend.recusaDoRascunho = {
+      status: 409,
+      code: 'RESOURCE_CONFLICT',
+      details: { codigo },
+      aplicar: () => delete backend.rascunhos[ANA],
+    };
+
+    await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+    await expect(aviso(page, texto)).toBeVisible();
+    await expect(painel).toHaveCount(0);
+  });
+}
+
+test('409 rascunho_sem_texto abre a edição em branco', async ({ page }) => {
+  const { backend, painel } = await abrirRascunho(page);
+
+  backend.recusaDoRascunho = {
+    status: 409,
+    code: 'RESOURCE_CONFLICT',
+    details: { codigo: 'rascunho_sem_texto' },
+    aplicar: () => {
+      backend.rascunhos[ANA] = { ...backend.rascunhos[ANA], texto: null };
+    },
+  };
+
+  await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+  await expect(aviso(page, 'Edite antes de enviar')).toBeVisible();
+  await expect(painel.getByLabel('Texto do rascunho')).toHaveValue('');
+  await expect(painel.getByRole('button', { name: 'Enviar edição' })).toBeDisabled();
+});
+
+test('422 janela fechada: o rascunho fica, só dá para assumir', async ({ page }) => {
+  const { backend, painel } = await abrirRascunho(page);
+  const fim = new Date(Date.now() - HORA).toISOString();
+
+  backend.recusaDoRascunho = {
+    status: 422,
+    code: 'JANELA_FECHADA',
+    details: { codigo: 'fora_da_janela', janelaAbertaAte: fim },
+    aplicar: () => {
+      backend.conversas[ANA].janelaAbertaAte = fim;
+    },
+  };
+
+  await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+  await expect(painel.getByText('este rascunho não pode ser enviado')).toBeVisible();
+  await expect(painel.getByRole('button', { name: 'Aprovar' })).toBeDisabled();
+  await expect(painel.getByRole('button', { name: 'Editar' })).toBeDisabled();
+  await expect(painel.getByRole('button', { name: 'Assumir' })).toBeEnabled();
+
+  await page.keyboard.press('a');
+  expect(backend.decisoes).toHaveLength(1);
+});
+
+test('MASTER lê o rascunho, mas não decide', async ({ page }) => {
+  const { backend, painel } = await abrirRascunho(page, () => {}, {
+    usuario: { ...user, role: 'MASTER' },
+  });
+
+  await expect(painel.getByText(TEXTO_DO_BOT)).toBeVisible();
+  await expect(painel.getByText('não decide por ele')).toBeVisible();
+  await expect(painel.getByRole('button')).toHaveCount(0);
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('e');
+  await page.keyboard.press('u');
+  await expect(painel.getByRole('textbox')).toHaveCount(0);
+  expect(backend.decisoes).toHaveLength(0);
+});
+
+test('o aviso `rascunho` troca o painel sem perder o texto que está em edição', async ({
+  page,
+}) => {
+  const { backend, socket, painel } = await abrirRascunho(page);
+
+  await socket.conectado();
+  await painel.getByRole('button', { name: 'Editar' }).click();
+  await painel.getByLabel('Texto do rascunho').fill('Minha versão');
+
+  comRascunho(backend, ANA, 'Resposta nova do bot.');
+  socket.avisar('rascunho', ANA, { rascunhoId: backend.rascunhos[ANA].id });
+
+  await expect(painel.getByText('não está mais pendente')).toBeVisible();
+  await expect(painel.getByLabel('Texto do rascunho')).toHaveValue('Minha versão');
+  await expect(painel.getByRole('button', { name: 'Enviar edição' })).toHaveCount(0);
+
+  await painel.getByRole('button', { name: 'Descartar meu texto' }).click();
+  await expect(painel.getByText('Resposta nova do bot.')).toBeVisible();
+  expect(backend.decisoes).toHaveLength(0);
+});
+
+test('a fila "Aguardando aprovação" filtra a lista e o contador segue o socket', async ({
+  page,
+}) => {
+  const { backend, socket } = await abrirInbox(page);
+  const lista = page.getByRole('list', { name: 'Conversas' });
+  const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+
+  await socket.conectado();
+  await expect(fila).toContainText('0');
+  await expect(lista.getByRole('link')).toHaveCount(2);
+
+  comRascunho(backend, BRUNO);
+  socket.avisar('rascunho', BRUNO, { rascunhoId: backend.rascunhos[BRUNO].id });
+  await expect(fila).toContainText('1');
+
+  await fila.click();
+  await expect(page).toHaveURL(/filtro=aguardando_aprovacao/);
+  await expect(fila).toHaveAttribute('aria-pressed', 'true');
+  await expect(lista.getByRole('link')).toHaveCount(1);
+  await expect(lista.getByRole('link').first()).toContainText('Bruno Lima');
+});
+
+test('rascunho vencido (prazo estourado) continua na fila e ainda pode ser aprovado', async ({
+  page,
+}) => {
+  const { backend, painel, rascunho } = await abrirRascunho(page, (backend) => {
+    backend.rascunhos[ANA].estado = 'vencido';
+  });
+  const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+
+  await expect(painel.getByText(TEXTO_DO_BOT)).toBeVisible();
+  await expect(fila).toContainText('1');
+  await expect(painel.getByRole('button', { name: 'Editar' })).toBeEnabled();
+  await expect(painel.getByRole('button', { name: 'Assumir' })).toBeEnabled();
+
+  await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+  await expect(painel).toHaveCount(0);
+  await expect(fila).toContainText('0');
+
+  expect(backend.decisoes).toEqual([
+    { id: ANA, rascunhoId: rascunho.id, acao: 'aprovar', corpo: {} },
+  ]);
+});
+
+test('rascunho e transbordo juntos: resumo recolhido e Aprovar e Enviar na tela', async ({
+  page,
+}) => {
+  const { conversa, painel } = await abrirRascunho(page, (backend) => {
+    backend.conversas[ANA].transbordo = {
+      desde: new Date().toISOString(),
+      gatilho: 'pedido_do_cliente',
+      motivo: 'pedido_do_cliente',
+      termo: 'atendente',
+    };
+  });
+
+  await expect(conversa.getByRole('button', { name: 'Mostrar resumo' })).toBeVisible();
+  await expect(painel.getByRole('button', { name: 'Aprovar' })).toBeInViewport({ ratio: 1 });
+
+  await expect(conversa.getByRole('button', { name: 'Enviar', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
 });

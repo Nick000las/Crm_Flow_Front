@@ -2,7 +2,7 @@
  * @file Seção Bot das Configurações do Atendimento: chave geral e uma chave por canal (só DONO,
  * flag `atendimento.ia`). Atualização otimista, com volta se o back recusar.
  */
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -20,6 +20,8 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
+import { MensagensAutomaticas } from './mensagens-automaticas';
+import { PrazoDeAprovacao } from './prazo-de-aprovacao';
 
 const T = Object.freeze({
   carregando: 'Carregando configuração do bot…',
@@ -46,7 +48,7 @@ function BotSkeleton() {
   );
 }
 
-export function SecaoBot() {
+export function SecaoBot({ onSujoChange }) {
   const { user } = useAuth();
   const { data, isPending, error } = useConfiguracaoBot();
   const geral = useDefinirBotGeral();
@@ -54,6 +56,16 @@ export function SecaoBot() {
   const [aviso, setAviso] = useState('');
   const idGeral = useId();
   const idTitulo = useId();
+  // Prazo e mensagens têm formulários próprios: a página só precisa saber se algum mudou.
+  const [prazoSujo, setPrazoSujo] = useState(false);
+  const [mensagensSujas, setMensagensSujas] = useState(false);
+  const sujo = prazoSujo || mensagensSujas;
+
+  useEffect(() => {
+    onSujoChange?.(sujo);
+  }, [sujo, onSujoChange]);
+
+  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
 
   if (!PAPEIS_GESTAO_BOT.includes(user?.role)) {
     return (
@@ -131,6 +143,8 @@ export function SecaoBot() {
             </ul>
           )}
         </section>
+
+        <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
       </div>
     );
   }
@@ -140,6 +154,7 @@ export function SecaoBot() {
       <AsyncContent loading={isPending && !error} skeleton={<BotSkeleton />}>
         {conteudo}
       </AsyncContent>
+      <MensagensAutomaticas onSujoChange={setMensagensSujas} />
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );

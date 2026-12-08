@@ -39,6 +39,11 @@ export const TEXTOS_TEMPLATES = Object.freeze({
   campoNome: 'Nome',
   ajudaNome: 'Letras minúsculas, números e _. Não muda depois de enviado à Meta.',
   campoCategoria: 'Categoria',
+  categoriaDoTemplate: (rotulo) => `Categoria: ${rotulo}`,
+  custoMarketing:
+    'Cada mensagem de marketing custa cerca de 9 vezes uma de utilidade. Use só para oferta ou divulgação.',
+  custoUtilidade:
+    'Marketing custa cerca de 9 vezes a utilidade. A Meta pode recategorizar texto promocional.',
   campoIdioma: 'Idioma',
   campoCabecalho: 'Cabeçalho (opcional)',
   campoCorpo: 'Mensagem',

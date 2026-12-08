@@ -39,6 +39,7 @@ import {
   variaveisDoTexto,
 } from '../lib/templates';
 import { TEXTOS_TEMPLATES as T } from '../lib/templates-textos';
+import { AvisoDeCusto } from './aviso-de-custo';
 import { BotoesDoTemplate } from './botoes-do-template';
 import { CampoDoTemplate } from './campo-do-template';
 import { PreviaDoTemplate } from './previa-do-template';
@@ -260,6 +261,8 @@ function FormTemplate({ template, canais, onSujoChange, onFechar, onPedirFechar,
               )}
             </CampoDoTemplate>
           </div>
+
+          <AvisoDeCusto categoria={valores.categoria} />
 
           <CampoDoTemplate erro={erroDe('cabecalho')} label={T.campoCabecalho}>
             {(props) => (

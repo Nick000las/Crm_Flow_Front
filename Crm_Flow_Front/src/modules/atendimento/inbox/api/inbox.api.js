@@ -128,11 +128,12 @@ export function listarConversas(authApi, filtro, options) {
 }
 
 /**
- * As cinco contagens dos filtros (INB-03): `{ minhas, semDono, comBot, aguardandoHumano, encerradas }`.
+ * As contagens dos filtros (INB-03 e S1-D03).
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {{ signal?: AbortSignal }} [options]
- * @returns {Promise<{ minhas: number, semDono: number, comBot: number, aguardandoHumano: number, encerradas: number }>}
+ * @returns {Promise<{ minhas: number, semDono: number, comBot: number, aguardandoHumano: number,
+ *   aguardandoAprovacao: number, encerradas: number }>}
  */
 export function contarConversas(authApi, options) {
   return authApi.get(`${BASE}/contagens`, options);

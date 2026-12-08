@@ -4,11 +4,10 @@
  * (S1-E04-front): o arquivo chega por escolha, arrasto ou colagem, tratados em `ConversaAberta`.
  */
 import { useId, useRef, useState } from 'react';
-import { Clock, LayoutTemplate, Paperclip, SendHorizontal } from 'lucide-react';
+import { Clock, Paperclip, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -23,15 +22,15 @@ import { arquivosDaLista } from '../lib/anexo';
 import { rotuloDoModificador } from '../lib/atalhos';
 import { janelaDoErro, rotuloDaJanela } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { BotaoEnviarTemplate } from './botao-enviar-template';
 import { PreviaDoAnexo } from './previa-do-anexo';
 
 /**
- * Fora da janela só template aprovado sai. O envio de template pelo inbox é do S1-F04: o botão
- * fica visível e desligado até lá.
+ * Fora da janela só template aprovado sai (S1-F04).
  *
- * @param {{ nuncaAbriu: boolean, id: string }} props
+ * @param {{ conversaId: string, nuncaAbriu: boolean, id: string }} props
  */
-function AvisoDaJanelaFechada({ nuncaAbriu, id }) {
+function AvisoDaJanelaFechada({ conversaId, nuncaAbriu, id }) {
   return (
     <Alert icon={Clock} id={id} variant="warning">
       <div className="grid gap-2 text-foreground">
@@ -41,21 +40,8 @@ function AvisoDaJanelaFechada({ nuncaAbriu, id }) {
             {nuncaAbriu ? T.janelaNuncaAberta : T.janelaFechada}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            aria-describedby={`${id}-breve`}
-            disabled
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <LayoutTemplate aria-hidden="true" data-icon="inline-start" />
-            {T.enviarTemplate}
-          </Button>
-          <Badge id={`${id}-breve`} variant="outline">
-            Em breve
-          </Badge>
-          <span className="sr-only">{T.templateEmBreve}</span>
+        <div>
+          <BotaoEnviarTemplate conversaId={conversaId} />
         </div>
       </div>
     </Alert>
@@ -156,7 +142,9 @@ export function CampoDeResposta({
           onTrocar={() => seletorRef.current?.click()}
         />
       )}
-      {bloqueada && <AvisoDaJanelaFechada id={avisoId} nuncaAbriu={janela.nuncaAbriu} />}
+      {bloqueada && (
+        <AvisoDaJanelaFechada conversaId={conversaId} id={avisoId} nuncaAbriu={janela.nuncaAbriu} />
+      )}
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}

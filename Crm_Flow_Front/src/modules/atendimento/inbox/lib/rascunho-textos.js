@@ -1,0 +1,40 @@
+/**
+ * @file Textos do painel do rascunho do bot (S1-D01-front).
+ */
+export const TEXTOS_RASCUNHO = Object.freeze({
+  titulo: 'Rascunho do bot',
+  pendente: 'Aguardando aprovação',
+  explicacao:
+    'Revise antes de enviar. Se houver prazo de aprovação configurado, ele continua valendo.',
+  somenteLeitura: 'A equipe da plataforma lê o rascunho, mas não decide por ele.',
+  janelaFechada:
+    'Janela de 24 horas fechada: este rascunho não pode ser enviado. Você ainda pode assumir.',
+  semTexto: 'O texto deste rascunho não existe mais. Edite antes de enviar.',
+  aprovar: 'Aprovar',
+  aprovando: 'Aprovando…',
+  editar: 'Editar',
+  assumir: 'Assumir',
+  assumindo: 'Assumindo…',
+  campoDeEdicao: 'Texto do rascunho',
+  enviarEdicao: 'Enviar edição',
+  enviandoEdicao: 'Enviando…',
+  cancelar: 'Cancelar',
+  descartar: 'Descartar meu texto',
+  fechar: 'Fechar',
+  mudouNaEdicao:
+    'Este rascunho não está mais pendente. Seu texto continua aqui para copiar; nada foi enviado por você.',
+  contador: (usados, maximo) => `${usados}/${maximo}`,
+  erroCarregar: 'Não foi possível carregar o rascunho do bot',
+  erroAcao: 'Não foi possível concluir a ação no rascunho',
+  erroIncerto: 'Confira a conversa antes de responder: a mensagem pode ter saído',
+  tentarDeNovo: 'Tentar de novo',
+  aprovado: 'Rascunho aprovado e enviado.',
+  editado: 'Texto editado enviado.',
+  assumido: 'Você assumiu a resposta. O rascunho foi descartado.',
+  conflitos: {
+    rascunho_ja_decidido: 'Este rascunho já foi decidido por outra pessoa.',
+    rascunho_obsoleto:
+      'O cliente escreveu de novo (ou alguém já respondeu). O rascunho ficou desatualizado e não foi enviado.',
+    rascunho_sem_texto: 'O texto deste rascunho não existe mais. Edite antes de enviar.',
+  },
+});

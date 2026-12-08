@@ -1,6 +1,7 @@
 /**
  * @file Regras puras dos atalhos de teclado da caixa de entrada (S1-E09): J/K entre conversas,
- * ⌘↵ envia, ⌘E foca a resposta e ⌘/ mostra a lista. Sem DOM aqui, para o teste unitário.
+ * ⌘↵ envia, ⌘E foca a resposta, ⌘/ mostra a lista e A, E e U
+ * decidem o rascunho do bot. Sem DOM aqui, para o teste unitário.
  */
 import { isComposingKeyEvent } from '../../../../lib/keyboard-shortcuts.js';
 
@@ -18,6 +19,14 @@ export const ATALHOS_DO_INBOX = Object.freeze([
     itens: [
       { id: 'enviar', teclas: ['Mod', 'Enter'], descricao: 'Enviar resposta' },
       { id: 'focar', teclas: ['Mod', 'E'], descricao: 'Ir para o campo de resposta' },
+    ],
+  },
+  {
+    grupo: 'Rascunho do bot',
+    itens: [
+      { id: 'aprovar', teclas: ['A'], descricao: 'Aprovar o rascunho' },
+      { id: 'editar', teclas: ['E'], descricao: 'Editar o rascunho' },
+      { id: 'assumir', teclas: ['U'], descricao: 'Assumir a resposta' },
     ],
   },
   {

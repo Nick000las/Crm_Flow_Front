@@ -7,12 +7,14 @@ import { criarMemoriaDeAvisos, queriesDoAviso } from './tempo-real.js';
 const ID = 'c1';
 
 describe('queriesDoAviso', () => {
-  it('mensagem: lista, mensagens, cabeçalho (a janela reabre) e contagens', () => {
+  it('mensagem: lista, mensagens, cabeçalho (a janela reabre), contagens e o bot', () => {
     assert.deepEqual(queriesDoAviso({ tipo: 'mensagem', conversaId: ID }), [
       inboxKeys.listas(),
       inboxKeys.mensagens(ID),
       inboxKeys.cabecalho(ID),
       inboxKeys.contagens(),
+      inboxKeys.rascunho(ID),
+      inboxKeys.bot(ID),
     ]);
   });
 
@@ -23,10 +25,11 @@ describe('queriesDoAviso', () => {
     ]);
   });
 
-  it('rascunho: lista e a query reservada ao painel do rascunho', () => {
+  it('rascunho: lista, o painel do rascunho e a contagem da fila de aprovações', () => {
     assert.deepEqual(queriesDoAviso({ tipo: 'rascunho', conversaId: ID }), [
       inboxKeys.listas(),
       inboxKeys.rascunho(ID),
+      inboxKeys.contagens(),
     ]);
   });
 
