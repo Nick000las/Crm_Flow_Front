@@ -49,7 +49,7 @@ function LinhaDoCampo({ campo, disabled, onChange }) {
   const id = useId();
 
   return (
-    <li className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+    <li className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <Checkbox
           checked={campo.coletar}
@@ -100,6 +100,7 @@ function SemCampos({ motivo, temCrm }) {
           </Link>
         ) : null
       }
+      className="rounded-none border-0 bg-transparent px-5 py-10"
       description={texto.descricao}
       icon={ListChecks}
       title={texto.titulo}
@@ -173,44 +174,15 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
     <>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 
-      <section aria-labelledby={idTitulo} className="grid gap-4">
-        <div className="grid gap-1">
-          <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
-            {T.titulo}
-          </h3>
-          <p className="text-sm text-muted-foreground">{T.descricao}</p>
-        </div>
-
-        {dados.campos.length === 0 ? (
-          <SemCampos motivo={dados.motivo} temCrm={temCrm} />
-        ) : (
-          <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-            {!dados.podeGravar && (
-              <Alert variant="warning">
-                <p>{T.semAcaoDeEditar}</p>
-                {temCrm && (
-                  <Link className="font-medium underline underline-offset-4" to={ROTA_ASSISTENTE}>
-                    {T.liberarAcao}
-                  </Link>
-                )}
-              </Alert>
-            )}
-
-            {mutacao.error && <ApiErrorAlert error={mutacao.error} />}
-
-            <Card layout="plain">
-              <ul className="divide-y divide-border">
-                {rascunho.map((campo) => (
-                  <LinhaDoCampo
-                    campo={campo}
-                    disabled={mutacao.isPending}
-                    key={campo.chave}
-                    onChange={(valor) => alterar(campo.chave, valor)}
-                  />
-                ))}
-              </ul>
-            </Card>
-
+      <Card as="section" aria-labelledby={idTitulo} className="overflow-hidden p-0" layout="plain">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="grid min-w-0 gap-0.5">
+            <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+              {T.titulo}
+            </h3>
+            <p className="text-xs text-muted-foreground">{T.descricao}</p>
+          </div>
+          {dados.campos.length > 0 && (
             <p
               className={cn(
                 'text-xs tabular-nums',
@@ -220,16 +192,61 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
             >
               {estourou ? T.acimaDoLimite(dados.limite) : T.resumo(marcados.length, obrigatorios)}
             </p>
+          )}
+        </div>
+
+        {dados.campos.length === 0 ? (
+          <SemCampos motivo={dados.motivo} temCrm={temCrm} />
+        ) : (
+          <Form className="grid" noValidate onSubmit={handleSubmit}>
+            {(!dados.podeGravar || mutacao.error) && (
+              <div className="grid gap-3 border-b border-border px-5 py-4">
+                {!dados.podeGravar && (
+                  <Alert variant="warning">
+                    <p>{T.semAcaoDeEditar}</p>
+                    {temCrm && (
+                      <Link
+                        className="font-medium underline underline-offset-4"
+                        to={ROTA_ASSISTENTE}
+                      >
+                        {T.liberarAcao}
+                      </Link>
+                    )}
+                  </Alert>
+                )}
+
+                {mutacao.error && <ApiErrorAlert error={mutacao.error} />}
+              </div>
+            )}
+
+            <ul className="divide-y divide-border">
+              {rascunho.map((campo) => (
+                <LinhaDoCampo
+                  campo={campo}
+                  disabled={mutacao.isPending}
+                  key={campo.chave}
+                  onChange={(valor) => alterar(campo.chave, valor)}
+                />
+              ))}
+            </ul>
 
             <div
               className={cn(
-                'flex flex-wrap items-center justify-between gap-3 transition-colors',
-                sujo
-                  ? 'sticky bottom-3 z-10 rounded-xl border border-warning/40 bg-card/95 px-4 py-3 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/85'
-                  : 'border-t border-border pt-4',
+                'flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 transition-colors',
+                sujo ? 'border-warning/40 bg-warning/5' : 'border-border bg-surface/60',
               )}
             >
-              <p className="text-xs font-medium text-muted-foreground" role="status">
+              <p
+                className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
+                role="status"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-2 rounded-full',
+                    sujo ? 'bg-warning' : 'bg-muted-foreground/40',
+                  )}
+                />
                 {sujo ? T.alteracoesNaoSalvas : T.semAlteracoes}
               </p>
 
@@ -237,6 +254,7 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
                 <Button
                   disabled={!sujo || mutacao.isPending}
                   onClick={descartar}
+                  size="sm"
                   type="button"
                   variant="outline"
                 >
@@ -247,6 +265,7 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
                   disabled={!sujo || mutacao.isPending || estourou}
                   loading={mutacao.isPending}
                   loadingText={T.salvando}
+                  size="sm"
                   type="submit"
                 >
                   {T.salvar}
@@ -255,7 +274,7 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
             </div>
           </Form>
         )}
-      </section>
+      </Card>
     </>
   );
 }

@@ -157,12 +157,10 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, o
         <p className="text-sm text-muted-foreground">{T.feriadosDescricao}</p>
       </div>
 
-      <Form className="grid gap-3" noValidate onSubmit={handleSubmit}>
-        {linhas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{T.semFeriados}</p>
-        ) : (
-          <Card className="overflow-hidden" layout="plain">
-            <ul className="divide-y divide-border">
+      <Card className="overflow-hidden p-0" layout="plain">
+        <Form className="grid" noValidate onSubmit={handleSubmit}>
+          {linhas.length > 0 && (
+            <ul className="divide-y divide-border border-b border-border">
               {linhas.map((linha, indice) => (
                 <Feriado
                   disabled={salvando}
@@ -186,35 +184,39 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, o
                 />
               ))}
             </ul>
-          </Card>
-        )}
-
-        <div className="grid justify-items-start gap-1">
-          <Button
-            disabled={salvando || noLimite}
-            id={idAdicionar}
-            onClick={adicionar}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Plus aria-hidden="true" data-icon="inline-start" />
-            {T.adicionarFeriado}
-          </Button>
-          {noLimite && (
-            <p className="text-xs text-muted-foreground">{T.limiteDeFeriados(limite)}</p>
           )}
-        </div>
 
-        <RodapeDoHorario
-          erro={mutacao.error}
-          onDescartar={rascunho.descartar}
-          rotuloDescartar={T.descartarFeriados}
-          rotuloSalvar={T.salvarFeriados}
-          salvando={salvando}
-          sujo={rascunho.sujo}
-        />
-      </Form>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            {linhas.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{T.semFeriados}</p>
+            ) : noLimite ? (
+              <p className="text-xs text-muted-foreground">{T.limiteDeFeriados(limite)}</p>
+            ) : (
+              <span />
+            )}
+            <Button
+              disabled={salvando || noLimite}
+              id={idAdicionar}
+              onClick={adicionar}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {T.adicionarFeriado}
+            </Button>
+          </div>
+
+          <RodapeDoHorario
+            erro={mutacao.error}
+            onDescartar={rascunho.descartar}
+            rotuloDescartar={T.descartarFeriados}
+            rotuloSalvar={T.salvarFeriados}
+            salvando={salvando}
+            sujo={rascunho.sujo}
+          />
+        </Form>
+      </Card>
     </section>
   );
 }

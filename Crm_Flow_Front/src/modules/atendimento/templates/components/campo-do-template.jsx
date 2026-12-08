@@ -8,7 +8,7 @@ import { FieldError } from '@/components/field-error';
 import { Label } from '@/components/ui/label';
 
 /** `children` recebe os atributos de acessibilidade do controle. */
-export function CampoDoTemplate({ label, ajuda, erro, children }) {
+export function CampoDoTemplate({ label, extra, ajuda, erro, children }) {
   const id = useId();
   const ajudaId = `${id}-ajuda`;
   const erroId = `${id}-erro`;
@@ -16,7 +16,10 @@ export function CampoDoTemplate({ label, ajuda, erro, children }) {
 
   return (
     <div className="grid min-w-0 content-start gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        {extra}
+      </div>
       {children({
         id,
         'aria-describedby': describedBy || undefined,

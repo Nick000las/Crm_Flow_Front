@@ -62,6 +62,7 @@ test('formatarTelefone: fixo e celular BR; o resto como veio', () => {
   assert.equal(formatarTelefone('1123456789'), '(11) 2345-6789');
   assert.equal(formatarTelefone('11923456789'), '(11) 92345-6789');
   assert.equal(formatarTelefone('+1 555 0100'), '+15550100');
+  assert.equal(formatarTelefone('+1 (415) 555-0123'), '+14155550123');
   assert.equal(formatarTelefone('+12'), '+12'); // curto demais: como veio
   assert.equal(formatarTelefone(null), null);
 });
@@ -127,13 +128,15 @@ test('formatarIntervalo e formatarEndereco', () => {
   assert.equal(formatarEndereco({}), null);
 });
 
-test('mascararTelefone: +55 usa a máscara BR; outro DDI é E.164', () => {
+test('mascararTelefone: +55 usa a máscara BR; outro DDI (inclusive +1) é E.164 sem máscara', () => {
   assert.equal(mascararTelefone('+'), '+');
   assert.equal(mascararTelefone('+55'), '+55');
   assert.equal(mascararTelefone('+5511923456789'), '+55 (11) 92345-6789');
   assert.equal(mascararTelefone('+55 (11) 92345-6789'), '+55 (11) 92345-6789');
-  assert.equal(mascararTelefone('+14155550123'), '+1 (415) 555-0123');
-  assert.equal(mascararTelefone('+1 (415)'), '+1 (415');
+  assert.equal(mascararTelefone('+14155550123'), '+14155550123');
+  assert.equal(mascararTelefone('+1 (415) 555-0123'), '+14155550123');
+  assert.equal(mascararTelefone('+1 (415)'), '+1415');
+  assert.equal(mascararTelefone('+1'), '+1');
   assert.equal(mascararTelefone('+351912345678'), '+351912345678');
   assert.equal(mascararTelefone('+54 9 11 5555-1234'), '+5491155551234');
   assert.equal(mascararTelefone('+4412345678901234567'), '+441234567890123');
@@ -141,8 +144,8 @@ test('mascararTelefone: +55 usa a máscara BR; outro DDI é E.164', () => {
   assert.equal(mascararTelefone('14155550123'), '(14) 15555-0123');
 });
 
-test('formatarTelefone: estrangeiro gravado em E.164 sai formatado', () => {
-  assert.equal(formatarTelefone('+14155550123'), '+1 (415) 555-0123');
+test('formatarTelefone: estrangeiro gravado em E.164 sai sem máscara', () => {
+  assert.equal(formatarTelefone('+14155550123'), '+14155550123');
   assert.equal(formatarTelefone('+351912345678'), '+351912345678');
   assert.equal(formatarTelefone('+5491155551234'), '+5491155551234');
 });

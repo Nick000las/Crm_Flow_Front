@@ -22,6 +22,7 @@ const RESPOSTA = {
   resposta: 'O corte custa R$ 50,00.',
   envioSimulado: { tipo: 'texto', texto: 'O corte custa R$ 50,00.' },
   motivoSemIA: null,
+  vendas: { tags: { resultado: 'simuladas', aplicaria: ['vip', 'orçamento'] } },
 };
 
 const TRANSBORDO = {
@@ -31,6 +32,7 @@ const TRANSBORDO = {
   entrega: 'nenhuma',
   resposta: null,
   envioSimulado: null,
+  vendas: undefined,
 };
 
 /** API em memória; `respostas` é consumida a cada rodada (`'limite'` vira 429). */
@@ -118,6 +120,10 @@ test('roda uma conversa de teste, avisa o transbordo e recomeça', async ({ page
   await campo.press('Enter');
   await expect(conversa.getByText('O corte custa R$ 50,00.')).toBeVisible();
   await expect(campo).toHaveValue('');
+
+  await expect(
+    conversa.getByText('O bot aplicaria as tags: vip, orçamento (nada foi gravado no teste).'),
+  ).toBeVisible();
 
   await campo.fill('Quero falar com uma pessoa');
   await page.getByRole('button', { name: 'Enviar' }).click();

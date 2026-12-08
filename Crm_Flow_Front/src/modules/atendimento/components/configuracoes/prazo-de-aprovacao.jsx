@@ -90,72 +90,78 @@ function FormPrazo({ config, onSujoChange }) {
 
   return (
     <>
-      <Card className="p-5" layout="plain">
-        <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-          {gravar.error && !erroDoServidor && <ApiErrorAlert error={gravar.error} />}
+      <Card className="overflow-hidden p-0" layout="plain">
+        <Form className="grid" noValidate onSubmit={handleSubmit}>
+          <div className="grid gap-5 p-5">
+            {gravar.error && !erroDoServidor && <ApiErrorAlert error={gravar.error} />}
 
-          <div className="grid gap-1.5">
-            <Label htmlFor={id('prazo')}>{T.prazo}</Label>
-            <Input
-              aria-describedby={[id('prazo-ajuda'), erro && id('prazo-erro')]
-                .filter(Boolean)
-                .join(' ')}
-              aria-invalid={erro ? true : undefined}
-              className="max-w-40 tabular-nums"
-              id={id('prazo')}
-              inputMode="numeric"
-              max={config.limites.minutosMaximo}
-              min={config.limites.minutosMinimo}
-              onChange={(event) => alterar('prazo', event.target.value)}
-              type="number"
-              value={valores.prazo}
-            />
-            <p className="text-xs text-muted-foreground" id={id('prazo-ajuda')}>
-              {T.prazoAjuda(config.limites.minutosMinimo, config.limites.minutosMaximo)}
-            </p>
-            <FieldError id={id('prazo-erro')} message={erro} />
+            <div className="grid gap-1.5">
+              <Label htmlFor={id('prazo')}>{T.prazo}</Label>
+              <Input
+                aria-describedby={[id('prazo-ajuda'), erro && id('prazo-erro')]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-invalid={erro ? true : undefined}
+                className="w-40 tabular-nums"
+                id={id('prazo')}
+                inputMode="numeric"
+                max={config.limites.minutosMaximo}
+                min={config.limites.minutosMinimo}
+                onChange={(event) => alterar('prazo', event.target.value)}
+                type="number"
+                value={valores.prazo}
+              />
+              <p className="text-xs text-muted-foreground" id={id('prazo-ajuda')}>
+                {T.prazoAjuda(config.limites.minutosMinimo, config.limites.minutosMaximo)}
+              </p>
+              <FieldError id={id('prazo-erro')} message={erro} />
+            </div>
+
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm leading-none font-medium">{T.acao}</legend>
+              {OPCOES_DO_PRAZO.map((opcao) => {
+                const idOpcao = id(opcao.valor);
+                const marcada = valores.acao === opcao.valor;
+
+                return (
+                  <label
+                    className={cn(
+                      'flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors',
+                      marcada
+                        ? 'border-primary/40 bg-primary/5'
+                        : 'border-border hover:bg-surface/60',
+                    )}
+                    htmlFor={idOpcao}
+                    key={opcao.valor}
+                  >
+                    <Radio
+                      aria-describedby={`${idOpcao}-descricao`}
+                      checked={marcada}
+                      className="mt-0.5"
+                      id={idOpcao}
+                      name={id('acao')}
+                      onChange={() => alterar('acao', opcao.valor)}
+                      value={opcao.valor}
+                    />
+                    <span className="grid gap-0.5">
+                      <span className="text-sm leading-none font-medium">{opcao.rotulo}</span>
+                      <span className="text-xs text-muted-foreground" id={`${idOpcao}-descricao`}>
+                        {opcao.descricao}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
           </div>
 
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm leading-none font-medium">{T.acao}</legend>
-            {OPCOES_DO_PRAZO.map((opcao) => {
-              const idOpcao = id(opcao.valor);
-              const marcada = valores.acao === opcao.valor;
-
-              return (
-                <div
-                  className={cn(
-                    'flex items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
-                    marcada ? 'border-primary/40 bg-primary/5' : 'border-border',
-                  )}
-                  key={opcao.valor}
-                >
-                  <Radio
-                    aria-describedby={`${idOpcao}-descricao`}
-                    checked={marcada}
-                    className="mt-0.5"
-                    id={idOpcao}
-                    name={id('acao')}
-                    onChange={() => alterar('acao', opcao.valor)}
-                    value={opcao.valor}
-                  />
-                  <div className="grid gap-0.5">
-                    <Label htmlFor={idOpcao}>{opcao.rotulo}</Label>
-                    <p className="text-xs text-muted-foreground" id={`${idOpcao}-descricao`}>
-                      {opcao.descricao}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </fieldset>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3">
             <p className="max-w-prose text-xs text-muted-foreground">{T.regra}</p>
             <Button
               disabled={!mudou}
               loading={gravar.isPending}
               loadingText={T.salvando}
+              size="sm"
               type="submit"
             >
               {T.salvar}

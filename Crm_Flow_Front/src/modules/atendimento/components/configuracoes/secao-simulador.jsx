@@ -54,28 +54,8 @@ function Simulador() {
         </div>
       </Alert>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="grid min-w-0 content-start gap-3">
-          <div className="grid max-w-xs gap-1.5">
-            <Label htmlFor={`${id}-modo`}>{T.modo}</Label>
-            <NativeSelect
-              aria-describedby={
-                modoIa === MODOS_DO_SIMULADOR.SHADOW ? `${id}-modo-ajuda` : undefined
-              }
-              id={`${id}-modo`}
-              onChange={(event) => setModoIa(event.target.value)}
-              value={modoIa}
-            >
-              <option value={MODOS_DO_SIMULADOR.AUTOPILOT}>{T.modoAutopilot}</option>
-              <option value={MODOS_DO_SIMULADOR.SHADOW}>{T.modoSombra}</option>
-            </NativeSelect>
-            {modoIa === MODOS_DO_SIMULADOR.SHADOW && (
-              <p className="text-xs text-muted-foreground" id={`${id}-modo-ajuda`}>
-                {T.modoSombraAjuda}
-              </p>
-            )}
-          </div>
-
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid min-w-0 content-start gap-4">
           {restantes > 0 && (
             <Alert icon={TimerReset} variant="warning">
               <p className="text-foreground">{T.espera(textoDaEspera(restantes))}</p>
@@ -84,6 +64,31 @@ function Simulador() {
 
           <SimuladorConversa
             esperando={restantes > 0}
+            headerExtra={
+              <div className="flex flex-wrap items-center gap-2">
+                <Label className="text-xs text-muted-foreground" htmlFor={`${id}-modo`}>
+                  {T.modo}
+                </Label>
+                <NativeSelect
+                  aria-describedby={
+                    modoIa === MODOS_DO_SIMULADOR.SHADOW ? `${id}-modo-ajuda` : undefined
+                  }
+                  id={`${id}-modo`}
+                  onChange={(event) => setModoIa(event.target.value)}
+                  size="sm"
+                  value={modoIa}
+                  wrapperClassName="w-48"
+                >
+                  <option value={MODOS_DO_SIMULADOR.AUTOPILOT}>{T.modoAutopilot}</option>
+                  <option value={MODOS_DO_SIMULADOR.SHADOW}>{T.modoSombra}</option>
+                </NativeSelect>
+                {modoIa === MODOS_DO_SIMULADOR.SHADOW && (
+                  <p className="w-full text-xs text-muted-foreground" id={`${id}-modo-ajuda`}>
+                    {T.modoSombraAjuda}
+                  </p>
+                )}
+              </div>
+            }
             itens={catalogo.itens}
             key={sessao}
             modoIa={modoIa}

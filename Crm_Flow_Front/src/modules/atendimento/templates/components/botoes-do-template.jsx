@@ -26,8 +26,13 @@ export function BotoesDoTemplate({ botoes, onChange, erros }) {
     onChange(botoes.map((botao, i) => (i === indice ? { ...botao, ...mudanca } : botao)));
 
   return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-semibold">{T.botoesTitulo}</h3>
+    <section className="grid gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="eyebrow">{T.botoesTitulo}</h3>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {botoes.length}/{LIMITES_DO_TEMPLATE.BOTOES}
+        </span>
+      </div>
       <FieldError message={erros.botoes} />
       {botoes.map((botao, indice) => {
         const numero = indice + 1;

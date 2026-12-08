@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
+import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -88,55 +89,64 @@ function Formulario({ inicial, onSujoChange }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+    <Card className="overflow-hidden p-0" layout="plain">
+      <Form className="grid" noValidate onSubmit={handleSubmit}>
+        <div className="grid gap-5 p-5">
+          <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 
-      {CAMPOS_DE_TEXTO.map((campo) => (
-        <div className="grid gap-1.5" key={campo}>
-          <Label htmlFor={`${id}-${campo}`}>{T.campos[campo].rotulo}</Label>
-          <Textarea
-            aria-describedby={`${id}-${campo}-ajuda ${id}-${campo}-erro`}
-            aria-invalid={erros[campo] ? true : undefined}
-            id={`${id}-${campo}`}
-            name={campo}
-            onChange={(evento) => alterar(campo, evento.target.value)}
-            value={valores[campo]}
-          />
-          <div className="flex flex-wrap items-start justify-between gap-2 text-xs text-muted-foreground">
-            <p id={`${id}-${campo}-ajuda`}>{T.campos[campo].ajuda}</p>
-            <p className="tabular-nums">{T.contador(valores[campo].length, limites.texto)}</p>
+          {CAMPOS_DE_TEXTO.map((campo) => (
+            <div className="grid gap-1.5" key={campo}>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor={`${id}-${campo}`}>{T.campos[campo].rotulo}</Label>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {T.contador(valores[campo].length, limites.texto)}
+                </span>
+              </div>
+              <Textarea
+                aria-describedby={`${id}-${campo}-ajuda ${id}-${campo}-erro`}
+                aria-invalid={erros[campo] ? true : undefined}
+                className="field-sizing-fixed h-28 resize-none"
+                id={`${id}-${campo}`}
+                name={campo}
+                onChange={(evento) => alterar(campo, evento.target.value)}
+                value={valores[campo]}
+              />
+              <p className="text-xs text-muted-foreground" id={`${id}-${campo}-ajuda`}>
+                {T.campos[campo].ajuda}
+              </p>
+              <FieldError id={`${id}-${campo}-erro`} message={erros[campo]} />
+            </div>
+          ))}
+
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-horas`}>{T.horas}</Label>
+            <Input
+              aria-describedby={`${id}-horas-ajuda ${id}-horas-erro`}
+              aria-invalid={erros.inatividadeHoras ? true : undefined}
+              className="w-40 tabular-nums"
+              id={`${id}-horas`}
+              inputMode="numeric"
+              name="inatividadeHoras"
+              onChange={(evento) => alterar('inatividadeHoras', evento.target.value)}
+              value={valores.inatividadeHoras}
+            />
+            <p className="text-xs text-muted-foreground" id={`${id}-horas-ajuda`}>
+              {T.ajudaHoras(limites.horasMinimo, limites.horasMaximo)}
+            </p>
+            <FieldError id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
           </div>
-          <FieldError id={`${id}-${campo}-erro`} message={erros[campo]} />
         </div>
-      ))}
 
-      <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-horas`}>{T.horas}</Label>
-        <Input
-          aria-describedby={`${id}-horas-ajuda ${id}-horas-erro`}
-          aria-invalid={erros.inatividadeHoras ? true : undefined}
-          className="w-28"
-          id={`${id}-horas`}
-          inputMode="numeric"
-          name="inatividadeHoras"
-          onChange={(evento) => alterar('inatividadeHoras', evento.target.value)}
-          value={valores.inatividadeHoras}
+        <RodapeDoHorario
+          erro={mutacao.error}
+          onDescartar={descartar}
+          rotuloDescartar={T.descartar}
+          rotuloSalvar={T.salvar}
+          salvando={mutacao.isPending}
+          sujo={sujo}
         />
-        <p className="text-xs text-muted-foreground" id={`${id}-horas-ajuda`}>
-          {T.ajudaHoras(limites.horasMinimo, limites.horasMaximo)}
-        </p>
-        <FieldError id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
-      </div>
-
-      <RodapeDoHorario
-        erro={mutacao.error}
-        onDescartar={descartar}
-        rotuloDescartar={T.descartar}
-        rotuloSalvar={T.salvar}
-        salvando={mutacao.isPending}
-        sujo={sujo}
-      />
-    </Form>
+      </Form>
+    </Card>
   );
 }
 

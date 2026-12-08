@@ -31,7 +31,7 @@ export function SecaoBase() {
     );
   } else if (base) {
     conteudo = (
-      <div className="grid gap-8">
+      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
         <BlocoBase itens={base.faq} onAviso={setAviso} tipo={tipos.faq} />
         <BlocoBase itens={base.dadosFixos} onAviso={setAviso} tipo={tipos.dadosFixos} />
       </div>

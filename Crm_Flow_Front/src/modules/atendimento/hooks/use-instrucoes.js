@@ -31,6 +31,10 @@ export function useSalvarInstrucoes() {
 
   return useMutation({
     mutationFn: (instrucoes) => salvarInstrucoes(authApi, instrucoes),
-    onSuccess: (dados) => queryClient.setQueryData(atendimentoKeys.instrucoes(), dados),
+    onSuccess: (dados) => {
+      queryClient.setQueryData(atendimentoKeys.instrucoes(), dados);
+      // Os termos "Não prometa: ..." das promessas proibidas saem deste texto.
+      queryClient.invalidateQueries({ queryKey: atendimentoKeys.promessasProibidas() });
+    },
   });
 }

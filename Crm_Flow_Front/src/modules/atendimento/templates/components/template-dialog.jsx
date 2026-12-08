@@ -3,6 +3,7 @@
  * aprovação da Meta. Fora de rascunho e rejeitado, é só leitura.
  */
 import { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { flushSync } from 'react-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -184,176 +185,202 @@ function FormTemplate({ template, canais, onSujoChange, onFechar, onPedirFechar,
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      {geral && <ApiErrorAlert error={geral} />}
-      {template?.motivoRejeicao && !erro && (
-        <p className="surface-subtle p-3 text-sm" role="note">
-          <strong>{T.motivo}:</strong> {template.motivoRejeicao}
-        </p>
-      )}
-      {somenteLeitura && (
-        <p className="text-sm text-muted-foreground" role="note">
-          {T.somenteLeitura}
-        </p>
-      )}
+    <Form className="flex min-h-0 flex-1 flex-col overflow-hidden" noValidate onSubmit={handleSubmit}>
+      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+        <div className="min-w-0 space-y-5 px-6 py-5 lg:overflow-y-auto">
+          {geral && <ApiErrorAlert error={geral} />}
+          {template?.motivoRejeicao && !erro && (
+            <p className="surface-subtle p-3 text-sm" role="note">
+              <strong>{T.motivo}:</strong> {template.motivoRejeicao}
+            </p>
+          )}
+          {somenteLeitura && (
+            <p className="surface-subtle p-3 text-sm text-muted-foreground" role="note">
+              {T.somenteLeitura}
+            </p>
+          )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <fieldset className="grid min-w-0 content-start gap-4" disabled={somenteLeitura || ocupado}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <CampoDoTemplate erro={erroDe('canalId')} label={T.campoCanal}>
-              {(props) => (
-                <NativeSelect
-                  {...props}
-                  disabled={Boolean(salvoId)}
-                  onChange={(e) => alterar('canalId', e.target.value)}
-                  value={valores.canalId}
-                >
-                  <option value="">{T.escolhaCanal}</option>
-                  {canais.map((canal) => (
-                    <option key={canal.id} value={canal.id}>
-                      {canal.nome}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </CampoDoTemplate>
-            <CampoDoTemplate ajuda={T.ajudaNome} erro={erroDe('nome')} label={T.campoNome}>
-              {(props) => (
-                <Input
-                  {...props}
-                  autoComplete="off"
-                  disabled={travaNomeEIdioma}
-                  maxLength={LIMITES_DO_TEMPLATE.NOME}
-                  onChange={(e) => alterar('nome', normalizarNome(e.target.value))}
-                  value={valores.nome}
-                />
-              )}
-            </CampoDoTemplate>
-            <CampoDoTemplate erro={erroDe('categoria')} label={T.campoCategoria}>
-              {(props) => (
-                <NativeSelect
-                  {...props}
-                  onChange={(e) => alterar('categoria', e.target.value)}
-                  value={valores.categoria}
-                >
-                  {comValorAtual(CATEGORIAS_DO_TEMPLATE, valores.categoria).map((opcao) => (
-                    <option key={opcao.valor} value={opcao.valor}>
-                      {opcao.rotulo}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </CampoDoTemplate>
-            <CampoDoTemplate erro={erroDe('idioma')} label={T.campoIdioma}>
-              {(props) => (
-                <NativeSelect
-                  {...props}
-                  disabled={travaNomeEIdioma}
-                  onChange={(e) => alterar('idioma', e.target.value)}
-                  value={valores.idioma}
-                >
-                  {comValorAtual(IDIOMAS_DO_TEMPLATE, valores.idioma).map((opcao) => (
-                    <option key={opcao.valor} value={opcao.valor}>
-                      {opcao.rotulo}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </CampoDoTemplate>
-          </div>
-
-          <AvisoDeCusto categoria={valores.categoria} />
-
-          <CampoDoTemplate erro={erroDe('cabecalho')} label={T.campoCabecalho}>
-            {(props) => (
-              <Input
-                {...props}
-                maxLength={LIMITES_DO_TEMPLATE.CABECALHO}
-                onChange={(e) => alterar('cabecalho', e.target.value)}
-                value={valores.cabecalho}
-              />
-            )}
-          </CampoDoTemplate>
-
-          <div className="grid gap-2">
-            <CampoDoTemplate
-              ajuda={`${T.ajudaCorpo} ${T.contador(valores.corpo.length, LIMITES_DO_TEMPLATE.CORPO)}`}
-              erro={erroDe('corpo')}
-              label={T.campoCorpo}
-            >
-              {(props) => (
-                <Textarea
-                  {...props}
-                  className="min-h-32"
-                  maxLength={LIMITES_DO_TEMPLATE.CORPO}
-                  onChange={(e) => alterar('corpo', e.target.value)}
-                  ref={corpoRef}
-                  value={valores.corpo}
-                />
-              )}
-            </CampoDoTemplate>
-            {!somenteLeitura && (
-              <div aria-label={T.inserirCampo} className="flex flex-wrap gap-2" role="group">
-                {campos.map((campo) => (
-                  <Button
-                    aria-label={T.inserirCampoRotulo(campo.rotulo)}
-                    key={campo.chave}
-                    onClick={() => inserir(campo.chave)}
-                    size="xs"
-                    type="button"
-                    variant="outline"
-                  >
-                    {campo.rotulo}
-                  </Button>
-                ))}
-                <Button
-                  onClick={() => inserir(proximoNumero(valores.corpo))}
-                  size="xs"
-                  type="button"
-                  variant="ghost"
-                >
-                  {T.inserirManual}
-                </Button>
+          <fieldset
+            className="grid min-w-0 content-start gap-6"
+            disabled={somenteLeitura || ocupado}
+          >
+            <section className="grid gap-4">
+              <h3 className="eyebrow">Identificação</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <CampoDoTemplate erro={erroDe('canalId')} label={T.campoCanal}>
+                  {(props) => (
+                    <NativeSelect
+                      {...props}
+                      disabled={Boolean(salvoId)}
+                      onChange={(e) => alterar('canalId', e.target.value)}
+                      value={valores.canalId}
+                    >
+                      <option value="">{T.escolhaCanal}</option>
+                      {canais.map((canal) => (
+                        <option key={canal.id} value={canal.id}>
+                          {canal.nome}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </CampoDoTemplate>
+                <CampoDoTemplate ajuda={T.ajudaNome} erro={erroDe('nome')} label={T.campoNome}>
+                  {(props) => (
+                    <Input
+                      {...props}
+                      autoComplete="off"
+                      disabled={travaNomeEIdioma}
+                      maxLength={LIMITES_DO_TEMPLATE.NOME}
+                      onChange={(e) => alterar('nome', normalizarNome(e.target.value))}
+                      value={valores.nome}
+                    />
+                  )}
+                </CampoDoTemplate>
+                <CampoDoTemplate erro={erroDe('categoria')} label={T.campoCategoria}>
+                  {(props) => (
+                    <NativeSelect
+                      {...props}
+                      onChange={(e) => alterar('categoria', e.target.value)}
+                      value={valores.categoria}
+                    >
+                      {comValorAtual(CATEGORIAS_DO_TEMPLATE, valores.categoria).map((opcao) => (
+                        <option key={opcao.valor} value={opcao.valor}>
+                          {opcao.rotulo}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </CampoDoTemplate>
+                <CampoDoTemplate erro={erroDe('idioma')} label={T.campoIdioma}>
+                  {(props) => (
+                    <NativeSelect
+                      {...props}
+                      disabled={travaNomeEIdioma}
+                      onChange={(e) => alterar('idioma', e.target.value)}
+                      value={valores.idioma}
+                    >
+                      {comValorAtual(IDIOMAS_DO_TEMPLATE, valores.idioma).map((opcao) => (
+                        <option key={opcao.valor} value={opcao.valor}>
+                          {opcao.rotulo}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </CampoDoTemplate>
               </div>
-            )}
-            {!somenteLeitura && camposCarregados && campos.length === 0 && (
-              <p className="text-xs text-muted-foreground">{T.semCampos}</p>
-            )}
-          </div>
 
-          <Variaveis
-            campos={campos}
-            erro={erroDe('variaveis')}
-            onExemplo={(token, exemplo) =>
-              alterar('exemplos', { ...valores.exemplos, [token]: exemplo })
-            }
-            valores={valores}
-          />
+              <AvisoDeCusto categoria={valores.categoria} />
+            </section>
 
-          <CampoDoTemplate erro={erroDe('rodape')} label={T.campoRodape}>
-            {(props) => (
-              <Input
-                {...props}
-                maxLength={LIMITES_DO_TEMPLATE.RODAPE}
-                onChange={(e) => alterar('rodape', e.target.value)}
-                value={valores.rodape}
+            <section className="grid gap-4 border-t border-border pt-5">
+              <h3 className="eyebrow">Conteúdo</h3>
+
+              <CampoDoTemplate erro={erroDe('cabecalho')} label={T.campoCabecalho}>
+                {(props) => (
+                  <Input
+                    {...props}
+                    maxLength={LIMITES_DO_TEMPLATE.CABECALHO}
+                    onChange={(e) => alterar('cabecalho', e.target.value)}
+                    value={valores.cabecalho}
+                  />
+                )}
+              </CampoDoTemplate>
+
+              <div className="grid gap-2.5">
+                <CampoDoTemplate
+                  ajuda={T.ajudaCorpo}
+                  erro={erroDe('corpo')}
+                  extra={
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {T.contador(valores.corpo.length, LIMITES_DO_TEMPLATE.CORPO)}
+                    </span>
+                  }
+                  label={T.campoCorpo}
+                >
+                  {(props) => (
+                    <Textarea
+                      {...props}
+                      className="field-sizing-fixed h-32 resize-none"
+                      maxLength={LIMITES_DO_TEMPLATE.CORPO}
+                      onChange={(e) => alterar('corpo', e.target.value)}
+                      ref={corpoRef}
+                      value={valores.corpo}
+                    />
+                  )}
+                </CampoDoTemplate>
+                {!somenteLeitura && (
+                  <div className="surface-subtle grid gap-2 p-3">
+                    <div
+                      aria-label={T.inserirCampo}
+                      className="flex flex-wrap items-center gap-1.5"
+                      role="group"
+                    >
+                      {campos.map((campo) => (
+                        <Button
+                          aria-label={T.inserirCampoRotulo(campo.rotulo)}
+                          key={campo.chave}
+                          onClick={() => inserir(campo.chave)}
+                          size="xs"
+                          type="button"
+                          variant="outline"
+                        >
+                          {campo.rotulo}
+                        </Button>
+                      ))}
+                      <Button
+                        onClick={() => inserir(proximoNumero(valores.corpo))}
+                        size="xs"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" data-icon="inline-start" />
+                        {T.inserirManual}
+                      </Button>
+                    </div>
+                    {camposCarregados && campos.length === 0 && (
+                      <p className="text-xs text-muted-foreground">{T.semCampos}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <Variaveis
+                campos={campos}
+                erro={erroDe('variaveis')}
+                onExemplo={(token, exemplo) =>
+                  alterar('exemplos', { ...valores.exemplos, [token]: exemplo })
+                }
+                valores={valores}
               />
-            )}
-          </CampoDoTemplate>
 
-          <BotoesDoTemplate
-            botoes={valores.botoes}
-            erros={porCampo}
-            onChange={(botoes) => alterar('botoes', botoes)}
-          />
-        </fieldset>
+              <CampoDoTemplate erro={erroDe('rodape')} label={T.campoRodape}>
+                {(props) => (
+                  <Input
+                    {...props}
+                    maxLength={LIMITES_DO_TEMPLATE.RODAPE}
+                    onChange={(e) => alterar('rodape', e.target.value)}
+                    value={valores.rodape}
+                  />
+                )}
+              </CampoDoTemplate>
+            </section>
 
-        <div className="lg:sticky lg:top-0 lg:self-start">
-          <PreviaDoTemplate campos={campos} valores={valores} />
+            <div className="border-t border-border pt-5">
+              <BotoesDoTemplate
+                botoes={valores.botoes}
+                erros={porCampo}
+                onChange={(botoes) => alterar('botoes', botoes)}
+              />
+            </div>
+          </fieldset>
         </div>
+
+        <aside className="border-t border-border bg-surface/60 px-6 py-5 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+          <PreviaDoTemplate campos={campos} valores={valores} />
+        </aside>
       </div>
 
-      <DialogFooter>
+      <DialogFooter className="mx-0 mb-0 shrink-0 px-6 py-4">
         <Button disabled={ocupado} onClick={onPedirFechar} type="button" variant="outline">
           {somenteLeitura ? T.fechar : T.cancelar}
         </Button>
@@ -423,8 +450,8 @@ export function TemplateDialog({ open, onOpenChange, template, canais, onAviso, 
   return (
     <>
       <Dialog onOpenChange={(proximo) => !proximo && pedirFechar()} open={open}>
-        <DialogContent className="sm:max-w-4xl">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+          <DialogHeader className="shrink-0 border-b border-border px-6 py-4 pr-12">
             <DialogTitle>{tituloDo(template)}</DialogTitle>
             <DialogDescription>{T.descricaoDialog}</DialogDescription>
           </DialogHeader>
