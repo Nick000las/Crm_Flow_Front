@@ -39,6 +39,7 @@ export function SimuladorConversa({
   itens,
   preparando,
   esperando,
+  headerExtra,
   onLimite,
   onRecomecar,
   onErroDeAcesso,
@@ -116,8 +117,9 @@ export function SimuladorConversa({
   const visiveis = pendente ? [...turnos, pendente] : turnos;
 
   return (
-    <Card className="grid gap-4 p-4" layout="plain">
-      <div className="flex justify-end">
+    <Card className="overflow-hidden p-0" layout="plain">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/60 px-5 py-3">
+        <div>{headerExtra}</div>
         <Button
           disabled={visiveis.length === 0}
           onClick={onRecomecar}
@@ -132,13 +134,13 @@ export function SimuladorConversa({
 
       <div
         aria-label={T.conversa}
-        className="max-h-[28rem] min-h-40 overflow-y-auto"
+        className="max-h-[28rem] min-h-48 overflow-y-auto px-5 py-4"
         ref={listaRef}
         role="log"
         tabIndex={0}
       >
         {visiveis.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{T.vazio}</p>
+          <p className="py-12 text-center text-sm text-muted-foreground">{T.vazio}</p>
         ) : (
           <ul className="grid gap-4">
             {visiveis.map((turno) => (
@@ -149,10 +151,14 @@ export function SimuladorConversa({
         {pendente && <p className="mt-2 text-xs text-muted-foreground">{T.respondendo}</p>}
       </div>
 
-      {!limitado && <ApiErrorAlert error={simular.error} title={T.falha} />}
+      {!limitado && simular.error && (
+        <div className="px-5 pb-4">
+          <ApiErrorAlert error={simular.error} title={T.falha} />
+        </div>
+      )}
 
       {transbordou ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3.5">
           <p className="text-sm text-muted-foreground">{T.transbordoDepois}</p>
           {podeRepetir && (
             <Button
@@ -166,11 +172,15 @@ export function SimuladorConversa({
           )}
         </div>
       ) : (
-        <Form className="grid gap-1.5 border-t border-border pt-4" noValidate onSubmit={enviar}>
+        <Form
+          className="grid gap-2 border-t border-border bg-surface/60 px-5 py-4"
+          noValidate
+          onSubmit={enviar}
+        >
           <Label htmlFor={`${id}-campo`}>{T.campo}</Label>
           <Textarea
             aria-describedby={`${id}-ajuda`}
-            className="min-h-16"
+            className="field-sizing-fixed h-20 resize-none bg-card"
             id={`${id}-campo`}
             maxLength={LIMITES_DO_SIMULADOR.TEXTO_DO_CLIENTE}
             onChange={(event) => setTexto(event.target.value)}
@@ -186,6 +196,7 @@ export function SimuladorConversa({
               disabled={!texto.trim() || preparando || esperando}
               loading={Boolean(pendente)}
               loadingText={T.enviar}
+              size="sm"
               type="submit"
             >
               <SendHorizontal aria-hidden="true" data-icon="inline-start" />

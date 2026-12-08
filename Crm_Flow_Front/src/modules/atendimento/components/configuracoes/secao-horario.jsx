@@ -4,6 +4,7 @@
  * Só DONO com a flag `atendimento.ia`.
  */
 import { useEffect, useState } from 'react';
+import { Clock } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -67,10 +68,13 @@ function EditorDoHorario({ horario, onSujoChange }) {
     <>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 
-      <div className="grid max-w-3xl gap-8">
-        <p className="text-sm text-muted-foreground">
-          {T.fuso} <span className="font-medium text-foreground">{fuso}</span>. {T.fusoAjuda}
-        </p>
+      <div className="grid gap-8">
+        <div className="surface-subtle flex items-center gap-2.5 px-4 py-2.5 text-sm text-muted-foreground">
+          <Clock aria-hidden="true" className="size-4 shrink-0" />
+          <p>
+            {T.fuso} <span className="font-medium text-foreground">{fuso}</span>. {T.fusoAjuda}
+          </p>
+        </div>
         <HorarioSemana
           inicial={horario.semana}
           limitePorDia={limites.intervalosPorDia}

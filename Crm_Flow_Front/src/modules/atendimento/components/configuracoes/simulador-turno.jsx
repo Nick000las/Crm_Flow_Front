@@ -80,6 +80,9 @@ export function SimuladorTurno({ turno }) {
       )}
       {rodada?.leadQuente && <p className="text-xs text-muted-foreground">{T.leadQuente}</p>}
       {rodada?.anotariaDados && <p className="text-xs text-muted-foreground">{T.anotariaDados}</p>}
+      {rodada?.tags?.length > 0 && (
+        <p className="text-xs break-words text-muted-foreground">{T.aplicariaTags(rodada.tags)}</p>
+      )}
     </li>
   );
 }

@@ -80,7 +80,7 @@ export default function ConfiguracoesAtendimentoPage() {
       <div className="grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
         <nav
           aria-label="Seções de configuração do atendimento"
-          className="min-w-0"
+          className="min-w-0 xl:sticky xl:top-5 xl:max-h-[calc(100dvh-2.5rem)] xl:self-start xl:overflow-y-auto"
           data-tour="atendimento-config-nav"
         >
           <ul className="flex flex-wrap gap-1.5 xl:grid">

@@ -60,6 +60,17 @@ describe('lerRodada', () => {
 
     assert.equal(rodada.anotariaDados, true);
     assert.equal(rodada.leadQuente, true);
+    assert.deepEqual(rodada.tags, []);
+  });
+
+  it('tags que o bot aplicaria', () => {
+    const rodada = lerRodada({
+      decisao: 'responder',
+      resposta: 'Ok',
+      vendas: { tags: { resultado: 'simuladas', aplicaria: ['vip'] } },
+    });
+
+    assert.deepEqual(rodada.tags, ['vip']);
   });
 });
 

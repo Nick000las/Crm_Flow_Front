@@ -32,14 +32,16 @@ export function RodapeDoHorario({
 
   return (
     <>
-      {erroDoCampo ? <FieldError message={erroDoCampo} /> : <ApiErrorAlert error={erro} />}
+      {erro && (
+        <div className="px-5 pb-3">
+          {erroDoCampo ? <FieldError message={erroDoCampo} /> : <ApiErrorAlert error={erro} />}
+        </div>
+      )}
 
       <div
         className={cn(
-          'flex flex-wrap items-center justify-between gap-3 transition-colors',
-          sujo
-            ? 'sticky bottom-3 z-10 rounded-xl border border-warning/40 bg-card/95 px-4 py-3 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/85'
-            : 'border-t border-border pt-4',
+          'flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 transition-colors',
+          sujo ? 'border-warning/40 bg-warning/5' : 'border-border bg-surface/60',
         )}
       >
         <p
@@ -57,6 +59,7 @@ export function RodapeDoHorario({
           <Button
             disabled={!sujo || salvando}
             onClick={onDescartar}
+            size="sm"
             type="button"
             variant="outline"
           >
@@ -66,6 +69,7 @@ export function RodapeDoHorario({
             disabled={!sujo || salvando}
             loading={salvando}
             loadingText={T.salvando}
+            size="sm"
             type="submit"
           >
             {rotuloSalvar}

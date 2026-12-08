@@ -61,7 +61,7 @@ function PreviaDaMensagem({ valores }) {
   const previa = previaDaPersona(valores);
 
   return (
-    <div className="grid gap-1 rounded-xl border border-border bg-card px-3 py-2">
+    <div className="grid gap-1 rounded-xl border border-border bg-card p-3.5 shadow-xs">
       <p className="text-2xs font-medium text-muted-foreground" data-previa-autor="">
         {previa.autor}
       </p>
@@ -130,101 +130,110 @@ function FormPersona({ persona }) {
 
   return (
     <>
-      <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
-        {geral && <ApiErrorAlert error={geral} />}
+      <Card className="overflow-hidden p-0" layout="plain">
+        <Form className="grid" noValidate onSubmit={handleSubmit}>
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="grid content-start gap-5 p-5">
+              {geral && <ApiErrorAlert error={geral} />}
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="grid content-start gap-5">
-            <div className="grid gap-1.5">
-              <Label htmlFor={id('nome')}>{T.nome}</Label>
-              <Input
-                aria-describedby={nomeDescrito || undefined}
-                aria-invalid={mensagemDoCampo('nomeAssistente') ? true : undefined}
-                autoComplete="off"
-                id={id('nome')}
-                maxLength={limite}
-                onChange={(event) => alterar('nomeAssistente', event.target.value)}
-                value={valores.nomeAssistente}
-              />
-              <p className="text-xs text-muted-foreground" id={id('nome-ajuda')}>
-                {T.nomeAjuda} Até {limite} caracteres.
-              </p>
-              <FieldError id={id('nome-erro')} message={mensagemDoCampo('nomeAssistente')} />
+              <div className="grid gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor={id('nome')}>{T.nome}</Label>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {valores.nomeAssistente.length}/{limite}
+                  </span>
+                </div>
+                <Input
+                  aria-describedby={nomeDescrito || undefined}
+                  aria-invalid={mensagemDoCampo('nomeAssistente') ? true : undefined}
+                  autoComplete="off"
+                  id={id('nome')}
+                  maxLength={limite}
+                  onChange={(event) => alterar('nomeAssistente', event.target.value)}
+                  value={valores.nomeAssistente}
+                />
+                <p className="text-xs text-muted-foreground" id={id('nome-ajuda')}>
+                  {T.nomeAjuda} Até {limite} caracteres.
+                </p>
+                <FieldError id={id('nome-erro')} message={mensagemDoCampo('nomeAssistente')} />
+              </div>
+
+              <fieldset
+                aria-describedby={id('tom-ajuda')}
+                className="grid gap-2"
+                aria-invalid={mensagemDoCampo('tom') ? true : undefined}
+              >
+                <legend className="mb-1 text-sm leading-none font-medium">{T.tom}</legend>
+                <p className="text-xs text-muted-foreground" id={id('tom-ajuda')}>
+                  {T.tomAjuda}
+                </p>
+                {OPCOES_DE_TOM.map((opcao) => {
+                  const idOpcao = id(`tom-${opcao.valor}`);
+                  const marcada = valores.tom === opcao.valor;
+
+                  return (
+                    <label
+                      className={cn(
+                        'flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors',
+                        marcada
+                          ? 'border-primary/40 bg-primary/5'
+                          : 'border-border hover:bg-surface/60',
+                      )}
+                      htmlFor={idOpcao}
+                      key={opcao.valor}
+                    >
+                      <Radio
+                        checked={marcada}
+                        className="mt-0.5"
+                        id={idOpcao}
+                        name={id('tom')}
+                        onChange={() => alterar('tom', opcao.valor)}
+                        value={opcao.valor}
+                      />
+                      <span className="grid gap-0.5">
+                        <span className="text-sm font-medium">{opcao.rotulo}</span>
+                        <span className="text-xs text-muted-foreground">{opcao.descricao}</span>
+                        <span className="text-xs text-muted-foreground italic">
+                          Exemplo: “{opcao.exemplo}”
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+                <FieldError id={id('tom-erro')} message={mensagemDoCampo('tom')} />
+              </fieldset>
             </div>
 
-            <fieldset
-              aria-describedby={id('tom-ajuda')}
-              className="grid gap-2"
-              aria-invalid={mensagemDoCampo('tom') ? true : undefined}
+            <aside
+              aria-labelledby={id('previa-titulo')}
+              className="grid content-start gap-3 border-t border-border bg-surface/60 p-5 lg:border-t-0 lg:border-l"
             >
-              <legend className="mb-1 text-sm leading-none font-medium">{T.tom}</legend>
-              <p className="text-xs text-muted-foreground" id={id('tom-ajuda')}>
-                {T.tomAjuda}
-              </p>
-              {OPCOES_DE_TOM.map((opcao) => {
-                const idOpcao = id(`tom-${opcao.valor}`);
-                const marcada = valores.tom === opcao.valor;
-
-                return (
-                  <label
-                    className={cn(
-                      'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
-                      marcada
-                        ? 'border-primary/40 bg-primary/5'
-                        : 'border-border hover:bg-surface-elevated',
-                    )}
-                    htmlFor={idOpcao}
-                    key={opcao.valor}
-                  >
-                    <Radio
-                      checked={marcada}
-                      className="mt-0.5"
-                      id={idOpcao}
-                      name={id('tom')}
-                      onChange={() => alterar('tom', opcao.valor)}
-                      value={opcao.valor}
-                    />
-                    <span className="grid gap-0.5">
-                      <span className="text-sm font-medium">{opcao.rotulo}</span>
-                      <span className="text-xs text-muted-foreground">{opcao.descricao}</span>
-                      <span className="text-xs text-muted-foreground italic">
-                        Exemplo: “{opcao.exemplo}”
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
-              <FieldError id={id('tom-erro')} message={mensagemDoCampo('tom')} />
-            </fieldset>
+              <div className="grid gap-1">
+                <h3 className="eyebrow" id={id('previa-titulo')}>
+                  {T.previa}
+                </h3>
+                <p className="text-xs text-muted-foreground">{T.previaAjuda}</p>
+              </div>
+              <PreviaDaMensagem valores={valores} />
+            </aside>
           </div>
 
-          <section aria-labelledby={id('previa-titulo')} className="grid content-start gap-2">
-            <div className="grid gap-1">
-              <h3 className="text-sm font-semibold tracking-tight" id={id('previa-titulo')}>
-                {T.previa}
-              </h3>
-              <p className="text-xs text-muted-foreground">{T.previaAjuda}</p>
-            </div>
-            <Card className="grid gap-3 p-4" layout="plain">
-              <PreviaDaMensagem valores={valores} />
-            </Card>
-          </section>
-        </div>
-
-        <div className="flex items-center justify-end gap-3">
-          {!mudou && !gravar.isPending && (
-            <p className="text-xs text-muted-foreground">{T.semMudanca}</p>
-          )}
-          <Button
-            disabled={!mudou}
-            loading={gravar.isPending}
-            loadingText={T.salvando}
-            type="submit"
-          >
-            {T.salvar}
-          </Button>
-        </div>
-      </Form>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface/60 px-5 py-3">
+            {!mudou && !gravar.isPending && (
+              <p className="text-xs text-muted-foreground">{T.semMudanca}</p>
+            )}
+            <Button
+              disabled={!mudou}
+              loading={gravar.isPending}
+              loadingText={T.salvando}
+              size="sm"
+              type="submit"
+            >
+              {T.salvar}
+            </Button>
+          </div>
+        </Form>
+      </Card>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );

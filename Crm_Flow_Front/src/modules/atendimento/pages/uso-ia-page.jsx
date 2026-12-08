@@ -122,53 +122,59 @@ export default function UsoIaPage() {
 
   const semAcesso = Boolean(error) && isAccessError(error);
 
-  return (
-    <>
-      <PageHeader description={T.subtitulo} eyebrow="Atendimento" title={T.titulo} />
-
-      {!semAcesso && (
-        <div className="mb-6 flex flex-wrap items-end gap-2" data-tour="atendimento-ia-filter">
-          <div className="grid max-w-48 gap-1.5">
-            <Label htmlFor={campoId}>{T.rotuloMes}</Label>
-            <Input
-              className="tabular-nums"
-              id={campoId}
-              onChange={(event) => trocarMes(event.target.value)}
-              type="month"
-              value={mesExibido}
-            />
-          </div>
-          {mesExibido && (
-            <div className="flex items-center gap-1">
-              <Button
-                aria-label="Mês anterior"
-                onClick={() => trocarMes(deslocarMes(mesExibido, -1))}
-                size="icon-sm"
-                title="Mês anterior"
-                type="button"
-                variant="outline"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </Button>
-              {mes && (
-                <Button onClick={voltarAoMesAtual} size="sm" type="button" variant="outline">
-                  Mês atual
-                </Button>
-              )}
-              <Button
-                aria-label="Próximo mês"
-                onClick={() => trocarMes(deslocarMes(mesExibido, 1))}
-                size="icon-sm"
-                title="Próximo mês"
-                type="button"
-                variant="outline"
-              >
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
+  const filtroMes = !semAcesso ? (
+    <div className="flex flex-wrap items-center gap-1.5" data-tour="atendimento-ia-filter">
+      <Label className="sr-only" htmlFor={campoId}>
+        {T.rotuloMes}
+      </Label>
+      <Input
+        className="w-44 tabular-nums"
+        id={campoId}
+        onChange={(event) => trocarMes(event.target.value)}
+        size="sm"
+        type="month"
+        value={mesExibido}
+      />
+      {mesExibido && (
+        <div className="flex items-center gap-1">
+          <Button
+            aria-label="Mês anterior"
+            onClick={() => trocarMes(deslocarMes(mesExibido, -1))}
+            size="icon-sm"
+            title="Mês anterior"
+            type="button"
+            variant="outline"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </Button>
+          {mes && (
+            <Button onClick={voltarAoMesAtual} size="sm" type="button" variant="outline">
+              Mês atual
+            </Button>
           )}
+          <Button
+            aria-label="Próximo mês"
+            onClick={() => trocarMes(deslocarMes(mesExibido, 1))}
+            size="icon-sm"
+            title="Próximo mês"
+            type="button"
+            variant="outline"
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Button>
         </div>
       )}
+    </div>
+  ) : null;
+
+  return (
+    <>
+      <PageHeader
+        actions={filtroMes}
+        description={T.subtitulo}
+        eyebrow="Atendimento"
+        title={T.titulo}
+      />
 
       <AsyncContent loading={isPending && !error} skeleton={<UsoIaSkeleton />}>
         {error ? (
@@ -221,40 +227,56 @@ function ConteudoDoMes({ uso }) {
       <Card
         aria-label={T.rotuloTotal}
         as="section"
-        className="grid gap-4 p-5"
+        className="overflow-hidden p-0"
         data-tour="atendimento-ia-summary"
         layout="plain"
       >
-        <p className="meta-label text-muted-foreground">{textoDoMes(uso.mes)}</p>
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
-          <div className="grid gap-1">
+        <div className="border-b border-border bg-surface/60 px-5 py-3">
+          <p className="eyebrow">{textoDoMes(uso.mes)}</p>
+        </div>
+        <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="grid content-start gap-1 p-5">
             <p className="text-xs font-medium text-muted-foreground">{T.rotuloTotal}</p>
             <p className="text-3xl font-semibold tracking-tight tabular-nums">{total}</p>
             {comBarra && <p className="text-sm text-muted-foreground tabular-nums">{percentual}</p>}
           </div>
-          <div className="grid gap-1">
+          <div className="grid content-start gap-1 p-5">
             <p className="text-xs font-medium text-muted-foreground">{T.rotuloTeto}</p>
-            <p className="text-xl font-medium tabular-nums">{teto}</p>
+            <p className="text-2xl font-medium tracking-tight tabular-nums">{teto}</p>
           </div>
         </div>
 
         {comBarra && (
-          <BarraDeUso
-            alerta={alerta}
-            ariaLabel={T.ariaBarra}
-            ariaValueText={`${percentual} — ${total} de ${teto}`}
-            aviso={T.aviso}
-            percentual={uso.percentual}
-          />
+          <div className="border-t border-border px-5 py-4">
+            <BarraDeUso
+              alerta={alerta}
+              ariaLabel={T.ariaBarra}
+              ariaValueText={`${percentual} — ${total} de ${teto}`}
+              aviso={T.aviso}
+              percentual={uso.percentual}
+            />
+          </div>
         )}
       </Card>
 
-      <section className="grid gap-3" data-tour="atendimento-ia-models">
-        <h2 className="text-sm font-semibold tracking-tight">{T.tituloPorModelo}</h2>
+      <Card
+        as="section"
+        className="overflow-hidden p-0"
+        data-tour="atendimento-ia-models"
+        layout="plain"
+      >
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-sm font-semibold tracking-tight">{T.tituloPorModelo}</h2>
+        </div>
         {linhas.length === 0 ? (
-          <EmptyState description={T.vazioDescricao} icon={Sparkles} title={T.vazioTitulo} />
+          <EmptyState
+            className="rounded-none border-0 bg-transparent px-5 py-10"
+            description={T.vazioDescricao}
+            icon={Sparkles}
+            title={T.vazioTitulo}
+          />
         ) : (
-          <Card className="theme-data-table overflow-x-auto" layout="plain">
+          <div className="theme-data-table overflow-x-auto">
             <Table aria-label={T.tituloPorModelo}>
               <TableHeader>
                 <TableRow>
@@ -295,9 +317,9 @@ function ConteudoDoMes({ uso }) {
                 ))}
               </TableBody>
             </Table>
-          </Card>
+          </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

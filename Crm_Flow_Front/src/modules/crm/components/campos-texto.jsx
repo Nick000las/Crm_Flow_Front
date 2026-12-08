@@ -82,7 +82,7 @@ export function CampoTelefone({ value, onChange, controle }) {
       className={cn(INPUT_CLASS, 'tabular-nums')}
       inputMode="tel"
       onChange={(event) => onChange(mascararTelefone(event.target.value))}
-      placeholder="(11) 91234-5678 ou +1 415 555 0123"
+      placeholder="(11) 91234-5678 ou +351 912 345 678"
       type="tel"
       value={value}
     />

@@ -3,7 +3,7 @@
  * excluir no menu "⋯", e os estados vazio e de limite.
  */
 import { useState } from 'react';
-import { BookOpenText, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpenText, HelpCircle, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -27,7 +27,7 @@ function LinhaDoItem({ tipo, item, onEditar, onExcluir }) {
   const titulo = item[tipo.campo1];
 
   return (
-    <li className="flex items-start gap-3 px-4 py-3">
+    <li className="flex items-start gap-3 px-5 py-3.5">
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
           <span className="min-w-0 break-words">{titulo}</span>
@@ -70,8 +70,10 @@ export function BlocoBase({ tipo, itens, onAviso }) {
   const [dialog, setDialog] = useState({ aberto: false, item: null, abertura: 0 });
   const [excluindo, setExcluindo] = useState(null);
   const excluir = useExcluirItemDaBase();
-  const noLimite = quantidadeQueConta(tipo, itens) >= tipo.maximoDeItens;
+  const usados = quantidadeQueConta(tipo, itens);
+  const noLimite = usados >= tipo.maximoDeItens;
   const titulo = tipo.textos.titulo;
+  const IconeVazio = tipo.temAtivo ? HelpCircle : BookOpenText;
 
   function abrir(item = null) {
     onAviso('');
@@ -84,48 +86,54 @@ export function BlocoBase({ tipo, itens, onAviso }) {
   }
 
   const botaoNovo = (
-    <Button disabled={noLimite} onClick={() => abrir(null)} type="button">
+    <Button disabled={noLimite} onClick={() => abrir(null)} size="sm" type="button">
       <Plus aria-hidden="true" data-icon="inline-start" />
       {tipo.textos.novo}
     </Button>
   );
 
   return (
-    <section aria-label={titulo} className="grid gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-foreground">{titulo}</h3>
-          <p className="text-sm text-muted-foreground">{tipo.textos.descricao}</p>
+    <Card as="section" aria-label={titulo} className="overflow-hidden p-0" layout="plain">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="min-w-0 grid gap-0.5">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-foreground">{titulo}</h3>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {usados}/{tipo.maximoDeItens}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">{tipo.textos.descricao}</p>
         </div>
         {itens.length > 0 && botaoNovo}
       </div>
 
       {noLimite && itens.length > 0 && (
-        <p className="text-xs text-muted-foreground">{T.limiteDeItens(tipo.maximoDeItens)}</p>
+        <p className="border-b border-border bg-surface/60 px-5 py-2 text-xs text-muted-foreground">
+          {T.limiteDeItens(tipo.maximoDeItens)}
+        </p>
       )}
 
       {itens.length === 0 ? (
         <EmptyState
+          className="rounded-none border-0 bg-transparent px-5 py-10"
           description={tipo.textos.vazioDescricao}
-          icon={BookOpenText}
+          icon={IconeVazio}
           title={tipo.textos.vazioTitulo}
         >
           {botaoNovo}
         </EmptyState>
       ) : (
-        <Card className="overflow-hidden" layout="plain">
-          <ul className="divide-y divide-border">
-            {itens.map((item) => (
-              <LinhaDoItem
-                item={item}
-                key={item.id}
-                onEditar={abrir}
-                onExcluir={setExcluindo}
-                tipo={tipo}
-              />
-            ))}
-          </ul>
-        </Card>
+        <ul className="divide-y divide-border">
+          {itens.map((item) => (
+            <LinhaDoItem
+              item={item}
+              key={item.id}
+              onEditar={abrir}
+              onExcluir={setExcluindo}
+              tipo={tipo}
+            />
+          ))}
+        </ul>
       )}
 
       <DialogItemBase
@@ -150,6 +158,6 @@ export function BlocoBase({ tipo, itens, onAviso }) {
           />
         )}
       </ModalPresence>
-    </section>
+    </Card>
   );
 }

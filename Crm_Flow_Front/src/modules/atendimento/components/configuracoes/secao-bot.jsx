@@ -20,6 +20,7 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
+import { EsperaParaAgrupar } from './espera-para-agrupar';
 import { MensagensAutomaticas } from './mensagens-automaticas';
 import { PrazoDeAprovacao } from './prazo-de-aprovacao';
 
@@ -56,10 +57,11 @@ export function SecaoBot({ onSujoChange }) {
   const [aviso, setAviso] = useState('');
   const idGeral = useId();
   const idTitulo = useId();
-  // Prazo e mensagens têm formulários próprios: a página só precisa saber se algum mudou.
+  // Espera, prazo e mensagens têm formulários próprios: a página só precisa saber se algum mudou.
   const [prazoSujo, setPrazoSujo] = useState(false);
   const [mensagensSujas, setMensagensSujas] = useState(false);
-  const sujo = prazoSujo || mensagensSujas;
+  const [esperaSuja, setEsperaSuja] = useState(false);
+  const sujo = esperaSuja || prazoSujo || mensagensSujas;
 
   useEffect(() => {
     onSujoChange?.(sujo);
@@ -113,19 +115,14 @@ export function SecaoBot({ onSujoChange }) {
           {data.canais.length === 0 ? (
             <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo} />
           ) : (
-            <ul className="grid gap-2">
+            <Card as="ul" className="divide-y divide-border p-0" layout="plain">
               {data.canais.map((item) => {
                 const idCanal = `${idGeral}-canal-${item.id}`;
                 const parado = item.ligado && !data.ligado;
 
                 return (
-                  <Card
-                    as="li"
-                    className="flex items-center justify-between gap-4 p-4"
-                    key={item.id}
-                    layout="plain"
-                  >
-                    <div className="grid gap-1">
+                  <li className="flex items-center justify-between gap-4 px-5 py-4" key={item.id}>
+                    <div className="grid gap-0.5">
                       <Label htmlFor={idCanal}>{item.nome}</Label>
                       {parado && <p className="text-xs text-muted-foreground">{T.ligadoParado}</p>}
                       {canalResponde(data, item) && (
@@ -137,12 +134,14 @@ export function SecaoBot({ onSujoChange }) {
                       checked={item.ligado}
                       onCheckedChange={(ligado) => alterarCanal(item.id, ligado)}
                     />
-                  </Card>
+                  </li>
                 );
               })}
-            </ul>
+            </Card>
           )}
         </section>
+
+        <EsperaParaAgrupar onSujoChange={setEsperaSuja} />
 
         <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
       </div>

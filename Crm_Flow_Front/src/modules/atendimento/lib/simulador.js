@@ -34,6 +34,7 @@ const ESPERA_PADRAO_S = 60;
  *   motivoSemIA: string | null,
  *   anotariaDados: boolean,
  *   leadQuente: boolean,
+ *   tags: string[],
  * }} RodadaLida
  * @typedef {{ id: number, texto: string, rodada: RodadaLida | null }} Turno  uma mensagem do
  *   cliente e o que o bot fez com ela (`null` enquanto responde)
@@ -57,6 +58,7 @@ export function lerRodada(resposta) {
     anotariaDados:
       Object.keys(dados?.gravaria ?? {}).length > 0 || (dados?.paraRevisar?.length ?? 0) > 0,
     leadQuente: Boolean(resposta?.vendas?.leadQuente),
+    tags: resposta?.vendas?.tags?.aplicaria ?? [],
   };
 
   if (!resposta?.decisao) {

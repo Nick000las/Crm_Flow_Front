@@ -63,19 +63,19 @@ function UsoDoMes() {
 export function SimuladorContexto({ catalogo }) {
   return (
     <div className="grid content-start gap-4">
-      <Card as="section" className="grid gap-2 p-4" layout="plain">
-        <h3 className="text-sm font-semibold">{T.catalogo.titulo}</h3>
-        <p className="text-xs text-muted-foreground" role="status">
+      <Card as="section" className="grid gap-2 p-5" layout="plain">
+        <h3 className="eyebrow">{T.catalogo.titulo}</h3>
+        <p className="text-xs leading-relaxed text-muted-foreground" role="status">
           {textoDoCatalogo(catalogo)}
         </p>
       </Card>
 
-      <Card as="section" className="grid gap-2 p-4" layout="plain">
-        <h3 className="text-sm font-semibold">{T.uso.titulo}</h3>
+      <Card as="section" className="grid gap-3 p-5" layout="plain">
+        <h3 className="eyebrow">{T.uso.titulo}</h3>
         <UsoDoMes />
-        <p className="text-xs text-muted-foreground">{T.uso.ajuda}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{T.uso.ajuda}</p>
         <Link
-          className="flex min-h-6 items-center text-xs font-medium underline underline-offset-4"
+          className="flex min-h-6 items-center text-xs font-medium text-primary underline underline-offset-4"
           to={ROTAS_ATENDIMENTO.USO_IA}
         >
           {T.uso.detalhes}

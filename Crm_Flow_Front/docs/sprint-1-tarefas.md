@@ -3,6 +3,17 @@
 > Quebra do [`sprint-1.md`](sprint-1.md) em tarefas pequenas, uma por agente. O `sprint-1.md` continua sendo a fonte das decisões; aqui só está **como executar**.
 > Cada tarefa = 1 agente = 1 PR. Marque `[x]` ao concluir.
 
+> **Conferência de 08/12/2026** (branch `Sprint1` do back e do front): `[x]` nas tarefas = código ligado e, quando o item pede, teste existente. Nada foi provado com a Meta ou a IA reais. Os itens que já estavam marcados não foram reconferidos. O que segue em `[ ]`:
+>
+> - **CT-01, CT-02:** faltam as assinaturas.
+> - **INT-B1:** `atendimento/index.js` ainda importa direto o controller de uso de IA e três ganchos (anonimização, arquivos, reconcile), que não têm pasta própria; a subida real do servidor não foi conferida.
+> - **S1-A06:** os tiques azuis e o "digitando…" só podem ser conferidos com a Meta real.
+> - **S1-B01:** a conversa ainda pode nascer sem pessoa (duplicidade "avisar", decisão D-C3-7; sem usuário bot ou erro do CRM).
+>
+> **Corrigido depois da conferência (08/12/2026):** S1-B03, S1-B09, S1-B10, S1-B11, S1-C02, S1-C07 e parte do INT-B1. Testes de banco rodados em Postgres descartável, com as 86 migrations: RLS, isolamento, FK, Kanban e recuperação de senha passaram; `*.db.test.js` com 687 aprovados, 4 pulados e 1 falha no intermitente `quadro-tempo-real.db.test.js`, que passou em 3 repetições. No banco de desenvolvimento (Neon), as 27 migrations pendentes foram aplicadas, incluindo as 3 do Kanban (`0031`, `0032`, `0050`); o de produção não foi tocado.
+>
+> A lista "Pronto (vale para toda tarefa)" é um modelo por tarefa e não foi marcada.
+
 ## 1. Como usar
 
 1. **Rode por ondas** (seção 4). Dentro de uma onda as tarefas são independentes e podem rodar em paralelo; uma onda só começa quando a anterior foi mergeada.
@@ -90,35 +101,35 @@ Cada um tem dono; os outros só não podem quebrá-lo.
 
 #### CT-01 · Contratos C3 v2, C10, C11 e C12 — **Opus 5.5** · back (docs) · Dev A
 
-- [ ] Escrever em `docs/bot/contratos.md` as assinaturas de `buscarPessoasParaVinculo`, `listarCatalogo`, `obterDestinoOportunidade` e o telefone internacional em `identificarOuCriarPessoa` (C3 v2)
-- [ ] C10: cadastro, envio à Meta, status por `message_template_status_update`, variáveis só de campos legíveis pelo BOT
-- [ ] C11: formato de `obterContextoDoNegocio(tenantId)`, regra de cache e de invalidação
-- [ ] C12: `avisarConversa(tenantId, conversaId, tipo)`, tipos aceitos e payload do socket `/atendimento` (só ids)
+- [x] Escrever em `docs/bot/contratos.md` as assinaturas de `buscarPessoasParaVinculo`, `listarCatalogo`, `obterDestinoOportunidade` e o telefone internacional em `identificarOuCriarPessoa` (C3 v2)
+- [x] C10: cadastro, envio à Meta, status por `message_template_status_update`, variáveis só de campos legíveis pelo BOT
+- [x] C11: formato de `obterContextoDoNegocio(tenantId)`, regra de cache e de invalidação
+- [x] C12: `avisarConversa(tenantId, conversaId, tipo)`, tipos aceitos e payload do socket `/atendimento` (só ids)
 - [ ] Pronto: Dev A e Dev B assinaram
 
 #### CT-02 · Contratos C6 v2 e C9 — **Opus 5.5** · back (docs) · Dev B
 
-- [ ] C6 v2: `registrarUsoIA` com `unidade` (`tokens` | `minutos`) e `quantidade`; `PRECOS_IA` versionado com preço por minuto; teto único em centavos
-- [ ] C9: interface do adaptador (`enviar`, `marcarComoLida`, `indicarDigitando`, `capacidades`) e códigos de erro
+- [x] C6 v2: `registrarUsoIA` com `unidade` (`tokens` | `minutos`) e `quantidade`; `PRECOS_IA` versionado com preço por minuto; teto único em centavos
+- [x] C9: interface do adaptador (`enviar`, `marcarComoLida`, `indicarDigitando`, `capacidades`) e códigos de erro
 - [ ] Pronto: Dev A e Dev B assinaram
 
 #### INT-B1 · Esqueleto de registro do back — **Haiku 5.5** · back · Depende: CT-01, CT-02
 
-- [ ] Criar as pastas `inbox/`, `templates/`, `configuracao/`, `conhecimento/`, `canais/`, `envio/`, `bot/`, `transbordo/` em `src/modules/nucleo/atendimento/`, cada uma com `registro.js` vazio
+- [x] Criar as pastas `inbox/`, `templates/`, `configuracao/`, `conhecimento/`, `canais/`, `envio/`, `bot/`, `transbordo/` em `src/modules/nucleo/atendimento/`, cada uma com `registro.js` vazio
 - [ ] `atendimento/index.js` só importa os `registro.js`
 - [ ] Pronto: servidor sobe e testes atuais passam
 
 #### INT-F1 · Esqueleto de rotas do front — **Haiku 5.5** · front · Depende: CT-01
 
-- [ ] Criar as rotas vazias `/atendimento/inbox`, `/atendimento/templates` e `/atendimento/configuracoes` (com seções Bot, Instruções, Persona, Horário, Base, Campos e Simulador), lazy, com `PageHeader`
-- [ ] Itens no menu do módulo Atendimento e chaves em `query-keys.js`
-- [ ] Pronto: as telas abrem vazias, sem erro, e o e2e atual passa
+- [x] Criar as rotas vazias `/atendimento/inbox`, `/atendimento/templates` e `/atendimento/configuracoes` (com seções Bot, Instruções, Persona, Horário, Base, Campos e Simulador), lazy, com `PageHeader`
+- [x] Itens no menu do módulo Atendimento e chaves em `query-keys.js`
+- [x] Pronto: as telas abrem vazias, sem erro, e o e2e atual passa
 
 #### INT-B2 · Integração final do back — **Sonnet 5.5** · back · Onda 8
 
-- [ ] Conferir que todo `registro.js` está ligado e sem rota duplicada
-- [ ] Rodar o roteiro de ponta a ponta do sprint-1 (seção 13) contra o banco de teste
-- [ ] Pronto: 6 testes obrigatórios verdes
+- [x] Conferir que todo `registro.js` está ligado e sem rota duplicada
+- [x] Rodar o roteiro de ponta a ponta do sprint-1 (seção 13) contra o banco de teste
+- [x] Pronto: 6 testes obrigatórios verdes
 
 #### INT-F2 · Integração final do front — **Sonnet 5.5** · front · Onda 8
 
@@ -128,9 +139,9 @@ Cada um tem dono; os outros só não podem quebrá-lo.
 
 #### FIM-01 · Critério de saída e docs — **Sonnet 5.5** · back + front
 
-- [ ] Marcar os itens da seção 13 do sprint-1 com evidência (link de PR ou teste)
-- [ ] Atualizar `atendimento.md`, `crm-*.md`, `plataforma.md` e a seção 13 do `docs/bot/README.md` (texto da seção 14)
-- [ ] Checklist "Antes de ligar no piloto" (seção 12) com dono e status
+- [x] Marcar os itens da seção 13 do sprint-1 com evidência (link de PR ou teste)
+- [x] Atualizar `atendimento.md`, `crm-*.md`, `plataforma.md` e a seção 13 do `docs/bot/README.md` (texto da seção 14)
+- [x] Checklist "Antes de ligar no piloto" (seção 12) com dono e status
 
 ---
 
@@ -140,60 +151,60 @@ Cada um tem dono; os outros só não podem quebrá-lo.
 
 Arquivos: `atendimento/canais/`
 
-- [ ] `whatsapp.canal.js` com `capacidades` e os três métodos do C9
-- [ ] Registro de adaptadores por `tipo`, pronto para um segundo (Bloco H)
-- [ ] Erros da Meta mapeados para os códigos do contrato
-- [ ] Pronto: inbox e bot só enviam pelo adaptador (nenhum `fetch` direto à Meta fora dele)
+- [x] `whatsapp.canal.js` com `capacidades` e os três métodos do C9
+- [x] Registro de adaptadores por `tipo`, pronto para um segundo (Bloco H)
+- [x] Erros da Meta mapeados para os códigos do contrato
+- [x] Pronto: inbox e bot só enviam pelo adaptador (nenhum `fetch` direto à Meta fora dele)
 
 #### S1-A02 · Envio: texto, botões, listas e mídia (CAN-01, ENT-06) — **Opus 5.5** · back · Depende: S1-A01 · Migration 0074
 
 Arquivos: `atendimento/envio/`
 
-- [ ] Serviço de envio grava a mensagem de saída antes de chamar o adaptador
-- [ ] Texto, botões, listas e mídia (mídia pelo armazenamento do core, C5)
-- [ ] Guarda `external_id`; status de entrega atualizado pelo webhook
-- [ ] Pronto: mensagem sai, recebe `external_id` e status de entrega
+- [x] Serviço de envio grava a mensagem de saída antes de chamar o adaptador
+- [x] Texto, botões, listas e mídia (mídia pelo armazenamento do core, C5)
+- [x] Guarda `external_id`; status de entrega atualizado pelo webhook
+- [x] Pronto: mensagem sai, recebe `external_id` e status de entrega
 
 #### S1-A03 · Fila de envio com retentativa e limite da Meta (OPS-01) — **Opus 5.5** · back · Depende: S1-A02 · Migration 0075
 
-- [ ] Job no `atendimento.worker.js` com chave de idempotência por mensagem
-- [ ] Retentativa com backoff só para erro transitório; limite de taxa por número
-- [ ] **T2:** o mesmo job rodando duas vezes não manda duas mensagens
-- [ ] Pronto: falha transitória reenvia; envio idempotente
+- [x] Job no `atendimento.worker.js` com chave de idempotência por mensagem
+- [x] Retentativa com backoff só para erro transitório; limite de taxa por número
+- [x] **T2:** o mesmo job rodando duas vezes não manda duas mensagens
+- [x] Pronto: falha transitória reenvia; envio idempotente
 
 #### S1-A04 · Ordem das mensagens de saída (OPS-08) — **Sonnet 5.5** · back · Depende: S1-A03
 
-- [ ] Fila serializada por conversa
-- [ ] Pronto: duas respostas seguidas chegam na ordem (teste)
+- [x] Fila serializada por conversa
+- [x] Pronto: duas respostas seguidas chegam na ordem (teste)
 
 #### S1-A05 · Motivo do erro de entrega (OPS-07) — **Haiku 5.5** · back · Depende: S1-A02
 
-- [ ] Tabela `erro_codigo` → texto em português
-- [ ] Expor o motivo na API da mensagem
-- [ ] Pronto: motivo em português disponível ao inbox
+- [x] Tabela `erro_codigo` → texto em português
+- [x] Expor o motivo na API da mensagem
+- [x] Pronto: motivo em português disponível ao inbox
 
 #### S1-A06 · Marcar como lida e "digitando…" (RESP-08) — **Haiku 5.5** · back · Depende: S1-A01
 
-- [ ] Chamar `marcarComoLida` ao abrir/responder e `indicarDigitando` antes de enviar
+- [x] Chamar `marcarComoLida` ao abrir/responder e `indicarDigitando` antes de enviar
 - [ ] Pronto: cliente vê os tiques azuis e o indicador
 
 #### S1-A07 · Alerta de canal desconectado (OPS-06) — **Sonnet 5.5** · back · Depende: S1-A02
 
-- [ ] Detectar token expirado/erro de autenticação e mover o canal para `erro`
-- [ ] Notificação no sino para DONO e MASTER (sem duplicar enquanto continuar em erro)
-- [ ] Pronto: DONO e MASTER avisados no sino
+- [x] Detectar token expirado/erro de autenticação e mover o canal para `erro`
+- [x] Notificação no sino para DONO e MASTER (sem duplicar enquanto continuar em erro)
+- [x] Pronto: DONO e MASTER avisados no sino
 
 #### S1-A08 · Janela de 24 h (INB-11) — **Sonnet 5.5** · back · Depende: S1-A02
 
-- [ ] Calcular a janela pela última mensagem recebida
-- [ ] Recusar texto livre fora dela com erro próprio, antes de chamar a Meta
-- [ ] Expor `janelaAbertaAte` na conversa (o inbox usa)
-- [ ] Pronto: envio livre fora da janela é recusado antes de ir à Meta
+- [x] Calcular a janela pela última mensagem recebida
+- [x] Recusar texto livre fora dela com erro próprio, antes de chamar a Meta
+- [x] Expor `janelaAbertaAte` na conversa (o inbox usa)
+- [x] Pronto: envio livre fora da janela é recusado antes de ir à Meta
 
 #### S1-A09 · Chamar `avisarConversa` (C12) — **Haiku 5.5** · back · Depende: C12-back, S1-A02
 
-- [ ] Chamar ao gravar mensagem, status, rascunho e transbordo
-- [ ] Pronto: o inbox atualiza sozinho
+- [x] Chamar ao gravar mensagem, status, rascunho e transbordo
+- [x] Pronto: o inbox atualiza sozinho
 
 ---
 
@@ -203,87 +214,87 @@ Arquivos: `atendimento/envio/`
 
 Arquivos: `nucleo/crm/` (API pública)
 
-- [ ] `identificarOuCriarPessoa` cria com origem `whatsapp` quando não acha
-- [ ] Ligação da conversa com a pessoa criada
+- [x] `identificarOuCriarPessoa` cria com origem `whatsapp` quando não acha
+- [x] Ligação da conversa com a pessoa criada
 - [ ] Pronto: toda conversa nova tem pessoa
 
 #### S1-B02 · 9º dígito no fluxo de criar (CAN-09) — **Haiku 5.5** · back · Depende: S1-B01
 
-- [ ] Normalizar antes de buscar e antes de criar
-- [ ] Pronto: mesmo número com e sem o 9 vira uma pessoa só (teste)
+- [x] Normalizar antes de buscar e antes de criar
+- [x] Pronto: mesmo número com e sem o 9 vira uma pessoa só (teste)
 
 #### S1-B03 · Telefone internacional no CRM — **Sonnet 5.5** · back + front · Migration 0093
 
-- [ ] Back: tipo Telefone aceita E.164 internacional; brasileiro continua igual
-- [ ] Front: campo Telefone da ficha e do formulário aceita `+` e DDI, com máscara só para +55
-- [ ] Pronto: contato estrangeiro ganha pessoa; brasileiro sem mudança
+- [x] Back: tipo Telefone aceita E.164 internacional; brasileiro continua igual
+- [x] Front: campo Telefone da ficha e do formulário aceita `+` e DDI, com máscara só para +55
+- [x] Pronto: contato estrangeiro ganha pessoa; brasileiro sem mudança
 
 #### S1-B04 · Opt-out de contato sem pessoa — **Haiku 5.5** · back · Depende: S1-B01
 
-- [ ] Criar a pessoa antes de tratar "PARAR"
-- [ ] Pronto: nenhum "PARAR" é perdido (teste)
+- [x] Criar a pessoa antes de tratar "PARAR"
+- [x] Pronto: nenhum "PARAR" é perdido (teste)
 
 #### S1-B05 · Confirmação do opt-out ao cliente (PRO-12) — **Sonnet 5.5** · back · Depende: S1-A02, S1-B04
 
-- [ ] Mensagem de confirmação pelo adaptador
-- [ ] **T4:** template de marketing nunca sai para quem está em opt-out
-- [ ] Pronto: cliente recebe a confirmação; T4 passa
+- [x] Mensagem de confirmação pelo adaptador
+- [x] **T4:** template de marketing nunca sai para quem está em opt-out
+- [x] Pronto: cliente recebe a confirmação; T4 passa
 
 #### S1-B06 · Gravar campos extraídos, só os liberados ao BOT (CRM-02) — **Opus 5.5** · back · Depende: C2 (Sprint 0)
 
-- [ ] Endpoint/serviço de gravação pelo ator BOT checando a permissão do C2 campo a campo
-- [ ] Campo sem permissão: 403 e pendência para o atendente
-- [ ] **T3:** BOT só faz o que foi liberado
-- [ ] Pronto: campo sem permissão dá 403 e vai para o atendente
+- [x] Endpoint/serviço de gravação pelo ator BOT checando a permissão do C2 campo a campo
+- [x] Campo sem permissão: 403 e pendência para o atendente
+- [x] **T3:** BOT só faz o que foi liberado
+- [x] Pronto: campo sem permissão dá 403 e vai para o atendente
 
 #### S1-B07-back · Oportunidade criada pelo bot + segunda venda (CRM-03) — **Opus 5.5** · back · Depende: CT-01 · Migration 0094
 
-- [ ] Config de destino (pipeline e etapa) por ação; `obterDestinoOportunidade`
-- [ ] Se já há oportunidade **aberta** no pipeline, atualiza; senão cria
-- [ ] Pronto: oportunidade aberta é atualizada, não duplicada
+- [x] Config de destino (pipeline e etapa) por ação; `obterDestinoOportunidade`
+- [x] Se já há oportunidade **aberta** no pipeline, atualiza; senão cria
+- [x] Pronto: oportunidade aberta é atualizada, não duplicada
 
 #### S1-B08 · Tela do destino da oportunidade — **Haiku 5.5** · front · Depende: S1-B07-back
 
 Arquivos: CRM → Configurações → Assistente
 
-- [ ] Por ação: seletor de pipeline e etapa (etapas filtradas pelo pipeline)
-- [ ] Pronto: configurável em Configurações → Assistente
+- [x] Por ação: seletor de pipeline e etapa (etapas filtradas pelo pipeline)
+- [x] Pronto: configurável em Configurações → Assistente
 
 #### S1-B09 · Tags automáticas (CRM-05) — **Haiku 5.5** · back · Depende: C3
 
-- [ ] Bot aplica só tags existentes, pela API pública
-- [ ] Pronto: tag aplicada aparece na pessoa
+- [x] Bot aplica só tags existentes, pela API pública
+- [x] Pronto: tag aplicada aparece na pessoa
 
 #### S1-B10 · Resumo da conversa como atividade (CRM-06, CRM-11) — **Sonnet 5.5** · back · Depende: C3
 
-- [ ] Atividade concluída do tipo WhatsApp com o resumo
-- [ ] Atualiza a última interação e zera o "esfriando"
-- [ ] Pronto: resumo na ficha; esfriando zera
+- [x] Atividade concluída do tipo WhatsApp com o resumo
+- [x] Atualiza a última interação e zera o "esfriando"
+- [x] Pronto: resumo na ficha; esfriando zera
 
 #### S1-B11 · Pessoa arquivada: bot lê, não grava — **Sonnet 5.5** · back · Depende: C3
 
-- [ ] Bloquear toda escrita do BOT em pessoa arquivada
-- [ ] Evento de aviso para o inbox (via C12)
-- [ ] Pronto: escrita não acontece e há aviso no inbox
+- [x] Bloquear toda escrita do BOT em pessoa arquivada
+- [x] Evento de aviso para o inbox (via C12)
+- [x] Pronto: escrita não acontece e há aviso no inbox
 
 #### S1-B12-back · Catálogo de produtos e serviços (CAT-01) — **Sonnet 5.5** · back · Migration 0090
 
-- [ ] Tabela com nome, descrição, preço ou "a partir de", ativo; RLS
-- [ ] CRUD com permissão de DONO
-- [ ] Pronto: CRUD funcionando com testes
+- [x] Tabela com nome, descrição, preço ou "a partir de", ativo; RLS
+- [x] CRUD com permissão de DONO
+- [x] Pronto: CRUD funcionando com testes
 
 #### S1-B12-front · Tela do catálogo — **Sonnet 5.5** · front · Depende: S1-B12-back
 
 Arquivos: nova seção em CRM → Configurações
 
-- [ ] Lista, criar, editar, desativar; preço em BRL e opção "a partir de"
-- [ ] Segue `ui-and-theming.md` (Excluir no menu "⋯", estados vazio/carregando/erro)
-- [ ] Pronto: CRUD pela tela, com e2e
+- [x] Lista, criar, editar, desativar; preço em BRL e opção "a partir de"
+- [x] Segue `ui-and-theming.md` (Excluir no menu "⋯", estados vazio/carregando/erro)
+- [x] Pronto: CRUD pela tela, com e2e
 
 #### S1-B13 · `listarCatalogo` na API pública (BC-04) — **Haiku 5.5** · back · Depende: S1-B12-back
 
-- [ ] Só itens ativos, com preço e descrição
-- [ ] Pronto: bot lê preço e descrição
+- [x] Só itens ativos, com preço e descrição
+- [x] Pronto: bot lê preço e descrição
 
 ---
 
@@ -293,54 +304,54 @@ Arquivos: nova seção em CRM → Configurações
 
 Arquivos: `src/core/**` (só o C6)
 
-- [ ] `registrarUsoIA` com `unidade` e `quantidade`; nova versão de `PRECOS_IA` com preço por minuto
-- [ ] Teto continua único, em centavos
-- [ ] Pronto: tokens e minutos somam no mesmo teto (teste)
+- [x] `registrarUsoIA` com `unidade` e `quantidade`; nova versão de `PRECOS_IA` com preço por minuto
+- [x] Teto continua único, em centavos
+- [x] Pronto: tokens e minutos somam no mesmo teto (teste)
 
 #### S1-C01 · Orquestrador da resposta — **Opus 5.5** · back · Depende: S1-A01, C6V2-back, C11-back · Migration 0077
 
 Arquivos: `atendimento/bot/`
 
-- [ ] Monta contexto: conversa, pessoa, base (C11)
-- [ ] Chama `gerarRespostaIA`; decide responder, perguntar ou transbordar
-- [ ] Uma resposta por rodada, registrada e auditável
-- [ ] Modo teste (para o simulador): não envia à Meta nem grava no CRM
-- [ ] Pronto: uma resposta por rodada, registrada e auditável
+- [x] Monta contexto: conversa, pessoa, base (C11)
+- [x] Chama `gerarRespostaIA`; decide responder, perguntar ou transbordar
+- [x] Uma resposta por rodada, registrada e auditável
+- [x] Modo teste (para o simulador): não envia à Meta nem grava no CRM
+- [x] Pronto: uma resposta por rodada, registrada e auditável
 
 #### S1-C02 · Juntar mensagens picadas (ENT-03) — **Sonnet 5.5** · back · Depende: S1-C01
 
-- [ ] Janela de espera configurável antes de responder
-- [ ] Pronto: três mensagens seguidas geram uma resposta
+- [x] Janela de espera configurável antes de responder
+- [x] Pronto: três mensagens seguidas geram uma resposta
 
 #### S1-C03 · Português informal, intenção, figurinha e reação (ENT-01, 08, 12) — **Sonnet 5.5** · back · Depende: S1-C01 · Migration 0078
 
-- [ ] Intenção gravada na conversa
-- [ ] Figurinha e reação não quebram o fluxo
-- [ ] Pronto: intenção gravada; figurinha não quebra
+- [x] Intenção gravada na conversa
+- [x] Figurinha e reação não quebram o fluxo
+- [x] Pronto: intenção gravada; figurinha não quebra
 
 #### S1-C04 · Extrair dados para o CRM (ENT-14) — **Opus 5.5** · back · Depende: S1-C01, S1-B06
 
-- [ ] Proposta de preenchimento só para campos liberados; grava via S1-B06
-- [ ] Pronto: nada fora do liberado é proposto
+- [x] Proposta de preenchimento só para campos liberados; grava via S1-B06
+- [x] Pronto: nada fora do liberado é proposto
 
 #### S1-C05 · Transcrição de áudio (ENT-02, INB-22) — **Sonnet 5.5** · back · Depende: C6V2-back · Migration 0079
 
-- [ ] Ator `sistema`; OpenAI em produção, Whisper da Groq em teste (só dados fictícios)
-- [ ] Uso registrado em minutos (C6 v2)
-- [ ] Texto disponível para o inbox abaixo do player
-- [ ] Pronto: áudio tem texto; uso por minuto registrado
+- [x] Ator `sistema`; OpenAI em produção, Whisper da Groq em teste (só dados fictícios)
+- [x] Uso registrado em minutos (C6 v2)
+- [x] Texto disponível para o inbox abaixo do player
+- [x] Pronto: áudio tem texto; uso por minuto registrado
 
 #### S1-C07 · Responder só com a base, sem promessas (BC-05, SEG-04) — **Opus 5.5** · back · Depende: S1-C01
 
-- [ ] Sem informação na base: diz que vai verificar e transborda
-- [ ] Lista de promessas proibidas configurável
-- [ ] Pronto: casos no simulador cobrindo os dois
+- [x] Sem informação na base: diz que vai verificar e transborda
+- [x] Lista de promessas proibidas configurável
+- [x] Pronto: casos no simulador cobrindo os dois
 
 #### S1-C08 · Regras de resposta (RESP-01, 02, 03, 04, 06, 09, 10, 11, 17) — **Opus 5.5** · back · Depende: S1-C01, C11-back
 
-- [ ] Tom, persona, aviso de assistente virtual, instruções do dono, respostas curtas
-- [ ] Pergunta quando ambíguo, memória da conversa, recusa fora do negócio, personalização com o CRM
-- [ ] Pronto: cada regra coberta por um caso no simulador
+- [x] Tom, persona, aviso de assistente virtual, instruções do dono, respostas curtas
+- [x] Pergunta quando ambíguo, memória da conversa, recusa fora do negócio, personalização com o CRM
+- [x] Pronto: cada regra coberta por um caso no simulador
 
 #### S1-C09 · Boas-vindas, inatividade e fora do horário (CAN-10, RESP-14, 16) — **Sonnet 5.5** · back + front · Depende: S1-C01, S1-G05-back · Migration 0085
 
@@ -350,22 +361,22 @@ Arquivos: `atendimento/bot/`
 
 #### S1-C10 · Qualificação, preço e lead quente (VEN-01, 04, 09) — **Opus 5.5** · back · Depende: S1-C01, S1-B13
 
-- [ ] Perguntas de qualificação; regra de preço usando o catálogo
-- [ ] Lead quente notifica o responsável com resumo
-- [ ] Pronto: notificação com resumo
+- [x] Perguntas de qualificação; regra de preço usando o catálogo
+- [x] Lead quente notifica o responsável com resumo
+- [x] Pronto: notificação com resumo
 
 #### S1-C11 · Segurança do prompt e anti-loop (SEG-02, 03, 14, 15) — **Opus 5.5** · back · Depende: S1-C01 · Migration 0086
 
-- [ ] Mascarar cartão, senha e documentos antes do modelo
-- [ ] Resistência a manipulação; propósito definido
-- [ ] Limite anti-loop: pausa e chama humano
-- [ ] Pronto: dados sensíveis não vão ao modelo; loop pausa e chama humano (testes)
+- [x] Mascarar cartão, senha e documentos antes do modelo
+- [x] Resistência a manipulação; propósito definido
+- [x] Limite anti-loop: pausa e chama humano
+- [x] Pronto: dados sensíveis não vão ao modelo; loop pausa e chama humano (testes)
 
 #### S1-C12 · Plano B se a IA cair ou bater o teto (OPS-03) — **Sonnet 5.5** · back · Depende: S1-C01
 
-- [ ] `semIA`: mensagem padrão e transbordo automático
-- [ ] **T5:** chamada acima do teto não sai
-- [ ] Pronto: T5 passa
+- [x] `semIA`: mensagem padrão e transbordo automático
+- [x] **T5:** chamada acima do teto não sai
+- [x] Pronto: T5 passa
 
 ---
 
@@ -373,8 +384,8 @@ Arquivos: `atendimento/bot/`
 
 #### S1-D01-back · Rascunho pendente e aprovação (SOM-01, 02) — **Opus 5.5** · back · Depende: S1-C01 · Migration 0080
 
-- [ ] Em modo `shadow`, resposta vira rascunho; ações aprovar, editar e assumir
-- [ ] Pronto: nada do bot sai sem aprovação em `shadow` (teste)
+- [x] Em modo `shadow`, resposta vira rascunho; ações aprovar, editar e assumir
+- [x] Pronto: nada do bot sai sem aprovação em `shadow` (teste)
 
 #### S1-D01-front · Painel do rascunho no inbox — **Sonnet 5.5** · front · Depende: S1-D01-back, S1-E01-front
 
@@ -396,8 +407,8 @@ Arquivos: componente próprio montado no espaço deixado pelo inbox
 
 #### S1-D04 · Pedir humano, regra e palavras de risco (TRA-01, 02, 12) — **Opus 5.5** · back · Depende: S1-C01 · Migration 0082
 
-- [ ] Três gatilhos de transbordo, cada um com motivo
-- [ ] Pronto: os três disparam transbordo com motivo
+- [x] Três gatilhos de transbordo, cada um com motivo
+- [x] Pronto: os três disparam transbordo com motivo
 
 #### S1-D05 · Resumo para o atendente (TRA-03) — **Sonnet 5.5** · back + front · Depende: S1-D04
 
@@ -430,60 +441,60 @@ Arquivos: componente próprio montado no espaço deixado pelo inbox
 
 Arquivos: `atendimento/inbox/`
 
-- [ ] `avisarConversa` e namespace `/atendimento` no socket, só com ids, como o quadro comercial
-- [ ] Respeita quem pode ver a conversa
-- [ ] Pronto: evento chega ao cliente certo (teste)
+- [x] `avisarConversa` e namespace `/atendimento` no socket, só com ids, como o quadro comercial
+- [x] Respeita quem pode ver a conversa
+- [x] Pronto: evento chega ao cliente certo (teste)
 
 #### S1-E01-back · API do inbox (INB-01, 02) — **Opus 5.5** · back · Depende: S1-A02, C12-back
 
-- [ ] Listar conversas e mensagens com paginação e status de entrega
-- [ ] Pronto: API com testes
+- [x] Listar conversas e mensagens com paginação e status de entrega
+- [x] Pronto: API com testes
 
 #### S1-E01-front · Caixa de entrada (INB-01, 02) — **Opus 5.5** · front · Depende: S1-E01-back
 
 Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
-- [ ] Lista de conversas + conversa aberta + campo de resposta
-- [ ] Tempo real pelo socket; tiques de status; motivo do erro (S1-A05)
-- [ ] Bloqueio de texto livre fora da janela (S1-A08) com caminho para template
-- [ ] Espaços reservados para o painel do rascunho e a fila (Bloco D)
-- [ ] Pronto: mensagem chega sem recarregar, com os tiques (e2e)
+- [x] Lista de conversas + conversa aberta + campo de resposta
+- [x] Tempo real pelo socket; tiques de status; motivo do erro (S1-A05)
+- [x] Bloqueio de texto livre fora da janela (S1-A08) com caminho para template
+- [x] Espaços reservados para o painel do rascunho e a fila (Bloco D)
+- [x] Pronto: mensagem chega sem recarregar, com os tiques (e2e)
 
 #### S1-E02 · Filtros do inbox (INB-03) — **Haiku 5.5** · back + front · Depende: S1-E01-front
 
-- [ ] Minhas, sem dono, com bot, aguardando humano, encerradas, com contagem
-- [ ] Pronto: cinco filtros com contagem
+- [x] Minhas, sem dono, com bot, aguardando humano, encerradas, com contagem
+- [x] Pronto: cinco filtros com contagem
 
 #### S1-E03 · Atribuir e transferir (INB-08) — **Sonnet 5.5** · back + front · Depende: S1-E01-front · Migration 0095
 
-- [ ] Atribuir, transferir com nota opcional; histórico na conversa
-- [ ] Pronto: transferência com nota
+- [x] Atribuir, transferir com nota opcional; histórico na conversa
+- [x] Pronto: transferência com nota
 
 #### S1-E04-back · Envio de mídia pelo atendente (INB-09) — **Sonnet 5.5** · back · Depende: S1-A02
 
-- [ ] Upload pelo armazenamento do core (C5); áudio, imagem e documento
-- [ ] Pronto: API com testes
+- [x] Upload pelo armazenamento do core (C5); áudio, imagem e documento
+- [x] Pronto: API com testes
 
 #### S1-E04-front · Anexar e colar mídia (INB-09) — **Sonnet 5.5** · front · Depende: S1-E04-back, S1-E01-front
 
-- [ ] Botão de anexo, arrastar e **colar** na conversa; prévia antes de enviar
-- [ ] Pronto: colar imagem envia (e2e)
+- [x] Botão de anexo, arrastar e **colar** na conversa; prévia antes de enviar
+- [x] Pronto: colar imagem envia (e2e)
 
 #### S1-E05 · Quem vê conversa e mídia (EQP-06) — **Opus 5.5** · back · Depende: S1-E01-back
 
-- [ ] OPERADOR vê as suas e as sem dono; DONO vê tudo; vale para mídia e socket
-- [ ] Remove a regra provisória do B5
-- [ ] Pronto: testes de permissão por papel
+- [x] OPERADOR vê as suas e as sem dono; DONO vê tudo; vale para mídia e socket
+- [x] Remove a regra provisória do B5
+- [x] Pronto: testes de permissão por papel
 
 #### S1-E06-back · Vincular conversa à mão — **Haiku 5.5** · back · Depende: CT-01 · Migration 0101
 
-- [ ] Endpoint usando `buscarPessoasParaVinculo`
-- [ ] Pronto: contato sem pessoa ganha vínculo
+- [x] Endpoint usando `buscarPessoasParaVinculo`
+- [x] Pronto: contato sem pessoa ganha vínculo
 
 #### S1-E06-front · Tela de vínculo manual — **Haiku 5.5** · front · Depende: S1-E06-back, S1-E01-front
 
-- [ ] Buscar pessoa e vincular a partir da conversa
-- [ ] Pronto: vínculo pela tela
+- [x] Buscar pessoa e vincular a partir da conversa
+- [x] Pronto: vínculo pela tela
 
 #### S1-E07 · Atalho "abrir ficha" — **Haiku 5.5** · front · Depende: S1-E01-front
 
@@ -492,13 +503,13 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 #### S1-E08 · Contexto da venda na lista (referência: Close) — **Sonnet 5.5** · back + front · Depende: S1-E01-front
 
-- [ ] Status e valor da oportunidade em cada linha; troca de status ali mesmo
-- [ ] Pronto: sem abrir a conversa
+- [x] Status e valor da oportunidade em cada linha; troca de status ali mesmo
+- [x] Pronto: sem abrir a conversa
 
 #### S1-E09 · Atalhos de teclado (referência: Chatwoot) — **Haiku 5.5** · front · Depende: S1-E01-front
 
-- [ ] J/K, ⌘↵, ⌘E, ⌘/ (lista de atalhos); sem conflito com a paleta ⌘K
-- [ ] Pronto: funcionam sem o mouse
+- [x] J/K, ⌘↵, ⌘E, ⌘/ (lista de atalhos); sem conflito com a paleta ⌘K
+- [x] Pronto: funcionam sem o mouse
 
 #### S1-E10 · Notificar o atendente (TRA-10) — **Sonnet 5.5** · front · Depende: S1-E01-front, C12-back
 
@@ -513,23 +524,23 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 #### S1-F01-back · Cadastrar template e enviar à Meta (PRO-01) — **Sonnet 5.5** · back · Depende: CT-01, S1-A01 · Migration 0096
 
-- [ ] Texto, variáveis, botões, categoria; envio para aprovação
-- [ ] Pronto: template vai para aprovação
+- [x] Texto, variáveis, botões, categoria; envio para aprovação
+- [x] Pronto: template vai para aprovação
 
 #### S1-F01-front · Tela de templates — **Sonnet 5.5** · front · Depende: S1-F01-back
 
-- [ ] Lista, criar e editar com prévia da mensagem
-- [ ] Pronto: e2e de criação
+- [x] Lista, criar e editar com prévia da mensagem
+- [x] Pronto: e2e de criação
 
 #### S1-F02 · Status e motivo de rejeição (PRO-02) — **Haiku 5.5** · back + front · Depende: S1-F01-back · Migration 0097
 
-- [ ] Webhook `message_template_status_update`; selo Pendente/Aprovado/Rejeitado com motivo
-- [ ] Pronto: status sincroniza
+- [x] Webhook `message_template_status_update`; selo Pendente/Aprovado/Rejeitado com motivo
+- [x] Pronto: status sincroniza
 
 #### S1-F03 · Variáveis do CRM (PRO-03) — **Sonnet 5.5** · back + front · Depende: S1-F01-back
 
-- [ ] Só campos legíveis pelo BOT (C2); `{{nome}}` preenchido no envio
-- [ ] Pronto: variável preenchida no envio
+- [x] Só campos legíveis pelo BOT (C2); `{{nome}}` preenchido no envio
+- [x] Pronto: variável preenchida no envio
 
 #### S1-F04 · Enviar template pelo inbox (INB-12) — **Sonnet 5.5** · front + back · Depende: S1-F01-front, S1-A08, S1-E01-front
 
@@ -550,53 +561,53 @@ Arquivos: `src/modules/atendimento/` (pastas `inbox`)
 
 Arquivos: `atendimento/conhecimento/`
 
-- [ ] `obterContextoDoNegocio(tenantId)` numa leitura só, em cache, invalidado a cada edição
-- [ ] Pronto: editar invalida o cache (teste)
+- [x] `obterContextoDoNegocio(tenantId)` numa leitura só, em cache, invalidado a cada edição
+- [x] Pronto: editar invalida o cache (teste)
 
 #### S1-C06-front · FAQ e dados fixos (BC-01, BC-11) — **Sonnet 5.5** · back + front · Depende: C11-back
 
-- [ ] CRUD da FAQ e dos dados fixos; seção Base nas configurações
-- [ ] Pronto: editar a base reflete na próxima resposta
+- [x] CRUD da FAQ e dos dados fixos; seção Base nas configurações
+- [x] Pronto: editar a base reflete na próxima resposta
 
 #### S1-G01-back · Ligar/desligar o bot (CFG-02) — **Haiku 5.5** · back · Migration 0092
 
-- [ ] Chave geral e por canal; vale na hora
-- [ ] Pronto: desligar vale na hora (teste)
+- [x] Chave geral e por canal; vale na hora
+- [x] Pronto: desligar vale na hora (teste)
 
 #### S1-G01-front · Chaves do bot — **Haiku 5.5** · front · Depende: S1-G01-back
 
-- [ ] Switch geral e por canal na seção Bot
-- [ ] Pronto: e2e
+- [x] Switch geral e por canal na seção Bot
+- [x] Pronto: e2e
 
 #### S1-G02 · Instruções em linguagem natural (CFG-04) — **Haiku 5.5** · back + front · Depende: C11-back
 
-- [ ] Editor com exemplos na tela; salva no contexto do C11
-- [ ] Pronto: com exemplos na tela
+- [x] Editor com exemplos na tela; salva no contexto do C11
+- [x] Pronto: com exemplos na tela
 
 #### S1-G03 · Campos que o bot coleta (CFG-05) — **Sonnet 5.5** · back + front · Depende: S1-B06 · Migration 0100
 
-- [ ] Só campos liberados ao BOT; obrigatório ou opcional
-- [ ] Pronto: só aparecem campos liberados
+- [x] Só campos liberados ao BOT; obrigatório ou opcional
+- [x] Pronto: só aparecem campos liberados
 
 #### S1-G04 · Tom e persona (RESP-01, 02) — **Haiku 5.5** · back + front · Depende: C11-back · Migration 0098
 
-- [ ] Nome do assistente, tom; aparece na conversa
-- [ ] Pronto: nome aparece na conversa
+- [x] Nome do assistente, tom; aparece na conversa
+- [x] Pronto: nome aparece na conversa
 
 #### S1-G05-back · Horário e feriados (EQP-01) — **Sonnet 5.5** · back · Depende: C11-back · Migration 0099
 
-- [ ] Horário por dia, feriados, fuso da empresa; `haHumanoDisponivel(agora)`
-- [ ] Pronto: testes de fuso e feriado
+- [x] Horário por dia, feriados, fuso da empresa; `haHumanoDisponivel(agora)`
+- [x] Pronto: testes de fuso e feriado
 
 #### S1-G05-front · Tela de horário — **Sonnet 5.5** · front · Depende: S1-G05-back
 
-- [ ] Grade semanal e lista de feriados
-- [ ] Pronto: e2e
+- [x] Grade semanal e lista de feriados
+- [x] Pronto: e2e
 
 #### S1-G06-back · Endpoint do simulador (TST-01) — **Sonnet 5.5** · back · Depende: S1-C01
 
-- [ ] Chama o orquestrador em modo teste
-- [ ] Pronto: não vai à Meta nem grava no CRM (teste)
+- [x] Chama o orquestrador em modo teste
+- [x] Pronto: não vai à Meta nem grava no CRM (teste)
 
 #### S1-G06-front · Simulador nas Configurações — **Sonnet 5.5** · front · Depende: S1-G06-back
 
@@ -605,13 +616,13 @@ Arquivos: `atendimento/conhecimento/`
 
 #### S1-C13 · Conferir SEG-13 no provedor — **Sonnet 5.5** · pesquisa (sem código)
 
-- [ ] Confirmar na política do provedor que dados da API não treinam o modelo; Groq só com dados fictícios
-- [ ] Pronto: texto pronto para o termo, com links das fontes
+- [x] Confirmar na política do provedor que dados da API não treinam o modelo; Groq só com dados fictícios
+- [x] Pronto: texto pronto para o termo, com links das fontes
 
 #### S1-X01 · Investigar WhatsApp Coexistence — **Sonnet 5.5** · pesquisa (sem código)
 
-- [ ] Vale para número brasileiro? Exige Embedded Signup?
-- [ ] Pronto: resposta escrita para o dono decidir D-S1-1, com fontes
+- [x] Vale para número brasileiro? Exige Embedded Signup?
+- [x] Pronto: resposta escrita para o dono decidir D-S1-1, com fontes
 
 ---
 

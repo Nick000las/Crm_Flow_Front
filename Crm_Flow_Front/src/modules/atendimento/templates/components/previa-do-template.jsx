@@ -19,14 +19,14 @@ export function PreviaDoTemplate({ valores, campos }) {
   const botoes = valores.botoes.filter((botao) => botao.texto.trim());
 
   return (
-    <section aria-label={T.previa} className="surface-subtle grid content-start gap-2 p-3">
-      <h3 className="meta-label">{T.previa}</h3>
-      <div className="grid gap-1.5 rounded-xl border border-border bg-card p-3 shadow-xs">
+    <section aria-label={T.previa} className="grid content-start gap-3">
+      <h3 className="eyebrow">{T.previa}</h3>
+      <div className="grid gap-1.5 rounded-xl border border-border bg-card p-3.5 shadow-xs">
         {valores.cabecalho.trim() && (
           <p className="text-sm font-semibold wrap-break-word">{valores.cabecalho}</p>
         )}
         {texto.trim() ? (
-          <p className="text-sm wrap-break-word whitespace-pre-wrap">{texto}</p>
+          <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">{texto}</p>
         ) : (
           <p className="text-sm text-muted-foreground">{T.previaVazia}</p>
         )}
@@ -35,13 +35,13 @@ export function PreviaDoTemplate({ valores, campos }) {
         )}
       </div>
       {botoes.length > 0 && (
-        <ul className="grid gap-1">
+        <ul className="grid gap-1.5">
           {botoes.map((botao, indice) => {
             const Icone = ICONES[botao.tipo];
 
             return (
               <li
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium"
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-primary shadow-2xs"
                 key={indice}
               >
                 <Icone aria-hidden="true" className="size-3.5" />

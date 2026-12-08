@@ -237,20 +237,62 @@ OPS-02, OPS-09, SEG-09, SEG-10, SEG-11, CFG-09, CRM-14, CRM-15, OPS-05 (mediçã
 
 ## 12. Antes de ligar no piloto
 
-- Fumaça do B2 (`STORAGE_SMOKE=1`) e teste do webhook com a Meta de verdade (app, número de teste, URL pública).
-- `TRUST_PROXY` configurado; workers no deploy de produção; CI rodando num PR real.
-- Teto de IA definido pelo MASTER para o tenant piloto (sem teto, a IA fica bloqueada).
-- Termo e política citando o B2 no exterior, o envio de mensagens ao provedor de IA e a transcrição.
-- Aviso ao dev do Kanban: o BOT aparece no seletor de membros.
+Situação em 08/12/2026. "A definir" = este plano não dá base para apontar um responsável. Caminhos de código são do repositório do back, salvo indicação.
+
+### Bloqueio
+
+| Item                                                                                                                                                                                                                                                                                                 | Dono                                     | Status                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------- |
+| **Um tenant pode cadastrar o número de WhatsApp (`phone_number_id` e WABA) de outro:** o cadastro não confere a posse na Meta (`src/modules/nucleo/atendimento/services/canais.service.js`). A unicidade só recusa o número **já** cadastrado; quem cadastrar primeiro um número alheio fica com ele | dono do produto (decide); Dev B (código) | **BLOQUEIO** — decisão pendente |
+
+### Ambiente e operação
+
+| Item                                                                                                                                                                                                                               | Dono                      | Status                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------- |
+| Aplicar no banco real as migrations da sprint (`0074` a `0102`, entre elas `0081`, `0083`, `0084` e `0085`)                                                                                                                        | a definir                 | Pendente                                                             |
+| Fumaça do B2 (`STORAGE_SMOKE=1`)                                                                                                                                                                                                   | Dev A                     | Pendente                                                             |
+| Teste do webhook e do envio com a Meta de verdade (app, número de teste, URL pública)                                                                                                                                              | a definir                 | Pendente                                                             |
+| Tempo real em produção: o front monta o caminho do socket a partir da URL da API (`<caminho da URL>/socket.io`, em `src/modules/atendimento/inbox/hooks/use-inbox-tempo-real.js`, no front); o proxy precisa repassar esse caminho | Dev A                     | Pendente: conferir com a URL e o proxy de produção                   |
+| `TRUST_PROXY` configurado                                                                                                                                                                                                          | Dev A                     | Pendente                                                             |
+| Workers no deploy de produção (inclui o do atendimento)                                                                                                                                                                            | Dev A                     | Pendente: o `compose.yaml` já tem os workers; produção não conferida |
+| CI rodando num PR real                                                                                                                                                                                                             | Dev A                     | Pendente: não houve PR                                               |
+| Teste intermitente `src/modules/nucleo/crm/controllers/quadro-tempo-real.db.test.js` pode derrubar o CI                                                                                                                            | Dev A                     | Pendente                                                             |
+| Teto de IA definido para o tenant piloto (sem teto, a IA fica bloqueada)                                                                                                                                                           | MASTER (pessoa a definir) | Pendente                                                             |
+| Termo e política citando o B2 no exterior, o envio de mensagens ao provedor de IA e a transcrição                                                                                                                                  | dono do produto           | Pendente                                                             |
+| Aviso ao dev do Kanban: o BOT aparece no seletor de membros                                                                                                                                                                        | a definir                 | Pendente                                                             |
+| Conferir os tutoriais das telas novas num navegador (`src/lib/tours.js`, no front)                                                                                                                                                 | a definir                 | Pendente: não conferidos                                             |
+
+### Comportamentos conhecidos do bot
+
+Cada um precisa ser corrigido ou aceito antes do piloto.
+
+| Item                                                                                                                                                                                      | Dono                            | Status           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
+| Não há rota nem tela para pôr uma conversa em `autopilot`: toda conversa nasce em `shadow`. O que só vale em `autopilot` (como o encerramento por inatividade) não acontece no uso normal | dono do produto (decide); Dev B | Decisão pendente |
+| "CANCELAR" conta como opt-out, junto de "PARAR", "SAIR" e "STOP" (`PALAVRAS_DE_SAIDA`)                                                                                                    | dono do produto                 | Decisão pendente |
+| O anti-loop conta só as respostas entregues pela rodada do bot; não conta os envios feitos pelo prazo de aprovação                                                                        | Dev B                           | Pendente         |
+| Com a fila de envio fora, a mensagem fica `falhou`, mas o rascunho fica como aprovado, sem nada ter sido enviado                                                                          | Dev B                           | Pendente         |
+| O encerramento por inatividade não entra no histórico da conversa                                                                                                                         | Dev B                           | Pendente         |
+| Texto seguido de áudio pode gerar resposta que não considera o áudio ou, em `autopilot`, duas respostas                                                                                   | Dev B                           | Pendente         |
+| Mensagens recebidas no mesmo segundo podem ficar fora de ordem (o horário da Meta vem em segundos)                                                                                        | a definir                       | Pendente         |
 
 ## 13. Critério de saída
 
+Situação em 08/12/2026. Não houve PRs: a evidência é por teste e commit (back `b46e99f` e `92dcb83`; front `0232474` e `4608d55`). O roteiro `src/modules/nucleo/atendimento/sprint1.e2e.db.test.js` (back, `CRM_DB_TESTS=1`) passa 8/8 com **Meta, IA e fila simuladas**: ele não prova aprovação real de template nem entrega num aparelho.
+
 - [ ] M1: o piloto atende pelo inbox, com pessoa criada e ligada em toda conversa.
-- [ ] M2: o bot responde em modo sombra, transborda pelas regras e nunca fala com humano na conversa.
+  - Falta o piloto usar com número real. No software: caso "M1" do roteiro.
+- [x] M2: o bot responde em modo sombra, transborda pelas regras e nunca fala com humano na conversa.
+  - Casos "M2" do roteiro (rascunho aprovado sai uma vez, pedido de atendente transborda, bot calado com humano) e `bot/services/orquestrador.humano.test.js`. Commit `92dcb83`. No front, `e2e/atendimento-fluxo-completo.spec.js` (API e socket simulados), commit `4608d55`. Provado só com IA e Meta simuladas.
 - [ ] M3: um template aprovado pela Meta sai pelo inbox fora da janela.
+  - Depende da Meta real. No software: casos "M3" do roteiro, com a aprovação simulada.
 - [ ] M4: o dono configura tom, instruções, FAQ, horário e campos, e testa no simulador.
-- [ ] Os 6 testes da seção 6 passam. Contratos C3 v2, C6 v2, C9, C10, C11 e C12 assinados.
-- [ ] Docs das áreas atualizados (`atendimento.md`, `crm-*.md`, `plataforma.md`).
+  - Falta o dono fazer. No software: casos "M4" do roteiro; telas até os commits `0232474` e `4608d55`.
+- [x] Os 6 testes da seção 6 passam (T1 a T6).
+  - T1: `test:rls-coverage`, `test:tenant-isolation` e `test:fk-coverage`. T2: `envio-fila.db.test.js`. T3: `crm/campos-pelo-bot.db.test.js`. T4: `envio/services/envio.service.test.js`. T5: `bot/services/orquestrador.protecao.test.js`. T6: `bot/services/orquestrador.humano.test.js`.
+- [ ] Contratos C3 v2, C6 v2, C9, C10, C11 e C12 assinados.
+  - Não assinados: `docs/bot/contratos.md` (back) os marca como aguardando assinatura de Dev A e Dev B.
+- [x] Docs das áreas atualizados (`atendimento.md`, `crm-*.md`, `plataforma.md`). Back `ed5e989`. Falta citar a unidade em minutos na seção "Uso de IA" do `atendimento.md`.
 
 ## 14. Texto para substituir a seção 13 do `docs/bot/README.md`
 

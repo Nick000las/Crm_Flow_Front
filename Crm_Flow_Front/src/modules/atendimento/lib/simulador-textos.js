@@ -32,6 +32,8 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   ignorada: 'O bot não responderia a esta mensagem.',
   leadQuente: 'O bot marcaria um lead quente e avisaria a equipe (nada foi feito no teste).',
   anotariaDados: 'O bot anotaria dados do cliente (nada foi gravado no teste).',
+  aplicariaTags: (tags) =>
+    `O bot aplicaria as tags: ${tags.join(', ')} (nada foi gravado no teste).`,
   espera: (tempo) =>
     `Muitos testes seguidos no simulador. Tente de novo em ${tempo}. O limite é por empresa.`,
   motivos: Object.freeze({

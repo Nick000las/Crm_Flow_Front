@@ -94,38 +94,41 @@ function FormItem({ tipo, item, onSalvo, onSalvandoChange }) {
 
         return (
           <div className="grid gap-1.5" key={chave}>
-            <Label htmlFor={id}>{rotulo}</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor={id}>{rotulo}</Label>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {valores[chave].length}/{limite}
+              </span>
+            </div>
             <Controle
               aria-describedby={erro ? `${id}-erro` : undefined}
               aria-invalid={erro ? true : undefined}
               autoFocus={indice === 0}
+              className={longo ? 'field-sizing-fixed h-32 resize-none' : undefined}
               id={id}
               maxLength={limite}
               onChange={(e) => alterar(chave, e.target.value)}
               value={valores[chave]}
             />
-            <p className="text-right text-xs text-muted-foreground tabular-nums">
-              {valores[chave].length}/{limite}
-            </p>
             <FieldError id={`${id}-erro`} message={erro} />
           </div>
         );
       })}
 
       {tipo.temAtivo && (
-        <div className="grid gap-1.5">
-          <div className="flex items-center gap-2">
-            <Switch
-              aria-describedby={`${prefixo}-ativo-ajuda`}
-              checked={valores.ativo}
-              id={`${prefixo}-ativo`}
-              onCheckedChange={(marcado) => alterar('ativo', Boolean(marcado))}
-            />
+        <div className="surface-subtle flex items-center justify-between gap-3 p-3.5">
+          <div className="grid gap-0.5">
             <Label htmlFor={`${prefixo}-ativo`}>{T.ativoRotulo}</Label>
+            <p className="text-xs text-muted-foreground" id={`${prefixo}-ativo-ajuda`}>
+              {T.ativoAjuda}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground" id={`${prefixo}-ativo-ajuda`}>
-            {T.ativoAjuda}
-          </p>
+          <Switch
+            aria-describedby={`${prefixo}-ativo-ajuda`}
+            checked={valores.ativo}
+            id={`${prefixo}-ativo`}
+            onCheckedChange={(marcado) => alterar('ativo', Boolean(marcado))}
+          />
         </div>
       )}
 

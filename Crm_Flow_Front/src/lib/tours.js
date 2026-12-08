@@ -782,6 +782,26 @@ export const TOURS = Object.freeze({
           align: 'start',
         },
       },
+      {
+        element: '[data-tour="atendimento-config-espera"]',
+        popover: {
+          title: 'Espera para juntar mensagens',
+          description:
+            'Defina quantos segundos o bot espera depois da última mensagem do cliente, para responder de uma vez só a quem escreve em partes.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-config-promessas"]',
+        popover: {
+          title: 'Promessas proibidas',
+          description:
+            'Cadastre o que o bot não pode prometer e salve a lista. As regras padrão e os termos “Não prometa” das instruções aparecem só para consulta.',
+          side: 'top',
+          align: 'start',
+        },
+      },
     ],
   },
 

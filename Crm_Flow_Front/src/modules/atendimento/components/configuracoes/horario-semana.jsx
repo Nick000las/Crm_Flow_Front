@@ -182,88 +182,104 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
         )}
       </div>
 
-      <Form className="grid gap-3" noValidate onSubmit={handleSubmit}>
-        <Card className="divide-y divide-border" layout="plain">
-          {ORDEM_DOS_DIAS.map((dia) => {
-            const linhas = dias[dia];
-            const noLimite = linhas.length >= limitePorDia;
-            const idTitulo = `${idPrefixo}-dia-${dia}`;
+      <Card className="overflow-hidden p-0" layout="plain">
+        <Form className="grid" noValidate onSubmit={handleSubmit}>
+          <div className="divide-y divide-border">
+            {ORDEM_DOS_DIAS.map((dia) => {
+              const linhas = dias[dia];
+              const noLimite = linhas.length >= limitePorDia;
+              const idTitulo = `${idPrefixo}-dia-${dia}`;
 
-            return (
-              <div
-                aria-labelledby={idTitulo}
-                className="grid gap-3 px-4 py-3 md:grid-cols-[9rem_minmax(0,1fr)]"
-                key={dia}
-                role="group"
-              >
-                <h4 className="text-sm font-medium md:pt-1.5" id={idTitulo}>
-                  {NOMES_DOS_DIAS[dia]}
-                </h4>
-                <div className="grid min-w-0 justify-items-start gap-2">
+              return (
+                <div
+                  aria-labelledby={idTitulo}
+                  className="grid gap-3 px-5 py-3.5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-start"
+                  key={dia}
+                  role="group"
+                >
+                  <h4 className="text-sm font-medium md:pt-1.5" id={idTitulo}>
+                    {NOMES_DOS_DIAS[dia]}
+                  </h4>
                   {linhas.length === 0 ? (
-                    <p className="text-sm text-muted-foreground md:pt-1.5">{T.fechado}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm text-muted-foreground">{T.fechado}</p>
+                      <Button
+                        disabled={salvando || noLimite}
+                        id={idAdicionar(dia)}
+                        onClick={() => adicionar(dia)}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" data-icon="inline-start" />
+                        {T.adicionarIntervalo}
+                        <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
+                      </Button>
+                    </div>
                   ) : (
-                    <ul className="grid w-full gap-3">
-                      {linhas.map((linha, indice) => (
-                        <Intervalo
-                          dia={dia}
-                          disabled={salvando}
-                          erro={erros[linha.id]}
-                          idPrefixo={idPrefixo}
-                          key={linha.id}
-                          linha={linha}
-                          numero={indice + 1}
-                          onAlterar={(mudanca) =>
-                            trocarDia(
-                              dia,
-                              linhas.map((item) =>
-                                item.id === linha.id ? { ...item, ...mudanca } : item,
-                              ),
-                            )
-                          }
-                          onRemover={() =>
-                            trocarDia(
-                              dia,
-                              linhas.filter((item) => item.id !== linha.id),
-                              idAdicionar(dia),
-                            )
-                          }
-                        />
-                      ))}
-                    </ul>
-                  )}
-                  <Button
-                    disabled={salvando || noLimite}
-                    id={idAdicionar(dia)}
-                    onClick={() => adicionar(dia)}
-                    size="sm"
-                    type="button"
-                    variant="outline"
-                  >
-                    <Plus aria-hidden="true" data-icon="inline-start" />
-                    {T.adicionarIntervalo}
-                    <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
-                  </Button>
-                  {noLimite && (
-                    <p className="text-xs text-muted-foreground">
-                      {T.limiteDeIntervalos(limitePorDia)}
-                    </p>
+                    <div className="grid min-w-0 justify-items-start gap-2.5">
+                      <ul className="grid w-full gap-3">
+                        {linhas.map((linha, indice) => (
+                          <Intervalo
+                            dia={dia}
+                            disabled={salvando}
+                            erro={erros[linha.id]}
+                            idPrefixo={idPrefixo}
+                            key={linha.id}
+                            linha={linha}
+                            numero={indice + 1}
+                            onAlterar={(mudanca) =>
+                              trocarDia(
+                                dia,
+                                linhas.map((item) =>
+                                  item.id === linha.id ? { ...item, ...mudanca } : item,
+                                ),
+                              )
+                            }
+                            onRemover={() =>
+                              trocarDia(
+                                dia,
+                                linhas.filter((item) => item.id !== linha.id),
+                                idAdicionar(dia),
+                              )
+                            }
+                          />
+                        ))}
+                      </ul>
+                      <Button
+                        disabled={salvando || noLimite}
+                        id={idAdicionar(dia)}
+                        onClick={() => adicionar(dia)}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" data-icon="inline-start" />
+                        {T.adicionarIntervalo}
+                        <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
+                      </Button>
+                      {noLimite && (
+                        <p className="text-xs text-muted-foreground">
+                          {T.limiteDeIntervalos(limitePorDia)}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
-              </div>
-            );
-          })}
-        </Card>
+              );
+            })}
+          </div>
 
-        <RodapeDoHorario
-          erro={mutacao.error}
-          onDescartar={rascunho.descartar}
-          rotuloDescartar={T.descartarSemana}
-          rotuloSalvar={T.salvarSemana}
-          salvando={salvando}
-          sujo={rascunho.sujo}
-        />
-      </Form>
+          <RodapeDoHorario
+            erro={mutacao.error}
+            onDescartar={rascunho.descartar}
+            rotuloDescartar={T.descartarSemana}
+            rotuloSalvar={T.salvarSemana}
+            salvando={salvando}
+            sujo={rascunho.sujo}
+          />
+        </Form>
+      </Card>
     </section>
   );
 }
