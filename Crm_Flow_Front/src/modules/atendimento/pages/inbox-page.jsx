@@ -115,6 +115,7 @@ export default function InboxPage() {
             <Button
               aria-keyshortcuts={mac ? 'Meta+/' : 'Control+/'}
               className="hidden md:inline-flex"
+              data-tour="atendimento-inbox-atalhos"
               onClick={() => setAjudaAberta(true)}
               size="xs"
               type="button"
@@ -159,7 +160,10 @@ export default function InboxPage() {
             voltarPara={filtro ? `${baseDaCaixa}?${PARAMETRO_DO_FILTRO}=${filtro}` : baseDaCaixa}
           />
         ) : (
-          <div className="hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex">
+          <div
+            className="hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex"
+            data-tour="atendimento-inbox-conversa"
+          >
             <EmptyState
               className="border-none bg-transparent"
               description={T.nenhumaAbertaDescricao}

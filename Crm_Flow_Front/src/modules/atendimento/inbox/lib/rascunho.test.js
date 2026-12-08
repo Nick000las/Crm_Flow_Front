@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { acaoDaTecla, acoesDoRascunho, conflitoDoRascunho, envioIncerto } from './rascunho.js';
+import {
+  acaoDaTecla,
+  acoesDoRascunho,
+  avisoDaDecisao,
+  conflitoDoRascunho,
+  envioIncerto,
+} from './rascunho.js';
 
 describe('conflitoDoRascunho', () => {
   it('lê o código do 409 e ignora o resto', () => {
@@ -20,6 +26,28 @@ describe('envioIncerto', () => {
     assert.equal(envioIncerto({ status: null }), true);
     assert.equal(envioIncerto({ status: 503 }), true);
     assert.equal(envioIncerto({ status: 422 }), false);
+  });
+});
+
+describe('avisoDaDecisao', () => {
+  it('diz o que foi feito quando o envio entrou na fila ou não houve envio', () => {
+    assert.equal(
+      avisoDaDecisao('aprovar', { envioEstado: 'pendente' }),
+      'Rascunho aprovado e enviado.',
+    );
+
+    assert.equal(avisoDaDecisao('editar', { envioEstado: 'enviado' }), 'Texto editado enviado.');
+    assert.match(avisoDaDecisao('assumir'), /Você assumiu/);
+  });
+
+  it('envio que o back devolve como falho não é anunciado como enviado', () => {
+    for (const acao of ['aprovar', 'editar']) {
+      const aviso = avisoDaDecisao(acao, { envioEstado: 'falhou', erroMotivo: 'Sem conexão.' });
+
+      assert.match(aviso, /a mensagem não foi enviada\. Sem conexão\.$/);
+    }
+
+    assert.match(avisoDaDecisao('aprovar', { envioEstado: 'falhou' }), /não foi enviada\.$/);
   });
 });
 

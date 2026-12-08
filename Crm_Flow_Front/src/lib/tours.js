@@ -673,6 +673,118 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  'atendimento-inbox': {
+    id: 'atendimento-inbox',
+    title: 'Caixa de entrada do Atendimento',
+    steps: [
+      {
+        popover: {
+          title: 'Conversas do WhatsApp',
+          description:
+            'Acompanhe as conversas chegando e sendo atendidas pela equipe. A lista atualiza sozinha, sem recarregar a tela.',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-inbox-lista"]',
+        popover: {
+          title: 'Lista de conversas',
+          description:
+            'Filtre as conversas e clique em uma delas para abri-la ao lado. Role a lista para carregar as mais antigas.',
+          side: 'right',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-inbox-conversa"]',
+        popover: {
+          title: 'Conversa aberta',
+          description:
+            'Leia as mensagens e acompanhe o atendimento. Responder e transferir ficam com o dono e o operador; o perfil MASTER acompanha somente leitura.',
+          side: 'left',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-inbox-atalhos"]',
+        popover: {
+          title: 'Atalhos de teclado',
+          description:
+            'Veja os atalhos para navegar entre conversas com Ctrl+/ (⌘/ no Mac). O botão aparece em telas médias e grandes.',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+    ],
+  },
+
+  'atendimento-templates': {
+    id: 'atendimento-templates',
+    title: 'Templates do WhatsApp',
+    steps: [
+      {
+        popover: {
+          title: 'Mensagens aprovadas pela Meta',
+          description:
+            'Templates são modelos que a Meta precisa aprovar. Use-os para falar com o cliente fora da janela de 24 horas do WhatsApp.',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-templates-new"]',
+        popover: {
+          title: 'Criar template',
+          description:
+            'Informe canal, nome, categoria e texto, confira a prévia e envie para aprovação da Meta.',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-templates-tabela"]',
+        popover: {
+          title: 'Status e ações',
+          description:
+            'Veja o status de cada template e o motivo informado pela Meta, quando houver. No menu da linha, envie para aprovação, edite ou exclua.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'atendimento-configuracoes': {
+    id: 'atendimento-configuracoes',
+    title: 'Configurações do atendimento',
+    steps: [
+      {
+        popover: {
+          title: 'Como o bot atende',
+          description:
+            'Ajuste o comportamento do bot de atendimento em seções separadas por tema. Cada seção mostra o que o seu perfil pode alterar.',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-config-nav"]',
+        popover: {
+          title: 'Seções',
+          description:
+            'Bot, instruções, horário e campos coletados são do proprietário. Persona e simulador também ficam disponíveis para a gestão. Quem não tem permissão vê um aviso na seção.',
+          side: 'right',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="atendimento-config-conteudo"]',
+        popover: {
+          title: 'Painel da seção',
+          description:
+            'Edite os parâmetros da seção escolhida. Se houver alterações não salvas, o sistema pede confirmação antes de trocar de seção.',
+          side: 'left',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'atendimento-uso-ia': {
     id: 'atendimento-uso-ia',
     title: 'Uso de IA no Atendimento',
@@ -766,6 +878,18 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/atendimento/uso-ia') {
     return TOURS['atendimento-uso-ia'];
+  }
+
+  if (path === '/atendimento/inbox' || path.startsWith('/atendimento/inbox/')) {
+    return TOURS['atendimento-inbox'];
+  }
+
+  if (path === '/atendimento/templates') {
+    return TOURS['atendimento-templates'];
+  }
+
+  if (path === '/atendimento/configuracoes' || path.startsWith('/atendimento/configuracoes/')) {
+    return TOURS['atendimento-configuracoes'];
   }
 
   if (path === '/configuracoes') {

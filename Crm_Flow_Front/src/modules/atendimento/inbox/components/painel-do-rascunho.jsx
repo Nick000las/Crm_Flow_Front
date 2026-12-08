@@ -20,7 +20,7 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { useAtalhosDoRascunho } from '../hooks/use-atalhos-do-rascunho';
 import { useDecidirRascunho, useRascunho } from '../hooks/use-rascunho';
 import { janelaDoErro } from '../lib/inbox';
-import { acoesDoRascunho, conflitoDoRascunho, envioIncerto } from '../lib/rascunho';
+import { acoesDoRascunho, avisoDaDecisao, conflitoDoRascunho, envioIncerto } from '../lib/rascunho';
 import { TEXTOS_RASCUNHO as T } from '../lib/rascunho-textos';
 import {
   ACOES_DO_RASCUNHO,
@@ -31,12 +31,6 @@ import {
 import { TeclaDoAtalho } from './atalhos-do-inbox-dialog';
 
 const { APROVAR, EDITAR, ASSUMIR } = ACOES_DO_RASCUNHO;
-
-const FEITO = Object.freeze({
-  [APROVAR]: T.aprovado,
-  [EDITAR]: T.editado,
-  [ASSUMIR]: T.assumido,
-});
 
 /**
  * Botão de ação com a tecla à vista (só do tablet para cima; no toque não há teclado).
@@ -191,9 +185,9 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
     decisao.mutate(
       { acao, rascunhoId, texto },
       {
-        onSuccess: () => {
+        onSuccess: (resposta) => {
           setEdicao(null);
-          setAviso(FEITO[acao]);
+          setAviso(avisoDaDecisao(acao, resposta?.envio));
 
           if (acao === ASSUMIR) {
             focarResposta();

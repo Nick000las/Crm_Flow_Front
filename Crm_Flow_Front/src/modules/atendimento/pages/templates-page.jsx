@@ -55,7 +55,7 @@ export default function TemplatesPage() {
   }
 
   const botaoNovo = (
-    <Button onClick={() => abrir(null)} type="button">
+    <Button data-tour="atendimento-templates-new" onClick={() => abrir(null)} type="button">
       <Plus aria-hidden="true" data-icon="inline-start" />
       {T.novo}
     </Button>

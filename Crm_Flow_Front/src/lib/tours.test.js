@@ -51,6 +51,16 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/atendimento').id, 'atendimento-canais');
     assert.equal(resolveTourForRoute('/atendimento/canais').id, 'atendimento-canais');
     assert.equal(resolveTourForRoute('/atendimento/uso-ia').id, 'atendimento-uso-ia');
+    assert.equal(resolveTourForRoute('/atendimento/inbox').id, 'atendimento-inbox');
+    assert.equal(resolveTourForRoute('/atendimento/inbox/leads/lead-9').id, 'atendimento-inbox');
+    assert.equal(resolveTourForRoute('/atendimento/templates').id, 'atendimento-templates');
+    assert.equal(resolveTourForRoute('/atendimento/configuracoes').id, 'atendimento-configuracoes');
+
+    assert.equal(
+      resolveTourForRoute('/atendimento/configuracoes/simulador').id,
+      'atendimento-configuracoes',
+    );
+
     assert.equal(resolveTourForRoute('/admin').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants/t-42').id, 'admin-tenant-detail');

@@ -32,7 +32,11 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
   const nomes = new Map(canais.map((canal) => [canal.id, canal.nome]));
 
   return (
-    <Card className="theme-data-table overflow-x-auto" layout="plain">
+    <Card
+      className="theme-data-table overflow-x-auto"
+      data-tour="atendimento-templates-tabela"
+      layout="plain"
+    >
       <Table>
         <TableHeader>
           <TableRow>

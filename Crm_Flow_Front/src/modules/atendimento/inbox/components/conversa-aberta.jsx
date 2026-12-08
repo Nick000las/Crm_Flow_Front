@@ -492,6 +492,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
       // O resumo e as mensagens cedem altura; a rolagem da coluna é o último recurso em tela baixa.
       className={cn('relative flex min-h-0 flex-col overflow-y-auto bg-card', className)}
       data-conversa-aberta={conversaId}
+      data-tour="atendimento-inbox-conversa"
       onDragEnter={aoArrastar}
       onDragLeave={aoArrastar}
       onDragOver={aoArrastar}
