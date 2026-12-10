@@ -84,8 +84,24 @@ export function rotuloDoDia(data, agora) {
 }
 
 /**
+ * Desempate de duas mensagens do mesmo instante: a ordem de gravação (`seq`, BIGINT em texto,
+ * R-28), que é a ordem de chegada; sem `seq` (back anterior), o id.
+ *
+ * @param {{ id: string, seq?: string | null }} a
+ * @param {{ id: string, seq?: string | null }} b
+ */
+function desempateDasMensagens(a, b) {
+  if (a.seq && b.seq) {
+    return a.seq.length - b.seq.length || a.seq.localeCompare(b.seq);
+  }
+
+  return a.id.localeCompare(b.id);
+}
+
+/**
  * As páginas da API (da mais nova para a mais antiga) numa lista só, da mais antiga para a
- * mais nova, sem repetir id (uma mensagem nova empurra a borda das páginas).
+ * mais nova, sem repetir id (uma mensagem nova empurra a borda das páginas). No mesmo instante
+ * (a Meta manda a hora em segundos), quem chegou antes vem antes.
  *
  * @param {{ itens: import('../api/inbox.api').Mensagem[] }[] | undefined} paginas
  */
@@ -103,7 +119,7 @@ export function mensagensEmOrdem(paginas) {
   return [...porId.values()].sort((a, b) => {
     const diferenca = Date.parse(a.criadaEm) - Date.parse(b.criadaEm);
 
-    return diferenca !== 0 ? diferenca : a.id.localeCompare(b.id);
+    return diferenca !== 0 ? diferenca : desempateDasMensagens(a, b);
   });
 }
 

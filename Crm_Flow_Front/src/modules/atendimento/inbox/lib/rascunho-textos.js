@@ -27,6 +27,8 @@ export const TEXTOS_RASCUNHO = Object.freeze({
   erroCarregar: 'Não foi possível carregar o rascunho do bot',
   erroAcao: 'Não foi possível concluir a ação no rascunho',
   erroIncerto: 'Confira a conversa antes de responder: a mensagem pode ter saído',
+  /** R-25: a fila de envio estava fora; o back diz o resto (o rascunho continua pendente). */
+  erroFilaFora: 'A mensagem não foi enviada',
   tentarDeNovo: 'Tentar de novo',
   /** Por ação (`ACOES_DO_RASCUNHO`). */
   feito: {

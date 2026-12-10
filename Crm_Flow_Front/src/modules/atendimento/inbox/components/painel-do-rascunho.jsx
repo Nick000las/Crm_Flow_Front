@@ -20,7 +20,12 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { useAtalhosDoRascunho } from '../hooks/use-atalhos-do-rascunho';
 import { useDecidirRascunho, useRascunho } from '../hooks/use-rascunho';
 import { janelaDoErro } from '../lib/inbox';
-import { acoesDoRascunho, avisoDaDecisao, conflitoDoRascunho, envioIncerto } from '../lib/rascunho';
+import {
+  acoesDoRascunho,
+  avisoDaDecisao,
+  conflitoDoRascunho,
+  tituloDoErroDaAcao,
+} from '../lib/rascunho';
 import { TEXTOS_RASCUNHO as T } from '../lib/rascunho-textos';
 import {
   ACOES_DO_RASCUNHO,
@@ -324,7 +329,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
           )}
           {erro && (
             <>
-              <ApiErrorAlert error={erro} title={envioIncerto(erro) ? T.erroIncerto : T.erroAcao} />
+              <ApiErrorAlert error={erro} title={tituloDoErroDaAcao(erro)} />
               {!temPainel && (
                 <Button
                   className="w-fit"

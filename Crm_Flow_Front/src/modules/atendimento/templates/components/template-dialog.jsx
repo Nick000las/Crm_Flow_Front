@@ -185,7 +185,11 @@ function FormTemplate({ template, canais, onSujoChange, onFechar, onPedirFechar,
   }
 
   return (
-    <Form className="flex min-h-0 flex-1 flex-col overflow-hidden" noValidate onSubmit={handleSubmit}>
+    <Form
+      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
         <div className="min-w-0 space-y-5 px-6 py-5 lg:overflow-y-auto">
           {geral && <ApiErrorAlert error={geral} />}

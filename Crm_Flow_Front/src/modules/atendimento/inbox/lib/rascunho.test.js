@@ -7,6 +7,7 @@ import {
   avisoDaDecisao,
   conflitoDoRascunho,
   envioIncerto,
+  tituloDoErroDaAcao,
 } from './rascunho.js';
 
 describe('conflitoDoRascunho', () => {
@@ -26,6 +27,26 @@ describe('envioIncerto', () => {
     assert.equal(envioIncerto({ status: null }), true);
     assert.equal(envioIncerto({ status: 503 }), true);
     assert.equal(envioIncerto({ status: 422 }), false);
+  });
+
+  it('R-25: fila de envio fora (503 QUEUE_UNAVAILABLE) não é incerto: nada saiu', () => {
+    assert.equal(envioIncerto({ status: 503, code: 'QUEUE_UNAVAILABLE' }), false);
+  });
+});
+
+describe('tituloDoErroDaAcao', () => {
+  it('fila fora, incerto e o resto', () => {
+    assert.equal(
+      tituloDoErroDaAcao({ status: 503, code: 'QUEUE_UNAVAILABLE' }),
+      'A mensagem não foi enviada',
+    );
+
+    assert.match(tituloDoErroDaAcao({ status: 500 }), /pode ter saído/);
+
+    assert.equal(
+      tituloDoErroDaAcao({ status: 400 }),
+      'Não foi possível concluir a ação no rascunho',
+    );
   });
 });
 

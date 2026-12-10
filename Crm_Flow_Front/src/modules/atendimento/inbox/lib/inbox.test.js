@@ -30,6 +30,24 @@ const local = (dia, hora, minuto = 0, mes = 11, ano = 2026) =>
   new Date(ano, mes, dia, hora, minuto).toISOString();
 
 describe('mensagensEmOrdem', () => {
+  it('R-28: no mesmo segundo, a ordem de chegada (`seq`), não a do id', () => {
+    const segundo = local(6, 10);
+    const paginas = [
+      {
+        itens: [
+          { id: 'a', criadaEm: segundo, seq: '10' },
+          { id: 'z', criadaEm: segundo, seq: '9' },
+          { id: 'm', criadaEm: segundo, seq: '8' },
+        ],
+      },
+    ];
+
+    assert.deepEqual(
+      mensagensEmOrdem(paginas).map((m) => m.id),
+      ['m', 'z', 'a'],
+    );
+  });
+
   it('junta as páginas (da mais nova para a mais antiga) em ordem crescente, sem repetir', () => {
     const paginas = [
       {

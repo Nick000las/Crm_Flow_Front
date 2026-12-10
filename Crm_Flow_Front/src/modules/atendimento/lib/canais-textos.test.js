@@ -18,3 +18,15 @@ test('o objeto de textos é congelado', () => {
 test('desativeAntesDeRemover tem o texto esperado', () => {
   assert.equal(TEXTOS_CANAIS.desativeAntesDeRemover, 'Desative o canal antes de remover o token.');
 });
+
+test('textos da conferência de posse na Meta (R-30)', () => {
+  assert.equal(TEXTOS_CANAIS.conferindoNaMeta, 'Conferindo na Meta…');
+  assert.match(TEXTOS_CANAIS.avisoConferenciaMeta, /Meta/);
+
+  assert.equal(
+    TEXTOS_CANAIS.erroMetaIndisponivel,
+    'Não foi possível conferir com a Meta agora, tente de novo.',
+  );
+
+  assert.match(TEXTOS_CANAIS.ajudaAtivarAgora, /WABA ID/);
+});

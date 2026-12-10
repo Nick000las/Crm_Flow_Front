@@ -11,6 +11,7 @@ import {
   podeRemoverToken,
   rotuloDaAcao,
   rotuloDoEstado,
+  vaiConferirNaMeta,
   validarCanal,
   valoresDoCanal,
 } from './canais.js';
@@ -179,4 +180,88 @@ test('erroDoCanal: sem campo conhecido, vai inteiro para o alerta', () => {
 
   assert.equal(erroDoCanal(error).geral, error);
   assert.deepEqual(erroDoCanal(null), { porCampo: {}, geral: null });
+});
+
+test('validarCanal: ativar agora exige o WABA ID (o back só ativa depois de conferir)', () => {
+  assert.equal(
+    validarCanal(valoresValidos({ ativarAgora: true, token: TOKEN })).wabaId,
+    TEXTOS_CANAIS.erroWabaParaAtivar,
+  );
+
+  assert.deepEqual(
+    validarCanal(valoresValidos({ ativarAgora: true, token: TOKEN, wabaId: '987654321' })),
+    {},
+  );
+
+  assert.deepEqual(validarCanal(valoresValidos({ ativarAgora: false })), {});
+});
+
+test('vaiConferirNaMeta: na criação, só com token e WABA', () => {
+  assert.equal(
+    vaiConferirNaMeta(valoresValidos({ token: TOKEN, wabaId: '987654321' }), null),
+    true,
+  );
+
+  assert.equal(vaiConferirNaMeta(valoresValidos({ token: TOKEN }), null), false);
+  assert.equal(vaiConferirNaMeta(valoresValidos({ wabaId: '987654321' }), null), false);
+});
+
+test('vaiConferirNaMeta: na edição, só quando muda número, WABA ou token', () => {
+  const atual = canal();
+  const iguais = valoresDoCanal(atual);
+
+  assert.equal(vaiConferirNaMeta({ ...iguais, nome: 'Outro' }, atual), false);
+  assert.equal(vaiConferirNaMeta({ ...iguais, phoneNumberId: '55555' }, atual), true);
+  assert.equal(vaiConferirNaMeta({ ...iguais, wabaId: '111' }, atual), true);
+  assert.equal(vaiConferirNaMeta({ ...iguais, token: TOKEN }, atual), true);
+  assert.equal(vaiConferirNaMeta({ ...iguais, wabaId: '' }, atual), false);
+
+  assert.equal(
+    vaiConferirNaMeta({ ...iguais, phoneNumberId: '55555' }, canal({ tokenConfigurado: false })),
+    false,
+  );
+});
+
+test('erroDoCanal: posse não confirmada vai para token ou wabaId', () => {
+  const doToken = new ApiError('O token informado não enxerga este número.', {
+    status: 400,
+    code: 'CANAL_POSSE_NAO_CONFIRMADA',
+    fields: { token: ['O token informado não enxerga este número.'] },
+  });
+  const doWaba = new ApiError('Este número não pertence ao WABA informado.', {
+    status: 400,
+    code: 'CANAL_POSSE_NAO_CONFIRMADA',
+    fields: { wabaId: ['Este número não pertence ao WABA informado.'] },
+  });
+
+  assert.deepEqual(erroDoCanal(doToken), {
+    porCampo: { token: 'O token informado não enxerga este número.' },
+    geral: null,
+  });
+
+  assert.deepEqual(erroDoCanal(doWaba).porCampo, {
+    wabaId: 'Este número não pertence ao WABA informado.',
+  });
+});
+
+test('erroDoCanal: 503 da Meta fora tem texto próprio, não o de configuração', () => {
+  const { porCampo, geral } = erroDoCanal(
+    new ApiError('x', {
+      status: 503,
+      code: 'EXTERNAL_SERVICE_UNAVAILABLE',
+      details: { motivo: 'meta_indisponivel' },
+    }),
+  );
+
+  assert.deepEqual(porCampo, {});
+  assert.equal(geral.message, TEXTOS_CANAIS.erroMetaIndisponivel);
+});
+
+test('erroDoCanal: 429 de conferências demais vai inteiro para o alerta', () => {
+  const error = new ApiError('Muitas conferências de número seguidas.', {
+    status: 429,
+    code: 'RATE_LIMITED',
+  });
+
+  assert.equal(erroDoCanal(error).geral, error);
 });

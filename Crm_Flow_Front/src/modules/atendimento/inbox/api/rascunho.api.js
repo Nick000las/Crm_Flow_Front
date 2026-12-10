@@ -43,7 +43,8 @@ export function obterRascunho(authApi, conversaId, options) {
 
 /**
  * `aprovar` e `assumir` vão sem corpo; `editar` leva `{ texto }`. 409 com `details.codigo` e 422
- * `JANELA_FECHADA` (o rascunho continua pendente).
+ * `JANELA_FECHADA` (o rascunho continua pendente). 503 `QUEUE_UNAVAILABLE` (R-25): a fila de envio
+ * está fora, nada saiu e o rascunho continua pendente (`details.codigo = 'fila_indisponivel'`).
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {string} conversaId
@@ -51,7 +52,7 @@ export function obterRascunho(authApi, conversaId, options) {
  * @returns {Promise<{ rascunho: Rascunho | null, responsavelId: string | null,
  *   envio?: { mensagemId: string, envioEstado: string | null, statusEntrega: string | null,
  *     erroCodigo: string | null, erroMotivo: string | null } }>}
- *   `envio.envioEstado: 'falhou'` vem com 200: o rascunho foi decidido, a mensagem não saiu.
+ *   Back anterior ao R-25: `envio.envioEstado: 'falhou'` vinha com 200 (decidido sem enviar).
  */
 export function decidirRascunho(authApi, conversaId, { acao, rascunhoId, texto }) {
   return authApi.post(daAcao(conversaId, rascunhoId, acao), texto === undefined ? {} : { texto });
