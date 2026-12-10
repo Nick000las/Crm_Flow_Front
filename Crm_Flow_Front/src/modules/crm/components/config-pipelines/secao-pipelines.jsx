@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -17,17 +17,17 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
-import { LIMITE_PIPELINES, PAPEIS_GESTAO } from '../../constants';
+import { PAPEIS_GESTAO } from '../../constants';
 import { useEditorDeFunil } from '../../hooks/use-editor-de-funil';
-import { usePipelines } from '../../hooks/use-pipelines';
+import { useModelosDeFunil, usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { estadoDoLimite, searchDoFunilCriado } from '../../lib/modelos-de-funil';
 import { ControleTravado } from '../controle-travado';
 import { FunilEditor } from '../funil-editor/funil-editor';
 import { DetalhePipeline, ID_EDITAR_FUNIL_CONFIG } from './detalhe-pipeline';
-import { PipelineDialog } from './pipeline-dialog';
+import { NovoFunilDialog } from './novo-funil-dialog';
 
 const PARAM_PIPELINE = 'pipeline';
-const MOTIVO_LIMITE = `O limite é de ${LIMITE_PIPELINES} funis, incluindo Vendas e Atendimento.`;
 
 function Carregando() {
   return (
@@ -49,7 +49,9 @@ export function SecaoPipelines() {
   const { confirmarDescarte } = useRascunhoConfig();
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const pipelinesQuery = usePipelines();
+  const modelosQuery = useModelosDeFunil({ enabled: podeEditar });
   const [criando, setCriando] = useState(false);
   const [aviso, setAviso] = useState(null);
   const editor = useEditorDeFunil();
@@ -69,8 +71,8 @@ export function SecaoPipelines() {
   const pipelines = pipelinesQuery.data;
   const atual =
     pipelines.find((pipeline) => pipeline.id === searchParams.get(PARAM_PIPELINE)) ?? pipelines[0];
-  const noLimite = pipelines.length >= LIMITE_PIPELINES;
-  const motivoNovo = noLimite ? MOTIVO_LIMITE : null;
+  const limite = estadoDoLimite(modelosQuery.data);
+  const motivoNovo = limite.motivo;
 
   function abrirPipeline(id) {
     if (id === atual?.id) {
@@ -90,20 +92,25 @@ export function SecaoPipelines() {
           Configure funis e etapas das oportunidades.
         </p>
         {podeEditar && (
-          <ControleTravado motivo={motivoNovo} motivoId="pipeline-novo-motivo">
-            <Button
-              aria-describedby={motivoNovo ? 'pipeline-novo-motivo' : undefined}
-              className={motivoNovo ? 'pointer-events-none' : undefined}
-              disabled={noLimite}
-              onClick={() => {
-                setAviso(null);
-                setCriando(true);
-              }}
-            >
-              <Plus aria-hidden="true" />
-              Novo funil
-            </Button>
-          </ControleTravado>
+          <div className="flex items-center gap-3">
+            {limite.resumo && (
+              <span className="text-xs text-muted-foreground">{limite.resumo}</span>
+            )}
+            <ControleTravado motivo={motivoNovo} motivoId="pipeline-novo-motivo">
+              <Button
+                aria-describedby={motivoNovo ? 'pipeline-novo-motivo' : undefined}
+                className={motivoNovo ? 'pointer-events-none' : undefined}
+                disabled={limite.noLimite}
+                onClick={() => {
+                  setAviso(null);
+                  setCriando(true);
+                }}
+              >
+                <Plus aria-hidden="true" />
+                Novo funil
+              </Button>
+            </ControleTravado>
+          </div>
         )}
       </div>
 
@@ -141,9 +148,12 @@ export function SecaoPipelines() {
         podeEditar={podeEditar}
       />
 
-      <PipelineDialog
+      <NovoFunilDialog
+        onCriado={(criado, nome) => {
+          setAviso(`Funil "${nome}" criado.`);
+          navigate({ search: searchDoFunilCriado(searchParams.toString(), criado.id) });
+        }}
         onOpenChange={setCriando}
-        onSalvo={(nome) => setAviso(`Funil "${nome}" criado.`)}
         open={criando}
       />
     </div>

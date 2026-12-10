@@ -13,7 +13,7 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
 - Limites de `valor` e probabilidade centralizados em `erroComercial`. Mesclar leads não escolhe
   dados comerciais (`CHAVES_SEM_ESCOLHA`).
 - **Configurações › Pipelines (`components/config-pipelines/`):** abas por pipeline (`?pipeline=`),
-  até `LIMITE_PIPELINES`. Status reutilizam tabela de Listas com `pipelineId` (troca rotas e
+  até o limite do plano (vem da API, não há constante no front). Status reutilizam tabela de Listas com `pipelineId` (troca rotas e
   invalida `invalidarStatus`). Automação existe só em `service`, com erros `automacao.*`.
 - **Aba Oportunidades (`components/oportunidades/`, `lib/oportunidades.js`):** a key de status pode
   repetir entre pipelines — resolva o rótulo sempre por `statusDoPipeline(pipelines, pipelineId, key)`.
@@ -21,6 +21,18 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   `MudarStatusDialog` (`PATCH`; `conflito: true` = gravou e exibe aviso). No `PUT`, `409` traz
   `details.atual`. Oportunidade arquivada ou lead anonimizado não exibem ações; “Ver a lixeira” só
   busca ao abrir.
+- **Novo funil por modelo (S2-008/S2-017, `config-pipelines/novo-funil-dialog.jsx`,
+  `lib/modelos-de-funil.js`):** `GET /crm/configuracoes/pipelines/modelos` →
+  `{ limite, usados, modelos[] }` (`listarModelos`, `useModelosDeFunil`, chave `crmKeys.modelosDeFunil()`
+  sob o prefixo de `pipelines`, então recarrega junto). Cartões `role="radio"` com nome, frase de
+  efeito, etapas na ordem com cor e o tipo só como detalhe; sem seletor de tipo. Escolher o modelo
+  preenche o nome (editável; nome digitado sobrevive à troca de modelo). `POST` manda só
+  `{ nome, modeloId }` (com `tipo` junto dá 400). Ao criar, vai para `?pipeline=<id>&editar=funil`
+  (`searchDoFunilCriado`). Limite: `estadoDoLimite` mostra "N de M funis" (`usados` conta os
+  desativados) e desabilita o criar com motivo; sem dados não trava. Erros: `fields.modeloId` no
+  cartão, `fields.pipeline` (mensagem pronta do back) no rodapé. Renomear continua em
+  `pipeline-dialog.jsx`. Meta de cliques: 3 (abrir, modelo, criar) ou 4 com o nome editado; e2e
+  `e2e/novo-funil.spec.js`.
 - **Campo Valor:** campo do sistema em `/fields` (`monetario`). Sem acesso ao campo,
   `filtroComValor` remove `valorMin`/`valorMax` e oculta a faixa.
 - **Editor de funil único (`components/funil-editor/`, `lib/funil-editor.js`,

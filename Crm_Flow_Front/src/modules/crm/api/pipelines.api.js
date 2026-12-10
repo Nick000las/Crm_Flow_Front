@@ -44,10 +44,36 @@ export function listarPipelines(authApi, options) {
 }
 
 /**
- * O sexto dá 400 em `fields.pipeline`.
+ * @typedef {{ nome: string, cor: string | null, categoria: string, probabilidade: number, diasParaEsfriar: number | null }} EtapaDoModelo
+ * @typedef {{
+ *   id: string,
+ *   nome: string,
+ *   efeito: string,
+ *   tipo: 'vendas' | 'atendimento',
+ *   etapas: EtapaDoModelo[],
+ * }} ModeloDeFunil
+ * @typedef {{ limite: number, usados: number, modelos: ModeloDeFunil[] }} ModelosDeFunil
+ */
+
+/**
+ * Modelos de funil, limite do plano e uso (`usados` conta todos os funis, inclusive desativados).
+ * Lê DONO, OPERADOR e MASTER.
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
- * @param {{ nome: string, tipo: string }} corpo
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<ModelosDeFunil>}
+ */
+export function listarModelos(authApi, options) {
+  return authApi.get(`${BASE}/modelos`, options);
+}
+
+/**
+ * Cria por modelo (`{ nome, modeloId }`, só DONO/MASTER). Modelo desconhecido = 400 em
+ * `fields.modeloId`; limite do plano = 400 em `fields.pipeline` (mensagem pronta). Mandar `tipo`
+ * junto de `modeloId` dá 400.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ nome: string, modeloId: string }} corpo
  */
 export function criarPipeline(authApi, corpo) {
   return authApi.post(BASE, corpo);

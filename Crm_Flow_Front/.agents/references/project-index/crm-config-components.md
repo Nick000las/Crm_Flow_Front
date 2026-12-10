@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (58 arquivos).
+> Gerado automaticamente por `pnpm index:update` (59 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -90,7 +90,8 @@
 - `src/modules/crm/components/config-pipelines/automacao-form.jsx` — `AutomacaoForm` · Atendimento automático: venda ganha no pipeline de origem cria um card aqui. Quem só lê vê uma frase, se…
 - `src/modules/crm/components/config-pipelines/detalhe-pipeline.jsx` — `ID_EDITAR_FUNIL_CONFIG, DetalhePipeline` · Um pipeline: dados, status e, em atendimento, a automação.
 - `src/modules/crm/components/config-pipelines/excluir-pipeline-dialog.jsx` — `ExcluirPipelineDialog` · Exclui um pipeline sem dependências; conflitos da API permanecem no modal.
-- `src/modules/crm/components/config-pipelines/pipeline-dialog.jsx` — `PipelineDialog` · Criar um pipeline ou renomear ('pipeline' presente). O tipo não muda depois.
+- `src/modules/crm/components/config-pipelines/novo-funil-dialog.jsx` — `NovoFunilDialog` · Diálogo "Novo funil": a pessoa escolhe um modelo (nome, frase de efeito e etapas), confirma o nome, que…
+- `src/modules/crm/components/config-pipelines/pipeline-dialog.jsx` — `PipelineDialog` · Renomear um funil. Criar é com 'NovoFunilDialog' (por modelo).
 - `src/modules/crm/components/config-pipelines/secao-pipelines.jsx` — `SecaoPipelines` · Configurações › Pipelines: um pipeline por aba ('?pipeline=', para dar link direto), com os status e a a…
 
 ## `config-regras/`
