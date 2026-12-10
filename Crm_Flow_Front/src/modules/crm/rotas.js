@@ -27,6 +27,7 @@ export const ROTAS_CRM = Object.freeze({
   FORECAST: '/crm/forecast',
   NOVO_LEAD: `/crm/leads/${ID_NOVO_LEAD}`,
   lead: (id) => `/crm/leads/${encodeURIComponent(id)}`,
+  secaoDeConfiguracao: (secao) => `/crm/configuracoes/${encodeURIComponent(secao)}`,
   pipelineNaConfiguracao: (id) => `/crm/configuracoes/pipelines?pipeline=${encodeURIComponent(id)}`,
   // Sob `/kanban`: o quadro comercial é um quadro, e o Rail não troca de módulo.
   quadro: (pipelineId) => `/kanban/pipeline/${encodeURIComponent(pipelineId)}`,

@@ -49,6 +49,17 @@ teclado.
   cache local (sem piscar); a resposta do servidor passa a valer e regrava o cache. Alternar grava
   local na hora e no servidor com debounce (400 ms, mutação otimista; em erro o cache do servidor
   volta e a escolha segue só no local, sem toast). Regras puras em `shell/lib/preferencias-menu.js`.
+- **Grupos de seções no menu (S2-020):** módulo com mais de uma página vira grupo (`ehGrupo`); com
+  uma só segue link direto. A página marcada `configuracao: true` no registry vai para o fim do
+  grupo como "Configurar <módulo>" (a rota continua no registry e na paleta). Regras puras em
+  `shell/lib/grupos-menu.js` (`grupoAtivo`, `secaoAtiva`, `estaAberto`, `alternarGrupo`); telas em
+  `nav-grupo.jsx` (`GrupoExpandido`: botão com `aria-expanded`/`aria-controls`, altura animada com
+  `motion/react` e `useReducedMotion`; `GrupoRecolhido`: `DropdownMenu` com `openOnHover`, setas,
+  Enter e Esc nativos) e `nav-item.jsx`. Aberto = salvo em `gruposAbertos` OU grupo da tela atual;
+  abrir por navegação não grava, só o clique na seta grava (chave do grupo = `entry.key`, ≤ 40
+  caracteres). Fechar o grupo da tela vale até ela trocar de grupo. A `AppShell` passa
+  `gruposAbertos`/`onChangeGruposAbertos` à barra desktop e à do `Sheet`. Seções novas entram só
+  declarando a página no registry; meta: qualquer seção em até 2 cliques.
 - **Acessibilidade e mobile:** preserve `SkipLink` para `main#conteudo-principal`, `aria-label` em
   botões só com ícone e menu mobile consolidado abaixo de `md` mantendo notificações no cabeçalho.
 

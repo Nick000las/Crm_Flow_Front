@@ -2,11 +2,11 @@
  * @file Barra lateral única do app: todos os módulos e suas páginas visíveis de uma vez, busca
  * rápida, ajuda, notificações e conta. Recolhe para uma coluna de ícones no desktop.
  */
+import { useState } from 'react';
 import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { MatizLogo, MatizMark } from '@/components/matiz-brand';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
 import { ATALHO_MENU, isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
@@ -16,61 +16,11 @@ import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
 import { ContadorDoInbox } from '@/modules/atendimento/inbox/components/contador-do-inbox';
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 
+import { alternarGrupo, ehGrupo, estaAberto, grupoAtivo, secaoAtiva } from '../lib/grupos-menu';
 import { getInitials } from '../lib/user-initials';
 import { AccountMenu } from './account-menu';
-
-const ITEM =
-  'group relative flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-3 focus-visible:ring-sidebar-ring';
-const ITEM_IDLE =
-  'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground';
-const ITEM_ACTIVE = 'bg-sidebar-accent font-medium text-sidebar-foreground';
-const ICON_ONLY = 'justify-center px-0';
-
-/** Envolve o item com tooltip só quando a barra está recolhida (o rótulo some). */
-function WithTooltip({ show, label, children }) {
-  if (!show) {
-    return children;
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate, trailing }) {
-  return (
-    <WithTooltip show={collapsed} label={label}>
-      <Link
-        to={to}
-        onClick={onNavigate}
-        aria-current={active ? 'page' : undefined}
-        aria-label={collapsed ? label : undefined}
-        className={cn(ITEM, active ? ITEM_ACTIVE : ITEM_IDLE, collapsed && ICON_ONLY)}
-      >
-        {active && (
-          <span
-            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary"
-            aria-hidden="true"
-          />
-        )}
-        {Icon && (
-          <Icon
-            className={cn(
-              'size-4 shrink-0 transition-colors',
-              active ? 'text-sidebar-primary' : 'text-sidebar-foreground/60',
-            )}
-            aria-hidden="true"
-          />
-        )}
-        {!collapsed && <span className="truncate">{label}</span>}
-        {!collapsed && trailing}
-      </Link>
-    </WithTooltip>
-  );
-}
+import { GrupoExpandido, GrupoRecolhido } from './nav-grupo';
+import { ICON_ONLY, ITEM, ITEM_IDLE, NavItem, WithTooltip } from './nav-item';
 
 /**
  * @param {{
@@ -78,6 +28,8 @@ function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate, trailin
  *   collapsed?: boolean,
  *   onToggleCollapsed?: () => void,
  *   onNavigate?: () => void,
+ *   gruposAbertos?: string[],
+ *   onChangeGruposAbertos?: (grupos: string[]) => void,
  *   onOpenPalette?: () => void,
  *   onOpenShortcuts?: () => void,
  *   onStartTour?: () => void,
@@ -90,6 +42,8 @@ export function AppSidebar({
   collapsed = false,
   onToggleCollapsed,
   onNavigate,
+  gruposAbertos = [],
+  onChangeGruposAbertos,
   onOpenPalette,
   onOpenShortcuts,
   onStartTour,
@@ -101,6 +55,23 @@ export function AppSidebar({
   const isDesktop = layoutScope === 'desktop';
   const initials = getInitials(user?.nome, user?.email);
   const shortcutLabel = isMacPlatform() ? '⌘K' : 'Ctrl K';
+  const ativo = grupoAtivo(modules, pathname, isPageActive);
+  // Fechar o grupo da tela de propósito vale só até ela trocar de grupo.
+  const [fechadoPelaPessoa, setFechadoPelaPessoa] = useState(null);
+  const [ativoVisto, setAtivoVisto] = useState(ativo);
+  const estadoDosGrupos = { salvos: gruposAbertos, ativo, fechadoPelaPessoa };
+
+  if (ativoVisto !== ativo) {
+    setAtivoVisto(ativo);
+    setFechadoPelaPessoa(null);
+  }
+
+  const alternar = (chave) => {
+    const proximo = alternarGrupo(chave, estadoDosGrupos);
+
+    setFechadoPelaPessoa(proximo.fechadoPelaPessoa);
+    onChangeGruposAbertos?.(proximo.gruposAbertos);
+  };
 
   return (
     <aside
@@ -176,59 +147,49 @@ export function AppSidebar({
       <nav
         data-tour={isDesktop ? 'shell-rail' : undefined}
         aria-label="Módulos"
-        className="flex-1 space-y-5 overflow-y-auto px-3 py-2"
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-2"
       >
         {modules.map((entry) => {
-          const single = entry.pages.length <= 1;
-          const moduleActive = pathname.startsWith(entry.path);
-
-          if (single || collapsed) {
+          if (!ehGrupo(entry)) {
             return (
               <NavItem
                 key={entry.key}
                 to={entry.path}
                 label={entry.label}
                 icon={entry.icon}
-                active={single ? isPageActive(entry.pages[0] ?? entry, pathname) : moduleActive}
+                active={isPageActive(entry.pages[0] ?? entry, pathname)}
                 collapsed={collapsed}
                 onNavigate={onNavigate}
                 trailing={
-                  single && entry.pages[0]?.path === ROTAS_ATENDIMENTO.INBOX ? (
-                    <ContadorDoInbox />
-                  ) : undefined
+                  entry.pages[0]?.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorDoInbox /> : undefined
                 }
               />
             );
           }
 
-          const ModuleIcon = entry.icon;
+          const secaoAtivaKey = secaoAtiva(entry, pathname, isPageActive);
+
+          if (collapsed) {
+            return (
+              <GrupoRecolhido
+                key={entry.key}
+                entry={entry}
+                secaoAtivaKey={secaoAtivaKey}
+                onNavigate={onNavigate}
+              />
+            );
+          }
 
           return (
-            <div key={entry.key} role="group" aria-labelledby={`nav-${layoutScope}-${entry.key}`}>
-              <p
-                id={`nav-${layoutScope}-${entry.key}`}
-                className="eyebrow mb-1 flex items-center gap-2 px-2.5 text-sidebar-foreground/50"
-              >
-                {ModuleIcon && <ModuleIcon className="size-3.5" aria-hidden="true" />}
-                {entry.label}
-              </p>
-              <div className="grid gap-0.5">
-                {entry.pages.map((page) => (
-                  <NavItem
-                    key={page.key}
-                    to={page.path}
-                    label={page.label}
-                    icon={page.icon}
-                    active={isPageActive(page, pathname)}
-                    collapsed={false}
-                    onNavigate={onNavigate}
-                    trailing={
-                      page.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorDoInbox /> : undefined
-                    }
-                  />
-                ))}
-              </div>
-            </div>
+            <GrupoExpandido
+              key={entry.key}
+              entry={entry}
+              scope={layoutScope}
+              aberto={estaAberto(entry.key, estadoDosGrupos)}
+              onToggle={() => alternar(entry.key)}
+              secaoAtivaKey={secaoAtivaKey}
+              onNavigate={onNavigate}
+            />
           );
         })}
       </nav>

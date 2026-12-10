@@ -111,7 +111,7 @@ export function SecaoListas() {
             {tipo === TIPOS_LISTA.STATUS && (
               <>
                 {' '}
-                Status do pipeline padrão; os demais ficam em{' '}
+                Etapas do funil padrão; os demais ficam em{' '}
                 <Link
                   className="font-medium text-primary underline-offset-4 hover:underline"
                   to={caminhoDaSecao('pipelines')}

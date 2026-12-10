@@ -18,10 +18,12 @@ import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
 
 import { LIMITE_PIPELINES, PAPEIS_GESTAO } from '../../constants';
+import { useEditorDeFunil } from '../../hooks/use-editor-de-funil';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ControleTravado } from '../controle-travado';
-import { DetalhePipeline } from './detalhe-pipeline';
+import { FunilEditor } from '../funil-editor/funil-editor';
+import { DetalhePipeline, ID_EDITAR_FUNIL_CONFIG } from './detalhe-pipeline';
 import { PipelineDialog } from './pipeline-dialog';
 
 const PARAM_PIPELINE = 'pipeline';
@@ -50,6 +52,7 @@ export function SecaoPipelines() {
   const pipelinesQuery = usePipelines();
   const [criando, setCriando] = useState(false);
   const [aviso, setAviso] = useState(null);
+  const editor = useEditorDeFunil();
 
   if (isAccessError(pipelinesQuery.error)) {
     return <AcessoIndisponivel error={pipelinesQuery.error} />;
@@ -121,6 +124,7 @@ export function SecaoPipelines() {
             <DetalhePipeline
               key={atual.id}
               onAviso={setAviso}
+              onEditar={editor.abrir}
               pipeline={atual}
               pipelines={pipelines}
               podeEditar={podeEditar}
@@ -129,9 +133,17 @@ export function SecaoPipelines() {
         )}
       </Tabs>
 
+      <FunilEditor
+        focoAoFechar={ID_EDITAR_FUNIL_CONFIG}
+        onClose={editor.fechar}
+        open={editor.aberto && Boolean(atual)}
+        pipelineId={atual?.id}
+        podeEditar={podeEditar}
+      />
+
       <PipelineDialog
         onOpenChange={setCriando}
-        onSalvo={(nome) => setAviso(`Pipeline "${nome}" criado.`)}
+        onSalvo={(nome) => setAviso(`Funil "${nome}" criado.`)}
         open={criando}
       />
     </div>

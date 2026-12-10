@@ -28,7 +28,7 @@ test('texto de campo desligado para gestão usa o "Ligue" do contrato', () => {
 
   assert.equal(
     avisoDoCampoDesligado('probabilidadeFechamento', true),
-    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão do status.',
+    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
   );
 });
 
@@ -40,7 +40,7 @@ test('quem não é gestão recebe "Peça ao responsável pela conta para ligar"'
 
   assert.equal(
     avisoDoCampoDesligado('probabilidadeFechamento', false),
-    'Peça ao responsável pela conta para ligar Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão do status.',
+    'Peça ao responsável pela conta para ligar Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
   );
 });
 

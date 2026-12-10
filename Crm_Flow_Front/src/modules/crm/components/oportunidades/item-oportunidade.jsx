@@ -132,7 +132,7 @@ export function ItemOportunidade({
               variant="outline"
             >
               <ArrowRightLeft className="size-3.5" aria-hidden="true" />
-              Mudar status
+              Mudar etapa
             </Button>
           )}
           {onEditar && <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${titulo}`} />}

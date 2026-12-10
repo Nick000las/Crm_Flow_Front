@@ -88,7 +88,7 @@
 ## `config-pipelines/`
 
 - `src/modules/crm/components/config-pipelines/automacao-form.jsx` — `AutomacaoForm` · Atendimento automático: venda ganha no pipeline de origem cria um card aqui. Quem só lê vê uma frase, se…
-- `src/modules/crm/components/config-pipelines/detalhe-pipeline.jsx` — `DetalhePipeline` · Um pipeline: dados, status e, em atendimento, a automação.
+- `src/modules/crm/components/config-pipelines/detalhe-pipeline.jsx` — `ID_EDITAR_FUNIL_CONFIG, DetalhePipeline` · Um pipeline: dados, status e, em atendimento, a automação.
 - `src/modules/crm/components/config-pipelines/excluir-pipeline-dialog.jsx` — `ExcluirPipelineDialog` · Exclui um pipeline sem dependências; conflitos da API permanecem no modal.
 - `src/modules/crm/components/config-pipelines/pipeline-dialog.jsx` — `PipelineDialog` · Criar um pipeline ou renomear ('pipeline' presente). O tipo não muda depois.
 - `src/modules/crm/components/config-pipelines/secao-pipelines.jsx` — `SecaoPipelines` · Configurações › Pipelines: um pipeline por aba ('?pipeline=', para dar link direto), com os status e a a…

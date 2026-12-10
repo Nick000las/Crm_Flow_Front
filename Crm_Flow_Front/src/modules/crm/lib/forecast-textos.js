@@ -66,7 +66,7 @@ const AVISOS_CAMPO_DESLIGADO = Object.freeze({
   dataPrevistaFechamento:
     'Ligue Data prevista de fechamento em Configurações → Campos para o forecast posicionar as oportunidades.',
   probabilidadeFechamento:
-    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão do status.',
+    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
 });
 
 /**
