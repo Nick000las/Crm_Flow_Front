@@ -10,12 +10,12 @@ import { statusAbertos } from './pipelines.js';
 
 export const TEXTOS_DESTINO = Object.freeze({
   INTRO:
-    'Quando o Assistente registra uma oportunidade, ela cai no pipeline e na etapa escolhidos aqui. Sem destino válido, a ação não cria oportunidade.',
+    'Quando o Assistente registra uma oportunidade, ela cai no funil e na etapa escolhidos aqui. Sem destino válido, a ação não cria oportunidade.',
   SEM_DESTINO: 'Não configurado: o Assistente não cria oportunidade nesta ação.',
   VALIDO: 'Válido',
   NAO_VALE: 'Não vale',
   NAO_CONFIGURADO: 'Não configurado',
-  PIPELINE: 'Pipeline',
+  PIPELINE: 'Funil',
   ETAPA: 'Etapa',
   SALVAR: 'Salvar',
   SALVO: 'Destino da oportunidade salvo.',
@@ -35,10 +35,10 @@ export const TEXTOS_DESTINO = Object.freeze({
 /** Porquê o destino não vale, em português (`causa` do GET). Chaves = `CAUSAS_DESTINO_INVALIDO`. */
 export const CAUSAS_DESTINO_TEXTO = Object.freeze({
   sem_configuracao: 'Sem destino configurado.',
-  pipeline_inativo: 'O pipeline está inativo. Reative-o ou escolha outro.',
+  pipeline_inativo: 'O funil está inativo. Reative-o ou escolha outro.',
   pipeline_oculto:
-    'O pipeline está oculto para o operador. O Assistente só usa pipeline visível ao operador.',
-  etapa_inexistente: 'A etapa não existe mais neste pipeline. Escolha outra.',
+    'O funil está oculto para o operador. O Assistente só usa funil visível ao operador.',
+  etapa_inexistente: 'A etapa não existe mais neste funil. Escolha outra.',
   etapa_inativa: 'A etapa está desativada. Escolha outra.',
   etapa_fechada: 'A etapa é de ganho ou perdido. O Assistente só cria em etapa aberta.',
 });

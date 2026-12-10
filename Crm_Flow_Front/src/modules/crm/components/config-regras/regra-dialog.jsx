@@ -72,7 +72,7 @@ function Marcaveis({ id, itens, marcados, onChange }) {
 
 function CondicaoPorStatus({ valores, statusDoTenant, erro, onChange }) {
   return (
-    <CampoForm comoGrupo erro={erro} id="regra-status" label="Quando o status for" obrigatorio>
+    <CampoForm comoGrupo erro={erro} id="regra-status" label="Quando a etapa for" obrigatorio>
       {() => (
         <div className="grid gap-3">
           <Marcaveis
@@ -81,7 +81,7 @@ function CondicaoPorStatus({ valores, statusDoTenant, erro, onChange }) {
             marcados={valores.status}
             onChange={(status) => onChange({ status })}
           />
-          <p className="text-xs text-muted-foreground">Ou qualquer status da categoria:</p>
+          <p className="text-xs text-muted-foreground">Ou qualquer etapa da categoria:</p>
           <Marcaveis
             id="regra-categoria"
             itens={CATEGORIAS.map((valor) => ({ valor, rotulo: ROTULOS_CATEGORIA[valor] }))}

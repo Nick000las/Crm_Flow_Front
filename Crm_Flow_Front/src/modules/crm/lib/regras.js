@@ -359,11 +359,12 @@ export function descreverRegra(regra, campos) {
     const partes = [
       ...status.map((key) => rotuloOpcao(key, doStatus)),
       ...categorias.map(
-        (categoria) => `um status ${(ROTULOS_CATEGORIA[categoria] ?? categoria).toLowerCase()}`,
+        (categoria) =>
+          `uma etapa da categoria ${(ROTULOS_CATEGORIA[categoria] ?? categoria).toLowerCase()}`,
       ),
     ];
 
-    return `Obrigatório quando o status é ${juntarComOu(partes)}`;
+    return `Obrigatório quando a etapa é ${juntarComOu(partes)}`;
   }
 
   const { campo, operador, valor } = regra.condicao;
@@ -382,7 +383,7 @@ export function descreverRegra(regra, campos) {
 
 export const MENSAGENS_REGRA = Object.freeze({
   CAMPO: 'Escolha o campo',
-  STATUS: 'Escolha ao menos um status ou uma categoria',
+  STATUS: 'Escolha ao menos uma etapa ou uma categoria',
   CAMPO_CONDICAO: 'Escolha o campo da condição',
   MESMO_CAMPO: 'A condição precisa ser de outro campo',
   EFEITO: 'Escolha ao menos um efeito',

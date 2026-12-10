@@ -59,7 +59,7 @@ export function FiltrosDoQuadro({
 
   return (
     <section
-      aria-label="Busca, filtros e ordenação do pipeline"
+      aria-label="Busca, filtros e ordenação do funil"
       data-tour="crm-pipeline-filters"
       className="space-y-2"
     >

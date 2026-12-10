@@ -44,8 +44,8 @@ import { SelectSimples } from '../select-simples';
 import { ErrosDoDialog } from './erros-do-dialog';
 
 const CHAVES_DO_DIALOG = Object.freeze(['status', 'motivoPerda', 'probabilidadeFechamento']);
-const AVISO_SALVO = 'Status alterado.';
-const AVISO_CONFLITO = 'Status alterado, mas outra pessoa mexeu nesta oportunidade antes. Confira.';
+const AVISO_SALVO = 'Etapa alterada.';
+const AVISO_CONFLITO = 'Etapa alterada, mas outra pessoa mexeu nesta oportunidade antes. Confira.';
 
 /** Montado só com o dialog aberto: cada abertura parte do status atual. */
 function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
@@ -120,7 +120,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      <CampoForm erro={porCampo.status} id="oportunidade-status" label="Status" obrigatorio>
+      <CampoForm erro={porCampo.status} id="oportunidade-status" label="Etapa" obrigatorio>
         {(controle) => (
           <SelectSimples
             {...controle}
@@ -152,7 +152,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
 
       {comProbabilidade && (
         <CampoForm
-          ajuda="Vazio volta à probabilidade do status novo."
+          ajuda="Vazio volta à probabilidade da etapa nova."
           erro={erroProbabilidade ?? porCampo.probabilidadeFechamento}
           id="oportunidade-status-probabilidade"
           label="Probabilidade (%)"
@@ -178,7 +178,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
         id="oportunidade-status-erro"
         mostrar={semCampo}
         outros={outros}
-        titulo="Não foi possível mudar o status"
+        titulo="Não foi possível mudar a etapa"
       />
 
       <DialogFooter>
@@ -192,7 +192,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
           loading={mudar.isPending}
           loadingText="Salvando…"
         >
-          {'Mudar status'}
+          {'Mudar etapa'}
         </Button>
       </DialogFooter>
     </Form>
@@ -224,7 +224,7 @@ export function MudarStatusDialog({
     <Dialog onOpenChange={onOpenChange} open={Boolean(oportunidade)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Mudar status</DialogTitle>
+          <DialogTitle>Mudar etapa</DialogTitle>
           <DialogDescription>
             Ganho e perdido encerram a oportunidade; voltar a um status aberto a reabre.
           </DialogDescription>

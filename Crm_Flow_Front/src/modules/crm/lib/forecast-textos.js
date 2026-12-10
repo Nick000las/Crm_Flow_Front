@@ -26,7 +26,7 @@ export const AJUDA_BLOCO = Object.freeze({
 export const ROTULOS_AGRUPAR = Object.freeze({
   [AGRUPAR_FORECAST.TOTAL]: 'Total',
   [AGRUPAR_FORECAST.RESPONSAVEL]: 'Por responsável',
-  [AGRUPAR_FORECAST.STATUS]: 'Por status',
+  [AGRUPAR_FORECAST.STATUS]: 'Por etapa',
 });
 
 export const ROTULOS_TIPO_MES = Object.freeze({

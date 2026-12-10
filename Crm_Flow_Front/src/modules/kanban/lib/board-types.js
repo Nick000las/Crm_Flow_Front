@@ -6,7 +6,7 @@ const BOARD_TYPE_LABELS = {
   projetos: 'Projetos',
   postagens_agencia: 'Postagens',
   crm_leads: 'CRM',
-  crm_oportunidades: 'Pipeline',
+  crm_oportunidades: 'Funil',
 };
 
 export function getBoardTypeLabel(boardType) {

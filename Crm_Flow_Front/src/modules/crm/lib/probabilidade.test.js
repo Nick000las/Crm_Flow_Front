@@ -29,19 +29,19 @@ test('ganho e perdido têm probabilidade fixa; aberto é editável', () => {
 test('avisoDeProbabilidade monta a frase com o padrão e o anterior', () => {
   assert.equal(
     avisoDeProbabilidade([AVISO], 80),
-    'A probabilidade voltou ao padrão do status (80%). Antes era 60%.',
+    'A probabilidade voltou ao padrão da etapa (80%). Antes era 60%.',
   );
 
   assert.equal(
     avisoDeProbabilidade([AVISO], 0),
-    'A probabilidade voltou ao padrão do status (0%). Antes era 60%.',
+    'A probabilidade voltou ao padrão da etapa (0%). Antes era 60%.',
   );
 });
 
 test('sem a efetiva, a frase sai sem o número do padrão', () => {
   assert.equal(
     avisoDeProbabilidade([AVISO]),
-    'A probabilidade voltou ao padrão do status. Antes era 60%.',
+    'A probabilidade voltou ao padrão da etapa. Antes era 60%.',
   );
 });
 
@@ -52,7 +52,7 @@ test('sem o aviso (lista vazia, ausente ou outro código), não há texto', () =
 });
 
 test('juntarAvisos junta só o que existe', () => {
-  assert.equal(juntarAvisos('Status alterado.', 'Outro.'), 'Status alterado. Outro.');
+  assert.equal(juntarAvisos('Etapa alterada.', 'Outro.'), 'Etapa alterada. Outro.');
   assert.equal(juntarAvisos(null, 'Outro.'), 'Outro.');
   assert.equal(juntarAvisos(null, undefined), null);
 });
@@ -74,8 +74,8 @@ test('sem a efetiva (campo oculto para o papel), nada aparece', () => {
 });
 
 test('placeholderDoPadrao mostra o número quando é conhecido', () => {
-  assert.equal(placeholderDoPadrao(40), 'Padrão do status (40%)');
-  assert.equal(placeholderDoPadrao(undefined), 'Padrão do status');
+  assert.equal(placeholderDoPadrao(40), 'Padrão da etapa (40%)');
+  assert.equal(placeholderDoPadrao(undefined), 'Padrão da etapa');
 });
 
 test('validarProbabilidade aceita inteiro de 0 a 100 e vazio', () => {

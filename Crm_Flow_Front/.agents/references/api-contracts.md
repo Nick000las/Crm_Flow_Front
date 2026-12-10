@@ -28,6 +28,11 @@ referência rápida ao integrar endpoints sem adivinhar payloads.
 - **Identificador de usuário:** o backend envia `userId`; `createAuthSession` normaliza para
   `user.id` preservando os demais campos (`nome`, `email`, `role`, `tenantId`, `mfaAtivo`,
   `modulosAtivos`, `featuresAtivas`).
+- **Preferências do usuário:** `GET /auth/preferencias` retorna `{ menu: { recolhido, gruposAbertos } }`
+  (padrão `false`/`[]`). `PUT /auth/preferencias` mescla parcialmente `{ menu: { recolhido?,
+gruposAbertos? } }` (ao menos um campo; `gruposAbertos`: até 30 itens de 1 a 40 caracteres e a
+  lista enviada SUBSTITUI a anterior) e responde `200` com as preferências completas. Erros: `400`
+  (`VALIDATION_ERROR`/`INVALID_JSON`), `401`, `403`.
 - **Escopo explícito:** login, ativação, MFA, refresh e logout preservam `scope` (`tenant` ou
   `admin`).
 - **Concorrência otimista:** edições de lead, oportunidade e cards Kanban enviam

@@ -272,9 +272,9 @@ export default function BoardsManagementPage() {
             <Info className="size-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
               {entityBoardsCount === 1
-                ? 'Existe 1 pipeline comercial exibido na galeria do Kanban.'
-                : `Existem ${entityBoardsCount} pipelines comerciais exibidos na galeria do Kanban.`}{' '}
-              Etapas e regras comerciais são gerenciadas em CRM › Configurações › Pipelines.
+                ? 'Existe 1 funil comercial exibido na galeria do Kanban.'
+                : `Existem ${entityBoardsCount} funis comerciais exibidos na galeria do Kanban.`}{' '}
+              Etapas e regras comerciais são gerenciadas em CRM › Configurações › Funis.
             </span>
           </p>
           <Button
@@ -283,7 +283,7 @@ export default function BoardsManagementPage() {
             nativeButton={false}
             render={<Link to="/crm/configuracoes/pipelines" />}
           >
-            Gerenciar pipelines no CRM
+            Gerenciar funis no CRM
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Button>
         </div>

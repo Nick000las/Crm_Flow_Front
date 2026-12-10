@@ -33,6 +33,9 @@ teclado.
   - `G` + `D`/`C`/`K`/`S`: Dashboard, CRM, Kanban, Configurações (filtrados por `modulosVisiveis`).
   - `Alt+↑`/`Alt+↓`: alterna páginas do módulo atual.
   - `/`: foca busca principal da tela; `?`: abre `ShortcutsHelpDialog`.
+  - `[`: recolhe/expande o menu lateral, só no desktop (`ATALHO_MENU` e `isMenuToggleShortcut` em
+    `keyboard-shortcuts.js`; listada no `ShortcutsHelpDialog`; os botões Recolher/Expandir mantêm
+    `aria-label` e tooltip com a tecla).
   - Sempre ignore atalhos simples dentro de campos editáveis (`isEditableTarget`), composição IME
     (`isComposingKeyEvent`), eventos já tratados (`defaultPrevented`) ou sobreposições abertas
     (`hasOpenOverlay`, incluindo modais, menus e `.driver-popover`).
@@ -40,6 +43,12 @@ teclado.
     enquanto a tela existe. Usam `temModificadorPrincipal` (⌘ no Mac, Ctrl no resto; Ctrl no Mac
     fica livre por ser edição de texto) e `podeDispararAtalhoSimples` para teclas de letra. A lista
     mostrada ao usuário sai da constante do módulo (`ATALHOS_DO_INBOX`).
+- **Preferência do menu por usuário:** `usePreferenciasMenu` (`src/modules/shell/hooks`) guarda
+  `recolhido` e `gruposAbertos` (pronto para grupos de seções) no servidor (`GET`/`PUT
+/auth/preferencias`, `shell/api/preferencias.api.js`) e no `localStorage`. O estado inicial vem do
+  cache local (sem piscar); a resposta do servidor passa a valer e regrava o cache. Alternar grava
+  local na hora e no servidor com debounce (400 ms, mutação otimista; em erro o cache do servidor
+  volta e a escolha segue só no local, sem toast). Regras puras em `shell/lib/preferencias-menu.js`.
 - **Acessibilidade e mobile:** preserve `SkipLink` para `main#conteudo-principal`, `aria-label` em
   botões só com ícone e menu mobile consolidado abaixo de `md` mantendo notificações no cabeçalho.
 

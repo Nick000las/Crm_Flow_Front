@@ -170,7 +170,7 @@ test('DONO escolhe pipeline e etapa aberta, salva e depois remove o destino', as
   await expect(lead.getByText('Não configurado', { exact: true })).toBeVisible();
 
   // Só pipeline ativo e visível ao operador aparece; o oculto não entra no seletor.
-  await lead.getByRole('combobox', { name: /Pipeline/ }).click();
+  await lead.getByRole('combobox', { name: /Funil/ }).click();
   await expect(page.getByRole('option', { name: 'Vendas' })).toBeVisible();
   await expect(page.getByRole('option', { name: /Diretoria/ })).toHaveCount(0);
   await page.getByRole('option', { name: 'Vendas' }).click();
@@ -224,12 +224,12 @@ test('destino salvo que deixou de valer mostra a causa em português', async ({ 
 
   await expect(
     lead.getByText(
-      'O pipeline está oculto para o operador. O Assistente só usa pipeline visível ao operador.',
+      'O funil está oculto para o operador. O Assistente só usa funil visível ao operador.',
     ),
   ).toBeVisible();
 
   // O pipeline salvo continua no seletor, marcado, para o dono ver o que trocar.
-  await expect(lead.getByRole('combobox', { name: /Pipeline/ })).toContainText(
+  await expect(lead.getByRole('combobox', { name: /Funil/ })).toContainText(
     'Diretoria (oculto ao operador)',
   );
 });

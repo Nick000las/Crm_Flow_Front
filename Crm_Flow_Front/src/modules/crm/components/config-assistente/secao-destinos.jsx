@@ -148,7 +148,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
                 disabled={ocupado}
                 onChange={alterarPipeline}
                 opcoes={opcoesPipeline}
-                placeholder="Escolha o pipeline"
+                placeholder="Escolha o funil"
                 value={valores.pipelineId}
               />
             )}

@@ -11,6 +11,7 @@ import {
   hasOpenOverlay,
   isComposingKeyEvent,
   isEditableTarget,
+  isMenuToggleShortcut,
 } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
 
@@ -20,11 +21,18 @@ const CHORD_TIMEOUT_MS = 900;
  * Registra atalhos globais de navegação do AppShell:
  * - `⌘K` / `Ctrl+K`: abre ou fecha a paleta de comandos
  * - `?`: abre a referência de atalhos de teclado
- * - `/`: foca o campo de busca principal da tela atual
+ * - `/`: foca o campo de busca principal da tela atual - `[`: recolhe/expande o menu
  * - `G` + `D`/`C`/`K`/`S`: navega para Dashboard, CRM, Kanban ou Configurações
+ * - `[`: recolhe/expande o menu lateral (só no desktop)
  * - `Alt+↑` / `Alt+↓`: alterna entre as páginas do módulo ativo
  */
-export function useGlobalShortcuts({ commands, activeModule, onTogglePalette, onOpenHelp }) {
+export function useGlobalShortcuts({
+  commands,
+  activeModule,
+  onTogglePalette,
+  onOpenHelp,
+  onToggleMenu,
+}) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const chordPrefixRef = useRef(null);
@@ -105,6 +113,18 @@ export function useGlobalShortcuts({ commands, activeModule, onTogglePalette, on
         return;
       }
 
+      // `[` recolhe/expande o menu; no mobile o menu é um Sheet, sem estado recolhido
+      if (isMenuToggleShortcut(event) && onToggleMenu) {
+        clearChord();
+
+        if (window.matchMedia?.('(min-width: 768px)').matches) {
+          event.preventDefault();
+          onToggleMenu();
+        }
+
+        return;
+      }
+
       // `?` abre ajuda de atalhos
       if (event.key === '?') {
         event.preventDefault();
@@ -156,5 +176,5 @@ export function useGlobalShortcuts({ commands, activeModule, onTogglePalette, on
       clearChord();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [commands, activeModule, pathname, navigate, onTogglePalette, onOpenHelp]);
+  }, [commands, activeModule, pathname, navigate, onTogglePalette, onOpenHelp, onToggleMenu]);
 }

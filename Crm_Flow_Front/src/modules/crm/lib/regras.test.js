@@ -32,7 +32,7 @@ describe('casos compartilhados com o back (regras.casos.json)', () => {
 const STATUS = {
   id: 'f-status',
   chave: 'status',
-  label: 'Status',
+  label: 'Etapa',
   tipo: 'selecao',
   camada: 1,
   coluna: 'status',
@@ -141,7 +141,7 @@ const CONDICIONAL = {
 test('descreverRegra', () => {
   assert.equal(
     descreverRegra(POR_STATUS, CAMPOS),
-    'Obrigatório quando o status é Proposta ou um status perdido',
+    'Obrigatório quando a etapa é Proposta ou uma etapa da categoria perdido',
   );
 
   assert.equal(

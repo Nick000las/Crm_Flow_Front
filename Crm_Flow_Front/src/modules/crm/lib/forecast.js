@@ -442,7 +442,7 @@ export function tiposDaLista(mes, hoje) {
 }
 
 /**
- * "Por status" só com pipeline e quando o papel vê Status (senão, 400).
+ * "Por etapa" só com funil e quando o papel vê Etapa (senão, 400).
  * @param {{ pipelineId: string | null, veStatus: boolean }} contexto
  * @returns {{ valor: Agrupar, rotulo: string }[]}
  */
@@ -540,7 +540,7 @@ export function erroDoForecast(error) {
   const apiError = toApiError(error);
 
   if (apiError.status === 404 && apiError.code === 'RESOURCE_NOT_FOUND') {
-    return { tipo: 'pipeline', mensagem: 'Pipeline não encontrado' };
+    return { tipo: 'pipeline', mensagem: 'Funil não encontrado' };
   }
 
   if (apiError.status !== 400) {

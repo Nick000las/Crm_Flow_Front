@@ -70,7 +70,7 @@ export function ItemOportunidade({
   onExcluir,
 }) {
   const pipeline = pipelines.find((item) => item.id === oportunidade.pipelineId);
-  const pipelineNome = pipeline?.nome ?? 'Pipeline removido';
+  const pipelineNome = pipeline?.nome ?? 'Funil removido';
   const titulo = oportunidade.titulo || pipelineNome;
   const status = oportunidade.status
     ? (statusDoPipeline(pipelines, oportunidade.pipelineId, oportunidade.status) ?? {
@@ -125,7 +125,7 @@ export function ItemOportunidade({
         <div className="flex shrink-0 items-center gap-1">
           {onMudarStatus && (
             <Button
-              aria-label={`Mudar status de ${titulo}`}
+              aria-label={`Mudar etapa de ${titulo}`}
               onClick={onMudarStatus}
               size="xs"
               type="button"
@@ -179,7 +179,7 @@ export function ItemOportunidade({
           <Detalhe rotulo="Probabilidade">
             <span className={DADO}>{probabilidade.valor}</span>
             {probabilidade.doStatus && (
-              <span className="text-muted-foreground"> (padrão do status)</span>
+              <span className="text-muted-foreground"> (padrão da etapa)</span>
             )}
           </Detalhe>
         )}

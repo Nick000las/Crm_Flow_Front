@@ -94,7 +94,7 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
       <CampoForm
         erro={erroDe('automacao.origemId')}
         id={`${idBase}-origem`}
-        label="Pipeline de origem"
+        label="Funil de origem"
       >
         {(controle) => (
           <SelectSimples
@@ -109,7 +109,7 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
       <CampoForm
         erro={erroDe('automacao.statusInicial')}
         id={`${idBase}-status`}
-        label="Status inicial"
+        label="Etapa inicial"
       >
         {(controle) => (
           <SelectSimples

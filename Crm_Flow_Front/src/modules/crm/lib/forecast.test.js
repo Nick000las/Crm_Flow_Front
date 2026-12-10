@@ -259,7 +259,7 @@ test('opcoesDeAgrupar: Por status só com pipeline e vendo Status', () => {
     'status',
   ]);
 
-  assert.equal(opcoesDeAgrupar({ pipelineId: 'p1', veStatus: true })[2].rotulo, 'Por status');
+  assert.equal(opcoesDeAgrupar({ pipelineId: 'p1', veStatus: true })[2].rotulo, 'Por etapa');
 });
 
 test('veCampoStatus: só o Status do sistema', () => {
@@ -339,19 +339,19 @@ test('erroDoForecast: pipeline 404, filtro 400, o resto null', () => {
 
   assert.deepEqual(erroDoForecast(pipeline), {
     tipo: 'pipeline',
-    mensagem: 'Pipeline não encontrado',
+    mensagem: 'Funil não encontrado',
   });
 
   const filtro = new ApiError('x', {
     status: 400,
     code: 'VALIDATION_ERROR',
-    fields: { agrupar: ['Escolha um pipeline para agrupar por status'] },
+    fields: { agrupar: ['Escolha um funil para agrupar por etapa'] },
   });
 
   assert.deepEqual(erroDoForecast(filtro), {
     tipo: 'filtro',
     campo: 'agrupar',
-    mensagem: 'Escolha um pipeline para agrupar por status',
+    mensagem: 'Escolha um funil para agrupar por etapa',
   });
 
   const outroCampo = new ApiError('x', { status: 400, fields: { mes: ['m'] } });

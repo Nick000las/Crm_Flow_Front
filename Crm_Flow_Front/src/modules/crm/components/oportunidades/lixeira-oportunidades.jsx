@@ -53,7 +53,7 @@ export function LixeiraOportunidades({ leadId, pipelines, podeRestaurar, onResta
       <ul className="grid gap-2">
         {lixeiraQuery.data.map((oportunidade) => {
           const pipeline = pipelines.find((item) => item.id === oportunidade.pipelineId);
-          const titulo = oportunidade.titulo || (pipeline?.nome ?? 'Pipeline removido');
+          const titulo = oportunidade.titulo || (pipeline?.nome ?? 'Funil removido');
 
           return (
             <li

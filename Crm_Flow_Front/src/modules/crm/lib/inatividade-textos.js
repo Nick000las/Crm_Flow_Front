@@ -1,16 +1,16 @@
 /**
- * @file Textos da inatividade por pipeline (B3): seletor na tela de Inatividade e coluna de
+ * @file Textos da inatividade por funil (B3): seletor na tela de Inatividade e coluna de
  * dias no editor de status do pipeline.
  */
 
 export const TEXTOS_INATIVIDADE = Object.freeze({
-  rotuloPipeline: 'Pipeline',
-  ajudaPipeline: 'Os dias valem só para o pipeline escolhido.',
-  pipelineNaoEncontrado: 'Este pipeline não existe mais ou não é da sua empresa.',
-  voltarAoPadrao: 'Voltar ao pipeline padrão',
+  rotuloPipeline: 'Funil',
+  ajudaPipeline: 'Os dias valem só para o funil escolhido.',
+  pipelineNaoEncontrado: 'Este funil não existe mais ou não é da sua empresa.',
+  voltarAoPadrao: 'Voltar ao funil padrão',
   colunaDias: 'Esfria após',
   ajudaColunaDias: 'Esfria após: dias sem interação até o lead esfriar. Vazio = não esfria.',
-  statusFinal: 'Status final não esfria',
+  statusFinal: 'Etapa final não esfria',
   dias: 'dias',
   salvo: 'Dias de inatividade salvos.',
 });

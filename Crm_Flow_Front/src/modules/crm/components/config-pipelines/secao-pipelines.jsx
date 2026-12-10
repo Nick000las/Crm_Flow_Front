@@ -25,12 +25,12 @@ import { DetalhePipeline } from './detalhe-pipeline';
 import { PipelineDialog } from './pipeline-dialog';
 
 const PARAM_PIPELINE = 'pipeline';
-const MOTIVO_LIMITE = `O limite é de ${LIMITE_PIPELINES} pipelines, incluindo Vendas e Atendimento.`;
+const MOTIVO_LIMITE = `O limite é de ${LIMITE_PIPELINES} funis, incluindo Vendas e Atendimento.`;
 
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando pipelines…" />
+      <LoadingState label="Carregando funis…" />
       {Array.from({ length: 5 }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}
@@ -98,7 +98,7 @@ export function SecaoPipelines() {
               }}
             >
               <Plus aria-hidden="true" />
-              Novo pipeline
+              Novo funil
             </Button>
           </ControleTravado>
         )}

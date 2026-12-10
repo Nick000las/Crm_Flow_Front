@@ -45,7 +45,7 @@ const CHAVES_DO_DIALOG = Object.freeze([
   'dataPrevistaFechamento',
   'responsavelId',
 ]);
-const STATUS_AUTOMATICO = 'Primeiro status aberto';
+const STATUS_AUTOMATICO = 'Primeira etapa aberta';
 
 const padroesDoLead = (lead, pipelines) => ({
   pipelineId: pipelines.find((pipeline) => pipeline.padrao)?.id,
@@ -150,7 +150,7 @@ function FormOportunidade({ oportunidade, lead, pipelines, campos, onSalvo, onCo
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
       {!editando && (
         <>
-          <CampoForm erro={erroDe('pipelineId')} id="oportunidade-pipeline" label="Pipeline">
+          <CampoForm erro={erroDe('pipelineId')} id="oportunidade-pipeline" label="Funil">
             {(controle) => (
               <SelectSimples
                 {...controle}
@@ -160,7 +160,7 @@ function FormOportunidade({ oportunidade, lead, pipelines, campos, onSalvo, onCo
               />
             )}
           </CampoForm>
-          <CampoForm erro={erroDe('status')} id="oportunidade-status-inicial" label="Status">
+          <CampoForm erro={erroDe('status')} id="oportunidade-status-inicial" label="Etapa">
             {(controle) => (
               <SelectSimples
                 {...controle}
@@ -285,8 +285,8 @@ export function OportunidadeDialog({
           <DialogTitle>{oportunidade ? 'Editar oportunidade' : 'Nova oportunidade'}</DialogTitle>
           <DialogDescription>
             {oportunidade
-              ? 'Para ganhar ou perder, use "Mudar status".'
-              : 'Fica na ficha desta pessoa, com status próprio.'}
+              ? 'Para ganhar ou perder, use "Mudar etapa".'
+              : 'Fica na ficha desta pessoa, com etapa própria.'}
           </DialogDescription>
         </DialogHeader>
         {open && (

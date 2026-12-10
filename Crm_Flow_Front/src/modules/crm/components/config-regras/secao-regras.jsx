@@ -157,7 +157,7 @@ export function SecaoRegras() {
 
       {regras.length === 0 ? (
         <EmptyState
-          description="Ex.: Motivo da perda obrigatório quando o status é Perdido."
+          description="Ex.: Motivo da perda obrigatório quando a etapa for Perdido."
           icon={ListChecks}
           title="Nenhuma regra ainda"
         >

@@ -101,7 +101,7 @@
 - `src/lib/download.js` — `salvarBlob, salvarCsv` · Dispara o download de um Blob no navegador, sem abrir aba nova.
 - `src/lib/drag-bounds.js` — `clampDragTransform, visibleDragBounds, dragBoundsModifier, canScrollDragArea` · Impede autoscroll de passar da área útil, preservando listas longas e quadros largos.
 - `src/lib/form-validation.js` — `validateRequired, validateEmail, validateMinLength, validateExactDigits, validatePasswordMatch, focusFirstInvalidField` · Move o foco para o primeiro campo com erro dentro de um formulário.
-- `src/lib/keyboard-shortcuts.js` — `isComposingKeyEvent, isEditableTarget, hasOpenOverlay, buildNavigationCommands, findChordDestination, filterCommands +1` · Filtra comandos ignorando acentos e maiúsculas/minúsculas.
+- `src/lib/keyboard-shortcuts.js` — `ATALHO_MENU, isMenuToggleShortcut, isComposingKeyEvent, isEditableTarget, hasOpenOverlay, buildNavigationCommands +3` · Filtra comandos ignorando acentos e maiúsculas/minúsculas.
 - `src/lib/limite-tentativas-textos.js` — `TEXTOS_LIMITE, textoDoBotaoBloqueado, textoDaEspera` · Textos do limite de tentativas no login (HTTP 429 'RATE_LIMITED'), mantendo resposta neutra sem expor ex…
 - `src/lib/limite-tentativas.js` — `LIMITE, ehLimiteDeTentativas, segundosDeEspera, prazoDoBloqueio, segundosRestantes, partesDaEspera +1` · Limite de tentativas do login (B0): cálculo puro de prazo, segundos restantes e formatação da contagem r…
 - `src/lib/mes.js` — `ehMes, textoDoMes` · Validação e formatação puras de competências mensais no formato 'AAAA-MM'.

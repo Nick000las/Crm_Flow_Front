@@ -65,7 +65,7 @@ const HUBS_CONFIGURACOES = [
   },
   {
     key: 'pipelines',
-    label: 'Pipelines',
+    label: 'Funis',
     description: 'Funis, etapas e pós-venda.',
     icon: KanbanSquare,
     keys: ['pipelines'],
