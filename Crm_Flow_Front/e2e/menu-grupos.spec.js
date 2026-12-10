@@ -176,7 +176,9 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
   await expect(icone).toBeFocused();
 
   await page.keyboard.press('Enter');
+  await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/crm\/forecast/);
 });

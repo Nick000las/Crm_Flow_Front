@@ -1,5 +1,5 @@
 /**
- * @file Criar um pipeline ou renomear (`pipeline` presente). O tipo não muda depois.
+ * @file Renomear um funil. Criar é com `NovoFunilDialog` (por modelo).
  */
 import { useState } from 'react';
 
@@ -19,27 +19,17 @@ import { Input } from '@/components/ui/input';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { getFieldError } from '@/services/api';
 
-import { ROTULOS_TIPO_PIPELINE, TIPOS_PIPELINE } from '../../constants';
-import { useAtualizarPipeline, useCriarPipeline } from '../../hooks/use-pipelines';
+import { useAtualizarPipeline } from '../../hooks/use-pipelines';
 import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
 
-const OPCOES_TIPO = Object.values(TIPOS_PIPELINE).map((valor) => ({
-  valor,
-  rotulo: ROTULOS_TIPO_PIPELINE[valor],
-}));
-const CAMPOS_DO_SERVIDOR = ['nome', 'tipo'];
+const CAMPOS_DO_SERVIDOR = ['nome'];
 const NOME_OBRIGATORIO = 'Informe o nome do funil';
 
-/** Montado só com o dialog aberto: cada abertura parte do pipeline atual. */
+/** Montado só com o dialog aberto: cada abertura parte do nome atual. */
 function FormPipeline({ pipeline, onSalvo }) {
-  const editando = Boolean(pipeline);
-  const [nome, setNome] = useState(pipeline?.nome ?? '');
-  const [tipo, setTipo] = useState(TIPOS_PIPELINE.VENDAS);
+  const [nome, setNome] = useState(pipeline.nome);
   const [erroNome, setErroNome] = useState(null);
-  const criar = useCriarPipeline();
-  const atualizar = useAtualizarPipeline();
-  const mutacao = editando ? atualizar : criar;
+  const mutacao = useAtualizarPipeline();
 
   const erroDe = (campo) => (mutacao.error ? getFieldError(mutacao.error, campo) : null);
   const erroSemCampo = mutacao.error && !CAMPOS_DO_SERVIDOR.some(erroDe);
@@ -56,13 +46,10 @@ function FormPipeline({ pipeline, onSalvo }) {
       return;
     }
 
-    const aoSalvar = { onSuccess: () => onSalvo(limpo) };
-
-    if (editando) {
-      atualizar.mutate({ id: pipeline.id, parcial: { nome: limpo } }, aoSalvar);
-    } else {
-      criar.mutate({ nome: limpo, tipo }, aoSalvar);
-    }
+    mutacao.mutate(
+      { id: pipeline.id, parcial: { nome: limpo } },
+      { onSuccess: () => onSalvo(limpo) },
+    );
   }
 
   return (
@@ -72,7 +59,6 @@ function FormPipeline({ pipeline, onSalvo }) {
           <Input
             {...controle}
             autoFocus
-
             onChange={(event) => {
               setNome(event.target.value);
               setErroNome(null);
@@ -82,14 +68,6 @@ function FormPipeline({ pipeline, onSalvo }) {
           />
         )}
       </CampoForm>
-
-      {!editando && (
-        <CampoForm erro={erroDe('tipo')} id="pipeline-tipo" label="Tipo" obrigatorio>
-          {(controle) => (
-            <SelectSimples {...controle} onChange={setTipo} opcoes={OPCOES_TIPO} value={tipo} />
-          )}
-        </CampoForm>
-      )}
 
       {erroSemCampo && (
         <ApiErrorAlert error={mutacao.error} id="pipeline-erro" title="Não foi possível salvar" />
@@ -108,7 +86,7 @@ function FormPipeline({ pipeline, onSalvo }) {
           loading={mutacao.isPending}
           loadingText="Salvando…"
         >
-          {editando ? 'Salvar nome' : 'Criar funil'}
+          Salvar nome
         </Button>
       </DialogFooter>
     </Form>
@@ -116,13 +94,13 @@ function FormPipeline({ pipeline, onSalvo }) {
 }
 
 /**
- * Criar um pipeline ou renomear (`pipeline` presente). O tipo não muda depois.
+ * Renomear um funil. Criar é com `NovoFunilDialog` (por modelo).
  *
  * @param {{
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   onSalvo: (nome: string) => void,
- *   pipeline?: import('../../api/pipelines.api').Pipeline,
+ *   pipeline: import('../../api/pipelines.api').Pipeline,
  * }} props
  */
 export function PipelineDialog({ open, onOpenChange, onSalvo, pipeline }) {
@@ -130,12 +108,8 @@ export function PipelineDialog({ open, onOpenChange, onSalvo, pipeline }) {
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{pipeline ? 'Renomear funil' : 'Novo funil'}</DialogTitle>
-          <DialogDescription>
-            {pipeline
-              ? 'O nome aparece nas oportunidades e nos quadros.'
-              : 'Nasce com uma lista inicial de etapas, que você pode mudar depois.'}
-          </DialogDescription>
+          <DialogTitle>Renomear funil</DialogTitle>
+          <DialogDescription>O nome aparece nas oportunidades e nos quadros.</DialogDescription>
         </DialogHeader>
         {open && (
           <FormPipeline

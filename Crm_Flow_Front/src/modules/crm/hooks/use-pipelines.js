@@ -10,6 +10,7 @@ import {
   criarPipeline,
   criarStatus,
   excluirPipeline,
+  listarModelos,
   listarPipelines,
   moverNegocios,
   reordenarStatus,
@@ -27,6 +28,21 @@ export function usePipelines({ enabled = true } = {}) {
   return useQuery({
     queryKey: CHAVE,
     queryFn: ({ signal }) => listarPipelines(authApi, { signal }),
+    enabled,
+  });
+}
+
+/**
+ * Modelos de funil, limite do plano e uso. Recarrega junto com os funis (mesmo prefixo de chave).
+ *
+ * @param {{ enabled?: boolean }} [opcoes]
+ */
+export function useModelosDeFunil({ enabled = true } = {}) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: crmKeys.modelosDeFunil(),
+    queryFn: ({ signal }) => listarModelos(authApi, { signal }),
     enabled,
   });
 }

@@ -68,8 +68,6 @@ export const ROTULOS_CATEGORIA = Object.freeze({
 });
 
 /** Pipelines (M2.5): espelho de `constants/pipelines.js` do back. */
-export const LIMITE_PIPELINES = 5;
-
 export const TIPOS_PIPELINE = Object.freeze({ VENDAS: 'sales', ATENDIMENTO: 'service' });
 
 export const ROTULOS_TIPO_PIPELINE = Object.freeze({
