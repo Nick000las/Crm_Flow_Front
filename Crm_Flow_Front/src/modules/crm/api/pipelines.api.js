@@ -126,3 +126,25 @@ export function reordenarStatus(authApi, pipelineId, ids) {
 export function excluirStatus(authApi, pipelineId, id) {
   return authApi.delete(caminho(pipelineId, 'status', id));
 }
+
+/**
+ * Move em lote os negócios ativos de uma etapa para outra do mesmo funil. Arquivados e lixeira não
+ * entram. Destino perdido exige `campos.motivoPerda`. Falha parcial vem na resposta, não como erro.
+ *
+ * @typedef {{
+ *   oportunidadeId: string,
+ *   motivo: string,
+ *   codigo?: string,
+ *   campos?: Record<string, unknown>,
+ * }} FalhaDoMover
+ * @typedef {{ movidos: number, ignorados: number, falhas: FalhaDoMover[] }} ResultadoDoMover
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} pipelineId
+ * @param {string} opcaoId etapa de origem
+ * @param {{ destinoOpcaoId: string, campos?: { motivoPerda?: string } }} corpo
+ * @returns {Promise<ResultadoDoMover>}
+ */
+export function moverNegocios(authApi, pipelineId, opcaoId, corpo) {
+  return authApi.post(caminho(pipelineId, 'status', opcaoId, 'mover-negocios'), corpo);
+}

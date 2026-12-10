@@ -22,7 +22,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
-import { AbaAcesso, AbaAutomacoes, AbaCartao, AbaEtapas } from './abas';
+import { AbaEtapas } from './aba-etapas';
+import { AbaAcesso, AbaAutomacoes, AbaCartao } from './abas';
 
 function Carregando() {
   return (
@@ -56,7 +57,7 @@ function Abas({ pipeline, pipelines, podeEditar }) {
       </TabsList>
       <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2">
         <TabsContent value={ABAS_DO_EDITOR.ETAPAS}>
-          <AbaEtapas pipeline={pipeline} />
+          <AbaEtapas pipeline={pipeline} podeEditar={podeEditar} />
         </TabsContent>
         <TabsContent value={ABAS_DO_EDITOR.CARTAO}>
           <AbaCartao />

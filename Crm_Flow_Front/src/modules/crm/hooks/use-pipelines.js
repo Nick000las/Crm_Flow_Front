@@ -8,8 +8,10 @@ import { useAuth } from '@/hooks/useAuth';
 import {
   atualizarPipeline,
   criarPipeline,
+  criarStatus,
   excluirPipeline,
   listarPipelines,
+  moverNegocios,
   reordenarStatus,
 } from '../api/pipelines.api';
 import { comStatusReordenados } from '../lib/pipelines';
@@ -74,5 +76,54 @@ export function useReordenarStatus(pipelineId) {
     },
     onError: (_erro, _variaveis, contexto) => queryClient.setQueryData(CHAVE, contexto?.anterior),
     onSuccess: () => invalidarStatus(queryClient),
+  });
+}
+
+/**
+ * Cria a etapa e, se pedir posição, reordena em seguida (o `POST` não escolhe onde ela entra).
+ * Se só a reordenação falhar, a etapa existe: recarrega de qualquer jeito.
+ *
+ * Variáveis: `{ corpo, ordem?: (novoId: string) => string[] }`.
+ *
+ * @param {string} pipelineId
+ */
+export function useCriarEtapa(pipelineId) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ corpo, ordem }) => {
+      const nova = await criarStatus(authApi, pipelineId, corpo);
+
+      if (ordem) {
+        await reordenarStatus(authApi, pipelineId, ordem(nova.id));
+      }
+
+      return nova;
+    },
+    onSettled: () =>
+      Promise.all([
+        invalidarStatus(queryClient),
+        queryClient.invalidateQueries({ queryKey: crmKeys.inatividades() }),
+      ]),
+  });
+}
+
+/**
+ * Move os negócios ativos de uma etapa para outra. Recarrega o funil (`usos`) mesmo com falha
+ * parcial, para a tela mostrar quantos ainda dependem da etapa.
+ *
+ * Variáveis: `{ opcaoId, corpo }`.
+ *
+ * @param {string} pipelineId
+ */
+export function useMoverNegocios(pipelineId) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ opcaoId, corpo }) => moverNegocios(authApi, pipelineId, opcaoId, corpo),
+    // `invalidarStatus` já recarrega leads e quadros (`crmKeys.leads()` é o prefixo deles).
+    onSettled: () => invalidarStatus(queryClient),
   });
 }

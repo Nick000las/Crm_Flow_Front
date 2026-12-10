@@ -44,7 +44,7 @@ const OPCOES_CATEGORIA = Object.values(CATEGORIAS_STATUS).map((valor) => ({
 // Valor do seletor de cor quando a opção não tem cor (ele não aceita vazio).
 const COR_INICIAL_DO_SELETOR = '#6b7280';
 
-function CampoCor({ value, onChange, controle }) {
+export function CampoCor({ value, onChange, controle }) {
   return (
     <div className="flex items-center gap-2">
       <Input
