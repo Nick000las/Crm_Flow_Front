@@ -22,6 +22,9 @@ const CARLA = '66666666-6666-4666-8666-666666666666';
 const PERGUNTA = 'Quanto custa o plano anual?';
 const RESPOSTA = 'O plano anual sai por R$ 990.';
 const DIA = 86_400_000;
+/** Mensagem do 503 do back com a fila de envio fora (R-25). */
+const FILA_FORA =
+  'O envio não saiu: a fila de mensagens está fora. O rascunho continua pendente, tente de novo';
 
 /** `mensagemDaResposta` do back. */
 function mensagem(campos) {
@@ -46,8 +49,9 @@ function mensagem(campos) {
 /**
  * O back falso: uma conversa que só existe depois que o cliente escreve.
  *
- * @param {{ filaFora?: boolean }} [opcoes]  `filaFora`: o envio falha na hora de enfileirar, e o
- *   back responde 200 com `envioEstado: 'falhou'`.
+ * @param {{ filaFora?: boolean }} [opcoes]  `filaFora`: o envio falha na hora de enfileirar (R-25):
+ *   a mensagem fica `falhou`, o rascunho continua pendente e o back responde 503
+ *   `QUEUE_UNAVAILABLE`.
  */
 function criarBackend({ filaFora = false } = {}) {
   return {
@@ -135,18 +139,41 @@ function criarBackend({ filaFora = false } = {}) {
 
       return this.rascunho;
     },
+    /** `POST .../aprovar` com a fila fora (R-25): a mensagem falha, o rascunho fica e é 503. */
+    aprovarComAFilaFora(socket) {
+      const nova = mensagem({
+        direcao: 'saida',
+        conteudo: this.rascunho.texto,
+        autor: { tipo: 'bot', usuarioId: null, nome: 'Assistente' },
+        envioEstado: 'falhou',
+        statusEntrega: 'falhou',
+        erroCodigo: 'rede',
+        erroMotivo: 'Não foi possível conectar ao WhatsApp. Tente enviar de novo em instantes.',
+      });
+
+      this.mensagens.push(nova);
+
+      socket.avisar('mensagem', { mensagemId: nova.id });
+      socket.avisar('rascunho', { rascunhoId: this.rascunho.id });
+
+      return {
+        status: 503,
+        erro: {
+          code: 'QUEUE_UNAVAILABLE',
+          message: FILA_FORA,
+          details: { codigo: 'fila_indisponivel', estado: 'pendente', mensagemId: nova.id },
+        },
+      };
+    },
     /** `POST .../aprovar`: grava a mensagem, atribui quem aprovou e avisa, como o back. */
     aprovar(socket) {
+      if (this.filaFora) {
+        return this.aprovarComAFilaFora(socket);
+      }
+
       const rascunho = this.rascunho;
-      const falha = this.filaFora
-        ? {
-            erroCodigo: 'rede',
-            erroMotivo: 'Não foi possível conectar ao WhatsApp. Tente enviar de novo em instantes.',
-          }
-        : { erroCodigo: null, erroMotivo: null };
-      const estado = this.filaFora
-        ? { envioEstado: 'falhou', statusEntrega: 'falhou' }
-        : { envioEstado: 'pendente', statusEntrega: 'enviado' };
+      const falha = { erroCodigo: null, erroMotivo: null };
+      const estado = { envioEstado: 'pendente', statusEntrega: 'enviado' };
       const nova = mensagem({
         direcao: 'saida',
         conteudo: rascunho.texto,
@@ -251,6 +278,15 @@ async function mockApi(page, backend, socket) {
     ) {
       backend.decisoes.push({ path, corpo: request.postDataJSON() });
       data = backend.aprovar(socket);
+    }
+
+    if (data?.erro) {
+      await route.fulfill({
+        status: data.status,
+        json: { statusCode: data.status, data: null, error: data.erro },
+      });
+
+      return;
     }
 
     if (data === undefined) {
@@ -399,17 +435,28 @@ test('mensagem chega, o rascunho aparece, é aprovado e os tiques avançam', asy
 });
 
 test('aprovado com a fila de envio fora: avisa que não saiu e mostra a falha', async ({ page }) => {
-  const { backend, painel, enviada } = await ateORascunho(page, { filaFora: true });
+  const { backend, painel, fila, enviada } = await ateORascunho(page, { filaFora: true });
 
   await painel.getByRole('button', { name: 'Aprovar' }).click();
 
-  await expect(painel).toHaveCount(0);
-
-  const aviso = page.getByRole('status').filter({ hasText: 'a mensagem não foi enviada' });
-
-  await expect(aviso).toContainText('Não foi possível conectar ao WhatsApp');
+  // R-25: 503 QUEUE_UNAVAILABLE. O rascunho continua pendente e o erro diz que nada saiu.
+  await expect(painel.getByText('A mensagem não foi enviada')).toBeVisible();
+  await expect(painel.getByText(FILA_FORA)).toBeVisible();
+  await expect(painel.getByText(/pode ter saído/)).toHaveCount(0);
+  await expect(painel.getByText(RESPOSTA)).toBeVisible();
+  await expect(fila).toContainText('1');
   await expect(page.getByText('aprovado e enviado')).toHaveCount(0);
   await expect(enviada).toHaveAttribute('data-tique', 'falhou');
+
+  // A fila voltou: aprovar de novo envia, uma mensagem nova.
+  backend.filaFora = false;
+  await painel.getByRole('button', { name: 'Aprovar' }).click();
+
+  await expect(painel).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'aprovado e enviado' })).toBeVisible();
+  await expect(enviada).toHaveCount(2);
+  await expect(enviada.last()).toHaveAttribute('data-tique', 'pendente');
+  expect(backend.decisoes).toHaveLength(2);
   expect(await semRecarregar(page)).toBe(true);
   expect(backend.desconhecidos).toEqual([]);
 });

@@ -36,6 +36,9 @@ const CAMPOS_DO_CANAL = Object.freeze([
 
 const SO_DIGITOS = /^\d+$/;
 
+/** `details.motivo` do 503 do back quando a Meta não respondeu à conferência de posse. */
+const MOTIVO_META_INDISPONIVEL = 'meta_indisponivel';
+
 const texto = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 
 /** @param {Canal | null | undefined} canal @returns {ValoresCanal} */
@@ -76,6 +79,11 @@ export function validarCanal(valores) {
 
   if (wabaId && (!SO_DIGITOS.test(wabaId) || wabaId.length > 30)) {
     erros.wabaId = TEXTOS_CANAIS.erroWabaId;
+  }
+
+  // O back só ativa depois de conferir o número no WABA (R-30).
+  if (valores.ativarAgora && !wabaId) {
+    erros.wabaId = TEXTOS_CANAIS.erroWabaParaAtivar;
   }
 
   if (token && (token.length < 20 || token.length > 1000)) {
@@ -150,6 +158,28 @@ export function payloadDeEdicao(valores, canal) {
 }
 
 /**
+ * Se salvar vai passar pela conferência de posse na Meta (R-30): o back confere quando há token
+ * e WABA no resultado e o pedido traz número, WABA ou token (na criação, sempre). Serve só para o
+ * texto do botão durante o envio; quem decide é o back.
+ *
+ * @param {ValoresCanal} valores
+ * @param {Canal | null | undefined} canal  `null` na criação
+ */
+export function vaiConferirNaMeta(valores, canal) {
+  const wabaId = texto(valores.wabaId);
+  const token = texto(valores.token);
+
+  if (!canal) {
+    return Boolean(wabaId && token);
+  }
+
+  const parcial = payloadDeEdicao(valores, canal) ?? {};
+  const mudouIdentidade = ['phoneNumberId', 'wabaId', 'token'].some((campo) => campo in parcial);
+
+  return mudouIdentidade && Boolean(wabaId) && Boolean(token || canal.tokenConfigurado);
+}
+
+/**
  * Estados que a linha oferece. Do `erro` se sai escolhendo um dos dois.
  *
  * @param {Pick<Canal, 'estado'>} canal
@@ -197,10 +227,12 @@ export const rotuloDaAcao = (estado) =>
   estado === ESTADOS_CANAL.ATIVO ? TEXTOS_CANAIS.ativar : TEXTOS_CANAIS.desativar;
 
 /**
- * Erro do POST/PUT → `porCampo` (409 `phoneNumberId`, 400 `estado`/`token`…)
- * e `geral` (para o `ApiErrorAlert`, só quando nenhum campo levou a
- * mensagem). O 503 (servidor sem a chave de cifra) vira o aviso genérico de
- * configuração.
+ * Erro do POST/PUT → `porCampo` (409 `phoneNumberId`, 400 `estado`/`token`,
+ * 400 `CANAL_POSSE_NAO_CONFIRMADA` em `token`/`wabaId`…) e `geral` (para o
+ * `ApiErrorAlert`, só quando nenhum campo levou a mensagem; ex.: 429 de
+ * conferências demais). O 503 com `details.motivo = meta_indisponivel` diz que
+ * a Meta não respondeu; o outro 503 (servidor sem a chave de cifra) vira o
+ * aviso genérico de configuração.
  *
  * @param {unknown} error
  * @returns {{ porCampo: Record<string, string>, geral: ApiError | null }}
@@ -211,9 +243,14 @@ export function erroDoCanal(error) {
   }
 
   if (error instanceof ApiError && error.status === 503) {
+    const metaFora = error.details?.motivo === MOTIVO_META_INDISPONIVEL;
+
     return {
       porCampo: {},
-      geral: new ApiError(TEXTOS_CANAIS.erroCifra, { status: 503, code: error.code }),
+      geral: new ApiError(metaFora ? TEXTOS_CANAIS.erroMetaIndisponivel : TEXTOS_CANAIS.erroCifra, {
+        status: 503,
+        code: error.code,
+      }),
     };
   }
 

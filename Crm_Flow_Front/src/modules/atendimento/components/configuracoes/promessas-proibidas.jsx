@@ -183,7 +183,10 @@ function EditorDasPromessas({ config, onSujoChange }) {
                 className="divide-y divide-border rounded-lg border border-border"
               >
                 {lista.map((termo) => (
-                  <li className="flex items-center justify-between gap-3 py-1 pr-1 pl-3" key={termo}>
+                  <li
+                    className="flex items-center justify-between gap-3 py-1 pr-1 pl-3"
+                    key={termo}
+                  >
                     <span className="min-w-0 text-sm break-words">{termo}</span>
                     <Button
                       aria-label={T.remover(termo)}

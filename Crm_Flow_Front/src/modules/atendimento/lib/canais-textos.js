@@ -15,6 +15,7 @@ export const TEXTOS_CANAIS = Object.freeze({
   removerToken: 'Remover token',
   salvar: 'Salvar',
   salvando: 'Salvando…',
+  conferindoNaMeta: 'Conferindo na Meta…',
   cancelar: 'Cancelar',
   tituloNovo: 'Novo canal',
   tituloEditar: 'Editar canal',
@@ -28,7 +29,9 @@ export const TEXTOS_CANAIS = Object.freeze({
   ajudaNumeroExibicao: 'Só para exibição, ex.: +55 11 99999-0000.',
   ajudaTokenNovo: 'Token de acesso da Meta. Sem ele, o canal não pode ser ativado.',
   ajudaTokenEdicao: 'Deixe vazio para manter o token atual.',
-  ajudaAtivarAgora: 'Exige o token de acesso.',
+  ajudaAtivarAgora: 'Exige o token de acesso e o WABA ID.',
+  avisoConferenciaMeta:
+    'Com token e WABA ID, conferimos na Meta ao salvar se o número pertence a essa conta.',
   colunaNome: 'Nome',
   colunaNumero: 'Número',
   colunaPhoneNumberId: 'Phone number ID',
@@ -59,5 +62,7 @@ export const TEXTOS_CANAIS = Object.freeze({
   erroPhoneNumberId: 'Use só dígitos, de 5 a 30.',
   erroNumeroExibicao: 'Use até 30 caracteres.',
   erroWabaId: 'Use só dígitos, até 30.',
+  erroWabaParaAtivar: 'Informe o WABA ID para ativar o canal.',
+  erroMetaIndisponivel: 'Não foi possível conferir com a Meta agora, tente de novo.',
   erroToken: 'O token tem de 20 a 1000 caracteres.',
 });

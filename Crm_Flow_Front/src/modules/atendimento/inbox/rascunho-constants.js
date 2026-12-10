@@ -14,6 +14,12 @@ export const CONFLITOS_DO_RASCUNHO = Object.freeze({
   SEM_TEXTO: 'rascunho_sem_texto',
 });
 
+/**
+ * `code` do 503 de aprovar ou editar com a fila de envio fora (R-25): nada saiu e o rascunho
+ * continua pendente (`details.codigo = 'fila_indisponivel'`).
+ */
+export const FILA_DE_ENVIO_FORA = 'QUEUE_UNAVAILABLE';
+
 /** Texto do WhatsApp. */
 export const TEXTO_DO_RASCUNHO_MAXIMO = 4096;
 

@@ -90,7 +90,8 @@
  *   erroMotivo: string | null,
  *   respondendoA: string | null,
  *   criadaEm: string,
- * }} Mensagem
+ *   seq?: string | null,
+ * }} Mensagem  `seq`: ordem de gravação (BIGINT em texto, R-28), desempata `criadaEm` igual
  */
 
 import { CAMPO_DO_ARQUIVO } from '../anexo-constants';

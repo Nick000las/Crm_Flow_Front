@@ -6,6 +6,7 @@ import { ESTADOS_DO_ENVIO } from '../constants.js';
 import {
   ACOES_DO_RASCUNHO,
   CONFLITOS_DO_RASCUNHO,
+  FILA_DE_ENVIO_FORA,
   PAPEIS_QUE_DECIDEM_RASCUNHO,
   TECLAS_DO_RASCUNHO,
 } from '../rascunho-constants.js';
@@ -28,14 +29,38 @@ export function conflitoDoRascunho(erro) {
 }
 
 /**
- * Falha sem resposta do back (rede) ou 5xx: não dá para saber se a mensagem saiu.
+ * O back avisou que a fila de envio está fora (R-25): a mensagem NÃO saiu e o rascunho continua
+ * pendente para tentar de novo.
+ *
+ * @param {unknown} erro
+ */
+export function envioForaDaFila(erro) {
+  return /** @type {{ code?: string }} */ (erro)?.code === FILA_DE_ENVIO_FORA;
+}
+
+/**
+ * Falha sem resposta do back (rede) ou 5xx: não dá para saber se a mensagem saiu. A fila fora
+ * (503 `QUEUE_UNAVAILABLE`) não é incerta: o back garante que nada saiu.
  *
  * @param {unknown} erro
  */
 export function envioIncerto(erro) {
   const status = /** @type {{ status?: number | null }} */ (erro)?.status;
 
-  return !status || status >= HTTP_ERRO_DO_SERVIDOR;
+  return !envioForaDaFila(erro) && (!status || status >= HTTP_ERRO_DO_SERVIDOR);
+}
+
+/**
+ * O título do erro de uma ação no rascunho.
+ *
+ * @param {unknown} erro
+ */
+export function tituloDoErroDaAcao(erro) {
+  if (envioForaDaFila(erro)) {
+    return T.erroFilaFora;
+  }
+
+  return envioIncerto(erro) ? T.erroIncerto : T.erroAcao;
 }
 
 /**

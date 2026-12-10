@@ -1,6 +1,7 @@
 /**
  * @file Diálogo de criação e edição de canal WhatsApp no módulo Atendimento, com validação
- * por campo e remoção segura de token via confirmação explícita.
+ * por campo, aviso da conferência de posse do número na Meta ao salvar e remoção segura de
+ * token via confirmação explícita.
  */
 import { useEffect, useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
@@ -32,6 +33,7 @@ import {
   payloadDeCriacao,
   payloadDeEdicao,
   podeRemoverToken,
+  vaiConferirNaMeta,
   validarCanal,
   valoresDoCanal,
 } from '../lib/canais';
@@ -74,6 +76,8 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
   const [errosCliente, setErrosCliente] = useState({});
   const [confirmando, setConfirmando] = useState(false);
   const [mostrarToken, setMostrarToken] = useState(false);
+  // Fixado no envio: o botão diz "Conferindo na Meta…" só quando o back vai conferir.
+  const [conferindo, setConferindo] = useState(false);
   const criar = useCriarCanal();
   const atualizar = useAtualizarCanal();
   const mutacao = editando ? atualizar : criar;
@@ -108,6 +112,8 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
       return;
     }
 
+    setConferindo(vaiConferirNaMeta(valores, canal));
+
     if (editando) {
       const parcial = payloadDeEdicao(valores, canal);
 
@@ -124,6 +130,8 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
   }
 
   async function removerToken() {
+    setConferindo(false);
+
     try {
       await atualizar.mutateAsync({ id: canal.id, parcial: { token: null } });
       onSalvo(T.tokenRemovido);
@@ -288,13 +296,21 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
         </div>
       )}
 
+      <p className="text-xs text-muted-foreground" role="note">
+        {T.avisoConferenciaMeta}
+      </p>
+
       <DialogFooter>
         <DialogClose
           render={<Button disabled={mutacao.isPending} type="button" variant="outline" />}
         >
           {T.cancelar}
         </DialogClose>
-        <Button loading={mutacao.isPending} loadingText={T.salvando} type="submit">
+        <Button
+          loading={mutacao.isPending}
+          loadingText={conferindo ? T.conferindoNaMeta : T.salvando}
+          type="submit"
+        >
           {T.salvar}
         </Button>
       </DialogFooter>
