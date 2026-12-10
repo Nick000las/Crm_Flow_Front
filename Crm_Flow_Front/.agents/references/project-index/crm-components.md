@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes Operacionais)
 
-> Gerado automaticamente por `pnpm index:update` (108 arquivos).
+> Gerado automaticamente por `pnpm index:update` (111 arquivos).
 > Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.
 
 ## Leads, busca, filtros e importação (`components/`)
@@ -102,6 +102,12 @@
 - `src/modules/crm/components/formularios-da-pessoa/alertas-da-pessoa.jsx` — `AlertasDaPessoa, TodosOsAlertas` · Aba Formulários: todos os alertas da pessoa, os vistos com "Visto em". É por aqui que se revê um alerta…
 - `src/modules/crm/components/formularios-da-pessoa/envio-do-link.jsx` — `EnvioDoLink` · Formas de envio de um link: copiar, WhatsApp e QR Code, tudo no front.
 - `src/modules/crm/components/formularios-da-pessoa/resposta-dialog.jsx` — `RespostaDialog` · Uma resposta de formulário, como foi enviada, na versão que a pessoa viu. Para cada campo do CRM, o que…
+
+## Subpasta (`components/funil-editor/`)
+
+- `src/modules/crm/components/funil-editor/abas.jsx` — `AbaEtapas, AbaCartao, AbaAutomacoes, AbaAcesso` · Conteúdo das abas do editor de funil: Etapas (leitura), Cartão, Automações e Acesso.
+- `src/modules/crm/components/funil-editor/funil-editor.jsx` — `FunilEditor` · Editor de funil único: painel largo com as abas Etapas, Cartão, Automações e Acesso. É o mesmo component…
+- `src/modules/crm/components/funil-editor/visibilidade-do-pipeline.jsx` — `VisibilidadeDoPipeline` · Visibilidade do funil para operadores (aba Acesso do editor): liga e desliga na hora; ocultar o funil pa…
 
 ## Histórico (`components/historico/`)
 

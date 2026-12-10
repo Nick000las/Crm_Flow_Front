@@ -13,7 +13,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { KanbanSquare, List, RefreshCw, Settings2 } from 'lucide-react';
+import { KanbanSquare, List, Pencil, RefreshCw } from 'lucide-react';
 import {
   Link,
   Outlet,
@@ -32,19 +32,21 @@ import { StatusToast } from '@/components/status-toast';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useAuth } from '@/hooks/useAuth';
-import { podeVer } from '@/lib/acesso';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
 import { recordRecentDestination } from '@/lib/recent-destinations';
 import { isAccessError, toApiError } from '@/services/api';
 
+import { BotaoIcone } from '../components/botao-icone';
 import { FiltroComCampoOculto } from '../components/filtro-com-campo-oculto';
+import { FunilEditor } from '../components/funil-editor/funil-editor';
 import { CamposObrigatoriosDialog } from '../components/quadro/campos-obrigatorios-dialog';
 import { CardArrastado } from '../components/quadro/card-quadro';
 import { ColunaQuadro } from '../components/quadro/coluna-quadro';
 import { FiltrosDoQuadro } from '../components/quadro/filtros-do-quadro';
 import { NovoCardDialog } from '../components/quadro/novo-card-dialog';
-import { PAPEIS_GESTAO } from '../constants';
+import { RascunhoConfigProvider } from '../components/rascunho-config-provider';
 import { useCampos } from '../hooks/use-campos';
+import { useEditorDeFunil } from '../hooks/use-editor-de-funil';
 import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useOrdemDoQuadro } from '../hooks/use-ordem-do-quadro';
@@ -53,6 +55,7 @@ import { useCardsDaColuna, useColunasDoQuadro, useMoverCard } from '../hooks/use
 import { useTempoRealDoQuadro } from '../hooks/use-tempo-real-do-quadro';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { chavesComErro, chavesForaDosCampos, filtroSemChaves } from '../lib/filtro';
+import { podeGerirFunil } from '../lib/funil-editor';
 import { podeMudarStatus } from '../lib/oportunidades';
 import { pipelinesAtivos, statusDoPipeline } from '../lib/pipelines';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../lib/quadro';
@@ -61,6 +64,7 @@ import { crmKeys } from '../query-keys';
 import { ABAS_LEAD, idCardDoQuadro, ROTAS_CRM } from '../rotas';
 
 const CAMPOS_VAZIOS = [];
+const ID_EDITAR_FUNIL = 'quadro-editar-funil';
 const STATUS_NAO_ENCONTRADO = 404;
 // Distância curta para arraste ágil sem capturar cliques no título.
 const DISTANCIA_MINIMA_PX = 5;
@@ -91,8 +95,8 @@ function QuadroIndisponivel() {
 }
 
 /**
- * Quadro comercial: um pipeline, com cada status em uma coluna. A estrutura não
- * se edita aqui, e sim em Configurações › Pipelines. A ficha do lead abre por
+ * Quadro comercial: um funil, com cada etapa em uma coluna. A estrutura se edita no lápis ao lado
+ * do seletor de funil (`?editar=funil`, só gestão). A ficha do lead abre por
  * cima, em rota filha, e devolve ao quadro (`baseDoLead`). Busca e filtro moram
  * na URL, como na lista; quem filtra e ordena é o servidor. O socket vem do
  * `KanbanLayout`, pelo `Outlet`: o CRM não importa o Kanban.
@@ -155,7 +159,8 @@ export default function QuadroPage() {
   );
   // Criar na coluna escolhe um status. Arrastar é por card (`podeMover`).
   const podeAdicionar = podeMudarStatus(campos);
-  const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
+  const gestao = podeGerirFunil(user);
+  const editor = useEditorDeFunil();
 
   useEffect(() => {
     if (pipeline?.id && pipeline?.nome && user) {
@@ -244,15 +249,6 @@ export default function QuadroPage() {
         <RefreshCw className="size-3.5" aria-hidden="true" />
         Atualizar
       </Button>
-      {gestao && (
-        <Link
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          to={ROTAS_CRM.pipelineNaConfiguracao(quadroRef)}
-        >
-          <Settings2 className="size-3.5" aria-hidden="true" />
-          Configurar etapas
-        </Link>
-      )}
     </>
   );
 
@@ -322,31 +318,41 @@ export default function QuadroPage() {
             items={[{ label: 'Quadros', to: '/kanban' }]}
             current={pipeline?.nome ?? 'Funil'}
           />
-          {outrosPipelines.length > 1 ? (
-            <h1 className="min-w-0">
-              <NativeSelect
-                aria-label="Selecionar funil"
-                wrapperClassName="w-fit max-w-80 flex-none"
-                className="-ml-1.5 h-10 w-auto cursor-pointer border-transparent bg-transparent pl-1.5 text-xl font-semibold tracking-tight text-foreground shadow-none sm:text-2xl hover:enabled:border-transparent hover:bg-muted/60 dark:bg-transparent dark:hover:bg-muted/60 md:text-2xl"
-                onChange={(event) => {
-                  if (event.target.value && event.target.value !== quadroRef) {
-                    navigate(ROTAS_CRM.quadro(event.target.value));
-                  }
-                }}
-                value={quadroRef ?? ''}
-              >
-                {outrosPipelines.map((item) => (
-                  <option key={item.valor} value={item.valor}>
-                    {item.rotulo}
-                  </option>
-                ))}
-              </NativeSelect>
-            </h1>
-          ) : (
-            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              {pipeline?.nome ?? 'Funil'}
-            </h1>
-          )}
+          <div className="flex min-w-0 items-center gap-1">
+            {outrosPipelines.length > 1 ? (
+              <h1 className="min-w-0">
+                <NativeSelect
+                  aria-label="Selecionar funil"
+                  wrapperClassName="w-fit max-w-80 flex-none"
+                  className="-ml-1.5 h-10 w-auto cursor-pointer border-transparent bg-transparent pl-1.5 text-xl font-semibold tracking-tight text-foreground shadow-none sm:text-2xl hover:enabled:border-transparent hover:bg-muted/60 dark:bg-transparent dark:hover:bg-muted/60 md:text-2xl"
+                  onChange={(event) => {
+                    if (event.target.value && event.target.value !== quadroRef) {
+                      navigate(ROTAS_CRM.quadro(event.target.value));
+                    }
+                  }}
+                  value={quadroRef ?? ''}
+                >
+                  {outrosPipelines.map((item) => (
+                    <option key={item.valor} value={item.valor}>
+                      {item.rotulo}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </h1>
+            ) : (
+              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                {pipeline?.nome ?? 'Funil'}
+              </h1>
+            )}
+            {gestao && pipeline && (
+              <BotaoIcone
+                icone={Pencil}
+                id={ID_EDITAR_FUNIL}
+                onClick={editor.abrir}
+                rotulo="Editar funil"
+              />
+            )}
+          </div>
         </div>
         <div data-tour="crm-pipeline-actions" className="flex flex-wrap items-center gap-2">
           {acoes}
@@ -396,6 +402,18 @@ export default function QuadroPage() {
         onSalvo={setAviso}
         quadroRef={quadroRef}
       />
+
+      {gestao && (
+        <RascunhoConfigProvider>
+          <FunilEditor
+            focoAoFechar={ID_EDITAR_FUNIL}
+            onClose={editor.fechar}
+            open={editor.aberto}
+            pipelineId={quadroRef}
+            podeEditar
+          />
+        </RascunhoConfigProvider>
+      )}
 
       <Outlet context={{ baseDoLead: base }} />
     </div>

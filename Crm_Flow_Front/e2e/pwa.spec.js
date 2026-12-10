@@ -226,12 +226,13 @@ test('menu móvel mostra módulos e páginas de uma vez e volta ao conteúdo', a
   const menu = page.getByRole('dialog');
 
   await expect(menu).toBeVisible();
-  // Todos os módulos já aparecem abertos: um toque leva direto à página.
-  await expect(menu.getByRole('group', { name: 'CRM' })).toBeVisible();
+  // Cada módulo é um grupo: abrir o grupo e tocar na seção (até dois toques).
+  await menu.getByRole('button', { name: 'CRM', exact: true }).click();
   await menu.getByRole('link', { name: 'Leads', exact: true }).click();
   await expect(menu).not.toBeVisible();
   await expect(page).toHaveURL(/\/crm$/);
-  await page.getByRole('button', { name: 'Abrir menu de navegação' }).click();
+  await page.getByRole('button', { name: /abrir menu de navegação/i }).click();
+  // O grupo da tela atual abre sozinho.
   await expect(menu.getByRole('link', { name: 'Forecast', exact: true })).toBeVisible();
   await menu.getByRole('link', { name: 'Forecast', exact: true }).click();
   await expect(page).toHaveURL(/\/crm\/forecast$/);

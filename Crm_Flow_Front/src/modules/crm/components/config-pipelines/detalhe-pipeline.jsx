@@ -30,6 +30,9 @@ import { AutomacaoForm } from './automacao-form';
 import { ExcluirPipelineDialog } from './excluir-pipeline-dialog';
 import { PipelineDialog } from './pipeline-dialog';
 
+/** Devolve o foco ao botão quando o editor fecha. */
+export const ID_EDITAR_FUNIL_CONFIG = 'config-editar-funil';
+
 const TITULO_CLASS = 'meta-label text-muted-foreground';
 
 const contagem = (total) =>
@@ -57,54 +60,6 @@ function StatusEmLeitura({ status }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * Vale só para OPERADOR. Ocultar o padrão pede confirmação: é onde o que o
- * OPERADOR cria nasce, e a pessoa pode sumir para ele.
- */
-function VisibilidadeDoPipeline({ pipeline }) {
-  const atualizar = useAtualizarPipeline();
-  const [confirmando, setConfirmando] = useState(false);
-  const id = `pipeline-${pipeline.id}-visivel`;
-  const visivel = atualizar.isPending
-    ? atualizar.variables.parcial.visivelOperador
-    : pipeline.visivelOperador;
-
-  function salvar(visivelOperador) {
-    return atualizar.mutateAsync({ id: pipeline.id, parcial: { visivelOperador } });
-  }
-
-  return (
-    <>
-      <label className="flex items-center gap-2 text-sm" htmlFor={id}>
-        <Switch
-          checked={visivel}
-          disabled={atualizar.isPending}
-          id={id}
-          onCheckedChange={(proximo) =>
-            pipeline.padrao && !proximo ? setConfirmando(true) : salvar(proximo).catch(() => {})
-          }
-        />
-        Visível para operadores
-      </label>
-      <ApiErrorAlert
-        error={confirmando ? null : atualizar.error}
-        id={`${id}-erro`}
-        title="Não foi possível mudar a visibilidade"
-      />
-      {confirmando && (
-        <ConfirmationDialog
-          confirmLabel="Ocultar"
-          description="O que os operadores criarem neste funil deixa de aparecer para eles, se a pessoa não tiver outra oportunidade visível."
-          onClose={() => setConfirmando(false)}
-          onConfirm={() => salvar(false)}
-          pendingLabel="Ocultando…"
-          title="Ocultar o funil padrão dos operadores?"
-        />
-      )}
-    </>
   );
 }
 
@@ -153,8 +108,6 @@ function AcoesDoPipeline({ pipeline, pipelines, onAviso }) {
         </ControleTravado>
       </div>
 
-      <VisibilidadeDoPipeline pipeline={pipeline} />
-
       <ApiErrorAlert
         error={atualizar.error}
         id={`${idBase}-ativo-erro`}
@@ -177,12 +130,12 @@ function AcoesDoPipeline({ pipeline, pipelines, onAviso }) {
 
       <PipelineDialog
         onOpenChange={setRenomeando}
-        onSalvo={(nome) => onAviso(`Pipeline renomeado para "${nome}".`)}
+        onSalvo={(nome) => onAviso(`Funil renomeado para "${nome}".`)}
         open={renomeando}
         pipeline={pipeline}
       />
       <ExcluirPipelineDialog
-        onExcluido={(nome) => onAviso(`Pipeline "${nome}" excluído.`)}
+        onExcluido={(nome) => onAviso(`Funil "${nome}" excluído.`)}
         onOpenChange={setExcluindo}
         open={excluindo}
         pipeline={pipeline}
@@ -207,7 +160,7 @@ function StatusEditaveis({ pipeline, onAviso }) {
   const botaoNovo = (
     <Button onClick={() => abrir(() => setEmEdicao(null))} size="sm" variant="outline">
       <Plus aria-hidden="true" />
-      Novo status
+      Nova etapa
     </Button>
   );
 
@@ -215,7 +168,7 @@ function StatusEditaveis({ pipeline, onAviso }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Mantenha ao menos um status ativo de cada categoria: aberto, ganho e perdido.
+          Mantenha ao menos uma etapa ativa de cada categoria: aberta, ganha e perdida.
         </p>
         {botaoNovo}
       </div>
@@ -273,9 +226,10 @@ function StatusEditaveis({ pipeline, onAviso }) {
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
  *   podeEditar: boolean,
  *   onAviso: (texto: string | null) => void,
+ *   onEditar: () => void,
  * }} props
  */
-export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
+export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso, onEditar }) {
   const comAutomacao = pipeline.tipo === TIPOS_PIPELINE.ATENDIMENTO;
 
   return (
@@ -292,9 +246,21 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
             <span className="tabular-nums">{contagem(pipeline.oportunidades)}</span>
           </p>
         </div>
-        {podeEditar && (
-          <AcoesDoPipeline onAviso={onAviso} pipeline={pipeline} pipelines={pipelines} />
-        )}
+        <div className="grid justify-items-end gap-2">
+          <Button
+            id={ID_EDITAR_FUNIL_CONFIG}
+            onClick={onEditar}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <Pencil aria-hidden="true" />
+            Editar funil
+          </Button>
+          {podeEditar && (
+            <AcoesDoPipeline onAviso={onAviso} pipeline={pipeline} pipelines={pipelines} />
+          )}
+        </div>
       </header>
 
       <section className="grid gap-3">

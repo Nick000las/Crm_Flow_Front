@@ -100,7 +100,7 @@ function LinhaStatus({ status, valor, erro, desabilitado, onChange }) {
           </div>
         ) : (
           <span className="text-xs text-muted-foreground" id={idNota}>
-            Status final não esfria
+            Etapa final não esfria
           </span>
         )}
       </div>
@@ -258,7 +258,7 @@ function ConteudoInatividade({ pipelineId, opcoesPipeline, escolherPipeline }) {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Dias sem interação por status para marcar o lead como Esfriando e avisar o responsável.
+          Dias sem interação por etapa para marcar o lead como Esfriando e avisar o responsável.
         </p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>

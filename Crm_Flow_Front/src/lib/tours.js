@@ -259,7 +259,7 @@ export const TOURS = Object.freeze({
     steps: [
       {
         popover: {
-          title: 'Quadro do Pipeline comercial',
+          title: 'Quadro do funil comercial',
           description:
             'Acompanhe cada oportunidade por etapa do funil. Alterações feitas aqui atualizam o CRM em tempo real.',
         },
@@ -269,7 +269,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Atualizar e editar estrutura',
           description:
-            'Recarregue os dados do funil ou, se for gestor, abra as configurações do funil para ajustar colunas, probabilidades e regras.',
+            'Recarregue os dados do funil ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, probabilidades e regras.',
           side: 'bottom',
           align: 'end',
         },
@@ -401,7 +401,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Categorias de configuração',
           description:
-            'As seções são organizadas por tema: Estrutura, Pipeline e automação, Governança e dados e Captação. Cada usuário vê apenas o que tem permissão para editar.',
+            'As seções são organizadas por tema: Estrutura, Funil e automação, Governança e dados e Captação. Cada usuário vê apenas o que tem permissão para editar.',
           side: 'right',
           align: 'start',
         },

@@ -31,7 +31,12 @@ export function AppShell({ children }) {
   const { user } = useAuth();
   const { startTour, hasTour } = useTour();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const { recolhido: collapsed, alternarRecolhido: toggleCollapsed } = usePreferenciasMenu();
+  const {
+    recolhido: collapsed,
+    alternarRecolhido: toggleCollapsed,
+    gruposAbertos,
+    definirGruposAbertos,
+  } = usePreferenciasMenu();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const modules = useMemo(() => modulosVisiveis(user), [user]);
@@ -100,6 +105,8 @@ export function AppShell({ children }) {
           <AppSidebar
             modules={modules}
             collapsed={collapsed}
+            gruposAbertos={gruposAbertos}
+            onChangeGruposAbertos={definirGruposAbertos}
             onToggleCollapsed={toggleCollapsed}
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenShortcuts={openHelp}
@@ -145,6 +152,8 @@ export function AppShell({ children }) {
                 <AppSidebar
                   modules={modules}
                   layoutScope="mobile"
+                  gruposAbertos={gruposAbertos}
+                  onChangeGruposAbertos={definirGruposAbertos}
                   className="h-full w-full"
                   onNavigate={() => setMobileNavOpen(false)}
                   onStartTour={hasTour ? startTourAfterOverlay : undefined}

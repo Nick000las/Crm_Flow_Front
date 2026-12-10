@@ -23,6 +23,15 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   busca ao abrir.
 - **Campo Valor:** campo do sistema em `/fields` (`monetario`). Sem acesso ao campo,
   `filtroComValor` remove `valorMin`/`valorMax` e oculta a faixa.
+- **Editor de funil único (`components/funil-editor/`, `lib/funil-editor.js`,
+  `hooks/use-editor-de-funil.js`):** Sheet largo com as abas Etapas (leitura, mostra `staleDays` só
+  se vier), Cartão (o layout é um só por empresa: link para Configurações → Layout do lead),
+  Automações (resumo somente leitura via `resumoDaAutomacao`, com link para o funil de destino) e
+  Acesso (`VisibilidadeDoPipeline`; operador lê, gestão altera). Abre por `?editar=funil`: no quadro
+  pelo lápis ao lado do seletor (só `podeGerirFunil`: DONO/MASTER) e em Configurações → Funis pelo
+  botão "Editar funil" (todos leem), preservando `?pipeline=`. Abrir empilha uma entrada no
+  histórico (voltar fecha); foco volta ao botão (`focoAoFechar`). No quadro o editor roda dentro de
+  um `RascunhoConfigProvider` próprio; fechar com rascunho pede descarte via `useRascunhoConfig`.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead
   chega com `status: null` (oportunidade principal em pipeline oculto), `marcarSemAcessoComercial`
   trava apenas o bloco comercial e mantém os dados de contato editáveis.

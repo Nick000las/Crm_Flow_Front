@@ -1,0 +1,129 @@
+/**
+ * @file Editor de funil único: painel largo com as abas Etapas, Cartão, Automações e Acesso. É o
+ * mesmo componente no quadro (`?editar=funil`) e em Configurações → Funis. Fechar com alterações
+ * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
+ */
+import { useState } from 'react';
+import { KanbanSquare } from 'lucide-react';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { EmptyState } from '@/components/empty-state';
+import { LoadingState } from '@/components/loading-state';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+import { usePipelines } from '../../hooks/use-pipelines';
+import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
+import { AbaAcesso, AbaAutomacoes, AbaCartao, AbaEtapas } from './abas';
+
+function Carregando() {
+  return (
+    <div className="grid gap-2" aria-busy="true">
+      <LoadingState label="Carregando funil…" />
+      {Array.from({ length: 4 }, (_, indice) => (
+        <Skeleton className="h-11" key={indice} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * @param {{
+ *   pipeline: import('../../api/pipelines.api').Pipeline,
+ *   pipelines: import('../../api/pipelines.api').Pipeline[],
+ *   podeEditar: boolean,
+ * }} props
+ */
+function Abas({ pipeline, pipelines, podeEditar }) {
+  const [aba, setAba] = useState(ABAS_DO_EDITOR.ETAPAS);
+
+  return (
+    <Tabs className="min-h-0 flex-1" onValueChange={setAba} value={aba}>
+      <TabsList className="shrink-0" variant="line">
+        {ROTULOS_ABAS_DO_EDITOR.map(({ valor, rotulo }) => (
+          <TabsTrigger key={valor} value={valor}>
+            {rotulo}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2">
+        <TabsContent value={ABAS_DO_EDITOR.ETAPAS}>
+          <AbaEtapas pipeline={pipeline} />
+        </TabsContent>
+        <TabsContent value={ABAS_DO_EDITOR.CARTAO}>
+          <AbaCartao />
+        </TabsContent>
+        <TabsContent value={ABAS_DO_EDITOR.AUTOMACOES}>
+          <AbaAutomacoes pipeline={pipeline} pipelines={pipelines} />
+        </TabsContent>
+        <TabsContent value={ABAS_DO_EDITOR.ACESSO}>
+          <AbaAcesso pipeline={pipeline} podeEditar={podeEditar} />
+        </TabsContent>
+      </div>
+    </Tabs>
+  );
+}
+
+/**
+ * @param {{
+ *   pipelineId: string | undefined,
+ *   open: boolean,
+ *   onClose: () => void,
+ *   podeEditar: boolean,
+ *   focoAoFechar?: string,
+ * }} props  `focoAoFechar`: id do botão que abriu, para devolver o foco quando a abertura veio da URL
+ */
+export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFechar }) {
+  const { confirmarDescarte } = useRascunhoConfig();
+  const pipelinesQuery = usePipelines({ enabled: open });
+  const pipelines = pipelinesQuery.data;
+  const pipeline = pipelines?.find((item) => item.id === pipelineId);
+
+  let conteudo;
+
+  if (pipelinesQuery.error) {
+    conteudo = <ApiErrorAlert error={pipelinesQuery.error} id="funil-editor-erro" />;
+  } else if (!pipelines) {
+    conteudo = <Carregando />;
+  } else if (!pipeline) {
+    conteudo = (
+      <EmptyState
+        description="Este funil foi excluído ou não está disponível para você."
+        icon={KanbanSquare}
+        title="Funil indisponível"
+      />
+    );
+  } else {
+    conteudo = (
+      <Abas key={pipeline.id} pipeline={pipeline} pipelines={pipelines} podeEditar={podeEditar} />
+    );
+  }
+
+  return (
+    <Sheet onOpenChange={(proximo) => !proximo && confirmarDescarte(onClose)} open={open}>
+      <SheetContent
+        className="sm:max-w-3xl"
+        finalFocus={() => (focoAoFechar ? document.getElementById(focoAoFechar) : true)}
+        size="xl"
+      >
+        <SheetHeader className="pr-14">
+          <SheetTitle>{pipeline ? `Funil ${pipeline.nome}` : 'Funil'}</SheetTitle>
+          <SheetDescription>
+            {podeEditar
+              ? 'Etapas, cartão, automações e acesso do funil.'
+              : 'Etapas, cartão, automações e acesso do funil, somente leitura.'}
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">{conteudo}</div>
+      </SheetContent>
+    </Sheet>
+  );
+}

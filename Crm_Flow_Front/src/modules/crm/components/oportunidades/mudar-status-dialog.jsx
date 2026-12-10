@@ -226,7 +226,7 @@ export function MudarStatusDialog({
         <DialogHeader>
           <DialogTitle>Mudar etapa</DialogTitle>
           <DialogDescription>
-            Ganho e perdido encerram a oportunidade; voltar a um status aberto a reabre.
+            Ganho e perdido encerram a oportunidade; voltar a uma etapa aberta a reabre.
           </DialogDescription>
         </DialogHeader>
         {oportunidade && (

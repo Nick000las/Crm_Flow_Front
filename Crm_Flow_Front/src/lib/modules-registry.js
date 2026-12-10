@@ -49,6 +49,8 @@ import { moduloVisivel, paginaVisivel } from './acesso';
  *   página (todas); omitido = sempre. Ver `podeVer`.
  * @property {readonly { pronta?: boolean }[]} [secoes] subseções com papel/flag
  *   próprios; a página só aparece se alguma for visível (`paginaVisivel`)
+ * @property {boolean} [configuracao] página de configuração do módulo: no menu lateral vira o
+ *   "Configurar <módulo>" no fim do grupo, em vez de uma seção comum
  * @property {readonly string[]} [ativoEm] prefixos extras em que a página
  *   conta como ativa (ex.: Leads em `/crm/leads/:id`)
  *
@@ -134,6 +136,7 @@ const MODULES = [
         // A página leva à primeira subseção visível.
         path: '/crm/configuracoes',
         icon: Settings2,
+        configuracao: true,
         ativoEm: ['/crm/configuracoes'],
         // O papel vale por subseção (OPERADOR edita só o próprio layout).
         secoes: SECOES_CONFIGURACOES,
@@ -187,6 +190,7 @@ const MODULES = [
         // A página leva à primeira seção; o segmento `:secao` fica na URL.
         path: ROTAS_ATENDIMENTO.CONFIGURACOES,
         icon: Settings2,
+        configuracao: true,
         roles: PAPEIS_CANAIS,
         // As seções são todas do bot: a mesma flag das rotas do back (G01, C11).
         feature: ATENDIMENTO_FEATURES.IA,
