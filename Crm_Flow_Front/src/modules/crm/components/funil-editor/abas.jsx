@@ -1,90 +1,16 @@
 /**
- * @file Conteúdo das abas do editor de funil: Etapas (leitura), Cartão, Automações e Acesso.
+ * @file Conteúdo das abas do editor de funil: Cartão, Automações e Acesso (a aba Etapas fica em
+ * `aba-etapas.jsx`).
  */
 import { Link } from 'react-router-dom';
 
-import { useAuth } from '@/hooks/useAuth';
-import { podeVer } from '@/lib/acesso';
-
-import { CRM_FEATURES, ROTULOS_CATEGORIA } from '../../constants';
+import { CRM_FEATURES } from '../../constants';
 import { useUsuarios } from '../../hooks/use-usuarios';
-import { automacoesDoFunil, textoDeEsfriar } from '../../lib/funil-editor';
+import { automacoesDoFunil } from '../../lib/funil-editor';
 import { resumoDaAutomacao } from '../../lib/pipelines';
-import { comPorcento } from '../../lib/probabilidade';
 import { ROTAS_CRM } from '../../rotas';
-import { OpcaoBadge } from '../opcao-badge';
+import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
 import { VisibilidadeDoPipeline } from './visibilidade-do-pipeline';
-
-const CLASSE_LINK = 'font-medium text-primary underline-offset-4 hover:underline';
-
-/**
- * Link para uma subseção de Configurações; sem a flag ligada, só o nome (a seção não abriria).
- *
- * @param {{ secao: string, feature?: string, children: import('react').ReactNode }} props
- */
-function LinkDeConfiguracao({ secao, feature, children }) {
-  const { user } = useAuth();
-
-  if (feature && !podeVer({ feature }, user)) {
-    return <strong className="font-medium text-foreground">{children}</strong>;
-  }
-
-  return (
-    <Link className={CLASSE_LINK} to={ROTAS_CRM.secaoDeConfiguracao(secao)}>
-      {children}
-    </Link>
-  );
-}
-
-/**
- * Etapas na ordem do funil, só leitura.
- *
- * @param {{ pipeline: import('../../api/pipelines.api').Pipeline }} props
- */
-export function AbaEtapas({ pipeline }) {
-  return (
-    <div className="grid gap-4">
-      <ul aria-label={`Etapas de ${pipeline.nome}`} className="border border-border">
-        {pipeline.status.map((etapa) => {
-          const esfria = textoDeEsfriar(etapa.staleDays);
-
-          return (
-            <li
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3 py-2 last:border-b-0"
-              key={etapa.id}
-            >
-              <OpcaoBadge opcao={etapa} />
-              <span className="text-sm text-muted-foreground">
-                {ROTULOS_CATEGORIA[etapa.category] ?? '—'}
-                {typeof etapa.probabilidadePadrao === 'number' && (
-                  <>
-                    {' · '}
-                    <span className="tabular-nums">{comPorcento(etapa.probabilidadePadrao)}</span>
-                  </>
-                )}
-                {esfria && (
-                  <>
-                    {' · '}
-                    <span className="tabular-nums">{esfria}</span>
-                  </>
-                )}
-                {etapa.ativo === false && ' · Inativa'}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="text-sm text-muted-foreground">
-        Os campos obrigatórios para mover um negócio seguem as regras por categoria de etapa. Veja e
-        ajuste em{' '}
-        <LinkDeConfiguracao feature={CRM_FEATURES.REGRAS} secao="regras">
-          Configurações → Regras de campo
-        </LinkDeConfiguracao>
-        .
-      </p>
-    </div>
-  );
-}
 
 /** O layout do cartão é um só por empresa. */
 export function AbaCartao() {

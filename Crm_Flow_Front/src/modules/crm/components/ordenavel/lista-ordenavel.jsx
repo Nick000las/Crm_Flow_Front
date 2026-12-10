@@ -11,6 +11,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
+  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -34,14 +35,19 @@ const limitarLista = dragBoundsModifier(undefined, { axis: 'vertical' });
  *
  * As linhas usam `useLinhaOrdenavel` e `PuxadorOrdem`.
  *
+ * `layout="grade"`: itens lado a lado que quebram de linha (colunas do editor de funil), sem
+ * limitar o arrasto a um eixo.
+ *
  * @param {{
  *   ids: string[],
+ *   layout?: 'vertical' | 'grade',
  *   rotuloDe: (id: string) => string,
  *   onMover: (de: number, para: number) => void,
  *   children: import('react').ReactNode,
  * }} props
  */
-export function ListaOrdenavel({ ids, rotuloDe, onMover, children }) {
+export function ListaOrdenavel({ ids, rotuloDe, onMover, children, layout = 'vertical' }) {
+  const emGrade = layout === 'grade';
   const boundary = useRef(null);
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DISTANCIA_MINIMA_PX } }),
@@ -64,10 +70,15 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children }) {
         screenReaderInstructions: { draggable: INSTRUCOES_ORDEM },
       }}
       collisionDetection={closestCenter}
-      modifiers={[limitarLista]}
-      autoScroll={{
-        canScroll: (element) => canScrollDragArea(element, boundary.current, { axis: 'vertical' }),
-      }}
+      modifiers={emGrade ? [] : [limitarLista]}
+      autoScroll={
+        emGrade
+          ? true
+          : {
+              canScroll: (element) =>
+                canScrollDragArea(element, boundary.current, { axis: 'vertical' }),
+            }
+      }
       onDragStart={({ active }) => {
         boundary.current = active.data.current?.dragBoundary?.();
       }}
@@ -77,7 +88,10 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children }) {
       onDragEnd={handleDragEnd}
       sensors={sensores}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={ids}
+        strategy={emGrade ? rectSortingStrategy : verticalListSortingStrategy}
+      >
         {children}
       </SortableContext>
     </DndContext>

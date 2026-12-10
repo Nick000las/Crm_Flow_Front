@@ -24,14 +24,31 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
 - **Campo Valor:** campo do sistema em `/fields` (`monetario`). Sem acesso ao campo,
   `filtroComValor` remove `valorMin`/`valorMax` e oculta a faixa.
 - **Editor de funil único (`components/funil-editor/`, `lib/funil-editor.js`,
-  `hooks/use-editor-de-funil.js`):** Sheet largo com as abas Etapas (leitura, mostra `staleDays` só
-  se vier), Cartão (o layout é um só por empresa: link para Configurações → Layout do lead),
+  `hooks/use-editor-de-funil.js`):** Sheet largo com as abas Etapas (editável, ver abaixo), Cartão (o layout é um só por empresa: link para Configurações → Layout do lead),
   Automações (resumo somente leitura via `resumoDaAutomacao`, com link para o funil de destino) e
   Acesso (`VisibilidadeDoPipeline`; operador lê, gestão altera). Abre por `?editar=funil`: no quadro
   pelo lápis ao lado do seletor (só `podeGerirFunil`: DONO/MASTER) e em Configurações → Funis pelo
   botão "Editar funil" (todos leem), preservando `?pipeline=`. Abrir empilha uma entrada no
   histórico (voltar fecha); foco volta ao botão (`focoAoFechar`). No quadro o editor roda dentro de
   um `RascunhoConfigProvider` próprio; fechar com rascunho pede descarte via `useRascunhoConfig`.
+- **Aba Etapas editável (`funil-editor/aba-etapas.jsx`, `lib/etapas-funil.js`):** cartões lado a
+  lado que quebram de linha (`ListaOrdenavel layout="grade"`), "+" antes e depois de cada etapa aberta
+  (`useCriarEtapa`: `POST` e em seguida `PUT …/ordem`, pois o `POST` não escolhe a posição), renomear
+  em linha (clique no nome, Enter salva, Esc cancela), painel de edição (`EtapaPainel`: nome, cor,
+  probabilidade 0–100, dias 1–365 ou vazio; dias só com `crm.inatividade` e só em etapa aberta) e
+  desativar/reativar. **Ganho e perdido são uma etapa de cada, na zona final fixa**: renomeiam, mas
+  não arrastam, não desativam e têm 100%/0% travados. Reordenar envia **todos** os ids
+  (`ordemAposMover`: zona móvel e depois a final; `useReordenarStatus` é otimista). **Salva a cada
+  ação, sem rascunho** (o texto da aba avisa); por isso não usa `useRegistrarRascunhoConfig`. Campos
+  obrigatórios por funil não existem: a aba só linka Regras de campo.
+- **Etapa em uso (`etapa-em-uso-dialog.jsx`):** desativar com `usos > 0` abre o diálogo com o número
+  de `usos` e, se `usosForaDoQuadro > 0`, o aviso de arquivados/lixeira (fora da contagem, não são
+  movidos). "Mover negócios para…" escolhe etapa ativa do mesmo funil (destino perdido pede
+  `motivoPerda`) e chama `POST …/status/:id/mover-negocios` (`moverNegocios`,
+  `{ destinoOpcaoId, campos? }` → `{ movidos, ignorados, falhas[] }`); falha parcial é resposta 200,
+  listada por negócio. "Desativar etapa" só aparece quando o funil recarregado traz `usos === 0`.
+- **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
+  renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead
   chega com `status: null` (oportunidade principal em pipeline oculto), `marcarSemAcessoComercial`
   trava apenas o bloco comercial e mantém os dados de contato editáveis.
