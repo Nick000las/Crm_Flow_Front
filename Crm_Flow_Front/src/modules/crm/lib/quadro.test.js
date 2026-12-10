@@ -185,9 +185,9 @@ test('o que o papel não preenche trava, com a mensagem do back', () => {
 });
 
 test('status recusado não vira campo do form', () => {
-  const resultado = separarObrigatorios({ status: ['Status inválido'] }, CAMPOS);
+  const resultado = separarObrigatorios({ status: ['Etapa inválida'] }, CAMPOS);
 
-  assert.deepEqual(resultado.bloqueados, ['Status inválido']);
+  assert.deepEqual(resultado.bloqueados, ['Etapa inválida']);
   assert.deepEqual(resultado.doLead, []);
 });
 

@@ -47,7 +47,7 @@ export const TIPOS_LISTA = Object.freeze({
 });
 
 export const ROTULOS_LISTA = Object.freeze({
-  [TIPOS_LISTA.STATUS]: 'Status',
+  [TIPOS_LISTA.STATUS]: 'Etapas',
   [TIPOS_LISTA.FONTE_LEAD]: 'Origem',
   [TIPOS_LISTA.MOTIVO_PERDA]: 'Motivos de perda',
   [TIPOS_LISTA.TIPO_ATIVIDADE]: 'Tipos de atividade',
@@ -280,7 +280,7 @@ export const ACESSO_PADRAO_DO_PAPEL = Object.freeze({
 });
 
 export const MENSAGEM_SEM_PERMISSAO = 'Sem permissão para editar';
-export const MENSAGEM_SEM_ACESSO_PIPELINE = 'Sem acesso ao pipeline desta oportunidade';
+export const MENSAGEM_SEM_ACESSO_PIPELINE = 'Sem acesso ao funil desta oportunidade';
 
 /** Campo do sistema Valor (M3): pode não vir para o papel, e aí some da lista toda. */
 export const CHAVE_VALOR = 'valor';
@@ -409,7 +409,7 @@ export const TIPOS_REGRA = Object.freeze({
 });
 
 export const ROTULOS_TIPO_REGRA = Object.freeze({
-  [TIPOS_REGRA.POR_STATUS]: 'Obrigatório por status',
+  [TIPOS_REGRA.POR_STATUS]: 'Obrigatório por etapa',
   [TIPOS_REGRA.CONDICIONAL]: 'Condicional',
 });
 

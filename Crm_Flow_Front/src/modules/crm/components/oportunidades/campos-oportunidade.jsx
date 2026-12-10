@@ -73,7 +73,7 @@ export function CamposOportunidade({
 
       {acesso.probabilidadeFechamento.visivel && (
         <CampoForm
-          ajuda="Vazio usa a probabilidade do status."
+          ajuda="Vazio usa a probabilidade da etapa."
           erro={erroDe('probabilidadeFechamento')}
           id="oportunidade-probabilidade"
           label="Probabilidade (%)"

@@ -209,7 +209,7 @@ export function pipelinesDoSeletor(pipelines) {
 
 /**
  * 404 (pipeline apagado com a tela aberta) ou 400 em `pipelineId`: a tela
- * mostra o aviso com "Voltar ao pipeline padrão" em vez do erro cru.
+ * mostra o aviso com "Voltar ao funil padrão" em vez do erro cru.
  *
  * @param {{ status?: number, fields?: Record<string, unknown> } | null | undefined} error
  */

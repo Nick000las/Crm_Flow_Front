@@ -79,7 +79,7 @@ function Carregando() {
 function QuadroIndisponivel() {
   return (
     <EmptyState
-      description="Este pipeline foi desativado ou não está disponível para você."
+      description="Este funil foi desativado ou não está disponível para você."
       icon={KanbanSquare}
       title="Quadro indisponível"
     >

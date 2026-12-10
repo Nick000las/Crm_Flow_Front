@@ -152,13 +152,13 @@ export function FiltrosForecast({
             value={ate}
           />
         </Campo>
-        <Campo id={ids.pipeline} rotulo="Pipeline">
+        <Campo id={ids.pipeline} rotulo="Funil">
           <SelectSimples
             id={ids.pipeline}
             onChange={onPipeline}
             opcoes={pipelines}
             value={pipelineId}
-            vazio="Todos os pipelines"
+            vazio="Todos os funis"
           />
         </Campo>
         <Campo id={ids.responsavel} rotulo="Responsável">

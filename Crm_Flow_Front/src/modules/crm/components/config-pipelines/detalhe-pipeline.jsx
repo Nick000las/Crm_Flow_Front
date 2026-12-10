@@ -97,11 +97,11 @@ function VisibilidadeDoPipeline({ pipeline }) {
       {confirmando && (
         <ConfirmationDialog
           confirmLabel="Ocultar"
-          description="O que os operadores criarem neste pipeline deixa de aparecer para eles, se a pessoa não tiver outra oportunidade visível."
+          description="O que os operadores criarem neste funil deixa de aparecer para eles, se a pessoa não tiver outra oportunidade visível."
           onClose={() => setConfirmando(false)}
           onConfirm={() => salvar(false)}
           pendingLabel="Ocultando…"
-          title="Ocultar o pipeline padrão dos operadores?"
+          title="Ocultar o funil padrão dos operadores?"
         />
       )}
     </>
@@ -139,7 +139,7 @@ function AcoesDoPipeline({ pipeline, pipelines, onAviso }) {
             Ativo
           </label>
         </ControleTravado>
-        <BotaoIcone icone={Pencil} onClick={() => setRenomeando(true)} rotulo="Renomear pipeline" />
+        <BotaoIcone icone={Pencil} onClick={() => setRenomeando(true)} rotulo="Renomear funil" />
         <ControleTravado motivo={motivoExcluir} motivoId={`${idBase}-excluir-motivo`}>
           <BotaoIcone
             aria-describedby={motivoExcluir ? `${idBase}-excluir-motivo` : undefined}
@@ -148,7 +148,7 @@ function AcoesDoPipeline({ pipeline, pipelines, onAviso }) {
             icone={Trash2}
             variant="destructive"
             onClick={() => setExcluindo(true)}
-            rotulo="Excluir pipeline"
+            rotulo="Excluir funil"
           />
         </ControleTravado>
       </div>
@@ -158,17 +158,17 @@ function AcoesDoPipeline({ pipeline, pipelines, onAviso }) {
       <ApiErrorAlert
         error={atualizar.error}
         id={`${idBase}-ativo-erro`}
-        title="Não foi possível mudar o pipeline"
+        title="Não foi possível mudar o funil"
       />
 
       {desativando && (
         <ConfirmationDialog
-          confirmLabel="Desativar pipeline"
-          description="As oportunidades existentes são mantidas, mas não será possível criar novas neste pipeline até reativá-lo."
+          confirmLabel="Desativar funil"
+          description="As oportunidades existentes são mantidas, mas não será possível criar novas neste funil até reativá-lo."
           onClose={() => setDesativando(false)}
           onConfirm={async () => {
             await atualizar.mutateAsync({ id: pipeline.id, parcial: { ativo: false } });
-            onAviso?.('Pipeline desativado.');
+            onAviso?.('Funil desativado.');
           }}
           pendingLabel="Desativando…"
           title={`Desativar “${pipeline.nome}”?`}
@@ -231,7 +231,7 @@ function StatusEditaveis({ pipeline, onAviso }) {
         onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
         onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
         onReordenar={(ids) =>
-          reordenar.mutate(ids, { onSuccess: () => onAviso('Ordem dos status salva.') })
+          reordenar.mutate(ids, { onSuccess: () => onAviso('Ordem das etapas salva.') })
         }
         onSalvo={onAviso}
         opcoes={pipeline.status}
@@ -245,17 +245,17 @@ function StatusEditaveis({ pipeline, onAviso }) {
         onSalvo={(salva) =>
           salva &&
           onAviso(
-            emEdicao ? `Status "${salva.label}" atualizado.` : `Status "${salva.label}" criado.`,
+            emEdicao ? `Etapa "${salva.label}" atualizada.` : `Etapa "${salva.label}" criada.`,
           )
         }
         opcao={emEdicao}
         open={emEdicao !== undefined}
         pipelineId={pipeline.id}
-        rotuloDaLista={`Status de ${pipeline.nome}`}
+        rotuloDaLista={`Etapas de ${pipeline.nome}`}
         tipo={TIPOS_LISTA.STATUS}
       />
       <ExcluirOpcaoDialog
-        onExcluida={(label) => onAviso(`Status "${label}" excluído.`)}
+        onExcluida={(label) => onAviso(`Etapa "${label}" excluída.`)}
         onOpenChange={(aberto) => !aberto && setAExcluir(null)}
         opcao={aExcluir}
         pipelineId={pipeline.id}
@@ -299,7 +299,7 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
 
       <section className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className={TITULO_CLASS}>Status</h4>
+          <h4 className={TITULO_CLASS}>Etapas</h4>
           {podeEditar && <Badge variant="secondary">Salva na hora</Badge>}
         </div>
         {podeEditar ? (
@@ -309,7 +309,7 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso }) {
         )}
         {pipeline.padrao && (
           <p className="text-xs text-muted-foreground">
-            Os dias de lead esfriando valem só para este pipeline.
+            Os dias de lead esfriando valem só para este funil.
           </p>
         )}
       </section>

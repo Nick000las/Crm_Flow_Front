@@ -8,6 +8,7 @@ import {
   hasOpenOverlay,
   isComposingKeyEvent,
   isEditableTarget,
+  isMenuToggleShortcut,
 } from './keyboard-shortcuts.js';
 
 const MOCK_MODULES = [
@@ -100,5 +101,15 @@ describe('keyboard-shortcuts', () => {
 
     assert.equal(visao.length, 1);
     assert.equal(visao[0].path, '/dashboard');
+  });
+});
+
+describe('isMenuToggleShortcut', () => {
+  it('aceita [ puro e recusa com modificador ou outra tecla', () => {
+    assert.equal(isMenuToggleShortcut({ key: '[' }), true);
+    assert.equal(isMenuToggleShortcut({ key: '[', ctrlKey: true }), false);
+    assert.equal(isMenuToggleShortcut({ key: '[', metaKey: true }), false);
+    assert.equal(isMenuToggleShortcut({ key: '[', altKey: true }), false);
+    assert.equal(isMenuToggleShortcut({ key: ']' }), false);
   });
 });

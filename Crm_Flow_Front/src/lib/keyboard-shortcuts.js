@@ -13,6 +13,17 @@ const MODULE_CHORDS = Object.freeze({
   configuracoes: 's',
 });
 
+/** Tecla que recolhe/expande o menu lateral no desktop. */
+export const ATALHO_MENU = '[';
+
+/**
+ * `[` puro (sem ⌘/Ctrl/Alt) alterna o menu. Quem chama ainda checa campo editável, IME,
+ * `defaultPrevented` e sobreposição aberta.
+ */
+export function isMenuToggleShortcut(event) {
+  return event?.key === ATALHO_MENU && !event.metaKey && !event.ctrlKey && !event.altKey;
+}
+
 /** Enter durante composição confirma o texto do teclado, não uma ação do sistema. */
 export function isComposingKeyEvent(event) {
   return Boolean(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229);

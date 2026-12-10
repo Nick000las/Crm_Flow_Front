@@ -45,7 +45,7 @@ const PARAM_PIPELINE = 'pipeline';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando status…" />
+      <LoadingState label="Carregando etapas…" />
       {Array.from({ length: 5 }, (_, indice) => (
         <Skeleton className="h-12" key={indice} />
       ))}
@@ -163,7 +163,7 @@ function FormInatividade({ lista, pipelineId, podeEditar, onSalvo }) {
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
       <Card layout="plain" className="overflow-hidden">
-        <ul aria-label="Dias sem interação por status">
+        <ul aria-label="Dias sem interação por etapa">
           {lista.map((status) => (
             <LinhaStatus
               desabilitado={!podeEditar || salvar.isPending}

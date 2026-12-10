@@ -52,7 +52,7 @@ export function avisoDeProbabilidade(avisos, atual) {
 
   const padrao = typeof atual === 'number' ? ` (${comPorcento(atual)})` : '';
 
-  return `A probabilidade voltou ao padrão do status${padrao}. Antes era ${comPorcento(aviso.anterior)}.`;
+  return `A probabilidade voltou ao padrão da etapa${padrao}. Antes era ${comPorcento(aviso.anterior)}.`;
 }
 
 /**
@@ -94,8 +94,8 @@ export function textoDaProbabilidade(oportunidade) {
  */
 export function placeholderDoPadrao(padrao) {
   return typeof padrao === 'number'
-    ? `Padrão do status (${comPorcento(padrao)})`
-    : 'Padrão do status';
+    ? `Padrão da etapa (${comPorcento(padrao)})`
+    : 'Padrão da etapa';
 }
 
 /**

@@ -30,7 +30,7 @@ export function GruposForecast({ linhas, meses, agrupar }) {
     return null;
   }
 
-  const legenda = agrupar === AGRUPAR_FORECAST.STATUS ? 'Por status' : 'Por responsável';
+  const legenda = agrupar === AGRUPAR_FORECAST.STATUS ? 'Por etapa' : 'Por responsável';
   const comPrevisto = linhas.some((linha) => linha.previsto !== null);
 
   return (
@@ -42,7 +42,7 @@ export function GruposForecast({ linhas, meses, agrupar }) {
         <TableHeader>
           <TableRow>
             <TableHead scope="col">
-              {agrupar === AGRUPAR_FORECAST.STATUS ? 'Status' : 'Responsável'}
+              {agrupar === AGRUPAR_FORECAST.STATUS ? 'Etapa' : 'Responsável'}
             </TableHead>
             {comPrevisto && (
               <TableHead className="text-right" scope="col">

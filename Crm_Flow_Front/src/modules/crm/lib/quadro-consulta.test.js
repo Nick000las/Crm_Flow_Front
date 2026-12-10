@@ -81,12 +81,12 @@ test('a probabilidade redefinida entra no aviso, com a padrão do destino', () =
 
   assert.equal(
     avisoDoMovimento({ conflito: false, saiuDoFiltro: false, avisos }, 80),
-    'A probabilidade voltou ao padrão do status (80%). Antes era 35%.',
+    'A probabilidade voltou ao padrão da etapa (80%). Antes era 35%.',
   );
 
   assert.equal(
     avisoDoFormulario({ conflito: false, saiuDoFiltro: false, avisos }, 80),
-    'Card movido. A probabilidade voltou ao padrão do status (80%). Antes era 35%.',
+    'Card movido. A probabilidade voltou ao padrão da etapa (80%). Antes era 35%.',
   );
 
   assert.equal(avisoDoMovimento({ conflito: false, saiuDoFiltro: false, avisos: [] }, 80), null);

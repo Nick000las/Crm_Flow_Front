@@ -197,6 +197,7 @@ function leitura(backend, path) {
   const rotas = {
     '/me': () => user,
     '/auth/settings': () => ({ email: user.email, mfaEnabled: false, mfa: { enabled: false } }),
+    '/auth/preferencias': () => ({ menu: { recolhido: false, gruposAbertos: [] } }),
     '/notificacoes': () => ({ itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 }),
     '/notificacoes/nao-lidas': () => ({ total: 0 }),
     '/atendimento/conversas': () => ({ itens: itens(), proximoCursor: null }),

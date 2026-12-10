@@ -135,8 +135,8 @@ export function resumoDaAutomacao({ id, automacao }, pipelines, nomePorId) {
     return 'Desligada.';
   }
 
-  const origem = pipelines.find((item) => item.id === automacao.origemId)?.nome ?? 'outro pipeline';
-  const status = statusDoPipeline(pipelines, id, automacao.statusInicial)?.label ?? 'sem status';
+  const origem = pipelines.find((item) => item.id === automacao.origemId)?.nome ?? 'outro funil';
+  const status = statusDoPipeline(pipelines, id, automacao.statusInicial)?.label ?? 'sem etapa';
   const dono =
     automacao.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO
       ? (nomePorId.get(automacao.donoId) ?? ROTULO_USUARIO_REMOVIDO)
@@ -150,7 +150,7 @@ export function resumoDaAutomacao({ id, automacao }, pipelines, nomePorId) {
  * @returns {string | null}
  */
 export function motivoNaoDesativa(pipeline) {
-  return pipeline.padrao ? 'O pipeline padrão não pode ser desativado.' : null;
+  return pipeline.padrao ? 'O funil padrão não pode ser desativado.' : null;
 }
 
 /**
@@ -160,7 +160,7 @@ export function motivoNaoDesativa(pipeline) {
  */
 export function motivoNaoExclui(pipeline, pipelines) {
   if (pipeline.padrao) {
-    return 'O pipeline padrão não pode ser excluído.';
+    return 'O funil padrão não pode ser excluído.';
   }
 
   if (pipeline.oportunidades > 0) {
@@ -171,7 +171,7 @@ export function motivoNaoExclui(pipeline, pipelines) {
     (outro) => outro.id !== pipeline.id && outro.automacao.origemId === pipeline.id,
   );
 
-  return ehOrigem ? 'Outro pipeline nasce deste. Mude a automação dele antes.' : null;
+  return ehOrigem ? 'Outro funil nasce deste. Mude a automação dele antes.' : null;
 }
 
 /**

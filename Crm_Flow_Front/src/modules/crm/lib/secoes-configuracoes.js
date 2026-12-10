@@ -47,7 +47,7 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   secao('campos', 'Campos', null, { pronta: true }),
   secao('listas', 'Listas', CRM_FEATURES.LISTAS, { pronta: true }),
   // Sem flag: a aba Oportunidades depende dela. Todos leem; alterar, só gestão.
-  secao('pipelines', 'Pipelines', null, { pronta: true, roles: null }),
+  secao('pipelines', 'Funis', null, { pronta: true, roles: null }),
   secao('regras', 'Regras de campo', CRM_FEATURES.REGRAS, { pronta: true }),
   // Uma coluna por flag: OPERADOR (`crm.permissoes`) e Assistente (`crm.assistente`).
   secao('permissoes', 'Permissões por campo', null, {

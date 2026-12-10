@@ -184,7 +184,7 @@ export function cardsDosBlocos(blocos, veValor) {
 
 const COLUNAS_FORECAST = Object.freeze([
   { id: 'pessoa', rotulo: 'Pessoa', chave: null, numerica: false },
-  { id: 'status', rotulo: 'Status', chave: 'statusLabel', numerica: false },
+  { id: 'status', rotulo: 'Etapa', chave: 'statusLabel', numerica: false },
   { id: 'valor', rotulo: 'Valor', chave: 'valor', numerica: true },
   { id: 'probabilidade', rotulo: 'Probabilidade', chave: 'probabilidadeEfetiva', numerica: true },
   { id: 'ponderado', rotulo: 'Ponderado', chave: 'ponderado', numerica: true },

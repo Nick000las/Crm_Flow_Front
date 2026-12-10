@@ -14,9 +14,9 @@ export function ExcluirPipelineDialog({ pipeline, open, onOpenChange, onExcluido
     <ModalPresence>
       {open && (
         <ConfirmationDialog
-          title="Excluir pipeline?"
-          description={`O pipeline “${pipeline.nome}” e seus status serão excluídos permanentemente. Esta ação não pode ser desfeita.`}
-          confirmLabel="Excluir pipeline"
+          title="Excluir funil?"
+          description={`O funil “${pipeline.nome}” e suas etapas serão excluídos permanentemente. Esta ação não pode ser desfeita.`}
+          confirmLabel="Excluir funil"
           pendingLabel="Excluindo…"
           onConfirm={async () => {
             await excluir.mutateAsync(pipeline.id);

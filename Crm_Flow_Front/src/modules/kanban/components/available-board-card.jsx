@@ -56,7 +56,7 @@ export function AvailableBoardCard({ board }) {
         {isEntity ? (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Settings2 className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>Gerenciado em CRM · Pipelines</span>
+            <span>Gerenciado em CRM · Funis</span>
           </p>
         ) : (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

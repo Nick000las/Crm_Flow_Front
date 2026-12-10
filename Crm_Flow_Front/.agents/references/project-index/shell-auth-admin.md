@@ -1,6 +1,6 @@
 # Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin
 
-> Gerado automaticamente por `pnpm index:update` (60 arquivos).
+> Gerado automaticamente por `pnpm index:update` (64 arquivos).
 > Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).
 
 ## Administração Master (`src/modules/admin/`)
@@ -75,10 +75,14 @@
 
 ## Shell e navegação (`src/modules/shell/`)
 
+- `src/modules/shell/api/preferencias.api.js` — `buscarPreferencias, salvarPreferencias` · Cliente HTTP das preferências do usuário logado ('/auth/preferencias'): hoje, só o menu.
 - `src/modules/shell/components/account-menu.jsx` — `AccountMenu` · Menu centralizado da conta do usuário (preferências, tema, atalhos e logout).
 - `src/modules/shell/components/app-shell.jsx` — `AppShell`
 - `src/modules/shell/components/app-sidebar.jsx` — `AppSidebar` · Barra lateral única do app: todos os módulos e suas páginas visíveis de uma vez, busca rápida, ajuda, no…
 - `src/modules/shell/components/command-palette.jsx` — `CommandPalette, ShortcutsHelpDialog` · Modal de referência com todos os atalhos disponíveis para o perfil do usuário.
+- `src/modules/shell/hooks/use-preferencias-menu.js` — `ATRASO_GRAVACAO_MS, usePreferenciasMenu` · Preferência do menu por usuário: servidor é a fonte da verdade, 'localStorage' é cache e uso offline. O…
+- `src/modules/shell/lib/preferencias-menu.js` — `CHAVE_MENU_RECOLHIDO, CHAVE_MENU_GRUPOS_ABERTOS, MAX_GRUPOS_ABERTOS, MAX_TAMANHO_GRUPO, MENU_PADRAO, normalizarMenu +5` · Regras puras da preferência do menu: valores padrão, normalização, mescla servidor x localStorage e corp…
 - `src/modules/shell/lib/user-initials.js` — `getInitials` · Gera iniciais do usuário para o avatar da navegação.
+- `src/modules/shell/query-keys.js` — `shellKeys` · Fábrica única das query keys do shell.
 
 Voltar ao [Índice de Arquivos](INDEX.md) ou ao [Índice Geral](../../INDEX.md).

@@ -31,7 +31,12 @@ import { Input } from '@/components/ui/input';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
-import { filterCommands, isComposingKeyEvent, isMacPlatform } from '@/lib/keyboard-shortcuts';
+import {
+  ATALHO_MENU,
+  filterCommands,
+  isComposingKeyEvent,
+  isMacPlatform,
+} from '@/lib/keyboard-shortcuts';
 import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 
@@ -522,6 +527,10 @@ export function ShortcutsHelpDialog({ open, onOpenChange, commands, onStartTour 
                   <KeyCap>↑</KeyCap>
                   <KeyCap>↓</KeyCap>
                 </span>
+              </li>
+              <li className="flex items-center justify-between gap-4">
+                <span className="text-foreground">Recolher ou expandir o menu</span>
+                <KeyCap>{ATALHO_MENU}</KeyCap>
               </li>
               <li className="flex items-center justify-between gap-4">
                 <span className="text-foreground">Mostrar esta lista de atalhos</span>

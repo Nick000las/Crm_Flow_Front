@@ -8,7 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { MatizLogo, MatizMark } from '@/components/matiz-brand';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
-import { isMacPlatform } from '@/lib/keyboard-shortcuts';
+import { ATALHO_MENU, isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
 import { rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -137,7 +137,8 @@ export function AppSidebar({
             type="button"
             onClick={onToggleCollapsed}
             aria-label="Recolher menu"
-            title="Recolher menu"
+            aria-keyshortcuts={ATALHO_MENU}
+            title={`Recolher menu (${ATALHO_MENU})`}
             className="grid size-8 cursor-pointer place-items-center rounded-lg text-sidebar-foreground/60 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring"
           >
             <PanelLeftClose className="size-4" aria-hidden="true" />
@@ -263,11 +264,12 @@ export function AppSidebar({
         />
 
         {isDesktop && onToggleCollapsed && collapsed && (
-          <WithTooltip show label="Expandir menu">
+          <WithTooltip show label={`Expandir menu (${ATALHO_MENU})`}>
             <button
               type="button"
               onClick={onToggleCollapsed}
               aria-label="Expandir menu"
+              aria-keyshortcuts={ATALHO_MENU}
               className={cn(ITEM, ITEM_IDLE, 'cursor-pointer', ICON_ONLY)}
             >
               <PanelLeftOpen className="size-4" aria-hidden="true" />

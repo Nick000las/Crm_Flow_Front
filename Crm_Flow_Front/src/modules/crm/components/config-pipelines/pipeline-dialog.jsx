@@ -29,7 +29,7 @@ const OPCOES_TIPO = Object.values(TIPOS_PIPELINE).map((valor) => ({
   rotulo: ROTULOS_TIPO_PIPELINE[valor],
 }));
 const CAMPOS_DO_SERVIDOR = ['nome', 'tipo'];
-const NOME_OBRIGATORIO = 'Informe o nome do pipeline';
+const NOME_OBRIGATORIO = 'Informe o nome do funil';
 
 /** Montado só com o dialog aberto: cada abertura parte do pipeline atual. */
 function FormPipeline({ pipeline, onSalvo }) {
@@ -108,7 +108,7 @@ function FormPipeline({ pipeline, onSalvo }) {
           loading={mutacao.isPending}
           loadingText="Salvando…"
         >
-          {editando ? 'Salvar nome' : 'Criar pipeline'}
+          {editando ? 'Salvar nome' : 'Criar funil'}
         </Button>
       </DialogFooter>
     </Form>
@@ -130,11 +130,11 @@ export function PipelineDialog({ open, onOpenChange, onSalvo, pipeline }) {
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{pipeline ? 'Renomear pipeline' : 'Novo pipeline'}</DialogTitle>
+          <DialogTitle>{pipeline ? 'Renomear funil' : 'Novo funil'}</DialogTitle>
           <DialogDescription>
             {pipeline
               ? 'O nome aparece nas oportunidades e nos quadros.'
-              : 'Nasce com uma lista inicial de status, que você pode mudar depois.'}
+              : 'Nasce com uma lista inicial de etapas, que você pode mudar depois.'}
           </DialogDescription>
         </DialogHeader>
         {open && (

@@ -80,7 +80,7 @@ export const TEXTOS_INBOX = Object.freeze({
   trocarEtapa: 'Trocar etapa da oportunidade',
   etapaDaVenda: 'Etapa',
   carregandoEtapas: 'Carregando etapas…',
-  semEtapas: 'Sem outras etapas abertas neste pipeline.',
+  semEtapas: 'Sem outras etapas abertas neste funil.',
   erroEtapas: 'Não foi possível carregar as etapas.',
   erroTrocaDeEtapa: 'Não foi possível trocar a etapa. Nada foi alterado.',
   // Campo de resposta

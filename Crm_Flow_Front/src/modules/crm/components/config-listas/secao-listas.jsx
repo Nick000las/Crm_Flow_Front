@@ -116,7 +116,7 @@ export function SecaoListas() {
                   className="font-medium text-primary underline-offset-4 hover:underline"
                   to={caminhoDaSecao('pipelines')}
                 >
-                  Pipelines
+                  Funis
                 </Link>
                 .
               </>

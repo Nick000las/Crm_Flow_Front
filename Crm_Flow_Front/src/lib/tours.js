@@ -73,9 +73,9 @@ export const TOURS = Object.freeze({
     steps: [
       {
         popover: {
-          title: 'Seus quadros e pipelines',
+          title: 'Seus quadros e funis',
           description:
-            'Nesta tela você visualiza todos os quadros Kanban e pipelines comerciais liberados para a sua equipe.',
+            'Nesta tela você visualiza todos os quadros Kanban e funis comerciais liberados para a sua equipe.',
         },
       },
       {
@@ -93,7 +93,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Abrir um quadro',
           description:
-            'Clique em qualquer cartão para entrar no quadro. Quadros nativos organizam tarefas da equipe; pipelines comerciais acompanham oportunidades do CRM.',
+            'Clique em qualquer cartão para entrar no quadro. Quadros nativos organizam tarefas da equipe; funis comerciais acompanham oportunidades do CRM.',
           side: 'top',
           align: 'start',
         },
@@ -255,7 +255,7 @@ export const TOURS = Object.freeze({
 
   'crm-pipeline': {
     id: 'crm-pipeline',
-    title: 'Pipeline comercial',
+    title: 'Funil comercial',
     steps: [
       {
         popover: {
@@ -269,7 +269,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Atualizar e editar estrutura',
           description:
-            'Recarregue os dados do funil ou, se for gestor, abra as configurações do pipeline para ajustar colunas, probabilidades e regras.',
+            'Recarregue os dados do funil ou, se for gestor, abra as configurações do funil para ajustar colunas, probabilidades e regras.',
           side: 'bottom',
           align: 'end',
         },
@@ -323,7 +323,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Recorte do período e filtros',
           description:
-            'Ajuste o intervalo de meses, filtre por pipeline ou responsável e escolha como agrupar o detalhamento abaixo.',
+            'Ajuste o intervalo de meses, filtre por funil ou responsável e escolha como agrupar o detalhamento abaixo.',
           side: 'bottom',
           align: 'start',
         },
@@ -393,7 +393,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Personalização do CRM',
           description:
-            'Configure a estrutura de campos, pipelines, automações, governança e formulários públicos da sua empresa.',
+            'Configure a estrutura de campos, funis, automações, governança e formulários públicos da sua empresa.',
         },
       },
       {

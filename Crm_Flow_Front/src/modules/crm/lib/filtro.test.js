@@ -27,7 +27,7 @@ import {
 
 const campos = [
   { chave: 'email', label: 'E-mail', tipo: 'texto', camada: 1 },
-  { chave: 'status', label: 'Status', tipo: 'selecao', camada: 1, opcoes: ['novo', 'ganho'] },
+  { chave: 'status', label: 'Etapa', tipo: 'selecao', camada: 1, opcoes: ['novo', 'ganho'] },
   { chave: 'renda', label: 'Renda', tipo: 'numero', camada: 3 },
   { chave: 'aniversario', label: 'Aniversário', tipo: 'data', camada: 3 },
   { chave: 'vip', label: 'VIP', tipo: 'booleano', camada: 3 },
@@ -218,7 +218,7 @@ describe('chips', () => {
         { chave: 'status', operador: 'e_um_dos', valor: ['novo', 'ganho'] },
         porChave('status'),
       ),
-      'Status é um de Novo, Ganho',
+      'Etapa é um de Novo, Ganho',
     );
 
     assert.equal(
