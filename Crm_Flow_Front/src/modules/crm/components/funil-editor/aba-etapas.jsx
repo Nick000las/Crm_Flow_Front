@@ -33,9 +33,10 @@ import { EtapaPainel } from './etapa-painel';
 import { LinkDeConfiguracao } from './link-de-configuracao';
 import { NovaEtapaDialog } from './nova-etapa-dialog';
 
-function BotaoInserir({ rotulo, disabled, onClick }) {
+function BotaoInserir({ rotulo, disabled, onClick, ...props }) {
   return (
     <BotaoIcone
+      {...props}
       className="mx-1 self-center border border-dashed border-border"
       disabled={disabled}
       icone={Plus}
@@ -174,11 +175,13 @@ export function AbaEtapas({ pipeline, podeEditar }) {
         <ul
           aria-busy={ocupado}
           aria-label={`Etapas de ${pipeline.nome}`}
+          data-tour="funil-editor-etapas"
           className="flex flex-wrap items-stretch gap-y-3"
         >
           {podeEditar && (
             <li className="flex items-stretch">
               <BotaoInserir
+                data-tour="funil-editor-inserir"
                 disabled={ocupado}
                 onClick={() => acoes.onInserir(-1)}
                 rotulo="Inserir etapa no início"
@@ -199,7 +202,7 @@ export function AbaEtapas({ pipeline, podeEditar }) {
         </ul>
       </ListaOrdenavel>
 
-      <section className="grid gap-2" aria-label="Etapas finais">
+      <section className="grid gap-2" aria-label="Etapas finais" data-tour="funil-editor-finais">
         <h3 className="meta-label text-muted-foreground">Fim do funil (fixas)</h3>
         <ul className="flex flex-wrap gap-3">
           {finais.map((etapa) => (

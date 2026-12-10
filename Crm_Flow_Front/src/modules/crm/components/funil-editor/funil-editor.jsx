@@ -4,11 +4,12 @@
  * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
  */
 import { useState } from 'react';
-import { KanbanSquare } from 'lucide-react';
+import { CircleHelp, KanbanSquare } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
@@ -18,6 +19,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useTour } from '@/hooks/use-tour';
 
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
@@ -48,9 +50,13 @@ function Abas({ pipeline, pipelines, podeEditar }) {
 
   return (
     <Tabs className="min-h-0 flex-1" onValueChange={setAba} value={aba}>
-      <TabsList className="shrink-0" variant="line">
+      <TabsList className="shrink-0" data-tour="funil-editor-abas" variant="line">
         {ROTULOS_ABAS_DO_EDITOR.map(({ valor, rotulo }) => (
-          <TabsTrigger key={valor} value={valor}>
+          <TabsTrigger
+            data-tour={valor === ABAS_DO_EDITOR.ACESSO ? 'funil-editor-aba-acesso' : undefined}
+            key={valor}
+            value={valor}
+          >
             {rotulo}
           </TabsTrigger>
         ))}
@@ -84,6 +90,7 @@ function Abas({ pipeline, pipelines, podeEditar }) {
  */
 export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFechar }) {
   const { confirmarDescarte } = useRascunhoConfig();
+  const { startTour } = useTour();
   const pipelinesQuery = usePipelines({ enabled: open });
   const pipelines = pipelinesQuery.data;
   const pipeline = pipelines?.find((item) => item.id === pipelineId);
@@ -123,7 +130,20 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
               : 'Etapas, cartão, automações e acesso do funil, somente leitura.'}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">{conteudo}</div>
+        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">
+          <Button
+            className="mb-2 self-start"
+            data-tour="funil-editor-ajuda"
+            onClick={startTour}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <CircleHelp aria-hidden="true" />
+            Ver tutorial do editor
+          </Button>
+          {conteudo}
+        </div>
       </SheetContent>
     </Sheet>
   );

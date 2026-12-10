@@ -269,7 +269,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Atualizar e editar estrutura',
           description:
-            'Recarregue os dados do funil ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, probabilidades e regras.',
+            'Recarregue os dados do funil ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, cartão, automações e acesso.',
           side: 'bottom',
           align: 'end',
         },
@@ -291,6 +291,70 @@ export const TOURS = Object.freeze({
           description:
             'Arraste os cards ou use “Mover para…”. Se a etapa exigir campos obrigatórios, um formulário rápido aparece automaticamente. Clique no card para abrir a ficha do lead.',
           side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'funil-editor': {
+    id: 'funil-editor',
+    title: 'Editor de funil',
+    steps: [
+      {
+        popover: {
+          title: 'Editor de funil',
+          description:
+            'Abra o editor pelo lápis ao lado do seletor de funil no quadro ou em Configurações, Funis. Para criar outro funil, use Novo funil em Configurações, Funis: escolha um modelo, confirme o nome e crie. O editor do novo funil abre sozinho.',
+        },
+      },
+      {
+        element: '[data-tour="funil-editor-abas"]',
+        popover: {
+          title: 'Quatro abas',
+          description:
+            'Etapas, Cartão, Automações e Acesso ficam no mesmo painel. Quem não é gestor vê tudo em somente leitura.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="funil-editor-etapas"]',
+        popover: {
+          title: 'Etapas do funil',
+          description:
+            'Clique no nome para renomear, arraste pelo puxador para reordenar e use Desativar para tirar uma etapa de uso. Cada alteração é salva na hora. Se a etapa tiver negócios, o editor mostra quantos são e oferece Mover negócios para… antes de desativar, para ninguém ficar sem etapa.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="funil-editor-inserir"]',
+        popover: {
+          title: 'Adicionar etapa',
+          description:
+            'Use o botão + entre as etapas para inserir uma nova na posição que quiser: digite o nome e confirme.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="funil-editor-finais"]',
+        popover: {
+          title: 'Ganho e Perdido ficam no fim',
+          description:
+            'Ganho e Perdido são fixas: ficam sempre no fim do funil, não saem do lugar nem são desativadas, mas você pode renomeá-las.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="funil-editor-aba-acesso"]',
+        popover: {
+          title: 'Acesso ao funil',
+          description:
+            'Na aba Acesso a gestão define se os operadores enxergam este funil. Donos e gestores sempre enxergam.',
+          side: 'bottom',
           align: 'start',
         },
       },
@@ -866,6 +930,13 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/kanban/quadros') {
     return TOURS['kanban-manage'];
+  }
+
+  if (
+    params.get('editar') === 'funil' &&
+    (path.startsWith('/kanban/pipeline/') || path === '/crm/configuracoes/pipelines')
+  ) {
+    return TOURS['funil-editor'];
   }
 
   if (path.startsWith('/kanban/pipeline/')) {

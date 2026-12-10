@@ -5,34 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-const usuario = (role) => ({
-  id: 'u1',
-  nome: 'Dora Dona',
-  email: 'dora@example.test',
-  role,
-  tenantId: 't1',
-  modulosAtivos: ['crm', 'kanban'],
-  featuresAtivas: ['crm.layout', 'crm.regras'],
-});
-
-const semAutomacao = {
-  ativa: false,
-  origemId: null,
-  statusInicial: null,
-  regraDoDono: 'person_owner',
-  donoId: null,
-};
-const etapa = (id, key, label, category, extra = {}) => ({
-  id,
-  key,
-  label,
-  category,
-  ativo: true,
-  color: null,
-  usos: 0,
-  position: 0,
-  ...extra,
-});
+import { etapa, semAutomacao, usuario } from './helpers/funil';
 
 const pipelines = [
   {

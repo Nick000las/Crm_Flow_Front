@@ -59,6 +59,13 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   `motivoPerda`) e chama `POST …/status/:id/mover-negocios` (`moverNegocios`,
   `{ destinoOpcaoId, campos? }` → `{ movidos, ignorados, falhas[] }`); falha parcial é resposta 200,
   listada por negócio. "Desativar etapa" só aparece quando o funil recarregado traz `usos === 0`.
+- **Tutorial do editor (`TOURS['funil-editor']` em `src/lib/tours.js`):** resolvido quando a URL tem
+  `?editar=funil` (no quadro ou em Configurações → Funis); o botão "Ver tutorial do editor" dentro do
+  painel o inicia (o `?` do shell fica atrás do Sheet). `data-tour`: `funil-editor-abas`, `-etapas`,
+  `-inserir` (só gestão), `-finais`, `-aba-acesso` e `-ajuda`; os passos não dependem de dados. A aba
+  Automações também linka o funil de origem. E2E ponta a ponta: `e2e/funil-fluxo-completo.spec.js`
+  (fixtures em `e2e/helpers/funil.js`): criar por modelo em 3 cliques (meta 4), adicionar etapa em 2
+  (meta 3), mover negócios, reabrir pelo lápis e OPERADOR só leitura.
 - **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
   renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead

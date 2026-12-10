@@ -39,6 +39,7 @@ export function AbaCartao() {
 export function AbaAutomacoes({ pipeline, pipelines }) {
   const { nomePorId } = useUsuarios();
   const { recebe, destinos } = automacoesDoFunil(pipeline, pipelines);
+  const origem = recebe ? pipelines.find((item) => item.id === pipeline.automacao.origemId) : null;
 
   if (!recebe && destinos.length === 0) {
     return (
@@ -54,6 +55,11 @@ export function AbaAutomacoes({ pipeline, pipelines }) {
         <section className="grid gap-1">
           <h3 className="meta-label text-muted-foreground">Recebe negócios</h3>
           <p>{resumoDaAutomacao(pipeline, pipelines, nomePorId)}</p>
+          {origem && (
+            <Link className={CLASSE_LINK} to={ROTAS_CRM.quadro(origem.id)}>
+              {origem.nome}
+            </Link>
+          )}
         </section>
       )}
       {destinos.length > 0 && (

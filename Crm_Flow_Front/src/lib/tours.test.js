@@ -40,6 +40,14 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/kanban/quadros').id, 'kanban-manage');
     assert.equal(resolveTourForRoute('/kanban/pipeline/pipe-1').id, 'crm-pipeline');
     assert.equal(resolveTourForRoute('/kanban/pipeline/pipe-1/leads/lead-9').id, 'crm-pipeline');
+    assert.equal(resolveTourForRoute('/kanban/pipeline/p1', '?editar=funil').id, 'funil-editor');
+
+    assert.equal(
+      resolveTourForRoute('/crm/configuracoes/pipelines', '?pipeline=p1&editar=funil').id,
+      'funil-editor',
+    );
+
+    assert.equal(resolveTourForRoute('/crm/configuracoes/pipelines').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/crm').id, 'crm-leads');
     assert.equal(resolveTourForRoute('/crm/leads/lead-9').id, 'crm-leads');
     assert.equal(resolveTourForRoute('/crm/forecast').id, 'crm-forecast');
