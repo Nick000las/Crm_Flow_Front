@@ -6,6 +6,7 @@ import {
   acessoAosDados,
   campoDoMotivo,
   errosDoDialog,
+  funilDaNovaOportunidade,
   payloadDaCriacao,
   payloadDaEdicao,
   payloadDoStatus,
@@ -228,4 +229,18 @@ test('errosDoDialog separa o que tem campo do que não tem', () => {
   });
 
   assert.deepEqual(errosDoDialog(null, []), { porCampo: {}, outros: [] });
+});
+
+test('a nova oportunidade sugere o funil preferido, se ativo; senão o padrão', () => {
+  const funis = [
+    { id: 'p1', ativo: true, padrao: true },
+    { id: 'p2', ativo: true, padrao: false },
+    { id: 'p3', ativo: false, padrao: false },
+  ];
+
+  assert.equal(funilDaNovaOportunidade(funis, 'p2'), 'p2');
+  assert.equal(funilDaNovaOportunidade(funis, 'p3'), 'p1');
+  assert.equal(funilDaNovaOportunidade(funis), 'p1');
+  assert.equal(funilDaNovaOportunidade([{ id: 'p2', ativo: true }]), 'p2');
+  assert.equal(funilDaNovaOportunidade([]), undefined);
 });

@@ -94,6 +94,24 @@ export const podeMudarStatus = (campos) => {
 export const campoDoMotivo = (campos) => campoDoSistema(campos, CHAVE_MOTIVO) ?? null;
 
 /**
+ * O funil que a nova oportunidade sugere: o preferido (no painel do negócio, o funil dele, para a
+ * segunda venda cair no mesmo quadro) se estiver ativo; senão o padrão; senão o primeiro ativo.
+ *
+ * @param {{ id: string, ativo?: boolean, padrao?: boolean }[]} pipelines
+ * @param {string | null} [preferido]
+ * @returns {string | undefined}
+ */
+export function funilDaNovaOportunidade(pipelines, preferido = null) {
+  const ativos = (pipelines ?? []).filter((pipeline) => pipeline.ativo);
+
+  return (
+    ativos.find((pipeline) => pipeline.id === preferido)?.id ??
+    ativos.find((pipeline) => pipeline.padrao)?.id ??
+    ativos[0]?.id
+  );
+}
+
+/**
  * @param {Oportunidade | null | undefined} oportunidade ausente = criando
  * @param {{ pipelineId?: string, responsavelId?: string | null }} [padroes]
  * @returns {ValoresOportunidade}

@@ -6,10 +6,12 @@ import {
   Archive,
   ArchiveRestore,
   ArrowRightLeft,
+  KanbanSquare,
   MoreHorizontal,
   Pencil,
   Trash2,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -56,7 +58,8 @@ function Detalhe({ rotulo, children }) {
  *   onArquivar?: () => void,
  *   onDesarquivar?: () => void,
  *   onExcluir?: () => void,
- * }} props
+ *   destinoNoQuadro?: { to: { pathname: string, search: string }, state: object } | null,
+ * }} props `destinoNoQuadro` (S2-006): o link "Ver no quadro", que leva ao card no funil dele
  */
 export function ItemOportunidade({
   oportunidade,
@@ -69,6 +72,7 @@ export function ItemOportunidade({
   onArquivar,
   onDesarquivar,
   onExcluir,
+  destinoNoQuadro = null,
 }) {
   const pipeline = pipelines.find((item) => item.id === oportunidade.pipelineId);
   const pipelineNome = pipeline?.nome ?? 'Funil removido';
@@ -124,7 +128,18 @@ export function ItemOportunidade({
             )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-1">
+          {destinoNoQuadro && (
+            <Link
+              aria-label={`Ver ${titulo} no quadro`}
+              className={buttonVariants({ size: 'xs', variant: 'outline' })}
+              state={destinoNoQuadro.state}
+              to={destinoNoQuadro.to}
+            >
+              <KanbanSquare className="size-3.5" aria-hidden="true" />
+              Ver no quadro
+            </Link>
+          )}
           {onMudarStatus && (
             <Button
               aria-label={`Mudar etapa de ${titulo}`}

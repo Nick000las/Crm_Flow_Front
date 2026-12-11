@@ -18,6 +18,7 @@ import { isAccessError } from '@/services/api';
 import { useCampos } from '../../hooks/use-campos';
 import { useAcaoDaOportunidade, useOportunidades } from '../../hooks/use-oportunidades';
 import { usePipelines } from '../../hooks/use-pipelines';
+import { destinoDoCardNoQuadro, temCardNoQuadro } from '../../lib/card-no-quadro';
 import { podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
 import { ItemOportunidade } from './item-oportunidade';
 import { LixeiraOportunidades } from './lixeira-oportunidades';
@@ -130,6 +131,9 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
       <ItemOportunidade
         campos={campos}
         destacada={id === oportunidadeDestacada}
+        destinoNoQuadro={
+          temCardNoQuadro(oportunidade, pipelines) ? destinoDoCardNoQuadro(oportunidade) : null
+        }
         key={oportunidade.id}
         nomePorId={nomePorId}
         onArquivar={alteravel ? () => setAArquivar(oportunidade) : undefined}
