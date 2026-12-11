@@ -25,7 +25,8 @@ import {
   ultimaInteracaoDoNegocio,
   valorDoNegocio,
 } from '../../lib/negocios-lista';
-import { ABAS_LEAD, idNegocioDaLista, ROTAS_CRM } from '../../rotas';
+import { caminhoDoPainel } from '../../lib/painel-negocio';
+import { idNegocioDaLista } from '../../rotas';
 
 /** Clique em controle interno não abre a linha. */
 const CONTROLES = 'a, button, input, label';
@@ -56,7 +57,7 @@ function TituloDaColuna({ coluna, ordem, onOrdenar }) {
 }
 
 function Celula({ coluna, negocio, nomePorId }) {
-  const { id, leadId, categoria, funilNome, etapaNome, responsavelId } = negocio;
+  const { id, categoria, funilNome, etapaNome, responsavelId } = negocio;
   const { search } = useLocation();
 
   switch (coluna.id) {
@@ -70,12 +71,8 @@ function Celula({ coluna, negocio, nomePorId }) {
             aria-label={`Abrir ${titulo}`}
             className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
             id={idNegocioDaLista(id)}
-            state={{
-              aba: ABAS_LEAD.OPORTUNIDADES,
-              oportunidadeId: id,
-              focoAoFechar: idNegocioDaLista(id),
-            }}
-            to={{ pathname: `${ROTAS_CRM.NEGOCIOS}/leads/${encodeURIComponent(leadId)}`, search }}
+            state={{ focoAoFechar: idNegocioDaLista(id) }}
+            to={caminhoDoPainel(id, search)}
           >
             {titulo}
           </Link>

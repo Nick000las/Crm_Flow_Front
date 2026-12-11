@@ -15,6 +15,10 @@ import {
 import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
+import {
+  PainelNegocio,
+  RedirecionarParaPainel,
+} from '@/modules/crm/components/negocio/painel-negocio';
 import { RedirecionarParaNegocios } from '@/modules/crm/components/redirecionar-para-negocios';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
@@ -71,10 +75,16 @@ export const appRoutes = [
           {
             path: 'negocios',
             element: <NegociosPage />,
-            children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+            children: [
+              { path: 'leads/:leadId', element: <LeadSheet /> },
+              // S2-013: o painel do negócio, por cima do quadro e da lista.
+              { path: 'oportunidades/:oportunidadeId', element: <PainelNegocio /> },
+            ],
           },
         ],
       },
+      // A `rotaFicha` do card no back: abre o painel dentro de Negócios.
+      { path: 'oportunidades/:oportunidadeId', element: <RedirecionarParaPainel /> },
       // Rota antiga: abre o funil principal em Negócios.
       { path: 'funil', element: <RedirecionarParaNegocios /> },
       {

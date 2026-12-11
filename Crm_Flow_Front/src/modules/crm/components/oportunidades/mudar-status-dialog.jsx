@@ -48,9 +48,9 @@ const AVISO_SALVO = 'Etapa alterada.';
 const AVISO_CONFLITO = 'Etapa alterada, mas outra pessoa mexeu nesta oportunidade antes. Confira.';
 
 /** Montado só com o dialog aberto: cada abertura parte do status atual. */
-function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
+function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusInicial }) {
   const mudar = useMudarStatusDaOportunidade(leadId);
-  const [status, setStatus] = useState(oportunidade.status ?? '');
+  const [status, setStatus] = useState(statusInicial ?? oportunidade.status ?? '');
   const [motivo, setMotivo] = useState(oportunidade.motivoPerda ?? '');
   // Vazia = a do status novo (o back apaga a própria e avisa).
   const [probabilidade, setProbabilidade] = useState('');
@@ -210,7 +210,8 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo }) {
  *   leadId: string,
  *   onOpenChange: (open: boolean) => void,
  *   onSalvo: (aviso: string) => void,
- * }} props
+ *   statusInicial?: string,
+ * }} props `statusInicial`: a etapa já escolhida (o "Mover para…" do painel do negócio)
  */
 export function MudarStatusDialog({
   oportunidade,
@@ -219,6 +220,7 @@ export function MudarStatusDialog({
   leadId,
   onOpenChange,
   onSalvo,
+  statusInicial,
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={Boolean(oportunidade)}>
@@ -240,6 +242,7 @@ export function MudarStatusDialog({
             }}
             oportunidade={oportunidade}
             pipelines={pipelines}
+            statusInicial={statusInicial}
           />
         )}
       </DialogContent>

@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { ArrowRightLeft, Shuffle, UserRound } from 'lucide-react';
+import { ArrowRightLeft, GripVertical, Shuffle, UserRound } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -152,6 +152,29 @@ export function CardArrastado({ card, campos, nomePorId }) {
 }
 
 /**
+ * Alça de arraste (S2-014): o caminho do teclado (Espaço pega, setas escolhem o destino, inclusive
+ * as faixas Ganhou e Perdeu) e do toque (`touch-none`: o dedo na alça arrasta, no resto do card
+ * rola). Só ela ativa o arraste por teclado, para Enter no título seguir abrindo a ficha.
+ */
+function AlcaDoCard({ atributos, refDaAlca, titulo }) {
+  return (
+    <button
+      {...atributos}
+      aria-label={`Arrastar ${titulo}`}
+      className={cn(
+        buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+        '-mt-1 shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100',
+      )}
+      ref={refDaAlca}
+      title="Arrastar"
+      type="button"
+    >
+      <GripVertical aria-hidden="true" />
+    </button>
+  );
+}
+
+/**
  * Menu "Mover para…": o caminho do teclado e do toque, com os mesmos destinos
  * do arraste. `onOutroFunil` (S2-015) acrescenta "Mover para outro funil…".
  */
@@ -205,7 +228,7 @@ function MenuMover({ titulo, destinos, onMover, onOutroFunil }) {
  */
 export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbrir, onMover }) {
   const arrastavel = Boolean(card.podeMover) && !card.restrito;
-  const { listeners, setNodeRef, isDragging } = useDraggable({
+  const { attributes, listeners, setActivatorNodeRef, setNodeRef, isDragging } = useDraggable({
     id: card.entidadeId,
     data: { card, colunaRef },
     disabled: !arrastavel,
@@ -235,6 +258,8 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
         campos={campos}
         card={card}
         destinos={destinos}
+        atributosDaAlca={attributes}
+        refDaAlca={setActivatorNodeRef}
         isDragging={isDragging}
         listeners={listeners}
         nomePorId={nomePorId}
@@ -264,6 +289,8 @@ function CardArrastavel({
   nomePorId,
   destinos,
   arrastavel,
+  atributosDaAlca,
+  refDaAlca,
   isDragging,
   listeners,
   setNodeRef,
@@ -309,6 +336,9 @@ function CardArrastavel({
             >
               {card.titulo}
             </button>
+            {arrastavel && (
+              <AlcaDoCard atributos={atributosDaAlca} refDaAlca={refDaAlca} titulo={card.titulo} />
+            )}
             {arrastavel && (destinos.length > 0 || onOutroFunil) && (
               <MenuMover
                 destinos={destinos}

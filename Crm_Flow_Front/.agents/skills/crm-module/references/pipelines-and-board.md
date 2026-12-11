@@ -97,6 +97,22 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   mesma origem, porque cada venda ganha criaria dois cards (o back também recusa, 400 em
   `automacao.origemId`). Pós-venda continua configurável em Configurações → Funis. E2E
   `e2e/automacao-origem.spec.js`.
+- **Painel do negócio (S2-013, `components/negocio/painel-negocio.jsx`, `lib/painel-negocio.js`,
+  `hooks/use-painel-do-negocio.js`):** clicar no card do quadro ou na linha/link da lista de Negócios
+  abre um Sheet em rota filha, `/crm/negocios/oportunidades/:id` (`caminhoDoPainel`; o `?pipeline=` e a
+  visão ficam na URL; `/crm/oportunidades/:id`, a `rotaFicha` do back, redireciona para cá). Lê
+  `GET /crm/oportunidades/:id` (`crmKeys.painelDoNegocio`, no prefixo `leads()`, então mudar a
+  oportunidade o recarrega): `{ oportunidade, pessoa, proximaTarefa, historico: { vinculado, itens } }`.
+  `proximaTarefa` é da **pessoa** (atividade não liga a negócio); `historico.vinculado: false` = caiu
+  para o da pessoa (a legenda diz "Da pessoa"). Valor, Probabilidade e Etapa só aparecem se vierem no
+  payload (o papel que não os vê não tem a linha nem "Mover para…"). Reaproveita `MudarStatusDialog`
+  (prop `statusInicial` do "Mover para…"), `MoverFunilDialog` (prop `aoMover` recarrega o painel) e,
+  na edição rápida, o `LeadForm` + `useContextoDoForm` + `useAtualizarLead` da ficha com só nome,
+  telefone e e-mail (`camposDaEdicaoRapida`). "Abrir ficha completa" vai para
+  `/crm/negocios/leads/:leadId` (`destinoDaFichaCompleta`). Fechar: se abriu por dentro
+  (`state.focoAoFechar`) volta uma entrada (o voltar do navegador faz o mesmo), senão vai para
+  Negócios; o foco volta ao card/linha. Meta de cliques: ver o resumo = 1 (o card); editar a pessoa e
+  fechar = 4 (card, Editar pessoa, Salvar, Fechar). E2E `e2e/painel-negocio.spec.js`.
 - **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
   renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead
@@ -184,6 +200,26 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   porque o card (e o diálogo) desmontam. O diálogo fica fora do `li` do card, para clique e ponteiro
   não abrirem a ficha nem arrastarem. Histórico `oportunidade_movida_de_funil` mostra
   `detalhes.resumo`. E2E: `e2e/mover-funil.spec.js`.
+- **Ganhou e Perdeu em um gesto (S2-014, `lib/ganhou-perdeu.js`):** ganho e perdido não são colunas
+  do quadro: `colunasDaVisao` deixa só as etapas abertas, e ao arrastar um card aparecem no rodapé as
+  faixas "Ganhou" e "Perdeu" (`quadro/faixas-ganhou-perdeu.jsx`, destinos do dnd-kit dentro da área
+  do arraste `data-drag-boundary`: fora dela o modifier de limites barraria o card). A faixa usa a
+  **primeira etapa ativa** da categoria (`etapasFinais`); funil antigo com várias segue com todas no
+  menu "Mover para…" (que continua sendo a alternativa). Ganhou = o mover de sempre, sem clique.
+  Perdeu abre `quadro/perdeu-dialog.jsx` (lista de motivos em `Radio`, foco no primeiro, motivo +
+  Confirmar = **2 cliques**) quando o papel edita o campo Motivo e ele tem opções
+  (`pedeListaDeMotivos`); senão move direto e `CAMPOS_OBRIGATORIOS` cai no
+  `CamposObrigatoriosDialog`. O menu "Mover para…" até "Perdido" usa o mesmo diálogo
+  (`pedirMover`). Teclado: alça "Arrastar <card>" (`AlcaDoCard`, também a do toque, `touch-none`) +
+  `KeyboardSensor`; `teclado-do-quadro.js` faz as setas saltarem de destino em destino
+  (`alvoNaDirecao`) e a colisão do teclado é o destino escolhido; avisos de leitor de tela em
+  português. Faixas respeitam `prefers-reduced-motion` (`motion-reduce:transition-none`).
+  `quadro/botoes-ganhou-perdeu.jsx` traz os mesmos dois botões para o painel do negócio (autônomo:
+  colunas, campos, mover e diálogos próprios; Ganhou = 1 clique, Perdeu = 3).
+  **Filtro "Ganhos / Perdidos"** (`?fechados=1`, `lerFechados`): mostra só as colunas finais; a
+  consulta ganha `filtros.categoriaDaEtapa: ['ganho','perdido']` (`consultaDaVisao`, chave do CRM no
+  back, `crm-quadro-comercial.md`); sem a visão a chave não é enviada. Arquivados e lixeira ficam
+  fora. E2E: `e2e/ganhou-perdeu.spec.js`.
 - **Busca, filtros e ordenação no servidor (`lib/quadro-consulta.js`):** busca e filtro vivem na
   URL (`useEstadoLista`); ordenação vive no `localStorage` por tenant/quadro (`useOrdemDoQuadro`).
   Colunas esperam `/fields` e carregam sob visibilidade (`useVisivelUmaVez`). Ao mover, envie o
