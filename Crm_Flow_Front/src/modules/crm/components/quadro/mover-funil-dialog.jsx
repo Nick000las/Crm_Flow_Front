@@ -241,9 +241,10 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
  *   colunaRef: string,
  *   quadroRef: string,
  *   onOpenChange: (aberto: boolean) => void,
- * }} props
+ *   aoMover?: () => void,
+ * }} props `aoMover`: o painel do negócio (S2-013) recarrega quando o negócio muda de funil
  */
-export function MoverFunilDialog({ aberto, card, colunaRef, quadroRef, onOpenChange }) {
+export function MoverFunilDialog({ aberto, card, colunaRef, quadroRef, onOpenChange, aoMover }) {
   const pipelinesQuery = usePipelines({ enabled: aberto });
   const camposQuery = useCampos();
   const navigate = useNavigate();
@@ -265,6 +266,7 @@ export function MoverFunilDialog({ aberto, card, colunaRef, quadroRef, onOpenCha
             colunaRef={colunaRef}
             onMovido={(aviso) => {
               onOpenChange(false);
+              aoMover?.();
               navigate({ pathname, search }, { replace: true, state: { ...state, aviso } });
             }}
             pipelines={pipelinesQuery.data}

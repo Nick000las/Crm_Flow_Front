@@ -1,0 +1,80 @@
+/**
+ * @file As faixas "Ganhou" e "Perdeu" no rodapé do quadro (S2-014): só aparecem enquanto um card
+ * é arrastado, ficam por cima do quadro (dentro da área do arraste) e são destinos do dnd-kit, então
+ * também funcionam pelo teclado (alça do card) e no toque (alça do card).
+ */
+import { useDroppable } from '@dnd-kit/core';
+import { Check, X } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
+import { idDaFaixa } from '../../lib/ganhou-perdeu';
+
+const ESTILOS = Object.freeze({
+  ganhou: {
+    Icone: Check,
+    base: 'border-success/50 bg-success/10 text-success',
+    sobre: 'border-success bg-success/25 ring-2 ring-success/40',
+  },
+  perdeu: {
+    Icone: X,
+    base: 'border-destructive/50 bg-destructive/10 text-destructive',
+    sobre: 'border-destructive bg-destructive/25 ring-2 ring-destructive/40',
+  },
+});
+
+function Faixa({ tipo, rotulo, coluna }) {
+  const { isOver, setNodeRef } = useDroppable({
+    id: idDaFaixa(tipo),
+    data: { faixa: tipo, coluna, nome: rotulo },
+  });
+  const { Icone, base, sobre } = ESTILOS[tipo];
+
+  return (
+    <div
+      className={cn(
+        'flex min-h-16 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed text-base font-semibold backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-(--motion-duration-fast) motion-reduce:transition-none',
+        isOver ? sobre : base,
+      )}
+      data-faixa={tipo}
+      ref={setNodeRef}
+    >
+      <Icone aria-hidden="true" className="size-5" />
+      {rotulo}
+      <span className="sr-only">: solte aqui para ir para {coluna.nome}</span>
+    </div>
+  );
+}
+
+/**
+ * Montado só durante o arraste. Fica dentro da área do arraste (`data-drag-boundary`): fora dela o
+ * card não chegaria.
+ *
+ * @param {{
+ *   faixas: { tipo: import('../../lib/ganhou-perdeu').TipoDaFaixa, rotulo: string, coluna: import('../../api/quadro.api').ColunaQuadro }[],
+ *   visivel: boolean,
+ * }} props `visivel`: só durante o arraste. As faixas ficam montadas (invisíveis) para o dnd-kit
+ *   já tê-las medido quando o arraste começa, inclusive o do teclado
+ */
+export function FaixasGanhouPerdeu({ faixas, visivel }) {
+  if (faixas.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      aria-hidden={!visivel}
+      className={cn(
+        'pointer-events-none absolute inset-x-3 bottom-3 z-20 flex gap-3 transition-[opacity,transform] duration-(--motion-duration-fast) motion-reduce:transition-none',
+        visivel ? 'translate-y-0 opacity-100' : 'invisible translate-y-4 opacity-0',
+      )}
+      data-testid="faixas-ganhou-perdeu"
+    >
+      {faixas.map((faixa) => (
+        <div className="pointer-events-auto flex flex-1" key={faixa.tipo}>
+          <Faixa {...faixa} />
+        </div>
+      ))}
+    </div>
+  );
+}

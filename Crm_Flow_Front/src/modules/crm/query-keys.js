@@ -34,6 +34,8 @@ export const crmKeys = {
   // Lista de Negócios (S2-012), também dentro do prefixo `leads()`.
   negociosTodos: () => ['crm', 'leads', 'negocios'],
   negocios: (consulta) => [...crmKeys.negociosTodos(), ...(consulta ? [consulta] : [])],
+  // Painel do negócio (S2-013), dentro do prefixo `leads()`: mudar a oportunidade o recarrega.
+  painelDoNegocio: (id) => ['crm', 'leads', 'painel', id],
   // Forecast (FC2), também dentro do prefixo `leads()`: toda mutação do CRM que
   // invalida `leads()` (oportunidade, status, arquivo…) já recarrega o forecast.
   forecastTudo: () => ['crm', 'leads', 'forecast'],

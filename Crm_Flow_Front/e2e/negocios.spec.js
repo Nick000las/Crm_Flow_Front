@@ -1,7 +1,7 @@
 /**
  * @file E2E de CRM › Negócios (S2-012): do menu ao quadro em 1 clique, a alternância Quadro | Lista
  * com funil, busca e filtros na URL, a lista filtrada e ordenada pelo servidor (estados de
- * carregando, vazio e erro), a ficha da pessoa por cima e as rotas antigas redirecionando.
+ * carregando, vazio e erro), o painel do negócio por cima e as rotas antigas redirecionando.
  * Back falso, sem servidor real.
  */
 import { expect, test } from '@playwright/test';
@@ -165,6 +165,21 @@ async function mockApi(page, { role = 'DONO', falhaNaLista = false, gruposAberto
       }
 
       return route.fulfill(resposta(listaDoServidor(url.searchParams)));
+    }
+
+    const doPainel = path.match(/^\/crm\/oportunidades\/([^/]+)$/);
+
+    if (doPainel) {
+      const item = NEGOCIOS.find((negocio) => negocio.id === doPainel[1]);
+
+      return route.fulfill(
+        resposta({
+          oportunidade: item,
+          pessoa: { id: item.leadId, nome: item.pessoaNome, updated_at: item.atualizadaEm },
+          proximaTarefa: null,
+          historico: { vinculado: false, itens: [] },
+        }),
+      );
     }
 
     if (path.startsWith('/notificacoes')) {
@@ -392,20 +407,25 @@ test('erro do servidor aparece como alerta, sem derrubar o cabeçalho', async ({
   await expect(visao(page, 'Quadro')).toBeVisible();
 });
 
-test('clicar no negócio abre a ficha da pessoa por cima e fechar devolve a lista e o foco', async ({
+test('clicar no negócio abre o painel por cima, e a ficha completa vem a um clique', async ({
   page,
 }) => {
   await mockApi(page);
   await page.goto('/crm/negocios?visao=lista&pipeline=p1');
 
   await page.getByRole('link', { name: 'Abrir Contrato anual' }).click();
-  await expect(page).toHaveURL(/\/crm\/negocios\/leads\/lead-o2\?visao=lista&pipeline=p1$/);
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).toHaveURL(/\/crm\/negocios\/oportunidades\/o2\?visao=lista&pipeline=p1$/);
+  await expect(page.getByRole('dialog', { name: 'Contrato anual' })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/crm\/negocios\?visao=lista&pipeline=p1$/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('link', { name: 'Abrir Contrato anual' })).toBeFocused();
+
+  await page.getByRole('link', { name: 'Abrir Contrato anual' }).click();
+  await page.getByRole('button', { name: 'Abrir ficha completa' }).click();
+  await expect(page).toHaveURL(/\/crm\/negocios\/leads\/lead-o2\?visao=lista&pipeline=p1$/);
+  await expect(page.getByRole('dialog')).toBeVisible();
 });
 
 test('o lápis do editor de funil vale na lista, só para a gestão', async ({ page }) => {

@@ -26,7 +26,8 @@ import {
   TAMANHOS_DA_LISTA,
 } from '../../lib/negocios-lista';
 import { escreverNegocios, lerFiltrosDaLista } from '../../lib/negocios-url';
-import { ABAS_LEAD, idNegocioDaLista, ROTAS_CRM } from '../../rotas';
+import { caminhoDoPainel } from '../../lib/painel-negocio';
+import { idNegocioDaLista } from '../../rotas';
 import { Paginacao } from '../paginacao';
 import { FiltrosDaLista } from './filtros-da-lista';
 import { TabelaDeNegocios } from './tabela-de-negocios';
@@ -86,16 +87,9 @@ export function ListaNegocios({ funilId, pipeline }) {
     });
 
   function abrir(negocio) {
-    navigate(
-      { pathname: `${ROTAS_CRM.NEGOCIOS}/leads/${encodeURIComponent(negocio.leadId)}`, search },
-      {
-        state: {
-          aba: ABAS_LEAD.OPORTUNIDADES,
-          oportunidadeId: negocio.id,
-          focoAoFechar: idNegocioDaLista(negocio.id),
-        },
-      },
-    );
+    navigate(caminhoDoPainel(negocio.id, search), {
+      state: { focoAoFechar: idNegocioDaLista(negocio.id) },
+    });
   }
 
   const erro = camposQuery.error ?? query.error;

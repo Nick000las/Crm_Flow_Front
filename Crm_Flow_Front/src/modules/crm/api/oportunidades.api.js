@@ -138,3 +138,26 @@ export function mudarStatusDaOportunidade(authApi, id, corpo) {
 export function moverParaOutroFunil(authApi, id, corpo) {
   return authApi.post(`${caminho(id)}/mover-funil`, corpo);
 }
+
+/**
+ * O painel do negócio (S2-013): a oportunidade com `pessoaNome`, `funilNome` e `etapaNome` (some
+ * sem o campo Status), a pessoa no formato de `GET /crm/leads/:id`, a próxima tarefa (da pessoa;
+ * `null` sem `crm.atividades`) e as últimas entradas do histórico. `historico.vinculado` é
+ * `true` quando são só os eventos deste negócio e `false` quando caiu para os da pessoa. Funil
+ * oculto para o papel, lixeira e outra empresa são `404`.
+ *
+ * @typedef {{
+ *   oportunidade: Oportunidade & { pessoaNome: string, funilNome: string, etapaNome?: string | null, ultimaInteracaoEm: string | null },
+ *   pessoa: import('../types').Lead,
+ *   proximaTarefa: { id: string, tipo: string, titulo: string, agendadaPara: string | null, autor: { id: string, nome: string | null } | null } | null,
+ *   historico: { vinculado: boolean, itens: import('../lib/historico.js').EventoLead[] },
+ * }} PainelDoNegocio
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} id
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<PainelDoNegocio>}
+ */
+export function buscarPainelDoNegocio(authApi, id, options) {
+  return authApi.get(caminho(id), options);
+}

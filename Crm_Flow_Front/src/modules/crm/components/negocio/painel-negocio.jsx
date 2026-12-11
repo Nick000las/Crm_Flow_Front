@@ -1,0 +1,338 @@
+/**
+ * @file O painel do negócio (S2-013): o que abre ao clicar no card do quadro ou numa linha da
+ * lista de Negócios. Sheet lateral em rota filha (`/crm/negocios/oportunidades/:id`, com o
+ * `?pipeline=` e a visão na URL): link direto funciona, Esc e o voltar do navegador fecham e o
+ * foco volta ao card. Mostra o negócio, a etapa (com "Mover para…" e "Mover para outro funil…"),
+ * o resumo da pessoa com edição rápida, a próxima tarefa e o histórico recente; a ficha completa
+ * continua a um clique.
+ */
+import { useState } from 'react';
+import { ArrowRightLeft, ExternalLink, Shuffle } from 'lucide-react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FormSkeleton } from '@/components/loading-skeletons';
+import { StatusToast } from '@/components/status-toast';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+
+import { ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
+import { useCampos } from '../../hooks/use-campos';
+import { usePainelDoNegocio } from '../../hooks/use-painel-do-negocio';
+import { usePipelines } from '../../hooks/use-pipelines';
+import { useUsuarios } from '../../hooks/use-usuarios';
+import { formatarMoeda } from '../../lib/formatadores';
+import { podeMudarStatus } from '../../lib/oportunidades';
+import { destinoDaFichaCompleta, textoDaProbabilidade } from '../../lib/painel-negocio';
+import { funisDeDestino } from '../../lib/quadro';
+import { ROTAS_CRM } from '../../rotas';
+import { MudarStatusDialog } from '../oportunidades/mudar-status-dialog';
+import { BotoesGanhouPerdeu } from '../quadro/botoes-ganhou-perdeu';
+import { MoverFunilDialog } from '../quadro/mover-funil-dialog';
+import { ResumoDaPessoa } from './resumo-da-pessoa';
+import { HistoricoRecente, ProximaTarefa } from './tarefa-e-historico';
+
+/** @param {{ rotulo: string, children: import('react').ReactNode }} props */
+function Dado({ rotulo, children }) {
+  return (
+    <div className="grid gap-0.5">
+      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
+      <dd className="min-w-0 break-words text-sm font-medium text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+/** Etapas para onde o negócio pode ir: as ativas do funil, menos a atual. */
+function etapasDeDestino(pipeline, atual) {
+  return (pipeline?.status ?? []).filter((status) => status.ativo && status.key !== atual);
+}
+
+/**
+ * O negócio: valor, funil, etapa, responsável e probabilidade. O que o papel não vê não vem do
+ * back e some daqui.
+ */
+function DadosDoNegocio({ oportunidade, pipeline, nomePorId }) {
+  const probabilidade = textoDaProbabilidade(oportunidade);
+  const responsavelId = oportunidade.responsavelId;
+  const responsavel = responsavelId
+    ? (nomePorId.get(responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
+    : ROTULO_SEM_RESPONSAVEL;
+
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+      {'valor' in oportunidade && (
+        <Dado rotulo="Valor">{formatarMoeda(oportunidade.valor) ?? '—'}</Dado>
+      )}
+      <Dado rotulo="Funil">{pipeline?.nome ?? oportunidade.funilNome}</Dado>
+      {'etapaNome' in oportunidade && <Dado rotulo="Etapa">{oportunidade.etapaNome ?? '—'}</Dado>}
+      <Dado rotulo="Responsável">{responsavel}</Dado>
+      {probabilidade && <Dado rotulo="Probabilidade">{probabilidade}</Dado>}
+    </dl>
+  );
+}
+
+/** O "Mover para…" do card, no painel: as mesmas etapas e "Mover para outro funil…". */
+function MenuMoverDoPainel({ etapas, temOutroFunil, onEtapa, onOutroFunil }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={buttonVariants({ variant: 'outline' })} title="Mover para…">
+        <ArrowRightLeft aria-hidden="true" />
+        Mover para…
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56">
+        {etapas.map((etapa) => (
+          <DropdownMenuItem key={etapa.key} onClick={() => onEtapa(etapa.key)}>
+            {etapa.label}
+          </DropdownMenuItem>
+        ))}
+        {temOutroFunil && (
+          <>
+            {etapas.length > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuItem onClick={onOutroFunil}>
+              <Shuffle aria-hidden="true" />
+              Mover para outro funil…
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function SheetDoNegocio({ oportunidadeId }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [aberto, setAberto] = useState(true);
+  const [editando, setEditando] = useState(false);
+  const [sujo, setSujo] = useState(false);
+  const [descartando, setDescartando] = useState(false);
+  const [aviso, setAviso] = useState(null);
+  const [mudandoEtapa, setMudandoEtapa] = useState(null);
+  const [movendoFunil, setMovendoFunil] = useState(false);
+  const query = usePainelDoNegocio(oportunidadeId);
+  const camposQuery = useCampos();
+  const pipelinesQuery = usePipelines();
+  const { usuarios, nomePorId } = useUsuarios();
+  const painel = query.data;
+  const oportunidade = painel?.oportunidade;
+  const pipelines = pipelinesQuery.data ?? [];
+  const pipeline = pipelines.find((item) => item.id === oportunidade?.pipelineId);
+  const campos = camposQuery.data ?? [];
+  const podeMover =
+    Boolean(oportunidade) &&
+    !oportunidade.arquivadaEm &&
+    'etapaNome' in oportunidade &&
+    podeMudarStatus(campos);
+  const etapas = podeMover ? etapasDeDestino(pipeline, oportunidade.status) : [];
+  const temOutroFunil = podeMover && funisDeDestino(pipelines, oportunidade.pipelineId).length > 0;
+  // Aberto pelo card ou pela linha (a rota guarda o foco): fechar volta uma entrada, e o voltar
+  // do navegador faz o mesmo. Link direto não tem para onde voltar: vai para Negócios.
+  const abertoPorDentro = Boolean(location.state?.focoAoFechar);
+
+  function pedirFechar() {
+    if (editando && sujo) {
+      setDescartando(true);
+    } else {
+      setAberto(false);
+    }
+  }
+
+  function aoFechar() {
+    if (abertoPorDentro) {
+      navigate(-1);
+    } else {
+      navigate({ pathname: ROTAS_CRM.NEGOCIOS, search: location.search }, { replace: true });
+    }
+  }
+
+  function abrirFicha() {
+    const { to, state } = destinoDaFichaCompleta({
+      leadId: oportunidade.leadId,
+      oportunidadeId,
+      search: location.search,
+      focoAoFechar: location.state?.focoAoFechar,
+    });
+
+    navigate(to, { state, replace: true });
+  }
+
+  const erro = query.error ?? camposQuery.error;
+  let corpo;
+
+  if (erro) {
+    corpo = <ApiErrorAlert className="mx-6 mt-4" error={erro} id="painel-negocio-erro" />;
+  } else if (!painel) {
+    corpo = (
+      <div className="px-6 py-5">
+        <FormSkeleton fields={5} label="Carregando negócio…" />
+      </div>
+    );
+  } else {
+    corpo = (
+      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-6 py-5">
+        {oportunidade.arquivadaEm && <Badge variant="outline">Arquivado</Badge>}
+        <DadosDoNegocio nomePorId={nomePorId} oportunidade={oportunidade} pipeline={pipeline} />
+        <div className="flex flex-wrap gap-2">
+          {(etapas.length > 0 || temOutroFunil) && (
+            <MenuMoverDoPainel
+              etapas={etapas}
+              onEtapa={(key) => setMudandoEtapa(key)}
+              onOutroFunil={() => setMovendoFunil(true)}
+              temOutroFunil={temOutroFunil}
+            />
+          )}
+          {podeMover && (
+            <BotoesGanhouPerdeu
+              negocio={{
+                entidadeId: oportunidade.id,
+                leadId: oportunidade.leadId,
+                titulo: oportunidade.titulo || oportunidade.pessoaNome,
+                atualizadoEm: oportunidade.atualizadaEm,
+                colunaRef: oportunidade.status,
+                valor: oportunidade.valor,
+              }}
+              onConcluido={(texto) => {
+                setAviso(texto);
+                query.refetch();
+              }}
+              quadroRef={oportunidade.pipelineId}
+            />
+          )}
+          <Button onClick={abrirFicha} type="button" variant="outline">
+            <ExternalLink aria-hidden="true" />
+            Abrir ficha completa
+          </Button>
+        </div>
+        <ResumoDaPessoa
+          editando={editando}
+          nomePorId={nomePorId}
+          onEditar={() => {
+            setAviso(null);
+            setEditando(true);
+          }}
+          onFecharEdicao={() => {
+            setEditando(false);
+            setSujo(false);
+          }}
+          onSalvo={async (texto) => {
+            await query.refetch();
+            setAviso(texto);
+          }}
+          onSujo={setSujo}
+          pessoa={painel.pessoa}
+          usuarios={usuarios}
+        />
+        <ProximaTarefa tarefa={painel.proximaTarefa} />
+        <HistoricoRecente historico={painel.historico} />
+      </div>
+    );
+  }
+
+  return (
+    <Sheet
+      onOpenChange={(proximo) => !proximo && pedirFechar()}
+      onOpenChangeComplete={(proximo) => !proximo && aoFechar()}
+      open={aberto}
+    >
+      <SheetContent
+        className="gap-0 p-0"
+        data-testid="painel-negocio"
+        // Devolve o foco ao card ou à linha; se sumiu (o negócio mudou de funil), o padrão.
+        finalFocus={() => document.getElementById(location.state?.focoAoFechar ?? '') ?? true}
+        size="lg"
+      >
+        <SheetHeader className="border-b border-border pr-14">
+          <SheetTitle>{oportunidade?.titulo || oportunidade?.pessoaNome || 'Negócio'}</SheetTitle>
+          <SheetDescription>
+            {oportunidade
+              ? `${oportunidade.pessoaNome} · ${oportunidade.funilNome}${
+                  oportunidade.etapaNome ? ` › ${oportunidade.etapaNome}` : ''
+                }`
+              : 'Resumo do negócio e da pessoa.'}
+          </SheetDescription>
+        </SheetHeader>
+        <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+        {corpo}
+      </SheetContent>
+
+      {oportunidade && (
+        <>
+          <MudarStatusDialog
+            campos={campos}
+            leadId={oportunidade.leadId}
+            onOpenChange={(open) => !open && setMudandoEtapa(null)}
+            onSalvo={setAviso}
+            oportunidade={mudandoEtapa ? oportunidade : null}
+            pipelines={pipelines}
+            statusInicial={mudandoEtapa ?? undefined}
+          />
+          {temOutroFunil && (
+            <MoverFunilDialog
+              aberto={movendoFunil}
+              aoMover={() => query.refetch()}
+              card={{
+                entidadeId: oportunidade.id,
+                leadId: oportunidade.leadId,
+                titulo: oportunidade.titulo || oportunidade.pessoaNome,
+                atualizadoEm: oportunidade.atualizadaEm,
+              }}
+              colunaRef={oportunidade.status}
+              onOpenChange={setMovendoFunil}
+              quadroRef={oportunidade.pipelineId}
+            />
+          )}
+        </>
+      )}
+
+      {descartando && (
+        <ConfirmationDialog
+          cancelLabel="Continuar editando"
+          confirmLabel="Descartar alterações"
+          description="As alterações não salvas desta pessoa serão perdidas."
+          onClose={() => setDescartando(false)}
+          onConfirm={() => {
+            setDescartando(false);
+            setSujo(false);
+            setAberto(false);
+          }}
+          title="Descartar alterações?"
+        />
+      )}
+    </Sheet>
+  );
+}
+
+/** O painel do negócio: um Sheet por negócio (`key`), recomeçando o estado ao trocar de id. */
+export function PainelNegocio() {
+  const { oportunidadeId } = useParams();
+
+  return <SheetDoNegocio key={oportunidadeId} oportunidadeId={oportunidadeId} />;
+}
+
+/** `/crm/oportunidades/:id` (a `rotaFicha` do card no back) abre o painel dentro de Negócios. */
+export function RedirecionarParaPainel() {
+  const { oportunidadeId } = useParams();
+  const { search } = useLocation();
+
+  return (
+    <Navigate
+      replace
+      to={`${ROTAS_CRM.NEGOCIOS}/oportunidades/${encodeURIComponent(oportunidadeId)}${search}`}
+    />
+  );
+}

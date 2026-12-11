@@ -17,6 +17,7 @@ export const PARAM_NEGOCIOS = Object.freeze({
   RESPONSAVEL: 'responsavel',
   ORDEM: 'ordem',
   DIRECAO: 'direcao',
+  FECHADOS: 'fechados',
 });
 
 const PARAM_BUSCA = 'q';
@@ -55,6 +56,13 @@ export const FILTROS_DA_LISTA_VAZIOS = Object.freeze({
 export function lerVisao(params) {
   return params.get(PARAM_NEGOCIOS.VISAO) === VISOES.LISTA ? VISOES.LISTA : VISOES.QUADRO;
 }
+
+/**
+ * A visão "Ganhos / Perdidos" do quadro (S2-014): `?fechados=1`.
+ *
+ * @param {URLSearchParams} params
+ */
+export const lerFechados = (params) => params.get(PARAM_NEGOCIOS.FECHADOS) === '1';
 
 /**
  * @param {URLSearchParams} params
@@ -98,7 +106,7 @@ function definirOuRemover(params, nome, valor, padrao) {
  * a primeira página; trocar de funil leva embora a etapa, que é de um funil só.
  *
  * @param {URLSearchParams} atuais
- * @param {Partial<FiltrosDaLista> & { visao?: string, funil?: string | null, pagina?: number }} mudancas
+ * @param {Partial<FiltrosDaLista> & { visao?: string, funil?: string | null, pagina?: number, fechados?: boolean }} mudancas
  * @returns {URLSearchParams}
  */
 export function escreverNegocios(atuais, mudancas) {
@@ -110,6 +118,10 @@ export function escreverNegocios(atuais, mudancas) {
 
   if ('visao' in mudancas) {
     definirOuRemover(proximos, PARAM_NEGOCIOS.VISAO, mudancas.visao ?? '', VISOES.QUADRO);
+  }
+
+  if ('fechados' in mudancas) {
+    definirOuRemover(proximos, PARAM_NEGOCIOS.FECHADOS, mudancas.fechados ? '1' : '', '');
   }
 
   if ('funil' in mudancas) {

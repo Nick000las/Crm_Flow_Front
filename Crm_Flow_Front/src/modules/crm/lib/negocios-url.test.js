@@ -5,6 +5,7 @@ import {
   destinoDaRotaAntiga,
   escreverNegocios,
   FILTROS_DA_LISTA_VAZIOS,
+  lerFechados,
   lerFiltrosDaLista,
   lerFunil,
   lerVisao,
@@ -123,4 +124,22 @@ test('`/crm/funil` e `/kanban/pipeline` sem funil abrem o principal, sem inventa
     pathname: '/crm/negocios',
     search: '?q=ana',
   });
+});
+
+test('a visão "Ganhos / Perdidos" mora em ?fechados=1 e some no padrão', () => {
+  assert.equal(lerFechados(params('')), false);
+  assert.equal(lerFechados(params('fechados=1')), true);
+  assert.equal(lerFechados(params('fechados=sim')), false);
+
+  assert.equal(
+    escreverNegocios(params('q=ana'), { fechados: true }).toString(),
+    'q=ana&fechados=1',
+  );
+
+  assert.equal(
+    escreverNegocios(params('q=ana&fechados=1'), { fechados: false }).toString(),
+    'q=ana',
+  );
+
+  assert.equal(paramsAoTrocarDeFunil(params('fechados=1'), 'f2').toString(), 'pipeline=f2');
 });

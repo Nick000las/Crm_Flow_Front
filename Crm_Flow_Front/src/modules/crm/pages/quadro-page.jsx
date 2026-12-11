@@ -4,16 +4,24 @@
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  closestCenter,
   closestCorners,
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   pointerWithin,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
 import { KanbanSquare } from 'lucide-react';
-import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -30,8 +38,16 @@ import { CamposObrigatoriosDialog } from '../components/quadro/campos-obrigatori
 import { CardArrastado } from '../components/quadro/card-quadro';
 import { ColunaEntrada } from '../components/quadro/coluna-entrada';
 import { ColunaQuadro } from '../components/quadro/coluna-quadro';
+import { FaixasGanhouPerdeu } from '../components/quadro/faixas-ganhou-perdeu';
 import { FiltrosDoQuadro } from '../components/quadro/filtros-do-quadro';
 import { NovoCardDialog } from '../components/quadro/novo-card-dialog';
+import { PerdeuDialog } from '../components/quadro/perdeu-dialog';
+import {
+  AVISOS_DO_ARRASTE,
+  colisaoDoTeclado,
+  coordenadasDoTeclado,
+  INSTRUCOES_DO_ARRASTE,
+} from '../components/quadro/teclado-do-quadro';
 import { useCampos } from '../hooks/use-campos';
 import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
@@ -42,19 +58,36 @@ import { useTempoRealDoQuadro } from '../hooks/use-tempo-real-do-quadro';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { ehColunaDeEntrada } from '../lib/entrada-do-quadro';
 import { chavesComErro, chavesForaDosCampos, filtroSemChaves } from '../lib/filtro';
-import { podeMudarStatus } from '../lib/oportunidades';
+import {
+  avisoDaFaixa,
+  colunasDaVisao,
+  consultaDaVisao,
+  faixasDoQuadro,
+  pedeListaDeMotivos,
+} from '../lib/ganhou-perdeu';
+import { escreverNegocios, lerFechados } from '../lib/negocios-url';
+import { campoDoMotivo, podeMudarStatus } from '../lib/oportunidades';
+import { caminhoDoPainel } from '../lib/painel-negocio';
 import { statusDoPipeline } from '../lib/pipelines';
+import { juntarAvisos } from '../lib/probabilidade';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../lib/quadro';
 import { avisoDoMovimento, montarConsulta } from '../lib/quadro-consulta';
-import { ABAS_LEAD, idCardDoQuadro, ROTAS_CRM } from '../rotas';
+import { idCardDoQuadro, ROTAS_CRM } from '../rotas';
 
 const CAMPOS_VAZIOS = [];
 const STATUS_NAO_ENCONTRADO = 404;
 // Distância curta para arraste ágil sem capturar cliques no título.
 const DISTANCIA_MINIMA_PX = 5;
 
-/** Prioriza a coluna sob o ponteiro e cai para `closestCorners` ao arrastar perto das bordas. */
-function detectarColunaDeDestino(args) {
+/**
+ * Prioriza o destino sob o ponteiro e cai para `closestCorners` ao arrastar perto das bordas. Sem
+ * ponteiro (arraste pelo teclado), vale o destino de centro mais próximo.
+ */
+function detectarColunaDeDestino(args, alvoDoTeclado) {
+  if (!args.pointerCoordinates) {
+    return colisaoDoTeclado(args, alvoDoTeclado, closestCenter);
+  }
+
   const sobPonteiro = pointerWithin(args);
 
   return sobPonteiro.length > 0 ? sobPonteiro : closestCorners(args);
@@ -88,6 +121,15 @@ function QuadroIndisponivel() {
  */
 export default function QuadroPage({ quadroRef }) {
   const boardBoundary = useRef(null);
+  // O destino que as setas escolheram no arraste pelo teclado (`teclado-do-quadro.js`).
+  const alvoDoTeclado = useRef(null);
+  const coordenadas = useCallback(
+    (event, args) =>
+      coordenadasDoTeclado((id) => {
+        alvoDoTeclado.current = id;
+      })(event, args),
+    [],
+  );
   const limitDrag = useCallback(
     (args) => dragBoundsModifier(() => boardBoundary.current)(args),
     [],
@@ -109,7 +151,11 @@ export default function QuadroPage({ quadroRef }) {
   const estado = useMemo(() => ({ ...estadoDaUrl, filtro }), [estadoDaUrl, filtro]);
   // Sem `/fields`, não se sabe o que o papel pode pedir: as colunas esperam, em
   // vez de buscar duas vezes ou levar um 400 pela ordem salva.
-  const consulta = camposQuery.data ? montarConsulta(estado, ordem) : null;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const fechados = lerFechados(searchParams);
+  const consulta = camposQuery.data
+    ? consultaDaVisao(montarConsulta(estado, ordem), fechados)
+    : null;
   const { usuarios, nomePorId } = useUsuarios();
   const mover = useMoverCard(quadroRef, consulta);
   const [arrastado, setArrastado] = useState(null);
@@ -123,12 +169,17 @@ export default function QuadroPage({ quadroRef }) {
   const [adicionandoEm, setAdicionandoEm] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [erroAoMover, setErroAoMover] = useState(null);
+  const [perdendo, setPerdendo] = useState(null);
 
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DISTANCIA_MINIMA_PX } }),
+    useSensor(KeyboardSensor, { coordinateGetter: coordenadas }),
   );
 
-  const colunas = colunasQuery.data;
+  // Ganho e perdido são faixas (S2-014); só a visão "Ganhos / Perdidos" as mostra como colunas.
+  const todasAsColunas = colunasQuery.data;
+  const colunas = todasAsColunas && colunasDaVisao(todasAsColunas, fechados);
+  const faixas = todasAsColunas ? faixasDoQuadro(todasAsColunas) : [];
   // A mesma query da primeira coluna, sem outra requisição: um filtro recusado
   // vem igual em todas, e vira um aviso só.
   const erroDosCards = useCardsDaColuna(quadroRef, colunas?.[0]?.ref, consulta).error;
@@ -138,7 +189,7 @@ export default function QuadroPage({ quadroRef }) {
   // Criar na coluna escolhe um status. Arrastar é por card (`podeMover`).
   const podeAdicionar = podeMudarStatus(campos);
 
-  function moverCard(card, de, destino, { devolverFoco = false } = {}) {
+  function moverCard(card, de, destino, { devolverFoco = false, faixa } = {}) {
     setAviso(null);
     setErroAoMover(null);
 
@@ -152,7 +203,13 @@ export default function QuadroPage({ quadroRef }) {
     mover.mutate(
       { card, de, para: destino.ref },
       {
-        onSuccess: (resposta) => setAviso(avisoDoMovimento(resposta, padraoDoDestino)),
+        onSuccess: (resposta) =>
+          setAviso(
+            juntarAvisos(
+              faixa && avisoDaFaixa(faixa, card.titulo, destino.nome),
+              avisoDoMovimento(resposta, padraoDoDestino),
+            ),
+          ),
         onError: (error) => {
           const erro = toApiError(error);
 
@@ -173,28 +230,88 @@ export default function QuadroPage({ quadroRef }) {
     }
   }
 
-  function aoSoltar({ active, over }) {
-    setArrastado(null);
+  /** Para "Perdeu" (faixa ou menu), a lista de motivos abre antes; nos demais, o mover vai direto. */
+  function pedirMover(card, de, destino, opcoes) {
+    if (destino.categoria === 'perdido' && pedeListaDeMotivos(campoDoMotivo(campos))) {
+      setAviso(null);
+      setErroAoMover(null);
+      setPerdendo({ card, de, destino });
 
-    const destino = over?.data.current?.coluna;
-    const { card, colunaRef } = active.data.current;
+      return;
+    }
 
-    if (destino && destino.ref !== colunaRef) {
-      moverCard(card, colunaRef, destino);
+    moverCard(card, de, destino, opcoes);
+  }
+
+  /** Confirmou o motivo: move com ele. `CAMPOS_OBRIGATORIOS` de outro campo cai no formulário. */
+  async function perderComMotivo({ card, de, destino }, motivoPerda) {
+    try {
+      const resposta = await mover.mutateAsync({
+        card,
+        de,
+        para: destino.ref,
+        campos: { motivoPerda },
+      });
+      const padrao = statusDoPipeline(pipelinesQuery.data ?? [], quadroRef, destino.ref);
+
+      setAviso(
+        juntarAvisos(
+          avisoDaFaixa('perdeu', card.titulo, destino.nome),
+          avisoDoMovimento(resposta, padrao?.probabilidadePadrao),
+        ),
+      );
+
+      setPerdendo(null);
+    } catch (error) {
+      const erro = toApiError(error);
+
+      if (erro.code !== CODIGO_CAMPOS_OBRIGATORIOS) {
+        throw erro;
+      }
+
+      setPerdendo(null);
+
+      setPendencia({
+        card,
+        de,
+        destino,
+        erro,
+        padraoDoDestino: statusDoPipeline(pipelinesQuery.data ?? [], quadroRef, destino.ref)
+          ?.probabilidadePadrao,
+      });
     }
   }
 
+  function fecharPerdeu() {
+    const card = perdendo?.card;
+
+    setPerdendo(null);
+    requestAnimationFrame(() => document.getElementById(idCardDoQuadro(card?.entidadeId))?.focus());
+  }
+
+  function aoSoltar({ active, over }) {
+    setArrastado(null);
+
+    const alvo = over?.data.current;
+    const destino = alvo?.coluna;
+    const { card, colunaRef } = active.data.current;
+
+    if (!destino || destino.ref === colunaRef) {
+      return;
+    }
+
+    pedirMover(card, colunaRef, destino, { faixa: alvo.faixa });
+  }
+
+  function alternarFechados() {
+    setSearchParams(escreverNegocios(searchParams, { fechados: !fechados }), { replace: true });
+  }
+
   function abrirCard(card) {
-    navigate(
-      { pathname: `${ROTAS_CRM.NEGOCIOS}/leads/${encodeURIComponent(card.leadId)}`, search },
-      {
-        state: {
-          aba: ABAS_LEAD.OPORTUNIDADES,
-          oportunidadeId: card.entidadeId,
-          focoAoFechar: idCardDoQuadro(card.entidadeId),
-        },
-      },
-    );
+    // S2-013: o painel do negócio por cima do quadro; a ficha completa é um clique adiante.
+    navigate(caminhoDoPainel(card.entidadeId, search), {
+      state: { focoAoFechar: idCardDoQuadro(card.entidadeId) },
+    });
   }
 
   const erroDoFiltro = errosDeFiltro.size > 0 ? erroDosCards : null;
@@ -219,54 +336,76 @@ export default function QuadroPage({ quadroRef }) {
   } else {
     conteudo = (
       <DndContext
-        collisionDetection={detectarColunaDeDestino}
+        collisionDetection={(args) => detectarColunaDeDestino(args, alvoDoTeclado.current)}
         modifiers={[limitDrag]}
+        accessibility={{
+          announcements: AVISOS_DO_ARRASTE,
+          screenReaderInstructions: { draggable: INSTRUCOES_DO_ARRASTE },
+        }}
         autoScroll={{ canScroll: (element) => canScrollDragArea(element, boardBoundary.current) }}
         onDragCancel={() => setArrastado(null)}
         onDragEnd={aoSoltar}
-        onDragStart={({ active }) => setArrastado(active.data.current.card)}
+        onDragStart={({ active }) => {
+          alvoDoTeclado.current = null;
+          setArrastado(active.data.current.card);
+        }}
         sensors={sensores}
       >
+        {/* A área do arraste inclui as faixas Ganhou e Perdeu, que ficam por cima do quadro. */}
         <div
-          ref={boardBoundary}
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col"
           data-drag-boundary
-          data-tour="crm-pipeline-board"
-          className="flex min-h-0 min-w-0 flex-1 items-stretch gap-4 overflow-x-auto pb-2"
+          ref={boardBoundary}
         >
-          {colunas.map((coluna) =>
-            ehColunaDeEntrada(pipeline, coluna.ref) ? (
-              <ColunaEntrada
-                campos={campos}
-                coluna={coluna}
-                colunas={colunas}
-                consulta={consulta}
-                key={coluna.ref}
-                nomePorId={nomePorId}
-                onAbrir={abrirCard}
-                onAviso={setAviso}
-                onMover={(card, de, destino) =>
-                  moverCard(card, de, destino, { devolverFoco: true })
-                }
-                pipeline={pipeline}
-                quadroRef={quadroRef}
-              />
-            ) : (
-              <ColunaQuadro
-                campos={campos}
-                coluna={coluna}
-                colunas={colunas}
-                consulta={consulta}
-                key={coluna.ref}
-                nomePorId={nomePorId}
-                onAbrir={abrirCard}
-                onAdicionar={podeAdicionar ? () => setAdicionandoEm(coluna) : undefined}
-                onMover={(card, de, destino) =>
-                  moverCard(card, de, destino, { devolverFoco: true })
-                }
-                quadroRef={quadroRef}
-              />
-            ),
-          )}
+          <div
+            data-tour="crm-pipeline-board"
+            className="flex min-h-0 min-w-0 flex-1 items-stretch gap-4 overflow-x-auto pb-2"
+          >
+            {colunas.length === 0 && (
+              <p className="m-auto text-sm text-muted-foreground">
+                {fechados
+                  ? 'Este funil não tem etapas de ganho ou perda.'
+                  : 'Este funil não tem etapas abertas.'}
+              </p>
+            )}
+            {colunas.map((coluna) =>
+              ehColunaDeEntrada(pipeline, coluna.ref) ? (
+                <ColunaEntrada
+                  campos={campos}
+                  coluna={coluna}
+                  colunas={todasAsColunas}
+                  consulta={consulta}
+                  key={coluna.ref}
+                  nomePorId={nomePorId}
+                  onAbrir={abrirCard}
+                  onAviso={setAviso}
+                  onMover={(card, de, destino) =>
+                    pedirMover(card, de, destino, { devolverFoco: true })
+                  }
+                  pipeline={pipeline}
+                  quadroRef={quadroRef}
+                />
+              ) : (
+                <ColunaQuadro
+                  campos={campos}
+                  coluna={coluna}
+                  colunas={todasAsColunas}
+                  consulta={consulta}
+                  key={coluna.ref}
+                  nomePorId={nomePorId}
+                  onAbrir={abrirCard}
+                  onAdicionar={
+                    podeAdicionar && !fechados ? () => setAdicionandoEm(coluna) : undefined
+                  }
+                  onMover={(card, de, destino) =>
+                    pedirMover(card, de, destino, { devolverFoco: true })
+                  }
+                  quadroRef={quadroRef}
+                />
+              ),
+            )}
+          </div>
+          <FaixasGanhouPerdeu faixas={faixas} visivel={Boolean(arrastado)} />
         </div>
         <DragOverlay dropAnimation={null}>
           {arrastado && <CardArrastado campos={campos} card={arrastado} nomePorId={nomePorId} />}
@@ -285,6 +424,8 @@ export default function QuadroPage({ quadroRef }) {
         comValor={comValor}
         estado={estado}
         nomePorId={nomePorId}
+        fechados={fechados}
+        onFechados={alternarFechados}
         onOrdem={escolherOrdem}
         ordem={ordem}
         usuarios={usuarios}
@@ -312,6 +453,14 @@ export default function QuadroPage({ quadroRef }) {
           setAviso(texto);
         }}
         pendencia={pendencia}
+      />
+      <PerdeuDialog
+        aberto={Boolean(perdendo)}
+        campoMotivo={campoDoMotivo(campos)}
+        etapa={perdendo?.destino.nome ?? ''}
+        onConfirmar={(motivo) => perderComMotivo(perdendo, motivo)}
+        onFechar={fecharPerdeu}
+        titulo={perdendo?.card.titulo ?? ''}
       />
       <NovoCardDialog
         campos={campos}

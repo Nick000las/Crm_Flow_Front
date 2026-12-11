@@ -3,7 +3,7 @@
  * view vale nas duas telas. O quadro só tem cards ativos, então a `situacao` de uma view não se
  * aplica aqui.
  */
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Trophy } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -34,6 +34,8 @@ import { ViewsMenu } from '../views-menu';
  *   chavesComErro: Set<string>,
  *   usuarios: { id: string, nome: string }[],
  *   nomePorId: Map<string, string>,
+ *   fechados: boolean,
+ *   onFechados: () => void,
  *   ordem: import('../../lib/quadro-consulta').OrdemDoQuadro,
  *   onOrdem: (ordem: import('../../lib/quadro-consulta').OrdemDoQuadro) => void,
  * }} props `campos`: todos os de `/fields`; `camposDoFiltro`: os do construtor
@@ -47,6 +49,8 @@ export function FiltrosDoQuadro({
   chavesComErro,
   usuarios,
   nomePorId,
+  fechados,
+  onFechados,
   ordem,
   onOrdem,
 }) {
@@ -83,6 +87,16 @@ export function FiltrosDoQuadro({
           }
           visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
         />
+        <Button
+          aria-pressed={fechados}
+          onClick={onFechados}
+          size="sm"
+          type="button"
+          variant={fechados ? 'secondary' : 'outline'}
+        >
+          <Trophy aria-hidden="true" />
+          Ganhos / Perdidos
+        </Button>
         <div className="flex items-center gap-1.5 sm:ml-auto">
           <SelectSimples
             aria-label="Ordenar por"
