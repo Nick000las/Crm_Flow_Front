@@ -25,6 +25,7 @@
  *   padrao: boolean,
  *   ativo: boolean,
  *   visivelOperador: boolean,
+ *   entrada?: { ativa: boolean, key: string | null },
  *   oportunidades: number,
  *   automacao: Automacao,
  *   status: StatusDoPipeline[],
@@ -85,10 +86,27 @@ export function criarPipeline(authApi, corpo) {
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {string} id
- * @param {{ nome?: string, ativo?: boolean, automacao?: Partial<Automacao> }} parcial
+ * `entradaAtiva` liga ou desliga a etapa Entrada (S2-016); desligar leva os negócios dela para a
+ * próxima etapa aberta, e sem outra etapa aberta ativa dá 409 com a mensagem pronta.
+ *
+ * @param {{ nome?: string, ativo?: boolean, entradaAtiva?: boolean, automacao?: Partial<Automacao> }} parcial
  */
 export function atualizarPipeline(authApi, id, parcial) {
   return authApi.put(caminho(id), parcial);
+}
+
+/**
+ * Duplica o funil (S2-018, só DONO/MASTER, sem corpo): etapas ativas, visibilidade, Entrada e
+ * automação (desligada, para não criar dois cards no ganho); não leva regras de campo nem layout.
+ * Nome "X (cópia)". Limite do plano = 400 em `fields.pipeline` (mensagem pronta). Responde `201`
+ * com o funil novo (sem `status` nem `oportunidades`): recarregue a lista.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} id funil de origem
+ * @returns {Promise<Pipeline>}
+ */
+export function duplicarPipeline(authApi, id) {
+  return authApi.post(caminho(id, 'duplicar'));
 }
 
 /**

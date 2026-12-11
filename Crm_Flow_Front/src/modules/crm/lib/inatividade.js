@@ -1,8 +1,11 @@
 /**
- * @file Corpo do PUT: só os status que mudaram, `null` para desligar. `null` quando nada mudou.
- * Status fechado nunca vai (o back daria 400).
+ * @file Lead esfriando: filtro da busca, selo "Esfriando há…", o resumo somente leitura dos dias
+ * por etapa (Configurações → Inatividade) e o link para editá-los no editor de funil, o único
+ * lugar que grava dias e probabilidade (S2-010). O campo de dias do editor valida aqui.
  */
 import { CATEGORIAS_STATUS, INATIVIDADE } from '../constants.js';
+import { PARAM_EDITAR, textoDeEsfriar, VALOR_EDITAR_FUNIL } from './funil-editor.js';
+import { TEXTOS_INATIVIDADE } from './inatividade-textos.js';
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
 const INTEIRO = /^\d+$/;
@@ -21,6 +24,7 @@ const INTEIRO = /^\d+$/;
  *   dias: number | null,
  * }} StatusInatividade  `dias: null` = desligado
  * @typedef {{ ligado: boolean, dias: string }} ValorInatividade  `dias` como digitado
+ * @typedef {StatusInatividade & { esfria: boolean, texto: string }} LinhaDoResumo
  */
 
 /**
@@ -75,34 +79,6 @@ export function statusEsfria(status) {
   return status.category === CATEGORIAS_STATUS.ABERTO;
 }
 
-/**
- * @param {StatusInatividade[]} lista
- * @returns {Record<string, ValorInatividade>}
- */
-export function valoresDaInatividade(lista) {
-  return Object.fromEntries(
-    lista.map(({ key, dias }) => [
-      key,
-      { ligado: dias !== null, dias: dias === null ? '' : String(dias) },
-    ]),
-  );
-}
-
-/**
- * Ligar um status sem dias sugere o padrão; desligar guarda o número digitado
- * (religar volta a ele).
- *
- * @param {ValorInatividade} atual
- * @param {boolean} ligado
- * @returns {ValorInatividade}
- */
-export function alternarStatus(atual, ligado) {
-  return {
-    ligado,
-    dias: ligado && atual.dias === '' ? String(INATIVIDADE.DIAS_PADRAO) : atual.dias,
-  };
-}
-
 /** @param {string} texto */
 function lerDias(texto) {
   const limpo = texto.trim();
@@ -137,32 +113,6 @@ export function errosLocais(valores) {
           ];
     }),
   );
-}
-
-/**
- * Corpo do PUT: só os status que mudaram, `null` para desligar. `null` quando
- * nada mudou. Status fechado nunca vai (o back daria 400).
- *
- * @param {Record<string, ValorInatividade>} valores
- * @param {StatusInatividade[]} lista
- * @returns {Record<string, number | null> | null}
- */
-export function inatividadeParaEnvio(valores, lista) {
-  const mudancas = Object.fromEntries(
-    lista.flatMap((status) => {
-      const valor = valores[status.key];
-
-      if (!valor || !statusEsfria(status)) {
-        return [];
-      }
-
-      const dias = valor.ligado ? lerDias(valor.dias) : null;
-
-      return dias === status.dias ? [] : [[status.key, dias]];
-    }),
-  );
-
-  return Object.keys(mudancas).length > 0 ? mudancas : null;
 }
 
 // --- B3: dias de esfriar por pipeline ---
@@ -222,19 +172,8 @@ export function erroDoPipeline(error) {
 }
 
 /**
- * Dias salvos de um status (coluna "Esfria após"), pela rota de inatividade:
- * a do pipeline não traz `staleDays`. `null` = desligado ou ainda sem a lista.
- *
- * @param {StatusInatividade[] | undefined} lista
- * @param {string} statusId
- */
-export function diasDoStatus(lista, statusId) {
-  return lista?.find((status) => status.id === statusId)?.dias ?? null;
-}
-
-/**
- * O campo de dias do editor de status ao sair dele: vazio desliga (`null`),
- * número fora de 1–365 é erro, igual ao salvo não envia.
+ * O campo de dias do painel da etapa (editor de funil): vazio desliga (`null`), número fora de
+ * 1–365 é erro, igual ao salvo não envia (o painel nunca manda `staleDays` da etapa que não mudou).
  *
  * @param {string} texto
  * @param {number | null} salvo
@@ -253,43 +192,53 @@ export function staleDaysParaEnvio(texto, salvo) {
   return valor === salvo ? null : { valor };
 }
 
-/**
- * POST de status **aberto** de pipeline com os dias (B3, opcional): vazio não
- * manda nada; fora de 1–365 é erro de UX. Só com `crm.inatividade` e categoria
- * `aberto` (sem a flag, `staleDays` dá 403; em status fechado, 400) — quem
- * chama decide.
- *
- * @param {Record<string, unknown>} corpo
- * @param {string} texto
- * @returns {{ corpo: Record<string, unknown> } | { erro: string }}
- */
-export function comStaleDaysDaCriacao(corpo, texto) {
-  const resultado = staleDaysParaEnvio(texto ?? '', null);
+// --- S2-010: dias e probabilidade se editam só no editor de funil ---
 
-  if (resultado && 'erro' in resultado) {
-    return { erro: resultado.erro };
+/**
+ * `?pipeline=<id>&editar=funil`: abre o editor daquele funil em Configurações → Funis. Sem id,
+ * o editor do funil que a tela escolher (o primeiro).
+ *
+ * @param {string | null | undefined} pipelineId
+ * @returns {string}
+ */
+export function searchDoEditorDoFunil(pipelineId) {
+  const params = new URLSearchParams();
+
+  if (pipelineId) {
+    params.set('pipeline', pipelineId);
   }
 
-  return { corpo: resultado?.valor ? { ...corpo, staleDays: resultado.valor } : corpo };
+  params.set(PARAM_EDITAR, VALOR_EDITAR_FUNIL);
+
+  return `?${params}`;
 }
 
 /**
- * PUT do status de pipeline que fecha a categoria (aberto → ganho/perdido):
- * vai junto `staleDays: null`, porque status fechado não esfria (com número,
- * o back dá 400). Só com `crm.inatividade`: sem ela, `staleDays` no corpo,
- * até `null`, dá 403 — quem chama decide pela flag.
+ * Resumo somente leitura de Configurações → Inatividade: por etapa, se esfria e o texto. Etapa
+ * fechada não esfria; aberta sem dias, também não. Nunca transforma `null` em zero.
  *
- * @param {Record<string, unknown> | null} corpo
- * @param {{ category?: string } | null | undefined} original
+ * @param {StatusInatividade[] | undefined} lista
+ * @returns {LinhaDoResumo[]}
  */
-export function comStaleDaysDaCategoria(corpo, original) {
-  if (
-    !corpo?.category ||
-    corpo.category === CATEGORIAS_STATUS.ABERTO ||
-    original?.category !== CATEGORIAS_STATUS.ABERTO
-  ) {
-    return corpo;
-  }
+export function resumoDaInatividade(lista) {
+  return (lista ?? []).map((status) => {
+    if (!statusEsfria(status)) {
+      return { ...status, esfria: false, texto: TEXTOS_INATIVIDADE.statusFinal };
+    }
 
-  return { ...corpo, staleDays: null };
+    const texto = textoDeEsfriar(status.dias);
+
+    return { ...status, esfria: Boolean(texto), texto: texto ?? TEXTOS_INATIVIDADE.naoEsfria };
+  });
+}
+
+/**
+ * Quantas etapas abertas esfriam, para a frase do resumo ("2 de 3 etapas abertas esfriam").
+ *
+ * @param {LinhaDoResumo[]} resumo
+ */
+export function contagemDoResumo(resumo) {
+  const abertas = resumo.filter((linha) => statusEsfria(linha));
+
+  return { abertas: abertas.length, esfriam: abertas.filter((linha) => linha.esfria).length };
 }

@@ -6,14 +6,11 @@ import { ListChecks } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useAuth } from '@/hooks/useAuth';
-import { temFeature } from '@/lib/acesso';
 
-import { CRM_FEATURES } from '../../constants';
 import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
 import { temCategoria } from '../../lib/listas';
 import { moverPara } from '../../lib/ordem';
-import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
+import { LinkEditarNoFunil } from '../link-editar-no-funil';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaOpcao } from './linha-opcao';
 
@@ -29,8 +26,8 @@ import { LinhaOpcao } from './linha-opcao';
  *   onExcluir: (opcao: import('../../lib/listas').OpcaoConfigurada) => void,
  *   acaoVazio: import('react').ReactNode,
  *   pipelineId?: string,
- * }} props `pipelineId`: status de um pipeline, contados em oportunidades e com
- *   a probabilidade padrão (FC1), que só se grava pelas rotas do pipeline
+ * }} props `pipelineId`: etapas de um funil, contadas em oportunidades. Probabilidade e dias
+ *   para esfriar não aparecem aqui: editam-se só no editor do funil (S2-010)
  */
 export function TabelaOpcoes({
   tipo,
@@ -43,9 +40,6 @@ export function TabelaOpcoes({
   acaoVazio,
   pipelineId,
 }) {
-  const { user } = useAuth();
-  const comDias = Boolean(pipelineId) && temFeature(user, CRM_FEATURES.INATIVIDADE);
-
   if (opcoes.length === 0) {
     return (
       <EmptyState
@@ -59,10 +53,6 @@ export function TabelaOpcoes({
   }
 
   const ids = opcoes.map((opcao) => opcao.id);
-  const ajudaProbabilidadeId = pipelineId
-    ? `pipeline-${pipelineId}-probabilidade-ajuda`
-    : undefined;
-  const ajudaDiasId = comDias ? `pipeline-${pipelineId}-dias-ajuda` : undefined;
   const rotuloDe = (id) => opcoes.find((opcao) => opcao.id === id)?.label ?? '';
 
   function mover(de, para) {
@@ -76,14 +66,10 @@ export function TabelaOpcoes({
   return (
     <ListaOrdenavel ids={ids} onMover={mover} rotuloDe={rotuloDe}>
       {pipelineId && (
-        <p className="mb-2 text-xs text-muted-foreground" id={ajudaProbabilidadeId}>
-          Probabilidade: {AJUDA_PROBABILIDADE_PADRAO} Ganho é sempre 100% e perdido, 0%.
-        </p>
-      )}
-      {comDias && (
-        <p className="mb-2 text-xs text-muted-foreground" id={ajudaDiasId}>
-          {TEXTOS_INATIVIDADE.ajudaColunaDias}
-        </p>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{TEXTOS_INATIVIDADE.ondeEditar}</p>
+          <LinkEditarNoFunil pipelineId={pipelineId} size="xs" />
+        </div>
       )}
       <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
         <Table>
@@ -94,16 +80,6 @@ export function TabelaOpcoes({
               </TableHead>
               <TableHead scope="col">Opção</TableHead>
               {temCategoria(tipo) && <TableHead scope="col">Categoria</TableHead>}
-              {pipelineId && (
-                <TableHead className="text-right" scope="col">
-                  Probabilidade
-                </TableHead>
-              )}
-              {comDias && (
-                <TableHead className="text-right" scope="col">
-                  {TEXTOS_INATIVIDADE.colunaDias}
-                </TableHead>
-              )}
               <TableHead className="text-right" scope="col">
                 {pipelineId ? 'Oportunidades' : 'Leads'}
               </TableHead>
@@ -127,9 +103,6 @@ export function TabelaOpcoes({
                 onSalvo={onSalvo}
                 opcao={opcao}
                 ordemOcupada={ordemOcupada}
-                ajudaProbabilidadeId={ajudaProbabilidadeId}
-                ajudaDiasId={ajudaDiasId}
-                comDias={comDias}
                 pipelineId={pipelineId}
                 tipo={tipo}
                 total={opcoes.length}

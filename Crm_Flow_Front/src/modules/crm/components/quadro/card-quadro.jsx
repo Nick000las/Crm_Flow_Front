@@ -1,9 +1,12 @@
 /**
- * @file Um card. `restrito`: o back não descreveu o registro para este papel, então não abre
- * nem move. Quem decide se arrasta é o back (`podeMover`).
+ * @file Um card do quadro comercial: abre a ficha, arrasta e tem o menu "Mover para…" (etapas
+ * do funil e "Mover para outro funil…", S2-015). `restrito`: o back não descreveu o registro para
+ * este papel, então não abre nem move. Quem decide se arrasta é o back (`podeMover`).
  */
+import { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { ArrowRightLeft, UserRound } from 'lucide-react';
+import { ArrowRightLeft, Shuffle, UserRound } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,16 +14,19 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
+import { usePipelines } from '../../hooks/use-pipelines';
 import { CHAVE_RESPONSAVEL } from '../../lib/form-lead';
-import { textoDoCard } from '../../lib/quadro';
+import { funisDeDestino, textoDoCard } from '../../lib/quadro';
 import { idCardDoQuadro } from '../../rotas';
 import { SeloAlerta } from '../selo-alerta';
 import { SeloEsfriando } from '../selo-esfriando';
+import { MoverFunilDialog } from './mover-funil-dialog';
 
 const SELOS = Object.freeze({
   ESFRIANDO: 'esfriando',
@@ -145,9 +151,9 @@ export function CardArrastado({ card, campos, nomePorId }) {
 
 /**
  * Menu "Mover para…": o caminho do teclado e do toque, com os mesmos destinos
- * do arraste.
+ * do arraste. `onOutroFunil` (S2-015) acrescenta "Mover para outro funil…".
  */
-function MenuMover({ titulo, destinos, onMover }) {
+function MenuMover({ titulo, destinos, onMover, onOutroFunil }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -161,12 +167,21 @@ function MenuMover({ titulo, destinos, onMover }) {
       >
         <ArrowRightLeft aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-52">
         {destinos.map((coluna) => (
           <DropdownMenuItem key={coluna.ref} onClick={() => onMover(coluna)}>
             {coluna.nome}
           </DropdownMenuItem>
         ))}
+        {onOutroFunil && (
+          <>
+            {destinos.length > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuItem onClick={onOutroFunil}>
+              <Shuffle aria-hidden="true" />
+              Mover para outro funil…
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -193,6 +208,12 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
     data: { card, colunaRef },
     disabled: !arrastavel,
   });
+  // O quadro é o funil (`quadroRef` = id do pipeline); a lista de funis já está no cache da página.
+  const { quadroRef } = useParams();
+  const pipelinesQuery = usePipelines({ enabled: arrastavel });
+  const [moverFunilAberto, setMoverFunilAberto] = useState(false);
+  const temOutroFunil =
+    arrastavel && Boolean(quadroRef) && funisDeDestino(pipelinesQuery.data, quadroRef).length > 0;
 
   if (card.restrito) {
     return (
@@ -202,6 +223,49 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
     );
   }
 
+  return (
+    <>
+      <CardArrastavel
+        arrastavel={arrastavel}
+        campos={campos}
+        card={card}
+        destinos={destinos}
+        isDragging={isDragging}
+        listeners={listeners}
+        nomePorId={nomePorId}
+        onAbrir={onAbrir}
+        onMover={onMover}
+        onOutroFunil={temOutroFunil ? () => setMoverFunilAberto(true) : undefined}
+        setNodeRef={setNodeRef}
+      />
+      {/* Fora do `li`: clique e ponteiro no diálogo não abrem a ficha nem começam um arraste. */}
+      {temOutroFunil && (
+        <MoverFunilDialog
+          aberto={moverFunilAberto}
+          card={card}
+          colunaRef={colunaRef}
+          onOpenChange={setMoverFunilAberto}
+          quadroRef={quadroRef}
+        />
+      )}
+    </>
+  );
+}
+
+/** O `li` do card, com o arraste, o clique que abre a ficha e o menu "Mover para…". */
+function CardArrastavel({
+  card,
+  campos,
+  nomePorId,
+  destinos,
+  arrastavel,
+  isDragging,
+  listeners,
+  setNodeRef,
+  onAbrir,
+  onMover,
+  onOutroFunil,
+}) {
   return (
     <Card
       as="li"
@@ -240,8 +304,13 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
             >
               {card.titulo}
             </button>
-            {arrastavel && destinos.length > 0 && (
-              <MenuMover destinos={destinos} onMover={onMover} titulo={card.titulo} />
+            {arrastavel && (destinos.length > 0 || onOutroFunil) && (
+              <MenuMover
+                destinos={destinos}
+                onMover={onMover}
+                onOutroFunil={onOutroFunil}
+                titulo={card.titulo}
+              />
             )}
           </div>
         }

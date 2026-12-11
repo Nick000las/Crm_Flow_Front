@@ -18,6 +18,7 @@ import { getFieldError, toApiError } from '@/services/api';
 import { CRM_FEATURES, ERRO_SALVAR_ORDEM, TIPOS_LISTA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
 import { useReordenarStatus } from '../../hooks/use-pipelines';
+import { funilSemEntrada } from '../../lib/entrada-do-quadro';
 import {
   acaoAoDesativar,
   corpoDoRenomear,
@@ -28,6 +29,7 @@ import { BotaoIcone } from '../botao-icone';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { CartaoEtapa } from './cartao-etapa';
+import { EntradaDoFunil } from './entrada-do-funil';
 import { EtapaEmUsoDialog } from './etapa-em-uso-dialog';
 import { EtapaPainel } from './etapa-painel';
 import { LinkDeConfiguracao } from './link-de-configuracao';
@@ -77,8 +79,10 @@ function ItemMovel({ etapa, indice, ocupado, podeEditar, editando, acoes }) {
  *   podeEditar: boolean,
  * }} props
  */
-export function AbaEtapas({ pipeline, podeEditar }) {
+export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
   const { user } = useAuth();
+  // A Entrada (S2-016) fica à parte, fixa no início: aqui só as etapas comuns.
+  const pipeline = funilSemEntrada(funilCompleto);
   const comDias = temFeature(user, CRM_FEATURES.INATIVIDADE);
   const reordenar = useReordenarStatus(pipeline.id);
   const atualizar = useAtualizarOpcao(pipeline.id);
@@ -165,6 +169,8 @@ export function AbaEtapas({ pipeline, podeEditar }) {
           {mensagemCampo}
         </p>
       )}
+
+      <EntradaDoFunil pipeline={funilCompleto} podeEditar={podeEditar} />
 
       <ListaOrdenavel
         ids={moveis.map((etapa) => etapa.id)}

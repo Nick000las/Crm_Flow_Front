@@ -9,6 +9,7 @@ import {
   atualizarPipeline,
   criarPipeline,
   criarStatus,
+  duplicarPipeline,
   excluirPipeline,
   listarModelos,
   listarPipelines,
@@ -58,6 +59,12 @@ export function useCriarPipeline() {
   const { authApi } = useAuth();
 
   return useMutacaoDePipeline((corpo) => criarPipeline(authApi, corpo));
+}
+
+export function useDuplicarPipeline() {
+  const { authApi } = useAuth();
+
+  return useMutacaoDePipeline((id) => duplicarPipeline(authApi, id));
 }
 
 export function useAtualizarPipeline() {

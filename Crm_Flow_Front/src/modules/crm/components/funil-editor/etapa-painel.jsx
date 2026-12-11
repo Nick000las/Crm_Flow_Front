@@ -51,10 +51,13 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onFechar, onSalva }) {
       return;
     }
 
-    atualizar.mutate(
-      { tipo: TIPOS_LISTA.STATUS, id: etapa.id, parcial },
-      { onSuccess: () => onSalva(etapa) },
-    );
+    // `mutateAsync`, não `onSuccess` do `mutate`: o funil relido muda a `key` do painel (nome,
+    // probabilidade, dias) e o remonta antes do fim; o callback do `mutate` se perderia e o painel
+    // ficaria aberto sem o aviso. O erro continua em `atualizar.error` (o painel não remonta).
+    atualizar
+      .mutateAsync({ tipo: TIPOS_LISTA.STATUS, id: etapa.id, parcial })
+      .then(() => onSalva(etapa))
+      .catch(() => {});
   }
 
   return (

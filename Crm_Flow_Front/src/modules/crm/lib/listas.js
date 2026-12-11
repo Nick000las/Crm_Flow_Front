@@ -42,8 +42,8 @@ export const MENSAGENS_LISTA = Object.freeze({
 export const temCategoria = (tipo) => tipo === TIPOS_LISTA.STATUS;
 
 /**
- * A probabilidade padrão se escolhe ao criar um status aberto de pipeline;
- * ganho e perdido são fixos, e o resto se edita na coluna da tabela.
+ * Etapa aberta tem probabilidade editável; ganho e perdido são fixos. Desde a S2-010 ela se edita
+ * só no editor do funil (o diálogo de Listas e Funis não a mostra).
  *
  * @param {string} tipo
  * @param {ValoresOpcao} valores

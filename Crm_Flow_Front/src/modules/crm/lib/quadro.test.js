@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { crmKeys } from '../query-keys.js';
 import {
   atualizarCardNasPaginas,
   camposDaPessoaNova,
   camposDoMover,
+  chavesAposMoverDeFunil,
   colunasDeDestino,
+  corpoDoMoverFunil,
+  destinoSugerido,
+  etapaInicialDoFunil,
+  funisDeDestino,
   pedeOutrosCampos,
   porNoTopo,
   separarObrigatorios,
@@ -246,4 +252,115 @@ test('valorNumericoDoCard extrai o valor numérico visível nos destaques ou sub
 
   assert.equal(valorNumericoDoCard({ destaques: [{ chave: 'valor', valor: null }] }), null);
   assert.equal(valorNumericoDoCard({ destaques: [] }), null);
+});
+
+const etapaDe = (key, category, ativo = true) => ({
+  id: `op-${key}`,
+  key,
+  label: key,
+  category,
+  ativo,
+});
+const pipelinesDoTenant = () => [
+  {
+    id: 'vendas',
+    nome: 'Vendas',
+    tipo: 'sales',
+    padrao: true,
+    ativo: true,
+    status: [etapaDe('novo', 'aberto'), etapaDe('ganho', 'ganho'), etapaDe('perdido', 'perdido')],
+  },
+  {
+    id: 'pos',
+    nome: 'Pós-venda',
+    tipo: 'service',
+    padrao: false,
+    ativo: true,
+    status: [
+      etapaDe('velha', 'aberto', false),
+      etapaDe('aguardando', 'aberto'),
+      etapaDe('concluido', 'ganho'),
+      etapaDe('cancelado', 'perdido'),
+    ],
+  },
+  { id: 'desligado', nome: 'Antigo', tipo: 'sales', padrao: false, ativo: false, status: [] },
+  {
+    id: 'b2b',
+    nome: 'B2B',
+    tipo: 'sales',
+    padrao: false,
+    ativo: true,
+    status: [etapaDe('novo_2', 'aberto')],
+  },
+];
+
+test('funisDeDestino tira o funil atual, os desativados e as etapas desativadas', () => {
+  const funis = funisDeDestino(pipelinesDoTenant(), 'vendas');
+
+  assert.deepEqual(
+    funis.map((funil) => funil.id),
+    ['pos', 'b2b'],
+  );
+
+  assert.deepEqual(
+    funis[0].etapas.map((etapa) => etapa.key),
+    ['aguardando', 'concluido', 'cancelado'],
+  );
+
+  assert.deepEqual(funisDeDestino(undefined, 'vendas'), []);
+});
+
+test('etapaInicialDoFunil é a primeira aberta ativa', () => {
+  const [pos] = funisDeDestino(pipelinesDoTenant(), 'vendas');
+
+  assert.equal(etapaInicialDoFunil(pos).key, 'aguardando');
+  assert.equal(etapaInicialDoFunil(null), null);
+});
+
+test('destinoSugerido: de Vendas vai ao Pós-venda; de outro funil volta ao padrão', () => {
+  const doVendas = funisDeDestino(pipelinesDoTenant(), 'vendas');
+  const doPos = funisDeDestino(pipelinesDoTenant(), 'pos');
+
+  assert.deepEqual(destinoSugerido(doVendas, 'sales'), { pipelineId: 'pos', status: 'aguardando' });
+  assert.deepEqual(destinoSugerido(doPos, 'service'), { pipelineId: 'vendas', status: 'novo' });
+  assert.equal(destinoSugerido([], 'sales'), null);
+});
+
+test('corpoDoMoverFunil manda o motivo só para etapa perdida, e a versão do card', () => {
+  const escolha = { pipelineId: 'pos', status: 'cancelado', motivoPerda: 'preco' };
+
+  assert.deepEqual(corpoDoMoverFunil(escolha, { category: 'perdido' }, 'v1'), {
+    pipelineId: 'pos',
+    status: 'cancelado',
+    motivoPerda: 'preco',
+    expectedUpdatedAt: 'v1',
+  });
+
+  assert.deepEqual(corpoDoMoverFunil(escolha, { category: 'aberto' }, undefined), {
+    pipelineId: 'pos',
+    status: 'cancelado',
+  });
+});
+
+test('chavesAposMoverDeFunil recarrega os dois quadros e a ficha do negócio', () => {
+  const chaves = chavesAposMoverDeFunil({
+    quadroRef: 'vendas',
+    colunaRef: 'novo',
+    destinoId: 'pos',
+    leadId: 'l1',
+  });
+
+  assert.deepEqual(chaves, [
+    crmKeys.quadroCards('vendas', 'novo'),
+    crmKeys.quadroResumo('vendas', 'novo'),
+    crmKeys.quadro('pos'),
+    crmKeys.lead('l1'),
+    crmKeys.oportunidades('l1'),
+    crmKeys.historico('l1'),
+  ]);
+
+  assert.equal(
+    chavesAposMoverDeFunil({ quadroRef: 'vendas', colunaRef: 'novo', destinoId: 'pos' }).length,
+    3,
+  );
 });

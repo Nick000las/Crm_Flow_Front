@@ -1,0 +1,189 @@
+/**
+ * @file Coluna Entrada do quadro (S2-016): a primeira etapa do funil, de triagem. Cada negócio tem
+ * "Aceitar" (vai para a próxima etapa aberta) e "Descartar" (arquiva, com confirmação). Não recebe
+ * cards por arraste: negócio só entra aqui por bot, WhatsApp ou API.
+ */
+import { useState } from 'react';
+import { useDroppable } from '@dnd-kit/core';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
+
+import { useDescartarDaEntrada } from '../../hooks/use-entrada-do-quadro';
+import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
+import {
+  avisoDeDescarte,
+  colunaDeAceite,
+  DESCRICAO_DO_DESCARTE,
+  TEXTOS_DA_ENTRADA,
+  tituloDoDescarte,
+} from '../../lib/entrada-do-quadro';
+import { cardsDasPaginas, colunasDeDestino } from '../../lib/quadro';
+import { CardQuadro } from './card-quadro';
+
+/**
+ * @param {{
+ *   quadroRef: string,
+ *   pipeline: import('../../api/pipelines.api').Pipeline,
+ *   coluna: import('../../api/quadro.api').ColunaQuadro,
+ *   colunas: import('../../api/quadro.api').ColunaQuadro[],
+ *   campos: import('../../types').Campo[],
+ *   nomePorId: Map<string, string>,
+ *   consulta: import('../../lib/quadro-consulta').ConsultaDoQuadro | null,
+ *   onAbrir: (card: import('../../api/quadro.api').CardQuadro) => void,
+ *   onMover: (
+ *     card: import('../../api/quadro.api').CardQuadro,
+ *     de: string,
+ *     para: import('../../api/quadro.api').ColunaQuadro,
+ *   ) => void,
+ *   onAviso: (texto: string) => void,
+ * }} props `onMover` é o mover do quadro: "Aceitar" passa por ele (campos obrigatórios, avisos)
+ */
+export function ColunaEntrada({
+  quadroRef,
+  pipeline,
+  coluna,
+  colunas,
+  campos,
+  nomePorId,
+  consulta,
+  onAbrir,
+  onMover,
+  onAviso,
+}) {
+  const { node, setNodeRef } = useDroppable({ id: coluna.ref, data: { coluna }, disabled: true });
+  const visivel = useVisivelUmaVez(node);
+  const cardsQuery = useCardsDaColuna(quadroRef, coluna.ref, consulta, visivel);
+  const resumoQuery = useResumoDaColuna(quadroRef, coluna.ref, consulta, visivel);
+  const descartar = useDescartarDaEntrada(quadroRef, coluna.ref);
+  const [descartando, setDescartando] = useState(null);
+  const cards = cardsDasPaginas(cardsQuery.data);
+  const destinos = colunasDeDestino(colunas, coluna.ref);
+  const destinoDoAceite = colunaDeAceite(pipeline, colunas);
+  const total = resumoQuery.data?.total;
+
+  return (
+    <section
+      aria-label={coluna.nome}
+      className="flex max-h-[calc(100dvh-15rem)] min-h-[24rem] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-dashed border-primary/40 bg-surface p-3.5"
+      data-tour="crm-pipeline-entrada"
+      ref={setNodeRef}
+    >
+      <header className="mb-3 shrink-0 space-y-1 border-b border-border/60 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+            {coluna.nome}
+          </h2>
+          {total !== undefined && (
+            <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground tabular-nums">
+              {total}
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">Novos negócios para triar</p>
+      </header>
+
+      <ApiErrorAlert
+        error={descartar.error}
+        id="quadro-entrada-descartar-erro"
+        title="Não foi possível descartar"
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5 pb-3">
+        {cardsQuery.isPending ? (
+          <div className="grid gap-2.5" aria-busy="true">
+            <span className="sr-only" role="status">
+              Carregando cards de {coluna.nome}…
+            </span>
+            <Skeleton className="h-24 rounded-xl" />
+          </div>
+        ) : cardsQuery.error ? (
+          <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
+        ) : cards.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
+            {consulta?.filtros ? 'Nenhum card neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {cards.map((card) => (
+              <li className="grid gap-1.5" key={card.entidadeId}>
+                <ul className="contents">
+                  <CardQuadro
+                    campos={campos}
+                    card={card}
+                    colunaRef={coluna.ref}
+                    destinos={destinos}
+                    nomePorId={nomePorId}
+                    onAbrir={() => onAbrir(card)}
+                    onMover={(para) => onMover(card, coluna.ref, para)}
+                  />
+                </ul>
+                {card.podeMover && !card.restrito && (
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1"
+                      aria-label={`${TEXTOS_DA_ENTRADA.ACEITAR} ${card.titulo}`}
+                      disabled={!destinoDoAceite}
+                      onClick={() => onMover(card, coluna.ref, destinoDoAceite)}
+                      size="xs"
+                      title={destinoDoAceite ? undefined : TEXTOS_DA_ENTRADA.SEM_PROXIMA}
+                      type="button"
+                    >
+                      {TEXTOS_DA_ENTRADA.ACEITAR}
+                    </Button>
+                    <Button
+                      aria-label={`${TEXTOS_DA_ENTRADA.DESCARTAR} ${card.titulo}`}
+                      className="flex-1"
+                      onClick={() => {
+                        descartar.reset();
+                        setDescartando(card);
+                      }}
+                      size="xs"
+                      type="button"
+                      variant="outline"
+                    >
+                      {TEXTOS_DA_ENTRADA.DESCARTAR}
+                    </Button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {cardsQuery.hasNextPage && (
+          <Button
+            aria-busy={cardsQuery.isFetchingNextPage}
+            className="w-full"
+            disabled={cardsQuery.isFetchingNextPage}
+            loading={cardsQuery.isFetchingNextPage}
+            loadingText="Carregando…"
+            onClick={() => cardsQuery.fetchNextPage()}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            Carregar mais
+          </Button>
+        )}
+      </div>
+
+      {descartando && (
+        <ConfirmationDialog
+          confirmLabel="Descartar"
+          description={DESCRICAO_DO_DESCARTE}
+          onClose={() => setDescartando(null)}
+          onConfirm={async () => {
+            await descartar.mutateAsync(descartando);
+            onAviso(avisoDeDescarte(descartando.titulo));
+          }}
+          pendingLabel="Descartando…"
+          title={tituloDoDescarte(descartando.titulo)}
+        />
+      )}
+    </section>
+  );
+}

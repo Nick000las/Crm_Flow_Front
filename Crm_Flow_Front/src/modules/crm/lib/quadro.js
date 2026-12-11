@@ -1,7 +1,14 @@
 /**
  * @file O form deixou de cobrir a recusa? Então ele remonta com o que falta.
  */
-import { CAMADA, CHAVE_VALOR, TIPOS_CAMPO } from '../constants.js';
+import {
+  CAMADA,
+  CATEGORIAS_STATUS,
+  CHAVE_VALOR,
+  TIPOS_CAMPO,
+  TIPOS_PIPELINE,
+} from '../constants.js';
+import { crmKeys } from '../query-keys.js';
 import {
   CHAVE_RESPONSAVEL,
   ehCampoComercial,
@@ -289,4 +296,104 @@ export function camposDoMover(noMover, valores) {
  */
 export function pedeOutrosCampos(fields, chavesDoForm) {
   return Object.keys(fields ?? {}).some((chave) => !chavesDoForm.has(chave));
+}
+
+/**
+ * @typedef {{
+ *   id: string,
+ *   nome: string,
+ *   tipo: string,
+ *   padrao: boolean,
+ *   etapas: import('../api/pipelines.api.js').StatusDoPipeline[],
+ * }} FunilDeDestino
+ */
+
+/**
+ * Mover para outro funil (S2-015): os funis ativos que o papel vê, fora o atual, cada um com as
+ * etapas ativas na ordem do funil. A listagem de funis já não traz os ocultos para o OPERADOR.
+ *
+ * @param {import('../api/pipelines.api.js').Pipeline[] | undefined} pipelines
+ * @param {string} pipelineAtualId
+ * @returns {FunilDeDestino[]}
+ */
+export function funisDeDestino(pipelines, pipelineAtualId) {
+  return (pipelines ?? [])
+    .filter((pipeline) => pipeline.ativo && pipeline.id !== pipelineAtualId)
+    .map((pipeline) => ({
+      id: pipeline.id,
+      nome: pipeline.nome,
+      tipo: pipeline.tipo,
+      padrao: Boolean(pipeline.padrao),
+      etapas: (pipeline.status ?? []).filter((etapa) => etapa.ativo),
+    }))
+    .filter((funil) => funil.etapas.length > 0);
+}
+
+/**
+ * Onde o negócio entra se ninguém escolher: a primeira etapa aberta do funil.
+ *
+ * @param {FunilDeDestino | null | undefined} funil
+ */
+export function etapaInicialDoFunil(funil) {
+  return (
+    funil?.etapas.find((etapa) => etapa.category === CATEGORIAS_STATUS.ABERTO) ??
+    funil?.etapas[0] ??
+    null
+  );
+}
+
+/**
+ * Destino já marcado ao abrir o diálogo, para o caminho comum caber em 3 cliques (abrir o menu,
+ * "Mover para outro funil…", "Mover"): de um funil de Vendas, o primeiro Pós-venda; de outro
+ * funil, o padrão; senão, o primeiro da lista.
+ *
+ * @param {FunilDeDestino[]} funis
+ * @param {string | undefined} tipoAtual
+ * @returns {{ pipelineId: string, status: string } | null}
+ */
+export function destinoSugerido(funis, tipoAtual) {
+  const preferido =
+    tipoAtual === TIPOS_PIPELINE.VENDAS
+      ? funis.find((funil) => funil.tipo === TIPOS_PIPELINE.ATENDIMENTO)
+      : funis.find((funil) => funil.padrao);
+  const funil = preferido ?? funis[0];
+  const etapa = etapaInicialDoFunil(funil);
+
+  return funil && etapa ? { pipelineId: funil.id, status: etapa.key } : null;
+}
+
+/**
+ * Corpo de `POST /crm/oportunidades/:id/mover-funil`. O motivo só vai para etapa perdida; a
+ * versão é a do card, e versão antiga volta 409.
+ *
+ * @param {{ pipelineId: string, status: string, motivoPerda?: string }} escolha
+ * @param {{ category?: string } | null | undefined} etapa a escolhida
+ * @param {string | undefined} versao `atualizadoEm` do card
+ */
+export function corpoDoMoverFunil({ pipelineId, status, motivoPerda }, etapa, versao) {
+  return {
+    pipelineId,
+    status,
+    ...(etapa?.category === CATEGORIAS_STATUS.PERDIDO && motivoPerda ? { motivoPerda } : {}),
+    ...(versao && { expectedUpdatedAt: versao }),
+  };
+}
+
+/**
+ * O que recarregar depois de trocar o card de funil: a coluna de origem (cards e soma), o quadro
+ * de destino inteiro (as colunas dele podem nem estar no cache) e a ficha do negócio (dados,
+ * oportunidades e histórico).
+ *
+ * @param {{ quadroRef: string, colunaRef: string, destinoId: string, leadId?: string }} troca
+ * @returns {unknown[][]}
+ */
+export function chavesAposMoverDeFunil({ quadroRef, colunaRef, destinoId, leadId }) {
+  return [
+    crmKeys.quadroCards(quadroRef, colunaRef),
+    crmKeys.quadroResumo(quadroRef, colunaRef),
+    crmKeys.quadro(destinoId),
+    ...(leadId
+      ? [crmKeys.lead(leadId), crmKeys.oportunidades(leadId), crmKeys.historico(leadId)]
+      : []),
+  ];
 }

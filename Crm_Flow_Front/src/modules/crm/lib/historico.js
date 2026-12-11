@@ -71,6 +71,9 @@ export function tituloDoEvento(evento) {
         titulo: `Mesclado com ${evento.detalhes?.nomeDescartado || 'outro lead'}`,
         comAutor: false,
       };
+    case TIPOS_EVENTO.OPORTUNIDADE_MOVIDA_DE_FUNIL:
+      // S2-015: o back grava o texto com os nomes do momento.
+      return { titulo: evento.detalhes?.resumo ?? 'Movido para outro funil', comAutor: false };
     case TIPOS_EVENTO.ENRIQUECIDO: {
       // `detalhes.cnpj` só vem para quem vê o CNPJ.
       const cnpj = evento.detalhes?.cnpj ? ` (CNPJ ${formatarCnpj(evento.detalhes.cnpj)})` : '';

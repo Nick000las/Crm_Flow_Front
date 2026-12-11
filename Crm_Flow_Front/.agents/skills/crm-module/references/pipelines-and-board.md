@@ -66,6 +66,37 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   Automações também linka o funil de origem. E2E ponta a ponta: `e2e/funil-fluxo-completo.spec.js`
   (fixtures em `e2e/helpers/funil.js`): criar por modelo em 3 cliques (meta 4), adicionar etapa em 2
   (meta 3), mover negócios, reabrir pelo lápis e OPERADOR só leitura.
+- **Duplicar funil (S2-018, `funil-editor/botao-duplicar-funil.jsx`, `lib/duplicar-funil.js`):** botão
+  "Duplicar funil" (só gestão) no cabeçalho do editor (prop `onDuplicado` do `FunilEditor`) e na lista
+  de Configurações → Funis. `POST …/pipelines/:id/duplicar` (`duplicarPipeline`, `useDuplicarPipeline`)
+  → `201` com o funil novo ("X (cópia)"); a tela abre a cópia no editor: em Configurações,
+  `searchDaCopia` (`?pipeline=<id>&editar=funil`); no quadro, `rotaDaCopiaNoQuadro`. Usa o limite de
+  `useModelosDeFunil` (`estadoDoLimite`): no limite o botão trava com o motivo; o 400 do back
+  (`fields.pipeline`) aparece no `ApiErrorAlert`. A cópia leva etapas, visibilidade e Entrada; a
+  automação de Pós-venda vem **desligada** (ligada nos dois criaria dois cards no ganho); regras de
+  campo e layout do cartão não vão (são da empresa). E2E `e2e/duplicar-funil.spec.js`.
+- **Etapa Entrada (S2-016, `funil-editor/entrada-do-funil.jsx`, `quadro/coluna-entrada.jsx`,
+  `lib/entrada-do-quadro.js`, `hooks/use-entrada-do-quadro.js`):** o funil traz
+  `entrada: { ativa, key }` (`key` fica gravada depois de desligar; código defensivo se o campo faltar).
+  A aba Etapas mostra o toggle "Etapa Entrada" (`PUT` com `{ entradaAtiva }`, `useAtualizarPipeline`)
+  e a Entrada **à parte, fixa no início**; as etapas comuns usam `funilSemEntrada(pipeline)`, então
+  arrastar, inserir e reordenar nunca mexem nela (o back a mantém na frente). Desligar com negócios
+  dentro pede confirmação (eles vão para a próxima etapa aberta); sem outra etapa aberta o back dá
+  409 e a mensagem aparece. No quadro, `ehColunaDeEntrada(pipeline, coluna.ref)` troca `ColunaQuadro`
+  por `ColunaEntrada` (sem arraste de entrada; cada card tem "Aceitar" = mover para
+  `colunaDeAceite`, pelo `moverCard` da página, e "Descartar" = arquivar com confirmação,
+  `POST /crm/oportunidades/:id/arquivar`, **não** marca perdido: decisão em aberto para o dono).
+  `ColunaEntrada` não toca `card-quadro.jsx`, `use-quadro.js` nem `lib/quadro.js`. E2E
+  `e2e/funil-entrada.spec.js`.
+- **Pós-venda na origem (S2-011, `funil-editor/automacao-na-origem.jsx`, `lib/automacao-na-origem.js`):**
+  na aba Automações de um funil de **Vendas**, a gestão escolhe "Ao ganhar, criar card em [Pós-venda]"
+  e o `AutomacaoForm` (com `origemFixa`, `valoresIniciais`, `substitui` e `bloqueio`) grava no
+  **destino** (`PUT …/pipelines/:destinoId`, `automacao.origemId` = o funil de Vendas); o dado
+  continua sendo 1 origem por destino. `avisosDaOrigem`: `substitui` quando o destino hoje recebe de
+  outra origem; `bloqueio` (e Salvar desabilitado) quando outro Pós-venda ativo já cria card para a
+  mesma origem, porque cada venda ganha criaria dois cards (o back também recusa, 400 em
+  `automacao.origemId`). Pós-venda continua configurável em Configurações → Funis. E2E
+  `e2e/automacao-origem.spec.js`.
 - **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
   renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead
@@ -75,8 +106,22 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
 ## Probabilidade padrão (FC1)
 
 - Cada status de pipeline possui `probabilidadePadrao` (`0–100`; `ganho` = `100` e `perdido` = `0`,
-  somente leitura via `probabilidadeFixa`). Edição na tabela de status salva no blur via
-  `PUT …/status/:id`.
+  somente leitura via `probabilidadeFixa`). Desde a S2-010 só o painel da etapa do editor de funil a
+  edita (ver abaixo).
+- **Dias e probabilidade num lugar só (S2-010):** `EtapaPainel` (`funil-editor/etapa-painel.jsx`) é
+  o único lugar que grava `probabilidadePadrao` e `staleDays`, por `PUT …/pipelines/:id/status/:id`
+  (`useAtualizarOpcao(pipelineId)`, que relê funis, listas e `crmKeys.inatividades()`; a resposta
+  não traz `staleDays`). `corpoDaEdicao` manda só o que mudou: **nunca** `staleDays` (nem `null`) de
+  etapa cujos dias não foram alterados; vazio só desliga quando antes havia dias. No back, as duas
+  rotas antigas caem no mesmo service (`etapa-parametros.service.js`), e etapa que vira ganho/perdido
+  perde os dias lá mesmo (o front não manda `staleDays: null` junto). Configurações → Inatividade
+  (`config-inatividade/secao-inatividade.jsx`) é resumo somente leitura por funil
+  (`resumoDaInatividade`, `contagemDoResumo`: "Esfria após N dias", "Não esfria", "Etapa final não
+  esfria") com o link `LinkEditarNoFunil` (`components/link-editar-no-funil.jsx`,
+  `?pipeline=<id>&editar=funil`); o front não usa mais o `PUT /crm/configuracoes/inatividade`.
+  Listas e Funis (`config-listas/tabela-opcoes.jsx`, `opcao-dialog.jsx`) não têm coluna "Esfria após",
+  coluna nem campo de probabilidade: só o aviso e o link; etapa criada por lá nasce com a sugestão do
+  sistema. E2E: `e2e/dias-e-probabilidade.spec.js`.
 - A oportunidade exibe `probabilidadeEfetiva` com `(padrão do status)` quando a probabilidade própria
   é `null` (`textoDaProbabilidade`).
 - Mudar de status zera a probabilidade própria; a resposta pode trazer `avisos`
@@ -100,6 +145,19 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
     oportunidade e `PUT` do lead, gravando nessa ordem com o status por último.
   - `NovoCardDialog` permite vincular pessoa existente ou criar via `LeadForm` sem status
     (`camposDaPessoaNova`).
+- **Mover para outro funil (S2-015, `quadro/mover-funil-dialog.jsx`):** item "Mover para outro
+  funil…" no menu do card (só com `podeMover` e outro funil ativo visível: a listagem já tira os
+  ocultos do OPERADOR). Diálogo curto: funil e etapa em botões `role="radio"`, motivo só se a etapa
+  for perdida. Abre com `destinoSugerido` marcado (de Vendas, o Pós-venda; de outro, o padrão; na
+  1ª etapa aberta), então o caminho comum é **3 cliques** (menu, item, "Mover"); outro funil = +1.
+  `POST /crm/oportunidades/:id/mover-funil` (`moverParaOutroFunil`, corpo `corpoDoMoverFunil`:
+  `{ pipelineId, status, motivoPerda?, expectedUpdatedAt }`). Versão antiga é **409** (não grava),
+  funil oculto 403, desativado/igual 400. `useMoverParaOutroFunil` não é otimista (o diálogo vive no
+  card): no sucesso tira o card da coluna em toda consulta e invalida `chavesAposMoverDeFunil` (os
+  dois quadros e a ficha: lead, oportunidades, histórico). O aviso vai pelo `state.aviso` da rota,
+  porque o card (e o diálogo) desmontam. O diálogo fica fora do `li` do card, para clique e ponteiro
+  não abrirem a ficha nem arrastarem. Histórico `oportunidade_movida_de_funil` mostra
+  `detalhes.resumo`. E2E: `e2e/mover-funil.spec.js`.
 - **Busca, filtros e ordenação no servidor (`lib/quadro-consulta.js`):** busca e filtro vivem na
   URL (`useEstadoLista`); ordenação vive no `localStorage` por tenant/quadro (`useOrdemDoQuadro`).
   Colunas esperam `/fields` e carregam sob visibilidade (`useVisivelUmaVez`). Ao mover, envie o

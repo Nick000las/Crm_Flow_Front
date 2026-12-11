@@ -195,3 +195,15 @@ test('itensDoEvento: o diff, menos na anonimização', () => {
   assert.deepEqual(itensDoEvento(evento({ tipo: 'anonimizado', diff }), NOMES), []);
   assert.deepEqual(itensDoEvento(evento({ diff: undefined }), NOMES), []);
 });
+
+test('troca de funil (S2-015) mostra "Movido de… para…" gravado pelo back', () => {
+  assert.equal(
+    titulo({
+      tipo: 'oportunidade_movida_de_funil',
+      detalhes: { resumo: 'Movido de Vendas para Pós-venda' },
+    }),
+    'Movido de Vendas para Pós-venda',
+  );
+
+  assert.equal(titulo({ tipo: 'oportunidade_movida_de_funil' }), 'Movido para outro funil');
+});

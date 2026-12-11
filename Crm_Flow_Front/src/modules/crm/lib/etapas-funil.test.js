@@ -216,3 +216,23 @@ test('resumo do mover: movidos, ignorados e falhas por item', () => {
   assert.equal(resumoDoMover({ movidos: 1 }).ignorados, null);
   assert.match(resumoDoMover({ movidos: 0, falhas }).movidos, /Nenhum negócio/);
 });
+
+test('S2-010: salvar etapa sem mexer nos dias nunca manda staleDays (nem null)', () => {
+  const funil = [
+    etapa('a', 'aberto', { probabilidadePadrao: 30, staleDays: 7 }),
+    etapa('b', 'aberto', { probabilidadePadrao: 40, staleDays: null }),
+    etapa('c', 'aberto', { probabilidadePadrao: 50 }),
+    etapa('g', 'ganho', { probabilidadePadrao: 100, staleDays: null }),
+    etapa('p', 'perdido', { probabilidadePadrao: 0, staleDays: null }),
+  ];
+
+  for (const item of funil) {
+    const valores = valoresDaEtapa(item);
+
+    assert.equal(corpoDaEdicao(valores, item, { comDias: true }), null, item.id);
+
+    const renomeada = corpoDaEdicao({ ...valores, label: 'Outro nome' }, item, { comDias: true });
+
+    assert.deepEqual(renomeada, { label: 'Outro nome' }, item.id);
+  }
+});

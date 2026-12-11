@@ -379,6 +379,8 @@ export const TIPOS_EVENTO = Object.freeze({
   OPORTUNIDADE_DESARQUIVADA: 'oportunidade_desarquivada',
   OPORTUNIDADE_EXCLUIDA: 'oportunidade_excluida',
   OPORTUNIDADE_RESTAURADA: 'oportunidade_restaurada',
+  // S2-015: o negócio trocou de funil (`detalhes.resumo` = "Movido de Vendas para Pós-venda").
+  OPORTUNIDADE_MOVIDA_DE_FUNIL: 'oportunidade_movida_de_funil',
   // FM4: a pessoa respondeu um formulário (autor nulo).
   FORMULARIO_RESPONDIDO: 'formulario_respondido',
 });

@@ -21,6 +21,7 @@ import { PAPEIS_GESTAO } from '../../constants';
 import { useEditorDeFunil } from '../../hooks/use-editor-de-funil';
 import { useModelosDeFunil, usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { avisoDeFunilDuplicado, searchDaCopia } from '../../lib/duplicar-funil';
 import { estadoDoLimite, searchDoFunilCriado } from '../../lib/modelos-de-funil';
 import { ControleTravado } from '../controle-travado';
 import { FunilEditor } from '../funil-editor/funil-editor';
@@ -73,6 +74,11 @@ export function SecaoPipelines() {
     pipelines.find((pipeline) => pipeline.id === searchParams.get(PARAM_PIPELINE)) ?? pipelines[0];
   const limite = estadoDoLimite(modelosQuery.data);
   const motivoNovo = limite.motivo;
+
+  function aoDuplicar(copia) {
+    setAviso(avisoDeFunilDuplicado(copia.nome));
+    navigate({ search: searchDaCopia(searchParams.toString(), copia.id) });
+  }
 
   function abrirPipeline(id) {
     if (id === atual?.id) {
@@ -131,6 +137,7 @@ export function SecaoPipelines() {
             <DetalhePipeline
               key={atual.id}
               onAviso={setAviso}
+              onDuplicado={aoDuplicar}
               onEditar={editor.abrir}
               pipeline={atual}
               pipelines={pipelines}
@@ -143,6 +150,7 @@ export function SecaoPipelines() {
       <FunilEditor
         focoAoFechar={ID_EDITAR_FUNIL_CONFIG}
         onClose={editor.fechar}
+        onDuplicado={aoDuplicar}
         open={editor.aberto && Boolean(atual)}
         pipelineId={atual?.id}
         podeEditar={podeEditar}
