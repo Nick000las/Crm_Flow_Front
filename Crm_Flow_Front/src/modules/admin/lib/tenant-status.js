@@ -25,6 +25,16 @@ const STATUS_LABELS = {
 export const TENANT_STATUS_OPTIONS = Object.keys(STATUS_LABELS);
 
 /**
+ * Opções do seletor de troca: todas menos o status atual, que o backend
+ * recusa com 409 `RESOURCE_CONFLICT`.
+ *
+ * @param {string | null | undefined} atual
+ */
+export function opcoesDeNovoStatus(atual) {
+  return TENANT_STATUS_OPTIONS.filter((opcao) => opcao !== atual);
+}
+
+/**
  * Cai para o valor cru em chave desconhecida, para que um status novo apareça
  * na tela em vez de sumir.
  *

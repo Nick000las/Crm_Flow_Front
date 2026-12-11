@@ -65,12 +65,21 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   `PwaStatus`, botão de tutorial (`useTour`), `ThemeToggle` e logout via `ConfirmationDialog`.
 - **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
   (`data-interactive="true"`) e criação via `CreateTenantDialog`.
-- **Detalhe (`/admin/tenants/:tenantId`):** preserva as 4 seções independentes —
-  `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection` (confirmação ao
-  suspender/cancelar), `TenantModulesSection` (confirmação ao remover módulo) e
+- **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` (`?aba=`; os
+  painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
+  `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
+  `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e
   `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada; trata
   HTTP `503 EXTERNAL_SERVICE_UNAVAILABLE` via `tenant-exclusao.js` mantendo o diálogo aberto para
   nova tentativa).
+- **Status e origem da cobrança (M1):** a troca sempre passa por `MotivoDialog` (motivo de 10 a 500
+  caracteres, `lib/motivo.js`). O seletor de status nunca oferece o atual (`opcoesDeNovoStatus`); se
+  o PUT ainda assim devolver 409 `RESOURCE_CONFLICT`, a tela só recarrega. Histórico em
+  `GET .../alteracoes`.
+- **Pagamentos manuais (M1):** `LancarPagamentoDialog` converte reais → centavos
+  (`lib/pagamentos.js`), limita `pagoEm` a `hojeEmSaoPaulo()` e barra clique duplo com ref. O 409
+  `DUPLICATE_WARNING` abre `PagamentoDuplicadoDialog` com `error.details.duplicados`; confirmar
+  reenvia o mesmo corpo com `ignorarDuplicados: true`.
 - **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`), com
   navegação integrada no `AdminShell` (`Tenants`, `Armazenamento` e `Uso de IA`). Exibe o percentual
   devolvido pelo backend sem recalcular (`uso-da-cota.js` + `BarraDeUso`: aviso ≥ 80%, cota esgotada

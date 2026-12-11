@@ -3,7 +3,7 @@
  * consultas e ações do usuário.
  */
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FormSkeleton } from '@/components/loading-skeletons';
@@ -11,16 +11,21 @@ import { LoadingState } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 
 import { DeleteTenantDialog } from '../components/delete-tenant-dialog';
 import { TenantFeaturesSection } from '../components/tenant-features-section';
+import { TenantHistoricoTab } from '../components/tenant-historico-tab';
 import { TenantIdentitySection } from '../components/tenant-identity-section';
 import { TenantModulesSection } from '../components/tenant-modules-section';
+import { TenantOrigemCobrancaSection } from '../components/tenant-origem-cobranca-section';
+import { TenantPagamentosTab } from '../components/tenant-pagamentos-tab';
 import { TenantStatusSection } from '../components/tenant-status-section';
 import { useTenant } from '../hooks/use-tenant';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
+const ABAS = ['dados', 'historico', 'pagamentos'];
 
 export default function TenantDetailPage() {
   const { tenantId } = useParams();
@@ -28,6 +33,26 @@ export default function TenantDetailPage() {
   const { authApi } = useAdminAuth();
   const { tenant, carregando, atualizando, erro, recarregar } = useTenant(authApi, tenantId);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const abaDaUrl = searchParams.get('aba');
+  const aba = ABAS.includes(abaDaUrl) ? abaDaUrl : 'dados';
+
+  function trocarAba(proxima) {
+    setSearchParams(
+      (atuais) => {
+        const params = new URLSearchParams(atuais);
+
+        if (proxima === 'dados') {
+          params.delete('aba');
+        } else {
+          params.set('aba', proxima);
+        }
+
+        return params;
+      },
+      { replace: true },
+    );
+  }
 
   const trilha = [{ label: 'Tenants', to: '/admin/tenants' }];
 
@@ -56,38 +81,61 @@ export default function TenantDetailPage() {
     <>
       <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
-      <div className="grid gap-6" aria-busy={atualizando}>
-        {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}
-        {atualizando && <LoadingState inline label="Atualizando dados do tenant…" />}
-        {/* Sem `key` de remontagem: depois de um salvamento bem-sucedido o
-            estado local de cada seção já é igual ao que foi gravado — é o que
-            faz os botões voltarem a ficar desabilitados. Remontar aqui só
-            apagaria a confirmação de "salvo" no instante em que ela aparece. */}
-        <div data-tour="admin-tenant-identity" className="grid gap-6">
-          <TenantIdentitySection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+      <Tabs onValueChange={trocarAba} value={aba}>
+        <TabsList variant="line">
+          <TabsTrigger value="dados">Dados</TabsTrigger>
+          <TabsTrigger value="historico">Histórico</TabsTrigger>
+          <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
+        </TabsList>
 
-          <TenantStatusSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
-        </div>
+        <TabsContent className="pt-4" value="dados">
+          <div className="grid gap-6" aria-busy={atualizando}>
+            {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}
+            {atualizando && <LoadingState inline label="Atualizando dados do tenant…" />}
+            {/* Sem `key` de remontagem: depois de um salvamento bem-sucedido o
+                estado local de cada seção já é igual ao que foi gravado — é o que
+                faz os botões voltarem a ficar desabilitados. Remontar aqui só
+                apagaria a confirmação de "salvo" no instante em que ela aparece. */}
+            <div data-tour="admin-tenant-identity" className="grid gap-6">
+              <TenantIdentitySection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
 
-        <div data-tour="admin-tenant-modules" className="grid gap-6">
-          <TenantModulesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
-          <TenantFeaturesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
-        </div>
+              <TenantStatusSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+              <TenantOrigemCobrancaSection
+                adminApi={authApi}
+                onSaved={recarregar}
+                tenant={tenant}
+              />
+            </div>
 
-        <Card data-tour="admin-tenant-danger" className="border-destructive/30">
-          <CardHeader>
-            <CardTitle>Excluir tenant</CardTitle>
-            <CardDescription>
-              Remove a conta e os dados associados. A ação não pode ser desfeita.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => setIsDeleteOpen(true)} variant="destructive">
-              Excluir tenant
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+            <div data-tour="admin-tenant-modules" className="grid gap-6">
+              <TenantModulesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+              <TenantFeaturesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+            </div>
+
+            <Card data-tour="admin-tenant-danger" className="border-destructive/30">
+              <CardHeader>
+                <CardTitle>Excluir tenant</CardTitle>
+                <CardDescription>
+                  Remove a conta e os dados associados. A ação não pode ser desfeita.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button onClick={() => setIsDeleteOpen(true)} variant="destructive">
+                  Excluir tenant
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="historico">
+          <TenantHistoricoTab adminApi={authApi} tenantId={tenant.id} />
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="pagamentos">
+          <TenantPagamentosTab adminApi={authApi} tenant={tenant} />
+        </TabsContent>
+      </Tabs>
 
       <DeleteTenantDialog
         adminApi={authApi}
