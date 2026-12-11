@@ -41,6 +41,7 @@ import { FiltroComCampoOculto } from '../components/filtro-com-campo-oculto';
 import { FunilEditor } from '../components/funil-editor/funil-editor';
 import { CamposObrigatoriosDialog } from '../components/quadro/campos-obrigatorios-dialog';
 import { CardArrastado } from '../components/quadro/card-quadro';
+import { ColunaEntrada } from '../components/quadro/coluna-entrada';
 import { ColunaQuadro } from '../components/quadro/coluna-quadro';
 import { FiltrosDoQuadro } from '../components/quadro/filtros-do-quadro';
 import { NovoCardDialog } from '../components/quadro/novo-card-dialog';
@@ -54,6 +55,8 @@ import { usePipelines } from '../hooks/use-pipelines';
 import { useCardsDaColuna, useColunasDoQuadro, useMoverCard } from '../hooks/use-quadro';
 import { useTempoRealDoQuadro } from '../hooks/use-tempo-real-do-quadro';
 import { useUsuarios } from '../hooks/use-usuarios';
+import { rotaDaCopiaNoQuadro } from '../lib/duplicar-funil';
+import { ehColunaDeEntrada } from '../lib/entrada-do-quadro';
 import { chavesComErro, chavesForaDosCampos, filtroSemChaves } from '../lib/filtro';
 import { podeGerirFunil } from '../lib/funil-editor';
 import { podeMudarStatus } from '../lib/oportunidades';
@@ -288,20 +291,40 @@ export default function QuadroPage() {
           data-tour="crm-pipeline-board"
           className="flex min-h-0 min-w-0 flex-1 items-stretch gap-4 overflow-x-auto pb-2"
         >
-          {colunas.map((coluna) => (
-            <ColunaQuadro
-              campos={campos}
-              coluna={coluna}
-              colunas={colunas}
-              consulta={consulta}
-              key={coluna.ref}
-              nomePorId={nomePorId}
-              onAbrir={abrirCard}
-              onAdicionar={podeAdicionar ? () => setAdicionandoEm(coluna) : undefined}
-              onMover={(card, de, destino) => moverCard(card, de, destino, { devolverFoco: true })}
-              quadroRef={quadroRef}
-            />
-          ))}
+          {colunas.map((coluna) =>
+            ehColunaDeEntrada(pipeline, coluna.ref) ? (
+              <ColunaEntrada
+                campos={campos}
+                coluna={coluna}
+                colunas={colunas}
+                consulta={consulta}
+                key={coluna.ref}
+                nomePorId={nomePorId}
+                onAbrir={abrirCard}
+                onAviso={setAviso}
+                onMover={(card, de, destino) =>
+                  moverCard(card, de, destino, { devolverFoco: true })
+                }
+                pipeline={pipeline}
+                quadroRef={quadroRef}
+              />
+            ) : (
+              <ColunaQuadro
+                campos={campos}
+                coluna={coluna}
+                colunas={colunas}
+                consulta={consulta}
+                key={coluna.ref}
+                nomePorId={nomePorId}
+                onAbrir={abrirCard}
+                onAdicionar={podeAdicionar ? () => setAdicionandoEm(coluna) : undefined}
+                onMover={(card, de, destino) =>
+                  moverCard(card, de, destino, { devolverFoco: true })
+                }
+                quadroRef={quadroRef}
+              />
+            ),
+          )}
         </div>
         <DragOverlay dropAnimation={null}>
           {arrastado && <CardArrastado campos={campos} card={arrastado} nomePorId={nomePorId} />}
@@ -408,6 +431,7 @@ export default function QuadroPage() {
           <FunilEditor
             focoAoFechar={ID_EDITAR_FUNIL}
             onClose={editor.fechar}
+            onDuplicado={(copia) => navigate(rotaDaCopiaNoQuadro(copia.id))}
             open={editor.aberto}
             pipelineId={quadroRef}
             podeEditar

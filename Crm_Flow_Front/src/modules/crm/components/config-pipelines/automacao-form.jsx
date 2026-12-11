@@ -39,12 +39,31 @@ const CAMPOS_DO_SERVIDOR = ['automacao.origemId', 'automacao.statusInicial', 'au
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
  *   podeEditar: boolean,
  *   onAviso: (texto: string | null) => void,
- * }} props
+ *   origemFixa?: string,
+ *   valoresIniciais?: import('../../lib/pipelines').ValoresAutomacao,
+ *   rotuloAtiva?: string,
+ *   substitui?: string | null,
+ *   bloqueio?: string | null,
+ * }} props  vista da origem (S2-011): `origemFixa` esconde o seletor de origem e a trava, e
+ *   `valoresIniciais` começa o rascunho ligado nela; `bloqueio` (outro funil já cria o card para a
+ *   mesma origem) impede ligar, e `substitui` avisa que a origem anterior deixa de valer
  */
-export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
+export function AutomacaoForm({
+  pipeline,
+  pipelines,
+  podeEditar,
+  onAviso,
+  origemFixa,
+  valoresIniciais,
+  rotuloAtiva = 'Criar card aqui quando uma venda for ganha',
+  substitui = null,
+  bloqueio = null,
+}) {
   const { usuarios, nomePorId } = useUsuarios();
   const salvar = useAtualizarPipeline();
-  const [valores, setValores] = useState(() => valoresDaAutomacao(pipeline.automacao));
+  const [valores, setValores] = useState(
+    () => valoresIniciais ?? valoresDaAutomacao(pipeline.automacao),
+  );
   const mudou =
     podeEditar &&
     JSON.stringify(payloadDaAutomacao(valores)) !==
@@ -88,23 +107,38 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
           id={`${idBase}-ativa`}
           onCheckedChange={(ativa) => alterar('ativa', ativa)}
         />
-        Criar card aqui quando uma venda for ganha
+        {rotuloAtiva}
       </label>
 
-      <CampoForm
-        erro={erroDe('automacao.origemId')}
-        id={`${idBase}-origem`}
-        label="Funil de origem"
-      >
-        {(controle) => (
-          <SelectSimples
-            {...controle}
-            onChange={(valor) => alterar('origemId', valor)}
-            opcoes={origensDaAutomacao(pipelines)}
-            value={valores.origemId}
-          />
-        )}
-      </CampoForm>
+      {origemFixa ? (
+        erroDe('automacao.origemId') && (
+          <p className="text-sm text-destructive" role="alert">
+            {erroDe('automacao.origemId')}
+          </p>
+        )
+      ) : (
+        <CampoForm
+          erro={erroDe('automacao.origemId')}
+          id={`${idBase}-origem`}
+          label="Funil de origem"
+        >
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={(valor) => alterar('origemId', valor)}
+              opcoes={origensDaAutomacao(pipelines)}
+              value={valores.origemId}
+            />
+          )}
+        </CampoForm>
+      )}
+
+      {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
+      {bloqueio && (
+        <p className="text-sm text-destructive" id={`${idBase}-bloqueio`} role="alert">
+          {bloqueio}
+        </p>
+      )}
 
       <CampoForm
         erro={erroDe('automacao.statusInicial')}
@@ -154,9 +188,10 @@ export function AutomacaoForm({ pipeline, pipelines, podeEditar, onAviso }) {
       )}
 
       <BarraSalvarConfig
+        desabilitado={Boolean(bloqueio) && valores.ativa}
         mudou={mudou}
         onDescartar={() => {
-          setValores(valoresDaAutomacao(pipeline.automacao));
+          setValores(valoresIniciais ?? valoresDaAutomacao(pipeline.automacao));
           salvar.reset();
           onAviso(null);
         }}

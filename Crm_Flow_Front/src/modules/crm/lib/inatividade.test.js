@@ -2,21 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  alternarStatus,
-  comStaleDaysDaCategoria,
-  comStaleDaysDaCriacao,
-  diasDoStatus,
+  contagemDoResumo,
   diasEsfriando,
   erroDoPipeline,
   errosLocais,
   filtroDaBusca,
-  inatividadeParaEnvio,
   pipelineDaConsulta,
   pipelinesDoSeletor,
+  resumoDaInatividade,
+  searchDoEditorDoFunil,
   staleDaysParaEnvio,
   statusEsfria,
   textoEsfriando,
-  valoresDaInatividade,
 } from './inatividade.js';
 
 const AGORA = new Date('2026-10-18T12:00:00.000Z');
@@ -74,28 +71,6 @@ test('só status aberto esfria', () => {
   assert.equal(statusEsfria(lista[2]), false);
 });
 
-test('valores do form a partir da lista', () => {
-  assert.deepEqual(valoresDaInatividade(lista), {
-    novo: { ligado: true, dias: '1' },
-    proposta: { ligado: false, dias: '' },
-    ganho: { ligado: false, dias: '' },
-  });
-});
-
-test('ligar sem dias sugere o padrão; desligar guarda o digitado', () => {
-  assert.deepEqual(alternarStatus({ ligado: false, dias: '' }, true), { ligado: true, dias: '7' });
-
-  assert.deepEqual(alternarStatus({ ligado: false, dias: '12' }, true), {
-    ligado: true,
-    dias: '12',
-  });
-
-  assert.deepEqual(alternarStatus({ ligado: true, dias: '12' }, false), {
-    ligado: false,
-    dias: '12',
-  });
-});
-
 test('errosLocais: inteiro de 1 a 365 só nos ligados', () => {
   const erros = errosLocais({
     a: { ligado: true, dias: '0' },
@@ -107,26 +82,6 @@ test('errosLocais: inteiro de 1 a 365 só nos ligados', () => {
   });
 
   assert.deepEqual(Object.keys(erros), ['a', 'b', 'c', 'd']);
-});
-
-test('inatividadeParaEnvio: só as mudanças, null para desligar', () => {
-  const valores = valoresDaInatividade(lista);
-
-  assert.equal(inatividadeParaEnvio(valores, lista), null);
-
-  assert.deepEqual(
-    inatividadeParaEnvio(
-      { ...valores, novo: { ligado: false, dias: '1' }, proposta: { ligado: true, dias: '7' } },
-      lista,
-    ),
-    { novo: null, proposta: 7 },
-  );
-});
-
-test('inatividadeParaEnvio nunca manda status fechado', () => {
-  const valores = { ...valoresDaInatividade(lista), ganho: { ligado: true, dias: '5' } };
-
-  assert.equal(inatividadeParaEnvio(valores, lista), null);
 });
 
 // --- B3: por pipeline ---
@@ -162,12 +117,6 @@ test('erroDoPipeline: 404 e 400 em pipelineId; o resto não', () => {
   assert.equal(erroDoPipeline(null), false);
 });
 
-test('diasDoStatus: pelo id, null sem lista ou desligado', () => {
-  assert.equal(diasDoStatus(lista, '1'), 1);
-  assert.equal(diasDoStatus(lista, 'nao-existe'), null);
-  assert.equal(diasDoStatus(undefined, '1'), null);
-});
-
 test('staleDaysParaEnvio: vazio desliga, fora de 1–365 é erro, igual não envia', () => {
   assert.deepEqual(staleDaysParaEnvio('5', null), { valor: 5 });
   assert.deepEqual(staleDaysParaEnvio(' 5 ', 3), { valor: 5 });
@@ -179,36 +128,29 @@ test('staleDaysParaEnvio: vazio desliga, fora de 1–365 é erro, igual não env
   assert.ok('erro' in staleDaysParaEnvio('2.5', null));
 });
 
-test('comStaleDaysDaCategoria: aberto → fechado leva staleDays null', () => {
-  const aberto = { category: 'aberto' };
-
-  assert.deepEqual(comStaleDaysDaCategoria({ category: 'ganho' }, aberto), {
-    category: 'ganho',
-    staleDays: null,
-  });
-
-  assert.deepEqual(comStaleDaysDaCategoria({ label: 'X' }, aberto), { label: 'X' });
-
-  assert.deepEqual(comStaleDaysDaCategoria({ category: 'aberto' }, { category: 'ganho' }), {
-    category: 'aberto',
-  });
-
-  assert.deepEqual(comStaleDaysDaCategoria({ category: 'perdido' }, { category: 'ganho' }), {
-    category: 'perdido',
-  });
-
-  assert.equal(comStaleDaysDaCategoria(null, aberto), null);
+test('searchDoEditorDoFunil: abre o editor do funil em Configurações → Funis', () => {
+  assert.equal(searchDoEditorDoFunil('f1'), '?pipeline=f1&editar=funil');
+  assert.equal(searchDoEditorDoFunil(null), '?editar=funil');
 });
 
-test('comStaleDaysDaCriacao: dias opcionais no POST do status aberto', () => {
-  const corpo = { label: 'Proposta', category: 'aberto' };
+test('resumoDaInatividade: somente leitura, sem transformar null em zero', () => {
+  const resumo = resumoDaInatividade(lista);
 
-  assert.deepEqual(comStaleDaysDaCriacao(corpo, ''), { corpo });
-  assert.deepEqual(comStaleDaysDaCriacao(corpo, '  '), { corpo });
-  assert.deepEqual(comStaleDaysDaCriacao(corpo, '7'), { corpo: { ...corpo, staleDays: 7 } });
-  assert.deepEqual(comStaleDaysDaCriacao(corpo, '365'), { corpo: { ...corpo, staleDays: 365 } });
+  assert.deepEqual(
+    resumo.map(({ key, esfria, texto }) => ({ key, esfria, texto })),
+    [
+      { key: 'novo', esfria: true, texto: 'Esfria após 1 dia' },
+      { key: 'proposta', esfria: false, texto: 'Não esfria' },
+      { key: 'ganho', esfria: false, texto: 'Etapa final não esfria' },
+    ],
+  );
 
-  for (const texto of ['0', '366', '2,5', 'abc']) {
-    assert.ok('erro' in comStaleDaysDaCriacao(corpo, texto), texto);
-  }
+  assert.deepEqual(contagemDoResumo(resumo), { abertas: 2, esfriam: 1 });
+  assert.deepEqual(resumoDaInatividade(undefined), []);
+});
+
+test('resumoDaInatividade: etapa fechada com dias antigos não esfria', () => {
+  const [ganho] = resumoDaInatividade([{ ...lista[2], dias: 5 }]);
+
+  assert.equal(ganho.esfria, false);
 });

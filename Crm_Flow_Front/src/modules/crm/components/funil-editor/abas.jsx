@@ -4,11 +4,12 @@
  */
 import { Link } from 'react-router-dom';
 
-import { CRM_FEATURES } from '../../constants';
+import { CRM_FEATURES, TIPOS_PIPELINE } from '../../constants';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { automacoesDoFunil } from '../../lib/funil-editor';
 import { resumoDaAutomacao } from '../../lib/pipelines';
 import { ROTAS_CRM } from '../../rotas';
+import { AutomacaoNaOrigem } from './automacao-na-origem';
 import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
 import { VisibilidadeDoPipeline } from './visibilidade-do-pipeline';
 
@@ -29,19 +30,24 @@ export function AbaCartao() {
 }
 
 /**
- * Automação de pós-venda do funil, só leitura: o que ele recebe e para onde envia.
+ * Automação de pós-venda do funil: o que ele recebe e para onde envia. Num funil de Vendas, a
+ * gestão configura aqui "Ao ganhar, criar card em [Pós-venda]"; nos demais casos é só leitura (o
+ * Pós-venda se configura em Configurações → Funis).
  *
  * @param {{
  *   pipeline: import('../../api/pipelines.api').Pipeline,
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
+ *   podeEditar?: boolean,
  * }} props
  */
-export function AbaAutomacoes({ pipeline, pipelines }) {
+export function AbaAutomacoes({ pipeline, pipelines, podeEditar = false }) {
   const { nomePorId } = useUsuarios();
   const { recebe, destinos } = automacoesDoFunil(pipeline, pipelines);
   const origem = recebe ? pipelines.find((item) => item.id === pipeline.automacao.origemId) : null;
 
-  if (!recebe && destinos.length === 0) {
+  const configura = podeEditar && pipeline.tipo === TIPOS_PIPELINE.VENDAS;
+
+  if (!recebe && destinos.length === 0 && !configura) {
     return (
       <p className="text-sm text-muted-foreground">
         Nenhuma automação de pós-venda liga este funil a outro.
@@ -79,6 +85,7 @@ export function AbaAutomacoes({ pipeline, pipelines }) {
           </ul>
         </section>
       )}
+      {configura && <AutomacaoNaOrigem pipeline={pipeline} pipelines={pipelines} />}
     </div>
   );
 }

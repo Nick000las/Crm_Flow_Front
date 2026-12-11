@@ -1,5 +1,6 @@
 /**
- * @file Criar ou editar uma opção de lista.
+ * @file Criar ou editar uma opção de lista. Em etapa de funil, probabilidade e dias para esfriar
+ * não aparecem: editam-se só no editor do funil (S2-010); a etapa nasce com a sugestão do sistema.
  */
 import { useState } from 'react';
 
@@ -16,27 +17,17 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/hooks/useAuth';
-import { temFeature } from '@/lib/acesso';
 import { semChave } from '@/lib/objetos';
 import { getFieldError } from '@/services/api';
 
-import { CATEGORIAS_STATUS, CRM_FEATURES, ROTULOS_CATEGORIA } from '../../constants';
+import { CATEGORIAS_STATUS, ROTULOS_CATEGORIA } from '../../constants';
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
-import { comStaleDaysDaCategoria, comStaleDaysDaCriacao } from '../../lib/inatividade';
 import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
-import {
-  payloadDaOpcao,
-  pedeProbabilidade,
-  temCategoria,
-  validarOpcao,
-  valoresDaOpcao,
-} from '../../lib/listas';
-import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
+import { payloadDaOpcao, temCategoria, validarOpcao, valoresDaOpcao } from '../../lib/listas';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 
-const CAMPOS_DO_SERVIDOR = ['label', 'color', 'category', 'probabilidadePadrao', 'staleDays'];
+const CAMPOS_DO_SERVIDOR = ['label', 'color', 'category'];
 const OPCOES_CATEGORIA = Object.values(CATEGORIAS_STATUS).map((valor) => ({
   valor,
   rotulo: ROTULOS_CATEGORIA[valor],
@@ -77,15 +68,6 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
   const criar = useCriarOpcao(pipelineId);
   const atualizar = useAtualizarOpcao(pipelineId);
   const mutacao = editando ? atualizar : criar;
-  const { user } = useAuth();
-  // `staleDays` (até `null`) com a flag desligada dá 403: só vai com ela.
-  const comDias = Boolean(pipelineId) && temFeature(user, CRM_FEATURES.INATIVIDADE);
-  // Só ao criar status de pipeline: na edição, a probabilidade é a coluna da tabela.
-  const comProbabilidade = Boolean(pipelineId) && !editando && pedeProbabilidade(tipo, valores);
-  // Também só ao criar: na edição, os dias são a coluna "Esfria após" da tabela.
-  const [dias, setDias] = useState('');
-  const comDiasNaCriacao =
-    comDias && !editando && temCategoria(tipo) && valores.category === CATEGORIAS_STATUS.ABERTO;
 
   const erroDe = (campo) =>
     errosCliente[campo] ?? (mutacao.error ? getFieldError(mutacao.error, campo) : null);
@@ -104,14 +86,9 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
   function handleSubmit(event) {
     event.preventDefault();
 
-    // Fora de status de pipeline, o campo não aparece e não vai.
-    const enviados = comProbabilidade ? valores : { ...valores, probabilidadePadrao: '' };
+    // Probabilidade e dias são do editor do funil (S2-010): daqui nunca vão.
+    const enviados = { ...valores, probabilidadePadrao: '' };
     const erros = validarOpcao(tipo, enviados);
-    const comDiasValidos = comDiasNaCriacao ? comStaleDaysDaCriacao({}, dias) : null;
-
-    if (comDiasValidos && 'erro' in comDiasValidos) {
-      erros.staleDays = comDiasValidos.erro;
-    }
 
     if (Object.keys(erros).length > 0) {
       setErrosCliente(erros);
@@ -127,22 +104,11 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
       return;
     }
 
+    // Etapa que deixa de ser aberta perde os dias no próprio back (S2-010): nada a mandar aqui.
     if (editando) {
-      atualizar.mutate(
-        {
-          tipo,
-          id: opcao.id,
-          parcial: comDias ? comStaleDaysDaCategoria(corpo, opcao) : corpo,
-        },
-        { onSuccess: onSalvo },
-      );
+      atualizar.mutate({ tipo, id: opcao.id, parcial: corpo }, { onSuccess: onSalvo });
     } else {
-      const comDiasNoCorpo = comDiasNaCriacao ? comStaleDaysDaCriacao(corpo, dias) : null;
-
-      criar.mutate(
-        { tipo, corpo: comDiasNoCorpo && 'corpo' in comDiasNoCorpo ? comDiasNoCorpo.corpo : corpo },
-        { onSuccess: onSalvo },
-      );
+      criar.mutate({ tipo, corpo }, { onSuccess: onSalvo });
     }
   }
 
@@ -190,49 +156,8 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
         </CampoForm>
       )}
 
-      {comProbabilidade && (
-        <CampoForm
-          ajuda={`${AJUDA_PROBABILIDADE_PADRAO} Vazio usa a sugestão do sistema.`}
-          erro={erroDe('probabilidadePadrao')}
-          id="opcao-probabilidade"
-          label="Probabilidade (%)"
-        >
-          {(controle) => (
-            <Input
-              {...controle}
-              className="w-24 tabular-nums"
-              inputMode="numeric"
-              onChange={(event) => alterar('probabilidadePadrao', event.target.value)}
-              value={valores.probabilidadePadrao}
-            />
-          )}
-        </CampoForm>
-      )}
-
-      {comDiasNaCriacao && (
-        <CampoForm
-          ajuda={TEXTOS_INATIVIDADE.ajudaColunaDias}
-          erro={erroDe('staleDays')}
-          id="opcao-dias"
-          label={`${TEXTOS_INATIVIDADE.colunaDias} (${TEXTOS_INATIVIDADE.dias})`}
-        >
-          {(controle) => (
-            <Input
-              {...controle}
-              className="w-24 tabular-nums"
-              inputMode="numeric"
-              onChange={(event) => {
-                setDias(event.target.value);
-                setErrosCliente((atuais) => semChave(atuais, 'staleDays'));
-
-                if (mutacao.error) {
-                  mutacao.reset();
-                }
-              }}
-              value={dias}
-            />
-          )}
-        </CampoForm>
+      {pipelineId && temCategoria(tipo) && (
+        <p className="text-xs text-muted-foreground">{TEXTOS_INATIVIDADE.ondeEditar}</p>
       )}
 
       {erroSemCampo && (

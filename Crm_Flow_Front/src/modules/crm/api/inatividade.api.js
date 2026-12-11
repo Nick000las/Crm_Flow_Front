@@ -1,6 +1,7 @@
 /**
- * @file Só DONO/MASTER. Parcial: status não enviado fica como está; `null` desliga. Status
- * fechado com dias dá 400 em `fields["status.<key>"]`.
+ * @file Leitura de `GET /crm/configuracoes/inatividade` (dias por etapa de um funil). O `PUT` da
+ * mesma rota continua no back com o contrato antigo, mas o front grava os dias só pelo editor de
+ * funil (`PUT …/pipelines/:id/status/:opcaoId`, S2-010).
  */
 /**
  * Lead esfriando (`crm.inatividade`): dias sem interação até o lead esfriar,
@@ -24,17 +25,4 @@ const rota = (pipelineId) =>
  */
 export function obterInatividade(authApi, pipelineId, options) {
   return authApi.get(rota(pipelineId), options);
-}
-
-/**
- * Só DONO/MASTER. Parcial: status não enviado fica como está; `null`
- * desliga. Status fechado com dias dá 400 em `fields["status.<key>"]`.
- *
- * @param {import('@/hooks/create-auth-session').AuthApi} authApi
- * @param {string | null} pipelineId
- * @param {Record<string, number | null>} status
- * @returns {Promise<import('../lib/inatividade.js').StatusInatividade[]>} a lista atualizada
- */
-export function salvarInatividade(authApi, pipelineId, status) {
-  return authApi.put(rota(pipelineId), { status });
 }

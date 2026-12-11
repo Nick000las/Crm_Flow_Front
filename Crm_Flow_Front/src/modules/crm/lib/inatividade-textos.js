@@ -1,6 +1,6 @@
 /**
- * @file Textos da inatividade por funil (B3): seletor na tela de Inatividade e coluna de
- * dias no editor de status do pipeline.
+ * @file Textos da inatividade por funil: seletor e resumo somente leitura em Configurações →
+ * Inatividade, o link "Editar no funil" (S2-010) e o campo de dias do painel da etapa.
  */
 
 export const TEXTOS_INATIVIDADE = Object.freeze({
@@ -12,7 +12,11 @@ export const TEXTOS_INATIVIDADE = Object.freeze({
   ajudaColunaDias: 'Esfria após: dias sem interação até o lead esfriar. Vazio = não esfria.',
   statusFinal: 'Etapa final não esfria',
   dias: 'dias',
-  salvo: 'Dias de inatividade salvos.',
+  naoEsfria: 'Não esfria',
+  editarNoFunil: 'Editar no funil',
+  ondeEditar: 'Dias para esfriar e probabilidade de cada etapa se editam no editor do funil.',
+  resumo:
+    'Dias sem interação por etapa para marcar o lead como Esfriando. Todo dia, a partir das 8h, o responsável recebe no sino quantos leads dele estão esfriando; os sem responsável vão para o dono.',
 });
 
 /** aria-label do campo de dias de um status. */

@@ -26,6 +26,7 @@ import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
 import { AbaEtapas } from './aba-etapas';
 import { AbaAcesso, AbaAutomacoes, AbaCartao } from './abas';
+import { BotaoDuplicarFunil } from './botao-duplicar-funil';
 
 function Carregando() {
   return (
@@ -69,7 +70,7 @@ function Abas({ pipeline, pipelines, podeEditar }) {
           <AbaCartao />
         </TabsContent>
         <TabsContent value={ABAS_DO_EDITOR.AUTOMACOES}>
-          <AbaAutomacoes pipeline={pipeline} pipelines={pipelines} />
+          <AbaAutomacoes pipeline={pipeline} pipelines={pipelines} podeEditar={podeEditar} />
         </TabsContent>
         <TabsContent value={ABAS_DO_EDITOR.ACESSO}>
           <AbaAcesso pipeline={pipeline} podeEditar={podeEditar} />
@@ -86,9 +87,11 @@ function Abas({ pipeline, pipelines, podeEditar }) {
  *   onClose: () => void,
  *   podeEditar: boolean,
  *   focoAoFechar?: string,
- * }} props  `focoAoFechar`: id do botão que abriu, para devolver o foco quando a abertura veio da URL
+ *   onDuplicado?: (copia: import('../../api/pipelines.api').Pipeline) => void,
+ * }} props  `focoAoFechar`: id do botão que abriu, para devolver o foco quando a abertura veio da URL;
+ *   `onDuplicado`: com ele (e `podeEditar`), o painel oferece "Duplicar funil" e entrega a cópia
  */
-export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFechar }) {
+export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFechar, onDuplicado }) {
   const { confirmarDescarte } = useRascunhoConfig();
   const { startTour } = useTour();
   const pipelinesQuery = usePipelines({ enabled: open });
@@ -131,17 +134,21 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">
-          <Button
-            className="mb-2 self-start"
-            data-tour="funil-editor-ajuda"
-            onClick={startTour}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            <CircleHelp aria-hidden="true" />
-            Ver tutorial do editor
-          </Button>
+          <div className="mb-2 flex flex-wrap items-start gap-2">
+            <Button
+              data-tour="funil-editor-ajuda"
+              onClick={startTour}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <CircleHelp aria-hidden="true" />
+              Ver tutorial do editor
+            </Button>
+            {podeEditar && onDuplicado && pipeline && (
+              <BotaoDuplicarFunil onDuplicado={onDuplicado} pipeline={pipeline} />
+            )}
+          </div>
           {conteudo}
         </div>
       </SheetContent>

@@ -1,5 +1,6 @@
 /**
- * @file Busca de pessoas para o "Adicionar" da coluna.
+ * @file Leitura e escrita do quadro comercial no cache: colunas, cards, resumos, mover de etapa
+ * (otimista), mover para outro funil (S2-015), criar card e a busca de pessoas do "Adicionar".
  */
 import { useRef } from 'react';
 import {
@@ -13,9 +14,11 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 
 import { pesquisarLeads } from '../api/leads.api';
+import { moverParaOutroFunil } from '../api/oportunidades.api';
 import { buscarCards, criarCard, listarColunas, moverCard, resumirColuna } from '../api/quadro.api';
 import {
   atualizarCardNasPaginas,
+  chavesAposMoverDeFunil,
   porNoTopo,
   tirarDasPaginas,
   valorNumericoDoCard,
@@ -249,6 +252,50 @@ export function useMoverCard(quadroRef, consulta) {
         recarregarColunas(queryClient, quadroRef, tocadas, { incluirCards }),
         ...leadInvalidations,
       ]);
+    },
+  });
+}
+
+/**
+ * Mover para outro funil (S2-015). Sem otimismo antes da resposta: o diálogo vive no card, e tirar
+ * o card antes fecharia o diálogo e perderia o erro. Com a resposta, o card sai da coluna de
+ * origem (em toda consulta) e a soma baixa na hora; depois recarregam a coluna de origem, o quadro
+ * de destino inteiro e a ficha do negócio (`chavesAposMoverDeFunil`). O tempo real avisa os dois
+ * quadros para quem mais estiver com eles abertos.
+ *
+ * @param {string} quadroRef o funil de origem
+ */
+export function useMoverParaOutroFunil(quadroRef) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: [...crmKeys.quadro(quadroRef), 'mover-funil'],
+    mutationFn: ({ card, corpo }) => moverParaOutroFunil(authApi, card.entidadeId, corpo),
+    onSuccess: (_resposta, { card, colunaRef }) => {
+      const valor = valorNumericoDoCard(card);
+
+      queryClient.setQueriesData({ queryKey: crmKeys.quadroCards(quadroRef, colunaRef) }, (dados) =>
+        tirarDasPaginas(dados, card.entidadeId),
+      );
+
+      queryClient.setQueriesData(
+        { queryKey: crmKeys.quadroResumo(quadroRef, colunaRef) },
+        (resumo) => ajustarResumo(resumo, -1, valor === null ? null : -valor),
+      );
+    },
+    onSettled: (_resposta, _erro, { card, colunaRef, corpo }) => {
+      // Forecast, tabela e o resto do prefixo ficam velhos e recarregam quando voltarem à tela.
+      queryClient.invalidateQueries({ queryKey: crmKeys.leads(), refetchType: 'none' });
+
+      return Promise.all(
+        chavesAposMoverDeFunil({
+          quadroRef,
+          colunaRef,
+          destinoId: corpo.pipelineId,
+          leadId: card.leadId,
+        }).map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
     },
   });
 }

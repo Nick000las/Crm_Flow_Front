@@ -25,6 +25,7 @@ import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
 import { OpcaoDialog } from '../config-listas/opcao-dialog';
 import { TabelaOpcoes } from '../config-listas/tabela-opcoes';
 import { ControleTravado } from '../controle-travado';
+import { BotaoDuplicarFunil } from '../funil-editor/botao-duplicar-funil';
 import { OpcaoBadge } from '../opcao-badge';
 import { AutomacaoForm } from './automacao-form';
 import { ExcluirPipelineDialog } from './excluir-pipeline-dialog';
@@ -227,9 +228,17 @@ function StatusEditaveis({ pipeline, onAviso }) {
  *   podeEditar: boolean,
  *   onAviso: (texto: string | null) => void,
  *   onEditar: () => void,
+ *   onDuplicado?: (copia: import('../../api/pipelines.api').Pipeline) => void,
  * }} props
  */
-export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso, onEditar }) {
+export function DetalhePipeline({
+  pipeline,
+  pipelines,
+  podeEditar,
+  onAviso,
+  onEditar,
+  onDuplicado,
+}) {
   const comAutomacao = pipeline.tipo === TIPOS_PIPELINE.ATENDIMENTO;
 
   return (
@@ -257,6 +266,13 @@ export function DetalhePipeline({ pipeline, pipelines, podeEditar, onAviso, onEd
             <Pencil aria-hidden="true" />
             Editar funil
           </Button>
+          {podeEditar && onDuplicado && (
+            <BotaoDuplicarFunil
+              className="grid justify-items-end gap-1"
+              onDuplicado={onDuplicado}
+              pipeline={pipeline}
+            />
+          )}
           {podeEditar && (
             <AcoesDoPipeline onAviso={onAviso} pipeline={pipeline} pipelines={pipelines} />
           )}

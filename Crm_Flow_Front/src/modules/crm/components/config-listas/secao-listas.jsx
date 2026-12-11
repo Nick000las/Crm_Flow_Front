@@ -118,7 +118,7 @@ export function SecaoListas() {
                 >
                   Funis
                 </Link>
-                .
+                . Probabilidade e dias para esfriar se editam no editor do funil.
               </>
             )}
           </p>

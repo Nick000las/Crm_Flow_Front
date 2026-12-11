@@ -115,3 +115,24 @@ export function editarOportunidade(authApi, id, corpo) {
 export function mudarStatusDaOportunidade(authApi, id, corpo) {
   return authApi.patch(`${caminho(id)}/status`, corpo);
 }
+
+/**
+ * Leva o negócio para outro funil (S2-015), já na etapa escolhida. Diferente do `PATCH …/status`,
+ * versão antiga é `409` (com `error.details.atual`). Funil oculto para o papel é `403`; de outro
+ * tenant, `404`; desativado ou o mesmo funil, `400`. Etapa que exige campo é `400`
+ * `CAMPOS_OBRIGATORIOS` (o motivo, se for perdida). A resposta traz `pipelineAnteriorId`.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} id
+ * @param {{
+ *   pipelineId: string,
+ *   status: string,
+ *   motivoPerda?: string | null,
+ *   probabilidadeFechamento?: number | null,
+ *   expectedUpdatedAt?: string,
+ * }} corpo
+ * @returns {Promise<Oportunidade & { pipelineAnteriorId: string, avisos: AvisoDaResposta[] }>}
+ */
+export function moverParaOutroFunil(authApi, id, corpo) {
+  return authApi.post(`${caminho(id)}/mover-funil`, corpo);
+}
