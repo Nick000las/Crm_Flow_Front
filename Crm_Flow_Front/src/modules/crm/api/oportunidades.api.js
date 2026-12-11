@@ -24,6 +24,8 @@
  *   motivoPerda?: string | null,
  *   responsavelId: string | null,
  *   origemReabertaEm: string | null,
+ *   origemCodigo?: string | null,
+ *   origemDetalhe?: string | null,
  *   arquivadaEm: string | null,
  *   criadaEm: string,
  *   atualizadaEm: string,

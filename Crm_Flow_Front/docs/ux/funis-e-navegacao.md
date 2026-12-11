@@ -105,7 +105,11 @@ Legenda de estado: PRONTO (commitado), EM ANDAMENTO (working tree de outro agent
   podem apontar para a mesma origem** (`pipelines.service.js`, `validarAutomacao` não impede). A tela na origem
   precisa lidar com "já existe outro destino ligado a esta origem" (criaria dois cards no ganho).
 
-### S2-012 — CRM → Negócios, Quadro | Lista — A FAZER (depende da D-S2-8)
+### S2-012 — CRM → Negócios, Quadro | Lista — FEITO (front e back), com as pendências da seção 4
+
+> Entregue: `GET /crm/oportunidades` (back), `pages/negocios-page.jsx` em `/crm/negocios` com `?visao=` e
+> `?pipeline=`, item "Negócios" no grupo CRM (1 clique do menu ao quadro) e as rotas antigas
+> redirecionando. Os itens abaixo são o plano original.
 
 - F: `lib/modules-registry.js` (nova página), `rotas.js` (`ROTAS_CRM.quadro`, novo `NEGOCIOS`),
   `routes/(app)/app.routes.jsx`, `pages/quadro-page.jsx`, `pages/funil-entrada-page.jsx`, `pages/leads-page.jsx`
@@ -342,6 +346,19 @@ este plano.** O que segue é o que o desenvolvedor do Kanban precisa saber, com 
 Pergunta objetiva para o dev do Kanban (D-S2-8): (a) quem filtra a galeria; (b) contrato estável do socket; (c)
 se o despacho de eventos suporta card trocar de quadro; (d) se o módulo Kanban precisa estar contratado para o
 quadro de entidade abrir.
+
+### Pendências com o dev do Kanban (registradas na entrega da S2-012)
+
+Nada em `src/modules/kanban` nem em `kanban-universal` (front ou back) foi alterado pela S2-012. O que
+ficou como estava, e o que o dev do Kanban precisa decidir:
+
+| #   | Pendência                                                                                             | Comportamento mantido hoje                                                                                                                                                                  |
+| --- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | Esconder os quadros de funil da galeria `/kanban` (ou deixá-los só como atalho para Negócios)         | A galeria continua listando os quadros de funil como antes (`board-modo.js` `quadrosDaGaleria`, `use-available-boards.js`; back `listarQuadrosDeEntidade`). O dashboard usa a mesma função  |
+| P2  | `board-modo.js` `ROTA_POR_TIPO.crm_oportunidades` ainda monta `/kanban/pipeline/<ref>`                | Funciona: a rota antiga redireciona para `/crm/negocios?pipeline=<ref>` (um salto a mais). Trocar o destino exige mexer em `board-modo.js` e `board-modo.test.js` (espera o caminho antigo) |
+| P3  | Negócios fica dentro do `KanbanLayout` (socket pelo `Outlet`, `kanban.css`, `KanbanConnectionStatus`) | Só reaproveitado como pai da rota. A visão Lista não usa o socket, mas mostra o status de conexão do Kanban. Se o layout mudar o `Outlet context`, o Quadro de Negócios quebra              |
+| P4  | O quadro exige `kanban_universal.quadros_entidade` além de `crm.quadro_comercial`; a Lista não        | Tenant sem o Kanban contratado abre a Lista, mas o Quadro responde 403/404 (cai em "Quadro indisponível"). Decidir se o quadro de entidade pode abrir sem o módulo                          |
+| P5  | Evento de card trocando de quadro (S2-015) passa pelo despacho do Kanban                              | Inalterado                                                                                                                                                                                  |
 
 ## 5. Medida atual, em cliques, das jornadas de M0 (seção 10 do plano)
 

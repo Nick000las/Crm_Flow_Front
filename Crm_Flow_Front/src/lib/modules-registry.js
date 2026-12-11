@@ -4,6 +4,7 @@
  */
 import {
   Activity,
+  BriefcaseBusiness,
   ClipboardList,
   Construction,
   ContactRound,
@@ -86,7 +87,6 @@ const MODULES = [
         label: 'Quadros disponíveis',
         path: '/kanban',
         icon: LayoutGrid,
-        ativoEm: ['/kanban/pipeline'],
       },
       {
         key: 'boards',
@@ -111,6 +111,14 @@ const MODULES = [
         path: '/crm',
         icon: Users,
         ativoEm: ['/crm/leads', '/crm/importar'],
+      },
+      {
+        // S2-012: o quadro e a lista de oportunidades; abre direto no quadro do funil principal.
+        key: 'negocios',
+        label: 'Negócios',
+        path: ROTAS_CRM.NEGOCIOS,
+        icon: BriefcaseBusiness,
+        ativoEm: [ROTAS_CRM.NEGOCIOS],
       },
       {
         key: 'forecast',

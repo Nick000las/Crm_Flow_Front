@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { textoDaOrigem } from '@/lib/origem-whatsapp';
 
 import { CAMADA, TIPOS_CAMPO } from '../constants';
 import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
@@ -171,6 +172,8 @@ function montarSecoes({ lead, campos, layout }) {
 export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
   const [mostrarVazios, setMostrarVazios] = useState(false);
   const secoes = montarSecoes({ lead, campos, layout });
+  // S2-E05: link `wa.me` com código ou anúncio; o back grava uma vez, só leitura.
+  const origemDoAtendimento = textoDaOrigem(lead.origem_codigo, lead.origem_detalhe);
   const totalPreenchidos = secoes.reduce(
     (acc, secao) => acc + secao.itens.filter((item) => item.preenchido).length,
     0,
@@ -206,6 +209,14 @@ export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
           </Grupo>
         );
       })}
+
+      {origemDoAtendimento && (
+        <Grupo titulo="Origem do atendimento">
+          <Item label="Chegou por">
+            <span data-testid="origem-do-atendimento">{origemDoAtendimento}</span>
+          </Item>
+        </Grupo>
+      )}
 
       {totalVazios > 0 && totalPreenchidos > 0 && (
         <div>

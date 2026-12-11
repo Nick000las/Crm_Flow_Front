@@ -15,14 +15,14 @@ import {
 import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
+import { RedirecionarParaNegocios } from '@/modules/crm/components/redirecionar-para-negocios';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
 import ForecastPage from '@/modules/crm/pages/forecast-page';
 import FormulariosPage from '@/modules/crm/pages/formularios-page';
-import FunilEntradaPage from '@/modules/crm/pages/funil-entrada-page';
 import ImportarPage from '@/modules/crm/pages/importar-page';
 import LeadsPage from '@/modules/crm/pages/leads-page';
-import QuadroPage from '@/modules/crm/pages/quadro-page';
+import NegociosPage from '@/modules/crm/pages/negocios-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
 import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-route';
@@ -42,10 +42,13 @@ export const appRoutes = [
       { index: true, element: <KanbanEntryPage /> },
       { path: 'quadros', element: <BoardsManagementRoute /> },
       {
-        // Quadro comercial: é do CRM, mas mora no Kanban. A ficha abre por cima.
-        path: 'pipeline/:quadroRef',
-        element: <QuadroPage />,
-        children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+        // Rota antiga do quadro comercial (S2-012): vira CRM › Negócios, com search e state.
+        path: 'pipeline',
+        children: [
+          { index: true, element: <RedirecionarParaNegocios /> },
+          { path: ':quadroRef', element: <RedirecionarParaNegocios /> },
+          { path: ':quadroRef/leads/:leadId', element: <RedirecionarParaNegocios /> },
+        ],
       },
     ],
   },
@@ -61,9 +64,19 @@ export const appRoutes = [
         ],
       },
       {
-        path: 'funil',
-        element: <FunilEntradaPage />,
+        // Negócios (S2-012): o quadro e a lista de oportunidades. O socket do quadro vem do
+        // `KanbanLayout`, que só se reaproveita aqui como pai da rota; a ficha abre por cima.
+        element: <KanbanLayout />,
+        children: [
+          {
+            path: 'negocios',
+            element: <NegociosPage />,
+            children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+          },
+        ],
       },
+      // Rota antiga: abre o funil principal em Negócios.
+      { path: 'funil', element: <RedirecionarParaNegocios /> },
       {
         // FC2: atrás de `crm.forecast` no menu; o 403 vira estado da página.
         path: 'forecast',

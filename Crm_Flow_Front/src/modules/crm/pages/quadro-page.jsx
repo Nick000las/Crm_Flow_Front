@@ -2,7 +2,7 @@
  * @file Apresenta o quadro comercial do CRM e coordena a movimentação de cards pelo provedor de
  * entidades.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   closestCorners,
   DndContext,
@@ -12,42 +12,27 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { useQueryClient } from '@tanstack/react-query';
-import { KanbanSquare, List, Pencil, RefreshCw } from 'lucide-react';
-import {
-  Link,
-  Outlet,
-  useLocation,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from 'react-router-dom';
+import { KanbanSquare } from 'lucide-react';
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { BoardSkeleton } from '@/components/loading-skeletons';
-import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { NativeSelect } from '@/components/ui/native-select';
+import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
-import { recordRecentDestination } from '@/lib/recent-destinations';
 import { isAccessError, toApiError } from '@/services/api';
 
-import { BotaoIcone } from '../components/botao-icone';
 import { FiltroComCampoOculto } from '../components/filtro-com-campo-oculto';
-import { FunilEditor } from '../components/funil-editor/funil-editor';
 import { CamposObrigatoriosDialog } from '../components/quadro/campos-obrigatorios-dialog';
 import { CardArrastado } from '../components/quadro/card-quadro';
 import { ColunaEntrada } from '../components/quadro/coluna-entrada';
 import { ColunaQuadro } from '../components/quadro/coluna-quadro';
 import { FiltrosDoQuadro } from '../components/quadro/filtros-do-quadro';
 import { NovoCardDialog } from '../components/quadro/novo-card-dialog';
-import { RascunhoConfigProvider } from '../components/rascunho-config-provider';
 import { useCampos } from '../hooks/use-campos';
-import { useEditorDeFunil } from '../hooks/use-editor-de-funil';
 import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useOrdemDoQuadro } from '../hooks/use-ordem-do-quadro';
@@ -55,19 +40,15 @@ import { usePipelines } from '../hooks/use-pipelines';
 import { useCardsDaColuna, useColunasDoQuadro, useMoverCard } from '../hooks/use-quadro';
 import { useTempoRealDoQuadro } from '../hooks/use-tempo-real-do-quadro';
 import { useUsuarios } from '../hooks/use-usuarios';
-import { rotaDaCopiaNoQuadro } from '../lib/duplicar-funil';
 import { ehColunaDeEntrada } from '../lib/entrada-do-quadro';
 import { chavesComErro, chavesForaDosCampos, filtroSemChaves } from '../lib/filtro';
-import { podeGerirFunil } from '../lib/funil-editor';
 import { podeMudarStatus } from '../lib/oportunidades';
-import { pipelinesAtivos, statusDoPipeline } from '../lib/pipelines';
+import { statusDoPipeline } from '../lib/pipelines';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../lib/quadro';
 import { avisoDoMovimento, montarConsulta } from '../lib/quadro-consulta';
-import { crmKeys } from '../query-keys';
 import { ABAS_LEAD, idCardDoQuadro, ROTAS_CRM } from '../rotas';
 
 const CAMPOS_VAZIOS = [];
-const ID_EDITAR_FUNIL = 'quadro-editar-funil';
 const STATUS_NAO_ENCONTRADO = 404;
 // Distância curta para arraste ágil sem capturar cliques no título.
 const DISTANCIA_MINIMA_PX = 5;
@@ -90,32 +71,31 @@ function QuadroIndisponivel() {
       icon={KanbanSquare}
       title="Quadro indisponível"
     >
-      <Link className={buttonVariants({ variant: 'outline' })} to="/kanban">
-        Voltar aos quadros
+      <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_CRM.NEGOCIOS}>
+        Abrir o funil principal
       </Link>
     </EmptyState>
   );
 }
 
 /**
- * Quadro comercial: um funil, com cada etapa em uma coluna. A estrutura se edita no lápis ao lado
- * do seletor de funil (`?editar=funil`, só gestão). A ficha do lead abre por
- * cima, em rota filha, e devolve ao quadro (`baseDoLead`). Busca e filtro moram
- * na URL, como na lista; quem filtra e ordena é o servidor. O socket vem do
- * `KanbanLayout`, pelo `Outlet`: o CRM não importa o Kanban.
+ * Quadro comercial: um funil, com cada etapa em uma coluna; é a visão Quadro de Negócios
+ * (`negocios-page.jsx`, que cuida do cabeçalho, do seletor de funil, do editor e da ficha por
+ * cima). Busca e filtro moram na URL, como na lista; quem filtra e ordena é o servidor. O socket
+ * vem do `KanbanLayout`, pelo `Outlet`: o CRM não importa o Kanban.
+ *
+ * @param {{ quadroRef: string }} props `quadroRef`: o id do funil
  */
-export default function QuadroPage() {
+export default function QuadroPage({ quadroRef }) {
   const boardBoundary = useRef(null);
   const limitDrag = useCallback(
     (args) => dragBoundsModifier(() => boardBoundary.current)(args),
     [],
   );
-  const { quadroRef } = useParams();
   const { user } = useAuth();
   const { state, search } = useLocation();
   const socket = useOutletContext()?.socket;
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const colunasQuery = useColunasDoQuadro(quadroRef);
   const pipelinesQuery = usePipelines();
   const camposQuery = useCampos();
@@ -148,7 +128,6 @@ export default function QuadroPage() {
     useSensor(PointerSensor, { activationConstraint: { distance: DISTANCIA_MINIMA_PX } }),
   );
 
-  const base = ROTAS_CRM.quadro(quadroRef);
   const colunas = colunasQuery.data;
   // A mesma query da primeira coluna, sem outra requisição: um filtro recusado
   // vem igual em todas, e vira um aviso só.
@@ -156,27 +135,8 @@ export default function QuadroPage() {
   const errosDeFiltro = chavesComErro(erroDosCards?.fields);
   const ocultosNoFiltro = chavesForaDosCampos(erroDosCards?.fields, campos);
   const pipeline = pipelinesQuery.data?.find((item) => item.id === quadroRef);
-  const outrosPipelines = useMemo(
-    () => pipelinesAtivos(pipelinesQuery.data ?? []),
-    [pipelinesQuery.data],
-  );
   // Criar na coluna escolhe um status. Arrastar é por card (`podeMover`).
   const podeAdicionar = podeMudarStatus(campos);
-  const gestao = podeGerirFunil(user);
-  const editor = useEditorDeFunil();
-
-  useEffect(() => {
-    if (pipeline?.id && pipeline?.nome && user) {
-      const scopeKey = `${user.tenantId ?? 'global'}:${user.id ?? user.email ?? ''}`;
-
-      recordRecentDestination(scopeKey, {
-        id: `pipeline:${pipeline.id}`,
-        path: ROTAS_CRM.quadro(pipeline.id),
-        label: pipeline.nome,
-        kind: 'pipeline',
-      });
-    }
-  }, [pipeline?.id, pipeline?.nome, user]);
 
   function moverCard(card, de, destino, { devolverFoco = false } = {}) {
     setAviso(null);
@@ -226,7 +186,7 @@ export default function QuadroPage() {
 
   function abrirCard(card) {
     navigate(
-      { pathname: `${base}/leads/${encodeURIComponent(card.leadId)}`, search },
+      { pathname: `${ROTAS_CRM.NEGOCIOS}/leads/${encodeURIComponent(card.leadId)}`, search },
       {
         state: {
           aba: ABAS_LEAD.OPORTUNIDADES,
@@ -236,24 +196,6 @@ export default function QuadroPage() {
       },
     );
   }
-
-  const acoes = (
-    <>
-      <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={ROTAS_CRM.LISTA}>
-        <List className="size-3.5" aria-hidden="true" />
-        Ver lista
-      </Link>
-      <Button
-        onClick={() => queryClient.invalidateQueries({ queryKey: crmKeys.quadro(quadroRef) })}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        <RefreshCw className="size-3.5" aria-hidden="true" />
-        Atualizar
-      </Button>
-    </>
-  );
 
   const erroDoFiltro = errosDeFiltro.size > 0 ? erroDosCards : null;
   const erro = colunasQuery.error ?? camposQuery.error ?? erroDoFiltro;
@@ -334,54 +276,7 @@ export default function QuadroPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <PageTrail
-            items={[{ label: 'Quadros', to: '/kanban' }]}
-            current={pipeline?.nome ?? 'Funil'}
-          />
-          <div className="flex min-w-0 items-center gap-1">
-            {outrosPipelines.length > 1 ? (
-              <h1 className="min-w-0">
-                <NativeSelect
-                  aria-label="Selecionar funil"
-                  wrapperClassName="w-fit max-w-80 flex-none"
-                  className="-ml-1.5 h-10 w-auto cursor-pointer border-transparent bg-transparent pl-1.5 text-xl font-semibold tracking-tight text-foreground shadow-none sm:text-2xl hover:enabled:border-transparent hover:bg-muted/60 dark:bg-transparent dark:hover:bg-muted/60 md:text-2xl"
-                  onChange={(event) => {
-                    if (event.target.value && event.target.value !== quadroRef) {
-                      navigate(ROTAS_CRM.quadro(event.target.value));
-                    }
-                  }}
-                  value={quadroRef ?? ''}
-                >
-                  {outrosPipelines.map((item) => (
-                    <option key={item.valor} value={item.valor}>
-                      {item.rotulo}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </h1>
-            ) : (
-              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                {pipeline?.nome ?? 'Funil'}
-              </h1>
-            )}
-            {gestao && pipeline && (
-              <BotaoIcone
-                icone={Pencil}
-                id={ID_EDITAR_FUNIL}
-                onClick={editor.abrir}
-                rotulo="Editar funil"
-              />
-            )}
-          </div>
-        </div>
-        <div data-tour="crm-pipeline-actions" className="flex flex-wrap items-center gap-2">
-          {acoes}
-        </div>
-      </header>
-
+    <>
       <FiltrosDoQuadro
         atualizar={atualizar}
         campos={campos}
@@ -425,21 +320,6 @@ export default function QuadroPage() {
         onSalvo={setAviso}
         quadroRef={quadroRef}
       />
-
-      {gestao && (
-        <RascunhoConfigProvider>
-          <FunilEditor
-            focoAoFechar={ID_EDITAR_FUNIL}
-            onClose={editor.fechar}
-            onDuplicado={(copia) => navigate(rotaDaCopiaNoQuadro(copia.id))}
-            open={editor.aberto}
-            pipelineId={quadroRef}
-            podeEditar
-          />
-        </RascunhoConfigProvider>
-      )}
-
-      <Outlet context={{ baseDoLead: base }} />
-    </div>
+    </>
   );
 }

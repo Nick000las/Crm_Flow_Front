@@ -86,6 +86,7 @@ test('abre e fecha o grupo pela seta e lembra depois de recarregar', async ({ pa
   await grupo(page, 'CRM').click();
   await expect(grupo(page, 'CRM')).toHaveAttribute('aria-expanded', 'true');
   await expect(menu(page).getByRole('link', { name: 'Leads' })).toBeVisible();
+  await expect(menu(page).getByRole('link', { name: 'Negócios' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Forecast' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Formulários' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Configurar CRM' })).toBeVisible();
@@ -157,6 +158,7 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
 
   await expect(lista).toBeVisible();
   await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeVisible();
+  await expect(lista.getByRole('menuitem', { name: 'Negócios' })).toBeVisible();
   await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeVisible();
   await expect(lista.getByRole('menuitem', { name: 'Configurar CRM' })).toBeVisible();
 
@@ -169,6 +171,9 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
   await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeFocused();
 
   await page.keyboard.press('ArrowDown');
+  await expect(lista.getByRole('menuitem', { name: 'Negócios' })).toBeFocused();
+
+  await page.keyboard.press('ArrowDown');
   await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeFocused();
 
   await page.keyboard.press('Escape');
@@ -177,6 +182,7 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
 
   await page.keyboard.press('Enter');
   await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeFocused();
   await page.keyboard.press('Enter');

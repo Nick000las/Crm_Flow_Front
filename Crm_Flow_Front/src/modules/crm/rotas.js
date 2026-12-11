@@ -25,12 +25,18 @@ export const ROTAS_CRM = Object.freeze({
   FORMULARIOS: '/crm/formularios',
   CONFIGURACOES: '/crm/configuracoes',
   FORECAST: '/crm/forecast',
+  // S2-012: Negócios (Quadro | Lista). O funil e a visão moram na URL (`?pipeline=`, `?visao=`).
+  NEGOCIOS: '/crm/negocios',
   NOVO_LEAD: `/crm/leads/${ID_NOVO_LEAD}`,
   lead: (id) => `/crm/leads/${encodeURIComponent(id)}`,
   secaoDeConfiguracao: (secao) => `/crm/configuracoes/${encodeURIComponent(secao)}`,
   pipelineNaConfiguracao: (id) => `/crm/configuracoes/pipelines?pipeline=${encodeURIComponent(id)}`,
-  // Sob `/kanban`: o quadro comercial é um quadro, e o Rail não troca de módulo.
-  quadro: (pipelineId) => `/kanban/pipeline/${encodeURIComponent(pipelineId)}`,
+  // O quadro de um funil: Negócios na visão Quadro, com `?pipeline=`. `/kanban/pipeline/:id`
+  // (rota antiga, e a que as notificações já gravadas guardam) redireciona para cá.
+  quadro: (pipelineId) => `/crm/negocios?pipeline=${encodeURIComponent(pipelineId)}`,
+  // A ficha por cima de Negócios (rota filha): o `?pipeline=` mantém o funil ao fechar.
+  leadNoQuadro: (pipelineId, leadId) =>
+    `/crm/negocios/leads/${encodeURIComponent(leadId)}?pipeline=${encodeURIComponent(pipelineId)}`,
 });
 
 /** Para onde o foco volta quando o Sheet de criação fecha. */
@@ -38,6 +44,9 @@ export const ID_BOTAO_NOVO_LEAD = 'crm-novo-lead';
 
 /** Título do card no quadro — destino do foco quando a ficha fecha. */
 export const idCardDoQuadro = (entidadeId) => `crm-card-${entidadeId}`;
+
+/** Link do negócio na lista de Negócios — destino do foco quando a ficha fecha. */
+export const idNegocioDaLista = (oportunidadeId) => `crm-negocio-${oportunidadeId}`;
 
 /** Link do nome na linha — destino do foco quando o Sheet do lead fecha. */
 export const idLinkDoLead = (id) => `crm-lead-${id}`;

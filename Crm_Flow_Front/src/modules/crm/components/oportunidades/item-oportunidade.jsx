@@ -18,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { textoDaOrigem } from '@/lib/origem-whatsapp';
 import { cn } from '@/lib/utils';
 
 import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
@@ -88,6 +89,7 @@ export function ItemOportunidade({
   const motivo = oportunidade.motivoPerda
     ? rotuloOpcao(oportunidade.motivoPerda, campoDoMotivo(campos) ?? undefined)
     : null;
+  const origem = textoDaOrigem(oportunidade.origemCodigo, oportunidade.origemDetalhe);
   const responsavel = oportunidade.responsavelId
     ? (nomePorId.get(oportunidade.responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
     : null;
@@ -184,6 +186,11 @@ export function ItemOportunidade({
           </Detalhe>
         )}
         {responsavel && <Detalhe rotulo="Responsável">{responsavel}</Detalhe>}
+        {origem && (
+          <Detalhe rotulo="Origem">
+            <span data-testid="origem-da-oportunidade">{origem}</span>
+          </Detalhe>
+        )}
         {previsao && (
           <Detalhe rotulo="Previsão">
             <span className={DADO}>{previsao}</span>

@@ -65,7 +65,7 @@ em `src/lib/acesso.js`. Flag ausente na sessão = desligada.
 | `crm.lgpd`                          | `CRM_FEATURES.LGPD`         | Base legal, opt-out de marketing, privacidade e anonimização       |
 | `crm.formularios`                   | `CRM_FEATURES.FORMULARIOS`  | Construtor de formulários, links, respostas, alertas e `/f/:token` |
 | `crm.forecast`                      | `CRM_FEATURES.FORECAST`     | Página Forecast (`/crm/forecast`) e aba Assertividade              |
-| `crm.quadro_comercial`              | Backend (`quadro.api.js`)   | Quadro comercial de pipelines no Kanban (`/kanban/pipeline/:ref`)  |
+| `crm.quadro_comercial`              | Backend (`quadro.api.js`)   | Quadro comercial de pipelines (`/crm/negocios`)                    |
 | `kanban_universal.quadros_entidade` | Backend (`quadro.api.js`)   | Exibição de quadros de entidade (pipelines) na galeria do Kanban   |
 | `kanban_universal.vinculo_entidade` | `use-projetos-do-lead.js`   | Vínculo card ↔ lead (`CardVinculo` e aba Projetos no lead)         |
 | `atendimento.canal_whatsapp`        | `ATENDIMENTO_FEATURES`      | Gestão de canais do WhatsApp (`/atendimento/canais`)               |

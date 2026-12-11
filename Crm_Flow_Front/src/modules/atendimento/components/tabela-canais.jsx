@@ -2,7 +2,7 @@
  * @file Tabela de canais WhatsApp configurados na empresa, com edição e troca de estado.
  */
 import { useId } from 'react';
-import { MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
+import { Link2, MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -26,9 +26,10 @@ import { ESTADOS_CANAL } from '../constants';
 import { useAtualizarCanal } from '../hooks/use-canais';
 import { acoesDeEstado, erroDoCanal, rotuloDaAcao } from '../lib/canais';
 import { TEXTOS_CANAIS as T } from '../lib/canais-textos';
+import { TEXTOS_LINK_WHATSAPP as TL } from '../lib/link-whatsapp-textos';
 import { SeloEstadoCanal } from './selo-estado-canal';
 
-function LinhaCanal({ canal, onEditar, onAviso }) {
+function LinhaCanal({ canal, onEditar, onGerarLink, onAviso }) {
   const atualizar = useAtualizarCanal();
   const erroId = useId();
   const { porCampo, geral } = erroDoCanal(atualizar.error);
@@ -80,10 +81,14 @@ function LinhaCanal({ canal, onEditar, onAviso }) {
           >
             <MoreHorizontal aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 ring-border">
+          <DropdownMenuContent align="end" className="w-56 ring-border">
             <DropdownMenuItem onClick={() => onEditar(canal)}>
               <Pencil aria-hidden="true" />
               {T.editar}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onGerarLink(canal)}>
+              <Link2 aria-hidden="true" />
+              {TL.acao}
             </DropdownMenuItem>
             {acoesDeEstado(canal).map((estado) => (
               <DropdownMenuItem key={estado} onClick={() => mudarPara(estado)}>
@@ -111,10 +116,11 @@ function LinhaCanal({ canal, onEditar, onAviso }) {
  * @param {{
  *   canais: import('../api/canais.api').Canal[],
  *   onEditar: (canal: import('../api/canais.api').Canal) => void,
+ *   onGerarLink: (canal: import('../api/canais.api').Canal) => void,
  *   onAviso: (texto: string) => void,
  * }} props
  */
-export function TabelaCanais({ canais, onEditar, onAviso }) {
+export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
   return (
     <Card className="theme-data-table overflow-x-auto" layout="plain">
       <Table>
@@ -136,7 +142,13 @@ export function TabelaCanais({ canais, onEditar, onAviso }) {
         </TableHeader>
         <TableBody>
           {canais.map((canal) => (
-            <LinhaCanal canal={canal} key={canal.id} onAviso={onAviso} onEditar={onEditar} />
+            <LinhaCanal
+              canal={canal}
+              key={canal.id}
+              onAviso={onAviso}
+              onEditar={onEditar}
+              onGerarLink={onGerarLink}
+            />
           ))}
         </TableBody>
       </Table>

@@ -125,7 +125,7 @@ test('no editor do quadro, "Duplicar funil" leva ao quadro da cópia com o edito
   await page.goto('/kanban/pipeline/p1?editar=funil');
   await editor(page, 'Funil Vendas').getByRole('button', { name: 'Duplicar funil' }).click();
 
-  await expect(page).toHaveURL(/\/kanban\/pipeline\/p9\?editar=funil$/);
+  await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p9&editar=funil$/);
   await expect(editor(page, 'Funil Vendas (cópia)')).toBeVisible();
 });
 

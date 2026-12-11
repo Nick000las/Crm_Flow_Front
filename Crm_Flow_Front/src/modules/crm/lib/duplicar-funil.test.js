@@ -14,8 +14,8 @@ test('em Configurações, seleciona a cópia, abre o editor e preserva o resto d
 });
 
 test('no quadro, vai para o quadro da cópia com o editor aberto', () => {
-  assert.equal(rotaDaCopiaNoQuadro('p9'), '/kanban/pipeline/p9?editar=funil');
-  assert.equal(rotaDaCopiaNoQuadro('a b'), '/kanban/pipeline/a%20b?editar=funil');
+  assert.equal(rotaDaCopiaNoQuadro('p9'), '/crm/negocios?pipeline=p9&editar=funil');
+  assert.equal(rotaDaCopiaNoQuadro('a b'), '/crm/negocios?pipeline=a%20b&editar=funil');
 });
 
 test('o aviso e o texto falam só em funil e etapa', () => {
