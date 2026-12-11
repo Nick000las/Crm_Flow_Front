@@ -113,6 +113,18 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   (`state.focoAoFechar`) volta uma entrada (o voltar do navegador faz o mesmo), senão vai para
   Negócios; o foco volta ao card/linha. Meta de cliques: ver o resumo = 1 (o card); editar a pessoa e
   fechar = 4 (card, Editar pessoa, Salvar, Fechar). E2E `e2e/painel-negocio.spec.js`.
+- **Ficha ↔ quadro e segunda venda (S2-006, `lib/card-no-quadro.js`):** cada negócio da aba
+  Oportunidades tem "Ver no quadro" (`ItemOportunidade` prop `destinoNoQuadro`, só se
+  `temCardNoQuadro`: não arquivado/na lixeira, funil ativo e visível) que leva a
+  `/crm/negocios?pipeline=<id>` (ganho/perdido com `&fechados=1`, `destinoDoCardNoQuadro`) com
+  `state.cardEmDestaque = <id>`; o `CardQuadro` lê `cardEmDestaque(state)`, marca o `li` com
+  `aria-current` + anel, centraliza e foca o título. Card além dos 50 carregados não é achado
+  (pendência P8). O painel mostra "Ver no quadro" só quando `quadroMostraOCard` é falso (Lista,
+  outro funil, fechado fora da visão) e navega com `replace`; por link direto, fechar o painel foca
+  `idCardDoQuadro(id)` se existir. "Nova oportunidade" no painel (some com pessoa anonimizada) abre o
+  `OportunidadeDialog` com `pipelineInicial` = funil do negócio (`funilDaNovaOportunidade`): segunda
+  venda em 3 cliques, sem criar pessoa. Medidas antes × agora × meta em
+  `docs/ux/fluxo-crm-quadro.md`; e2e `e2e/fluxo-crm-quadro.spec.js` (inclui celular 390 px).
 - **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
   renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
 - **Pipeline oculto (`visivelOperador`):** ocultar o pipeline padrão pede confirmação. Quando o lead

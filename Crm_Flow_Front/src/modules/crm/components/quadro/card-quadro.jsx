@@ -1,12 +1,14 @@
 /**
  * @file Um card do quadro comercial: abre a ficha, arrasta e tem o menu "Mover para…" (etapas
  * do funil e "Mover para outro funil…", S2-015). `restrito`: o back não descreveu o registro para
- * este papel, então não abre nem move. Quem decide se arrasta é o back (`podeMover`).
+ * este papel, então não abre nem move. Quem decide se arrasta é o back (`podeMover`). Chegando por
+ * "Ver no quadro" (S2-006, `state.cardEmDestaque`), o card fica em destaque, rola até a vista e
+ * recebe o foco.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { ArrowRightLeft, GripVertical, Shuffle, UserRound } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -21,6 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { usePipelines } from '../../hooks/use-pipelines';
+import { cardEmDestaque } from '../../lib/card-no-quadro';
 import { CHAVE_RESPONSAVEL } from '../../lib/form-lead';
 import { lerFunil } from '../../lib/negocios-url';
 import { pipelinePrincipal } from '../../lib/pipelines';
@@ -240,6 +243,21 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
   const quadroRef =
     lerFunil(searchParams) ?? pipelinePrincipal(pipelinesQuery.data ?? [])?.id ?? undefined;
   const [moverFunilAberto, setMoverFunilAberto] = useState(false);
+  const destacado = cardEmDestaque(useLocation().state) === card.entidadeId;
+
+  useEffect(() => {
+    if (!destacado) {
+      return;
+    }
+
+    // "Ver no quadro": o card que a pessoa veio buscar, centralizado e com o foco (o teclado segue
+    // dali). Sem animação: respeita quem reduz movimento.
+    const titulo = document.getElementById(idCardDoQuadro(card.entidadeId));
+
+    titulo?.scrollIntoView({ block: 'center', inline: 'center' });
+    titulo?.focus({ preventScroll: true });
+  }, [destacado, card.entidadeId]);
+
   const temOutroFunil =
     arrastavel && Boolean(quadroRef) && funisDeDestino(pipelinesQuery.data, quadroRef).length > 0;
 
@@ -257,6 +275,7 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
         arrastavel={arrastavel}
         campos={campos}
         card={card}
+        destacado={destacado}
         destinos={destinos}
         atributosDaAlca={attributes}
         refDaAlca={setActivatorNodeRef}
@@ -289,6 +308,7 @@ function CardArrastavel({
   nomePorId,
   destinos,
   arrastavel,
+  destacado,
   atributosDaAlca,
   refDaAlca,
   isDragging,
@@ -303,10 +323,12 @@ function CardArrastavel({
       as="li"
       layout="plain"
       {...listeners}
+      aria-current={destacado ? 'true' : undefined}
       className={cn(
         CAIXA,
         'group',
         arrastavel ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+        destacado && 'border-primary/60 ring-2 ring-primary/40',
         isDragging &&
           'select-none border-dashed border-primary/60 bg-primary/[0.03] opacity-35 shadow-none',
       )}

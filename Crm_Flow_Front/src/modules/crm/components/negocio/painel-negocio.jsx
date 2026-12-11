@@ -4,10 +4,12 @@
  * `?pipeline=` e a visão na URL): link direto funciona, Esc e o voltar do navegador fecham e o
  * foco volta ao card. Mostra o negócio, a etapa (com "Mover para…" e "Mover para outro funil…"),
  * o resumo da pessoa com edição rápida, a próxima tarefa e o histórico recente; a ficha completa
- * continua a um clique.
+ * continua a um clique. S2-006: "Nova oportunidade" (a segunda venda para a mesma pessoa, sem
+ * duplicá-la) e "Ver no quadro" quando o quadro atrás não é o do negócio (veio da lista, de um
+ * link ou ele mudou de funil).
  */
 import { useState } from 'react';
-import { ArrowRightLeft, ExternalLink, Shuffle } from 'lucide-react';
+import { ArrowRightLeft, ExternalLink, KanbanSquare, Plus, Shuffle } from 'lucide-react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -36,12 +38,19 @@ import { useCampos } from '../../hooks/use-campos';
 import { usePainelDoNegocio } from '../../hooks/use-painel-do-negocio';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useUsuarios } from '../../hooks/use-usuarios';
+import {
+  destinoDoCardNoQuadro,
+  quadroMostraOCard,
+  temCardNoQuadro,
+} from '../../lib/card-no-quadro';
 import { formatarMoeda } from '../../lib/formatadores';
 import { podeMudarStatus } from '../../lib/oportunidades';
 import { destinoDaFichaCompleta, textoDaProbabilidade } from '../../lib/painel-negocio';
+import { pipelinePrincipal } from '../../lib/pipelines';
 import { funisDeDestino } from '../../lib/quadro';
-import { ROTAS_CRM } from '../../rotas';
+import { idCardDoQuadro, ROTAS_CRM } from '../../rotas';
 import { MudarStatusDialog } from '../oportunidades/mudar-status-dialog';
+import { OportunidadeDialog } from '../oportunidades/oportunidade-dialog';
 import { BotoesGanhouPerdeu } from '../quadro/botoes-ganhou-perdeu';
 import { MoverFunilDialog } from '../quadro/mover-funil-dialog';
 import { ResumoDaPessoa } from './resumo-da-pessoa';
@@ -124,6 +133,7 @@ function SheetDoNegocio({ oportunidadeId }) {
   const [aviso, setAviso] = useState(null);
   const [mudandoEtapa, setMudandoEtapa] = useState(null);
   const [movendoFunil, setMovendoFunil] = useState(false);
+  const [criandoOutra, setCriandoOutra] = useState(false);
   const query = usePainelDoNegocio(oportunidadeId);
   const camposQuery = useCampos();
   const pipelinesQuery = usePipelines();
@@ -140,6 +150,15 @@ function SheetDoNegocio({ oportunidadeId }) {
     podeMudarStatus(campos);
   const etapas = podeMover ? etapasDeDestino(pipeline, oportunidade.status) : [];
   const temOutroFunil = podeMover && funisDeDestino(pipelines, oportunidade.pipelineId).length > 0;
+  // Segunda venda: outra oportunidade para a mesma pessoa (pessoa anonimizada não ganha nenhuma).
+  const podeCriarOutra =
+    Boolean(painel?.pessoa) && !painel.pessoa.anonimizado_em && Boolean(camposQuery.data);
+  // "Ver no quadro" só quando o quadro atrás não mostra este card: fechar já leva até ele.
+  const verNoQuadro =
+    temCardNoQuadro(oportunidade, pipelines) &&
+    !quadroMostraOCard(location.search, oportunidade, pipelinePrincipal(pipelines)?.id)
+      ? destinoDoCardNoQuadro(oportunidade)
+      : null;
   // Aberto pelo card ou pela linha (a rota guarda o foco): fechar volta uma entrada, e o voltar
   // do navegador faz o mesmo. Link direto não tem para onde voltar: vai para Negócios.
   const abertoPorDentro = Boolean(location.state?.focoAoFechar);
@@ -169,6 +188,10 @@ function SheetDoNegocio({ oportunidadeId }) {
     });
 
     navigate(to, { state, replace: true });
+  }
+
+  function irParaOQuadro() {
+    navigate(verNoQuadro.to, { state: verNoQuadro.state, replace: true });
   }
 
   const erro = query.error ?? camposQuery.error;
@@ -213,6 +236,18 @@ function SheetDoNegocio({ oportunidadeId }) {
               quadroRef={oportunidade.pipelineId}
             />
           )}
+          {podeCriarOutra && (
+            <Button onClick={() => setCriandoOutra(true)} type="button" variant="outline">
+              <Plus aria-hidden="true" />
+              Nova oportunidade
+            </Button>
+          )}
+          {verNoQuadro && (
+            <Button onClick={irParaOQuadro} type="button" variant="outline">
+              <KanbanSquare aria-hidden="true" />
+              Ver no quadro
+            </Button>
+          )}
           <Button onClick={abrirFicha} type="button" variant="outline">
             <ExternalLink aria-hidden="true" />
             Abrir ficha completa
@@ -252,8 +287,12 @@ function SheetDoNegocio({ oportunidadeId }) {
       <SheetContent
         className="gap-0 p-0"
         data-testid="painel-negocio"
-        // Devolve o foco ao card ou à linha; se sumiu (o negócio mudou de funil), o padrão.
-        finalFocus={() => document.getElementById(location.state?.focoAoFechar ?? '') ?? true}
+        // Devolve o foco ao card ou à linha; por link direto, ao card do negócio se o quadro atrás o
+        // mostra; se sumiu (o negócio mudou de funil), o padrão.
+        finalFocus={() =>
+          document.getElementById(location.state?.focoAoFechar ?? idCardDoQuadro(oportunidadeId)) ??
+          true
+        }
         size="lg"
       >
         <SheetHeader className="border-b border-border pr-14">
@@ -281,6 +320,17 @@ function SheetDoNegocio({ oportunidadeId }) {
             pipelines={pipelines}
             statusInicial={mudandoEtapa ?? undefined}
           />
+          {podeCriarOutra && (
+            <OportunidadeDialog
+              campos={campos}
+              lead={painel.pessoa}
+              onOpenChange={setCriandoOutra}
+              onSalvo={(texto) => texto && setAviso(texto)}
+              open={criandoOutra}
+              pipelineInicial={oportunidade.pipelineId}
+              pipelines={pipelines}
+            />
+          )}
           {temOutroFunil && (
             <MoverFunilDialog
               aberto={movendoFunil}

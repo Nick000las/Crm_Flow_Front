@@ -24,6 +24,7 @@ import { useUsuarios } from '../../hooks/use-usuarios';
 import {
   acessoAosDados,
   errosDoDialog,
+  funilDaNovaOportunidade,
   payloadDaCriacao,
   payloadDaEdicao,
   validarOportunidade,
@@ -47,19 +48,27 @@ const CHAVES_DO_DIALOG = Object.freeze([
 ]);
 const STATUS_AUTOMATICO = 'Primeira etapa aberta';
 
-const padroesDoLead = (lead, pipelines) => ({
-  pipelineId: pipelines.find((pipeline) => pipeline.padrao)?.id,
+const padroesDoLead = (lead, pipelines, pipelineInicial) => ({
+  pipelineId: funilDaNovaOportunidade(pipelines, pipelineInicial),
   responsavelId: lead.usuario_responsavel_id,
 });
 
-function FormOportunidade({ oportunidade, lead, pipelines, campos, onSalvo, onConflito }) {
+function FormOportunidade({
+  oportunidade,
+  lead,
+  pipelines,
+  pipelineInicial,
+  campos,
+  onSalvo,
+  onConflito,
+}) {
   const editando = Boolean(oportunidade);
   const { usuarios } = useUsuarios();
   const criar = useCriarOportunidade(lead.id);
   const editar = useEditarOportunidade(lead.id);
   const mutacao = editando ? editar : criar;
   const [valores, setValores] = useState(() =>
-    valoresDaOportunidade(oportunidade, padroesDoLead(lead, pipelines)),
+    valoresDaOportunidade(oportunidade, padroesDoLead(lead, pipelines, pipelineInicial)),
   );
   const [errosCliente, setErrosCliente] = useState({});
   const acesso = acessoAosDados(campos);
@@ -267,12 +276,15 @@ function ConteudoDoDialog({ oportunidade, onSalvo, ...form }) {
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   onSalvo: (aviso: string | null) => void,
- * }} props `onSalvo(null)` = nada mudou
+ *   pipelineInicial?: string | null,
+ * }} props `onSalvo(null)` = nada mudou; `pipelineInicial`: o funil sugerido ao criar (o padrão
+ *   se faltar ou estiver desativado)
  */
 export function OportunidadeDialog({
   oportunidade,
   lead,
   pipelines,
+  pipelineInicial = null,
   campos,
   open,
   onOpenChange,
@@ -299,6 +311,7 @@ export function OportunidadeDialog({
               onSalvo(aviso);
             }}
             oportunidade={oportunidade}
+            pipelineInicial={pipelineInicial}
             pipelines={pipelines}
           />
         )}
