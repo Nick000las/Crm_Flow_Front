@@ -13,6 +13,11 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   (`opcoes` = ativas, `opcoesLista` = todas). Resolva sempre via `lib/opcoes.js` (`opcaoDoCampo`,
   `opcoesDoSeletor`, `opcoesDoFiltro`). Cor é marcador em `OpcaoBadge` (contraste em
   `src/lib/contraste.js`).
+- **Origem do WhatsApp (S2-E05):** `origem_codigo`/`origem_detalhe` na pessoa (snake_case) e
+  `origemCodigo`/`origemDetalhe` na oportunidade são só leitura (o back grava uma vez, na 1ª
+  mensagem: código do link `wa.me` ou `anuncio`). Mostre sempre por `textoDaOrigem`
+  (`src/lib/origem-whatsapp.js`), que escapa pelo React: o detalhe vem da Meta. O link é gerado em
+  Atendimento › Canais › "Gerar link de WhatsApp" (`link-whatsapp.js`, marcador `[origem:código]`).
 - **Layout do lead (`crm.layout`):** `GET /crm/layout` → `efetivo` (padrão + override do usuário)
   via `useLayoutEfetivo()`; `null` mantém comportamento padrão. Título usa `tituloDoLead` e
   formatação usa `textoDoValor` (`lib/layout.js`).

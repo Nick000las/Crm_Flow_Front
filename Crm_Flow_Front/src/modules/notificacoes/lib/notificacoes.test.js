@@ -244,7 +244,7 @@ test('CRM pipeline/atendimento: abre o pipeline e a ficha do lead quando houver'
         oportunidadeId: 'op-1',
       },
     }),
-    '/kanban/pipeline/pipe-atend/leads/lead-1',
+    '/crm/negocios/leads/lead-1?pipeline=pipe-atend',
   );
 
   assert.equal(
@@ -256,7 +256,7 @@ test('CRM pipeline/atendimento: abre o pipeline e a ficha do lead quando houver'
         pipelineId: 'pipe-atend',
       },
     }),
-    '/kanban/pipeline/pipe-atend',
+    '/crm/negocios?pipeline=pipe-atend',
   );
 });
 

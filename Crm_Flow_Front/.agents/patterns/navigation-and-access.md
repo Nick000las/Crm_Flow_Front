@@ -26,6 +26,12 @@ teclado.
   da tela de origem, que renderiza `<Outlet context={{ baseDoLead }} />`. A tela de origem segue
   montada e mantém a busca na URL (ex.: `?conversa=`); fechar a ficha volta para `baseDoLead` com a
   mesma query. Ex.: a caixa do Atendimento abre `/atendimento/inbox/leads/:id`.
+- **Duas visões da mesma página e rotas antigas (S2-012):** Negócios (`/crm/negocios`) alterna
+  Quadro | Lista pela URL (`?visao=`, funil em `?pipeline=`, busca e filtros preservados);
+  `AlternanciaVisao` são `Link`s, então o voltar do navegador funciona. Rota que mudou de lugar não
+  some: vira `RedirecionarParaNegocios` (`<Navigate replace>` com `search` e `state`), porque
+  notificações e destinos recentes já gravados guardam o caminho antigo. Ao mover a página, tire o
+  prefixo antigo de `ativoEm` só depois de o redirecionamento existir.
 - **Sem abas duplicando a sidebar:** páginas registradas em `modules-registry.js` são acessadas pelo
   shell; não replique os mesmos destinos em abas dentro da página.
 - **Atalhos globais (`useGlobalShortcuts`):**

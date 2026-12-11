@@ -1309,7 +1309,7 @@ test('card do quadro comercial muda de etapa pelo menu "Mover para"', async ({ p
     await route.fulfill({ json: data });
   });
 
-  await page.goto('/kanban/pipeline/p1');
+  await page.goto('/crm/negocios?pipeline=p1');
   await page.getByRole('button', { name: 'Cliente exemplo', exact: true }).hover();
 
   const movimento = page.waitForRequest(

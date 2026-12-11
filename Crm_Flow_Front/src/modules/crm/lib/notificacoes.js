@@ -29,13 +29,12 @@ export function destinoCrm(dados) {
     typeof dados.pipelineId === 'string' &&
     dados.pipelineId.trim()
   ) {
-    const base = ROTAS_CRM.quadro(dados.pipelineId);
-
+    // O back grava `/kanban/pipeline` (dado persistido); o front traduz para Negócios.
     if (typeof dados.leadId === 'string' && dados.leadId.trim()) {
-      return `${base}/leads/${encodeURIComponent(dados.leadId)}`;
+      return ROTAS_CRM.leadNoQuadro(dados.pipelineId, dados.leadId);
     }
 
-    return base;
+    return ROTAS_CRM.quadro(dados.pipelineId);
   }
 
   if (dados?.rota !== ROTA_LEADS_DO_BACK) {

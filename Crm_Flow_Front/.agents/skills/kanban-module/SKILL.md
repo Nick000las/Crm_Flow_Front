@@ -1,6 +1,6 @@
 ---
 name: kanban-module
-description: Implementar e revisar o módulo Kanban nativo no frontend Flow CRM: galeria de quadros (/kanban), quadro nativo (?quadro=:id), gestão de quadros e equipe (/kanban/quadros), colunas, cards avançados, extensões, automações de fluxo, ações em lote, relatórios e tempo real via Socket.IO. Para o quadro comercial de pipelines (/kanban/pipeline/:ref), use crm-module.
+description: Implementar e revisar o módulo Kanban nativo no frontend Flow CRM: galeria de quadros (/kanban), quadro nativo (?quadro=:id), gestão de quadros e equipe (/kanban/quadros), colunas, cards avançados, extensões, automações de fluxo, ações em lote, relatórios e tempo real via Socket.IO. Para o quadro comercial de pipelines (/crm/negocios), use crm-module.
 ---
 
 # Módulo Kanban Nativo — Frontend Flow CRM

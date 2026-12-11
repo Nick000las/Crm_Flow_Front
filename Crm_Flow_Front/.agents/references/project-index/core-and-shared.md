@@ -1,6 +1,6 @@
 # Índice do Projeto — Core, Rotas e Componentes Compartilhados
 
-> Gerado automaticamente por `pnpm index:update` (114 arquivos).
+> Gerado automaticamente por `pnpm index:update` (115 arquivos).
 > Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
 
 ## Entrada (`src/`)
@@ -107,6 +107,7 @@
 - `src/lib/mes.js` — `ehMes, textoDoMes` · Validação e formatação puras de competências mensais no formato 'AAAA-MM'.
 - `src/lib/modules-registry.js` — `UTILITY_ITEMS, PLACEHOLDER_ICON, modulosVisiveis, isPageActive, findActiveModule` · A página casa pelo caminho exato ou por um prefixo de 'ativoEm'. Casar por prefixo do próprio 'path' não…
 - `src/lib/objetos.js` — `semChave` · Cópia sem 'chave'. Devolve o mesmo objeto se a chave não existe, para um 'setState' não renderizar à toa.
+- `src/lib/origem-whatsapp.js` — `FORMATO_DO_CODIGO_DE_ORIGEM, TAMANHO_MAXIMO_DO_CODIGO, CODIGO_DO_ANUNCIO, ORIGENS_USUAIS, normalizarCodigoDeOrigem, codigoDeOrigemValido +2` · Origem de quem chega pelo WhatsApp (S2-E05): formato do código do link 'wa.me', origens usuais e o texto…
 - `src/lib/pagina-publica.js` — `ehPaginaPublica, prepararCabecalhoPublico` · Metas da página pública: o token está na URL, então nada de 'Referer' para fora e nada de indexação. Ent…
 - `src/lib/preferencia-local.js` — `lerPreferencia, salvarPreferencia` · Preferência de quem está vendo, em 'localStorage'. Pode voltar vazia: nada que precise persistir de verd…
 - `src/lib/query-client.js` — `shouldRetry, createQueryClient, queryClient` · Instância compartilhada pelo bootstrap e pela limpeza da sessão tenant.

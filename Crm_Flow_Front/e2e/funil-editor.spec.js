@@ -100,7 +100,7 @@ test('o lápis aparece para o DONO, abre por ?editar=funil e fecha mantendo quad
   const painel = editor(page, 'Funil Vendas');
 
   await expect(painel).toBeVisible();
-  await expect(page).toHaveURL(/\/kanban\/pipeline\/p1\?busca=ana&editar=funil$/);
+  await expect(page).toHaveURL(/\/crm\/negocios\?busca=ana&pipeline=p1&editar=funil$/);
 
   for (const aba of ['Etapas', 'Cartão', 'Automações', 'Acesso']) {
     await expect(painel.getByRole('tab', { name: aba })).toBeVisible();
@@ -118,7 +118,7 @@ test('o lápis aparece para o DONO, abre por ?editar=funil e fecha mantendo quad
 
   await expect(painel.getByRole('link', { name: 'Pós-venda' })).toHaveAttribute(
     'href',
-    '/kanban/pipeline/p2',
+    '/crm/negocios?pipeline=p2',
   );
 
   await painel.getByRole('tab', { name: 'Acesso' }).click();
@@ -126,7 +126,7 @@ test('o lápis aparece para o DONO, abre por ?editar=funil e fecha mantendo quad
 
   await page.keyboard.press('Escape');
   await expect(painel).toBeHidden();
-  await expect(page).toHaveURL(/\/kanban\/pipeline\/p1\?busca=ana$/);
+  await expect(page).toHaveURL(/\/crm\/negocios\?busca=ana&pipeline=p1$/);
   await expect(page.getByRole('heading', { name: 'Novo' })).toBeVisible();
   await expect(lapis(page)).toBeFocused();
 });
@@ -139,7 +139,7 @@ test('o botão voltar do navegador fecha o editor, e a URL direta o abre', async
 
   await page.goBack();
   await expect(editor(page, 'Funil Vendas')).toBeHidden();
-  await expect(page).toHaveURL(/\/kanban\/pipeline\/p1$/);
+  await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p1$/);
 
   await page.goto('/kanban/pipeline/p1?editar=funil');
   await expect(editor(page, 'Funil Vendas')).toBeVisible();

@@ -45,8 +45,10 @@ Decisões intencionais que **não devem ser revertidas** em refatorações sem s
 ## ADR-07: CRM e Kanban nunca se importam diretamente
 
 - **Por quê:** evita acoplamento circular e permite contratar/habilitar módulos separadamente.
-- **Como funciona:** o Quadro Comercial mora sob a rota `/kanban/pipeline/:quadroRef`, navega via
-  URL (`board-modo.js`) e recebe o socket compartilhado pelo `Outlet` context do `KanbanLayout`.
+- **Como funciona:** o Quadro Comercial mora em `/crm/negocios` (visão Quadro de Negócios; o caminho
+  antigo `/kanban/pipeline/:quadroRef` redireciona), a galeria navega via URL (`board-modo.js`) e o
+  quadro recebe o socket compartilhado pelo `Outlet` context do `KanbanLayout`, só reaproveitado como
+  pai da rota.
 
 ## ADR-08: Forecast e Assertividade nunca recalculam métricas nem trocam `null` por `0`
 

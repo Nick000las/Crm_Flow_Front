@@ -130,13 +130,39 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   (`PATCH …/status` ou em `campos` do mover no quadro — **nunca** antes via `PUT /crm/oportunidades/:id`,
   pois a troca de status a apagaria).
 
+## Negócios: Quadro | Lista (S2-012, `pages/negocios-page.jsx`, `components/negocios/`)
+
+- **Rota e estado na URL:** `/crm/negocios` (`ROTAS_CRM.NEGOCIOS`; item "Negócios" do grupo CRM no
+  registry, 1 clique do menu até o quadro do funil principal). `?visao=quadro|lista` (quadro omitido),
+  `?pipeline=<id>` (sem ele, o funil principal), mais `q`, `f`, `pagina`, `tamanho` da lista de
+  pessoas e, na lista, `etapa`, `status` (aberto/ganho/perdido), `responsavel`, `ordem`, `direcao`.
+  Regras puras em `lib/negocios-url.js` (`escreverNegocios`, `searchDaVisao`, `paramsAoTrocarDeFunil`,
+  `destinoDaRotaAntiga`). `ROTAS_CRM.quadro(id)` = `/crm/negocios?pipeline=<id>`; `leadNoQuadro` abre a
+  ficha por cima (`/crm/negocios/leads/:leadId?pipeline=`). Nunca concatene `/leads/...` em `quadro()`.
+- **Estrutura:** `NegociosPage` (rota filha do `KanbanLayout`, só reaproveitado como pai: socket pelo
+  `Outlet`) renderiza `CabecalhoNegocios` (seletor de funil, lápis + `FunilEditor`, `AlternanciaVisao`,
+  Atualizar), depois `QuadroPage quadroRef` (visão Quadro, sem cabeçalho próprio) ou `ListaNegocios`,
+  e o `<Outlet context={{ baseDoLead: ROTAS_CRM.NEGOCIOS }} />` da ficha, igual nas duas visões.
+- **Lista:** `GET /crm/oportunidades` (`api/negocios.api.js`, `use-negocios.js`, chave
+  `crmKeys.negocios`, dentro do prefixo `leads()`). Servidor filtra, ordena e pagina (máx. 100 por
+  página). Colunas em `lib/negocios-lista.js` (`colunasDaLista`: valor e probabilidade somem sem o
+  campo em `/fields`, como a ordem). `aberto` aparece como "Ativo". Estados: skeleton, vazio do funil,
+  vazio com filtro (limpar), página além da última, erro/403. Linha e link do título abrem a ficha
+  (`state.focoAoFechar = idNegocioDaLista(id)`).
+- **Rotas antigas:** `/kanban/pipeline[/:quadroRef[/leads/:leadId]]` e `/crm/funil` renderizam
+  `RedirecionarParaNegocios` (`<Navigate replace>` com `search` e `state` preservados). As
+  notificações guardam `rota: '/kanban/pipeline'`; `destinoCrm` traduz.
+- **Kanban:** nada em `src/modules/kanban` muda (D-S2-8). A galeria `/kanban` ainda lista os quadros
+  de funil (via `board-modo.js`, que aponta ao caminho antigo e cai no redirecionamento); pendências em
+  `docs/ux/funis-e-navegacao.md` (seção 4). E2E: `e2e/negocios.spec.js`.
+
 ## Quadro comercial (`pages/quadro-page.jsx`, `components/quadro/`, `lib/quadro.js`)
 
-- **Flags no backend:** `crm.quadro_comercial` e `kanban_universal.quadros_entidade`. Rota montada
-  sob `/kanban/pipeline/:quadroRef`; a galeria navega via `rotaDoQuadro` (`board-modo.js`) sem
-  acoplar Kanban → CRM.
-- **Ficha sobre o quadro:** `<Outlet context={{ baseDoLead: base }} />` devolve a navegação para o
-  quadro e restaura o foco ao card (`state.focoAoFechar`, `state.aba`).
+- **Flags no backend:** `crm.quadro_comercial` e `kanban_universal.quadros_entidade`. A visão Quadro
+  de Negócios é o `QuadroPage`; a galeria navega via `rotaDoQuadro` (`board-modo.js`) sem acoplar
+  Kanban → CRM (o caminho antigo redireciona).
+- **Ficha sobre o quadro:** o `Outlet` com `baseDoLead` mora em `NegociosPage`; devolve a navegação
+  para Negócios e restaura o foco ao card (`state.focoAoFechar`, `state.aba`).
 - **Movimentação e campos obrigatórios:**
   - Arraste otimista (`useMoverCard`) + alternativa por teclado/toque (“Mover para…”), respeitando
     `card.podeMover`. Botão “Adicionar” segue `podeMudarStatus`.

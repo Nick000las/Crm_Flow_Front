@@ -1,6 +1,6 @@
 ---
 name: crm-module
-description: Implementar, integrar e revisar funcionalidades do módulo CRM no frontend Flow CRM: Leads, campos dinâmicos, listas, layout, regras, permissões por campo, LGPD, CNPJ, distribuição, pontuação, pipelines, oportunidades, quadro comercial (/kanban/pipeline/:ref), forecast, assertividade, ciclo de vida e formulários públicos (/f/:token). Não usar para Kanban nativo nem Administração Master.
+description: Implementar, integrar e revisar funcionalidades do módulo CRM no frontend Flow CRM: Leads, campos dinâmicos, listas, layout, regras, permissões por campo, LGPD, CNPJ, distribuição, pontuação, pipelines, oportunidades, quadro comercial e lista de Negócios (/crm/negocios), forecast, assertividade, ciclo de vida e formulários públicos (/f/:token). Não usar para Kanban nativo nem Administração Master.
 ---
 
 # Módulo CRM — Frontend Flow CRM
@@ -24,7 +24,7 @@ do subdomínio afetado pela tarefa.
   Distribuição, Permissões por campo, Pontuação/Score, LGPD e Campo sensível.
 - **[Pipelines, Oportunidades e Quadro Comercial](references/pipelines-and-board.md)** — Múltiplas
   oportunidades por lead, `status`/probabilidade padrão (FC1), pipeline oculto, quadro comercial
-  (`/kanban/pipeline/:quadroRef`), filtros na URL, obrigatórios ao mover e tempo real.
+  (`/crm/negocios`, visão Quadro | Lista), filtros na URL, obrigatórios ao mover e tempo real.
 - **[Forecast, Assertividade e Ciclo de Vida](references/forecast.md)** — Previsão mensal (FC2),
   Assertividade (FC3) e Ciclo de vida do lead (FC4).
 - **[Formulários e Página Pública](references/forms-public.md)** — Construtor de formulários

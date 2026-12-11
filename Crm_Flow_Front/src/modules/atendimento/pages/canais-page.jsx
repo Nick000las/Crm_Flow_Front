@@ -17,6 +17,7 @@ import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { isAccessError } from '@/services/api-error';
 
 import { CanalDialog } from '../components/canal-dialog';
+import { LinkWhatsappDialog } from '../components/link-whatsapp-dialog';
 import { TabelaCanais } from '../components/tabela-canais';
 import { useCanais } from '../hooks/use-canais';
 import { TEXTOS_CANAIS as T } from '../lib/canais-textos';
@@ -26,11 +27,17 @@ export default function CanaisPage() {
 
   const { data: canais, isPending, error } = useCanais();
   const [dialog, setDialog] = useState({ aberto: false, canal: null, abertura: 0 });
+  const [linkDoCanal, setLinkDoCanal] = useState({ aberto: false, canal: null, abertura: 0 });
   const [aviso, setAviso] = useState('');
 
   function abrir(canal = null) {
     setAviso('');
     setDialog((atual) => ({ aberto: true, canal, abertura: atual.abertura + 1 }));
+  }
+
+  function abrirLink(canal) {
+    setAviso('');
+    setLinkDoCanal((atual) => ({ aberto: true, canal, abertura: atual.abertura + 1 }));
   }
 
   function aoSalvar(texto) {
@@ -60,7 +67,12 @@ export default function CanaisPage() {
         </EmptyState>
       ) : (
         <div data-tour="atendimento-canais-table">
-          <TabelaCanais canais={canais} onAviso={setAviso} onEditar={abrir} />
+          <TabelaCanais
+            canais={canais}
+            onAviso={setAviso}
+            onEditar={abrir}
+            onGerarLink={abrirLink}
+          />
         </div>
       );
   }
@@ -89,6 +101,13 @@ export default function CanaisPage() {
         onOpenChange={(aberto) => setDialog((atual) => ({ ...atual, aberto }))}
         onSalvo={aoSalvar}
         open={dialog.aberto}
+      />
+
+      <LinkWhatsappDialog
+        abertura={linkDoCanal.abertura}
+        canal={linkDoCanal.canal}
+        onOpenChange={(aberto) => setLinkDoCanal((atual) => ({ ...atual, aberto }))}
+        open={linkDoCanal.aberto}
       />
     </TooltipProvider>
   );

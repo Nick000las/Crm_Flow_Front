@@ -227,7 +227,7 @@ test('o DONO cria um funil por modelo, edita as etapas, move negócios e reabre 
   await page.goto('/kanban/pipeline/p3');
   await expect(page.getByRole('heading', { name: 'Diagnóstico' })).toBeVisible();
   await page.getByRole('button', { name: 'Editar funil' }).click();
-  await expect(page).toHaveURL(/\/kanban\/pipeline\/p3\?editar=funil$/);
+  await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p3&editar=funil$/);
   await expect(editor(page, 'Funil Renovação')).toBeVisible();
 
   await expect(
@@ -274,7 +274,7 @@ test('o OPERADOR vê o editor só leitura em todas as abas', async ({ page }) =>
 
   await expect(painel.getByRole('link', { name: 'Vendas' })).toHaveAttribute(
     'href',
-    '/kanban/pipeline/p1',
+    '/crm/negocios?pipeline=p1',
   );
 
   await expect(painel.getByText(/próximo passo/i)).toHaveCount(0);

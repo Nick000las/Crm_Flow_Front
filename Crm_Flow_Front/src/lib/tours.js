@@ -267,9 +267,9 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="crm-pipeline-actions"]',
         popover: {
-          title: 'Atualizar e editar estrutura',
+          title: 'Quadro, Lista e editar estrutura',
           description:
-            'Recarregue os dados do funil ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, cartão, automações e acesso.',
+            'Alterne entre Quadro e Lista de negócios, recarregue os dados ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, cartão, automações e acesso.',
           side: 'bottom',
           align: 'end',
         },
@@ -290,6 +290,50 @@ export const TOURS = Object.freeze({
           title: 'Movimentação entre etapas',
           description:
             'Arraste os cards ou use “Mover para…”. Se a etapa exigir campos obrigatórios, um formulário rápido aparece automaticamente. Clique no card para abrir a ficha do lead.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'crm-negocios-lista': {
+    id: 'crm-negocios-lista',
+    title: 'Lista de negócios',
+    steps: [
+      {
+        popover: {
+          title: 'Negócios em lista',
+          description:
+            'Todos os negócios do funil escolhido em uma tabela, com a pessoa, a etapa, o valor, o responsável e o status. Use o seletor de funil no topo para trocar de funil.',
+        },
+      },
+      {
+        element: '[data-tour="crm-negocios-visao"]',
+        popover: {
+          title: 'Quadro ou Lista',
+          description:
+            'Volte ao quadro quando quiser arrastar os cards entre etapas. A busca e o funil continuam os mesmos.',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+      {
+        element: '[data-tour="crm-negocios-filtros"]',
+        popover: {
+          title: 'Busca e filtros',
+          description:
+            'Busque pelo negócio ou pela pessoa e filtre por etapa, status e responsável. O link da tela guarda os filtros.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="crm-negocios-tabela"]',
+        popover: {
+          title: 'Ordenar e abrir',
+          description:
+            'Clique no título de uma coluna para ordenar e em um negócio para abrir a ficha da pessoa.',
           side: 'top',
           align: 'start',
         },
@@ -934,13 +978,15 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (
     params.get('editar') === 'funil' &&
-    (path.startsWith('/kanban/pipeline/') || path === '/crm/configuracoes/pipelines')
+    (path === '/crm/negocios' ||
+      path.startsWith('/crm/negocios/') ||
+      path === '/crm/configuracoes/pipelines')
   ) {
     return TOURS['funil-editor'];
   }
 
-  if (path.startsWith('/kanban/pipeline/')) {
-    return TOURS['crm-pipeline'];
+  if (path === '/crm/negocios' || path.startsWith('/crm/negocios/')) {
+    return params.get('visao') === 'lista' ? TOURS['crm-negocios-lista'] : TOURS['crm-pipeline'];
   }
 
   if (path === '/kanban') {

@@ -24,4 +24,4 @@ export const searchDaCopia = (search, copiaId) => searchDoFunilCriado(search, co
  *
  * @param {string} copiaId
  */
-export const rotaDaCopiaNoQuadro = (copiaId) => `${ROTAS_CRM.quadro(copiaId)}?editar=funil`;
+export const rotaDaCopiaNoQuadro = (copiaId) => `${ROTAS_CRM.quadro(copiaId)}&editar=funil`;

@@ -64,6 +64,8 @@
  * @property {string | null} [legal_basis]  base legal (`crm.lgpd`)
  * @property {string | null} [legal_basis_at]
  * @property {string | null} [origem_registro]
+ * @property {string | null} [origem_codigo]  S2-E05: `site-botao`, `anuncio`... (link `wa.me` ou anúncio); só leitura
+ * @property {string | null} [origem_detalhe]  S2-E05: título do anúncio (texto da Meta; não confiável)
  * @property {string | null} [marketing_opt_out_at]  ISO do opt-out de marketing; `null` = recebe
  * @property {string | null} [atribuido_por_regra_nome]  regra de distribuição que escolheu o responsável (`crm.distribuicao`)
  * @property {'lead' | 'oportunidade' | 'cliente'} ciclo_de_vida  calculado a cada leitura (FC4); sempre vem

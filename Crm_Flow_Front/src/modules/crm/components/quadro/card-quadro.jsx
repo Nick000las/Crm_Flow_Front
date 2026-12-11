@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { ArrowRightLeft, Shuffle, UserRound } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils';
 import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { CHAVE_RESPONSAVEL } from '../../lib/form-lead';
+import { lerFunil } from '../../lib/negocios-url';
+import { pipelinePrincipal } from '../../lib/pipelines';
 import { funisDeDestino, textoDoCard } from '../../lib/quadro';
 import { idCardDoQuadro } from '../../rotas';
 import { SeloAlerta } from '../selo-alerta';
@@ -208,9 +210,12 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
     data: { card, colunaRef },
     disabled: !arrastavel,
   });
-  // O quadro é o funil (`quadroRef` = id do pipeline); a lista de funis já está no cache da página.
-  const { quadroRef } = useParams();
+  // O quadro é o funil (`?pipeline=`, ou o principal se a URL não diz); a lista de funis já está no
+  // cache da página.
+  const [searchParams] = useSearchParams();
   const pipelinesQuery = usePipelines({ enabled: arrastavel });
+  const quadroRef =
+    lerFunil(searchParams) ?? pipelinePrincipal(pipelinesQuery.data ?? [])?.id ?? undefined;
   const [moverFunilAberto, setMoverFunilAberto] = useState(false);
   const temOutroFunil =
     arrastavel && Boolean(quadroRef) && funisDeDestino(pipelinesQuery.data, quadroRef).length > 0;

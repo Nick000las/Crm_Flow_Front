@@ -68,6 +68,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 - `RequireRole` protege a apresentação das rotas aplicáveis. O backend autoriza
   as operações. Erros `MODULE_NOT_ENABLED` e `FEATURE_NOT_ENABLED` mantêm o
   tratamento por `isAccessError` e pelo estado `AcessoIndisponivel`.
+- Link de WhatsApp com origem (S2-E05, CAN-06): em `/atendimento/canais`, a ação "Gerar link de
+  WhatsApp" monta `https://wa.me/<número>?text=<mensagem> [origem:<código>]` só no front
+  (`lib/link-whatsapp.js`); o back tira o marcador do texto e grava a origem na pessoa e na
+  oportunidade (CAN-07: anúncio vira origem `anuncio`). Formato do código e rótulos:
+  `src/lib/origem-whatsapp.js`, igual ao do back.
 - Simulador (`/atendimento/configuracoes/simulador`, DONO/MASTER com `atendimento.ia`):
   `POST /atendimento/simulador` não guarda a conversa, então cada rodada envia o histórico
   (até 20 mensagens) e, com o módulo CRM e `crm.catalogo`, os itens ativos do catálogo. A
