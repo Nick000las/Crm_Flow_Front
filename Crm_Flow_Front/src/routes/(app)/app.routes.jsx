@@ -28,6 +28,7 @@ import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
 import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-route';
 import KanbanEntryPage from '@/modules/kanban/pages/kanban-entry-page';
 import KanbanLayout from '@/modules/kanban/pages/kanban-layout';
+import GuiaPage from '@/modules/onboarding/pages/guia-page';
 
 import { RequireRole } from '../require-role';
 
@@ -170,5 +171,7 @@ export const appRoutes = [
     ],
   },
   { path: 'configuracoes', element: <ConfiguracoesPage /> },
+  // M3: só o DONO, enquanto o guia não foi dispensado; a própria página guarda.
+  { path: 'guia', element: <GuiaPage /> },
   { path: '*', element: <Navigate to="dashboard" replace /> },
 ];

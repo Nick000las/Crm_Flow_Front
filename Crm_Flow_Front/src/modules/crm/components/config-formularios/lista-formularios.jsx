@@ -80,6 +80,7 @@ export function ListaFormularios({ onAbrir }) {
       <Button
         aria-describedby={motivoNovo ? 'formulario-novo-motivo' : undefined}
         className={motivoNovo ? 'pointer-events-none' : undefined}
+        data-tour="crm-formularios-novo"
         disabled={Boolean(motivoNovo)}
         onClick={() => setCriando(true)}
         type="button"

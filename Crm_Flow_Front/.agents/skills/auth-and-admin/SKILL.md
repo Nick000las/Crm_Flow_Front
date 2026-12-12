@@ -73,6 +73,21 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Markdown:** sempre por `MarkdownSeguro` (`react-markdown` sem `rehype-raw`, HTML ignorado) e
   `DocumentoLegalDialog`, compartilhados entre tenant e MASTER.
 
+## Guia de configuração (M3)
+
+- **Mapa único:** `ITENS_DO_GUIA` em `src/lib/onboarding.js` liga cada `chave` estável do back a
+  rótulo, descrição, rota, alvo `data-tour` e página do `modules-registry`. Item novo no back entra
+  só ali. `usuario_convidado` tem `rota: null` (não há tela de usuários no app).
+- **Quem vê:** `mostrarGuia(user)` — DONO com `user.onboarding` e `oculto: false`. A página `/guia`
+  (`src/modules/onboarding/`) se guarda sozinha e leva ao Dashboard; o indicador com o score fica
+  no rodapé da `AppSidebar`. O resumo do `/me` pode atrasar até 30 s; `GET /onboarding` não.
+- **Sem marcação manual:** o estado vem do back. "Ir" navega com `state: { guia: chave }` e
+  `useDestaqueDoGuia` (no `AppLayout`) espera o alvo e o destaca com o Driver.js.
+- **Dispensa:** só com `podeDispensar`, via `ConfirmationDialog`; depois `recarregarUsuario()`. O
+  409 `ONBOARDING_OBRIGATORIOS_PENDENTES` destaca `details.pendentes`.
+- **Painel:** coluna "Guia" em `TenantsTable` (score + `descreverConclusao`; `null` vira "—") e aba
+  "Guia" só de leitura no detalhe, ambas com `ChecklistDoGuia` / `useAdminRecurso`.
+
 ## Área Master (`/admin`) e armadilhas conhecidas
 
 - Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,
@@ -80,7 +95,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
   (`data-interactive="true"`) e criação via `CreateTenantDialog`.
 - **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` /
-  `Aceites legais` (`?aba=`; os
+  `Aceites legais` / `Guia` (`?aba=`; os
   painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
   `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e

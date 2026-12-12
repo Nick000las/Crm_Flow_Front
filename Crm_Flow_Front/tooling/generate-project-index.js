@@ -57,9 +57,11 @@ const SLICES = [
     file: 'shell-auth-admin.md',
     title: 'Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin',
     description:
-      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
+      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
     match: (rel) =>
-      /^src\/modules\/(shell|dashboard|auth|legal|configuracoes|notificacoes|admin)\//.test(rel),
+      /^src\/modules\/(shell|dashboard|auth|legal|onboarding|configuracoes|notificacoes|admin)\//.test(
+        rel,
+      ),
     groupOf: (rel) => {
       const mod = rel.split('/')[2];
       const labels = {
@@ -67,6 +69,7 @@ const SLICES = [
         dashboard: 'Dashboard (`src/modules/dashboard/`)',
         auth: 'Autenticação (`src/modules/auth/`)',
         legal: 'Aceite legal (`src/modules/legal/`)',
+        onboarding: 'Guia de configuração (`src/modules/onboarding/`)',
         configuracoes: 'Configurações da conta (`src/modules/configuracoes/`)',
         notificacoes: 'Notificações (`src/modules/notificacoes/`)',
         admin: 'Administração Master (`src/modules/admin/`)',
@@ -366,6 +369,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/login` | `src/modules/auth/pages/email-login.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/dashboard` | `src/modules/dashboard/pages/dashboard-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/configuracoes` | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/guia` | `src/modules/onboarding/pages/guia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/kanban` | `src/modules/kanban/pages/boards-gallery-page.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban?quadro=:id` | `src/modules/kanban/pages/kanban-page.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban/quadros` | `src/modules/kanban/pages/boards-management-page.jsx` | [kanban.md](kanban.md) |',

@@ -1,6 +1,6 @@
 /**
- * @file Lê uma lista do painel MASTER (`GET` em `path`) com cancelamento e `recarregar()`,
- * no mesmo formato de `useTenant`. Base de `useAlteracoes` e `usePagamentosAdmin`.
+ * @file Lê um recurso do painel MASTER (`GET` em `path`) com cancelamento e `recarregar()`, no
+ * mesmo formato de `useTenant`. `useAdminLista` é o caso de lista (base de alterações e pagamentos).
  */
 import { useCallback, useEffect, useState } from 'react';
 
@@ -9,10 +9,12 @@ import { isAbortError, toApiError } from '@/services/api';
 /**
  * @param {{ get(path: string, options?: object): Promise<unknown> }} adminApi
  * @param {string} path
+ * @returns {{ dados: any, carregando: boolean, atualizando: boolean, erro: unknown,
+ *   recarregar: () => void }}
  */
-export function useAdminLista(adminApi, path) {
+export function useAdminRecurso(adminApi, path) {
   const [state, setState] = useState({
-    itens: [],
+    dados: null,
     path,
     carregando: true,
     erro: null,
@@ -28,7 +30,7 @@ export function useAdminLista(adminApi, path) {
       .then((resposta) => {
         if (!controller.signal.aborted) {
           setState({
-            itens: Array.isArray(resposta) ? resposta : [],
+            dados: resposta ?? null,
             path,
             carregando: false,
             erro: null,
@@ -39,7 +41,7 @@ export function useAdminLista(adminApi, path) {
       .catch((error) => {
         if (!controller.signal.aborted && !isAbortError(error)) {
           setState((current) => ({
-            itens: current.path === path ? current.itens : [],
+            dados: current.path === path ? current.dados : null,
             path,
             carregando: false,
             erro: toApiError(error),
@@ -56,8 +58,24 @@ export function useAdminLista(adminApi, path) {
   }, []);
 
   if (state.path !== path) {
-    return { itens: [], carregando: true, atualizando: false, erro: null, recarregar };
+    return { dados: null, carregando: true, atualizando: false, erro: null, recarregar };
   }
 
-  return { ...state, atualizando: !state.carregando && state.revision !== revalidacao, recarregar };
+  return {
+    dados: state.dados,
+    carregando: state.carregando,
+    erro: state.erro,
+    atualizando: !state.carregando && state.revision !== revalidacao,
+    recarregar,
+  };
+}
+
+/**
+ * @param {{ get(path: string, options?: object): Promise<unknown> }} adminApi
+ * @param {string} path
+ */
+export function useAdminLista(adminApi, path) {
+  const { dados, ...resto } = useAdminRecurso(adminApi, path);
+
+  return { itens: Array.isArray(dados) ? dados : [], ...resto };
 }

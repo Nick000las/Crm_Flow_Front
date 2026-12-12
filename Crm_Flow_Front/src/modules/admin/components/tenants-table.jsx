@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { descreverConclusao } from '@/lib/onboarding';
 
 import { rotuloDoModulo } from '../lib/modulos';
 import { TenantStatusBadge } from './tenant-status-badge';
@@ -59,6 +60,7 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
             <TableHead scope="col">Subdomínio</TableHead>
             <TableHead scope="col">Módulos</TableHead>
             <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col">Guia</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -91,10 +93,29 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
               <TableCell>
                 <TenantStatusBadge status={tenant.status} />
               </TableCell>
+              <TableCell>
+                <CelulaDoGuia onboarding={tenant.onboarding} />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+    </div>
+  );
+}
+
+/** `null` quando o cálculo daquele tenant falhou: "—" e segue a lista. */
+function CelulaDoGuia({ onboarding }) {
+  if (!onboarding || !Number.isFinite(onboarding.score)) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+
+  const conclusao = descreverConclusao(onboarding.conclusao);
+
+  return (
+    <div className="grid gap-0.5">
+      <span className="tabular-nums">{onboarding.score}%</span>
+      {conclusao && <span className="text-xs text-muted-foreground">{conclusao}</span>}
     </div>
   );
 }

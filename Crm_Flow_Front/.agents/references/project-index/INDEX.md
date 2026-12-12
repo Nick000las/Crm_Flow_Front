@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **710 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **718 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -10,6 +10,7 @@
 | `/login`                          | `src/modules/auth/pages/email-login.jsx`                 | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/dashboard`                      | `src/modules/dashboard/pages/dashboard-page.jsx`         | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/configuracoes`                  | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md)                          |
+| `/guia`                           | `src/modules/onboarding/pages/guia-page.jsx`             | [shell-auth-admin.md](shell-auth-admin.md)                          |
 | `/kanban`                         | `src/modules/kanban/pages/boards-gallery-page.jsx`       | [kanban.md](kanban.md)                                              |
 | `/kanban?quadro=:id`              | `src/modules/kanban/pages/kanban-page.jsx`               | [kanban.md](kanban.md)                                              |
 | `/kanban/quadros`                 | `src/modules/kanban/pages/boards-management-page.jsx`    | [kanban.md](kanban.md)                                              |
@@ -34,8 +35,8 @@
 
 | Arquivo de índice                                    | Arquivos | O que cobre                                                                                                                                                                                                                                                                                   |
 | ---------------------------------------------------- | -------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [core-and-shared.md](core-and-shared.md)             |      117 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                                                                                                                                                |
-| [shell-auth-admin.md](shell-auth-admin.md)           |       81 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).                                                                                           |
+| [core-and-shared.md](core-and-shared.md)             |      119 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                                                                                                                                                |
+| [shell-auth-admin.md](shell-auth-admin.md)           |       87 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).                                                     |
 | [atendimento.md](atendimento.md)                     |      159 | Caixa de entrada com tempo real (`/atendimento/inbox`, pasta `inbox/`), templates (`/atendimento/templates`, pasta `templates/`), canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`. |
 | [kanban.md](kanban.md)                               |       40 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                                                                                                                                            |
 | [crm-core.md](crm-core.md)                           |      147 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                                                                                                                                                  |

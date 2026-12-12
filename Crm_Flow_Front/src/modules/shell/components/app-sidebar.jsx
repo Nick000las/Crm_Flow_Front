@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
+import { mostrarGuia, resumoDoGuia, ROTA_DO_GUIA } from '@/lib/onboarding';
 import { rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
@@ -37,6 +38,69 @@ function WithTooltip({ show, label, children }) {
       <TooltipTrigger render={children} />
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
+  );
+}
+
+/** Anel de progresso do guia: o score do resumo do `/me` (pode atrasar até 30 s). */
+function AnelDoGuia({ score }) {
+  const raio = 7;
+  const volta = 2 * Math.PI * raio;
+  const valor = Math.max(0, Math.min(100, score));
+
+  return (
+    <svg aria-hidden="true" className="size-4 shrink-0 -rotate-90" viewBox="0 0 18 18">
+      <circle
+        className="stroke-sidebar-foreground/20"
+        cx="9"
+        cy="9"
+        fill="none"
+        r={raio}
+        strokeWidth="2.5"
+      />
+      <circle
+        className="stroke-sidebar-primary"
+        cx="9"
+        cy="9"
+        fill="none"
+        r={raio}
+        strokeDasharray={volta}
+        strokeDashoffset={volta * (1 - valor / 100)}
+        strokeLinecap="round"
+        strokeWidth="2.5"
+      />
+    </svg>
+  );
+}
+
+function ItemDoGuia({ user, pathname, collapsed, onNavigate }) {
+  if (!mostrarGuia(user)) {
+    return null;
+  }
+
+  const { score } = resumoDoGuia(user);
+  const ativo = pathname === ROTA_DO_GUIA;
+  const rotulo = `Guia de configuração, ${score}% concluído`;
+
+  return (
+    <WithTooltip show={collapsed} label={rotulo}>
+      <Link
+        to={ROTA_DO_GUIA}
+        onClick={onNavigate}
+        aria-current={ativo ? 'page' : undefined}
+        aria-label={collapsed ? rotulo : undefined}
+        className={cn(ITEM, ativo ? ITEM_ACTIVE : ITEM_IDLE, collapsed && ICON_ONLY)}
+      >
+        <AnelDoGuia score={score} />
+        {!collapsed && (
+          <>
+            <span className="truncate">Guia de configuração</span>
+            <span className="ml-auto text-xs tabular-nums text-sidebar-foreground/60">
+              {score}%
+            </span>
+          </>
+        )}
+      </Link>
+    </WithTooltip>
   );
 }
 
@@ -233,6 +297,8 @@ export function AppSidebar({
       </nav>
 
       <div className="grid gap-0.5 border-t border-sidebar-border px-3 py-3">
+        <ItemDoGuia collapsed={collapsed} onNavigate={onNavigate} pathname={pathname} user={user} />
+
         {onStartTour && (
           <WithTooltip show={collapsed} label="Tutorial desta tela">
             <button
