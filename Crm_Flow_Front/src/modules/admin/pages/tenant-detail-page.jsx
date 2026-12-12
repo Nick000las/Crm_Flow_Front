@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 
 import { DeleteTenantDialog } from '../components/delete-tenant-dialog';
+import { TenantAceitesTab } from '../components/tenant-aceites-tab';
 import { TenantFeaturesSection } from '../components/tenant-features-section';
 import { TenantHistoricoTab } from '../components/tenant-historico-tab';
 import { TenantIdentitySection } from '../components/tenant-identity-section';
@@ -25,7 +26,7 @@ import { TenantStatusSection } from '../components/tenant-status-section';
 import { useTenant } from '../hooks/use-tenant';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
-const ABAS = ['dados', 'historico', 'pagamentos'];
+const ABAS = ['dados', 'historico', 'pagamentos', 'aceites'];
 
 export default function TenantDetailPage() {
   const { tenantId } = useParams();
@@ -86,6 +87,7 @@ export default function TenantDetailPage() {
           <TabsTrigger value="dados">Dados</TabsTrigger>
           <TabsTrigger value="historico">Histórico</TabsTrigger>
           <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
+          <TabsTrigger value="aceites">Aceites legais</TabsTrigger>
         </TabsList>
 
         <TabsContent className="pt-4" value="dados">
@@ -134,6 +136,10 @@ export default function TenantDetailPage() {
 
         <TabsContent className="pt-4" value="pagamentos">
           <TenantPagamentosTab adminApi={authApi} tenant={tenant} />
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="aceites">
+          <TenantAceitesTab adminApi={authApi} tenantId={tenant.id} />
         </TabsContent>
       </Tabs>
 

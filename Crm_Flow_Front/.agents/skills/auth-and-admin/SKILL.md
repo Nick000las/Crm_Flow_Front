@@ -59,13 +59,28 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   `AccountSection` e `MfaSection`. Ligar MFA (`PUT /auth/mfa`) não exige senha; desligar
   (`DELETE /auth/mfa`) exige senha via `DisableMfaDialog` e sincroniza `syncMfaEnabled` na sessão.
 
+## Aceite legal (M2)
+
+- **Portão:** `app-routes.jsx` troca o app inteiro por `AceiteLegalPage` (`src/modules/legal/`)
+  quando `temAceitePendente(user)` (`src/lib/legal.js`, lê `user.legal` de `/me`). Sem `AppShell`,
+  os sockets dos módulos nem montam. O `/admin` não passa pelo portão.
+- **Interceptor:** em `createAuthSession`, um 403 `ACEITE_LEGAL_PENDENTE` em qualquer chamada
+  dispara `recarregarUsuario()` (via ref preenchida por efeito) e o novo `user.legal` liga o portão.
+- **Tela de aceite:** um checkbox por item com `podeAceitar`; contrato de OPERADOR aparece sem
+  checkbox. Aceita um por vez (`POST /legal/aceites`; 200 e 201 valem), relê o usuário; 409 relê e
+  limpa as marcações. Sem nada próprio a aceitar, mostra a espera com "Verificar de novo" e "Sair".
+- **Agendados:** `AvisoTermosAgendados` no `AppLayout` (`GET /legal/pendencias`).
+- **Markdown:** sempre por `MarkdownSeguro` (`react-markdown` sem `rehype-raw`, HTML ignorado) e
+  `DocumentoLegalDialog`, compartilhados entre tenant e MASTER.
+
 ## Área Master (`/admin`) e armadilhas conhecidas
 
 - Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,
   `PwaStatus`, botão de tutorial (`useTour`), `ThemeToggle` e logout via `ConfirmationDialog`.
 - **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
   (`data-interactive="true"`) e criação via `CreateTenantDialog`.
-- **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` (`?aba=`; os
+- **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` /
+  `Aceites legais` (`?aba=`; os
   painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
   `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e
@@ -80,6 +95,11 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   (`lib/pagamentos.js`), limita `pagoEm` a `hojeEmSaoPaulo()` e barra clique duplo com ref. O 409
   `DUPLICATE_WARNING` abre `PagamentoDuplicadoDialog` com `error.details.duplicados`; confirmar
   reenvia o mesmo corpo com `ignorarDuplicados: true`.
+- **Documentos legais (`/admin/documentos-legais`, M2):** lista de versões com selos vigente e
+  agendada; `PublicarDocumentoDialog` (Markdown com pré-visualização, vigência "agora" ou data e
+  hora de Brasília enviada com `-03:00`, `lib/documentos-legais.js`) confirma antes de publicar,
+  porque não há edição nem exclusão. O 409 de vigência aparece no campo. Aceites por tenant na aba
+  `Aceites legais` (IP e user-agent).
 - **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`), com
   navegação integrada no `AdminShell` (`Tenants`, `Armazenamento` e `Uso de IA`). Exibe o percentual
   devolvido pelo backend sem recalcular (`uso-da-cota.js` + `BarraDeUso`: aviso ≥ 80%, cota esgotada

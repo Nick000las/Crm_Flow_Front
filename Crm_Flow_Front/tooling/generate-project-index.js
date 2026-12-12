@@ -57,15 +57,16 @@ const SLICES = [
     file: 'shell-auth-admin.md',
     title: 'Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin',
     description:
-      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
+      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
     match: (rel) =>
-      /^src\/modules\/(shell|dashboard|auth|configuracoes|notificacoes|admin)\//.test(rel),
+      /^src\/modules\/(shell|dashboard|auth|legal|configuracoes|notificacoes|admin)\//.test(rel),
     groupOf: (rel) => {
       const mod = rel.split('/')[2];
       const labels = {
         shell: 'Shell e navegação (`src/modules/shell/`)',
         dashboard: 'Dashboard (`src/modules/dashboard/`)',
         auth: 'Autenticação (`src/modules/auth/`)',
+        legal: 'Aceite legal (`src/modules/legal/`)',
         configuracoes: 'Configurações da conta (`src/modules/configuracoes/`)',
         notificacoes: 'Notificações (`src/modules/notificacoes/`)',
         admin: 'Administração Master (`src/modules/admin/`)',
@@ -383,6 +384,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/uso-ia` | `src/modules/admin/pages/uso-ia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/documentos-legais` | `src/modules/admin/pages/documentos-legais-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '',
     '## Slices particionados (arquivo → exports · finalidade)',
     '',

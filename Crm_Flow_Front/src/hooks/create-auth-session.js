@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 
+import { ehAceitePendente } from '../lib/legal.js';
 import api, { ApiError } from '../services/api.js';
 import { restoreSession } from '../services/session.js';
 
@@ -86,6 +87,10 @@ export function createAuthSession({
     const accessTokenRef = useRef(null);
     const refreshTokenRef = useRef(null);
     const refreshPromiseRef = useRef(null);
+    // Preenchida depois que `recarregarUsuario` existe: o interceptor do aceite
+    // legal (403 `ACEITE_LEGAL_PENDENTE`) relê o usuário, cujo `legal` liga o
+    // portão da tela de aceite.
+    const recarregarUsuarioRef = useRef(null);
 
     useEffect(() => {
       accessTokenRef.current = accessToken;
@@ -195,6 +200,10 @@ export function createAuthSession({
           return await invokeForSession(originalToken);
         } catch (error) {
           assertCurrentSession();
+
+          if (ehAceitePendente(error)) {
+            recarregarUsuarioRef.current?.();
+          }
 
           const podeRenovar = persistente || Boolean(refreshTokenRef.current);
 
@@ -422,6 +431,10 @@ export function createAuthSession({
 
       return promessa;
     }, [authApi]);
+
+    useEffect(() => {
+      recarregarUsuarioRef.current = recarregarUsuario;
+    }, [recarregarUsuario]);
 
     const logout = useCallback(async () => {
       // Invalida restaurações e refreshes ainda pendentes antes do HTTP.

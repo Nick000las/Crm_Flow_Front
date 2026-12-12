@@ -7,6 +7,8 @@ import { Navigate, useLocation, useRoutes } from 'react-router-dom';
 import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAuth } from '@/hooks/useAuth';
+import { temAceitePendente } from '@/lib/legal';
+import AceiteLegalPage from '@/modules/legal/pages/aceite-legal-page';
 
 import { useAdminRoutes } from './(admin)/admin.routes';
 import { appRoutes } from './(app)/app.routes';
@@ -14,7 +16,7 @@ import AppLayout from './(app)/app-layout';
 import { useAuthRoutes } from './(auth)/auth.routes';
 
 export default function AppRoutes() {
-  const { isAuthenticated, loading, sessionError, retrySession } = useAuth();
+  const { user, isAuthenticated, loading, sessionError, retrySession } = useAuth();
   const { pathname } = useLocation();
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const authRoutes = useAuthRoutes();
@@ -41,6 +43,13 @@ export default function AppRoutes() {
 
   if (!isAdminRoute && sessionError) {
     return <SessionRecovery error={sessionError} onRetry={retrySession} />;
+  }
+
+  // Aceite legal pendente (M2): o back responde 403 em todo o resto, então a
+  // tela de aceite toma o lugar do app — sem menu e sem conectar os sockets,
+  // que só montam dentro do `AppShell`. O `/admin` tem sessão própria.
+  if (!isAdminRoute && isAuthenticated && temAceitePendente(user)) {
+    return <AceiteLegalPage />;
   }
 
   return element;

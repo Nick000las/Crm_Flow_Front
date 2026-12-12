@@ -4,11 +4,13 @@
  */
 import { Outlet } from 'react-router-dom';
 
+import { AvisoTermosAgendados } from '@/modules/legal/components/aviso-termos-agendados';
 import { AppShell } from '@/modules/shell/components/app-shell';
 
 export default function AppLayout() {
   return (
     <AppShell>
+      <AvisoTermosAgendados />
       <Outlet />
     </AppShell>
   );
