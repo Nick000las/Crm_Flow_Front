@@ -40,8 +40,26 @@ test('a visão e o funil vêm da URL; valor editado à mão cai no padrão', () 
 test('os filtros da lista são lidos juntos', () => {
   assert.deepEqual(
     lerFiltrosDaLista(params('etapa=proposta&status=ganho&responsavel=u1&ordem=valor&direcao=asc')),
-    { etapa: 'proposta', categoria: 'ganho', responsavel: 'u1', ordem: 'valor', direcao: 'asc' },
+    {
+      etapa: 'proposta',
+      categoria: 'ganho',
+      responsavel: 'u1',
+      faixaPontuacao: '',
+      ordem: 'valor',
+      direcao: 'asc',
+    },
   );
+});
+
+test('a faixa de pontuação vive na URL como `faixa` e volta para a primeira página', () => {
+  assert.equal(lerFiltrosDaLista(params('faixa=quente&ordem=pontuacao')).faixaPontuacao, 'quente');
+  assert.equal(lerFiltrosDaLista(params('faixa=quente&ordem=pontuacao')).ordem, 'pontuacao');
+
+  const escrito = escreverNegocios(params('pagina=3'), { faixaPontuacao: 'quente' });
+
+  assert.equal(escrito.get('faixa'), 'quente');
+  assert.equal(escrito.has('pagina'), false);
+  assert.equal(escreverNegocios(escrito, { faixaPontuacao: '' }).has('faixa'), false);
 });
 
 test('trocar de visão preserva busca, filtro e funil, e deixa o link limpo no quadro', () => {

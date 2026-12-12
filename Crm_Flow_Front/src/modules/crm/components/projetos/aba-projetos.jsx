@@ -17,7 +17,7 @@ export function AbaProjetos({ projetos }) {
     <ul className="grid gap-2.5">
       {projetos.map((projeto) => (
         <li
-          className="grid gap-1 rounded-xl border border-border/80 bg-surface/40 p-3.5 transition-colors hover:border-border-strong"
+          className="surface-subtle grid gap-1 p-3.5 transition-colors hover:border-border-strong"
           key={projeto.cardId}
         >
           <Link

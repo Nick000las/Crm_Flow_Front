@@ -20,6 +20,7 @@ import { ROTAS_ATENDIMENTO } from '../constants';
 import { AtalhosDoInboxDialog, TeclasDoAtalho } from '../inbox/components/atalhos-do-inbox-dialog';
 import { ConversaAberta } from '../inbox/components/conversa-aberta';
 import { ListaDeConversas } from '../inbox/components/lista-de-conversas';
+import { PainelLateral } from '../inbox/components/painel-lateral';
 import { PreferenciasDeAviso } from '../inbox/components/preferencias-de-aviso';
 import { PARAMETRO_DA_CONVERSA } from '../inbox/constants';
 import { useAtalhosDoInbox } from '../inbox/hooks/use-atalhos-do-inbox';
@@ -28,6 +29,7 @@ import { useFiltroDaLista } from '../inbox/hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../inbox/hooks/use-filtro-por-etiqueta';
 import { useConversas, usePodeUsarInbox } from '../inbox/hooks/use-inbox';
 import { ESTADOS_DO_TEMPO_REAL, useInboxTempoReal } from '../inbox/hooks/use-inbox-tempo-real';
+import { useAberturaDoPainel } from '../inbox/hooks/use-painel-da-conversa';
 import { caminhoDaLista, linkDaConversa } from '../inbox/lib/filtros';
 import { conversasEmOrdem } from '../inbox/lib/inbox';
 import { TEXTOS_INBOX as T } from '../inbox/lib/inbox-textos';
@@ -48,6 +50,9 @@ export default function InboxPage() {
   const [filtro] = useFiltroDaLista();
   const { filtro: etiquetas } = useFiltroPorEtiqueta();
   const consultaDaLista = useConversas(filtro, etiquetas);
+  // S2-E03: o painel da pessoa, ao lado da conversa nas telas largas e gaveta nas estreitas.
+  const abertura = useAberturaDoPainel();
+  const painelFixoAberto = Boolean(conversaId) && abertura.larga && abertura.aberto;
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = consultaDaLista;
   const conversaIds = useMemo(
     () => conversasEmOrdem(data?.pages).map((conversa) => conversa.id),
@@ -72,6 +77,7 @@ export default function InboxPage() {
     carregarMais,
     abrirConversa,
     abrirAjuda: () => setAjudaAberta(true),
+    alternarPainel: conversaId ? abertura.alternar : null,
   });
 
   const aoPerderAcesso = useCallback(
@@ -145,7 +151,11 @@ export default function InboxPage() {
       )}
 
       <div
-        className="grid h-[calc(100dvh-12rem)] min-h-[26rem] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]"
+        className={cn(
+          'grid h-[calc(100dvh-12rem)] min-h-[26rem] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]',
+          painelFixoAberto &&
+            '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',
+        )}
         data-inbox=""
         ref={raizRef}
         data-tempo-real={tempoReal}
@@ -155,12 +165,20 @@ export default function InboxPage() {
           conversaAbertaId={conversaId}
         />
         {conversaId ? (
-          <ConversaAberta
-            key={conversaId}
-            className="flex"
-            conversaId={conversaId}
-            voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas)}
-          />
+          <>
+            <ConversaAberta
+              key={conversaId}
+              className="flex"
+              conversaId={conversaId}
+              painel={{ aberto: abertura.aberto, alternar: abertura.alternar }}
+              voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas)}
+            />
+            <PainelLateral
+              key={`painel-${conversaId}`}
+              abertura={abertura}
+              conversaId={conversaId}
+            />
+          </>
         ) : (
           <div
             className="hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex"

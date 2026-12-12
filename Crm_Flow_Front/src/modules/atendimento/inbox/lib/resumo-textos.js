@@ -38,6 +38,14 @@ export const TEXTOS_RESUMO = Object.freeze({
     eco: 'O contato devolveu a resposta do assistente (possível robô)',
     repeticao: 'Mensagem repetida várias vezes (possível resposta automática)',
     etapa_parar_bot: 'O card entrou numa etapa que para o bot',
+    afirmacao_sem_fonte: 'A resposta citava valor, prazo ou item sem fonte',
+    divergencia_de_fontes: 'As fontes divergem; a equipe decide',
+    pagamento_confirmado: 'A resposta confirmaria um pagamento (promessa proibida)',
+    prazo_garantido: 'A resposta garantiria um prazo (promessa proibida)',
+    desconto: 'A resposta ofereceria um desconto não previsto (promessa proibida)',
+    reembolso: 'A resposta prometeria reembolso (promessa proibida)',
+    gratuidade: 'A resposta ofereceria algo de graça (promessa proibida)',
+    resultado_garantido: 'A resposta garantiria um resultado (promessa proibida)',
   },
   /** Motivo desconhecido: vale o gatilho. */
   gatilhos: {

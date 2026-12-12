@@ -19,8 +19,16 @@ import {
   lerRodada,
   LIMITES_DO_SIMULADOR,
   SITUACOES_DA_RODADA,
+  voltarAoTurno,
 } from '../../lib/simulador';
+import { andamentoDoRoteiro } from '../../lib/simulador-cenarios';
 import { TEXTOS_SIMULADOR as T } from '../../lib/simulador-textos';
+import {
+  historicoDaConversa,
+  rascunhoDaRespostaRuim,
+  rascunhoDoTurnoSimulado,
+} from '../../lib/testes-do-bot';
+import { SimuladorCenarios } from './simulador-cenarios';
 import { SimuladorTurno } from './simulador-turno';
 
 /**
@@ -29,6 +37,8 @@ import { SimuladorTurno } from './simulador-turno';
  *   itens: import('../../../crm/lib/catalogo').ItemDoCatalogo[],
  *   preparando: boolean,
  *   esperando: boolean,
+ *   podeAvaliar?: boolean,
+ *   aoCriarCaso?: (rascunho: object) => void,
  *   onLimite: (segundos: number) => void,
  *   onRecomecar: () => void,
  *   onErroDeAcesso: (erro: unknown) => boolean,
@@ -40,6 +50,8 @@ export function SimuladorConversa({
   preparando,
   esperando,
   headerExtra,
+  podeAvaliar = false,
+  aoCriarCaso,
   onLimite,
   onRecomecar,
   onErroDeAcesso,
@@ -50,12 +62,16 @@ export function SimuladorConversa({
   const [turnos, setTurnos] = useState([]);
   const [pendente, setPendente] = useState(null);
   const [texto, setTexto] = useState('');
+  // Cenário em andamento (S2-AJ06): a mensagem da vez já está no campo; o dono envia e avança.
+  const [roteiro, setRoteiro] = useState(null);
+  const [voltou, setVoltou] = useState(false);
   const simular = useSimularRodada();
 
   const ultima = turnos.at(-1)?.rodada;
   const transbordou = ultima?.situacao === SITUACOES_DA_RODADA.TRANSBORDO;
   const podeRepetir = transbordou && ultima.motivo === 'ia_falhou';
   const bloqueado = Boolean(pendente) || preparando || esperando;
+  const andamento = andamentoDoRoteiro(roteiro);
   const limitado = esperaDoSimulador(simular.error) !== null;
 
   useEffect(() => {
@@ -66,6 +82,45 @@ export function SimuladorConversa({
     }
   }, [turnos, pendente]);
 
+  /** Depois de cada turno, a próxima mensagem do cenário vai ao campo (sem apagar o que a pessoa digitou). */
+  function avancarRoteiro() {
+    if (!roteiro) {
+      return;
+    }
+
+    const proximo = { ...roteiro, indice: roteiro.indice + 1 };
+    const andamento = andamentoDoRoteiro(proximo);
+
+    setRoteiro(proximo);
+
+    if (andamento) {
+      setTexto((atual) => atual || andamento.texto);
+    }
+  }
+
+  /** Escolher um cenário troca a conversa de teste; nada é enviado até o dono enviar. */
+  function escolherCenario(cenario) {
+    setTurnos([]);
+    setPendente(null);
+    setVoltou(false);
+    simular.reset();
+    setRoteiro({ cenario, indice: 0 });
+    setTexto(cenario.mensagens[0]);
+    campoRef.current?.focus();
+  }
+
+  /** Volta a conversa para antes do turno, com a mensagem dele no campo. Não chama o servidor. */
+  function voltarA(indice) {
+    const voltada = voltarAoTurno(turnos, indice);
+
+    setTurnos(voltada.turnos);
+    setTexto(voltada.texto);
+    setVoltou(true);
+    setRoteiro((atual) => (atual ? { ...atual, indice } : atual));
+    simular.reset();
+    campoRef.current?.focus();
+  }
+
   /** Roda uma mensagem do cliente depois dos turnos `anteriores`. */
   function rodar(anteriores, mensagem) {
     const turno = { id: anteriores.length + 1, texto: mensagem, rodada: null };
@@ -73,11 +128,13 @@ export function SimuladorConversa({
     setTurnos(anteriores);
     setPendente(turno);
     setTexto('');
+    setVoltou(false);
 
     simular.mutate(corpoDaSimulacao({ turnos: anteriores, texto: mensagem, modoIa, itens }), {
       onSuccess: (resposta) => {
         setPendente(null);
         setTurnos([...anteriores, { ...turno, rodada: lerRodada(resposta) }]);
+        avancarRoteiro();
       },
       onError: (erro) => {
         // A mensagem volta ao campo para a pessoa reenviar.
@@ -121,9 +178,10 @@ export function SimuladorConversa({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/60 px-5 py-3">
         <div>{headerExtra}</div>
         <Button
-          disabled={visiveis.length === 0}
+          disabled={visiveis.length === 0 && !roteiro && !texto}
           onClick={onRecomecar}
           size="sm"
+          title={T.recomecarAjuda}
           type="button"
           variant="outline"
         >
@@ -131,6 +189,12 @@ export function SimuladorConversa({
           {T.recomecar}
         </Button>
       </div>
+
+      <SimuladorCenarios
+        aberto={visiveis.length === 0}
+        aoEscolher={escolherCenario}
+        desabilitado={bloqueado}
+      />
 
       <div
         aria-label={T.conversa}
@@ -143,8 +207,35 @@ export function SimuladorConversa({
           <p className="py-12 text-center text-sm text-muted-foreground">{T.vazio}</p>
         ) : (
           <ul className="grid gap-4">
-            {visiveis.map((turno) => (
-              <SimuladorTurno key={turno.id} turno={turno} />
+            {visiveis.map((turno, indice) => (
+              <SimuladorTurno
+                aoCriarCaso={
+                  aoCriarCaso && turno.rodada?.textoDoBot
+                    ? () =>
+                        aoCriarCaso(
+                          rascunhoDaRespostaRuim({
+                            historico: historicoDaConversa(turnos, indice),
+                            respostaRuim: turno.rodada.textoDoBot,
+                          }),
+                        )
+                    : undefined
+                }
+                aoSalvarComoCaso={
+                  aoCriarCaso && podeAvaliar && turno.rodada
+                    ? () =>
+                        aoCriarCaso(
+                          rascunhoDoTurnoSimulado({
+                            historico: historicoDaConversa(turnos, indice),
+                            transbordou: turno.rodada.situacao === SITUACOES_DA_RODADA.TRANSBORDO,
+                          }),
+                        )
+                    : undefined
+                }
+                aoVoltar={turno.rodada && !bloqueado ? () => voltarA(indice) : undefined}
+                key={turno.id}
+                podeAvaliar={podeAvaliar}
+                turno={turno}
+              />
             ))}
           </ul>
         )}
@@ -177,6 +268,22 @@ export function SimuladorConversa({
           noValidate
           onSubmit={enviar}
         >
+          {andamento && (
+            <p className="text-xs font-medium text-foreground" role="status">
+              {T.cenarios.andamento(andamento.posicao, andamento.total)}
+              <span className="ml-1 font-normal text-muted-foreground">{T.cenarios.proxima}</span>
+            </p>
+          )}
+          {roteiro && !andamento && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {T.cenarios.fim}
+            </p>
+          )}
+          {voltou && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {T.voltouAviso}
+            </p>
+          )}
           <Label htmlFor={`${id}-campo`}>{T.campo}</Label>
           <Textarea
             aria-describedby={`${id}-ajuda`}

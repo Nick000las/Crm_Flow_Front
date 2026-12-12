@@ -22,6 +22,7 @@ import { arquivosDaLista } from '../lib/anexo';
 import { rotuloDoModificador } from '../lib/atalhos';
 import { janelaDoErro, rotuloDaJanela } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { BotaoEnviarDaBiblioteca } from './botao-enviar-da-biblioteca';
 import { BotaoEnviarTemplate } from './botao-enviar-template';
 import { PreviaDoAnexo } from './previa-do-anexo';
 
@@ -164,6 +165,10 @@ export function CampoDeResposta({
           >
             <Paperclip aria-hidden="true" />
           </Button>
+          <BotaoEnviarDaBiblioteca
+            conversaId={conversaId}
+            desabilitado={bloqueada || enviandoAnexo}
+          />
           <Input
             accept={ACCEPT_DO_ANEXO}
             aria-hidden="true"

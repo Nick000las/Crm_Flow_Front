@@ -65,6 +65,26 @@ export function textoDoBot(bot, agora = new Date()) {
 }
 
 /**
+ * "Quem responde: a equipe · o negócio entrou numa etapa do funil que para o bot" (S2-AJ04).
+ * Regra que o front não conhece: o motivo que o back mandou. Back sem o campo: `null`.
+ *
+ * @param {import('../api/bot-na-conversa.api').BotDaConversa | null | undefined} bot
+ */
+export function textoDeQuemResponde(bot) {
+  const quem = bot?.quemResponde;
+
+  if (!quem?.responde) {
+    return null;
+  }
+
+  const TQ = T.quemResponde;
+  const motivo = TQ.motivos[quem.regraAplicada] ?? quem.motivo ?? '';
+  const nome = TQ.quem[quem.responde] ?? quem.responde;
+
+  return `${TQ.rotulo} ${nome}${motivo ? ` · ${motivo}` : ''}`;
+}
+
+/**
  * "30 minutos", "1 hora", "4 horas"...
  *
  * @param {number} minutos

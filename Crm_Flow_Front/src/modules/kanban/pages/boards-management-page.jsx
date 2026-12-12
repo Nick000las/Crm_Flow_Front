@@ -266,7 +266,7 @@ export default function BoardsManagementPage() {
       {entityBoardsCount > 0 && (
         <div
           role="note"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/70 px-4 py-3 text-xs text-muted-foreground"
+          className="surface-subtle flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-muted-foreground"
         >
           <p className="flex items-center gap-2">
             <Info className="size-4 shrink-0 text-primary" aria-hidden="true" />

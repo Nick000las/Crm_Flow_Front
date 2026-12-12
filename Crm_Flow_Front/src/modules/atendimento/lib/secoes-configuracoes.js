@@ -21,9 +21,14 @@ export const SECOES_CONFIGURACOES_ATENDIMENTO = Object.freeze([
   Object.freeze({ key: 'etapas', label: 'Etapas do funil' }),
   Object.freeze({ key: 'persona', label: 'Persona' }),
   Object.freeze({ key: 'horario', label: 'Horário' }),
+  Object.freeze({ key: 'lembretes', label: 'Lembretes' }),
   Object.freeze({ key: 'base', label: 'Base de conhecimento' }),
+  Object.freeze({ key: 'catalogo', label: 'Catálogo' }),
+  Object.freeze({ key: 'arquivos', label: 'Arquivos' }),
   Object.freeze({ key: 'campos', label: 'Campos coletados' }),
   Object.freeze({ key: 'simulador', label: 'Simulador' }),
+  Object.freeze({ key: 'testes', label: 'Testes do bot' }),
+  Object.freeze({ key: 'pontuacao', label: 'O que mais conta' }),
 ]);
 
 /** Subseção aberta quando o segmento de `:secao` falta ou não existe. */

@@ -11,6 +11,7 @@
  *   funilNome: string | null,
  *   etapaNome?: string | null,
  *   ultimaInteracaoEm: string | null,
+ *   pontuacao?: import('./pontuacao.api.js').NotaDaPontuacao | null,
  * }} Negocio
  * @typedef {{ itens: Negocio[], total: number, pagina: number, tamanho: number }} PaginaDeNegocios
  */

@@ -104,7 +104,7 @@ export function ItemOportunidade({
     <li
       id={`oportunidade-item-${oportunidade.id}`}
       className={cn(
-        'grid gap-2.5 rounded-xl border border-border/80 bg-surface/40 p-3.5 transition-colors hover:border-border-strong',
+        'surface-subtle grid gap-2.5 p-3.5 transition-colors hover:border-border-strong',
         destacada && 'border-primary/45 bg-primary/5',
       )}
     >

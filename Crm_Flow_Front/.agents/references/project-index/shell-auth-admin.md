@@ -1,6 +1,6 @@
 # Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin
 
-> Gerado automaticamente por `pnpm index:update` (67 arquivos).
+> Gerado automaticamente por `pnpm index:update` (73 arquivos).
 > Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).
 
 ## Administração Master (`src/modules/admin/`)
@@ -51,12 +51,18 @@
 
 ## Configurações da conta (`src/modules/configuracoes/`)
 
+- `src/modules/configuracoes/api/google-calendar.api.js` — `obterEstadoGoogle, iniciarConexaoGoogle, desconectarGoogle, listarCalendariosGoogle, listarRecursosDaAgenda, vincularCalendario +2` · Cliente HTTP da integração Google Calendar da agenda ('/agenda/google/*'). A conexão é por usuário; a gr…
 - `src/modules/configuracoes/components/account-section.jsx` — `AccountSection`
 - `src/modules/configuracoes/components/appearance-section.jsx` — `AppearanceSection`
 - `src/modules/configuracoes/components/disable-mfa-dialog.jsx` — `DisableMfaDialog` · Desligar o MFA exige a senha de novo — reduzir a proteção não pode depender só de um access token válido…
+- `src/modules/configuracoes/components/google-calendar-section.jsx` — `GoogleCalendarSection` · Cartão "Google Calendar" da página Minha conta: conectar o Google da própria pessoa, escolher o calendár…
+- `src/modules/configuracoes/components/google-calendar-vinculos.jsx` — `GoogleCalendarVinculos` · Lista de recursos da agenda com a escolha do calendário do Google de cada um (salvar e remover vínculo)…
 - `src/modules/configuracoes/components/mfa-section.jsx` — `MfaSection` · Confirmação do backend sobe para o contexto além do estado local: a página remonta a cada navegação e é…
 - `src/modules/configuracoes/hooks/use-auth-settings.js` — `useAuthSettings` · 'GET /auth/settings' — diferente de '/auth/me' (que só ecoa o payload do JWT), essa rota consulta o banc…
+- `src/modules/configuracoes/hooks/use-google-calendar.js` — `useEstadoGoogle, useCalendariosGoogle, useRecursosDaAgenda, useConectarGoogle, useDesconectarGoogle, useVincularCalendario +2` · Hooks TanStack Query do cartão Google Calendar: estado da conexão, calendários, recursos da agenda, cone…
+- `src/modules/configuracoes/lib/google-calendar.js` — `AGENDA_MODULO, AGENDA_FEATURE, ESTADOS_DA_TELA, estadoDaTela, avisoDoRetorno, semParametrosDeRetorno +9` · Regras puras do cartão "Google Calendar" (S2-B04): estado da tela, aviso do retorno do Google, quais rec…
 - `src/modules/configuracoes/pages/configuracoes-page.jsx` — `ConfiguracoesPage`
+- `src/modules/configuracoes/query-keys.js` — `configuracoesKeys` · Fábrica de query keys do TanStack Query para a integração Google Calendar da conta.
 
 ## Dashboard (`src/modules/dashboard/`)
 

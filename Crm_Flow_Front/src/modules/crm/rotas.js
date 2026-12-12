@@ -15,8 +15,10 @@ export const ABAS_LEAD = Object.freeze({
   OPORTUNIDADES: 'oportunidades',
   ATIVIDADES: 'atividades',
   HISTORICO: 'historico',
+  LINHA_DO_TEMPO: 'linha-do-tempo',
   PROJETOS: 'projetos',
   FORMULARIOS: 'formularios',
+  AGENDAMENTOS: 'agendamentos',
 });
 
 export const ROTAS_CRM = Object.freeze({

@@ -5,6 +5,7 @@
 import {
   Activity,
   BriefcaseBusiness,
+  CalendarDays,
   ClipboardList,
   Construction,
   ContactRound,
@@ -24,6 +25,12 @@ import {
   Users,
 } from 'lucide-react';
 
+import {
+  AGENDA_FEATURES,
+  MODULO_AGENDA,
+  PAPEIS_QUE_VEEM_A_AGENDA,
+  ROTAS_AGENDA,
+} from '@/modules/agenda/constants';
 import {
   ATENDIMENTO_FEATURES,
   MODULO_ATENDIMENTO,
@@ -216,6 +223,25 @@ const MODULES = [
         // As seções são todas do bot: a mesma flag das rotas do back (G01, C11).
         feature: ATENDIMENTO_FEATURES.IA,
         ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
+      },
+    ],
+  },
+  {
+    // S2-B03: a agenda da equipe. Só com o módulo `agenda` contratado e a flag `agenda.base`.
+    key: 'agenda',
+    moduleKey: MODULO_AGENDA,
+    label: 'Agenda',
+    subtitle: 'Agendamentos',
+    icon: CalendarDays,
+    path: ROTAS_AGENDA.RAIZ,
+    pages: [
+      {
+        key: 'agenda',
+        label: 'Agenda',
+        path: ROTAS_AGENDA.RAIZ,
+        icon: CalendarDays,
+        roles: PAPEIS_QUE_VEEM_A_AGENDA,
+        feature: AGENDA_FEATURES.BASE,
       },
     ],
   },

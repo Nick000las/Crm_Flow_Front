@@ -53,6 +53,7 @@ import { MudarStatusDialog } from '../oportunidades/mudar-status-dialog';
 import { OportunidadeDialog } from '../oportunidades/oportunidade-dialog';
 import { BotoesGanhouPerdeu } from '../quadro/botoes-ganhou-perdeu';
 import { MoverFunilDialog } from '../quadro/mover-funil-dialog';
+import { OrcamentosSecao } from './orcamentos-secao';
 import { ResumoDaPessoa } from './resumo-da-pessoa';
 import { HistoricoRecente, ProximaTarefa } from './tarefa-e-historico';
 
@@ -273,6 +274,11 @@ function SheetDoNegocio({ oportunidadeId }) {
           usuarios={usuarios}
         />
         <ProximaTarefa tarefa={painel.proximaTarefa} />
+        <OrcamentosSecao
+          onAviso={setAviso}
+          oportunidadeId={oportunidadeId}
+          somenteLeitura={Boolean(oportunidade.arquivadaEm)}
+        />
         <HistoricoRecente historico={painel.historico} />
       </div>
     );

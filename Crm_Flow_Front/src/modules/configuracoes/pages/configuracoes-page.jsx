@@ -10,6 +10,7 @@ import { InstallAppSection } from '@/pwa/install-app-section';
 
 import { AccountSection } from '../components/account-section';
 import { AppearanceSection } from '../components/appearance-section';
+import { GoogleCalendarSection } from '../components/google-calendar-section';
 import { MfaSection } from '../components/mfa-section';
 import { useAuthSettings } from '../hooks/use-auth-settings';
 
@@ -46,6 +47,7 @@ export default function ConfiguracoesPage() {
         ) : null}
       </AsyncContent>
 
+      <GoogleCalendarSection />
       <AppearanceSection />
       <InstallAppSection />
     </div>

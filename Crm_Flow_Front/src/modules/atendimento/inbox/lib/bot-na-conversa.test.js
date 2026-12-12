@@ -8,6 +8,7 @@ import {
   mostrarFaixaDoBot,
   rotuloDoFimDaPausa,
   rotuloDoPrazo,
+  textoDeQuemResponde,
   textoDoBot,
 } from './bot-na-conversa.js';
 
@@ -112,5 +113,40 @@ describe('api do bot na conversa', () => {
     const prefixo = inboxKeys.conversa('c1');
 
     assert.deepEqual(inboxKeys.bot('c1').slice(0, prefixo.length), prefixo);
+  });
+});
+
+describe('quem responde (S2-AJ04)', () => {
+  /** @param {object} quem */
+  const comQuem = (quem) =>
+    bot({ quemResponde: { observa: false, motivo: 'Motivo do back.', ...quem } });
+
+  it('diz quem responde e o motivo em linguagem simples, separado da etapa', () => {
+    assert.equal(
+      textoDeQuemResponde(comQuem({ responde: 'humano', regraAplicada: 'etapa_parar_bot' })),
+      'Quem responde: a equipe · o negócio entrou numa etapa do funil que para o bot',
+    );
+
+    assert.equal(
+      textoDeQuemResponde(comQuem({ responde: 'bot', regraAplicada: 'bot_ativo' })),
+      'Quem responde: o bot · ele responde sozinho',
+    );
+
+    assert.equal(
+      textoDeQuemResponde(comQuem({ responde: 'humano', regraAplicada: 'observacao' })),
+      'Quem responde: a equipe · modo observação: o bot só registra o que responderia',
+    );
+  });
+
+  it('regra que o front não conhece: usa o motivo do back', () => {
+    assert.equal(
+      textoDeQuemResponde(comQuem({ responde: 'humano', regraAplicada: 'regra_nova' })),
+      'Quem responde: a equipe · Motivo do back.',
+    );
+  });
+
+  it('back sem o campo (versão anterior): nada', () => {
+    assert.equal(textoDeQuemResponde(bot()), null);
+    assert.equal(textoDeQuemResponde(undefined), null);
   });
 });

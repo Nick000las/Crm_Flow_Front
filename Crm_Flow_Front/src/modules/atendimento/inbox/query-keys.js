@@ -46,6 +46,19 @@ export const inboxKeys = {
   rascunho: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'rascunho'],
   /** As sugestões de ação do bot na conversa (S2-A15). */
   sugestoes: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'sugestoes'],
+  /** Os envios de anamnese da conversa (S2-E02): enviada, preenchida ou expirada. */
+  formularios: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'formularios'],
+  /** Formulários ativos do CRM que a conversa pode enviar (S2-E02). */
+  formulariosAtivos: () => [...atendimentoKeys.inbox(), 'formularios-ativos'],
+  /** A fonte de uma resposta do bot (S2-C04). */
+  fonteDaMensagem: (conversaId, mensagemId) => [
+    ...atendimentoKeys.inbox(),
+    'conversa',
+    conversaId,
+    'mensagens',
+    mensagemId,
+    'fonte',
+  ],
   /** Candidatas ao vínculo manual (S1-E06), por conversa e texto da busca. */
   pessoasParaVinculo: (conversaId, busca) => [
     ...atendimentoKeys.inbox(),

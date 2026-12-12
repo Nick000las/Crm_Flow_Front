@@ -10,7 +10,9 @@ import {
   esperaDoSimulador,
   historicoDoTeste,
   lerRodada,
+  linhasDasFerramentas,
   textoDaEspera,
+  voltarAoTurno,
 } from './simulador.js';
 
 const turno = (texto, textoDoBot) => ({ id: 1, texto, rodada: { textoDoBot } });
@@ -125,5 +127,43 @@ describe('espera do 429', () => {
     assert.equal(textoDaEspera(42), '42 s');
     assert.equal(textoDaEspera(61), '2 min');
     assert.equal(textoDaEspera(18000), '5 h');
+  });
+});
+
+describe('S2-AJ06: fonte, ferramentas e voltar a um turno', () => {
+  it('lerRodada guarda a fonte e as ferramentas da rodada simulada', () => {
+    const fonte = { documentos: [] };
+    const rodada = lerRodada({
+      decisao: 'responder',
+      entrega: 'envio',
+      resposta: 'Ok',
+      fonte,
+      ferramentas: [{ nome: 'criar_negocio', situacao: 'sugerida' }],
+    });
+
+    assert.equal(rodada.fonte, fonte);
+    assert.deepEqual(rodada.ferramentas, [{ nome: 'criar_negocio', situacao: 'sugerida' }]);
+    assert.equal(lerRodada({ decisao: 'responder', resposta: 'Ok' }).fonte, null);
+  });
+
+  it('ferramentas aparecem como "o bot pediria", sem executar', () => {
+    const [linha] = linhasDasFerramentas([{ nome: 'criar_negocio', situacao: 'executaria' }]);
+
+    assert.match(linha, /^O bot pediria: criar_negocio \(faria sozinho\)\./u);
+    assert.match(linha, /Nada foi executado/u);
+    assert.deepEqual(linhasDasFerramentas(null), []);
+  });
+
+  it('voltarAoTurno devolve os turnos anteriores e a mensagem do turno no campo', () => {
+    const turnos = [
+      { id: 1, texto: 'Oi', rodada: { textoDoBot: 'Olá' } },
+      { id: 2, texto: 'Preço?', rodada: { textoDoBot: 'R$ 50' } },
+      { id: 3, texto: 'Desconto?', rodada: null },
+    ];
+
+    assert.deepEqual(voltarAoTurno(turnos, 1), { turnos: [turnos[0]], texto: 'Preço?' });
+    assert.deepEqual(voltarAoTurno(turnos, 0), { turnos: [], texto: 'Oi' });
+    assert.deepEqual(voltarAoTurno(turnos, 9), { turnos, texto: '' });
+    assert.equal(turnos.length, 3);
   });
 });

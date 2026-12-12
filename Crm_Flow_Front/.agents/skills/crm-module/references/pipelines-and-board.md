@@ -242,3 +242,39 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   e relê em lotes de 100 via `/cards/por-ids` com os `filtros` ativos (sem `ordem`). A releitura
   aguarda arraste/mover em andamento e descarta respostas se a consulta mudou. `404` encerra a sala e
   exibe “Quadro indisponível”.
+
+## Orçamentos do negócio (S2-D02)
+
+- **Flag `crm.orcamentos`** (`CRM_FEATURES.ORCAMENTOS`): sem ela a seção "Orçamentos" some do painel
+  do negócio (`components/negocio/orcamentos-secao.jsx`, montada em `painel-negocio.jsx`; negócio
+  arquivado = só leitura). Itens do catálogo só com `crm.catalogo`; sem ela, só item avulso.
+- **Camadas:** `api/orcamentos.api.js` (listar, obter, criar, editar com `versao`, situação, nova
+  versão, excluir, histórico), `hooks/use-orcamentos.js` (relê a lista após cada mutação, inclusive
+  em 409), `lib/orcamento.js` (puro, com `orcamento.test.js`), editor em `orcamento-editor.jsx` +
+  `orcamento-itens.jsx` (Dialog, itens empilham no celular) e `orcamento-cartao.jsx` (linha da lista
+  com ações por situação). E2E: `e2e/orcamentos.spec.js`.
+- **Dinheiro e prévia:** centavos inteiros e percentual em número (2 casas, `percentualDeTexto`
+  aceita "10,5"). `calcularPrevia` replica a regra do back (desconto sempre para baixo, geral sobre a
+  soma já com os descontos dos itens, BigInt nos produtos) **só para exibir enquanto edita**: o valor
+  salvo/exibido depois vem sempre da resposta do back.
+- **Teto de desconto:** `itensAcimaDoTeto` avisa na prévia (`role="status"`, mostra o teto; sem teto,
+  qualquer desconto > 0 passa e o texto manda o dono definir em Atendimento → Configurações →
+  Autonomia). A recusa `desconto_acima_do_teto` (400) mostra a mensagem do back; só se
+  `podeExcederTeto` (DONO) oferece "Salvar mesmo assim (exceção do dono)" com `ConfirmationDialog`,
+  reenviando `excederTeto: true`. OPERADOR nunca vê o botão (o back também recusa com 403).
+- **Situações:** rascunho (editar, enviar, excluir) → enviado (aceitar, recusar) → aceito/recusado;
+  "expirado" é calculado pelo back (`situacao`), a ação vem de `situacaoGravada` (`acoesDoOrcamento`):
+  rascunho expirado edita mas não envia; enviado expirado não aceita. Nova versão em qualquer uma.
+- **Erros:** `interpretarErro` mapeia `fields` `itens.N.campo` para mensagens por linha e usa
+  `details.motivo`; `versao_desatualizada` (409) = "Este orçamento foi alterado por outra pessoa" e
+  recarrega.
+- **PDF do orçamento (S2-D03):** botão "Baixar PDF" no `orcamento-cartao.jsx` (qualquer papel, em
+  qualquer situação, inclusive negócio arquivado). `api/orcamentos.api.js#baixarPdfDoOrcamento` faz
+  `authApi.get('.../orcamentos/:id/pdf', { responseType: 'blob' })`: o token vai no cabeçalho
+  `Authorization`, nunca na URL; `hooks/use-pdf-do-orcamento.js` salva com `salvarBlob`
+  (`lib/download.js`), com o nome do `Content-Disposition` só se seguro (`nomeDoArquivoDoPdf`, senão
+  `orcamento-<n>.pdf`). Estado por cartão: carregando (`aria-busy`, botão desativado, "Gerando
+  PDF…"), pronto (`aria-live` discreto) e erro (`role="alert"` com `mensagemDoErroDoPdf`: 404, 403,
+  503/429 fila cheia com "Tentar de novo", 409 valores que não conferem ou PDF grande, rede). Texto
+  em `lib/orcamento-pdf.js` (com `orcamento-pdf.test.js`). O PDF (marca do tenant, valores salvos)
+  é do back; o front não monta nem recalcula nada. E2E: `e2e/orcamentos.spec.js` (3 testes `Baixar PDF`).

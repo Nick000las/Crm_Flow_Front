@@ -15,6 +15,7 @@ export const PARAM_NEGOCIOS = Object.freeze({
   ETAPA: 'etapa',
   STATUS: 'status',
   RESPONSAVEL: 'responsavel',
+  FAIXA: 'faixa',
   ORDEM: 'ordem',
   DIRECAO: 'direcao',
   FECHADOS: 'fechados',
@@ -34,6 +35,7 @@ const CATEGORIAS = new Set(['aberto', 'ganho', 'perdido']);
  *   etapa: string,
  *   categoria: string,
  *   responsavel: string,
+ *   faixaPontuacao: string,
  *   ordem: string,
  *   direcao: 'asc' | 'desc',
  * }} FiltrosDaLista  vazio = sem filtro
@@ -44,6 +46,7 @@ export const FILTROS_DA_LISTA_VAZIOS = Object.freeze({
   etapa: '',
   categoria: '',
   responsavel: '',
+  faixaPontuacao: '',
   ordem: ORDEM_PADRAO_DA_LISTA.campo,
   direcao: /** @type {'desc'} */ (ORDEM_PADRAO_DA_LISTA.direcao),
 });
@@ -84,6 +87,7 @@ export function lerFiltrosDaLista(params) {
     etapa: params.get(PARAM_NEGOCIOS.ETAPA)?.trim() ?? '',
     categoria: CATEGORIAS.has(categoria) ? categoria : '',
     responsavel: params.get(PARAM_NEGOCIOS.RESPONSAVEL)?.trim() ?? '',
+    faixaPontuacao: params.get(PARAM_NEGOCIOS.FAIXA)?.trim() ?? '',
     ordem: params.get(PARAM_NEGOCIOS.ORDEM)?.trim() || FILTROS_DA_LISTA_VAZIOS.ordem,
     direcao: DIRECOES.has(direcao)
       ? /** @type {'asc' | 'desc'} */ (direcao)
@@ -112,9 +116,14 @@ function definirOuRemover(params, nome, valor, padrao) {
 export function escreverNegocios(atuais, mudancas) {
   const proximos = new URLSearchParams(atuais);
   const filtros = { ...lerFiltrosDaLista(atuais), ...mudancas };
-  const mudouFiltro = ['etapa', 'categoria', 'responsavel', 'ordem', 'direcao'].some(
-    (chave) => chave in mudancas,
-  );
+  const mudouFiltro = [
+    'etapa',
+    'categoria',
+    'responsavel',
+    'faixaPontuacao',
+    'ordem',
+    'direcao',
+  ].some((chave) => chave in mudancas);
 
   if ('visao' in mudancas) {
     definirOuRemover(proximos, PARAM_NEGOCIOS.VISAO, mudancas.visao ?? '', VISOES.QUADRO);
@@ -133,6 +142,7 @@ export function escreverNegocios(atuais, mudancas) {
   definirOuRemover(proximos, PARAM_NEGOCIOS.ETAPA, filtros.etapa, '');
   definirOuRemover(proximos, PARAM_NEGOCIOS.STATUS, filtros.categoria, '');
   definirOuRemover(proximos, PARAM_NEGOCIOS.RESPONSAVEL, filtros.responsavel, '');
+  definirOuRemover(proximos, PARAM_NEGOCIOS.FAIXA, filtros.faixaPontuacao, '');
   definirOuRemover(proximos, PARAM_NEGOCIOS.ORDEM, filtros.ordem, FILTROS_DA_LISTA_VAZIOS.ordem);
 
   definirOuRemover(

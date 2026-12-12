@@ -12,6 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Button } from '@/components/ui/button';
+import { usePontuacaoConfig } from '@/modules/atendimento/hooks/use-pontuacao';
 import { isAccessError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
@@ -27,6 +28,7 @@ import {
 } from '../../lib/negocios-lista';
 import { escreverNegocios, lerFiltrosDaLista } from '../../lib/negocios-url';
 import { caminhoDoPainel } from '../../lib/painel-negocio';
+import { opcoesDeFaixa } from '../../lib/pontuacao';
 import { idNegocioDaLista } from '../../rotas';
 import { Paginacao } from '../paginacao';
 import { FiltrosDaLista } from './filtros-da-lista';
@@ -46,7 +48,18 @@ export function ListaNegocios({ funilId, pipeline }) {
   const camposQuery = useCampos();
   const { usuarios, nomePorId } = useUsuarios();
   const campos = camposQuery.data ?? CAMPOS_VAZIOS;
-  const colunas = useMemo(() => colunasDaLista(campos), [campos]);
+  // As faixas do filtro vêm da configuração (S2-E06). Quem não pode lê-la (403) fica só com
+  // "todas"; com a pontuação desligada, a coluna e o filtro somem.
+  const pontuacaoConfig = usePontuacaoConfig();
+  const comPontuacao = pontuacaoConfig.data?.ativo !== false;
+  const faixas = useMemo(
+    () => (comPontuacao ? opcoesDeFaixa(pontuacaoConfig.data?.faixas) : []),
+    [comPontuacao, pontuacaoConfig.data],
+  );
+  const colunas = useMemo(
+    () => colunasDaLista(campos, { pontuacao: comPontuacao }),
+    [campos, comPontuacao],
+  );
   // Sem `/fields`, não se sabe o que o papel pode ordenar: a lista espera, em vez de levar 400.
   const consulta = camposQuery.data
     ? consultaDaLista({
@@ -57,6 +70,7 @@ export function ListaNegocios({ funilId, pipeline }) {
         etapa: filtros.etapa,
         categoria: filtros.categoria,
         responsavel: filtros.responsavel,
+        faixaPontuacao: filtros.faixaPontuacao,
         ordem: filtros.ordem,
         direcao: filtros.direcao,
       })
@@ -70,7 +84,11 @@ export function ListaNegocios({ funilId, pipeline }) {
     [pipeline],
   );
   const comFiltro = Boolean(
-    estado.busca || filtros.etapa || filtros.categoria || filtros.responsavel,
+    estado.busca ||
+    filtros.etapa ||
+    filtros.categoria ||
+    filtros.responsavel ||
+    filtros.faixaPontuacao,
   );
 
   const mudarFiltros = useCallback(
@@ -79,7 +97,12 @@ export function ListaNegocios({ funilId, pipeline }) {
   );
   const limpar = () =>
     setSearchParams((atuais) => {
-      const proximos = escreverNegocios(atuais, { etapa: '', categoria: '', responsavel: '' });
+      const proximos = escreverNegocios(atuais, {
+        etapa: '',
+        categoria: '',
+        responsavel: '',
+        faixaPontuacao: '',
+      });
 
       proximos.delete('q');
 
@@ -168,6 +191,8 @@ export function ListaNegocios({ funilId, pipeline }) {
         comFiltro={comFiltro}
         etapa={filtros.etapa}
         etapas={etapas}
+        faixaPontuacao={filtros.faixaPontuacao}
+        faixas={faixas}
         onBusca={(busca) => atualizar({ busca, pagina: 1 })}
         onFiltro={mudarFiltros}
         onLimpar={limpar}

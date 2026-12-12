@@ -126,12 +126,11 @@ export function CardComments({
           </label>
           <label>
             Mencionar participante
-            <div className="relative">
-              <NativeSelect
-                disabled={busy}
-                value=""
-                className="w-full pr-8"
-                onChange={(event) => {
+            <NativeSelect
+              disabled={busy}
+              value=""
+              wrapperClassName="w-full"
+              onChange={(event) => {
                   const member = members.find((item) => item.id === event.target.value);
 
                   if (member) {
@@ -156,7 +155,6 @@ export function CardComments({
                     </option>
                   ))}
               </NativeSelect>
-            </div>
           </label>
           {mentioned.length > 0 && (
             <div className="kb-mention-recipients">

@@ -36,3 +36,21 @@ export function EspacoDoRascunho({ conversaId, janelaFechada }) {
     </div>
   );
 }
+
+/**
+ * Ponto de extensão do painel lateral da conversa (S2-E03): as ações da pessoa. O botão "Enviar
+ * anamnese" (S2-E02) entra AQUI, dentro deste `div`, sem mexer no resto do painel. Vazio, o
+ * espaço some (`empty:hidden`) e não deixa buraco.
+ *
+ * @param {{ conversaId: string, pessoaId: string | null }} props  `pessoaId`: `null` sem pessoa ligada
+ */
+export function EspacoDasAcoesDoPainel({ conversaId, pessoaId }) {
+  return (
+    <div
+      className="grid min-w-0 gap-2 empty:hidden"
+      data-conversa-id={conversaId}
+      data-inbox-espaco="acoes-do-painel"
+      data-pessoa-id={pessoaId ?? undefined}
+    />
+  );
+}

@@ -13,20 +13,26 @@ import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
+import { SecaoArquivos } from '../components/configuracoes/secao-arquivos';
 import { SecaoAutonomia } from '../components/configuracoes/secao-autonomia';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
 import { SecaoCampos } from '../components/configuracoes/secao-campos';
+import { SecaoCatalogo } from '../components/configuracoes/secao-catalogo';
 import { SecaoEtapas } from '../components/configuracoes/secao-etapas';
 import { SecaoHorario } from '../components/configuracoes/secao-horario';
 import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
+import { SecaoLembretes } from '../components/configuracoes/secao-lembretes';
 import { SecaoPersona } from '../components/configuracoes/secao-persona';
 import { SecaoPoliticas } from '../components/configuracoes/secao-politicas';
+import { SecaoPontuacao } from '../components/configuracoes/secao-pontuacao';
 import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
+import { SecaoTestesDoBot } from '../components/configuracoes/secao-testes-do-bot';
 import { SecaoVisaoDoBot } from '../components/configuracoes/secao-visao-do-bot';
 import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
+import { TEXTOS_LEMBRETES } from '../lib/lembretes-textos';
 import {
   buscarSecaoAtendimento,
   caminhoDaSecaoAtendimento,
@@ -45,13 +51,21 @@ const TELA_DA_SECAO = Object.freeze({
   politicas: SecaoPoliticas,
   etapas: SecaoEtapas,
   base: SecaoBase,
+  catalogo: SecaoCatalogo,
+  arquivos: SecaoArquivos,
   horario: SecaoHorario,
+  lembretes: SecaoLembretes,
   campos: SecaoCampos,
   simulador: SecaoSimulador,
+  testes: SecaoTestesDoBot,
+  pontuacao: SecaoPontuacao,
 });
 
 /** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */
-const DESCARTE_DA_SECAO = Object.freeze({ horario: TEXTOS_HORARIO.descartarDescricao });
+const DESCARTE_DA_SECAO = Object.freeze({
+  horario: TEXTOS_HORARIO.descartarDescricao,
+  lembretes: TEXTOS_LEMBRETES.descartarDescricao,
+});
 
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();

@@ -18,7 +18,15 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   campo: 'Mensagem do cliente',
   campoAjuda: 'Enter envia; Shift + Enter quebra a linha.',
   enviar: 'Enviar',
-  recomecar: 'Recomeçar',
+  recomecar: 'Reiniciar',
+  recomecarAjuda: 'Apaga esta conversa de teste e começa outra. Nada é gravado.',
+  voltar: 'Voltar a este turno',
+  voltarAjuda: 'Volta a conversa para antes desta mensagem, com o texto no campo para você mudar.',
+  voltouAviso: 'A conversa voltou para antes desta mensagem. Mude o texto ou reenvie.',
+  porQue: 'Por que o bot respondeu isso',
+  porQueAjuda: 'Mostra de onde veio esta resposta simulada. Nada disto foi gravado.',
+  salvarComoCaso: 'Salvar como caso de teste',
+  salvarComoCasoAjuda: 'Abre o formulário de caso já preenchido. Você confere e salva.',
   tentarDeNovo: 'Tentar de novo',
   modo: 'Modo do bot',
   modoAutopilot: 'Piloto automático',
@@ -27,7 +35,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   falha: 'O teste não rodou',
   transbordo: 'Transbordo: o bot passaria a conversa para uma pessoa',
   transbordoDepois:
-    'Depois do transbordo o bot real fica calado. Use "Recomeçar" para um novo teste.',
+    'Depois do transbordo o bot real fica calado. Use "Voltar a este turno" para tentar outro caminho ou "Reiniciar" para um novo teste.',
   textoRetido: 'Texto que o modelo escreveu e o cliente não receberia',
   ignorada: 'O bot não responderia a esta mensagem.',
   leadQuente: 'O bot marcaria um lead quente e avisaria a equipe (nada foi feito no teste).',
@@ -47,7 +55,42 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     pedido_do_cliente: 'O cliente pediu para falar com uma pessoa.',
     palavra_de_risco: 'A mensagem tem uma palavra de risco.',
     assunto_do_dono: 'O assunto está na sua lista de transbordo.',
+    afirmacao_sem_fonte: 'A resposta citava valor, prazo ou item sem fonte.',
+    divergencia_de_fontes: 'As fontes divergem; a equipe decide.',
+    pagamento_confirmado:
+      'A resposta confirmaria um pagamento, e isso só a equipe faz (promessa proibida).',
+    prazo_garantido: 'A resposta garantiria um prazo (promessa proibida).',
+    desconto: 'A resposta ofereceria um desconto que não está previsto (promessa proibida).',
+    reembolso: 'A resposta prometeria reembolso (promessa proibida).',
+    gratuidade: 'A resposta ofereceria algo de graça (promessa proibida).',
+    resultado_garantido: 'A resposta garantiria um resultado (promessa proibida).',
+    contexto_indisponivel: 'As informações do negócio estavam indisponíveis.',
+    limite_de_respostas: 'Muitas respostas do bot em pouco tempo.',
+    etapa_parar_bot: 'O card está numa etapa que para o bot.',
   }),
+  ferramentaPedida: (nome, situacao) => {
+    const quando = {
+      executaria: 'faria sozinho',
+      sugerida: 'só como sugestão, para uma pessoa aprovar',
+      recusada: 'seria recusada pelas regras',
+    }[situacao];
+
+    return `O bot pediria: ${nome}${quando ? ` (${quando})` : ''}. Nada foi executado no teste.`;
+  },
+  cenarios: Object.freeze({
+    titulo: 'Começar de um cenário',
+    ajuda:
+      'Escolha uma situação comum. A primeira mensagem do cliente vai para o campo; você envia e o bot responde. Depois vem a próxima, um turno de cada vez.',
+    segmento: 'Segmento',
+    usar: 'Usar este cenário',
+    trocaAviso: 'Escolher um cenário troca a conversa de teste atual.',
+    andamento: (posicao, total) => `Cenário: mensagem ${posicao} de ${total}`,
+    proxima:
+      'A próxima mensagem do cenário já está no campo. Mude se quiser seguir por outro caminho.',
+    fim: 'Fim do cenário. Escreva mais mensagens ou volte a um turno para tentar outro caminho.',
+    sair: 'Parar o cenário',
+  }),
+  ferramentas: 'Ferramentas',
   motivoDesconhecido: 'O bot não deve responder este caso sozinho.',
   catalogo: Object.freeze({
     titulo: 'Catálogo usado no teste',

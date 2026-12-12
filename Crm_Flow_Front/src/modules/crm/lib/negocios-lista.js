@@ -36,19 +36,26 @@ export const COLUNAS_DA_LISTA = Object.freeze([
     ordem: 'probabilidadeFechamento',
     exigeCampo: 'probabilidadeFechamento',
   },
+  { id: 'pontuacao', rotulo: 'Pontuação', ordem: 'pontuacao' },
   { id: 'ultimaInteracao', rotulo: 'Última interação', ordem: 'ultimaInteracao' },
   { id: 'status', rotulo: 'Status' },
 ]);
 
 /**
- * As colunas que este papel vê: valor e probabilidade somem com o campo oculto.
+ * As colunas que este papel vê: valor e probabilidade somem com o campo oculto; a Pontuação
+ * (S2-E06) some quando a empresa a desligou.
  *
  * @param {{ chave: string }[]} campos todos os de `/fields`
+ * @param {{ pontuacao?: boolean }} [opcoes] `pontuacao: false` esconde a coluna Pontuação
  */
-export function colunasDaLista(campos) {
-  return COLUNAS_DA_LISTA.filter(
-    (coluna) => !coluna.exigeCampo || campos.some((campo) => campo.chave === coluna.exigeCampo),
-  );
+export function colunasDaLista(campos, { pontuacao = true } = {}) {
+  return COLUNAS_DA_LISTA.filter((coluna) => {
+    if (coluna.id === 'pontuacao') {
+      return pontuacao;
+    }
+
+    return !coluna.exigeCampo || campos.some((campo) => campo.chave === coluna.exigeCampo);
+  });
 }
 
 /**
@@ -96,6 +103,7 @@ export function ariaSortDaColuna(coluna, atual) {
  *   etapa: string,
  *   categoria: string,
  *   responsavel: string,
+ *   faixaPontuacao?: string,
  *   ordem: string,
  *   direcao: string,
  * }} estado
@@ -109,6 +117,7 @@ export function consultaDaLista({
   etapa,
   categoria,
   responsavel,
+  faixaPontuacao,
   ordem,
   direcao,
 }) {
@@ -118,6 +127,7 @@ export function consultaDaLista({
     ...(etapa && { etapa }),
     ...(categoria && { categoria }),
     ...(responsavel && { responsavelId: responsavel }),
+    ...(faixaPontuacao && { faixaPontuacao }),
     ordem,
     direcao,
     pagina,

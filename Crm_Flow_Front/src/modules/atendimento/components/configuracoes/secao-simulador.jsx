@@ -4,6 +4,7 @@
  */
 import { useId, useState } from 'react';
 import { FlaskConical, TimerReset } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { SectionIntro } from '@/components/section-intro';
@@ -16,6 +17,8 @@ import { ACCESS_ERROR_CODES, isAccessError } from '@/services/api-error';
 
 import { ATENDIMENTO_FEATURES, PAPEIS_PERSONA } from '../../constants';
 import { useCatalogoDoSimulador, useEsperaDoSimulador } from '../../hooks/use-simulador';
+import { usePodeUsarOsTestes } from '../../hooks/use-testes-do-bot';
+import { caminhoDaSecaoAtendimento } from '../../lib/secoes-configuracoes';
 import { MODOS_DO_SIMULADOR, textoDaEspera } from '../../lib/simulador';
 import { TEXTOS_SIMULADOR as T } from '../../lib/simulador-textos';
 import { SimuladorContexto } from './simulador-contexto';
@@ -28,6 +31,13 @@ function Simulador() {
   const [erroDeAcesso, setErroDeAcesso] = useState(null);
   const { restantes, esperar } = useEsperaDoSimulador();
   const catalogo = useCatalogoDoSimulador();
+  const podeAvaliar = usePodeUsarOsTestes();
+  const navigate = useNavigate();
+
+  /** O rascunho vai à seção de testes, que abre o formulário preenchido (sem salvar). */
+  function criarCasoDaResposta(rascunho) {
+    navigate(caminhoDaSecaoAtendimento('testes'), { state: { rascunhoDoCaso: rascunho } });
+  }
 
   if (erroDeAcesso) {
     return <AcessoIndisponivel error={erroDeAcesso} />;
@@ -89,12 +99,14 @@ function Simulador() {
                 )}
               </div>
             }
+            aoCriarCaso={criarCasoDaResposta}
             itens={catalogo.itens}
             key={sessao}
             modoIa={modoIa}
             onErroDeAcesso={aoErroDeAcesso}
             onLimite={esperar}
             onRecomecar={() => setSessao((atual) => atual + 1)}
+            podeAvaliar={podeAvaliar}
             preparando={catalogo.carregando}
           />
         </div>

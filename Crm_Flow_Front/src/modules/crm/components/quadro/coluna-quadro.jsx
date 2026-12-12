@@ -105,8 +105,8 @@ export function ColunaQuadro({
             className={cn(
               'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-8 text-center text-xs transition-colors duration-(--motion-duration-fast)',
               isOver
-                ? 'border-primary/60 bg-primary/[0.06] font-medium text-primary'
-                : 'border-border/70 bg-background/30 text-muted-foreground',
+                ? 'border-primary/50 bg-primary/[0.06] font-medium text-primary'
+                : 'border-border/50 bg-transparent text-muted-foreground',
             )}
           >
             {isOver

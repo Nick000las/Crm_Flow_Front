@@ -3,6 +3,8 @@
  * leitura do resultado de uma rodada e espera depois do 429.
  */
 
+import { TEXTOS_SIMULADOR as T } from './simulador-textos.js';
+
 /** Espelham `simulador/constants.js` do back. */
 export const LIMITES_DO_SIMULADOR = Object.freeze({
   MENSAGENS: 20,
@@ -35,6 +37,8 @@ const ESPERA_PADRAO_S = 60;
  *   anotariaDados: boolean,
  *   leadQuente: boolean,
  *   tags: string[],
+ *   fonte: object | null,
+ *   ferramentas: { nome: string, situacao: string }[],
  * }} RodadaLida
  * @typedef {{ id: number, texto: string, rodada: RodadaLida | null }} Turno  uma mensagem do
  *   cliente e o que o bot fez com ela (`null` enquanto responde)
@@ -59,6 +63,9 @@ export function lerRodada(resposta) {
       Object.keys(dados?.gravaria ?? {}).length > 0 || (dados?.paraRevisar?.length ?? 0) > 0,
     leadQuente: Boolean(resposta?.vendas?.leadQuente),
     tags: resposta?.vendas?.tags?.aplicaria ?? [],
+    // "Por que o bot respondeu isso" (S2-AJ06): resumo de fontes da rodada simulada (não gravada).
+    fonte: resposta?.fonte ?? null,
+    ferramentas: resposta?.ferramentas ?? [],
   };
 
   if (!resposta?.decisao) {
@@ -104,6 +111,36 @@ export function historicoDoTeste(turnos, texto) {
   });
 
   return [...anteriores, { direcao: 'entrada', texto }].slice(-LIMITES_DO_SIMULADOR.MENSAGENS);
+}
+
+/**
+ * Voltar a um turno (S2-AJ06): a conversa fica só com os turnos ANTES do escolhido e a mensagem
+ * dele volta ao campo para ser mudada ou reenviada. Não chama o servidor nem grava nada.
+ *
+ * @param {Turno[]} turnos
+ * @param {number} indice  posição do turno a refazer
+ * @returns {{ turnos: Turno[], texto: string }}
+ */
+export function voltarAoTurno(turnos, indice) {
+  const alvo = turnos[indice];
+
+  if (!alvo) {
+    return { turnos, texto: '' };
+  }
+
+  return { turnos: turnos.slice(0, indice), texto: alvo.texto };
+}
+
+/**
+ * O que as ferramentas pedidas na rodada diriam ao dono: nada é executado no teste.
+ *
+ * @param {{ nome: string, situacao?: string }[] | null | undefined} ferramentas
+ * @returns {string[]}
+ */
+export function linhasDasFerramentas(ferramentas) {
+  return (ferramentas ?? []).map((ferramenta) =>
+    T.ferramentaPedida(ferramenta.nome, ferramenta.situacao),
+  );
 }
 
 /**

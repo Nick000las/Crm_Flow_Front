@@ -1,6 +1,6 @@
 /**
  * @file Liga os atalhos de teclado da caixa de entrada (S1-E09) enquanto a tela está montada:
- * J/K trocam de conversa, ⌘E foca o campo de resposta e ⌘/ abre a lista de atalhos. O ⌘↵ já é do
+ * J/K trocam de conversa, P abre o painel da pessoa, ⌘E foca o campo de resposta e ⌘/ abre a lista de atalhos. O ⌘↵ já é do
  * `Form`.
  */
 import { useEffect, useRef } from 'react';
@@ -33,6 +33,7 @@ function conversaAbertaNaUrl() {
  *   carregarMais: () => void,
  *   abrirConversa: (id: string) => void,
  *   abrirAjuda: () => void,
+ *   alternarPainel?: (() => void) | null,
  * }} opcoes  `raizRef` contém o campo de resposta (`textarea[data-campo-de-resposta]`).
  */
 export function useAtalhosDoInbox(opcoes) {
@@ -120,6 +121,14 @@ export function useAtalhosDoInbox(opcoes) {
 
       if (tecla === 'g') {
         ultimaG = Date.now();
+
+        return;
+      }
+
+      // `P` abre e fecha o painel da pessoa (S2-E03), com uma conversa aberta.
+      if (tecla === 'p' && ultimo.current.alternarPainel) {
+        event.preventDefault();
+        ultimo.current.alternarPainel();
 
         return;
       }

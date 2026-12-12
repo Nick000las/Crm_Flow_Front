@@ -78,6 +78,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   (até 20 mensagens) e, com o módulo CRM e `crm.catalogo`, os itens ativos do catálogo. A
   resposta não traz custo: a tela mostra o total do mês de `/atendimento/uso-ia`, relido a cada
   rodada. 429 usa o `Retry-After` inteiro (o limite diário pede horas).
+- Catálogo (`/atendimento/configuracoes/catalogo`, S2-AJ02): o dado é do CRM (`/crm/catalogo/itens`,
+  flag `crm.catalogo`, DONO e MASTER escrevem, todos leem), mas a tela é do Atendimento porque o
+  bot cita preço, composição e prazo dali. A tela fica em `modules/atendimento` e não importa nada
+  de `modules/crm`; a tela antiga do CRM (`config-catalogo/`) continua nas rotas `/crm/catalogo`.
+  Contrato e erros em `api-contracts.md`.
 - Rotinas do bot (`/atendimento/configuracoes/rotinas`, S2-A02, só DONO com `atendimento.ia`):
   lista + assistente de 4 passos (nome e quando usar; passo a passo com "Opções avançadas"
   recolhidas; ferramentas; revisar com a prévia de `POST .../rotinas/previa`). Regras puras em
@@ -116,6 +121,53 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   `valor.*` cai no campo. Regras em `lib/politicas.js`, textos em `lib/politicas-textos.js`,
   contrato em `api/politicas.api.js` (`GET` e `PUT .../configuracao/politicas`). Query key
   `atendimentoKeys.politicasDoBot()`.
+- Testes do bot (`/atendimento/configuracoes/testes`, S2-A16, `atendimento.ia`; só DONO usa, o MASTER
+  vê a nota): casos com resposta esperada (conversa de até 20 mensagens, o que a resposta deve e não
+  pode conter, ferramentas que o bot deve ou não sugerir, passar para a equipe), até 100 por empresa.
+  O caso é salvo por vez (`FormularioDoCaso` no lugar da lista, `versao` na edição). "Rodar todos os
+  casos" mostra primeiro o aviso de custo (`GET .../estimativa`, `ConfirmationDialog`) e só então
+  `POST .../execucoes` com `confirmaCusto: true`; a execução roda em segundo plano no back e a
+  consulta `GET .../testes-do-bot` repete a cada 2 s enquanto `emAndamento`. O resultado mostra por
+  caso aprovado ou reprovado (reprovados primeiro, abertos) com o motivo e o esperado x obtido.
+  "Publicar" roda os casos (`tipo: 'publicacao'`), e `PublicarBot` decide por `decisaoDePublicar`:
+  tudo aprovado confirma direto; com reprovado só habilita "Confirmar publicação" com a caixa
+  explícita marcada (`confirmarReprovados`) e uma observação opcional; execução com mais de 30
+  minutos ou desatualizada pede rodar de novo (409 `EXECUCAO_DESATUALIZADA`). Hoje a publicação é o
+  marco auditado do que foi testado: o bot ainda usa a configuração salva nas outras seções (a versão
+  publicada separada do rascunho é do back, pendente). Regras puras em `lib/testes-do-bot.js`
+  (`node --test`), textos em `lib/testes-do-bot-textos.js`, contrato em `api/testes-do-bot.api.js`,
+  hooks em `hooks/use-testes-do-bot.js`, query keys `atendimentoKeys.testesDoBot*()`.
+- O que mais conta (`/atendimento/configuracoes/pontuacao`, S2-E06, `atendimento.ia`): pesos e faixas
+  da Pontuação da conversa. DONO e OPERADOR leem a regra, só o DONO edita; o portão de papel da página
+  de Configurações (`PAPEIS_CANAIS` = DONO e MASTER, em `modules-registry.js` e `app.routes.jsx`) ainda
+  não admite o OPERADOR, então ele não chega à tela (o componente já trata `somenteLeitura`). A lista
+  de Negócios lê a mesma regra (`usePontuacaoConfig`) para as faixas do filtro e para esconder a coluna
+  quando a pontuação está desligada; 403 deixa só "todas". Detalhes em `api-contracts.md`.
+- Casos de ouro e 👍/👎 (S2-AJ11, S2-A17; mesma seção de testes e o Simulador, só DONO): a seção
+  lista os casos de ouro pré-cadastrados (`GET .../casos-de-ouro`) com o selo "Ouro", sem editar nem
+  apagar; o interruptor liga e desliga um para a empresa, e desligar abre `ConfirmationDialog`
+  (`PUT .../casos-de-ouro/:id/ativo` com `confirmaDesligar: true`). Cada resposta do bot (Simulador e
+  resultado dos casos) tem 👍/👎 (`AvaliacaoDaResposta`, `POST .../avaliacoes`, comentário de até 200
+  caracteres); a seção mostra o resumo (`GET .../avaliacoes`). "Criar caso de teste com esta resposta"
+  abre o `FormularioDoCaso` preenchido com `rascunhoInicial` (não salva); do Simulador o rascunho vai
+  como `state` da rota para a seção (`useLocation`). Regras puras em `lib/testes-do-bot.js`
+  (`sanearComentarioDaAvaliacao`, `corpoDaAvaliacao`, `historicoDaConversa`, `rascunhoDaRespostaRuim`,
+  `rascunhoDoCasoComRespostaRuim`). Teste da tela em `e2e/testes-do-bot-ouro-avaliacoes.spec.js`.
+- Conferência da configuração ao publicar (S2-AJ10; mesma seção de testes, só DONO): "Publicar" e
+  "Verificar agora" abrem antes de tudo o painel `ConferenciaDaConfiguracao` (`GET .../conferencia`,
+  sempre fresco: `staleTime: 0`), com as contradições entre autonomia, rotinas, etapas do funil e
+  políticas. Cada item mostra a gravidade em texto (`Bloqueia`/`Aviso`), o que, por quê, como corrigir
+  e o link "Ir para" a subseção do item (`destinoDoItem`: `onde.tela` → `rotinas`, `autonomia`,
+  `etapas`, `politicas`; tela desconhecida cai nas Rotinas). Bloqueio desliga "Continuar para os
+  casos" (nem "li os avisos" libera); aviso só libera com a caixa "Li os avisos" (`podeContinuar`),
+  e o corpo de `POST .../publicacoes` leva `confirmarAvisos` (`confirmouAvisos`). O back recalcula a
+  conferência ao publicar e recusa com 409 `CONFERENCIA_BLOQUEIA` ou `AVISOS_NAO_CONFIRMADOS`
+  (`mensagemDoErroDosTestes`); `POST .../execucoes` `tipo: 'publicacao'` também recusa com bloqueio,
+  antes de gastar IA. "Verificar agora" é avulso (sem continuar nem caixa). O histórico de publicações
+  mostra "avisos lidos e confirmados". Regras puras em `lib/conferencia-da-configuracao.js`
+  (`node --test`), contrato em `api/testes-do-bot.api.js` (`obterConferenciaDaConfiguracao`), hook
+  `useConferenciaDaConfiguracao`, query key `atendimentoKeys.conferenciaDaConfiguracao()`. Teste da
+  tela em `e2e/conferencia-da-configuracao.spec.js`.
 - Etapas do funil (`/atendimento/configuracoes/etapas`, S2-A09, `atendimento.ia`; DONO edita, MASTER
   só lê): por etapa de cada funil, `Parar o bot ao entrar` (Switch) e `Rotina preferida` (seletor
   das rotinas ativas que o próprio GET devolve; "Nenhuma" = `null`). É formulário com `onSujoChange`:
@@ -126,6 +178,13 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   Regras em `lib/gatilhos-de-etapa.js`, textos em `lib/gatilhos-de-etapa-textos.js`, contrato em
   `api/gatilhos-de-etapa.api.js`. No inbox, o transbordo com gatilho `etapa` / motivo
   `etapa_parar_bot` (`termo` = nome da etapa) tem rótulo em `inbox-textos.js` e `resumo-textos.js`.
+- Quem responde × etapa do funil (S2-AJ04): são campos separados. `GET .../conversas/:id/bot`
+  traz `bot.quemResponde: { responde: 'bot'|'humano'|'ninguem', motivo, regraAplicada, observa }`
+  (aditivo; `bot.motivo` antigo igual). A faixa "Bot nesta conversa" (`bot-da-conversa.jsx`) mostra
+  uma linha `data-quem-responde` com `textoDeQuemResponde` (`inbox/lib/bot-na-conversa.js`; textos
+  por `regraAplicada` em `bot-na-conversa-textos.js`, regra desconhecida usa o `motivo` do back,
+  back sem o campo não mostra a linha). A etapa do negócio continua só no painel do negócio e no
+  quadro; não a deduza do estado do bot. A ordem de precedência vive no back (`quemResponde`).
 - Visão do bot (`/atendimento/configuracoes/visao`, S2-A14, DONO): resumo de rotinas e ações sem
   duplicar telas. Os botões levam às telas existentes e abrem direto: `rotinas?editar=<id>`,
   `?nova=1` e `?exemplos=1` (lidos por `SecaoRotinas` via `useSearchParams`, sem efeito de estado),
@@ -184,6 +243,12 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
 - O contador de notificações usa recarga periódica própria. A orientação de não
   adicionar polling ao Kanban não remove essa atualização das notificações.
 
+### Biblioteca de arquivos enviáveis (S2-D01)
+
+O upload usa `authApi.upload` (multipart) e a leitura, URL assinada curta aberta em aba nova (a aba
+abre antes da chamada para não cair no bloqueio de pop-up). O botão "Enviar da biblioteca" fica no
+compositor ao lado do clipe e usa o mesmo envio de mensagem do back (fila e janela de 24 h).
+
 ## Validação de integrações
 
 Execute `pnpm check`. Ao alterar os contratos compartilhados, confira também
@@ -191,3 +256,12 @@ rotas aninhadas, navegação por perfil, restauração de sessão, refresh conco
 entre HTTP e socket, upload multipart e download com nome de arquivo. Use mocks
 ou dados de teste quando necessário e informe quais fluxos foram verificados com
 o backend real. Build e testes locais não comprovam essa integração externa.
+
+## Agenda (S2-B03)
+
+O módulo `agenda` tem entrada própria no `modules-registry` (rota `/agenda`, flag `agenda.base`) e
+uma página lazy atrás de `agenda-route.jsx`. A grade é CSS grid (sem biblioteca de calendário); a
+conta de posição e colisão fica em `agenda/lib/grade.js` e a de datas no fuso do tenant em
+`lib/calendario.js`, ambas testadas com `node --test` (imports relativos, sem `@/`). A tela não mexe
+no kanban. Para uma página nova do módulo (ex.: configuração de recursos), acrescente em `pages`
+da entrada `agenda`, sem criar outro módulo.

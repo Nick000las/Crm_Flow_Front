@@ -17,7 +17,10 @@ import { LIMITES_DO_SIMULADOR } from '../lib/simulador.js';
  *   envioSimulado: { tipo: string, texto: string } | null,
  *   motivoSemIA: string | null,
  *   vendas?: { dados?: { gravaria?: object, paraRevisar?: unknown[] }, leadQuente?: object } | null,
- * }} RodadaSimulada
+ *   ferramentas?: { nome: string, situacao: string }[],
+ *   fonte?: object,
+ * }} RodadaSimulada  `fonte`: "por que o bot respondeu isso" (S2-AJ06): formato da fonte do C04 mais
+ *   `precedencia` e `travaComercial`; a rodada de teste não é gravada
  */
 
 /**
