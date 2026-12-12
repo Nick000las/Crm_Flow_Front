@@ -174,3 +174,42 @@ export const BUSCA_DE_PESSOA = Object.freeze({
   MINIMO_DE_CARACTERES: 2,
   ESPERA_MS: 300,
 });
+
+/*
+ * Etiquetas de conversa (S2-A07, INB-20). Não são as tags da pessoa do CRM: a etiqueta organiza
+ * o inbox e vale só para a conversa em que foi posta.
+ */
+
+/** Parâmetros da URL do filtro por etiqueta: `?etiquetas=id,id&etiquetasModo=e|ou`. */
+export const PARAMETRO_DAS_ETIQUETAS = 'etiquetas';
+export const PARAMETRO_DO_MODO_DAS_ETIQUETAS = 'etiquetasModo';
+
+/** Como várias etiquetas combinam: a conversa tem todas (`e`) ou ao menos uma (`ou`, padrão). */
+export const MODOS_DO_FILTRO_DE_ETIQUETAS = Object.freeze({ E: 'e', OU: 'ou' });
+
+/** Limites do back (migrations 0125 e 0126). */
+export const LIMITES_DAS_ETIQUETAS = Object.freeze({
+  POR_TENANT: 50,
+  POR_CONVERSA: 10,
+  NOME_MAXIMO: 30,
+});
+
+/** Quem etiqueta e tira etiqueta da conversa (o MASTER só lê). */
+export const PAPEIS_QUE_ETIQUETAM = Object.freeze([ROLES.DONO, ROLES.OPERADOR]);
+
+/** Quem gerencia o catálogo (criar, renomear, cor, desativar): só o DONO. */
+export const PAPEIS_QUE_GERENCIAM_ETIQUETAS = Object.freeze([ROLES.DONO]);
+
+/** Chaves da paleta fixa do back (`etiquetas.cor`), na ordem do seletor. */
+export const PALETA_DE_ETIQUETAS = Object.freeze([
+  'cinza',
+  'vermelho',
+  'laranja',
+  'amarelo',
+  'verde',
+  'azul',
+  'roxo',
+  'rosa',
+]);
+
+export const COR_PADRAO_DA_ETIQUETA = 'cinza';

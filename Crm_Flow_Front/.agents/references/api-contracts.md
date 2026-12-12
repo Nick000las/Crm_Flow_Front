@@ -70,4 +70,4 @@ em `src/lib/acesso.js`. Flag ausente na sessão = desligada.
 | `kanban_universal.vinculo_entidade` | `use-projetos-do-lead.js`   | Vínculo card ↔ lead (`CardVinculo` e aba Projetos no lead)         |
 | `atendimento.canal_whatsapp`        | `ATENDIMENTO_FEATURES`      | Gestão de canais do WhatsApp (`/atendimento/canais`)               |
 | `atendimento.ia`                    | `ATENDIMENTO_FEATURES`      | Uso mensal de IA no Atendimento (`/atendimento/uso-ia`)            |
-| `atendimento.inbox`                 | `ATENDIMENTO_FEATURES`      | Caixa de entrada e socket `/atendimento` (`/atendimento/inbox`)    |
+| `atendimento.inbox`                 | `ATENDIMENTO_FEATURES`      | Caixa de entrada, etiquetas de conversa e socket `/atendimento`    |

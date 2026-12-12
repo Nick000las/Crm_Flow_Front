@@ -4,8 +4,11 @@
  */
 import {
   FILTROS_DA_LISTA,
+  MODOS_DO_FILTRO_DE_ETIQUETAS,
   PARAMETRO_DA_CONVERSA,
+  PARAMETRO_DAS_ETIQUETAS,
   PARAMETRO_DO_FILTRO,
+  PARAMETRO_DO_MODO_DAS_ETIQUETAS,
   STATUS_ATIVAS,
   STATUS_DA_CONVERSA,
 } from '../constants.js';
@@ -71,15 +74,41 @@ export function proximoFiltro(atual, clicado) {
  *
  * @param {string} conversaId
  * @param {string | null} filtro
+ * @param {{ ids: string[], modo: string } | null} [etiquetas]  o filtro por etiqueta (INB-20)
  */
-export function linkDaConversa(conversaId, filtro) {
+export function linkDaConversa(conversaId, filtro, etiquetas = null) {
   const query = new URLSearchParams();
 
   if (filtro) {
     query.set(PARAMETRO_DO_FILTRO, filtro);
   }
 
+  if (etiquetas?.ids?.length) {
+    query.set(PARAMETRO_DAS_ETIQUETAS, etiquetas.ids.join(','));
+
+    if (etiquetas.ids.length > 1 && etiquetas.modo === MODOS_DO_FILTRO_DE_ETIQUETAS.E) {
+      query.set(PARAMETRO_DO_MODO_DAS_ETIQUETAS, etiquetas.modo);
+    }
+  }
+
   query.set(PARAMETRO_DA_CONVERSA, conversaId);
 
   return `?${query}`;
+}
+
+/**
+ * O caminho da lista sem conversa aberta (o "voltar" do celular), com o filtro e as etiquetas.
+ *
+ * @param {string} base
+ * @param {string | null} filtro
+ * @param {{ ids: string[], modo: string } | null} [etiquetas]
+ */
+export function caminhoDaLista(base, filtro, etiquetas = null) {
+  const query = new URLSearchParams(linkDaConversa('', filtro, etiquetas).slice(1));
+
+  query.delete(PARAMETRO_DA_CONVERSA);
+
+  const texto = query.toString();
+
+  return texto ? `${base}?${texto}` : base;
 }

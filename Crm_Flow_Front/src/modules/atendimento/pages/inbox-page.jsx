@@ -21,13 +21,14 @@ import { AtalhosDoInboxDialog, TeclasDoAtalho } from '../inbox/components/atalho
 import { ConversaAberta } from '../inbox/components/conversa-aberta';
 import { ListaDeConversas } from '../inbox/components/lista-de-conversas';
 import { PreferenciasDeAviso } from '../inbox/components/preferencias-de-aviso';
-import { PARAMETRO_DA_CONVERSA, PARAMETRO_DO_FILTRO } from '../inbox/constants';
+import { PARAMETRO_DA_CONVERSA } from '../inbox/constants';
 import { useAtalhosDoInbox } from '../inbox/hooks/use-atalhos-do-inbox';
 import { useAvisosDoInbox, useMarcarComoVista } from '../inbox/hooks/use-avisos-do-inbox';
 import { useFiltroDaLista } from '../inbox/hooks/use-filtro-da-lista';
+import { useFiltroPorEtiqueta } from '../inbox/hooks/use-filtro-por-etiqueta';
 import { useConversas, usePodeUsarInbox } from '../inbox/hooks/use-inbox';
 import { ESTADOS_DO_TEMPO_REAL, useInboxTempoReal } from '../inbox/hooks/use-inbox-tempo-real';
-import { linkDaConversa } from '../inbox/lib/filtros';
+import { caminhoDaLista, linkDaConversa } from '../inbox/lib/filtros';
 import { conversasEmOrdem } from '../inbox/lib/inbox';
 import { TEXTOS_INBOX as T } from '../inbox/lib/inbox-textos';
 
@@ -45,7 +46,8 @@ export default function InboxPage() {
   const raizRef = useRef(null);
   // J/K seguem a lista que está na tela: o mesmo filtro (`?filtro=`) e a mesma query.
   const [filtro] = useFiltroDaLista();
-  const consultaDaLista = useConversas(filtro);
+  const { filtro: etiquetas } = useFiltroPorEtiqueta();
+  const consultaDaLista = useConversas(filtro, etiquetas);
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = consultaDaLista;
   const conversaIds = useMemo(
     () => conversasEmOrdem(data?.pages).map((conversa) => conversa.id),
@@ -53,8 +55,8 @@ export default function InboxPage() {
   );
 
   const abrirConversa = useCallback(
-    (id) => navigate(linkDaConversa(id, filtro)),
-    [navigate, filtro],
+    (id) => navigate(linkDaConversa(id, filtro, etiquetas)),
+    [navigate, filtro, etiquetas],
   );
 
   const carregarMais = useCallback(() => {
@@ -157,7 +159,7 @@ export default function InboxPage() {
             key={conversaId}
             className="flex"
             conversaId={conversaId}
-            voltarPara={filtro ? `${baseDaCaixa}?${PARAMETRO_DO_FILTRO}=${filtro}` : baseDaCaixa}
+            voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas)}
           />
         ) : (
           <div

@@ -17,7 +17,10 @@ import { cn } from '@/lib/utils';
 import { STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
+import { useFiltroPorEtiqueta } from '../hooks/use-filtro-por-etiqueta';
 import { useConversas } from '../hooks/use-inbox';
+import { etiquetasDaLinha } from '../lib/etiquetas';
+import { TEXTOS_ETIQUETAS as TE } from '../lib/etiquetas-textos';
 import { linkDaConversa } from '../lib/filtros';
 import {
   conversasEmOrdem,
@@ -28,10 +31,13 @@ import {
 } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { EspacoDosFiltros } from './espacos-reservados';
+import { EtiquetaChip } from './etiqueta-chip';
 import { TiqueDeEntrega } from './tique-de-entrega';
 import { VendaDaConversa } from './venda-da-conversa';
 
 const ITENS_DO_ESQUELETO = 6;
+/** Etiquetas visíveis na linha da lista; as outras viram "+N". */
+const ETIQUETAS_NA_LINHA = 3;
 
 function EsqueletoDaLista() {
   return (
@@ -72,16 +78,18 @@ function iniciais(nome) {
  *   conversa: import('../api/inbox.api').Conversa,
  *   aberta: boolean,
  *   filtro: string | null,
+ *   etiquetas: { ids: string[], modo: string },
  *   aoFalharTroca?: (erro: unknown) => void,
  * }} props
  */
-function ItemDaConversa({ conversa, aberta, filtro, aoFalharTroca }) {
+function ItemDaConversa({ conversa, aberta, filtro, etiquetas, aoFalharTroca }) {
   const nome = nomeDaConversa(conversa);
   const ultima = conversa.ultimaMensagem;
   const tique = ultima ? tiqueDaMensagem(ultima) : null;
   const encerrada = conversa.status !== STATUS_DA_CONVERSA.ABERTA;
   const venda = conversa.pessoa && conversa.oportunidade ? conversa.oportunidade : null;
   const linkRef = useRef(null);
+  const { visiveis, resto } = etiquetasDaLinha(conversa.etiquetas ?? [], ETIQUETAS_NA_LINHA);
 
   // J e K trazem a conversa aberta para a vista da lista.
   useEffect(() => {
@@ -102,7 +110,7 @@ function ItemDaConversa({ conversa, aberta, filtro, aoFalharTroca }) {
         ref={linkRef}
         className="flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/40"
         data-conversa-id={conversa.id}
-        to={linkDaConversa(conversa.id, filtro)}
+        to={linkDaConversa(conversa.id, filtro, etiquetas)}
       >
         <span
           aria-hidden="true"
@@ -128,6 +136,19 @@ function ItemDaConversa({ conversa, aberta, filtro, aoFalharTroca }) {
           </span>
         </span>
       </Link>
+      {visiveis.length > 0 && (
+        <ul
+          aria-label={T.etiquetasDaLinha}
+          className="relative z-10 -mt-0.5 flex flex-wrap gap-1 pb-1.5 pl-[3.625rem] pr-2.5"
+        >
+          {visiveis.map((etiqueta) => (
+            <li key={etiqueta.id} className="flex min-w-0 max-w-full">
+              <EtiquetaChip className="h-5 text-2xs" etiqueta={etiqueta} />
+            </li>
+          ))}
+          {resto > 0 && <li className="text-2xs text-muted-foreground">{TE.maisNaLista(resto)}</li>}
+        </ul>
+      )}
       {venda && conversa.pessoa && (
         <div className="relative z-10 -mt-1 flex pb-1.5 pl-[3.625rem] pr-2.5">
           <VendaDaConversa aoFalhar={aoFalharTroca} pessoaId={conversa.pessoa.id} venda={venda} />
@@ -140,7 +161,8 @@ function ItemDaConversa({ conversa, aberta, filtro, aoFalharTroca }) {
 /** @param {{ conversaAbertaId: string | null, className?: string }} props */
 export function ListaDeConversas({ conversaAbertaId, className }) {
   const [filtro] = useFiltroDaLista();
-  const consulta = useConversas(filtro);
+  const { filtro: etiquetas } = useFiltroPorEtiqueta();
+  const consulta = useConversas(filtro, etiquetas);
   const rolagemRef = useRef(null);
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
@@ -185,6 +207,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               aberta={conversa.id === conversaAbertaId}
               aoFalharTroca={() => setAvisoDaTroca(T.erroTrocaDeEtapa)}
               conversa={conversa}
+              etiquetas={etiquetas}
               filtro={filtro}
             />
           ))}

@@ -229,6 +229,8 @@ function leitura(backend, path) {
     '/notificacoes/nao-lidas': () => ({ total: 0 }),
     '/atendimento/conversas': () => ({ itens: itens(), proximoCursor: null }),
     '/atendimento/conversas/contagens': () => backend.contagens(),
+    // INB-20: o filtro por etiqueta lê o catálogo (vazio aqui).
+    '/atendimento/etiquetas': () => ({ itens: [], limite: 50 }),
     [daConversa]: () => backend.cabecalho(),
     [`${daConversa}/mensagens`]: () => ({
       itens: [...backend.mensagens].reverse(),

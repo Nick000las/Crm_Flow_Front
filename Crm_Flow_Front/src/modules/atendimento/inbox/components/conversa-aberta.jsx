@@ -53,6 +53,7 @@ import { BolhaDaMensagem } from './bolha-da-mensagem';
 import { BotDaConversa } from './bot-da-conversa';
 import { CampoDeResposta } from './campo-de-resposta';
 import { EspacoDoRascunho } from './espacos-reservados';
+import { EtiquetasDaConversa } from './etiquetas-da-conversa';
 import { EventoDaConversa } from './evento-da-conversa';
 import { ResumoDoTransbordo } from './resumo-do-transbordo';
 import { TransferirDialog } from './transferir-dialog';
@@ -520,6 +521,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
           <Skeleton className="h-4 w-40" />
         </div>
       )}
+      {conversa && <EtiquetasDaConversa conversa={conversa} />}
       <BotDaConversa conversaId={conversaId} />
       {conversa && <ResumoDoTransbordo conversa={conversa} />}
       <Mensagens conversaId={conversaId} usuarioLogadoId={user?.id} />
