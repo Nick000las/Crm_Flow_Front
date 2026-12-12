@@ -41,7 +41,7 @@ function Grupo({ titulo, children }) {
   return (
     <section className="grid gap-2">
       <h3 className="eyebrow px-0.5 text-muted-foreground">{titulo}</h3>
-      <ul className="divide-y divide-border/60 rounded-xl border border-border/80 bg-surface/40 px-3.5">
+      <ul className="surface-subtle divide-y divide-border/60 px-3.5">
         {children}
       </ul>
     </section>
@@ -151,7 +151,7 @@ export function AbaAtividades({ leadId }) {
         <Form
           noValidate
           onSubmit={enviarRapida}
-          className="grid gap-2 rounded-xl border border-border bg-surface/60 p-3"
+          className="surface-subtle grid gap-2 p-3"
         >
           <div className="flex flex-wrap gap-2">
             <NativeSelect
@@ -257,7 +257,7 @@ export function AbaAtividades({ leadId }) {
                 Concluídas ({concluidas.length})
               </Button>
               {(verConcluidas || abertas.length === 0) && (
-                <ul className="divide-y divide-border/60 rounded-xl border border-border/80 bg-surface/40 px-3.5">
+                <ul className="surface-subtle divide-y divide-border/60 px-3.5">
                   {concluidas.map(item)}
                 </ul>
               )}

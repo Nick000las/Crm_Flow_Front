@@ -1,7 +1,8 @@
 /**
  * @file Faixa do bot na conversa aberta (S1-D07, TRA-06, TRA-07, TRA-13): diz se o bot está
- * ativo ou calado (e por quê) e oferece "Devolver ao bot" e "Pausar bot" com prazo. Some com o
- * bot desligado ou a conversa encerrada. O back confere papel e visibilidade de novo.
+ * ativo ou calado (e por quê), quem responde a conversa com o motivo (S2-AJ04, separado da etapa
+ * do funil, que fica no painel do negócio) e oferece "Devolver ao bot" e "Pausar bot" com prazo.
+ * Some com o bot desligado ou a conversa encerrada. O back confere papel e visibilidade de novo.
  */
 import { useState } from 'react';
 import { Bot, BotOff, ChevronDown, Pause, Undo2 } from 'lucide-react';
@@ -21,7 +22,12 @@ import { cn } from '@/lib/utils';
 
 import { PAPEIS_QUE_MUDAM_O_BOT, PRAZOS_DA_PAUSA_MIN } from '../bot-na-conversa-constants';
 import { useBotDaConversa, useDevolverAoBot, usePausarBot } from '../hooks/use-bot-na-conversa';
-import { mostrarFaixaDoBot, rotuloDoPrazo, textoDoBot } from '../lib/bot-na-conversa';
+import {
+  mostrarFaixaDoBot,
+  rotuloDoPrazo,
+  textoDeQuemResponde,
+  textoDoBot,
+} from '../lib/bot-na-conversa';
 import { TEXTOS_BOT_NA_CONVERSA as T } from '../lib/bot-na-conversa-textos';
 
 /** A mensagem do erro da API, ou o texto padrão da ação. */
@@ -44,6 +50,7 @@ export function BotDaConversa({ conversaId }) {
   const podeMudar = PAPEIS_QUE_MUDAM_O_BOT.includes(user?.role);
   const Icone = bot.calado ? BotOff : Bot;
   const ocupado = devolver.isPending || pausar.isPending;
+  const quemResponde = textoDeQuemResponde(bot);
 
   function aoDevolver() {
     devolver.mutate(undefined, {
@@ -74,6 +81,14 @@ export function BotDaConversa({ conversaId }) {
       <p aria-live="polite" className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
         {textoDoBot(bot)}
       </p>
+      {quemResponde && (
+        <p
+          className="order-last basis-full truncate text-xs text-muted-foreground"
+          data-quem-responde={bot.quemResponde.regraAplicada}
+        >
+          {quemResponde}
+        </p>
+      )}
       {podeMudar && (
         <div className="flex shrink-0 items-center gap-1">
           {bot.podeDevolver && (

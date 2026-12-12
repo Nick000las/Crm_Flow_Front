@@ -81,6 +81,8 @@
  *   tipoExterno: string | null,
  *   conteudo: string | null,
  *   transcricao: string | null,
+ *   leituraDaImagem?: { tipo: string | null, nota: string } | null,
+ *   orcamentoEnviado?: { numero: number } | null,
  *   template: { nome: string } | null,
  *   midia: { arquivoId: string, mime: string | null, nome: string | null, disponivel: boolean } | null,
  *   autor: { tipo: 'cliente' | 'atendente' | 'bot' | 'sistema', usuarioId: string | null, nome: string | null },
@@ -91,7 +93,7 @@
  *   respondendoA: string | null,
  *   criadaEm: string,
  *   seq?: string | null,
- * }} Mensagem  `seq`: ordem de gravação (BIGINT em texto, R-28), desempata `criadaEm` igual
+ * }} Mensagem  `orcamentoEnviado`: o PDF do orçamento que o bot enviou (S2-D04). `seq`: ordem de gravação (BIGINT em texto, R-28), desempata `criadaEm` igual
  */
 
 import { CAMPO_DO_ARQUIVO } from '../anexo-constants';
@@ -268,6 +270,23 @@ export function transferirConversa(authApi, conversaId, corpo) {
  * @param {{ signal?: AbortSignal }} [options]
  * @returns {Promise<{ itens: EventoDaConversa[] }>}
  */
+/**
+ * S2-C04: de onde veio uma resposta do bot (documentos com página, rotina, regras, FAQ, dados
+ * fixos e catálogo). Só títulos e ids, e um trecho curto mascarado. 404 se a mensagem não saiu de
+ * uma rodada do bot ou se a conversa não é visível ao leitor.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} conversaId
+ * @param {string} mensagemId
+ * @param {{ signal?: AbortSignal }} [options]
+ */
+export function obterFonteDaMensagem(authApi, conversaId, mensagemId, options) {
+  return authApi.get(
+    `${daConversa(conversaId)}/mensagens/${encodeURIComponent(mensagemId)}/fonte`,
+    options,
+  );
+}
+
 export function listarHistorico(authApi, conversaId, options) {
   return authApi.get(`${daConversa(conversaId)}/historico`, options);
 }

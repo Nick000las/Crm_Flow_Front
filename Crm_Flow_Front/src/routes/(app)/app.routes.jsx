@@ -3,6 +3,8 @@
  */
 import { Navigate } from 'react-router-dom';
 
+import { ROTAS_AGENDA } from '@/modules/agenda/constants';
+import AgendaRoute from '@/modules/agenda/pages/agenda-route';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
 import {
   PAPEIS_DO_INBOX,
@@ -126,6 +128,11 @@ export const appRoutes = [
         element: <ConfiguracoesCrmPage />,
       },
     ],
+  },
+  {
+    // S2-B03: a agenda da equipe (módulo `agenda` + flag `agenda.base`; o 403 do back vira estado da página).
+    path: ROTAS_AGENDA.RAIZ.slice(1),
+    element: <AgendaRoute />,
   },
   {
     path: 'atendimento',

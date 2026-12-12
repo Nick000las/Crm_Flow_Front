@@ -1,0 +1,265 @@
+/**
+ * @file Cartão "Google Calendar" da página Minha conta: conectar o Google da própria pessoa,
+ * escolher o calendário de cada recurso da agenda e acompanhar a sincronização. Só existe quando
+ * o tenant tem o módulo `agenda`.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { StatusToast } from '@/components/status-toast';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
+
+import {
+  useConectarGoogle,
+  useDesconectarGoogle,
+  useEstadoGoogle,
+} from '../hooks/use-google-calendar';
+import {
+  AGENDA_FEATURE,
+  AGENDA_MODULO,
+  avisoDoRetorno,
+  dataDaConexao,
+  estadoDaTela,
+  ESTADOS_DA_TELA,
+  naoConfigurado,
+  semParametrosDeRetorno,
+} from '../lib/google-calendar';
+import { GoogleCalendarVinculos } from './google-calendar-vinculos';
+
+const ID_AVISO = 'google-calendar-aviso';
+
+function ExplicacaoDoQueFazemos() {
+  return (
+    <div className="grid gap-2 rounded-lg border border-border bg-surface px-3.5 py-3 text-sm">
+      <p className="font-medium">O que a Matiz faz com o seu Google Calendar</p>
+      <ul className="grid list-disc gap-1.5 pl-5 text-muted-foreground">
+        <li>
+          <strong className="font-medium text-foreground">O que lemos:</strong> só os intervalos
+          ocupados do calendário escolhido, para não oferecer um horário em que você já tem
+          compromisso. Não copiamos título, descrição nem convidados dos seus eventos.
+        </li>
+        <li>
+          <strong className="font-medium text-foreground">O que escrevemos:</strong> ao confirmar
+          uma reserva na Matiz, criamos o evento no calendário escolhido. Ao remarcar ou cancelar,
+          atualizamos ou removemos esse evento.
+        </li>
+        <li>
+          A Matiz é a fonte da verdade das reservas. Se o Google falhar, a reserva não é impedida:
+          ela sincroniza depois.
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function Corpo({ user }) {
+  const estado = useEstadoGoogle();
+  const conectar = useConectarGoogle();
+  const desconectar = useDesconectarGoogle();
+  const [params, setParams] = useSearchParams();
+  const [avisoRetorno, setAvisoRetorno] = useState(() => avisoDoRetorno(params));
+  const [mensagem, setMensagem] = useState(null);
+  const [erroDeConexao, setErroDeConexao] = useState(null);
+  const [reautorizar, setReautorizar] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
+  const aoPedirReautorizar = useCallback(() => setReautorizar(true), []);
+
+  useEffect(() => {
+    if (params.has('google') || params.has('motivo')) {
+      setParams(semParametrosDeRetorno(params), { replace: true });
+    }
+  }, [params, setParams]);
+
+  function conectarAgora() {
+    setErroDeConexao(null);
+
+    conectar.mutate(undefined, {
+      onSuccess: ({ url }) => window.location.assign(url),
+      onError: (erro) => {
+        if (naoConfigurado(erro)) {
+          estado.refetch();
+
+          return;
+        }
+
+        setErroDeConexao(erro);
+      },
+    });
+  }
+
+  const botaoConectar = (rotulo) => (
+    <Button
+      type="button"
+      className="justify-self-start"
+      loading={conectar.isPending}
+      disabled={conectar.isPending}
+      onClick={conectarAgora}
+    >
+      {rotulo}
+    </Button>
+  );
+
+  if (estado.isPending) {
+    return (
+      <div className="grid gap-3" role="status" aria-label="Carregando integração com o Google…">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-9 w-48" />
+      </div>
+    );
+  }
+
+  if (estado.isError) {
+    return (
+      <div className="grid gap-3">
+        <ApiErrorAlert error={estado.error} title="Não foi possível carregar a integração" />
+        <Button
+          type="button"
+          variant="outline"
+          className="justify-self-start"
+          onClick={() => estado.refetch()}
+        >
+          Tentar de novo
+        </Button>
+      </div>
+    );
+  }
+
+  const dados = estado.data;
+  const tela = reautorizar && dados.conexao ? ESTADOS_DA_TELA.REAUTORIZAR : estadoDaTela(dados);
+
+  return (
+    <div className="grid gap-4">
+      {avisoRetorno && (
+        <Alert
+          id={ID_AVISO}
+          variant={avisoRetorno.tipo === 'sucesso' ? 'success' : 'warning'}
+          role={avisoRetorno.tipo === 'sucesso' ? 'status' : 'alert'}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p>{avisoRetorno.texto}</p>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setAvisoRetorno(null)}>
+              Dispensar
+            </Button>
+          </div>
+        </Alert>
+      )}
+
+      {tela === ESTADOS_DA_TELA.NAO_CONFIGURADO && (
+        <div className="grid gap-1 rounded-lg border border-dashed border-border px-3.5 py-3 text-sm">
+          <p className="font-medium">Integração não configurada neste ambiente</p>
+          <p className="text-muted-foreground">
+            Um administrador da plataforma precisa cadastrar as credenciais do Google antes de você
+            poder conectar o seu calendário. Enquanto isso, a agenda da Matiz funciona normalmente.
+          </p>
+        </div>
+      )}
+
+      {tela === ESTADOS_DA_TELA.DESCONECTADO && (
+        <>
+          <ExplicacaoDoQueFazemos />
+          {botaoConectar('Conectar Google Calendar')}
+        </>
+      )}
+
+      {tela === ESTADOS_DA_TELA.REAUTORIZAR && (
+        <>
+          <Alert variant="warning">
+            <p className="font-medium">O Google recusou o acesso ao seu calendário</p>
+            <p className="mt-0.5 opacity-90">
+              Isso acontece quando a senha da conta Google muda ou o acesso é revogado. Enquanto
+              você não reconectar, as reservas continuam normais e ficam aguardando para sincronizar
+              com o Google.
+            </p>
+          </Alert>
+          {botaoConectar('Reconectar Google Calendar')}
+        </>
+      )}
+
+      {tela === ESTADOS_DA_TELA.CONECTADO && dados.conexao && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 text-sm">
+              Conectado como{' '}
+              <strong className="font-medium break-all">
+                {dados.conexao.contaGoogle ?? 'sua conta Google'}
+              </strong>
+              {dataDaConexao(dados.conexao.conectadaEm)
+                ? ` desde ${dataDaConexao(dados.conexao.conectadaEm)}`
+                : ''}
+              .
+            </p>
+            <Button type="button" variant="outline" onClick={() => setConfirmando(true)}>
+              Desconectar
+            </Button>
+          </div>
+          <GoogleCalendarVinculos
+            user={user}
+            estado={dados}
+            onAviso={setMensagem}
+            onReautorizar={aoPedirReautorizar}
+          />
+          <ExplicacaoDoQueFazemos />
+        </>
+      )}
+
+      <ApiErrorAlert error={erroDeConexao} title="Não foi possível conectar" />
+
+      {confirmando && (
+        <ConfirmationDialog
+          title="Desconectar o Google Calendar?"
+          description="Revogamos o acesso da Matiz à sua conta Google e desfazemos os vínculos de calendário dos recursos. Os eventos que já foram criados no Google continuam lá; novas reservas deixam de ser sincronizadas."
+          confirmLabel="Desconectar"
+          pendingLabel="Desconectando…"
+          onClose={() => setConfirmando(false)}
+          onConfirm={async () => {
+            await desconectar.mutateAsync();
+            setReautorizar(false);
+            setMensagem('Google Calendar desconectado.');
+          }}
+        />
+      )}
+
+      <StatusToast message={mensagem} onDismiss={() => setMensagem(null)} />
+    </div>
+  );
+}
+
+export function GoogleCalendarSection() {
+  const { user } = useAuth();
+
+  if (!podeVer({ moduleKey: AGENDA_MODULO, feature: AGENDA_FEATURE }, user)) {
+    return null;
+  }
+
+  return (
+    <Card data-tour="settings-google-calendar">
+      <CardHeader>
+        <div className="grid gap-1">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Integrações
+          </p>
+          <CardTitle className="flex items-center gap-2">
+            <CalendarDays className="size-4" aria-hidden="true" />
+            Google Calendar
+          </CardTitle>
+          <CardDescription>
+            Conecte o seu Google para que a agenda respeite os seus compromissos e crie as reservas
+            como eventos.
+          </CardDescription>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Corpo user={user} />
+      </CardContent>
+    </Card>
+  );
+}

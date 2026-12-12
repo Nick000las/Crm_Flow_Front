@@ -19,7 +19,15 @@
  *   pausadoPorLoop: boolean,
  *   podeDevolver: boolean,
  *   podePausar: boolean,
+ *   quemResponde?: QuemResponde,
  * }} BotDaConversa  `ligado`: a flag de IA e a chave do bot (geral e do canal)
+ *
+ * @typedef {{
+ *   responde: 'bot' | 'humano' | 'ninguem',
+ *   motivo: string,
+ *   regraAplicada: string,
+ *   observa: boolean,
+ * }} QuemResponde  quem responde a conversa e por quê (S2-AJ04), separado da etapa do funil
  */
 
 /** @param {string} conversaId */

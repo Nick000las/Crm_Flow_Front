@@ -2,14 +2,18 @@
  * @file Um turno do simulador: a mensagem de teste do cliente e o que o bot faria com ela (resposta,
  * rascunho ou transbordo).
  */
-import { UserRoundCheck } from 'lucide-react';
+import { useState } from 'react';
+import { FilePlus, Info, Undo2, UserRoundCheck } from 'lucide-react';
 
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-import { SITUACOES_DA_RODADA } from '../../lib/simulador';
+import { linhasDasFerramentas, SITUACOES_DA_RODADA } from '../../lib/simulador';
 import { TEXTOS_SIMULADOR as T } from '../../lib/simulador-textos';
 import { motivoDoBloqueio } from '../../lib/uso-ia';
+import { AvaliacaoDaResposta } from './avaliacao-da-resposta';
+import { PorQueRespondeuDialog } from './por-que-respondeu-dialog';
 
 function Balao({ autor, texto, doBot = false, tracejado = false }) {
   return (
@@ -44,9 +48,24 @@ function autorDoBot(situacao) {
   return situacao === SITUACOES_DA_RODADA.TRANSBORDO ? T.avisoAoCliente : T.bot;
 }
 
-/** @param {{ turno: import('../../lib/simulador').Turno }} props */
-export function SimuladorTurno({ turno }) {
+/**
+ * @param {{
+ *   turno: import('../../lib/simulador').Turno,
+ *   podeAvaliar?: boolean,
+ *   aoCriarCaso?: () => void,
+ *   aoSalvarComoCaso?: () => void,
+ *   aoVoltar?: () => void,
+ * }} props  `aoVoltar`: volta a conversa para antes deste turno (sem gravar nada)
+ */
+export function SimuladorTurno({
+  turno,
+  podeAvaliar = false,
+  aoCriarCaso,
+  aoSalvarComoCaso,
+  aoVoltar,
+}) {
   const { rodada } = turno;
+  const [porQueAberto, setPorQueAberto] = useState(false);
 
   return (
     <li className="grid gap-2">
@@ -59,6 +78,16 @@ export function SimuladorTurno({ turno }) {
           texto={rodada.textoDoBot}
           tracejado={rodada.situacao === SITUACOES_DA_RODADA.RASCUNHO}
         />
+      )}
+
+      {podeAvaliar && rodada?.textoDoBot && (
+        <div className="flex justify-end">
+          <AvaliacaoDaResposta
+            onCriarCaso={aoCriarCaso}
+            origem="simulador"
+            trechoDaResposta={rodada.textoDoBot}
+          />
+        </div>
       )}
 
       {rodada?.situacao === SITUACOES_DA_RODADA.TRANSBORDO && (
@@ -75,13 +104,69 @@ export function SimuladorTurno({ turno }) {
         </Alert>
       )}
 
+      {rodada && (rodada.fonte || aoSalvarComoCaso || aoVoltar) && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {rodada.fonte && (
+            <Button
+              aria-label={`${T.porQue}: mensagem ${turno.id}`}
+              onClick={() => setPorQueAberto(true)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <Info aria-hidden="true" data-icon="inline-start" />
+              {T.porQue}
+            </Button>
+          )}
+          {aoSalvarComoCaso && (
+            <Button
+              aria-label={`${T.salvarComoCaso}: mensagem ${turno.id}`}
+              onClick={aoSalvarComoCaso}
+              size="sm"
+              title={T.salvarComoCasoAjuda}
+              type="button"
+              variant="ghost"
+            >
+              <FilePlus aria-hidden="true" data-icon="inline-start" />
+              {T.salvarComoCaso}
+            </Button>
+          )}
+          {aoVoltar && (
+            <Button
+              aria-label={`${T.voltar}: mensagem ${turno.id}`}
+              onClick={aoVoltar}
+              size="sm"
+              title={T.voltarAjuda}
+              type="button"
+              variant="ghost"
+            >
+              <Undo2 aria-hidden="true" data-icon="inline-start" />
+              {T.voltar}
+            </Button>
+          )}
+        </div>
+      )}
+
       {rodada?.situacao === SITUACOES_DA_RODADA.IGNORADA && (
         <p className="text-xs text-muted-foreground">{T.ignorada}</p>
       )}
       {rodada?.leadQuente && <p className="text-xs text-muted-foreground">{T.leadQuente}</p>}
       {rodada?.anotariaDados && <p className="text-xs text-muted-foreground">{T.anotariaDados}</p>}
+      {linhasDasFerramentas(rodada?.ferramentas).map((linha) => (
+        <p className="text-xs break-words text-muted-foreground" key={linha}>
+          {linha}
+        </p>
+      ))}
       {rodada?.tags?.length > 0 && (
         <p className="text-xs break-words text-muted-foreground">{T.aplicariaTags(rodada.tags)}</p>
+      )}
+
+      {porQueAberto && (
+        <PorQueRespondeuDialog
+          aberto={porQueAberto}
+          fonte={rodada?.fonte ?? null}
+          onOpenChange={setPorQueAberto}
+        />
       )}
     </li>
   );

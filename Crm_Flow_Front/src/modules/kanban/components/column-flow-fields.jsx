@@ -24,7 +24,7 @@ export function ColumnFlowFields({ rules = {}, members }) {
   return (
     <details
       open={hasConfiguredRules}
-      className="group rounded-xl border border-border/80 bg-surface/40"
+      className="surface-subtle group"
     >
       <summary className="eyebrow flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-muted-foreground hover:text-foreground">
         <span>Regras e automação desta etapa (opcional)</span>

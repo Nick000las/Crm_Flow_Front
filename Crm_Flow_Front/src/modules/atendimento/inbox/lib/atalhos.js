@@ -15,6 +15,10 @@ export const ATALHOS_DO_INBOX = Object.freeze([
     ],
   },
   {
+    grupo: 'Painel da pessoa',
+    itens: [{ id: 'painel', teclas: ['P'], descricao: 'Abrir ou fechar o painel da pessoa' }],
+  },
+  {
     grupo: 'Resposta',
     itens: [
       { id: 'enviar', teclas: ['Mod', 'Enter'], descricao: 'Enviar resposta' },

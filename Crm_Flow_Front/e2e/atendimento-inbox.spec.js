@@ -1070,6 +1070,9 @@ test('mídia recebida mostra miniatura, player, link e arquivo indisponível', a
 
   await expect(pdf.getByText('2,5 MB')).toBeVisible();
 
+  // A mídia só é buscada quando a bolha aparece: a última mensagem pode estar abaixo da dobra.
+  await conversa.locator(`[data-mensagem-id="${ids.sumiu}"]`).scrollIntoViewIfNeeded();
+
   await expect(
     conversa.locator(`[data-mensagem-id="${ids.sumiu}"]`).getByText('Arquivo indisponível'),
   ).toBeVisible();

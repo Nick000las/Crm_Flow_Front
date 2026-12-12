@@ -36,6 +36,14 @@ export const crmKeys = {
   negocios: (consulta) => [...crmKeys.negociosTodos(), ...(consulta ? [consulta] : [])],
   // Painel do negócio (S2-013), dentro do prefixo `leads()`: mudar a oportunidade o recarrega.
   painelDoNegocio: (id) => ['crm', 'leads', 'painel', id],
+  // Resumo da pessoa para o painel da conversa (S2-E03), dentro do prefixo `leads()`: qualquer
+  // mudança de oportunidade ou orçamento no CRM o recarrega.
+  resumoParaConversa: (leadId) => ['crm', 'leads', 'resumo-conversa', leadId],
+  // Pontuação da conversa (S2-E06): por pessoa e em lote (colunas de lista). O prefixo
+  // `pontuacoes()` alcança as duas leituras; o back recalcula em segundo plano ao salvar a regra.
+  pontuacoes: () => ['crm', 'pontuacao-da-conversa'],
+  pontuacaoDaPessoa: (leadId) => [...crmKeys.pontuacoes(), 'pessoa', leadId],
+  pontuacoesEmLote: (leadIds) => [...crmKeys.pontuacoes(), 'lote', leadIds],
   // Forecast (FC2), também dentro do prefixo `leads()`: toda mutação do CRM que
   // invalida `leads()` (oportunidade, status, arquivo…) já recarrega o forecast.
   forecastTudo: () => ['crm', 'leads', 'forecast'],
@@ -76,6 +84,17 @@ export const crmKeys = {
   pipelines: () => ['crm', 'configuracoes', 'pipelines'],
   modelosDeFunil: () => ['crm', 'configuracoes', 'pipelines', 'modelos'],
   catalogo: () => ['crm', 'catalogo'],
+  // Busca de itens ativos do catálogo (orçamento, S2-D02): dentro do prefixo do catálogo.
+  catalogoBusca: (busca) => ['crm', 'catalogo', 'busca', busca],
+  // Orçamentos do negócio (S2-D02); sem `orcamentoId`, o prefixo da lista.
+  orcamentos: (oportunidadeId) => ['crm', 'orcamentos', oportunidadeId],
+  orcamentoHistorico: (oportunidadeId, orcamentoId) => [
+    'crm',
+    'orcamentos',
+    oportunidadeId,
+    orcamentoId,
+    'historico',
+  ],
   layout: () => ['crm', 'layout'],
   duplicidade: () => ['crm', 'configuracoes', 'duplicidade'],
   regras: () => ['crm', 'configuracoes', 'regras'],

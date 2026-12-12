@@ -2,10 +2,11 @@
  * @file Coluna da conversa aberta: cabeçalho, mensagens agrupadas por dia com rolagem infinita
  * para cima, painel do rascunho do bot e campo de resposta com a janela de 24 h.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRightLeft,
+  ClipboardList,
   ContactRound,
   MoreHorizontal,
   Paperclip,
@@ -36,6 +37,8 @@ import {
   useMensagens,
 } from '../hooks/use-inbox';
 import { arquivosDaLista, validarAnexo } from '../lib/anexo';
+import { motivoParaNaoEnviar } from '../lib/formularios';
+import { TEXTOS_FORMULARIOS } from '../lib/formularios-textos';
 import {
   agruparPorDia,
   caminhoDaFicha,
@@ -52,9 +55,12 @@ import { podeVincularPessoa } from '../lib/vinculo';
 import { BolhaDaMensagem } from './bolha-da-mensagem';
 import { BotDaConversa } from './bot-da-conversa';
 import { CampoDeResposta } from './campo-de-resposta';
+import { EnviarFormularioDialog } from './enviar-formulario-dialog';
 import { EspacoDoRascunho } from './espacos-reservados';
 import { EtiquetasDaConversa } from './etiquetas-da-conversa';
 import { EventoDaConversa } from './evento-da-conversa';
+import { FormulariosDaConversa } from './formularios-da-conversa';
+import { BotaoDoPainel } from './painel-lateral';
 import { ResumoDoTransbordo } from './resumo-do-transbordo';
 import { TransferirDialog } from './transferir-dialog';
 import { VincularPessoaDialog } from './vincular-pessoa-dialog';
@@ -93,10 +99,12 @@ function useJanela(janelaAbertaAte) {
  *   voltarPara: string,
  *   onVincular: (() => void) | null,
  *   fichaPara: { pathname: string, search: string } | null,
+ *   painel?: { aberto: boolean, alternar: () => void } | null,
  * }} props
- *   `onVincular`: abre o "Vincular pessoa" (S1-E06), ou `null` quando não cabe.
+ *   `onVincular`: abre o "Vincular pessoa" (S1-E06), ou `null` quando não cabe; `painel`: o
+ *   botão do painel lateral da conversa (S2-E03), ou `null` sem ele.
  */
-function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
+function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [transferindo, setTransferindo] = useState(false);
@@ -105,7 +113,18 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
   const mostrarTransferir = podeTransferir(conversa, user);
   const nome = nomeDaConversa(conversa);
   const detalhes = [conversa.contato?.telefone, conversa.canal?.nome].filter(Boolean).join(' · ');
-  const temAcaoOcasional = mostrarTransferir || Boolean(onVincular);
+  // S2-E02: a anamnese sai pelo menu (o painel lateral da conversa ainda não existe).
+  const [enviandoFormulario, setEnviandoFormulario] = useState(false);
+  const idMotivoFormulario = useId();
+  const podeEnviarFormulario = PAPEIS_DO_ENVIO.includes(user?.role);
+  const motivoFormulario = motivoParaNaoEnviar({
+    papel: user?.role,
+    papeisQuePodem: PAPEIS_DO_ENVIO,
+    janelaAberta: estadoDaJanela(conversa.janelaAbertaAte).aberta,
+    temPessoa: Boolean(conversa.pessoa),
+    temFormularios: true,
+  });
+  const temAcaoOcasional = mostrarTransferir || Boolean(onVincular) || podeEnviarFormulario;
 
   return (
     <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
@@ -158,6 +177,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
         <Badge variant={conversa.status === STATUS_DA_CONVERSA.ABERTA ? 'success' : 'outline'}>
           {T.statusDaConversa[conversa.status] ?? conversa.status}
         </Badge>
+        {painel && <BotaoDoPainel aberto={painel.aberto} onAlternar={painel.alternar} />}
         {(temAcaoOcasional || fichaPara) && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -189,6 +209,26 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
                   {T.vincularPessoa}
                 </DropdownMenuItem>
               )}
+              {podeEnviarFormulario && (
+                <>
+                  <DropdownMenuItem
+                    aria-describedby={motivoFormulario ? idMotivoFormulario : undefined}
+                    disabled={Boolean(motivoFormulario)}
+                    onClick={() => setEnviandoFormulario(true)}
+                  >
+                    <ClipboardList aria-hidden="true" />
+                    {TEXTOS_FORMULARIOS.acao}
+                  </DropdownMenuItem>
+                  {motivoFormulario && (
+                    <p
+                      className="px-2 pb-1.5 text-xs text-muted-foreground"
+                      id={idMotivoFormulario}
+                    >
+                      {motivoFormulario}
+                    </p>
+                  )}
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -199,6 +239,13 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara }) {
           onOpenChange={setTransferindo}
           open={transferindo}
           responsavelId={conversa.responsavel?.id ?? null}
+        />
+      )}
+      {podeEnviarFormulario && (
+        <EnviarFormularioDialog
+          conversaId={conversa.id}
+          onOpenChange={setEnviandoFormulario}
+          open={enviandoFormulario}
         />
       )}
     </header>
@@ -369,10 +416,16 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
 }
 
 /**
- * @param {{ conversaId: string, voltarPara: string, className?: string }} props
- *   Monte com `key={conversaId}`: trocar de conversa zera rolagem e campo de resposta.
+ * @param {{
+ *   conversaId: string,
+ *   voltarPara: string,
+ *   className?: string,
+ *   painel?: { aberto: boolean, alternar: () => void } | null,
+ * }} props
+ *   Monte com `key={conversaId}`: trocar de conversa zera rolagem e campo de resposta. `painel`:
+ *   o estado do painel lateral (S2-E03); sem ele, o cabeçalho não tem o botão.
  */
-export function ConversaAberta({ conversaId, voltarPara, className }) {
+export function ConversaAberta({ conversaId, voltarPara, className, painel = null }) {
   const { user } = useAuth();
   const { search } = useLocation();
   const consulta = useConversa(conversaId);
@@ -514,6 +567,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
           conversa={conversa}
           fichaPara={fichaPara}
           onVincular={podeVincular ? () => setVinculando(true) : null}
+          painel={painel}
           voltarPara={voltarPara}
         />
       ) : (
@@ -522,6 +576,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
         </div>
       )}
       {conversa && <EtiquetasDaConversa conversa={conversa} />}
+      {conversa && <FormulariosDaConversa conversaId={conversaId} />}
       <BotDaConversa conversaId={conversaId} />
       {conversa && <ResumoDoTransbordo conversa={conversa} />}
       <Mensagens conversaId={conversaId} usuarioLogadoId={user?.id} />

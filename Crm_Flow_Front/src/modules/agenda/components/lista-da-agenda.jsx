@@ -1,0 +1,173 @@
+/**
+ * @file A agenda como lista (S2-B03): no celular, no lugar da grade. Cada coluna (recurso no dia,
+ * ou dia na semana) vira uma seção com o expediente, os bloqueios e, em ordem de horário, os
+ * agendamentos e os horários livres. Sem rolagem horizontal.
+ */
+import { Ban, Clock } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
+import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
+import { horaDosMinutos, rotuloLongoDoDia } from '../lib/calendario';
+import {
+  bloqueiosDoDia,
+  expedienteDoDia,
+  instanteDoMinuto,
+  intervalosLivres,
+  reservaAtiva,
+  reservaNoDia,
+} from '../lib/grade';
+import { classesDoEstado, faixaDeHoras, textoDoEstado } from '../lib/reserva-visual';
+
+/** @param {import('../api/quadro.api').RecursoDoQuadro} recurso @param {object} dia */
+function resumoDoExpediente(recurso, dia) {
+  const turnos = expedienteDoDia(recurso, dia);
+
+  return turnos.length === 0
+    ? T.semExpediente
+    : `${T.expediente}: ${turnos.map((turno) => `${horaDosMinutos(turno.inicio)} às ${horaDosMinutos(turno.fim)}`).join(' e ')}`;
+}
+
+/**
+ * @param {{
+ *   colunas: { chave: string, dia: object, recurso: object }[],
+ *   visao: 'dia' | 'semana',
+ *   quadro: import('../api/quadro.api').Quadro,
+ *   comCanceladas: boolean,
+ *   podeEditar: boolean,
+ *   onAbrir: (reserva: object) => void,
+ *   onNovo: (sugestao: { recursoId: string, instante: string }) => void,
+ * }} props
+ */
+export function ListaDaAgenda({
+  colunas,
+  visao,
+  quadro,
+  comCanceladas,
+  podeEditar,
+  onAbrir,
+  onNovo,
+}) {
+  const { fuso, reservas } = quadro;
+
+  return (
+    <div aria-label={T.listaDoDia} className="grid gap-4" data-lista-da-agenda="" role="region">
+      {colunas.map((coluna) => {
+        const doRecurso = reservas.filter((reserva) => reserva.recursoId === coluna.recurso.id);
+        const itens = [
+          ...doRecurso
+            .filter((reserva) => reservaNoDia(reserva, coluna.dia))
+            .filter((reserva) => comCanceladas || reservaAtiva(reserva))
+            .map((reserva) => ({
+              tipo: 'reserva',
+              ordem: Date.parse(reserva.inicio),
+              reserva,
+            })),
+          ...intervalosLivres(coluna.recurso, doRecurso, coluna.dia).map((livre) => ({
+            tipo: 'livre',
+            ordem: Date.parse(instanteDoMinuto(coluna.dia, livre.inicio)),
+            livre,
+          })),
+        ].sort((a, b) => a.ordem - b.ordem);
+        const bloqueios = bloqueiosDoDia(coluna.recurso, coluna.dia);
+
+        return (
+          <section
+            aria-labelledby={`lista-${coluna.chave}`}
+            className="grid gap-2 rounded-xl border border-border bg-card p-3"
+            key={coluna.chave}
+          >
+            <header className="grid gap-0.5">
+              <h3 className="text-sm font-semibold capitalize" id={`lista-${coluna.chave}`}>
+                {visao === 'semana' ? rotuloLongoDoDia(coluna.dia.data) : coluna.recurso.nome}
+              </h3>
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Clock aria-hidden="true" className="size-3" />
+                {visao === 'semana' ? `${coluna.recurso.nome} · ` : ''}
+                {resumoDoExpediente(coluna.recurso, coluna.dia)}
+              </p>
+            </header>
+
+            {bloqueios.map((bloqueio) => (
+              <p
+                className="flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive"
+                data-bloqueio={bloqueio.id}
+                key={bloqueio.id}
+              >
+                <Ban aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="min-w-0">
+                  {T.tiposDeBloqueio[bloqueio.tipo] ?? T.bloqueado}
+                  {bloqueio.motivo ? `: ${bloqueio.motivo}` : ''} ·{' '}
+                  {horaDosMinutos(bloqueio.inicioMin)} às {horaDosMinutos(bloqueio.fimMin)}
+                </span>
+              </p>
+            ))}
+
+            {itens.length === 0 ? (
+              <p className="rounded-md border border-dashed border-border-strong/70 px-3 py-3 text-center text-xs text-muted-foreground">
+                {T.semReservasTitulo}
+              </p>
+            ) : (
+              <ul className="grid gap-1.5">
+                {itens.map((item) =>
+                  item.tipo === 'reserva' ? (
+                    <li key={item.reserva.id}>
+                      <button
+                        className={cn(
+                          'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
+                          classesDoEstado(item.reserva),
+                        )}
+                        data-reserva-id={item.reserva.id}
+                        onClick={() => onAbrir(item.reserva)}
+                        type="button"
+                      >
+                        <span className="flex w-full items-center justify-between gap-2">
+                          <span className="truncate font-semibold">
+                            {item.reserva.pessoaNome || T.semNome}
+                          </span>
+                          <span className="shrink-0 text-xs tabular-nums">
+                            {faixaDeHoras(item.reserva, fuso)}
+                          </span>
+                        </span>
+                        <span className="flex w-full items-center justify-between gap-2 text-xs opacity-80">
+                          <span className="truncate">
+                            {[item.reserva.servicoNome, item.reserva.recursoNome]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                          <Badge variant="outline">{textoDoEstado(item.reserva)}</Badge>
+                        </span>
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={`livre-${item.livre.inicio}`}>
+                      <button
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-1.5 text-left text-xs font-medium text-success outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:cursor-default"
+                        data-livre={`${item.livre.inicio}-${item.livre.fim}`}
+                        disabled={!podeEditar}
+                        onClick={() =>
+                          onNovo({
+                            recursoId: coluna.recurso.id,
+                            instante: instanteDoMinuto(coluna.dia, item.livre.inicio),
+                          })
+                        }
+                        type="button"
+                      >
+                        <span>
+                          {T.livre} · {horaDosMinutos(item.livre.inicio)} às{' '}
+                          {horaDosMinutos(item.livre.fim)}
+                        </span>
+                        {podeEditar && <span>{T.novo}</span>}
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

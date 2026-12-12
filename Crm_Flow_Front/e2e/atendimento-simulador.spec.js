@@ -1,6 +1,6 @@
 /**
  * @file E2E do simulador de conversa (S1-G06) com a API mockada: uma rodada com o catálogo
- * enviado, o transbordo na rodada seguinte, "Recomeçar" e o 429 com `Retry-After`.
+ * enviado, o transbordo na rodada seguinte, "Reiniciar" e o 429 com `Retry-After`.
  */
 import { expect, test } from '@playwright/test';
 
@@ -147,9 +147,132 @@ test('roda uma conversa de teste, avisa o transbordo e recomeça', async ({ page
     { direcao: 'entrada', texto: 'Quero falar com uma pessoa' },
   ]);
 
-  await page.getByRole('button', { name: 'Recomeçar' }).click();
+  await page.getByRole('button', { name: 'Reiniciar' }).click();
   await expect(page.getByText(/Nenhuma mensagem ainda/)).toBeVisible();
   await expect(campo).toBeVisible();
+});
+
+const FONTE = {
+  documentos: [
+    {
+      documentoId: 'doc-1',
+      titulo: 'Tabela de preços',
+      disponivel: true,
+      paginas: [2],
+      pontuacao: 0.9,
+      trecho: { trechoId: 't1', pagina: 2, texto: 'Corte masculino a partir de R$ 50,00.' },
+    },
+  ],
+  rotina: {
+    id: 'r1',
+    titulo: 'Orçamento rápido',
+    versao: 1,
+    situacao: 'ativa',
+    motivoDaSaida: null,
+  },
+  selecaoDeRotina: { motivo: 'indicada' },
+  regrasDoDono: { instrucoes: true },
+  faq: [],
+  dadosFixos: [],
+  catalogo: [{ id: null, titulo: 'Corte' }],
+  precedencia: {
+    resultado: 'perguntar',
+    divergencias: [
+      {
+        tipo: 'prazo',
+        superior: { fonte: 'dono', ref: 'Instruções' },
+        inferior: { fonte: 'documento', ref: 'Tabela de preços' },
+        vencedora: 'dono',
+      },
+    ],
+  },
+  travaComercial: {
+    resultado: 'regenerada',
+    regeneracoes: 1,
+    violacoes: [{ tipo: 'preco', trecho: 'custa R$ 10', regra: 'sem_fonte' }],
+  },
+};
+
+test('cenário pronto, por que o bot respondeu, voltar a um turno e reiniciar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  const pedidos = await mockApi(page, [
+    { ...RESPOSTA, fonte: FONTE, ferramentas: [{ nome: 'criar_negocio', situacao: 'sugerida' }] },
+    { ...TRANSBORDO, motivo: 'afirmacao_sem_fonte' },
+  ]);
+
+  await page.goto('/atendimento/configuracoes/simulador');
+
+  const campo = page.getByRole('textbox', { name: 'Mensagem do cliente' });
+  const conversa = page.getByRole('log', { name: 'Mensagens do teste' });
+
+  await expect(page.getByText('Começar de um cenário')).toBeVisible();
+  await page.getByRole('button', { name: 'Usar este cenário: Pergunta de preço' }).click();
+
+  await expect(campo).toHaveValue('Quanto custa o serviço de vocês?');
+  await expect(page.getByText('Cenário: mensagem 1 de 2')).toBeVisible();
+  // Escolher o cenário não envia nada.
+  expect(pedidos).toHaveLength(0);
+
+  await campo.press('Enter');
+  await expect(conversa.getByText('O corte custa R$ 50,00.')).toBeVisible();
+  await expect(conversa.getByText(/O bot pediria: criar_negocio/)).toBeVisible();
+  await expect(campo).toHaveValue('E tem alguma forma de parcelar?');
+
+  // Por que o bot respondeu isso: o mesmo painel do "Ver fonte".
+  await page.getByRole('button', { name: 'Por que o bot respondeu isso: mensagem 1' }).click();
+
+  const painel = page.getByRole('dialog', { name: 'Por que o bot respondeu isso' });
+
+  await expect(painel.getByText('Tabela de preços', { exact: true })).toBeVisible();
+  await expect(painel.getByText('página 2')).toBeVisible();
+  await expect(painel.getByText('Corte masculino a partir de R$ 50,00.')).toBeVisible();
+  await expect(painel.getByText('Orçamento rápido')).toBeVisible();
+  await expect(painel.getByText('Quando as fontes divergem')).toBeVisible();
+  await expect(painel.getByText('Conferência de valores, prazos e itens')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(painel).toHaveCount(0);
+
+  await campo.press('Enter');
+
+  await expect(
+    conversa.getByText('Transbordo: o bot passaria a conversa para uma pessoa'),
+  ).toBeVisible();
+
+  await expect(
+    conversa.getByText('A resposta citava valor, prazo ou item sem fonte.'),
+  ).toBeVisible();
+
+  // Voltar ao 2º turno: a conversa fica só com o 1º e a mensagem volta ao campo.
+  await page.getByRole('button', { name: 'Voltar a este turno: mensagem 2' }).click();
+  await expect(campo).toHaveValue('E tem alguma forma de parcelar?');
+
+  await expect(
+    conversa.getByText('Transbordo: o bot passaria a conversa para uma pessoa'),
+  ).toHaveCount(0);
+
+  await expect(conversa.getByText('O corte custa R$ 50,00.')).toHaveCount(1);
+  expect(pedidos).toHaveLength(2);
+
+  await page.getByRole('button', { name: 'Reiniciar' }).click();
+  await expect(page.getByText(/Nenhuma mensagem ainda/)).toBeVisible();
+  await expect(campo).toHaveValue('');
+});
+
+test('no celular, cenários e ações do turno não rolam para o lado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApi(page, [{ ...RESPOSTA, fonte: FONTE }]);
+
+  await page.goto('/atendimento/configuracoes/simulador');
+  await page.getByRole('button', { name: 'Usar este cenário: Saudação' }).click();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByRole('button', { name: /Voltar a este turno/ })).toBeVisible();
+
+  const semRolagem = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+
+  expect(semRolagem).toBe(true);
 });
 
 test('no 429 avisa a espera, bloqueia o envio e devolve o texto ao campo', async ({ page }) => {

@@ -101,6 +101,29 @@ const SLICES = [
     },
   },
   {
+    file: 'agenda.md',
+    title: 'Índice do Projeto — Módulo Agenda (Agendamentos da pessoa)',
+    description:
+      'Agendamentos de uma pessoa (próximos e histórico, agendar, remarcar, cancelar) e horários livres, usados pela aba Agendamentos da ficha e pelo painel da conversa, em `src/modules/agenda/`.',
+    match: (rel) => rel.startsWith('src/modules/agenda/'),
+    groupOf: (rel) => {
+      const parts = rel.split('/');
+
+      if (parts.length === 4) {
+        return 'Base do módulo (`src/modules/agenda/`)';
+      }
+
+      const labels = {
+        components: 'Componentes (`components/`)',
+        api: 'Transporte HTTP (`api/`)',
+        hooks: 'Hooks (`hooks/`)',
+        lib: 'Regras puras (`lib/`)',
+      };
+
+      return labels[parts[3]] ?? parts[3];
+    },
+  },
+  {
     file: 'kanban.md',
     title: 'Índice do Projeto — Módulo Kanban Nativo',
     description:

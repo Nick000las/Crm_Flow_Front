@@ -237,7 +237,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
             <p className="text-sm text-muted-foreground">Nenhuma resposta ainda.</p>
           )
         ) : (
-          <ul className="grid divide-y divide-border/60 overflow-hidden rounded-xl border border-border/80 bg-surface/40">
+          <ul className="surface-subtle grid divide-y divide-border/60 overflow-hidden">
             {respostas.map((resposta) => (
               <li key={resposta.id}>
                 <button
@@ -283,7 +283,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
             title="Nenhum link ainda"
           />
         ) : (
-          <ul className="grid divide-y divide-border/60 overflow-hidden rounded-xl border border-border/80 bg-surface/40">
+          <ul className="surface-subtle grid divide-y divide-border/60 overflow-hidden">
             {links.map((link) => {
               const { rotulo, acao } = estadoDoLink(link);
               const criadoPor = link.criadoPor

@@ -26,7 +26,9 @@ import {
   valorDoNegocio,
 } from '../../lib/negocios-lista';
 import { caminhoDoPainel } from '../../lib/painel-negocio';
+import { TEXTOS_PONTUACAO } from '../../lib/pontuacao-textos';
 import { idNegocioDaLista } from '../../rotas';
+import { SeloPontuacao } from '../selo-pontuacao';
 
 /** Clique em controle interno não abre a linha. */
 const CONTROLES = 'a, button, input, label';
@@ -93,6 +95,15 @@ function Celula({ coluna, negocio, nomePorId }) {
         : 'Sem responsável';
     case 'probabilidade':
       return probabilidadeDoNegocio(negocio);
+    case 'pontuacao':
+      return negocio.pontuacao ? (
+        <SeloPontuacao pontuacao={negocio.pontuacao} />
+      ) : (
+        <span className="text-muted-foreground">
+          <span aria-hidden="true">—</span>
+          <span className="sr-only">{TEXTOS_PONTUACAO.semPontuacao}</span>
+        </span>
+      );
     case 'ultimaInteracao':
       return ultimaInteracaoDoNegocio(negocio);
     case 'status': {

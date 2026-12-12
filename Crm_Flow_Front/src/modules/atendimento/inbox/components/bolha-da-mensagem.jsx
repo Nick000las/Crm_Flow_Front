@@ -1,15 +1,21 @@
 /**
  * @file Bolha de uma mensagem da conversa: texto, mídia (com a transcrição do áudio abaixo do
- * player), template, autor, hora, tique de entrega e o motivo do erro em português.
+ * player e a nota "lido por IA" abaixo da foto), template, autor, hora, tique de entrega e o motivo do erro em português.
  */
-import { CircleAlert, LayoutTemplate } from 'lucide-react';
+import { useState } from 'react';
+import { CircleAlert, FileText, LayoutTemplate, Quote } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-import { DIRECOES, TIPOS_DA_MENSAGEM, TIQUES } from '../constants';
+import { AUTORES, DIRECOES, TIPOS_DA_MENSAGEM, TIQUES } from '../constants';
+import { TEXTOS_FONTE } from '../lib/fonte-da-resposta';
 import { horaDaMensagem, nomeDoAutor, rotuloDoTique, tiqueDaMensagem } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { rotuloDoOrcamentoEnviado } from '../lib/orcamento-enviado';
+import { FonteDaRespostaDialog } from './fonte-da-resposta-dialog';
 import { MidiaDaBolha } from './midia-da-bolha';
+import { NotaDaLeitura } from './nota-da-leitura';
 import { TiqueDeEntrega } from './tique-de-entrega';
 
 const TIPOS_COM_MIDIA = Object.freeze([
@@ -21,8 +27,9 @@ const TIPOS_COM_MIDIA = Object.freeze([
 
 /** @param {{ conversaId: string, mensagem: import('../api/inbox.api').Mensagem }} props */
 function Conteudo({ conversaId, mensagem }) {
-  const { tipo, conteudo, transcricao, template } = mensagem;
+  const { tipo, conteudo, transcricao, template, leituraDaImagem } = mensagem;
   const temMidia = TIPOS_COM_MIDIA.includes(tipo) || Boolean(mensagem.midia);
+  const orcamentoEnviado = rotuloDoOrcamentoEnviado(mensagem.orcamentoEnviado);
 
   if (tipo === TIPOS_DA_MENSAGEM.OUTRO) {
     return <p className="text-sm text-muted-foreground italic">{T.naoSuportada}</p>;
@@ -36,7 +43,17 @@ function Conteudo({ conversaId, mensagem }) {
           {T.tipos.template}: {template.nome}
         </p>
       )}
+      {orcamentoEnviado && (
+        <p
+          className="flex items-center gap-1 text-2xs text-muted-foreground"
+          data-orcamento-enviado=""
+        >
+          <FileText aria-hidden="true" className="size-3" />
+          {orcamentoEnviado}
+        </p>
+      )}
       {temMidia && <MidiaDaBolha conversaId={conversaId} mensagem={mensagem} />}
+      {leituraDaImagem && <NotaDaLeitura leitura={leituraDaImagem} />}
       {transcricao && (
         <div className="grid gap-0.5" data-transcricao="">
           <p className="meta-label text-muted-foreground">{T.transcricao}</p>
@@ -63,6 +80,8 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
   const falhou = tique === TIQUES.FALHOU;
   const autor = saida ? nomeDoAutor(mensagem.autor, usuarioLogadoId) : null;
   const motivoId = `motivo-${mensagem.id}`;
+  const daBot = saida && mensagem.autor?.tipo === AUTORES.BOT;
+  const [fonteAberta, setFonteAberta] = useState(false);
 
   return (
     <li
@@ -81,10 +100,32 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
         {autor && <p className="text-2xs font-medium text-muted-foreground">{autor}</p>}
         <Conteudo conversaId={conversaId} mensagem={mensagem} />
         <p className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
+          {daBot && (
+            <Button
+              aria-haspopup="dialog"
+              className="mr-auto"
+              onClick={() => setFonteAberta(true)}
+              size="xs"
+              title={TEXTOS_FONTE.botaoAjuda}
+              type="button"
+              variant="ghost"
+            >
+              <Quote aria-hidden="true" />
+              {TEXTOS_FONTE.botao}
+            </Button>
+          )}
           <time dateTime={mensagem.criadaEm}>{horaDaMensagem(mensagem.criadaEm)}</time>
           <TiqueDeEntrega tique={tique} />
         </p>
       </div>
+      {daBot && fonteAberta && (
+        <FonteDaRespostaDialog
+          aberto={fonteAberta}
+          conversaId={conversaId}
+          mensagemId={mensagem.id}
+          onOpenChange={setFonteAberta}
+        />
+      )}
       {mensagem.erroMotivo && (
         <p
           className={cn(

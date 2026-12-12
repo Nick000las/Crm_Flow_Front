@@ -7,6 +7,7 @@ import { FilterX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { OPCOES_DE_STATUS } from '../../lib/negocios-lista';
+import { TEXTOS_PONTUACAO } from '../../lib/pontuacao-textos';
 import { BuscaLeads } from '../busca-leads';
 import { SelectSimples } from '../select-simples';
 
@@ -16,10 +17,12 @@ import { SelectSimples } from '../select-simples';
  *   etapa: string,
  *   categoria: string,
  *   responsavel: string,
+ *   faixaPontuacao?: string,
+ *   faixas?: { valor: string, rotulo: string }[],
  *   etapas: { valor: string, rotulo: string }[],
  *   usuarios: { id: string, nome: string }[],
  *   onBusca: (busca: string) => void,
- *   onFiltro: (mudancas: { etapa?: string, categoria?: string, responsavel?: string }) => void,
+ *   onFiltro: (mudancas: { etapa?: string, categoria?: string, responsavel?: string, faixaPontuacao?: string }) => void,
  *   onLimpar: () => void,
  *   comFiltro: boolean,
  * }} props
@@ -29,6 +32,8 @@ export function FiltrosDaLista({
   etapa,
   categoria,
   responsavel,
+  faixaPontuacao = '',
+  faixas = [],
   etapas,
   usuarios,
   onBusca,
@@ -76,6 +81,17 @@ export function FiltrosDaLista({
         value={responsavel}
         vazio="Todos os responsáveis"
       />
+      {faixas.length > 0 && (
+        <SelectSimples
+          aria-label={TEXTOS_PONTUACAO.filtroRotulo}
+          className="w-44 text-sm"
+          onChange={(valor) => onFiltro({ faixaPontuacao: valor })}
+          opcoes={faixas}
+          size="sm"
+          value={faixaPontuacao}
+          vazio={TEXTOS_PONTUACAO.filtroTodas}
+        />
+      )}
       {comFiltro && (
         <Button onClick={onLimpar} size="sm" type="button" variant="ghost">
           <FilterX aria-hidden="true" />

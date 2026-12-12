@@ -70,6 +70,7 @@ test('valor e probabilidade somem das colunas quando o papel não vê o campo', 
     'funil',
     'etapa',
     'responsavel',
+    'pontuacao',
     'ultimaInteracao',
     'status',
   ]);
@@ -81,9 +82,41 @@ test('valor e probabilidade somem das colunas quando o papel não vê o campo', 
     'valor',
     'responsavel',
     'probabilidade',
+    'pontuacao',
     'ultimaInteracao',
     'status',
   ]);
+});
+
+test('a coluna Pontuação ordena por `pontuacao` e some com a pontuação desligada', () => {
+  const coluna = colunasDaLista([]).find((item) => item.id === 'pontuacao');
+
+  assert.equal(coluna.rotulo, 'Pontuação');
+  assert.equal(coluna.ordem, 'pontuacao');
+
+  assert.equal(
+    colunasDaLista([], { pontuacao: false }).some((item) => item.id === 'pontuacao'),
+    false,
+  );
+
+  assert.deepEqual(proximaOrdem({ campo: 'atualizadoEm', direcao: 'desc' }, 'pontuacao'), {
+    ordem: 'pontuacao',
+    direcao: 'desc',
+  });
+});
+
+test('a consulta leva a faixa de pontuação só quando há uma escolhida', () => {
+  assert.equal('faixaPontuacao' in consultaDaLista(ESTADO), false);
+
+  assert.deepEqual(
+    consultaDaLista({ ...ESTADO, faixaPontuacao: 'quente', ordem: 'pontuacao', direcao: 'desc' }),
+    {
+      ...consultaDaLista(ESTADO),
+      faixaPontuacao: 'quente',
+      ordem: 'pontuacao',
+      direcao: 'desc',
+    },
+  );
 });
 
 test('clicar no título da coluna ordena e clicar de novo inverte', () => {

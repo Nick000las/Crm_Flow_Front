@@ -46,6 +46,13 @@ Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de even
   (`useEtiquetasDaConversa`) é otimista no cabeçalho, volta se o back recusar e invalida catálogo, listas
   e cabeçalho. Só DONO/OPERADOR etiquetam e só o DONO gerencia o catálogo (`/atendimento/etiquetas`).
   Etiqueta de conversa não é tag da pessoa do CRM: não misture as duas nas telas nem nos textos.
+- **Anamnese pela conversa (S2-E02):** o envio é `POST /atendimento/conversas/:id/formularios` com
+  `{ formularioId }` (201 novo, 200 se reaproveitou o de 10 min); a faixa lê `GET .../formularios` e cada
+  envio traz `situacao` (`enviada`, `preenchida`, `expirada`, ou `null` sem CRM). A lista de formulários
+  é `/crm/formularios/disponiveis`. Regras puras e textos em `inbox/lib/formularios.js` e
+  `formularios-textos.js`; API em `inbox/api/formularios.api.js`; a chave é `inboxKeys.formularios`. O
+  envio invalida os envios, as mensagens e as listas. Fora da janela de 24 h, o item do menu fica
+  desabilitado com o motivo ao lado (nunca só cor).
 
 ## Referência real no código
 

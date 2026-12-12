@@ -25,6 +25,7 @@ import {
 import { SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
+import { usePontuacaoDaPessoa } from '../hooks/use-pontuacao';
 import { estaArquivado } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
 import { colunaDoItem, SEPARADOR_SUBTITULO, subtituloDoLead, tituloDoLead } from '../lib/layout';
@@ -32,6 +33,7 @@ import { CelulaLead } from './celula-lead';
 import { ControleTravado } from './controle-travado';
 import { SeloAnonimizado } from './selo-anonimizado';
 import { SeloEsfriando } from './selo-esfriando';
+import { SeloPontuacao } from './selo-pontuacao';
 
 // Trechos curtos (telefone, valor) ficam numa linha só; longos (e-mail) podem quebrar.
 const TRECHO_CURTO = 24;
@@ -223,6 +225,10 @@ export function LeadCabecalho({
     lead && layout && !criando ? subtituloDoLead(lead, layout.subtitulo, nomePorId) : '';
   const modo = criando ? DESCRICAO.CRIANDO : editando ? DESCRICAO.EDITANDO : DESCRICAO.VENDO;
   const arquivado = Boolean(arquivo) && !criando && estaArquivado(lead);
+  // Pontuação da conversa (S2-E06): só lê quando há pessoa já salva e não anonimizada.
+  const pontuacao = usePontuacaoDaPessoa(lead?.id, {
+    enabled: !criando && !lead?.anonimizado_em,
+  });
 
   return (
     <SheetHeader className="shrink-0 gap-3.5 border-b border-border bg-surface/60 px-6 pt-5 pb-4">
@@ -244,6 +250,7 @@ export function LeadCabecalho({
             )}
             {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
             {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
+            {!criando && pontuacao.data && <SeloPontuacao pontuacao={pontuacao.data} />}
           </div>
           {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
               Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}

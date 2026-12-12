@@ -13,13 +13,13 @@ import { idDaFaixa } from '../../lib/ganhou-perdeu';
 const ESTILOS = Object.freeze({
   ganhou: {
     Icone: Check,
-    base: 'border-success/50 bg-success/10 text-success',
-    sobre: 'border-success bg-success/25 ring-2 ring-success/40',
+    base: 'border-success/45 bg-success/12 text-success',
+    sobre: 'border-success bg-success/25 text-success ring-2 ring-success/40',
   },
   perdeu: {
     Icone: X,
-    base: 'border-destructive/50 bg-destructive/10 text-destructive',
-    sobre: 'border-destructive bg-destructive/25 ring-2 ring-destructive/40',
+    base: 'border-destructive/45 bg-destructive/12 text-destructive',
+    sobre: 'border-destructive bg-destructive/25 text-destructive ring-2 ring-destructive/40',
   },
 });
 
@@ -33,13 +33,13 @@ function Faixa({ tipo, rotulo, coluna }) {
   return (
     <div
       className={cn(
-        'flex min-h-16 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed text-base font-semibold backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-(--motion-duration-fast) motion-reduce:transition-none',
+        'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed text-sm font-semibold transition-[background-color,border-color,box-shadow] duration-(--motion-duration-fast) motion-reduce:transition-none',
         isOver ? sobre : base,
       )}
       data-faixa={tipo}
       ref={setNodeRef}
     >
-      <Icone aria-hidden="true" className="size-5" />
+      <Icone aria-hidden="true" className="size-4.5" />
       {rotulo}
       <span className="sr-only">: solte aqui para ir para {coluna.nome}</span>
     </div>
@@ -65,16 +65,18 @@ export function FaixasGanhouPerdeu({ faixas, visivel }) {
     <div
       aria-hidden={!visivel}
       className={cn(
-        'pointer-events-none absolute inset-x-3 bottom-3 z-20 flex gap-3 transition-[opacity,transform] duration-(--motion-duration-fast) motion-reduce:transition-none',
+        'pointer-events-none absolute inset-x-4 bottom-4 z-20 mx-auto max-w-3xl transition-[opacity,transform] duration-(--motion-duration-fast) motion-reduce:transition-none',
         visivel ? 'translate-y-0 opacity-100' : 'invisible translate-y-4 opacity-0',
       )}
       data-testid="faixas-ganhou-perdeu"
     >
-      {faixas.map((faixa) => (
-        <div className="pointer-events-auto flex flex-1" key={faixa.tipo}>
-          <Faixa {...faixa} />
-        </div>
-      ))}
+      <div className="pointer-events-auto flex gap-3 rounded-2xl border border-border bg-card/95 p-2.5 shadow-xl backdrop-blur-md">
+        {faixas.map((faixa) => (
+          <div className="flex flex-1" key={faixa.tipo}>
+            <Faixa {...faixa} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -173,18 +173,17 @@ export function BoardSettingsForm({
               {!board.id && (
                 <div className="grid content-start gap-1.5">
                   <Label htmlFor="board-type-select">Categoria</Label>
-                  <div className="relative">
-                    <NativeSelect
-                      id="board-type-select"
-                      name="boardType"
-                      value={boardType}
-                      onChange={(event) => setBoardType(event.target.value)}
-                      className="h-9.5 w-full cursor-pointer pr-8 pl-2.5 text-sm hover:border-border-strong"
-                    >
-                      <option value="projetos">Projetos</option>
-                      <option value="postagens_agencia">Postagens</option>
-                    </NativeSelect>
-                  </div>
+                  <NativeSelect
+                    id="board-type-select"
+                    name="boardType"
+                    value={boardType}
+                    onChange={(event) => setBoardType(event.target.value)}
+                    wrapperClassName="w-full"
+                    className="cursor-pointer hover:border-border-strong"
+                  >
+                    <option value="projetos">Projetos</option>
+                    <option value="postagens_agencia">Postagens</option>
+                  </NativeSelect>
                   <p className="text-2xs text-muted-foreground">
                     Ajuda a identificar o propósito do quadro na galeria.
                   </p>
@@ -256,7 +255,7 @@ export function BoardSettingsForm({
             )}
 
             <section
-              className="space-y-4 rounded-xl border border-border bg-surface/60 p-4"
+              className="surface-subtle space-y-4 p-4"
               aria-busy={membersLoading}
               aria-describedby="board-team-help"
             >

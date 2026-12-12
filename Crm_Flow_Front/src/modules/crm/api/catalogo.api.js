@@ -20,6 +20,24 @@ export function listarCatalogo(authApi, options) {
 }
 
 /**
+ * Só os ativos, filtrados por `busca` (nome); usado ao montar um orçamento.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} busca
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<import('../lib/catalogo.js').RespostaCatalogo>}
+ */
+export function buscarItensAtivos(authApi, busca, options) {
+  const query = new URLSearchParams({ ativo: 'true' });
+
+  if (busca.trim()) {
+    query.set('busca', busca.trim());
+  }
+
+  return authApi.get(`${BASE}?${query}`, options);
+}
+
+/**
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {import('../lib/catalogo.js').CorpoItem} corpo
  * @returns {Promise<import('../lib/catalogo.js').ItemDoCatalogo>}

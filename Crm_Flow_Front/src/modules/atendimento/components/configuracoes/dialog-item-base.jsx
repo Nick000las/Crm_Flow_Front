@@ -28,10 +28,10 @@ import { corpoDoItem, erroDaBase, validarItem, valoresDoItem } from '../../lib/c
 import { TEXTOS_BASE as T } from '../../lib/conhecimento-textos';
 
 /** Montado só com o dialog aberto: o rascunho nasce do item e morre ao fechar. */
-function FormItem({ tipo, item, onSalvo, onSalvandoChange }) {
+function FormItem({ tipo, item, inicial, onSalvo, onSalvandoChange }) {
   const editando = Boolean(item);
   const prefixo = useId();
-  const [valores, setValores] = useState(() => valoresDoItem(tipo, item));
+  const [valores, setValores] = useState(() => valoresDoItem(tipo, item ?? inicial));
   const [errosCliente, setErrosCliente] = useState({});
   const criar = useCriarItemDaBase();
   const editar = useEditarItemDaBase();
@@ -152,11 +152,12 @@ function FormItem({ tipo, item, onSalvo, onSalvandoChange }) {
  *   onOpenChange: (open: boolean) => void,
  *   tipo: import('../../lib/conhecimento').TipoDaBase,
  *   item?: object | null,
+ *   inicial?: { pergunta?: string, resposta?: string },
  *   abertura: number,
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-export function DialogItemBase({ open, onOpenChange, tipo, item, abertura, onSalvo }) {
+export function DialogItemBase({ open, onOpenChange, tipo, item, inicial, abertura, onSalvo }) {
   const [salvando, setSalvando] = useState(false);
 
   return (
@@ -175,6 +176,7 @@ export function DialogItemBase({ open, onOpenChange, tipo, item, abertura, onSal
         </DialogHeader>
         {open && (
           <FormItem
+            inicial={inicial}
             item={item}
             key={`${item?.id ?? 'novo'}-${abertura}`}
             onSalvandoChange={setSalvando}

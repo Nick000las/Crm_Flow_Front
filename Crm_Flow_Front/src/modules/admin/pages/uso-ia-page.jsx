@@ -77,20 +77,28 @@ export default function UsoIaAdminPage() {
     </Button>
   );
 
-  return (
-    <>
-      <PageHeader actions={acaoAtualizar} description={T.subtitulo} title={T.titulo} />
-
-      <div className="mb-6 grid max-w-52 gap-1.5" data-tour="admin-ai-usage-filter">
-        <Label htmlFor={campoId}>{T.rotuloMes}</Label>
+  const acoesCabecalho = (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-1.5" data-tour="admin-ai-usage-filter">
+        <Label className="sr-only" htmlFor={campoId}>
+          {T.rotuloMes}
+        </Label>
         <Input
-          className="tabular-nums"
+          className="w-44 tabular-nums"
           id={campoId}
           onChange={(event) => trocarMes(event.target.value)}
+          size="sm"
           type="month"
           value={mes ?? mesAtual()}
         />
       </div>
+      {acaoAtualizar}
+    </div>
+  );
+
+  return (
+    <>
+      <PageHeader actions={acoesCabecalho} description={T.subtitulo} title={T.titulo} />
 
       {aviso && (
         <p

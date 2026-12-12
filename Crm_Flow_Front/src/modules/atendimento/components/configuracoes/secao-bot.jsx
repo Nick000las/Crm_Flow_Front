@@ -20,6 +20,7 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
+import { EntenderImagens } from './entender-imagens';
 import { EsperaParaAgrupar } from './espera-para-agrupar';
 import { MensagensAutomaticas } from './mensagens-automaticas';
 import { PrazoDeAprovacao } from './prazo-de-aprovacao';
@@ -144,6 +145,8 @@ export function SecaoBot({ onSujoChange }) {
         <EsperaParaAgrupar onSujoChange={setEsperaSuja} />
 
         <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
+
+        <EntenderImagens />
       </div>
     );
   }
