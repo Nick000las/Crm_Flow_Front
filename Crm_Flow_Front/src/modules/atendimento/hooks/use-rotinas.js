@@ -13,6 +13,7 @@ import {
   definirRotinaAtiva,
   editarRotina,
   listarFerramentasDoBot,
+  listarModelosDeRotina,
   listarRotinas,
   listarVersoesDaRotina,
   preverRotina,
@@ -35,6 +36,18 @@ export function useRotinas() {
     queryKey: atendimentoKeys.rotinas(),
     queryFn: ({ signal }) => listarRotinas(authApi, { signal }),
     enabled: usePodeGerirRotinas(),
+  });
+}
+
+/** Modelos de rotina prontos (texto vindo do back; só leitura). */
+export function useModelosDeRotina() {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: atendimentoKeys.modelosDeRotina(),
+    queryFn: ({ signal }) => listarModelosDeRotina(authApi, { signal }),
+    enabled: usePodeGerirRotinas(),
+    staleTime: Infinity,
   });
 }
 

@@ -1,5 +1,5 @@
 /**
- * @file Lista das rotinas do bot com contagem e limites, estado vazio com exemplo pronto, ativar e
+ * @file Lista das rotinas do bot com contagem e limites, exemplos prontos (vindos do back), ativar e
  * desativar com desfazer e apagar com confirmação.
  */
 import { useState } from 'react';
@@ -18,11 +18,67 @@ import {
   limitesDasRotinas,
   ordenarRotinas,
 } from '../../lib/rotinas';
-import { EXEMPLO_DE_ROTINA, TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { LinhaDaRotina } from './linha-da-rotina';
 
-/** Exemplo pronto: mostra o que o dono vai ganhar e preenche o assistente com um clique. */
-function ExemploPronto({ onUsar, onComecarDoZero }) {
+/** Um exemplo pronto: o que ele faz em uma frase e o botão que só preenche o formulário. */
+function CartaoDoExemplo({ modelo, onUsar }) {
+  return (
+    <li className="surface-subtle grid content-between gap-3 p-4 text-sm">
+      <div className="grid gap-1.5">
+        <p className="eyebrow">{T.exemploRotulo}</p>
+        <h4 className="font-medium text-foreground">{modelo.titulo}</h4>
+        <p className="text-muted-foreground">
+          <span className="font-medium">{T.quandoUsarRotulo}</span> {modelo.quandoUsar}
+        </p>
+        <p className="text-xs text-muted-foreground">{modelo.explicacao}</p>
+      </div>
+      <Button
+        aria-label={T.usarExemploDe(modelo.titulo)}
+        className="w-fit"
+        onClick={() => onUsar(modelo)}
+        size="sm"
+        type="button"
+      >
+        {T.usarExemplo}
+      </Button>
+    </li>
+  );
+}
+
+/** Os exemplos prontos do back: carregando, erro (sem travar o "começar do zero") ou os cartões. */
+function ExemplosProntos({ modelos, onUsar }) {
+  if (modelos?.isPending) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        {T.exemplosCarregando}
+      </p>
+    );
+  }
+
+  if (modelos?.error || !modelos?.data) {
+    return (
+      <p className="text-sm text-muted-foreground" role="note">
+        {T.exemplosErro}
+      </p>
+    );
+  }
+
+  return (
+    <section aria-label={T.exemplosTitulo} className="grid gap-2">
+      <h4 className="text-sm font-semibold tracking-tight">{T.exemplosTitulo}</h4>
+      <p className="text-xs text-muted-foreground">{T.exemplosAjuda}</p>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {modelos.data.itens.map((modelo) => (
+          <CartaoDoExemplo key={modelo.chave} modelo={modelo} onUsar={onUsar} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Estado vazio: explica a lista e oferece os exemplos prontos e o "começar do zero". */
+function EstadoVazio({ modelos, onUsar, onComecarDoZero }) {
   return (
     <div className="grid gap-4 px-5 py-6">
       <EmptyState
@@ -31,23 +87,8 @@ function ExemploPronto({ onUsar, onComecarDoZero }) {
         icon={ListChecks}
         title={T.vazioTitulo}
       />
-      <section
-        aria-label={T.exemploRotulo}
-        className="surface-subtle mx-auto grid w-full max-w-xl gap-1.5 p-4 text-sm"
-      >
-        <p className="eyebrow">{T.exemploRotulo}</p>
-        <p className="font-medium text-foreground">{EXEMPLO_DE_ROTINA.titulo}</p>
-        <p className="text-muted-foreground">
-          <span className="font-medium">{T.quandoUsarRotulo}</span> {EXEMPLO_DE_ROTINA.quandoUsar}
-        </p>
-        <p className="text-xs whitespace-pre-line text-muted-foreground">
-          {EXEMPLO_DE_ROTINA.passos}
-        </p>
-      </section>
+      <ExemplosProntos modelos={modelos} onUsar={onUsar} />
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button onClick={onUsar} type="button">
-          {T.usarExemplo}
-        </Button>
         <Button onClick={onComecarDoZero} type="button" variant="outline">
           {T.comecarDoZero}
         </Button>
@@ -60,9 +101,10 @@ function ExemploPronto({ onUsar, onComecarDoZero }) {
  * @param {{
  *   rotinas: import('../../api/rotinas.api').Rotina[],
  *   limites: Record<string, number> | undefined,
+ *   modelos?: { isPending: boolean, error: unknown, data?: { itens: import('../../api/rotinas.api').ModeloDeRotina[] } },
  *   nomeDasFerramentas: (nome: string) => string,
  *   onNova: () => void,
- *   onUsarExemplo: () => void,
+ *   onUsarExemplo: (modelo: import('../../api/rotinas.api').ModeloDeRotina) => void,
  *   onEditar: (rotina: object) => void,
  *   onAviso: (aviso: { texto: string, acao?: { rotulo: string, aoClicar: () => void } } | null) => void,
  *   onErro: (erro: ReturnType<typeof lerErroDaRotina> | null) => void,
@@ -71,6 +113,7 @@ function ExemploPronto({ onUsar, onComecarDoZero }) {
 export function ListaDeRotinas({
   rotinas,
   limites,
+  modelos,
   nomeDasFerramentas,
   onNova,
   onUsarExemplo,
@@ -82,6 +125,7 @@ export function ListaDeRotinas({
   const apagar = useApagarRotina();
   const [ocupadaId, setOcupadaId] = useState(null);
   const [apagando, setApagando] = useState(null);
+  const [verExemplos, setVerExemplos] = useState(false);
   const l = limitesDasRotinas(limites);
   const ordenadas = ordenarRotinas(rotinas);
   const noLimite = rotinas.length >= l.rotinas;
@@ -150,21 +194,38 @@ export function ListaDeRotinas({
       )}
 
       {rotinas.length === 0 ? (
-        <ExemploPronto onComecarDoZero={onNova} onUsar={onUsarExemplo} />
+        <EstadoVazio modelos={modelos} onComecarDoZero={onNova} onUsar={onUsarExemplo} />
       ) : (
-        <ul className="divide-y divide-border">
-          {ordenadas.map((rotina) => (
-            <LinhaDaRotina
-              key={rotina.id}
-              nomeDasFerramentas={nomeDasFerramentas}
-              ocupada={ocupadaId === rotina.id}
-              onAlternar={alternar}
-              onApagar={setApagando}
-              onEditar={onEditar}
-              rotina={rotina}
-            />
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-border">
+            {ordenadas.map((rotina) => (
+              <LinhaDaRotina
+                key={rotina.id}
+                nomeDasFerramentas={nomeDasFerramentas}
+                ocupada={ocupadaId === rotina.id}
+                onAlternar={alternar}
+                onApagar={setApagando}
+                onEditar={onEditar}
+                rotina={rotina}
+              />
+            ))}
+          </ul>
+          {!noLimite && (
+            <div className="grid gap-3 border-t border-border px-5 py-4">
+              <Button
+                aria-expanded={verExemplos}
+                className="w-fit"
+                onClick={() => setVerExemplos((aberto) => !aberto)}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                {verExemplos ? T.esconderExemplos : T.verExemplos}
+              </Button>
+              {verExemplos && <ExemplosProntos modelos={modelos} onUsar={onUsarExemplo} />}
+            </div>
+          )}
+        </>
       )}
 
       <ModalPresence>

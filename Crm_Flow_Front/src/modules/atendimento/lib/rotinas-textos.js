@@ -19,9 +19,19 @@ export const TEXTOS_ROTINAS = Object.freeze({
 
   vazioTitulo: 'Você ainda não tem rotinas',
   vazioDescricao:
-    'Ensine o bot a conduzir um assunto, como um orçamento. Comece por um exemplo pronto e ajuste do seu jeito. A rotina nasce desativada: você só liga quando estiver satisfeito.',
+    'Ensine o bot a conduzir um assunto, como indicar um produto ou responder a uma objeção. Comece por um exemplo pronto e ajuste do seu jeito. A rotina nasce desativada: você só liga quando estiver satisfeito.',
   exemploRotulo: 'Exemplo pronto',
   usarExemplo: 'Usar este exemplo',
+  usarExemploDe: (titulo) => `Usar este exemplo: ${titulo}`,
+  exemplosTitulo: 'Exemplos prontos',
+  exemplosAjuda:
+    'Cada exemplo só preenche o formulário: nada é salvo nem ligado até você revisar, salvar e ativar.',
+  exemplosCarregando: 'Carregando os exemplos…',
+  exemplosErro: 'Não foi possível carregar os exemplos prontos. Você ainda pode começar do zero.',
+  verExemplos: 'Ver exemplos prontos',
+  esconderExemplos: 'Esconder exemplos prontos',
+  exemploFerramentas: 'Ferramentas sugeridas:',
+  exemploSemFechamento: 'Não fecha venda: só conversa e sugere, e você aprova.',
   comecarDoZero: 'Começar do zero',
 
   ativa: 'Ativa',
@@ -85,6 +95,13 @@ export const TEXTOS_ROTINAS = Object.freeze({
     'Toda rotina nova nasce desativada. Você liga depois, na lista, quando estiver satisfeito.',
   exemploAplicado:
     'Exemplo preenchido. Leia, ajuste o que quiser e siga os passos. Nada vale até você salvar e ativar.',
+  introPasso: 'Sobre o exemplo',
+  introTitulo: (titulo) => `Sobre o exemplo "${titulo}"`,
+  introOQueFaz: 'O que este exemplo faz',
+  introAjustar: 'O que você deve ajustar antes de ativar',
+  introRodape:
+    'Nada foi salvo ainda. Nos próximos passos você pode mudar qualquer texto; a rotina só vale depois de salvar e ativar.',
+  introContinuar: 'Entendi, ver o formulário',
 
   titulo1Rotulo: 'Nome da rotina',
   titulo1Ajuda: 'Um nome curto que só você vai ver. Ex.: Orçamento de transplante.',
@@ -170,14 +187,4 @@ export const TEXTOS_ROTINAS = Object.freeze({
   erroFerramentasMuitas: (limite) =>
     `Uma rotina aceita até ${limite} ferramentas. Tire algumas da lista.`,
   erroAoTerminar: 'Escolha o que acontece quando a rotina termina.',
-});
-
-/** Exemplo pronto do estado vazio: preenche o assistente; a rotina nasce desativada. */
-export const EXEMPLO_DE_ROTINA = Object.freeze({
-  titulo: 'Orçamento de transplante',
-  quandoUsar: 'Quando o cliente pedir orçamento ou preço de transplante capilar',
-  passos:
-    '1. Pergunte o nome do cliente.\n2. Pergunte o perfil: o que ele busca e há quanto tempo sente o problema.\n3. Pergunte o prazo em que pretende fazer o procedimento.\n4. Só depois de ter nome, perfil e prazo, sugira a próxima ação, como agendar uma avaliação.',
-  quandoTermina: 'Quando tiver nome, perfil e prazo do cliente',
-  aoTerminar: 'voltar_ao_fluxo',
 });

@@ -87,6 +87,25 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   e desativar não confirmam: `AvisoComDesfazer` oferece "Desfazer" por 8 s; só apagar usa
   `ConfirmationDialog`. Rotina nova nasce desativada; PUT leva `versao` (409 `versao_desatualizada`).
   O catálogo vem de `GET /atendimento/configuracao/ferramentas` e pode estar vazio.
+- Exemplos prontos e botões nas rotinas (S2-A11/S2-A12): os textos dos exemplos ("Recomendar
+  produto", "Responder objeções") moram no back (`GET .../rotinas/modelos`, hook
+  `useModelosDeRotina`); "Usar este exemplo" só preenche o formulário (`valoresDoModelo`, nunca
+  grava nem ativa) e o assistente ganha um passo extra (`IntroDoExemplo`) com o que o exemplo faz e
+  o que ajustar. No passo a passo, o bloco opcional "Botões ou lista" (`BlocoBotoesOuLista`, prévia
+  `PreviaWhatsApp`, também na revisão) edita até 5 mensagens com os limites da Meta (botões: 3 de
+  20; lista: 10 itens, título 24, descrição 72; corpo 1024; `limites.interativas` do back). Regras
+  puras e validação que ensina em `lib/interativas.js`, textos em `lib/interativas-textos.js`; o
+  corpo sempre leva `interativas` (`[]` limpa) e o erro `interativas.N...` do back cai no bloco.
+- Autonomia do bot (`/atendimento/configuracoes/autonomia`, S2-A08/S2-A10, `atendimento.ia`; DONO
+  edita, MASTER só lê): usa a MESMA query key `ferramentasDoBot()` das rotinas (mesma URL),
+  então as duas telas dividem o cache. Cada ação tem um grupo de rádio (`Faz sozinho` / `Pede minha
+aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinho" com o motivo e
+  `bloqueio = 'sem_teto_de_desconto'` deixa só "Nunca faz". Nível e modo observação gravam
+  otimista (volta só aquela ação se o back recusar, mensagem do back no `StatusToast`); o teto de
+  desconto é formulário com `onSujoChange`. Regras em `lib/autonomia.js`, textos em
+  `lib/autonomia-textos.js`, contrato em `api/autonomia.api.js` (`PUT .../ferramentas/:nome`,
+  `.../observacao`, `.../teto-desconto`, `GET .../ferramentas/historico`). O OPERADOR nem chega à
+  rota; a nota "Só o proprietário..." é defesa em profundidade.
 
 ## Dados e funcionalidades do CRM
 

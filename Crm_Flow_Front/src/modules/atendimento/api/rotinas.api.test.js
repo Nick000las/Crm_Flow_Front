@@ -10,6 +10,7 @@ import {
   definirRotinaAtiva,
   editarRotina,
   listarFerramentasDoBot,
+  listarModelosDeRotina,
   listarRotinas,
   listarVersoesDaRotina,
   preverRotina,
@@ -41,6 +42,7 @@ describe('api das rotinas', () => {
     await listarRotinas(authApi);
     await listarFerramentasDoBot(authApi);
     await listarVersoesDaRotina(authApi, 'r 1');
+    await listarModelosDeRotina(authApi);
 
     assert.deepEqual(
       chamadas.map(({ metodo, caminho }) => [metodo, caminho]),
@@ -48,6 +50,7 @@ describe('api das rotinas', () => {
         ['GET', '/atendimento/configuracao/rotinas'],
         ['GET', '/atendimento/configuracao/ferramentas'],
         ['GET', '/atendimento/configuracao/rotinas/r%201/versoes'],
+        ['GET', '/atendimento/configuracao/rotinas/modelos'],
       ],
     );
   });

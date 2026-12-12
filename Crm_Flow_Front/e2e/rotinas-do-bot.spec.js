@@ -33,7 +33,40 @@ const FERRAMENTA = {
   autonomiaMaxima: 'autonomo',
   autonomia: 'sombra',
 };
+const ETIQUETAR = {
+  ...FERRAMENTA,
+  nome: 'etiquetar',
+  descricao: 'Pôr uma etiqueta na conversa',
+  modulo: 'atendimento',
+  feature: 'atendimento.inbox',
+  autonomiaMaxima: 'autonomo',
+};
 const BASE = '/atendimento/configuracao';
+const MODELOS = [
+  {
+    chave: 'recomendar_produto',
+    titulo: 'Recomendar produto',
+    quandoUsar: 'quando o cliente pedir uma indicação ou não souber o que escolher',
+    passos: '1. Pergunte a necessidade do cliente.\n2. Recomende de um a três itens do catálogo.',
+    quandoTermina: 'quando o cliente escolher uma opção ou pedir a equipe',
+    aoTerminar: 'voltar_ao_fluxo',
+    ferramentas: [{ nome: 'etiquetar', autonomia: 'sombra' }],
+    explicacao: 'O bot descobre a necessidade e indica de um a três produtos do catálogo.',
+    ajustes: ['Cadastre seus produtos no catálogo.', 'Troque as perguntas pelas suas.'],
+  },
+  {
+    chave: 'responder_objecoes',
+    titulo: 'Responder objeções',
+    quandoUsar: 'quando o cliente disser que está caro, que o prazo é longo ou que vai pensar',
+    passos:
+      '1. Acolha a dúvida.\n2. Descubra o motivo.\n3. Responda só com o que a empresa informou.',
+    quandoTermina: 'quando a dúvida for esclarecida',
+    aoTerminar: 'voltar_ao_fluxo',
+    ferramentas: [],
+    explicacao: 'O bot acolhe a objeção e responde só com o que a empresa informou.',
+    ajustes: ['Preencha prazo e garantia na base de conhecimento.'],
+  },
+];
 
 function rotinaPronta(extra = {}) {
   return {
@@ -90,6 +123,16 @@ async function mockApi(page, { user = dono, rotinas = [], catalogo = [], falhas 
       data = { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 };
     } else if (path === '/notificacoes/nao-lidas') {
       data = { total: 0 };
+    } else if (path === `${BASE}/rotinas/modelos`) {
+      if (falhas.modelos) {
+        const falha = falhas.modelos;
+
+        delete falhas.modelos;
+
+        return route.fulfill(falha);
+      }
+
+      data = { itens: MODELOS };
     } else if (path === `${BASE}/ferramentas`) {
       data = { itens: catalogo };
     } else if (casa) {
@@ -178,50 +221,68 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
-test('estado vazio ensina com um exemplo pronto e o assistente cria a rotina desativada', async ({
+test('estado vazio oferece os dois exemplos prontos e o assistente cria a rotina desativada', async ({
   page,
 }) => {
-  const { chamadas } = await mockApi(page);
+  const { chamadas } = await mockApi(page, { catalogo: [ETIQUETAR] });
 
   await page.goto('/atendimento/configuracoes/rotinas');
 
   await expect(page.getByText('Você ainda não tem rotinas')).toBeVisible();
 
-  await expect(page.getByRole('region', { name: 'Exemplo pronto' })).toContainText(
-    'Orçamento de transplante',
-  );
+  const exemplos = page.getByRole('region', { name: 'Exemplos prontos' });
 
-  await page.getByRole('button', { name: 'Usar este exemplo' }).click();
+  await expect(exemplos).toContainText('Recomendar produto');
+  await expect(exemplos).toContainText('Responder objeções');
+  // Usar o exemplo só preenche o formulário: nada foi gravado.
+  expect(chamadas).toEqual([]);
+
+  await page.getByRole('button', { name: 'Usar este exemplo: Recomendar produto' }).click();
+
+  // Passo extra: o que o exemplo faz e o que ajustar.
+  await expect(
+    page.getByRole('heading', { name: 'Sobre o exemplo "Recomendar produto"' }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByText(/descobre a necessidade e indica de um a três produtos/),
+  ).toBeVisible();
+
+  await expect(page.getByText('Cadastre seus produtos no catálogo.')).toBeVisible();
+  await expect(page.getByText('Passo 1 de 5', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Nome da rotina')).toBeHidden();
+  expect(chamadas).toEqual([]);
+
+  await page.getByRole('button', { name: 'Entendi, ver o formulário' }).click();
 
   // Passo 1 preenchido pelo exemplo, com contador.
-  await expect(page.getByLabel('Nome da rotina')).toHaveValue('Orçamento de transplante');
-  await expect(page.getByText('24 de 80 caracteres')).toBeVisible();
+  await expect(page.getByLabel('Nome da rotina')).toHaveValue('Recomendar produto');
+  await expect(page.getByText('18 de 80 caracteres')).toBeVisible();
   await expect(page.getByText(/Exemplo preenchido/)).toBeVisible();
   await avancar(page);
 
   // Passo 2: passo a passo; as opções avançadas já nascem abertas porque o exemplo as preenche.
-  await expect(page.getByLabel('Passo a passo')).toHaveValue(/Pergunte o nome/);
+  await expect(page.getByLabel('Passo a passo')).toHaveValue(/Pergunte a necessidade/);
 
   await expect(page.getByLabel('Quando a rotina termina (opcional)')).toHaveValue(
-    'Quando tiver nome, perfil e prazo do cliente',
+    'quando o cliente escolher uma opção ou pedir a equipe',
   );
 
   await avancar(page);
 
-  // Passo 3: catálogo vazio explica que a rotina funciona só com conversa.
-  await expect(page.getByText('Ainda não há ferramentas para o bot usar')).toBeVisible();
+  // Passo 3: a ferramenta sugerida pelo exemplo já vem marcada, pedindo a aprovação do dono.
+  await expect(page.getByRole('checkbox', { name: 'Pôr uma etiqueta na conversa' })).toBeChecked();
   await avancar(page);
 
   // Passo 4: prévia do que o bot recebe, sem termos técnicos.
   await expect(page.getByText('O que o bot vê em toda mensagem')).toBeVisible();
   await expect(page.getByText('Cerca de 12 tokens')).toBeVisible();
   await expect(page.getByText('Cerca de 48 tokens')).toBeVisible();
-  await expect(page.getByText(/^- Orçamento de transplante: Quando o cliente pedir/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
 
   await expect(
-    page.getByText(/Rotina "Orçamento de transplante" salva\. Ela está desativada/),
+    page.getByText(/Rotina "Recomendar produto" salva\. Ela está desativada/),
   ).toBeVisible();
 
   await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
@@ -231,14 +292,59 @@ test('estado vazio ensina com um exemplo pronto e o assistente cria a rotina des
     'POST /rotinas',
   ]);
 
+  // Nunca ativa sozinho: a rotina foi criada e continua desativada; sem chamada de ativar.
   expect(chamadas[1][2]).toEqual({
-    titulo: 'Orçamento de transplante',
-    quandoUsar: 'Quando o cliente pedir orçamento ou preço de transplante capilar',
-    passos: expect.stringContaining('Pergunte o nome do cliente'),
-    quandoTermina: 'Quando tiver nome, perfil e prazo do cliente',
+    titulo: 'Recomendar produto',
+    quandoUsar: 'quando o cliente pedir uma indicação ou não souber o que escolher',
+    passos: expect.stringContaining('Pergunte a necessidade do cliente'),
+    quandoTermina: 'quando o cliente escolher uma opção ou pedir a equipe',
     aoTerminar: 'voltar_ao_fluxo',
-    ferramentas: [],
+    ferramentas: [{ nome: 'etiquetar', autonomia: 'sombra' }],
+    interativas: [],
   });
+});
+
+test('o segundo exemplo abre com a explicação própria e o dono volta ao passo anterior', async ({
+  page,
+}) => {
+  await mockApi(page);
+
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await page.getByRole('button', { name: 'Usar este exemplo: Responder objeções' }).click();
+
+  await expect(
+    page.getByText(/acolhe a objeção e responde só com o que a empresa informou/),
+  ).toBeVisible();
+
+  await expect(page.getByText('Preencha prazo e garantia na base de conhecimento.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Entendi, ver o formulário' }).click();
+  await expect(page.getByLabel('Nome da rotina')).toHaveValue('Responder objeções');
+
+  // Voltar do passo 1 reabre a explicação.
+  await page.getByRole('button', { name: 'Voltar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Sobre o exemplo/ })).toBeVisible();
+});
+
+test('com rotinas na lista os exemplos ficam a um clique; falha ao carregar não trava o "começar do zero"', async ({
+  page,
+}) => {
+  await mockApi(page, {
+    rotinas: [rotinaPronta()],
+    falhas: {
+      modelos: {
+        status: 404,
+        json: { statusCode: 404, data: null, error: { code: 'NOT_FOUND', message: 'x' } },
+      },
+    },
+  });
+
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await expect(page.getByText('Agendar avaliação', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ver exemplos prontos' }).click();
+  await expect(page.getByText(/Não foi possível carregar os exemplos prontos/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nova rotina' })).toBeEnabled();
 });
 
 test('escolhe ferramentas com a autonomia do dono à vista e a da rotina', async ({ page }) => {
@@ -531,4 +637,282 @@ test('o dono vê a seção Rotinas no menu das configurações', async ({ page }
   await expect(page.getByRole('link', { name: 'Rotinas' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Rotinas', exact: true })).toBeVisible();
   await expect(page.getByText('Agendar avaliação', { exact: true })).toBeVisible();
+});
+
+/** Cria uma rotina nova e chega ao passo a passo, onde mora o bloco "Botões ou lista". */
+async function irAoPassoAPasso(page) {
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await page.getByRole('button', { name: 'Começar do zero' }).click();
+  await page.getByLabel('Nome da rotina').fill('Escolher plano');
+
+  await page
+    .getByLabel('Quando o bot deve usar esta rotina')
+    .fill('Quando o cliente quiser um plano');
+
+  await avancar(page);
+  await page.getByLabel('Passo a passo').fill('1. Pergunte o objetivo.\n2. Mande a mensagem 1.');
+}
+
+test('botões: monta a mensagem, vê a prévia do WhatsApp, os contadores e salva com a rotina', async ({
+  page,
+}) => {
+  const { chamadas } = await mockApi(page);
+
+  await irAoPassoAPasso(page);
+
+  await expect(page.getByRole('heading', { name: 'Botões ou lista (opcional)' })).toBeVisible();
+  await expect(page.getByText(/No piloto, a mensagem vira rascunho/)).toBeVisible();
+  await expect(page.getByText('Nenhuma mensagem com botões ou lista nesta rotina.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Adicionar botões' }).click();
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+
+  await mensagem.getByLabel('Texto da mensagem').fill('Qual plano combina com você?');
+  await mensagem.getByLabel('Botão 1', { exact: true }).fill('Plano básico');
+  await mensagem.getByLabel('Botão 2', { exact: true }).fill('Plano completo');
+
+  // Contadores de limite da Meta.
+  await expect(mensagem.getByText('12 de 20')).toBeVisible();
+  await expect(mensagem.getByText('2 de 3 botões')).toBeVisible();
+  await expect(mensagem.getByText('28 de 1024 caracteres')).toBeVisible();
+
+  // Prévia do que o cliente verá.
+  const previa = page.getByRole('figure', { name: 'Prévia da mensagem 1 no WhatsApp' });
+
+  await expect(previa).toContainText('Qual plano combina com você?');
+  await expect(previa.getByRole('listitem')).toHaveText(['Plano básico', 'Plano completo']);
+
+  // No terceiro botão o limite chega: o próximo não deixa adicionar.
+  await mensagem.getByRole('button', { name: 'Adicionar botão' }).click();
+  await mensagem.getByLabel('Botão 3', { exact: true }).fill('Falar com a equipe');
+  await expect(mensagem.getByText('3 de 3 botões')).toBeVisible();
+  await expect(mensagem.getByRole('button', { name: 'Adicionar botão' })).toBeDisabled();
+
+  await avancar(page, 2);
+
+  // Revisão mostra a prévia de novo antes de salvar.
+  await expect(
+    page.getByRole('region', { name: 'Como o cliente vai ver no WhatsApp' }),
+  ).toContainText('Falar com a equipe');
+
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(page.getByText(/Rotina "Escolher plano" salva/)).toBeVisible();
+
+  expect(chamadas.at(-1)[2].interativas).toEqual([
+    {
+      tipo: 'botoes',
+      corpo: 'Qual plano combina com você?',
+      opcoes: [
+        { titulo: 'Plano básico' },
+        { titulo: 'Plano completo' },
+        { titulo: 'Falar com a equipe' },
+      ],
+    },
+  ]);
+});
+
+test('validação que ensina: botão longo, repetido e vazio travam o avanço e levam o foco ao bloco', async ({
+  page,
+}) => {
+  const { chamadas } = await mockApi(page);
+
+  await irAoPassoAPasso(page);
+  await page.getByRole('button', { name: 'Adicionar botões' }).click();
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+
+  await mensagem.getByLabel('Texto da mensagem').fill('Escolha');
+  await mensagem.getByLabel('Botão 1', { exact: true }).fill('a'.repeat(21));
+
+  // O erro aparece na hora, com o limite e o que fazer; o contador fica visível.
+  await expect(mensagem.getByText('21 de 20')).toBeVisible();
+
+  await expect(
+    mensagem.getByText(/cabe em até 20 letras\. Encurte ou use uma lista/),
+  ).toBeVisible();
+
+  await mensagem.getByLabel('Botão 1', { exact: true }).fill('Sim');
+  await mensagem.getByLabel('Botão 2', { exact: true }).fill('sim');
+  await expect(mensagem.getByText(/Cada opção precisa de um texto diferente/)).toBeVisible();
+
+  await mensagem.getByLabel('Botão 2', { exact: true }).fill('');
+  await avancar(page);
+
+  // Não avança: o aviso do passo aparece, o foco vai ao bloco e o campo vazio ganha o seu erro.
+  await expect(
+    page.getByText('Corrija as mensagens com botões ou lista marcadas abaixo.'),
+  ).toBeVisible();
+
+  await expect(page.getByText('Escreva o texto desta opção ou remova-a.')).toBeVisible();
+
+  await expect(
+    page.locator('section[aria-labelledby$="-titulo"]', { hasText: 'Botões ou lista' }).first(),
+  ).toBeFocused();
+
+  await expect(page.getByLabel('Passo a passo')).toBeVisible();
+  expect(chamadas).toEqual([]);
+
+  // Remover a opção vazia resolve.
+  await mensagem.getByRole('button', { name: 'Remover o botão 2' }).click();
+  await avancar(page);
+  await expect(page.getByText('O que o bot pode fazer nesta rotina')).toBeVisible();
+});
+
+test('lista: itens com descrição, nome do botão e limite de 10 itens', async ({ page }) => {
+  const { chamadas } = await mockApi(page);
+
+  await irAoPassoAPasso(page);
+  await page.getByRole('button', { name: 'Adicionar lista' }).click();
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+
+  await mensagem.getByLabel('Texto da mensagem').fill('Escolha o assunto');
+  await mensagem.getByLabel('Nome do botão que abre a lista').fill('Ver assuntos');
+  await mensagem.getByLabel('Item 1', { exact: true }).fill('Preço');
+  await mensagem.getByLabel('Descrição do item 1 (opcional)').fill('Valores e formas de pagamento');
+  await mensagem.getByLabel('Item 2', { exact: true }).fill('Prazo');
+
+  const previa = page.getByRole('figure', { name: 'Prévia da mensagem 1 no WhatsApp' });
+
+  await expect(previa).toContainText('Ver assuntos');
+  await expect(previa).toContainText('Valores e formas de pagamento');
+
+  for (let i = 3; i <= 10; i += 1) {
+    await mensagem.getByRole('button', { name: 'Adicionar item' }).click();
+    await mensagem.getByLabel(`Item ${i}`, { exact: true }).fill(`Assunto ${i}`);
+  }
+
+  await expect(mensagem.getByText('10 de 10 itens')).toBeVisible();
+  await expect(mensagem.getByRole('button', { name: 'Adicionar item' })).toBeDisabled();
+
+  // Título do item passa de 24 letras: erro na hora.
+  await mensagem.getByLabel('Item 2', { exact: true }).fill('x'.repeat(25));
+  await expect(mensagem.getByText(/O texto do item cabe em até 24 letras/)).toBeVisible();
+  await mensagem.getByLabel('Item 2', { exact: true }).fill('Prazo');
+
+  await avancar(page, 2);
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(page.getByText(/Rotina "Escolher plano" salva/)).toBeVisible();
+
+  const [mensagemEnviada] = chamadas.at(-1)[2].interativas;
+
+  expect(mensagemEnviada).toMatchObject({
+    tipo: 'lista',
+    corpo: 'Escolha o assunto',
+    rotuloDoBotao: 'Ver assuntos',
+  });
+
+  expect(mensagemEnviada.opcoes).toHaveLength(10);
+
+  expect(mensagemEnviada.opcoes[0]).toEqual({
+    titulo: 'Preço',
+    descricao: 'Valores e formas de pagamento',
+  });
+});
+
+test('teclado: setas trocam o tipo, Enter adiciona e remove', async ({ page }) => {
+  await mockApi(page);
+  await irAoPassoAPasso(page);
+
+  await page.getByRole('button', { name: 'Adicionar botões' }).focus();
+  await page.keyboard.press('Enter');
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+  const botoes = mensagem.getByRole('radio', { name: /Botões/ });
+  const lista = mensagem.getByRole('radio', { name: /Lista/ });
+
+  await botoes.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(lista).toBeChecked();
+  await page.keyboard.press('ArrowUp');
+  await expect(botoes).toBeChecked();
+
+  await mensagem.getByRole('button', { name: 'Remover a mensagem 1' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Mensagem 1', exact: true })).toHaveCount(0);
+});
+
+test('o erro do back em uma opção aparece no bloco e leva ao passo a passo', async ({ page }) => {
+  await mockApi(page, {
+    falhas: {
+      POST: {
+        status: 400,
+        json: {
+          statusCode: 400,
+          data: null,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Dados inválidos',
+            fields: {
+              'interativas.0.opcoes.0.titulo': ['O texto do botão cabe em até 20 caracteres.'],
+            },
+          },
+          requestId: 'req-400',
+        },
+      },
+    },
+  });
+
+  await irAoPassoAPasso(page);
+  await page.getByRole('button', { name: 'Adicionar botões' }).click();
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+
+  await mensagem.getByLabel('Texto da mensagem').fill('Escolha');
+  await mensagem.getByLabel('Botão 1', { exact: true }).fill('Sim');
+  await mensagem.getByLabel('Botão 2', { exact: true }).fill('Não');
+  await avancar(page, 2);
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+
+  await expect(page.getByText('O texto do botão cabe em até 20 caracteres.')).toBeVisible();
+  await expect(page.getByLabel('Passo a passo')).toBeVisible();
+});
+
+test('editar uma rotina que já tem botões carrega a mensagem e devolve a mesma ao salvar', async ({
+  page,
+}) => {
+  const { chamadas } = await mockApi(page, {
+    rotinas: [
+      rotinaPronta({
+        interativas: [
+          {
+            id: 'I1',
+            tipo: 'lista',
+            corpo: 'Escolha o assunto',
+            rotuloDoBotao: null,
+            opcoes: [
+              { titulo: 'Preço', descricao: null },
+              { titulo: 'Prazo', descricao: 'Em dias' },
+            ],
+          },
+        ],
+      }),
+    ],
+  });
+
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
+  await page.getByRole('menuitem', { name: 'Editar' }).click();
+  await avancar(page);
+
+  const mensagem = page.getByRole('region', { name: 'Mensagem 1', exact: true });
+
+  await expect(mensagem.getByLabel('Texto da mensagem')).toHaveValue('Escolha o assunto');
+  await expect(mensagem.getByLabel('Item 2', { exact: true })).toHaveValue('Prazo');
+  await expect(mensagem.getByLabel('Descrição do item 2 (opcional)')).toHaveValue('Em dias');
+
+  await avancar(page, 2);
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+  await expect(page.getByText(/Rotina "Agendar avaliação" atualizada/)).toBeVisible();
+
+  const put = chamadas.find(([metodo]) => metodo === 'PUT');
+
+  expect(put[2].interativas).toEqual([
+    {
+      tipo: 'lista',
+      corpo: 'Escolha o assunto',
+      opcoes: [{ titulo: 'Preço' }, { titulo: 'Prazo', descricao: 'Em dias' }],
+    },
+  ]);
 });

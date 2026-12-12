@@ -6,8 +6,10 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 
+import { TEXTOS_INTERATIVAS as TI } from '../../lib/interativas-textos';
 import { rotuloDaAutonomia } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { PreviaWhatsApp } from './previa-whatsapp';
 
 /** Bloco de texto exatamente como o bot o recebe. */
 function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
@@ -28,11 +30,12 @@ function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
 /**
  * @param {{
  *   previa: { data?: any, isPending: boolean, error: unknown },
+ *   interativas?: import('../../lib/interativas').InterativaDoFormulario[],
  *   nova: boolean,
  *   onAtualizar: () => void,
  * }} props
  */
-export function PassoRevisao({ previa, nova, onAtualizar }) {
+export function PassoRevisao({ previa, nova, onAtualizar, interativas = [] }) {
   const { data, isPending, error } = previa;
   let corpo;
 
@@ -62,6 +65,17 @@ export function PassoRevisao({ previa, nova, onAtualizar }) {
           titulo={T.previaDetalheTitulo}
           tokens={data.tokensEstimados?.detalhe ?? 0}
         />
+        {interativas.length > 0 && (
+          <section aria-label={TI.previaTitulo} className="grid gap-2">
+            <h4 className="text-sm font-semibold tracking-tight">{TI.previaTitulo}</h4>
+            <p className="text-xs text-muted-foreground">{TI.previaAviso}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {interativas.map((item, indice) => (
+                <PreviaWhatsApp indice={indice + 1} item={item} key={indice} />
+              ))}
+            </div>
+          </section>
+        )}
         {data.ferramentas?.length > 0 && (
           <section aria-label={T.ferramentasDaPrevia} className="grid gap-1.5">
             <h4 className="text-sm font-semibold tracking-tight">{T.ferramentasDaPrevia}</h4>

@@ -19,7 +19,7 @@ import {
   validarPasso,
   validarTudo,
   valoresDaRotina,
-  valoresDoExemplo,
+  valoresDoModelo,
   valoresVazios,
 } from './rotinas.js';
 
@@ -120,12 +120,67 @@ describe('valores e corpo', () => {
     assert.deepEqual(valoresDaRotina(null), valoresVazios());
   });
 
-  it('o exemplo "Orçamento de transplante" não leva ferramentas', () => {
-    const exemplo = valoresDoExemplo();
+  it('um modelo pronto do back só preenche o formulário e passa na validação', () => {
+    const modelo = {
+      chave: 'recomendar_produto',
+      titulo: 'Recomendar produto',
+      quandoUsar: 'quando o cliente pedir uma indicação',
+      passos: '1. Pergunte a necessidade.\n2. Recomende de um a três itens do catálogo.',
+      quandoTermina: 'quando o cliente escolher uma opção',
+      aoTerminar: 'voltar_ao_fluxo',
+      ferramentas: [{ nome: 'etiquetar', autonomia: 'sombra' }],
+      explicacao: 'O bot indica produtos.',
+      ajustes: ['Cadastre o catálogo.'],
+    };
+    const valores = valoresDoModelo(modelo);
 
-    assert.equal(exemplo.titulo, 'Orçamento de transplante');
-    assert.deepEqual(exemplo.ferramentas, []);
-    assert.deepEqual(validarTudo(exemplo), {});
+    assert.equal(valores.titulo, 'Recomendar produto');
+    assert.deepEqual(valores.ferramentas, [{ nome: 'etiquetar', autonomia: 'sombra' }]);
+    assert.deepEqual(valores.interativas, []);
+    assert.equal('explicacao' in valores, false);
+    assert.deepEqual(validarTudo(valores), {});
+  });
+
+  it('as mensagens com botões vão no corpo e na validação do passo a passo', () => {
+    const valores = {
+      ...validos(),
+      interativas: [
+        {
+          tipo: 'botoes',
+          corpo: 'Qual plano?',
+          rotuloDoBotao: '',
+          opcoes: [{ titulo: 'Básico', descricao: '' }],
+        },
+      ],
+    };
+
+    assert.deepEqual(validarPasso(1, valores), {});
+
+    assert.deepEqual(corpoDaRotina(valores).interativas, [
+      { tipo: 'botoes', corpo: 'Qual plano?', opcoes: [{ titulo: 'Básico' }] },
+    ]);
+
+    const invalida = { ...valores, interativas: [{ ...valores.interativas[0], corpo: '' }] };
+
+    assert.match(validarPasso(1, invalida).interativas, /Corrija as mensagens/);
+    assert.equal(passoDoCampo('interativas'), 1);
+  });
+
+  it('rotina antiga (sem o campo) vira lista vazia e o corpo manda [] para o back', () => {
+    assert.deepEqual(valoresDaRotina({ titulo: 'A' }).interativas, []);
+    assert.deepEqual(corpoDaRotina(validos()).interativas, []);
+  });
+
+  it('o erro do back em `interativas.0.opcoes.1.titulo` aparece no bloco do passo a passo', () => {
+    const erro = new ApiError('x', {
+      status: 400,
+      fields: { 'interativas.0.opcoes.1.titulo': ['O texto do botão cabe em até 20 caracteres.'] },
+    });
+    const lido = lerErroDaRotina(erro);
+
+    assert.match(lido.porCampo.interativas, /até 20 caracteres/);
+    assert.equal(lido.passo, 1);
+    assert.equal(lido.geral, null);
   });
 
   it('corpoDaRotina apara textos, manda null sem "quando termina" e só leva versao/id se pedidos', () => {
@@ -139,6 +194,7 @@ describe('valores e corpo', () => {
     assert.deepEqual(Object.keys(corpo).sort(), [
       'aoTerminar',
       'ferramentas',
+      'interativas',
       'passos',
       'quandoTermina',
       'quandoUsar',

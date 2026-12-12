@@ -164,7 +164,12 @@ test('"Pausar bot" escolhe o prazo e a faixa mostra até quando', async ({ page 
   await page.getByRole('menuitem', { name: '1 hora' }).click();
 
   await expect.poll(() => backend.pausas).toEqual([60]);
-  await expect(faixa).toContainText(/Bot pausado até \d{2}:\d{2} por Olívia Operadora/);
+
+  // Perto da meia-noite a pausa cai no dia seguinte e a tela mostra "12/12, 00:13".
+  await expect(faixa).toContainText(
+    /Bot pausado até (\d{2}\/\d{2}, )?\d{2}:\d{2} por Olívia Operadora/,
+  );
+
   await expect(faixa.getByRole('button', { name: 'Devolver ao bot' })).toBeVisible();
   await expect(faixa.getByRole('button', { name: 'Mudar pausa' })).toBeVisible();
 });
