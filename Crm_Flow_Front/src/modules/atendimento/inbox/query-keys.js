@@ -9,7 +9,20 @@ export const inboxKeys = {
   /** Todas as listas, de qualquer filtro. */
   listas: () => [...atendimentoKeys.inbox(), 'conversas'],
   /** A lista de um filtro (chave de `FILTROS_DA_LISTA`, ou `null` sem chip). */
-  lista: (filtro) => [...atendimentoKeys.inbox(), 'conversas', filtro ?? 'ativas'],
+  lista: (filtro, etiquetas = null) => [
+    ...atendimentoKeys.inbox(),
+    'conversas',
+    filtro ?? 'ativas',
+    ...(etiquetas ? [{ etiquetas }] : []),
+  ],
+  /** O catálogo de etiquetas de conversa (INB-20): só as ativas ou também as desativadas. */
+  etiquetas: (incluirDesativadas = false) => [
+    ...atendimentoKeys.inbox(),
+    'etiquetas',
+    incluirDesativadas ? 'todas' : 'ativas',
+  ],
+  /** Prefixo das duas listas do catálogo. */
+  etiquetasTodas: () => [...atendimentoKeys.inbox(), 'etiquetas'],
   /** As contagens dos filtros (INB-03). Não casa com `listas()`: são queries separadas. */
   contagens: () => [...atendimentoKeys.inbox(), 'contagens'],
   /** Tudo de uma conversa: cabeçalho, mensagens e rascunho do bot. */

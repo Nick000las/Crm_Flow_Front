@@ -10,6 +10,7 @@ import { FILTROS_DA_LISTA } from '../constants';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useContagensDasConversas } from '../hooks/use-inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { FiltroPorEtiqueta } from './filtro-por-etiqueta';
 
 const ATIVO = 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15';
 const numero = new Intl.NumberFormat('pt-BR');
@@ -40,32 +41,35 @@ export function FiltrosDaLista() {
   const { data: contagens } = useContagensDasConversas();
 
   return (
-    <div
-      aria-label={T.filtros.titulo}
-      className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2"
-      role="group"
-    >
-      {CHIPS.map(({ filtro: chave, rotulo, contagem }) => {
-        const ativo = filtro === chave;
-        const valor = contagens?.[contagem];
+    <>
+      <div
+        aria-label={T.filtros.titulo}
+        className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2"
+        role="group"
+      >
+        {CHIPS.map(({ filtro: chave, rotulo, contagem }) => {
+          const ativo = filtro === chave;
+          const valor = contagens?.[contagem];
 
-        return (
-          <Button
-            key={chave}
-            aria-pressed={ativo}
-            className={cn('h-8 rounded-full px-3 font-normal', ativo && ATIVO)}
-            onClick={() => mudar(chave)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {rotulo}
-            <span className="text-muted-foreground tabular-nums" data-contagem={contagem}>
-              {typeof valor === 'number' ? numero.format(valor) : SEM_CONTAGEM}
-            </span>
-          </Button>
-        );
-      })}
-    </div>
+          return (
+            <Button
+              key={chave}
+              aria-pressed={ativo}
+              className={cn('h-8 rounded-full px-3 font-normal', ativo && ATIVO)}
+              onClick={() => mudar(chave)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {rotulo}
+              <span className="text-muted-foreground tabular-nums" data-contagem={contagem}>
+                {typeof valor === 'number' ? numero.format(valor) : SEM_CONTAGEM}
+              </span>
+            </Button>
+          );
+        })}
+      </div>
+      <FiltroPorEtiqueta />
+    </>
   );
 }

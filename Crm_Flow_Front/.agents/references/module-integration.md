@@ -78,6 +78,15 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   (até 20 mensagens) e, com o módulo CRM e `crm.catalogo`, os itens ativos do catálogo. A
   resposta não traz custo: a tela mostra o total do mês de `/atendimento/uso-ia`, relido a cada
   rodada. 429 usa o `Retry-After` inteiro (o limite diário pede horas).
+- Rotinas do bot (`/atendimento/configuracoes/rotinas`, S2-A02, só DONO com `atendimento.ia`):
+  lista + assistente de 4 passos (nome e quando usar; passo a passo com "Opções avançadas"
+  recolhidas; ferramentas; revisar com a prévia de `POST .../rotinas/previa`). Regras puras em
+  `lib/rotinas.js` (validação por passo com `limites` vindos da lista, corpo, ordem, autonomia
+  efetiva = menor entre a da rotina e a do dono, `lerErroDaRotina` para `fields` e `409`
+  `details.codigo`) e textos em `lib/rotinas-textos.js` (nunca `sombra`/`autonomo` na tela). Ativar
+  e desativar não confirmam: `AvisoComDesfazer` oferece "Desfazer" por 8 s; só apagar usa
+  `ConfirmationDialog`. Rotina nova nasce desativada; PUT leva `versao` (409 `versao_desatualizada`).
+  O catálogo vem de `GET /atendimento/configuracao/ferramentas` e pode estar vazio.
 
 ## Dados e funcionalidades do CRM
 

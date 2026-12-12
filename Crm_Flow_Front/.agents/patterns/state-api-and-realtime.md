@@ -40,6 +40,12 @@ Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de even
   `queriesDoAviso` (`inbox/lib/tempo-real.js`) diz o que invalidar em `inboxKeys`; ao reconectar
   (`connect` seguinte ou `realtime:ready`), relê o prefixo inteiro. Aviso repetido é descartado
   pelo `id`. No E2E, o socket é simulado com `page.routeWebSocket` (`e2e/atendimento-inbox.spec.js`).
+- **Etiquetas de conversa (INB-20):** o filtro da lista mora na URL (`?etiquetas=id,id&etiquetasModo=e`),
+  lido por `useFiltroPorEtiqueta` e convertido em parâmetros por `parametrosDasEtiquetas`
+  (`inbox/lib/etiquetas.js`); `chaveDasEtiquetas` entra na `inboxKeys.lista`. Pôr/tirar etiqueta
+  (`useEtiquetasDaConversa`) é otimista no cabeçalho, volta se o back recusar e invalida catálogo, listas
+  e cabeçalho. Só DONO/OPERADOR etiquetam e só o DONO gerencia o catálogo (`/atendimento/etiquetas`).
+  Etiqueta de conversa não é tag da pessoa do CRM: não misture as duas nas telas nem nos textos.
 
 ## Referência real no código
 

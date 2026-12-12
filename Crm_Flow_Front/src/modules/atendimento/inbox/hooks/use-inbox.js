@@ -37,6 +37,7 @@ import {
 } from '../api/inbox.api';
 import { PAGINACAO_DO_INBOX, PAPEIS_DO_INBOX } from '../constants';
 import { esperaParaRenovar, mensagemDeMidia } from '../lib/anexo';
+import { chaveDasEtiquetas, parametrosDasEtiquetas } from '../lib/etiquetas';
 import { parametrosDoFiltro } from '../lib/filtros';
 import { janelaDoErro } from '../lib/inbox';
 import { comEtapaTrocada, etapasAbertasDoPipeline } from '../lib/venda';
@@ -57,19 +58,25 @@ export function usePodeUsarInbox() {
 }
 
 /**
- * Lista de conversas do filtro (`null` = as ativas), da atividade mais recente para a mais
- * antiga; rola para baixo. Trocar de filtro é outra query, com o próprio cache.
+ * Lista de conversas do filtro (`null` = as ativas) e das etiquetas marcadas (`{ ids, modo }`,
+ * INB-20), da atividade mais recente para a mais antiga; rola para baixo. Trocar de filtro é
+ * outra query, com o próprio cache.
  */
-export function useConversas(filtro = null) {
+export function useConversas(filtro = null, etiquetas = null) {
   const { authApi } = useAuth();
   const habilitado = usePodeUsarInbox();
 
   return useInfiniteQuery({
-    queryKey: inboxKeys.lista(filtro),
+    queryKey: inboxKeys.lista(filtro, chaveDasEtiquetas(etiquetas)),
     queryFn: ({ pageParam, signal }) =>
       listarConversas(
         authApi,
-        { ...parametrosDoFiltro(filtro), limite: PAGINACAO_DO_INBOX.CONVERSAS, cursor: pageParam },
+        {
+          ...parametrosDoFiltro(filtro),
+          ...parametrosDasEtiquetas(etiquetas),
+          limite: PAGINACAO_DO_INBOX.CONVERSAS,
+          cursor: pageParam,
+        },
         { signal },
       ),
     initialPageParam: null,

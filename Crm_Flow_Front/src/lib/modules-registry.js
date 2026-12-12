@@ -19,6 +19,7 @@ import {
   Settings,
   Settings2,
   SlidersHorizontal,
+  Tags,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -29,7 +30,10 @@ import {
   PAPEIS_CANAIS,
   ROTAS_ATENDIMENTO,
 } from '@/modules/atendimento/constants';
-import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
+import {
+  PAPEIS_DO_INBOX,
+  PAPEIS_QUE_GERENCIAM_ETIQUETAS,
+} from '@/modules/atendimento/inbox/constants';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
@@ -166,6 +170,15 @@ const MODULES = [
         path: ROTAS_ATENDIMENTO.INBOX,
         icon: Inbox,
         roles: PAPEIS_DO_INBOX,
+        feature: ATENDIMENTO_FEATURES.INBOX,
+      },
+      {
+        // Catálogo de etiquetas de conversa (S2-A07): só o DONO gerencia.
+        key: 'etiquetas',
+        label: 'Etiquetas',
+        path: ROTAS_ATENDIMENTO.ETIQUETAS,
+        icon: Tags,
+        roles: PAPEIS_QUE_GERENCIAM_ETIQUETAS,
         feature: ATENDIMENTO_FEATURES.INBOX,
       },
       {

@@ -1,0 +1,138 @@
+/**
+ * @file Seção "Rotinas" das Configurações do Atendimento (S2-A02, RESP-05): lista das rotinas do bot
+ * e o assistente em passos para criar e editar. Só DONO com a flag `atendimento.ia`.
+ */
+import { useCallback, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
+
+import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/useAuth';
+import { isAccessError } from '@/services/api-error';
+
+import { PAPEIS_GESTAO_BOT } from '../../constants';
+import { useFerramentasDoBot, useRotinas } from '../../hooks/use-rotinas';
+import { valoresDoExemplo } from '../../lib/rotinas';
+import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { AssistenteDeRotina } from './assistente-de-rotina';
+import { AvisoComDesfazer } from './aviso-com-desfazer';
+import { ListaDeRotinas } from './lista-de-rotinas';
+
+function RotinasSkeleton() {
+  return (
+    <div aria-busy="true" className="grid gap-3" role="status">
+      <span className="sr-only">{T.carregando}</span>
+      <Skeleton className="h-16 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-xl" />
+    </div>
+  );
+}
+
+/** Erro de carregar a lista, com explicação e "Tentar de novo". */
+function ErroDaLista({ error, onTentarDeNovo }) {
+  if (isAccessError(error)) {
+    return <AcessoIndisponivel error={error} />;
+  }
+
+  return (
+    <div className="grid gap-3">
+      <ApiErrorAlert error={error} title={T.erroCarregarTitulo} />
+      <p className="text-sm text-muted-foreground">{T.erroCarregarAjuda}</p>
+      <Button className="w-fit" onClick={onTentarDeNovo} size="sm" type="button" variant="outline">
+        {T.tentarDeNovo}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * @param {{ onSujoChange?: (sujo: boolean) => void }} props avisa a página quando o assistente tem
+ * texto não salvo.
+ */
+export function SecaoRotinas({ onSujoChange }) {
+  const { user } = useAuth();
+  const rotinas = useRotinas();
+  const ferramentas = useFerramentasDoBot();
+  // `null` = lista; senão o assistente: `{ rotina, valoresIniciais }`.
+  const [assistente, setAssistente] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const [erroDaLista, setErroDaLista] = useState(null);
+  const dispensarAviso = useCallback(() => setAviso(null), []);
+
+  if (!PAPEIS_GESTAO_BOT.includes(user?.role)) {
+    return (
+      <p className="text-sm text-muted-foreground" role="note">
+        {T.soDono}
+      </p>
+    );
+  }
+
+  const catalogo = ferramentas.data?.itens ?? [];
+  const nomeDaFerramenta = (nome) => catalogo.find((item) => item.nome === nome)?.descricao || nome;
+
+  function sair() {
+    setAssistente(null);
+    onSujoChange?.(false);
+  }
+
+  function concluir(salva, nova) {
+    setAssistente(null);
+    setAviso({ texto: nova ? T.salvaNova(salva.titulo) : T.salvaEditada(salva.titulo) });
+  }
+
+  let conteudo = null;
+
+  if (rotinas.error) {
+    conteudo = <ErroDaLista error={rotinas.error} onTentarDeNovo={() => rotinas.refetch()} />;
+  } else if (assistente && rotinas.data) {
+    conteudo = (
+      <AssistenteDeRotina
+        catalogo={ferramentas}
+        limites={rotinas.data.limites}
+        onConcluir={concluir}
+        onSair={sair}
+        onSujoChange={onSujoChange}
+        rotina={assistente.rotina}
+        valoresIniciais={assistente.valoresIniciais}
+      />
+    );
+  } else if (rotinas.data) {
+    conteudo = (
+      <div className="grid gap-4">
+        <p className="text-sm text-muted-foreground">{T.descricao}</p>
+        <p className="text-xs text-muted-foreground">{T.comoFunciona}</p>
+
+        {erroDaLista?.geral && (
+          <Alert icon={CircleAlert} variant="destructive">
+            <p className="text-sm">{erroDaLista.geral}</p>
+          </Alert>
+        )}
+
+        <ListaDeRotinas
+          limites={rotinas.data.limites}
+          nomeDasFerramentas={nomeDaFerramenta}
+          onAviso={setAviso}
+          onEditar={(rotina) => setAssistente({ rotina, valoresIniciais: null })}
+          onErro={setErroDaLista}
+          onNova={() => setAssistente({ rotina: null, valoresIniciais: null })}
+          onUsarExemplo={() => setAssistente({ rotina: null, valoresIniciais: valoresDoExemplo() })}
+          rotinas={rotinas.data.itens}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <AvisoComDesfazer aviso={aviso} onDispensar={dispensarAviso} />
+      <AsyncContent loading={rotinas.isPending && !rotinas.error} skeleton={<RotinasSkeleton />}>
+        {conteudo}
+      </AsyncContent>
+    </>
+  );
+}

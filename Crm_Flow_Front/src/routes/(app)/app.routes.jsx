@@ -4,9 +4,13 @@
 import { Navigate } from 'react-router-dom';
 
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
-import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
+import {
+  PAPEIS_DO_INBOX,
+  PAPEIS_QUE_GERENCIAM_ETIQUETAS,
+} from '@/modules/atendimento/inbox/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
 import CanaisPage from '@/modules/atendimento/pages/canais-page';
+import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
 import {
   ConfiguracoesAtendimentoRoute,
   InboxRoute,
@@ -175,6 +179,19 @@ export const appRoutes = [
             fallback="/dashboard"
           >
             <CanaisPage />
+          </RequireRole>
+        ),
+      },
+      {
+        // Catálogo de etiquetas de conversa (S2-A07): só o DONO gerencia; a equipe etiqueta no inbox.
+        path: 'etiquetas',
+        element: (
+          <RequireRole
+            roles={PAPEIS_QUE_GERENCIAM_ETIQUETAS}
+            feature={ATENDIMENTO_FEATURES.INBOX}
+            fallback="/dashboard"
+          >
+            <EtiquetasPage />
           </RequireRole>
         ),
       },
