@@ -1,6 +1,6 @@
 /**
- * @file Passos 1 e 2 do assistente de rotina: nome e quando usar; passo a passo e, nas opções
- * avançadas recolhidas, quando a rotina termina e o que acontece depois.
+ * @file Passos 1 e 2 do assistente de rotina: nome e quando usar; passo a passo, o bloco opcional
+ * de botões ou lista e, nas opções avançadas recolhidas, quando a rotina termina e o que acontece depois.
  */
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 import { AO_TERMINAR } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { BlocoBotoesOuLista } from './bloco-botoes-ou-lista';
 import { CampoDaRotina } from './campo-da-rotina';
 
 /**
@@ -74,6 +75,14 @@ export function PassoPassoAPasso({ valores, alterar, erroDe, idDe, limites }) {
         onChange={(valor) => alterar('passos', valor)}
         rotulo={T.passosRotuloCampo}
         valor={valores.passos}
+      />
+
+      <BlocoBotoesOuLista
+        erro={erroDe('interativas')}
+        id={idDe('interativas')}
+        limites={limites.interativas}
+        onChange={(lista) => alterar('interativas', lista)}
+        valores={valores.interativas}
       />
 
       <section className="grid gap-3">

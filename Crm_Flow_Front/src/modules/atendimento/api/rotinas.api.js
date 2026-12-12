@@ -6,9 +6,17 @@
 /**
  * @typedef {{ nome: string, autonomia: 'sombra' | 'autonomo' }} FerramentaDaRotina
  * @typedef {{
+ *   id: string, tipo: 'botoes' | 'lista', corpo: string, rotuloDoBotao: string | null,
+ *   opcoes: { titulo: string, descricao: string | null }[],
+ * }} InterativaDaRotina
+ * @typedef {{
+ *   chave: string, titulo: string, quandoUsar: string, passos: string, quandoTermina: string,
+ *   aoTerminar: string, ferramentas: FerramentaDaRotina[], explicacao: string, ajustes: string[],
+ * }} ModeloDeRotina
+ * @typedef {{
  *   id: string, titulo: string, quandoUsar: string, passos: string, quandoTermina: string | null,
  *   aoTerminar: 'voltar_ao_fluxo' | 'transbordar', ferramentas: FerramentaDaRotina[],
- *   ativa: boolean, versao: number, criadaEm: string, atualizadaEm: string,
+ *   interativas?: InterativaDaRotina[], ativa: boolean, versao: number, criadaEm: string, atualizadaEm: string,
  *   atualizadoPor: { id: string, nome: string } | null,
  * }} Rotina
  * @typedef {{ itens: Rotina[], limites: Record<string, number> }} ListaDeRotinas
@@ -45,6 +53,18 @@ export function listarRotinas(authApi, options) {
  */
 export function listarFerramentasDoBot(authApi, options) {
   return authApi.get('/atendimento/configuracao/ferramentas', options);
+}
+
+/**
+ * Modelos de rotina prontos ("Recomendar produto", "Responder objeções"): só leitura. Os textos
+ * moram no back; a tela só preenche o formulário com eles.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ itens: ModeloDeRotina[] }>}
+ */
+export function listarModelosDeRotina(authApi, options) {
+  return authApi.get(`${BASE}/modelos`, options);
 }
 
 /**

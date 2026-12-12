@@ -15,8 +15,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
-import { useFerramentasDoBot, useRotinas } from '../../hooks/use-rotinas';
-import { valoresDoExemplo } from '../../lib/rotinas';
+import { useFerramentasDoBot, useModelosDeRotina, useRotinas } from '../../hooks/use-rotinas';
+import { valoresDoModelo } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { AssistenteDeRotina } from './assistente-de-rotina';
 import { AvisoComDesfazer } from './aviso-com-desfazer';
@@ -58,7 +58,8 @@ export function SecaoRotinas({ onSujoChange }) {
   const { user } = useAuth();
   const rotinas = useRotinas();
   const ferramentas = useFerramentasDoBot();
-  // `null` = lista; senão o assistente: `{ rotina, valoresIniciais }`.
+  const modelos = useModelosDeRotina();
+  // `null` = lista; senão o assistente: `{ rotina, valoresIniciais, modelo }`.
   const [assistente, setAssistente] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [erroDaLista, setErroDaLista] = useState(null);
@@ -97,6 +98,7 @@ export function SecaoRotinas({ onSujoChange }) {
         onConcluir={concluir}
         onSair={sair}
         onSujoChange={onSujoChange}
+        modelo={assistente.modelo}
         rotina={assistente.rotina}
         valoresIniciais={assistente.valoresIniciais}
       />
@@ -115,12 +117,15 @@ export function SecaoRotinas({ onSujoChange }) {
 
         <ListaDeRotinas
           limites={rotinas.data.limites}
+          modelos={modelos}
           nomeDasFerramentas={nomeDaFerramenta}
           onAviso={setAviso}
-          onEditar={(rotina) => setAssistente({ rotina, valoresIniciais: null })}
+          onEditar={(rotina) => setAssistente({ rotina, valoresIniciais: null, modelo: null })}
           onErro={setErroDaLista}
-          onNova={() => setAssistente({ rotina: null, valoresIniciais: null })}
-          onUsarExemplo={() => setAssistente({ rotina: null, valoresIniciais: valoresDoExemplo() })}
+          onNova={() => setAssistente({ rotina: null, valoresIniciais: null, modelo: null })}
+          onUsarExemplo={(modelo) =>
+            setAssistente({ rotina: null, valoresIniciais: valoresDoModelo(modelo), modelo })
+          }
           rotinas={rotinas.data.itens}
         />
       </div>

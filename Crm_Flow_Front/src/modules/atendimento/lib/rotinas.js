@@ -4,7 +4,8 @@
  * dos erros da API (campo certo e códigos 409).
  */
 import { ApiError } from '../../../services/api-error.js';
-import { EXEMPLO_DE_ROTINA, TEXTOS_ROTINAS as T } from './rotinas-textos.js';
+import { corpoDasInterativas, validarInterativas, valoresDasInterativas } from './interativas.js';
+import { TEXTOS_ROTINAS as T } from './rotinas-textos.js';
 
 /** Limites do contrato, usados até a lista chegar (ela traz os valores vigentes em `limites`). */
 export const LIMITES_PADRAO_DAS_ROTINAS = Object.freeze({
@@ -46,7 +47,7 @@ export const PASSOS_DO_ASSISTENTE = Object.freeze([
   Object.freeze({ indice: 0, campos: Object.freeze(['titulo', 'quandoUsar']) }),
   Object.freeze({
     indice: 1,
-    campos: Object.freeze(['passos', 'quandoTermina', 'aoTerminar']),
+    campos: Object.freeze(['passos', 'interativas', 'quandoTermina', 'aoTerminar']),
   }),
   Object.freeze({ indice: 2, campos: Object.freeze(['ferramentas']) }),
   Object.freeze({ indice: 3, campos: Object.freeze([]) }),
@@ -79,6 +80,7 @@ export function autonomiaEfetiva(daRotina, doTenant) {
  * @typedef {{
  *   titulo: string, quandoUsar: string, passos: string, quandoTermina: string,
  *   aoTerminar: string, ferramentas: FerramentaDaRotina[],
+ *   interativas: import('./interativas').InterativaDoFormulario[],
  * }} ValoresDaRotina
  */
 
@@ -90,6 +92,7 @@ export const valoresVazios = () => ({
   quandoTermina: '',
   aoTerminar: AO_TERMINAR.VOLTAR_AO_FLUXO,
   ferramentas: [],
+  interativas: [],
 });
 
 /**
@@ -110,11 +113,20 @@ export function valoresDaRotina(rotina) {
     quandoTermina: rotina.quandoTermina ?? '',
     aoTerminar: rotina.aoTerminar ?? AO_TERMINAR.VOLTAR_AO_FLUXO,
     ferramentas: (rotina.ferramentas ?? []).map(({ nome, autonomia }) => ({ nome, autonomia })),
+    interativas: valoresDasInterativas(rotina.interativas),
   };
 }
 
-/** Valores do exemplo pronto "Orçamento de transplante" (sem ferramentas). */
-export const valoresDoExemplo = () => ({ ...valoresVazios(), ...EXEMPLO_DE_ROTINA });
+/**
+ * Valores do formulário a partir de um modelo pronto do back (S2-A11): só preenche o assistente;
+ * a rotina nasce desativada e nada é gravado até o dono salvar.
+ *
+ * @param {{ titulo: string, quandoUsar: string, passos: string, quandoTermina?: string | null,
+ *   aoTerminar?: string, ferramentas?: FerramentaDaRotina[], interativas?: unknown[] }} modelo
+ * @returns {ValoresDaRotina}
+ */
+export const valoresDoModelo = (modelo) =>
+  valoresDaRotina({ ...modelo, ferramentas: modelo.ferramentas ?? [] });
 
 /**
  * Erros dos campos de um passo (`{ campo: mensagem }`); vazio quando vale. Espelha o back só
@@ -162,6 +174,8 @@ export function validarPasso(indice, valores, limitesDaApi) {
     if (!Object.values(AO_TERMINAR).includes(valores.aoTerminar)) {
       erros.aoTerminar = T.erroAoTerminar;
     }
+
+    Object.assign(erros, validarInterativas(valores.interativas, l.interativas));
   }
 
   if (indice === 2 && valores.ferramentas.length > l.ferramentas) {
@@ -205,6 +219,7 @@ export function corpoDaRotina(valores, extras = {}) {
     quandoTermina: valores.quandoTermina.trim() || null,
     aoTerminar: valores.aoTerminar,
     ferramentas: valores.ferramentas.map(({ nome, autonomia }) => ({ nome, autonomia })),
+    interativas: corpoDasInterativas(valores.interativas),
   };
 
   if (extras.versao !== undefined) {
@@ -294,6 +309,7 @@ const CAMPOS_DO_CONTRATO = Object.freeze([
   'quandoTermina',
   'aoTerminar',
   'ferramentas',
+  'interativas',
 ]);
 
 /**
@@ -323,7 +339,11 @@ export function lerErroDaRotina(error, limitesDaApi) {
   const porCampo = {};
 
   for (const campo of CAMPOS_DO_CONTRATO) {
-    const mensagem = primeiraMensagem(fields[campo]);
+    // `interativas.0.opcoes.1.titulo` e afins entram no bloco "Botões ou lista".
+    const chave = Object.keys(fields).find(
+      (nome) => nome === campo || nome.startsWith(`${campo}.`),
+    );
+    const mensagem = primeiraMensagem(chave ? fields[chave] : undefined);
 
     if (mensagem) {
       porCampo[campo] = mensagem;

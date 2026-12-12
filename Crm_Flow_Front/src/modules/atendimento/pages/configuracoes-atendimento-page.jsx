@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
+import { SecaoAutonomia } from '../components/configuracoes/secao-autonomia';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
 import { SecaoCampos } from '../components/configuracoes/secao-campos';
@@ -36,6 +37,7 @@ const TELA_DA_SECAO = Object.freeze({
   persona: SecaoPersona,
   instrucoes: SecaoInstrucoes,
   rotinas: SecaoRotinas,
+  autonomia: SecaoAutonomia,
   base: SecaoBase,
   horario: SecaoHorario,
   campos: SecaoCampos,

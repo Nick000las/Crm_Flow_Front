@@ -1,6 +1,7 @@
 /**
  * @file Assistente em 4 passos para criar ou editar uma rotina do bot (nome e quando usar, passo a
- * passo, ferramentas, revisar com prévia e salvar). Valida por passo, mostra o erro do back no campo
+ * passo com botões ou lista opcionais, ferramentas, revisar com prévia e salvar), com um passo extra
+ * de explicação quando a rotina vem de um exemplo pronto. Valida por passo, mostra o erro do back no campo
  * certo, leva o foco ao primeiro campo inválido e avisa de alterações não salvas.
  */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -27,6 +28,7 @@ import {
   valoresDaRotina,
 } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { IntroDoExemplo } from './intro-do-exemplo';
 import { PassoFerramentas } from './passo-ferramentas';
 import { PassoRevisao } from './passo-revisao';
 import { PassoNomeEQuando, PassoPassoAPasso } from './passos-de-texto-da-rotina';
@@ -34,11 +36,11 @@ import { PassoNomeEQuando, PassoPassoAPasso } from './passos-de-texto-da-rotina'
 const ULTIMO_PASSO = PASSOS_DO_ASSISTENTE.length - 1;
 
 /** Indicador dos passos: lista numerada, o atual marcado com `aria-current="step"`. */
-function IndicadorDePassos({ passo }) {
+function IndicadorDePassos({ passo, nomes }) {
   return (
     <nav aria-label={T.passosRotulo}>
       <ol className="flex flex-wrap gap-x-4 gap-y-2">
-        {T.nomesDosPassos.map((nome, indice) => {
+        {nomes.map((nome, indice) => {
           const atual = indice === passo;
 
           return (
@@ -72,6 +74,7 @@ function IndicadorDePassos({ passo }) {
  * @param {{
  *   rotina: import('../../api/rotinas.api').Rotina | null,
  *   valoresIniciais?: import('../../lib/rotinas').ValoresDaRotina | null,
+ *   modelo?: import('../../api/rotinas.api').ModeloDeRotina | null,
  *   limites?: Record<string, number>,
  *   catalogo: object,
  *   onConcluir: (rotina: import('../../api/rotinas.api').Rotina, nova: boolean) => void,
@@ -82,6 +85,7 @@ function IndicadorDePassos({ passo }) {
 export function AssistenteDeRotina({
   rotina,
   valoresIniciais,
+  modelo,
   limites,
   catalogo,
   onConcluir,
@@ -93,6 +97,8 @@ export function AssistenteDeRotina({
   const [inicial] = useState(() => valoresIniciais ?? valoresDaRotina(rotina));
   const [valores, setValores] = useState(inicial);
   const [passo, setPasso] = useState(0);
+  // Exemplo pronto: um passo extra, antes dos outros, explica o que ele faz e o que ajustar.
+  const [emIntro, setEmIntro] = useState(() => Boolean(modelo && !rotina));
   const [errosCliente, setErrosCliente] = useState({});
   const [erroApi, setErroApi] = useState(null);
   const focoPendente = useRef(null);
@@ -103,6 +109,9 @@ export function AssistenteDeRotina({
   const salvando = criar.isPending || editar.isPending;
   const l = limitesDasRotinas(limites);
   const editando = Boolean(rotina);
+  const comIntro = Boolean(modelo && !editando);
+  const nomesDosPassos = comIntro ? [T.introPasso, ...T.nomesDosPassos] : T.nomesDosPassos;
+  const posicao = comIntro ? passo + 1 - (emIntro ? 1 : 0) : passo;
   const sujo = JSON.stringify(valores) !== JSON.stringify(inicial);
 
   const idDe = (campo) => `${prefixo}-${campo}`;
@@ -186,6 +195,11 @@ export function AssistenteDeRotina({
     setPasso(passo + 1);
   }
 
+  function sairDaIntro() {
+    focoPendente.current = PASSOS_DO_ASSISTENTE[0].campos[0];
+    setEmIntro(false);
+  }
+
   function voltar() {
     setErroApi(null);
 
@@ -227,7 +241,9 @@ export function AssistenteDeRotina({
   function handleSubmit(evento) {
     evento.preventDefault();
 
-    if (passo < ULTIMO_PASSO) {
+    if (emIntro) {
+      sairDaIntro();
+    } else if (passo < ULTIMO_PASSO) {
       continuar();
     } else {
       salvar();
@@ -269,15 +285,15 @@ export function AssistenteDeRotina({
             {T.voltarParaLista}
           </Button>
         </div>
-        <IndicadorDePassos passo={passo} />
+        <IndicadorDePassos nomes={nomesDosPassos} passo={posicao} />
         <p className="sr-only" role="status">
-          {T.passoAtual(passo + 1, PASSOS_DO_ASSISTENTE.length)}: {T.nomesDosPassos[passo]}
+          {T.passoAtual(posicao + 1, nomesDosPassos.length)}: {nomesDosPassos[posicao]}
         </p>
       </div>
 
       <Form className="grid" noValidate onSubmit={handleSubmit} ref={formRef}>
         <div className="grid gap-5 p-5">
-          {valoresIniciais && !editando && (
+          {valoresIniciais && !editando && !emIntro && (
             <p className="text-sm text-muted-foreground" role="note">
               {T.exemploAplicado}
             </p>
@@ -314,9 +330,10 @@ export function AssistenteDeRotina({
             </Alert>
           )}
 
-          {passo === 0 && <PassoNomeEQuando {...propsDosCampos} />}
-          {passo === 1 && <PassoPassoAPasso {...propsDosCampos} />}
-          {passo === 2 && (
+          {emIntro && <IntroDoExemplo modelo={modelo} />}
+          {!emIntro && passo === 0 && <PassoNomeEQuando {...propsDosCampos} />}
+          {!emIntro && passo === 1 && <PassoPassoAPasso {...propsDosCampos} />}
+          {!emIntro && passo === 2 && (
             <PassoFerramentas
               catalogo={catalogo}
               erro={erroDe('ferramentas')}
@@ -326,26 +343,35 @@ export function AssistenteDeRotina({
               onChange={(ferramentas) => alterar('ferramentas', ferramentas)}
             />
           )}
-          {passo === 3 && (
-            <PassoRevisao nova={!editando} onAtualizar={gerarPrevia} previa={previa} />
+          {!emIntro && passo === 3 && (
+            <PassoRevisao
+              interativas={valores.interativas}
+              nova={!editando}
+              onAtualizar={gerarPrevia}
+              previa={previa}
+            />
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3">
           <p className="text-xs text-muted-foreground tabular-nums">
-            {T.passoAtual(passo + 1, PASSOS_DO_ASSISTENTE.length)}
+            {T.passoAtual(posicao + 1, nomesDosPassos.length)}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              disabled={passo === 0 || salvando}
-              onClick={voltar}
+              disabled={emIntro || (passo === 0 && !comIntro) || salvando}
+              onClick={passo === 0 && comIntro ? () => setEmIntro(true) : voltar}
               size="sm"
               type="button"
               variant="outline"
             >
               {T.voltar}
             </Button>
-            {passo < ULTIMO_PASSO ? (
+            {emIntro ? (
+              <Button key="intro" onClick={sairDaIntro} size="sm" type="button">
+                {T.introContinuar}
+              </Button>
+            ) : passo < ULTIMO_PASSO ? (
               <Button key="continuar" onClick={continuar} size="sm" type="button">
                 {T.continuar}
               </Button>
