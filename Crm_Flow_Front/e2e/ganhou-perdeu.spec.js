@@ -309,8 +309,11 @@ test('perder é 1 gesto + 2 cliques: a lista de motivos abre, escolhe e confirma
   await expect(dialogo.getByRole('button', { name: 'Confirmar' })).toBeDisabled();
   // O foco abre dentro da lista de motivos.
   await expect(dialogo.getByRole('radio', { name: 'Preço' })).toBeFocused();
+  // O diálogo ainda anima ao abrir: um clique nesse intervalo pode não marcar o motivo.
+  await page.waitForTimeout(400);
 
   await clicar(dialogo.getByText('Preço'));
+  await expect(dialogo.getByRole('radio', { name: 'Preço' })).toBeChecked();
   await clicar(dialogo.getByRole('button', { name: 'Confirmar' }));
 
   await expect(dialogo).toBeHidden();
@@ -398,6 +401,8 @@ test('teclado: alça do card, setas até a faixa e Espaço solta', async ({ page
   const dialogo = page.getByRole('dialog', { name: 'Por que perdeu?' });
 
   await expect(dialogo).toBeVisible();
+  // O foco entra na lista de motivos depois de o diálogo abrir; o Espaço só vale depois disso.
+  await expect(dialogo.getByRole('radio', { name: 'Preço' })).toBeFocused();
   await page.keyboard.press('Space');
   await expect(dialogo.getByRole('radio', { name: 'Preço' })).toBeChecked();
   await page.keyboard.press('Tab');

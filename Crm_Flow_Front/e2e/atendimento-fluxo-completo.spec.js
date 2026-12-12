@@ -237,6 +237,8 @@ function leitura(backend, path) {
       proximoCursor: null,
     }),
     [`${daConversa}/historico`]: () => ({ itens: backend.historico }),
+    // S2-A15: o painel de sugestões lê as ações do bot na conversa (vazio aqui).
+    [`${daConversa}/ferramentas`]: () => ({ itens: [] }),
     [`${daConversa}/rascunho`]: () => ({ rascunho: backend.rascunho }),
     [`${daConversa}/bot`]: () => ({
       bot: {

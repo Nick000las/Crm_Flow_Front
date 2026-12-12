@@ -103,6 +103,9 @@ export function AssistenteDeRotina({
   const [erroApi, setErroApi] = useState(null);
   const focoPendente = useRef(null);
   const [descartando, setDescartando] = useState(false);
+  // Prévia ao vivo (S2-A14): aberta a qualquer momento; guarda o texto de quando foi gerada.
+  const [previaAberta, setPreviaAberta] = useState(false);
+  const [previaDe, setPreviaDe] = useState(null);
   const criar = useCriarRotina();
   const editar = useEditarRotina();
   const previa = usePreviaDaRotina();
@@ -172,6 +175,20 @@ export function AssistenteDeRotina({
         }
       },
     });
+  }
+
+  /** Prévia dos passos de texto: não leva o dono a outro passo se faltar algo, só mostra o erro. */
+  function gerarPreviaAoVivo() {
+    setPreviaDe(JSON.stringify(valores));
+    previa.mutate(corpoDaRotina(valores, editando ? { id: rotina.id } : {}));
+  }
+
+  function alternarPrevia() {
+    if (!previaAberta) {
+      gerarPreviaAoVivo();
+    }
+
+    setPreviaAberta((aberta) => !aberta);
   }
 
   function continuar() {
@@ -350,6 +367,34 @@ export function AssistenteDeRotina({
               onAtualizar={gerarPrevia}
               previa={previa}
             />
+          )}
+
+          {!emIntro && passo < ULTIMO_PASSO && (
+            <section
+              aria-label={T.previaAoVivoTitulo}
+              className="grid gap-3 border-t border-border pt-4"
+            >
+              <Button
+                aria-expanded={previaAberta}
+                className="w-fit"
+                onClick={alternarPrevia}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {previaAberta ? T.previaAoVivoEsconder : T.previaAoVivoBotao}
+              </Button>
+              {previaAberta && (
+                <PassoRevisao
+                  compacta
+                  desatualizada={previaDe !== null && previaDe !== JSON.stringify(valores)}
+                  interativas={valores.interativas}
+                  nova={!editando}
+                  onAtualizar={gerarPreviaAoVivo}
+                  previa={previa}
+                />
+              )}
+            </section>
           )}
         </div>
 

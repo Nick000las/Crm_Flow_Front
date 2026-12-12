@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 import { useApagarRotina, useDefinirRotinaAtiva } from '../../hooks/use-rotinas';
+import { filtrarExemplos, rotuloDoSegmento, segmentosComExemplo } from '../../lib/exemplos';
 import {
   contarAtivas,
   lerErroDaRotina,
@@ -28,6 +29,11 @@ function CartaoDoExemplo({ modelo, onUsar }) {
       <div className="grid gap-1.5">
         <p className="eyebrow">{T.exemploRotulo}</p>
         <h4 className="font-medium text-foreground">{modelo.titulo}</h4>
+        {modelo.segmento && modelo.segmento !== 'generico' && (
+          <p className="text-xs font-medium text-muted-foreground">
+            {rotuloDoSegmento(modelo.segmento)}
+          </p>
+        )}
         <p className="text-muted-foreground">
           <span className="font-medium">{T.quandoUsarRotulo}</span> {modelo.quandoUsar}
         </p>
@@ -64,15 +70,43 @@ function ExemplosProntos({ modelos, onUsar }) {
     );
   }
 
+  return <ExemplosPorSegmento itens={modelos.data.itens} onUsar={onUsar} />;
+}
+
+/** Os cartões com o filtro por segmento (clínica, estúdio de tatuagem, qualquer negócio). */
+function ExemplosPorSegmento({ itens, onUsar }) {
+  const [segmento, setSegmento] = useState('todos');
+  const segmentos = segmentosComExemplo(itens);
+  const visiveis = filtrarExemplos(itens, segmento);
+
   return (
     <section aria-label={T.exemplosTitulo} className="grid gap-2">
       <h4 className="text-sm font-semibold tracking-tight">{T.exemplosTitulo}</h4>
       <p className="text-xs text-muted-foreground">{T.exemplosAjuda}</p>
+      {segmentos.length > 1 && (
+        <div aria-label={T.segmentoRotulo} className="flex flex-wrap gap-1.5" role="group">
+          {segmentos.map((item) => (
+            <Button
+              aria-pressed={segmento === item.chave}
+              key={item.chave}
+              onClick={() => setSegmento(item.chave)}
+              size="sm"
+              type="button"
+              variant={segmento === item.chave ? 'default' : 'outline'}
+            >
+              {item.rotulo}
+            </Button>
+          ))}
+        </div>
+      )}
       <ul className="grid gap-3 sm:grid-cols-2">
-        {modelos.data.itens.map((modelo) => (
+        {visiveis.map((modelo) => (
           <CartaoDoExemplo key={modelo.chave} modelo={modelo} onUsar={onUsar} />
         ))}
       </ul>
+      <p aria-live="polite" className="sr-only" role="status">
+        {T.exemplosVisiveis(visiveis.length)}
+      </p>
     </section>
   );
 }
@@ -108,6 +142,7 @@ function EstadoVazio({ modelos, onUsar, onComecarDoZero }) {
  *   onEditar: (rotina: object) => void,
  *   onAviso: (aviso: { texto: string, acao?: { rotulo: string, aoClicar: () => void } } | null) => void,
  *   onErro: (erro: ReturnType<typeof lerErroDaRotina> | null) => void,
+ *   exemplosAbertos?: boolean,
  * }} props
  */
 export function ListaDeRotinas({
@@ -120,12 +155,13 @@ export function ListaDeRotinas({
   onEditar,
   onAviso,
   onErro,
+  exemplosAbertos = false,
 }) {
   const definirAtiva = useDefinirRotinaAtiva();
   const apagar = useApagarRotina();
   const [ocupadaId, setOcupadaId] = useState(null);
   const [apagando, setApagando] = useState(null);
-  const [verExemplos, setVerExemplos] = useState(false);
+  const [verExemplos, setVerExemplos] = useState(exemplosAbertos);
   const l = limitesDasRotinas(limites);
   const ordenadas = ordenarRotinas(rotinas);
   const noLimite = rotinas.length >= l.rotinas;

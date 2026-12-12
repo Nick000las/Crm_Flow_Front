@@ -4,6 +4,7 @@
  */
 import { useCallback, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -21,6 +22,28 @@ import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { AssistenteDeRotina } from './assistente-de-rotina';
 import { AvisoComDesfazer } from './aviso-com-desfazer';
 import { ListaDeRotinas } from './lista-de-rotinas';
+
+/**
+ * O que o endereço pede (S2-A14): editar uma rotina, criar uma nova ou ver os exemplos. Rotina que
+ * não existe (apagada, outro endereço) cai na lista, sem erro.
+ *
+ * @param {URLSearchParams} params
+ * @param {{ id: string }[] | undefined} rotinas
+ */
+function atalhoDaUrl(params, rotinas) {
+  const idParaEditar = params.get('editar');
+  const rotina = idParaEditar ? rotinas?.find((item) => item.id === idParaEditar) : null;
+
+  if (rotina) {
+    return { assistente: { rotina, valoresIniciais: null, modelo: null }, exemplos: false };
+  }
+
+  if (params.get('nova') === '1') {
+    return { assistente: { rotina: null, valoresIniciais: null, modelo: null }, exemplos: false };
+  }
+
+  return { assistente: null, exemplos: params.get('exemplos') === '1' };
+}
 
 function RotinasSkeleton() {
   return (
@@ -61,6 +84,9 @@ export function SecaoRotinas({ onSujoChange }) {
   const modelos = useModelosDeRotina();
   // `null` = lista; senão o assistente: `{ rotina, valoresIniciais, modelo }`.
   const [assistente, setAssistente] = useState(null);
+  // A visão do bot abre direto: `?editar=<id>`, `?nova=1` ou `?exemplos=1` (S2-A14).
+  const [params, setParams] = useSearchParams();
+  const daUrl = atalhoDaUrl(params, rotinas.data?.itens);
   const [aviso, setAviso] = useState(null);
   const [erroDaLista, setErroDaLista] = useState(null);
   const dispensarAviso = useCallback(() => setAviso(null), []);
@@ -76,13 +102,21 @@ export function SecaoRotinas({ onSujoChange }) {
   const catalogo = ferramentas.data?.itens ?? [];
   const nomeDaFerramenta = (nome) => catalogo.find((item) => item.nome === nome)?.descricao || nome;
 
+  function limparAtalho() {
+    if (params.size > 0) {
+      setParams({}, { replace: true });
+    }
+  }
+
   function sair() {
     setAssistente(null);
+    limparAtalho();
     onSujoChange?.(false);
   }
 
   function concluir(salva, nova) {
     setAssistente(null);
+    limparAtalho();
     setAviso({ texto: nova ? T.salvaNova(salva.titulo) : T.salvaEditada(salva.titulo) });
   }
 
@@ -90,7 +124,9 @@ export function SecaoRotinas({ onSujoChange }) {
 
   if (rotinas.error) {
     conteudo = <ErroDaLista error={rotinas.error} onTentarDeNovo={() => rotinas.refetch()} />;
-  } else if (assistente && rotinas.data) {
+  } else if ((assistente ?? daUrl.assistente) && rotinas.data) {
+    const atual = assistente ?? daUrl.assistente;
+
     conteudo = (
       <AssistenteDeRotina
         catalogo={ferramentas}
@@ -98,9 +134,9 @@ export function SecaoRotinas({ onSujoChange }) {
         onConcluir={concluir}
         onSair={sair}
         onSujoChange={onSujoChange}
-        modelo={assistente.modelo}
-        rotina={assistente.rotina}
-        valoresIniciais={assistente.valoresIniciais}
+        modelo={atual.modelo}
+        rotina={atual.rotina}
+        valoresIniciais={atual.valoresIniciais}
       />
     );
   } else if (rotinas.data) {
@@ -116,6 +152,7 @@ export function SecaoRotinas({ onSujoChange }) {
         )}
 
         <ListaDeRotinas
+          exemplosAbertos={daUrl.exemplos}
           limites={rotinas.data.limites}
           modelos={modelos}
           nomeDasFerramentas={nomeDaFerramenta}

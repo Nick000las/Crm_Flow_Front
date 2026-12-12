@@ -13,7 +13,7 @@ function Textarea({ className, size = 'default', ...props }) {
       data-size={size}
       className={cn(
         controlVariants({ size }),
-        'field-sizing-content h-auto min-h-24 resize-y py-2',
+        'field-sizing-fixed h-24 resize-none py-2',
         className,
       )}
       {...props}

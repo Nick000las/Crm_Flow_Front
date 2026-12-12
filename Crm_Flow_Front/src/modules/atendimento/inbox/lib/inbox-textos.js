@@ -73,6 +73,7 @@ export const TEXTOS_INBOX = Object.freeze({
   eventoTransbordo: {
     pedido_do_cliente: 'O cliente pediu atendimento humano',
     palavra_de_risco: 'Palavra de risco levou a conversa para a equipe',
+    etapa: 'O card entrou numa etapa que para o bot',
     regra: 'O bot passou a conversa para a equipe',
   },
   statusDaConversa: { aberta: 'Aberta', pausada: 'Pausada', resolvida: 'Resolvida' },

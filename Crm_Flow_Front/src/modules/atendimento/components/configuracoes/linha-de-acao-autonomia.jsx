@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import { estaBloqueadaPorDesconto, opcoesDaAcao, textoDoTeto } from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
+import { TaxaDeAprovacao } from './taxa-de-aprovacao';
 
 /**
  * @param {{
@@ -17,9 +18,18 @@ import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
  *   somenteLeitura?: boolean,
  *   onEscolher: (nome: string, autonomia: string, anterior: string) => void,
  *   onIrParaTeto?: () => void,
+ *   metrica?: import('../../api/autonomia.api').MetricaDeAprovacao | null,
+ *   comMetrica?: boolean,
  * }} props
  */
-export function LinhaDeAcaoAutonomia({ item, somenteLeitura = false, onEscolher, onIrParaTeto }) {
+export function LinhaDeAcaoAutonomia({
+  item,
+  somenteLeitura = false,
+  onEscolher,
+  onIrParaTeto,
+  metrica = null,
+  comMetrica = false,
+}) {
   const id = useId();
   const opcoes = opcoesDaAcao(item);
   const motivoDoTeto = textoDoTeto(item);
@@ -66,6 +76,8 @@ export function LinhaDeAcaoAutonomia({ item, somenteLeitura = false, onEscolher,
           );
         })}
       </div>
+
+      {comMetrica && <TaxaDeAprovacao metrica={metrica} />}
 
       <div className="grid gap-1.5" id={`${id}-avisos`}>
         {motivoDoTeto && !semTeto && (

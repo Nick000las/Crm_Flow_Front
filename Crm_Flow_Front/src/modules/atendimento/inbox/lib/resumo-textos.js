@@ -21,6 +21,7 @@ export const TEXTOS_RESUMO = Object.freeze({
   semPessoa: 'A conversa ainda não está ligada a uma pessoa do CRM.',
   semAcesso: 'Os dados do CRM não estão disponíveis para você.',
   termo: (termo) => `termo "${termo}"`,
+  etapaQueParaOBot: (etapa) => `O card entrou na etapa "${etapa}", que para o bot`,
   motivos: {
     pedido_do_cliente: 'O cliente pediu atendimento humano',
     palavra_de_risco: 'Palavra de risco na mensagem',
@@ -36,11 +37,13 @@ export const TEXTOS_RESUMO = Object.freeze({
     limite_de_respostas: 'Muitas respostas do assistente em pouco tempo',
     eco: 'O contato devolveu a resposta do assistente (possível robô)',
     repeticao: 'Mensagem repetida várias vezes (possível resposta automática)',
+    etapa_parar_bot: 'O card entrou numa etapa que para o bot',
   },
   /** Motivo desconhecido: vale o gatilho. */
   gatilhos: {
     pedido_do_cliente: 'O cliente pediu atendimento humano',
     palavra_de_risco: 'Palavra de risco na mensagem',
+    etapa: 'Etapa do funil',
     regra: 'O assistente passou a conversa para a equipe',
   },
   intencoes: {

@@ -13,6 +13,7 @@ import {
   definirTetoDeDesconto,
   listarHistoricoDeAutonomia,
   obterAutonomia,
+  obterMetricasDeAprovacao,
 } from '../api/autonomia.api';
 import { ATENDIMENTO_FEATURES, PAPEIS_PERSONA } from '../constants';
 import { aplicarAutonomia, aplicarObservacao } from '../lib/autonomia';
@@ -112,5 +113,20 @@ export function useDefinirTetoDeDesconto() {
   return useMutation({
     mutationFn: (corpo) => definirTetoDeDesconto(authApi, corpo),
     onSuccess: aoGravar,
+  });
+}
+
+/**
+ * A taxa de aprovação sem edição por ação (S2-A15). Opcional na tela: a falha não derruba o resto.
+ * Relida quando uma sugestão é aprovada ou rejeitada (mesma chave-base, sob `ferramentasMetricas`).
+ */
+export function useMetricasDeAprovacao(dias = 30) {
+  const { authApi } = useAuth();
+  const podeLer = usePodeLer();
+
+  return useQuery({
+    queryKey: [...atendimentoKeys.ferramentasMetricas(), dias],
+    queryFn: ({ signal }) => obterMetricasDeAprovacao(authApi, { dias, signal }),
+    enabled: podeLer,
   });
 }
