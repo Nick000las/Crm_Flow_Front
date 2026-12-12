@@ -18,7 +18,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../../constants';
-import { useAutonomia, useDefinirAutonomia, useDefinirObservacao } from '../../hooks/use-autonomia';
+import {
+  useAutonomia,
+  useDefinirAutonomia,
+  useDefinirObservacao,
+  useMetricasDeAprovacao,
+} from '../../hooks/use-autonomia';
+import { metricaDaAcao } from '../../lib/aprovacoes';
 import { rotuloDoNivel } from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 import { HistoricoDeAutonomia } from './historico-de-autonomia';
@@ -42,6 +48,7 @@ export function SecaoAutonomia({ onSujoChange }) {
   const { data, isPending, error } = useAutonomia();
   const nivel = useDefinirAutonomia();
   const observacao = useDefinirObservacao();
+  const metricas = useMetricasDeAprovacao();
   const [aviso, setAviso] = useState('');
   const [tetoSujo, setTetoSujo] = useState(false);
   const idTitulo = useId();
@@ -144,7 +151,9 @@ export function SecaoAutonomia({ onSujoChange }) {
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">
               {data.itens.map((item) => (
                 <LinhaDeAcaoAutonomia
+                  comMetrica={Boolean(metricas.data)}
                   item={item}
+                  metrica={metricaDaAcao(metricas.data, item.nome)}
                   key={item.nome}
                   onEscolher={escolherNivel}
                   onIrParaTeto={irParaOTeto}

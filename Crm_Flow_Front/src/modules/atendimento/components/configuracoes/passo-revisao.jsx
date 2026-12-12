@@ -33,9 +33,18 @@ function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
  *   interativas?: import('../../lib/interativas').InterativaDoFormulario[],
  *   nova: boolean,
  *   onAtualizar: () => void,
- * }} props
+ *   compacta?: boolean,
+ *   desatualizada?: boolean,
+ * }} props `compacta`: a prévia ao vivo dos passos anteriores (S2-A14), sem o texto de revisão final.
  */
-export function PassoRevisao({ previa, nova, onAtualizar, interativas = [] }) {
+export function PassoRevisao({
+  previa,
+  nova,
+  onAtualizar,
+  interativas = [],
+  compacta = false,
+  desatualizada = false,
+}) {
   const { data, isPending, error } = previa;
   let corpo;
 
@@ -103,9 +112,20 @@ export function PassoRevisao({ previa, nova, onAtualizar, interativas = [] }) {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="grid gap-1">
-          <h4 className="text-sm font-semibold tracking-tight">{T.revisarTitulo}</h4>
-          <p className="text-sm text-muted-foreground">{T.revisarIntro}</p>
-          {nova && <p className="text-xs text-muted-foreground">{T.nascerDesativada}</p>}
+          <h4 className="text-sm font-semibold tracking-tight">
+            {compacta ? T.previaAoVivoTitulo : T.revisarTitulo}
+          </h4>
+          <p className="text-sm text-muted-foreground">
+            {compacta ? T.previaAoVivoIntro : T.revisarIntro}
+          </p>
+          {nova && !compacta && (
+            <p className="text-xs text-muted-foreground">{T.nascerDesativada}</p>
+          )}
+          {desatualizada && !isPending && (
+            <p className="text-xs text-warning" role="status">
+              {T.previaDesatualizada}
+            </p>
+          )}
         </div>
         {data && !isPending && (
           <Button onClick={onAtualizar} size="xs" type="button" variant="outline">

@@ -85,3 +85,23 @@ export function definirTetoDeDesconto(authApi, corpo) {
 export function listarHistoricoDeAutonomia(authApi, { limite = 20, signal } = {}) {
   return authApi.get(`${FERRAMENTAS}/historico?limite=${limite}`, { signal });
 }
+
+/**
+ * @typedef {{
+ *   ferramenta: string, sugeridas: number, aprovadasSemEdicao: number, rejeitadas: number,
+ *   semDecisao: number, taxaAprovacaoSemEdicao: number | null,
+ *   motivosDaRejeicao: Record<string, number>,
+ * }} MetricaDeAprovacao
+ */
+
+/**
+ * A taxa de aprovação sem edição por ação do catálogo (aprovadas sem edição / sugeridas) na janela
+ * (S2-A15). DONO e MASTER leem; o back isola por empresa.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ dias?: number, signal?: AbortSignal }} [options]
+ * @returns {Promise<{ janelaDias: number, desde: string, itens: MetricaDeAprovacao[] }>}
+ */
+export function obterMetricasDeAprovacao(authApi, { dias = 30, signal } = {}) {
+  return authApi.get(`${FERRAMENTAS}/metricas?dias=${dias}`, { signal });
+}

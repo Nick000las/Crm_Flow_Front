@@ -564,7 +564,7 @@ export function CardEditor({
                     value={details.descricao}
                     onChange={(event) => updateDetails({ descricao: event.target.value })}
                     placeholder="Detalhe o objetivo, o contexto e os critérios de entrega…"
-                    className="min-h-[6rem] resize-y py-2.5 leading-relaxed"
+                    className="h-24 resize-none py-2.5 leading-relaxed"
                   />
                 </div>
               </div>

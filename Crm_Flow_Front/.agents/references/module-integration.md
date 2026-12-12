@@ -106,6 +106,42 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   `lib/autonomia-textos.js`, contrato em `api/autonomia.api.js` (`PUT .../ferramentas/:nome`,
   `.../observacao`, `.../teto-desconto`, `GET .../ferramentas/historico`). O OPERADOR nem chega à
   rota; a nota "Só o proprietário..." é defesa em profundidade.
+- Políticas do bot (`/atendimento/configuracoes/politicas`, S2-AJ05, `atendimento.ia`; só DONO lê e
+  grava, o MASTER vê a nota): duas políticas numa só chave do back. Fechamento de turno (Switch) e
+  regra geográfica (Switch, Switch de convite presencial e lista de cidades com `PoliticasCidades`).
+  A cidade é validada na tela (2 a 60 letras, até 4 palavras, sem repetir) e o back valida de novo. A
+  prévia é o texto exato que o modelo recebe: `lib/politicas.js` espelha `bot/politicas/prompt.js`
+  do back para o que ainda não foi salvo, e depois de salvar mostra a `previa` que o GET devolve.
+  Gravação é formulário com `onSujoChange` (a lista inteira vai no `PUT`); erro do back em
+  `valor.*` cai no campo. Regras em `lib/politicas.js`, textos em `lib/politicas-textos.js`,
+  contrato em `api/politicas.api.js` (`GET` e `PUT .../configuracao/politicas`). Query key
+  `atendimentoKeys.politicasDoBot()`.
+- Etapas do funil (`/atendimento/configuracoes/etapas`, S2-A09, `atendimento.ia`; DONO edita, MASTER
+  só lê): por etapa de cada funil, `Parar o bot ao entrar` (Switch) e `Rotina preferida` (seletor
+  das rotinas ativas que o próprio GET devolve; "Nenhuma" = `null`). É formulário com `onSujoChange`:
+  `PUT .../gatilhos-de-etapa` substitui a lista inteira (só etapas com parar ou rotina) e leva
+  `versaoAtual` = `versao` lida; 409 mostra o conflito com "Recarregar" (remonta o formulário),
+  `error.fields` `etapas.<i>.*` vai para a linha (`pipelineId:etapa`). `rotinaIndisponivel` mostra
+  "Nenhuma" e avisa; resíduo (`ignorados`, rotina indisponível) mantém Salvar ativo para limpar.
+  Regras em `lib/gatilhos-de-etapa.js`, textos em `lib/gatilhos-de-etapa-textos.js`, contrato em
+  `api/gatilhos-de-etapa.api.js`. No inbox, o transbordo com gatilho `etapa` / motivo
+  `etapa_parar_bot` (`termo` = nome da etapa) tem rótulo em `inbox-textos.js` e `resumo-textos.js`.
+- Visão do bot (`/atendimento/configuracoes/visao`, S2-A14, DONO): resumo de rotinas e ações sem
+  duplicar telas. Os botões levam às telas existentes e abrem direto: `rotinas?editar=<id>`,
+  `?nova=1` e `?exemplos=1` (lidos por `SecaoRotinas` via `useSearchParams`, sem efeito de estado),
+  Base de conhecimento e Etiquetas. O nível de cada ação muda num seletor (mesma mutação otimista
+  da Autonomia). Regras em `lib/visao-do-bot.js`. No assistente de rotina, "Ver prévia do que o bot
+  recebe" mostra a mesma prévia do passo 4 (`PassoRevisao compacta`) em qualquer passo, avisando
+  quando o texto mudou depois dela.
+- Exemplos por segmento (S2-A13): o back manda `segmento` em cada modelo; o filtro da tela é
+  `lib/exemplos.js` (`filtrarExemplos`, `segmentosComExemplo`), e `Usar este exemplo` só preenche.
+- Rejeitar com motivo e taxa (S2-A15): `inbox/components/painel-de-sugestoes.jsx` (acima do campo
+  de resposta; DONO e OPERADOR decidem, MASTER lê) com `rejeitar-com-motivo.jsx` (lista fechada em
+  grupo de rádio + texto de até 200 caracteres, Escape cancela). API em `inbox/api/sugestoes.api.js`,
+  regras e textos em `lib/aprovacoes.js` / `aprovacoes-textos.js` (a lista de motivos espelha o back).
+  Na Autonomia, `taxa-de-aprovacao.jsx` lê `GET .../ferramentas/metricas` (30 dias) e mostra
+  "aprovadas sem edição / sugeridas", rejeitadas, motivo mais comum e uma leitura; falha ao carregar
+  não derruba a tela.
 
 ## Dados e funcionalidades do CRM
 

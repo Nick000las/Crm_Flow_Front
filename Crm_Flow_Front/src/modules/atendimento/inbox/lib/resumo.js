@@ -31,6 +31,10 @@ export const chaveDoResumo = (conversaId, desde) => [
 
 /** @param {{ gatilho: string | null, motivo: string | null, termo: string | null }} transbordo */
 export function textoDoMotivo({ gatilho, motivo, termo }) {
+  if (motivo === 'etapa_parar_bot' && termo) {
+    return T.etapaQueParaOBot(termo);
+  }
+
   const texto = T.motivos[motivo] ?? T.gatilhos[gatilho] ?? T.gatilhos.regra;
 
   return termo ? `${texto} (${T.termo(termo)})` : texto;

@@ -14,8 +14,11 @@ import { ROTAS_ATENDIMENTO } from '../constants.js';
 export const SECOES_CONFIGURACOES_ATENDIMENTO = Object.freeze([
   Object.freeze({ key: 'bot', label: 'Bot' }),
   Object.freeze({ key: 'instrucoes', label: 'Instruções' }),
+  Object.freeze({ key: 'visao', label: 'Visão do bot' }),
   Object.freeze({ key: 'rotinas', label: 'Rotinas' }),
   Object.freeze({ key: 'autonomia', label: 'Autonomia' }),
+  Object.freeze({ key: 'politicas', label: 'Políticas' }),
+  Object.freeze({ key: 'etapas', label: 'Etapas do funil' }),
   Object.freeze({ key: 'persona', label: 'Persona' }),
   Object.freeze({ key: 'horario', label: 'Horário' }),
   Object.freeze({ key: 'base', label: 'Base de conhecimento' }),

@@ -36,6 +36,16 @@ describe('textoDoMotivo', () => {
     );
 
     assert.equal(
+      textoDoMotivo({ gatilho: 'etapa', motivo: 'etapa_parar_bot', termo: 'Proposta' }),
+      'O card entrou na etapa "Proposta", que para o bot',
+    );
+
+    assert.equal(
+      textoDoMotivo({ gatilho: 'etapa', motivo: 'etapa_parar_bot', termo: null }),
+      'O card entrou numa etapa que para o bot',
+    );
+
+    assert.equal(
       textoDoMotivo({ gatilho: 'regra', motivo: 'motivo_novo', termo: null }),
       T.gatilhos.regra,
     );

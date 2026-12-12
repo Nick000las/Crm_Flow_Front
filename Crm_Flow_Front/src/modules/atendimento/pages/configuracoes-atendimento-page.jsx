@@ -17,11 +17,14 @@ import { SecaoAutonomia } from '../components/configuracoes/secao-autonomia';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
 import { SecaoCampos } from '../components/configuracoes/secao-campos';
+import { SecaoEtapas } from '../components/configuracoes/secao-etapas';
 import { SecaoHorario } from '../components/configuracoes/secao-horario';
 import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
 import { SecaoPersona } from '../components/configuracoes/secao-persona';
+import { SecaoPoliticas } from '../components/configuracoes/secao-politicas';
 import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
+import { SecaoVisaoDoBot } from '../components/configuracoes/secao-visao-do-bot';
 import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import {
@@ -36,8 +39,11 @@ const TELA_DA_SECAO = Object.freeze({
   bot: SecaoBot,
   persona: SecaoPersona,
   instrucoes: SecaoInstrucoes,
+  visao: SecaoVisaoDoBot,
   rotinas: SecaoRotinas,
   autonomia: SecaoAutonomia,
+  politicas: SecaoPoliticas,
+  etapas: SecaoEtapas,
   base: SecaoBase,
   horario: SecaoHorario,
   campos: SecaoCampos,

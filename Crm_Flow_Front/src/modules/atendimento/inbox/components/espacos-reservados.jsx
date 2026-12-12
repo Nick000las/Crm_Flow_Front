@@ -3,6 +3,7 @@
  * de aprovações, S1-D03) e o painel do rascunho do bot (S1-D01-front), acima do campo de resposta.
  */
 import { FiltrosDaLista } from './filtros-da-lista';
+import { PainelDeSugestoes } from './painel-de-sugestoes';
 import { PainelDoRascunho } from './painel-do-rascunho';
 
 /**
@@ -30,6 +31,7 @@ export function EspacoDoRascunho({ conversaId, janelaFechada }) {
       data-conversa-id={conversaId}
       data-inbox-espaco="rascunho"
     >
+      <PainelDeSugestoes conversaId={conversaId} />
       <PainelDoRascunho conversaId={conversaId} janelaFechada={janelaFechada} />
     </div>
   );

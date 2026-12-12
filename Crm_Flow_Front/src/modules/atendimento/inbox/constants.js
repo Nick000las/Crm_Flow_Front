@@ -37,6 +37,7 @@ export const GATILHOS_DE_TRANSBORDO = Object.freeze({
   PEDIDO_DO_CLIENTE: 'pedido_do_cliente',
   REGRA: 'regra',
   PALAVRA_DE_RISCO: 'palavra_de_risco',
+  ETAPA: 'etapa',
 });
 
 /** Itens por página (os padrões do back). */

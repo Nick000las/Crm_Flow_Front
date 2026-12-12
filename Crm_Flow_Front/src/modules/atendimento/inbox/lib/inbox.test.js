@@ -313,6 +313,12 @@ describe('linhaDoTempo e textoDoEvento (S1-E03)', () => {
       'Palavra de risco levou a conversa para a equipe',
     );
 
+    assert.equal(
+      textoDoEvento(transbordo('etapa', 'Proposta')),
+      'O card entrou numa etapa que para o bot',
+    );
+
+    assert.equal(detalheDoEvento(transbordo('etapa', 'Proposta')), 'Proposta');
     assert.equal(textoDoEvento(transbordo('regra')), 'O bot passou a conversa para a equipe');
     // Gatilho novo ou ausente nunca deixa o item em branco.
     assert.equal(textoDoEvento(transbordo('outro')), 'O bot passou a conversa para a equipe');
