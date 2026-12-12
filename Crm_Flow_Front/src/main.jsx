@@ -12,11 +12,13 @@ import { BrowserRouter } from 'react-router-dom';
 
 import App from './app.jsx';
 import { ThemeProvider } from './components/theme-provider.jsx';
-import FormularioPublicoApp from './formulario-publico-app.jsx';
 import { AdminAuthProvider } from './hooks/use-admin-auth.js';
 import { AuthProvider } from './hooks/useAuth.js';
+import { prepararAbaDeSuporte } from './lib/aba-de-suporte.js';
 import { ehPaginaPublica, prepararCabecalhoPublico } from './lib/pagina-publica.js';
 import { queryClient } from './lib/query-client.js';
+import { SessaoDeSuporteProvider } from './modules/suporte/sessao/sessao-de-suporte-provider.jsx';
+import PaginaPublicaApp from './pagina-publica-app.jsx';
 import { pwaStore } from './pwa/pwa-store.js';
 
 // Os dois providers ficam na raiz, lado a lado. A sessão master não pode ser
@@ -24,12 +26,17 @@ import { pwaStore } from './pwa/pwa-store.js';
 // desmontaria o provider e perderia a sessão ao voltar. Aninhados aqui, são
 // dois estados independentes que apenas coexistem — nenhum token atravessa.
 //
-// A página pública do formulário (`/f/:token`) é outra árvore: sem sessão,
-// sem `/auth/me` e sem redirecionar para o login.
+// As páginas públicas (formulário `/f/:token`, status `/status`) são outra
+// árvore: sem sessão, sem `/auth/me` e sem redirecionar para o login.
+//
+// A aba de suporte (M4) é a terceira: a sessão do painel pega o token de
+// suporte e o entrega pelo mesmo contexto do tenant. Sem `AuthProvider`, o
+// cookie de uma sessão de tenant neste navegador nem é consultado.
 const publica = ehPaginaPublica(window.location.pathname);
+const abaDeSuporte = publica ? null : prepararAbaDeSuporte();
 
 if (publica) {
-  prepararCabecalhoPublico();
+  prepararCabecalhoPublico(window.location.pathname);
 }
 
 pwaStore.start();
@@ -41,7 +48,13 @@ createRoot(document.getElementById('root')).render(
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             {publica ? (
-              <FormularioPublicoApp />
+              <PaginaPublicaApp />
+            ) : abaDeSuporte ? (
+              <AdminAuthProvider>
+                <SessaoDeSuporteProvider impersonacaoId={abaDeSuporte}>
+                  <App />
+                </SessaoDeSuporteProvider>
+              </AdminAuthProvider>
             ) : (
               <AuthProvider>
                 <AdminAuthProvider>

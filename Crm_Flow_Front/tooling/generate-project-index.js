@@ -57,9 +57,9 @@ const SLICES = [
     file: 'shell-auth-admin.md',
     title: 'Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin',
     description:
-      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
+      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
     match: (rel) =>
-      /^src\/modules\/(shell|dashboard|auth|legal|onboarding|configuracoes|notificacoes|admin)\//.test(
+      /^src\/modules\/(shell|dashboard|auth|legal|onboarding|suporte|status|configuracoes|notificacoes|admin)\//.test(
         rel,
       ),
     groupOf: (rel) => {
@@ -70,6 +70,8 @@ const SLICES = [
         auth: 'Autenticação (`src/modules/auth/`)',
         legal: 'Aceite legal (`src/modules/legal/`)',
         onboarding: 'Guia de configuração (`src/modules/onboarding/`)',
+        suporte: 'Suporte e impersonação (`src/modules/suporte/`)',
+        status: 'Página pública de status (`src/modules/status/`)',
         configuracoes: 'Configurações da conta (`src/modules/configuracoes/`)',
         notificacoes: 'Notificações (`src/modules/notificacoes/`)',
         admin: 'Administração Master (`src/modules/admin/`)',
@@ -370,6 +372,9 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/dashboard` | `src/modules/dashboard/pages/dashboard-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/configuracoes` | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/guia` | `src/modules/onboarding/pages/guia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/acessos-suporte` | `src/modules/suporte/pages/acessos-do-suporte-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/sessao-suporte/:id` (aba de suporte) | `src/modules/suporte/sessao/sessao-de-suporte-provider.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/status` (pública) | `src/modules/status/pages/status-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/kanban` | `src/modules/kanban/pages/boards-gallery-page.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban?quadro=:id` | `src/modules/kanban/pages/kanban-page.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban/quadros` | `src/modules/kanban/pages/boards-management-page.jsx` | [kanban.md](kanban.md) |',
@@ -389,6 +394,8 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/uso-ia` | `src/modules/admin/pages/uso-ia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/documentos-legais` | `src/modules/admin/pages/documentos-legais-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/acessos` | `src/modules/admin/pages/acessos-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/status` | `src/modules/admin/pages/status-admin-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '',
     '## Slices particionados (arquivo → exports · finalidade)',
     '',

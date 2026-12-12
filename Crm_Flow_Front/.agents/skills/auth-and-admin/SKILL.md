@@ -88,6 +88,28 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Painel:** coluna "Guia" em `TenantsTable` (score + `descreverConclusao`; `null` vira "—") e aba
   "Guia" só de leitura no detalhe, ambas com `ChecklistDoGuia` / `useAdminRecurso`.
 
+## Suporte, acessos e status (M4)
+
+- **Três árvores em `main.jsx`:** páginas públicas (`/f/:token`, `/status`, em
+  `pagina-publica-app.jsx`), a aba de suporte e o app normal. A aba de suporte é marcada por
+  `prepararAbaDeSuporte` (`src/lib/aba-de-suporte.js`): `/sessao-suporte/:id` grava só o id no
+  `sessionStorage` (por aba) e vira `/dashboard`. O painel abre com `window.open(..., 'noopener')`.
+- **Sessão de suporte:** `SessaoDeSuporteProvider` (`src/modules/suporte/sessao/`) monta sem o
+  `AuthProvider` do tenant e entrega o **mesmo `AuthContext`**: todo `useAuth()` funciona. O token
+  vem de `POST /admin/impersonacoes/:id/sessao` pela sessão do painel, fica só em memória e é
+  renovado 60 s antes do `exp` (sem refresh). `401 IMPERSONACAO_ENCERRADA` troca o app pela tela
+  "A sessão de suporte terminou". `logout` = `POST .../encerrar` com o token do painel.
+- **Modo leitura:** não há botão a botão. `FaixaDeSuporte` (no `AppShell`, prop `faixa`) mostra
+  conta, modo e horário; os 403 `IMPERSONACAO_SOMENTE_LEITURA` / `ACAO_BLOQUEADA` disparam
+  `flow-crm:suporte-bloqueio` e um `StatusToast`. Portão legal e guia não valem na sessão.
+- **DONO:** `/acessos-suporte` (aprovar reduzindo, recusar, revogar, trilha); o sino
+  `core/impersonacao_pedida` leva lá; cartão em Minha conta. `podeVerAcessosDoSuporte` guarda.
+- **MASTER:** abas `Suporte` e `Acessos` no detalhe; `/admin/acessos` (log global) e
+  `/admin/status` (incidentes e manutenções). Componentes compartilhados:
+  `CartaoDoPedidoDeAcesso`, `TrilhaDoSuporteDialog`, `TabelaDeAcessos`.
+- **Status público:** `src/modules/status/` usa `apiRequest` com `credentials: 'omit'`, relê a cada
+  minuto e liga o feed Atom no `<head>`. Cores só por token semântico (`parcial` = destrutivo leve).
+
 ## Área Master (`/admin`) e armadilhas conhecidas
 
 - Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,
@@ -95,7 +117,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
   (`data-interactive="true"`) e criação via `CreateTenantDialog`.
 - **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` /
-  `Aceites legais` / `Guia` (`?aba=`; os
+  `Aceites legais` / `Guia` / `Suporte` / `Acessos` (`?aba=`; os
   painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
   `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e

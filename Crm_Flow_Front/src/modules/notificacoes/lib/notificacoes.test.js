@@ -307,3 +307,14 @@ test('aparência semântica para notificações de Kanban e pipeline de atendime
     'movimento',
   );
 });
+
+test('pedido de acesso do suporte (M4) leva à tela do DONO', () => {
+  const notificacao = {
+    modulo: 'core',
+    tipo: 'impersonacao_pedida',
+    dados: { impersonacaoId: 'i-1' },
+  };
+
+  assert.equal(destinoDaNotificacao(notificacao), '/acessos-suporte');
+  assert.equal(aparenciaDaNotificacao(notificacao), 'pendencia');
+});

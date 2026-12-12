@@ -16,6 +16,7 @@ import { useAdminAuth } from '@/hooks/use-admin-auth';
 
 import { DeleteTenantDialog } from '../components/delete-tenant-dialog';
 import { TenantAceitesTab } from '../components/tenant-aceites-tab';
+import { TenantAcessosTab } from '../components/tenant-acessos-tab';
 import { TenantFeaturesSection } from '../components/tenant-features-section';
 import { TenantGuiaTab } from '../components/tenant-guia-tab';
 import { TenantHistoricoTab } from '../components/tenant-historico-tab';
@@ -24,10 +25,11 @@ import { TenantModulesSection } from '../components/tenant-modules-section';
 import { TenantOrigemCobrancaSection } from '../components/tenant-origem-cobranca-section';
 import { TenantPagamentosTab } from '../components/tenant-pagamentos-tab';
 import { TenantStatusSection } from '../components/tenant-status-section';
+import { TenantSuporteTab } from '../components/tenant-suporte-tab';
 import { useTenant } from '../hooks/use-tenant';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
-const ABAS = ['dados', 'historico', 'pagamentos', 'aceites', 'guia'];
+const ABAS = ['dados', 'historico', 'pagamentos', 'aceites', 'guia', 'suporte', 'acessos'];
 
 export default function TenantDetailPage() {
   const { tenantId } = useParams();
@@ -84,12 +86,14 @@ export default function TenantDetailPage() {
       <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
       <Tabs onValueChange={trocarAba} value={aba}>
-        <TabsList variant="line">
+        <TabsList className="max-w-full overflow-x-auto" variant="line">
           <TabsTrigger value="dados">Dados</TabsTrigger>
           <TabsTrigger value="historico">Histórico</TabsTrigger>
           <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
           <TabsTrigger value="aceites">Aceites legais</TabsTrigger>
           <TabsTrigger value="guia">Guia</TabsTrigger>
+          <TabsTrigger value="suporte">Suporte</TabsTrigger>
+          <TabsTrigger value="acessos">Acessos</TabsTrigger>
         </TabsList>
 
         <TabsContent className="pt-4" value="dados">
@@ -146,6 +150,14 @@ export default function TenantDetailPage() {
 
         <TabsContent className="pt-4" value="guia">
           <TenantGuiaTab adminApi={authApi} tenantId={tenant.id} />
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="suporte">
+          <TenantSuporteTab adminApi={authApi} tenantId={tenant.id} />
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="acessos">
+          <TenantAcessosTab adminApi={authApi} tenantId={tenant.id} />
         </TabsContent>
       </Tabs>
 

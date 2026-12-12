@@ -2,6 +2,7 @@
  * @file Regras puras das notificações do sino: aparência por `modulo/tipo`, resolução de
  * destino e formatação de contadores.
  */
+import { ROTA_ACESSOS_DO_SUPORTE } from '../../../lib/impersonacao.js';
 import {
   destinoAtendimento,
   TIPO_DADOS_PARA_REVISAR,
@@ -32,6 +33,7 @@ import {
   MODULO_CORE,
   TIPO_ANONIMIZACAO_PENDENTE,
   TIPO_EVENTO_FALHO,
+  TIPO_IMPERSONACAO_PEDIDA,
 } from './notificacoes-textos.js';
 
 /**
@@ -76,6 +78,10 @@ const DESTINO_POR_MODULO = Object.freeze({
  * @param {string} tipo
  */
 function destinoCore(_dados, tipo) {
+  if (tipo === TIPO_IMPERSONACAO_PEDIDA) {
+    return ROTA_ACESSOS_DO_SUPORTE;
+  }
+
   return tipo === TIPO_ANONIMIZACAO_PENDENTE
     ? `${caminhoDaSecao('privacidade')}#${ANCORA_PENDENCIAS}`
     : null;
@@ -103,6 +109,7 @@ function destinoCore(_dados, tipo) {
 const APARENCIA_POR_TIPO = Object.freeze({
   [`${MODULO_CORE}/${TIPO_EVENTO_FALHO}`]: 'aviso',
   [`${MODULO_CORE}/${TIPO_ANONIMIZACAO_PENDENTE}`]: 'pendencia',
+  [`${MODULO_CORE}/${TIPO_IMPERSONACAO_PEDIDA}`]: 'pendencia',
   [`atendimento/${TIPO_USO_IA_80}`]: 'uso',
   [`atendimento/${TIPO_USO_IA_100}`]: 'limite',
   [`atendimento/${TIPO_LEAD_QUENTE}`]: 'lead',

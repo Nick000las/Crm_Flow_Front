@@ -74,6 +74,12 @@ export function AdminShell({ children }) {
           <NavLink className={NAV_CLASS} to="/admin/documentos-legais">
             Documentos legais
           </NavLink>
+          <NavLink className={NAV_CLASS} to="/admin/acessos">
+            Acessos
+          </NavLink>
+          <NavLink className={NAV_CLASS} to="/admin/status">
+            Status
+          </NavLink>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

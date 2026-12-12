@@ -120,7 +120,8 @@ export function resumoDoGuia(user) {
 export function mostrarGuia(user) {
   const resumo = resumoDoGuia(user);
 
-  return user?.role === 'DONO' && resumo !== null && !resumo.oculto;
+  // Na sessão de suporte (M4) o guia some: o suporte nem pode dispensá-lo.
+  return user?.role === 'DONO' && !user?.impersonacao && resumo !== null && !resumo.oculto;
 }
 
 /** @param {{ code?: string } | null | undefined} erro */

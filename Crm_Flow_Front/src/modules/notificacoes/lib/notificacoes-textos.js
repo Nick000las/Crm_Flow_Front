@@ -11,6 +11,9 @@ export const TIPO_EVENTO_FALHO = 'evento_falho';
 /** `tipo` do aviso de anonimização pendente (B8, `dados.pendenciaId`): leva ao cartão. */
 export const TIPO_ANONIMIZACAO_PENDENTE = 'anonimizacao_pendente';
 
+/** `tipo` do pedido de acesso do suporte (M4): leva à tela do DONO. */
+export const TIPO_IMPERSONACAO_PEDIDA = 'impersonacao_pedida';
+
 /** Textos só para leitor de tela (não aparecem na tela). */
 export const TEXTOS_NOTIFICACAO = Object.freeze({
   prefixoAviso: 'Aviso: ',

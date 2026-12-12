@@ -8,9 +8,11 @@ import { Navigate } from 'react-router-dom';
 import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import AcessosPage from '@/modules/admin/pages/acessos-page';
 import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
 import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
 import DocumentosLegaisPage from '@/modules/admin/pages/documentos-legais-page';
+import StatusAdminPage from '@/modules/admin/pages/status-admin-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
 import UsoIaAdminPage from '@/modules/admin/pages/uso-ia-page';
@@ -61,6 +63,8 @@ export function useAdminRoutes() {
         { path: 'armazenamento', element: <ArmazenamentoPage /> },
         { path: 'uso-ia', element: <UsoIaAdminPage /> },
         { path: 'documentos-legais', element: <DocumentosLegaisPage /> },
+        { path: 'acessos', element: <AcessosPage /> },
+        { path: 'status', element: <StatusAdminPage /> },
         { path: '*', element: <Navigate to="/admin" replace /> },
       ],
     },

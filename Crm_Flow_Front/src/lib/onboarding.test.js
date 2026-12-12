@@ -20,6 +20,8 @@ test('mostrarGuia: só o DONO, com resumo e guia visível', () => {
   assert.equal(mostrarGuia({ role: 'DONO' }), false);
   assert.equal(mostrarGuia({ role: 'DONO', onboarding: { ...resumo, oculto: true } }), false);
   assert.equal(mostrarGuia(null), false);
+  // Sessão de suporte (M4): o guia some.
+  assert.equal(mostrarGuia({ role: 'DONO', onboarding: resumo, impersonacao: { id: 'i' } }), false);
 });
 
 test('resumoDoGuia normaliza o campo', () => {

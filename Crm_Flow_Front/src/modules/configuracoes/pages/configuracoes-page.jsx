@@ -6,9 +6,11 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { useAuth } from '@/hooks/useAuth';
+import { podeVerAcessosDoSuporte } from '@/lib/impersonacao';
 import { InstallAppSection } from '@/pwa/install-app-section';
 
 import { AccountSection } from '../components/account-section';
+import { AcessosDoSuporteSection } from '../components/acessos-do-suporte-section';
 import { AppearanceSection } from '../components/appearance-section';
 import { MfaSection } from '../components/mfa-section';
 import { useAuthSettings } from '../hooks/use-auth-settings';
@@ -16,7 +18,7 @@ import { useAuthSettings } from '../hooks/use-auth-settings';
 const SETTINGS_ERROR_ID = 'configuracoes-settings-error';
 
 export default function ConfiguracoesPage() {
-  const { syncMfaEnabled, authApi } = useAuth();
+  const { user, syncMfaEnabled, authApi } = useAuth();
   const { settings, carregando, erro } = useAuthSettings(authApi);
 
   return (
@@ -46,6 +48,7 @@ export default function ConfiguracoesPage() {
         ) : null}
       </AsyncContent>
 
+      {podeVerAcessosDoSuporte(user) && <AcessosDoSuporteSection />}
       <AppearanceSection />
       <InstallAppSection />
     </div>

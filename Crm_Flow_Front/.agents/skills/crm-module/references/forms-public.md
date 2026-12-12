@@ -32,7 +32,7 @@ alertas em `src/modules/crm/`.
 
 ## Página pública (`/f/:token` — FM3 / FM4)
 
-- Montada em árvore isolada em `src/main.jsx` (`formulario-publico-app.jsx`), **sem `AuthProvider`**,
+- Montada em árvore isolada em `src/main.jsx` (`pagina-publica-app.jsx`), **sem `AuthProvider`**,
   sem `/auth/me` e sem login. Aplica `<meta>` `no-referrer` e `noindex` antes da primeira chamada.
 - Requisições usam `credentials: 'omit'`; o token existe apenas na URL.
 - Reutiliza `CampoDinamico` (`campoDoItem`) e envia via `paraValorDeApi` omitindo vazios

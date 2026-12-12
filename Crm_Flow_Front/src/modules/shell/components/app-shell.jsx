@@ -28,7 +28,11 @@ import { CommandPalette, ShortcutsHelpDialog } from './command-palette';
 
 const CHAVE_MENU_RECOLHIDO = 'flow-crm:menu-recolhido';
 
-export function AppShell({ children }) {
+/**
+ * @param {{ children: import('react').ReactNode, faixa?: import('react').ReactNode }} props
+ *   `faixa`: barra fixa acima do menu e do conteúdo (ex.: sessão de suporte, M4)
+ */
+export function AppShell({ children, faixa }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const { startTour, hasTour } = useTour();
@@ -105,6 +109,7 @@ export function AppShell({ children }) {
         <SkipLink />
         <PwaStatus />
         <NotificadorDoInbox />
+        {faixa}
         <div className="flex min-h-0 min-w-0 flex-1">
           <AppSidebar
             modules={modules}

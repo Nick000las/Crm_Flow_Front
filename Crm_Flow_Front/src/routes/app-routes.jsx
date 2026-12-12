@@ -48,7 +48,8 @@ export default function AppRoutes() {
   // Aceite legal pendente (M2): o back responde 403 em todo o resto, então a
   // tela de aceite toma o lugar do app — sem menu e sem conectar os sockets,
   // que só montam dentro do `AppShell`. O `/admin` tem sessão própria.
-  if (!isAdminRoute && isAuthenticated && temAceitePendente(user)) {
+  // A sessão de suporte (M4) não passa pelo portão legal: o back nem o aplica.
+  if (!isAdminRoute && isAuthenticated && !user?.impersonacao && temAceitePendente(user)) {
     return <AceiteLegalPage />;
   }
 
