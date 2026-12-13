@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FormSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
+import { TabelaDeExportacoes } from '@/components/tabela-de-exportacoes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -29,7 +30,16 @@ import { TenantSuporteTab } from '../components/tenant-suporte-tab';
 import { useTenant } from '../hooks/use-tenant';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
-const ABAS = ['dados', 'historico', 'pagamentos', 'aceites', 'guia', 'suporte', 'acessos'];
+const ABAS = [
+  'dados',
+  'historico',
+  'pagamentos',
+  'aceites',
+  'guia',
+  'suporte',
+  'acessos',
+  'exportacoes',
+];
 
 export default function TenantDetailPage() {
   const { tenantId } = useParams();
@@ -94,6 +104,7 @@ export default function TenantDetailPage() {
           <TabsTrigger value="guia">Guia</TabsTrigger>
           <TabsTrigger value="suporte">Suporte</TabsTrigger>
           <TabsTrigger value="acessos">Acessos</TabsTrigger>
+          <TabsTrigger value="exportacoes">Exportações</TabsTrigger>
         </TabsList>
 
         <TabsContent className="pt-4" value="dados">
@@ -158,6 +169,13 @@ export default function TenantDetailPage() {
 
         <TabsContent className="pt-4" value="acessos">
           <TenantAcessosTab adminApi={authApi} tenantId={tenant.id} />
+        </TabsContent>
+
+        <TabsContent className="pt-4" value="exportacoes">
+          <TabelaDeExportacoes
+            api={authApi}
+            path={`/admin/tenants/${encodeURIComponent(tenant.id)}/exportacoes`}
+          />
         </TabsContent>
       </Tabs>
 

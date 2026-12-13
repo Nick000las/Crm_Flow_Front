@@ -8,6 +8,8 @@ import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
 import { useAuth } from '@/hooks/useAuth';
 import { temAceitePendente } from '@/lib/legal';
+import { janelaDeExportacao } from '@/modules/crm/lib/exportacao';
+import JanelaDeExportacaoPage from '@/modules/crm/pages/janela-de-exportacao-page';
 import AceiteLegalPage from '@/modules/legal/pages/aceite-legal-page';
 
 import { useAdminRoutes } from './(admin)/admin.routes';
@@ -43,6 +45,12 @@ export default function AppRoutes() {
 
   if (!isAdminRoute && sessionError) {
     return <SessionRecovery error={sessionError} onRetry={retrySession} />;
+  }
+
+  // Conta cancelada na janela de 30 dias (M5): o DONO só exporta. Vem antes do aceite
+  // (não é pedido nesse modo) e toma o lugar do app — sem shell, sem sockets.
+  if (!isAdminRoute && isAuthenticated && janelaDeExportacao(user)) {
+    return <JanelaDeExportacaoPage />;
   }
 
   // Aceite legal pendente (M2): o back responde 403 em todo o resto, então a

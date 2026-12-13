@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **751 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **761 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -21,6 +21,7 @@
 | `/crm` e `/crm/leads/:leadId`          | `src/modules/crm/pages/leads-page.jsx`                      | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
 | `/crm/forecast`                        | `src/modules/crm/pages/forecast-page.jsx`                   | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
 | `/crm/importar`                        | `src/modules/crm/pages/importar-page.jsx`                   | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
+| `/exportar`                            | `src/modules/crm/pages/exportar-page.jsx`                   | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |
 | `/crm/configuracoes/:secao?`           | `src/modules/crm/pages/configuracoes-page.jsx`              | [crm-config-components.md](crm-config-components.md)                |
 | `/f/:token` (público)                  | `src/modules/crm/pages/formulario-publico-page.jsx`         | [crm-core.md](crm-core.md)                                          |
 | `/atendimento/inbox?conversa=:id`      | `src/modules/atendimento/pages/inbox-page.jsx`              | [atendimento.md](atendimento.md)                                    |
@@ -40,12 +41,12 @@
 
 | Arquivo de índice                                    | Arquivos | O que cobre                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------------------- | -------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [core-and-shared.md](core-and-shared.md)             |      125 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                                                                                                                                                           |
+| [core-and-shared.md](core-and-shared.md)             |      127 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                                                                                                                                                           |
 | [shell-auth-admin.md](shell-auth-admin.md)           |      114 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`). |
 | [atendimento.md](atendimento.md)                     |      159 | Caixa de entrada com tempo real (`/atendimento/inbox`, pasta `inbox/`), templates (`/atendimento/templates`, pasta `templates/`), canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`.            |
 | [kanban.md](kanban.md)                               |       40 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                                                                                                                                                       |
-| [crm-core.md](crm-core.md)                           |      147 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                                                                                                                                                             |
-| [crm-components.md](crm-components.md)               |      108 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                                                                                                                                                    |
+| [crm-core.md](crm-core.md)                           |      150 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                                                                                                                                                             |
+| [crm-components.md](crm-components.md)               |      113 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                                                                                                                                                    |
 | [crm-config-components.md](crm-config-components.md) |       58 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                                                                                                                                                            |
 
 ## Como manter sincronizado

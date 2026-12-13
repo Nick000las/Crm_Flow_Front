@@ -25,6 +25,7 @@ export const ROTAS_CRM = Object.freeze({
   FORMULARIOS: '/crm/formularios',
   CONFIGURACOES: '/crm/configuracoes',
   FORECAST: '/crm/forecast',
+  EXPORTAR: '/exportar',
   NOVO_LEAD: `/crm/leads/${ID_NOVO_LEAD}`,
   lead: (id) => `/crm/leads/${encodeURIComponent(id)}`,
   pipelineNaConfiguracao: (id) => `/crm/configuracoes/pipelines?pipeline=${encodeURIComponent(id)}`,

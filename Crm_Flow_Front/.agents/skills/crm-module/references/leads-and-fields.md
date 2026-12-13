@@ -44,6 +44,10 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   flag, limite 2 para mesclar). `PATCH /crm/leads/bulk` via `alteracoesDoForm` (`lib/massa.js`,
   checkbox explícito por alteração). Resposta `200` por item: falhas permanecem marcadas. Com a
   flag, exportação libera `.xlsx`/`.csv` e colunas Responsável/Criado em.
+- **Exportação (Negócio M5):** pessoas, oportunidades e tarefas em `/exportar`
+  (`components/exportacao/`, `lib/exportacao.js`). As colunas de oportunidades e tarefas vêm de
+  `GET /crm/export/colunas?tipo=` já recortadas para o usuário; filtros de etapa/situação só
+  aparecem se a coluna vier. Quem vê o botão: `usePermissaoDeExportar()`, nunca o papel.
 - **Versão do lead:** `PUT /crm/leads/:id` envia `expectedUpdatedAt`. Em `409`, `details.atual`
   permite “Carregar versão atual” remontando o form por contador (nunca por `updated_at`).
 

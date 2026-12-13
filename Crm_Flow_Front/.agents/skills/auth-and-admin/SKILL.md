@@ -110,6 +110,20 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Status público:** `src/modules/status/` usa `apiRequest` com `credentials: 'omit'`, relê a cada
   minuto e liga o feed Atom no `<head>`. Cores só por token semântico (`parcial` = destrutivo leve).
 
+## Exportação e janela de cancelamento (M5)
+
+- **Permissão:** o botão "Exportar" dos leads e o item "Exportar dados" do menu da conta seguem
+  `usePermissaoDeExportar()` (`GET /crm/export/permissao`), não o papel: o OPERADOR exporta se o
+  DONO liberar. A página `/exportar` (`src/modules/crm/pages/exportar-page.jsx`) guarda pela mesma
+  query; abas "Quem pode exportar" e "Registro" só para o DONO fora da sessão de suporte.
+- **Janela de 30 dias:** com `user.janelaExportacao`, `app-routes.jsx` troca o app inteiro por
+  `JanelaDeExportacaoPage` (antes do portão legal; sem shell, logo sem sockets). Um
+  `403 TENANT_CANCELADO` em qualquer chamada da sessão do tenant chama
+  `forceLogout('conta-cancelada')` (`src/lib/conta-bloqueada.js`); o login lê `motivoDoLogout` do
+  contexto e avisa que o prazo terminou.
+- **Painel:** aba `Exportações` no detalhe do tenant, com `TabelaDeExportacoes`
+  (`src/components/`), a mesma do DONO.
+
 ## Área Master (`/admin`) e armadilhas conhecidas
 
 - Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,
@@ -117,7 +131,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Lista (`/admin/tenants`):** busca por nome/subdomínio, filtro por status, linhas clicáveis
   (`data-interactive="true"`) e criação via `CreateTenantDialog`.
 - **Detalhe (`/admin/tenants/:tenantId`):** abas `Dados` / `Histórico` / `Pagamentos` /
-  `Aceites legais` / `Guia` / `Suporte` / `Acessos` (`?aba=`; os
+  `Aceites legais` / `Guia` / `Suporte` / `Acessos` / `Exportações` (`?aba=`; os
   painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
   `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e

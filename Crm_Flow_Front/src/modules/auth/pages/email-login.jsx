@@ -2,17 +2,19 @@
  * @file Organiza a tela de email login, na área de autenticação, e coordena navegação,
  * consultas e ações do usuário.
  */
-import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Mail } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
 import { FieldError } from '@/components/field-error';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LOGIN_STEP, useLoginFlow } from '@/hooks/use-login-flow';
 import { useAuth } from '@/hooks/useAuth';
+import { avisoDoLogout } from '@/lib/conta-bloqueada';
 
 import { AuthShell } from '../components/auth-shell';
 import { CreatePassword } from './create-password';
@@ -53,7 +55,8 @@ const STEP_CONTENT = {
 };
 
 export default function EmailLogin() {
-  const { login } = useAuth();
+  const { login, motivoDoLogout } = useAuth();
+  const aviso = avisoDoLogout(motivoDoLogout);
   const {
     step,
     email,
@@ -131,6 +134,12 @@ export default function EmailLogin() {
             </div>
             <FieldError id={EMAIL_ERROR_ID} message={emailError} />
           </div>
+
+          {aviso && !submitError && (
+            <Alert icon={CircleAlert} variant="warning">
+              <p className="text-sm">{aviso}</p>
+            </Alert>
+          )}
 
           <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
 

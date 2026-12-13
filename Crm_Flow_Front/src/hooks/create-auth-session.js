@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 
+import { ehContaCancelada, MOTIVO_CONTA_CANCELADA } from '../lib/conta-bloqueada.js';
 import { ehAceitePendente } from '../lib/legal.js';
 import api, { ApiError } from '../services/api.js';
 import { restoreSession } from '../services/session.js';
@@ -77,6 +78,8 @@ export function createAuthSession({
     // se há sessão depois de consultar /me. Tenant e admin usam cookies distintos.
     const [loading, setLoading] = useState(persistente);
     const [sessionError, setSessionError] = useState(null);
+    // Por que a sessão caiu sozinha (ex.: fim da janela de exportação, M5): o login avisa.
+    const [motivoDoLogout, setMotivoDoLogout] = useState(null);
     const [restorationAttempt, setRestorationAttempt] = useState(0);
     const restauracaoIniciadaRef = useRef(-1);
     const sessionRevision = useRef(0);
@@ -100,8 +103,9 @@ export function createAuthSession({
       refreshTokenRef.current = refreshToken;
     }, [refreshToken]);
 
-    const forceLogout = useCallback(() => {
+    const forceLogout = useCallback((motivo = null) => {
       sessionRevision.current += 1;
+      setMotivoDoLogout(typeof motivo === 'string' ? motivo : null);
       onSessionChange();
       accessTokenRef.current = null;
       refreshTokenRef.current = null;
@@ -153,7 +157,7 @@ export function createAuthSession({
             error instanceof ApiError &&
             (error.status === 401 || error.status === 403)
           ) {
-            forceLogout();
+            forceLogout(ehContaCancelada(error) ? MOTIVO_CONTA_CANCELADA : null);
           }
 
           return null;
@@ -203,6 +207,14 @@ export function createAuthSession({
 
           if (ehAceitePendente(error)) {
             recarregarUsuarioRef.current?.();
+          }
+
+          // Conta cancelada (M5): na janela de exportação a tela só chama rotas liberadas,
+          // então o 403 quer dizer que o prazo acabou. A sessão cai e o login avisa.
+          if (sessionScope === 'tenant' && ehContaCancelada(error)) {
+            forceLogout(MOTIVO_CONTA_CANCELADA);
+
+            throw error;
           }
 
           const podeRenovar = persistente || Boolean(refreshTokenRef.current);
@@ -275,6 +287,7 @@ export function createAuthSession({
         }
 
         onSessionChange();
+        setMotivoDoLogout(null);
 
         accessTokenRef.current = nextAccessToken;
         refreshTokenRef.current = nextRefreshToken;
@@ -350,7 +363,7 @@ export function createAuthSession({
         } catch (error) {
           if (revision === sessionRevision.current) {
             if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-              forceLogout();
+              forceLogout(ehContaCancelada(error) ? MOTIVO_CONTA_CANCELADA : null);
             } else {
               setSessionError(error);
             }
@@ -461,6 +474,7 @@ export function createAuthSession({
         sessionError,
         retrySession,
         recarregarUsuario,
+        motivoDoLogout,
         mfaEnabled,
         syncMfaEnabled: setMfaEnabled,
         isAuthenticated: Boolean(user),
@@ -475,6 +489,7 @@ export function createAuthSession({
         sessionError,
         retrySession,
         recarregarUsuario,
+        motivoDoLogout,
         mfaEnabled,
       ],
     );

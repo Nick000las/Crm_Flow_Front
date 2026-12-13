@@ -31,6 +31,7 @@ import { useAcoesDeArquivo } from '../hooks/use-acoes-de-arquivo';
 import { useCampos } from '../hooks/use-campos';
 import { useColunasDaLista } from '../hooks/use-colunas-da-lista';
 import { useEstadoLista } from '../hooks/use-estado-lista';
+import { usePermissaoDeExportar } from '../hooks/use-exportacao';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useLeadsSearch } from '../hooks/use-leads-search';
 import { useNavegacaoLeads } from '../hooks/use-navegacao-leads';
@@ -87,6 +88,8 @@ export default function LeadsPage() {
   const [avisoAnonimizar, setAvisoAnonimizar] = useState(null);
   const [exportando, setExportando] = useState(false);
   const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
+  // M5: o OPERADOR exporta se o DONO liberar; o back decide (`/crm/export/permissao`).
+  const { podeExportar } = usePermissaoDeExportar();
   // Mesclar: DONO/MASTER com `crm.duplicidade`, fora da lixeira.
   const podeMesclar = gestao && temFeature(user, CRM_FEATURES.DUPLICIDADE) && !naLixeira;
   // Anonimizar (LGPD): DONO/MASTER com `crm.lgpd`, em qualquer aba (inclusive a lixeira).
@@ -189,7 +192,7 @@ export default function LeadsPage() {
           Importar
         </Link>
       )}
-      {gestao && !naLixeira && (
+      {podeExportar && !naLixeira && (
         <Button onClick={() => setExportando(true)} variant="outline">
           <Download aria-hidden="true" />
           Exportar
@@ -355,7 +358,7 @@ export default function LeadsPage() {
         open={Boolean(leadAExcluir)}
       />
 
-      {gestao && (
+      {podeExportar && (
         <ExportarDialog
           busca={estado.busca}
           campos={campos}

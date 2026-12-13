@@ -105,4 +105,10 @@ export const crmKeys = {
   // Prefixo de todos os leads abertos (`lead(id)`).
   leadsAbertos: () => ['crm', 'lead'],
   importJob: (jobId) => ['crm', 'import', jobId],
+  // Exportação (Negócio M5).
+  exportPermissao: () => ['crm', 'export', 'permissao'],
+  exportPermissoes: () => ['crm', 'export', 'permissoes'],
+  exportColunas: (tipo) => ['crm', 'export', 'colunas', tipo],
+  exportacoes: () => ['crm', 'exportacoes'],
+  tiposDeAtividade: () => ['crm', 'atividades-tipos'],
 };

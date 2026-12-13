@@ -17,6 +17,7 @@ import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page'
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
+import ExportarPage from '@/modules/crm/pages/exportar-page';
 import ForecastPage from '@/modules/crm/pages/forecast-page';
 import FormulariosPage from '@/modules/crm/pages/formularios-page';
 import FunilEntradaPage from '@/modules/crm/pages/funil-entrada-page';
@@ -176,5 +177,7 @@ export const appRoutes = [
   { path: 'guia', element: <GuiaPage /> },
   // M4: só o DONO (fora de sessão de suporte); a própria página guarda.
   { path: 'acessos-suporte', element: <AcessosDoSuportePage /> },
+  // M5: quem pode exportar (`/crm/export/permissao`); a própria página guarda.
+  { path: 'exportar', element: <ExportarPage /> },
   { path: '*', element: <Navigate to="dashboard" replace /> },
 ];

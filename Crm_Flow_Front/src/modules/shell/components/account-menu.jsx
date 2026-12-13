@@ -2,7 +2,7 @@
  * @file Menu centralizado da conta do usuário (preferências, tema, atalhos e logout).
  */
 import { useState } from 'react';
-import { CircleHelp, Keyboard, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
+import { CircleHelp, Download, Keyboard, LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -17,6 +17,8 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
+import { usePermissaoDeExportar } from '@/modules/crm/hooks/use-exportacao';
+import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Claro', icon: Sun },
@@ -34,6 +36,8 @@ export function AccountMenu({
 }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  // M5: "Exportar dados" só para quem pode exportar (o OPERADOR depende do DONO).
+  const { podeExportar } = usePermissaoDeExportar();
   const { theme, setTheme } = useTheme();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
@@ -75,6 +79,19 @@ export function AccountMenu({
             <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
             <span>Minha conta e segurança</span>
           </DropdownMenuItem>
+
+          {podeExportar && (
+            <DropdownMenuItem
+              className="gap-2.5 rounded-lg px-2.5 py-2"
+              onClick={() => {
+                navigate(ROTAS_CRM.EXPORTAR);
+                onNavigate?.();
+              }}
+            >
+              <Download className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span>Exportar dados</span>
+            </DropdownMenuItem>
+          )}
 
           {onStartTour && (
             <DropdownMenuItem

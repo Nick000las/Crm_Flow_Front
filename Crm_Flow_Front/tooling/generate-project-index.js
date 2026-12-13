@@ -382,6 +382,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/crm` e `/crm/leads/:leadId` | `src/modules/crm/pages/leads-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/forecast` | `src/modules/crm/pages/forecast-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/importar` | `src/modules/crm/pages/importar-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
+    '| `/exportar` | `src/modules/crm/pages/exportar-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/configuracoes/:secao?` | `src/modules/crm/pages/configuracoes-page.jsx` | [crm-config-components.md](crm-config-components.md) |',
     '| `/f/:token` (público) | `src/modules/crm/pages/formulario-publico-page.jsx` | [crm-core.md](crm-core.md) |',
     '| `/atendimento/inbox?conversa=:id` | `src/modules/atendimento/pages/inbox-page.jsx` | [atendimento.md](atendimento.md) |',

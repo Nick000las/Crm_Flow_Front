@@ -1,6 +1,6 @@
 # Índice do Projeto — Core, Rotas e Componentes Compartilhados
 
-> Gerado automaticamente por `pnpm index:update` (125 arquivos).
+> Gerado automaticamente por `pnpm index:update` (127 arquivos).
 > Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
 
 ## Entrada (`src/`)
@@ -37,6 +37,7 @@
 - `src/components/skip-link.jsx` — `SkipLink`
 - `src/components/stat-card.jsx` — `StatCard` · Cartão de métrica Enterprise com valor em fonte Geist e números tabulares.
 - `src/components/status-toast.jsx` — `StatusToast` · Renderiza avisos breves flutuantes ('role="status"') sem causar deslocamento de layout.
+- `src/components/tabela-de-exportacoes.jsx` — `TabelaDeExportacoes` · Registro das exportações (M5): quem, quando, o tipo, o formato, as linhas, as colunas e a forma do filtr…
 - `src/components/theme-provider.jsx` — `ThemeProvider`
 - `src/components/theme-toggle.jsx` — `ThemeToggle`
 - `src/components/trilha-do-suporte-dialog.jsx` — `TrilhaDoSuporteDialog` · Trilha do que o suporte fez num acesso (M4): método, rota com os ids, status e horário, paginada. Serve…
@@ -102,6 +103,7 @@
 - `src/lib/acesso.js` — `podeVer, temFeature, paginaVisivel, moduloVisivel` · Página de navegação com subseções próprias (CRM › Configurações): só aparece se o usuário enxerga ao men…
 - `src/lib/botao-de-envio.js` — `estadoDoBotao, anuncioDoBloqueio, comMensagemDoLimite` · Regras puras do estado visual, anúncio acessível e mensagem padrão do botão de envio sob bloqueio de lim…
 - `src/lib/bytes.js` — `formatarBytes` · Formatação pura de tamanhos de arquivo em base decimal (1 GB = 10^9 bytes) para cotas de armazenamento.
+- `src/lib/conta-bloqueada.js` — `CODIGOS_CONTA_BLOQUEADA, MOTIVO_CONTA_CANCELADA, ehContaCancelada, avisoDoLogout` · Conta cancelada (Negócio M5): reconhece o 403 'TENANT_CANCELADO' e dá o aviso do login quando o fim da j…
 - `src/lib/contraste.js` — `corValida, luminancia, razaoDeContraste, marcadorPrecisaContorno` · Marcador de cor que some no fundo (amarelo-claro no branco) ganha contorno.
 - `src/lib/dinheiro.js` — `textoDeCentavos, reaisDeCentavos, centavosDeReais` · Formatação e conversão puras de valores monetários em centavos de real (BRL) para cotas e tetos de IA.
 - `src/lib/dispositivo.js` — `resumirDispositivo` · Resumo legível de um User-Agent cru ("Chrome · Windows") para o log de acessos do painel. Heurística sim…
