@@ -26,6 +26,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
+import { useArquivosEnviaveis } from '../../../hooks/use-arquivos-enviaveis';
 import {
   useCriarItemDoCatalogo,
   useEditarItemDoCatalogo,
@@ -36,6 +37,8 @@ import {
   corpoDoItem,
   lerErroDoCatalogo,
   limitesEfetivos,
+  MIDIAS_POR_ITEM_MAXIMO,
+  POLITICAS_DE_PRECO,
   validarItem,
   valoresIniciais,
 } from '../../../lib/catalogo';
@@ -64,6 +67,65 @@ function Bloco({ titulo, children }) {
       </legend>
       {children}
     </fieldset>
+  );
+}
+
+/** Os arquivos da biblioteca que o item pode anexar (até o máximo; o que saiu da biblioteca aparece à parte). */
+function SeletorDeMidias({ escolhidas, onChange, prefixo }) {
+  const biblioteca = useArquivosEnviaveis();
+  const ativos = (biblioteca.data?.itens ?? []).filter((arquivo) => arquivo.estado === 'ativo');
+  const conhecidos = new Set((biblioteca.data?.itens ?? []).map((arquivo) => arquivo.id));
+  const fora = escolhidas.filter((id) => biblioteca.data && !conhecidos.has(id));
+  const cheio = escolhidas.length >= MIDIAS_POR_ITEM_MAXIMO;
+
+  function alternar(id, marcado) {
+    onChange(marcado ? [...escolhidas, id] : escolhidas.filter((atual) => atual !== id));
+  }
+
+  if (biblioteca.isLoading) {
+    return <p className="text-xs text-muted-foreground">{D.midiasCarregando}</p>;
+  }
+
+  if (biblioteca.isError) {
+    return <p className="text-xs text-destructive">{D.midiasErro}</p>;
+  }
+
+  if (ativos.length === 0 && fora.length === 0) {
+    return <p className="text-xs text-muted-foreground">{D.midiasVazia}</p>;
+  }
+
+  return (
+    <ul className="grid max-h-48 gap-2 overflow-y-auto">
+      {ativos.map((arquivo) => {
+        const marcado = escolhidas.includes(arquivo.id);
+        const id = `${prefixo}-midia-${arquivo.id}`;
+
+        return (
+          <li className="flex items-center gap-2.5" key={arquivo.id}>
+            <Checkbox
+              checked={marcado}
+              disabled={!marcado && cheio}
+              id={id}
+              onCheckedChange={(valor) => alternar(arquivo.id, Boolean(valor))}
+            />
+            <Label htmlFor={id}>
+              {arquivo.nome}
+              <span className="ml-1.5 text-xs text-muted-foreground">({arquivo.tipo})</span>
+            </Label>
+          </li>
+        );
+      })}
+      {fora.map((id) => (
+        <li className="flex items-center gap-2.5" key={id}>
+          <Checkbox
+            checked
+            id={`${prefixo}-midia-${id}`}
+            onCheckedChange={() => alternar(id, false)}
+          />
+          <Label htmlFor={`${prefixo}-midia-${id}`}>{D.midiaIndisponivel}</Label>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -329,6 +391,32 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
               <option value="horas">{D.prazoHoras}</option>
             </NativeSelect>
           ))}
+        </div>
+      </Bloco>
+
+      <Bloco titulo={D.secaoBot}>
+        {campo('politicaPreco', D.politicaPreco, D.politicaPrecoAjuda, (props) => (
+          <NativeSelect
+            {...props}
+            onChange={(e) => alterar({ politicaPreco: e.target.value })}
+            value={v.politicaPreco}
+          >
+            {POLITICAS_DE_PRECO.map((politica) => (
+              <option key={politica} value={politica}>
+                {D.politicas[politica]}
+              </option>
+            ))}
+          </NativeSelect>
+        ))}
+        <div className="grid gap-1.5">
+          <Label>{D.midias}</Label>
+          <p className="text-xs text-muted-foreground">{D.midiasAjuda(MIDIAS_POR_ITEM_MAXIMO)}</p>
+          <SeletorDeMidias
+            escolhidas={v.midias}
+            onChange={(midias) => alterar({ midias })}
+            prefixo={prefixo}
+          />
+          <FieldError id={`${prefixo}-midias-erro`} message={todos.midias} />
         </div>
       </Bloco>
 

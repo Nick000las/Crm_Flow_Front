@@ -68,6 +68,14 @@ export const TEXTOS_FONTE = Object.freeze({
     observada: 'Modo observação: a conferência só registrou, a resposta não mudou.',
   },
   violacao: 'Sem fonte no texto',
+  /** S2-AJ09: por que cada item foi barrado (a regra da trava). */
+  regrasDaTrava: {
+    sem_fonte: 'Sem fonte no catálogo, na base ou numa ferramenta',
+    so_do_cliente: 'Só o cliente disse; não é da base',
+    total_nao_bate: 'O total não bate com a soma',
+    parcela_nao_bate: 'A parcela não bate com o valor',
+    desconto_nao_bate: 'O valor com desconto não bate com a conta',
+  },
 });
 
 /**
@@ -253,7 +261,7 @@ function secaoDaTrava(trava) {
     aviso: TEXTOS_FONTE.resultadosDaTrava[trava.resultado] ?? null,
     itens: (trava.violacoes ?? []).map((violacao, indice) => ({
       id: `violacao-${indice}`,
-      titulo: TEXTOS_FONTE.violacao,
+      titulo: TEXTOS_FONTE.regrasDaTrava[violacao.regra] ?? TEXTOS_FONTE.violacao,
       trecho: violacao.trecho,
     })),
   };

@@ -122,6 +122,23 @@ export const TEXTOS_CATALOGO = Object.freeze({
     secaoPreco: 'Preço',
     secaoComposicao: 'O que vem no item',
     secaoPrazo: 'Prazo',
+    secaoBot: 'Preço e fotos para o bot',
+    politicaPreco: 'Quando o bot pode dizer o preço',
+    politicaPrecoAjuda:
+      'Vale só para o bot. O orçamento feito pela equipe continua usando o preço deste item.',
+    politicas: Object.freeze({
+      mostrar: 'Dizer o preço direto',
+      apos_diagnostico: 'Só depois de entender o que o cliente precisa',
+      ocultar: 'Nunca dizer: passar para o vendedor',
+    }),
+    midias: 'Fotos e arquivos para enviar',
+    midiasAjuda: (maximo) =>
+      `O bot envia como anexo, junto da explicação do item (até ${maximo}). Vêm da biblioteca de arquivos.`,
+    midiasVazia: 'Nenhum arquivo ativo na biblioteca. Envie fotos em Arquivos para enviar.',
+    midiasCarregando: 'Carregando a biblioteca…',
+    midiasErro: 'Não foi possível carregar a biblioteca de arquivos.',
+    midiasLimite: (maximo) => `Escolha no máximo ${maximo} arquivos.`,
+    midiaIndisponivel: 'Arquivo que saiu da biblioteca (será ignorado pelo bot)',
     versaoTitulo: 'Este item mudou desde que você abriu',
     versaoTexto:
       'Outra pessoa salvou antes de você. Recarregue para ver a versão atual; o que você digitou aqui será descartado.',

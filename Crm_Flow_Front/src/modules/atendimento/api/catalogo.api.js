@@ -19,6 +19,7 @@
  *   precoVigente: { centavos: number, aPartirDe: boolean, especial: boolean } | null,
  *   composicao: Componente[],
  *   prazo: { texto: string, valor: number | null, unidade: 'dias' | 'horas' | null } | null,
+ *   politicaPreco: 'mostrar' | 'apos_diagnostico' | 'ocultar', midias: string[],
  *   ativo: boolean, arquivado: boolean, arquivadoEm: string | null, ordem: number, versao: number,
  *   atualizadoPor: string | null, criadoEm: string, atualizadoEm: string,
  * }} ItemDoCatalogo
