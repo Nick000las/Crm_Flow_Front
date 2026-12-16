@@ -17,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
+import { useGravadorDeAudio } from '../hooks/use-gravador-de-audio';
 import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
 import { useRespostasRapidasNoCampo } from '../hooks/use-respostas-rapidas';
 import { arquivosDaLista } from '../lib/anexo';
@@ -28,6 +29,7 @@ import { AssistenteDoCompositor } from './assistente-do-compositor';
 import { BotaoDeNotaInterna } from './botao-de-nota-interna';
 import { BotaoEnviarDaBiblioteca } from './botao-enviar-da-biblioteca';
 import { BotaoEnviarTemplate } from './botao-enviar-template';
+import { BarraDeGravacao, BotaoDeGravar } from './gravador-de-audio';
 import { PreviaDoAnexo } from './previa-do-anexo';
 import { SugestoesDeRespostaRapida } from './sugestoes-de-resposta-rapida';
 
@@ -92,6 +94,15 @@ export function CampoDeResposta({
   const mac = isMacPlatform();
   const modificador = rotuloDoModificador(mac);
   // S2-G03: o "/" do campo abre as respostas rápidas (só com o campo liberado).
+  // S2-G06: gravar áudio vira o anexo (prévia para ouvir); solta o microfone ao trocar de conversa.
+  const gravador = useGravadorDeAudio({
+    ativo: podeEnviar && !bloqueada,
+    chave: conversaId,
+    aoGravar: (arquivo) => {
+      onAviso(null);
+      onAnexo(arquivo);
+    },
+  });
   const sugestoes = useRespostasRapidasNoCampo({
     conversaId,
     texto,
@@ -143,6 +154,7 @@ export function CampoDeResposta({
           {aviso}
         </Alert>
       )}
+      <BarraDeGravacao gravador={gravador} />
       {anexo && !bloqueada && (
         <PreviaDoAnexo
           arquivo={anexo}
@@ -178,6 +190,7 @@ export function CampoDeResposta({
           >
             <Paperclip aria-hidden="true" />
           </Button>
+          <BotaoDeGravar desabilitado={bloqueada || enviandoAnexo} gravador={gravador} />
           <BotaoEnviarDaBiblioteca
             conversaId={conversaId}
             desabilitado={bloqueada || enviandoAnexo}

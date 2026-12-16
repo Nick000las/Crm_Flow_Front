@@ -121,6 +121,9 @@ export const FILTROS_DA_LISTA = Object.freeze({
   COM_BOT: 'com_bot',
   AGUARDANDO_HUMANO: 'aguardando_humano',
   AGUARDANDO_APROVACAO: 'aguardando_aprovacao',
+  // S2-G05: marcações da equipe (`?situacao=`), sem contagem no back.
+  PENDENTES: 'pendentes',
+  ADIADAS: 'adiadas',
   ENCERRADAS: 'encerradas',
 });
 
@@ -214,3 +217,21 @@ export const PALETA_DE_ETIQUETAS = Object.freeze([
 ]);
 
 export const COR_PADRAO_DA_ETIQUETA = 'cinza';
+
+/*
+ * Busca nas conversas (S2-G04, INB-16).
+ */
+
+/** Parâmetro da URL com o texto da busca (`?busca=`). */
+export const PARAMETRO_DA_BUSCA = 'busca';
+
+/** Limites do back (`BUSCA_DO_INBOX`) e a espera entre a última tecla e a consulta. */
+export const BUSCA_DA_LISTA = Object.freeze({ MINIMO: 2, MAXIMO: 80, ESPERA_MS: 350 });
+
+/** De onde veio o acerto (`conversa.busca.origem`). */
+export const ORIGENS_DA_BUSCA = Object.freeze({
+  MENSAGEM: 'mensagem',
+  CONTATO: 'contato',
+  TELEFONE: 'telefone',
+  PESSOA: 'pessoa',
+});

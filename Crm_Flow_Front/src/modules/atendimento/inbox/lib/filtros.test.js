@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FILTROS_DA_LISTA, STATUS_DA_CONVERSA } from '../constants.js';
-import { filtroDaUrl, linkDaConversa, parametrosDoFiltro, proximoFiltro } from './filtros.js';
+import {
+  caminhoDaLista,
+  filtroDaUrl,
+  linkDaConversa,
+  parametrosDoFiltro,
+  proximoFiltro,
+} from './filtros.js';
 
 const ATIVAS = 'aberta,pausada';
 
@@ -84,5 +90,13 @@ describe('linkDaConversa', () => {
   it('leva o filtro marcado junto com a conversa', () => {
     assert.equal(linkDaConversa('c-1', FILTROS_DA_LISTA.COM_BOT), '?filtro=com_bot&conversa=c-1');
     assert.equal(linkDaConversa('c-1', null), '?conversa=c-1');
+  });
+});
+
+describe('busca na URL (S2-G04)', () => {
+  it('o link da conversa e o caminho da lista levam a busca', () => {
+    assert.equal(linkDaConversa('c1', null, null, 'maria'), '?busca=maria&conversa=c1');
+    assert.equal(caminhoDaLista('/x', 'minhas', null, 'a b'), '/x?filtro=minhas&busca=a+b');
+    assert.equal(linkDaConversa('c1', null), '?conversa=c1');
   });
 });

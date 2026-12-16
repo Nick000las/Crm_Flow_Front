@@ -25,6 +25,7 @@ import { PreferenciasDeAviso } from '../inbox/components/preferencias-de-aviso';
 import { PARAMETRO_DA_CONVERSA } from '../inbox/constants';
 import { useAtalhosDoInbox } from '../inbox/hooks/use-atalhos-do-inbox';
 import { useAvisosDoInbox, useMarcarComoVista } from '../inbox/hooks/use-avisos-do-inbox';
+import { useBuscaDaLista } from '../inbox/hooks/use-busca-da-lista';
 import { useFiltroDaLista } from '../inbox/hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../inbox/hooks/use-filtro-por-etiqueta';
 import { useConversas, usePodeUsarInbox } from '../inbox/hooks/use-inbox';
@@ -49,7 +50,8 @@ export default function InboxPage() {
   // J/K seguem a lista que está na tela: o mesmo filtro (`?filtro=`) e a mesma query.
   const [filtro] = useFiltroDaLista();
   const { filtro: etiquetas } = useFiltroPorEtiqueta();
-  const consultaDaLista = useConversas(filtro, etiquetas);
+  const { termo } = useBuscaDaLista();
+  const consultaDaLista = useConversas(filtro, etiquetas, termo);
   // S2-E03: o painel da pessoa, ao lado da conversa nas telas largas e gaveta nas estreitas.
   const abertura = useAberturaDoPainel();
   const painelFixoAberto = Boolean(conversaId) && abertura.larga && abertura.aberto;
@@ -60,8 +62,8 @@ export default function InboxPage() {
   );
 
   const abrirConversa = useCallback(
-    (id) => navigate(linkDaConversa(id, filtro, etiquetas)),
-    [navigate, filtro, etiquetas],
+    (id) => navigate(linkDaConversa(id, filtro, etiquetas, termo)),
+    [navigate, filtro, etiquetas, termo],
   );
 
   const carregarMais = useCallback(() => {
@@ -171,7 +173,7 @@ export default function InboxPage() {
               className="flex"
               conversaId={conversaId}
               painel={{ aberto: abertura.aberto, alternar: abertura.alternar }}
-              voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas)}
+              voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas, termo)}
             />
             <PainelLateral
               key={`painel-${conversaId}`}

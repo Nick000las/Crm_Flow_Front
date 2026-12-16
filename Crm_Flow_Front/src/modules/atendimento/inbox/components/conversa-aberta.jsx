@@ -36,6 +36,7 @@ import {
   useMarcarComoLida,
   useMensagens,
 } from '../hooks/use-inbox';
+import { useBloqueioDoContato } from '../hooks/use-moderacao';
 import { useNotas } from '../hooks/use-notas';
 import { arquivosDaLista, validarAnexo } from '../lib/anexo';
 import { motivoParaNaoEnviar } from '../lib/formularios';
@@ -52,7 +53,9 @@ import {
   podeTransferir,
 } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { podeModerar } from '../lib/moderacao';
 import { podeVincularPessoa } from '../lib/vinculo';
+import { BloqueioDialog, ItemDoBloqueio, SeloDoBloqueio } from './bloqueio-do-contato';
 import { BolhaDaMensagem } from './bolha-da-mensagem';
 import { BotDaConversa } from './bot-da-conversa';
 import { CampoDeResposta } from './campo-de-resposta';
@@ -64,6 +67,7 @@ import { FormulariosDaConversa } from './formularios-da-conversa';
 import { NotaDaConversa } from './nota-da-conversa';
 import { BotaoDoPainel } from './painel-lateral';
 import { ResumoDoTransbordo } from './resumo-do-transbordo';
+import { SituacaoDaConversa } from './situacao-da-conversa';
 import { TransferirDialog } from './transferir-dialog';
 import { VincularPessoaDialog } from './vincular-pessoa-dialog';
 
@@ -126,13 +130,21 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
     temPessoa: Boolean(conversa.pessoa),
     temFormularios: true,
   });
-  const temAcaoOcasional = mostrarTransferir || Boolean(onVincular) || podeEnviarFormulario;
+  // S2-G08: bloquear o contato (o MASTER só vê o selo).
+  const moderador = podeModerar(user?.role);
+  const bloqueio = useBloqueioDoContato(conversa.id).data;
+  const [bloqueando, setBloqueando] = useState(false);
+  const temAcaoOcasional =
+    mostrarTransferir || Boolean(onVincular) || podeEnviarFormulario || moderador;
 
   return (
     <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
       <Link
         aria-label={T.voltar}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'md:hidden')}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+          'pointer-coarse:size-11 md:hidden',
+        )}
         to={voltarPara}
       >
         <ArrowLeft aria-hidden="true" />
@@ -179,6 +191,8 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
         <Badge variant={conversa.status === STATUS_DA_CONVERSA.ABERTA ? 'success' : 'outline'}>
           {T.statusDaConversa[conversa.status] ?? conversa.status}
         </Badge>
+        <SeloDoBloqueio bloqueio={bloqueio} />
+        <SituacaoDaConversa conversa={conversa} />
         {painel && <BotaoDoPainel aberto={painel.aberto} onAlternar={painel.alternar} />}
         {(temAcaoOcasional || fichaPara) && (
           <DropdownMenu>
@@ -186,6 +200,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
               aria-label={T.maisAcoes}
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+                'pointer-coarse:size-11',
                 // Só "Abrir ficha" no menu: no desktop ela já está à vista.
                 !temAcaoOcasional && 'sm:hidden',
               )}
@@ -210,6 +225,9 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
                   <UserPlus aria-hidden="true" />
                   {T.vincularPessoa}
                 </DropdownMenuItem>
+              )}
+              {moderador && (
+                <ItemDoBloqueio bloqueio={bloqueio} onEscolher={() => setBloqueando(true)} />
               )}
               {podeEnviarFormulario && (
                 <>
@@ -241,6 +259,14 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
           onOpenChange={setTransferindo}
           open={transferindo}
           responsavelId={conversa.responsavel?.id ?? null}
+        />
+      )}
+      {moderador && (
+        <BloqueioDialog
+          bloqueio={bloqueio}
+          conversaId={conversa.id}
+          onOpenChange={setBloqueando}
+          open={bloqueando}
         />
       )}
       {podeEnviarFormulario && (
@@ -530,7 +556,10 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
     return (
       <section aria-label={T.erroConversa} className={cn('flex min-h-0 flex-col p-4', className)}>
         <Link
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'mb-3 w-fit md:hidden')}
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'sm' }),
+            'mb-3 w-fit pointer-coarse:min-h-11 md:hidden',
+          )}
           to={voltarPara}
         >
           <ArrowLeft aria-hidden="true" data-icon="inline-start" />

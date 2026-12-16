@@ -14,6 +14,7 @@ import { horaDaMensagem, nomeDoAutor, rotuloDoTique, tiqueDaMensagem } from '../
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { rotuloDoOrcamentoEnviado } from '../lib/orcamento-enviado';
 import { FonteDaRespostaDialog } from './fonte-da-resposta-dialog';
+import { useMarcaOfensiva } from './marca-ofensiva';
 import { MidiaDaBolha } from './midia-da-bolha';
 import { NotaDaLeitura } from './nota-da-leitura';
 import { TiqueDeEntrega } from './tique-de-entrega';
@@ -82,6 +83,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
   const motivoId = `motivo-${mensagem.id}`;
   const daBot = saida && mensagem.autor?.tipo === AUTORES.BOT;
   const [fonteAberta, setFonteAberta] = useState(false);
+  const ofensiva = useMarcaOfensiva({ conversaId, mensagem });
 
   return (
     <li
@@ -94,11 +96,12 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
         className={cn(
           'grid max-w-[min(32rem,85%)] gap-1 rounded-xl border px-3 py-2',
           saida ? 'border-primary/15 bg-primary/8' : 'border-border bg-card',
-          falhou && 'border-destructive/30',
+          (falhou || ofensiva.marcada) && 'border-destructive/30',
         )}
       >
         {autor && <p className="text-2xs font-medium text-muted-foreground">{autor}</p>}
         <Conteudo conversaId={conversaId} mensagem={mensagem} />
+        {ofensiva.aviso}
         <p className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
           {daBot && (
             <Button
@@ -114,6 +117,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
               {TEXTOS_FONTE.botao}
             </Button>
           )}
+          {ofensiva.acao}
           <time dateTime={mensagem.criadaEm}>{horaDaMensagem(mensagem.criadaEm)}</time>
           <TiqueDeEntrega tique={tique} />
         </p>

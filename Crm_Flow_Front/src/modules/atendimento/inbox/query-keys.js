@@ -9,11 +9,12 @@ export const inboxKeys = {
   /** Todas as listas, de qualquer filtro. */
   listas: () => [...atendimentoKeys.inbox(), 'conversas'],
   /** A lista de um filtro (chave de `FILTROS_DA_LISTA`, ou `null` sem chip). */
-  lista: (filtro, etiquetas = null) => [
+  lista: (filtro, etiquetas = null, busca = null) => [
     ...atendimentoKeys.inbox(),
     'conversas',
     filtro ?? 'ativas',
     ...(etiquetas ? [{ etiquetas }] : []),
+    ...(busca ? [{ busca }] : []),
   ],
   /** O catálogo de etiquetas de conversa (INB-20): só as ativas ou também as desativadas. */
   etiquetas: (incluirDesativadas = false) => [
@@ -30,6 +31,8 @@ export const inboxKeys = {
   cabecalho: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'cabecalho'],
   mensagens: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'mensagens'],
   historico: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'historico'],
+  /** O bloqueio do contato da conversa (S2-G08): estado e auditoria. */
+  bloqueio: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'bloqueio'],
   /** O bot na conversa (S1-D07): calado por quê, devolver e pausar. */
   bot: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'bot'],
   /** As respostas rápidas da empresa (S2-G03, INB-05): só as ativas ou também as desativadas. */
