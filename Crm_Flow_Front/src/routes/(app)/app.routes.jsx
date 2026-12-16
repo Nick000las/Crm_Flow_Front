@@ -10,9 +10,11 @@ import {
   PAPEIS_DO_INBOX,
   PAPEIS_QUE_GERENCIAM_ETIQUETAS,
 } from '@/modules/atendimento/inbox/constants';
+import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
 import CanaisPage from '@/modules/atendimento/pages/canais-page';
 import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
+import RespostasRapidasPage from '@/modules/atendimento/pages/respostas-rapidas-page';
 import {
   ConfiguracoesAtendimentoRoute,
   InboxRoute,
@@ -200,6 +202,19 @@ export const appRoutes = [
             fallback="/dashboard"
           >
             <EtiquetasPage />
+          </RequireRole>
+        ),
+      },
+      {
+        // Respostas rápidas do "/" (S2-G03): só o DONO cadastra; a equipe usa no inbox.
+        path: 'respostas-rapidas',
+        element: (
+          <RequireRole
+            roles={PAPEIS_QUE_GERENCIAM_RESPOSTAS}
+            feature={ATENDIMENTO_FEATURES.INBOX}
+            fallback="/dashboard"
+          >
+            <RespostasRapidasPage />
           </RequireRole>
         ),
       },

@@ -23,6 +23,7 @@ import {
   Tags,
   TrendingUp,
   Users,
+  Zap,
 } from 'lucide-react';
 
 import {
@@ -41,6 +42,7 @@ import {
   PAPEIS_DO_INBOX,
   PAPEIS_QUE_GERENCIAM_ETIQUETAS,
 } from '@/modules/atendimento/inbox/constants';
+import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
@@ -186,6 +188,15 @@ const MODULES = [
         path: ROTAS_ATENDIMENTO.ETIQUETAS,
         icon: Tags,
         roles: PAPEIS_QUE_GERENCIAM_ETIQUETAS,
+        feature: ATENDIMENTO_FEATURES.INBOX,
+      },
+      {
+        // Respostas rápidas do "/" no inbox (S2-G03): só o DONO cadastra; a equipe usa.
+        key: 'respostas-rapidas',
+        label: 'Respostas rápidas',
+        path: ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS,
+        icon: Zap,
+        roles: PAPEIS_QUE_GERENCIAM_RESPOSTAS,
         feature: ATENDIMENTO_FEATURES.INBOX,
       },
       {

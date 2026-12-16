@@ -32,6 +32,23 @@ export const inboxKeys = {
   historico: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'historico'],
   /** O bot na conversa (S1-D07): calado por quê, devolver e pausar. */
   bot: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'bot'],
+  /** As respostas rápidas da empresa (S2-G03, INB-05): só as ativas ou também as desativadas. */
+  respostasRapidas: (incluirDesativadas = false) => [
+    ...atendimentoKeys.inbox(),
+    'respostas-rapidas',
+    incluirDesativadas ? 'todas' : 'ativas',
+  ],
+  /** Prefixo das duas listas de respostas rápidas. */
+  respostasRapidasTodas: () => [...atendimentoKeys.inbox(), 'respostas-rapidas'],
+  /** As notas internas da conversa (S2-G03, INB-06): sob a conversa, o aviso `conversa` as relê. */
+  notas: (conversaId) => [...atendimentoKeys.inbox(), 'conversa', conversaId, 'notas'],
+  /** Colegas que podem ser mencionados na conversa (S2-G03, INB-07). */
+  colegasParaMencao: (conversaId) => [
+    ...atendimentoKeys.inbox(),
+    'conversa',
+    conversaId,
+    'colegas-para-mencao',
+  ],
   /** Usuários que podem receber uma conversa (seletor da transferência). */
   destinos: () => [...atendimentoKeys.inbox(), 'destinos'],
   /** URL assinada da mídia de uma mensagem (expira; renovada pelo hook). */

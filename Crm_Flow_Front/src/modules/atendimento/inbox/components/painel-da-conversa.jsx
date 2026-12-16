@@ -53,6 +53,7 @@ import { EspacoDasAcoesDoPainel } from './espacos-reservados';
 import { EtiquetaChip } from './etiqueta-chip';
 import { EtiquetasDaConversa } from './etiquetas-da-conversa';
 import { PesquisaDoPainel } from './pesquisa-do-painel';
+import { ResumoSobDemanda } from './resumo-sob-demanda';
 
 /**
  * Um bloco do painel: título e conteúdo, com a região nomeada pelo título.
@@ -396,6 +397,7 @@ export function PainelDaConversa({ conversa }) {
     <div className="grid min-w-0 content-start gap-5 p-4" data-painel-da-conversa={conversa.id}>
       <BlocoDaPessoa conversa={conversa} />
       <BlocoDeEtiquetas conversa={conversa} />
+      <ResumoSobDemanda conversa={conversa} />
       <PesquisaDoPainel conversa={conversa} />
       {comCrm && <BlocoDaPontuacao pessoaId={pessoaId} />}
       {comCrm && <BlocoDeOportunidades pessoaId={pessoaId} />}

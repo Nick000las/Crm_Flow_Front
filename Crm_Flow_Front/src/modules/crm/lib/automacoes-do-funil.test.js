@@ -8,13 +8,17 @@ import {
   acaoNova,
   AUTONOMIAS,
   corpoDosGatilhos,
+  etapaInicialDo,
+  etapasDoTipo,
   etapaSugerida,
   gatilhoDeExemplo,
   gatilhoNovo,
+  QUANDO,
   resumoDoGatilho,
   rotuloDoMotivo,
   textoDaExecucao,
   TIPOS_DE_ACAO,
+  trocarQuandoDoGatilho,
   validarGatilhos,
 } from './automacoes-do-funil.js';
 
@@ -72,6 +76,8 @@ test('o corpo do PUT limpa textos e converte o prazo', () => {
     {
       id: 'g1',
       etapa: 'proposta',
+      quando: 'entrou_na_etapa',
+      espera: null,
       nome: null,
       ativo: true,
       acoes: [
@@ -115,4 +121,129 @@ test('resumo e histórico na linguagem do dono', () => {
 
   assert.equal(rotuloDoMotivo('codigo_novo'), 'codigo novo');
   assert.equal(rotuloDoMotivo(null), null);
+});
+
+test('pós-venda: nasce com mensagem, 7 dias e só aceita etapa de ganho', () => {
+  const gatilho = gatilhoNovo('p1', etapaInicialDo(etapas, QUANDO.GANHO), id, QUANDO.GANHO);
+
+  assert.equal(gatilho.etapa, 'ganho');
+  assert.deepEqual(gatilho.espera, { quantidade: 7, unidade: 'dias' });
+
+  assert.deepEqual(
+    gatilho.acoes.map((acao) => acao.tipo),
+    [TIPOS_DE_ACAO.ENVIAR_TEMPLATE],
+  );
+
+  assert.deepEqual(
+    etapasDoTipo(etapas, QUANDO.GANHO).map((etapa) => etapa.chave),
+    ['ganho'],
+  );
+
+  assert.deepEqual(
+    etapasDoTipo(etapas, QUANDO.SEM_RESPOSTA).map((etapa) => etapa.chave),
+    ['novo', 'proposta'],
+  );
+
+  assert.equal(etapasDoTipo(etapas, QUANDO.ENTROU_NA_ETAPA).length, etapas.length);
+
+  const corpo = corpoDosGatilhos([
+    { ...gatilho, acoes: [{ ...gatilho.acoes[0], templateId: 't1' }] },
+  ]);
+
+  assert.equal(corpo[0].quando, 'ganho');
+  assert.deepEqual(corpo[0].espera, { quantidade: 7, unidade: 'dias' });
+  assert.equal('maximoDeFollowUps' in corpo[0], false);
+
+  assert.equal(
+    resumoDoGatilho(gatilho, new Map([['ganho', 'Ganho']])),
+    '7 dias depois de ganhar em Ganho: enviar template',
+  );
+});
+
+test('follow-up: 24 horas, no máximo 2, e a espera e o máximo são validados', () => {
+  const gatilho = gatilhoNovo('p1', 'proposta', id, QUANDO.SEM_RESPOSTA);
+
+  gatilho.acoes[0].templateId = 't1';
+
+  assert.deepEqual(gatilho.espera, { quantidade: 24, unidade: 'horas' });
+  assert.equal(gatilho.maximoDeFollowUps, 2);
+  assert.deepEqual(validarGatilhos([gatilho]), {});
+
+  assert.equal(corpoDosGatilhos([gatilho])[0].maximoDeFollowUps, 2);
+
+  assert.deepEqual(
+    Object.keys(
+      validarGatilhos([
+        { ...gatilho, espera: { quantidade: 0, unidade: 'horas' }, maximoDeFollowUps: 9 },
+      ]),
+    ).sort(),
+    ['gatilhos.0.espera', 'gatilhos.0.maximoDeFollowUps'],
+  );
+
+  assert.deepEqual(
+    Object.keys(validarGatilhos([{ ...gatilho, espera: { quantidade: 31, unidade: 'dias' } }])),
+    ['gatilhos.0.espera'],
+  );
+
+  assert.deepEqual(
+    validarGatilhos([{ ...gatilho, espera: { quantidade: 30, unidade: 'dias' } }]),
+    {},
+  );
+
+  assert.equal(
+    resumoDoGatilho(gatilho, new Map([['proposta', 'Proposta enviada']])),
+    'Sem resposta há 24 horas em Proposta enviada (até 2 follow-ups): enviar template',
+  );
+
+  const ganho = gatilhoNovo('p1', 'ganho', id, QUANDO.GANHO);
+
+  assert.deepEqual(
+    validarGatilhos([
+      { ...ganho, acoes: gatilho.acoes, espera: { quantidade: 61, unidade: 'dias' } },
+    ]),
+    {
+      'gatilhos.0.espera': 'Use de 0 a 60 dias depois do ganho.',
+    },
+  );
+});
+
+test('trocar o tipo ajusta a espera e a etapa que não serve mais', () => {
+  const entrada = gatilhoNovo('p1', 'proposta', id);
+  const posVenda = trocarQuandoDoGatilho(entrada, QUANDO.GANHO, etapas);
+
+  assert.equal(posVenda.quando, 'ganho');
+  assert.equal(posVenda.etapa, 'ganho');
+  assert.deepEqual(posVenda.espera, { quantidade: 7, unidade: 'dias' });
+
+  const followUp = trocarQuandoDoGatilho(posVenda, QUANDO.SEM_RESPOSTA, etapas);
+
+  assert.equal(followUp.etapa, 'proposta');
+  assert.equal(followUp.espera.unidade, 'horas');
+  assert.equal(trocarQuandoDoGatilho(followUp, QUANDO.ENTROU_NA_ETAPA, etapas).espera, null);
+});
+
+test('o histórico diz de qual gatilho veio e quando a agendada sai', () => {
+  const nomes = { nomeDaEtapa: new Map([['ganho', 'Ganho']]), nomeDoTemplate: new Map() };
+
+  assert.equal(
+    textoDaExecucao(
+      { acaoTipo: 'enviar_template', acao: {}, etapa: 'ganho', quando: 'ganho' },
+      nomes,
+    ).titulo,
+    'Enviar template depois de ganhar em Ganho',
+  );
+
+  assert.equal(
+    textoDaExecucao(
+      {
+        acaoTipo: 'enviar_template',
+        acao: {},
+        etapa: 'ganho',
+        quando: 'sem_resposta',
+        motivo: 'cliente_respondeu',
+      },
+      nomes,
+    ).detalhe,
+    'Motivo: o cliente respondeu.',
+  );
 });

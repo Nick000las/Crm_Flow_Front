@@ -20,8 +20,15 @@ export const TIPO_LEAD_QUENTE = 'lead_quente';
 /** Dados da conversa que o bot não gravou (S1-C04), `dados: { conversaId, pessoaId, rodadaId, itens }`. */
 export const TIPO_DADOS_PARA_REVISAR = 'dados_para_revisar';
 
-/** Avisos de vendas do bot: abrem a conversa no inbox por `dados.conversaId`. */
-const TIPOS_DA_CONVERSA = Object.freeze([TIPO_LEAD_QUENTE, TIPO_DADOS_PARA_REVISAR]);
+/** Colega mencionou você numa nota interna (S2-G03), `dados: { conversaId, notaId }`. */
+export const TIPO_MENCAO_NA_NOTA = 'mencao_na_nota';
+
+/** Avisos que abrem a conversa no inbox por `dados.conversaId`: vendas do bot e menção em nota. */
+const TIPOS_DA_CONVERSA = Object.freeze([
+  TIPO_LEAD_QUENTE,
+  TIPO_DADOS_PARA_REVISAR,
+  TIPO_MENCAO_NA_NOTA,
+]);
 
 /** Avisos de 80% e 100% do teto de IA (B7), `dados: { mes, nivel }`. */
 const TIPOS_AVISO_USO_IA = Object.freeze([TIPO_USO_IA_80, TIPO_USO_IA_100]);

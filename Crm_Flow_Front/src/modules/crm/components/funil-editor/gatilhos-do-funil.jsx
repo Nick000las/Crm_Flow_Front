@@ -1,6 +1,7 @@
 /**
- * @file Gatilhos de etapa do funil (S2-F01, C15 v1), na aba Automações do editor de funil:
- * "quando o negócio entrar na etapa, faça: criar tarefa, enviar template", com a autonomia de cada
+ * @file Gatilhos do funil (S2-F01, S2-F02 e S2-F03; C15 v1 e v2), na aba Automações do editor de
+ * funil: "quando o negócio entrar na etapa", "X depois de ganhar" (pós-venda) ou "quando o lead
+ * parar de responder" (follow-up), e o que fazer (criar tarefa, enviar template), com a autonomia de cada
  * ação ("Faz sozinho", "Pede minha aprovação", "Nunca faz") e o limite de mensagens automáticas
  * por pessoa por dia. Só o DONO edita; os demais leem o resumo (o back confere de verdade). As
  * travas de segurança (anti-laço, opt-out, janela de 24 h) aparecem como texto, não como opção.
@@ -23,14 +24,21 @@ import { useUsuarios } from '../../hooks/use-usuarios';
 import {
   acaoNova,
   corpoDosGatilhos,
+  etapaInicialDo,
+  etapasDoTipo,
   etapaSugerida,
   gatilhoDeExemplo,
   gatilhoNovo,
   LIMITES_DO_GATILHO,
   OPCOES_DE_ACAO,
   OPCOES_DE_AUTONOMIA,
+  OPCOES_DE_QUANDO,
+  QUANDO,
   resumoDoGatilho,
+  ROTULO_DO_NOVO_GATILHO,
   TIPOS_DE_ACAO,
+  trocarQuandoDoGatilho,
+  UNIDADES_DE_ESPERA,
   validarGatilhos,
 } from '../../lib/automacoes-do-funil';
 import { CampoForm } from '../campo-form';
@@ -158,6 +166,89 @@ function EditorDaAcao({ acao, idBase, erroDe, templates, usuarios, onMudar, onRe
   );
 }
 
+/** O nome do campo da etapa muda com o tipo: o ganho e o silêncio têm um papel diferente. */
+const ROTULO_DA_ETAPA = Object.freeze({
+  [QUANDO.ENTROU_NA_ETAPA]: 'Etapa',
+  [QUANDO.GANHO]: 'Etapa de ganho',
+  [QUANDO.SEM_RESPOSTA]: 'Enquanto o negócio estiver na etapa',
+});
+
+const AJUDA_DO_TIPO = Object.freeze({
+  [QUANDO.GANHO]:
+    'A mensagem sai depois da espera, se o negócio continuar ganho. Reabrir o negócio cancela.',
+  [QUANDO.SEM_RESPOSTA]:
+    'Conta do último recado da equipe sem resposta. Para quando o cliente responde, e fora da janela de 24 h só sai template aprovado.',
+});
+
+/**
+ * A espera dos gatilhos por tempo (quantidade + unidade) e, no follow-up, o máximo de follow-ups.
+ *
+ * @param {{
+ *   gatilho: import('../../api/automacoes.api').GatilhoDeEtapa,
+ *   idBase: string,
+ *   erroDe: (campo: string) => string | null,
+ *   teto: number,
+ *   onMudar: (parcial: object) => void,
+ * }} props
+ */
+function CamposDeTempo({ gatilho, idBase, erroDe, teto, onMudar }) {
+  const ehGanho = gatilho.quando === QUANDO.GANHO;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <CampoForm
+        erro={erroDe('espera')}
+        id={`${idBase}-espera`}
+        label={ehGanho ? 'Enviar depois de' : 'Sem resposta há'}
+        obrigatorio
+      >
+        {(controle) => (
+          <Input
+            {...controle}
+            inputMode="numeric"
+            min={0}
+            onChange={(event) =>
+              onMudar({ espera: { ...gatilho.espera, quantidade: event.target.value } })
+            }
+            type="number"
+            value={String(gatilho.espera?.quantidade ?? '')}
+          />
+        )}
+      </CampoForm>
+      <CampoForm id={`${idBase}-unidade`} label="Unidade">
+        {(controle) => (
+          <SelectSimples
+            {...controle}
+            onChange={(unidade) => onMudar({ espera: { ...gatilho.espera, unidade } })}
+            opcoes={[...UNIDADES_DE_ESPERA]}
+            value={gatilho.espera?.unidade ?? 'dias'}
+          />
+        )}
+      </CampoForm>
+      {!ehGanho && (
+        <CampoForm
+          ajuda="Por pessoa, até ela responder."
+          erro={erroDe('maximoDeFollowUps')}
+          id={`${idBase}-maximo`}
+          label="Máximo de follow-ups"
+        >
+          {(controle) => (
+            <Input
+              {...controle}
+              inputMode="numeric"
+              max={teto}
+              min={1}
+              onChange={(event) => onMudar({ maximoDeFollowUps: event.target.value })}
+              type="number"
+              value={String(gatilho.maximoDeFollowUps ?? '')}
+            />
+          )}
+        </CampoForm>
+      )}
+    </div>
+  );
+}
+
 /**
  * @param {{
  *   pipelineId: string,
@@ -205,9 +296,7 @@ function EditorDosGatilhos({ pipelineId, dados }) {
         mensagensPorPessoaPorDia: Number(limite),
         versaoAtual: dados.versao,
       })
-      .then(() =>
-        setAviso('Gatilhos salvos. Valem para os próximos negócios que entrarem na etapa.'),
-      )
+      .then(() => setAviso('Gatilhos salvos. Valem daqui para frente.'))
       .catch(() => {});
   }
 
@@ -245,10 +334,24 @@ function EditorDosGatilhos({ pipelineId, dados }) {
               <Card as="section" className="grid gap-3 p-4" layout="plain">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="min-w-48 flex-1">
+                    <CampoForm id={`${idBase}-quando`} label="Quando">
+                      {(controle) => (
+                        <SelectSimples
+                          {...controle}
+                          onChange={(quando) =>
+                            mudarGatilho(i, (atual) => trocarQuandoDoGatilho(atual, quando, etapas))
+                          }
+                          opcoes={[...OPCOES_DE_QUANDO]}
+                          value={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
+                        />
+                      )}
+                    </CampoForm>
+                  </div>
+                  <div className="min-w-48 flex-1">
                     <CampoForm
                       erro={erroDe(`gatilhos.${i}.etapa`)}
                       id={`${idBase}-etapa`}
-                      label="Quando o negócio entrar na etapa"
+                      label={ROTULO_DA_ETAPA[gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA]}
                       obrigatorio
                     >
                       {(controle) => (
@@ -257,7 +360,7 @@ function EditorDosGatilhos({ pipelineId, dados }) {
                           onChange={(valor) =>
                             mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
                           }
-                          opcoes={etapas.map((etapa) => ({
+                          opcoes={etapasDoTipo(etapas, gatilho.quando).map((etapa) => ({
                             valor: etapa.chave,
                             rotulo: etapa.nome,
                           }))}
@@ -288,6 +391,19 @@ function EditorDosGatilhos({ pipelineId, dados }) {
                     Remover gatilho
                   </Button>
                 </div>
+
+                {gatilho.quando && gatilho.quando !== QUANDO.ENTROU_NA_ETAPA && (
+                  <>
+                    <CamposDeTempo
+                      erroDe={(campo) => erroDe(`gatilhos.${i}.${campo}`)}
+                      gatilho={gatilho}
+                      idBase={idBase}
+                      onMudar={(parcial) => mudarGatilho(i, (atual) => ({ ...atual, ...parcial }))}
+                      teto={travas.followUpsTeto ?? LIMITES_DO_GATILHO.FOLLOW_UPS_TETO}
+                    />
+                    <p className="text-xs text-muted-foreground">{AJUDA_DO_TIPO[gatilho.quando]}</p>
+                  </>
+                )}
 
                 <p className="meta-label text-muted-foreground">Faça</p>
                 {erroDe(`gatilhos.${i}.acoes`) && (
@@ -342,18 +458,31 @@ function EditorDosGatilhos({ pipelineId, dados }) {
       </ul>
 
       {etapas.length > 0 && (
-        <div>
-          <Button
-            onClick={() =>
-              setGatilhos((atuais) => [...atuais, gatilhoNovo(pipelineId, sugerida?.chave ?? '')])
-            }
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Plus aria-hidden="true" />
-            Novo gatilho
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          {OPCOES_DE_QUANDO.map(({ valor }) => (
+            <Button
+              key={valor}
+              onClick={() =>
+                setGatilhos((atuais) => [
+                  ...atuais,
+                  gatilhoNovo(
+                    pipelineId,
+                    valor === QUANDO.ENTROU_NA_ETAPA
+                      ? (sugerida?.chave ?? '')
+                      : etapaInicialDo(etapas, valor),
+                    undefined,
+                    valor,
+                  ),
+                ])
+              }
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" />
+              {ROTULO_DO_NOVO_GATILHO[valor]}
+            </Button>
+          ))}
         </div>
       )}
 
@@ -381,7 +510,8 @@ function EditorDosGatilhos({ pipelineId, dados }) {
       <p className="text-xs text-muted-foreground">
         Sempre valem: o mesmo gatilho não roda de novo no mesmo negócio em {travas.lacoMinutos}{' '}
         minutos; mensagem não vai para quem pediu para sair; fora da janela de 24 h só sai template
-        aprovado; ação que pede aprovação vence em {travas.aprovacaoHoras} h.
+        aprovado; follow-up para quando o cliente responde; ação que pede aprovação vence em{' '}
+        {travas.aprovacaoHoras} h.
       </p>
 
       {salvar.error && !Object.keys(errosCliente).length && (
@@ -461,7 +591,8 @@ export function GatilhosDoFunil({ pipeline, podeEditar }) {
       <div className="grid gap-1">
         <h3 className="meta-label text-muted-foreground">Gatilhos por etapa</h3>
         <p className="text-sm text-muted-foreground">
-          Quando um negócio entra numa etapa, o CRM faz sozinho o que você configurar aqui.
+          Quando um negócio entra numa etapa, é ganho ou o lead para de responder, o CRM faz sozinho
+          o que você configurar aqui.
           {!podeEditar && ' Só o proprietário altera.'}
         </p>
       </div>

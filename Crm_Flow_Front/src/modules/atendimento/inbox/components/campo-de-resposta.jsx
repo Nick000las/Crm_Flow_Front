@@ -18,13 +18,18 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
 import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
+import { useRespostasRapidasNoCampo } from '../hooks/use-respostas-rapidas';
 import { arquivosDaLista } from '../lib/anexo';
 import { rotuloDoModificador } from '../lib/atalhos';
 import { janelaDoErro, rotuloDaJanela } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { TEXTOS_RESPOSTAS_RAPIDAS as TR } from '../lib/respostas-rapidas-textos';
+import { AssistenteDoCompositor } from './assistente-do-compositor';
+import { BotaoDeNotaInterna } from './botao-de-nota-interna';
 import { BotaoEnviarDaBiblioteca } from './botao-enviar-da-biblioteca';
 import { BotaoEnviarTemplate } from './botao-enviar-template';
 import { PreviaDoAnexo } from './previa-do-anexo';
+import { SugestoesDeRespostaRapida } from './sugestoes-de-resposta-rapida';
 
 /**
  * Fora da janela só template aprovado sai (S1-F04).
@@ -86,6 +91,13 @@ export function CampoDeResposta({
   const vazio = texto.trim().length === 0;
   const mac = isMacPlatform();
   const modificador = rotuloDoModificador(mac);
+  // S2-G03: o "/" do campo abre as respostas rápidas (só com o campo liberado).
+  const sugestoes = useRespostasRapidasNoCampo({
+    conversaId,
+    texto,
+    onTexto: setTexto,
+    ativo: podeEnviar && !bloqueada,
+  });
 
   if (!podeEnviar) {
     return (
@@ -149,6 +161,7 @@ export function CampoDeResposta({
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}
+      <SugestoesDeRespostaRapida sugestoes={sugestoes} />
       <Form className="grid gap-1.5" onSubmit={enviar}>
         <Label className="sr-only" htmlFor={campoId}>
           {T.campoResposta}
@@ -169,6 +182,7 @@ export function CampoDeResposta({
             conversaId={conversaId}
             desabilitado={bloqueada || enviandoAnexo}
           />
+          <BotaoDeNotaInterna conversaId={conversaId} />
           <Input
             accept={ACCEPT_DO_ANEXO}
             aria-hidden="true"
@@ -184,6 +198,7 @@ export function CampoDeResposta({
             type="file"
           />
           <Textarea
+            {...sugestoes.ariaDoCampo}
             aria-describedby={bloqueada ? avisoId : dicaId}
             aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
             className="max-h-40 min-h-10 flex-1 resize-none"
@@ -191,6 +206,7 @@ export function CampoDeResposta({
             disabled={bloqueada}
             id={campoId}
             onChange={(evento) => setTexto(evento.target.value)}
+            onKeyDown={sugestoes.aoTeclar}
             placeholder={T.placeholderResposta}
             rows={1}
             value={texto}
@@ -210,9 +226,15 @@ export function CampoDeResposta({
             <TooltipContent>{`${T.enviar} (${modificador} + Enter)`}</TooltipContent>
           </Tooltip>
         </div>
+        <AssistenteDoCompositor
+          conversaId={conversaId}
+          desabilitado={bloqueada || enviandoAnexo || envio.isPending}
+          onTexto={setTexto}
+          texto={texto}
+        />
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
-          {T.atalhoEnviar(modificador)} {T.anexarDica}
+          {T.atalhoEnviar(modificador)} {T.anexarDica} {TR.dicaDoComando}
         </p>
       </Form>
     </div>
