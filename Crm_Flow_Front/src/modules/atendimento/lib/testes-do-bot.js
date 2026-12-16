@@ -483,10 +483,9 @@ function trechoDaResposta(texto) {
 
 /**
  * O corpo do POST /avaliacoes. Origem `caso` leva a execução e a referência do caso; `simulador`
- * não leva nenhum dos dois.
+ * e `whatsapp` (o número de teste do dono, S2-A17) não levam nenhum dos dois.
  *
- * @param {{
- *   origem: 'simulador' | 'caso', avaliacao: 'boa' | 'ruim', comentario?: string | null,
+ *   origem: 'simulador' | 'caso' | 'whatsapp', avaliacao: 'boa' | 'ruim', comentario?: string | null,
  *   trechoDaResposta: string, casoReferencia?: string | null, execucaoId?: string | null,
  * }} dados
  */
@@ -601,4 +600,43 @@ export function rascunhoDoCasoComRespostaRuim(caso, respostaRuim) {
  */
 export function textoDoResumoDeAvaliacoes(resumo) {
   return T.avaliacoesResumo(resumo.boas, resumo.total, resumo.taxaDeAprovacao);
+}
+
+/** Tamanho de um número brasileiro com DDI: 55 + DDD (2) + 8 ou 9 dígitos. */
+const TAMANHOS_DO_NUMERO_BR = Object.freeze([12, 13]);
+const DDI_BR = '55';
+
+/**
+ * O número de teste do dono (S2-A17): só dígitos, com DDI 55 (quem digita sem o 55 ganha). Não
+ * valida se o número existe no WhatsApp; isso é o back quem confere ao salvar.
+ *
+ * @param {string | null | undefined} texto
+ * @returns {{ valido: boolean, numero: string | null }}
+ */
+export function normalizarNumeroDeTeste(texto) {
+  const digitos = String(texto ?? '').replace(/\D/gu, '');
+  const comDdi = digitos.startsWith(DDI_BR) ? digitos : `${DDI_BR}${digitos}`;
+  const valido = TAMANHOS_DO_NUMERO_BR.includes(comDdi.length) && digitos.length > 0;
+
+  return { valido, numero: valido ? comDdi : null };
+}
+
+/**
+ * O número para leitura: `+55 (11) 91234-5678`. `null` se não der para formatar.
+ *
+ * @param {string | null | undefined} numero  só dígitos, com DDI
+ */
+export function formatarNumeroDeTeste(numero) {
+  const normalizado = normalizarNumeroDeTeste(numero);
+
+  if (!normalizado.valido || !normalizado.numero) {
+    return null;
+  }
+
+  const digitos = normalizado.numero;
+  const ddd = digitos.slice(2, 4);
+  const corpo = digitos.slice(4);
+  const meio = corpo.length === 9 ? 5 : 4;
+
+  return `+55 (${ddd}) ${corpo.slice(0, meio)}-${corpo.slice(meio)}`;
 }

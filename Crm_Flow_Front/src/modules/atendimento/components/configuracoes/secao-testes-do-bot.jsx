@@ -54,6 +54,7 @@ import { ConferenciaDaConfiguracao } from './conferencia-da-configuracao';
 import { FormularioDoCaso } from './formulario-do-caso';
 import { PublicarBot } from './publicar-bot';
 import { ResultadoDosTestes } from './resultado-dos-testes';
+import { TestarNoWhatsapp } from './testar-no-whatsapp';
 
 function TestesSkeleton() {
   return (
@@ -567,6 +568,8 @@ function Testes() {
           </div>
         </Card>
       )}
+
+      <TestarNoWhatsapp />
 
       <ResumoDasAvaliacoes dados={avaliacoes.data} />
 

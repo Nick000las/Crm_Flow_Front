@@ -29,8 +29,11 @@ import {
   dataDaConexao,
   estadoDaTela,
   ESTADOS_DA_TELA,
+  leituraIndisponivel,
   naoConfigurado,
   semParametrosDeRetorno,
+  textoDaUltimaSincronizacao,
+  ultimaLeituraDoGoogle,
 } from '../lib/google-calendar';
 import { GoogleCalendarVinculos } from './google-calendar-vinculos';
 
@@ -196,11 +199,22 @@ function Corpo({ user }) {
                 ? ` desde ${dataDaConexao(dados.conexao.conectadaEm)}`
                 : ''}
               .
+              <span className="block text-xs text-muted-foreground" data-ultima-sincronizacao="">
+                {textoDaUltimaSincronizacao(ultimaLeituraDoGoogle(dados.vinculos))}
+              </span>
             </p>
             <Button type="button" variant="outline" onClick={() => setConfirmando(true)}>
               Desconectar
             </Button>
           </div>
+          {leituraIndisponivel(dados.vinculos) && (
+            <Alert variant="warning">
+              <p className="text-foreground">
+                Não conseguimos ler o seu Google Calendar na última tentativa. Enquanto isso, a
+                Matiz usa os horários ocupados lidos por último; ela tenta de novo sozinha.
+              </p>
+            </Alert>
+          )}
           <GoogleCalendarVinculos
             user={user}
             estado={dados}

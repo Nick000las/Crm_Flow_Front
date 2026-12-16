@@ -177,7 +177,7 @@ export const TEXTOS_TESTES = Object.freeze({
       ? `${aprovados} de ${total} aprovados; publicou mesmo com ${reprovados} reprovados`
       : `${aprovados} de ${total} aprovados`,
 
-  ouroTitulo: 'Casos de ouro de regressão',
+  ouroTitulo: 'Casos de ouro',
   ouroDescricao:
     'Conversas reais que já falharam. Eles rodam junto com os seus casos ao publicar: se algum regredir, a publicação pede a sua confirmação.',
   ouroSelo: 'Ouro',
@@ -213,6 +213,27 @@ export const TEXTOS_TESTES = Object.freeze({
   salvandoAvaliacao: 'Salvando…',
   avaliacaoSalva: 'Avaliação salva.',
   avaliacaoFalhou: 'Não foi possível salvar a avaliação. Tente de novo.',
+  whatsappTitulo: 'Testar no meu WhatsApp',
+  whatsappDescricao:
+    'Cadastre o seu número. Mande mensagens da sua conta de WhatsApp para o número da empresa e veja as respostas do bot aqui.',
+  whatsappSemEfeito:
+    'Número de teste não cria pessoa nem negócio no CRM, não é enviado a clientes e não entra nos relatórios.',
+  whatsappCampo: 'Seu número de WhatsApp',
+  whatsappAjuda: 'Com DDD. O 55 do Brasil entra sozinho.',
+  whatsappErroNumero: 'Digite um número com DDD: 10 ou 11 dígitos.',
+  whatsappSalvar: 'Salvar número de teste',
+  whatsappSalvando: 'Salvando…',
+  whatsappSalvo: (numero) => `Número de teste salvo: ${numero}.`,
+  whatsappRemover: 'Tirar o número de teste',
+  whatsappRemovendo: 'Tirando…',
+  whatsappRemovido: 'Número de teste retirado.',
+  whatsappVazio: 'Nenhum número de teste cadastrado ainda.',
+  whatsappCadastrado: (numero, quando) => `Número de teste: ${numero}, cadastrado em ${quando}.`,
+  whatsappFalhou: 'Não foi possível salvar o número de teste. Tente de novo.',
+  whatsappRespostasTitulo: 'Respostas do bot no seu número',
+  whatsappRespostasVazias:
+    'Nenhuma resposta ainda. Mande uma mensagem do seu WhatsApp para a empresa e ela aparece aqui para você avaliar.',
+  whatsappRespostaQuando: (quando) => `Enviada em ${quando}`,
   criarCasoDaResposta: 'Criar caso de teste com esta resposta',
   criarCasoAjuda: 'Abre o formulário já preenchido. Nada é salvo até você confirmar.',
 });

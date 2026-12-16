@@ -54,7 +54,7 @@
  *   ativo: boolean, atualizadoEm: string | null, atualizadoPorNome: string | null,
  * }} CasoDeOuro
  * @typedef {{
- *   id: string, origem: 'simulador' | 'caso', avaliacao: 'boa' | 'ruim', comentario: string | null,
+ *   id: string, origem: 'simulador' | 'caso' | 'whatsapp', avaliacao: 'boa' | 'ruim', comentario: string | null,
  *   trechoDaResposta: string, casoReferencia: string | null, execucaoId: string | null,
  *   criadaEm: string, avaliadaPorNome: string | null,
  * }} AvaliacaoDeResposta
@@ -229,4 +229,54 @@ export function obterAvaliacoesDosTestes(authApi, options) {
  */
 export function registrarAvaliacao(authApi, corpo) {
   return authApi.post(`${BASE}/avaliacoes`, corpo);
+}
+
+/**
+ * O número de teste do dono no WhatsApp (S2-A17). Contrato NOVO, ainda não existe no back: o
+ * back deve gravar a conversa desse número como teste (sem enviar ao cliente e sem gravar no CRM).
+ *
+ * @typedef {{ numero: string | null, cadastradoEm: string | null, cadastradoPorNome: string | null }} NumeroDeTeste
+ * @typedef {{
+ *   id: string, trechoDaResposta: string, recebidaEm: string,
+ *   avaliacao: 'boa' | 'ruim' | null,
+ * }} RespostaDoWhatsappDeTeste
+ */
+
+/**
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<NumeroDeTeste>}
+ */
+export function obterNumeroDeTeste(authApi, options) {
+  return authApi.get(`${BASE}/whatsapp-de-teste`, options);
+}
+
+/**
+ * Cadastra (ou troca) o número de teste. `numero` vai só com dígitos e DDI 55
+ * (`normalizarNumeroDeTeste`).
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} numero
+ * @returns {Promise<NumeroDeTeste>}
+ */
+export function definirNumeroDeTeste(authApi, numero) {
+  return authApi.put(`${BASE}/whatsapp-de-teste`, { numero });
+}
+
+/**
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ */
+export function removerNumeroDeTeste(authApi) {
+  return authApi.delete(`${BASE}/whatsapp-de-teste`);
+}
+
+/**
+ * As últimas respostas do bot no número de teste, para o 👍/👎 de cada uma.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ itens: RespostaDoWhatsappDeTeste[] }>}
+ */
+export function listarRespostasDoWhatsappDeTeste(authApi, options) {
+  return authApi.get(`${BASE}/whatsapp-de-teste/respostas`, options);
 }

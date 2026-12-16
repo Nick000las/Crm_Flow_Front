@@ -3,18 +3,20 @@
 > Quebra do [`sprint-2_1.md`](sprint-2_1.md) (v0.6) em **20 ondas pequenas**, de 3 a 14 pontos cada, para implementar uma de cada vez. Incorpora os ajustes do bot propostos em [`ajustes-bot-sprint-2.md`](ajustes-bot-sprint-2.md) (11 itens `S2-AJ01` a `S2-AJ11`, 27 pontos). O plano continua sendo a fonte das decisões, dos contratos e dos critérios; aqui só está **em que ordem e em que tamanho executar**.
 > Mesmo modelo do [`sprint-1-tarefas.md`](sprint-1-tarefas.md): uma tarefa = um agente = um PR. Marque `[x]` ao concluir.
 
-## Status das ondas (atualizado em 12/12/2026)
+## Status das ondas (atualizado em 15/12/2026)
 
-| Onda | Situação | Commit back | Commit front |
-| ---- | -------- | ----------- | ------------ |
-| 1 a 4 | Concluídas | f6fed38 a 9f56b14 | 60a2db8 a 9f818bd |
-| 5 | Concluída | 3760755 | a9027d5 |
-| 6 | Concluída | c6c0dd3 | e290327, 3c813b0 |
-| 7 | Concluída (somente back) | 68fecc8 | — |
-| 8 | Concluída | bf6f953 | 6001769 |
-| 9 | Concluída | c6af46c | e9dc3be |
-| 10 | Concluída (C15 completo fica para a Onda 12) | 9b616e7 | fd3d7dc |
-| 11 a 20 | Pendentes | — | — |
+| Onda    | Situação                                                                                                                                  | Commit back       | Commit front      |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------- |
+| 1 a 4   | Concluídas                                                                                                                                | f6fed38 a 9f56b14 | 60a2db8 a 9f818bd |
+| 5       | Concluída                                                                                                                                 | 3760755           | a9027d5           |
+| 6       | Concluída                                                                                                                                 | c6c0dd3           | e290327, 3c813b0  |
+| 7       | Concluída (somente back)                                                                                                                  | 68fecc8           | —                 |
+| 8       | Concluída                                                                                                                                 | bf6f953           | 6001769           |
+| 9       | Concluída                                                                                                                                 | c6af46c           | e9dc3be           |
+| 10      | Concluída (C15 completo fica para a Onda 12)                                                                                              | 9b616e7           | fd3d7dc           |
+| 11      | Concluída                                                                                                                                 | 8789b50           | c41cd9a           |
+| 12      | Concluída no front (B05 e o back do B04 seguem no back; faltam no back o número de teste do WhatsApp e `origem: whatsapp` nas avaliações) | —                 | esta entrega      |
+| 13 a 20 | Pendentes                                                                                                                                 | —                 | —                 |
 
 Migrations aplicadas no banco real até a 0138 (0105 a 0107 do projeto colidem em número com migrations de outra branch: renomear ao unir as branches).
 

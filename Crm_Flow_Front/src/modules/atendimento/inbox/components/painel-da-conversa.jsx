@@ -6,12 +6,21 @@
  * rolagem horizontal: tudo quebra linha. O botão "Enviar anamnese" (S2-E02) entra no
  * `EspacoDasAcoesDoPainel`, não aqui.
  */
-import { useId } from 'react';
-import { BriefcaseBusiness, CalendarDays, ContactRound, Gauge, Phone, Tags } from 'lucide-react';
+import { useId, useState } from 'react';
+import {
+  BriefcaseBusiness,
+  CalendarDays,
+  ContactRound,
+  Gauge,
+  Pencil,
+  Phone,
+  Tags,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,6 +34,7 @@ import { usePontuacaoDaPessoa } from '@/modules/crm/hooks/use-pontuacao';
 import { ABAS_LEAD } from '@/modules/crm/rotas';
 
 import { useResumoDaPessoa } from '../hooks/use-painel-da-conversa';
+import { podeEtiquetar } from '../lib/etiquetas';
 import { caminhoDaFicha, nomeDaConversa, podeAbrirFicha } from '../lib/inbox';
 import {
   AGENDAMENTOS_NO_PAINEL,
@@ -33,12 +43,15 @@ import {
   extrasDoResumo,
   linhaDoOrcamento,
   OPORTUNIDADES_NO_PAINEL,
+  podeEditarPessoa,
   telefoneDoPainel,
   valorDoNegocio,
 } from '../lib/painel-da-conversa';
 import { TEXTOS_PAINEL as T } from '../lib/painel-da-conversa-textos';
+import { EdicaoDaPessoa } from './edicao-da-pessoa';
 import { EspacoDasAcoesDoPainel } from './espacos-reservados';
 import { EtiquetaChip } from './etiqueta-chip';
+import { EtiquetasDaConversa } from './etiquetas-da-conversa';
 
 /**
  * Um bloco do painel: título e conteúdo, com a região nomeada pelo título.
@@ -108,10 +121,20 @@ function BlocoDaPessoa({ conversa }) {
   const linhaDoTempoPara = fichaPara
     ? { ...fichaPara, state: { aba: ABAS_LEAD.LINHA_DO_TEMPO } }
     : null;
+  const [editando, setEditando] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const edita = podeEditarPessoa(conversa, user);
 
   return (
     <Bloco icone={ContactRound} id="pessoa" titulo={T.pessoa.titulo}>
-      {conversa.pessoa ? (
+      {conversa.pessoa && editando ? (
+        <EdicaoDaPessoa
+          conversaId={conversa.id}
+          onFechar={() => setEditando(false)}
+          onSalvo={setAviso}
+          pessoaId={conversa.pessoa.id}
+        />
+      ) : conversa.pessoa ? (
         <div className="surface-subtle grid min-w-0 gap-1.5 p-3">
           <p className="text-sm font-semibold break-words">{conversa.pessoa.nome ?? nome}</p>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -120,6 +143,22 @@ function BlocoDaPessoa({ conversa }) {
               {telefone ?? T.pessoa.semTelefone}
             </span>
           </p>
+          {edita && (
+            <Button
+              className="mt-1 w-fit"
+              onClick={() => {
+                setAviso('');
+                setEditando(true);
+              }}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              <Pencil aria-hidden="true" data-icon="inline-start" />
+              {T.pessoa.editar}
+              <span className="sr-only"> {nome}</span>
+            </Button>
+          )}
           {fichaPara && (
             <Link
               className={cn(buttonVariants({ variant: 'outline', size: 'xs' }), 'mt-1 w-fit')}
@@ -143,13 +182,24 @@ function BlocoDaPessoa({ conversa }) {
       ) : (
         <Vazio ajuda={T.pessoa.semPessoaAjuda} titulo={T.pessoa.semPessoaTitulo} />
       )}
+      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </Bloco>
   );
 }
 
-/** As etiquetas da conversa, só leitura: quem edita é a faixa do cabeçalho. @param {{ conversa: object }} props */
+/** As etiquetas da conversa: editáveis para quem atende, só leitura para o MASTER. @param {{ conversa: object }} props */
 function BlocoDeEtiquetas({ conversa }) {
+  const { user } = useAuth();
   const etiquetas = conversa.etiquetas ?? [];
+
+  // DONO e OPERADOR põem e tiram aqui mesmo, com o mesmo combobox da faixa do cabeçalho.
+  if (podeEtiquetar(user?.role)) {
+    return (
+      <Bloco icone={Tags} id="etiquetas" titulo={T.etiquetas.titulo}>
+        <EtiquetasDaConversa conversa={conversa} noPainel />
+      </Bloco>
+    );
+  }
 
   return (
     <Bloco icone={Tags} id="etiquetas" titulo={T.etiquetas.titulo}>
@@ -348,7 +398,7 @@ export function PainelDaConversa({ conversa }) {
       {comCrm && <BlocoDaPontuacao pessoaId={pessoaId} />}
       {comCrm && <BlocoDeOportunidades pessoaId={pessoaId} />}
       {comAgenda && <BlocoDeAgendamentos fichaPara={fichaPara} pessoaId={pessoaId} />}
-      <EspacoDasAcoesDoPainel conversaId={conversa.id} pessoaId={pessoaId} />
+      <EspacoDasAcoesDoPainel conversa={conversa} />
     </div>
   );
 }

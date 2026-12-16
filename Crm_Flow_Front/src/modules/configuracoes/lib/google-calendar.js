@@ -197,3 +197,49 @@ export function dataDaConexao(iso) {
     ? data.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
     : '';
 }
+
+/**
+ * A leitura mais recente do Google entre os vínculos (`vinculos[].lidoEm` do
+ * `GET /agenda/google/estado`), em ISO; `null` quando nenhum vínculo foi lido ainda.
+ *
+ * @param {{ lidoEm?: string | null }[] | null | undefined} vinculos
+ * @returns {string | null}
+ */
+export function ultimaLeituraDoGoogle(vinculos) {
+  let maisRecente = null;
+
+  for (const vinculo of vinculos ?? []) {
+    const tempo = vinculo?.lidoEm ? new Date(vinculo.lidoEm).getTime() : Number.NaN;
+
+    if (!Number.isNaN(tempo) && (maisRecente === null || tempo > maisRecente)) {
+      maisRecente = tempo;
+    }
+  }
+
+  return maisRecente === null ? null : new Date(maisRecente).toISOString();
+}
+
+/** Algum vínculo teve a última leitura de ocupado falhando (`leitura: 'google_indisponivel'`). */
+export function leituraIndisponivel(vinculos) {
+  return (vinculos ?? []).some((vinculo) => vinculo?.leitura === 'google_indisponivel');
+}
+
+/**
+ * "Última sincronização em 01/12/2026 às 12:00" (fuso de São Paulo). Ausente, `null` ou
+ * inválido vira o texto de "ainda não sincronizou".
+ *
+ * @param {string | null | undefined} iso
+ */
+export function textoDaUltimaSincronizacao(iso) {
+  const data = iso ? new Date(iso) : null;
+
+  if (!data || Number.isNaN(data.getTime())) {
+    return 'Ainda não houve sincronização com o Google.';
+  }
+
+  const fuso = { timeZone: 'America/Sao_Paulo' };
+  const dia = data.toLocaleDateString('pt-BR', fuso);
+  const hora = data.toLocaleTimeString('pt-BR', { ...fuso, hour: '2-digit', minute: '2-digit' });
+
+  return `Última sincronização em ${dia} às ${hora}.`;
+}

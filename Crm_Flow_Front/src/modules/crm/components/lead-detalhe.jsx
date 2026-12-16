@@ -72,9 +72,7 @@ function Grupo({ titulo, children }) {
   return (
     <section className="grid gap-2">
       <h3 className="eyebrow px-0.5 text-muted-foreground">{titulo}</h3>
-      <dl className="surface-subtle divide-y divide-border/60 px-4">
-        {children}
-      </dl>
+      <dl className="surface-subtle divide-y divide-border/60 px-4">{children}</dl>
     </section>
   );
 }

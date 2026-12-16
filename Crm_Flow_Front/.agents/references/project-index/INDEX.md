@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **954 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **957 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -35,7 +35,7 @@
 | ---------------------------------------------------- | -------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [core-and-shared.md](core-and-shared.md)             |      115 | Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.                                                                                                                                                |
 | [shell-auth-admin.md](shell-auth-admin.md)           |       73 | Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).                                                                                                                    |
-| [atendimento.md](atendimento.md)                     |      317 | Caixa de entrada com tempo real (`/atendimento/inbox`, pasta `inbox/`), templates (`/atendimento/templates`, pasta `templates/`), canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`. |
+| [atendimento.md](atendimento.md)                     |      320 | Caixa de entrada com tempo real (`/atendimento/inbox`, pasta `inbox/`), templates (`/atendimento/templates`, pasta `templates/`), canais do WhatsApp (`/atendimento/canais`), uso mensal de IA (`/atendimento/uso-ia`), APIs, hooks, constantes e regras puras em `src/modules/atendimento/`. |
 | [agenda.md](agenda.md)                               |       34 | Agendamentos de uma pessoa (próximos e histórico, agendar, remarcar, cancelar) e horários livres, usados pela aba Agendamentos da ficha e pelo painel da conversa, em `src/modules/agenda/`.                                                                                                  |
 | [kanban.md](kanban.md)                               |       40 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                                                                                                                                            |
 | [crm-core.md](crm-core.md)                           |      172 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                                                                                                                                                  |

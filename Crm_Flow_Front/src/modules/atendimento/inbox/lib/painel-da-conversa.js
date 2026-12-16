@@ -7,7 +7,7 @@ import { podeVer } from '../../../../lib/acesso.js';
 import { textoDeCentavos } from '../../../../lib/dinheiro.js';
 import { formatarMoeda, formatarTelefone } from '../../../crm/lib/formatadores.js';
 import { SITUACOES } from '../../../crm/lib/orcamento.js';
-import { MODULO_CRM } from '../constants.js';
+import { MODULO_CRM, PAPEIS_DO_ENVIO } from '../constants.js';
 
 /** Largura (px) a partir da qual o painel fica ao lado da conversa; abaixo, vira gaveta. */
 export const LARGURA_DO_PAINEL_FIXO_PX = 1536;
@@ -88,3 +88,30 @@ export function extrasDoResumo(resumo, limite = OPORTUNIDADES_NO_PAINEL) {
  * @param {unknown} preferencia
  */
 export const painelAbertoPorPadrao = (preferencia) => preferencia !== false;
+
+/**
+ * Quem edita a pessoa pelo painel: DONO e OPERADOR, com o CRM contratado e a pessoa ligada. O MASTER
+ * só lê. O back confere de novo (`PUT /crm/leads/:id`).
+ *
+ * @param {{ pessoa?: { id: string } | null } | null | undefined} conversa
+ * @param {Parameters<typeof podeVer>[1] & { role?: string }} user
+ */
+export function podeEditarPessoa(conversa, user) {
+  return blocosDoCrm(conversa, user) && PAPEIS_DO_ENVIO.includes(user?.role);
+}
+
+/**
+ * O envio de anamnese mais recente da conversa (a lista do back vem do mais novo para o mais
+ * antigo, mas não confiamos na ordem): o que o painel destaca. `null` sem envios.
+ *
+ * @param {{ enviadaEm?: string | null }[] | null | undefined} envios
+ */
+export function ultimoEnvioDeAnamnese(envios) {
+  if (!Array.isArray(envios) || envios.length === 0) {
+    return null;
+  }
+
+  const tempo = (envio) => Date.parse(envio.enviadaEm ?? '') || 0;
+
+  return envios.reduce((maisNovo, envio) => (tempo(envio) > tempo(maisNovo) ? envio : maisNovo));
+}

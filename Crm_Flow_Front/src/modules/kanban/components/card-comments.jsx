@@ -131,30 +131,28 @@ export function CardComments({
               value=""
               wrapperClassName="w-full"
               onChange={(event) => {
-                  const member = members.find((item) => item.id === event.target.value);
+                const member = members.find((item) => item.id === event.target.value);
 
-                  if (member) {
-                    setContent((value) => `${value}${value ? ' ' : ''}@${member.nome} `);
+                if (member) {
+                  setContent((value) => `${value}${value ? ' ' : ''}@${member.nome} `);
 
-                    setMentioned((current) =>
-                      current.some((item) => item.id === member.id)
-                        ? current
-                        : [...current, member],
-                    );
+                  setMentioned((current) =>
+                    current.some((item) => item.id === member.id) ? current : [...current, member],
+                  );
 
-                    onDraftChange(true);
-                  }
-                }}
-              >
-                <option value="">Escolher participante…</option>
-                {members
-                  .filter((m) => m.id !== userId)
-                  .map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.nome}
-                    </option>
-                  ))}
-              </NativeSelect>
+                  onDraftChange(true);
+                }
+              }}
+            >
+              <option value="">Escolher participante…</option>
+              {members
+                .filter((m) => m.id !== userId)
+                .map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.nome}
+                  </option>
+                ))}
+            </NativeSelect>
           </label>
           {mentioned.length > 0 && (
             <div className="kb-mention-recipients">
