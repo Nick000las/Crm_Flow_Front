@@ -15,6 +15,7 @@ export const TEXTOS_CONFIGURACAO_DOCUMENTO = Object.freeze({
   limparValidade: 'Tirar a data de validade',
   vencido: 'Vencido',
   vencidoAjuda: 'Venceu em {data}. O bot não usa mais este documento até você mudar a data.',
+  venceEm: 'Vence em {data}.',
   vigente: 'Vigente',
   arquivado: 'Arquivado',
   arquivadoAjuda: 'O bot não usa este documento. Reative para ele voltar às respostas.',
@@ -138,4 +139,16 @@ export function avisoDeVencido(validoAte) {
     '{data}',
     dataParaExibir(validoAte) ?? '',
   );
+}
+
+/**
+ * "Vence em 31/12/2026." para um documento vigente com data; sem data, `null`.
+ *
+ * @param {string | null | undefined} validoAte
+ * @returns {string | null}
+ */
+export function avisoDeVencimento(validoAte) {
+  const data = dataParaExibir(validoAte);
+
+  return data ? TEXTOS_CONFIGURACAO_DOCUMENTO.venceEm.replace('{data}', data) : null;
 }

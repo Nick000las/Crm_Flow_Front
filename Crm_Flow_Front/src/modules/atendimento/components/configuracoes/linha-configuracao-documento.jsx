@@ -15,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { useAtualizarConfiguracaoDocumento } from '../../hooks/use-configuracao-documentos';
 import {
   avisoDeVencido,
+  avisoDeVencimento,
   CATEGORIAS_DO_DOCUMENTO,
   corpoDaConfiguracao,
   situacaoDoDocumento,
@@ -69,6 +70,9 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
             <p className="text-xs font-medium text-destructive">
               {avisoDeVencido(valores.validoAte)}
             </p>
+          )}
+          {situacao === 'vigente' && avisoDeVencimento(valores.validoAte) && (
+            <p className="text-xs text-muted-foreground">{avisoDeVencimento(valores.validoAte)}</p>
           )}
           {arquivado && <p className="text-xs text-muted-foreground">{T.arquivadoAjuda}</p>}
         </div>
