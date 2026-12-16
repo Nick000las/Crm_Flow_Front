@@ -38,6 +38,11 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   transbordoDepois:
     'Depois do transbordo o bot real fica calado. Use "Voltar a este turno" para tentar outro caminho ou "Reiniciar" para um novo teste.',
   textoRetido: 'Texto que o modelo escreveu e o cliente não receberia',
+  // Comportamento do bot (S2-G09)
+  citando: 'Responderia citando',
+  parte: (posicao, total) => `Bot (mensagem ${posicao} de ${total})`,
+  aindaEstaAi: (minutos, texto) =>
+    `Se o cliente parar aqui, depois de ${minutos} min o bot mandaria uma vez: "${texto}"`,
   ignorada: 'O bot não responderia a esta mensagem.',
   leadQuente: 'O bot marcaria um lead quente e avisaria a equipe (nada foi feito no teste).',
   anotariaDados: 'O bot anotaria dados do cliente (nada foi gravado no teste).',
@@ -68,6 +73,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     contexto_indisponivel: 'As informações do negócio estavam indisponíveis.',
     limite_de_respostas: 'Muitas respostas do bot em pouco tempo.',
     etapa_parar_bot: 'O card está numa etapa que para o bot.',
+    irritacao_do_cliente: 'O cliente parece irritado; uma pessoa assume a conversa.',
   }),
   ferramentaPedida: (nome, situacao) => {
     const quando = {

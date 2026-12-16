@@ -20,6 +20,7 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
+import { ComportamentoDoBot } from './comportamento-do-bot';
 import { EntenderImagens } from './entender-imagens';
 import { EsperaParaAgrupar } from './espera-para-agrupar';
 import { MensagensAutomaticas } from './mensagens-automaticas';
@@ -58,11 +59,13 @@ export function SecaoBot({ onSujoChange }) {
   const [aviso, setAviso] = useState('');
   const idGeral = useId();
   const idTitulo = useId();
-  // Espera, prazo e mensagens têm formulários próprios: a página só precisa saber se algum mudou.
+  // Espera, prazo, mensagens e comportamento têm formulários próprios: a página só precisa
+  // saber se algum mudou.
   const [prazoSujo, setPrazoSujo] = useState(false);
   const [mensagensSujas, setMensagensSujas] = useState(false);
   const [esperaSuja, setEsperaSuja] = useState(false);
-  const sujo = esperaSuja || prazoSujo || mensagensSujas;
+  const [comportamentoSujo, setComportamentoSujo] = useState(false);
+  const sujo = esperaSuja || prazoSujo || mensagensSujas || comportamentoSujo;
 
   useEffect(() => {
     onSujoChange?.(sujo);
@@ -147,6 +150,8 @@ export function SecaoBot({ onSujoChange }) {
         <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
 
         <EntenderImagens />
+
+        <ComportamentoDoBot onSujoChange={setComportamentoSujo} />
       </div>
     );
   }

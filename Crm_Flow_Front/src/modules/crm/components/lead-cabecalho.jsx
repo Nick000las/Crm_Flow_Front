@@ -6,6 +6,7 @@
 import {
   Archive,
   ArchiveRestore,
+  Download,
   MoreHorizontal,
   Pencil,
   ShieldOff,
@@ -108,7 +109,7 @@ function Destaques({ lead, itens, nomePorId }) {
 const MOTIVO_ANONIMIZADO = 'Lead anonimizado não pode ser editado';
 
 /** Menu "⋯" do lead: Anonimizar (LGPD, gestão) e Excluir. */
-function MaisAcoes({ onExcluir, onAnonimizar }) {
+function MaisAcoes({ onExcluir, onAnonimizar, onExportar }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -121,7 +122,13 @@ function MaisAcoes({ onExcluir, onAnonimizar }) {
       >
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-44 ring-border">
+      <DropdownMenuContent align="start" className="w-52 ring-border">
+        {onExportar && (
+          <DropdownMenuItem onClick={onExportar}>
+            <Download aria-hidden="true" />
+            Exportar dados do titular…
+          </DropdownMenuItem>
+        )}
         {onAnonimizar && (
           <DropdownMenuItem onClick={onAnonimizar}>
             <ShieldOff aria-hidden="true" />
@@ -143,7 +150,7 @@ function MaisAcoes({ onExcluir, onAnonimizar }) {
  * `onAnonimizar` (LGPD, só gestão) entra no "⋯". Lead anonimizado: Editar
  * travado, com o motivo.
  */
-function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }) {
+function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar, onExportar }) {
   const editar = (
     <ControleTravado motivo={anonimizado ? MOTIVO_ANONIMIZADO : null} motivoId="lead-editar-motivo">
       <Button
@@ -164,7 +171,7 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }
     return (
       <div className="flex flex-wrap items-center gap-1.5">
         {editar}
-        <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} />
+        <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} onExportar={onExportar} />
       </div>
     );
   }
@@ -186,7 +193,7 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }
         {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
         {arquivado ? 'Desarquivar' : 'Arquivar'}
       </Button>
-      <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} />
+      <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} onExportar={onExportar} />
     </div>
   );
 }
@@ -207,6 +214,7 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar }
  *   onExcluir: () => void,
  *   arquivo?: { ocupado: boolean, onArquivar: () => void, onDesarquivar: () => void } | null,
  *   onAnonimizar?: () => void,
+ *   onExportar?: () => void,
  * }} props `onAnonimizar`: só para gestão com `crm.lgpd`
  */
 export function LeadCabecalho({
@@ -219,6 +227,7 @@ export function LeadCabecalho({
   onExcluir,
   arquivo = null,
   onAnonimizar,
+  onExportar,
 }) {
   const titulo = criando ? 'Novo lead' : lead ? tituloDoLead(lead, layout?.identificador) : 'Lead';
   const subtitulo =
@@ -282,6 +291,7 @@ export function LeadCabecalho({
           anonimizado={Boolean(lead.anonimizado_em)}
           arquivo={arquivo && { ...arquivo, arquivado }}
           onAnonimizar={onAnonimizar}
+          onExportar={onExportar}
           onEditar={onEditar}
           onExcluir={onExcluir}
         />

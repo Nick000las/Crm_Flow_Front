@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer, temFeature } from '@/lib/acesso';
+import { ExportarTitularDialog } from '@/modules/atendimento/components/exportacao-do-titular/exportar-titular-dialog';
+import { podeExportarOTitular } from '@/modules/atendimento/lib/exportacao-do-titular';
 import { toApiError } from '@/services/api';
 
 import { AVISOS_LEAD, CRM_FEATURES, PAPEIS_GESTAO } from '../constants';
@@ -71,6 +73,8 @@ function SheetDoLead({ leadId }) {
   const [editando, setEditando] = useState(Boolean(location.state?.editar));
   const [excluindo, setExcluindo] = useState(false);
   const [anonimizando, setAnonimizando] = useState(false);
+  const [exportando, setExportando] = useState(false);
+  const podeExportar = podeExportarOTitular(user);
   // Com `crm.formularios` (FM6), arquivar confirma antes: cancela os links ativos.
   const [confirmandoArquivo, setConfirmandoArquivo] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -232,6 +236,7 @@ function SheetDoLead({ leadId }) {
             setEditando(true);
           }}
           onAnonimizar={comLgpd && gestao && !anonimizado ? () => setAnonimizando(true) : undefined}
+          onExportar={podeExportar && !criando && lead ? () => setExportando(true) : undefined}
           onExcluir={() => setExcluindo(true)}
         />
 
@@ -321,6 +326,9 @@ function SheetDoLead({ leadId }) {
         onOpenChange={setExcluindo}
         open={excluindo}
       />
+      {podeExportar && lead && (
+        <ExportarTitularDialog onOpenChange={setExportando} open={exportando} pessoaId={lead.id} />
+      )}
       <AnonimizarLeadDialog
         comFormularios={comFormularios}
         lead={anonimizando ? (lead ?? null) : null}

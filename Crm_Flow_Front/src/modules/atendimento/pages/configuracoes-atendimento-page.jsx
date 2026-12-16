@@ -10,6 +10,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
@@ -32,6 +33,8 @@ import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
 import { SecaoTestesDoBot } from '../components/configuracoes/secao-testes-do-bot';
 import { SecaoVisaoDoBot } from '../components/configuracoes/secao-visao-do-bot';
+import { ROTAS_ATENDIMENTO } from '../constants';
+import { TEXTOS_GUIADA } from '../lib/configuracao-guiada-textos';
 import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import { TEXTOS_LEMBRETES } from '../lib/lembretes-textos';
@@ -103,7 +106,18 @@ export default function ConfiguracoesAtendimentoPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Atendimento" title="Configurações do atendimento" />
+      <PageHeader
+        actions={
+          <Link
+            className={buttonVariants({ size: 'sm', variant: 'outline' })}
+            to={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}
+          >
+            {TEXTOS_GUIADA.linkConfiguracoes}
+          </Link>
+        }
+        eyebrow="Atendimento"
+        title="Configurações do atendimento"
+      />
 
       <div className="grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
         <nav

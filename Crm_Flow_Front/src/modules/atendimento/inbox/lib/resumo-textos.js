@@ -46,6 +46,7 @@ export const TEXTOS_RESUMO = Object.freeze({
     reembolso: 'A resposta prometeria reembolso (promessa proibida)',
     gratuidade: 'A resposta ofereceria algo de graça (promessa proibida)',
     resultado_garantido: 'A resposta garantiria um resultado (promessa proibida)',
+    irritacao_do_cliente: 'O cliente parecia irritado',
   },
   /** Motivo desconhecido: vale o gatilho. */
   gatilhos: {

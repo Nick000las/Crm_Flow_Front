@@ -40,10 +40,40 @@ const ESPERA_PADRAO_S = 60;
  *   tags: string[],
  *   fonte: object | null,
  *   ferramentas: { nome: string, situacao: string }[],
+ *   partes: string[] | null,
+ *   citando: string | null,
+ *   aindaEstaAi: { depoisDeMinutos: number, texto: string } | null,
  * }} RodadaLida
  * @typedef {{ id: number, texto: string, rodada: RodadaLida | null }} Turno  uma mensagem do
  *   cliente e o que o bot fez com ela (`null` enquanto responde)
  */
+
+/** @param {unknown} valor */
+const textoOuNulo = (valor) => (typeof valor === 'string' && valor.trim() ? valor : null);
+
+/**
+ * As partes da resposta dividida (2 ou mais textos), ou `null` quando sai inteira.
+ *
+ * @param {{ partes?: unknown } | null | undefined} envio
+ * @returns {string[] | null}
+ */
+function partesDoEnvio(envio) {
+  const partes = Array.isArray(envio?.partes) ? envio.partes.filter(textoOuNulo) : [];
+
+  return partes.length > 1 ? partes : null;
+}
+
+/**
+ * @param {{ depoisDeMinutos?: unknown, texto?: unknown } | null | undefined} aviso
+ * @returns {{ depoisDeMinutos: number, texto: string } | null}
+ */
+function aindaEstaAiDaRodada(aviso) {
+  const texto = textoOuNulo(aviso?.texto);
+
+  return texto && Number.isInteger(aviso?.depoisDeMinutos)
+    ? { depoisDeMinutos: /** @type {number} */ (aviso.depoisDeMinutos), texto }
+    : null;
+}
 
 /**
  * `textoDoBot` é o que chegaria ao cliente (ou o rascunho); `textoRetido`, o que o modelo escreveu
@@ -53,7 +83,9 @@ const ESPERA_PADRAO_S = 60;
  * @returns {RodadaLida}
  */
 export function lerRodada(resposta) {
-  const enviado = resposta?.envioSimulado?.texto ?? null;
+  const partes = partesDoEnvio(resposta?.envioSimulado);
+  // Dividida (S2-G09): o texto do bot é a resposta inteira; as partes vão para os balões.
+  const enviado = partes ? partes.join('\n\n') : (resposta?.envioSimulado?.texto ?? null);
   const escrito = resposta?.resposta ?? null;
   const dados = resposta?.vendas?.dados;
   const lida = {
@@ -67,6 +99,10 @@ export function lerRodada(resposta) {
     // "Por que o bot respondeu isso" (S2-AJ06): resumo de fontes da rodada simulada (não gravada).
     fonte: resposta?.fonte ?? null,
     ferramentas: resposta?.ferramentas ?? [],
+    // Comportamento do bot (S2-G09): o que seria citado e o "ainda está aí?" que sairia depois.
+    partes,
+    citando: textoOuNulo(resposta?.envioSimulado?.citando),
+    aindaEstaAi: aindaEstaAiDaRodada(resposta?.aindaEstaAi),
   };
 
   if (!resposta?.decisao) {

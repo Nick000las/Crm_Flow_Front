@@ -15,7 +15,7 @@ import { motivoDoBloqueio } from '../../lib/uso-ia';
 import { AvaliacaoDaResposta } from './avaliacao-da-resposta';
 import { PorQueRespondeuDialog } from './por-que-respondeu-dialog';
 
-function Balao({ autor, texto, doBot = false, tracejado = false }) {
+function Balao({ autor, texto, doBot = false, tracejado = false, citando = null }) {
   return (
     <div className={cn('flex flex-col', doBot ? 'items-end' : 'items-start')}>
       <div
@@ -26,6 +26,12 @@ function Balao({ autor, texto, doBot = false, tracejado = false }) {
         )}
       >
         <p className="text-2xs font-medium text-muted-foreground">{autor}</p>
+        {citando && (
+          <blockquote className="border-l-2 border-primary/40 pl-2 text-xs text-muted-foreground break-words whitespace-pre-wrap">
+            <span className="sr-only">{T.citando}: </span>
+            {citando}
+          </blockquote>
+        )}
         <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{texto}</p>
       </div>
     </div>
@@ -71,13 +77,31 @@ export function SimuladorTurno({
     <li className="grid gap-2">
       <Balao autor={T.cliente} texto={turno.texto} />
 
-      {rodada?.textoDoBot && (
-        <Balao
-          autor={autorDoBot(rodada.situacao)}
-          doBot
-          texto={rodada.textoDoBot}
-          tracejado={rodada.situacao === SITUACOES_DA_RODADA.RASCUNHO}
-        />
+      {rodada?.partes
+        ? rodada.partes.map((parte, posicao) => (
+            <Balao
+              autor={T.parte(posicao + 1, rodada.partes.length)}
+              citando={posicao === 0 ? rodada.citando : null}
+              doBot
+              // As partes são fixas depois que a rodada volta: a posição é a identidade.
+              key={`parte-${posicao}`}
+              texto={parte}
+            />
+          ))
+        : rodada?.textoDoBot && (
+            <Balao
+              autor={autorDoBot(rodada.situacao)}
+              citando={rodada.citando}
+              doBot
+              texto={rodada.textoDoBot}
+              tracejado={rodada.situacao === SITUACOES_DA_RODADA.RASCUNHO}
+            />
+          )}
+
+      {rodada?.aindaEstaAi && (
+        <p className="text-right text-xs break-words text-muted-foreground">
+          {T.aindaEstaAi(rodada.aindaEstaAi.depoisDeMinutos, rodada.aindaEstaAi.texto)}
+        </p>
       )}
 
       {podeAvaliar && rodada?.textoDoBot && (
