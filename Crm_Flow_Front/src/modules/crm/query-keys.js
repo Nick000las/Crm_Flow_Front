@@ -79,6 +79,10 @@ export const crmKeys = {
   historicoCategorias: () => ['crm', 'historico-categorias'],
   views: () => ['crm', 'views'],
   usuarios: () => ['crm', 'usuarios'],
+  // Automações (S2-F01): gatilhos de etapa por funil e o histórico das execuções.
+  automacoes: () => ['crm', 'automacoes'],
+  gatilhosDoFunil: (pipelineId) => [...crmKeys.automacoes(), 'gatilhos', pipelineId],
+  execucoesDeAutomacao: (filtro) => [...crmKeys.automacoes(), 'execucoes', filtro],
   camposConfigurados: () => ['crm', 'configuracoes', 'campos'],
   listas: () => ['crm', 'configuracoes', 'listas'],
   pipelines: () => ['crm', 'configuracoes', 'pipelines'],

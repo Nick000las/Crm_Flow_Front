@@ -197,6 +197,15 @@ const MODULES = [
         feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
       },
       {
+        // Números do atendimento (S2-H01/H02): DONO/MASTER, com a flag do inbox, como o back.
+        key: 'metricas',
+        label: 'Números',
+        path: ROTAS_ATENDIMENTO.METRICAS,
+        icon: Activity,
+        roles: PAPEIS_CANAIS,
+        feature: ATENDIMENTO_FEATURES.INBOX,
+      },
+      {
         key: 'uso-ia',
         label: 'Uso de IA',
         path: ROTAS_ATENDIMENTO.USO_IA,

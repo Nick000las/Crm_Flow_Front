@@ -71,6 +71,8 @@ describe('rotas do Atendimento', () => {
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.INBOX));
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.TEMPLATES));
     assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
+    assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.METRICAS));
+    assert.ok(!paginasDoOperador.includes(ROTAS_ATENDIMENTO.METRICAS));
   });
 
   it('Inbox some sem a flag `atendimento.inbox`, como as rotas e o socket do back', () => {

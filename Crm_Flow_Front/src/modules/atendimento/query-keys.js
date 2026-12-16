@@ -38,6 +38,16 @@ export const atendimentoKeys = {
   politicasDoBot: () => ['atendimento', 'configuracoes', 'politicas'],
   // Pontuação da conversa, "O que mais conta" (S2-E06): a regra e, dentro do prefixo, a prévia.
   pontuacaoRegra: () => ['atendimento', 'configuracoes', 'pontuacao'],
+  // Pesquisa de satisfação (S2-F04): a configuração, o resumo por período e a nota da conversa.
+  pesquisaConfig: () => ['atendimento', 'configuracoes', 'pesquisa-de-satisfacao'],
+  pesquisaResumo: (dias) => [
+    'atendimento',
+    'configuracoes',
+    'pesquisa-de-satisfacao',
+    'resumo',
+    dias,
+  ],
+  pesquisaDaConversa: (id) => ['atendimento', 'inbox', 'pesquisa-de-satisfacao', id],
   testesDoBotTodos: () => ['atendimento', 'configuracoes', 'testes-do-bot'],
   testesDoBot: () => ['atendimento', 'configuracoes', 'testes-do-bot', 'situacao'],
   casosDeTeste: () => ['atendimento', 'configuracoes', 'testes-do-bot', 'casos'],
@@ -49,6 +59,16 @@ export const atendimentoKeys = {
   catalogoTodos: () => ['atendimento', 'catalogo'],
   catalogoItens: () => ['atendimento', 'catalogo', 'itens'],
   catalogoDoSimulador: () => ['atendimento', 'simulador', 'catalogo'],
+  custos: (meses) => ['atendimento', 'custos', meses ?? 12],
+  custosTodos: () => ['atendimento', 'custos'],
+  // Números do atendimento (S2-H01/H02): o período e o canal fazem parte da chave.
+  metricas: (f) => [
+    'atendimento',
+    'metricas',
+    f?.de ?? 'padrao',
+    f?.ate ?? 'padrao',
+    f?.canalId ?? 'todos',
+  ],
   usoIaTodos: () => ['atendimento', 'uso-ia'],
   usoIa: (mes) => ['atendimento', 'uso-ia', mes ?? 'atual'],
 };

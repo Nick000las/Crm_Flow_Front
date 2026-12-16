@@ -1,0 +1,479 @@
+/**
+ * @file Gatilhos de etapa do funil (S2-F01, C15 v1), na aba Automações do editor de funil:
+ * "quando o negócio entrar na etapa, faça: criar tarefa, enviar template", com a autonomia de cada
+ * ação ("Faz sozinho", "Pede minha aprovação", "Nunca faz") e o limite de mensagens automáticas
+ * por pessoa por dia. Só o DONO edita; os demais leem o resumo (o back confere de verdade). As
+ * travas de segurança (anti-laço, opt-out, janela de 24 h) aparecem como texto, não como opção.
+ */
+import { useState } from 'react';
+import { Plus, Trash2, Zap } from 'lucide-react';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { EmptyState } from '@/components/empty-state';
+import { StatusToast } from '@/components/status-toast';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { getFieldError } from '@/services/api-error';
+
+import { useGatilhosDoFunil, useSalvarGatilhosDoFunil } from '../../hooks/use-automacoes';
+import { useUsuarios } from '../../hooks/use-usuarios';
+import {
+  acaoNova,
+  corpoDosGatilhos,
+  etapaSugerida,
+  gatilhoDeExemplo,
+  gatilhoNovo,
+  LIMITES_DO_GATILHO,
+  OPCOES_DE_ACAO,
+  OPCOES_DE_AUTONOMIA,
+  resumoDoGatilho,
+  TIPOS_DE_ACAO,
+  validarGatilhos,
+} from '../../lib/automacoes-do-funil';
+import { CampoForm } from '../campo-form';
+import { SelectSimples } from '../select-simples';
+import { HistoricoDasAutomacoes } from './historico-das-automacoes';
+
+/**
+ * Uma ação do gatilho: o tipo fixo, a autonomia e os campos dele.
+ *
+ * @param {{
+ *   acao: import('../../api/automacoes.api').AcaoDoGatilho,
+ *   idBase: string,
+ *   erroDe: (campo: string) => string | null,
+ *   templates: { id: string, nome: string, categoria: string }[],
+ *   usuarios: { id: string, nome: string }[],
+ *   onMudar: (parcial: object) => void,
+ *   onRemover: () => void,
+ * }} props
+ */
+function EditorDaAcao({ acao, idBase, erroDe, templates, usuarios, onMudar, onRemover }) {
+  const ehTarefa = acao.tipo === TIPOS_DE_ACAO.CRIAR_TAREFA;
+
+  return (
+    <li className="grid gap-3 rounded-md border border-border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium">
+          {ehTarefa ? 'Criar tarefa' : 'Enviar template do WhatsApp'}
+        </span>
+        <Button
+          aria-label="Remover ação"
+          onClick={onRemover}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </div>
+
+      <CampoForm id={`${idBase}-autonomia`} label="Autonomia">
+        {(controle) => (
+          <SelectSimples
+            {...controle}
+            onChange={(valor) => onMudar({ autonomia: valor })}
+            opcoes={[...OPCOES_DE_AUTONOMIA]}
+            value={acao.autonomia}
+          />
+        )}
+      </CampoForm>
+
+      {ehTarefa ? (
+        <>
+          <CampoForm erro={erroDe('titulo')} id={`${idBase}-titulo`} label="Título" obrigatorio>
+            {(controle) => (
+              <Input
+                {...controle}
+                maxLength={LIMITES_DO_GATILHO.TITULO}
+                onChange={(event) => onMudar({ titulo: event.target.value })}
+                placeholder="Ligar para o cliente"
+                value={acao.titulo}
+              />
+            )}
+          </CampoForm>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <CampoForm
+              ajuda="0 = no mesmo dia"
+              erro={erroDe('prazoEmDias')}
+              id={`${idBase}-prazo`}
+              label="Prazo (dias)"
+            >
+              {(controle) => (
+                <Input
+                  {...controle}
+                  inputMode="numeric"
+                  max={LIMITES_DO_GATILHO.PRAZO_MAXIMO_DIAS}
+                  min={0}
+                  onChange={(event) => onMudar({ prazoEmDias: event.target.value })}
+                  type="number"
+                  value={String(acao.prazoEmDias)}
+                />
+              )}
+            </CampoForm>
+            <CampoForm
+              erro={erroDe('responsavelId')}
+              id={`${idBase}-responsavel`}
+              label="Responsável"
+            >
+              {(controle) => (
+                <SelectSimples
+                  {...controle}
+                  onChange={(valor) => onMudar({ responsavelId: valor || null })}
+                  opcoes={usuarios.map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome }))}
+                  value={acao.responsavelId ?? ''}
+                  vazio="Sem responsável"
+                />
+              )}
+            </CampoForm>
+          </div>
+        </>
+      ) : (
+        <CampoForm
+          ajuda="Só template aprovado pela Meta: é o único que sai fora da janela de 24 h."
+          erro={erroDe('templateId')}
+          id={`${idBase}-template`}
+          label="Template"
+          obrigatorio
+        >
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={(valor) => onMudar({ templateId: valor })}
+              opcoes={templates.map((template) => ({
+                valor: template.id,
+                rotulo: `${template.nome} (${template.categoria === 'marketing' ? 'marketing' : 'utilidade'})`,
+              }))}
+              placeholder={
+                templates.length === 0 ? 'Nenhum template aprovado' : 'Escolha o template'
+              }
+              value={acao.templateId}
+            />
+          )}
+        </CampoForm>
+      )}
+    </li>
+  );
+}
+
+/**
+ * @param {{
+ *   pipelineId: string,
+ *   dados: import('../../api/automacoes.api').GatilhosDoFunil,
+ * }} props  montado com `key` da versão: cada versão salva parte do servidor
+ */
+function EditorDosGatilhos({ pipelineId, dados }) {
+  const salvar = useSalvarGatilhosDoFunil(pipelineId);
+  const { usuarios } = useUsuarios();
+  const [gatilhos, setGatilhos] = useState(dados.gatilhos);
+  const [limite, setLimite] = useState(String(dados.mensagensPorPessoaPorDia));
+  const [errosCliente, setErrosCliente] = useState({});
+  const [aviso, setAviso] = useState(null);
+  const funil = dados.opcoes.funis.find((item) => item.id === pipelineId);
+  const etapas = funil?.etapas ?? [];
+  const { templates, travas } = dados.opcoes;
+  const sugerida = etapaSugerida(etapas);
+
+  /** @param {string} chave */
+  const erroDe = (chave) => errosCliente[chave] ?? getFieldError(salvar.error, chave);
+
+  /** @param {number} i @param {(gatilho: any) => any} mudar */
+  const mudarGatilho = (i, mudar) =>
+    setGatilhos((atuais) => atuais.map((gatilho, j) => (j === i ? mudar(gatilho) : gatilho)));
+
+  /** @param {number} i @param {number} j @param {object} parcial */
+  const mudarAcao = (i, j, parcial) =>
+    mudarGatilho(i, (gatilho) => ({
+      ...gatilho,
+      acoes: gatilho.acoes.map((acao, k) => (k === j ? { ...acao, ...parcial } : acao)),
+    }));
+
+  function handleSalvar() {
+    const erros = validarGatilhos(gatilhos);
+
+    setErrosCliente(erros);
+
+    if (Object.keys(erros).length > 0) {
+      return;
+    }
+
+    salvar
+      .mutateAsync({
+        gatilhos: corpoDosGatilhos(gatilhos),
+        mensagensPorPessoaPorDia: Number(limite),
+        versaoAtual: dados.versao,
+      })
+      .then(() =>
+        setAviso('Gatilhos salvos. Valem para os próximos negócios que entrarem na etapa.'),
+      )
+      .catch(() => {});
+  }
+
+  return (
+    <div className="grid gap-4">
+      {gatilhos.length === 0 && (
+        <EmptyState
+          action={
+            sugerida && (
+              <Button
+                onClick={() => setGatilhos([gatilhoDeExemplo(pipelineId, sugerida, templates)])}
+                size="sm"
+                type="button"
+              >
+                Usar este exemplo
+              </Button>
+            )
+          }
+          description={
+            sugerida
+              ? `Exemplo: quando o negócio entrar em "${sugerida.nome}", criar uma tarefa de acompanhamento e enviar um template ao cliente.`
+              : 'Este funil não tem etapas abertas.'
+          }
+          icon={Zap}
+          title="Nenhum gatilho neste funil"
+        />
+      )}
+
+      <ul className="grid gap-4">
+        {gatilhos.map((gatilho, i) => {
+          const idBase = `gatilho-${gatilho.id}`;
+
+          return (
+            <li key={gatilho.id}>
+              <Card as="section" className="grid gap-3 p-4" layout="plain">
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="min-w-48 flex-1">
+                    <CampoForm
+                      erro={erroDe(`gatilhos.${i}.etapa`)}
+                      id={`${idBase}-etapa`}
+                      label="Quando o negócio entrar na etapa"
+                      obrigatorio
+                    >
+                      {(controle) => (
+                        <SelectSimples
+                          {...controle}
+                          onChange={(valor) =>
+                            mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
+                          }
+                          opcoes={etapas.map((etapa) => ({
+                            valor: etapa.chave,
+                            rotulo: etapa.nome,
+                          }))}
+                          placeholder="Escolha a etapa"
+                          value={gatilho.etapa}
+                        />
+                      )}
+                    </CampoForm>
+                  </div>
+                  <label
+                    className="flex items-center gap-2 pb-2 text-sm"
+                    htmlFor={`${idBase}-ativo`}
+                  >
+                    <Switch
+                      checked={gatilho.ativo}
+                      id={`${idBase}-ativo`}
+                      onCheckedChange={(ativo) => mudarGatilho(i, (atual) => ({ ...atual, ativo }))}
+                    />
+                    Ligado
+                  </label>
+                  <Button
+                    onClick={() => setGatilhos((atuais) => atuais.filter((_, j) => j !== i))}
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2 aria-hidden="true" />
+                    Remover gatilho
+                  </Button>
+                </div>
+
+                <p className="meta-label text-muted-foreground">Faça</p>
+                {erroDe(`gatilhos.${i}.acoes`) && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {erroDe(`gatilhos.${i}.acoes`)}
+                  </p>
+                )}
+                <ul className="grid gap-3">
+                  {gatilho.acoes.map((acao, j) => (
+                    <EditorDaAcao
+                      acao={acao}
+                      erroDe={(campo) => erroDe(`gatilhos.${i}.acoes.${j}.${campo}`)}
+                      idBase={`${idBase}-acao-${j}`}
+                      key={`${gatilho.id}-${j}`}
+                      onMudar={(parcial) => mudarAcao(i, j, parcial)}
+                      onRemover={() =>
+                        mudarGatilho(i, (atual) => ({
+                          ...atual,
+                          acoes: atual.acoes.filter((_, k) => k !== j),
+                        }))
+                      }
+                      templates={templates}
+                      usuarios={usuarios}
+                    />
+                  ))}
+                </ul>
+                {gatilho.acoes.length < LIMITES_DO_GATILHO.ACOES && (
+                  <div className="flex flex-wrap gap-2">
+                    {OPCOES_DE_ACAO.map(({ valor, rotulo }) => (
+                      <Button
+                        key={valor}
+                        onClick={() =>
+                          mudarGatilho(i, (atual) => ({
+                            ...atual,
+                            acoes: [...atual.acoes, acaoNova(valor)],
+                          }))
+                        }
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" />
+                        {rotulo}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+
+      {etapas.length > 0 && (
+        <div>
+          <Button
+            onClick={() =>
+              setGatilhos((atuais) => [...atuais, gatilhoNovo(pipelineId, sugerida?.chave ?? '')])
+            }
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <Plus aria-hidden="true" />
+            Novo gatilho
+          </Button>
+        </div>
+      )}
+
+      <div className="max-w-xs">
+        <CampoForm
+          ajuda={`Vale para todas as automações. Máximo de ${travas.mensagensPorPessoaTeto}.`}
+          erro={erroDe('configuracao.mensagensPorPessoaPorDia')}
+          id={`gatilhos-${pipelineId}-limite`}
+          label="Mensagens automáticas por pessoa por dia"
+        >
+          {(controle) => (
+            <Input
+              {...controle}
+              inputMode="numeric"
+              max={travas.mensagensPorPessoaTeto}
+              min={0}
+              onChange={(event) => setLimite(event.target.value)}
+              type="number"
+              value={limite}
+            />
+          )}
+        </CampoForm>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Sempre valem: o mesmo gatilho não roda de novo no mesmo negócio em {travas.lacoMinutos}{' '}
+        minutos; mensagem não vai para quem pediu para sair; fora da janela de 24 h só sai template
+        aprovado; ação que pede aprovação vence em {travas.aprovacaoHoras} h.
+      </p>
+
+      {salvar.error && !Object.keys(errosCliente).length && (
+        <ApiErrorAlert
+          error={salvar.error}
+          id={`gatilhos-${pipelineId}-erro`}
+          title="Não foi possível salvar os gatilhos"
+        />
+      )}
+
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+
+      <div className="flex justify-end">
+        <Button
+          aria-busy={salvar.isPending}
+          disabled={salvar.isPending}
+          loading={salvar.isPending}
+          loadingText="Salvando…"
+          onClick={handleSalvar}
+          type="button"
+        >
+          Salvar gatilhos
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Seção "Gatilhos por etapa" da aba Automações.
+ *
+ * @param {{ pipeline: import('../../api/pipelines.api').Pipeline, podeEditar: boolean }} props
+ *   `podeEditar`: só o DONO grava (o back recusa os demais)
+ */
+export function GatilhosDoFunil({ pipeline, podeEditar }) {
+  const consulta = useGatilhosDoFunil(pipeline.id);
+  const dados = consulta.data;
+
+  let conteudo;
+
+  if (consulta.error) {
+    conteudo = <ApiErrorAlert error={consulta.error} id={`gatilhos-${pipeline.id}-leitura`} />;
+  } else if (!dados) {
+    conteudo = (
+      <div aria-busy="true" className="grid gap-2">
+        <Skeleton className="h-24" />
+        <Skeleton className="h-10" />
+      </div>
+    );
+  } else if (podeEditar) {
+    conteudo = <EditorDosGatilhos dados={dados} key={dados.versao} pipelineId={pipeline.id} />;
+  } else {
+    const nomeDaEtapa = new Map(
+      (dados.opcoes.funis.find((item) => item.id === pipeline.id)?.etapas ?? []).map((etapa) => [
+        etapa.chave,
+        etapa.nome,
+      ]),
+    );
+
+    conteudo =
+      dados.gatilhos.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nenhum gatilho neste funil.</p>
+      ) : (
+        <ul className="grid gap-1 text-sm">
+          {dados.gatilhos.map((gatilho) => (
+            <li key={gatilho.id}>
+              {resumoDoGatilho(gatilho, nomeDaEtapa)}
+              {!gatilho.ativo && <span className="text-muted-foreground"> (desligado)</span>}
+            </li>
+          ))}
+        </ul>
+      );
+  }
+
+  return (
+    <section className="grid gap-3" data-tour="funil-editor-gatilhos">
+      <div className="grid gap-1">
+        <h3 className="meta-label text-muted-foreground">Gatilhos por etapa</h3>
+        <p className="text-sm text-muted-foreground">
+          Quando um negócio entra numa etapa, o CRM faz sozinho o que você configurar aqui.
+          {!podeEditar && ' Só o proprietário altera.'}
+        </p>
+      </div>
+      {conteudo}
+      {dados && (
+        <HistoricoDasAutomacoes
+          etapas={dados.opcoes.funis.find((item) => item.id === pipeline.id)?.etapas ?? []}
+          pipelineId={pipeline.id}
+          podeDecidir={podeEditar}
+          templates={dados.opcoes.templates}
+        />
+      )}
+    </section>
+  );
+}

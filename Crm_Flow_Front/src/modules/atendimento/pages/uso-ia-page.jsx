@@ -31,6 +31,7 @@ import { textoDoPercentual } from '@/lib/uso-da-cota';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api-error';
 
+import { CustosMensais } from '../components/custos-mensais';
 import { useUsoIa } from '../hooks/use-uso-ia';
 import {
   alertaDaBarra,
@@ -194,6 +195,12 @@ export default function UsoIaPage() {
           <ConteudoDoMes uso={data} />
         ) : null}
       </AsyncContent>
+
+      {!semAcesso && (
+        <div className="mt-6">
+          <CustosMensais mesSelecionado={mesExibido} onEscolherMes={trocarMes} />
+        </div>
+      )}
     </>
   );
 }
