@@ -5,13 +5,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { ROLES } from '@/lib/roles';
 
 import {
   obterAcoesDoAssistente,
   obterDestinosDoAssistente,
+  obterEtapaDoAceite,
   removerDestinoDoAssistente,
   salvarAcoesDoAssistente,
   salvarDestinoDoAssistente,
+  salvarEtapaDoAceite,
 } from '../api/assistente.api';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '../constants';
 import { crmKeys } from '../query-keys';
@@ -68,5 +71,30 @@ export function useRemoverDestinoDoAssistente() {
   return useMutation({
     mutationFn: (acao) => removerDestinoDoAssistente(authApi, acao),
     onSuccess: (lista) => queryClient.setQueryData(crmKeys.assistenteDestinos(), lista),
+  });
+}
+
+/**
+ * Etapa do aceite do orçamento por funil (S2-D04). A rota genérica da configuração só atende o
+ * DONO (o MASTER não lê): só busca para ele, com `crm.orcamentos`.
+ */
+export function useEtapaDoAceite() {
+  const { authApi, user } = useAuth();
+
+  return useQuery({
+    queryKey: crmKeys.assistenteEtapaDoAceite(),
+    queryFn: ({ signal }) => obterEtapaDoAceite(authApi, { signal }),
+    enabled: podeVer({ feature: CRM_FEATURES.ORCAMENTOS, roles: [ROLES.DONO] }, user),
+  });
+}
+
+/** A resposta é a configuração gravada (com a versão nova): vira o cache. */
+export function useSalvarEtapaDoAceite() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (corpo) => salvarEtapaDoAceite(authApi, corpo),
+    onSuccess: (config) => queryClient.setQueryData(crmKeys.assistenteEtapaDoAceite(), config),
   });
 }

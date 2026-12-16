@@ -9,7 +9,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-import { linhasDasFerramentas, SITUACOES_DA_RODADA } from '../../lib/simulador';
+import { linhaDaFonte, linhasDasFerramentas, SITUACOES_DA_RODADA } from '../../lib/simulador';
 import { TEXTOS_SIMULADOR as T } from '../../lib/simulador-textos';
 import { motivoDoBloqueio } from '../../lib/uso-ia';
 import { AvaliacaoDaResposta } from './avaliacao-da-resposta';
@@ -104,6 +104,9 @@ export function SimuladorTurno({
         </Alert>
       )}
 
+      {rodada?.fonte && linhaDaFonte(rodada.fonte) && (
+        <p className="text-xs break-words text-muted-foreground">{linhaDaFonte(rodada.fonte)}</p>
+      )}
       {rodada && (rodada.fonte || aoSalvarComoCaso || aoVoltar) && (
         <div className="flex flex-wrap justify-end gap-2">
           {rodada.fonte && (

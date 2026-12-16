@@ -1,13 +1,13 @@
 # Índice do Projeto — CRM (Páginas, APIs, Hooks e Libs)
 
-> Gerado automaticamente por `pnpm index:update` (172 arquivos).
+> Gerado automaticamente por `pnpm index:update` (173 arquivos).
 > Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.
 
 ## Transporte HTTP (`api/`)
 
 - `src/modules/crm/api/anonimizacoes.api.js` — `listarPendenciasDeAnonimizacao` · Cliente HTTP de leitura das pendências de anonimização LGPD entre módulos.
 - `src/modules/crm/api/assertividade.api.js` — `buscarAssertividade` · 'GET /crm/forecast/assertividade'. Sem 'de'/'ate', o back aplica o padrão (os 6 meses fechados antes do…
-- `src/modules/crm/api/assistente.api.js` — `obterAcoesDoAssistente, salvarAcoesDoAssistente, obterDestinosDoAssistente, salvarDestinoDoAssistente, removerDestinoDoAssistente` · Chamadas HTTP das ações configuráveis do Assistente ('crm.assistente', DONO/MASTER).
+- `src/modules/crm/api/assistente.api.js` — `obterAcoesDoAssistente, salvarAcoesDoAssistente, obterDestinosDoAssistente, salvarDestinoDoAssistente, removerDestinoDoAssistente, obterEtapaDoAceite +1` · Chamadas HTTP das ações configuráveis do Assistente ('crm.assistente', DONO/MASTER).
 - `src/modules/crm/api/atividades.api.js` — `listarAtividades, criarAtividade, editarAtividade, excluirAtividade, listarHistorico, listarCategoriasHistorico` · Categorias do filtro do histórico (flag 'crm.timeline').
 - `src/modules/crm/api/campos-config.api.js` — `criarDefinicao, editarDefinicao, excluirDefinicao` · Os dados já preenchidos ficam nos leads; o back devolve um 'aviso' dizendo isso.
 - `src/modules/crm/api/campos.api.js` — `listarCampos` · Campos ativos do tenant (Camadas 1, 2 visível e 3), já ordenados.
@@ -51,7 +51,7 @@
 
 - `src/modules/crm/hooks/use-acoes-de-arquivo.js` — `useAcoesDeArquivo` · Arquiva o lead confirmado; o erro vai para o dialog (que fica aberto).
 - `src/modules/crm/hooks/use-assertividade.js` — `useAssertividade` · 'GET /crm/forecast/assertividade' (FC3, só gestão).
-- `src/modules/crm/hooks/use-assistente.js` — `useAcoesDoAssistente, useSalvarAcoesDoAssistente, useDestinosDoAssistente, useSalvarDestinoDoAssistente, useRemoverDestinoDoAssistente` · Hooks TanStack Query das ações do Assistente ('crm.assistente', DONO/MASTER).
+- `src/modules/crm/hooks/use-assistente.js` — `useAcoesDoAssistente, useSalvarAcoesDoAssistente, useDestinosDoAssistente, useSalvarDestinoDoAssistente, useRemoverDestinoDoAssistente, useEtapaDoAceite +1` · Hooks TanStack Query das ações do Assistente ('crm.assistente', DONO/MASTER).
 - `src/modules/crm/hooks/use-atividades.js` — `useAtividades, useCriarAtividade, useEditarAtividade, useExcluirAtividade` · Editar no dialog e o checkbox de concluir/reabrir.
 - `src/modules/crm/hooks/use-campos-config.js` — `useCriarDefinicao, useEditarDefinicao, useExcluirDefinicao` · Mudar um campo personalizado faz coluna aparecer ou sumir em todo lugar: form, filtro, colunas da tabela…
 - `src/modules/crm/hooks/use-campos.js` — `useCampos` · Fonte única dos campos do lead: lista, form, filtro e export leem daqui.
@@ -130,6 +130,7 @@
 - `src/modules/crm/lib/duplicidade.js` — `ehErroDeDuplicidade, ehBloqueio, candidatosDoErro, descreverCandidato, consultaDeDuplicados, checaDuplicidade +5` · Regras de duplicidade no front ('crm.duplicidade'). O back decide o que é duplicado (normaliza telefone,…
 - `src/modules/crm/lib/entrada-do-quadro.js` — `TEXTOS_DA_ENTRADA, entradaDoFunil, ehColunaDeEntrada, funilSemEntrada, proximaEtapaAberta, colunaDeAceite +3` · Regras puras da etapa Entrada (S2-016): o estado vindo do funil, a próxima etapa que "Aceitar" usa e os…
 - `src/modules/crm/lib/erros-de-lista.js` — `errosPorItem` · 400 de um PUT que leva uma lista inteira (regras da distribuição, regras e faixas da pontuação) → erros…
+- `src/modules/crm/lib/etapa-do-aceite.js` — `NAO_MOVER, TEXTOS_ETAPA_DO_ACEITE, funisDoAceite, opcoesDaEtapaDoAceite, valoresDoAceite, corpoDoAceite +1` · Regras puras e textos da "etapa do aceite do orçamento" (S2-D04): para onde o negócio vai quando o clien…
 - `src/modules/crm/lib/etapas-funil.js` — `MENSAGENS_ETAPA, ehEtapaFinal, separarZonas, ordemAposMover, ordemComEtapaNova, valoresDaEtapa +12` · Regras puras da aba Etapas do editor de funil: zona móvel e zona final fixa (ganho e perdido), ordem com…
 - `src/modules/crm/lib/filtro.js` — `OPERADOR, ROTULOS_OPERADOR, MENSAGENS_FILTRO, RESPONSAVEL_NENHUM, FILTRO_VAZIO, contarFiltros +21` · O filtro sem os itens dessas chaves ("Tirar este filtro"). Chave fixa do ciclo de vida (FC4) também sai,…
 - `src/modules/crm/lib/forecast-abas.js` — `DEFINICOES_ABAS_FORECAST, abasVisiveis, abaDaUrl, escreverAba` · Nova URL com a aba. Trocar de aba limpa a consulta da outra (de/ate/mes, lista, pipeline…) e só guarda '…

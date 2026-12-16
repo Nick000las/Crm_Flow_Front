@@ -3,6 +3,7 @@
  * leitura do resultado de uma rodada e espera depois do 429.
  */
 
+import { secoesDaFonte, TEXTOS_FONTE } from '../inbox/lib/fonte-da-resposta.js';
 import { TEXTOS_SIMULADOR as T } from './simulador-textos.js';
 
 /** Espelham `simulador/constants.js` do back. */
@@ -129,6 +130,27 @@ export function voltarAoTurno(turnos, indice) {
   }
 
   return { turnos: turnos.slice(0, indice), texto: alvo.texto };
+}
+
+/**
+ * Uma linha com o que o bot usou nesta resposta (S2-AJ06): as seções da fonte pelo título, a rotina
+ * com o nome. `null` quando a rodada não usou nenhuma seção (aí não há linha).
+ *
+ * @param {object | null | undefined} fonte  `fonte` da rodada simulada
+ * @returns {string | null}
+ */
+export function linhaDaFonte(fonte) {
+  const secoes = secoesDaFonte(fonte);
+
+  if (secoes.length === 0) {
+    return null;
+  }
+
+  const nomes = secoes.map((secao) =>
+    secao.chave === 'rotina' ? `${TEXTOS_FONTE.rotina}: ${secao.itens[0].titulo}` : secao.titulo,
+  );
+
+  return T.usou(nomes.join(' · '));
 }
 
 /**
