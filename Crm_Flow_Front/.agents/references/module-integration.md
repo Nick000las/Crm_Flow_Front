@@ -130,9 +130,12 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   consulta `GET .../testes-do-bot` repete a cada 2 s enquanto `emAndamento`. O resultado mostra por
   caso aprovado ou reprovado (reprovados primeiro, abertos) com o motivo e o esperado x obtido.
   "Publicar" roda os casos (`tipo: 'publicacao'`), e `PublicarBot` decide por `decisaoDePublicar`:
-  tudo aprovado confirma direto; com reprovado só habilita "Confirmar publicação" com a caixa
-  explícita marcada (`confirmarReprovados`) e uma observação opcional; execução com mais de 30
-  minutos ou desatualizada pede rodar de novo (409 `EXECUCAO_DESATUALIZADA`). Hoje a publicação é o
+  tudo aprovado confirma direto (observação opcional); com reprovado (de ouro ou do dono) a
+  publicação fica bloqueada de vez (S2-AJ11, 409 `CASOS_REPROVADOS`): `CasosQueBloqueiam` lista os
+  casos, o motivo e como corrigir, e não há "publicar mesmo assim". Ligar o bot (Seção Bot e
+  configuração guiada) também é barrado no back com bloqueio na conferência ou caso de ouro
+  reprovado (409 `BOT_NAO_PODE_LIGAR`, lido por `recusaDeLigar`); desligar sempre passa. Execução
+  com mais de 30 minutos ou desatualizada pede rodar de novo (409 `EXECUCAO_DESATUALIZADA`). Hoje a publicação é o
   marco auditado do que foi testado: o bot ainda usa a configuração salva nas outras seções (a versão
   publicada separada do rascunho é do back, pendente). Regras puras em `lib/testes-do-bot.js`
   (`node --test`), textos em `lib/testes-do-bot-textos.js`, contrato em `api/testes-do-bot.api.js`,

@@ -1,7 +1,9 @@
 /**
  * @file Hook da configuração guiada do bot (S2-G10): junta os dados reais já lidos pelos hooks das
  * telas (canais, instruções, rotinas, testes, chave do bot), guarda os pulos em `localStorage` e
- * liga o bot (geral e canais ativos) com a conferência da configuração como trava.
+ * liga o bot (geral e canais ativos) com a conferência da configuração como trava. O back aplica
+ * a mesma trava ao ligar (409 `BOT_NAO_PODE_LIGAR`): a recusa relê a conferência e os testes para
+ * a tela mostrar o que bloqueia.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +19,9 @@ import {
   chaveLocalDaConfiguracao,
   estadoDosPassos,
   lerEstadoLocal,
+  ouroReprovadoNaUltimaExecucao,
   PASSOS,
+  recusaDeLigar,
 } from '../lib/configuracao-guiada';
 import { atendimentoKeys } from '../query-keys';
 import { useConfiguracaoBot } from './use-bot';
@@ -77,14 +81,22 @@ export function useConfiguracaoGuiada(passoAtual) {
         }
       }
     },
+    onError: (erro) => {
+      if (recusaDeLigar(erro)) {
+        queryClient.invalidateQueries({ queryKey: atendimentoKeys.conferenciaDaConfiguracao() });
+        queryClient.invalidateQueries({ queryKey: atendimentoKeys.testesDoBot() });
+      }
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.botConfiguracao() }),
   });
+  const ouroReprovado = useMemo(() => ouroReprovadoNaUltimaExecucao(testes.data), [testes.data]);
 
   return {
     ehDono,
     passos,
     local,
     conferencia,
+    ouroReprovado,
     ligar,
     carregando: consultas.some((consulta) => consulta.isPending && consulta.fetchStatus !== 'idle'),
     erro: consultas.find((consulta) => consulta.error)?.error ?? null,

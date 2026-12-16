@@ -1,10 +1,16 @@
 /**
  * @file Regras puras da configuração guiada do bot (S2-G10, CFG-01): os 5 passos, o estado de cada
  * um derivado de dados reais (canal, instruções, rotinas, testes, chave do bot), o passo para
- * retomar, o pulo com aviso e a regra "nunca liga com bloqueio na conferência". Sem React, sem rede.
+ * retomar, o pulo com aviso e a regra "nunca liga com bloqueio na conferência nem com caso de ouro
+ * reprovado" (a mesma trava que o back aplica ao ligar, 409 `BOT_NAO_PODE_LIGAR`). Sem React, sem
+ * rede.
  */
 import { canalResponde } from './bot.js';
 import { ESTADOS_DA_CONFERENCIA, resumoDaConferencia } from './conferencia-da-configuracao.js';
+import { casosQueBloqueiam, casosQueBloqueiamDoErro } from './testes-do-bot.js';
+
+/** `details.codigo` do 409 do back quando ligar o bot é recusado. */
+export const CODIGO_DE_LIGAR_RECUSADO = 'BOT_NAO_PODE_LIGAR';
 
 /** Chaves dos passos, na ordem em que aparecem. */
 export const PASSOS = Object.freeze({
@@ -162,18 +168,55 @@ export function progresso(passos) {
 export const passosPulados = (passos) => passos.filter((passo) => passo.situacao === S.PULADO);
 
 /**
- * Pode ligar o bot? Nunca com bloqueio na conferência, nem sem conferência lida, nem sem canal
- * conectado, nem fora do DONO. Aviso exige "li os avisos".
+ * Os casos de ouro reprovados na última execução, se ela concluiu (o back olha a última concluída e
+ * é quem decide; isto só antecipa o aviso na tela).
+ *
+ * @param {{ ultimaExecucao?: { situacao: string, resultados?: unknown[] } | null } | null | undefined} situacaoDosTestes
+ */
+export function ouroReprovadoNaUltimaExecucao(situacaoDosTestes) {
+  const ultima = situacaoDosTestes?.ultimaExecucao;
+
+  if (ultima?.situacao !== 'concluida') {
+    return [];
+  }
+
+  return casosQueBloqueiam(/** @type {any} */ (ultima.resultados), { apenasOuro: true });
+}
+
+/**
+ * O 409 do back ao ligar (`BOT_NAO_PODE_LIGAR`), lido para a tela: quantos bloqueios, quais e os
+ * casos de ouro reprovados. `null` em outro erro.
+ *
+ * @param {unknown} erro
+ */
+export function recusaDeLigar(erro) {
+  const details = /** @type {{ details?: Record<string, any> }} */ (erro ?? {}).details;
+
+  if (details?.codigo !== CODIGO_DE_LIGAR_RECUSADO) {
+    return null;
+  }
+
+  return {
+    bloqueios: Number(details.bloqueios) || 0,
+    inconsistencias: Array.isArray(details.inconsistencias) ? details.inconsistencias : [],
+    casosDeOuro: casosQueBloqueiamDoErro(erro),
+  };
+}
+
+/**
+ * Pode ligar o bot? Nunca com bloqueio na conferência, nem com caso de ouro reprovado, nem sem
+ * conferência lida, nem sem canal conectado, nem fora do DONO. Aviso exige "li os avisos".
  *
  * @param {{
  *   passos: ReturnType<typeof estadoDosPassos>,
  *   conferencia: unknown,
  *   liOsAvisos: boolean,
  *   ehDono: boolean,
+ *   ouroReprovado?: unknown[],
  * }} entrada
- * @returns {{ pode: boolean, motivo: 'papel' | 'sem_canal' | 'sem_conferencia' | 'bloqueio' | 'avisos' | null }}
+ * @returns {{ pode: boolean, motivo: 'papel' | 'sem_canal' | 'sem_conferencia' | 'bloqueio' | 'ouro_reprovado' | 'avisos' | null }}
  */
-export function podeLigarOBot({ passos, conferencia, liOsAvisos, ehDono }) {
+export function podeLigarOBot({ passos, conferencia, liOsAvisos, ehDono, ouroReprovado = [] }) {
   if (!ehDono) {
     return { pode: false, motivo: 'papel' };
   }
@@ -192,6 +235,10 @@ export function podeLigarOBot({ passos, conferencia, liOsAvisos, ehDono }) {
 
   if (resumo.estado === ESTADOS_DA_CONFERENCIA.BLOQUEIA) {
     return { pode: false, motivo: 'bloqueio' };
+  }
+
+  if (ouroReprovado.length > 0) {
+    return { pode: false, motivo: 'ouro_reprovado' };
   }
 
   if (resumo.estado === ESTADOS_DA_CONFERENCIA.AVISA && liOsAvisos !== true) {

@@ -140,17 +140,22 @@ export const TEXTOS_TESTES = Object.freeze({
 
   publicarTitulo: 'Publicar',
   publicarDescricao:
-    'Publicar roda os casos antes e mostra o resultado. Se algum caso reprovar, você escolhe entre corrigir e publicar mesmo assim.',
+    'Publicar roda os casos antes e mostra o resultado. Se algum caso reprovar, a publicação fica bloqueada até você corrigir e rodar de novo.',
   publicarLimite:
     'Hoje a publicação registra quem confirmou o conjunto testado. O bot já usa as configurações que você salvou nas outras seções.',
   publicar: 'Publicar',
   publicando: 'Rodando os casos para publicar…',
   publicarTudoOk: 'Todos os casos aprovaram. Confirme para registrar a publicação.',
   publicarComReprovados: (reprovados) =>
-    `${reprovados} ${reprovados === 1 ? 'caso reprovou' : 'casos reprovaram'}. Corrija o bot e rode de novo, ou publique mesmo assim.`,
-  confirmarReprovadosRotulo: 'Entendo que há casos reprovados e quero publicar mesmo assim',
+    `Não dá para publicar: ${reprovados} ${reprovados === 1 ? 'caso reprovou' : 'casos reprovaram'}.`,
+  casosQueBloqueiamTitulo: 'O que bloqueia a publicação',
+  semMotivo: 'Veja o esperado e o obtido no resultado acima.',
+  comoCorrigirReprovados:
+    'Como corrigir: veja no resultado o que o caso esperava e o que o bot respondeu, ajuste as instruções, as rotinas ou a autonomia e rode os casos de novo. Caso de ouro reprovado é um erro que já aconteceu em conversa real: corrija o bot em vez de desligar o caso.',
+  casosReprovadosBloqueiam:
+    'Há casos reprovados. Caso reprovado bloqueia a publicação: corrija e rode os casos de novo.',
   observacaoCampo: 'Observação (opcional)',
-  observacaoAjuda: 'Por que está publicando assim. Fica registrada com o seu nome.',
+  observacaoAjuda: 'Uma nota sobre esta publicação. Fica registrada com o seu nome.',
   confirmarPublicar: 'Confirmar publicação',
   publicandoAgora: 'Publicando…',
   publicadaEm: 'Publicação registrada.',
