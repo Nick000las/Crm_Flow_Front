@@ -15,6 +15,8 @@ export const atendimentoKeys = {
   estadoDosLembretesTodos: () => ['atendimento', 'lembretes-das-reservas'],
   estadoDosLembretes: (ids) => ['atendimento', 'lembretes-das-reservas', ids],
   gatilhosDeEtapa: () => ['atendimento', 'configuracoes', 'gatilhos-de-etapa'],
+  // Comportamento do bot (S2-G09): irritação, citação, divisão e "ainda está aí?".
+  comportamentoDoBot: () => ['atendimento', 'configuracoes', 'comportamento-do-bot'],
   // Assinatura do atendente (S2-G08): padrão da empresa e preferência de quem está logado.
   assinatura: () => ['atendimento', 'configuracoes', 'assinatura'],
   canais: () => ['atendimento', 'canais'],

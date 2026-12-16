@@ -39,6 +39,7 @@ export const ROTAS_ATENDIMENTO = Object.freeze({
   METRICAS: '/atendimento/metricas',
   ETIQUETAS: '/atendimento/etiquetas',
   RESPOSTAS_RAPIDAS: '/atendimento/respostas-rapidas',
+  CONFIGURACAO_GUIADA: '/atendimento/configuracao-guiada',
 });
 
 /** `motivo` do bloqueio da IA (B7), quando `permitido: false`. */

@@ -5,7 +5,11 @@ import { Navigate } from 'react-router-dom';
 
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import AgendaRoute from '@/modules/agenda/pages/agenda-route';
-import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
+import {
+  ATENDIMENTO_FEATURES,
+  PAPEIS_CANAIS,
+  PAPEIS_GESTAO_BOT,
+} from '@/modules/atendimento/constants';
 import {
   PAPEIS_DO_INBOX,
   PAPEIS_QUE_GERENCIAM_ETIQUETAS,
@@ -13,6 +17,7 @@ import {
 import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
 import CanaisPage from '@/modules/atendimento/pages/canais-page';
+import ConfiguracaoGuiadaPage from '@/modules/atendimento/pages/configuracao-guiada-page';
 import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
 import RespostasRapidasPage from '@/modules/atendimento/pages/respostas-rapidas-page';
 import {
@@ -177,6 +182,19 @@ export const appRoutes = [
             fallback="/dashboard"
           >
             <ConfiguracoesAtendimentoRoute />
+          </RequireRole>
+        ),
+      },
+      {
+        // Configuração guiada do bot (S2-G10): só o DONO liga, com a flag da IA.
+        path: 'configuracao-guiada',
+        element: (
+          <RequireRole
+            roles={PAPEIS_GESTAO_BOT}
+            feature={ATENDIMENTO_FEATURES.IA}
+            fallback="/dashboard"
+          >
+            <ConfiguracaoGuiadaPage />
           </RequireRole>
         ),
       },

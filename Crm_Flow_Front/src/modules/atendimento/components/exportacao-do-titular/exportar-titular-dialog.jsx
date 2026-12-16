@@ -1,0 +1,113 @@
+/**
+ * @file Diálogo "Exportar dados do titular" (S2-G11, LGPD, só DONO): explica o que sai, pede o
+ * arquivo e mostra o preparo, o download pronto ou a falha. A busca dos pedidos é a do hook.
+ */
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+
+import {
+  useBaixarExportacaoDoTitular,
+  useExportacoesDoTitular,
+  usePedirExportacaoDoTitular,
+} from '../../hooks/use-exportacao-do-titular';
+import {
+  estadoDoPedido,
+  TEXTOS_EXPORTACAO_DO_TITULAR as TEXTOS,
+} from '../../lib/exportacao-do-titular';
+
+/** Baixa pelo link devolvido pelo back (URL assinada, de vida curta). */
+function baixarPeloLink(url) {
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.rel = 'noopener noreferrer';
+  link.download = '';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/**
+ * @param {{ pessoaId: string, open: boolean, onOpenChange: (aberto: boolean) => void }} props
+ */
+export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
+  const exportacoes = useExportacoesDoTitular(pessoaId, { enabled: open });
+  const pedir = usePedirExportacaoDoTitular(pessoaId);
+  const baixar = useBaixarExportacaoDoTitular(pessoaId);
+  const ultimo = exportacoes.data?.[0] ?? null;
+  const estado = estadoDoPedido(ultimo);
+  const preparando = estado.estado === 'preparando' || pedir.isPending;
+
+  function gerar() {
+    pedir.mutate(undefined);
+  }
+
+  function baixarArquivo() {
+    baixar.mutate(ultimo.id, {
+      onSuccess: (resposta) => baixarPeloLink(resposta.url),
+    });
+  }
+
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{TEXTOS.titulo}</DialogTitle>
+          <DialogDescription>{TEXTOS.descricao}</DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-3 text-sm">
+          <p className="text-muted-foreground">{TEXTOS.aviso}</p>
+
+          <p aria-live="polite" className="font-medium" role="status">
+            {exportacoes.isPending ? '' : estado.texto}
+          </p>
+
+          <ApiErrorAlert
+            error={pedir.error ?? baixar.error ?? exportacoes.error}
+            id="exportacao-titular-erro"
+            title={TEXTOS.erroTitulo}
+          />
+        </div>
+
+        <DialogFooter>
+          <DialogClose render={<Button type="button" variant="outline" />}>
+            {TEXTOS.fechar}
+          </DialogClose>
+          {estado.estado === 'pronto' ? (
+            <Button
+              aria-busy={baixar.isPending}
+              disabled={baixar.isPending}
+              loading={baixar.isPending}
+              loadingText={TEXTOS.gerando}
+              onClick={baixarArquivo}
+              type="button"
+            >
+              {TEXTOS.baixar}
+            </Button>
+          ) : (
+            <Button
+              aria-busy={preparando}
+              disabled={preparando}
+              loading={preparando}
+              loadingText={TEXTOS.gerando}
+              onClick={gerar}
+              type="button"
+            >
+              {TEXTOS.gerar}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -185,3 +185,53 @@ describe('S2-AJ06: o que o bot usou na resposta', () => {
     assert.equal(linhaDaFonte({}), null);
   });
 });
+
+describe('lerRodada: comportamento do bot (S2-G09)', () => {
+  it('resposta dividida: as partes e o texto inteiro para o histórico', () => {
+    const rodada = lerRodada({
+      decisao: 'responder',
+      entrega: 'envio',
+      resposta: 'Primeira. Segunda.',
+      envioSimulado: { tipo: 'texto', texto: 'Primeira.', partes: ['Primeira.', 'Segunda.'] },
+    });
+
+    assert.deepEqual(rodada.partes, ['Primeira.', 'Segunda.']);
+    assert.equal(rodada.textoDoBot, 'Primeira.\n\nSegunda.');
+  });
+
+  it('uma parte só ou sem partes: sai inteira', () => {
+    const rodada = lerRodada({
+      decisao: 'responder',
+      entrega: 'envio',
+      envioSimulado: { tipo: 'texto', texto: 'Oi.', partes: ['Oi.'] },
+    });
+
+    assert.equal(rodada.partes, null);
+    assert.equal(rodada.textoDoBot, 'Oi.');
+  });
+
+  it('citação e "ainda está aí?" do teste', () => {
+    const rodada = lerRodada({
+      decisao: 'perguntar',
+      entrega: 'envio',
+      envioSimulado: { tipo: 'texto', texto: 'Qual dia?', citando: 'Tem horário amanhã?' },
+      aindaEstaAi: { depoisDeMinutos: 30, texto: 'Ainda está aí?' },
+    });
+
+    assert.equal(rodada.citando, 'Tem horário amanhã?');
+    assert.deepEqual(rodada.aindaEstaAi, { depoisDeMinutos: 30, texto: 'Ainda está aí?' });
+  });
+
+  it('irritação: transbordo com o motivo, sem texto ao cliente', () => {
+    const rodada = lerRodada({
+      decisao: 'transbordar',
+      motivo: 'irritacao_do_cliente',
+      irritacao: { pontos: 2, sinais: ['frase_forte'] },
+    });
+
+    assert.equal(rodada.situacao, 'transbordo');
+    assert.equal(rodada.motivo, 'irritacao_do_cliente');
+    assert.equal(rodada.citando, null);
+    assert.equal(rodada.aindaEstaAi, null);
+  });
+});

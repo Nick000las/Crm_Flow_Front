@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { modulosVisiveis } from '@/lib/modules-registry';
 import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
+import { CartaoConfiguracaoGuiada } from '@/modules/atendimento/components/configuracao-guiada/cartao-de-entrada';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import { ehQuadroDeEntidade, rotaDoQuadro } from '@/modules/kanban/lib/board-modo';
 
@@ -118,6 +119,8 @@ export default function DashboardPage() {
           )
         }
       />
+
+      <CartaoConfiguracaoGuiada />
 
       {recentes.length > 0 && (
         <Secao id="dashboard-recentes" titulo="Continue de onde parou">
