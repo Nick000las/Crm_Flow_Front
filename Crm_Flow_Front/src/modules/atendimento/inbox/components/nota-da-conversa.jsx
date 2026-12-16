@@ -1,0 +1,58 @@
+/**
+ * @file Nota interna na linha do tempo da conversa (S2-G03, INB-06): um cartão em tom de aviso,
+ * claramente diferente de mensagem, que diz que só a equipe vê. Os "@colegas" aparecem em
+ * destaque.
+ */
+import { Fragment } from 'react';
+import { Lock } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
+import { horaDaMensagem } from '../lib/inbox';
+import { pedacosDaNota } from '../lib/notas';
+import { TEXTOS_NOTAS as T } from '../lib/notas-textos';
+
+/**
+ * @param {{
+ *   nota: import('../api/notas.api').NotaInterna,
+ *   usuarioLogadoId?: string,
+ * }} props  Os nomes em `nota.mencionados` ganham destaque no texto.
+ */
+export function NotaDaConversa({ nota, usuarioLogadoId }) {
+  const autor = nota.autor?.nome ?? T.autorDesconhecido;
+  const minha = Boolean(usuarioLogadoId) && nota.autor?.id === usuarioLogadoId;
+
+  return (
+    <li
+      className={cn(
+        'mx-auto grid w-full max-w-[85%] gap-1 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm',
+        minha && 'ml-auto mr-0',
+      )}
+      data-nota-interna={nota.id}
+    >
+      <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">
+        <Lock aria-hidden="true" className="size-3 shrink-0" />
+        <span className="font-medium text-foreground">{T.rotulo}</span>
+        <span>· {T.soEquipe}</span>
+        <span className="sr-only">{T.notaDe(autor)}</span>
+      </p>
+      <p className="whitespace-pre-wrap break-words text-foreground">
+        {pedacosDaNota(
+          nota.texto,
+          (nota.mencionados ?? []).map((colega) => colega.nome),
+        ).map((pedaco, posicao) =>
+          pedaco.mencao ? (
+            <strong key={posicao} className="font-semibold text-primary">
+              {pedaco.texto}
+            </strong>
+          ) : (
+            <Fragment key={posicao}>{pedaco.texto}</Fragment>
+          ),
+        )}
+      </p>
+      <p className="text-2xs text-muted-foreground">
+        {autor} · <span className="tabular-nums">{horaDaMensagem(nota.criadaEm)}</span>
+      </p>
+    </li>
+  );
+}

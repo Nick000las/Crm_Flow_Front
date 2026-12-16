@@ -6,6 +6,7 @@ import {
   destinoAtendimento,
   TIPO_DADOS_PARA_REVISAR,
   TIPO_LEAD_QUENTE,
+  TIPO_MENCAO_NA_NOTA,
   TIPO_USO_IA_80,
   TIPO_USO_IA_100,
 } from '../../atendimento/lib/notificacoes.js';
@@ -107,6 +108,7 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`atendimento/${TIPO_USO_IA_100}`]: 'limite',
   [`atendimento/${TIPO_LEAD_QUENTE}`]: 'lead',
   [`atendimento/${TIPO_DADOS_PARA_REVISAR}`]: 'revisao',
+  [`atendimento/${TIPO_MENCAO_NA_NOTA}`]: 'mencao',
   [`kanban/${TIPO_KANBAN_CARD_ATRIBUIDO}`]: 'atribuicao',
   [`kanban/${TIPO_KANBAN_CARD_MOVIDO}`]: 'movimento',
   [`kanban/${TIPO_KANBAN_CARD_BLOQUEADO}`]: 'bloqueio',

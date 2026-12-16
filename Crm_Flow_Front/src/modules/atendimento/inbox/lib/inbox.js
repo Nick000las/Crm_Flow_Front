@@ -358,8 +358,9 @@ export function nomeDoAutor(autor, usuarioLogadoId) {
  *
  * @param {import('../api/inbox.api').Mensagem[]} mensagens  já em ordem
  * @param {import('../api/inbox.api').EventoDaConversa[] | undefined} eventos
+ * @param {import('../api/notas.api').NotaInterna[] | undefined} [notas]
  */
-export function linhaDoTempo(mensagens, eventos) {
+export function linhaDoTempo(mensagens, eventos, notas) {
   const itens = [
     ...mensagens.map((mensagem) => ({ ...mensagem, tipoDoItem: 'mensagem' })),
     ...(eventos ?? []).map((evento) => ({
@@ -367,6 +368,8 @@ export function linhaDoTempo(mensagens, eventos) {
       criadaEm: evento.criadoEm,
       tipoDoItem: 'evento',
     })),
+    // S2-G03: nota interna (só da equipe), no instante em que foi escrita.
+    ...(notas ?? []).map((nota) => ({ ...nota, tipoDoItem: 'nota' })),
   ];
 
   // `sort` é estável: no mesmo instante a mensagem fica antes do evento.

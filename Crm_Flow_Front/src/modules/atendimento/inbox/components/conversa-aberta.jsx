@@ -36,6 +36,7 @@ import {
   useMarcarComoLida,
   useMensagens,
 } from '../hooks/use-inbox';
+import { useNotas } from '../hooks/use-notas';
 import { arquivosDaLista, validarAnexo } from '../lib/anexo';
 import { motivoParaNaoEnviar } from '../lib/formularios';
 import { TEXTOS_FORMULARIOS } from '../lib/formularios-textos';
@@ -60,6 +61,7 @@ import { EspacoDoRascunho } from './espacos-reservados';
 import { EtiquetasDaConversa } from './etiquetas-da-conversa';
 import { EventoDaConversa } from './evento-da-conversa';
 import { FormulariosDaConversa } from './formularios-da-conversa';
+import { NotaDaConversa } from './nota-da-conversa';
 import { BotaoDoPainel } from './painel-lateral';
 import { ResumoDoTransbordo } from './resumo-do-transbordo';
 import { TransferirDialog } from './transferir-dialog';
@@ -278,8 +280,9 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
     consulta;
   const historico = useHistorico(conversaId);
+  const notas = useNotas(conversaId);
   const mensagens = mensagensEmOrdem(data?.pages);
-  const grupos = agruparPorDia(linhaDoTempo(mensagens, historico.data?.itens));
+  const grupos = agruparPorDia(linhaDoTempo(mensagens, historico.data?.itens, notas.data));
   const primeiraId = mensagens[0]?.id ?? null;
   const ultimaId = mensagens[mensagens.length - 1]?.id ?? null;
 
@@ -386,6 +389,12 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
                   {grupo.mensagens.map((item) =>
                     item.tipoDoItem === 'evento' ? (
                       <EventoDaConversa key={`evento-${item.id}`} evento={item} />
+                    ) : item.tipoDoItem === 'nota' ? (
+                      <NotaDaConversa
+                        key={`nota-${item.id}`}
+                        nota={item}
+                        usuarioLogadoId={usuarioLogadoId}
+                      />
                     ) : (
                       <BolhaDaMensagem
                         key={item.id}

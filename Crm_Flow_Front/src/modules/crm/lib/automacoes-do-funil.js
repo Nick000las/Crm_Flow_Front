@@ -11,6 +11,31 @@ export const TIPOS_DE_ACAO = Object.freeze({
   ENVIAR_TEMPLATE: 'enviar_template',
 });
 
+/** Quando o gatilho dispara (C15 v2): entrar na etapa, X depois do ganho, lead sem resposta. */
+export const QUANDO = Object.freeze({
+  ENTROU_NA_ETAPA: 'entrou_na_etapa',
+  GANHO: 'ganho',
+  SEM_RESPOSTA: 'sem_resposta',
+});
+
+export const OPCOES_DE_QUANDO = Object.freeze([
+  { valor: QUANDO.ENTROU_NA_ETAPA, rotulo: 'Quando o negócio entrar na etapa' },
+  { valor: QUANDO.GANHO, rotulo: 'Depois que o negócio for ganho (pós-venda)' },
+  { valor: QUANDO.SEM_RESPOSTA, rotulo: 'Quando o lead parar de responder (follow-up)' },
+]);
+
+/** Texto do botão que cria cada tipo de gatilho. */
+export const ROTULO_DO_NOVO_GATILHO = Object.freeze({
+  [QUANDO.ENTROU_NA_ETAPA]: 'Novo gatilho por etapa',
+  [QUANDO.GANHO]: 'Novo pós-venda',
+  [QUANDO.SEM_RESPOSTA]: 'Novo follow-up',
+});
+
+export const UNIDADES_DE_ESPERA = Object.freeze([
+  { valor: 'horas', rotulo: 'horas' },
+  { valor: 'dias', rotulo: 'dias' },
+]);
+
 export const AUTONOMIAS = Object.freeze({
   AUTONOMO: 'autonomo',
   APROVACAO: 'aprovacao',
@@ -34,10 +59,18 @@ export const LIMITES_DO_GATILHO = Object.freeze({
   POR_ETAPA: 5,
   TITULO: 200,
   PRAZO_MAXIMO_DIAS: 60,
+  /** Pós-venda: de 0 a 60 dias depois do ganho. */
+  ESPERA_DO_GANHO_MAXIMA_HORAS: 60 * 24,
+  /** Follow-up: de 1 hora a 30 dias de silêncio. */
+  SILENCIO_MINIMO_HORAS: 1,
+  SILENCIO_MAXIMO_HORAS: 30 * 24,
+  FOLLOW_UPS_PADRAO: 2,
+  FOLLOW_UPS_TETO: 5,
 });
 
 export const ESTADOS_DA_EXECUCAO = Object.freeze({
   PROCESSANDO: 'processando',
+  AGENDADA: 'agendada',
   EXECUTADA: 'executada',
   PULADA: 'pulada',
   FALHOU: 'falhou',
@@ -47,6 +80,7 @@ export const ESTADOS_DA_EXECUCAO = Object.freeze({
 
 const ROTULOS_DO_ESTADO = Object.freeze({
   processando: 'Em andamento',
+  agendada: 'Agendada',
   executada: 'Feita',
   pulada: 'Não feita',
   falhou: 'Falhou',
@@ -57,6 +91,7 @@ const ROTULOS_DO_ESTADO = Object.freeze({
 /** Variante do `Badge` por estado. */
 export const VARIANTE_DO_ESTADO = Object.freeze({
   processando: 'secondary',
+  agendada: 'secondary',
   executada: 'success',
   pulada: 'outline',
   falhou: 'destructive',
@@ -81,6 +116,11 @@ const ROTULOS_DO_MOTIVO = Object.freeze({
   envio_falhou: 'o WhatsApp não aceitou o envio',
   aprovacao_vencida: 'o prazo para aprovar acabou',
   descartada_pelo_dono: 'você descartou',
+  reaberta: 'o negócio foi reaberto antes da hora',
+  gatilho_desligado: 'o gatilho foi desligado ou removido',
+  cliente_respondeu: 'o cliente respondeu',
+  conversa_andou: 'alguém da equipe já falou com o cliente',
+  saiu_da_etapa: 'o negócio saiu da etapa',
   erro: 'erro inesperado; tente de novo mais tarde',
 });
 
@@ -114,21 +154,97 @@ export function acaoNova(tipo) {
 
 /**
  * Um gatilho novo na etapa. Mensagem nasce "Pede minha aprovação" (enviar ao cliente não volta).
+ * Pós-venda: espera de 7 dias; follow-up: 24 horas de silêncio, no máximo 2 follow-ups.
  *
  * @param {string} pipelineId
  * @param {string} etapa
  * @param {() => string} [novoId]
+ * @param {string} [quando]
  * @returns {import('../api/automacoes.api').GatilhoDeEtapa}
  */
-export function gatilhoNovo(pipelineId, etapa, novoId = () => crypto.randomUUID()) {
+export function gatilhoNovo(
+  pipelineId,
+  etapa,
+  novoId = () => crypto.randomUUID(),
+  quando = QUANDO.ENTROU_NA_ETAPA,
+) {
+  const ehGanho = quando === QUANDO.GANHO;
+  const ehSilencio = quando === QUANDO.SEM_RESPOSTA;
+
   return {
     id: novoId(),
     pipelineId,
     etapa,
-    quando: 'entrou_na_etapa',
+    quando,
+    espera: ehGanho
+      ? { quantidade: 7, unidade: 'dias' }
+      : ehSilencio
+        ? { quantidade: 24, unidade: 'horas' }
+        : null,
+    maximoDeFollowUps: LIMITES_DO_GATILHO.FOLLOW_UPS_PADRAO,
     nome: null,
     ativo: true,
-    acoes: [acaoNova(TIPOS_DE_ACAO.CRIAR_TAREFA)],
+    acoes: [
+      ehGanho || ehSilencio
+        ? { ...acaoNova(TIPOS_DE_ACAO.ENVIAR_TEMPLATE), templateId: '' }
+        : acaoNova(TIPOS_DE_ACAO.CRIAR_TAREFA),
+    ],
+  };
+}
+
+/**
+ * A etapa de um gatilho por tempo: pós-venda usa a primeira de ganho; follow-up, a sugerida.
+ *
+ * @param {{ chave: string, nome: string, categoria: string }[]} etapas
+ * @param {string} quando
+ * @returns {string}
+ */
+export function etapaInicialDo(etapas, quando) {
+  if (quando === QUANDO.GANHO) {
+    return etapas.find((etapa) => etapa.categoria === 'ganho')?.chave ?? '';
+  }
+
+  return etapaSugerida(etapas)?.chave ?? '';
+}
+
+/**
+ * As etapas que o tipo de gatilho aceita: pós-venda só as de ganho; os outros, as abertas
+ * (entrar numa etapa de ganho/perdido continua valendo para "entrou na etapa").
+ *
+ * @template {{ categoria: string }} E
+ * @param {E[]} etapas
+ * @param {string} quando
+ * @returns {E[]}
+ */
+export function etapasDoTipo(etapas, quando) {
+  if (quando === QUANDO.GANHO) {
+    return etapas.filter((etapa) => etapa.categoria === 'ganho');
+  }
+
+  return quando === QUANDO.SEM_RESPOSTA
+    ? etapas.filter((etapa) => etapa.categoria === 'aberto')
+    : etapas;
+}
+
+/**
+ * Troca o tipo do gatilho: ajusta a espera, a etapa (se a atual não serve ao novo tipo) e a
+ * primeira ação (mensagem para o pós-venda e o follow-up).
+ *
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
+ * @param {string} quando
+ * @param {{ chave: string, nome: string, categoria: string }[]} etapas
+ * @returns {import('../api/automacoes.api').GatilhoDeEtapa}
+ */
+export function trocarQuandoDoGatilho(gatilho, quando, etapas) {
+  const novo = gatilhoNovo(gatilho.pipelineId, gatilho.etapa, () => gatilho.id, quando);
+  const serve = etapasDoTipo(etapas, quando).some((etapa) => etapa.chave === gatilho.etapa);
+
+  return {
+    ...gatilho,
+    quando,
+    espera: novo.espera,
+    maximoDeFollowUps: gatilho.maximoDeFollowUps ?? novo.maximoDeFollowUps,
+    etapa: serve ? gatilho.etapa : etapaInicialDo(etapas, quando),
   };
 }
 
@@ -165,6 +281,46 @@ export function etapaSugerida(etapas) {
 }
 
 /**
+ * A espera em horas (a unidade traduzida).
+ *
+ * @param {{ quantidade: number | string, unidade: string }} espera
+ */
+export function esperaEmHoras({ quantidade, unidade }) {
+  return Number(quantidade) * (unidade === 'dias' ? 24 : 1);
+}
+
+/**
+ * O erro da espera de um gatilho por tempo (pós-venda: 0 a 60 dias; follow-up: 1 hora a 30 dias).
+ *
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
+ * @returns {string | null}
+ */
+function erroDaEsperaDe(gatilho) {
+  if (gatilho.quando !== QUANDO.GANHO && gatilho.quando !== QUANDO.SEM_RESPOSTA) {
+    return null;
+  }
+
+  const quantidade = Number(gatilho.espera?.quantidade);
+
+  if (!gatilho.espera || !Number.isInteger(quantidade) || quantidade < 0) {
+    return 'Informe quanto tempo, em número inteiro.';
+  }
+
+  const horas = esperaEmHoras({ ...gatilho.espera, quantidade });
+
+  if (gatilho.quando === QUANDO.GANHO) {
+    return horas > LIMITES_DO_GATILHO.ESPERA_DO_GANHO_MAXIMA_HORAS
+      ? `Use de 0 a ${LIMITES_DO_GATILHO.PRAZO_MAXIMO_DIAS} dias depois do ganho.`
+      : null;
+  }
+
+  return horas < LIMITES_DO_GATILHO.SILENCIO_MINIMO_HORAS ||
+    horas > LIMITES_DO_GATILHO.SILENCIO_MAXIMO_HORAS
+    ? 'Use de 1 hora a 30 dias sem resposta do cliente.'
+    : null;
+}
+
+/**
  * Erros na hora, com o que fazer. Chaves iguais às do back (`gatilhos.N.acoes.M.campo`).
  *
  * @param {import('../api/automacoes.api').GatilhoDeEtapa[]} gatilhos
@@ -183,6 +339,22 @@ export function validarGatilhos(gatilhos) {
     } else if (porEtapa.get(gatilho.etapa) > LIMITES_DO_GATILHO.POR_ETAPA) {
       erros[`gatilhos.${i}.etapa`] =
         `Cada etapa aceita até ${LIMITES_DO_GATILHO.POR_ETAPA} gatilhos.`;
+    }
+
+    const erroDaEspera = erroDaEsperaDe(gatilho);
+
+    if (erroDaEspera) {
+      erros[`gatilhos.${i}.espera`] = erroDaEspera;
+    }
+
+    if (
+      gatilho.quando === QUANDO.SEM_RESPOSTA &&
+      (!Number.isInteger(Number(gatilho.maximoDeFollowUps)) ||
+        Number(gatilho.maximoDeFollowUps) < 1 ||
+        Number(gatilho.maximoDeFollowUps) > LIMITES_DO_GATILHO.FOLLOW_UPS_TETO)
+    ) {
+      erros[`gatilhos.${i}.maximoDeFollowUps`] =
+        `Use de 1 a ${LIMITES_DO_GATILHO.FOLLOW_UPS_TETO} follow-ups.`;
     }
 
     if (gatilho.acoes.length === 0) {
@@ -218,9 +390,15 @@ export function validarGatilhos(gatilhos) {
  * @param {import('../api/automacoes.api').GatilhoDeEtapa[]} gatilhos
  */
 export function corpoDosGatilhos(gatilhos) {
-  return gatilhos.map(({ id, etapa, nome, ativo, acoes }) => ({
+  return gatilhos.map(({ id, etapa, nome, ativo, acoes, quando, espera, maximoDeFollowUps }) => ({
     id,
     etapa,
+    quando: quando ?? QUANDO.ENTROU_NA_ETAPA,
+    espera:
+      quando === QUANDO.GANHO || quando === QUANDO.SEM_RESPOSTA
+        ? { quantidade: Number(espera?.quantidade), unidade: espera?.unidade ?? 'dias' }
+        : null,
+    ...(quando === QUANDO.SEM_RESPOSTA ? { maximoDeFollowUps: Number(maximoDeFollowUps) } : {}),
     nome: nome?.trim() || null,
     ativo,
     acoes: acoes.map((acao) =>
@@ -239,7 +417,8 @@ export function corpoDosGatilhos(gatilhos) {
 }
 
 /**
- * "Quando entrar em Proposta: criar tarefa, enviar template".
+ * "Quando entrar em Proposta: criar tarefa, enviar template", "7 dias depois de ganhar...",
+ * "Sem resposta há 24 horas...".
  *
  * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
  * @param {Map<string, string>} nomeDaEtapa
@@ -249,10 +428,42 @@ export function resumoDoGatilho(gatilho, nomeDaEtapa) {
     .filter((acao) => acao.autonomia !== AUTONOMIAS.DESLIGADO)
     .map((acao) => (acao.tipo === TIPOS_DE_ACAO.CRIAR_TAREFA ? 'criar tarefa' : 'enviar template'));
   const etapa = nomeDaEtapa.get(gatilho.etapa) ?? gatilho.etapa;
+  const feito = acoes.length > 0 ? acoes.join(', ') : 'nenhuma ação ligada';
 
-  return acoes.length > 0
-    ? `Quando entrar em ${etapa}: ${acoes.join(', ')}`
-    : `Quando entrar em ${etapa}: nenhuma ação ligada`;
+  return `${rotuloDoQuando(gatilho, etapa)}: ${feito}`;
+}
+
+/**
+ * "Quando entrar em X", "7 dias depois de ganhar em X", "Sem resposta há 24 horas em X (até 2
+ * follow-ups)".
+ *
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
+ * @param {string} etapa
+ */
+export function rotuloDoQuando(gatilho, etapa) {
+  const espera = gatilho.espera ? textoDaEspera(gatilho.espera) : '';
+
+  if (gatilho.quando === QUANDO.GANHO) {
+    return `${espera} depois de ganhar em ${etapa}`;
+  }
+
+  if (gatilho.quando === QUANDO.SEM_RESPOSTA) {
+    return `Sem resposta há ${espera} em ${etapa} (até ${gatilho.maximoDeFollowUps ?? LIMITES_DO_GATILHO.FOLLOW_UPS_PADRAO} follow-ups)`;
+  }
+
+  return `Quando entrar em ${etapa}`;
+}
+
+/**
+ * "1 dia", "7 dias", "1 hora", "24 horas".
+ *
+ * @param {{ quantidade: number | string, unidade: string }} espera
+ */
+export function textoDaEspera({ quantidade, unidade }) {
+  const numero = Number(quantidade);
+  const singular = unidade === 'dias' ? 'dia' : 'hora';
+
+  return `${numero} ${numero === 1 ? singular : `${singular}s`}`;
 }
 
 /**
@@ -270,8 +481,14 @@ export function textoDaExecucao(execucao, { nomeDaEtapa, nomeDoTemplate }) {
   const etapa = nomeDaEtapa.get(execucao.etapa) ?? execucao.etapa;
   const porque = rotuloDoMotivo(execucao.motivo);
 
+  const quando =
+    {
+      [QUANDO.GANHO]: 'depois de ganhar em',
+      [QUANDO.SEM_RESPOSTA]: 'por falta de resposta em',
+    }[execucao.quando] ?? 'ao entrar em';
+
   return {
-    titulo: `${oQue} ao entrar em ${etapa}`,
+    titulo: `${oQue} ${quando} ${etapa}`,
     detalhe: porque ? `Motivo: ${porque}.` : null,
   };
 }

@@ -54,7 +54,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
   } else if (itens.length === 0) {
     conteudo = (
       <p className="text-sm text-muted-foreground">
-        Nenhuma ação ainda. Elas aparecem aqui quando um negócio entra numa etapa com gatilho.
+        Nenhuma ação ainda. Elas aparecem aqui quando um gatilho dispara.
       </p>
     );
   } else {
@@ -78,6 +78,9 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
               {detalhe && <p className="text-muted-foreground">{detalhe}</p>}
               <p className="text-xs text-muted-foreground">
                 {quando(execucao.criadaEm)}
+                {execucao.estado === ESTADOS_DA_EXECUCAO.AGENDADA &&
+                  execucao.executarEm &&
+                  ` · sai em ${quando(execucao.executarEm)}`}
                 {pendente && execucao.venceEm && ` · vence em ${quando(execucao.venceEm)}`}
                 {execucao.pessoaId && (
                   <>

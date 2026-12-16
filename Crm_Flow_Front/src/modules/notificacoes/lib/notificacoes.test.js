@@ -93,6 +93,15 @@ test('atendimento: aviso de uso de IA abre a tela no mês do aviso', () => {
   assert.equal(aviso('outro', { rota: '/atendimento/canais' }), '/atendimento/canais');
 });
 
+test('atendimento: menção em nota interna abre a conversa no inbox', () => {
+  const aviso = (dados) =>
+    destinoDaNotificacao({ modulo: 'atendimento', tipo: 'mencao_na_nota', dados });
+
+  assert.equal(aviso({ conversaId: 'c-9', notaId: 'n-1' }), '/atendimento/inbox?conversa=c-9');
+
+  assert.equal(aviso({ notaId: 'n-1' }), '/atendimento/inbox');
+});
+
 test('atendimento: lead quente e dados para revisar abrem a conversa no inbox', () => {
   const aviso = (tipo, dados) => destinoDaNotificacao({ modulo: 'atendimento', tipo, dados });
   const dados = { conversaId: 'c-1', pessoaId: 'p-1', rodadaId: 'r-1' };
