@@ -69,6 +69,8 @@ Recomendação em cada linha; a decisão é do dono do produto.
 | 6   | Transferência para a equipe vira ferramenta disparada pela IA, além da regra                        | Sim, mantendo as regras por palavra de risco (TRA-12)                |
 | 7   | Quando duas regras colidem, quem vence entre "parar o bot na etapa" e "mover etapa pela ferramenta" | Definir e testar; o bot não pode se silenciar ao mover o card        |
 
+**Decisão 4 registrada (onda 15, S2-AJ09):** adotada a recomendação, **uma** regeneração e depois transbordo silencioso com o motivo `afirmacao_sem_fonte` (`LIMITES_DA_TRAVA.REGENERACOES = 1` no back). Contas (total, parcela, desconto) só saem quando batem com a conta feita em código ou vêm de ferramenta (`montar_orcamento`) ou do orçamento; total que o modelo escreve sem os itens no texto não sai. Detalhes em `Crm_Flow_Back/docs/bot/contratos.md`, seção "Trava de afirmações comerciais (S2-AJ09)".
+
 ## 4. Ordem sugerida de encaixe
 
 1. **Antes de fechar o S2-A09 e o S2-A04:** S2-AJ04, porque muda o desenho dos dois.

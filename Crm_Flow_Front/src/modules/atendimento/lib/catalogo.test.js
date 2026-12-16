@@ -129,6 +129,8 @@ describe('validarItem', () => {
       precoEspecial: null,
       composicao: [],
       prazo: null,
+      politicaPreco: 'mostrar',
+      midias: [],
       ativo: true,
       ordem: 0,
     });
@@ -424,5 +426,32 @@ describe('importação', () => {
     assert.equal(validarArquivoDeImportacao({ name: 'catalogo.CSV' }), null);
     assert.ok(validarArquivoDeImportacao({ name: 'foto.png' }));
     assert.ok(validarArquivoDeImportacao(null));
+  });
+});
+
+describe('política de preço e mídias do item (S2-AJ02)', () => {
+  const FOTO = '00000000-0000-4000-8000-0000000000f1';
+
+  it('item antigo (sem os campos) abre com "mostrar" e sem mídias', () => {
+    const v = valoresIniciais({ nome: 'Antigo', composicao: [] });
+
+    assert.equal(v.politicaPreco, 'mostrar');
+    assert.deepEqual(v.midias, []);
+  });
+
+  it('item com política e mídias volta no corpo do PUT, sem alias do item original', () => {
+    const item = { nome: 'Kit', politicaPreco: 'ocultar', midias: [FOTO], composicao: [] };
+    const v = valoresIniciais(item);
+
+    assert.deepEqual(corpoDoItem({ ...valido(), ...v }).midias, [FOTO]);
+    assert.equal(corpoDoItem({ ...valido(), ...v }).politicaPreco, 'ocultar');
+    assert.notEqual(v.midias, item.midias);
+  });
+
+  it('mais de 5 mídias não passa na validação', () => {
+    const muitas = Array.from({ length: 6 }, (_, i) => `id-${i}`);
+
+    assert.match(validarItem(valido({ midias: muitas })).midias, /no máximo 5/);
+    assert.equal(validarItem(valido({ midias: muitas.slice(0, 5) })).midias, undefined);
   });
 });

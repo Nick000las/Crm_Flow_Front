@@ -113,6 +113,25 @@ describe('fonte da resposta no simulador (S2-AJ06): escolha de rotina, precedên
     assert.match(secoes[1].itens[0].titulo, /^Preço: catálogo × documentos$/u);
     assert.match(secoes[1].aviso, /equipe/u);
     assert.equal(secoes[2].itens[0].trecho, 'custa R$ 10');
+    assert.equal(secoes[2].itens[0].titulo, TEXTOS_FONTE.regrasDaTrava.sem_fonte);
+  });
+
+  it('trava (S2-AJ09): cada item diz por que foi barrado; regra desconhecida cai no genérico', () => {
+    const [secao] = secoesDaFonte({
+      ...VAZIA,
+      travaComercial: {
+        resultado: 'regenerada',
+        violacoes: [
+          { tipo: 'conta', trecho: 'total R$ 1.200,00', regra: 'total_nao_bate' },
+          { tipo: 'valor', trecho: 'R$ 1,00', regra: 'nova' },
+        ],
+      },
+    });
+
+    assert.equal(secao.aviso, TEXTOS_FONTE.resultadosDaTrava.regenerada);
+    assert.equal(secao.itens[0].titulo, TEXTOS_FONTE.regrasDaTrava.total_nao_bate);
+    assert.equal(secao.itens[0].trecho, 'total R$ 1.200,00');
+    assert.equal(secao.itens[1].titulo, TEXTOS_FONTE.violacao);
   });
 
   it('precedência e trava nulas não criam seção', () => {

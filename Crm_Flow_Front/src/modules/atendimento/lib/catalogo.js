@@ -30,6 +30,11 @@ const MAXIMOS = Object.freeze({
   prazoTexto: 120,
 });
 
+/** Política de preço do item para o bot (S2-AJ02). */
+export const POLITICAS_DE_PRECO = Object.freeze(['mostrar', 'apos_diagnostico', 'ocultar']);
+/** Mídias por item (o back recusa mais que isso). */
+export const MIDIAS_POR_ITEM_MAXIMO = 5;
+
 export const INCLUSOES = Object.freeze(['incluso', 'opcional', 'nao_incluso']);
 export const ESTADOS = Object.freeze(['atuais', 'ativos', 'inativos', 'arquivados', 'todos']);
 
@@ -197,6 +202,8 @@ export function valoresIniciais(item = null) {
     prazoTexto: item?.prazo?.texto ?? '',
     prazoValor: item?.prazo?.valor ? String(item.prazo.valor) : '',
     prazoUnidade: item?.prazo?.unidade ?? '',
+    politicaPreco: item?.politicaPreco ?? 'mostrar',
+    midias: [...(item?.midias ?? [])],
     ativo: item?.ativo ?? true,
     ordem: String(item?.ordem ?? 0),
   };
@@ -318,6 +325,10 @@ export function validarItem(v, limites) {
     erros.ordem = 'A ordem é um número inteiro de 0 a 9999.';
   }
 
+  if ((v.midias ?? []).length > MIDIAS_POR_ITEM_MAXIMO) {
+    erros.midias = `Escolha no máximo ${MIDIAS_POR_ITEM_MAXIMO} arquivos.`;
+  }
+
   return erros;
 }
 
@@ -359,6 +370,8 @@ export function corpoDoItem(v) {
           unidade: v.prazoUnidade || null,
         }
       : null,
+    politicaPreco: v.politicaPreco,
+    midias: v.midias,
     ativo: v.ativo,
     ordem: String(v.ordem).trim() ? Number.parseInt(v.ordem, 10) : 0,
   };
