@@ -1,6 +1,8 @@
 /**
  * @file Seção Bot das Configurações do Atendimento: chave geral e uma chave por canal (só DONO,
- * flag `atendimento.ia`). Atualização otimista, com volta se o back recusar.
+ * flag `atendimento.ia`). Atualização otimista, com volta se o back recusar. Ligar com bloqueio na
+ * conferência ou caso de ouro reprovado é recusado pelo back (409 `BOT_NAO_PODE_LIGAR`), com aviso
+ * próprio; desligar sempre passa.
  */
 import { useEffect, useId, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
@@ -20,6 +22,7 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
+import { recusaDeLigar } from '../../lib/configuracao-guiada';
 import { ComportamentoDoBot } from './comportamento-do-bot';
 import { EntenderImagens } from './entender-imagens';
 import { EsperaParaAgrupar } from './espera-para-agrupar';
@@ -38,7 +41,12 @@ const T = Object.freeze({
   vazioDescricao: 'Cadastre um canal do WhatsApp para ligar o bot nele.',
   soDono: 'Só o proprietário da conta altera a chave do bot.',
   erroSalvar: 'Não foi possível salvar. A chave voltou ao estado anterior.',
+  recusadoLigar:
+    'O bot não foi ligado: a conferência da configuração tem problema que bloqueia ou há caso de ouro reprovado. Veja em Testes do bot.',
 });
+
+/** O aviso do erro ao mudar a chave: a recusa de ligar tem texto próprio. */
+const avisoDoErro = (erro) => (recusaDeLigar(erro) ? T.recusadoLigar : T.erroSalvar);
 
 function BotSkeleton() {
   return (
@@ -82,11 +90,11 @@ export function SecaoBot({ onSujoChange }) {
   }
 
   function alterarGeral(ligado) {
-    geral.mutate({ ligado }, { onError: () => setAviso(T.erroSalvar) });
+    geral.mutate({ ligado }, { onError: (erro) => setAviso(avisoDoErro(erro)) });
   }
 
   function alterarCanal(canalId, ligado) {
-    canal.mutate({ canalId, ligado }, { onError: () => setAviso(T.erroSalvar) });
+    canal.mutate({ canalId, ligado }, { onError: (erro) => setAviso(avisoDoErro(erro)) });
   }
 
   let conteudo = null;

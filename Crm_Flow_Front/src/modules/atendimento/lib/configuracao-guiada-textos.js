@@ -71,11 +71,20 @@ export const TEXTOS_GUIADA = Object.freeze({
   ligando: 'Ligando…',
   ligado: 'Bot ligado. Ele já responde nos canais ativos.',
   erroLigar: 'Não foi possível ligar o bot. Nada foi alterado.',
+  recusado: 'O Flow conferiu de novo e não ligou o bot. Nada foi alterado.',
+  recusadoOuroResumo: 'Há caso de ouro reprovado nos testes (lista acima).',
+  recusadoBloqueios: (n) =>
+    `${n} ${n === 1 ? 'problema na configuração impede' : 'problemas na configuração impedem'} de ligar. Corrija os itens da conferência acima e confira de novo.`,
+  recusadoOuro:
+    'Caso de ouro reprovado na última execução dos testes impede de ligar. Corrija o bot e rode os casos de novo.',
+  abrirTestes: 'Abrir Testes do bot',
   motivo: Object.freeze({
     papel: 'Só o proprietário da conta liga o bot.',
     sem_canal: 'Conecte um canal do WhatsApp (passo 1) antes de ligar.',
     sem_conferencia: 'Aguarde a conferência da configuração.',
     bloqueio: 'Há problema que bloqueia. Corrija os itens acima e confira de novo.',
+    ouro_reprovado:
+      'Um caso de ouro reprovou na última execução dos testes. Corrija o bot e rode os casos de novo em Testes do bot.',
     avisos: 'Marque que leu os avisos para ligar.',
   }),
   card: Object.freeze({

@@ -159,7 +159,7 @@ export function useExecutarCasos() {
   });
 }
 
-/** `mutate({ execucaoId, confirmarReprovados, confirmarAvisos, observacao })`. */
+/** `mutate({ execucaoId, confirmarAvisos, observacao })` (reprovado não publica, S2-AJ11). */
 export function usePublicarBot() {
   const { authApi } = useAuth();
   const invalidar = useInvalidarTestes();

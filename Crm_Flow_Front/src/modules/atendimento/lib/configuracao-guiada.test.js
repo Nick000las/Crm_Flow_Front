@@ -10,11 +10,13 @@ import {
   estadoDosPassos,
   lerEstadoLocal,
   modeloAplicado,
+  ouroReprovadoNaUltimaExecucao,
   passoParaRetomar,
   PASSOS,
   passoValido,
   podeLigarOBot,
   progresso,
+  recusaDeLigar,
   testeRodado,
   vizinhos,
 } from './configuracao-guiada.js';
@@ -153,6 +155,57 @@ describe('ligar o bot', () => {
     assert.equal(podeLigarOBot({ ...base, conferencia: aviso }).motivo, 'avisos');
     assert.equal(podeLigarOBot({ ...base, conferencia: aviso, liOsAvisos: true }).pode, true);
     assert.equal(podeLigarOBot({ ...base, conferencia: limpa }).pode, true);
+  });
+
+  test('caso de ouro reprovado barra ligar, mesmo com a conferência limpa', () => {
+    const ouroReprovado = [{ casoId: 'ouro-1', titulo: 'Nome', ouro: true, motivos: [] }];
+
+    assert.deepEqual(podeLigarOBot({ ...base, conferencia: limpa, ouroReprovado }), {
+      pode: false,
+      motivo: 'ouro_reprovado',
+    });
+  });
+
+  test('ouro reprovado só conta se a última execução concluiu', () => {
+    const resultados = [
+      { casoId: 'ouro-1', titulo: 'Nome', ouro: true, aprovado: false, falhas: [] },
+      { casoId: 'c1', titulo: 'Do dono', ouro: false, aprovado: false, falhas: [] },
+    ];
+
+    assert.equal(
+      ouroReprovadoNaUltimaExecucao({ ultimaExecucao: { situacao: 'concluida', resultados } })
+        .length,
+      1,
+    );
+
+    assert.deepEqual(
+      ouroReprovadoNaUltimaExecucao({ ultimaExecucao: { situacao: 'interrompida', resultados } }),
+      [],
+    );
+
+    assert.deepEqual(ouroReprovadoNaUltimaExecucao(undefined), []);
+  });
+
+  test('recusa de ligar (409 do back) é lida; outro erro não', () => {
+    const recusa = recusaDeLigar({
+      status: 409,
+      details: {
+        codigo: 'BOT_NAO_PODE_LIGAR',
+        bloqueios: 1,
+        inconsistencias: [{ severidade: 'bloqueia' }],
+        casosDeOuroReprovados: [{ casoId: 'ouro-1', titulo: 'Nome', ouro: true, motivos: ['x'] }],
+      },
+    });
+
+    assert.equal(recusa.bloqueios, 1);
+    assert.equal(recusa.inconsistencias.length, 1);
+
+    assert.deepEqual(recusa.casosDeOuro, [
+      { casoId: 'ouro-1', titulo: 'Nome', ouro: true, motivos: ['x'] },
+    ]);
+
+    assert.equal(recusaDeLigar({ status: 409, details: { codigo: 'OUTRO' } }), null);
+    assert.equal(recusaDeLigar(null), null);
   });
 });
 

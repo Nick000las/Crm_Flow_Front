@@ -8,6 +8,8 @@ import { describe, it } from 'node:test';
 import { ApiError } from '../../../services/api-error.js';
 import {
   avisoDeCusto,
+  casosQueBloqueiam,
+  casosQueBloqueiamDoErro,
   CODIGOS,
   corpoDaAvaliacao,
   corpoDoCaso,
@@ -265,34 +267,60 @@ describe('execução e publicação', () => {
     assert.equal(estadoDaExecucao(execucao()), 'concluida');
   });
 
-  it('tudo aprovado publica sem confirmar', () => {
-    assert.deepEqual(decisaoDePublicar(execucao(), false), {
-      podePublicar: true,
-      precisaConfirmar: false,
-      motivo: null,
-    });
+  it('tudo aprovado publica', () => {
+    assert.deepEqual(decisaoDePublicar(execucao()), { podePublicar: true, motivo: null });
   });
 
-  it('com reprovado só publica com a confirmação explícita', () => {
+  it('com reprovado não publica de vez (S2-AJ11): não há confirmação que libere', () => {
     const reprovada = execucao({ aprovados: 2, reprovados: 1 });
 
-    assert.deepEqual(decisaoDePublicar(reprovada, false), {
-      podePublicar: false,
-      precisaConfirmar: true,
-      motivo: null,
-    });
-
-    assert.equal(decisaoDePublicar(reprovada, true).podePublicar, true);
+    assert.deepEqual(decisaoDePublicar(reprovada), { podePublicar: false, motivo: 'reprovados' });
+    assert.equal(decisaoDePublicar(reprovada, true).podePublicar, false);
   });
 
-  it('execução parada ou ainda rodando não publica, nem confirmando', () => {
-    assert.equal(
-      decisaoDePublicar(execucao({ situacao: 'interrompida' }), true).podePublicar,
-      false,
+  it('execução parada ou ainda rodando não publica', () => {
+    assert.deepEqual(decisaoDePublicar(execucao({ situacao: 'interrompida' })), {
+      podePublicar: false,
+      motivo: 'interrompida',
+    });
+
+    assert.equal(decisaoDePublicar(execucao({ situacao: 'executando' })).podePublicar, false);
+    assert.equal(decisaoDePublicar(null).podePublicar, false);
+  });
+
+  it('casos que bloqueiam: só os reprovados, de ouro primeiro, com os motivos', () => {
+    const resultados = [
+      { casoId: 'c1', titulo: 'Do dono', aprovado: false, falhas: [{ motivo: 'A' }] },
+      { casoId: 'ouro-1', titulo: 'Nome', ouro: true, aprovado: true, falhas: [] },
+      { casoId: 'ouro-2', titulo: 'Opcional', ouro: true, aprovado: false, falhas: [] },
+    ];
+
+    assert.deepEqual(casosQueBloqueiam(resultados), [
+      { casoId: 'ouro-2', titulo: 'Opcional', ouro: true, motivos: [] },
+      { casoId: 'c1', titulo: 'Do dono', ouro: false, motivos: ['A'] },
+    ]);
+
+    assert.equal(casosQueBloqueiam(resultados, { apenasOuro: true }).length, 1);
+    assert.deepEqual(casosQueBloqueiam(undefined), []);
+  });
+
+  it('casos que bloqueiam lidos do 409 do back (publicar e ligar)', () => {
+    const casos = [{ casoId: 'ouro-1', titulo: 'Nome', ouro: true, motivos: ['Esqueceu'] }];
+
+    assert.deepEqual(
+      casosQueBloqueiamDoErro({ details: { codigo: 'CASOS_REPROVADOS', casosReprovados: casos } }),
+      casos,
     );
 
-    assert.equal(decisaoDePublicar(execucao({ situacao: 'executando' }), true).podePublicar, false);
-    assert.equal(decisaoDePublicar(null, true).podePublicar, false);
+    assert.deepEqual(
+      casosQueBloqueiamDoErro({
+        details: { codigo: 'BOT_NAO_PODE_LIGAR', casosDeOuroReprovados: casos },
+      }),
+      casos,
+    );
+
+    assert.deepEqual(casosQueBloqueiamDoErro(new Error('x')), []);
+    assert.deepEqual(casosQueBloqueiamDoErro(null), []);
   });
 
   it('a execução vale por 30 minutos', () => {
@@ -338,6 +366,11 @@ describe('erros da API', () => {
     assert.match(
       mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.EXECUCAO_INCOMPLETA } })),
       /não terminou/,
+    );
+
+    assert.match(
+      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.CASOS_REPROVADOS } })),
+      /bloqueia a publicação/,
     );
 
     assert.match(

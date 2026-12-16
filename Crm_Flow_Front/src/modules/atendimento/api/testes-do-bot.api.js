@@ -19,7 +19,7 @@
  *   criterio: string, esperado: string, obtido: string, motivo: string,
  * }} FalhaDoCaso
  * @typedef {{
- *   casoId: string, titulo: string, aprovado: boolean, falhas: FalhaDoCaso[],
+ *   casoId: string, titulo: string, aprovado: boolean, falhas: FalhaDoCaso[], ouro?: boolean,
  *   trecho: string | null, decisao: string | null, ferramentas: string[],
  * }} ResultadoDoCaso
  * @typedef {{
@@ -173,11 +173,11 @@ export function obterConferenciaDaConfiguracao(authApi, options) {
 
 /**
  * `confirmarAvisos` é o "li os avisos" da conferência (S2-AJ10); o back recalcula a conferência e
- * recusa (409) se houver bloqueio ou aviso sem confirmação.
+ * recusa (409) se houver bloqueio ou aviso sem confirmação. Caso reprovado recusa de vez (409
+ * `CASOS_REPROVADOS`, S2-AJ11): não há "publicar mesmo assim".
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
- * @param {{ execucaoId: string, confirmarReprovados: boolean, confirmarAvisos?: boolean,
- *   observacao?: string | null }} corpo
+ * @param {{ execucaoId: string, confirmarAvisos?: boolean, observacao?: string | null }} corpo
  * @returns {Promise<PublicacaoDoBot>}
  */
 export function publicarBot(authApi, corpo) {

@@ -35,6 +35,8 @@ export const CODIGOS = Object.freeze({
   LIMITE_DE_CASOS: 'LIMITE_DE_CASOS',
   EXECUCAO_EM_ANDAMENTO: 'EXECUCAO_EM_ANDAMENTO',
   CONFIRMACAO_NECESSARIA: 'CONFIRMACAO_NECESSARIA',
+  /** S2-AJ11: caso reprovado barra publicar de vez. */
+  CASOS_REPROVADOS: 'CASOS_REPROVADOS',
   EXECUCAO_DESATUALIZADA: 'EXECUCAO_DESATUALIZADA',
   EXECUCAO_INCOMPLETA: 'EXECUCAO_INCOMPLETA',
   CONFERENCIA_BLOQUEIA: 'CONFERENCIA_BLOQUEIA',
@@ -337,28 +339,66 @@ export function ordenarResultados(resultados) {
 /**
  * A decisão do passo final de publicar, a partir da execução de publicação concluída.
  *
- * - concluída sem reprovado: publica sem confirmar;
- * - concluída com reprovado: só publica com a confirmação explícita (`confirmarReprovados`);
+ * - concluída sem reprovado: publica;
+ * - concluída com reprovado (de ouro ou do dono): NÃO publica, nem confirmando (S2-AJ11); o dono
+ *   corrige e roda de novo;
  * - interrompida ou ainda rodando: não publica.
  *
  * @param {import('../api/testes-do-bot.api.js').ExecucaoDeTeste | null | undefined} execucao
- * @param {boolean} confirmou  a pessoa marcou "publicar mesmo assim"
- * @returns {{ podePublicar: boolean, precisaConfirmar: boolean, motivo: string | null }}
+ * @returns {{ podePublicar: boolean, motivo: 'reprovados' | 'nenhuma' | 'rodando' | 'interrompida' | null }}
  */
-export function decisaoDePublicar(execucao, confirmou) {
+export function decisaoDePublicar(execucao) {
   const estado = estadoDaExecucao(execucao);
 
   if (estado !== 'concluida') {
-    return { podePublicar: false, precisaConfirmar: false, motivo: estado };
+    return { podePublicar: false, motivo: estado };
   }
 
-  const reprovados = execucao.reprovados > 0;
+  return execucao.reprovados > 0
+    ? { podePublicar: false, motivo: 'reprovados' }
+    : { podePublicar: true, motivo: null };
+}
 
-  return {
-    podePublicar: !reprovados || confirmou,
-    precisaConfirmar: reprovados,
-    motivo: null,
-  };
+/**
+ * Os casos que barram publicar ou ligar o bot, com o motivo de cada falha (o mesmo formato do 409
+ * do back): os de ouro primeiro. `apenasOuro` deixa só os de ouro (a trava de ligar).
+ *
+ * @param {import('../api/testes-do-bot.api.js').ResultadoDoCaso[] | null | undefined} resultados
+ * @param {{ apenasOuro?: boolean }} [opcoes]
+ * @returns {{ casoId: string | null, titulo: string | null, ouro: boolean, motivos: string[] }[]}
+ */
+export function casosQueBloqueiam(resultados, { apenasOuro = false } = {}) {
+  const reprovados = (resultados ?? [])
+    .filter((item) => item.aprovado !== true && (!apenasOuro || item.ouro === true))
+    .map((item) => ({
+      casoId: item.casoId ?? null,
+      titulo: item.titulo ?? null,
+      ouro: item.ouro === true,
+      motivos: (item.falhas ?? []).map((falha) => falha.motivo).filter(Boolean),
+    }));
+
+  return [...reprovados.filter((item) => item.ouro), ...reprovados.filter((item) => !item.ouro)];
+}
+
+/**
+ * Os casos que barram, lidos do 409 do back (`CASOS_REPROVADOS` ou `BOT_NAO_PODE_LIGAR`); `[]` em
+ * outro erro.
+ *
+ * @param {unknown} erro
+ * @returns {{ casoId: string | null, titulo: string | null, ouro: boolean, motivos: string[] }[]}
+ */
+export function casosQueBloqueiamDoErro(erro) {
+  const details = /** @type {{ details?: Record<string, unknown> }} */ (erro ?? {}).details ?? {};
+  const lista = details.casosReprovados ?? details.casosDeOuroReprovados;
+
+  return Array.isArray(lista)
+    ? lista.map((item) => ({
+        casoId: item?.casoId ?? null,
+        titulo: item?.titulo ?? null,
+        ouro: item?.ouro === true,
+        motivos: Array.isArray(item?.motivos) ? item.motivos.filter(Boolean) : [],
+      }))
+    : [];
 }
 
 /**
@@ -405,6 +445,8 @@ export function mensagemDoErroDosTestes(erro) {
       return T.conferenciaBloqueia;
     case CODIGOS.AVISOS_NAO_CONFIRMADOS:
       return T.conferenciaAvisosNaoConfirmados;
+    case CODIGOS.CASOS_REPROVADOS:
+      return T.casosReprovadosBloqueiam;
     default:
       return null;
   }
