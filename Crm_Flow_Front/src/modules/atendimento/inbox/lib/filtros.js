@@ -5,6 +5,7 @@
 import {
   FILTROS_DA_LISTA,
   MODOS_DO_FILTRO_DE_ETIQUETAS,
+  PARAMETRO_DA_BUSCA,
   PARAMETRO_DA_CONVERSA,
   PARAMETRO_DAS_ETIQUETAS,
   PARAMETRO_DO_FILTRO,
@@ -13,8 +14,16 @@ import {
   STATUS_DA_CONVERSA,
 } from '../constants.js';
 
-const { MINHAS, SEM_DONO, COM_BOT, AGUARDANDO_HUMANO, AGUARDANDO_APROVACAO, ENCERRADAS } =
-  FILTROS_DA_LISTA;
+const {
+  MINHAS,
+  SEM_DONO,
+  COM_BOT,
+  AGUARDANDO_HUMANO,
+  AGUARDANDO_APROVACAO,
+  PENDENTES,
+  ADIADAS,
+  ENCERRADAS,
+} = FILTROS_DA_LISTA;
 
 /** Valores aceitos em `?filtro=`; qualquer outro vale como "sem filtro". */
 const CHAVES_ACEITAS = Object.freeze(Object.values(FILTROS_DA_LISTA));
@@ -40,6 +49,10 @@ export function parametrosDoFiltro(filtro) {
       return { escopo: 'todas', recorte: 'aguardando_humano', status: ativas };
     case AGUARDANDO_APROVACAO:
       return { escopo: 'todas', recorte: 'aguardando_aprovacao', status: ativas };
+    case PENDENTES:
+      return { escopo: 'todas', situacao: 'pendente', status: ativas };
+    case ADIADAS:
+      return { escopo: 'todas', situacao: 'adiada', status: ativas };
     case ENCERRADAS:
       return { escopo: 'todas', status: STATUS_DA_CONVERSA.RESOLVIDA };
     default:
@@ -75,8 +88,9 @@ export function proximoFiltro(atual, clicado) {
  * @param {string} conversaId
  * @param {string | null} filtro
  * @param {{ ids: string[], modo: string } | null} [etiquetas]  o filtro por etiqueta (INB-20)
+ * @param {string | null} [busca]  o texto da busca (S2-G04), que não some ao abrir a conversa
  */
-export function linkDaConversa(conversaId, filtro, etiquetas = null) {
+export function linkDaConversa(conversaId, filtro, etiquetas = null, busca = null) {
   const query = new URLSearchParams();
 
   if (filtro) {
@@ -91,6 +105,10 @@ export function linkDaConversa(conversaId, filtro, etiquetas = null) {
     }
   }
 
+  if (busca) {
+    query.set(PARAMETRO_DA_BUSCA, busca);
+  }
+
   query.set(PARAMETRO_DA_CONVERSA, conversaId);
 
   return `?${query}`;
@@ -102,9 +120,10 @@ export function linkDaConversa(conversaId, filtro, etiquetas = null) {
  * @param {string} base
  * @param {string | null} filtro
  * @param {{ ids: string[], modo: string } | null} [etiquetas]
+ * @param {string | null} [busca]
  */
-export function caminhoDaLista(base, filtro, etiquetas = null) {
-  const query = new URLSearchParams(linkDaConversa('', filtro, etiquetas).slice(1));
+export function caminhoDaLista(base, filtro, etiquetas = null, busca = null) {
+  const query = new URLSearchParams(linkDaConversa('', filtro, etiquetas, busca).slice(1));
 
   query.delete(PARAMETRO_DA_CONVERSA);
 

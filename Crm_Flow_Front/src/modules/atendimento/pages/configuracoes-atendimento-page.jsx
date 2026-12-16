@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
 import { SecaoArquivos } from '../components/configuracoes/secao-arquivos';
+import { SecaoAssinatura } from '../components/configuracoes/secao-assinatura';
 import { SecaoAutonomia } from '../components/configuracoes/secao-autonomia';
 import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
@@ -61,6 +62,7 @@ const TELA_DA_SECAO = Object.freeze({
   testes: SecaoTestesDoBot,
   pontuacao: SecaoPontuacao,
   pesquisa: SecaoPesquisa,
+  assinatura: SecaoAssinatura,
 });
 
 /** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */

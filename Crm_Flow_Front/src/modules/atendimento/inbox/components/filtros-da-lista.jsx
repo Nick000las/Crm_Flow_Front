@@ -30,6 +30,9 @@ const CHIPS = Object.freeze([
     rotulo: T.filtros.aguardandoAprovacao,
     contagem: 'aguardandoAprovacao',
   },
+  // S2-G05: pendentes e adiadas não têm contagem no back (sem `contagem`, o chip não mostra número).
+  { filtro: FILTROS_DA_LISTA.PENDENTES, rotulo: T.filtros.pendentes, contagem: null },
+  { filtro: FILTROS_DA_LISTA.ADIADAS, rotulo: T.filtros.adiadas, contagem: null },
   { filtro: FILTROS_DA_LISTA.ENCERRADAS, rotulo: T.filtros.encerradas, contagem: 'encerradas' },
 ]);
 
@@ -49,7 +52,7 @@ export function FiltrosDaLista() {
       >
         {CHIPS.map(({ filtro: chave, rotulo, contagem }) => {
           const ativo = filtro === chave;
-          const valor = contagens?.[contagem];
+          const valor = contagem ? contagens?.[contagem] : undefined;
 
           return (
             <Button
@@ -62,9 +65,11 @@ export function FiltrosDaLista() {
               variant="outline"
             >
               {rotulo}
-              <span className="text-muted-foreground tabular-nums" data-contagem={contagem}>
-                {typeof valor === 'number' ? numero.format(valor) : SEM_CONTAGEM}
-              </span>
+              {contagem && (
+                <span className="text-muted-foreground tabular-nums" data-contagem={contagem}>
+                  {typeof valor === 'number' ? numero.format(valor) : SEM_CONTAGEM}
+                </span>
+              )}
             </Button>
           );
         })}

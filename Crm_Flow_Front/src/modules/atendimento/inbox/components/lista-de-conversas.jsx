@@ -3,7 +3,7 @@
  * infinita para baixo e estados de carregando, vazio e erro.
  */
 import { useEffect, useRef, useState } from 'react';
-import { MessagesSquare } from 'lucide-react';
+import { MessagesSquare, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -14,11 +14,14 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-import { STATUS_DA_CONVERSA } from '../constants';
+import { ORIGENS_DA_BUSCA, STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
+import { useBuscaDaLista } from '../hooks/use-busca-da-lista';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../hooks/use-filtro-por-etiqueta';
 import { useConversas } from '../hooks/use-inbox';
+import { acertoDaConversa } from '../lib/busca';
+import { TEXTOS_BUSCA as TB } from '../lib/busca-textos';
 import { etiquetasDaLinha } from '../lib/etiquetas';
 import { TEXTOS_ETIQUETAS as TE } from '../lib/etiquetas-textos';
 import { linkDaConversa } from '../lib/filtros';
@@ -30,6 +33,7 @@ import {
   tiqueDaMensagem,
 } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
+import { BuscaDaLista } from './busca-da-lista';
 import { EspacoDosFiltros } from './espacos-reservados';
 import { EtiquetaChip } from './etiqueta-chip';
 import { TiqueDeEntrega } from './tique-de-entrega';
@@ -72,6 +76,33 @@ function iniciais(nome) {
 }
 
 /**
+ * O trecho do acerto da busca (S2-G04): segmentos desenhados como texto (nunca HTML); o destaque
+ * é um `<mark>`. Fora da mensagem, diz de onde veio o acerto.
+ *
+ * @param {{ acerto: { origem: string, segmentos: { texto: string, destaque: boolean }[] } }} props
+ */
+function TrechoDaBusca({ acerto }) {
+  const origem = TB.origem[acerto.origem];
+
+  return (
+    <span className="truncate" data-busca-origem={acerto.origem}>
+      {origem && acerto.origem !== ORIGENS_DA_BUSCA.MENSAGEM && (
+        <span className="mr-1 font-medium">{origem}:</span>
+      )}
+      {acerto.segmentos.map((segmento, indice) =>
+        segmento.destaque ? (
+          <mark key={indice} className="rounded-sm bg-primary/20 px-0.5 text-foreground">
+            {segmento.texto}
+          </mark>
+        ) : (
+          <span key={indice}>{segmento.texto}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
+/**
  * O link leva o filtro da lista junto (a abertura de uma conversa não tira o chip marcado).
  *
  * @param {{
@@ -79,16 +110,18 @@ function iniciais(nome) {
  *   aberta: boolean,
  *   filtro: string | null,
  *   etiquetas: { ids: string[], modo: string },
+ *   busca: string | null,
  *   aoFalharTroca?: (erro: unknown) => void,
  * }} props
  */
-function ItemDaConversa({ conversa, aberta, filtro, etiquetas, aoFalharTroca }) {
+function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, aoFalharTroca }) {
   const nome = nomeDaConversa(conversa);
   const ultima = conversa.ultimaMensagem;
   const tique = ultima ? tiqueDaMensagem(ultima) : null;
   const encerrada = conversa.status !== STATUS_DA_CONVERSA.ABERTA;
   const venda = conversa.pessoa && conversa.oportunidade ? conversa.oportunidade : null;
   const linkRef = useRef(null);
+  const acerto = acertoDaConversa(conversa);
   const { visiveis, resto } = etiquetasDaLinha(conversa.etiquetas ?? [], ETIQUETAS_NA_LINHA);
 
   // J e K trazem a conversa aberta para a vista da lista.
@@ -110,7 +143,7 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, aoFalharTroca }) 
         ref={linkRef}
         className="flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/40"
         data-conversa-id={conversa.id}
-        to={linkDaConversa(conversa.id, filtro, etiquetas)}
+        to={linkDaConversa(conversa.id, filtro, etiquetas, busca)}
       >
         <span
           aria-hidden="true"
@@ -127,7 +160,11 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, aoFalharTroca }) 
           </span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <TiqueDeEntrega tique={tique} />
-            <span className="truncate">{resumoDaUltima(ultima)}</span>
+            {acerto ? (
+              <TrechoDaBusca acerto={acerto} />
+            ) : (
+              <span className="truncate">{resumoDaUltima(ultima)}</span>
+            )}
             {encerrada && (
               <Badge className="ml-auto" variant="outline">
                 {T.statusDaConversa[conversa.status] ?? conversa.status}
@@ -162,7 +199,8 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, aoFalharTroca }) 
 export function ListaDeConversas({ conversaAbertaId, className }) {
   const [filtro] = useFiltroDaLista();
   const { filtro: etiquetas } = useFiltroPorEtiqueta();
-  const consulta = useConversas(filtro, etiquetas);
+  const { termo } = useBuscaDaLista();
+  const consulta = useConversas(filtro, etiquetas, termo);
   const rolagemRef = useRef(null);
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
@@ -182,10 +220,21 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   } else if (error && conversas.length === 0) {
     conteudo = (
       <div className="grid gap-3 p-3">
-        <ApiErrorAlert error={error} title={T.erroConversas} />
+        <ApiErrorAlert error={error} title={termo ? TB.erro : T.erroConversas} />
         <Button onClick={() => void refetch()} size="sm" type="button" variant="outline">
           {T.tentarDeNovo}
         </Button>
+      </div>
+    );
+  } else if (conversas.length === 0 && termo) {
+    conteudo = (
+      <div className="grid gap-3 p-3">
+        <EmptyState
+          className="py-10"
+          description={TB.semResultadosDescricao(termo)}
+          icon={Search}
+          title={TB.semResultadosTitulo}
+        />
       </div>
     );
   } else if (conversas.length === 0) {
@@ -207,6 +256,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               aberta={conversa.id === conversaAbertaId}
               aoFalharTroca={() => setAvisoDaTroca(T.erroTrocaDeEtapa)}
               conversa={conversa}
+              busca={termo}
               etiquetas={etiquetas}
               filtro={filtro}
             />
@@ -241,6 +291,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2.5">
         <h2 className="text-sm font-semibold">{T.conversas}</h2>
       </div>
+      <BuscaDaLista />
       <EspacoDosFiltros />
       <div ref={rolagemRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {conteudo}

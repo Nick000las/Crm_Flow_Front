@@ -23,11 +23,18 @@ export const TIPO_DADOS_PARA_REVISAR = 'dados_para_revisar';
 /** Colega mencionou você numa nota interna (S2-G03), `dados: { conversaId, notaId }`. */
 export const TIPO_MENCAO_NA_NOTA = 'mencao_na_nota';
 
-/** Avisos que abrem a conversa no inbox por `dados.conversaId`: vendas do bot e menção em nota. */
+/** Conversa adiada chegou à data (S2-G05), `dados: { conversaId }`. */
+export const TIPO_CONVERSA_ADIADA_VOLTOU = 'conversa_adiada_voltou';
+
+/**
+ * Avisos que abrem a conversa no inbox por `dados.conversaId`: vendas do bot, menção em nota e
+ * conversa adiada que voltou.
+ */
 const TIPOS_DA_CONVERSA = Object.freeze([
   TIPO_LEAD_QUENTE,
   TIPO_DADOS_PARA_REVISAR,
   TIPO_MENCAO_NA_NOTA,
+  TIPO_CONVERSA_ADIADA_VOLTOU,
 ]);
 
 /** Avisos de 80% e 100% do teto de IA (B7), `dados: { mes, nivel }`. */

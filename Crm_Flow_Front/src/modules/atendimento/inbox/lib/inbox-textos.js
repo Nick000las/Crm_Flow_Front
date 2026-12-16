@@ -12,6 +12,8 @@ export const TEXTOS_INBOX = Object.freeze({
     comBot: 'Com bot',
     aguardandoHumano: 'Aguardando humano',
     aguardandoAprovacao: 'Aguardando aprovação',
+    pendentes: 'Pendentes',
+    adiadas: 'Adiadas',
     encerradas: 'Encerradas',
   },
   mensagens: 'Mensagens',

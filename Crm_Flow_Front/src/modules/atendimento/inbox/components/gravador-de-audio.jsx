@@ -1,0 +1,98 @@
+/**
+ * @file Gravação de áudio no compositor (S2-G06): botão do microfone e a barra com cronômetro,
+ * parar e cancelar. Ao parar, o arquivo vira o anexo e a prévia (`PreviaDoAnexo`) deixa ouvir
+ * antes de enviar. Estados anunciados em região `aria-live`; Esc cancela.
+ */
+import { Mic, Square, X } from 'lucide-react';
+
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+
+import { AVISO_DO_LIMITE_S, DURACAO_MAXIMA_S, ESTADOS_DA_GRAVACAO } from '../gravacao-constants';
+import { TEXTOS_GRAVACAO as T } from '../lib/gravacao-textos';
+
+/** @param {{ gravador: ReturnType<typeof import('../hooks/use-gravador-de-audio').useGravadorDeAudio>, desabilitado?: boolean }} props */
+export function BotaoDeGravar({ gravador, desabilitado = false }) {
+  const emAndamento =
+    gravador.estado === ESTADOS_DA_GRAVACAO.PEDINDO ||
+    gravador.estado === ESTADOS_DA_GRAVACAO.GRAVANDO;
+
+  return (
+    <Button
+      aria-label={T.gravar}
+      disabled={desabilitado || emAndamento}
+      onClick={gravador.iniciar}
+      size="icon"
+      type="button"
+      variant="ghost"
+    >
+      <Mic aria-hidden="true" />
+    </Button>
+  );
+}
+
+/** @param {{ gravador: ReturnType<typeof import('../hooks/use-gravador-de-audio').useGravadorDeAudio> }} props */
+export function BarraDeGravacao({ gravador }) {
+  const { estado, segundos, motivo, anuncio } = gravador;
+  const gravando = estado === ESTADOS_DA_GRAVACAO.GRAVANDO;
+  const pedindo = estado === ESTADOS_DA_GRAVACAO.PEDINDO;
+  const restante = DURACAO_MAXIMA_S - segundos;
+  const perto = gravando && restante <= AVISO_DO_LIMITE_S;
+
+  return (
+    <>
+      <p aria-live="polite" className="sr-only" role="status">
+        {estado === ESTADOS_DA_GRAVACAO.ERRO ? T.erros[motivo] : anuncio}
+      </p>
+      {estado === ESTADOS_DA_GRAVACAO.ERRO && (
+        <Alert variant="warning">{T.erros[motivo] ?? T.erros.falhou}</Alert>
+      )}
+      {(gravando || pedindo) && (
+        <section
+          aria-label={T.grupo}
+          className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
+          data-gravacao={estado}
+          onKeyDown={(evento) => {
+            if (evento.key === 'Escape') {
+              evento.stopPropagation();
+              gravador.cancelar();
+            }
+          }}
+        >
+          {pedindo ? (
+            <p className="flex-1 text-sm text-muted-foreground">{T.pedindo}</p>
+          ) : (
+            <>
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 animate-pulse rounded-full bg-destructive"
+              />
+              <p className="text-sm font-medium">{T.gravando}</p>
+              <p className="flex-1 text-sm tabular-nums text-muted-foreground">
+                {T.tempo(segundos)} / {T.tempo(DURACAO_MAXIMA_S)}
+                {perto && (
+                  <span className="ml-2 text-xs text-destructive">{T.limitePerto(restante)}</span>
+                )}
+              </p>
+            </>
+          )}
+          <Button
+            aria-label={T.cancelar}
+            onClick={gravador.cancelar}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <X aria-hidden="true" />
+          </Button>
+          {gravando && (
+            <Button onClick={gravador.parar} size="sm" type="button">
+              <Square aria-hidden="true" data-icon="inline-start" />
+              {T.parar}
+            </Button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
