@@ -16,6 +16,7 @@ import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
 import {
   ConfiguracoesAtendimentoRoute,
   InboxRoute,
+  MetricasRoute,
   TemplatesRoute,
 } from '@/modules/atendimento/pages/rotas-lazy';
 import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
@@ -199,6 +200,18 @@ export const appRoutes = [
             fallback="/dashboard"
           >
             <EtiquetasPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'metricas',
+        element: (
+          <RequireRole
+            roles={PAPEIS_CANAIS}
+            feature={ATENDIMENTO_FEATURES.INBOX}
+            fallback="/dashboard"
+          >
+            <MetricasRoute />
           </RequireRole>
         ),
       },

@@ -1,15 +1,20 @@
 /**
- * @file Conteúdo das abas do editor de funil: Cartão, Automações e Acesso (a aba Etapas fica em
- * `aba-etapas.jsx`).
+ * @file Conteúdo das abas do editor de funil: Cartão, Automações (pós-venda e gatilhos por etapa,
+ * S2-F01) e Acesso (a aba Etapas fica em `aba-etapas.jsx`).
  */
 import { Link } from 'react-router-dom';
 
+import { useAuth } from '@/hooks/useAuth';
+import { ROLES } from '@/lib/roles';
+
 import { CRM_FEATURES, TIPOS_PIPELINE } from '../../constants';
+import { useAutomacoesDisponiveis } from '../../hooks/use-automacoes';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { automacoesDoFunil } from '../../lib/funil-editor';
 import { resumoDaAutomacao } from '../../lib/pipelines';
 import { ROTAS_CRM } from '../../rotas';
 import { AutomacaoNaOrigem } from './automacao-na-origem';
+import { GatilhosDoFunil } from './gatilhos-do-funil';
 import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
 import { VisibilidadeDoPipeline } from './visibilidade-do-pipeline';
 
@@ -41,6 +46,27 @@ export function AbaCartao() {
  * }} props
  */
 export function AbaAutomacoes({ pipeline, pipelines, podeEditar = false }) {
+  const { user } = useAuth();
+  const gatilhos = useAutomacoesDisponiveis();
+
+  return (
+    <div className="grid gap-6">
+      <PosVendaDoFunil pipeline={pipeline} pipelines={pipelines} podeEditar={podeEditar} />
+      {gatilhos && <GatilhosDoFunil pipeline={pipeline} podeEditar={user?.role === ROLES.DONO} />}
+    </div>
+  );
+}
+
+/**
+ * Pós-venda do funil (S2-011): o que ele recebe e para onde envia.
+ *
+ * @param {{
+ *   pipeline: import('../../api/pipelines.api').Pipeline,
+ *   pipelines: import('../../api/pipelines.api').Pipeline[],
+ *   podeEditar?: boolean,
+ * }} props
+ */
+function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
   const { nomePorId } = useUsuarios();
   const { recebe, destinos } = automacoesDoFunil(pipeline, pipelines);
   const origem = recebe ? pipelines.find((item) => item.id === pipeline.automacao.origemId) : null;

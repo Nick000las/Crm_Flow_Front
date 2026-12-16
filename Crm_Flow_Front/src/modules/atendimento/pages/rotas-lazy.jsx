@@ -4,10 +4,11 @@
  */
 import { lazy, Suspense } from 'react';
 
-import { FormSkeleton, TableSkeleton } from '@/components/loading-skeletons';
+import { FormSkeleton, MetricsSkeleton, TableSkeleton } from '@/components/loading-skeletons';
 
 const InboxPage = lazy(() => import('./inbox-page'));
 const TemplatesPage = lazy(() => import('./templates-page'));
+const MetricasPage = lazy(() => import('./metricas-page'));
 const ConfiguracoesAtendimentoPage = lazy(() => import('./configuracoes-atendimento-page'));
 
 export function InboxRoute() {
@@ -30,6 +31,14 @@ export function ConfiguracoesAtendimentoRoute() {
   return (
     <Suspense fallback={<FormSkeleton fields={3} label="Carregando configurações…" />}>
       <ConfiguracoesAtendimentoPage />
+    </Suspense>
+  );
+}
+
+export function MetricasRoute() {
+  return (
+    <Suspense fallback={<MetricsSkeleton label="Carregando os números…" rows={3} stats={4} />}>
+      <MetricasPage />
     </Suspense>
   );
 }
