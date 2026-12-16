@@ -11,6 +11,12 @@ export const TEXTOS_PAINEL = Object.freeze({
     titulo: 'Pessoa',
     semTelefone: 'Sem telefone',
     abrirFicha: 'Abrir ficha',
+    editar: 'Editar pessoa',
+    salva: 'Dados da pessoa salvos.',
+    conflito:
+      'Outra pessoa alterou esta ficha. Os dados foram recarregados; confira e salve de novo.',
+    carregandoCampos: 'Carregando campos…',
+    erroAoCarregar: 'Não foi possível carregar os dados da pessoa.',
     verLinhaDoTempo: 'Ver histórico completo',
     semPessoaTitulo: 'Sem pessoa do CRM nesta conversa',
     semPessoaAjuda:
@@ -20,7 +26,7 @@ export const TEXTOS_PAINEL = Object.freeze({
     titulo: 'Etiquetas da conversa',
     vazio: 'Nenhuma etiqueta nesta conversa.',
     vazioAjuda: 'Use o botão "Etiqueta" logo abaixo do cabeçalho para marcar.',
-    ajudaEdicao: 'Para pôr ou tirar, use a faixa de etiquetas abaixo do cabeçalho.',
+    ajudaEdicao: 'Só quem atende (dono e operadores) põe ou tira etiquetas.',
   }),
   pontuacao: Object.freeze({
     titulo: 'Pontuação da conversa',
@@ -53,6 +59,10 @@ export const TEXTOS_PAINEL = Object.freeze({
     vazioAjuda: 'Para marcar, abra a ficha e use a aba Agendamentos.',
     verTodos: 'Ver todos na ficha',
   }),
-  /** Ponto de extensão (S2-E02): o botão "Enviar anamnese" entra aqui, não neste arquivo. */
-  acoes: Object.freeze({ titulo: 'Ações' }),
+  /** S2-E02: o botão "Enviar anamnese" e a situação do último envio. */
+  acoes: Object.freeze({
+    titulo: 'Anamnese',
+    ultima: 'Último envio',
+    abrirDialogo: 'Enviar anamnese',
+  }),
 });

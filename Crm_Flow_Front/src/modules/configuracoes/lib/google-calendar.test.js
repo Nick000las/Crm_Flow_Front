@@ -10,6 +10,7 @@ import {
   dataDaConexao,
   estadoDaTela,
   ESTADOS_DA_TELA,
+  leituraIndisponivel,
   linhasDeRecursos,
   motivoDoErro,
   naoConfigurado,
@@ -17,8 +18,10 @@ import {
   precisaReautorizar,
   recursosVinculaveis,
   semParametrosDeRetorno,
+  textoDaUltimaSincronizacao,
   textoDeSincronizacao,
   totaisDeSincronizacao,
+  ultimaLeituraDoGoogle,
 } from './google-calendar.js';
 
 const recursos = [
@@ -164,5 +167,49 @@ describe('erros e opções', () => {
     assert.equal(dataDaConexao('2026-12-01T15:00:00.000Z'), '01/12/2026');
     assert.equal(dataDaConexao('lixo'), '');
     assert.equal(dataDaConexao(null), '');
+  });
+});
+
+describe('textoDaUltimaSincronizacao', () => {
+  it('mostra dia e hora no fuso de São Paulo', () => {
+    assert.equal(
+      textoDaUltimaSincronizacao('2026-12-01T15:05:00.000Z'),
+      'Última sincronização em 01/12/2026 às 12:05.',
+    );
+  });
+
+  it('campo ausente, nulo ou inválido diz que ainda não sincronizou', () => {
+    for (const valor of [undefined, null, '', 'lixo']) {
+      assert.equal(
+        textoDaUltimaSincronizacao(valor),
+        'Ainda não houve sincronização com o Google.',
+      );
+    }
+  });
+});
+
+describe('ultimaLeituraDoGoogle e leituraIndisponivel', () => {
+  it('pega o lidoEm mais recente e ignora nulos e inválidos', () => {
+    const vinculos = [
+      { lidoEm: '2026-12-01T10:00:00.000Z', leitura: 'ok' },
+      { lidoEm: null, leitura: null },
+      { lidoEm: 'lixo', leitura: 'ok' },
+      { lidoEm: '2026-12-02T08:30:00.000Z', leitura: 'ok' },
+    ];
+
+    assert.equal(ultimaLeituraDoGoogle(vinculos), '2026-12-02T08:30:00.000Z');
+    assert.equal(ultimaLeituraDoGoogle([{ lidoEm: null }]), null);
+    assert.equal(ultimaLeituraDoGoogle(undefined), null);
+  });
+
+  it('avisa só quando algum vínculo está com leitura google_indisponivel', () => {
+    assert.equal(leituraIndisponivel([{ leitura: 'ok' }, { leitura: null }]), false);
+
+    assert.equal(
+      leituraIndisponivel([{ leitura: 'ok' }, { leitura: 'google_indisponivel' }]),
+      true,
+    );
+
+    assert.equal(leituraIndisponivel(null), false);
   });
 });

@@ -9,14 +9,18 @@ import {
   apagarCasoDeTeste,
   criarCasoDeTeste,
   definirCasoAtivo,
+  definirNumeroDeTeste,
   editarCasoDeTeste,
   executarCasosDeTeste,
   listarCasosDeTeste,
+  listarRespostasDoWhatsappDeTeste,
   obterConferenciaDaConfiguracao,
   obterEstimativaDosTestes,
   obterExecucaoDeTeste,
+  obterNumeroDeTeste,
   obterSituacaoDosTestes,
   publicarBot,
+  removerNumeroDeTeste,
 } from './testes-do-bot.api.js';
 
 const BASE = '/atendimento/configuracao/testes-do-bot';
@@ -67,6 +71,29 @@ describe('api dos testes do bot', () => {
         `${BASE}/publicacoes`,
         { execucaoId: 'e1', confirmarReprovados: true, confirmarAvisos: true },
       ],
+    ]);
+  });
+});
+
+describe('api do número de teste (S2-A17)', () => {
+  it('usa as rotas do número de teste e das respostas', async () => {
+    const chamadas = [];
+    const authApi = {
+      get: async (caminho) => chamadas.push(['GET', caminho]),
+      put: async (caminho, corpo) => chamadas.push(['PUT', caminho, corpo]),
+      delete: async (caminho) => chamadas.push(['DELETE', caminho]),
+    };
+
+    await obterNumeroDeTeste(authApi);
+    await definirNumeroDeTeste(authApi, '5511912345678');
+    await removerNumeroDeTeste(authApi);
+    await listarRespostasDoWhatsappDeTeste(authApi);
+
+    assert.deepEqual(chamadas, [
+      ['GET', `${BASE}/whatsapp-de-teste`],
+      ['PUT', `${BASE}/whatsapp-de-teste`, { numero: '5511912345678' }],
+      ['DELETE', `${BASE}/whatsapp-de-teste`],
+      ['GET', `${BASE}/whatsapp-de-teste/respostas`],
     ]);
   });
 });

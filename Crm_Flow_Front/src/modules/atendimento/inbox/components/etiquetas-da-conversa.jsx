@@ -182,9 +182,12 @@ function Combobox({ postas, onEscolher, gerencia }) {
 /**
  * Faixa de etiquetas sob o cabeçalho da conversa.
  *
- * @param {{ conversa: import('../api/inbox.api').Conversa & { etiquetas?: object[] } }} props
+ * Com `noPainel`, a mesma edição dentro do painel lateral (S2-E03): sem a borda e o respiro da faixa.
+ *
+ * @param {{ conversa: import('../api/inbox.api').Conversa & { etiquetas?: object[] },
+ *   noPainel?: boolean }} props
  */
-export function EtiquetasDaConversa({ conversa }) {
+export function EtiquetasDaConversa({ conversa, noPainel = false }) {
   const { user } = useAuth();
   const [aberto, setAberto] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -218,7 +221,10 @@ export function EtiquetasDaConversa({ conversa }) {
     <>
       <div
         aria-label={T.daConversa}
-        className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border px-3 py-2"
+        className={cn(
+          'flex flex-wrap items-center gap-1.5',
+          !noPainel && 'shrink-0 border-b border-border px-3 py-2',
+        )}
         data-conversa-etiquetas={conversa.id}
         role="group"
       >

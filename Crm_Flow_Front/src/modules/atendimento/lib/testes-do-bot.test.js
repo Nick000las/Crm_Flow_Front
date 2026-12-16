@@ -18,10 +18,12 @@ import {
   estadoDaExecucao,
   execucaoValida,
   formatarCentavos,
+  formatarNumeroDeTeste,
   frasesDoTexto,
   historicoDaConversa,
   LIMITES_DOS_TESTES,
   mensagemDoErroDosTestes,
+  normalizarNumeroDeTeste,
   ordenarResultados,
   perguntaDoCaso,
   podeAdicionarMensagem,
@@ -551,5 +553,52 @@ describe('rascunhoDoTurnoSimulado (S2-AJ06)', () => {
     });
 
     assert.equal(resposta.titulo.length, LIMITES_DOS_TESTES.titulo);
+  });
+});
+
+describe('número de teste do WhatsApp (S2-A17)', () => {
+  it('aceita DDD com ou sem DDI e devolve só dígitos com 55', () => {
+    assert.deepEqual(normalizarNumeroDeTeste('(11) 91234-5678'), {
+      valido: true,
+      numero: '5511912345678',
+    });
+
+    assert.deepEqual(normalizarNumeroDeTeste('+55 11 3456-7890'), {
+      valido: true,
+      numero: '551134567890',
+    });
+  });
+
+  it('recusa vazio, número curto e número longo demais', () => {
+    assert.deepEqual(normalizarNumeroDeTeste(''), { valido: false, numero: null });
+    assert.deepEqual(normalizarNumeroDeTeste('1234-5678'), { valido: false, numero: null });
+    assert.deepEqual(normalizarNumeroDeTeste('55 11 91234-56789'), { valido: false, numero: null });
+    assert.equal(normalizarNumeroDeTeste(undefined).valido, false);
+  });
+
+  it('formata para leitura, com celular de 9 dígitos e fixo de 8', () => {
+    assert.equal(formatarNumeroDeTeste('5511912345678'), '+55 (11) 91234-5678');
+    assert.equal(formatarNumeroDeTeste('551134567890'), '+55 (11) 3456-7890');
+    assert.equal(formatarNumeroDeTeste('12'), null);
+  });
+
+  it('a avaliação de número de teste não leva execução nem caso', () => {
+    const corpo = corpoDaAvaliacao({
+      origem: 'whatsapp',
+      avaliacao: 'ruim',
+      comentario: '  ',
+      trechoDaResposta: 'Temos o corte por R$ 40.',
+      casoReferencia: 'caso-1',
+      execucaoId: 'exec-1',
+    });
+
+    assert.deepEqual(corpo, {
+      origem: 'whatsapp',
+      avaliacao: 'ruim',
+      comentario: null,
+      trechoDaResposta: 'Temos o corte por R$ 40.',
+      casoReferencia: null,
+      execucaoId: null,
+    });
   });
 });

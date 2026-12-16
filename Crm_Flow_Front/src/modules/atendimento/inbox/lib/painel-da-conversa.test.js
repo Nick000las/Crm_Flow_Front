@@ -8,7 +8,9 @@ import {
   extrasDoResumo,
   linhaDoOrcamento,
   painelAbertoPorPadrao,
+  podeEditarPessoa,
   telefoneDoPainel,
+  ultimoEnvioDeAnamnese,
   valorDoNegocio,
 } from './painel-da-conversa.js';
 
@@ -76,5 +78,27 @@ describe('abertura do painel', () => {
     const ids = ATALHOS_DO_INBOX.flatMap((grupo) => grupo.itens.map((item) => item.id));
 
     assert.ok(ids.includes('painel'));
+  });
+});
+
+describe('edição pelo painel e anamnese', () => {
+  const conversa = { pessoa: { id: 'p1' } };
+
+  it('DONO e OPERADOR editam; o MASTER só lê; sem pessoa ou sem CRM, ninguém', () => {
+    assert.equal(podeEditarPessoa(conversa, COM_CRM), true);
+    assert.equal(podeEditarPessoa(conversa, { ...COM_CRM, role: 'OPERADOR' }), true);
+    assert.equal(podeEditarPessoa(conversa, { ...COM_CRM, role: 'MASTER' }), false);
+    assert.equal(podeEditarPessoa({ pessoa: null }, COM_CRM), false);
+    assert.equal(podeEditarPessoa(conversa, { ...COM_CRM, modulosAtivos: ['atendimento'] }), false);
+  });
+
+  it('o último envio de anamnese é o de data mais nova', () => {
+    const velho = { id: 'a', enviadaEm: '2026-01-01T10:00:00Z' };
+    const novo = { id: 'b', enviadaEm: '2026-02-01T10:00:00Z' };
+
+    assert.equal(ultimoEnvioDeAnamnese([velho, novo]).id, 'b');
+    assert.equal(ultimoEnvioDeAnamnese([novo, velho]).id, 'b');
+    assert.equal(ultimoEnvioDeAnamnese([]), null);
+    assert.equal(ultimoEnvioDeAnamnese(undefined), null);
   });
 });

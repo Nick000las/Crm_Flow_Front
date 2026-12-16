@@ -8,6 +8,7 @@
  * @typedef {{
  *   id: string, recursoId: string, recursoNome: string, calendarioId: string,
  *   calendarioNome: string | null, sincronizacao: SincronizacaoGoogle,
+ *   leitura: 'ok' | 'google_indisponivel' | null, lidoEm: string | null,
  * }} VinculoGoogle
  * @typedef {{
  *   configurado: boolean, mensagem: string | null,

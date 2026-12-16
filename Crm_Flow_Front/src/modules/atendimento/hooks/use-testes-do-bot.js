@@ -12,16 +12,20 @@ import {
   criarCasoDeTeste,
   definirCasoAtivo,
   definirCasoDeOuro,
+  definirNumeroDeTeste,
   editarCasoDeTeste,
   executarCasosDeTeste,
   listarCasosDeOuro,
   listarCasosDeTeste,
+  listarRespostasDoWhatsappDeTeste,
   obterAvaliacoesDosTestes,
   obterConferenciaDaConfiguracao,
   obterEstimativaDosTestes,
+  obterNumeroDeTeste,
   obterSituacaoDosTestes,
   publicarBot,
   registrarAvaliacao,
+  removerNumeroDeTeste,
 } from '../api/testes-do-bot.api';
 import { ATENDIMENTO_FEATURES, PAPEIS_GESTAO_BOT } from '../constants';
 import { atendimentoKeys } from '../query-keys';
@@ -211,5 +215,59 @@ export function useRegistrarAvaliacao() {
     mutationFn: (corpo) => registrarAvaliacao(authApi, corpo),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: atendimentoKeys.avaliacoesDosTestes() }),
+  });
+}
+
+/** Chave do número de teste e das respostas: dentro do prefixo dos testes, então invalida junto. */
+const CHAVE_DO_WHATSAPP_DE_TESTE = [...atendimentoKeys.testesDoBotTodos(), 'whatsapp'];
+
+/** O número de teste do dono (S2-A17). Só o dono, com a flag `atendimento.ia`. */
+export function useNumeroDeTeste() {
+  const { authApi } = useAuth();
+  const habilitado = usePodeUsarOsTestes();
+
+  return useQuery({
+    queryKey: [...CHAVE_DO_WHATSAPP_DE_TESTE, 'numero'],
+    queryFn: ({ signal }) => obterNumeroDeTeste(authApi, { signal }),
+    enabled: habilitado,
+  });
+}
+
+/** `mutate(numero)`: cadastra ou troca o número de teste (já normalizado). */
+export function useDefinirNumeroDeTeste() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (numero) => definirNumeroDeTeste(authApi, numero),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [...CHAVE_DO_WHATSAPP_DE_TESTE, 'numero'] }),
+  });
+}
+
+/** Tira o número de teste; as respostas antigas somem junto. */
+export function useRemoverNumeroDeTeste() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => removerNumeroDeTeste(authApi),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE_DO_WHATSAPP_DE_TESTE }),
+  });
+}
+
+/**
+ * As respostas do bot no número de teste. `habilitado` liga a leitura só quando há número
+ * cadastrado; atualiza a cada 5 s para a resposta aparecer sem recarregar.
+ */
+export function useRespostasDoWhatsappDeTeste(habilitado) {
+  const { authApi } = useAuth();
+  const permitido = usePodeUsarOsTestes();
+
+  return useQuery({
+    queryKey: [...CHAVE_DO_WHATSAPP_DE_TESTE, 'respostas'],
+    queryFn: ({ signal }) => listarRespostasDoWhatsappDeTeste(authApi, { signal }),
+    enabled: permitido && habilitado,
+    refetchInterval: 5000,
   });
 }
