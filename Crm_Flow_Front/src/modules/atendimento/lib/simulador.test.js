@@ -10,6 +10,7 @@ import {
   esperaDoSimulador,
   historicoDoTeste,
   lerRodada,
+  linhaDaFonte,
   linhasDasFerramentas,
   textoDaEspera,
   voltarAoTurno,
@@ -165,5 +166,22 @@ describe('S2-AJ06: fonte, ferramentas e voltar a um turno', () => {
     assert.deepEqual(voltarAoTurno(turnos, 0), { turnos: [], texto: 'Oi' });
     assert.deepEqual(voltarAoTurno(turnos, 9), { turnos, texto: '' });
     assert.equal(turnos.length, 3);
+  });
+});
+
+describe('S2-AJ06: o que o bot usou na resposta', () => {
+  it('linhaDaFonte nomeia rotina, regras e documentos, e some sem fonte', () => {
+    const linha = linhaDaFonte({
+      documentos: [{ id: 'd1', titulo: 'Tabela', paginas: [2] }],
+      rotina: { id: 'r1', titulo: 'Orçamento', situacao: 'ativa' },
+      regrasDoDono: { instrucoes: 'Seja breve' },
+    });
+
+    assert.match(linha, /^Usou: /u);
+    assert.match(linha, /Rotina: Orçamento/u);
+    assert.match(linha, /Regras do dono/u);
+    assert.match(linha, /Documentos da base/u);
+    assert.equal(linhaDaFonte(null), null);
+    assert.equal(linhaDaFonte({}), null);
   });
 });

@@ -72,3 +72,35 @@ export function salvarDestinoDoAssistente(authApi, acao, corpo) {
 export function removerDestinoDoAssistente(authApi, acao) {
   return authApi.delete(`${DESTINOS}/${encodeURIComponent(acao)}`);
 }
+
+/**
+ * @typedef {{ pipelineId: string, etapa: string }} EtapaDoAceite
+ * @typedef {{
+ *   chave: string, valor: { etapas: EtapaDoAceite[] }, fonte: 'tenant' | 'padrao', versao: number,
+ * }} ConfiguracaoDaEtapaDoAceite
+ */
+
+/** Configuração por tenant (S2-A18, rota genérica): a etapa do aceite do orçamento (S2-D04). */
+const ETAPA_DO_ACEITE = '/configuracoes/crm.orcamentos.etapa_do_aceite';
+
+/**
+ * Para onde o negócio vai quando o cliente aceita o orçamento pela conversa, por funil.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<ConfiguracaoDaEtapaDoAceite>}
+ */
+export function obterEtapaDoAceite(authApi, options) {
+  return authApi.get(ETAPA_DO_ACEITE, options);
+}
+
+/**
+ * Grava a lista inteira (só DONO). 409 quando `versaoAtual` não bate; 400 com o formato.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ valor: { etapas: EtapaDoAceite[] }, versaoAtual?: number }} corpo
+ * @returns {Promise<ConfiguracaoDaEtapaDoAceite>}
+ */
+export function salvarEtapaDoAceite(authApi, corpo) {
+  return authApi.put(ETAPA_DO_ACEITE, corpo);
+}

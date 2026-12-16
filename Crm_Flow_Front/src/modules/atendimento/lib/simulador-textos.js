@@ -25,6 +25,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   voltouAviso: 'A conversa voltou para antes desta mensagem. Mude o texto ou reenvie.',
   porQue: 'Por que o bot respondeu isso',
   porQueAjuda: 'Mostra de onde veio esta resposta simulada. Nada disto foi gravado.',
+  usou: (fontes) => `Usou: ${fontes}.`,
   salvarComoCaso: 'Salvar como caso de teste',
   salvarComoCasoAjuda: 'Abre o formulário de caso já preenchido. Você confere e salva.',
   tentarDeNovo: 'Tentar de novo',

@@ -25,6 +25,7 @@ import {
 } from '../../lib/assistente';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SecaoDestinos } from './secao-destinos';
+import { SecaoEtapaDoAceite } from './secao-etapa-do-aceite';
 
 const SEM_ERROS = Object.freeze({ porAcao: {}, geral: [] });
 
@@ -230,6 +231,8 @@ export function SecaoAssistente() {
       />
 
       <SecaoDestinos onAviso={setAviso} />
+
+      <SecaoEtapaDoAceite onAviso={setAviso} />
     </div>
   );
 }
