@@ -47,7 +47,13 @@ export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
   const estado = estadoDoPedido(ultimo);
   const preparando = estado.estado === 'preparando' || pedir.isPending;
 
+  const erroDaApi = pedir.error ?? baixar.error ?? exportacoes.error;
+  // Um único alerta: o da API (se houver) ou a falha do último pedido. Nunca os dois empilhados.
+  const falhaDoPedido = estado.estado === 'falhou' && !erroDaApi;
+
   function gerar() {
+    pedir.reset();
+    baixar.reset();
     pedir.mutate(undefined);
   }
 
@@ -68,15 +74,24 @@ export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
         <div className="grid gap-3 text-sm">
           <p className="text-muted-foreground">{TEXTOS.aviso}</p>
 
-          <p aria-live="polite" className="font-medium" role="status">
-            {exportacoes.isPending ? '' : estado.texto}
-          </p>
+          {estado.estado === 'falhou' || erroDaApi ? null : (
+            <p aria-live="polite" className="font-medium" role="status">
+              {exportacoes.isPending ? '' : estado.texto}
+            </p>
+          )}
 
-          <ApiErrorAlert
-            error={pedir.error ?? baixar.error ?? exportacoes.error}
-            id="exportacao-titular-erro"
-            title={TEXTOS.erroTitulo}
-          />
+          {falhaDoPedido ? (
+            <p
+              className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive"
+              id="exportacao-titular-erro"
+              role="alert"
+            >
+              <span className="font-medium">{TEXTOS.erroTitulo}. </span>
+              {estado.texto}
+            </p>
+          ) : null}
+
+          <ApiErrorAlert error={erroDaApi} id="exportacao-titular-erro" title={TEXTOS.erroTitulo} />
         </div>
 
         <DialogFooter>

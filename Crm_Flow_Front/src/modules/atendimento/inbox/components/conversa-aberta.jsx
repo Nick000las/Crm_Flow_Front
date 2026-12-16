@@ -138,7 +138,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
     mostrarTransferir || Boolean(onVincular) || podeEnviarFormulario || moderador;
 
   return (
-    <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
+    <header className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border px-3 py-2.5">
       <Link
         aria-label={T.voltar}
         className={cn(
@@ -149,7 +149,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
       >
         <ArrowLeft aria-hidden="true" />
       </Link>
-      <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="grid min-w-40 flex-1 gap-0.5">
         <h2 className="truncate text-sm font-semibold">{nome}</h2>
         <p className="truncate text-xs text-muted-foreground">
           {detalhes && `${detalhes} · `}
@@ -160,7 +160,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
           </span>
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-sm:w-full max-sm:justify-end sm:ml-auto sm:justify-end">
         {fichaPara && (
           <Link
             className={cn(

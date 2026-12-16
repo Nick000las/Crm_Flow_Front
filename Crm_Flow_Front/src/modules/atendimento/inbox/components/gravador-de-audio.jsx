@@ -50,7 +50,7 @@ export function BarraDeGravacao({ gravador }) {
       {(gravando || pedindo) && (
         <section
           aria-label={T.grupo}
-          className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
+          className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2"
           data-gravacao={estado}
           onKeyDown={(evento) => {
             if (evento.key === 'Escape') {
@@ -67,11 +67,13 @@ export function BarraDeGravacao({ gravador }) {
                 aria-hidden="true"
                 className="size-2.5 shrink-0 animate-pulse rounded-full bg-destructive"
               />
-              <p className="text-sm font-medium">{T.gravando}</p>
-              <p className="flex-1 text-sm tabular-nums text-muted-foreground">
+              <p className="text-sm font-medium max-sm:sr-only">{T.gravando}</p>
+              <p className="min-w-0 flex-1 whitespace-nowrap text-sm tabular-nums text-muted-foreground">
                 {T.tempo(segundos)} / {T.tempo(DURACAO_MAXIMA_S)}
                 {perto && (
-                  <span className="ml-2 text-xs text-destructive">{T.limitePerto(restante)}</span>
+                  <span className="ml-2 text-xs text-destructive max-sm:hidden">
+                    {T.limitePerto(restante)}
+                  </span>
                 )}
               </p>
             </>

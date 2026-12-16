@@ -264,7 +264,7 @@ export default function AgendaPage() {
         visao={visao}
       />
 
-      <h2 aria-live="polite" className="text-base font-semibold capitalize" data-periodo="">
+      <h2 aria-live="polite" className="text-base font-semibold" data-periodo="">
         {rotuloDoPeriodo(visao, data)}
       </h2>
 
