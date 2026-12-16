@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   avisoDeVencido,
+  avisoDeVencimento,
   categoriaDoDocumento,
   corpoDaConfiguracao,
   dataDeCalendarioValida,
@@ -73,5 +74,11 @@ describe('validade e categoria dos documentos (S2-C05): regras de tela', () => {
 
   it('aviso de vencido traz a data formatada', () => {
     assert.match(avisoDeVencido('2026-01-10'), /10\/01\/2026/);
+  });
+
+  it('vence em: traz a data formatada quando há validade; sem data, nada', () => {
+    assert.equal(avisoDeVencimento('2026-12-31'), 'Vence em 31/12/2026.');
+    assert.equal(avisoDeVencimento(''), null);
+    assert.equal(avisoDeVencimento(null), null);
   });
 });
