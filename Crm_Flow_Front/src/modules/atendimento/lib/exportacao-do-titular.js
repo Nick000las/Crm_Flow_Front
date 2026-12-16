@@ -28,9 +28,9 @@ export const TEXTOS_EXPORTACAO_DO_TITULAR = Object.freeze({
 
 /** Mensagem por código de falha do back (`erroCodigo`). Código desconhecido cai no genérico. */
 const MENSAGEM_DE_FALHA = Object.freeze({
-  ARMAZENAMENTO_INDISPONIVEL: 'O armazenamento de arquivos está indisponível. Tente mais tarde.',
+  ARMAZENAMENTO_INDISPONIVEL: 'O armazenamento de arquivos está indisponível. Tente gerar de novo.',
   EXPORTACAO_GRANDE_DEMAIS: 'As conversas desta pessoa são grandes demais para um só arquivo.',
-  INTERROMPIDA: 'A geração foi interrompida. Peça um novo arquivo daqui a uma hora.',
+  INTERROMPIDA: 'A geração foi interrompida. Tente gerar de novo.',
   FALHA_INTERNA: 'Não foi possível gerar o arquivo. Tente de novo mais tarde.',
 });
 

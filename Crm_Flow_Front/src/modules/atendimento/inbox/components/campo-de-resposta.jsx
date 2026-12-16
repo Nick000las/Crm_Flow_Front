@@ -178,7 +178,7 @@ export function CampoDeResposta({
         <Label className="sr-only" htmlFor={campoId}>
           {T.campoResposta}
         </Label>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
           <Button
             aria-describedby={dicaId}
             aria-label={T.anexar}
@@ -214,7 +214,7 @@ export function CampoDeResposta({
             {...sugestoes.ariaDoCampo}
             aria-describedby={bloqueada ? avisoId : dicaId}
             aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
-            className="max-h-40 min-h-10 flex-1 resize-none"
+            className="order-first max-h-40 min-h-10 w-full basis-full resize-none sm:order-none sm:w-auto sm:flex-1 sm:basis-0"
             data-campo-de-resposta=""
             disabled={bloqueada}
             id={campoId}
@@ -225,7 +225,7 @@ export function CampoDeResposta({
             value={texto}
           />
           <Tooltip>
-            <TooltipTrigger render={<span className="inline-flex" />}>
+            <TooltipTrigger render={<span className="inline-flex max-sm:ml-auto" />}>
               <Button
                 disabled={bloqueada || vazio}
                 loading={envio.isPending}
