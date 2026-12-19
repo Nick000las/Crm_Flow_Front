@@ -27,6 +27,7 @@ import { TenantOrigemCobrancaSection } from '../components/tenant-origem-cobranc
 import { TenantPagamentosTab } from '../components/tenant-pagamentos-tab';
 import { TenantStatusSection } from '../components/tenant-status-section';
 import { TenantSuporteTab } from '../components/tenant-suporte-tab';
+import { TenantTrialSection } from '../components/tenant-trial-section';
 import { useTenant } from '../hooks/use-tenant';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
@@ -119,6 +120,7 @@ export default function TenantDetailPage() {
               <TenantIdentitySection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
 
               <TenantStatusSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+              <TenantTrialSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
               <TenantOrigemCobrancaSection
                 adminApi={authApi}
                 onSaved={recarregar}
@@ -148,7 +150,7 @@ export default function TenantDetailPage() {
         </TabsContent>
 
         <TabsContent className="pt-4" value="historico">
-          <TenantHistoricoTab adminApi={authApi} tenantId={tenant.id} />
+          <TenantHistoricoTab adminApi={authApi} fuso={tenant.fusoHorario} tenantId={tenant.id} />
         </TabsContent>
 
         <TabsContent className="pt-4" value="pagamentos">

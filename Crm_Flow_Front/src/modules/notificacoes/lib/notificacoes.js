@@ -13,6 +13,7 @@ import {
 import {
   destinoCrm,
   TIPO_CRM_ATENDIMENTO_CRIADO,
+  TIPO_CRM_LEMBRETE_FALHOU,
   TIPO_CRM_OPORTUNIDADE_ATRIBUIDA,
   TIPO_CRM_OPORTUNIDADE_MOVIDA,
   TIPO_CRM_ORIGEM_REABERTA,
@@ -125,6 +126,7 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`crm/${TIPO_CRM_ORIGEM_REABERTA}`]: 'aviso',
   [`crm/${TIPO_CRM_OPORTUNIDADE_ATRIBUIDA}`]: 'atribuicao',
   [`crm/${TIPO_CRM_OPORTUNIDADE_MOVIDA}`]: 'movimento',
+  [`crm/${TIPO_CRM_LEMBRETE_FALHOU}`]: 'aviso',
 });
 
 /**

@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (58 arquivos).
+> Gerado automaticamente por `pnpm index:update` (61 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -67,6 +67,12 @@
 - `src/modules/crm/components/config-layout/secao-layout.jsx` — `SecaoLayout` · Configurações › Layout do lead. DONO/MASTER editam o padrão da empresa e o próprio; OPERADOR, só o própr…
 - `src/modules/crm/components/config-layout/seletor-ordenado.jsx` — `SeletorOrdenado` · Lista ordenada de campos escolhidos (subtítulo, destaques, colunas, campos de uma seção): arrastar ou ↑/…
 - `src/modules/crm/components/config-layout/voltar-padrao-dialog.jsx` — `VoltarPadraoDialog` · "Voltar ao padrão": apaga o layout próprio de quem está logado.
+
+## `config-lembretes/`
+
+- `src/modules/crm/components/config-lembretes/excluir-regra-dialog.jsx` — `ExcluirRegraDialog` · Confirmação para excluir uma regra de lembrete. O histórico dos envios continua (o envio fica com 'regra…
+- `src/modules/crm/components/config-lembretes/regra-dialog.jsx` — `RegraDialog` · Criar ou editar uma regra de lembrete por e-mail: tipo de tarefa, antecedência, assunto, texto (com botõ…
+- `src/modules/crm/components/config-lembretes/secao-lembretes.jsx` — `SecaoLembretes` · Configurações › Lembretes de tarefa (Negócio M6.2, 'crm.atividades'): o e-mail para respostas e as regra…
 
 ## `config-lgpd/`
 

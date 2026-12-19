@@ -111,4 +111,14 @@ export const crmKeys = {
   exportColunas: (tipo) => ['crm', 'export', 'colunas', tipo],
   exportacoes: () => ['crm', 'exportacoes'],
   tiposDeAtividade: () => ['crm', 'atividades-tipos'],
+  // Lembretes de tarefa (Negócio M6.2).
+  lembretes: () => ['crm', 'configuracoes', 'lembretes'],
+  // Dentro do prefixo `atividades(leadId)`: remarcar ou concluir a tarefa recarrega os envios.
+  enviosDaAtividade: (leadId, atividadeId) => [
+    'crm',
+    'atividades',
+    leadId,
+    'lembretes',
+    atividadeId,
+  ],
 };

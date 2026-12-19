@@ -1,5 +1,5 @@
 /**
- * @file Aba "Histórico" do tenant: trocas de status e de origem da cobrança, com motivo e autor
+ * @file Aba "Histórico" do tenant: trocas de status, origem da cobrança e fim do trial, com motivo e autor
  * (`GET /admin/tenants/:id/alteracoes`). Só o MASTER vê.
  */
 import { History } from 'lucide-react';
@@ -19,8 +19,8 @@ import {
 import { useAlteracoes } from '../hooks/use-alteracoes';
 import { descreverAlteracao, formatarDataHora } from '../lib/alteracoes';
 
-/** @param {{ adminApi: { get: Function }, tenantId: string }} props */
-export function TenantHistoricoTab({ adminApi, tenantId }) {
+/** @param {{ adminApi: { get: Function }, tenantId: string, fuso?: string | null }} props */
+export function TenantHistoricoTab({ adminApi, tenantId, fuso = null }) {
   const { itens, carregando, erro } = useAlteracoes(adminApi, tenantId);
 
   if (carregando) {
@@ -34,7 +34,7 @@ export function TenantHistoricoTab({ adminApi, tenantId }) {
   if (itens.length === 0) {
     return (
       <EmptyState
-        description="As trocas de status e de origem da cobrança aparecem aqui, com o motivo."
+        description="As trocas de status, de origem da cobrança e do fim do trial aparecem aqui, com o motivo."
         icon={History}
         title="Nenhuma alteração registrada"
       />
@@ -55,7 +55,7 @@ export function TenantHistoricoTab({ adminApi, tenantId }) {
         </TableHeader>
         <TableBody>
           {itens.map((item) => {
-            const { campo, de, para } = descreverAlteracao(item);
+            const { campo, de, para } = descreverAlteracao(item, { fuso });
 
             return (
               <TableRow key={item.id}>

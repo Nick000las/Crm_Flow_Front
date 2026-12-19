@@ -318,3 +318,20 @@ test('pedido de acesso do suporte (M4) leva à tela do DONO', () => {
   assert.equal(destinoDaNotificacao(notificacao), '/acessos-suporte');
   assert.equal(aparenciaDaNotificacao(notificacao), 'pendencia');
 });
+
+test('CRM: lembrete que falhou abre a ficha com a tarefa à vista, com ícone de aviso', () => {
+  const notificacao = {
+    modulo: 'crm',
+    tipo: 'crm.lembrete_falhou',
+    dados: {
+      rota: '/crm/leads',
+      leadId: 'l-1',
+      atividadeId: 'a-1',
+      envioId: 'e-1',
+      motivo: 'sem_email',
+    },
+  };
+
+  assert.equal(destinoDaNotificacao(notificacao), '/crm/leads/l-1?atividade=a-1');
+  assert.equal(aparenciaDaNotificacao(notificacao), 'aviso');
+});

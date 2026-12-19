@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  acessoDoOptOutEmail,
   camposDoStatus,
   errosDoServidor,
   lerNumeroDigitado,
@@ -892,6 +893,45 @@ describe('LGPD (crm.lgpd)', () => {
         optOutMarketing: false,
       },
     );
+  });
+
+  test('opt-out de e-mail: separado do de marketing, mesma regra de envio', () => {
+    const base = { ...valoresIniciais(comLgpd), nome: 'Ana', email: 'a@x.com' };
+
+    assert.equal(base.optOutEmail, false);
+    assert.equal(montarPayloadCriacao(comLgpd, base).optOutEmail, undefined);
+
+    assert.deepEqual(
+      Object.keys(montarPayloadCriacao(comLgpd, { ...base, optOutEmail: true })).filter((chave) =>
+        chave.startsWith('optOut'),
+      ),
+      ['optOutEmail'],
+    );
+
+    const iniciais = valoresIniciais(comLgpd, {
+      ...lead,
+      email_opt_out_at: '2026-12-19T00:00:00Z',
+    });
+
+    assert.equal(iniciais.optOutEmail, true);
+    assert.equal(iniciais.optOutMarketing, false);
+    assert.deepEqual(montarPayloadEdicao(comLgpd, iniciais, iniciais), {});
+
+    assert.deepEqual(montarPayloadEdicao(comLgpd, iniciais, { ...iniciais, optOutEmail: false }), {
+      optOutEmail: false,
+    });
+  });
+
+  test('opt-out de e-mail: 403 da permissão cai no checkbox; o acesso vem do campo', () => {
+    assert.deepEqual(
+      errosDoServidor({ optOutEmail: ['Sem permissão para editar este campo'] }, comLgpd).porCampo,
+      { optOutEmail: 'Sem permissão para editar este campo' },
+    );
+
+    assert.equal(acessoDoOptOutEmail([{ chave: 'optOutEmailEm', acesso: 'view' }]), 'view');
+    assert.equal(acessoDoOptOutEmail([{ chave: 'optOutEmailEm', acesso: 'hidden' }]), 'hidden');
+    assert.equal(acessoDoOptOutEmail([{ chave: 'optOutEmailEm' }]), 'edit');
+    assert.equal(acessoDoOptOutEmail([]), 'edit');
   });
 
   test('base padrão só na criação', () => {

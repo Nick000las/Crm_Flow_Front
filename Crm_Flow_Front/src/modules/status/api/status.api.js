@@ -1,6 +1,6 @@
 /**
  * @file API pública da página de status (M4), sem sessão nem cookie: estado atual, histórico de
- * 90 dias, incidente, feed Atom e inscrição (o aviso por e-mail só começa na M6).
+ * 90 dias, incidente, feed Atom e inscrição com confirmação dupla por e-mail (M6).
  */
 import { API_BASE_URL, apiRequest } from '@/services/api';
 
@@ -25,12 +25,32 @@ export function obterIncidente(id, options) {
   return apiRequest(`${BASE}/incidentes/${encodeURIComponent(id)}`, { ...SEM_COOKIE, ...options });
 }
 
-/** 202 sempre: não revela se o e-mail já estava inscrito. @param {string} email */
+/**
+ * 202 para e-mail novo ou já inscrito (não revela qual); manda o e-mail de confirmação.
+ * 503 `EMAIL_UNAVAILABLE` sem a chave dos links; 429 `RATE_LIMITED` depois de 5 por hora.
+ *
+ * @param {string} email
+ */
 export function inscrever(email) {
   return apiRequest(`${BASE}/inscricoes`, { ...SEM_COOKIE, method: 'POST', json: { email } });
 }
 
-/** 200 sempre. @param {string} token */
+/**
+ * Link do e-mail de confirmação (vale 7 dias). `{ confirmado: false }` = link inválido, vencido ou
+ * inscrição cancelada.
+ *
+ * @param {string} token
+ * @returns {Promise<{ confirmado: boolean }>}
+ */
+export function confirmarInscricao(token) {
+  return apiRequest(`${BASE}/inscricoes/confirmar`, {
+    ...SEM_COOKIE,
+    method: 'POST',
+    json: { token },
+  });
+}
+
+/** Descadastro pelo link do aviso: 200 `{ cancelado: true }` sempre. @param {string} token */
 export function cancelarInscricao(token) {
   return apiRequest(`${BASE}/inscricoes/cancelar`, {
     ...SEM_COOKIE,

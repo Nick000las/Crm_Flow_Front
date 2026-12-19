@@ -61,6 +61,9 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   // Leitura para todos (o selo e a view dependem dela); alterar, só gestão.
   secao('inatividade', 'Inatividade', CRM_FEATURES.INATIVIDADE, { pronta: true, roles: null }),
   secao('pontuacao', 'Pontuação', CRM_FEATURES.SCORE, { pronta: true, roles: null }),
+  // Lembretes de tarefa (Negócio M6.2): o back não tem flag própria, mas sem tarefas não há
+  // lembrete. Leitura para todos; alterar, só gestão (decidido na tela).
+  secao('lembretes', 'Lembretes de tarefa', CRM_FEATURES.ATIVIDADES, { pronta: true, roles: null }),
   // Leitura para todos; alterar, só gestão (decidido na tela, como Duplicidade).
   secao('enriquecimento', 'Enriquecimento por CNPJ', CRM_FEATURES.CNPJ, {
     pronta: true,

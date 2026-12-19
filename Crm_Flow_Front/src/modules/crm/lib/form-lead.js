@@ -39,6 +39,27 @@ export const CHAVE_RESPONSAVEL = 'usuarioResponsavelId';
 /** Opt-out de marketing (LGPD): não é campo de `/fields`; no payload, sim/não. */
 export const CHAVE_OPT_OUT = CAMPOS_LGPD.OPT_OUT;
 
+/** Opt-out de e-mail (Negócio M6.2): no payload, sim/não; o back grava `email_opt_out_at`. */
+export const CHAVE_OPT_OUT_EMAIL = CAMPOS_LGPD.OPT_OUT_EMAIL;
+
+/** Os dois opt-outs do form: mesma regra de envio (marcar carimba a data; só vai quando muda). */
+const CHAVES_OPT_OUT = [CHAVE_OPT_OUT, CHAVE_OPT_OUT_EMAIL];
+
+/**
+ * O opt-out de e-mail segue a permissão do campo `optOutEmailEm` (`acesso` do `/fields`): só de
+ * ver trava o checkbox e oculto o esconde (enviar `optOutEmail` daria 403). Ausente do `/fields`
+ * vale como editável: o form pode receber só os campos de um contexto, e o back barra se for o
+ * caso.
+ *
+ * @param {{ chave: string, acesso?: string }[]} campos
+ * @returns {string} um de `ACESSOS_CAMPO`
+ */
+export function acessoDoOptOutEmail(campos) {
+  const campo = campos.find((item) => item.chave === CAMPOS_LGPD.OPT_OUT_EMAIL_EM);
+
+  return campo?.acesso ?? ACESSOS_CAMPO.EDITAR;
+}
+
 const CHAVE_DATA_CONVERSAO = 'dataConversao';
 /** Moram na oportunidade principal (como `CAMPOS_COMERCIAIS` do back). */
 const CHAVES_COMERCIAIS = new Set([
@@ -265,6 +286,7 @@ export function valoresIniciais(campos, lead, padroes = {}) {
 
   valores[CHAVE_RESPONSAVEL] = lead?.usuario_responsavel_id ?? '';
   valores[CHAVE_OPT_OUT] = Boolean(lead?.marketing_opt_out_at);
+  valores[CHAVE_OPT_OUT_EMAIL] = Boolean(lead?.email_opt_out_at);
 
   if (!lead) {
     for (const campo of campos) {
@@ -421,9 +443,11 @@ export function montarPayloadCriacao(campos, valores) {
     payload[CHAVE_RESPONSAVEL] = valores[CHAVE_RESPONSAVEL];
   }
 
-  // Opt-out: só quando marcado (desmarcado é o padrão de quem nunca saiu).
-  if (valores[CHAVE_OPT_OUT] === true) {
-    payload[CHAVE_OPT_OUT] = true;
+  // Opt-outs: só quando marcados (desmarcado é o padrão de quem nunca saiu).
+  for (const chave of CHAVES_OPT_OUT) {
+    if (valores[chave] === true) {
+      payload[chave] = true;
+    }
   }
 
   return payload;
@@ -471,9 +495,11 @@ export function montarPayloadEdicao(campos, iniciais, valores) {
     payload[CHAVE_RESPONSAVEL] = responsavelDepois;
   }
 
-  // Opt-out: só quando muda (religar mantém a data da primeira vez, no back).
-  if (Boolean(iniciais[CHAVE_OPT_OUT]) !== Boolean(valores[CHAVE_OPT_OUT])) {
-    payload[CHAVE_OPT_OUT] = Boolean(valores[CHAVE_OPT_OUT]);
+  // Opt-outs: só quando mudam (religar mantém a data da primeira vez, no back).
+  for (const chave of CHAVES_OPT_OUT) {
+    if (Boolean(iniciais[chave]) !== Boolean(valores[chave])) {
+      payload[chave] = Boolean(valores[chave]);
+    }
   }
 
   return payload;
@@ -549,6 +575,8 @@ export function errosDoServidor(fields, campos) {
 
   idPorChave.set(CHAVE_RESPONSAVEL, CHAVE_RESPONSAVEL);
   idPorChave.set(CHAVE_OPT_OUT, CHAVE_OPT_OUT);
+  // O 403 da permissão do campo vem com a chave do payload (`optOutEmail`): cai no checkbox.
+  idPorChave.set(CHAVE_OPT_OUT_EMAIL, CHAVE_OPT_OUT_EMAIL);
 
   const porCampo = {};
   const gerais = [];

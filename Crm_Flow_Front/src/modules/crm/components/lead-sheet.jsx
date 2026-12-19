@@ -4,7 +4,7 @@
  */
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -37,7 +37,13 @@ import {
 import { versaoDoConflito } from '../lib/oportunidades';
 import { avisoDeProbabilidade, juntarAvisos } from '../lib/probabilidade';
 import { crmKeys } from '../query-keys';
-import { ID_BOTAO_NOVO_LEAD, ID_NOVO_LEAD, idLinkDoLead } from '../rotas';
+import {
+  ABAS_LEAD,
+  ID_BOTAO_NOVO_LEAD,
+  ID_NOVO_LEAD,
+  idLinkDoLead,
+  PARAM_ATIVIDADE,
+} from '../rotas';
 import { AnonimizarLeadDialog } from './anonimizar-lead-dialog';
 import { ConfirmarArquivarDialog } from './confirmar-arquivar-dialog';
 import { ExcluirLeadDialog } from './excluir-lead-dialog';
@@ -60,6 +66,9 @@ function Carregando() {
  */
 function SheetDoLead({ leadId }) {
   const location = useLocation();
+  // Link do sino (lembrete que falhou): abre em Atividades com a tarefa à vista.
+  const [searchParams] = useSearchParams();
+  const atividadeDoLink = searchParams.get(PARAM_ATIVIDADE) || undefined;
   const criando = leadId === ID_NOVO_LEAD;
   const { user } = useAuth();
   const comArquivo = temFeature(user, CRM_FEATURES.ARQUIVO);
@@ -275,11 +284,17 @@ function SheetDoLead({ leadId }) {
               onDirtyChange={setFormSujo}
               onSalvar={salvar}
               optOutDesde={lead?.marketing_opt_out_at ?? null}
+              optOutEmailDesde={lead?.email_opt_out_at ?? null}
               usuarios={usuarios}
             />
           ) : (
             <LeadAbas
-              abaInicial={location.state?.aba}
+              // Outro link do sino com a ficha aberta: as abas recomeçam na tarefa nova.
+              key={atividadeDoLink ?? ''}
+              abaInicial={
+                atividadeDoLink && comAtividades ? ABAS_LEAD.ATIVIDADES : location.state?.aba
+              }
+              atividadeDestacada={atividadeDoLink}
               campos={campos}
               comAtividades={comAtividades}
               comFormularios={comFormularios}

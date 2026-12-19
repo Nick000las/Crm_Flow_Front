@@ -10,7 +10,7 @@ import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
 import { isAbortError, toApiError } from '@/services/api';
 
-import { ROTULO_SEM_RESPONSAVEL, TIPOS_CAMPO } from '../constants';
+import { ACESSOS_CAMPO, ROTULO_SEM_RESPONSAVEL, TIPOS_CAMPO } from '../constants';
 import { useChecarDuplicados } from '../hooks/use-duplicidade';
 import {
   checaDuplicidade,
@@ -19,8 +19,10 @@ import {
   ehErroDeDuplicidade,
 } from '../lib/duplicidade';
 import {
+  acessoDoOptOutEmail,
   camposDoStatus,
   CHAVE_OPT_OUT,
+  CHAVE_OPT_OUT_EMAIL,
   CHAVE_RESPONSAVEL,
   errosDoServidor,
   idNoForm,
@@ -130,8 +132,10 @@ const RESPONSAVEL_AUTOMATICO = Object.freeze({
  *   distribuicaoLigada?: boolean,
  *   comLgpd?: boolean,
  *   optOutDesde?: string | null,
+ *   optOutEmailDesde?: string | null,
  * }} props `distribuicaoLigada`: na criação, o responsável vazio vira "Automático";
- *   `comLgpd`: mostra o opt-out de marketing (`optOutDesde` = a data já gravada)
+ *   `comLgpd`: mostra o opt-out de marketing (`optOutDesde` = a data já gravada). O opt-out de
+ *   e-mail (Negócio M6.2) aparece sempre (`optOutEmailDesde` = a data já gravada).
  */
 export function LeadForm({
   campos,
@@ -147,6 +151,7 @@ export function LeadForm({
   distribuicaoLigada = false,
   comLgpd = false,
   optOutDesde = null,
+  optOutEmailDesde = null,
 }) {
   const { rotuloEnviar, responsavelVazio } = POR_MODO[modo];
   const automatico = modo === 'criar' && distribuicaoLigada;
@@ -155,6 +160,7 @@ export function LeadForm({
   const [erroGeral, setErroGeral] = useState(null);
   const [duplicidade, setDuplicidade] = useState(null);
   const sujo = JSON.stringify(valores) !== JSON.stringify(iniciais);
+  const acessoOptOutEmail = acessoDoOptOutEmail(campos);
 
   useEffect(() => {
     onDirtyChange?.(sujo);
@@ -298,12 +304,25 @@ export function LeadForm({
             value={valores[CHAVE_RESPONSAVEL]}
           />
         )}
+        {acessoOptOutEmail !== ACESSOS_CAMPO.OCULTO && (
+          <CampoOptOut
+            ajuda="Lembretes de tarefa por e-mail não são enviados para esta pessoa."
+            desabilitado={acessoOptOutEmail === ACESSOS_CAMPO.VER}
+            desde={optOutEmailDesde}
+            erro={erros[CHAVE_OPT_OUT_EMAIL]}
+            id={htmlId(CHAVE_OPT_OUT_EMAIL)}
+            onChange={(valor) => alterar(CHAVE_OPT_OUT_EMAIL, valor)}
+            rotulo="Não receber e-mails"
+            value={Boolean(valores[CHAVE_OPT_OUT_EMAIL])}
+          />
+        )}
         {comLgpd && (
           <CampoOptOut
             desde={optOutDesde}
             erro={erros[CHAVE_OPT_OUT]}
             id={htmlId(CHAVE_OPT_OUT)}
             onChange={(valor) => alterar(CHAVE_OPT_OUT, valor)}
+            rotulo="Não receber marketing"
             value={Boolean(valores[CHAVE_OPT_OUT])}
           />
         )}

@@ -209,6 +209,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
                       scope="row"
                     >
                       {linha.label}
+                      {linha.nota && <span className="mt-0.5 block text-xs">{linha.nota}</span>}
                     </th>
                     <CelulaLado
                       fica={fica === LADO.A}

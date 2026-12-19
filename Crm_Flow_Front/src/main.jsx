@@ -26,8 +26,9 @@ import { pwaStore } from './pwa/pwa-store.js';
 // desmontaria o provider e perderia a sessão ao voltar. Aninhados aqui, são
 // dois estados independentes que apenas coexistem — nenhum token atravessa.
 //
-// As páginas públicas (formulário `/f/:token`, status `/status`) são outra
-// árvore: sem sessão, sem `/auth/me` e sem redirecionar para o login.
+// As páginas públicas (formulário `/f/:token`, status `/status`, descadastro
+// dos lembretes `/lembretes/descadastro`) são outra árvore: sem sessão, sem
+// `/auth/me` e sem redirecionar para o login.
 //
 // A aba de suporte (M4) é a terceira: a sessão do painel pega o token de
 // suporte e o entrega pelo mesmo contexto do tenant. Sem `AuthProvider`, o

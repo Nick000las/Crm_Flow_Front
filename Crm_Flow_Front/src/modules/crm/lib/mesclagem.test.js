@@ -95,3 +95,34 @@ test('ladoQueFica segue escolha, principal e o preenchido', () => {
   assert.equal(ladoQueFica(cidade, undefined, LADO.A), LADO.B);
   assert.equal(ladoQueFica(setor, undefined, LADO.B), LADO.A);
 });
+
+test('opt-outs não têm escolha: fica o lado com a data mais antiga (ou o único com data)', () => {
+  const campos = [
+    {
+      chave: 'optOutEmailEm',
+      label: 'Opt-out de e-mail',
+      tipo: 'data',
+      camada: 2,
+      coluna: 'email_opt_out_at',
+    },
+    {
+      chave: 'optOutMarketingEm',
+      label: 'Opt-out de marketing',
+      tipo: 'data',
+      camada: 2,
+      coluna: 'marketing_opt_out_at',
+    },
+  ];
+  const a = { ...A, email_opt_out_at: '2026-12-10T12:00:00Z', marketing_opt_out_at: null };
+  const b = {
+    ...B,
+    email_opt_out_at: '2026-11-01T12:00:00Z',
+    marketing_opt_out_at: '2026-10-01T12:00:00Z',
+  };
+  const [email, marketing] = linhasDaMesclagem(campos, a, b, NOMES);
+
+  assert.equal(email.escolhivel, false);
+  assert.ok(email.nota);
+  assert.equal(ladoQueFica(email, LADO.A, LADO.A), LADO.B);
+  assert.equal(ladoQueFica(marketing, undefined, LADO.A), LADO.B);
+});

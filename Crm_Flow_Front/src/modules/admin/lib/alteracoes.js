@@ -4,24 +4,28 @@
  */
 import { getOrigemCobrancaLabel } from './origem-cobranca.js';
 import { getTenantStatusLabel } from './tenant-status.js';
+import { formatarDiaNoFuso } from './trial.js';
 
 const CAMPOS = {
   status: { label: 'Status', valor: getTenantStatusLabel },
   origem_cobranca: { label: 'Origem da cobrança', valor: getOrigemCobrancaLabel },
+  // M6: `de`/`para` são instantes ISO (fim do dia no fuso do tenant); `de` pode ser `null`.
+  trial_ate: { label: 'Fim do trial', valor: (iso, fuso) => formatarDiaNoFuso(iso, fuso) },
 };
 
 /**
  * @param {{ campo: string, de: string | null, para: string | null }} item
+ * @param {{ fuso?: string | null }} [opcoes] fuso do tenant, para as datas do trial
  * @returns {{ campo: string, de: string, para: string }}
  */
-export function descreverAlteracao(item) {
+export function descreverAlteracao(item, { fuso = null } = {}) {
   const conhecido = CAMPOS[item.campo];
   const valor = conhecido?.valor ?? ((texto) => texto || '—');
 
   return {
     campo: conhecido?.label ?? item.campo,
-    de: valor(item.de),
-    para: valor(item.para),
+    de: valor(item.de, fuso),
+    para: valor(item.para, fuso),
   };
 }
 

@@ -124,6 +124,17 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Painel:** aba `Exportações` no detalhe do tenant, com `TabelaDeExportacoes`
   (`src/components/`), a mesma do DONO.
 
+## E-mails da plataforma (M6.1)
+
+- **Status público:** inscrição com confirmação dupla. Os links dos e-mails caem em
+  `/status/confirmar?token=` e `/status/descadastro?token=` (caminhos combinados com o back;
+  `/status/cancelar` segue como alias). `AcaoDoLink` faz o POST uma vez só. Na inscrição, 503
+  `EMAIL_UNAVAILABLE` tem texto próprio.
+- **Fim do trial:** `TenantTrialSection` no detalhe (`PUT /admin/tenants/:id/trial` com motivo via
+  `MotivoDialog`). `trialAte` é o fim do dia no fuso do tenant: mostre sempre com
+  `lib/trial.js` (`diaNoFuso`, `formatarDiaNoFuso`), nunca no fuso do navegador. O histórico
+  recebe `fuso` para as linhas `trial_ate`.
+
 ## Área Master (`/admin`) e armadilhas conhecidas
 
 - Usa `AdminShell` próprio (sem `AppShell` nem `modules-registry.js`), mantendo `SkipLink`,

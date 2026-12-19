@@ -1,46 +1,57 @@
 /**
- * @file Opt-out de marketing (LGPD, `crm.lgpd`) — não é campo de `/fields`: vai no payload como
- * `optOutMarketing` (sim/não) e o back carimba a data. Religar mantém a data da primeira vez.
+ * @file Um opt-out da pessoa como checkbox: "Não receber marketing" (LGPD, `crm.lgpd`) ou "Não
+ * receber e-mails" (Negócio M6.2). Não é campo de `/fields`: vai no payload como sim/não e o back
+ * carimba a data. Religar mantém a data da primeira vez.
  */
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatarInstante } from '../lib/formatadores';
 
 /**
- * Opt-out de marketing (LGPD, `crm.lgpd`) — não é campo de `/fields`: vai
- * no payload como `optOutMarketing` (sim/não) e o back carimba a data.
- * Religar mantém a data da primeira vez.
- *
  * @param {{
  *   id: string,
+ *   rotulo: string,
  *   value: boolean,
  *   onChange: (marcado: boolean) => void,
  *   desde?: string | null,
  *   erro?: string | null,
- * }} props `desde`: `marketing_opt_out_at` do lead salvo
+ *   ajuda?: string | null,
+ *   desabilitado?: boolean,
+ * }} props `desde`: a data já gravada no lead (`marketing_opt_out_at` / `email_opt_out_at`)
  */
-export function CampoOptOut({ id, value, onChange, desde, erro }) {
+export function CampoOptOut({
+  id,
+  rotulo,
+  value,
+  onChange,
+  desde,
+  erro,
+  ajuda = null,
+  desabilitado = false,
+}) {
   const ajudaId = `${id}-ajuda`;
   const erroId = `${id}-erro`;
   const data = desde ? formatarInstante(desde) : null;
+  const textoAjuda = [data && `Pediu para sair em ${data}.`, ajuda].filter(Boolean).join(' ');
 
   return (
     <div className="grid gap-1.5">
       <label className="flex items-center gap-2 text-sm" htmlFor={id}>
         <Checkbox
           aria-describedby={
-            [data && ajudaId, erro && erroId].filter(Boolean).join(' ') || undefined
+            [textoAjuda && ajudaId, erro && erroId].filter(Boolean).join(' ') || undefined
           }
           aria-invalid={erro ? true : undefined}
           checked={value}
+          disabled={desabilitado}
           id={id}
           onCheckedChange={(marcado) => onChange(Boolean(marcado))}
         />
-        Não quer receber comunicações de marketing
+        {rotulo}
       </label>
-      {data && (
+      {textoAjuda && (
         <p className="text-xs text-muted-foreground" id={ajudaId}>
-          Pediu para sair em {data}.
+          {textoAjuda}
         </p>
       )}
       {erro && (

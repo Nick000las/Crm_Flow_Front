@@ -19,6 +19,27 @@ export const ABAS_LEAD = Object.freeze({
   FORMULARIOS: 'formularios',
 });
 
+/**
+ * `?atividade=<id>` na ficha: abre a aba Atividades com os lembretes dessa tarefa à vista (link do
+ * sino, Negócio M6.2). Vale só para aquela abertura: a navegação entre lista e ficha o descarta.
+ */
+export const PARAM_ATIVIDADE = 'atividade';
+
+/** A query string sem `?atividade=`. @param {string} search */
+export function semParamAtividade(search) {
+  const params = new URLSearchParams(search);
+
+  if (!params.has(PARAM_ATIVIDADE)) {
+    return search;
+  }
+
+  params.delete(PARAM_ATIVIDADE);
+
+  const resto = params.toString();
+
+  return resto ? `?${resto}` : '';
+}
+
 export const ROTAS_CRM = Object.freeze({
   LISTA: '/crm',
   IMPORTAR: '/crm/importar',

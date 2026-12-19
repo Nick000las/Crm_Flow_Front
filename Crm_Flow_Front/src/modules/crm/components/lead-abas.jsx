@@ -34,7 +34,9 @@ const PAINEL_CLASS = 'min-h-0 flex-1 overflow-y-auto px-6 py-5';
  *   campos: import('../types').Campo[],
  *   layout: import('../lib/layout').LayoutEfetivo | null,
  *   nomePorId: Map<string, string>,
- * }} props
+ *   oportunidadeDestacada?: string,
+ *   atividadeDestacada?: string,
+ * }} props `atividadeDestacada`: tarefa aberta com os lembretes à vista (sino, Negócio M6.2)
  */
 export function LeadAbas({
   abaInicial = ABA.DADOS,
@@ -45,6 +47,7 @@ export function LeadAbas({
   layout,
   nomePorId,
   oportunidadeDestacada,
+  atividadeDestacada,
 }) {
   const [aba, setAba] = useState(abaInicial);
   // Resposta de formulário aberta: a aba Formulários e o histórico abrem uma.
@@ -93,7 +96,7 @@ export function LeadAbas({
         </TabsContent>
         {comAtividades && (
           <TabsContent className={PAINEL_CLASS} value={ABA.ATIVIDADES}>
-            <AbaAtividades leadId={lead.id} />
+            <AbaAtividades atividadeDestacada={atividadeDestacada} leadId={lead.id} />
           </TabsContent>
         )}
         {comAtividades && (

@@ -52,9 +52,10 @@ function Grupo({ titulo, children }) {
  * Aba "Atividades" do drawer (`crm.atividades`): em aberto e concluídas,
  * com registrar, concluir/reabrir, editar e remover.
  *
- * @param {{ leadId: string }} props
+ * @param {{ leadId: string, atividadeDestacada?: string }} props `atividadeDestacada`: abre com os
+ *   lembretes dessa tarefa à vista (link do sino, Negócio M6.2)
  */
-export function AbaAtividades({ leadId }) {
+export function AbaAtividades({ leadId, atividadeDestacada }) {
   const atividadesQuery = useAtividades(leadId);
   const listasQuery = useListas();
   const criarRapida = useCriarAtividade(leadId);
@@ -64,6 +65,8 @@ export function AbaAtividades({ leadId }) {
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [verConcluidas, setVerConcluidas] = useState(false);
+  // Tarefa com os lembretes abertos (uma por vez).
+  const [expandida, setExpandida] = useState(atividadeDestacada ?? null);
   const [rapidaTitulo, setRapidaTitulo] = useState('');
   const [rapidaTipo, setRapidaTipo] = useState('');
   const [rapidaConcluida, setRapidaConcluida] = useState(false);
@@ -87,6 +90,9 @@ export function AbaAtividades({ leadId }) {
   }
 
   const { abertas, concluidas } = separarAtividades(atividadesQuery.data);
+  // A tarefa do sino pode já estar concluída: o grupo das concluídas abre junto.
+  const destacadaConcluida = concluidas.some((atividade) => atividade.id === atividadeDestacada);
+  const mostrarConcluidas = verConcluidas || abertas.length === 0 || destacadaConcluida;
 
   function abrir(acao) {
     setAviso(null);
@@ -106,7 +112,11 @@ export function AbaAtividades({ leadId }) {
   const item = (atividade) => (
     <ItemAtividade
       atividade={atividade}
+      destacada={atividade.id === atividadeDestacada}
+      expandida={expandida === atividade.id}
       key={atividade.id}
+      leadId={leadId}
+      onExpandir={(aberta) => setExpandida(aberta ? atividade.id : null)}
       ocupado={alternar.isPending && alternar.variables?.id === atividade.id}
       onAlternar={(concluida) => alternarConclusao(atividade, concluida)}
       onEditar={() => abrir(() => setEmEdicao(atividade))}
@@ -243,7 +253,7 @@ export function AbaAtividades({ leadId }) {
           {concluidas.length > 0 && (
             <section className="grid gap-2">
               <Button
-                aria-expanded={verConcluidas || abertas.length === 0}
+                aria-expanded={mostrarConcluidas}
                 className="eyebrow w-fit gap-1.5 px-1 text-muted-foreground"
                 onClick={() => setVerConcluidas((atual) => !atual)}
                 size="xs"
@@ -252,11 +262,11 @@ export function AbaAtividades({ leadId }) {
               >
                 <ChevronDown
                   aria-hidden="true"
-                  className={`size-3.5 transition-transform ${verConcluidas || abertas.length === 0 ? 'rotate-180' : ''}`}
+                  className={`size-3.5 transition-transform ${mostrarConcluidas ? 'rotate-180' : ''}`}
                 />
                 Concluídas ({concluidas.length})
               </Button>
-              {(verConcluidas || abertas.length === 0) && (
+              {mostrarConcluidas && (
                 <ul className="divide-y divide-border/60 rounded-xl border border-border/80 bg-surface/40 px-3.5">
                   {concluidas.map(item)}
                 </ul>

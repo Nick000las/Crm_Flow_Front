@@ -298,8 +298,17 @@ export const CHAVE_SCORE = 'leadScore';
 
 export const MENSAGEM_CALCULADO = 'Calculado pelas regras de pontuação';
 
-/** LGPD (`crm.lgpd`): chaves da base legal e do opt-out (este só no payload, sim/não). */
-export const CAMPOS_LGPD = Object.freeze({ BASE_LEGAL: 'baseLegal', OPT_OUT: 'optOutMarketing' });
+/**
+ * Chaves da base legal e dos opt-outs (estes só no payload, sim/não; o back carimba a data).
+ * O de marketing é da LGPD (`crm.lgpd`); o de e-mail (Negócio M6.2) vale sempre e é o que os
+ * lembretes de tarefa respeitam. `OPT_OUT_EMAIL_EM` é a chave do campo em `/fields`.
+ */
+export const CAMPOS_LGPD = Object.freeze({
+  BASE_LEGAL: 'baseLegal',
+  OPT_OUT: 'optOutMarketing',
+  OPT_OUT_EMAIL: 'optOutEmail',
+  OPT_OUT_EMAIL_EM: 'optOutEmailEm',
+});
 
 /** Campo `somenteLeitura` de `/fields` (datas e origem carimbadas pelo back). */
 export const MENSAGEM_SOMENTE_LEITURA = 'Preenchido pelo sistema';

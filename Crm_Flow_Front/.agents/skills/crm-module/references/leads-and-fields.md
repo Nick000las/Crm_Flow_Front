@@ -93,6 +93,18 @@ FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
   mesclagem e do preview de importação. Condições compartilhadas com distribuição em
   `lib/condicoes.js` e `components/lista-condicoes.jsx`.
 - **LGPD (`crm.lgpd`):** campos `somenteLeitura` saem do payload; `optOutMarketing` usa
-  `CampoOptOut`. Lead com `anonimizado_em` exibe `SeloAnonimizado`, bloqueia edição/mesclagem.
+  `CampoOptOut` ("Não receber marketing"). Lead com `anonimizado_em` exibe `SeloAnonimizado`, bloqueia edição/mesclagem.
   `AnonimizarLeadDialog` exige digitar o nome (`lib/lgpd.js`). Na importação com base legal
   obrigatória sem coluna mapeada, o mapeamento exige `baseLegalLote`.
+- **Lembretes de tarefa por e-mail (Negócio M6.2, sem flag própria; seção atrás de
+  `crm.atividades`):** Configurações › Lembretes (`components/config-lembretes/`, `lib/lembretes.js`,
+  `api/lembretes.api.js`, `hooks/use-lembretes.js`): e-mail para respostas + até 3 regras por tipo
+  de tarefa (tipos de `GET /crm/atividades/tipos`). Ativar sem e-mail para respostas → `400` em
+  `ativo`. Opt-out de e-mail (`optOutEmail` no payload, `email_opt_out_at` no lead) aparece **sempre**
+  no form como "Não receber e-mails", segue o `acesso` do campo `optOutEmailEm`
+  (`acessoDoOptOutEmail`) e é separado do de marketing. Na mesclagem, os dois opt-outs não têm
+  escolha (`ladoFixo`: a data mais antiga). Cada tarefa com data expande "Lembretes"
+  (`EnviosDoLembrete`, key `enviosDaAtividade` sob `atividades(id)`); o sino
+  `crm.lembrete_falhou` abre `/crm/leads/:id?atividade=` (`PARAM_ATIVIDADE`, descartado por
+  `useNavegacaoLeads`). Descadastro público em `/lembretes/descadastro?token=`
+  (`descadastro-lembretes-page.jsx`, `no-referrer` + `noindex`).

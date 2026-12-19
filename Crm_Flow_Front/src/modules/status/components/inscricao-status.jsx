@@ -1,6 +1,7 @@
 /**
- * @file Inscrição por e-mail na página de status. O back responde 202 sempre (não revela se o
- * e-mail já estava inscrito); os avisos por e-mail começam na M6.
+ * @file Inscrição por e-mail na página de status, com confirmação dupla (M6): o back responde 202
+ * (não revela se o e-mail já estava inscrito) e manda o e-mail de confirmação. 503
+ * `EMAIL_UNAVAILABLE` tem texto próprio; 429 mostra a mensagem do back.
  */
 import { useId, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -13,10 +14,23 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ApiError, toApiError } from '@/services/api-error';
 
 import { inscrever } from '../api/status.api';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 503 sem a chave dos links: o back não consegue mandar a confirmação. */
+function erroDaInscricao(error) {
+  const apiError = toApiError(error);
+
+  return apiError.code === 'EMAIL_UNAVAILABLE'
+    ? new ApiError('A inscrição está indisponível no momento. Tente mais tarde.', {
+        status: apiError.status,
+        code: apiError.code,
+      })
+    : apiError;
+}
 
 export function InscricaoStatus() {
   const id = useId();
@@ -40,7 +54,9 @@ export function InscricaoStatus() {
   if (mutation.isSuccess) {
     return (
       <Alert icon={CheckCircle2} variant="success">
-        <p className="text-sm">Pronto. Você será avisado por e-mail quando houver incidentes.</p>
+        <p className="text-sm">
+          Enviamos um e-mail para confirmar a inscrição. Os avisos começam depois da confirmação.
+        </p>
       </Alert>
     );
   }
@@ -54,7 +70,12 @@ export function InscricaoStatus() {
         <BellRing aria-hidden="true" className="size-4 text-primary" />
         Receber avisos por e-mail
       </h2>
-      {mutation.isError && <ApiErrorAlert error={mutation.error} />}
+      {mutation.isError && (
+        <ApiErrorAlert
+          error={erroDaInscricao(mutation.error)}
+          title="Não foi possível fazer a inscrição"
+        />
+      )}
       <Form className="flex flex-wrap items-start gap-2" noValidate onSubmit={enviar}>
         <div className="grid min-w-60 flex-1 gap-1">
           <Label className="sr-only" htmlFor={id}>

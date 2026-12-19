@@ -17,6 +17,16 @@ test('descreverAlteracao traduz status e origem', () => {
   });
 });
 
+test('descreverAlteracao mostra o fim do trial no fuso do tenant', () => {
+  assert.deepEqual(
+    descreverAlteracao(
+      { campo: 'trial_ate', de: null, para: '2030-01-21T02:59:59.999Z' },
+      { fuso: 'America/Sao_Paulo' },
+    ),
+    { campo: 'Fim do trial', de: '—', para: '20/01/2030' },
+  );
+});
+
 test('descreverAlteracao mantém campos novos crus', () => {
   assert.deepEqual(descreverAlteracao({ campo: 'plano', de: null, para: 'pro' }), {
     campo: 'plano',
