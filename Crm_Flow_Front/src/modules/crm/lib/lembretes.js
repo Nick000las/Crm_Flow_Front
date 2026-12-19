@@ -1,11 +1,24 @@
 /**
- * @file Regras puras dos lembretes de tarefa (Negócio M6.2): agrupar regras por tipo, o limite de
- * 3 por tipo, inserir variável no cursor, o formulário da regra e o texto de cada envio.
+ * @file Regras puras dos lembretes de tarefa (Negócio M6.2 e M6.3): agrupar regras por tipo, o
+ * limite de 3 por tipo (os dois canais juntos), inserir variável no cursor, o formulário da regra
+ * de e-mail ou de WhatsApp (template + mapeamento das variáveis) e o texto de cada envio.
  */
 import { formatarInstante } from './formatadores.js';
 
-/** Até 3 regras por tipo de tarefa: a 4ª dá 400 em `tipoAtividade`. */
+/** Até 3 regras por tipo de tarefa, somando os canais: a 4ª dá 400 em `tipoAtividade`. */
 export const MAX_REGRAS_POR_TIPO = 3;
+
+export const CANAIS_LEMBRETE = Object.freeze({ EMAIL: 'email', WHATSAPP: 'whatsapp' });
+
+const ROTULO_DO_CANAL = Object.freeze({ email: 'E-mail', whatsapp: 'WhatsApp' });
+
+/** O que a regra de WhatsApp pode colocar em cada variável do template. */
+export const ROTULO_DO_VALOR = Object.freeze({
+  nome: 'Primeiro nome',
+  data: 'Data da tarefa',
+  hora: 'Hora da tarefa',
+  empresa_tenant: 'Nome da sua empresa',
+});
 
 export const LIMITES_LEMBRETE = Object.freeze({ ASSUNTO: 200, TEXTO: 5000, EMAIL: 255 });
 
@@ -17,7 +30,24 @@ export const MENSAGENS_LEMBRETE = Object.freeze({
   ASSUNTO: 'Informe o assunto do e-mail.',
   TEXTO: 'Informe o texto do e-mail.',
   EMAIL_INVALIDO: 'Informe um e-mail válido.',
+  TEMPLATE: 'Escolha o template.',
+  VARIAVEL: 'Escolha o valor desta variável.',
+  TEMPLATE_INDISPONIVEL: 'O template desta regra não está mais disponível. Escolha outro.',
+  SEM_TEMPLATES:
+    'Nenhum template de WhatsApp aprovado, de um canal ativo, está disponível. Aprove um template no Atendimento para usar este canal.',
+  TEMPLATE_NAO_SERVE:
+    'O template desta regra não serve mais ou falta um valor. Edite a regra antes de ativar.',
 });
+
+/**
+ * @param {{ key: string, label: string }[] | undefined} canais `opcoes.canais`
+ * @param {string} canal
+ */
+export const rotuloDoCanal = (canais, canal) =>
+  (canais ?? []).find((opcao) => opcao.key === canal)?.label ?? ROTULO_DO_CANAL[canal] ?? canal;
+
+/** @param {{ canal?: string } | null | undefined} item regra, valores do form ou envio */
+export const ehWhatsapp = (item) => item?.canal === CANAIS_LEMBRETE.WHATSAPP;
 
 /**
  * Regras agrupadas pelo tipo, na ordem da lista de tipos; tipo que sumiu da lista vai no fim.
@@ -58,8 +88,14 @@ export function podeCriarNoTipo(regras, tipo, ignorarId) {
   return doTipo.length < MAX_REGRAS_POR_TIPO;
 }
 
-/** @param {import('../api/lembretes.api.js').RegraLembrete[] | undefined} regras */
-export const temRegraAtiva = (regras) => (regras ?? []).some((regra) => regra.ativo);
+/**
+ * @param {import('../api/lembretes.api.js').RegraLembrete[] | undefined} regras
+ * @param {string} [canal] só as regras deste canal
+ */
+export const temRegraAtiva = (regras, canal) =>
+  (regras ?? []).some(
+    (regra) => regra.ativo && (!canal || (regra.canal ?? CANAIS_LEMBRETE.EMAIL) === canal),
+  );
 
 /**
  * @param {import('../api/lembretes.api.js').OpcaoAntecedencia[] | undefined} opcoes
@@ -100,16 +136,66 @@ export const semQuebraDeLinha = (texto) => String(texto ?? '').replace(/[\r\n]+/
  */
 export function valoresDaRegra(regra, { tipo = '', antecedencia = null } = {}) {
   return {
+    canal: regra?.canal ?? CANAIS_LEMBRETE.EMAIL,
     tipoAtividade: regra?.tipoAtividade ?? tipo,
     antecedenciaMinutos: regra?.antecedenciaMinutos ?? antecedencia,
     assunto: regra?.assunto ?? '',
     texto: regra?.texto ?? '',
+    templateId: regra?.templateId ?? '',
+    variaveis: { ...regra?.variaveis },
     ativo: regra?.ativo ?? true,
   };
 }
 
-/** Validação só de UX; quem valida é o back. */
-export function validarRegra(valores) {
+/**
+ * O template da regra entre os que servem agora; `null` se sumiu (ou se a lista não veio, como
+ * para quem não é gestão).
+ *
+ * @param {{ templateId?: string | null } | null | undefined} regra
+ * @param {import('../api/lembretes.api.js').TemplateDeLembrete[] | undefined} templates
+ */
+export const templateDaRegra = (regra, templates) =>
+  (regra?.templateId && (templates ?? []).find((item) => item.id === regra.templateId)) || null;
+
+/** Chave do erro de uma posição do template, para o select dela. @param {number} posicao */
+export const chaveDaVariavel = (posicao) => `variaveis.${posicao}`;
+
+/**
+ * Só as posições que o template tem, sem valor vazio (ao trocar de template, o mapeamento do
+ * anterior não vale).
+ *
+ * @param {Record<string, string> | undefined} variaveis
+ * @param {import('../api/lembretes.api.js').TemplateDeLembrete | null | undefined} template
+ * @returns {Record<string, string>}
+ */
+export function variaveisDoTemplate(variaveis, template) {
+  const posicoes = new Set((template?.posicoes ?? []).map(String));
+
+  return Object.fromEntries(
+    Object.entries(variaveis ?? {}).filter(([posicao, valor]) => posicoes.has(posicao) && valor),
+  );
+}
+
+/**
+ * @param {Record<string, string> | undefined} a
+ * @param {Record<string, string> | undefined} b
+ */
+export function mesmasVariaveis(a, b) {
+  const chaves = Object.keys(a ?? {});
+
+  return (
+    chaves.length === Object.keys(b ?? {}).length &&
+    chaves.every((chave) => a?.[chave] === b?.[chave])
+  );
+}
+
+/**
+ * Validação só de UX; quem valida é o back.
+ *
+ * @param {ReturnType<typeof valoresDaRegra>} valores
+ * @param {import('../api/lembretes.api.js').TemplateDeLembrete | null} [template] o escolhido
+ */
+export function validarRegra(valores, template = null) {
   const erros = {};
 
   if (!valores.tipoAtividade) {
@@ -118,6 +204,24 @@ export function validarRegra(valores) {
 
   if (!Number.isInteger(valores.antecedenciaMinutos)) {
     erros.antecedenciaMinutos = MENSAGENS_LEMBRETE.ANTECEDENCIA;
+  }
+
+  if (ehWhatsapp(valores)) {
+    if (!valores.templateId || !template) {
+      erros.templateId = MENSAGENS_LEMBRETE.TEMPLATE;
+
+      return erros;
+    }
+
+    const comCampo = new Set(template.posicoesComCampo ?? []);
+
+    for (const posicao of template.posicoes ?? []) {
+      if (!comCampo.has(posicao) && !valores.variaveis?.[String(posicao)]) {
+        erros[chaveDaVariavel(posicao)] = MENSAGENS_LEMBRETE.VARIAVEL;
+      }
+    }
+
+    return erros;
   }
 
   if (!valores.assunto.trim()) {
@@ -138,23 +242,62 @@ export function validarRegra(valores) {
  * @param {import('../api/lembretes.api.js').RegraLembrete | null | undefined} original
  */
 export function payloadDaRegra(valores, original) {
+  // O canal não muda na edição; cada canal só leva os próprios campos (os do outro dão 400).
+  const canal = original?.canal ?? valores.canal ?? CANAIS_LEMBRETE.EMAIL;
   const corpo = {
     tipoAtividade: valores.tipoAtividade,
     antecedenciaMinutos: valores.antecedenciaMinutos,
-    assunto: semQuebraDeLinha(valores.assunto).trim(),
-    texto: valores.texto.trim(),
+    ...(canal === CANAIS_LEMBRETE.WHATSAPP
+      ? { templateId: valores.templateId, variaveis: { ...valores.variaveis } }
+      : { assunto: semQuebraDeLinha(valores.assunto).trim(), texto: valores.texto.trim() }),
     ativo: valores.ativo,
   };
 
   if (!original) {
-    return { ...corpo, canal: 'email' };
+    return { ...corpo, canal };
   }
 
+  const mudou = (chave, valor) =>
+    chave === 'variaveis' ? !mesmasVariaveis(original.variaveis, valor) : original[chave] !== valor;
   const diff = Object.fromEntries(
-    Object.entries(corpo).filter(([chave, valor]) => original[chave] !== valor),
+    Object.entries(corpo).filter(([chave, valor]) => mudou(chave, valor)),
   );
 
   return Object.keys(diff).length > 0 ? diff : null;
+}
+
+/**
+ * Título da regra na lista: o assunto do e-mail ou o nome do template.
+ *
+ * @param {import('../api/lembretes.api.js').RegraLembrete} regra
+ * @param {import('../api/lembretes.api.js').TemplateDeLembrete[] | undefined} templates
+ */
+export function tituloDaRegra(regra, templates) {
+  if (!ehWhatsapp(regra)) {
+    return regra.assunto ?? '';
+  }
+
+  return templateDaRegra(regra, templates)?.nome ?? 'Template do WhatsApp';
+}
+
+/**
+ * O corpo do template com cada `{{n}}` trocado pelo que a regra coloca nele.
+ *
+ * @param {import('../api/lembretes.api.js').TemplateDeLembrete} template
+ * @param {Record<string, string>} variaveis
+ */
+export function previaDoTemplate(template, variaveis) {
+  const comCampo = new Set(template?.posicoesComCampo ?? []);
+
+  return String(template?.corpo ?? '').replace(/\{\{\s*(\d+)\s*\}\}/g, (_trecho, numero) => {
+    const valor = variaveis?.[numero];
+
+    if (valor) {
+      return `[${ROTULO_DO_VALOR[valor] ?? valor}]`;
+    }
+
+    return comCampo.has(Number(numero)) ? '[campo da pessoa]' : `[{{${numero}}}?]`;
+  });
 }
 
 /** E-mail para respostas: `''` vira `null` (apaga). @param {string} texto */
@@ -169,7 +312,8 @@ export const emailValido = (texto) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto.tr
  * @param {string} texto o que está no campo
  * @param {import('../api/lembretes.api.js').RegraLembrete[] | undefined} regras
  */
-export const avisoSemEmailResposta = (texto, regras) => !texto.trim() && temRegraAtiva(regras);
+export const avisoSemEmailResposta = (texto, regras) =>
+  !texto.trim() && temRegraAtiva(regras, CANAIS_LEMBRETE.EMAIL);
 
 /** Texto de cada `estado`/`motivo` do histórico de envios (tabela do handoff). */
 const TEXTO_DO_MOTIVO = Object.freeze({
@@ -178,6 +322,13 @@ const TEXTO_DO_MOTIVO = Object.freeze({
   sem_email: 'Não enviado: o contato não tem e-mail',
   sem_email_resposta: 'Não enviado: configure o e-mail para respostas',
   erro_smtp: 'Não foi possível entregar o e-mail',
+  opt_out_marketing: 'Não enviado: o contato pediu para não receber mensagens de marketing',
+  sem_telefone: 'Não enviado: o contato não tem um telefone válido',
+  template_indisponivel: 'Não enviado: o template não está mais disponível',
+  canal_indisponivel: 'Não enviado: o canal de WhatsApp não está ativo',
+  sem_valor: 'Não enviado: faltou um valor para preencher o template',
+  contato_de_outra_pessoa: 'Não enviado: o número já está ligado a outra pessoa no WhatsApp',
+  erro_whatsapp: 'Não foi possível entregar o lembrete pelo WhatsApp',
 });
 
 /** Tom do envio na lista: sucesso, em andamento, neutro (ignorado) ou falha. */
@@ -197,7 +348,9 @@ export function textoDoEnvio(envio) {
     const quando = formatarInstante(envio.enviadoEm);
     const para = envio.destinatario ? ` para ${envio.destinatario}` : '';
 
-    return `Lembrete enviado${para}${quando ? ` em ${quando}` : ''}`;
+    const pelo = ehWhatsapp(envio) ? ' pelo WhatsApp' : '';
+
+    return `Lembrete enviado${pelo}${para}${quando ? ` em ${quando}` : ''}`;
   }
 
   if (envio.estado === 'enviando') {

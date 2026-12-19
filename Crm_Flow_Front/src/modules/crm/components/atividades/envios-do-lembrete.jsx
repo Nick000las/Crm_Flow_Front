@@ -1,6 +1,7 @@
 /**
- * @file Histórico dos lembretes por e-mail de uma tarefa (Negócio M6.2), do mais novo para o mais
- * antigo. Só busca quando o item da tarefa está aberto.
+ * @file Histórico dos lembretes de uma tarefa, por e-mail (Negócio M6.2) e por WhatsApp (M6.3), do
+ * mais novo para o mais antigo. Só busca quando o item da tarefa está aberto, e lê de novo a cada
+ * abertura (o `enviado` do WhatsApp pode virar `falhou` depois).
  */
 import { CheckCircle2, CircleAlert, CircleMinus, Loader2 } from 'lucide-react';
 
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { useEnviosDaAtividade } from '../../hooks/use-lembretes';
 import { formatarInstante } from '../../lib/formatadores';
-import { textoDoEnvio, TOM_DO_ENVIO } from '../../lib/lembretes';
+import { rotuloDoCanal, textoDoEnvio, TOM_DO_ENVIO } from '../../lib/lembretes';
 
 const VISUAL_DO_TOM = Object.freeze({
   sucesso: { icone: CheckCircle2, classe: 'text-success' },
@@ -52,7 +53,7 @@ export function EnviosDoLembrete({ leadId, atividadeId, id }) {
       ) : enviosQuery.data.length === 0 ? (
         <p className="text-xs text-muted-foreground">Nenhum lembrete enviado ainda.</p>
       ) : (
-        <ul aria-label="Lembretes por e-mail" className="grid gap-1.5">
+        <ul aria-label="Lembretes da tarefa" className="grid gap-1.5">
           {enviosQuery.data.map((envio) => {
             const visual = VISUAL_DO_TOM[TOM_DO_ENVIO[envio.estado]] ?? VISUAL_DO_TOM.neutro;
             const Icone = visual.icone;
@@ -67,6 +68,7 @@ export function EnviosDoLembrete({ leadId, atividadeId, id }) {
                 <div className="grid min-w-0 gap-0.5">
                   <p className="break-words">{textoDoEnvio(envio)}</p>
                   <p className="text-muted-foreground tabular-nums">
+                    {envio.canal ? `${rotuloDoCanal(undefined, envio.canal)} · ` : ''}
                     {antecedencia(envio.antecedenciaMinutos)}
                     {envio.estado !== 'enviado' && quando ? ` · ${quando}` : ''}
                     {envio.regraId === null ? ' · regra excluída' : ''}

@@ -9,11 +9,16 @@ import {
   inserirVariavel,
   payloadDaRegra,
   podeCriarNoTipo,
+  previaDoTemplate,
   rotuloDaAntecedencia,
+  rotuloDoCanal,
   semQuebraDeLinha,
+  templateDaRegra,
   textoDoEnvio,
+  tituloDaRegra,
   validarRegra,
   valoresDaRegra,
+  variaveisDoTemplate,
 } from './lembretes.js';
 
 const regra = (id, tipoAtividade, antecedenciaMinutos, extra = {}) => ({
@@ -165,4 +170,127 @@ test('texto de cada envio, como na tabela do handoff', () => {
   assert.equal(textoDoEnvio(envio('falhou', 'erro_smtp')), 'Não foi possível entregar o e-mail');
   assert.equal(textoDoEnvio(envio('falhou', 'novo')), 'Não foi possível enviar o lembrete');
   assert.equal(textoDoEnvio(envio('ignorado', 'novo')), 'Não enviado');
+});
+
+const template = {
+  id: 't-1',
+  canalId: 'c-1',
+  nome: 'lembrete_reuniao',
+  categoria: 'UTILITY',
+  corpo: 'Oi {{1}}, sua reunião é em {{2}} às {{3}}.',
+  posicoes: [1, 2, 3],
+  posicoesComCampo: [1],
+};
+
+const regraWhatsapp = (extra = {}) =>
+  regra('w-1', 'reuniao', 60, {
+    canal: 'whatsapp',
+    assunto: null,
+    texto: null,
+    templateId: 't-1',
+    variaveis: { 2: 'data', 3: 'hora' },
+    ...extra,
+  });
+
+test('WhatsApp: exige o template e o valor das posições sem campo do template', () => {
+  const base = {
+    ...valoresDaRegra(null, { tipo: 'reuniao', antecedencia: 60 }),
+    canal: 'whatsapp',
+  };
+
+  assert.deepEqual(validarRegra(base, null), { templateId: 'Escolha o template.' });
+
+  assert.deepEqual(
+    validarRegra({ ...base, templateId: 't-1', variaveis: { 2: 'data' } }, template),
+    {
+      'variaveis.3': 'Escolha o valor desta variável.',
+    },
+  );
+
+  assert.deepEqual(validarRegra(valoresDaRegra(regraWhatsapp()), template), {});
+});
+
+test('WhatsApp: criação leva canal e template, sem assunto nem texto; edição compara o mapeamento', () => {
+  const valores = valoresDaRegra(regraWhatsapp());
+
+  assert.deepEqual(payloadDaRegra(valores, null), {
+    tipoAtividade: 'reuniao',
+    antecedenciaMinutos: 60,
+    canal: 'whatsapp',
+    templateId: 't-1',
+    variaveis: { 2: 'data', 3: 'hora' },
+    ativo: true,
+  });
+
+  const original = regraWhatsapp();
+
+  assert.equal(payloadDaRegra(valoresDaRegra(original), original), null);
+
+  assert.deepEqual(
+    payloadDaRegra(
+      { ...valoresDaRegra(original), variaveis: { 2: 'data', 3: 'hora', 1: 'nome' } },
+      original,
+    ),
+    { variaveis: { 1: 'nome', 2: 'data', 3: 'hora' } },
+  );
+
+  // Regra de e-mail nunca leva os campos do WhatsApp.
+  assert.equal(
+    Object.hasOwn(payloadDaRegra(valoresDaRegra(regra('1', 'a', 15)), null), 'templateId'),
+    false,
+  );
+});
+
+test('trocar de template descarta as posições que ele não tem', () => {
+  assert.deepEqual(variaveisDoTemplate({ 1: 'nome', 4: 'data', 2: '' }, template), { 1: 'nome' });
+});
+
+test('prévia do template: valor escolhido, campo da pessoa e posição sem valor', () => {
+  assert.equal(
+    previaDoTemplate(template, { 2: 'data' }),
+    'Oi [campo da pessoa], sua reunião é em [Data da tarefa] às [{{3}}?].',
+  );
+});
+
+test('título da regra: assunto, nome do template ou o genérico sem a lista', () => {
+  assert.equal(tituloDaRegra(regra('1', 'a', 15), []), 'Lembrete');
+  assert.equal(tituloDaRegra(regraWhatsapp(), [template]), 'lembrete_reuniao');
+  assert.equal(tituloDaRegra(regraWhatsapp(), []), 'Template do WhatsApp');
+  assert.equal(templateDaRegra(regraWhatsapp({ templateId: 'sumiu' }), [template]), null);
+});
+
+test('o aviso de e-mail para respostas ignora as regras de WhatsApp', () => {
+  assert.equal(avisoSemEmailResposta('', [regraWhatsapp()]), false);
+  assert.equal(rotuloDoCanal([{ key: 'whatsapp', label: 'WhatsApp' }], 'whatsapp'), 'WhatsApp');
+  assert.equal(rotuloDoCanal(undefined, 'email'), 'E-mail');
+});
+
+test('texto dos envios de WhatsApp, como na tabela do handoff', () => {
+  const envio = (estado, motivo, extra = {}) => ({ canal: 'whatsapp', estado, motivo, ...extra });
+
+  assert.match(
+    textoDoEnvio(
+      envio('enviado', null, {
+        destinatario: '+5511999990000',
+        enviadoEm: '2026-12-19T13:00:00.000Z',
+      }),
+    ),
+    /^Lembrete enviado pelo WhatsApp para \+5511999990000 em .+/,
+  );
+
+  const tabela = {
+    opt_out_marketing: 'Não enviado: o contato pediu para não receber mensagens de marketing',
+    sem_telefone: 'Não enviado: o contato não tem um telefone válido',
+    template_indisponivel: 'Não enviado: o template não está mais disponível',
+    canal_indisponivel: 'Não enviado: o canal de WhatsApp não está ativo',
+    sem_valor: 'Não enviado: faltou um valor para preencher o template',
+    contato_de_outra_pessoa: 'Não enviado: o número já está ligado a outra pessoa no WhatsApp',
+    erro_whatsapp: 'Não foi possível entregar o lembrete pelo WhatsApp',
+  };
+
+  for (const [motivo, texto] of Object.entries(tabela)) {
+    const estado = motivo === 'opt_out_marketing' ? 'ignorado' : 'falhou';
+
+    assert.equal(textoDoEnvio(envio(estado, motivo)), texto);
+  }
 });

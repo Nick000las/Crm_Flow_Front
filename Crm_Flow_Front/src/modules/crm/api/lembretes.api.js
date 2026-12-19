@@ -1,7 +1,8 @@
 /**
- * @file Lembretes de tarefa por e-mail (Negócio M6.2). A configuração não tem flag: todos os papéis
- * leem, só DONO/MASTER escrevem (OPERADOR → 403; suporte em impersonação → 403
- * `IMPERSONACAO_ACAO_BLOQUEADA`). O histórico de envios exige `crm.atividades`.
+ * @file Lembretes de tarefa por e-mail (Negócio M6.2) e por WhatsApp (M6.3). A configuração não
+ * tem flag: todos os papéis leem, só DONO/MASTER escrevem (OPERADOR → 403; suporte em
+ * impersonação → 403 `IMPERSONACAO_ACAO_BLOQUEADA`). Só a gestão recebe `opcoes.templates` (para
+ * os outros vem vazia). O histórico de envios exige `crm.atividades`.
  */
 import { apiRequest } from '@/services/api';
 
@@ -9,16 +10,30 @@ import { apiRequest } from '@/services/api';
  * @typedef {{
  *   id: string,
  *   tipoAtividade: string,
- *   canal: 'email',
+ *   canal: 'email' | 'whatsapp',
  *   antecedenciaMinutos: number,
- *   assunto: string,
- *   texto: string,
+ *   assunto: string | null,
+ *   texto: string | null,
+ *   templateId: string | null,
+ *   variaveis: Record<string, string>,
  *   ativo: boolean,
  *   criadoEm: string,
  *   atualizadoEm: string,
- * }} RegraLembrete
+ * }} RegraLembrete  e-mail: `assunto` e `texto`; WhatsApp: `templateId` e `variaveis` (posição →
+ *   `nome` | `data` | `hora` | `empresa_tenant`)
  *
  * @typedef {{ minutos: number, label: string }} OpcaoAntecedencia
+ *
+ * @typedef {{
+ *   id: string,
+ *   canalId: string,
+ *   nome: string,
+ *   categoria: string,
+ *   corpo: string,
+ *   posicoes: number[],
+ *   posicoesComCampo: number[],
+ * }} TemplateDeLembrete  aprovado, de categoria aceita e de canal ativo; `corpo` com `{{1}}`…;
+ *   a posição em `posicoesComCampo` já vem ligada a um campo da pessoa (mapear é opcional)
  *
  * @typedef {{
  *   emailResposta: string | null,
@@ -27,6 +42,8 @@ import { apiRequest } from '@/services/api';
  *     canais: { key: string, label: string }[],
  *     antecedencias: OpcaoAntecedencia[],
  *     variaveis: string[],
+ *     templates: TemplateDeLembrete[],
+ *     valoresDeVariavel: string[],
  *   },
  * }} ConfigLembretes
  *

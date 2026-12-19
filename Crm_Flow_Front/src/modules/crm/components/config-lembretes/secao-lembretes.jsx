@@ -1,8 +1,9 @@
 /**
- * @file Configurações › Lembretes de tarefa (Negócio M6.2, `crm.atividades`): o e-mail para
- * respostas e as regras por tipo de tarefa. O e-mail sai do domínio da Matiz com o nome da empresa
- * no remetente e este e-mail como Reply-To. Todos leem; só DONO/MASTER alteram (o back barra com
- * 403).
+ * @file Configurações › Lembretes de tarefa (Negócio M6.2 e M6.3, `crm.atividades`): o e-mail
+ * para respostas e as regras por tipo de tarefa, por e-mail ou WhatsApp. O e-mail sai do domínio
+ * da Matiz com o nome da empresa no remetente e este e-mail como Reply-To; o WhatsApp manda um
+ * template aprovado e a resposta cai no atendimento. Todos leem; só DONO/MASTER alteram (o back
+ * barra com 403) e só eles recebem a lista de templates.
  */
 import { useState } from 'react';
 import { BellRing, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
@@ -34,6 +35,7 @@ import { opcaoDoTipo, opcoesDeTipo } from '../../lib/atividades';
 import {
   agruparRegrasPorTipo,
   avisoSemEmailResposta,
+  ehWhatsapp,
   emailRespostaParaEnvio,
   emailValido,
   LIMITES_LEMBRETE,
@@ -41,6 +43,9 @@ import {
   MENSAGENS_LEMBRETE,
   podeCriarNoTipo,
   rotuloDaAntecedencia,
+  rotuloDoCanal,
+  templateDaRegra,
+  tituloDaRegra,
 } from '../../lib/lembretes';
 import { BotaoIcone } from '../botao-icone';
 import { CampoForm } from '../campo-form';
@@ -171,16 +176,29 @@ function FormEmailResposta({ salvo, regras, podeEditar, onSalvo }) {
   );
 }
 
-/** Uma regra: antecedência, assunto, ativa e as ações. */
+/** Uma regra: assunto ou template, antecedência, canal, ativa e as ações. */
 function LinhaRegra({ regra, opcoes, podeEditar, ocupado, onAlternar, onEditar, onExcluir }) {
   const idSwitch = `regra-${regra.id}-ativa`;
+  const titulo = tituloDaRegra(regra, opcoes?.templates);
+  // Só a gestão recebe os templates: para os outros, a lista vazia não quer dizer que sumiu.
+  const templateIndisponivel =
+    podeEditar && ehWhatsapp(regra) && !templateDaRegra(regra, opcoes?.templates);
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-2.5">
       <div className="grid min-w-0 flex-1 gap-0.5">
-        <p className="min-w-0 truncate text-sm font-medium">{regra.assunto}</p>
-        <p className="text-xs text-muted-foreground">
-          {rotuloDaAntecedencia(opcoes?.antecedencias, regra.antecedenciaMinutos)} antes · E-mail
+        <p className="min-w-0 truncate text-sm font-medium">{titulo}</p>
+        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+          <span>
+            {rotuloDaAntecedencia(opcoes?.antecedencias, regra.antecedenciaMinutos)} antes ·{' '}
+            {rotuloDoCanal(opcoes?.canais, regra.canal)}
+          </span>
+          {templateIndisponivel && (
+            <span className="inline-flex items-center gap-1 text-warning">
+              <TriangleAlert aria-hidden="true" className="size-3" />
+              Template indisponível
+            </span>
+          )}
         </p>
       </div>
       <label className="flex items-center gap-2 text-xs text-muted-foreground" htmlFor={idSwitch}>
@@ -192,16 +210,34 @@ function LinhaRegra({ regra, opcoes, podeEditar, ocupado, onAlternar, onEditar, 
           onCheckedChange={onAlternar}
         />
         {regra.ativo ? 'Ativa' : 'Desligada'}
-        <span className="sr-only"> {regra.assunto}</span>
+        <span className="sr-only"> {titulo}</span>
       </label>
       {podeEditar && (
         <div className="flex shrink-0">
-          <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${regra.assunto}`} />
-          <BotaoIcone icone={Trash2} onClick={onExcluir} rotulo={`Excluir ${regra.assunto}`} />
+          <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${titulo}`} />
+          <BotaoIcone icone={Trash2} onClick={onExcluir} rotulo={`Excluir ${titulo}`} />
         </div>
       )}
     </li>
   );
+}
+
+/**
+ * O 400 ao ligar pelo switch: no e-mail, falta o e-mail para respostas (`ativo`); no WhatsApp, o
+ * back confere o template de novo ao reativar (`templateId`/`variaveis`).
+ */
+function erroDoSwitch(erro) {
+  if (!erro) {
+    return null;
+  }
+
+  if (getFieldError(erro, 'ativo')) {
+    return MENSAGENS_LEMBRETE.SEM_EMAIL_RESPOSTA;
+  }
+
+  return getFieldError(erro, 'templateId') || getFieldError(erro, 'variaveis')
+    ? MENSAGENS_LEMBRETE.TEMPLATE_NAO_SERVE
+    : null;
 }
 
 /**
@@ -234,11 +270,7 @@ export function SecaoLembretes() {
   const tipos = tiposQuery.data;
   const grupos = agruparRegrasPorTipo(regras, tipos);
   const podeCriar = opcoesDeTipo(tipos).some((opcao) => podeCriarNoTipo(regras, opcao.valor));
-  const erroAoAlternar = alternar.error
-    ? getFieldError(alternar.error, 'ativo')
-      ? MENSAGENS_LEMBRETE.SEM_EMAIL_RESPOSTA
-      : null
-    : null;
+  const erroAoAlternar = erroDoSwitch(alternar.error);
 
   function abrir(acao) {
     setAviso(null);
@@ -259,8 +291,10 @@ export function SecaoLembretes() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
-          Quando uma tarefa com data se aproxima, o contato da tarefa recebe um e-mail. O e-mail sai
-          em nome da sua empresa, com um link para o contato deixar de receber.
+          Quando uma tarefa com data se aproxima, o contato da tarefa recebe um lembrete por e-mail
+          ou pelo WhatsApp. O e-mail sai em nome da sua empresa, com um link para o contato deixar
+          de receber. O WhatsApp usa um template aprovado pela Meta, e a resposta chega na caixa de
+          entrada do atendimento.
         </p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
@@ -271,7 +305,8 @@ export function SecaoLembretes() {
         <CardHeader>
           <CardTitle>Respostas</CardTitle>
           <CardDescription>
-            Obrigatório para ativar regras. Os contatos respondem para este endereço.
+            Obrigatório para ativar regras de e-mail. Os contatos respondem para este endereço. As
+            regras de WhatsApp não usam este e-mail.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -330,7 +365,7 @@ export function SecaoLembretes() {
 
           {grupos.length === 0 ? (
             <EmptyState
-              description="Crie uma regra para lembrar os contatos das tarefas por e-mail."
+              description="Crie uma regra para lembrar os contatos das tarefas por e-mail ou WhatsApp."
               icon={BellRing}
               title="Nenhuma regra ainda"
             />

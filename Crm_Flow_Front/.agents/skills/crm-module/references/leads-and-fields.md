@@ -108,3 +108,11 @@ FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
   `crm.lembrete_falhou` abre `/crm/leads/:id?atividade=` (`PARAM_ATIVIDADE`, descartado por
   `useNavegacaoLeads`). Descadastro público em `/lembretes/descadastro?token=`
   (`descadastro-lembretes-page.jsx`, `no-referrer` + `noindex`).
+- **Lembretes por WhatsApp (Negócio M6.3):** a regra tem `canal` (`email` | `whatsapp`, fixo na
+  edição; o limite de 3 por tipo soma os dois). WhatsApp leva `templateId` + `variaveis` (posição →
+  `opcoes.valoresDeVariavel`), nunca `assunto`/`texto` (e vice-versa: o outro canal dá `400`).
+  `opcoes.templates` só vem para a gestão; posição em `posicoesComCampo` é opcional. O dialog usa
+  `campos-do-email.jsx` / `campos-do-whatsapp.jsx` (prévia via `previaDoTemplate`). Reativar com
+  template que não serve → `400` em `templateId`/`variaveis` (`TEMPLATE_NAO_SERVE`). O histórico
+  usa `staleTime: 0` (o `enviado` pode virar `falhou` em até 1 h). O WhatsApp só respeita o opt-out
+  de **marketing**; o de e-mail só bloqueia e-mail — os textos dos dois campos dizem isso.

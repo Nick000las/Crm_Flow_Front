@@ -306,7 +306,7 @@ export function LeadForm({
         )}
         {acessoOptOutEmail !== ACESSOS_CAMPO.OCULTO && (
           <CampoOptOut
-            ajuda="Lembretes de tarefa por e-mail não são enviados para esta pessoa."
+            ajuda="Lembretes de tarefa por e-mail não são enviados para esta pessoa. Não bloqueia o WhatsApp."
             desabilitado={acessoOptOutEmail === ACESSOS_CAMPO.VER}
             desde={optOutEmailDesde}
             erro={erros[CHAVE_OPT_OUT_EMAIL]}
@@ -318,6 +318,7 @@ export function LeadForm({
         )}
         {comLgpd && (
           <CampoOptOut
+            ajuda="Também bloqueia os lembretes de tarefa pelo WhatsApp. Não bloqueia os e-mails."
             desde={optOutDesde}
             erro={erros[CHAVE_OPT_OUT]}
             id={htmlId(CHAVE_OPT_OUT)}

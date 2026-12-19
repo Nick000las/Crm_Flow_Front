@@ -1,9 +1,9 @@
 /**
- * @file Criar ou editar uma regra de lembrete por e-mail: tipo de tarefa, antecedência, assunto,
- * texto (com botões que inserem as variáveis no cursor) e ativo. O canal é sempre e-mail e não
- * muda na edição.
+ * @file Criar ou editar uma regra de lembrete (Negócio M6.2 e M6.3): canal, tipo de tarefa,
+ * antecedência, os campos do canal e ativo. E-mail: assunto e texto com variáveis. WhatsApp:
+ * template aprovado e o mapeamento das variáveis dele. O canal não muda na edição.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
@@ -17,37 +17,45 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
 import { semChave } from '@/lib/objetos';
 import { getFieldError } from '@/services/api';
 
 import { useCriarRegraLembrete, useEditarRegraLembrete } from '../../hooks/use-lembretes';
 import { opcoesDeTipo } from '../../lib/atividades';
 import {
-  inserirVariavel,
-  LIMITES_LEMBRETE,
+  CANAIS_LEMBRETE,
+  chaveDaVariavel,
+  ehWhatsapp,
   MENSAGENS_LEMBRETE,
   payloadDaRegra,
   podeCriarNoTipo,
-  semQuebraDeLinha,
+  rotuloDoCanal,
+  templateDaRegra,
   validarRegra,
   valoresDaRegra,
+  variaveisDoTemplate,
 } from '../../lib/lembretes';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { CamposDoEmail } from './campos-do-email';
+import { CamposDoWhatsapp } from './campos-do-whatsapp';
 
-const CAMPOS_DO_SERVIDOR = ['tipoAtividade', 'antecedenciaMinutos', 'assunto', 'texto', 'ativo'];
+const CAMPOS_DO_SERVIDOR = [
+  'canal',
+  'tipoAtividade',
+  'antecedenciaMinutos',
+  'assunto',
+  'texto',
+  'templateId',
+  'variaveis',
+  'ativo',
+];
 
-/** O que a variável vira no e-mail, para a dica do botão. */
-const DICA_DA_VARIAVEL = Object.freeze({
-  '{nome}': 'Primeiro nome do contato',
-  '{data}': 'Data da tarefa, no fuso da empresa',
-  '{hora}': 'Hora da tarefa, no fuso da empresa',
-  '{empresa_tenant}': 'Nome da sua empresa',
-});
+/** Regra nova: WhatsApp nasce ligada; e-mail só se já houver o e-mail para respostas (senão 400). */
+const ativoPadrao = (canal, temEmailResposta) =>
+  canal === CANAIS_LEMBRETE.WHATSAPP || temEmailResposta;
 
 /** Montado só com o dialog aberto: cada abertura parte da regra atual. */
 function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) {
@@ -57,67 +65,92 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
     podeCriarNoTipo(regras, opcao.valor, regra?.id),
   );
   const antecedencias = opcoes?.antecedencias ?? [];
-  const [valores, setValores] = useState(() => ({
-    ...valoresDaRegra(regra, {
+  const templates = opcoes?.templates ?? [];
+  // Sem template que sirva, o WhatsApp não aparece para a regra nova.
+  const opcoesCanal = (opcoes?.canais ?? [])
+    .filter((canal) => canal.key !== CANAIS_LEMBRETE.WHATSAPP || templates.length > 0)
+    .map((canal) => ({ valor: canal.key, rotulo: canal.label }));
+  const templateSumiu = ehWhatsapp(regra) && !templateDaRegra(regra, templates);
+  const [valores, setValores] = useState(() => {
+    const iniciais = valoresDaRegra(regra, {
       tipo: opcoesTipo[0]?.valor ?? '',
       antecedencia: antecedencias[0]?.minutos ?? null,
-    }),
-    // Sem e-mail para respostas, a regra nova nasce desligada (ligada daria 400).
-    ...(!regra && { ativo: temEmailResposta }),
-  }));
+    });
+
+    return {
+      ...iniciais,
+      ...(!regra && { ativo: ativoPadrao(iniciais.canal, temEmailResposta) }),
+      // Template que não serve mais: o select começa vazio, para escolher outro.
+      ...(templateSumiu && { templateId: '' }),
+    };
+  });
   const [errosCliente, setErrosCliente] = useState({});
-  const assuntoRef = useRef(null);
-  const textoRef = useRef(null);
-  const ultimoCampoRef = useRef('texto');
   const criar = useCriarRegraLembrete();
   const editar = useEditarRegraLembrete();
   const mutacao = editando ? editar : criar;
+  const whatsapp = ehWhatsapp(valores);
+  const template = whatsapp ? templateDaRegra(valores, templates) : null;
 
   const erroDoServidor = (campo) => {
     const erro = mutacao.error ? getFieldError(mutacao.error, campo) : null;
 
-    return campo === 'ativo' && erro ? MENSAGENS_LEMBRETE.SEM_EMAIL_RESPOSTA : erro;
+    return campo === 'ativo' && erro && !whatsapp ? MENSAGENS_LEMBRETE.SEM_EMAIL_RESPOSTA : erro;
   };
   const erroDe = (campo) => errosCliente[campo] ?? erroDoServidor(campo);
   const erroSemCampo =
     mutacao.error && !CAMPOS_DO_SERVIDOR.some((campo) => getFieldError(mutacao.error, campo));
 
-  function alterar(campo, valor) {
-    setValores((atuais) => ({ ...atuais, [campo]: valor }));
-    setErrosCliente((atuais) => semChave(atuais, campo));
+  function mudar(parcial, camposLimpos) {
+    setValores((atuais) => ({ ...atuais, ...parcial }));
+
+    setErrosCliente((atuais) =>
+      camposLimpos.reduce((erros, campo) => semChave(erros, campo), atuais),
+    );
 
     if (mutacao.error) {
       mutacao.reset();
     }
   }
 
-  function inserir(variavel) {
-    const campo = ultimoCampoRef.current;
-    const elemento = (campo === 'assunto' ? assuntoRef : textoRef).current;
-    const { texto, cursor } = inserirVariavel(
-      valores[campo],
-      elemento?.selectionStart,
-      elemento?.selectionEnd,
-      variavel,
-    );
+  const alterar = (campo, valor) => mudar({ [campo]: valor }, [campo]);
 
-    alterar(campo, texto);
+  function alterarCanal(canal) {
+    setErrosCliente({});
+    mudar({ canal, ativo: ativoPadrao(canal, temEmailResposta) }, []);
+  }
 
-    // Depois do render com o texto novo: foco de volta e cursor logo após a variável.
-    requestAnimationFrame(() => {
-      elemento?.focus();
-      elemento?.setSelectionRange(cursor, cursor);
-    });
+  function alterarTemplate(templateId) {
+    const novo = templateDaRegra({ templateId }, templates);
+
+    setErrosCliente({});
+    mudar({ templateId, variaveis: variaveisDoTemplate(valores.variaveis, novo) }, []);
+  }
+
+  function alterarVariavel(posicao, valor) {
+    const variaveis = { ...valores.variaveis, [String(posicao)]: valor };
+
+    mudar({ variaveis: variaveisDoTemplate(variaveis, template) }, [
+      chaveDaVariavel(posicao),
+      'variaveis',
+    ]);
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const erros = validarRegra(valores);
+    const erros = validarRegra(valores, template);
+    const primeiro = Object.keys(erros)[0];
 
-    if (Object.keys(erros).length > 0) {
+    if (primeiro) {
       setErrosCliente(erros);
-      document.getElementById(`regra-${Object.keys(erros)[0]}`)?.focus();
+
+      document
+        .getElementById(
+          primeiro.startsWith('variaveis.')
+            ? `regra-variavel-${primeiro.slice('variaveis.'.length)}`
+            : `regra-${primeiro}`,
+        )
+        ?.focus();
 
       return;
     }
@@ -148,10 +181,34 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
     );
   }
 
-  const variaveis = opcoes?.variaveis ?? [];
-
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+      {editando ? (
+        <p className="text-sm text-muted-foreground">
+          Canal:{' '}
+          <span className="font-medium text-foreground">
+            {rotuloDoCanal(opcoes?.canais, valores.canal)}
+          </span>
+        </p>
+      ) : (
+        <CampoForm
+          ajuda={templates.length === 0 ? MENSAGENS_LEMBRETE.SEM_TEMPLATES : null}
+          erro={erroDe('canal')}
+          id="regra-canal"
+          label="Canal"
+          obrigatorio
+        >
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={alterarCanal}
+              opcoes={opcoesCanal}
+              value={valores.canal}
+            />
+          )}
+        </CampoForm>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <CampoForm
           erro={erroDe('tipoAtividade')}
@@ -191,75 +248,24 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
         </CampoForm>
       </div>
 
-      <CampoForm erro={erroDe('assunto')} id="regra-assunto" label="Assunto" obrigatorio>
-        {(controle) => (
-          <Input
-            {...controle}
-            className="w-full"
-            maxLength={LIMITES_LEMBRETE.ASSUNTO}
-            onChange={(event) => alterar('assunto', semQuebraDeLinha(event.target.value))}
-            onFocus={() => {
-              ultimoCampoRef.current = 'assunto';
-            }}
-            placeholder="Ex.: Lembrete da sua reunião em {data}"
-            ref={assuntoRef}
-            value={valores.assunto}
-          />
-        )}
-      </CampoForm>
-
-      <CampoForm
-        ajuda={`${valores.texto.length} de ${LIMITES_LEMBRETE.TEXTO} caracteres`}
-        erro={erroDe('texto')}
-        id="regra-texto"
-        label="Texto do e-mail"
-        obrigatorio
-      >
-        {(controle) => (
-          <Textarea
-            {...controle}
-            className="min-h-32"
-            maxLength={LIMITES_LEMBRETE.TEXTO}
-            onChange={(event) => alterar('texto', event.target.value)}
-            onFocus={() => {
-              ultimoCampoRef.current = 'texto';
-            }}
-            placeholder="Olá, {nome}! Passando para lembrar do nosso compromisso em {data}, às {hora}."
-            ref={textoRef}
-            value={valores.texto}
-          />
-        )}
-      </CampoForm>
-
-      {variaveis.length > 0 && (
-        <div className="grid gap-1.5">
-          <p className="text-xs text-muted-foreground" id="regra-variaveis-ajuda">
-            Inserir no assunto ou no texto (onde estiver o cursor):
-          </p>
-          <div
-            aria-describedby="regra-variaveis-ajuda"
-            className="flex flex-wrap gap-1.5"
-            role="group"
-          >
-            {variaveis.map((variavel) => (
-              <Button
-                key={variavel}
-                // Não tira o foco do campo: a seleção continua onde estava.
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => inserir(variavel)}
-                size="xs"
-                title={DICA_DA_VARIAVEL[variavel]}
-                type="button"
-                variant="outline"
-              >
-                <span className="font-mono">{variavel}</span>
-                {DICA_DA_VARIAVEL[variavel] && (
-                  <span className="sr-only">: {DICA_DA_VARIAVEL[variavel]}</span>
-                )}
-              </Button>
-            ))}
-          </div>
-        </div>
+      {whatsapp ? (
+        <CamposDoWhatsapp
+          erroDe={erroDe}
+          onTemplate={alterarTemplate}
+          onVariavel={alterarVariavel}
+          template={template}
+          templateSumiu={templateSumiu && !valores.templateId}
+          templates={templates}
+          valores={valores}
+          valoresDeVariavel={opcoes?.valoresDeVariavel ?? []}
+        />
+      ) : (
+        <CamposDoEmail
+          alterar={alterar}
+          erroDe={erroDe}
+          valores={valores}
+          variaveis={opcoes?.variaveis ?? []}
+        />
       )}
 
       <div className="grid gap-1.5">
@@ -277,6 +283,7 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
             {erroDe('ativo')}
           </p>
         ) : (
+          !whatsapp &&
           !temEmailResposta && (
             <p className="text-xs text-muted-foreground">
               {MENSAGENS_LEMBRETE.SEM_EMAIL_RESPOSTA}: a regra fica salva, desligada.
@@ -332,12 +339,13 @@ export function RegraDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{regra ? 'Editar regra de lembrete' : 'Nova regra de lembrete'}</DialogTitle>
           <DialogDescription>
-            O contato da tarefa recebe este e-mail quando faltar o tempo escolhido para a data da
-            tarefa.
+            {ehWhatsapp(regra)
+              ? 'O contato da tarefa recebe este template pelo WhatsApp quando faltar o tempo escolhido. A resposta chega na caixa de entrada do atendimento.'
+              : 'O contato da tarefa recebe o lembrete quando faltar o tempo escolhido para a data da tarefa: por e-mail ou, com um template aprovado, pelo WhatsApp.'}
           </DialogDescription>
         </DialogHeader>
         {open && (

@@ -73,5 +73,8 @@ export function useEnviosDaAtividade(leadId, atividadeId, { enabled = true } = {
     queryKey: crmKeys.enviosDaAtividade(leadId, atividadeId),
     queryFn: ({ signal }) => listarEnviosDaAtividade(authApi, leadId, atividadeId, { signal }),
     enabled,
+    // O `enviado` do WhatsApp pode virar `falhou` em até 1 hora: lê de novo a cada abertura.
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }

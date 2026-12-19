@@ -1,6 +1,6 @@
 # Índice Completo de Arquivos do Projeto (`src/`)
 
-> Gerado automaticamente por `pnpm index:update` — cobre todos os **773 arquivos de produção** em `src/`.
+> Gerado automaticamente por `pnpm index:update` — cobre todos os **775 arquivos de produção** em `src/`.
 > Abra **apenas o slice da área que você vai alterar** para localizar arquivos e símbolos exportados sem ler o repositório inteiro.
 
 ## Mapa de Rotas (URL → Página)
@@ -48,7 +48,7 @@
 | [kanban.md](kanban.md)                               |       40 | Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.                                                                                                                                                                       |
 | [crm-core.md](crm-core.md)                           |      154 | Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.                                                                                                                                                                             |
 | [crm-components.md](crm-components.md)               |      114 | Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.                                                                                                                                                                    |
-| [crm-config-components.md](crm-config-components.md) |       61 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                                                                                                                                                            |
+| [crm-config-components.md](crm-config-components.md) |       63 | Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).                                                                                                                                                                                                                            |
 
 ## Como manter sincronizado
 
