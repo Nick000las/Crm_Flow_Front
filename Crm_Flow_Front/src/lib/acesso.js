@@ -3,6 +3,8 @@
  * usuário enxerga ao menos uma subseção pronta — senão o OPERADOR veria um item que leva a
  * lugar nenhum.
  */
+import { suporteSemModulo } from './impersonacao.js';
+
 /**
  * Regra única de visibilidade da navegação: Rail, Sidebar e `RequireRole`
  * decidem por aqui, nunca com condição de papel/módulo/flag no JSX.
@@ -22,6 +24,7 @@
  *
  * @param {{
  *   moduleKey?: string,
+ *   moduloSensivel?: string,
  *   roles?: readonly string[],
  *   feature?: string | readonly string[],
  *   algumaFeature?: readonly string[],
@@ -38,6 +41,11 @@ export function podeVer(entry, user) {
     Array.isArray(user.modulosAtivos) &&
     !user.modulosAtivos.includes(entry.moduleKey)
   ) {
+    return false;
+  }
+
+  // Sessão de suporte só entra num módulo sensível concedido pelo DONO (M4, 20/12).
+  if (entry.moduloSensivel && suporteSemModulo(user, entry.moduloSensivel)) {
     return false;
   }
 

@@ -8,18 +8,24 @@ import {
   Construction,
   ContactRound,
   Cpu,
+  FileCheck2,
   FileText,
   Inbox,
   KanbanSquare,
+  Landmark,
   LayoutDashboard,
   LayoutGrid,
+  LineChart,
+  ListChecks,
   MessageCircle,
   MessagesSquare,
   Settings,
   Settings2,
   SlidersHorizontal,
+  Tags,
   TrendingUp,
   Users,
+  Wallet,
 } from 'lucide-react';
 
 import {
@@ -32,6 +38,11 @@ import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
+import {
+  MODULO_FINANCEIRO,
+  PAPEIS_FINANCEIRO,
+  ROTAS_FINANCEIRO,
+} from '@/modules/financeiro/lib/financeiro';
 
 import { moduloVisivel, paginaVisivel } from './acesso';
 
@@ -191,6 +202,54 @@ const MODULES = [
         // As seções são todas do bot: a mesma flag das rotas do back (G01, C11).
         feature: ATENDIMENTO_FEATURES.IA,
         ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
+      },
+    ],
+  },
+  {
+    // M7.1: contratável e só do DONO (o OPERADOR recebe 403 em todas as rotas).
+    key: 'financeiro',
+    moduleKey: MODULO_FINANCEIRO,
+    // Sessão de suporte só vê o financeiro se o DONO concedeu (M4, 20/12).
+    moduloSensivel: MODULO_FINANCEIRO,
+    label: 'Financeiro',
+    subtitle: 'Contas e caixa',
+    icon: Wallet,
+    path: ROTAS_FINANCEIRO.RAIZ,
+    pages: [
+      {
+        key: 'lancamentos',
+        label: 'Lançamentos',
+        path: ROTAS_FINANCEIRO.LANCAMENTOS,
+        icon: ListChecks,
+        roles: PAPEIS_FINANCEIRO,
+      },
+      {
+        key: 'fluxo',
+        label: 'Fluxo de caixa',
+        path: ROTAS_FINANCEIRO.FLUXO,
+        icon: LineChart,
+        roles: PAPEIS_FINANCEIRO,
+      },
+      {
+        key: 'contas',
+        label: 'Contas',
+        path: ROTAS_FINANCEIRO.CONTAS,
+        icon: Landmark,
+        roles: PAPEIS_FINANCEIRO,
+      },
+      {
+        key: 'conciliacao',
+        label: 'Conciliação',
+        path: ROTAS_FINANCEIRO.CONCILIACAO,
+        icon: FileCheck2,
+        roles: PAPEIS_FINANCEIRO,
+      },
+      {
+        key: 'categorias',
+        label: 'Categorias',
+        path: ROTAS_FINANCEIRO.CATEGORIAS,
+        icon: Tags,
+        roles: PAPEIS_FINANCEIRO,
       },
     ],
   },

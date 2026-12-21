@@ -113,3 +113,16 @@ test('página com subseções só aparece se alguma subseção pronta for visív
 
   assert.equal(paginaVisivel({ roles: ['DONO'] }, operador), false);
 });
+
+test('módulo sensível: sessão de suporte só entra com a concessão do DONO', () => {
+  const entry = { moduleKey: 'financeiro', moduloSensivel: 'financeiro', roles: ['DONO'] };
+  const dono = { role: 'DONO', modulosAtivos: ['crm', 'financeiro'] };
+
+  assert.equal(podeVer(entry, dono), true);
+  assert.equal(podeVer(entry, { ...dono, impersonacao: { modulosSensiveis: [] } }), false);
+
+  assert.equal(
+    podeVer(entry, { ...dono, impersonacao: { modulosSensiveis: ['financeiro'] } }),
+    true,
+  );
+});

@@ -24,10 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import {
   corpoDaAprovacao,
   duracoesPermitidas,
   modosPermitidos,
+  modulosSensiveisDe,
   rotuloDoModo,
   rotuloDuracao,
 } from '@/lib/impersonacao';
@@ -42,6 +44,9 @@ function FormAprovacao({ pedido, onAprovar }) {
   const id = useId();
   const [modo, setModo] = useState(pedido.modoPedido);
   const [duracao, setDuracao] = useState(pedido.duracaoPedidaMinutos);
+  const pediuFinanceiro = modulosSensiveisDe(pedido.modulosSensiveisPedidos).includes('financeiro');
+  // Já vem ligado: o DONO só desliga.
+  const [financeiro, setFinanceiro] = useState(pediuFinanceiro);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(null);
 
@@ -56,7 +61,13 @@ function FormAprovacao({ pedido, onAprovar }) {
     setErro(null);
 
     try {
-      await onAprovar(corpoDaAprovacao(pedido, { modo, duracaoMinutos: duracao }));
+      await onAprovar(
+        corpoDaAprovacao(pedido, {
+          modo,
+          duracaoMinutos: duracao,
+          modulosSensiveis: financeiro ? ['financeiro'] : [],
+        }),
+      );
     } catch (error) {
       setErro(error);
       setEnviando(false);
@@ -105,6 +116,19 @@ function FormAprovacao({ pedido, onAprovar }) {
           Conta a partir da aprovação. Você pode revogar a qualquer momento.
         </p>
       </div>
+
+      {pediuFinanceiro && (
+        <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+          <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={`${id}-financeiro`}>
+            <span className="font-medium">Permitir acesso ao financeiro (só leitura)</span>
+            <span className="text-xs text-muted-foreground">
+              O suporte pediu para investigar um erro financeiro. Desligado, ele não vê nada do
+              financeiro, nem consulta.
+            </span>
+          </Label>
+          <Switch checked={financeiro} id={`${id}-financeiro`} onCheckedChange={setFinanceiro} />
+        </div>
+      )}
 
       <DialogFooter>
         <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>

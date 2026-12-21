@@ -9,7 +9,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { mensagemDeBloqueio, rotuloDoModo } from '@/lib/impersonacao';
+import { mensagemDeBloqueio, rotuloDoModo, suporteSoLeFinanceiro } from '@/lib/impersonacao';
 
 import { EVENTO_BLOQUEIO_DO_SUPORTE } from '../sessao/sessao-de-suporte-provider';
 
@@ -77,6 +77,7 @@ export function FaixaDeSuporte() {
           <span>
             Você está {conta} como <strong>suporte</strong>
             {' · '}modo {rotuloDoModo(impersonacao.modo).toLowerCase()}
+            {suporteSoLeFinanceiro(user) && ' · financeiro: só leitura'}
             {ate && ` · até ${ate}`}
           </span>
         </p>

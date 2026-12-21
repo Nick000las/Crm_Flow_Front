@@ -9,12 +9,16 @@ export const CODIGOS_IMPERSONACAO = Object.freeze({
   ENCERRADA: 'IMPERSONACAO_ENCERRADA',
   EM_ANDAMENTO: 'IMPERSONACAO_EM_ANDAMENTO',
   NAO_APROVADA: 'IMPERSONACAO_NAO_APROVADA',
+  MODULO_NEGADO: 'IMPERSONACAO_MODULO_NEGADO',
 });
 
 export const MOTIVO_MIN = 10;
 export const MOTIVO_MAX = 500;
 export const DURACAO_MIN = 15;
 export const DURACAO_MAX = 1440;
+
+/** Módulos que o suporte só vê se o DONO conceder à parte (M4, 20/12). */
+export const MODULOS_SENSIVEIS = Object.freeze({ financeiro: 'Financeiro' });
 
 /** Opções de duração oferecidas nos seletores, em minutos. */
 export const DURACOES = Object.freeze([15, 30, 60, 120, 240, 480, 1440]);
@@ -42,6 +46,31 @@ export const ROTA_ACESSOS_DO_SUPORTE = '/acessos-suporte';
 /** Só o DONO, e nunca dentro de uma sessão de suporte. */
 export function podeVerAcessosDoSuporte(user) {
   return user?.role === 'DONO' && !user?.impersonacao;
+}
+
+/** Módulos sensíveis de uma lista da API (pedidos antigos vêm `[]` ou sem o campo). */
+export function modulosSensiveisDe(lista) {
+  return (Array.isArray(lista) ? lista : []).filter((chave) =>
+    Object.hasOwn(MODULOS_SENSIVEIS, chave),
+  );
+}
+
+/**
+ * Sessão de suporte que não recebeu o módulo: o menu some e o back dá 403 em toda rota (até GET).
+ * Sem o campo na sessão, vale o mais seguro: sem concessão.
+ *
+ * @param {{ impersonacao?: { modulosSensiveis?: string[] | null } | null } | null | undefined} user
+ * @param {string} modulo
+ */
+export function suporteSemModulo(user, modulo) {
+  return Boolean(
+    user?.impersonacao && !modulosSensiveisDe(user.impersonacao.modulosSensiveis).includes(modulo),
+  );
+}
+
+/** O que o suporte enxerga do módulo sensível concedido é só leitura, até no modo `acao`. */
+export function suporteSoLeFinanceiro(user) {
+  return Boolean(user?.impersonacao) && !suporteSemModulo(user, 'financeiro');
 }
 
 /** @param {string} estado */
@@ -88,8 +117,8 @@ export function duracoesPermitidas(pedida) {
 /**
  * Formulário do MASTER → corpo de `POST /admin/tenants/:id/impersonacoes`.
  *
- * @param {{ motivo: string, modo: string, duracaoMinutos: number | string }} valores
- * @returns {{ corpo: { motivo: string, modo: string, duracaoMinutos: number } } | { erros: Record<string, string> }}
+ * @param {{ motivo: string, modo: string, duracaoMinutos: number | string, modulosSensiveis?: string[] }} valores
+ * @returns {{ corpo: { motivo: string, modo: string, duracaoMinutos: number, modulosSensiveis?: string[] } } | { erros: Record<string, string> }}
  */
 export function validarPedido(valores) {
   const erros = {};
@@ -116,15 +145,24 @@ export function validarPedido(valores) {
     return { erros };
   }
 
-  return { corpo: { motivo, modo: valores.modo, duracaoMinutos } };
+  const modulosSensiveis = modulosSensiveisDe(valores?.modulosSensiveis);
+
+  return {
+    corpo: {
+      motivo,
+      modo: valores.modo,
+      duracaoMinutos,
+      ...(modulosSensiveis.length > 0 && { modulosSensiveis }),
+    },
+  };
 }
 
 /**
  * Corpo de `POST /impersonacoes/:id/aprovar`: só o que o DONO reduziu. Sem redução, `{}`
- * (aprova o que foi pedido).
+ * (aprova o que foi pedido). O financeiro vai à parte: só se o DONO o desligou (`[]`).
  *
- * @param {{ modoPedido: string, duracaoPedidaMinutos: number }} pedido
- * @param {{ modo: string, duracaoMinutos: number }} escolha
+ * @param {{ modoPedido: string, duracaoPedidaMinutos: number, modulosSensiveisPedidos?: string[] }} pedido
+ * @param {{ modo: string, duracaoMinutos: number, modulosSensiveis?: string[] }} escolha
  */
 export function corpoDaAprovacao(pedido, escolha) {
   const corpo = {};
@@ -142,6 +180,17 @@ export function corpoDaAprovacao(pedido, escolha) {
     corpo.duracaoMinutos = duracao;
   }
 
+  if (escolha.modulosSensiveis) {
+    const pedidos = modulosSensiveisDe(pedido.modulosSensiveisPedidos);
+    const concedidos = modulosSensiveisDe(escolha.modulosSensiveis).filter((chave) =>
+      pedidos.includes(chave),
+    );
+
+    if (concedidos.length < pedidos.length) {
+      corpo.modulosSensiveis = concedidos;
+    }
+  }
+
   return corpo;
 }
 
@@ -154,6 +203,10 @@ export function ehSessaoEncerrada(erro) {
 export function mensagemDeBloqueio(erro) {
   if (erro?.code === CODIGOS_IMPERSONACAO.SOMENTE_LEITURA) {
     return 'Acesso somente leitura: esta sessão de suporte não pode alterar dados.';
+  }
+
+  if (erro?.code === CODIGOS_IMPERSONACAO.MODULO_NEGADO) {
+    return 'O suporte não tem acesso ao financeiro.';
   }
 
   if (erro?.code === CODIGOS_IMPERSONACAO.ACAO_BLOQUEADA) {

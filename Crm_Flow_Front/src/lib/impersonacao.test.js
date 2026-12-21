@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  CODIGOS_IMPERSONACAO,
   corpoDaAprovacao,
   descreverRotaDaAcao,
   duracoesPermitidas,
@@ -9,6 +10,8 @@ import {
   mensagemDeBloqueio,
   modosPermitidos,
   rotuloDuracao,
+  suporteSemModulo,
+  suporteSoLeFinanceiro,
   validarPedido,
 } from './impersonacao.js';
 
@@ -79,4 +82,55 @@ test('rótulos e rota da trilha', () => {
     descreverRotaDaAcao({ rota: '/crm/leads/:id/notas/:notaId', parametros: { id: 'a1' } }),
     '/crm/leads/a1/notas/:notaId',
   );
+});
+
+test('financeiro é pedido e concedido à parte (M4, 20/12)', () => {
+  const base = { motivo: 'Erro no contas a receber', modo: 'leitura', duracaoMinutos: 30 };
+
+  assert.equal('modulosSensiveis' in validarPedido(base).corpo, false);
+
+  assert.deepEqual(
+    validarPedido({ ...base, modulosSensiveis: ['financeiro', 'outro'] }).corpo.modulosSensiveis,
+    ['financeiro'],
+  );
+
+  const pedido = {
+    modoPedido: 'leitura',
+    duracaoPedidaMinutos: 60,
+    modulosSensiveisPedidos: ['financeiro'],
+  };
+  const escolha = { modo: 'leitura', duracaoMinutos: 60 };
+
+  // Ligado (padrão) não manda nada; desligado manda `[]`; o que não foi pedido nunca vai.
+  assert.deepEqual(corpoDaAprovacao(pedido, { ...escolha, modulosSensiveis: ['financeiro'] }), {});
+
+  assert.deepEqual(corpoDaAprovacao(pedido, { ...escolha, modulosSensiveis: [] }), {
+    modulosSensiveis: [],
+  });
+
+  assert.deepEqual(
+    corpoDaAprovacao(
+      { ...pedido, modulosSensiveisPedidos: [] },
+      { ...escolha, modulosSensiveis: ['financeiro'] },
+    ),
+    {},
+  );
+
+  assert.equal(
+    mensagemDeBloqueio({ code: CODIGOS_IMPERSONACAO.MODULO_NEGADO }),
+    'O suporte não tem acesso ao financeiro.',
+  );
+});
+
+test('sessão de suporte sem a concessão não vê o financeiro; com ela, só lê', () => {
+  const sem = { impersonacao: { id: 'i', modulosSensiveis: [] } };
+  const com = { impersonacao: { id: 'i', modulosSensiveis: ['financeiro'] } };
+
+  assert.equal(suporteSemModulo(sem, 'financeiro'), true);
+  assert.equal(suporteSemModulo({ impersonacao: { id: 'i' } }, 'financeiro'), true);
+  assert.equal(suporteSemModulo(com, 'financeiro'), false);
+  assert.equal(suporteSemModulo({ role: 'DONO' }, 'financeiro'), false);
+  assert.equal(suporteSoLeFinanceiro(com), true);
+  assert.equal(suporteSoLeFinanceiro(sem), false);
+  assert.equal(suporteSoLeFinanceiro({ role: 'DONO' }), false);
 });

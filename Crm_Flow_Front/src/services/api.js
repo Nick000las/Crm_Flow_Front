@@ -166,7 +166,8 @@ export const api = {
 
   /** Envia multipart; o navegador define o `Content-Type` com o boundary. */
   upload(path, formData, options = {}) {
-    return apiRequest(path, { ...options, method: 'POST', body: formData });
+    // `method` em `options` troca o POST (ex.: PUT do comprovante no financeiro).
+    return apiRequest(path, { ...options, method: options.method ?? 'POST', body: formData });
   },
 
   /** POST com resposta binária. Retorna `{ blob, filename }`. */

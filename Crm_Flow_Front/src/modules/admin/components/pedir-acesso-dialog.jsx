@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogClose,
@@ -37,7 +38,7 @@ import {
 } from '@/lib/impersonacao';
 import { getFieldError, toApiError } from '@/services/api-error';
 
-const CAMPOS = ['motivo', 'modo', 'duracaoMinutos'];
+const CAMPOS = ['motivo', 'modo', 'duracaoMinutos', 'modulosSensiveis'];
 const DESCRICAO_DO_MODO = Object.freeze({
   leitura: 'Só consulta. Qualquer alteração é recusada.',
   acao: 'Pode corrigir dados como "Suporte Matiz". Senha, MFA, usuários, LGPD e exportação seguem bloqueados.',
@@ -45,7 +46,12 @@ const DESCRICAO_DO_MODO = Object.freeze({
 
 function FormPedido({ adminApi, tenantId, onPedido, onEmAndamento }) {
   const prefixo = useId();
-  const [valores, setValores] = useState({ motivo: '', modo: 'leitura', duracaoMinutos: 60 });
+  const [valores, setValores] = useState({
+    motivo: '',
+    modo: 'leitura',
+    duracaoMinutos: 60,
+    modulosSensiveis: [],
+  });
   const [erros, setErros] = useState({});
   const [erroApi, setErroApi] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -173,6 +179,26 @@ function FormPedido({ adminApi, tenantId, onPedido, onEmAndamento }) {
         </p>
         <FieldError id={`${id('duracaoMinutos')}-erro`} message={erroDo('duracaoMinutos')} />
       </div>
+
+      <div className="flex items-start gap-2">
+        <Checkbox
+          checked={valores.modulosSensiveis.includes('financeiro')}
+          className="mt-0.5"
+          id={id('financeiro')}
+          onCheckedChange={(marcado) =>
+            alterar({ modulosSensiveis: marcado ? ['financeiro'] : [] })
+          }
+        />
+        <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={id('financeiro')}>
+          <span className="font-medium">
+            Acesso ao financeiro (para investigar um erro financeiro)
+          </span>
+          <span className="text-xs text-muted-foreground">
+            O responsável concede à parte, e o suporte só consulta, mesmo no modo ação.
+          </span>
+        </Label>
+      </div>
+      <FieldError id={`${id('modulosSensiveis')}-erro`} message={erroDo('modulosSensiveis')} />
 
       <DialogFooter>
         <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>

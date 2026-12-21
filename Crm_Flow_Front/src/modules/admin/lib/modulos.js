@@ -5,6 +5,7 @@ const ROTULOS = Object.freeze({
   crm: 'CRM',
   kanban: 'Kanban',
   atendimento: 'Atendimento',
+  financeiro: 'Financeiro',
 });
 
 /**

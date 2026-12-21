@@ -107,6 +107,25 @@ const SLICES = [
     },
   },
   {
+    file: 'financeiro.md',
+    title: 'Índice do Projeto — Módulo Financeiro (Lançamentos, Fluxo, Contas e Categorias)',
+    description:
+      'Contas a receber e a pagar com baixas, estorno e comprovante (`/financeiro/lancamentos`), fluxo de caixa (`/financeiro/fluxo`), contas e transferências (`/financeiro/contas`), conciliação do extrato (`/financeiro/conciliacao`), categorias (`/financeiro/categorias`), APIs, hooks e regras puras em `src/modules/financeiro/`.',
+    match: (rel) => rel.startsWith('src/modules/financeiro/'),
+    groupOf: (rel) => {
+      const labels = {
+        pages: 'Páginas (`pages/`)',
+        components: 'Componentes (`components/`)',
+        api: 'Transporte HTTP (`api/`)',
+        hooks: 'Hooks (`hooks/`)',
+        lib: 'Regras puras (`lib/`)',
+      };
+      const pasta = rel.split('/')[3];
+
+      return labels[pasta] ?? pasta;
+    },
+  },
+  {
     file: 'kanban.md',
     title: 'Índice do Projeto — Módulo Kanban Nativo',
     description:
@@ -390,6 +409,11 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/atendimento/templates` | `src/modules/atendimento/pages/templates-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/canais` | `src/modules/atendimento/pages/canais-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/uso-ia` | `src/modules/atendimento/pages/uso-ia-page.jsx` | [atendimento.md](atendimento.md) |',
+    '| `/financeiro/lancamentos?aba=&lancamento=:id` | `src/modules/financeiro/pages/lancamentos-page.jsx` | [financeiro.md](financeiro.md) |',
+    '| `/financeiro/fluxo` | `src/modules/financeiro/pages/fluxo-page.jsx` | [financeiro.md](financeiro.md) |',
+    '| `/financeiro/contas` | `src/modules/financeiro/pages/contas-page.jsx` | [financeiro.md](financeiro.md) |',
+    '| `/financeiro/conciliacao?conta=&situacao=` | `src/modules/financeiro/pages/conciliacao-page.jsx` | [financeiro.md](financeiro.md) |',
+    '| `/financeiro/categorias` | `src/modules/financeiro/pages/categorias-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin` e `/admin/tenants` | `src/modules/admin/pages/tenants-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',

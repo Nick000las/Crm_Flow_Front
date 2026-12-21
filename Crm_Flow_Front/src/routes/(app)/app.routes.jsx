@@ -26,6 +26,12 @@ import LeadsPage from '@/modules/crm/pages/leads-page';
 import QuadroPage from '@/modules/crm/pages/quadro-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
+import CategoriasPage from '@/modules/financeiro/pages/categorias-page';
+import ConciliacaoPage from '@/modules/financeiro/pages/conciliacao-page';
+import ContasPage from '@/modules/financeiro/pages/contas-page';
+import FinanceiroLayout from '@/modules/financeiro/pages/financeiro-layout';
+import FluxoPage from '@/modules/financeiro/pages/fluxo-page';
+import LancamentosPage from '@/modules/financeiro/pages/lancamentos-page';
 import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-route';
 import KanbanEntryPage from '@/modules/kanban/pages/kanban-entry-page';
 import KanbanLayout from '@/modules/kanban/pages/kanban-layout';
@@ -170,6 +176,19 @@ export const appRoutes = [
           </RequireRole>
         ),
       },
+    ],
+  },
+  {
+    // M7.1: módulo `financeiro`, só o DONO; o portão mora no layout.
+    path: 'financeiro',
+    element: <FinanceiroLayout />,
+    children: [
+      { index: true, element: <Navigate to="lancamentos" replace /> },
+      { path: 'lancamentos', element: <LancamentosPage /> },
+      { path: 'fluxo', element: <FluxoPage /> },
+      { path: 'contas', element: <ContasPage /> },
+      { path: 'conciliacao', element: <ConciliacaoPage /> },
+      { path: 'categorias', element: <CategoriasPage /> },
     ],
   },
   { path: 'configuracoes', element: <ConfiguracoesPage /> },

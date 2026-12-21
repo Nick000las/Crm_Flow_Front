@@ -3,7 +3,13 @@
  * (pedidos e efetivos) e prazos. As ações vêm do chamador: DONO e MASTER agem diferente.
  */
 import { Badge } from '@/components/ui/badge';
-import { estadoDoPedido, rotuloDoModo, rotuloDuracao } from '@/lib/impersonacao';
+import {
+  estadoDoPedido,
+  MODULOS_SENSIVEIS,
+  modulosSensiveisDe,
+  rotuloDoModo,
+  rotuloDuracao,
+} from '@/lib/impersonacao';
 import { formatarMomento } from '@/lib/status-plataforma';
 
 function Dado({ rotulo, children }) {
@@ -20,6 +26,7 @@ function Dado({ rotulo, children }) {
  */
 export function CartaoDoPedidoDeAcesso({ pedido, children }) {
   const estado = estadoDoPedido(pedido.estado);
+  const pedidos = modulosSensiveisDe(pedido.modulosSensiveisPedidos);
   const reduziu =
     pedido.modo !== pedido.modoPedido || pedido.duracaoMinutos !== pedido.duracaoPedidaMinutos;
   const rotuloDoPrazo =
@@ -60,6 +67,18 @@ export function CartaoDoPedidoDeAcesso({ pedido, children }) {
           )}
         </Dado>
         <Dado rotulo={rotuloDoPrazo}>{formatarMomento(pedido.expiraEm)}</Dado>
+        {pedidos.length > 0 && (
+          <Dado rotulo="Módulos sensíveis">
+            {pedidos.map((chave) => MODULOS_SENSIVEIS[chave]).join(', ')}
+            {pedido.modulosSensiveis !== null && pedido.modulosSensiveis !== undefined && (
+              <span className="block text-xs text-muted-foreground">
+                {modulosSensiveisDe(pedido.modulosSensiveis).length > 0
+                  ? 'concedido, só leitura'
+                  : 'não concedido'}
+              </span>
+            )}
+          </Dado>
+        )}
         {pedido.respondidoEm && (
           <Dado rotulo="Respondido em">{formatarMomento(pedido.respondidoEm)}</Dado>
         )}
