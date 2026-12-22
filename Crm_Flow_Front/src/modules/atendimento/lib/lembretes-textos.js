@@ -4,9 +4,9 @@
 
 export const TEXTOS_LEMBRETES = Object.freeze({
   carregando: 'Carregando os lembretes…',
-  titulo: 'Lembretes e anamnese',
+  titulo: 'Confirmação, lembrete e anamnese',
   descricao:
-    'O cliente recebe a confirmação ao agendar, um lembrete com os botões “Confirmo” e “Quero remarcar” e, se você quiser, o formulário de anamnese antes da consulta.',
+    'O cliente recebe a confirmação ao agendar, o lembrete com os botões “Confirmo” e “Quero remarcar” e, se você quiser, o formulário de anamnese.',
   janela: {
     legenda: 'Lembrete antes do agendamento',
     ajuda:
@@ -22,12 +22,9 @@ export const TEXTOS_LEMBRETES = Object.freeze({
         rotulo: '2 horas antes',
         descricao: 'Em cima da hora, para reduzir o não comparecimento.',
       }),
-      Object.freeze({
-        valor: 'desligado',
-        rotulo: 'Desligado',
-        descricao: 'Nenhum lembrete é enviado.',
-      }),
     ]),
+    marqueAsDuas:
+      'Pode marcar as duas. Quem já confirmou a presença recebe o de 2 horas só como aviso (fora da janela de 24 horas do WhatsApp, vai o mesmo template). Agendamento marcado em cima da hora recebe um só. Sem nenhuma marcada, nenhum lembrete é enviado.',
   },
   confirmacao: {
     rotulo: 'Enviar a confirmação ao agendar',
@@ -91,15 +88,16 @@ export const TEXTOS_LEMBRETES = Object.freeze({
   anamnese: {
     titulo: 'Anamnese antes da consulta',
     descricao:
-      'O cliente recebe o link pessoal do formulário (o mesmo que a equipe envia pela conversa) antes do agendamento. Quem já preencheu não recebe de novo, e as respostas nunca vão na mensagem.',
+      'O cliente recebe o link pessoal do formulário (o mesmo que a equipe envia pela conversa) assim que o agendamento é confirmado. Quando ele preenche, o profissional é avisado no sino (sem usuário ligado ao profissional, o aviso vai para o dono). Quem já preencheu não recebe de novo, e as respostas nunca vão na mensagem. Para agendamentos distantes, confira a validade do link no formulário.',
     padrao: 'Para todos os serviços',
     padraoAjuda: 'Vale para o serviço que não tiver regra própria abaixo.',
     formulario: 'Formulário',
     formularioVazio: 'Escolha o formulário…',
     semFormularios:
       'Nenhum formulário publicado. Crie e publique um no CRM, em Formulários, para usar aqui.',
-    antecedencia: 'Horas antes do agendamento',
-    antecedenciaAjuda: (minimo, maximo) => `De ${minimo} a ${maximo} horas. 48 equivale a 2 dias.`,
+    antecedencia: 'Reserva sem envio: horas antes',
+    antecedenciaAjuda: (minimo, maximo) =>
+      `Só vale se o link não saiu na confirmação (já estava marcado ou o cliente não tinha conversa). De ${minimo} a ${maximo} horas.`,
     ligar: 'Enviar a anamnese',
     porServico: 'Por serviço',
     porServicoAjuda: 'A regra do serviço vale no lugar da regra para todos.',
@@ -127,6 +125,7 @@ export const TEXTOS_SITUACAO_DOS_LEMBRETES = Object.freeze({
   titulo: 'Lembretes',
   confirmacao: 'Confirmação',
   lembrete: 'Lembrete',
+  lembreteDuasHoras: 'Lembrete de 2 h',
   anamnese: 'Anamnese',
   presenca: 'Presença',
   anamneseSituacao: Object.freeze({
@@ -147,6 +146,9 @@ export const TEXTOS_SITUACAO_DOS_LEMBRETES = Object.freeze({
   motivos: Object.freeze({
     janela_fechada: 'janela de 24 horas fechada e sem template',
     opt_out: 'o cliente não quer receber mensagens',
+    contato_bloqueado: 'contato bloqueado pela equipe',
+    ja_enviada: 'já enviado há pouco',
+    sem_horario_de_envio: 'sem horário para enviar',
     anonimizada: 'pessoa anonimizada',
     sem_pessoa: 'agendamento sem cliente',
     sem_conversa: 'cliente sem conversa no WhatsApp',
@@ -154,6 +156,7 @@ export const TEXTOS_SITUACAO_DOS_LEMBRETES = Object.freeze({
     envio_falhou: 'falha no envio',
     reserva_cancelada: 'agendamento cancelado',
     reserva_remarcada: 'agendamento remarcado',
+    numero_pausado: 'número com qualidade baixa na Meta: tenta de novo até o horário',
   }),
   erro: 'Não foi possível ler a situação dos lembretes.',
 });

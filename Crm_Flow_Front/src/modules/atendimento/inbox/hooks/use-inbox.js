@@ -63,12 +63,12 @@ export function usePodeUsarInbox() {
  * INB-20), da atividade mais recente para a mais antiga; rola para baixo. Trocar de filtro é
  * outra query, com o próprio cache.
  */
-export function useConversas(filtro = null, etiquetas = null, busca = null) {
+export function useConversas(filtro = null, etiquetas = null, busca = null, fila = null) {
   const { authApi } = useAuth();
   const habilitado = usePodeUsarInbox();
 
   return useInfiniteQuery({
-    queryKey: inboxKeys.lista(filtro, chaveDasEtiquetas(etiquetas), busca),
+    queryKey: inboxKeys.lista(filtro, chaveDasEtiquetas(etiquetas), busca, fila),
     queryFn: ({ pageParam, signal }) =>
       listarConversas(
         authApi,
@@ -76,6 +76,7 @@ export function useConversas(filtro = null, etiquetas = null, busca = null) {
           ...parametrosDoFiltro(filtro),
           ...parametrosDasEtiquetas(etiquetas),
           ...parametrosDaBusca(busca),
+          ...(fila && { fila }),
           limite: PAGINACAO_DO_INBOX.CONVERSAS,
           cursor: pageParam,
         },

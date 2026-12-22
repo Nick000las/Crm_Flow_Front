@@ -60,6 +60,19 @@ export function etapasFinais(colunas) {
 }
 
 /**
+ * As etapas do funil do CRM no formato das colunas do quadro, para ganhar e perder sem o Kanban.
+ *
+ * @param {{ status?: import('../api/pipelines.api.js').StatusDoPipeline[] } | null | undefined} pipeline
+ */
+export const colunasDoFunil = (pipeline) =>
+  (pipeline?.status ?? []).map(({ key, label, category, ativo }) => ({
+    ref: key,
+    nome: label,
+    categoria: category,
+    ativa: ativo,
+  }));
+
+/**
  * As faixas a mostrar, na ordem Ganhou, Perdeu, cada uma com a coluna de destino.
  *
  * @param {ColunaQuadro[]} colunas

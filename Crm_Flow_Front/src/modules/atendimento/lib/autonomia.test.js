@@ -34,10 +34,12 @@ const SEM_TETO = {
 };
 
 describe('rotuloDoNivel', () => {
-  it('traduz os três níveis', () => {
+  it('traduz os quatro níveis e o padrão do histórico', () => {
     assert.equal(rotuloDoNivel('autonomo'), 'Faz sozinho');
     assert.equal(rotuloDoNivel('sombra'), 'Pede minha aprovação');
+    assert.equal(rotuloDoNivel('bloqueado'), 'Bloqueado');
     assert.equal(rotuloDoNivel('desligado'), 'Nunca faz');
+    assert.equal(rotuloDoNivel('padrao'), 'Padrão');
   });
 });
 
@@ -47,18 +49,19 @@ describe('opcoesDaAcao', () => {
 
     assert.deepEqual(
       opcoes.map((o) => o.valor),
-      ['autonomo', 'sombra', 'desligado'],
+      ['autonomo', 'sombra', 'bloqueado', 'desligado'],
     );
 
     assert.ok(opcoes.every((o) => o.habilitada && o.motivo === null));
   });
 
   it('desabilita "Faz sozinho" quando o teto é sombra, com o motivo', () => {
-    const [autonomo, sombra, desligado] = opcoesDaAcao(LIMITADA);
+    const [autonomo, sombra, bloqueado, desligado] = opcoesDaAcao(LIMITADA);
 
     assert.equal(autonomo.habilitada, false);
     assert.match(autonomo.motivo, /sempre pede sua aprovação porque mexe em algo importante/);
     assert.equal(sombra.habilitada, true);
+    assert.equal(bloqueado.habilitada, true, '"Bloqueado" vale mesmo com teto em aprovação');
     assert.equal(desligado.habilitada, true);
   });
 
@@ -66,15 +69,41 @@ describe('opcoesDaAcao', () => {
     assert.match(opcoesDaAcao(IRREVERSIVEL)[0].motivo, /não pode ser desfeita/);
   });
 
-  it('sem teto de desconto só "Nunca faz" fica habilitado', () => {
+  it('sem teto de desconto só "Bloqueado" e "Nunca faz" ficam habilitados (não executam)', () => {
     const opcoes = opcoesDaAcao(SEM_TETO);
 
     assert.deepEqual(
       opcoes.map((o) => o.habilitada),
-      [false, false, true],
+      [false, false, true, true],
     );
 
     assert.match(opcoes[0].motivo, /Defina um teto de desconto/);
+  });
+
+  it('S3-A07: o assunto mostra só os níveis que aceita (preço: Faz sozinho e Bloqueado)', () => {
+    const preco = { ...LIVRE, tipo: 'assunto', niveis: ['autonomo', 'bloqueado'] };
+
+    assert.deepEqual(
+      opcoesDaAcao(preco).map((o) => o.valor),
+      ['autonomo', 'bloqueado'],
+    );
+  });
+
+  it('S3-A07: desconto sem teto: só "Faz sozinho" fica indisponível, com o motivo', () => {
+    const desconto = {
+      ...LIVRE,
+      tipo: 'assunto',
+      niveis: ['autonomo', 'sombra', 'bloqueado', 'desligado'],
+      semTetoParaFazerSozinho: true,
+    };
+    const opcoes = opcoesDaAcao(desconto);
+
+    assert.deepEqual(
+      opcoes.map((o) => o.habilitada),
+      [false, true, true, true],
+    );
+
+    assert.match(opcoes[0].motivo, /teto de desconto para o bot dar desconto sozinho/);
   });
 });
 
@@ -179,6 +208,15 @@ describe('histórico', () => {
       frase,
       'Maria mudou Mover o negócio de etapa de Nunca faz para Pede minha aprovação · 11/12 14:30',
     );
+  });
+
+  it('S3-A07: a primeira escolha de um assunto sai "de Padrão" e "Bloqueado" com o rótulo', () => {
+    const frase = descreverMudanca(
+      { ferramenta: 'aplicar_desconto', de: 'padrao', para: 'bloqueado', por: null, em: '' },
+      [{ nome: 'aplicar_desconto', titulo: 'Dar desconto' }],
+    );
+
+    assert.equal(frase, 'Alguém mudou Dar desconto de Padrão para Bloqueado');
   });
 
   it('usa "Alguém" quando não há autor', () => {

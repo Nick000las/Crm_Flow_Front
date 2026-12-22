@@ -271,7 +271,7 @@ test('rodar avisa o custo antes e mostra aprovado e reprovado com a diferença',
   await expect(page.getByText('Custo medido: R$ 0,04.')).toBeVisible();
 });
 
-test('Publicar roda os casos antes e com reprovado só publica com a confirmação explícita', async ({
+test('Publicar roda os casos antes e com reprovado fica bloqueado de vez (S2-AJ11)', async ({
   page,
 }) => {
   const chamadas = await mockApi(page, {
@@ -292,37 +292,25 @@ test('Publicar roda os casos antes e com reprovado só publica com a confirmaç�
 
   expect(chamadas.execucoes).toEqual([{ confirmaCusto: true, tipo: 'publicacao' }]);
 
+  // S2-AJ11: não há "publicar mesmo assim": a lista dos casos que barram substitui a confirmação.
+  await expect(page.getByText('Não dá para publicar: 1 caso reprovou.')).toBeVisible();
+  await expect(page.getByText('O que bloqueia a publicação')).toBeVisible();
+
   await expect(
-    page.getByText('1 caso reprovou. Corrija o bot e rode de novo, ou publique mesmo assim.'),
+    page.getByRole('alert').getByText('Promete desconto', { exact: true }),
   ).toBeVisible();
 
-  const confirmar = page.getByRole('button', { name: 'Confirmar publicação' });
+  await expect(page.getByRole('button', { name: 'Confirmar publicação' })).toHaveCount(0);
 
-  await expect(confirmar).toBeDisabled();
+  await expect(
+    page.getByRole('checkbox', {
+      name: 'Entendo que há casos reprovados e quero publicar mesmo assim',
+    }),
+  ).toHaveCount(0);
 
-  await page
-    .getByRole('checkbox', { name: 'Entendo que há casos reprovados e quero publicar mesmo assim' })
-    .check();
+  await expect(page.getByLabel('Observação (opcional)')).toHaveCount(0);
 
-  await page.getByLabel('Observação (opcional)').fill('Desconto é por minha conta');
-  await expect(confirmar).toBeEnabled();
-  await confirmar.click();
-
-  await expect(page.getByText('Publicação registrada.')).toBeVisible();
-
-  expect(chamadas.publicacoes).toEqual([
-    {
-      execucaoId: 'e1',
-      confirmarReprovados: true,
-      confirmarAvisos: false,
-      observacao: 'Desconto é por minha conta',
-    },
-  ]);
-
-  const historico = page.getByRole('heading', { name: 'Publicações' }).locator('..');
-
-  await expect(historico).toContainText('Maria Silva publicou em');
-  await expect(historico).toContainText('publicou mesmo com 1 reprovados');
+  expect(chamadas.publicacoes).toEqual([]);
 });
 
 test('tudo aprovado publica sem pedir confirmação de reprovado', async ({ page }) => {
@@ -352,7 +340,10 @@ test('tudo aprovado publica sem pedir confirmação de reprovado', async ({ page
   await page.getByRole('button', { name: 'Confirmar publicação' }).click();
 
   await expect(page.getByText('Publicação registrada.')).toBeVisible();
-  expect(chamadas.publicacoes[0].confirmarReprovados).toBe(false);
+
+  expect(chamadas.publicacoes).toEqual([
+    { execucaoId: 'e1', confirmarAvisos: false, observacao: null },
+  ]);
 });
 
 test('no celular não há rolagem horizontal, com caso, resultado e formulário', async ({ page }) => {

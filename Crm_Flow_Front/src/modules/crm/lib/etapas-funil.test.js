@@ -66,7 +66,13 @@ test('etapa nova entra depois do índice e nunca depois de ganho ou perdido', ()
 });
 
 test('valores: ganho mostra 100 e perdido 0; dias vêm de staleDays', () => {
-  assert.deepEqual(valoresDaEtapa(null), { label: '', color: '', probabilidade: '', dias: '' });
+  assert.deepEqual(valoresDaEtapa(null), {
+    label: '',
+    color: '',
+    probabilidade: '',
+    dias: '',
+    textoPublico: '',
+  });
 
   assert.equal(
     valoresDaEtapa(etapa('g', 'ganho', { probabilidadePadrao: 80 })).probabilidade,
@@ -148,6 +154,23 @@ test('corpo da edição: só o que mudou; dias vazios desligam com null', () => 
 
   assert.deepEqual(corpoDaEdicao({ ...igual, color: '' }, a, { comDias: true }), { color: null });
   assert.equal(corpoDaEdicao({ ...igual, dias: '' }, a), null);
+});
+
+test('texto para o cliente: só em etapa aberta, aparado; apagado vai como null', () => {
+  const a = etapa('a', 'aberto', { probabilidadePadrao: 30, textoPublico: 'Em produção.' });
+  const igual = valoresDaEtapa(a);
+
+  assert.equal(corpoDaEdicao(igual, a), null);
+
+  assert.deepEqual(corpoDaEdicao({ ...igual, textoPublico: '  Saiu para entrega. ' }, a), {
+    textoPublico: 'Saiu para entrega.',
+  });
+
+  assert.deepEqual(corpoDaEdicao({ ...igual, textoPublico: '   ' }, a), { textoPublico: null });
+
+  const ganho = etapa('g', 'ganho', { probabilidadePadrao: 100 });
+
+  assert.equal(corpoDaEdicao({ ...valoresDaEtapa(ganho), textoPublico: 'x' }, ganho), null);
 });
 
 test('renomear em linha ignora vazio e igual', () => {

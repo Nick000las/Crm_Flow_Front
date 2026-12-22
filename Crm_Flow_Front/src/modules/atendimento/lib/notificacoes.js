@@ -23,18 +23,29 @@ export const TIPO_DADOS_PARA_REVISAR = 'dados_para_revisar';
 /** Colega mencionou você numa nota interna (S2-G03), `dados: { conversaId, notaId }`. */
 export const TIPO_MENCAO_NA_NOTA = 'mencao_na_nota';
 
+/** O cliente preencheu a anamnese (S3-A06), `dados.rota` leva à agenda no dia. */
+export const TIPO_ANAMNESE_PREENCHIDA = 'anamnese_preenchida';
+
 /** Conversa adiada chegou à data (S2-G05), `dados: { conversaId }`. */
 export const TIPO_CONVERSA_ADIADA_VOLTOU = 'conversa_adiada_voltou';
 
+/** Prazo de primeira resposta (S3-C04) e reencaminhamento (S3-C05), `dados: { conversaId }`. */
+export const TIPO_SLA_PERTO = 'sla_perto';
+export const TIPO_SLA_ESTOURADO = 'sla_estourado';
+export const TIPO_CONVERSA_REENCAMINHADA = 'conversa_reencaminhada';
+
 /**
- * Avisos que abrem a conversa no inbox por `dados.conversaId`: vendas do bot, menção em nota e
- * conversa adiada que voltou.
+ * Avisos que abrem a conversa no inbox por `dados.conversaId`: vendas do bot, menção em nota,
+ * conversa adiada que voltou e prazo de resposta.
  */
 const TIPOS_DA_CONVERSA = Object.freeze([
   TIPO_LEAD_QUENTE,
   TIPO_DADOS_PARA_REVISAR,
   TIPO_MENCAO_NA_NOTA,
   TIPO_CONVERSA_ADIADA_VOLTOU,
+  TIPO_SLA_PERTO,
+  TIPO_SLA_ESTOURADO,
+  TIPO_CONVERSA_REENCAMINHADA,
 ]);
 
 /** Avisos de 80% e 100% do teto de IA (B7), `dados: { mes, nivel }`. */

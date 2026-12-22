@@ -137,6 +137,8 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
         servicoId,
         inicio,
         chaveDeIdempotencia: chave.current,
+        // Quem escolheu mover um negócio vincula o horário a ele (S3-A02).
+        ...(moverCompleto && { oportunidadeId: oportunidadeEscolhida.oportunidade.id }),
       });
     } catch {
       // O erro aparece no alerta do diálogo; o horário escolhido segue marcado.

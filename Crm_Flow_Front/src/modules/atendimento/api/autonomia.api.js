@@ -7,11 +7,14 @@
  * @typedef {{
  *   nome: string, titulo: string, explicacao: string, reversivel: boolean,
  *   autonomiaPadrao: 'sombra' | 'autonomo', autonomiaMaxima: 'sombra' | 'autonomo',
- *   autonomia: 'desligado' | 'sombra' | 'autonomo',
+ *   autonomia: 'desligado' | 'bloqueado' | 'sombra' | 'autonomo',
  *   limite: null | 'sempre_pede_aprovacao' | 'irreversivel',
  *   casosQuePedemAprovacao: string | null, concedeDesconto: boolean,
  *   bloqueio: null | 'sem_teto_de_desconto',
- * }} FerramentaDeAutonomia
+ *   tipo?: 'ferramenta' | 'assunto', niveis?: string[], padrao?: boolean,
+ *   semTetoParaFazerSozinho?: boolean,
+ * }} FerramentaDeAutonomia  S3-A07: `tipo` assunto = preço ou desconto (nível próprio);
+ *   `niveis` = os níveis que o item aceita; `padrao` = o dono ainda não escolheu
  * @typedef {{
  *   itens: FerramentaDeAutonomia[],
  *   observacao: { ligado: boolean, atualizadoEm: string | null, atualizadoPor: string | null },

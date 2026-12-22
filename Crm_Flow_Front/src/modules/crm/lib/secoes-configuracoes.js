@@ -3,6 +3,7 @@
  * subseções).
  */
 import { podeVer } from '../../../lib/acesso.js';
+import { ROLES } from '../../../lib/roles.js';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '../constants.js';
 import { ROTAS_CRM } from '../rotas.js';
 
@@ -69,6 +70,8 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   // Leitura para todos; criar, editar e excluir, só gestão (decidido na tela).
   secao('catalogo', 'Catálogo', CRM_FEATURES.CATALOGO, { pronta: true, roles: null }),
   secao('privacidade', 'Privacidade (LGPD)', CRM_FEATURES.LGPD, { pronta: true, roles: null }),
+  // Logo do PDF do orçamento (VEN-05): só o DONO vê e altera.
+  secao('marca', 'Marca do orçamento', null, { pronta: true, roles: [ROLES.DONO] }),
 ]);
 
 /** @param {Parameters<typeof podeVer>[1]} user */

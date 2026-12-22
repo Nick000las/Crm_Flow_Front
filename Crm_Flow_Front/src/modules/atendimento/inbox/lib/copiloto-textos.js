@@ -19,6 +19,20 @@ export const TEXTOS_COPILOTO = Object.freeze({
     ajuda: 'A IA lê as últimas mensagens e resume. Não grava na ficha da pessoa.',
     aviso: 'Resumo da IA. Confira na conversa antes de agir.',
   }),
+  consulta: Object.freeze({
+    abrir: 'Consultar a base',
+    rotulo: 'Pergunta à base de conhecimento',
+    placeholder: 'Ex.: qual o prazo de troca?',
+    consultar: 'Consultar',
+    consultando: 'Consultando…',
+    ajuda: 'Só você vê. Nada é enviado ao cliente.',
+    fontes: 'Fonte:',
+    verFonte: 'Ver fonte',
+    inserir: 'Inserir no campo',
+    inserido: 'Texto no campo. Leia e ajuste antes de enviar.',
+    descricaoDaFonte:
+      'Os documentos usados na resposta. Aparecem só títulos e trechos curtos; o texto completo fica na base.',
+  }),
   /** `motivo` do back quando não veio texto. */
   motivos: Object.freeze({
     sem_ia:
@@ -35,6 +49,7 @@ export const TEXTOS_COPILOTO = Object.freeze({
     alterou_valores:
       'A IA mudou números do seu texto, então a melhoria foi descartada. Seu texto continua como está.',
     sem_mensagens: 'Ainda não há mensagens do cliente para resumir.',
+    base_nao_cobre: 'A base de conhecimento não responde a essa pergunta.',
   }),
   motivoPadrao: 'Não foi possível usar a IA agora. Escreva à mão.',
   erro: 'Não foi possível falar com a IA',

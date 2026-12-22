@@ -398,6 +398,14 @@ export function textoDoEvento(evento) {
     return T.eventoTransferiu(autor, para);
   }
 
+  if (evento.tipo === TIPOS_DE_EVENTO.REENCAMINHAMENTO) {
+    return T.eventoDevolveuAFila(evento.de?.nome ?? T.usuarioRemovido);
+  }
+
+  if (evento.tipo === TIPOS_DE_EVENTO.ROTEAMENTO) {
+    return T.eventoRoteou(para);
+  }
+
   return evento.autor?.id && evento.autor.id === evento.para?.id
     ? T.eventoPegou(autor)
     : T.eventoAtribuiu(autor, para);

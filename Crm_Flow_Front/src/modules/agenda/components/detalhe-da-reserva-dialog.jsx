@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { SituacaoDosLembretes } from '@/modules/atendimento/components/situacao-dos-lembretes';
 import { useEstadoDosLembretes } from '@/modules/atendimento/hooks/use-lembretes';
+import { linhasDosLembretes } from '@/modules/atendimento/lib/lembretes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
@@ -91,7 +92,7 @@ export function DetalheDaReservaDialog({
             {reserva.expiraEm && reserva.estado === 'pendente_confirmacao' && (
               <Linha rotulo={D.expiraEm}>{formatarDataHora(reserva.expiraEm, fuso)}</Linha>
             )}
-            {lembretes.data?.[reserva.id] && (
+            {linhasDosLembretes(lembretes.data?.[reserva.id]).length > 0 && (
               <Linha rotulo={D.lembretes}>
                 <SituacaoDosLembretes estado={lembretes.data[reserva.id]} />
               </Linha>

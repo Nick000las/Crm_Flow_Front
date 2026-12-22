@@ -31,6 +31,7 @@ export const SECOES_CONFIGURACOES_ATENDIMENTO = Object.freeze([
   Object.freeze({ key: 'pontuacao', label: 'O que mais conta' }),
   Object.freeze({ key: 'pesquisa', label: 'Pesquisa de satisfação' }),
   Object.freeze({ key: 'assinatura', label: 'Assinatura' }),
+  Object.freeze({ key: 'equipes', label: 'Equipes e filas' }),
 ]);
 
 /** Subseção aberta quando o segmento de `:secao` falta ou não existe. */

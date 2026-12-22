@@ -26,6 +26,7 @@ export const TEXTOS_RESUMO = Object.freeze({
     pedido_do_cliente: 'O cliente pediu atendimento humano',
     palavra_de_risco: 'Palavra de risco na mensagem',
     assunto_do_dono: 'Assunto que a empresa manda para a equipe',
+    acao_bloqueada: 'O cliente pediu algo que a empresa deixou em "Bloqueado"',
     decisao_do_modelo: 'O assistente decidiu passar para a equipe',
     sem_informacao: 'O assistente não tinha a informação',
     promessa_proibida: 'A resposta teria uma promessa não permitida',

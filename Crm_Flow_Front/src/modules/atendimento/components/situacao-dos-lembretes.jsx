@@ -5,7 +5,7 @@
  */
 import { Badge } from '@/components/ui/badge';
 
-import { situacaoDaAnamnese, situacaoDaPresenca, situacaoDoEnvio } from '../lib/lembretes';
+import { linhasDosLembretes } from '../lib/lembretes';
 import { TEXTOS_SITUACAO_DOS_LEMBRETES as T } from '../lib/lembretes-textos';
 
 const VARIANTE_DO_TOM = Object.freeze({
@@ -22,16 +22,7 @@ const VARIANTE_DO_TOM = Object.freeze({
  * }} props
  */
 export function SituacaoDosLembretes({ estado, className }) {
-  if (!estado) {
-    return null;
-  }
-
-  const linhas = [
-    [T.presenca, situacaoDaPresenca(estado)],
-    [T.confirmacao, situacaoDoEnvio(estado.confirmacao)],
-    [T.lembrete, situacaoDoEnvio(estado.lembrete)],
-    [T.anamnese, situacaoDaAnamnese(estado.anamnese)],
-  ].filter(([, situacao]) => situacao);
+  const linhas = linhasDosLembretes(estado);
 
   if (linhas.length === 0) {
     return null;

@@ -22,9 +22,17 @@ import { TEXTOS_COPILOTO as T } from '../lib/copiloto-textos';
  *   texto: string,
  *   onTexto: (texto: string) => void,
  *   desabilitado?: boolean,
+ *   children?: import('react').ReactNode,
  * }} props  `texto` e `onTexto` são o valor do campo de resposta, que continua dono do estado.
+ *   `children`: botões a mais na mesma linha (a consulta à base).
  */
-export function AssistenteDoCompositor({ conversaId, texto, onTexto, desabilitado = false }) {
+export function AssistenteDoCompositor({
+  conversaId,
+  texto,
+  onTexto,
+  desabilitado = false,
+  children,
+}) {
   const { user } = useAuth();
   const statusId = useId();
   const sugerir = useSugerirResposta(conversaId);
@@ -126,6 +134,7 @@ export function AssistenteDoCompositor({ conversaId, texto, onTexto, desabilitad
             {T.desfazer}
           </Button>
         )}
+        {children}
       </div>
       <div aria-live="polite" id={statusId} role="status">
         {(sugerir.error || melhorar.error) && (

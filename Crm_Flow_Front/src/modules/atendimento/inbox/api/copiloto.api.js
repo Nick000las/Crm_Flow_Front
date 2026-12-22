@@ -50,3 +50,17 @@ export function melhorarTexto(authApi, conversaId, texto) {
 export function resumirConversa(authApi, conversaId) {
   return authApi.post(rota(conversaId, 'resumo'), {});
 }
+
+/**
+ * Pergunta à base de conhecimento (S3-D06). Não envia nada ao cliente. 429 quando estoura o limite
+ * de consultas.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} conversaId
+ * @param {string} pergunta
+ * @returns {Promise<{ disponivel: true, resposta: string, fonte: { documentos: object[] } }
+ *   | CopilotoIndisponivel>}
+ */
+export function consultarBase(authApi, conversaId, pergunta) {
+  return authApi.post(rota(conversaId, 'consulta'), { pergunta });
+}

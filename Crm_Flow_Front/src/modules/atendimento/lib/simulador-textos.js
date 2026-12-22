@@ -61,6 +61,8 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     pedido_do_cliente: 'O cliente pediu para falar com uma pessoa.',
     palavra_de_risco: 'A mensagem tem uma palavra de risco.',
     assunto_do_dono: 'O assunto está na sua lista de transbordo.',
+    acao_bloqueada:
+      'O cliente pediu (ou a resposta tocaria) algo que está em "Bloqueado" na Autonomia: o bot passa a conversa para a equipe.',
     afirmacao_sem_fonte: 'A resposta citava valor, prazo ou item sem fonte.',
     divergencia_de_fontes: 'As fontes divergem; a equipe decide.',
     pagamento_confirmado:

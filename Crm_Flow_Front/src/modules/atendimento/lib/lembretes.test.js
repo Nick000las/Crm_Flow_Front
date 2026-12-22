@@ -6,10 +6,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  alternarAntecedencia,
+  antecedenciaMarcada,
   aplicarModeloSugerido,
   corpoDosLembretes,
   corpoSugeridoLegivel,
   emBlocos,
+  linhasDosLembretes,
   moverVariavel,
   servicosLivres,
   situacaoDaAnamnese,
@@ -273,4 +276,40 @@ describe('situação na reserva', () => {
 
     assert.deepEqual(emBlocos([]), []);
   });
+});
+
+describe('duas antecedências (S3-A04)', () => {
+  it('marcar e desmarcar monta o valor do back', () => {
+    assert.equal(alternarAntecedencia('24h', '2h', true), '24h_2h');
+    assert.equal(alternarAntecedencia('24h_2h', '24h', false), '2h');
+    assert.equal(alternarAntecedencia('2h', '2h', false), 'desligado');
+    assert.equal(alternarAntecedencia('desligado', '24h', true), '24h');
+    assert.equal(antecedenciaMarcada('24h_2h', '2h'), true);
+    assert.equal(antecedenciaMarcada('24h', '2h'), false);
+  });
+
+  it('a presença considera a resposta ao lembrete de 2 h', () => {
+    const presenca = situacaoDaPresenca({
+      confirmadaPeloClienteEm: null,
+      lembrete: null,
+      lembreteDuasHoras: { estado: 'enviado', resposta: 'quer_remarcar' },
+    });
+
+    assert.equal(presenca.tom, 'aviso');
+  });
+});
+
+it('linhasDosLembretes: estado sem envio nem anamnese não tem linha a mostrar', () => {
+  assert.deepEqual(linhasDosLembretes(undefined), []);
+
+  assert.deepEqual(
+    linhasDosLembretes({
+      confirmadaPeloClienteEm: null,
+      confirmacao: null,
+      lembrete: null,
+      lembreteDuasHoras: null,
+      anamnese: { situacao: null },
+    }),
+    [],
+  );
 });

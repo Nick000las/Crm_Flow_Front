@@ -5,6 +5,7 @@ import {
   alvoNaDirecao,
   avisoDaFaixa,
   colunasDaVisao,
+  colunasDoFunil,
   consultaDaVisao,
   corpoDoMover,
   etapasFinais,
@@ -147,4 +148,20 @@ test('alvoNaDirecao escolhe o destino mais próximo na direção da seta', () =>
   assert.equal(alvoNaDirecao('ArrowLeft', noNovo, alvos), null);
   assert.equal(alvoNaDirecao('ArrowUp', { x: 600, y: 700 }, alvos)?.id, 'proposta');
   assert.equal(alvoNaDirecao('ArrowRight', { x: 200, y: 700 }, alvos)?.id, 'faixa-perdeu');
+});
+
+test('colunasDoFunil: as etapas do funil viram colunas para ganhar e perder sem o Kanban', () => {
+  const pipeline = {
+    status: [
+      { key: 'novo', label: 'Novo', category: 'aberto', ativo: true },
+      { key: 'ganho', label: 'Ganho', category: 'ganho', ativo: true },
+      { key: 'perdido', label: 'Perdido', category: 'perdido', ativo: false },
+    ],
+  };
+  const { ganho, perdido } = etapasFinais(colunasDoFunil(pipeline));
+
+  assert.equal(ganho.ref, 'ganho');
+  assert.equal(ganho.nome, 'Ganho');
+  assert.equal(perdido, null);
+  assert.deepEqual(colunasDoFunil(undefined), []);
 });

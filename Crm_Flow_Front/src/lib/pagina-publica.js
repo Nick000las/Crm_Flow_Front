@@ -2,11 +2,15 @@
  * @file Metas da página pública: o token está na URL, então nada de `Referer` para fora e nada
  * de indexação. Entram antes do primeiro pedido.
  */
-/** Caminho da página pública do formulário (FM3), atendida fora da sessão. */
-const PREFIXO_FORMULARIO_PUBLICO = '/f/';
+/**
+ * Caminhos das páginas públicas, atendidas fora da sessão: o formulário (FM3) e o link de
+ * autoagendamento da agenda (S3-B01).
+ */
+const PREFIXOS_PUBLICOS = Object.freeze(['/f/', '/agendar/']);
 
 /** @param {string} pathname */
-export const ehPaginaPublica = (pathname) => pathname.startsWith(PREFIXO_FORMULARIO_PUBLICO);
+export const ehPaginaPublica = (pathname) =>
+  PREFIXOS_PUBLICOS.some((prefixo) => pathname.startsWith(prefixo));
 
 /**
  * Metas da página pública: o token está na URL, então nada de `Referer` para

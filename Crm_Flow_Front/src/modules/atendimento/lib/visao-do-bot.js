@@ -46,7 +46,7 @@ export function resumoDasRotinas(rotinas = [], mostrar = 5) {
  * @param {{ nome: string, titulo?: string, autonomia: string }[]} [acoes]
  */
 export function resumoDasAcoes(acoes = []) {
-  const porNivel = { autonomo: 0, sombra: 0, desligado: 0 };
+  const porNivel = { autonomo: 0, sombra: 0, bloqueado: 0, desligado: 0 };
 
   for (const item of acoes) {
     if (item.autonomia in porNivel) {

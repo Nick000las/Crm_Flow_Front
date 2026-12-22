@@ -1,6 +1,6 @@
 /**
- * @file Painel de edição de uma etapa (nome, cor, probabilidade e dias). Salva ao confirmar; ganho
- * e perdido mostram 100% e 0% travados e não têm dias para esfriar.
+ * @file Painel de edição de uma etapa (nome, cor, probabilidade, dias e texto para o cliente). Salva
+ * ao confirmar; ganho e perdido mostram 100% e 0% travados e não têm dias nem texto.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
@@ -67,6 +67,7 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onFechar, onSalva }) {
 
         <CamposDaEtapa
           comDias={comDias && !final}
+          comTextoPublico={!final}
           erroDe={erroDe}
           idBase={`etapa-${etapa.id}`}
           motivoProbabilidadeTravada={

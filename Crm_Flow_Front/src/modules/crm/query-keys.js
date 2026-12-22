@@ -88,6 +88,8 @@ export const crmKeys = {
   pipelines: () => ['crm', 'configuracoes', 'pipelines'],
   modelosDeFunil: () => ['crm', 'configuracoes', 'pipelines', 'modelos'],
   catalogo: () => ['crm', 'catalogo'],
+  // Logo da marca do orçamento (VEN-05): Configurações › Marca do orçamento.
+  marca: () => ['crm', 'configuracoes', 'marca'],
   // Busca de itens ativos do catálogo (orçamento, S2-D02): dentro do prefixo do catálogo.
   catalogoBusca: (busca) => ['crm', 'catalogo', 'busca', busca],
   // Orçamentos do negócio (S2-D02); sem `orcamentoId`, o prefixo da lista.

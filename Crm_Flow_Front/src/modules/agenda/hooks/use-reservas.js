@@ -12,6 +12,7 @@ import {
   cancelarReserva,
   listarHorariosLivres,
   listarRecursos,
+  listarReservasDaOportunidade,
   listarReservasDaPessoa,
   listarServicos,
   remarcarReserva,
@@ -42,6 +43,27 @@ export function useReservasDaPessoa(pessoaId, { enabled = true } = {}) {
     queryFn: ({ signal }) =>
       listarReservasDaPessoa(authApi, pessoaId, { limite: LIMITE_DE_AGENDAMENTOS }, { signal }),
     enabled: Boolean(pessoaId) && enabled,
+  });
+}
+
+/**
+ * Agendamentos vinculados ao negócio (S3-A02), para o painel dele.
+ *
+ * @param {string} oportunidadeId
+ */
+export function useReservasDaOportunidade(oportunidadeId) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: agendaKeys.reservasDaOportunidade(oportunidadeId),
+    queryFn: ({ signal }) =>
+      listarReservasDaOportunidade(
+        authApi,
+        oportunidadeId,
+        { limite: LIMITE_DE_AGENDAMENTOS },
+        { signal },
+      ),
+    enabled: Boolean(oportunidadeId),
   });
 }
 

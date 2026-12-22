@@ -4,8 +4,8 @@
  * recurso moram na URL (`?data=&visao=&recurso=`). No celular a grade vira lista do dia.
  */
 import { useState } from 'react';
-import { CalendarDays } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { CalendarDays, Hourglass, Settings2 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -14,7 +14,7 @@ import { AsyncContent, BoardSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api';
 
@@ -26,12 +26,14 @@ import { ListaDaAgenda } from '../components/lista-da-agenda';
 import { MoverNaAgendaDialog } from '../components/mover-na-agenda-dialog';
 import { NovoAgendamentoDialog } from '../components/novo-agendamento-dialog';
 import { RemarcarNaAgendaDialog } from '../components/remarcar-na-agenda-dialog';
-import { PARAMETROS_DA_AGENDA as P } from '../constants';
+import { PARAMETROS_DA_AGENDA as P, ROTAS_AGENDA } from '../constants';
 import { useAtalhosDaAgenda } from '../hooks/use-atalhos-da-agenda';
 import { useQuadro } from '../hooks/use-quadro';
 import { useRecursosDaAgenda } from '../hooks/use-reservas';
 import { podeEditarNaAgenda } from '../lib/acesso-da-agenda';
+import { podeConfigurarAAgenda } from '../lib/acesso-do-cadastro';
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
+import { TEXTOS_CADASTRO } from '../lib/cadastro-textos';
 import {
   dataValida,
   deslocarPeriodo,
@@ -41,11 +43,13 @@ import {
   VISOES,
 } from '../lib/calendario';
 import { colunasDaVisao, reservaAtiva } from '../lib/grade';
+import { TEXTOS_LISTA_DE_ESPERA } from '../lib/lista-de-espera-textos';
 
 export default function AgendaPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const podeEditar = podeEditarNaAgenda(user);
+  const podeConfigurar = podeConfigurarAAgenda(user);
   const [comCanceladas, setComCanceladas] = useState(false);
   const [aviso, setAviso] = useState('');
   const [detalheId, setDetalheId] = useState(null);
@@ -173,7 +177,18 @@ export default function AgendaPage() {
     );
   } else if ((dados && dados.recursos.length === 0) || (esperandoRecurso && recursos.isSuccess)) {
     conteudo = (
-      <EmptyState description={T.vazioDescricao} icon={CalendarDays} title={T.vazioTitulo} />
+      <EmptyState
+        action={
+          podeConfigurar && (
+            <Link className={buttonVariants()} to={ROTAS_AGENDA.CADASTRO}>
+              {TEXTOS_CADASTRO.configurar}
+            </Link>
+          )
+        }
+        description={T.vazioDescricao}
+        icon={CalendarDays}
+        title={T.vazioTitulo}
+      />
     );
   } else if (dados) {
     conteudo = (
@@ -227,11 +242,24 @@ export default function AgendaPage() {
     <div className="min-w-0 space-y-4" data-agenda-page="">
       <PageHeader
         actions={
-          podeEditar && (
-            <Button onClick={() => setNovo({ aberto: true, sugestao: null })} type="button">
-              {T.novo}
-            </Button>
-          )
+          <div className="flex flex-wrap items-center gap-2">
+            <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_AGENDA.CADASTRO}>
+              <Settings2 aria-hidden="true" />
+              {TEXTOS_CADASTRO.abrir}
+            </Link>
+            <Link
+              className={buttonVariants({ variant: 'outline' })}
+              to={ROTAS_AGENDA.LISTA_DE_ESPERA}
+            >
+              <Hourglass aria-hidden="true" />
+              {TEXTOS_LISTA_DE_ESPERA.abrir}
+            </Link>
+            {podeEditar && (
+              <Button onClick={() => setNovo({ aberto: true, sugestao: null })} type="button">
+                {T.novo}
+              </Button>
+            )}
+          </div>
         }
         className="mb-0"
         description={T.descricao}

@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (60 arquivos).
+> Gerado automaticamente por `pnpm index:update` (61 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -81,6 +81,10 @@
 - `src/modules/crm/components/config-listas/opcao-dialog.jsx` — `CampoCor, OpcaoDialog` · Criar ou editar uma opção de lista. Em etapa de funil, probabilidade e dias para esfriar não aparecem: e…
 - `src/modules/crm/components/config-listas/secao-listas.jsx` — `SecaoListas` · Configurações › Listas: status, origem, motivos de perda, tipos de atividade e tags do tenant. A key de…
 - `src/modules/crm/components/config-listas/tabela-opcoes.jsx` — `TabelaOpcoes` · Opções de uma lista, na ordem dos seletores, com arrastar e ↑/↓.
+
+## `config-marca/`
+
+- `src/modules/crm/components/config-marca/secao-marca.jsx` — `SecaoMarca` · Configurações › Marca do orçamento: a logo que sai no cabeçalho do PDF (VEN-05). Só o DONO vê e altera;…
 
 ## `config-permissoes/`
 

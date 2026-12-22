@@ -15,6 +15,7 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
+import { textoDoAvisoDeLimite } from '../../lib/equipes';
 import { PAPEIS_DO_ENVIO, PERTO_DO_FIM_PX, STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
 import {
@@ -174,6 +176,10 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
             <span className="sr-only"> de {nome}</span>
           </Link>
         )}
+        <StatusToast
+          message={textoDoAvisoDeLimite(atribuir.data?.aviso)}
+          onDismiss={atribuir.reset}
+        />
         {mostrarAtribuir && (
           <Button
             className="max-sm:w-8 max-sm:px-0"
@@ -442,7 +448,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   return (
     <div
       ref={rolagemRef}
-      className="relative min-h-16 flex-1 overflow-y-auto overscroll-contain bg-background/60"
+      className="relative min-h-[40dvh] flex-1 overflow-y-auto md:min-h-16 overscroll-contain bg-background/60"
       onScroll={aoRolar}
     >
       {conteudo}
@@ -581,7 +587,8 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
   return (
     <section
       aria-label={conversa ? nomeDaConversa(conversa) : T.carregandoMensagens}
-      // O resumo e as mensagens cedem altura; a rolagem da coluna é o último recurso em tela baixa.
+      // O resumo cede altura, mas as mensagens guardam um piso (40dvh no celular): sem ele o histórico
+      // some sob cabeçalho, selos e compositor, e a rolagem da coluna é que absorve o excesso.
       className={cn('relative flex min-h-0 flex-col overflow-y-auto bg-card', className)}
       data-conversa-aberta={conversaId}
       data-tour="atendimento-inbox-conversa"

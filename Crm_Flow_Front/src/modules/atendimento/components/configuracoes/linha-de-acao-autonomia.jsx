@@ -1,6 +1,7 @@
 /**
- * @file Uma ação do bot na seção Autonomia (S2-A08): título e explicação simples, os três níveis num
- * grupo de rádio (setas mudam), o motivo do teto e os casos que sempre pedem aprovação.
+ * @file Uma ação do bot na seção Autonomia (S2-A08, S3-A07): título e explicação simples, os níveis
+ * que ela aceita num grupo de rádio (setas mudam), o motivo do teto, a falta de teto de desconto, o
+ * aviso de que o assunto ainda vale o padrão e os casos que sempre pedem aprovação.
  */
 import { useId } from 'react';
 
@@ -8,7 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Radio } from '@/components/ui/radio';
 import { cn } from '@/lib/utils';
 
-import { estaBloqueadaPorDesconto, opcoesDaAcao, textoDoTeto } from '../../lib/autonomia';
+import {
+  ehAssunto,
+  estaBloqueadaPorDesconto,
+  opcoesDaAcao,
+  semTetoParaFazerSozinho,
+  textoDoTeto,
+} from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 import { TaxaDeAprovacao } from './taxa-de-aprovacao';
 
@@ -34,6 +41,7 @@ export function LinhaDeAcaoAutonomia({
   const opcoes = opcoesDaAcao(item);
   const motivoDoTeto = textoDoTeto(item);
   const semTeto = estaBloqueadaPorDesconto(item);
+  const assuntoSemTeto = semTetoParaFazerSozinho(item);
 
   return (
     <li className="grid min-w-0 gap-3 px-5 py-4" data-acao={item.nome}>
@@ -83,15 +91,18 @@ export function LinhaDeAcaoAutonomia({
         {motivoDoTeto && !semTeto && (
           <p className="text-xs text-muted-foreground">{motivoDoTeto}</p>
         )}
-        {semTeto && (
+        {(semTeto || assuntoSemTeto) && (
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-warning" role="note">
-            <span>{T.semTetoAviso}</span>
+            <span>{semTeto ? T.semTetoAviso : T.semTetoAssunto}</span>
             {onIrParaTeto && (
               <Button onClick={onIrParaTeto} size="sm" type="button" variant="link">
                 {T.irParaTeto}
               </Button>
             )}
           </p>
+        )}
+        {ehAssunto(item) && item.padrao && (
+          <p className="text-xs text-muted-foreground">{T.assuntoPadrao}</p>
         )}
         {item.casosQuePedemAprovacao && (
           <p className="text-xs text-muted-foreground">{item.casosQuePedemAprovacao}</p>

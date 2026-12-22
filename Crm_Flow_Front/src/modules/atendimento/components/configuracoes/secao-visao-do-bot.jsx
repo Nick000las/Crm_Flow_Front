@@ -112,7 +112,7 @@ function BlocoDeRotinas({ dados }) {
 function BlocoDeAutonomia({ dados, onEscolher }) {
   const idTitulo = useId();
   const resumo = resumoDasAcoes(dados.itens);
-  const { autonomo, sombra, desligado } = resumo.porNivel;
+  const { autonomo, sombra, bloqueado, desligado } = resumo.porNivel;
 
   return (
     <Card aria-labelledby={idTitulo} as="section" className="grid gap-3 p-5" layout="plain">
@@ -122,7 +122,9 @@ function BlocoDeAutonomia({ dados, onEscolher }) {
             {T.autonomiaTitulo}
           </h3>
           <p className="text-xs text-muted-foreground">
-            {resumo.total === 0 ? T.autonomiaVazio : T.autonomiaResumo(autonomo, sombra, desligado)}
+            {resumo.total === 0
+              ? T.autonomiaVazio
+              : T.autonomiaResumo(autonomo, sombra, bloqueado, desligado)}
           </p>
         </div>
         <Link className={botaoDeLink()} to={ATALHOS_DA_VISAO.autonomia}>

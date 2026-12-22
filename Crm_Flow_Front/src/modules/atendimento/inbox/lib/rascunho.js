@@ -2,6 +2,7 @@
  * @file Regras puras do painel do rascunho (S1-D01-front): o que o erro de uma ação significa,
  * o aviso depois da decisão, quais ações estão disponíveis e qual ação uma tecla pede.
  */
+import { textoDoAvisoDeLimite } from '../../lib/equipes.js';
 import { ESTADOS_DO_ENVIO } from '../constants.js';
 import {
   ACOES_DO_RASCUNHO,
@@ -70,12 +71,14 @@ export function tituloDoErroDaAcao(erro) {
  * @param {string} acao  um valor de `ACOES_DO_RASCUNHO`
  * @param {{ envioEstado?: string | null, erroMotivo?: string | null }} [envio]  ausente ao assumir
  */
-export function avisoDaDecisao(acao, envio) {
-  if (envio?.envioEstado === ESTADOS_DO_ENVIO.FALHOU) {
-    return T.envioFalhou(envio.erroMotivo);
-  }
+export function avisoDaDecisao(acao, envio, aviso) {
+  const texto =
+    envio?.envioEstado === ESTADOS_DO_ENVIO.FALHOU
+      ? T.envioFalhou(envio.erroMotivo)
+      : T.feito[acao];
 
-  return T.feito[acao];
+  // S3-C06: decidir o rascunho de uma conversa sem dono a assume, e pode passar do limite.
+  return [texto, textoDoAvisoDeLimite(aviso)].filter(Boolean).join(' ');
 }
 
 /**

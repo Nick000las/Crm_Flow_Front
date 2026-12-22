@@ -9,7 +9,7 @@ export const usuario = (role) => ({
   email: 'dora@example.test',
   role,
   tenantId: 't1',
-  modulosAtivos: ['crm', 'kanban'],
+  modulosAtivos: ['crm', 'kanban_universal'],
   featuresAtivas: ['crm.layout', 'crm.regras'],
 });
 

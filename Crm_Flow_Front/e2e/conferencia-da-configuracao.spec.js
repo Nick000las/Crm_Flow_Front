@@ -250,7 +250,7 @@ test('aviso exige "li os avisos" e a confirmação vai no corpo da publicação'
   await expect(page.getByText('Publicação registrada.')).toBeVisible();
 
   expect(chamadas.publicacoes).toEqual([
-    { execucaoId: 'e1', confirmarReprovados: false, confirmarAvisos: true, observacao: null },
+    { execucaoId: 'e1', confirmarAvisos: true, observacao: null },
   ]);
 
   await expect(page.getByText('Conferência: 1 aviso lido e confirmado')).toBeVisible();

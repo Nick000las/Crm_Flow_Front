@@ -12,11 +12,17 @@ import { lerProbabilidade, probabilidadeFixa, validarProbabilidade } from './pro
 /**
  * @typedef {import('./listas.js').OpcaoConfigurada & {
  *   staleDays?: number | null,
+ *   textoPublico?: string | null,
  *   usosForaDoQuadro?: number,
  * }} Etapa
  *
- * @typedef {{ label: string, color: string, probabilidade: string, dias: string }} ValoresEtapa
+ * @typedef {{
+ *   label: string, color: string, probabilidade: string, dias: string, textoPublico: string,
+ * }} ValoresEtapa
  */
+
+/** O back recusa acima disto (S3-D05). */
+export const LIMITE_TEXTO_PUBLICO = 500;
 
 export const MENSAGENS_ETAPA = Object.freeze({
   NOME: 'Informe o nome da etapa',
@@ -99,6 +105,7 @@ export function valoresDaEtapa(etapa) {
     color: etapa?.color ?? '',
     probabilidade: typeof probabilidade === 'number' ? String(probabilidade) : '',
     dias: typeof etapa?.staleDays === 'number' ? String(etapa.staleDays) : '',
+    textoPublico: etapa?.textoPublico ?? '',
   };
 }
 
@@ -164,7 +171,8 @@ export function corpoDaEtapaNova(valores, { comDias = false } = {}) {
 }
 
 /**
- * PUT parcial: só o que mudou. Ganho e perdido nunca mandam probabilidade nem dias. `null` = nada.
+ * PUT parcial: só o que mudou. Ganho e perdido nunca mandam probabilidade, dias nem texto para o
+ * cliente. Texto apagado vai como `null`. `null` no retorno = nada a gravar.
  *
  * @param {ValoresEtapa} valores
  * @param {Etapa} etapa
@@ -177,7 +185,13 @@ export function corpoDaEdicao(valores, etapa, { comDias = false } = {}) {
   const probabilidade = aberta ? lerProbabilidade(valores.probabilidade) : null;
   const dias = comDias && aberta ? staleDaysParaEnvio(valores.dias, etapa.staleDays ?? null) : null;
 
+  const textoPublico = (valores.textoPublico ?? etapa.textoPublico ?? '').trim();
+
   const mudancas = {
+    ...(aberta &&
+      textoPublico !== (etapa.textoPublico ?? '') && {
+        textoPublico: textoPublico || null,
+      }),
     ...(label !== etapa.label && { label }),
     ...(color !== (etapa.color?.toLowerCase() ?? null) && { color }),
     ...(typeof probabilidade === 'number' &&

@@ -16,7 +16,7 @@
  *   fim: string,
  *   estado: 'pendente_confirmacao' | 'confirmada' | 'cancelada',
  *   expiraEm: string | null,
- *   origem: 'bot' | 'equipe' | 'automacao',
+ *   origem: 'bot' | 'equipe' | 'automacao' | 'link',
  *   criadoPorId: string | null,
  *   canceladaEm: string | null,
  *   motivoCancelamento: 'cliente' | 'equipe' | 'expirada' | null,
@@ -51,12 +51,28 @@ export function listarReservasDaPessoa(authApi, pessoaId, { limite } = {}, optio
 }
 
 /**
+ * As reservas vinculadas a um negócio, no mesmo formato da lista da pessoa (S3-A02). Negócio
+ * oculto ao papel ou de outro tenant é 404.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} oportunidadeId
+ * @param {{ limite?: number }} [filtro]
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<ReservasDaPessoa>}
+ */
+export function listarReservasDaOportunidade(authApi, oportunidadeId, { limite } = {}, options) {
+  const rota = `/agenda/oportunidades/${encodeURIComponent(oportunidadeId)}/reservas`;
+
+  return authApi.get(limite ? `${rota}?limite=${limite}` : rota, options);
+}
+
+/**
  * Reserva CONFIRMADA pela equipe (201; 200 se a chave repetiu). 409 com `error.details.motivo`
  * quando o horário não está mais livre (`ocupado`, `fora_do_expediente`, `bloqueado`…).
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {{ pessoaId: string, recursoId: string, servicoId: string, inicio: string,
- *   chaveDeIdempotencia: string }} corpo
+ *   oportunidadeId?: string, chaveDeIdempotencia: string }} corpo
  * @returns {Promise<{ reserva: Reserva, criada: boolean, atividadeRegistrada: boolean }>}
  */
 export function agendar(authApi, corpo) {

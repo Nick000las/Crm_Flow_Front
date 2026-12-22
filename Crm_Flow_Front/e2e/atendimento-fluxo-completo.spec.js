@@ -231,6 +231,18 @@ function leitura(backend, path) {
     '/atendimento/conversas/contagens': () => backend.contagens(),
     // INB-20: o filtro por etiqueta lê o catálogo (vazio aqui).
     '/atendimento/etiquetas': () => ({ itens: [], limite: 50 }),
+    '/atendimento/filas': () => ({ itens: [] }),
+    // S3-C01: a presença do atendente; com o roteamento desligado, o controle não aparece.
+    '/atendimento/presenca': () => ({
+      roteamentoAtivo: false,
+      podeMarcar: true,
+      disponivel: true,
+      disponivelAgora: true,
+      dentroDoHorario: true,
+      presencaEm: null,
+      abertas: 0,
+      limite: null,
+    }),
     [daConversa]: () => backend.cabecalho(),
     [`${daConversa}/mensagens`]: () => ({
       itens: [...backend.mensagens].reverse(),
@@ -239,6 +251,15 @@ function leitura(backend, path) {
     [`${daConversa}/historico`]: () => ({ itens: backend.historico }),
     // S2-A15: o painel de sugestões lê as ações do bot na conversa (vazio aqui).
     [`${daConversa}/ferramentas`]: () => ({ itens: [] }),
+    // Painel da conversa: envios de formulário, notas internas e bloqueio do contato (vazios aqui).
+    [`${daConversa}/formularios`]: () => [],
+    [`${daConversa}/notas`]: () => ({ itens: [] }),
+    [`${daConversa}/contato/bloqueio`]: () => ({
+      bloqueado: false,
+      bloqueadoEm: null,
+      bloqueadoPor: null,
+      auditoria: [],
+    }),
     [`${daConversa}/rascunho`]: () => ({ rascunho: backend.rascunho }),
     [`${daConversa}/bot`]: () => ({
       bot: {

@@ -129,7 +129,7 @@ test('janela do lembrete: o padrão é 24 horas, escolher 2 horas e salvar grava
 
   await page.goto(URL_DA_SECAO);
 
-  await expect(page.getByRole('radio', { name: /24 horas antes/u })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /24 horas antes/u })).toBeChecked();
   await expect(page.getByText('“Confirmo” marca a presença como confirmada')).toBeVisible();
   await expect(page.getByText('“Quero remarcar” devolve a conversa ao bot')).toBeVisible();
 
@@ -137,7 +137,8 @@ test('janela do lembrete: o padrão é 24 horas, escolher 2 horas e salvar grava
 
   await expect(salvar).toBeDisabled();
 
-  await page.getByRole('radio', { name: /2 horas antes/u }).check();
+  await page.getByRole('checkbox', { name: /24 horas antes/u }).uncheck();
+  await page.getByRole('checkbox', { name: /2 horas antes/u }).check();
   await expect(salvar).toBeEnabled();
   await salvar.press('Enter');
 
@@ -237,7 +238,7 @@ test('anamnese: regra para todos e por serviço, com as horas antes', async ({ p
   const padrao = page.locator('[data-anamnese="padrao"]');
 
   await padrao.getByLabel('Formulário').selectOption(FORM);
-  await padrao.getByLabel('Horas antes do agendamento').fill('48');
+  await padrao.getByLabel('Reserva sem envio: horas antes').fill('48');
 
   await page.getByRole('button', { name: 'Adicionar regra por serviço' }).click();
 
@@ -245,7 +246,7 @@ test('anamnese: regra para todos e por serviço, com as horas antes', async ({ p
 
   await servico.getByLabel('Serviço', { exact: true }).selectOption(SERVICO);
   await servico.getByLabel('Formulário').selectOption(FORM);
-  await servico.getByLabel('Horas antes do agendamento').fill('24');
+  await servico.getByLabel('Reserva sem envio: horas antes').fill('24');
 
   await page.getByRole('button', { name: 'Salvar lembretes' }).click();
 
@@ -268,7 +269,7 @@ test('anamnese: horas fora do limite e formulário em branco mostram o que falta
 
   await page
     .locator('[data-anamnese="padrao"]')
-    .getByLabel('Horas antes do agendamento')
+    .getByLabel('Reserva sem envio: horas antes')
     .fill('721');
 
   await page.getByRole('button', { name: 'Salvar lembretes' }).click();

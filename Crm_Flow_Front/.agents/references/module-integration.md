@@ -73,6 +73,14 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   (`lib/link-whatsapp.js`); o back tira o marcador do texto e grava a origem na pessoa e na
   oportunidade (CAN-07: anúncio vira origem `anuncio`). Formato do código e rótulos:
   `src/lib/origem-whatsapp.js`, igual ao do back.
+- Fila por número (S3-C06): a tabela de canais grava `PUT /atendimento/canais/:id/fila` (só DONO,
+  com `atendimento.inbox`) e mostra o estado do bot por canal (DONO com `atendimento.ia`); o inbox
+  filtra por `?fila=`, que acompanha `linkDaConversa`/`caminhoDaLista`; o `aviso`
+  `acima_do_limite` de atribuir e decidir rascunho vira toast (`textoDoAvisoDeLimite`).
+- Prazo de primeira resposta (S3-C04, S3-C05): configuração em Equipes e filas
+  (`GET`/`PUT /atendimento/sla`, só DONO grava); cada conversa do inbox traz
+  `sla: { desde, pertoEm, prazoEm } | null` e o selo é calculado no relógio da tela (`lib/sla.js`);
+  o histórico ganha o evento `reencaminhamento`.
 - Simulador (`/atendimento/configuracoes/simulador`, DONO/MASTER com `atendimento.ia`):
   `POST /atendimento/simulador` não guarda a conversa, então cada rodada envia o histórico
   (até 20 mensagens) e, com o módulo CRM e `crm.catalogo`, os itens ativos do catálogo. A

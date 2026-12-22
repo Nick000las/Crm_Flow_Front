@@ -258,7 +258,13 @@ test.describe('painel lateral da conversa (tela larga)', () => {
 
     await expect(page.getByText('Nenhuma oportunidade aberta.')).toBeVisible();
     await expect(page.getByText('Nenhum agendamento marcado.')).toBeVisible();
-    await expect(page.getByText('Nenhuma etiqueta nesta conversa.')).toBeVisible();
+
+    // OPERADOR põe e tira etiqueta: sem etiquetas, o painel mostra o editor com o botão "Adicionar".
+    await expect(
+      page
+        .locator('[data-painel-bloco="etiquetas"]')
+        .getByRole('button', { name: 'Adicionar etiqueta à conversa' }),
+    ).toBeVisible();
   });
 
   test('sem pessoa ligada só há pessoa e etiquetas, e o slot das ações existe', async ({

@@ -15,6 +15,9 @@ export const TEXTOS_INBOX = Object.freeze({
     pendentes: 'Pendentes',
     adiadas: 'Adiadas',
     encerradas: 'Encerradas',
+    fila: 'Fila',
+    todasAsFilas: 'Todas as filas',
+    filaRemovida: 'Fila removida',
   },
   mensagens: 'Mensagens',
   carregandoConversas: 'Carregando conversas…',
@@ -71,6 +74,8 @@ export const TEXTOS_INBOX = Object.freeze({
   eventoPegou: (autor) => `${autor} pegou a conversa`,
   eventoAtribuiu: (autor, para) => `${autor} atribuiu a conversa a ${para}`,
   eventoTransferiu: (autor, para) => `${autor} transferiu para ${para}`,
+  eventoRoteou: (para) => `Atribuída automaticamente a ${para}`,
+  eventoDevolveuAFila: (de) => `Saiu de ${de}`,
   // Transbordo para a equipe (S1-D04), pelo gatilho; gatilho desconhecido usa o da regra.
   eventoTransbordo: {
     pedido_do_cliente: 'O cliente pediu atendimento humano',

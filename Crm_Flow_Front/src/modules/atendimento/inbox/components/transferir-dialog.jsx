@@ -5,6 +5,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,6 +21,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 
+import { destinoNoLimite, rotuloDoDestino } from '../../lib/equipes';
+import { TEXTOS_DESTINO } from '../../lib/equipes-textos';
 import { NOTA_DA_TRANSFERENCIA_MAXIMO } from '../constants';
 import { useDestinos, useTransferir } from '../hooks/use-inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
@@ -36,6 +39,13 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
   const destinos = useDestinos(true);
   const transferir = useTransferir(conversaId);
   const opcoes = (destinos.data?.itens ?? []).filter((item) => item.id !== responsavelId);
+  // S3-C03: com o roteamento ligado, a presença e a carga de cada um; no limite, só um aviso.
+  const roteamentoAtivo = destinos.data?.roteamentoAtivo === true;
+  const escolhido = opcoes.find((item) => item.id === destino);
+  const avisoDeLimite =
+    roteamentoAtivo && destinoNoLimite(escolhido)
+      ? TEXTOS_DESTINO.noLimite(escolhido.nome, escolhido.abertas, escolhido.limite)
+      : null;
 
   function enviar(evento) {
     evento.preventDefault();
@@ -65,7 +75,7 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
           <option value="">{destinos.isPending ? T.carregandoUsuarios : T.escolhaUsuario}</option>
           {opcoes.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.nome}
+              {rotuloDoDestino(item, roteamentoAtivo, TEXTOS_DESTINO)}
             </option>
           ))}
         </NativeSelect>
@@ -73,6 +83,12 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
           {destinos.data && opcoes.length === 0 ? T.semDestinos : T.transferirDescricao}
         </p>
       </div>
+
+      {avisoDeLimite && (
+        <Alert data-aviso-limite="" variant="warning">
+          <p className="text-foreground">{avisoDeLimite}</p>
+        </Alert>
+      )}
 
       <ApiErrorAlert error={destinos.error} title={T.erroDestinos} />
 

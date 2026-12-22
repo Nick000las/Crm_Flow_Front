@@ -14,6 +14,7 @@ import {
   gatilhoDeExemplo,
   gatilhoNovo,
   QUANDO,
+  reguaDePosVenda,
   resumoDoGatilho,
   rotuloDoMotivo,
   textoDaExecucao,
@@ -121,6 +122,7 @@ test('resumo e histórico na linguagem do dono', () => {
 
   assert.equal(rotuloDoMotivo('codigo_novo'), 'codigo novo');
   assert.equal(rotuloDoMotivo(null), null);
+  assert.match(rotuloDoMotivo('contato_bloqueado'), /bloqueado/);
 });
 
 test('pós-venda: nasce com mensagem, 7 dias e só aceita etapa de ganho', () => {
@@ -245,5 +247,59 @@ test('o histórico diz de qual gatilho veio e quando a agendada sai', () => {
       nomes,
     ).detalhe,
     'Motivo: o cliente respondeu.',
+  );
+});
+
+test('a régua cria D+0, D+3 e D+7 na etapa de ganho, desligados', () => {
+  let n = 0;
+  const regua = reguaDePosVenda('p1', etapas, () => `g${(n += 1)}`);
+
+  assert.deepEqual(
+    regua.map((gatilho) => [gatilho.id, gatilho.etapa, gatilho.espera.quantidade, gatilho.ativo]),
+    [
+      ['g1', 'ganho', 0, false],
+      ['g2', 'ganho', 3, false],
+      ['g3', 'ganho', 7, false],
+    ],
+  );
+});
+
+test('data do cliente e reativação nascem desligadas, sem etapa, e são validadas', () => {
+  const data = gatilhoNovo('p1', 'proposta', id, QUANDO.DATA_DO_CAMPO);
+  const reativacao = gatilhoNovo('p1', 'proposta', id, QUANDO.SEM_INTERACAO);
+
+  for (const gatilho of [data, reativacao]) {
+    gatilho.acoes[0].templateId = 't1';
+    assert.equal(gatilho.ativo, false);
+    assert.equal(gatilho.etapa, '');
+  }
+
+  assert.deepEqual(Object.keys(validarGatilhos([data])), ['gatilhos.0.campo']);
+  assert.deepEqual(validarGatilhos([{ ...data, campo: 'proximo_followup' }]), {});
+  assert.deepEqual(validarGatilhos([reativacao]), {});
+
+  assert.deepEqual(
+    Object.keys(
+      validarGatilhos([
+        { ...reativacao, espera: { quantidade: 1, unidade: 'dias' }, intervaloMinimoDias: 1 },
+      ]),
+    ).sort(),
+    ['gatilhos.0.espera', 'gatilhos.0.intervaloMinimoDias'],
+  );
+
+  const [corpo] = corpoDosGatilhos([{ ...data, campo: 'proximo_followup' }]);
+
+  assert.equal(corpo.campo, 'proximo_followup');
+  assert.equal(corpo.direcao, 'antes');
+  assert.equal(corpoDosGatilhos([reativacao])[0].intervaloMinimoDias, 30);
+
+  assert.equal(
+    resumoDoGatilho(data, new Map()),
+    '3 dias antes da data do cliente: enviar template',
+  );
+
+  assert.equal(
+    trocarQuandoDoGatilho(gatilhoNovo('p1', 'proposta', id), QUANDO.SEM_INTERACAO, etapas).ativo,
+    false,
   );
 });

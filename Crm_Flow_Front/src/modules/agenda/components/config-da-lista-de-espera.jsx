@@ -1,0 +1,222 @@
+/**
+ * @file Configuração dos avisos da lista de espera (S3-B02), só para o DONO: avisos ligados,
+ * pessoas por vez, janela de resposta, validade e o template aprovado na Meta, com o texto
+ * sugerido para cadastrar.
+ */
+import { useId, useState } from 'react';
+
+import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Form } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+
+import {
+  useConfiguracaoDaListaDeEspera,
+  useSalvarConfiguracaoDaListaDeEspera,
+} from '../hooks/use-lista-de-espera';
+import {
+  corpoDaConfiguracao,
+  validarConfiguracao,
+  valoresDaConfiguracao,
+} from '../lib/lista-de-espera';
+import { TEXTOS_LISTA_DE_ESPERA } from '../lib/lista-de-espera-textos';
+
+const T = TEXTOS_LISTA_DE_ESPERA.config;
+
+/**
+ * @param {{ id: string, rotulo: string, valor: string, erro?: string,
+ *   onChange: (valor: string) => void, inputMode?: string }} props
+ */
+function Campo({ id, rotulo, valor, erro, onChange, inputMode }) {
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      <Label htmlFor={id}>{rotulo}</Label>
+      <Input
+        aria-describedby={erro ? `${id}-erro` : undefined}
+        aria-invalid={Boolean(erro)}
+        id={id}
+        inputMode={inputMode}
+        onChange={(evento) => onChange(evento.target.value)}
+        value={valor}
+      />
+      {erro && (
+        <p className="text-xs text-destructive" id={`${id}-erro`}>
+          {erro}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** @param {{ onAviso: (aviso: string) => void }} props */
+export function ConfigDaListaDeEspera({ onAviso }) {
+  const lida = useConfiguracaoDaListaDeEspera({ enabled: true });
+
+  if (lida.error && !lida.data) {
+    return <ApiErrorAlert error={lida.error} title={T.erro} />;
+  }
+
+  if (!lida.data) {
+    return <Skeleton className="h-40 w-full" />;
+  }
+
+  return <FormularioDaListaDeEspera dados={lida.data} onAviso={onAviso} />;
+}
+
+/**
+ * O formulário, já com a configuração lida (o estado nasce dela).
+ *
+ * @param {{
+ *   dados: import('../api/lista-de-espera.api').ConfiguracaoDaListaDoTenant,
+ *   onAviso: (aviso: string) => void,
+ * }} props
+ */
+function FormularioDaListaDeEspera({ dados, onAviso }) {
+  const prefixo = useId();
+  const gravar = useSalvarConfiguracaoDaListaDeEspera();
+  const [valores, setValores] = useState(() => valoresDaConfiguracao(dados.configuracao));
+  const [mostrarErros, setMostrarErros] = useState(false);
+  const { opcoes, templateSugerido } = dados;
+  const erros = validarConfiguracao(valores, opcoes);
+  const visiveis = mostrarErros ? erros : {};
+  const alterar = (parte) => setValores((atual) => ({ ...atual, ...parte }));
+
+  function salvar(evento) {
+    evento.preventDefault();
+
+    if (Object.keys(erros).length > 0) {
+      setMostrarErros(true);
+
+      return;
+    }
+
+    gravar.mutate(corpoDaConfiguracao(valores), {
+      onSuccess: (resposta) => {
+        setValores(valoresDaConfiguracao(resposta.configuracao));
+        setMostrarErros(false);
+        onAviso(T.salvo);
+      },
+    });
+  }
+
+  return (
+    <Card className="grid gap-5 p-5" layout="plain">
+      <div className="grid gap-1">
+        <h2 className="text-base font-semibold">{T.titulo}</h2>
+        <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
+      </div>
+
+      <Form className="grid gap-5" noValidate onSubmit={salvar}>
+        {gravar.error && <ApiErrorAlert error={gravar.error} />}
+
+        <div className="flex items-start gap-3">
+          <Switch
+            aria-describedby={`${prefixo}-ativos-ajuda`}
+            aria-label={T.ativos}
+            checked={valores.avisosAtivos}
+            onCheckedChange={(avisosAtivos) => alterar({ avisosAtivos })}
+          />
+          <div className="grid gap-0.5">
+            <span aria-hidden="true" className="text-sm leading-none font-medium">
+              {T.ativos}
+            </span>
+            <span className="text-xs text-muted-foreground" id={`${prefixo}-ativos-ajuda`}>
+              {T.ativosAjuda}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Campo
+            erro={visiveis.lote}
+            id={`${prefixo}-lote`}
+            inputMode="numeric"
+            onChange={(lote) => alterar({ lote })}
+            rotulo={T.lote}
+            valor={valores.lote}
+          />
+          <Campo
+            erro={visiveis.janelaRespostaMinutos}
+            id={`${prefixo}-janela`}
+            inputMode="numeric"
+            onChange={(janelaRespostaMinutos) => alterar({ janelaRespostaMinutos })}
+            rotulo={T.janela}
+            valor={valores.janelaRespostaMinutos}
+          />
+          <Campo
+            erro={visiveis.validadeDias}
+            id={`${prefixo}-validade`}
+            inputMode="numeric"
+            onChange={(validadeDias) => alterar({ validadeDias })}
+            rotulo={T.validade}
+            valor={valores.validadeDias}
+          />
+        </div>
+
+        <div className="grid gap-3">
+          <div className="grid gap-1">
+            <p className="text-sm font-medium">{T.templateTitulo}</p>
+            <p className="max-w-prose text-xs text-muted-foreground">{T.templateAjuda}</p>
+          </div>
+          <div className="surface-subtle grid gap-1 px-4 py-3 text-xs">
+            <p className="font-medium">{T.sugerido}</p>
+            <p className="text-muted-foreground">
+              <code>{templateSugerido.nome}</code> · {templateSugerido.idioma}
+            </p>
+            <p className="text-muted-foreground">{templateSugerido.corpo}</p>
+            <div>
+              <Button
+                onClick={() =>
+                  alterar({
+                    templateNome: templateSugerido.nome,
+                    templateIdioma: templateSugerido.idioma,
+                    templateVariaveis: templateSugerido.variaveis.join(', '),
+                  })
+                }
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {T.usarSugerido}
+              </Button>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+            <Campo
+              erro={visiveis.templateNome}
+              id={`${prefixo}-template-nome`}
+              onChange={(templateNome) => alterar({ templateNome })}
+              rotulo={T.templateNome}
+              valor={valores.templateNome}
+            />
+            <Campo
+              erro={visiveis.templateIdioma}
+              id={`${prefixo}-template-idioma`}
+              onChange={(templateIdioma) => alterar({ templateIdioma })}
+              rotulo={T.templateIdioma}
+              valor={valores.templateIdioma}
+            />
+          </div>
+          <Campo
+            erro={visiveis.templateVariaveis}
+            id={`${prefixo}-template-variaveis`}
+            onChange={(templateVariaveis) => alterar({ templateVariaveis })}
+            rotulo={T.templateVariaveis}
+            valor={valores.templateVariaveis}
+          />
+          <p className="text-xs text-muted-foreground">{T.semTemplate}</p>
+        </div>
+
+        <div className="flex justify-end">
+          <Button loading={gravar.isPending} loadingText={T.salvando} size="sm" type="submit">
+            {T.salvar}
+          </Button>
+        </div>
+      </Form>
+    </Card>
+  );
+}

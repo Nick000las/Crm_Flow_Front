@@ -1,6 +1,6 @@
 /**
- * @file Seção "Lembretes" das Configurações do Atendimento (S2-B06 e S2-B07): a janela do lembrete
- * (24 h, 2 h ou desligado), a confirmação, os templates da Meta para fora da janela de 24 horas e a
+ * @file Seção "Lembretes" das Configurações do Atendimento (S2-B06 e S2-B07): os lembretes
+ * (24 h, 2 h, os dois ou nenhum), a confirmação, os templates da Meta para fora da janela de 24 horas e a
  * anamnese antes da consulta. Uma gravação só, com aviso de alterações não salvas. Só o DONO.
  */
 import { useEffect, useId, useState } from 'react';
@@ -13,8 +13,8 @@ import { SectionIntro } from '@/components/section-intro';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
-import { Radio } from '@/components/ui/radio';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,6 +26,8 @@ import { isAccessError } from '@/services/api-error';
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useLembretes, useSalvarLembretes } from '../../hooks/use-lembretes';
 import {
+  alternarAntecedencia,
+  antecedenciaMarcada,
   corpoDosLembretes,
   mudou,
   TIPOS_DE_TEMPLATE,
@@ -148,7 +150,7 @@ function EditorDosLembretes({ dados, onSujoChange }) {
             <legend className="sr-only">{T.janela.legenda}</legend>
             {T.janela.opcoes.map((opcao) => {
               const idOpcao = `${prefixo}-janela-${opcao.valor}`;
-              const marcada = valores.lembrete === opcao.valor;
+              const marcada = antecedenciaMarcada(valores.lembrete, opcao.valor);
 
               return (
                 <label
@@ -161,14 +163,16 @@ function EditorDosLembretes({ dados, onSujoChange }) {
                   htmlFor={idOpcao}
                   key={opcao.valor}
                 >
-                  <Radio
+                  <Checkbox
                     aria-describedby={`${idOpcao}-descricao`}
                     checked={marcada}
                     className="mt-0.5"
                     id={idOpcao}
-                    name={`${prefixo}-janela`}
-                    onChange={() => alterar({ lembrete: opcao.valor })}
-                    value={opcao.valor}
+                    onCheckedChange={(proxima) =>
+                      alterar({
+                        lembrete: alternarAntecedencia(valores.lembrete, opcao.valor, proxima),
+                      })
+                    }
                   />
                   <span className="grid gap-0.5">
                     <span className="text-sm leading-none font-medium">{opcao.rotulo}</span>
@@ -179,6 +183,7 @@ function EditorDosLembretes({ dados, onSujoChange }) {
                 </label>
               );
             })}
+            <p className="max-w-prose text-xs text-muted-foreground">{T.janela.marqueAsDuas}</p>
           </fieldset>
 
           <div className="surface-subtle grid gap-1 px-4 py-3 text-xs text-muted-foreground">
@@ -288,7 +293,7 @@ export function SecaoLembretes({ onSujoChange }) {
 
   return (
     <div className="grid gap-5">
-      <SectionIntro description={T.descricao} icon={BellRing} title={T.titulo} />
+      <SectionIntro description={T.descricao} heading="h3" icon={BellRing} title={T.titulo} />
       <AsyncContent loading={isPending && !error} skeleton={<LembretesSkeleton />}>
         {conteudo}
       </AsyncContent>

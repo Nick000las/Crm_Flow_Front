@@ -4,7 +4,9 @@
 import { Navigate } from 'react-router-dom';
 
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
+import AgendaCadastroRoute from '@/modules/agenda/pages/agenda-cadastro-route';
 import AgendaRoute from '@/modules/agenda/pages/agenda-route';
+import ListaDeEsperaRoute from '@/modules/agenda/pages/lista-de-espera-route';
 import {
   ATENDIMENTO_FEATURES,
   PAPEIS_CANAIS,
@@ -141,6 +143,16 @@ export const appRoutes = [
     // S2-B03: a agenda da equipe (módulo `agenda` + flag `agenda.base`; o 403 do back vira estado da página).
     path: ROTAS_AGENDA.RAIZ.slice(1),
     element: <AgendaRoute />,
+  },
+  {
+    // S3-A01: o cadastro da agenda (recursos, serviços, expediente, bloqueios e regras).
+    path: ROTAS_AGENDA.CADASTRO.slice(1),
+    element: <AgendaCadastroRoute />,
+  },
+  {
+    // S3-B02: a lista de espera (a equipe vê e remove; o DONO configura os avisos).
+    path: ROTAS_AGENDA.LISTA_DE_ESPERA.slice(1),
+    element: <ListaDeEsperaRoute />,
   },
   {
     path: 'atendimento',

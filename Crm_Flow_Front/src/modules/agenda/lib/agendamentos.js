@@ -150,10 +150,12 @@ export function estadoDaReserva(reserva, agora = new Date()) {
 /**
  * Quem criou, em uma palavra, para a linha do agendamento.
  *
- * @param {'bot' | 'equipe' | 'automacao'} origem
+ * @param {'bot' | 'equipe' | 'automacao' | 'link'} origem
  */
 export const textoDaOrigem = (origem) =>
-  ({ bot: T.pelaConversa, equipe: T.pelaEquipe, automacao: T.porAutomacao })[origem] ?? '';
+  ({ bot: T.pelaConversa, equipe: T.pelaEquipe, automacao: T.porAutomacao, link: T.peloLink })[
+    origem
+  ] ?? '';
 
 /**
  * Horários livres agrupados pelo dia local do tenant, na ordem em que vieram.

@@ -14,6 +14,41 @@ const MAXIMO_DE_VARIAVEIS = 8;
 const TAMANHO_DO_NOME = 512;
 const HORAS_PADRAO_DA_ANAMNESE = '48';
 
+const AS_DUAS = '24h_2h';
+const DESLIGADO = 'desligado';
+
+/**
+ * A antecedência (`24h` ou `2h`) está ligada no valor do back?
+ *
+ * @param {string} lembrete
+ * @param {'24h' | '2h'} antecedencia
+ */
+export const antecedenciaMarcada = (lembrete, antecedencia) =>
+  lembrete === antecedencia || lembrete === AS_DUAS;
+
+/**
+ * O valor do back depois de marcar ou desmarcar uma antecedência.
+ *
+ * @param {string} lembrete
+ * @param {'24h' | '2h'} antecedencia
+ * @param {boolean} marcada
+ */
+export function alternarAntecedencia(lembrete, antecedencia, marcada) {
+  const [umDia, duasHoras] = ['24h', '2h'].map((valor) =>
+    valor === antecedencia ? marcada : antecedenciaMarcada(lembrete, valor),
+  );
+
+  if (umDia && duasHoras) {
+    return AS_DUAS;
+  }
+
+  if (umDia) {
+    return '24h';
+  }
+
+  return duasHoras ? '2h' : DESLIGADO;
+}
+
 /** Rascunho do template de um tipo; `usar: false` = sem template (nada vai no corpo). */
 const rascunhoDoTemplate = (template, tipo) =>
   template
@@ -279,20 +314,26 @@ export function situacaoDoEnvio(item) {
 }
 
 /**
- * A linha "Presença": o que o cliente respondeu ao lembrete ou se confirmou pelo botão.
+ * A linha "Presença": o que o cliente respondeu a um dos lembretes ou se confirmou pelo botão.
  *
- * @param {{ confirmadaPeloClienteEm: string | null, lembrete: { resposta?: string | null } | null }} estado
+ * @param {{
+ *   confirmadaPeloClienteEm: string | null,
+ *   lembrete: { estado?: string, resposta?: string | null } | null,
+ *   lembreteDuasHoras?: { estado?: string, resposta?: string | null } | null,
+ * }} estado
  */
 export function situacaoDaPresenca(estado) {
   if (estado.confirmadaPeloClienteEm) {
     return { texto: S.presencaConfirmada, tom: 'sucesso' };
   }
 
-  if (estado.lembrete?.resposta === 'quer_remarcar') {
+  const lembretes = [estado.lembrete, estado.lembreteDuasHoras];
+
+  if (lembretes.some((item) => item?.resposta === 'quer_remarcar')) {
     return { texto: S.presencaPediuRemarcar, tom: 'aviso' };
   }
 
-  return estado.lembrete?.estado === 'enviado'
+  return lembretes.some((item) => item?.estado === 'enviado')
     ? { texto: S.presencaSemResposta, tom: 'neutro' }
     : null;
 }
@@ -317,6 +358,25 @@ export function situacaoDaAnamnese(anamnese) {
         : 'aviso';
 
   return { texto: motivo ? `${texto} (${motivo})` : texto, tom };
+}
+
+/**
+ * As linhas da situação de uma reserva que têm o que dizer; vazia = nada a mostrar.
+ *
+ * @param {import('../api/lembretes.api').EstadoDosLembretesDaReserva | undefined} estado
+ */
+export function linhasDosLembretes(estado) {
+  if (!estado) {
+    return [];
+  }
+
+  return [
+    [S.presenca, situacaoDaPresenca(estado)],
+    [S.confirmacao, situacaoDoEnvio(estado.confirmacao)],
+    [S.lembrete, situacaoDoEnvio(estado.lembrete)],
+    [S.lembreteDuasHoras, situacaoDoEnvio(estado.lembreteDuasHoras)],
+    [S.anamnese, situacaoDaAnamnese(estado.anamnese)],
+  ].filter(([, situacao]) => situacao);
 }
 
 /**

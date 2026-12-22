@@ -21,6 +21,7 @@ import { SecaoBase } from '../components/configuracoes/secao-base';
 import { SecaoBot } from '../components/configuracoes/secao-bot';
 import { SecaoCampos } from '../components/configuracoes/secao-campos';
 import { SecaoCatalogo } from '../components/configuracoes/secao-catalogo';
+import { SecaoEquipes } from '../components/configuracoes/secao-equipes';
 import { SecaoEtapas } from '../components/configuracoes/secao-etapas';
 import { SecaoHorario } from '../components/configuracoes/secao-horario';
 import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
@@ -66,6 +67,7 @@ const TELA_DA_SECAO = Object.freeze({
   pontuacao: SecaoPontuacao,
   pesquisa: SecaoPesquisa,
   assinatura: SecaoAssinatura,
+  equipes: SecaoEquipes,
 });
 
 /** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */

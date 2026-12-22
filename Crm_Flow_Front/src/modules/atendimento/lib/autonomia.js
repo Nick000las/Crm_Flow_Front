@@ -1,11 +1,18 @@
 /**
- * @file Regras puras da autonomia do bot (S2-A08/S2-A10): níveis e rótulos, opções habilitadas por
- * teto e bloqueio, validação do teto de desconto, aplicação otimista e texto do histórico.
+ * @file Regras puras da autonomia do bot (S2-A08/S2-A10, S3-A07): níveis e rótulos (com
+ * "Bloqueado", que passa a conversa para a equipe), opções habilitadas por teto, bloqueio e pelos
+ * níveis que cada item aceita, validação do teto de desconto, aplicação otimista e histórico.
  */
 import { TEXTOS_AUTONOMIA as T } from './autonomia-textos.js';
 
 /** Do mais livre ao mais restrito, na ordem em que aparecem na tela. */
-export const NIVEIS_DE_AUTONOMIA = Object.freeze(['autonomo', 'sombra', 'desligado']);
+export const NIVEIS_DE_AUTONOMIA = Object.freeze(['autonomo', 'sombra', 'bloqueado', 'desligado']);
+
+/** Níveis que não executam nada: valem mesmo sem teto de desconto. */
+const NIVEIS_QUE_NAO_EXECUTAM = Object.freeze(['bloqueado', 'desligado']);
+
+/** S3-A07: o item é um assunto (preço, desconto), não uma ação que o bot pede. */
+export const ehAssunto = (item) => item?.tipo === 'assunto';
 
 /** @param {string} nivel */
 export const rotuloDoNivel = (nivel) => T.niveis[nivel] ?? nivel;
@@ -32,24 +39,31 @@ export function textoDoTeto(item) {
   return T.limiteGenerico;
 }
 
-/** Ação de desconto sem teto definido: só "Nunca faz" é permitido. */
+/** Ação de desconto sem teto definido: só "Nunca faz" e "Bloqueado" são permitidos. */
 export const estaBloqueadaPorDesconto = (item) => item.bloqueio === 'sem_teto_de_desconto';
 
+/** S3-A07: o desconto como assunto, sem teto: "Faz sozinho" fica indisponível. */
+export const semTetoParaFazerSozinho = (item) => item?.semTetoParaFazerSozinho === true;
+
 /**
- * As três opções da ação, cada uma com `habilitada` e, quando não, o `motivo`.
+ * As opções do item, cada uma com `habilitada` e, quando não, o `motivo`. O back diz os níveis que
+ * o item aceita (`niveis`); sem a lista (resposta antiga), valem os quatro.
  *
- * @param {object} item  ferramenta da API
+ * @param {object} item  ferramenta ou assunto da API
  * @returns {{ valor: string, rotulo: string, habilitada: boolean, motivo: string | null }[]}
  */
 export function opcoesDaAcao(item) {
   const bloqueada = estaBloqueadaPorDesconto(item);
   const limitada = item.autonomiaMaxima !== 'autonomo';
+  const aceitos = Array.isArray(item.niveis) ? item.niveis : NIVEIS_DE_AUTONOMIA;
 
-  return NIVEIS_DE_AUTONOMIA.map((valor) => {
+  return NIVEIS_DE_AUTONOMIA.filter((valor) => aceitos.includes(valor)).map((valor) => {
     let motivo = null;
 
-    if (bloqueada && valor !== 'desligado') {
+    if (bloqueada && !NIVEIS_QUE_NAO_EXECUTAM.includes(valor)) {
       motivo = T.semTetoAviso;
+    } else if (valor === 'autonomo' && semTetoParaFazerSozinho(item)) {
+      motivo = T.semTetoAssunto;
     } else if (limitada && valor === 'autonomo') {
       motivo = textoDoTeto(item);
     }

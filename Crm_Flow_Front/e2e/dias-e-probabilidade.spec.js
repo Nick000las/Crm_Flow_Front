@@ -184,3 +184,35 @@ test('Funis não mostra nem edita probabilidade e dias: só o link para o editor
   await expect(dialogo.getByLabel('Esfria após (dias)')).toHaveCount(0);
   await expect(dialogo.getByText(/se editam no editor do funil/)).toBeVisible();
 });
+
+test('texto para o cliente: só em etapa aberta, vazio por padrão, grava e apaga', async ({
+  page,
+}) => {
+  const { chamadas } = mockApi(page);
+
+  await page.goto(`${PIPELINE}?pipeline=p1&editar=funil`);
+
+  const painel = editor(page);
+  const texto = painel.getByLabel('Texto para o cliente');
+  const salvar = painel.getByRole('button', { name: 'Salvar etapa' });
+
+  await painel.getByRole('button', { name: 'Editar etapa Proposta' }).click();
+  await expect(texto).toHaveValue('');
+  await texto.fill('  Estamos preparando sua proposta.  ');
+  await salvar.click();
+
+  await expect.poll(() => chamadas.length).toBe(1);
+  expect(chamadas[0].corpo).toEqual({ textoPublico: 'Estamos preparando sua proposta.' });
+
+  await painel.getByRole('button', { name: 'Editar etapa Proposta' }).click();
+  await expect(texto).toHaveValue('Estamos preparando sua proposta.');
+  await texto.fill('');
+  await salvar.click();
+
+  await expect.poll(() => chamadas.length).toBe(2);
+  expect(chamadas[1].corpo).toEqual({ textoPublico: null });
+
+  await painel.getByRole('button', { name: 'Editar etapa Ganho' }).click();
+  await expect(salvar).toBeVisible();
+  await expect(texto).toHaveCount(0);
+});

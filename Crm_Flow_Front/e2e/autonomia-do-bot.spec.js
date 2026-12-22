@@ -1,7 +1,8 @@
 /**
  * @file E2E da seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10), com a API mockada:
  * muda o nível de uma ação, mostra o teto, liga o modo observação, valida o teto de desconto,
- * volta o nível se o back recusar e esconde os controles do OPERADOR.
+ * volta o nível se o back recusar e esconde os controles do OPERADOR. S3-A07: o nível "Bloqueado",
+ * a explicação de cada nível e o preço e o desconto como assuntos com nível próprio.
  */
 import { expect, test } from '@playwright/test';
 
@@ -54,6 +55,23 @@ const ITENS = [
     casosQuePedemAprovacao: null,
     concedeDesconto: true,
     bloqueio: 'sem_teto_de_desconto',
+  },
+  {
+    nome: 'informar_preco',
+    titulo: 'Informar preço',
+    explicacao: 'Diz ao cliente o preço do catálogo, seguindo a política de preço de cada item.',
+    reversivel: true,
+    autonomiaPadrao: 'autonomo',
+    autonomiaMaxima: 'autonomo',
+    autonomia: 'autonomo',
+    limite: null,
+    casosQuePedemAprovacao: null,
+    concedeDesconto: false,
+    bloqueio: null,
+    tipo: 'assunto',
+    niveis: ['autonomo', 'bloqueado'],
+    padrao: true,
+    semTetoParaFazerSozinho: false,
   },
 ];
 
@@ -135,7 +153,11 @@ async function mockApi(page, { role = 'DONO', itens = ITENS, recusarNivel = fals
         return;
       }
 
-      estado.itens.find((item) => item.nome === nome).autonomia = autonomia;
+      Object.assign(
+        estado.itens.find((item) => item.nome === nome),
+        { autonomia, padrao: false },
+      );
+
       data = corpo();
     } else if (path === '/atendimento/configuracao/observacao' && escrita) {
       const pedido = request.postDataJSON();
@@ -193,8 +215,8 @@ test('as setas do teclado trocam o nível dentro do grupo', async ({ page }) => 
   await mover.getByRole('radio', { name: 'Nunca faz' }).focus();
   await page.keyboard.press('ArrowUp');
 
-  await expect(mover.getByRole('radio', { name: 'Pede minha aprovação' })).toBeChecked();
-  expect(gravacoes.nivel).toEqual([{ nome: 'mover_etapa', autonomia: 'sombra' }]);
+  await expect(mover.getByRole('radio', { name: 'Bloqueado' })).toBeChecked();
+  expect(gravacoes.nivel).toEqual([{ nome: 'mover_etapa', autonomia: 'bloqueado' }]);
 });
 
 test('ação com teto não deixa escolher "Faz sozinho" e explica o motivo', async ({ page }) => {
@@ -252,7 +274,7 @@ test('valida e grava o teto de desconto, e libera a ação de desconto', async (
   await expect(desconto.getByRole('radio', { name: 'Faz sozinho' })).toBeEnabled();
 });
 
-test('ação de desconto sem teto só aceita "Nunca faz" e leva ao campo do teto', async ({
+test('ação de desconto sem teto só aceita "Bloqueado" e "Nunca faz" e leva ao campo do teto', async ({
   page,
 }) => {
   await mockApi(page);
@@ -262,10 +284,39 @@ test('ação de desconto sem teto só aceita "Nunca faz" e leva ao campo do teto
 
   await expect(desconto.getByRole('radio', { name: 'Faz sozinho' })).toBeDisabled();
   await expect(desconto.getByRole('radio', { name: 'Pede minha aprovação' })).toBeDisabled();
+  await expect(desconto.getByRole('radio', { name: 'Bloqueado' })).toBeEnabled();
   await expect(desconto.getByRole('radio', { name: 'Nunca faz' })).toBeEnabled();
 
   await page.getByRole('button', { name: 'Ir para o teto de desconto' }).click();
   await expect(page.getByLabel('Desconto máximo (%)')).toBeFocused();
+});
+
+test('S3-A07: explica cada nível e o preço vira assunto com "Faz sozinho" e "Bloqueado"', async ({
+  page,
+}) => {
+  const gravacoes = await mockApi(page);
+
+  await page.goto('/atendimento/configuracoes/autonomia');
+
+  await expect(page.getByText('O que cada nível faz')).toBeVisible();
+  await expect(page.getByText(/passa a conversa para a equipe na hora/)).toBeVisible();
+  await expect(page.getByText(/continua a conversa normalmente/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Preço e desconto' })).toBeVisible();
+
+  const preco = grupo(page, 'Informar preço');
+
+  await expect(preco.getByRole('radio')).toHaveCount(2);
+  await expect(preco.getByRole('radio', { name: 'Faz sozinho' })).toBeChecked();
+
+  await expect(
+    page.getByText('Você ainda não escolheu: vale o que já acontece hoje.'),
+  ).toBeVisible();
+
+  await preco.getByRole('radio', { name: 'Bloqueado' }).click();
+
+  await expect(preco.getByRole('radio', { name: 'Bloqueado' })).toBeChecked();
+  await expect(page.getByText('Informar preço: Bloqueado.')).toBeVisible();
+  expect(gravacoes.nivel).toEqual([{ nome: 'informar_preco', autonomia: 'bloqueado' }]);
 });
 
 test('quando o back recusa, o nível volta e a mensagem aparece', async ({ page }) => {

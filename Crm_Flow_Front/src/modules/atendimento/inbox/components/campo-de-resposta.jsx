@@ -4,7 +4,7 @@
  * (S1-E04-front): o arquivo chega por escolha, arrasto ou colagem, tratados em `ConversaAberta`.
  */
 import { useId, useRef, useState } from 'react';
-import { Clock, Paperclip, SendHorizontal } from 'lucide-react';
+import { BookOpenText, Clock, Paperclip, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Alert } from '@/components/ui/alert';
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
@@ -22,6 +23,8 @@ import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
 import { useRespostasRapidasNoCampo } from '../hooks/use-respostas-rapidas';
 import { arquivosDaLista } from '../lib/anexo';
 import { rotuloDoModificador } from '../lib/atalhos';
+import { comRespostaDaBase, podeUsarCopiloto } from '../lib/copiloto';
+import { TEXTOS_COPILOTO } from '../lib/copiloto-textos';
 import { janelaDoErro, rotuloDaJanela } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { TEXTOS_RESPOSTAS_RAPIDAS as TR } from '../lib/respostas-rapidas-textos';
@@ -29,6 +32,7 @@ import { AssistenteDoCompositor } from './assistente-do-compositor';
 import { BotaoDeNotaInterna } from './botao-de-nota-interna';
 import { BotaoEnviarDaBiblioteca } from './botao-enviar-da-biblioteca';
 import { BotaoEnviarTemplate } from './botao-enviar-template';
+import { ConsultaABase } from './consulta-a-base';
 import { BarraDeGravacao, BotaoDeGravar } from './gravador-de-audio';
 import { PreviaDoAnexo } from './previa-do-anexo';
 import { SugestoesDeRespostaRapida } from './sugestoes-de-resposta-rapida';
@@ -80,6 +84,9 @@ export function CampoDeResposta({
   onAviso = () => {},
 }) {
   const [texto, setTexto] = useState('');
+  const [consultando, setConsultando] = useState(false);
+  const { user } = useAuth();
+  const consultaId = useId();
   const envio = useEnviarMensagem(conversaId);
   const envioDoAnexo = useEnviarAnexo(conversaId);
   const seletorRef = useRef(null);
@@ -173,6 +180,15 @@ export function CampoDeResposta({
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}
+      {consultando && (
+        <div id={consultaId}>
+          <ConsultaABase
+            conversaId={conversaId}
+            inserirDesabilitado={bloqueada}
+            onInserir={(resposta) => setTexto((atual) => comRespostaDaBase(atual, resposta))}
+          />
+        </div>
+      )}
       <SugestoesDeRespostaRapida sugestoes={sugestoes} />
       <Form className="grid gap-1.5" onSubmit={enviar}>
         <Label className="sr-only" htmlFor={campoId}>
@@ -244,7 +260,21 @@ export function CampoDeResposta({
           desabilitado={bloqueada || enviandoAnexo || envio.isPending}
           onTexto={setTexto}
           texto={texto}
-        />
+        >
+          {podeUsarCopiloto(user?.role) && (
+            <Button
+              aria-controls={consultando ? consultaId : undefined}
+              aria-expanded={consultando}
+              onClick={() => setConsultando((aberta) => !aberta)}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              <BookOpenText aria-hidden="true" data-icon="inline-start" />
+              {TEXTOS_COPILOTO.consulta.abrir}
+            </Button>
+          )}
+        </AssistenteDoCompositor>
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
           {T.atalhoEnviar(modificador)} {T.anexarDica} {TR.dicaDoComando}

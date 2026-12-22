@@ -16,10 +16,14 @@ export const TEXTOS_AGENDAMENTOS = Object.freeze({
   vazioProximosAjuda: 'Use "Agendar" para escolher o recurso e um horário livre.',
   vazioHistorico: 'Nada no histórico ainda.',
   semPermissao: 'Seu papel só consulta os agendamentos.',
+  vazioNegocio: 'Nenhum agendamento vinculado a este negócio.',
+  vazioNegocioAjuda:
+    'O vínculo é automático quando a pessoa tem um único negócio em aberto. Todos os horários dela estão na ficha.',
   com: 'com',
   pelaEquipe: 'pela equipe',
   pelaConversa: 'pelo bot',
   porAutomacao: 'por automação',
+  peloLink: 'pelo link de agendamento',
   estados: Object.freeze({
     pendente_confirmacao: 'Aguardando confirmação',
     confirmada: 'Confirmado',

@@ -25,8 +25,8 @@ export const TEXTOS_VISAO = Object.freeze({
   desativada: 'Desativada',
 
   autonomiaTitulo: 'O que o bot pode fazer',
-  autonomiaResumo: (sozinho, aprovacao, nunca) =>
-    `${sozinho} sozinho · ${aprovacao} com a sua aprovação · ${nunca} nunca`,
+  autonomiaResumo: (sozinho, aprovacao, bloqueado, nunca) =>
+    `${sozinho} sozinho · ${aprovacao} com a sua aprovação · ${bloqueado} para a equipe · ${nunca} nunca`,
   autonomiaVazio: 'O bot ainda não tem ações liberadas para o seu plano.',
   nivelDe: (titulo) => `Nível de ${titulo}`,
   verAutonomia: 'Ver autonomia e acerto do bot',

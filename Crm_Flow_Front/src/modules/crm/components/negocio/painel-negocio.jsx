@@ -32,6 +32,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
 
 import { ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
@@ -53,6 +55,7 @@ import { MudarStatusDialog } from '../oportunidades/mudar-status-dialog';
 import { OportunidadeDialog } from '../oportunidades/oportunidade-dialog';
 import { BotoesGanhouPerdeu } from '../quadro/botoes-ganhou-perdeu';
 import { MoverFunilDialog } from '../quadro/mover-funil-dialog';
+import { AgendamentosSecao } from './agendamentos-secao';
 import { OrcamentosSecao } from './orcamentos-secao';
 import { ResumoDaPessoa } from './resumo-da-pessoa';
 import { HistoricoRecente, ProximaTarefa } from './tarefa-e-historico';
@@ -127,6 +130,7 @@ function MenuMoverDoPainel({ etapas, temOutroFunil, onEtapa, onOutroFunil }) {
 function SheetDoNegocio({ oportunidadeId }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [aberto, setAberto] = useState(true);
   const [editando, setEditando] = useState(false);
   const [sujo, setSujo] = useState(false);
@@ -156,6 +160,7 @@ function SheetDoNegocio({ oportunidadeId }) {
     Boolean(painel?.pessoa) && !painel.pessoa.anonimizado_em && Boolean(camposQuery.data);
   // "Ver no quadro" só quando o quadro atrás não mostra este card: fechar já leva até ele.
   const verNoQuadro =
+    podeVer({ moduleKey: 'kanban_universal' }, user) &&
     temCardNoQuadro(oportunidade, pipelines) &&
     !quadroMostraOCard(location.search, oportunidade, pipelinePrincipal(pipelines)?.id)
       ? destinoDoCardNoQuadro(oportunidade)
@@ -274,6 +279,7 @@ function SheetDoNegocio({ oportunidadeId }) {
           usuarios={usuarios}
         />
         <ProximaTarefa tarefa={painel.proximaTarefa} />
+        <AgendamentosSecao oportunidadeId={oportunidadeId} />
         <OrcamentosSecao
           onAviso={setAviso}
           oportunidadeId={oportunidadeId}

@@ -74,13 +74,17 @@ function ajustarResumo(resumo, deltaTotal, deltaValor) {
   };
 }
 
-/** @param {string} quadroRef */
-export function useColunasDoQuadro(quadroRef) {
+/**
+ * @param {string} quadroRef
+ * @param {boolean} [ligada] `false` = tenant sem o Kanban: a rota responderia 403
+ */
+export function useColunasDoQuadro(quadroRef, ligada = true) {
   const { authApi } = useAuth();
 
   return useQuery({
     queryKey: crmKeys.quadroColunas(quadroRef),
     queryFn: ({ signal }) => listarColunas(authApi, quadroRef, { signal }),
+    enabled: ligada,
   });
 }
 

@@ -1,9 +1,11 @@
 /**
- * @file Campos de uma etapa (nome, cor, probabilidade e dias para esfriar), iguais ao criar e ao
- * editar. Ganho e perdido travam a probabilidade e não têm dias.
+ * @file Campos de uma etapa (nome, cor, probabilidade, dias para esfriar e texto para o cliente).
+ * Ganho e perdido travam a probabilidade e não têm dias nem texto; o texto só aparece ao editar.
  */
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
+import { LIMITE_TEXTO_PUBLICO } from '../../lib/etapas-funil';
 import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
 import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
 import { CampoForm } from '../campo-form';
@@ -18,6 +20,7 @@ import { CampoCor } from '../config-listas/opcao-dialog';
  *   motivoProbabilidadeTravada?: string | null,
  *   comDias: boolean,
  *   criando?: boolean,
+ *   comTextoPublico?: boolean,
  * }} props
  *   `motivoProbabilidadeTravada`: ganho e perdido (texto do motivo); `comDias`: etapa aberta com a
  *   flag de inatividade
@@ -30,6 +33,7 @@ export function CamposDaEtapa({
   motivoProbabilidadeTravada = null,
   comDias,
   criando = false,
+  comTextoPublico = false,
 }) {
   return (
     <>
@@ -90,6 +94,24 @@ export function CamposDaEtapa({
               inputMode="numeric"
               onChange={(event) => onAlterar('dias', event.target.value)}
               value={valores.dias}
+            />
+          )}
+        </CampoForm>
+      )}
+
+      {comTextoPublico && (
+        <CampoForm
+          ajuda="O Assistente responde com este texto quando o cliente pergunta o status. Escreva só o que o cliente pode ler. Vazio: a conversa passa para a equipe."
+          erro={erroDe('textoPublico')}
+          id={`${idBase}-texto-publico`}
+          label="Texto para o cliente"
+        >
+          {(controle) => (
+            <Textarea
+              {...controle}
+              maxLength={LIMITE_TEXTO_PUBLICO}
+              onChange={(event) => onAlterar('textoPublico', event.target.value)}
+              value={valores.textoPublico}
             />
           )}
         </CampoForm>

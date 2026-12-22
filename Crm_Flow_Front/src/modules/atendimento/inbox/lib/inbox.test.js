@@ -294,6 +294,23 @@ describe('linhaDoTempo e textoDoEvento (S1-E03)', () => {
     );
   });
 
+  it('descreve a atribuição do roteamento sem autor, com a nota como detalhe (S3-C02)', () => {
+    const roteada = {
+      tipo: 'roteamento',
+      autor: null,
+      para: { id: 'u2', nome: 'Beto' },
+      nota: 'Responsável pelo cliente',
+    };
+
+    assert.equal(textoDoEvento(roteada), 'Atribuída automaticamente a Beto');
+    assert.equal(detalheDoEvento(roteada), 'Responsável pelo cliente');
+
+    assert.equal(
+      textoDoEvento({ ...roteada, para: null }),
+      'Atribuída automaticamente a um usuário removido',
+    );
+  });
+
   it('descreve o transbordo pelo gatilho, sem autor, e mostra o termo como detalhe (S1-D04)', () => {
     const transbordo = (gatilho, termo = null) => ({
       tipo: 'transbordo',

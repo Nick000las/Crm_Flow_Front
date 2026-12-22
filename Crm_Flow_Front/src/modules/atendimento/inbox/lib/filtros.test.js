@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { FILTROS_DA_LISTA, STATUS_DA_CONVERSA } from '../constants.js';
 import {
   caminhoDaLista,
+  filaDaUrl,
   filtroDaUrl,
   linkDaConversa,
   parametrosDoFiltro,
@@ -99,4 +100,14 @@ describe('busca na URL (S2-G04)', () => {
     assert.equal(caminhoDaLista('/x', 'minhas', null, 'a b'), '/x?filtro=minhas&busca=a+b');
     assert.equal(linkDaConversa('c1', null), '?conversa=c1');
   });
+});
+
+it('a fila da URL acompanha a conversa e o voltar; texto que não é id é ignorado', () => {
+  const fila = '11111111-1111-4111-8111-111111111111';
+
+  assert.equal(filaDaUrl(fila), fila);
+  assert.equal(filaDaUrl('x'), null);
+  assert.equal(filaDaUrl(null), null);
+  assert.match(linkDaConversa('c1', null, null, null, fila), new RegExp(`fila=${fila}`));
+  assert.equal(caminhoDaLista('/inbox', null, null, null, fila), `/inbox?fila=${fila}`);
 });

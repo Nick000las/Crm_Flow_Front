@@ -90,6 +90,8 @@ const MODULES = [
   },
   {
     key: 'kanban',
+    // S3-H01: a chave do módulo no back (`MODULO_KANBAN`), não o nome da entrada do menu.
+    moduleKey: 'kanban_universal',
     label: 'Kanban',
     subtitle: 'Quadros e fluxos',
     icon: KanbanSquare,

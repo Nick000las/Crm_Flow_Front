@@ -1,6 +1,7 @@
 /**
- * @file Seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10): modo observação, o nível de
- * cada ação do bot (Faz sozinho, Pede minha aprovação, Nunca faz), o teto de desconto e as últimas
+ * @file Seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10, S3-A07): modo observação, o
+ * nível de cada ação do bot (Faz sozinho, Pede minha aprovação, Bloqueado, Nunca faz) com o que cada
+ * nível faz, o preço e o desconto como assuntos com nível próprio, o teto de desconto e as últimas
  * mudanças. Só o DONO altera (flag `atendimento.ia`); atualização otimista, com volta se o back recusar.
  */
 import { useEffect, useId, useState } from 'react';
@@ -25,7 +26,7 @@ import {
   useMetricasDeAprovacao,
 } from '../../hooks/use-autonomia';
 import { metricaDaAcao } from '../../lib/aprovacoes';
-import { rotuloDoNivel } from '../../lib/autonomia';
+import { ehAssunto, rotuloDoNivel } from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 import { HistoricoDeAutonomia } from './historico-de-autonomia';
 import { LinhaDeAcaoAutonomia } from './linha-de-acao-autonomia';
@@ -52,6 +53,7 @@ export function SecaoAutonomia({ onSujoChange }) {
   const [aviso, setAviso] = useState('');
   const [tetoSujo, setTetoSujo] = useState(false);
   const idTitulo = useId();
+  const idAssuntos = useId();
   const idTeto = useId();
   const podeLer = PAPEIS_PERSONA.includes(user?.role);
   const somenteLeitura = !PAPEIS_GESTAO_BOT.includes(user?.role);
@@ -115,6 +117,20 @@ export function SecaoAutonomia({ onSujoChange }) {
       <ApiErrorAlert error={error} title={T.erroCarregarTitulo} />
     );
   } else if (data) {
+    const acoes = data.itens.filter((item) => !ehAssunto(item));
+    const assuntos = data.itens.filter(ehAssunto);
+    const linha = (item) => (
+      <LinhaDeAcaoAutonomia
+        comMetrica={!ehAssunto(item) && Boolean(metricas.data)}
+        item={item}
+        metrica={metricaDaAcao(metricas.data, item.nome)}
+        key={item.nome}
+        onEscolher={escolherNivel}
+        onIrParaTeto={irParaOTeto}
+        somenteLeitura={somenteLeitura}
+      />
+    );
+
     conteudo = (
       <div className="grid min-w-0 gap-6">
         {somenteLeitura && (
@@ -143,26 +159,41 @@ export function SecaoAutonomia({ onSujoChange }) {
             </h3>
             <p className="text-sm text-muted-foreground">{T.descricao}</p>
             <p className="text-xs text-muted-foreground">{T.regraSombra}</p>
+            <div className="grid gap-1 pt-1">
+              <p className="text-xs font-medium">{T.niveisTitulo}</p>
+              <ul className="grid gap-0.5 text-xs text-muted-foreground">
+                {T.niveisExplicados.map(({ nivel, texto }) => (
+                  <li key={nivel}>
+                    <span className="font-medium text-foreground">{rotuloDoNivel(nivel)}:</span>{' '}
+                    {texto}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {data.itens.length === 0 ? (
+          {acoes.length === 0 ? (
             <EmptyState description={T.vazioDescricao} icon={ListChecks} title={T.vazioTitulo} />
           ) : (
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">
-              {data.itens.map((item) => (
-                <LinhaDeAcaoAutonomia
-                  comMetrica={Boolean(metricas.data)}
-                  item={item}
-                  metrica={metricaDaAcao(metricas.data, item.nome)}
-                  key={item.nome}
-                  onEscolher={escolherNivel}
-                  onIrParaTeto={irParaOTeto}
-                  somenteLeitura={somenteLeitura}
-                />
-              ))}
+              {acoes.map(linha)}
             </Card>
           )}
         </section>
+
+        {assuntos.length > 0 && (
+          <section aria-labelledby={idAssuntos} className="grid gap-3">
+            <div className="grid gap-1">
+              <h3 className="text-sm font-semibold tracking-tight" id={idAssuntos}>
+                {T.assuntosTitulo}
+              </h3>
+              <p className="text-sm text-muted-foreground">{T.assuntosDescricao}</p>
+            </div>
+            <Card as="ul" className="divide-y divide-border p-0" layout="plain">
+              {assuntos.map(linha)}
+            </Card>
+          </section>
+        )}
 
         <TetoDeDesconto
           idDoCampo={idTeto}

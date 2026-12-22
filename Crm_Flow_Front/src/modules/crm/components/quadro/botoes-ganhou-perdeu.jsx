@@ -2,17 +2,29 @@
  * @file Os botões "Ganhou" e "Perdeu" de um negócio fora do quadro (S2-014), para o painel do
  * negócio: Ganhou é 1 clique; Perdeu abre a lista de motivos (motivo + confirmar, 3 cliques no
  * total). Usam o mesmo mover do quadro, na etapa final que as faixas usam (a primeira ativa).
+ * Sem o módulo Kanban, as rotas do quadro respondem 403: aí as etapas vêm do funil e o negócio
+ * muda por `PATCH /crm/oportunidades/:id/status`.
  */
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
 import { toApiError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
+import { useMudarStatusDaOportunidade } from '../../hooks/use-oportunidades';
+import { usePipelines } from '../../hooks/use-pipelines';
 import { useColunasDoQuadro, useMoverCard } from '../../hooks/use-quadro';
-import { avisoDaFaixa, etapasFinais, FAIXAS, pedeListaDeMotivos } from '../../lib/ganhou-perdeu';
+import {
+  avisoDaFaixa,
+  colunasDoFunil,
+  etapasFinais,
+  FAIXAS,
+  pedeListaDeMotivos,
+} from '../../lib/ganhou-perdeu';
 import { campoDoMotivo } from '../../lib/oportunidades';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../../lib/quadro';
 import { avisoDoMovimento } from '../../lib/quadro-consulta';
@@ -36,14 +48,20 @@ import { PerdeuDialog } from './perdeu-dialog';
  *   `onConcluido` recebe o aviso do que aconteceu
  */
 export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className }) {
-  const colunasQuery = useColunasDoQuadro(quadroRef);
+  const { user } = useAuth();
+  const temKanban = podeVer({ moduleKey: 'kanban_universal' }, user);
+  const colunasQuery = useColunasDoQuadro(quadroRef, temKanban);
+  const pipelinesQuery = usePipelines();
   const camposQuery = useCampos();
-  const mover = useMoverCard(quadroRef, null);
+  const moverNoQuadro = useMoverCard(quadroRef, null);
+  const mudarStatus = useMudarStatusDaOportunidade(negocio.leadId);
   const [perdendo, setPerdendo] = useState(false);
   const [pendencia, setPendencia] = useState(null);
   const [erro, setErro] = useState(null);
 
-  const colunas = colunasQuery.data ?? [];
+  const colunas = temKanban
+    ? (colunasQuery.data ?? [])
+    : colunasDoFunil(pipelinesQuery.data?.find((item) => item.id === quadroRef));
   const campos = camposQuery.data ?? [];
   const { ganho, perdido } = etapasFinais(colunas);
   const campoMotivo = campoDoMotivo(campos);
@@ -59,6 +77,15 @@ export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className 
     onConcluido?.(avisoDoMovimento(resposta) ?? avisoDaFaixa(tipo, negocio.titulo, destino.nome));
   }
 
+  function mover({ card: alvo, de, para, versao, campos: extras }) {
+    return temKanban
+      ? moverNoQuadro.mutateAsync({ card: alvo, de, para, versao, campos: extras })
+      : mudarStatus.mutateAsync({
+          id: alvo.entidadeId,
+          corpo: { status: para, expectedUpdatedAt: versao ?? alvo.atualizadoEm, ...extras },
+        });
+  }
+
   /** @param {string} tipo @param {import('../../api/quadro.api').ColunaQuadro} destino */
   async function fechar(tipo, destino, extras) {
     setErro(null);
@@ -67,7 +94,7 @@ export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className 
       concluir(
         tipo,
         destino,
-        await mover.mutateAsync({ card, de: negocio.colunaRef, para: destino.ref, ...extras }),
+        await mover({ card, de: negocio.colunaRef, para: destino.ref, ...extras }),
       );
     } catch (error) {
       const falha = toApiError(error);
@@ -117,7 +144,7 @@ export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className 
     return null;
   }
 
-  const ocupado = mover.isPending;
+  const ocupado = moverNoQuadro.isPending || mudarStatus.isPending;
 
   return (
     <div className={className}>
@@ -156,7 +183,7 @@ export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className 
         campos={campos}
         onFechar={() => setPendencia(null)}
         onMover={({ card: alvo, de, destino }, extras) =>
-          mover.mutateAsync({ card: alvo, de, para: destino.ref, ...extras })
+          mover({ card: alvo, de, para: destino.ref, ...extras })
         }
         onRecusado={(falha) => setPendencia((atual) => atual && { ...atual, erro: falha })}
         onSalvo={(aviso) => {

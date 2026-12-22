@@ -66,3 +66,20 @@ export const TEXTOS_CANAIS = Object.freeze({
   erroMetaIndisponivel: 'Não foi possível conferir com a Meta agora, tente de novo.',
   erroToken: 'O token tem de 20 a 1000 caracteres.',
 });
+
+/** S3-C06: a fila e o estado do bot de cada número, na tabela de canais. */
+export const TEXTOS_VINCULO_DO_CANAL = Object.freeze({
+  colunaFila: 'Fila',
+  colunaBot: 'Bot',
+  filaPadrao: 'Fila padrão',
+  filaDoCanal: (nome) => `Fila do canal ${nome}`,
+  filaAtualizada: 'Fila do número atualizada. Vale para as próximas conversas.',
+  erroFila: 'Não foi possível mudar a fila.',
+  ajudaFila:
+    'Com a distribuição automática ligada, as conversas novas do número entram na fila escolhida.',
+  botResponde: 'Responde',
+  botDesligadoNoCanal: 'Desligado no canal',
+  botDesligadoNoGeral: 'Desligado no geral',
+  configurarBot: 'Configurar',
+  configurarBotDoCanal: (nome) => `Configurar o bot do canal ${nome}`,
+});

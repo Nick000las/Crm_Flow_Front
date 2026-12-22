@@ -19,7 +19,14 @@ export const atendimentoKeys = {
   comportamentoDoBot: () => ['atendimento', 'configuracoes', 'comportamento-do-bot'],
   // Assinatura do atendente (S2-G08): padrão da empresa e preferência de quem está logado.
   assinatura: () => ['atendimento', 'configuracoes', 'assinatura'],
+  // Equipes e roteamento (S3-C01 a S3-C03): o painel do dono e a presença de quem está logado.
+  roteamento: () => ['atendimento', 'configuracoes', 'roteamento'],
+  sla: () => ['atendimento', 'configuracoes', 'sla'],
+  presenca: () => ['atendimento', 'presenca'],
   canais: () => ['atendimento', 'canais'],
+  qualidadeDosCanais: () => ['atendimento', 'canais', 'qualidade'],
+  // As filas de atendimento (S3-C06): filtro do inbox e vínculo do número.
+  filas: () => ['atendimento', 'filas'],
   conhecimento: () => ['atendimento', 'conhecimento'],
   documentosDaBase: () => ['atendimento', 'conhecimento', 'documentos'],
   lacunasDaBase: (situacao) => ['atendimento', 'conhecimento', 'lacunas', situacao ?? 'todas'],

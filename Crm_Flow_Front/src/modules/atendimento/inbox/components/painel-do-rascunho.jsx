@@ -192,7 +192,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
       {
         onSuccess: (resposta) => {
           setEdicao(null);
-          setAviso(avisoDaDecisao(acao, resposta?.envio));
+          setAviso(avisoDaDecisao(acao, resposta?.envio, resposta?.aviso));
 
           if (acao === ASSUMIR) {
             focarResposta();

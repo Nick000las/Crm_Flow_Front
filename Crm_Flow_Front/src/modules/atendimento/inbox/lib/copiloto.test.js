@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { podeMelhorar, podeSugerir, podeUsarCopiloto, textoDoMotivo } from './copiloto.js';
+import {
+  comRespostaDaBase,
+  podeConsultar,
+  podeMelhorar,
+  podeSugerir,
+  podeUsarCopiloto,
+  textoDoMotivo,
+} from './copiloto.js';
 import { TEXTOS_COPILOTO as T } from './copiloto-textos.js';
 
 describe('podeUsarCopiloto', () => {
@@ -44,9 +51,22 @@ describe('textoDoMotivo', () => {
       'sem_sugestao',
       'dados_sensiveis',
       'alterou_valores',
+      'base_nao_cobre',
       'sem_mensagens',
     ];
 
     assert.deepEqual(Object.keys(T.motivos).sort(), [...doBack].sort());
+  });
+});
+
+describe('consulta à base', () => {
+  it('pede ao menos 6 caracteres', () => {
+    assert.equal(podeConsultar('  frete '), false);
+    assert.equal(podeConsultar('garantia'), true);
+  });
+
+  it('inserir não apaga o que já estava no campo', () => {
+    assert.equal(comRespostaDaBase('  ', 'São 90 dias.'), 'São 90 dias.');
+    assert.equal(comRespostaDaBase('Olá! ', 'São 90 dias.'), 'Olá!\nSão 90 dias.');
   });
 });

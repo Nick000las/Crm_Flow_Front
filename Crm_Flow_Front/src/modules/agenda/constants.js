@@ -34,7 +34,12 @@ export const POR_PAGINA_DE_APOIO = 100;
  */
 
 /** Rotas da agenda no front. */
-export const ROTAS_AGENDA = Object.freeze({ RAIZ: '/agenda' });
+export const ROTAS_AGENDA = Object.freeze({
+  RAIZ: '/agenda',
+  CADASTRO: '/agenda/cadastro',
+  /** S3-B02: quem espera um horário. */
+  LISTA_DE_ESPERA: '/agenda/lista-de-espera',
+});
 
 /**
  * Quem agenda, remarca e cancela na tela da agenda: DONO e OPERADOR; o MASTER só consulta. (A ficha
@@ -50,4 +55,58 @@ export const PARAMETROS_DA_AGENDA = Object.freeze({
   DATA: 'data',
   VISAO: 'visao',
   RECURSO: 'recurso',
+});
+
+/*
+ * Cadastro da agenda (S3-A01).
+ */
+
+/**
+ * Quem configura recursos, serviços, expediente, bloqueios e regras: DONO e MASTER (o back, em
+ * `PAPEIS_GESTAO_AGENDA`). Os demais papéis da equipe só leem.
+ */
+export const PAPEIS_QUE_CONFIGURAM_A_AGENDA = Object.freeze(['DONO', 'MASTER']);
+
+/** Abas do cadastro (`?aba=`). */
+export const ABAS_DO_CADASTRO = Object.freeze({
+  RECURSOS: 'recursos',
+  SERVICOS: 'servicos',
+  EXPEDIENTE: 'expediente',
+  BLOQUEIOS: 'bloqueios',
+  REGRAS: 'regras',
+  /** S3-B01: o link público de autoagendamento. */
+  LINK: 'link',
+});
+
+export const TIPOS_DE_RECURSO = Object.freeze({
+  PROFISSIONAL: 'profissional',
+  SALA: 'sala',
+  UNIDADE: 'unidade',
+});
+
+export const TIPOS_DE_BLOQUEIO = Object.freeze({
+  FERIAS: 'ferias',
+  FERIADO: 'feriado',
+  PONTUAL: 'pontual',
+});
+
+/** Limites que espelham os schemas Zod do back (`agenda/constants.js`). */
+export const LIMITES_DO_CADASTRO = Object.freeze({
+  NOME_MAXIMO: 120,
+  DESCRICAO_MAXIMA: 2000,
+  ENDERECO_MAXIMO: 300,
+  LINK_DO_MAPA_MAXIMO: 500,
+  INSTRUCOES_DE_PREPARO_MAXIMAS: 1000,
+  MOTIVO_MAXIMO: 200,
+  DURACAO_MINIMA_MINUTOS: 5,
+  DURACAO_MAXIMA_MINUTOS: 1440,
+  INTERVALO_MAXIMO_MINUTOS: 480,
+  ANTECEDENCIA_MINIMA_MAXIMA_MINUTOS: 525_600,
+  ANTECEDENCIA_MAXIMA_DIAS_TETO: 730,
+  LIMITE_POR_DIA_TETO: 1000,
+  EXPEDIENTE_INTERVALOS_MAXIMO: 70,
+  RECURSOS_POR_SERVICO_MAXIMO: 200,
+  /** Itens por página de cada lista (o teto do back é 100). */
+  POR_PAGINA: 100,
+  BLOQUEIOS_POR_PAGINA: 50,
 });

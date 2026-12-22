@@ -24,6 +24,7 @@ import { SecaoInatividade } from '../components/config-inatividade/secao-inativi
 import { SecaoLayout } from '../components/config-layout/secao-layout';
 import { SecaoLgpd } from '../components/config-lgpd/secao-lgpd';
 import { SecaoListas } from '../components/config-listas/secao-listas';
+import { SecaoMarca } from '../components/config-marca/secao-marca';
 import { SecaoPermissoes } from '../components/config-permissoes/secao-permissoes';
 import { SecaoPipelines } from '../components/config-pipelines/secao-pipelines';
 import { SecaoRegras } from '../components/config-regras/secao-regras';
@@ -49,6 +50,7 @@ const TELA_DA_SECAO = Object.freeze({
   privacidade: SecaoLgpd,
   assistente: SecaoAssistente,
   catalogo: SecaoCatalogo,
+  marca: SecaoMarca,
 });
 
 /**

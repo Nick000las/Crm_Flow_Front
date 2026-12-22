@@ -11,7 +11,7 @@
  * @typedef {{ formularioId: string, antecedenciaHoras: number }} AnamnesePadrao
  * @typedef {AnamnesePadrao & { servicoId: string, ativo: boolean }} AnamnesePorServico
  * @typedef {{
- *   lembrete: '24h' | '2h' | 'desligado',
+ *   lembrete: '24h' | '2h' | '24h_2h' | 'desligado',
  *   confirmacaoAtiva: boolean,
  *   templates: {
  *     confirmacao: TemplateDosLembretes | null,
@@ -42,6 +42,7 @@
  *   reservaId: string,
  *   confirmacao: EnvioDoLembrete | null,
  *   lembrete: EnvioDoLembrete | null,
+ *   lembreteDuasHoras: EnvioDoLembrete | null,
  *   confirmadaPeloClienteEm: string | null,
  *   anamnese: { situacao: 'pendente' | 'enviada' | 'preenchida' | null, motivo: string | null },
  * }} EstadoDosLembretesDaReserva

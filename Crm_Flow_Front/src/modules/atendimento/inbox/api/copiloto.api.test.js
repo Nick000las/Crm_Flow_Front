@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { melhorarTexto, resumirConversa, sugerirResposta } from './copiloto.api.js';
+import { consultarBase, melhorarTexto, resumirConversa, sugerirResposta } from './copiloto.api.js';
 
 function apiFalsa() {
   const chamadas = [];
@@ -22,6 +22,16 @@ describe('copiloto.api', () => {
       ['POST', `${base}/sugestao`, {}],
       ['POST', `${base}/melhorar`, { texto: 'ola tudo bem' }],
       ['POST', `${base}/resumo`, {}],
+    ]);
+  });
+
+  it('a consulta à base leva só a pergunta', () => {
+    const api = apiFalsa();
+
+    consultarBase(api, 'c1', 'qual a garantia?');
+
+    assert.deepEqual(api.chamadas, [
+      ['POST', '/atendimento/conversas/c1/copiloto/consulta', { pergunta: 'qual a garantia?' }],
     ]);
   });
 

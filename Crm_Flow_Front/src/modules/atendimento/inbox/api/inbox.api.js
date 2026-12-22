@@ -9,7 +9,7 @@
  *
  * @typedef {{
  *   id: string,
- *   tipo: 'atribuicao' | 'transferencia' | 'transbordo',
+ *   tipo: 'atribuicao' | 'transferencia' | 'roteamento' | 'transbordo',
  *   criadoEm: string,
  *   nota: string | null,
  *   autor: PessoaDoEvento | null,

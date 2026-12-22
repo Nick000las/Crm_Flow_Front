@@ -14,6 +14,7 @@ const CAMPO_DO_SERVIDOR = Object.freeze({
   color: 'color',
   probabilidadePadrao: 'probabilidadePadrao',
   staleDays: 'staleDays',
+  textoPublico: 'textoPublico',
 });
 
 /**

@@ -19,6 +19,7 @@ import { useAoAparecer } from '../hooks/use-ao-aparecer';
 import { useBuscaDaLista } from '../hooks/use-busca-da-lista';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../hooks/use-filtro-por-etiqueta';
+import { useFiltroPorFila } from '../hooks/use-filtro-por-fila';
 import { useConversas } from '../hooks/use-inbox';
 import { acertoDaConversa } from '../lib/busca';
 import { TEXTOS_BUSCA as TB } from '../lib/busca-textos';
@@ -36,6 +37,7 @@ import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { BuscaDaLista } from './busca-da-lista';
 import { EspacoDosFiltros } from './espacos-reservados';
 import { EtiquetaChip } from './etiqueta-chip';
+import { SeloDoSla } from './selo-do-sla';
 import { TiqueDeEntrega } from './tique-de-entrega';
 import { VendaDaConversa } from './venda-da-conversa';
 
@@ -111,10 +113,11 @@ function TrechoDaBusca({ acerto }) {
  *   filtro: string | null,
  *   etiquetas: { ids: string[], modo: string },
  *   busca: string | null,
+ *   fila: string | null,
  *   aoFalharTroca?: (erro: unknown) => void,
  * }} props
  */
-function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, aoFalharTroca }) {
+function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFalharTroca }) {
   const nome = nomeDaConversa(conversa);
   const ultima = conversa.ultimaMensagem;
   const tique = ultima ? tiqueDaMensagem(ultima) : null;
@@ -143,7 +146,7 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, aoFalharTr
         ref={linkRef}
         className="flex min-h-14 items-center gap-3 rounded-lg px-2.5 py-2 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/40"
         data-conversa-id={conversa.id}
-        to={linkDaConversa(conversa.id, filtro, etiquetas, busca)}
+        to={linkDaConversa(conversa.id, filtro, etiquetas, busca, fila)}
       >
         <span
           aria-hidden="true"
@@ -165,6 +168,7 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, aoFalharTr
             ) : (
               <span className="truncate">{resumoDaUltima(ultima)}</span>
             )}
+            <SeloDoSla sla={conversa.sla} />
             {encerrada && (
               <Badge className="ml-auto" variant="outline">
                 {T.statusDaConversa[conversa.status] ?? conversa.status}
@@ -200,7 +204,8 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   const [filtro] = useFiltroDaLista();
   const { filtro: etiquetas } = useFiltroPorEtiqueta();
   const { termo } = useBuscaDaLista();
-  const consulta = useConversas(filtro, etiquetas, termo);
+  const [fila] = useFiltroPorFila();
+  const consulta = useConversas(filtro, etiquetas, termo, fila);
   const rolagemRef = useRef(null);
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
@@ -259,6 +264,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               busca={termo}
               etiquetas={etiquetas}
               filtro={filtro}
+              fila={fila}
             />
           ))}
         </ul>

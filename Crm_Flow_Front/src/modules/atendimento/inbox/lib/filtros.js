@@ -7,6 +7,7 @@ import {
   MODOS_DO_FILTRO_DE_ETIQUETAS,
   PARAMETRO_DA_BUSCA,
   PARAMETRO_DA_CONVERSA,
+  PARAMETRO_DA_FILA,
   PARAMETRO_DAS_ETIQUETAS,
   PARAMETRO_DO_FILTRO,
   PARAMETRO_DO_MODO_DAS_ETIQUETAS,
@@ -89,8 +90,9 @@ export function proximoFiltro(atual, clicado) {
  * @param {string | null} filtro
  * @param {{ ids: string[], modo: string } | null} [etiquetas]  o filtro por etiqueta (INB-20)
  * @param {string | null} [busca]  o texto da busca (S2-G04), que não some ao abrir a conversa
+ * @param {string | null} [fila]  o filtro por fila (S3-C06)
  */
-export function linkDaConversa(conversaId, filtro, etiquetas = null, busca = null) {
+export function linkDaConversa(conversaId, filtro, etiquetas = null, busca = null, fila = null) {
   const query = new URLSearchParams();
 
   if (filtro) {
@@ -109,6 +111,10 @@ export function linkDaConversa(conversaId, filtro, etiquetas = null, busca = nul
     query.set(PARAMETRO_DA_BUSCA, busca);
   }
 
+  if (fila) {
+    query.set(PARAMETRO_DA_FILA, fila);
+  }
+
   query.set(PARAMETRO_DA_CONVERSA, conversaId);
 
   return `?${query}`;
@@ -122,12 +128,24 @@ export function linkDaConversa(conversaId, filtro, etiquetas = null, busca = nul
  * @param {{ ids: string[], modo: string } | null} [etiquetas]
  * @param {string | null} [busca]
  */
-export function caminhoDaLista(base, filtro, etiquetas = null, busca = null) {
-  const query = new URLSearchParams(linkDaConversa('', filtro, etiquetas, busca).slice(1));
+export function caminhoDaLista(base, filtro, etiquetas = null, busca = null, fila = null) {
+  const query = new URLSearchParams(linkDaConversa('', filtro, etiquetas, busca, fila).slice(1));
 
   query.delete(PARAMETRO_DA_CONVERSA);
 
   const texto = query.toString();
 
   return texto ? `${base}?${texto}` : base;
+}
+
+const ID_DE_FILA = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
+
+/**
+ * A fila que a URL pede; valor que não é um id vira `null` (o back recusaria com 400).
+ *
+ * @param {string | null | undefined} valor  `params.get('fila')`
+ * @returns {string | null}
+ */
+export function filaDaUrl(valor) {
+  return ID_DE_FILA.test(valor ?? '') ? valor : null;
 }

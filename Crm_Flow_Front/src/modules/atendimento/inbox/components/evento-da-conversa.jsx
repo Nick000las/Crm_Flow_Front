@@ -2,7 +2,7 @@
  * @file Evento na linha do tempo da conversa (S1-E03): "Fulano transferiu para Beltrano" com a
  * nota, entre as mensagens; o transbordo para a equipe (S1-D04) com o termo que o disparou.
  */
-import { ArrowRightLeft, Hand, ShieldAlert, UserCheck } from 'lucide-react';
+import { ArrowRightLeft, Hand, ShieldAlert, Shuffle, UserCheck } from 'lucide-react';
 
 import { GATILHOS_DE_TRANSBORDO, TIPOS_DE_EVENTO } from '../constants';
 import { detalheDoEvento, horaDaMensagem, textoDoEvento } from '../lib/inbox';
@@ -13,6 +13,13 @@ const CLASSE_DO_ICONE = 'size-3.5 shrink-0';
 function IconeDoEvento({ evento }) {
   if (evento.tipo === TIPOS_DE_EVENTO.TRANSFERENCIA) {
     return <ArrowRightLeft aria-hidden="true" className={CLASSE_DO_ICONE} />;
+  }
+
+  if (
+    evento.tipo === TIPOS_DE_EVENTO.ROTEAMENTO ||
+    evento.tipo === TIPOS_DE_EVENTO.REENCAMINHAMENTO
+  ) {
+    return <Shuffle aria-hidden="true" className={CLASSE_DO_ICONE} />;
   }
 
   if (evento.tipo !== TIPOS_DE_EVENTO.TRANSBORDO) {

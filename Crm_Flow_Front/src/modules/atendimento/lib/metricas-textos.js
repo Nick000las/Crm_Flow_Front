@@ -69,6 +69,7 @@ export const TEXTOS_METRICAS = Object.freeze({
     pedido_do_cliente: 'O cliente pediu uma pessoa',
     palavra_de_risco: 'Palavra de risco na conversa',
     assunto_do_dono: 'Assunto reservado ao dono',
+    acao_bloqueada: 'Ação em "Bloqueado"',
     decisao_do_modelo: 'O bot decidiu passar',
     sem_ia: 'IA indisponível',
     ia_falhou: 'A IA falhou',

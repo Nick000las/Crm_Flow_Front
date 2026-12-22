@@ -51,9 +51,11 @@ describe('visão única do bot', () => {
       { nome: 'b', autonomia: 'sombra' },
       { nome: 'c', autonomia: 'desligado' },
       { nome: 'd', autonomia: 'sombra' },
+      { nome: 'e', autonomia: 'bloqueado' },
     ]);
 
-    assert.deepEqual(resumo.porNivel, { autonomo: 1, sombra: 2, desligado: 1 });
+    assert.deepEqual(resumo.porNivel, { autonomo: 1, sombra: 2, bloqueado: 1, desligado: 1 });
+    assert.equal(resumo.linhas[4].rotulo, 'Bloqueado');
     assert.equal(resumo.linhas[1].titulo, 'b');
     assert.equal(resumo.linhas[0].rotulo, 'Faz sozinho');
     assert.equal(resumoDasAcoes().total, 0);

@@ -220,16 +220,21 @@ test('busca a pessoa, escolhe pelo teclado, vincula e mostra o nome no cabeçalh
   await expect(dialogo).toBeHidden();
   await expect.poll(() => backend.vinculos).toEqual([{ conversaId: ANA, pessoaId: PESSOA_ANA }]);
   await expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible();
-  await expect(conversa.getByRole('button', { name: 'Mais ações da conversa' })).toHaveCount(0);
+  // O menu "Mais ações" continua (transferir, formulário, bloqueio), mas sem "Vincular pessoa".
+  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Vincular pessoa' })).toHaveCount(0);
 });
 
-test('conversa já vinculada mostra a pessoa e não oferece o botão', async ({ page }) => {
+test('conversa já vinculada mostra a pessoa e não oferece "Vincular pessoa" no menu', async ({
+  page,
+}) => {
   await abrirConversa(page, BRUNO);
 
   const conversa = page.locator(`[data-conversa-aberta="${BRUNO}"]`);
 
   await expect(conversa.getByRole('heading', { name: 'Bruno Lima' })).toBeVisible();
-  await expect(conversa.getByRole('button', { name: 'Mais ações da conversa' })).toHaveCount(0);
+  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Vincular pessoa' })).toHaveCount(0);
 });
 
 test('o MASTER só lê: o botão "Vincular pessoa" não aparece (o back recusa o vínculo dele)', async ({

@@ -90,7 +90,10 @@ const fonteDaResposta = {
 };
 
 /** API em memória com o contrato do back para as três telas. */
-async function mockApi(page, { usuario = dono } = {}) {
+async function mockApi(
+  page,
+  { usuario = dono, janelaAbertaAte = '2026-12-11T17:00:00.000Z' } = {},
+) {
   const lista = documentos.map((item) => ({ ...item }));
   const chamadas = [];
 
@@ -115,7 +118,7 @@ async function mockApi(page, { usuario = dono } = {}) {
     ultimaMensagem: null,
     atividadeEm: '2026-12-10T17:00:00.000Z',
     criadaEm: '2026-12-10T16:00:00.000Z',
-    janelaAbertaAte: '2026-12-11T17:00:00.000Z',
+    janelaAbertaAte,
     transbordo: null,
     rascunhoPendenteId: null,
     etiquetas: [],
@@ -172,6 +175,8 @@ async function mockApi(page, { usuario = dono } = {}) {
       };
     } else if (path === `/atendimento/conversas/${CONVERSA}`) {
       body = { data: conversa };
+    } else if (path === `/atendimento/conversas/${CONVERSA}/mensagens` && metodo === 'POST') {
+      chamadas.push(['envio']);
     } else if (path === `/atendimento/conversas/${CONVERSA}/mensagens`) {
       body = { data: { itens: [mensagemDoBot], proximoCursor: null } };
     } else if (path === `/atendimento/conversas/${CONVERSA}/rascunho`) {
@@ -183,6 +188,16 @@ async function mockApi(page, { usuario = dono } = {}) {
     } else if (path === `/atendimento/conversas/${CONVERSA}/mensagens/${MENSAGEM_DO_BOT}/fonte`) {
       chamadas.push(['fonte', MENSAGEM_DO_BOT]);
       body = { data: fonteDaResposta };
+    } else if (path === `/atendimento/conversas/${CONVERSA}/copiloto/consulta`) {
+      chamadas.push(['consulta', request.postDataJSON()]);
+
+      body = {
+        data: {
+          disponivel: true,
+          resposta: 'A entrega leva cinco dias úteis.',
+          fonte: { documentos: fonteDaResposta.documentos },
+        },
+      };
     } else if (path === `/crm/leads/${PESSOA}/resumo-para-conversa`) {
       body = { data: { pessoaId: PESSOA, total: 0, comOrcamentos: false, oportunidades: [] } };
     } else if (path === `/agenda/pessoas/${PESSOA}/reservas`) {
@@ -286,4 +301,38 @@ test('inbox: "Ver fonte" numa resposta do bot abre o diálogo e fecha com Esc', 
   // O painel da conversa (tecla P) leva ao histórico completo da pessoa.
   await page.locator('body').press('p');
   await expect(page.getByRole('link', { name: /Ver histórico completo/ })).toBeVisible();
+});
+
+test('inbox: consulta à base mostra a fonte e só insere no campo', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // Janela de 24 h aberta: é quando o campo aceita texto.
+  const janelaAbertaAte = new Date(Date.now() + 3_600_000).toISOString();
+  const chamadas = await mockApi(page, { usuario: operador, janelaAbertaAte });
+
+  await page.goto(`/atendimento/inbox?conversa=${CONVERSA}`);
+  await page.getByRole('button', { name: 'Consultar a base' }).click();
+  await page.getByLabel('Pergunta à base de conhecimento').fill('Qual o prazo de entrega?');
+  await page.getByRole('button', { name: 'Consultar', exact: true }).click();
+
+  const barra = page.locator('[data-consulta-a-base]');
+
+  await expect(barra.getByText('A entrega leva cinco dias úteis.')).toBeVisible();
+  await expect(barra.getByText('Fonte: Tabela de prazos')).toBeVisible();
+
+  await barra.getByRole('button', { name: 'Ver fonte' }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Fonte da resposta' });
+
+  await expect(dialogo.getByText('página 2')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await barra.getByRole('button', { name: 'Inserir no campo' }).click();
+
+  await expect(page.locator('[data-campo-de-resposta]')).toHaveValue(
+    'A entrega leva cinco dias úteis.',
+  );
+
+  expect(chamadas).toContainEqual(['consulta', { pergunta: 'Qual o prazo de entrega?' }]);
+  expect(chamadas).not.toContainEqual(['envio']);
 });

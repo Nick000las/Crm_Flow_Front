@@ -14,6 +14,21 @@ export const podeSugerir = (texto) => texto.trim().length === 0;
 /** Melhorar parte do que a pessoa escreveu. @param {string} texto */
 export const podeMelhorar = (texto) => texto.trim().length > 0;
 
+/** Os limites da pergunta à base, os mesmos do back. */
+export const PERGUNTA_A_BASE = Object.freeze({ MIN: 6, MAX: 300 });
+
+/** @param {string} pergunta */
+export const podeConsultar = (pergunta) => pergunta.trim().length >= PERGUNTA_A_BASE.MIN;
+
+/**
+ * A resposta da base entra no campo sem apagar o que já estava escrito.
+ *
+ * @param {string} texto  o que está no campo
+ * @param {string} resposta
+ */
+export const comRespostaDaBase = (texto, resposta) =>
+  texto.trim() ? `${texto.trimEnd()}\n${resposta}` : resposta;
+
 /**
  * A mensagem para a resposta sem texto.
  *

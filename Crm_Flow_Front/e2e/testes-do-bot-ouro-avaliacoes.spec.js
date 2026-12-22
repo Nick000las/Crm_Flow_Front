@@ -232,7 +232,7 @@ test('casos de ouro: selo Ouro, sem editar nem apagar, e desligar pede confirma√
 
   await page.goto(URL_DA_SECAO);
 
-  const lista = page.getByRole('list', { name: 'Casos de ouro de regress√£o' });
+  const lista = page.getByRole('list', { name: 'Casos de ouro', exact: true });
 
   await expect(lista.getByText('Ouro', { exact: true })).toHaveCount(2);
   await expect(page.getByRole('button', { name: `Editar: ${TITULO_OURO_1}` })).toHaveCount(0);

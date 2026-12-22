@@ -1,12 +1,21 @@
 /**
- * @file Hooks TanStack Query para listar, criar e atualizar canais WhatsApp no módulo Atendimento.
+ * @file Hooks TanStack Query para listar, criar e atualizar canais WhatsApp no módulo Atendimento e
+ * para a qualidade do número (S3-D04).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 
-import { atualizarCanal, criarCanal, listarCanais } from '../api/canais.api';
+import {
+  atualizarCanal,
+  criarCanal,
+  definirFilaDoCanal,
+  listarCanais,
+  listarQualidadeDosCanais,
+  retomarEnviosAutomaticos,
+  verificarQualidadeDoCanal,
+} from '../api/canais.api';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '../constants';
 import { atendimentoKeys } from '../query-keys';
 
@@ -53,5 +62,51 @@ export function useAtualizarCanal() {
     mutationFn: ({ id, parcial }) => atualizarCanal(authApi, id, parcial),
     gcTime: SEM_GUARDAR_O_CORPO,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.canais() }),
+  });
+}
+
+/** `mutate({ id, filaId })` (só DONO). */
+export function useDefinirFilaDoCanal() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, filaId }) => definirFilaDoCanal(authApi, id, filaId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.canais() }),
+  });
+}
+
+/** S3-D04: a qualidade de cada canal (mesmo portão da lista de canais). */
+export function useQualidadeDosCanais() {
+  const { authApi, user } = useAuth();
+
+  return useQuery({
+    queryKey: atendimentoKeys.qualidadeDosCanais(),
+    queryFn: ({ signal }) => listarQualidadeDosCanais(authApi, { signal }),
+    enabled: podeVer({ roles: PAPEIS_CANAIS, feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP }, user),
+  });
+}
+
+/** `mutate(id)`: relê na Meta. */
+export function useVerificarQualidade() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => verificarQualidadeDoCanal(authApi, id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: atendimentoKeys.qualidadeDosCanais() }),
+  });
+}
+
+/** `mutate(id)` (só DONO): retoma os envios automáticos. */
+export function useRetomarEnviosAutomaticos() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => retomarEnviosAutomaticos(authApi, id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: atendimentoKeys.qualidadeDosCanais() }),
   });
 }

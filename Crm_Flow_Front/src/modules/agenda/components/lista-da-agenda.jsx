@@ -52,7 +52,12 @@ export function ListaDaAgenda({
   const { fuso, reservas } = quadro;
 
   return (
-    <div aria-label={T.listaDoDia} className="grid gap-4" data-lista-da-agenda="" role="region">
+    <div
+      aria-label={T.listaDoDia}
+      className="grid grid-cols-1 gap-4"
+      data-lista-da-agenda=""
+      role="region"
+    >
       {colunas.map((coluna) => {
         const doRecurso = reservas.filter((reserva) => reserva.recursoId === coluna.recurso.id);
         const itens = [
@@ -75,7 +80,7 @@ export function ListaDaAgenda({
         return (
           <section
             aria-labelledby={`lista-${coluna.chave}`}
-            className="grid gap-2 rounded-xl border border-border bg-card p-3"
+            className="grid min-w-0 grid-cols-1 gap-2 rounded-xl border border-border bg-card p-3"
             key={coluna.chave}
           >
             <header className="grid gap-0.5">
@@ -109,7 +114,7 @@ export function ListaDaAgenda({
                 {T.semReservasTitulo}
               </p>
             ) : (
-              <ul className="grid gap-1.5">
+              <ul className="grid grid-cols-1 gap-1.5">
                 {itens.map((item) =>
                   item.tipo === 'reserva' ? (
                     <li key={item.reserva.id}>

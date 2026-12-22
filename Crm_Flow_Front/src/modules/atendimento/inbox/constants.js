@@ -30,6 +30,10 @@ export const TIPOS_DE_EVENTO = Object.freeze({
   ATRIBUICAO: 'atribuicao',
   TRANSFERENCIA: 'transferencia',
   TRANSBORDO: 'transbordo',
+  /** S3-C02: atribuída pelo roteamento automático (sem autor; a nota diz carteira ou fila). */
+  ROTEAMENTO: 'roteamento',
+  /** S3-C05: voltou para a fila por falta de resposta no prazo. */
+  REENCAMINHAMENTO: 'reencaminhamento',
 });
 
 /** `transbordos.gatilho` (S1-D04): o que fez a conversa ir para a equipe. */
@@ -224,6 +228,9 @@ export const COR_PADRAO_DA_ETIQUETA = 'cinza';
 
 /** Parâmetro da URL com o texto da busca (`?busca=`). */
 export const PARAMETRO_DA_BUSCA = 'busca';
+
+/** S3-C06: `?fila=<id>` mostra só as conversas da fila (soma-se aos outros filtros). */
+export const PARAMETRO_DA_FILA = 'fila';
 
 /** Limites do back (`BUSCA_DO_INBOX`) e a espera entre a última tecla e a consulta. */
 export const BUSCA_DA_LISTA = Object.freeze({ MINIMO: 2, MAXIMO: 80, ESPERA_MS: 350 });

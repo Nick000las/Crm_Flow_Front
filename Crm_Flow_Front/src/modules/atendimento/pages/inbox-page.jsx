@@ -22,12 +22,14 @@ import { ConversaAberta } from '../inbox/components/conversa-aberta';
 import { ListaDeConversas } from '../inbox/components/lista-de-conversas';
 import { PainelLateral } from '../inbox/components/painel-lateral';
 import { PreferenciasDeAviso } from '../inbox/components/preferencias-de-aviso';
+import { PresencaDoAtendente } from '../inbox/components/presenca-do-atendente';
 import { PARAMETRO_DA_CONVERSA } from '../inbox/constants';
 import { useAtalhosDoInbox } from '../inbox/hooks/use-atalhos-do-inbox';
 import { useAvisosDoInbox, useMarcarComoVista } from '../inbox/hooks/use-avisos-do-inbox';
 import { useBuscaDaLista } from '../inbox/hooks/use-busca-da-lista';
 import { useFiltroDaLista } from '../inbox/hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../inbox/hooks/use-filtro-por-etiqueta';
+import { useFiltroPorFila } from '../inbox/hooks/use-filtro-por-fila';
 import { useConversas, usePodeUsarInbox } from '../inbox/hooks/use-inbox';
 import { ESTADOS_DO_TEMPO_REAL, useInboxTempoReal } from '../inbox/hooks/use-inbox-tempo-real';
 import { useAberturaDoPainel } from '../inbox/hooks/use-painel-da-conversa';
@@ -51,7 +53,8 @@ export default function InboxPage() {
   const [filtro] = useFiltroDaLista();
   const { filtro: etiquetas } = useFiltroPorEtiqueta();
   const { termo } = useBuscaDaLista();
-  const consultaDaLista = useConversas(filtro, etiquetas, termo);
+  const [fila] = useFiltroPorFila();
+  const consultaDaLista = useConversas(filtro, etiquetas, termo, fila);
   // S2-E03: o painel da pessoa, ao lado da conversa nas telas largas e gaveta nas estreitas.
   const abertura = useAberturaDoPainel();
   const painelFixoAberto = Boolean(conversaId) && abertura.larga && abertura.aberto;
@@ -62,8 +65,8 @@ export default function InboxPage() {
   );
 
   const abrirConversa = useCallback(
-    (id) => navigate(linkDaConversa(id, filtro, etiquetas, termo)),
-    [navigate, filtro, etiquetas, termo],
+    (id) => navigate(linkDaConversa(id, filtro, etiquetas, termo, fila)),
+    [navigate, filtro, etiquetas, termo, fila],
   );
 
   const carregarMais = useCallback(() => {
@@ -120,6 +123,8 @@ export default function InboxPage() {
       <PageHeader
         actions={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {/* S3-C01: "Disponível/Ausente", só com o roteamento ligado pelo dono. */}
+            <PresencaDoAtendente />
             <PreferenciasDeAviso />
             {/* Atalhos de teclado não servem no toque: o botão fica do tablet para cima. */}
             <Button
@@ -173,7 +178,7 @@ export default function InboxPage() {
               className="flex"
               conversaId={conversaId}
               painel={{ aberto: abertura.aberto, alternar: abertura.alternar }}
-              voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas, termo)}
+              voltarPara={caminhoDaLista(baseDaCaixa, filtro, etiquetas, termo, fila)}
             />
             <PainelLateral
               key={`painel-${conversaId}`}

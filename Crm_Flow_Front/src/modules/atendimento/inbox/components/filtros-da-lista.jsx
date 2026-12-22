@@ -11,6 +11,7 @@ import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useContagensDasConversas } from '../hooks/use-inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { FiltroPorEtiqueta } from './filtro-por-etiqueta';
+import { FiltroPorFila } from './filtro-por-fila';
 
 const ATIVO = 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15';
 const numero = new Intl.NumberFormat('pt-BR');
@@ -74,6 +75,7 @@ export function FiltrosDaLista() {
           );
         })}
       </div>
+      <FiltroPorFila />
       <FiltroPorEtiqueta />
     </>
   );
