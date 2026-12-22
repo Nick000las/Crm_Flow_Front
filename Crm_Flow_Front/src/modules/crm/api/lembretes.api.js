@@ -17,10 +17,12 @@ import { apiRequest } from '@/services/api';
  *   templateId: string | null,
  *   variaveis: Record<string, string>,
  *   ativo: boolean,
+ *   origem: 'dono' | 'assistente',
+ *   textoOriginal: string | null,
  *   criadoEm: string,
  *   atualizadoEm: string,
  * }} RegraLembrete  e-mail: `assunto` e `texto`; WhatsApp: `templateId` e `variaveis` (posição →
- *   `nome` | `data` | `hora` | `empresa_tenant`)
+ *   `nome` | `data` | `hora` | `empresa_tenant`). `textoOriginal`: o último pedido em português feito ao assistente (M8.2)
  *
  * @typedef {{ minutos: number, label: string }} OpcaoAntecedencia
  *
@@ -90,7 +92,7 @@ export function salvarEmailResposta(authApi, emailResposta) {
  * para respostas).
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
- * @param {Omit<RegraLembrete, 'id' | 'criadoEm' | 'atualizadoEm'>} corpo
+ * @param {Omit<RegraLembrete, 'id' | 'origem' | 'textoOriginal' | 'criadoEm' | 'atualizadoEm'> & { textoOriginal?: string }} corpo `textoOriginal` só quando vem do assistente
  * @returns {Promise<RegraLembrete>}
  */
 export function criarRegraLembrete(authApi, corpo) {
@@ -102,7 +104,7 @@ export function criarRegraLembrete(authApi, corpo) {
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {string} id
- * @param {Partial<Pick<RegraLembrete, 'tipoAtividade' | 'antecedenciaMinutos' | 'assunto' | 'texto' | 'ativo'>>} parcial
+ * @param {Partial<Pick<RegraLembrete, 'tipoAtividade' | 'antecedenciaMinutos' | 'assunto' | 'texto' | 'ativo'>> & { textoOriginal?: string }} parcial
  * @returns {Promise<RegraLembrete>}
  */
 export function editarRegraLembrete(authApi, id, parcial) {

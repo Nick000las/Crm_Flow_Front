@@ -17,6 +17,9 @@ export const financeiroKeys = {
   transferencias: (query) => ['financeiro', 'transferencias', query],
   fluxo: (query) => ['financeiro', 'fluxo', query],
   linhas: (query) => ['financeiro', 'extrato-linhas', query],
+  profissionais: () => ['financeiro', 'profissionais'],
+  classificacoes: () => ['financeiro', 'classificacoes'],
+  comissoes: (query) => ['financeiro', 'comissoes', query],
 };
 
 export function useCategorias({ incluirArquivadas = false } = {}) {
@@ -91,6 +94,39 @@ export function useLinhasDoExtrato(query, { enabled = true } = {}) {
     queryKey: financeiroKeys.linhas(query),
     queryFn: ({ signal }) => api.listarLinhasDoExtrato(authApi, query, { signal }),
     enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Todos, com os arquivados (o nome deles ainda aparece em contas e regras antigas). */
+export function useProfissionais({ enabled = true } = {}) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: financeiroKeys.profissionais(),
+    queryFn: ({ signal }) => api.listarProfissionais(authApi, { signal }),
+    enabled,
+  });
+}
+
+/** Especialidades e convênios, com os arquivados. */
+export function useClassificacoes({ enabled = true } = {}) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: financeiroKeys.classificacoes(),
+    queryFn: ({ signal }) => api.listarClassificacoes(authApi, { signal }),
+    enabled,
+  });
+}
+
+/** @param {string} query de `queryDasComissoes` */
+export function useComissoes(query) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: financeiroKeys.comissoes(query),
+    queryFn: ({ signal }) => api.listarComissoes(authApi, query, { signal }),
     placeholderData: keepPreviousData,
   });
 }

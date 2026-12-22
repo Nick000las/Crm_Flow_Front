@@ -110,8 +110,27 @@ const SLICES = [
     file: 'financeiro.md',
     title: 'Índice do Projeto — Módulo Financeiro (Lançamentos, Fluxo, Contas e Categorias)',
     description:
-      'Contas a receber e a pagar com baixas, estorno e comprovante (`/financeiro/lancamentos`), fluxo de caixa (`/financeiro/fluxo`), contas e transferências (`/financeiro/contas`), conciliação do extrato (`/financeiro/conciliacao`), categorias (`/financeiro/categorias`), APIs, hooks e regras puras em `src/modules/financeiro/`.',
+      'Contas a receber e a pagar com baixas, estorno e comprovante (`/financeiro/lancamentos`), fluxo de caixa (`/financeiro/fluxo`), contas e transferências (`/financeiro/contas`), conciliação do extrato (`/financeiro/conciliacao`), comissões (`/financeiro/comissoes`), categorias (`/financeiro/categorias`), APIs, hooks e regras puras em `src/modules/financeiro/`.',
     match: (rel) => rel.startsWith('src/modules/financeiro/'),
+    groupOf: (rel) => {
+      const labels = {
+        pages: 'Páginas (`pages/`)',
+        components: 'Componentes (`components/`)',
+        api: 'Transporte HTTP (`api/`)',
+        hooks: 'Hooks (`hooks/`)',
+        lib: 'Regras puras (`lib/`)',
+      };
+      const pasta = rel.split('/')[3];
+
+      return labels[pasta] ?? pasta;
+    },
+  },
+  {
+    file: 'regras.md',
+    title: 'Índice do Projeto — Regras do tenant (M8.1)',
+    description:
+      'Regras configuráveis da empresa com rascunho, prévia, ativação, versões e restauração, sem rota própria (usadas pelas comissões do financeiro, M7.4): páginas, APIs, hooks e regras puras em `src/modules/regras/`.',
+    match: (rel) => rel.startsWith('src/modules/regras/'),
     groupOf: (rel) => {
       const labels = {
         pages: 'Páginas (`pages/`)',
@@ -413,12 +432,14 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/financeiro/fluxo` | `src/modules/financeiro/pages/fluxo-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/financeiro/contas` | `src/modules/financeiro/pages/contas-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/financeiro/conciliacao?conta=&situacao=` | `src/modules/financeiro/pages/conciliacao-page.jsx` | [financeiro.md](financeiro.md) |',
+    '| `/financeiro/comissoes?aba=&lancamento=:id` | `src/modules/financeiro/pages/comissoes-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/financeiro/categorias` | `src/modules/financeiro/pages/categorias-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin` e `/admin/tenants` | `src/modules/admin/pages/tenants-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/uso-ia` | `src/modules/admin/pages/uso-ia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/assistente` | `src/modules/admin/pages/demandas-assistente-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/documentos-legais` | `src/modules/admin/pages/documentos-legais-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/acessos` | `src/modules/admin/pages/acessos-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/status` | `src/modules/admin/pages/status-admin-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',

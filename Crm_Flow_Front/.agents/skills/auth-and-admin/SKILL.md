@@ -170,6 +170,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   exibe gasto, limite, percentual e estado de permissão por empresa (`UsoIaTable`) e permite ajustar
   o teto mensal em reais via `TetoIaDialog` (`PUT /admin/tenants/:tenantId/atendimento/teto-ia`,
   `tetoCentavos: number | null`).
+- **Pedidos ao assistente (`/admin/assistente`, M8.2):** só leitura, `GET /admin/assistente/demandas`.
 - **Armadilhas conhecidas:**
   1. `VerificationCode` precisa propagar `sessionScope` (ex.: `admin` em `admin-login-page.jsx`).
   2. Leia o usuário autenticado por `getResponseUser(response)` para manter a normalização `userId`

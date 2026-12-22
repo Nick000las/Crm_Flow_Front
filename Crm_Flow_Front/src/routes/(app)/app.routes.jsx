@@ -27,6 +27,7 @@ import QuadroPage from '@/modules/crm/pages/quadro-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
 import CategoriasPage from '@/modules/financeiro/pages/categorias-page';
+import ComissoesPage from '@/modules/financeiro/pages/comissoes-page';
 import ConciliacaoPage from '@/modules/financeiro/pages/conciliacao-page';
 import ContasPage from '@/modules/financeiro/pages/contas-page';
 import FinanceiroLayout from '@/modules/financeiro/pages/financeiro-layout';
@@ -188,6 +189,7 @@ export const appRoutes = [
       { path: 'fluxo', element: <FluxoPage /> },
       { path: 'contas', element: <ContasPage /> },
       { path: 'conciliacao', element: <ConciliacaoPage /> },
+      { path: 'comissoes', element: <ComissoesPage /> },
       { path: 'categorias', element: <CategoriasPage /> },
     ],
   },

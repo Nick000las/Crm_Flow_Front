@@ -116,3 +116,10 @@ FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
   template que não serve → `400` em `templateId`/`variaveis` (`TEMPLATE_NAO_SERVE`). O histórico
   usa `staleTime: 0` (o `enviado` pode virar `falhou` em até 1 h). O WhatsApp só respeita o opt-out
   de **marketing**; o de e-mail só bloqueia e-mail — os textos dos dois campos dizem isso.
+- **Assistente de configuração (Negócio M8.2):** campo "Descreva o que você quer" nos Lembretes
+  (`assistente-card.jsx`, `use-assistente-configuracao.js`, `lib/assistente-configuracao.js`; não
+  confundir com `config-assistente/`, o bot). Só DONO fora do suporte e com o alvo em
+  `GET /assistente/alvos`. A conversa vive na seção e vai inteira a cada turno (até 20 mensagens);
+  a fala só entra no histórico quando o back responde. Confirmar usa `salvar` com
+  `{ ...dados, textoOriginal }`; "Ajustar" abre o `RegraDialog` com `sugestao`, e `regra` continua
+  a original (base do diff). `textoOriginal` só vai quando a regra veio do assistente.

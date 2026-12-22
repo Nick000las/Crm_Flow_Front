@@ -5,6 +5,7 @@
  * Puro.
  */
 import { centavosDeReais } from '../../../lib/dinheiro.js';
+import { comissaoDaConta, mesmaComissao, valoresDaMarcacao } from './comissao.js';
 
 export const MODULO_FINANCEIRO = 'financeiro';
 export const PAPEIS_FINANCEIRO = Object.freeze(['DONO']);
@@ -16,6 +17,7 @@ export const ROTAS_FINANCEIRO = Object.freeze({
   CONTAS: '/financeiro/contas',
   CATEGORIAS: '/financeiro/categorias',
   CONCILIACAO: '/financeiro/conciliacao',
+  COMISSOES: '/financeiro/comissoes',
 });
 
 export const NATUREZAS = Object.freeze({ receber: 'A receber', pagar: 'A pagar' });
@@ -195,7 +197,7 @@ export function vencimentoMinimoDaRecorrencia(agora = new Date()) {
  *   categoriaId?: string, categoriaDetalhe?: string, pessoaId?: string | null,
  *   contraparte?: string, observacao?: string,
  *   repeticao: 'avulso' | 'parcelamento' | 'recorrencia', parcelas?: string | number,
- *   frequencia?: string, termino?: string }} valores
+ *   frequencia?: string, termino?: string } & import('./comissao.js').MarcacaoDaConta} valores
  * @param {object[]} [categorias] da API; diz quais pedem o texto (`exigeDetalhe`)
  */
 export function validarLancamento(valores, categorias) {
@@ -254,6 +256,11 @@ export function validarLancamento(valores, categorias) {
     };
   }
 
+  // Só a conta a receber gera comissão (em conta a pagar o back dá 400).
+  const marcacao = valores.natureza === 'receber' ? comissaoDaConta(valores) : { comissao: null };
+
+  Object.assign(erros, marcacao.erros);
+
   if (Object.keys(erros).length > 0) {
     return { erros };
   }
@@ -269,6 +276,7 @@ export function validarLancamento(valores, categorias) {
       pessoaId: vazioParaNull(valores.pessoaId),
       contraparte: vazioParaNull(valores.contraparte),
       observacao: vazioParaNull(valores.observacao),
+      ...(marcacao.comissao && { comissao: marcacao.comissao }),
       ...(repeticao && { repeticao }),
     },
   };
@@ -287,13 +295,14 @@ export function valoresDoLancamento(lancamento) {
     pessoaNome: nomeDaPessoa(lancamento.pessoa),
     contraparte: lancamento.contraparte ?? '',
     observacao: lancamento.observacao ?? '',
+    ...valoresDaMarcacao(lancamento.comissao),
     repeticao: 'avulso',
   };
 }
 
 /**
- * Edição → `{ corpo }` (só o que mudou, mais o `escopo`) ou `{ erros }`. Com baixa ativa, valor e
- * vencimento não vão (o back daria 409).
+ * Edição → `{ corpo }` (só o que mudou, mais o `escopo`) ou `{ erros }`. Com baixa ativa, valor,
+ * vencimento e comissão não vão (o back daria 409).
  *
  * @param {object} lancamento o original, da API
  * @param {object} valores o formulário
@@ -362,6 +371,16 @@ export function corpoDaEdicao(
       erros.vencimento = ERRO_DATA;
     } else if (valores.vencimento !== lancamento.vencimento) {
       corpo.vencimento = valores.vencimento;
+    }
+
+    if (lancamento.natureza === 'receber') {
+      const marcacao = comissaoDaConta(valores);
+
+      if (marcacao.erros) {
+        Object.assign(erros, marcacao.erros);
+      } else if (!mesmaComissao(marcacao.comissao, lancamento.comissao)) {
+        corpo.comissao = marcacao.comissao;
+      }
     }
   }
 

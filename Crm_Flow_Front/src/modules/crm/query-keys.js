@@ -113,6 +113,8 @@ export const crmKeys = {
   tiposDeAtividade: () => ['crm', 'atividades-tipos'],
   // Lembretes de tarefa (Negócio M6.2).
   lembretes: () => ['crm', 'configuracoes', 'lembretes'],
+  // Assistente de configuração (Negócio M8.2).
+  alvosDoAssistente: () => ['crm', 'assistente-configuracao', 'alvos'],
   // Dentro do prefixo `atividades(leadId)`: remarcar ou concluir a tarefa recarrega os envios.
   enviosDaAtividade: (leadId, atividadeId) => [
     'crm',

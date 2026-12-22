@@ -28,6 +28,7 @@ import {
   reabrirLinha,
 } from '../api/financeiro.api';
 import { CampoDeSelect } from '../components/campos';
+import { AvisoSemRegra } from '../components/comissao/aviso-sem-regra';
 import { ConciliarDialog } from '../components/conciliar-dialog';
 import { EscolherLancamentoDialog } from '../components/escolher-lancamento-dialog';
 import { useContas, useLinhasDoExtrato, useMutacaoFinanceira } from '../hooks/use-financeiro';
@@ -181,6 +182,8 @@ export default function ConciliacaoPage() {
   const situacao = situacaoValida(params.get('situacao'));
   const [pagina, setPagina] = useState(1);
   const [aviso, setAviso] = useState(null);
+  // Quem ficou sem comissão na última conciliação (M7.4).
+  const [semRegra, setSemRegra] = useState(null);
   const [escolhendo, setEscolhendo] = useState(null);
   const [conciliando, setConciliando] = useState(null);
   const [desfazendo, setDesfazendo] = useState(null);
@@ -327,6 +330,7 @@ export default function ConciliacaoPage() {
           {aviso}
         </p>
       )}
+      <AvisoSemRegra className="mb-3" onFechar={() => setSemRegra(null)} semRegra={semRegra} />
       <ApiErrorAlert
         className="mb-3"
         error={erroDaAcao}
@@ -439,7 +443,12 @@ export default function ConciliacaoPage() {
         onClose={() => setConciliando(null)}
         onConfirm={async (corpo) => {
           try {
-            await conciliar.mutateAsync({ linhaId: conciliando.linha.id, corpo });
+            const resposta = await conciliar.mutateAsync({
+              linhaId: conciliando.linha.id,
+              corpo,
+            });
+
+            setSemRegra(resposta?.baixa?.semRegra ?? null);
             setAviso('Linha conciliada: a baixa foi criada.');
           } catch (error) {
             aoFalhar(error);

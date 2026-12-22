@@ -32,7 +32,7 @@ import {
 import { erroDoCampo, opcoesDe } from '../lib/formulario';
 import { CampoDeData, CampoDeDinheiro, CampoDeSelect } from './campos';
 
-function FormDaBaixa({ lancamento, onRegistrada }) {
+function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
   const saldo = lancamento.saldoCentavos;
   const [valores, setValores] = useState({
     contaId: '',
@@ -47,9 +47,14 @@ function FormDaBaixa({ lancamento, onRegistrada }) {
   const pedidoRef = useRef({ chave: novaChave(), assinatura: null });
   const contasQuery = useContas();
   const contas = (contasQuery.data ?? []).filter((conta) => !conta.arquivada);
-  const registrar = useMutacaoFinanceira((authApi, corpo) =>
-    registrarBaixa(authApi, lancamento.id, corpo),
-  );
+  const registrar = useMutacaoFinanceira(async (authApi, corpo) => {
+    const baixa = await registrarBaixa(authApi, lancamento.id, corpo);
+
+    // Aqui, e não no `onSuccess`: o diálogo pode ter sido fechado durante o envio.
+    onResultado?.(baixa);
+
+    return baixa;
+  });
   const erroDaApi = registrar.error ? toApiError(registrar.error) : null;
   const erro = erroDoCampo(errosLocais, erroDaApi);
   const alterar = (parcial) => setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -179,10 +184,11 @@ function FormDaBaixa({ lancamento, onRegistrada }) {
 }
 
 /**
- * @param {{ lancamento: object | null, onOpenChange: (aberto: boolean) => void }} props
+ * @param {{ lancamento: object | null, onOpenChange: (aberto: boolean) => void,
+ *   onRegistrada?: (baixa: { semRegra?: { id: string, nome: string }[] }) => void }} props
  *   `lancamento` aberto = dialog aberto
  */
-export function BaixaDialog({ lancamento, onOpenChange }) {
+export function BaixaDialog({ lancamento, onOpenChange, onRegistrada }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={Boolean(lancamento)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
@@ -195,6 +201,7 @@ export function BaixaDialog({ lancamento, onOpenChange }) {
             key={lancamento.id}
             lancamento={lancamento}
             onRegistrada={() => onOpenChange(false)}
+            onResultado={onRegistrada}
           />
         )}
       </DialogContent>

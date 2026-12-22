@@ -18,6 +18,7 @@ import {
   tituloDaRegra,
   validarRegra,
   valoresDaRegra,
+  valoresIniciais,
   variaveisDoTemplate,
 } from './lembretes.js';
 
@@ -293,4 +294,39 @@ test('texto dos envios de WhatsApp, como na tabela do handoff', () => {
 
     assert.equal(textoDoEnvio(envio(estado, motivo)), texto);
   }
+});
+
+test('ajustar a alteração do assistente: abre com o proposto e salva só o que mudou', () => {
+  const original = regra('r1', 'reuniao', 60, { ativo: true, variaveis: {}, templateId: null });
+  const valores = valoresIniciais(original, { dados: { antecedenciaMinutos: 1440 } });
+
+  assert.equal(valores.assunto, 'Lembrete');
+  assert.equal(valores.antecedenciaMinutos, 1440);
+  assert.deepEqual(payloadDaRegra(valores, original), { antecedenciaMinutos: 1440 });
+});
+
+test('ajustar a regra nova do assistente respeita o `ativo` proposto', () => {
+  const dados = {
+    canal: 'email',
+    tipoAtividade: 'reuniao',
+    antecedenciaMinutos: 60,
+    assunto: 'A',
+    texto: 'T',
+    ativo: false,
+  };
+
+  const valores = valoresIniciais(null, { dados }, { temEmailResposta: true });
+
+  assert.deepEqual(payloadDaRegra(valores, null), dados);
+  assert.equal(valoresIniciais(null, null, { temEmailResposta: true }).ativo, true);
+  assert.equal(valoresIniciais(null, null, { temEmailResposta: false }).ativo, false);
+});
+
+test('template que sumiu começa vazio, menos quando o assistente já propôs outro', () => {
+  const original = regra('r2', 'reuniao', 60, { canal: 'whatsapp', templateId: 'velho' });
+  const templates = [{ id: 'novo', posicoes: [], posicoesComCampo: [], corpo: 'Oi' }];
+  const sugestao = { dados: { templateId: 'novo', variaveis: {} } };
+
+  assert.equal(valoresIniciais(original, null, { templates }).templateId, '');
+  assert.equal(valoresIniciais(original, sugestao, { templates }).templateId, 'novo');
 });

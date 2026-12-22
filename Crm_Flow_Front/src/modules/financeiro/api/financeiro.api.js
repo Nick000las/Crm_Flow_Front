@@ -1,6 +1,7 @@
 /**
  * @file Rotas do financeiro (M7.1): opções, categorias, contas, lançamentos (com série e lixeira),
- * baixas (idempotentes por `chave`, estorno e comprovante), transferências e fluxo de caixa.
+ * baixas (idempotentes por `chave`, estorno e comprovante), transferências, fluxo de caixa,
+ * conciliação (M7.2) e comissão (M7.4).
  */
 
 /** @typedef {import('@/hooks/create-auth-session').AuthApi} AuthApi */
@@ -121,3 +122,37 @@ export const ignorarLinha = (api, linhaId) =>
 /** @param {AuthApi} api */
 export const reabrirLinha = (api, linhaId) =>
   api.post(`${BASE}/extratos/linhas/${id(linhaId)}/reabrir`, {});
+
+/**
+ * M7.4. `[{ id, nome, usuarioId, especialidade: { id, nome } | null, arquivado }]`.
+ *
+ * @param {AuthApi} api
+ */
+export const listarProfissionais = (api, options) =>
+  api.get(`${BASE}/profissionais?incluirArquivados=true`, options);
+
+/** 409 = nome ou usuário já usado. @param {AuthApi} api @param {{ nome: string, usuarioId?: string | null, especialidadeId?: string | null }} corpo */
+export const criarProfissional = (api, corpo) => api.post(`${BASE}/profissionais`, corpo);
+
+/** Só o que mudou; `null` apaga o vínculo. @param {AuthApi} api */
+export const atualizarProfissional = (api, profissionalId, corpo) =>
+  api.patch(`${BASE}/profissionais/${id(profissionalId)}`, corpo);
+
+/** Especialidades e convênios: `[{ id, tipo, nome, arquivada }]`. @param {AuthApi} api */
+export const listarClassificacoes = (api, options) =>
+  api.get(`${BASE}/classificacoes?incluirArquivadas=true`, options);
+
+/** @param {AuthApi} api @param {{ tipo: 'especialidade' | 'convenio', nome: string }} corpo */
+export const criarClassificacao = (api, corpo) => api.post(`${BASE}/classificacoes`, corpo);
+
+/** @param {AuthApi} api @param {{ nome?: string, arquivada?: boolean }} corpo */
+export const atualizarClassificacao = (api, classificacaoId, corpo) =>
+  api.patch(`${BASE}/classificacoes/${id(classificacaoId)}`, corpo);
+
+/** `{ itens, total, page, perPage }`. @param {AuthApi} api @param {string} query de `queryDasComissoes` */
+export const listarComissoes = (api, query, options) =>
+  api.get(`${BASE}/comissoes?${query}`, options);
+
+/** Só tira o alerta da pendente (409 nas outras). @param {AuthApi} api @param {{ observacao?: string }} corpo */
+export const resolverComissao = (api, comissaoId, corpo) =>
+  api.post(`${BASE}/comissoes/${id(comissaoId)}/resolver`, corpo);

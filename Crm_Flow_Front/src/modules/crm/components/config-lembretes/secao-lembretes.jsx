@@ -25,12 +25,14 @@ import { podeVer } from '@/lib/acesso';
 import { getFieldError, isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
+import { useAssistenteConfiguracao } from '../../hooks/use-assistente-configuracao';
 import { useTiposDeAtividade } from '../../hooks/use-exportacao';
 import {
   useConfigLembretes,
   useEditarRegraLembrete,
   useSalvarEmailResposta,
 } from '../../hooks/use-lembretes';
+import { ALVO_LEMBRETES, idDaProposta } from '../../lib/assistente-configuracao';
 import { opcaoDoTipo, opcoesDeTipo } from '../../lib/atividades';
 import {
   agruparRegrasPorTipo,
@@ -47,9 +49,11 @@ import {
   templateDaRegra,
   tituloDaRegra,
 } from '../../lib/lembretes';
+import { crmKeys } from '../../query-keys';
 import { BotaoIcone } from '../botao-icone';
 import { CampoForm } from '../campo-form';
 import { OpcaoBadge } from '../opcao-badge';
+import { AssistenteCard } from './assistente-card';
 import { ExcluirRegraDialog } from './excluir-regra-dialog';
 import { RegraDialog } from './regra-dialog';
 
@@ -253,6 +257,13 @@ export function SecaoLembretes() {
   const [emEdicao, setEmEdicao] = useState(undefined);
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
+  // Proposta do assistente aberta no formulário ("Ajustar").
+  const [sugestao, setSugestao] = useState(null);
+  const assistente = useAssistenteConfiguracao({
+    alvo: ALVO_LEMBRETES,
+    chaveDosDados: crmKeys.lembretes(),
+    onAviso: setAviso,
+  });
 
   if (isAccessError(configQuery.error)) {
     return <AcessoIndisponivel error={configQuery.error} />;
@@ -276,6 +287,41 @@ export function SecaoLembretes() {
     setAviso(null);
     alternar.reset();
     acao();
+  }
+
+  function ajustar(proposta) {
+    const id = idDaProposta(proposta);
+    const regra = id ? regras.find((item) => item.id === id) : null;
+
+    if (regra === undefined) {
+      setAviso('Esta regra não existe mais. Comece uma conversa nova.');
+      configQuery.refetch();
+
+      return;
+    }
+
+    abrir(() => {
+      setSugestao(proposta);
+      setEmEdicao(regra);
+    });
+  }
+
+  function fecharFormulario() {
+    setEmEdicao(undefined);
+    setSugestao(null);
+  }
+
+  function aoSalvarRegra(texto) {
+    if (!texto) {
+      return;
+    }
+
+    setAviso(texto);
+
+    // Salvo pelo formulário: a conversa que gerou a proposta acabou.
+    if (sugestao) {
+      assistente.recomecar();
+    }
   }
 
   function alternarRegra(regra, ativo) {
@@ -319,6 +365,8 @@ export function SecaoLembretes() {
           />
         </CardContent>
       </Card>
+
+      {assistente.visivel && <AssistenteCard assistente={assistente} onAjustar={ajustar} />}
 
       <Card>
         <CardHeader>
@@ -399,11 +447,12 @@ export function SecaoLembretes() {
       </Card>
 
       <RegraDialog
-        onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}
-        onSalvo={(texto) => texto && setAviso(texto)}
+        onOpenChange={(aberto) => !aberto && fecharFormulario()}
+        onSalvo={aoSalvarRegra}
         opcoes={opcoes}
         regra={emEdicao}
         regras={regras}
+        sugestao={sugestao}
         temEmailResposta={Boolean(emailResposta)}
         tipos={tipos}
       />

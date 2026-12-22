@@ -188,6 +188,7 @@ export default function LancamentosPage() {
       ),
     [setParams],
   );
+  const abrirDetalhe = useCallback((id) => mudarParametro('lancamento', id), [mudarParametro]);
   const fecharDetalhe = useCallback(() => mudarParametro('lancamento', null), [mudarParametro]);
 
   function trocarAba(valor) {
@@ -391,7 +392,7 @@ export default function LancamentosPage() {
           open={criando}
         />
       )}
-      <LancamentoSheet lancamentoId={lancamentoId} onClose={fecharDetalhe} />
+      <LancamentoSheet lancamentoId={lancamentoId} onAbrir={abrirDetalhe} onClose={fecharDetalhe} />
     </>
   );
 }

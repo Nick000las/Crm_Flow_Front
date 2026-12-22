@@ -148,6 +148,41 @@ export function valoresDaRegra(regra, { tipo = '', antecedencia = null } = {}) {
 }
 
 /**
+ * Valores ao abrir o formulário. Com `sugestao` (o "Ajustar" do assistente, M8.2), os dados
+ * propostos entram por cima da regra; a regra original segue sendo a base do diff ao salvar.
+ *
+ * @param {import('../api/lembretes.api.js').RegraLembrete | null | undefined} regra
+ * @param {{ dados: Record<string, any> } | null | undefined} sugestao
+ * @param {{
+ *   tipo?: string,
+ *   antecedencia?: number | null,
+ *   templates?: import('../api/lembretes.api.js').TemplateDeLembrete[],
+ *   temEmailResposta?: boolean,
+ * }} [contexto]
+ */
+export function valoresIniciais(
+  regra,
+  sugestao,
+  { tipo, antecedencia, templates, temEmailResposta = false } = {},
+) {
+  const valores = valoresDaRegra(sugestao ? { ...regra, ...sugestao.dados } : regra, {
+    tipo,
+    antecedencia,
+  });
+
+  return {
+    ...valores,
+    ...(!regra && !sugestao && { ativo: ativoPadrao(valores.canal, temEmailResposta) }),
+    // Template que não serve mais: o select começa vazio, para escolher outro.
+    ...(ehWhatsapp(valores) && !templateDaRegra(valores, templates) && { templateId: '' }),
+  };
+}
+
+/** Regra nova: WhatsApp nasce ligada; e-mail só se já houver o e-mail para respostas (senão 400). */
+export const ativoPadrao = (canal, temEmailResposta) =>
+  canal === CANAIS_LEMBRETE.WHATSAPP || temEmailResposta;
+
+/**
  * O template da regra entre os que servem agora; `null` se sumiu (ou se a lista não veio, como
  * para quem não é gestão).
  *

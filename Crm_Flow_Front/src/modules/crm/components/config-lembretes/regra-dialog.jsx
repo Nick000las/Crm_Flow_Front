@@ -4,8 +4,10 @@
  * template aprovado e o mapeamento das variáveis dele. O canal não muda na edição.
  */
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,6 +27,7 @@ import { getFieldError } from '@/services/api';
 import { useCriarRegraLembrete, useEditarRegraLembrete } from '../../hooks/use-lembretes';
 import { opcoesDeTipo } from '../../lib/atividades';
 import {
+  ativoPadrao,
   CANAIS_LEMBRETE,
   chaveDaVariavel,
   ehWhatsapp,
@@ -34,7 +37,7 @@ import {
   rotuloDoCanal,
   templateDaRegra,
   validarRegra,
-  valoresDaRegra,
+  valoresIniciais,
   variaveisDoTemplate,
 } from '../../lib/lembretes';
 import { CampoForm } from '../campo-form';
@@ -53,12 +56,29 @@ const CAMPOS_DO_SERVIDOR = [
   'ativo',
 ];
 
-/** Regra nova: WhatsApp nasce ligada; e-mail só se já houver o e-mail para respostas (senão 400). */
-const ativoPadrao = (canal, temEmailResposta) =>
-  canal === CANAIS_LEMBRETE.WHATSAPP || temEmailResposta;
+const NOME_DO_SUGERIDO = Object.freeze({
+  assunto: 'o assunto',
+  texto: 'o texto',
+  variaveis: 'os valores das variáveis',
+});
+
+/** O que o assistente escreveu sozinho, para o DONO revisar. */
+function AvisoDeSugestao({ sugeridos }) {
+  const nomes = sugeridos.map((campo) => NOME_DO_SUGERIDO[campo] ?? campo);
+
+  if (nomes.length === 0) {
+    return null;
+  }
+
+  return (
+    <Alert icon={Sparkles} variant="info">
+      <p>Sugestão do assistente: {nomes.join(', ')}. Revise antes de salvar.</p>
+    </Alert>
+  );
+}
 
 /** Montado só com o dialog aberto: cada abertura parte da regra atual. */
-function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) {
+function FormRegra({ regra, sugestao, regras, tipos, opcoes, temEmailResposta, onSalvo }) {
   const editando = Boolean(regra);
   // Tipos com vaga (a regra em edição não conta contra o próprio tipo).
   const opcoesTipo = opcoesDeTipo(tipos, regra?.tipoAtividade).filter((opcao) =>
@@ -70,20 +90,17 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
   const opcoesCanal = (opcoes?.canais ?? [])
     .filter((canal) => canal.key !== CANAIS_LEMBRETE.WHATSAPP || templates.length > 0)
     .map((canal) => ({ valor: canal.key, rotulo: canal.label }));
-  const templateSumiu = ehWhatsapp(regra) && !templateDaRegra(regra, templates);
-  const [valores, setValores] = useState(() => {
-    const iniciais = valoresDaRegra(regra, {
+  // O template proposto pelo assistente vale no lugar do que a regra tem.
+  const partida = sugestao ? { ...regra, ...sugestao.dados } : regra;
+  const templateSumiu = ehWhatsapp(partida) && !templateDaRegra(partida, templates);
+  const [valores, setValores] = useState(() =>
+    valoresIniciais(regra, sugestao, {
       tipo: opcoesTipo[0]?.valor ?? '',
       antecedencia: antecedencias[0]?.minutos ?? null,
-    });
-
-    return {
-      ...iniciais,
-      ...(!regra && { ativo: ativoPadrao(iniciais.canal, temEmailResposta) }),
-      // Template que não serve mais: o select começa vazio, para escolher outro.
-      ...(templateSumiu && { templateId: '' }),
-    };
-  });
+      templates,
+      temEmailResposta,
+    }),
+  );
   const [errosCliente, setErrosCliente] = useState({});
   const criar = useCriarRegraLembrete();
   const editar = useEditarRegraLembrete();
@@ -155,13 +172,15 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
       return;
     }
 
-    const corpo = payloadDaRegra(valores, regra);
+    const mudancas = payloadDaRegra(valores, regra);
 
-    if (!corpo) {
+    if (!mudancas) {
       onSalvo(null);
 
       return;
     }
+
+    const corpo = sugestao ? { ...mudancas, textoOriginal: sugestao.textoOriginal } : mudancas;
 
     if (editando) {
       editar.mutate({ id: regra.id, parcial: corpo }, { onSuccess: () => onSalvo('Regra salva.') });
@@ -183,6 +202,7 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+      {sugestao && <AvisoDeSugestao sugeridos={sugestao.sugeridos} />}
       {editando ? (
         <p className="text-sm text-muted-foreground">
           Canal:{' '}
@@ -318,16 +338,19 @@ function FormRegra({ regra, regras, tipos, opcoes, temEmailResposta, onSalvo }) 
 /**
  * @param {{
  *   regra: import('../../api/lembretes.api').RegraLembrete | null | undefined,
+ *   sugestao?: import('../../api/assistente-configuracao.api').Proposta | null,
  *   regras: import('../../api/lembretes.api').RegraLembrete[],
  *   tipos: import('../../lib/opcoes').Opcao[] | undefined,
  *   opcoes: import('../../api/lembretes.api').ConfigLembretes['opcoes'] | undefined,
  *   temEmailResposta: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   onSalvo: (aviso: string | null) => void,
- * }} props `regra`: `undefined` = fechado; `null` = nova; objeto = editando
+ * }} props `regra`: `undefined` = fechado; `null` = nova; objeto = editando. `sugestao`: a proposta do
+ *   assistente a ajustar (M8.2); `regra` continua sendo a original
  */
 export function RegraDialog({
   regra,
+  sugestao = null,
   regras,
   tipos,
   opcoes,
@@ -358,6 +381,7 @@ export function RegraDialog({
             opcoes={opcoes}
             regra={regra}
             regras={regras}
+            sugestao={sugestao}
             temEmailResposta={temEmailResposta}
             tipos={tipos}
           />

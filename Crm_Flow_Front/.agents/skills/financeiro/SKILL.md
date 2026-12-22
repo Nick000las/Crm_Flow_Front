@@ -1,6 +1,6 @@
 ---
 name: financeiro
-description: Implementar e revisar o módulo Financeiro (M7.1) do frontend Flow CRM — lançamentos a receber/pagar, parcelamento e recorrência, baixas com estorno e comprovante, contas, transferências, categorias e fluxo de caixa em /financeiro/*. Não usar para o forecast do CRM (/crm/forecast).
+description: Implementar e revisar o módulo Financeiro (M7) do frontend Flow CRM — lançamentos a receber/pagar, parcelamento e recorrência, baixas com estorno e comprovante, contas, transferências, categorias, fluxo de caixa, conciliação e comissões em /financeiro/*. Não usar para o forecast do CRM (/crm/forecast).
 ---
 
 # Financeiro — Frontend Flow CRM
@@ -17,7 +17,7 @@ Use esta skill ao mexer em `src/modules/financeiro/`. Arquivos: [financeiro.md](
 - Dinheiro é sempre **centavos inteiros** (`*Centavos`). O formulário guarda texto em reais e converte com `centavosDeReais` (≥ 0) ou `centavosComSinal` (saldo inicial de conta pode ser negativo). Exibe com `textoDeCentavos`.
 - Datas de negócio são `AAAA-MM-DD` entre 2000-01-01 e 2100-12-31 (`dataValida`). O front não conhece o fuso do tenant: a data da baixa e da transferência fica em branco = "hoje no fuso do tenant", calculado pelo back.
 - Parcelamento manda o **valor total** (o back põe os centavos que sobram na 1ª parcela); recorrência manda o valor **de cada ocorrência**.
-- Edição de série manda `escopo: 'esta' | 'proximas'`. Com baixa ativa (`temBaixaAtiva`), valor e vencimento ficam travados; o 409 oferece "Ver baixas" para estornar antes.
+- Edição de série manda `escopo: 'esta' | 'proximas'`. Com baixa ativa (`temBaixaAtiva`), valor, vencimento e comissão ficam travados; o 409 oferece "Ver baixas" para estornar antes.
 - Baixa e transferência são idempotentes por `chave` (`novaChave`). A chave nasce quando o formulário abre, é reaproveitada no reenvio e trocada quando a `assinaturaDoPedido` muda. 201 e 200 são sucesso.
 - Comprovante: `PUT` multipart (`api.upload(..., { method: 'PUT' })`). A URL assinada (5 min) é pedida no clique, depois de abrir a janela, e nunca é guardada.
 - Toda escrita invalida `['financeiro']` (`useMutacaoFinanceira`), porque saldos, listas e fluxo dependem uns dos outros.
@@ -38,6 +38,7 @@ Use esta skill ao mexer em `src/modules/financeiro/`. Arquivos: [financeiro.md](
 | `/financeiro/contas`                          | Contas, arquivar/reativar e transferências              |
 | `/financeiro/conciliacao?conta=&situacao=`    | Importar extrato (OFX/CSV) e conciliar linha a linha    |
 | `/financeiro/categorias`                      | Receitas e despesas, padrão/arquivada                   |
+| `/financeiro/comissoes?aba=&lancamento=:id`   | Regras, comissões geradas e cadastros (M7.4)            |
 
 Regras puras e testes: `lib/financeiro.js` e `lib/financeiro.test.js` (`node --test`). Ajudantes de formulário em `lib/formulario.js`; campos ligados por id em `components/campos.jsx`.
 
@@ -54,6 +55,17 @@ Regras puras e testes: `lib/financeiro.js` e `lib/financeiro.test.js` (`node --t
 
 Sem tela nova no front. O pagamento manual do MASTER (`POST /admin/tenants/:id/pagamentos`) lança sozinho, no tenant da plataforma, um lançamento a receber já quitado (`Assinatura — <cliente>`, categoria "Venda de serviço", baixa na conta "Recebimentos de clientes", que o DONO pode renomear). O DONO da plataforma o vê nas telas normais do financeiro; a resposta da rota do MASTER não mudou e a API não informa se o lançamento foi feito. Excluído, o lançamento não volta antes da purga de 30 dias. Exige CRM e Financeiro contratados no tenant da plataforma (pré-requisito de operação).
 
-## Fora do escopo
+## M7.4: comissão e repasse
 
-M7.4 (regras de comissão) ainda não está no front.
+Página `comissoes-page.jsx`, componentes em `components/comissao/`, regras puras em `lib/comissao.js`.
+
+- **Marcar na conta a receber** (`comissao-da-conta.jsx`): uma pessoa vai sem `parte`; várias somam 100% (contas em centésimos inteiros). O custo é da venda inteira ao criar parcelado e **de cada parcela** ao editar (`rotuloDoCusto`). `PATCH` só leva `comissao` se mudou e sem baixa ativa (o campo presente já dá 409); `null` tira.
+- **`semRegra`** vem na resposta da baixa e, na conciliação, em `baixa.semRegra`. `AvisoSemRegra` fica na tela até o DONO fechar: a informação não volta em outra leitura.
+- **Regra** = rotas `/regras` com `tipo: financeiro.comissao` (módulo [regras](../../references/regras-do-tenant.md)). Salvar grava rascunho e abre a prévia; só "Confirmar e ativar" (com o `previaHash` de `/previa`) põe para valer. A regra ativa chega com `rascunho: null`: o formulário lê os `dados` em `/versoes`. Este tipo guarda `dados` na forma em que os recebe, então editar parte deles.
+- `textoOriginal` só vai quando veio do assistente (é o que marca `origem: assistente`).
+- **Assistente:** o `AssistenteCard` do M8.2 com `alvo: financeiro.comissao`, nome editável e prévia numérica própria. Os números do exemplo vêm do back; o front não calcula comissão.
+- **Geradas:** `gerada` não quer dizer paga. `pendente` tem contador na aba; "Resolver" só tira o alerta. `origem`, `lancamentoId`, `baixaId` e `vencimento` podem ser nulos.
+- **Cadastros** nunca são apagados. Profissional: só vai o que mudou (reenviar especialidade arquivada dá 400).
+- Sessão de suporte: só lê (sem botões de escrita nem assistente).
+
+Fora do escopo: comissão na venda ganha, por meta ou por faixa (o assistente registra como demanda).

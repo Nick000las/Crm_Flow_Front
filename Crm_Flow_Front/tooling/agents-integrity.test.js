@@ -51,7 +51,8 @@ function countLines(filePath) {
 }
 
 function parseFrontmatter(content) {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n/);
+  // No Windows, `core.autocrlf` entrega os arquivos com CRLF.
+  const match = content.replaceAll('\r\n', '\n').match(/^---\n([\s\S]*?)\n---\n/);
 
   if (!match) {
     return null;

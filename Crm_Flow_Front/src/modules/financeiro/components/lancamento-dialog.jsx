@@ -1,7 +1,7 @@
 /**
  * @file Novo lançamento (avulso, parcelado ou recorrente) e edição. Na edição de uma série, pergunta
- * "Só esta" ou "Esta e as próximas"; com baixa ativa, valor e vencimento ficam travados (o back
- * daria 409: estorne as baixas antes).
+ * "Só esta" ou "Esta e as próximas"; com baixa ativa, valor, vencimento e comissão ficam travados (o
+ * back daria 409: estorne as baixas antes).
  */
 import { useMemo, useState } from 'react';
 
@@ -23,6 +23,7 @@ import { toApiError } from '@/services/api-error';
 
 import { criarLancamento, editarLancamento } from '../api/financeiro.api';
 import { useCategorias, useMutacaoFinanceira } from '../hooks/use-financeiro';
+import { valoresDaMarcacao } from '../lib/comissao';
 import {
   categoriaExigeDetalhe,
   corpoDaEdicao,
@@ -45,6 +46,7 @@ import {
   CampoDeTexto,
   CampoDeTextoLongo,
 } from './campos';
+import { ComissaoDaConta } from './comissao/comissao-da-conta';
 import { PessoaDoLancamento } from './pessoa-do-lancamento';
 
 const REPETICOES = Object.freeze({
@@ -104,6 +106,7 @@ function valoresIniciais(natureza, lancamento) {
     pessoaNome: null,
     contraparte: '',
     observacao: '',
+    ...valoresDaMarcacao(null),
     repeticao: 'avulso',
     parcelas: '2',
     frequencia: 'mensal',
@@ -311,6 +314,17 @@ function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas }) {
         rotulo={valores.natureza === 'pagar' ? 'Fornecedor (texto livre)' : 'Cliente (texto livre)'}
         value={valores.contraparte}
       />
+
+      {valores.natureza === 'receber' && (
+        <ComissaoDaConta
+          erro={erro}
+          lancamento={lancamento}
+          onChange={alterar}
+          prefixo={prefixo}
+          travada={comBaixa}
+          valores={valores}
+        />
+      )}
 
       <CampoDeTextoLongo
         erro={erro('observacao')}

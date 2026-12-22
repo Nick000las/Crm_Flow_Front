@@ -10,6 +10,7 @@ import {
   Cpu,
   FileCheck2,
   FileText,
+  HandCoins,
   Inbox,
   KanbanSquare,
   Landmark,
@@ -242,6 +243,13 @@ const MODULES = [
         label: 'Conciliação',
         path: ROTAS_FINANCEIRO.CONCILIACAO,
         icon: FileCheck2,
+        roles: PAPEIS_FINANCEIRO,
+      },
+      {
+        key: 'comissoes',
+        label: 'Comissões',
+        path: ROTAS_FINANCEIRO.COMISSOES,
+        icon: HandCoins,
         roles: PAPEIS_FINANCEIRO,
       },
       {

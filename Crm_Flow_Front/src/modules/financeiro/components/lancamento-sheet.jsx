@@ -42,6 +42,8 @@ import {
   temBaixaAtiva,
 } from '../lib/financeiro';
 import { BaixaDialog } from './baixa-dialog';
+import { AvisoSemRegra } from './comissao/aviso-sem-regra';
+import { ComissoesDoLancamento } from './comissao/comissoes-do-lancamento';
 import { EstornoDialog } from './estorno-dialog';
 import { ExcluirLancamentoDialog } from './excluir-lancamento-dialog';
 import { LancamentoDialog } from './lancamento-dialog';
@@ -134,7 +136,18 @@ function ItemDaBaixa({ baixa, nomeDaConta, ocupado, onComprovante, onAnexar, onE
   );
 }
 
-function ConteudoDoLancamento({ lancamento, onFechar }) {
+/** O que acontece com as comissões que a baixa gerou quando ela é estornada. */
+function efeitoNasComissoes(lancamento, baixaId) {
+  const gerou = (lancamento.comissoes ?? []).some(
+    (comissao) => comissao.baixaId === baixaId && comissao.estado === 'gerada',
+  );
+
+  return gerou
+    ? ' A comissão que ela gerou é cancelada; se já foi paga, fica pendente em Comissões.'
+    : '';
+}
+
+function ConteudoDoLancamento({ lancamento, onFechar, onAbrir }) {
   const { authApi } = useAuth();
   const [baixando, setBaixando] = useState(false);
   const [editando, setEditando] = useState(false);
@@ -142,6 +155,7 @@ function ConteudoDoLancamento({ lancamento, onFechar }) {
   const [aEstornar, setAEstornar] = useState(null);
   const [erro, setErro] = useState(null);
   const [abrindo, setAbrindo] = useState(false);
+  const [semRegra, setSemRegra] = useState(null);
   const arquivoRef = useRef(null);
   const baixaDoArquivoRef = useRef(null);
   const baixasRef = useRef(null);
@@ -292,6 +306,7 @@ function ConteudoDoLancamento({ lancamento, onFechar }) {
         </div>
 
         <ApiErrorAlert error={erro ?? restaurar.error} title="Não foi possível concluir" />
+        <AvisoSemRegra onFechar={() => setSemRegra(null)} semRegra={semRegra} />
 
         <section
           aria-labelledby="baixas-titulo"
@@ -337,9 +352,15 @@ function ConteudoDoLancamento({ lancamento, onFechar }) {
             anterior.
           </p>
         </section>
+
+        <ComissoesDoLancamento lancamento={lancamento} onAbrir={onAbrir} />
       </div>
 
-      <BaixaDialog lancamento={baixando ? lancamento : null} onOpenChange={setBaixando} />
+      <BaixaDialog
+        lancamento={baixando ? lancamento : null}
+        onOpenChange={setBaixando}
+        onRegistrada={(baixa) => setSemRegra(baixa?.semRegra ?? null)}
+      />
       <LancamentoDialog
         lancamento={lancamento}
         natureza={lancamento.natureza}
@@ -357,7 +378,7 @@ function ConteudoDoLancamento({ lancamento, onFechar }) {
       <EstornoDialog
         descricao={
           aEstornar
-            ? `A baixa de ${textoDeCentavos(aEstornar.valorCentavos)} fica no histórico, riscada, e o saldo volta.`
+            ? `A baixa de ${textoDeCentavos(aEstornar.valorCentavos)} fica no histórico, riscada, e o saldo volta.${efeitoNasComissoes(lancamento, aEstornar.id)}`
             : ''
         }
         onConfirm={(motivo) => estornar.mutateAsync({ baixaId: aEstornar.id, motivo })}
@@ -370,9 +391,10 @@ function ConteudoDoLancamento({ lancamento, onFechar }) {
 }
 
 /**
- * @param {{ lancamentoId: string | null, onClose: () => void }} props `lancamentoId` nulo = fechado
+ * @param {{ lancamentoId: string | null, onClose: () => void, onAbrir?: (id: string) => void }} props
+ *   `lancamentoId` nulo = fechado; `onAbrir` troca para outro lançamento (a comissão gerada)
  */
-export function LancamentoSheet({ lancamentoId, onClose }) {
+export function LancamentoSheet({ lancamentoId, onClose, onAbrir }) {
   const query = useLancamento(lancamentoId);
   const naoExiste = Boolean(query.error) && toApiError(query.error).status === 404;
 
@@ -387,7 +409,12 @@ export function LancamentoSheet({ lancamentoId, onClose }) {
     <Sheet onOpenChange={(aberto) => !aberto && onClose()} open={Boolean(lancamentoId)}>
       <SheetContent size="lg">
         {query.data ? (
-          <ConteudoDoLancamento lancamento={query.data} onFechar={onClose} />
+          <ConteudoDoLancamento
+            key={query.data.id}
+            lancamento={query.data}
+            onAbrir={onAbrir}
+            onFechar={onClose}
+          />
         ) : query.error ? (
           <div className="p-4">
             <SheetTitle className="sr-only">Lançamento</SheetTitle>
