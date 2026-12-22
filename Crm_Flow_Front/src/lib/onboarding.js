@@ -6,6 +6,8 @@
 export const CODIGO_OBRIGATORIOS_PENDENTES = 'ONBOARDING_OBRIGATORIOS_PENDENTES';
 
 export const ROTA_DO_GUIA = '/guia';
+/** Roteiro do assistente (M8.4). */
+export const ROTA_DO_ROTEIRO = '/roteiro';
 
 /**
  * Chaves estáveis do back (`core/onboarding/constants.js`), na mesma ordem.
@@ -122,6 +124,15 @@ export function mostrarGuia(user) {
 
   // Na sessão de suporte (M4) o guia some: o suporte nem pode dispensá-lo.
   return user?.role === 'DONO' && !user?.impersonacao && resumo !== null && !resumo.oculto;
+}
+
+/**
+ * O roteiro do assistente abre sozinho uma vez por empresa (M8.4), nunca na sessão de suporte.
+ *
+ * @param {{ role?: string, impersonacao?: unknown, onboarding?: { oferecerRoteiro?: boolean } | null } | null | undefined} user
+ */
+export function deveOferecerRoteiro(user) {
+  return user?.role === 'DONO' && !user.impersonacao && user.onboarding?.oferecerRoteiro === true;
 }
 
 /** @param {{ code?: string } | null | undefined} erro */

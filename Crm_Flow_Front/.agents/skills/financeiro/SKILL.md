@@ -27,7 +27,7 @@ Use esta skill ao mexer em `src/modules/financeiro/`. Arquivos: [financeiro.md](
 - **Categoria obrigatória.** Sem opção "Sem categoria". A categoria com `exigeDetalhe` ("Outras receitas/despesas") pede `categoriaDetalhe` (até 120). O campo só aparece nela, e `categoriaDetalhe` nunca vai para categoria comum (o back dá 400). Na edição, só vai o que mudou (`corpoDaEdicao` com `categorias`). Exibição: `rotuloDaCategoria` ("Outras receitas: Doação"). Categoria `exigeDetalhe` não arquiva (sem botão).
 - **Recorrência** não começa a mais de 1 mês no passado: o seletor usa `vencimentoMinimoDaRecorrencia` (dia do navegador); o back confere no fuso do tenant.
 - **Atrasados** (`fluxo.atrasados`, nulo com conta): cartão de alerta na página do fluxo com link para `/financeiro/lancamentos?aba=&status=atrasado`.
-- **Sessão de suporte:** o financeiro é pedido (`modulosSensiveis` no pedido) e concedido à parte pelo DONO. Sem a concessão, o menu e as rotas somem (`moduloSensivel` em `podeVer`; o back dá 403 `IMPERSONACAO_MODULO_NEGADO`). Com ela, só lê (a faixa mostra "financeiro: só leitura"). O front assume `user.impersonacao.modulosSensiveis` no `/auth/me`; sem o campo, trata como sem concessão.
+- **Sessão de suporte:** o financeiro é pedido (`modulosSensiveis` no pedido) e concedido à parte pelo DONO. Sem a concessão, o menu e as rotas somem (`moduloSensivel` em `podeVer`; o back dá 403 `IMPERSONACAO_MODULO_NEGADO`). Com ela, só lê (a faixa mostra "financeiro: só leitura"). O mesmo vale para Assinaturas: a lista é `MODULOS_SENSIVEIS` em `src/lib/impersonacao.js`. O front assume `user.impersonacao.modulosSensiveis` no `/auth/me`; sem o campo, trata como sem concessão.
 
 ## Telas
 

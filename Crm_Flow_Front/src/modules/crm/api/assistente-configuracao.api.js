@@ -15,7 +15,7 @@
  *   sugeridos: string[],
  *   previa: RetratoDaProposta & { antes: RetratoDaProposta | null },
  *   salvar: { metodo: 'POST' | 'PUT', caminho: string },
- *   textoOriginal: string,
+ *   textoOriginal?: string,
  * }} Proposta  `alterar`: `dados` só com o que muda, e o id do item vem no fim de `salvar.caminho`
  *
  * @typedef {Proposta | {
@@ -27,7 +27,8 @@
  * @typedef {{
  *   disponivel: boolean,
  *   motivo: string | null,
- *   alvos: { alvo: string, titulo: string, modulo: string | null }[],
+ *   alvos: { alvo: string, titulo: string, modulo: string | null,
+ *     link: string, descricao: string, pergunta: string, exemplos: string[] }[],
  * }} AlvosDoAssistente  `modulo: null`: alvo do core (alertas da equipe)
  */
 
@@ -53,7 +54,8 @@ export function pedirProposta(authApi, corpo) {
 }
 
 /**
- * Grava a proposta confirmada, na mesma rota do formulário da tela.
+ * Grava a proposta confirmada, na mesma rota do formulário da tela. A sugestão pronta do roteiro
+ * (M8.4) não tem `textoOriginal`, e o campo não vai.
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi
  * @param {Proposta} proposta

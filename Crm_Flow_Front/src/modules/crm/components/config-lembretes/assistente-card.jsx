@@ -13,27 +13,33 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { LIMITES_ASSISTENTE } from '../../lib/assistente-configuracao';
 import { CampoForm } from '../campo-form';
+import { PainelDoAssistente } from './painel-do-assistente';
 import { PreviaDaProposta } from './previa-da-proposta';
 
 /**
  * @param {{
  *   assistente: ReturnType<typeof import('../../hooks/use-assistente-configuracao').useAssistenteConfiguracao>,
- *   onAjustar: (proposta: import('../../api/assistente-configuracao.api').Proposta) => void,
+ *   onAjustar?: (proposta: import('../../api/assistente-configuracao.api').Proposta) => void,
  *   descricao?: string,
  *   exemplo?: string,
+ *   exemplos?: string[],
+ *   comPainel?: boolean,
  *   renderPrevia?: (proposta: any) => import('react').ReactNode,
  *   extras?: import('react').ReactNode,
  *   rotuloConfirmar?: string,
  *   podeConfirmar?: boolean,
  *   onConfirmar?: () => void,
  * }} props os opcionais adaptam o cartão a outra tela: a prévia do alvo, campos editáveis antes de
- *   confirmar (`extras`) e o que o botão diz e faz
+ *   confirmar (`extras`) e o que o botão diz e faz. `exemplos`: pedidos que preenchem o
+ *   campo ao clicar. Sem `onAjustar`, não há formulário para abrir
  */
 export function AssistenteCard({
   assistente,
   onAjustar,
   descricao = 'O assistente monta a regra e mostra a prévia. Nada é salvo antes de você confirmar.',
   exemplo = 'Ex.: mande um e-mail ao cliente 1 dia antes de cada reunião',
+  exemplos = [],
+  comPainel = true,
   renderPrevia = (proposta) => <PreviaDaProposta proposta={proposta} />,
   extras = null,
   rotuloConfirmar = 'Confirmar',
@@ -115,15 +121,17 @@ export function AssistenteCard({
               >
                 {rotuloConfirmar}
               </Button>
-              <Button
-                disabled={ocupado}
-                onClick={() => onAjustar(proposta)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Ajustar
-              </Button>
+              {onAjustar && (
+                <Button
+                  disabled={ocupado}
+                  onClick={() => onAjustar(proposta)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  Ajustar
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -157,6 +165,26 @@ export function AssistenteCard({
                 />
               )}
             </CampoForm>
+            {!comecou && exemplos.length > 0 && (
+              <div aria-label="Exemplos de pedido" className="flex flex-wrap gap-2" role="group">
+                {exemplos.map((pedido) => (
+                  <Button
+                    className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal"
+                    disabled={ocupado}
+                    key={pedido}
+                    onClick={() => {
+                      assistente.setTexto(pedido);
+                      document.getElementById('assistente-pedido')?.focus();
+                    }}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {pedido}
+                  </Button>
+                ))}
+              </div>
+            )}
             {enviando && (
               <LoadingState inline label="O assistente está pensando. Pode levar até um minuto…" />
             )}
@@ -179,6 +207,7 @@ export function AssistenteCard({
             </div>
           </Form>
         )}
+        {comPainel && <PainelDoAssistente />}
       </CardContent>
     </Card>
   );

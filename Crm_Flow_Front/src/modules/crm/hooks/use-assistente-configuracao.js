@@ -24,6 +24,17 @@ import {
 } from '../lib/assistente-configuracao';
 import { crmKeys } from '../query-keys';
 
+/** O que o assistente configura e se dá para conversar agora; só busca para quem pode usá-lo. */
+export function useAlvosDoAssistente() {
+  const { authApi, user } = useAuth();
+
+  return useQuery({
+    queryKey: crmKeys.alvosDoAssistente(),
+    queryFn: ({ signal }) => listarAlvosDoAssistente(authApi, { signal }),
+    enabled: podeUsarAssistente(user),
+  });
+}
+
 /**
  * @param {{
  *   alvo: string,
@@ -41,11 +52,7 @@ export function useAssistenteConfiguracao({ alvo, chaveDosDados, onAviso, onSalv
   const podeUsar = podeUsarAssistente(user);
 
   // Erro aqui só esconde o campo: a tela não depende do assistente.
-  const alvosQuery = useQuery({
-    queryKey: crmKeys.alvosDoAssistente(),
-    queryFn: ({ signal }) => listarAlvosDoAssistente(authApi, { signal }),
-    enabled: podeUsar,
-  });
+  const alvosQuery = useAlvosDoAssistente();
   const propor = useMutation({
     mutationFn: (mensagens) => pedirProposta(authApi, { alvo, mensagens }),
   });

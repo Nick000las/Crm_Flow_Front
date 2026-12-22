@@ -27,6 +27,7 @@ function Dado({ rotulo, children }) {
 export function CartaoDoPedidoDeAcesso({ pedido, children }) {
   const estado = estadoDoPedido(pedido.estado);
   const pedidos = modulosSensiveisDe(pedido.modulosSensiveisPedidos);
+  const concedidos = modulosSensiveisDe(pedido.modulosSensiveis);
   const reduziu =
     pedido.modo !== pedido.modoPedido || pedido.duracaoMinutos !== pedido.duracaoPedidaMinutos;
   const rotuloDoPrazo =
@@ -72,9 +73,11 @@ export function CartaoDoPedidoDeAcesso({ pedido, children }) {
             {pedidos.map((chave) => MODULOS_SENSIVEIS[chave]).join(', ')}
             {pedido.modulosSensiveis !== null && pedido.modulosSensiveis !== undefined && (
               <span className="block text-xs text-muted-foreground">
-                {modulosSensiveisDe(pedido.modulosSensiveis).length > 0
-                  ? 'concedido, só leitura'
-                  : 'não concedido'}
+                {concedidos.length === 0
+                  ? 'não concedido'
+                  : concedidos.length === pedidos.length
+                    ? 'concedido, só leitura'
+                    : `concedido só ${concedidos.map((chave) => MODULOS_SENSIVEIS[chave]).join(', ')}, só leitura`}
               </span>
             )}
           </Dado>

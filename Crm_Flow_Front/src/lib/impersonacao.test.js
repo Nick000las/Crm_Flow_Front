@@ -9,9 +9,9 @@ import {
   ehSessaoEncerrada,
   mensagemDeBloqueio,
   modosPermitidos,
+  modulosSoLeituraDoSuporte,
   rotuloDuracao,
   suporteSemModulo,
-  suporteSoLeFinanceiro,
   validarPedido,
 } from './impersonacao.js';
 
@@ -118,8 +118,19 @@ test('financeiro é pedido e concedido à parte (M4, 20/12)', () => {
 
   assert.equal(
     mensagemDeBloqueio({ code: CODIGOS_IMPERSONACAO.MODULO_NEGADO }),
-    'O suporte não tem acesso ao financeiro.',
+    'O suporte não tem acesso a este módulo.',
   );
+});
+
+test('dois módulos sensíveis: o DONO pode conceder só um', () => {
+  const pedido = {
+    modoPedido: 'leitura',
+    duracaoPedidaMinutos: 60,
+    modulosSensiveisPedidos: ['financeiro', 'assinaturas'],
+  };
+  const escolha = { modo: 'leitura', duracaoMinutos: 60, modulosSensiveis: ['assinaturas'] };
+
+  assert.deepEqual(corpoDaAprovacao(pedido, escolha), { modulosSensiveis: ['assinaturas'] });
 });
 
 test('sessão de suporte sem a concessão não vê o financeiro; com ela, só lê', () => {
@@ -130,7 +141,7 @@ test('sessão de suporte sem a concessão não vê o financeiro; com ela, só l�
   assert.equal(suporteSemModulo({ impersonacao: { id: 'i' } }, 'financeiro'), true);
   assert.equal(suporteSemModulo(com, 'financeiro'), false);
   assert.equal(suporteSemModulo({ role: 'DONO' }, 'financeiro'), false);
-  assert.equal(suporteSoLeFinanceiro(com), true);
-  assert.equal(suporteSoLeFinanceiro(sem), false);
-  assert.equal(suporteSoLeFinanceiro({ role: 'DONO' }), false);
+  assert.deepEqual(modulosSoLeituraDoSuporte(com), ['financeiro']);
+  assert.deepEqual(modulosSoLeituraDoSuporte(sem), []);
+  assert.deepEqual(modulosSoLeituraDoSuporte({ role: 'DONO' }), []);
 });

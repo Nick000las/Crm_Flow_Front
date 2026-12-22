@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { AssistenteCard } from '@/modules/crm/components/config-lembretes/assistente-card';
+import { ReceberProposta } from '@/modules/crm/components/config-lembretes/receber-proposta';
 import { useAssistenteConfiguracao } from '@/modules/crm/hooks/use-assistente-configuracao';
 import { ALVO_ALERTAS, idDaProposta } from '@/modules/crm/lib/assistente-configuracao';
 import { isAccessError } from '@/services/api';
@@ -107,6 +108,7 @@ function ConteudoDosAlertas({ config, podeEditar, onReler }) {
 
   return (
     <div className="grid gap-4">
+      <ReceberProposta alvo={ALVO_ALERTAS} onProposta={ajustar} />
       {assistente.visivel && (
         <div data-tour="alertas-assistente">
           <AssistenteCard

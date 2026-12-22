@@ -18,7 +18,10 @@ export const DURACAO_MIN = 15;
 export const DURACAO_MAX = 1440;
 
 /** Módulos que o suporte só vê se o DONO conceder à parte (M4, 20/12). */
-export const MODULOS_SENSIVEIS = Object.freeze({ financeiro: 'Financeiro' });
+export const MODULOS_SENSIVEIS = Object.freeze({
+  financeiro: 'Financeiro',
+  assinaturas: 'Assinaturas',
+});
 
 /** Opções de duração oferecidas nos seletores, em minutos. */
 export const DURACOES = Object.freeze([15, 30, 60, 120, 240, 480, 1440]);
@@ -68,9 +71,9 @@ export function suporteSemModulo(user, modulo) {
   );
 }
 
-/** O que o suporte enxerga do módulo sensível concedido é só leitura, até no modo `acao`. */
-export function suporteSoLeFinanceiro(user) {
-  return Boolean(user?.impersonacao) && !suporteSemModulo(user, 'financeiro');
+/** Os módulos sensíveis concedidos à sessão de suporte: só leitura, até no modo `acao`. */
+export function modulosSoLeituraDoSuporte(user) {
+  return modulosSensiveisDe(user?.impersonacao?.modulosSensiveis);
 }
 
 /** @param {string} estado */
@@ -159,7 +162,7 @@ export function validarPedido(valores) {
 
 /**
  * Corpo de `POST /impersonacoes/:id/aprovar`: só o que o DONO reduziu. Sem redução, `{}`
- * (aprova o que foi pedido). O financeiro vai à parte: só se o DONO o desligou (`[]`).
+ * (aprova o que foi pedido). Os módulos sensíveis só vão se o DONO desligou algum.
  *
  * @param {{ modoPedido: string, duracaoPedidaMinutos: number, modulosSensiveisPedidos?: string[] }} pedido
  * @param {{ modo: string, duracaoMinutos: number, modulosSensiveis?: string[] }} escolha
@@ -206,7 +209,7 @@ export function mensagemDeBloqueio(erro) {
   }
 
   if (erro?.code === CODIGOS_IMPERSONACAO.MODULO_NEGADO) {
-    return 'O suporte não tem acesso ao financeiro.';
+    return 'O suporte não tem acesso a este módulo.';
   }
 
   if (erro?.code === CODIGOS_IMPERSONACAO.ACAO_BLOQUEADA) {

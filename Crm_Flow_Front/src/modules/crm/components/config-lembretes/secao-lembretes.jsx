@@ -55,6 +55,7 @@ import { CampoForm } from '../campo-form';
 import { OpcaoBadge } from '../opcao-badge';
 import { AssistenteCard } from './assistente-card';
 import { ExcluirRegraDialog } from './excluir-regra-dialog';
+import { ReceberProposta } from './receber-proposta';
 import { RegraDialog } from './regra-dialog';
 
 function Carregando() {
@@ -345,6 +346,7 @@ export function SecaoLembretes() {
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
+      <ReceberProposta alvo={ALVO_LEMBRETES} onProposta={ajustar} />
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
       <Card>

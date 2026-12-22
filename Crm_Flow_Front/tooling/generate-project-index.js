@@ -108,6 +108,25 @@ const SLICES = [
     },
   },
   {
+    file: 'assinaturas.md',
+    title: 'Índice do Projeto — Módulo Assinaturas (Clientes, Planos, Add-ons e Cupons)',
+    description:
+      'Uso interno da Matiz: clientes e ficha fiscal (`/assinaturas/clientes`), planos (`/assinaturas/planos`), add-ons (`/assinaturas/addons`) e cupons (`/assinaturas/cupons`), APIs, hooks e regras puras em `src/modules/assinaturas/`.',
+    match: (rel) => rel.startsWith('src/modules/assinaturas/'),
+    groupOf: (rel) => {
+      const labels = {
+        pages: 'Páginas (`pages/`)',
+        components: 'Componentes (`components/`)',
+        api: 'Transporte HTTP (`api/`)',
+        hooks: 'Hooks (`hooks/`)',
+        lib: 'Regras puras (`lib/`)',
+      };
+      const pasta = rel.split('/')[3];
+
+      return labels[pasta] ?? pasta;
+    },
+  },
+  {
     file: 'financeiro.md',
     title: 'Índice do Projeto — Módulo Financeiro (Lançamentos, Fluxo, Contas e Categorias)',
     description:
@@ -412,6 +431,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/configuracoes` | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/alertas` | `src/modules/alertas/pages/alertas-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/guia` | `src/modules/onboarding/pages/guia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/roteiro` | `src/modules/onboarding/pages/roteiro-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/acessos-suporte` | `src/modules/suporte/pages/acessos-do-suporte-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/sessao-suporte/:id` (aba de suporte) | `src/modules/suporte/sessao/sessao-de-suporte-provider.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/status` (pública) | `src/modules/status/pages/status-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
@@ -430,6 +450,11 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/atendimento/templates` | `src/modules/atendimento/pages/templates-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/canais` | `src/modules/atendimento/pages/canais-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/uso-ia` | `src/modules/atendimento/pages/uso-ia-page.jsx` | [atendimento.md](atendimento.md) |',
+    '| `/assinaturas/clientes?busca=&situacao=&pagina=` | `src/modules/assinaturas/pages/clientes-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/clientes/:clienteId` | `src/modules/assinaturas/pages/cliente-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/planos` | `src/modules/assinaturas/pages/catalogo-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/addons` | `src/modules/assinaturas/pages/catalogo-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/cupons` | `src/modules/assinaturas/pages/cupons-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/financeiro/lancamentos?aba=&lancamento=:id` | `src/modules/financeiro/pages/lancamentos-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/financeiro/fluxo` | `src/modules/financeiro/pages/fluxo-page.jsx` | [financeiro.md](financeiro.md) |',
     '| `/financeiro/contas` | `src/modules/financeiro/pages/contas-page.jsx` | [financeiro.md](financeiro.md) |',

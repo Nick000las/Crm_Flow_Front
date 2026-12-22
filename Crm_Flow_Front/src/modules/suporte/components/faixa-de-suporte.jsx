@@ -9,7 +9,12 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { mensagemDeBloqueio, rotuloDoModo, suporteSoLeFinanceiro } from '@/lib/impersonacao';
+import {
+  mensagemDeBloqueio,
+  MODULOS_SENSIVEIS,
+  modulosSoLeituraDoSuporte,
+  rotuloDoModo,
+} from '@/lib/impersonacao';
 
 import { EVENTO_BLOQUEIO_DO_SUPORTE } from '../sessao/sessao-de-suporte-provider';
 
@@ -62,6 +67,9 @@ export function FaixaDeSuporte() {
     return null;
   }
 
+  const soLeitura = modulosSoLeituraDoSuporte(user).map((chave) =>
+    MODULOS_SENSIVEIS[chave].toLowerCase(),
+  );
   const ate = horaDe(impersonacao.expiraEm);
   const conta = suporte.tenantNome ? `na conta ${suporte.tenantNome}` : 'na conta do cliente';
 
@@ -77,7 +85,7 @@ export function FaixaDeSuporte() {
           <span>
             Você está {conta} como <strong>suporte</strong>
             {' · '}modo {rotuloDoModo(impersonacao.modo).toLowerCase()}
-            {suporteSoLeFinanceiro(user) && ' · financeiro: só leitura'}
+            {soLeitura.length > 0 && ` · ${soLeitura.join(' e ')}: só leitura`}
             {ate && ` · até ${ate}`}
           </span>
         </p>

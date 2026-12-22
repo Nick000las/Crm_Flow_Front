@@ -4,8 +4,8 @@
  */
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, PartyPopper, RefreshCw } from 'lucide-react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { PartyPopper, RefreshCw, Sparkles } from 'lucide-react';
+import { Link, Navigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ChecklistDoGuia } from '@/components/checklist-do-guia';
@@ -13,38 +13,26 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FormSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { modulosVisiveis } from '@/lib/modules-registry';
 import {
   ehObrigatoriosPendentes,
   itemDoGuia,
   mostrarGuia,
   pendentesDoErro,
+  ROTA_DO_ROTEIRO,
 } from '@/lib/onboarding';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api-error';
 
 import { dispensarGuia } from '../api/onboarding.api';
+import { AcaoDoItem } from '../components/acao-do-item';
 import { guiaKeys, useGuia } from '../hooks/use-guia';
-
-function paginaVisivel(modules, pagina) {
-  if (!pagina) {
-    return false;
-  }
-
-  const [moduleKey, pageKey] = pagina;
-
-  return Boolean(
-    modules.find((entry) => entry.key === moduleKey)?.pages.some((page) => page.key === pageKey),
-  );
-}
 
 export default function GuiaPage() {
   const { user, authApi, recarregarUsuario } = useAuth();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const guia = useGuia();
-  const modules = useMemo(() => modulosVisiveis(user), [user]);
   const [confirmando, setConfirmando] = useState(false);
   const [erroDispensa, setErroDispensa] = useState(null);
   const destacar = useMemo(() => pendentesDoErro(erroDispensa), [erroDispensa]);
@@ -81,58 +69,34 @@ export default function GuiaPage() {
     return true;
   }
 
-  function renderAcao(item) {
-    if (item.estado !== 'pendente') {
-      return null;
-    }
-
-    const info = itemDoGuia(item.chave);
-
-    if (!info.rota) {
-      return (
-        <span className="max-w-56 text-xs text-muted-foreground">
-          Peça ao suporte do Matiz para incluir outra pessoa.
-        </span>
-      );
-    }
-
-    if (!paginaVisivel(modules, info.pagina)) {
-      return <span className="text-xs text-muted-foreground">Tela não liberada na sua conta</span>;
-    }
-
-    return (
-      <Button
-        aria-label={`Ir: ${info.rotulo}`}
-        onClick={() => navigate(info.rota, { state: { guia: item.chave } })}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        Ir
-        <ArrowRight aria-hidden="true" />
-      </Button>
-    );
-  }
-
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6">
       <PageHeader
         description="Siga os passos para deixar a conta pronta. Cada item se marca sozinho quando você conclui a configuração na tela dele."
         title="Guia de configuração"
         actions={
-          <Button
-            disabled={guia.isFetching}
-            onClick={() => guia.refetch()}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={guia.isFetching ? 'animate-spin' : undefined}
-            />
-            Atualizar
-          </Button>
+          <>
+            <Link
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
+              to={ROTA_DO_ROTEIRO}
+            >
+              <Sparkles aria-hidden="true" className="size-4" />
+              Configurar com o assistente
+            </Link>
+            <Button
+              disabled={guia.isFetching}
+              onClick={() => guia.refetch()}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={guia.isFetching ? 'animate-spin' : undefined}
+              />
+              Atualizar
+            </Button>
+          </>
         }
       />
 
@@ -158,7 +122,11 @@ export default function GuiaPage() {
             </Alert>
           )}
 
-          <ChecklistDoGuia destacar={destacar} guia={dados} renderAcao={renderAcao} />
+          <ChecklistDoGuia
+            destacar={destacar}
+            guia={dados}
+            renderAcao={(item) => item.estado === 'pendente' && <AcaoDoItem chave={item.chave} />}
+          />
 
           {erroDispensa && (
             <ApiErrorAlert

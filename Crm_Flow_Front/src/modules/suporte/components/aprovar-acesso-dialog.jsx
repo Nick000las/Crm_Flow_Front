@@ -29,6 +29,7 @@ import {
   corpoDaAprovacao,
   duracoesPermitidas,
   modosPermitidos,
+  MODULOS_SENSIVEIS,
   modulosSensiveisDe,
   rotuloDoModo,
   rotuloDuracao,
@@ -44,9 +45,9 @@ function FormAprovacao({ pedido, onAprovar }) {
   const id = useId();
   const [modo, setModo] = useState(pedido.modoPedido);
   const [duracao, setDuracao] = useState(pedido.duracaoPedidaMinutos);
-  const pediuFinanceiro = modulosSensiveisDe(pedido.modulosSensiveisPedidos).includes('financeiro');
-  // Já vem ligado: o DONO só desliga.
-  const [financeiro, setFinanceiro] = useState(pediuFinanceiro);
+  const pedidos = modulosSensiveisDe(pedido.modulosSensiveisPedidos);
+  // Já vêm ligados: o DONO só desliga.
+  const [concedidos, setConcedidos] = useState(pedidos);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(null);
 
@@ -65,7 +66,7 @@ function FormAprovacao({ pedido, onAprovar }) {
         corpoDaAprovacao(pedido, {
           modo,
           duracaoMinutos: duracao,
-          modulosSensiveis: financeiro ? ['financeiro'] : [],
+          modulosSensiveis: concedidos,
         }),
       );
     } catch (error) {
@@ -117,18 +118,33 @@ function FormAprovacao({ pedido, onAprovar }) {
         </p>
       </div>
 
-      {pediuFinanceiro && (
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
-          <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={`${id}-financeiro`}>
-            <span className="font-medium">Permitir acesso ao financeiro (só leitura)</span>
-            <span className="text-xs text-muted-foreground">
-              O suporte pediu para investigar um erro financeiro. Desligado, ele não vê nada do
-              financeiro, nem consulta.
-            </span>
-          </Label>
-          <Switch checked={financeiro} id={`${id}-financeiro`} onCheckedChange={setFinanceiro} />
-        </div>
-      )}
+      {pedidos.map((chave) => {
+        const nome = MODULOS_SENSIVEIS[chave];
+
+        return (
+          <div
+            className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
+            key={chave}
+          >
+            <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={`${id}-${chave}`}>
+              <span className="font-medium">Permitir acesso ao módulo {nome} (só leitura)</span>
+              <span className="text-xs text-muted-foreground">
+                O suporte pediu para investigar um erro nele. Desligado, ele não vê nada do módulo,
+                nem consulta.
+              </span>
+            </Label>
+            <Switch
+              checked={concedidos.includes(chave)}
+              id={`${id}-${chave}`}
+              onCheckedChange={(ligado) =>
+                setConcedidos((atuais) =>
+                  ligado ? [...atuais, chave] : atuais.filter((item) => item !== chave),
+                )
+              }
+            />
+          </div>
+        );
+      })}
 
       <DialogFooter>
         <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>

@@ -14,6 +14,7 @@ import { LoadingState } from '@/components/loading-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AssistenteCard } from '@/modules/crm/components/config-lembretes/assistente-card';
+import { ReceberProposta } from '@/modules/crm/components/config-lembretes/receber-proposta';
 import { useAssistenteConfiguracao } from '@/modules/crm/hooks/use-assistente-configuracao';
 import { ALVO_COMISSAO, idDaProposta } from '@/modules/crm/lib/assistente-configuracao';
 import { arquivarRegra } from '@/modules/regras/api/regras.api';
@@ -174,8 +175,8 @@ export function RegrasDeComissao({ somenteLeitura, onAviso }) {
   const nome = nomeEditado?.proposta === proposta ? nomeEditado?.nome : nomeProposto;
   const nomeValido = nomeProposto === undefined || Boolean(nome?.trim());
 
-  function ajustar() {
-    const id = idDaProposta(proposta);
+  function ajustar(aAjustar) {
+    const id = idDaProposta(aAjustar);
     const regra = id ? regras.find((item) => item.id === id) : undefined;
 
     if (id && !regra) {
@@ -187,7 +188,7 @@ export function RegrasDeComissao({ somenteLeitura, onAviso }) {
 
     setFormulario({
       regra,
-      proposta: { ...proposta, dados: { ...proposta.dados, ...(nome && { nome }) } },
+      proposta: aAjustar,
     });
   }
 
@@ -217,6 +218,7 @@ export function RegrasDeComissao({ somenteLeitura, onAviso }) {
 
   return (
     <div className="grid gap-4">
+      <ReceberProposta alvo={ALVO_COMISSAO} onProposta={ajustar} />
       {assistente.visivel && (
         <AssistenteCard
           assistente={assistente}
@@ -236,7 +238,9 @@ export function RegrasDeComissao({ somenteLeitura, onAviso }) {
               </div>
             )
           }
-          onAjustar={ajustar}
+          onAjustar={(atual) =>
+            ajustar({ ...atual, dados: { ...atual.dados, ...(nome && { nome }) } })
+          }
           onConfirmar={() =>
             assistente.confirmar(nomeProposto === undefined ? {} : { nome: nome.trim() })
           }

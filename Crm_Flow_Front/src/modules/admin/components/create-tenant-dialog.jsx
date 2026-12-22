@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
+import { modulosDaEmpresa } from '../lib/modulos';
 import { ModulesCheckboxGroup } from './modules-checkbox-group';
 
 const SUBMIT_ERROR_ID = 'create-tenant-submit-error';
@@ -94,7 +95,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
           nome: String(formData.get('ownerNome') ?? '').trim(),
           email: String(formData.get('ownerEmail') ?? '').trim(),
         },
-        modulosContratados: modulosSelecionados,
+        modulosContratados: modulosDaEmpresa(modulosSelecionados, subdomain.trim()),
       });
 
       await onCreated(created);
@@ -189,7 +190,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
                 disabled={isSubmitting}
                 erro={erroModulos}
                 idPrefix="novo-modulo"
-                modulos={modulos}
+                modulos={modulosDaEmpresa(modulos, subdomain.trim())}
                 onToggle={alternarModulo}
                 selecionados={modulosSelecionados}
               />

@@ -453,6 +453,149 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  roteiro: {
+    id: 'roteiro',
+    title: 'Configurar com o assistente',
+    steps: [
+      {
+        popover: {
+          title: 'Configuração guiada',
+          description:
+            'Responda um passo por vez. Dá para pular, sair e voltar quando quiser, sem travar o sistema.',
+        },
+      },
+      {
+        element: '[data-tour="roteiro-passos"]',
+        popover: {
+          title: 'Os passos',
+          description: 'Veja o que já está pronto, o que foi pulado e abra o passo que preferir.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="roteiro-passo"]',
+        popover: {
+          title: 'O passo de agora',
+          description:
+            'Confirme uma sugestão ou configure do seu jeito. Nada é salvo sem você confirmar.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="roteiro-pendencias"]',
+        popover: {
+          title: 'O que falta nas telas',
+          description: 'Itens que você conclui na tela de cada um. O botão leva direto a ela.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-clientes': {
+    id: 'assinaturas-clientes',
+    title: 'Clientes das assinaturas',
+    steps: [
+      {
+        popover: {
+          title: 'Quem a Matiz cobra',
+          description:
+            'Cada empresa da plataforma vira cliente sozinha. Aqui você completa os dados fiscais.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-filtros"]',
+        popover: {
+          title: 'Encontre quem falta',
+          description: 'Busque pelo cliente ou filtre só os que têm dados pendentes.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'A lista',
+          description: 'Clique no nome para abrir a ficha fiscal.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-cliente': {
+    id: 'assinaturas-cliente',
+    title: 'Ficha do cliente',
+    steps: [
+      {
+        popover: {
+          title: 'Dados para faturar',
+          description: 'Os campos que faltam para faturar ficam marcados.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-ficha"]',
+        popover: {
+          title: 'Ficha fiscal',
+          description: 'Preencha o que tiver e salve: só o que mudou é enviado.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-catalogo': {
+    id: 'assinaturas-catalogo',
+    title: 'Planos e add-ons',
+    steps: [
+      {
+        popover: {
+          title: 'O que a Matiz vende',
+          description:
+            'Planos têm limites e módulos; add-ons são cobrados à parte. Os limites são informativos e assinar não liga módulos.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'Preços e versões',
+          description:
+            'Mudar o preço ou uma condição cria uma versão. Quem já assina continua na versão que assinou.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-cupons': {
+    id: 'assinaturas-cupons',
+    title: 'Cupons',
+    steps: [
+      {
+        popover: {
+          title: 'Descontos',
+          description: 'O código e o desconto não mudam depois de criados.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'Situação e validade',
+          description:
+            'Veja quais estão ativos, agendados ou expirados. A validade e o limite podem ser alterados.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'account-settings': {
     id: 'account-settings',
     title: 'Preferências e segurança da conta',
@@ -944,6 +1087,26 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/atendimento/configuracoes' || path.startsWith('/atendimento/configuracoes/')) {
     return TOURS['atendimento-configuracoes'];
+  }
+
+  if (path === '/assinaturas' || path === '/assinaturas/clientes') {
+    return TOURS['assinaturas-clientes'];
+  }
+
+  if (path.startsWith('/assinaturas/clientes/')) {
+    return TOURS['assinaturas-cliente'];
+  }
+
+  if (path === '/assinaturas/planos' || path === '/assinaturas/addons') {
+    return TOURS['assinaturas-catalogo'];
+  }
+
+  if (path === '/assinaturas/cupons') {
+    return TOURS['assinaturas-cupons'];
+  }
+
+  if (path === '/roteiro') {
+    return TOURS.roteiro;
   }
 
   if (path === '/alertas') {

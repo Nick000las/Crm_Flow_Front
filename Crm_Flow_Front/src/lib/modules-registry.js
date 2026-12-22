@@ -5,6 +5,7 @@
 import {
   Activity,
   BellRing,
+  Building2,
   ClipboardList,
   Construction,
   ContactRound,
@@ -21,16 +22,21 @@ import {
   ListChecks,
   MessageCircle,
   MessagesSquare,
+  Package,
+  PackagePlus,
+  Repeat,
   Settings,
   Settings2,
   SlidersHorizontal,
   Tags,
+  TicketPercent,
   TrendingUp,
   Users,
   Wallet,
 } from 'lucide-react';
 
 import { PAPEIS_ALERTAS, ROTA_ALERTAS } from '@/modules/alertas/lib/alertas';
+import { PORTAO_ASSINATURAS, ROTAS_ASSINATURAS } from '@/modules/assinaturas/lib/assinaturas';
 import {
   ATENDIMENTO_FEATURES,
   MODULO_ATENDIMENTO,
@@ -264,6 +270,27 @@ const MODULES = [
     ],
   },
   {
+    // M9.1: uso interno da Matiz; só a empresa da plataforma contrata.
+    ...PORTAO_ASSINATURAS,
+    key: 'assinaturas',
+    label: 'Assinaturas',
+    subtitle: 'Clientes e planos',
+    icon: Repeat,
+    path: ROTAS_ASSINATURAS.RAIZ,
+    pages: [
+      {
+        key: 'clientes',
+        label: 'Clientes',
+        path: ROTAS_ASSINATURAS.CLIENTES,
+        icon: Building2,
+        ativoEm: [ROTAS_ASSINATURAS.CLIENTES],
+      },
+      { key: 'planos', label: 'Planos', path: ROTAS_ASSINATURAS.PLANOS, icon: Package },
+      { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },
+      { key: 'cupons', label: 'Cupons', path: ROTAS_ASSINATURAS.CUPONS, icon: TicketPercent },
+    ],
+  },
+  {
     // M8.3: do core (sem módulo contratável); os tipos disponíveis vêm do back.
     key: 'alertas',
     label: 'Alertas',
@@ -313,6 +340,20 @@ export function modulosVisiveis(user) {
     ...entry,
     pages: entry.pages.filter((page) => paginaVisivel(page, user)),
   }));
+}
+
+/**
+ * A página está entre as visíveis?
+ *
+ * @param {ModuleEntry[]} modules o resultado de `modulosVisiveis`
+ * @param {readonly [string, string] | null} pagina `[chave do módulo, chave da página]`
+ */
+export function temPaginaVisivel(modules, pagina) {
+  const [moduleKey, pageKey] = pagina ?? [];
+
+  return modules.some(
+    (entry) => entry.key === moduleKey && entry.pages.some((page) => page.key === pageKey),
+  );
 }
 
 /**

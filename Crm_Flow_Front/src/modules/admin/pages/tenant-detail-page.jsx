@@ -166,7 +166,7 @@ export default function TenantDetailPage() {
         </TabsContent>
 
         <TabsContent className="pt-4" value="suporte">
-          <TenantSuporteTab adminApi={authApi} tenantId={tenant.id} />
+          <TenantSuporteTab adminApi={authApi} subdomain={tenant.subdomain} tenantId={tenant.id} />
         </TabsContent>
 
         <TabsContent className="pt-4" value="acessos">

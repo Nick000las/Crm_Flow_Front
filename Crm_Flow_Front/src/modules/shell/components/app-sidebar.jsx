@@ -2,7 +2,14 @@
  * @file Barra lateral única do app: todos os módulos e suas páginas visíveis de uma vez, busca
  * rápida, ajuda, notificações e conta. Recolhe para uma coluna de ícones no desktop.
  */
-import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
+import {
+  ChevronsUpDown,
+  CircleHelp,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { MatizLogo, MatizMark } from '@/components/matiz-brand';
@@ -10,8 +17,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
-import { mostrarGuia, resumoDoGuia, ROTA_DO_GUIA } from '@/lib/onboarding';
-import { rotuloDoRole } from '@/lib/roles';
+import { mostrarGuia, resumoDoGuia, ROTA_DO_GUIA, ROTA_DO_ROTEIRO } from '@/lib/onboarding';
+import { ROLES, rotuloDoRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
 import { ContadorDoInbox } from '@/modules/atendimento/inbox/components/contador-do-inbox';
@@ -298,6 +305,17 @@ export function AppSidebar({
 
       <div className="grid gap-0.5 border-t border-sidebar-border px-3 py-3">
         <ItemDoGuia collapsed={collapsed} onNavigate={onNavigate} pathname={pathname} user={user} />
+
+        {user?.role === ROLES.DONO && (
+          <NavItem
+            active={pathname === ROTA_DO_ROTEIRO}
+            collapsed={collapsed}
+            icon={Sparkles}
+            label="Configurar com o assistente"
+            onNavigate={onNavigate}
+            to={ROTA_DO_ROTEIRO}
+          />
+        )}
 
         {onStartTour && (
           <WithTooltip show={collapsed} label="Tutorial desta tela">

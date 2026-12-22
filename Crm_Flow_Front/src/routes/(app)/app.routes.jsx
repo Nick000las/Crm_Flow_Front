@@ -5,6 +5,11 @@ import { Navigate } from 'react-router-dom';
 
 import { PAPEIS_ALERTAS } from '@/modules/alertas/lib/alertas';
 import AlertasPage from '@/modules/alertas/pages/alertas-page';
+import AssinaturasLayout from '@/modules/assinaturas/pages/assinaturas-layout';
+import CatalogoPage from '@/modules/assinaturas/pages/catalogo-page';
+import ClientePage from '@/modules/assinaturas/pages/cliente-page';
+import ClientesPage from '@/modules/assinaturas/pages/clientes-page';
+import CuponsPage from '@/modules/assinaturas/pages/cupons-page';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
 import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
@@ -39,6 +44,7 @@ import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-rout
 import KanbanEntryPage from '@/modules/kanban/pages/kanban-entry-page';
 import KanbanLayout from '@/modules/kanban/pages/kanban-layout';
 import GuiaPage from '@/modules/onboarding/pages/guia-page';
+import RoteiroPage from '@/modules/onboarding/pages/roteiro-page';
 import AcessosDoSuportePage from '@/modules/suporte/pages/acessos-do-suporte-page';
 
 import { RequireRole } from '../require-role';
@@ -182,6 +188,19 @@ export const appRoutes = [
     ],
   },
   {
+    // M9.1: módulo `assinaturas` (DONO e OPERADOR); o portão mora no layout.
+    path: 'assinaturas',
+    element: <AssinaturasLayout />,
+    children: [
+      { index: true, element: <Navigate to="clientes" replace /> },
+      { path: 'clientes', element: <ClientesPage /> },
+      { path: 'clientes/:clienteId', element: <ClientePage /> },
+      { path: 'planos', element: <CatalogoPage key="planos" tipo="planos" /> },
+      { path: 'addons', element: <CatalogoPage key="addons" tipo="addons" /> },
+      { path: 'cupons', element: <CuponsPage /> },
+    ],
+  },
+  {
     // M7.1: módulo `financeiro`, só o DONO; o portão mora no layout.
     path: 'financeiro',
     element: <FinanceiroLayout />,
@@ -207,6 +226,15 @@ export const appRoutes = [
   { path: 'configuracoes', element: <ConfiguracoesPage /> },
   // M3: só o DONO, enquanto o guia não foi dispensado; a própria página guarda.
   { path: 'guia', element: <GuiaPage /> },
+  {
+    // M8.4: roteiro do assistente; na sessão de suporte, só leitura.
+    path: 'roteiro',
+    element: (
+      <RequireRole roles={['DONO']} fallback="/dashboard">
+        <RoteiroPage />
+      </RequireRole>
+    ),
+  },
   // M4: só o DONO (fora de sessão de suporte); a própria página guarda.
   { path: 'acessos-suporte', element: <AcessosDoSuportePage /> },
   // M5: quem pode exportar (`/crm/export/permissao`); a própria página guarda.

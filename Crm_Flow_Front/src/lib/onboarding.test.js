@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   descreverConclusao,
+  deveOferecerRoteiro,
   ehObrigatoriosPendentes,
   itemDoGuia,
   ITENS_DO_GUIA,
@@ -22,6 +23,17 @@ test('mostrarGuia: só o DONO, com resumo e guia visível', () => {
   assert.equal(mostrarGuia(null), false);
   // Sessão de suporte (M4): o guia some.
   assert.equal(mostrarGuia({ role: 'DONO', onboarding: resumo, impersonacao: { id: 'i' } }), false);
+});
+
+test('roteiro: oferecido só ao DONO, fora do suporte, quando o back pede', () => {
+  const onboarding = { ...resumo, oferecerRoteiro: true };
+
+  assert.equal(deveOferecerRoteiro({ role: 'DONO', onboarding }), true);
+  assert.equal(deveOferecerRoteiro({ role: 'DONO', onboarding, impersonacao: { id: 'i' } }), false);
+  assert.equal(deveOferecerRoteiro({ role: 'OPERADOR', onboarding }), false);
+  assert.equal(deveOferecerRoteiro({ role: 'DONO', onboarding: resumo }), false);
+  assert.equal(deveOferecerRoteiro({ role: 'DONO', onboarding: null }), false);
+  assert.equal(deveOferecerRoteiro(null), false);
 });
 
 test('resumoDoGuia normaliza o campo', () => {

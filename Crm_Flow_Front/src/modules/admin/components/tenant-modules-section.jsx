@@ -13,7 +13,7 @@ import { Form } from '@/components/ui/form';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
-import { rotuloDoModulo } from '../lib/modulos';
+import { modulosDaEmpresa, rotuloDoModulo } from '../lib/modulos';
 import { ModulesCheckboxGroup } from './modules-checkbox-group';
 
 const SUBMIT_ERROR_ID = 'tenant-modules-error';
@@ -29,7 +29,7 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState(null);
   const { modulos, carregando: loadingModules, erro: erroModulos } = useContractableModules();
-  const opcoes = [...new Set([...modulos, ...contratados])];
+  const opcoes = [...new Set([...modulosDaEmpresa(modulos, tenant.subdomain), ...contratados])];
 
   const inalterado =
     selecionados.length === contratados.length &&

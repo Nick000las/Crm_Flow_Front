@@ -18,14 +18,15 @@ import { CODIGOS_IMPERSONACAO, estadoDoPedido } from '@/lib/impersonacao';
 import { toApiError } from '@/services/api-error';
 
 import { useAdminLista } from '../hooks/use-admin-lista';
+import { modulosPediveisNaEmpresa } from '../lib/modulos';
 import { PedirAcessoDialog } from './pedir-acesso-dialog';
 
 const INTERVALO_PENDENTE_MS = 15_000;
 
 const doPedido = (id, acao) => `/admin/impersonacoes/${encodeURIComponent(id)}/${acao}`;
 
-/** @param {{ adminApi: { get: Function, post: Function }, tenantId: string }} props */
-export function TenantSuporteTab({ adminApi, tenantId }) {
+/** @param {{ adminApi: { get: Function, post: Function }, tenantId: string, subdomain: string }} props */
+export function TenantSuporteTab({ adminApi, tenantId, subdomain }) {
   const { itens, carregando, erro, recarregar } = useAdminLista(
     adminApi,
     `/admin/tenants/${encodeURIComponent(tenantId)}/impersonacoes`,
@@ -174,6 +175,7 @@ export function TenantSuporteTab({ adminApi, tenantId }) {
           setAviso('Pedido enviado. O DONO foi avisado no sino.');
           recarregar();
         }}
+        modulosPediveis={modulosPediveisNaEmpresa(subdomain)}
         open={pedindo}
         tenantId={tenantId}
       />

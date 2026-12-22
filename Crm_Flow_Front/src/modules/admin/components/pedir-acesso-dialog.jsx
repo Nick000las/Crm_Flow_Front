@@ -32,6 +32,7 @@ import {
   CODIGOS_IMPERSONACAO,
   DURACOES,
   MODOS,
+  MODULOS_SENSIVEIS,
   MOTIVO_MAX,
   rotuloDuracao,
   validarPedido,
@@ -44,7 +45,7 @@ const DESCRICAO_DO_MODO = Object.freeze({
   acao: 'Pode corrigir dados como "Suporte Matiz". Senha, MFA, usuários, LGPD e exportação seguem bloqueados.',
 });
 
-function FormPedido({ adminApi, tenantId, onPedido, onEmAndamento }) {
+function FormPedido({ adminApi, tenantId, modulosPediveis, onPedido, onEmAndamento }) {
   const prefixo = useId();
   const [valores, setValores] = useState({
     motivo: '',
@@ -180,24 +181,30 @@ function FormPedido({ adminApi, tenantId, onPedido, onEmAndamento }) {
         <FieldError id={`${id('duracaoMinutos')}-erro`} message={erroDo('duracaoMinutos')} />
       </div>
 
-      <div className="flex items-start gap-2">
-        <Checkbox
-          checked={valores.modulosSensiveis.includes('financeiro')}
-          className="mt-0.5"
-          id={id('financeiro')}
-          onCheckedChange={(marcado) =>
-            alterar({ modulosSensiveis: marcado ? ['financeiro'] : [] })
-          }
-        />
-        <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={id('financeiro')}>
-          <span className="font-medium">
-            Acesso ao financeiro (para investigar um erro financeiro)
-          </span>
-          <span className="text-xs text-muted-foreground">
-            O responsável concede à parte, e o suporte só consulta, mesmo no modo ação.
-          </span>
-        </Label>
-      </div>
+      {modulosPediveis.map((chave) => (
+        <div className="flex items-start gap-2" key={chave}>
+          <Checkbox
+            checked={valores.modulosSensiveis.includes(chave)}
+            className="mt-0.5"
+            id={id(chave)}
+            onCheckedChange={(marcado) =>
+              alterar({
+                modulosSensiveis: marcado
+                  ? [...valores.modulosSensiveis, chave]
+                  : valores.modulosSensiveis.filter((item) => item !== chave),
+              })
+            }
+          />
+          <Label className="grid cursor-pointer gap-0.5 font-normal" htmlFor={id(chave)}>
+            <span className="font-medium">
+              Acesso ao módulo {MODULOS_SENSIVEIS[chave]} (para investigar um erro nele)
+            </span>
+            <span className="text-xs text-muted-foreground">
+              O responsável concede à parte, e o suporte só consulta, mesmo no modo ação.
+            </span>
+          </Label>
+        </div>
+      ))}
       <FieldError id={`${id('modulosSensiveis')}-erro`} message={erroDo('modulosSensiveis')} />
 
       <DialogFooter>
@@ -214,13 +221,14 @@ function FormPedido({ adminApi, tenantId, onPedido, onEmAndamento }) {
 
 /**
  * @param {{ open: boolean, onOpenChange: (open: boolean) => void, adminApi: object,
- *   tenantId: string, onPedido: () => void, onEmAndamento: () => void }} props
+ *   tenantId: string, modulosPediveis: string[], onPedido: () => void, onEmAndamento: () => void }} props
  */
 export function PedirAcessoDialog({
   open,
   onOpenChange,
   adminApi,
   tenantId,
+  modulosPediveis,
   onPedido,
   onEmAndamento,
 }) {
@@ -245,6 +253,7 @@ export function PedirAcessoDialog({
               onOpenChange(false);
               onPedido();
             }}
+            modulosPediveis={modulosPediveis}
             tenantId={tenantId}
           />
         )}
