@@ -17,6 +17,7 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useFerramentasDoBot, useModelosDeRotina, useRotinas } from '../../hooks/use-rotinas';
+import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import { valoresDoModelo } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { AssistenteDeRotina } from './assistente-de-rotina';
@@ -114,6 +115,11 @@ export function SecaoRotinas({ onSujoChange }) {
     onSujoChange?.(false);
   }
 
+  function guardarRascunho(rotina) {
+    sair();
+    setAviso({ texto: TEXTOS_FLUXO.rascunhoSalvoDaRotina(rotina.titulo) });
+  }
+
   function concluir(salva, nova) {
     setAssistente(null);
     limparAtalho();
@@ -132,6 +138,7 @@ export function SecaoRotinas({ onSujoChange }) {
         catalogo={ferramentas}
         limites={rotinas.data.limites}
         onConcluir={concluir}
+        onRascunhoSalvo={guardarRascunho}
         onSair={sair}
         onSujoChange={onSujoChange}
         modelo={atual.modelo}

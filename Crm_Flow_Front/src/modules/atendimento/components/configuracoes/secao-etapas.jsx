@@ -20,12 +20,19 @@ import { useAuth } from '@/hooks/useAuth';
 import { ApiError, isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../../constants';
-import { useGatilhosDeEtapa, useSalvarGatilhosDeEtapa } from '../../hooks/use-gatilhos-de-etapa';
+import {
+  useGatilhosDeEtapa,
+  useSalvarGatilhosDeEtapa,
+  useSalvarRascunhoDosGatilhos,
+} from '../../hooks/use-gatilhos-de-etapa';
+import { lerErroDoFluxo } from '../../lib/fluxo-da-rotina';
+import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import {
   chaveDaLinha,
   corpoDosGatilhos,
   ehConflito,
   errosPorLinha,
+  etapasParaGravar,
   houveMudanca,
   opcoesDeRotina,
   temResiduo,
@@ -33,6 +40,7 @@ import {
 } from '../../lib/gatilhos-de-etapa';
 import { TEXTOS_GATILHOS as T } from '../../lib/gatilhos-de-etapa-textos';
 import { LinhaDeEtapa } from './linha-de-etapa';
+import { RascunhoDasEtapas } from './rascunho-das-etapas';
 
 function EtapasSkeleton() {
   return (
@@ -53,15 +61,22 @@ function EtapasSkeleton() {
  *   onSujoChange?: (sujo: boolean) => void,
  *   onSalvo: (mensagem: string) => void,
  *   onRecarregar: () => void,
+ *   onPublicado: () => void,
  * }} props
  */
-function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar }) {
+function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar, onPublicado }) {
   const idIntro = useId();
   const [valores, setValores] = useState(() => valoresDosGatilhos(dados));
   const [enviados, setEnviados] = useState([]);
   const gravar = useSalvarGatilhosDeEtapa();
+  const guardar = useSalvarRascunhoDosGatilhos();
+  const [erroDoRascunho, setErroDoRascunho] = useState(null);
+  const [revisao, setRevisao] = useState(0);
+  // O que já foi guardado no rascunho não se perde ao sair da seção.
+  const [guardado, setGuardado] = useState(null);
   const opcoes = opcoesDeRotina(dados.rotinas);
   const mudou = houveMudanca(dados, valores);
+  const semGuardar = mudou && JSON.stringify(valores) !== guardado;
   const podeSalvar = !somenteLeitura && (mudou || temResiduo(dados));
   const conflito = ehConflito(gravar.error);
   const erroDeCampos = gravar.error instanceof ApiError ? gravar.error.fields : undefined;
@@ -69,8 +84,8 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
   const erroGeral = gravar.error && !conflito && Object.keys(porLinha).length === 0;
 
   useEffect(() => {
-    onSujoChange?.(mudou);
-  }, [mudou, onSujoChange]);
+    onSujoChange?.(semGuardar);
+  }, [semGuardar, onSujoChange]);
 
   useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
 
@@ -91,6 +106,41 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
     gravar.mutate(corpo, { onSuccess: () => onSalvo(T.salvo) });
   }
 
+  function salvarRascunho() {
+    setErroDoRascunho(null);
+
+    guardar.mutate(
+      { etapas: etapasParaGravar(dados, valores), revisao, versaoLida: dados.versao },
+      {
+        onSuccess: ({ rascunho }) => {
+          setRevisao(rascunho.revisao);
+          setGuardado(JSON.stringify(valores));
+          onSalvo(TEXTOS_FLUXO.salvo);
+        },
+        onError: (error) => setErroDoRascunho(lerErroDoFluxo(error)),
+      },
+    );
+  }
+
+  /** Preenche o formulário com o rascunho salvo. */
+  function carregarRascunho(rascunho) {
+    setErroDoRascunho(null);
+
+    const etapas = new Map(rascunho.etapas.map((e) => [chaveDaLinha(e.pipelineId, e.etapa), e]));
+
+    setValores((atuais) =>
+      Object.fromEntries(
+        Object.keys(atuais).map((chave) => [
+          chave,
+          {
+            pararBot: Boolean(etapas.get(chave)?.pararBot),
+            rotinaId: etapas.get(chave)?.rotinaId ?? null,
+          },
+        ]),
+      ),
+    );
+  }
+
   return (
     <Form className="grid min-w-0 gap-5" noValidate onSubmit={salvar}>
       <div className="grid max-w-prose gap-2 text-sm text-muted-foreground" id={idIntro}>
@@ -101,6 +151,30 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
       {dados.ignorados > 0 && (
         <Alert variant="warning">
           <p className="text-sm">{T.ignorados(dados.ignorados)}</p>
+        </Alert>
+      )}
+
+      {!somenteLeitura && (
+        <RascunhoDasEtapas
+          onCarregar={carregarRascunho}
+          onPublicado={onPublicado}
+          onRevisao={setRevisao}
+        />
+      )}
+      {erroDoRascunho && (
+        <Alert variant="destructive">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <p>
+              {erroDoRascunho.codigo === 'RASCUNHO_DESATUALIZADO'
+                ? TEXTOS_FLUXO.gatilhosConflito
+                : [erroDoRascunho.mensagem, ...erroDoRascunho.campos].join(' ')}
+            </p>
+            {erroDoRascunho.codigo === 'versao_desatualizada' && (
+              <Button onClick={onRecarregar} size="sm" type="button" variant="outline">
+                {T.recarregar}
+              </Button>
+            )}
+          </div>
         </Alert>
       )}
 
@@ -150,7 +224,18 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
       )}
 
       {!somenteLeitura && dados.funis.length > 0 && (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            disabled={!mudou}
+            loading={guardar.isPending}
+            loadingText={T.salvando}
+            onClick={salvarRascunho}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {TEXTOS_FLUXO.salvarComoRascunho}
+          </Button>
           <Button
             disabled={!podeSalvar}
             loading={gravar.isPending}
@@ -218,6 +303,10 @@ export function SecaoEtapas({ onSujoChange }) {
         <FormEtapas
           dados={data}
           key={geracao}
+          onPublicado={async () => {
+            await recarregar();
+            setAviso(TEXTOS_FLUXO.gatilhosPublicado);
+          }}
           onRecarregar={recarregar}
           onSalvo={setAviso}
           onSujoChange={onSujoChange}

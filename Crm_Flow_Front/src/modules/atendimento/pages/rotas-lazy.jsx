@@ -8,6 +8,7 @@ import { FormSkeleton, MetricsSkeleton, TableSkeleton } from '@/components/loadi
 
 const InboxPage = lazy(() => import('./inbox-page'));
 const TemplatesPage = lazy(() => import('./templates-page'));
+const FluxoDaRotinaPage = lazy(() => import('./fluxo-da-rotina-page'));
 const MetricasPage = lazy(() => import('./metricas-page'));
 const ConfiguracoesAtendimentoPage = lazy(() => import('./configuracoes-atendimento-page'));
 
@@ -31,6 +32,14 @@ export function ConfiguracoesAtendimentoRoute() {
   return (
     <Suspense fallback={<FormSkeleton fields={3} label="Carregando configurações…" />}>
       <ConfiguracoesAtendimentoPage />
+    </Suspense>
+  );
+}
+
+export function FluxoDaRotinaRoute() {
+  return (
+    <Suspense fallback={<FormSkeleton fields={3} label="Carregando o fluxo…" />}>
+      <FluxoDaRotinaPage />
     </Suspense>
   );
 }

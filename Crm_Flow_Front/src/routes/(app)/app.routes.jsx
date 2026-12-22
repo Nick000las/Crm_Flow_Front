@@ -24,6 +24,7 @@ import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
 import RespostasRapidasPage from '@/modules/atendimento/pages/respostas-rapidas-page';
 import {
   ConfiguracoesAtendimentoRoute,
+  FluxoDaRotinaRoute,
   InboxRoute,
   MetricasRoute,
   TemplatesRoute,
@@ -194,6 +195,19 @@ export const appRoutes = [
             fallback="/dashboard"
           >
             <ConfiguracoesAtendimentoRoute />
+          </RequireRole>
+        ),
+      },
+      {
+        // Canvas de uma rotina (S3-E03): as mesmas permissões das rotinas.
+        path: 'configuracoes/rotinas/:id/fluxo',
+        element: (
+          <RequireRole
+            roles={PAPEIS_GESTAO_BOT}
+            feature={ATENDIMENTO_FEATURES.IA}
+            fallback="/dashboard"
+          >
+            <FluxoDaRotinaRoute />
           </RequireRole>
         ),
       },

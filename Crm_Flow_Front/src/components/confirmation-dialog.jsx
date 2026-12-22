@@ -93,6 +93,8 @@ export function ConfirmationDialog({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          // O portal ainda propaga o envio pela árvore React: sem isto, um formulário pai salva junto.
+          event.stopPropagation();
           confirm();
         }}
       >

@@ -16,7 +16,10 @@ import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
 
+import { useRascunhoDaRotina, useSalvarRascunho } from '../../hooks/use-fluxo-da-rotina';
 import { useCriarRotina, useEditarRotina, usePreviaDaRotina } from '../../hooks/use-rotinas';
+import { lerErroDoFluxo } from '../../lib/fluxo-da-rotina';
+import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import {
   corpoDaRotina,
   lerErroDaRotina,
@@ -78,6 +81,7 @@ function IndicadorDePassos({ passo, nomes }) {
  *   limites?: Record<string, number>,
  *   catalogo: object,
  *   onConcluir: (rotina: import('../../api/rotinas.api').Rotina, nova: boolean) => void,
+ *   onRascunhoSalvo: (rotina: object) => void,
  *   onSair: () => void,
  *   onSujoChange?: (sujo: boolean) => void,
  * }} props `rotina` edita; sem ela cria (com `valoresIniciais` do exemplo, se houver).
@@ -89,6 +93,7 @@ export function AssistenteDeRotina({
   limites,
   catalogo,
   onConcluir,
+  onRascunhoSalvo,
   onSair,
   onSujoChange,
 }) {
@@ -112,6 +117,11 @@ export function AssistenteDeRotina({
   const salvando = criar.isPending || editar.isPending;
   const l = limitesDasRotinas(limites);
   const editando = Boolean(rotina);
+  const rascunho = useRascunhoDaRotina(rotina?.id, editando);
+  const salvarRascunho = useSalvarRascunho(rotina?.id);
+  const [erroDoRascunho, setErroDoRascunho] = useState(null);
+  const rascunhoAtual = rascunho.data?.rascunho ?? null;
+  const fluxoPublicado = Boolean(rascunho.data?.publicado?.grafo);
   const comIntro = Boolean(modelo && !editando);
   const nomesDosPassos = comIntro ? [T.introPasso, ...T.nomesDosPassos] : T.nomesDosPassos;
   const posicao = comIntro ? passo + 1 - (emIntro ? 1 : 0) : passo;
@@ -255,6 +265,39 @@ export function AssistenteDeRotina({
     }
   }
 
+  /** Guarda o texto sem publicar: o bot continua com a versão atual. */
+  function salvarComoRascunho() {
+    const erros = validarTudo(valores, limites);
+
+    if (Object.keys(erros).length > 0) {
+      const campo = primeiroCampoComErro(erros);
+
+      setErrosCliente(erros);
+      setPasso(PASSOS_DO_ASSISTENTE.find((item) => item.campos.includes(campo)).indice);
+      focoPendente.current = campo;
+
+      return;
+    }
+
+    setErroDoRascunho(null);
+
+    salvarRascunho.mutate(
+      {
+        conteudo: corpoDaRotina(valores),
+        revisao: rascunhoAtual?.revisao ?? 0,
+        versaoLida: rotina.versao,
+      },
+      {
+        onSuccess: () => onRascunhoSalvo(rotina),
+        onError: (error) => {
+          const lido = lerErroDoFluxo(error);
+
+          setErroDoRascunho([lido.mensagem, ...lido.campos].join(' '));
+        },
+      },
+    );
+  }
+
   function handleSubmit(evento) {
     evento.preventDefault();
 
@@ -316,6 +359,32 @@ export function AssistenteDeRotina({
             </p>
           )}
 
+          {(rascunhoAtual || fluxoPublicado) && (
+            <Alert variant="info">
+              <div className="grid gap-2 text-sm">
+                {fluxoPublicado && <p>{TEXTOS_FLUXO.haFluxoPublicado}</p>}
+                {rascunhoAtual && (
+                  <p>
+                    {rascunhoAtual.desatualizado
+                      ? TEXTOS_FLUXO.haRascunhoVelho
+                      : TEXTOS_FLUXO.haRascunho(rascunhoAtual.grafo ? 'fluxo' : 'texto')}
+                  </p>
+                )}
+                {rascunhoAtual && !rascunhoAtual.grafo && (
+                  <Button
+                    className="w-fit"
+                    onClick={() => setValores(valoresDaRotina(rascunhoAtual.conteudo))}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {TEXTOS_FLUXO.carregarRascunho}
+                  </Button>
+                )}
+              </div>
+            </Alert>
+          )}
+
           {erroApi?.geral && (
             <Alert icon={CircleAlert} variant="destructive">
               <div className="grid gap-1 text-sm">
@@ -338,6 +407,12 @@ export function AssistenteDeRotina({
                   </Button>
                 )}
               </div>
+            </Alert>
+          )}
+
+          {erroDoRascunho && (
+            <Alert icon={CircleAlert} variant="destructive">
+              <p className="text-sm">{erroDoRascunho}</p>
             </Alert>
           )}
 
@@ -412,6 +487,19 @@ export function AssistenteDeRotina({
             >
               {T.voltar}
             </Button>
+            {editando && (
+              <Button
+                disabled={salvando || !rascunho.data || rascunhoAtual?.desatualizado}
+                loading={salvarRascunho.isPending}
+                loadingText={TEXTOS_FLUXO.salvando}
+                onClick={salvarComoRascunho}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {TEXTOS_FLUXO.salvarComoRascunho}
+              </Button>
+            )}
             {emIntro ? (
               <Button key="intro" onClick={sairDaIntro} size="sm" type="button">
                 {T.introContinuar}

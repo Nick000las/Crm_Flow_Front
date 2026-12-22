@@ -22,6 +22,8 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
   - Abra a confirmação **antes** da mutação. Cancelar ou `Escape` não faz requisição.
   - Durante envio, bloqueie novo clique e fechamento; em erro, mostre-o dentro do modal preservando
     o contexto para nova tentativa.
+- **Envio não vaza:** o portal ainda propaga eventos pela árvore React, então o
+  `ConfirmationDialog` usa `stopPropagation` no envio; um `Form` pai não é salvo ao confirmar.
 - **Top layer para modais aninhados:** `ConfirmationDialog` usa `<dialog>` nativo por portal na top
   layer, funcionando sobre o `CardEditor` (que também usa `<dialog>`). Não troque por portal comum
   que fique atrás do editor.

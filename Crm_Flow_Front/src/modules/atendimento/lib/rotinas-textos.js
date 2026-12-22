@@ -76,6 +76,7 @@ export const TEXTOS_ROTINAS = Object.freeze({
     editada: 'Editada',
     ativada: 'Ativada',
     desativada: 'Desativada',
+    publicada: 'Publicada',
   }),
   historicoLinha: (versao, acao, por, quando) =>
     `Versão ${versao} · ${acao}${por ? ` por ${por}` : ''} em ${quando}`,

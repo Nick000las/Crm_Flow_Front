@@ -3,7 +3,8 @@
  * ativar e desativar, menu de ações e histórico recolhido.
  */
 import { useId, useState } from 'react';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2, Workflow } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -15,6 +16,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 
+import { ROTAS_ATENDIMENTO } from '../../constants';
+import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { HistoricoDaRotina } from './historico-da-rotina';
 
@@ -37,6 +40,7 @@ export function LinhaDaRotina({
   onApagar,
 }) {
   const idHistorico = useId();
+  const navigate = useNavigate();
   const [historicoAberto, setHistoricoAberto] = useState(false);
   const ferramentas = rotina.ferramentas.map((item) => nomeDasFerramentas(item.nome)).join(', ');
 
@@ -76,6 +80,16 @@ export function LinhaDaRotina({
             <MoreHorizontal aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40 ring-border">
+            <DropdownMenuItem
+              onClick={() =>
+                navigate(
+                  `${ROTAS_ATENDIMENTO.CONFIGURACOES}/rotinas/${encodeURIComponent(rotina.id)}/fluxo`,
+                )
+              }
+            >
+              <Workflow aria-hidden="true" />
+              {TEXTOS_FLUXO.abrirFluxo}
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onEditar(rotina)}>
               <Pencil aria-hidden="true" />
               {T.editar}
