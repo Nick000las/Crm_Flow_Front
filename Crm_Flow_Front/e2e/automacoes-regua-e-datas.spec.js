@@ -45,13 +45,17 @@ const gatilhos = {
     templates: [{ id: 't1', nome: 'retorno', categoria: 'utility', idioma: 'pt_BR', corpo: 'Oi' }],
     camposDeData: [{ chave: 'proximo_followup', nome: 'Próximo follow-up' }],
     autonomias: [],
-    travas: { mensagensPorPessoaTeto: 5, lacoMinutos: 30, aprovacaoHoras: 72 },
+    travas: {
+      mensagensPorPessoaTeto: 5,
+      lacoMinutos: 30,
+      aprovacaoHoras: 72,
+      reativacoesPorDia: 50,
+    },
   },
 };
 
-test('a régua nasce desligada e o gatilho por data grava o campo e a direção', async ({ page }) => {
+async function abrirAutomacoes(page, aoGravar) {
   const user = { ...usuario('DONO'), modulosAtivos: ['crm', 'kanban_universal', 'automacoes'] };
-  let gravado = null;
 
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^\/api/, '');
@@ -68,7 +72,7 @@ test('a régua nasce desligada e o gatilho por data grava o campo e a direção'
     } else if (path === '/automacoes/execucoes') {
       data = { itens: [] };
     } else if (path === '/automacoes/funis/p1/gatilhos') {
-      gravado = route.request().postDataJSON();
+      aoGravar(route.request().postDataJSON());
       data = gatilhos;
     }
 
@@ -80,6 +84,45 @@ test('a régua nasce desligada e o gatilho por data grava o campo e a direção'
   const painel = page.getByRole('dialog', { name: 'Funil Vendas' });
 
   await painel.getByRole('tab', { name: 'Automações' }).click();
+
+  return painel;
+}
+
+test('a reativação mostra o teto diário, nasce desligada e grava os dias', async ({ page }) => {
+  let gravado = null;
+  const painel = await abrirAutomacoes(page, (corpo) => {
+    gravado = corpo;
+  });
+
+  await painel.getByRole('button', { name: 'Nova reativação' }).click();
+
+  await expect(painel.getByText('No máximo 50 por gatilho em 24 h.')).toBeVisible();
+  await expect(painel.getByRole('switch', { name: 'Ligado' })).not.toBeChecked();
+  await expect(painel.getByText('os de entrada na etapa seguem')).toBeVisible();
+
+  await painel.getByRole('spinbutton', { name: /Sem conversa há/ }).fill('90');
+  await painel.getByRole('combobox', { name: 'Template' }).click();
+  await page.getByRole('option', { name: /retorno/ }).click();
+  await painel.getByRole('button', { name: 'Salvar gatilhos' }).click();
+
+  await expect.poll(() => gravado).not.toBeNull();
+
+  expect(gravado.gatilhos[0]).toMatchObject({
+    quando: 'sem_interacao',
+    ativo: false,
+    etapa: '',
+    intervaloMinimoDias: 30,
+  });
+
+  expect(Number(gravado.gatilhos[0].espera.quantidade)).toBe(90);
+});
+
+test('a régua nasce desligada e o gatilho por data grava o campo e a direção', async ({ page }) => {
+  let gravado = null;
+  const painel = await abrirAutomacoes(page, (corpo) => {
+    gravado = corpo;
+  });
+
   await painel.getByRole('button', { name: 'Régua D+0, D+3, D+7' }).click();
 
   await expect(painel.getByRole('switch', { name: 'Ligado' })).toHaveCount(3);

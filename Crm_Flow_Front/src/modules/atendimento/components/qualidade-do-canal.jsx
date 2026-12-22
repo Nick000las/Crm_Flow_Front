@@ -17,6 +17,8 @@ import {
   QUALIDADES,
   retomadoAMao,
   rotuloDaQualidade,
+  rotuloDoEvento,
+  rotuloDoLimite,
   TEXTOS_QUALIDADE as T,
   varianteDaQualidade,
 } from '../lib/qualidade-do-numero';
@@ -47,6 +49,8 @@ export function QualidadeDoCanal({ canal, estado, podeRetomar, onAviso }) {
   const [confirmando, setConfirmando] = useState(false);
   const qualidade = estado?.qualidade ?? QUALIDADES.DESCONHECIDA;
   const pausado = estaPausado(estado);
+  const limite = rotuloDoLimite(estado?.limite);
+  const ultimoEvento = rotuloDoEvento(estado?.ultimoEvento);
 
   function verificarAgora() {
     onAviso('');
@@ -102,6 +106,12 @@ export function QualidadeDoCanal({ canal, estado, podeRetomar, onAviso }) {
         <Button onClick={() => setConfirmando(true)} size="sm" type="button" variant="outline">
           {T.retomar}
         </Button>
+      )}
+
+      {limite && <p className="w-full text-xs text-muted-foreground">{T.limite(limite)}</p>}
+
+      {ultimoEvento && (
+        <p className="w-full text-xs text-muted-foreground">{T.ultimoEvento(ultimoEvento)}</p>
       )}
 
       {verificar.error && (

@@ -39,7 +39,7 @@
  *     autonomias: Autonomia[],
  *     travas: { mensagensPorPessoaTeto: number, lacoMinutos: number, aprovacaoHoras: number,
  *       esperaDoGanhoMaximaHoras: number, silencioMinimoHoras: number, silencioMaximoHoras: number,
- *       followUpsPadrao: number, followUpsTeto: number },
+ *       followUpsPadrao: number, followUpsTeto: number, reativacoesPorDia?: number },
  *   },
  * }} GatilhosDoFunil
  *

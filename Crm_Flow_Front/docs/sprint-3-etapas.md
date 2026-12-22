@@ -4,16 +4,21 @@ Status de 16/12/2026. Base: a Sprint 2 concluída (back e front na branch `Sprin
 
 ## 1. Decisões já tomadas (16/12/2026)
 
-| #    | Decisão                                                                                                                                                                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D3-1 | **Instagram inteiro vai para a Sprint 4** (CAN-03, IG-01 a IG-06, CAN-12), como já decidia o `sprint-2_1.md`. Pendência humana: abrir o App Review e a verificação de negócio da Meta agora, porque levam semanas.                                                       |
-| D3-2 | **Agendar não move o negócio** (vale a decisão 7 da Sprint 2). Entra só o vínculo da reserva com a oportunidade, para consulta. A opção "mover ao agendar" que existe na ficha da pessoa continua desligada por padrão.                                                  |
-| D3-3 | **Canvas visual só com schema e edição**: schema único versionado, validador contra o catálogo do tenant, conversão de texto em grafo e canvas que exibe e edita. **Sem motor de execução**: as rotinas seguem sendo executadas como hoje. O motor fica para a Sprint 4. |
-| D3-4 | **Ordem: agenda completa primeiro**, depois equipe e SLA, régua e consulta, canvas, e por último o que é cortável.                                                                                                                                                       |
-| D3-5 | **Não criar a tabela `appointments`** do rascunho. O agendamento é `modulo_agenda.reserva` (migration 0143), com trava contra reserva dupla, eventos e Google já ligados. Unidade continua sendo um `recurso` do tipo `unidade`.                                         |
-| D3-6 | O worker da agenda segue com `setInterval`; não migrar para BullMQ.                                                                                                                                                                                                      |
-| D3-7 | **Ausente** (17/12/2026): o atendente marca disponível ou ausente; fora do horário de atendimento da empresa todos contam como ausentes.                                                                                                                                 |
-| D3-8 | **Régua** (17/12/2026): qualquer resposta do cliente cancela todos os passos pendentes.                                                                                                                                                                                  |
+| #     | Decisão                                                                                                                                                                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D3-1  | **Instagram inteiro vai para a Sprint 4** (CAN-03, IG-01 a IG-06, CAN-12), como já decidia o `sprint-2_1.md`. Pendência humana: abrir o App Review e a verificação de negócio da Meta agora, porque levam semanas.                                                       |
+| D3-2  | **Agendar não move o negócio** (vale a decisão 7 da Sprint 2). Entra só o vínculo da reserva com a oportunidade, para consulta. A opção "mover ao agendar" que existe na ficha da pessoa continua desligada por padrão.                                                  |
+| D3-3  | **Canvas visual só com schema e edição**: schema único versionado, validador contra o catálogo do tenant, conversão de texto em grafo e canvas que exibe e edita. **Sem motor de execução**: as rotinas seguem sendo executadas como hoje. O motor fica para a Sprint 4. |
+| D3-4  | **Ordem: agenda completa primeiro**, depois equipe e SLA, régua e consulta, canvas, e por último o que é cortável.                                                                                                                                                       |
+| D3-5  | **Não criar a tabela `appointments`** do rascunho. O agendamento é `modulo_agenda.reserva` (migration 0143), com trava contra reserva dupla, eventos e Google já ligados. Unidade continua sendo um `recurso` do tipo `unidade`.                                         |
+| D3-6  | O worker da agenda segue com `setInterval`; não migrar para BullMQ.                                                                                                                                                                                                      |
+| D3-7  | **Ausente** (17/12/2026): o atendente marca disponível ou ausente; fora do horário de atendimento da empresa todos contam como ausentes.                                                                                                                                 |
+| D3-8  | **Régua** (17/12/2026): qualquer resposta do cliente cancela todos os passos pendentes.                                                                                                                                                                                  |
+| D3-9  | **MET-07** (22/12/2026): o ganho é influenciado se o bot enviou mensagem à pessoa nos 30 dias anteriores.                                                                                                                                                                |
+| D3-10 | **MET-13** (22/12/2026): conversa qualificada é a que virou, ou já tinha, oportunidade no CRM.                                                                                                                                                                           |
+| D3-11 | **VEN-12** (22/12/2026): o roteiro de retenção dispara quando o cliente pede para cancelar uma reserva; o bot oferece remarcar antes.                                                                                                                                    |
+| D3-12 | **SEG-08** (22/12/2026): o expurgo anonimiza (não apaga), nasce desligado e mostra simulação antes de ligar.                                                                                                                                                             |
+| D3-13 | **Canvas** (22/12/2026): `@xyflow/react`.                                                                                                                                                                                                                                |
 
 ## 2. Status das ondas
 
@@ -23,7 +28,7 @@ Status de 16/12/2026. Base: a Sprint 2 concluída (back e front na branch `Sprin
 | 2    | Agenda na conversa: vínculo, endereço, unidade, anamnese    | Concluída | 5379d67 e 5d0172b | 0d061aa e esta entrega |
 | 3    | Link público de autoagendamento e lista de espera           | Concluída | 16ffc3e           | esta entrega           |
 | 4    | Equipe: carteira, limite de chats, SLA e vários números     | Concluída | 8d2eeb6 e 45f3b39 | 50c6f9c e esta entrega |
-| 5    | Régua, reativação, freio de qualidade, status e consulta    | Pendente  | —                 | —                      |
+| 5    | Régua, reativação, freio de qualidade, status e consulta    | Concluída | 77d6091           | esta entrega           |
 | 6    | Canvas visual (schema, conversão, leitura e edição)         | Pendente  | —                 | —                      |
 | 7    | Cortável: ROI, expurgo, retenção, leitura de PDF e herdados | Pendente  | —                 | —                      |
 
@@ -137,13 +142,7 @@ Hoje as rotinas são texto livre conduzido pela IA, sem grafo, e o front não te
 
 ## 5. Decisões de produto ainda abertas
 
-| #    | Pergunta                                                                                          | Onda |
-| ---- | ------------------------------------------------------------------------------------------------- | ---- |
-| Q3-2 | MET-07: o que conta como "influência do bot" (falou na conversa antes do ganho? em quantos dias?) | 7    |
-| Q3-3 | MET-13: o que conta como "qualificada"                                                            | 7    |
-| Q3-5 | VEN-12: o que significa "cancelar serviço ou pacote" no modelo de dados                           | 7    |
-| Q3-6 | SEG-08: apagar ou anonimizar, e os prazos                                                         | 7    |
-| Q3-7 | Qual biblioteca de canvas (`@xyflow/react` é a candidata)                                         | 6    |
+Nenhuma. As antigas Q3-2, Q3-3 e Q3-5 a Q3-7 viraram D3-9 a D3-13.
 
 ## 6. Critério de saída
 

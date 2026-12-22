@@ -524,7 +524,12 @@ function EditorDosGatilhos({ pipelineId, dados }) {
                         teto={travas.followUpsTeto ?? LIMITES_DO_GATILHO.FOLLOW_UPS_TETO}
                       />
                     )}
-                    <p className="text-xs text-muted-foreground">{AJUDA_DO_TIPO[gatilho.quando]}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {AJUDA_DO_TIPO[gatilho.quando]}
+                      {gatilho.quando === QUANDO.SEM_INTERACAO &&
+                        travas.reativacoesPorDia &&
+                        ` No máximo ${travas.reativacoesPorDia} por gatilho em 24 h.`}
+                    </p>
                   </>
                 )}
 
@@ -648,7 +653,8 @@ function EditorDosGatilhos({ pipelineId, dados }) {
         Sempre valem: o mesmo gatilho não roda de novo no mesmo negócio em {travas.lacoMinutos}{' '}
         minutos; mensagem não vai para quem pediu para sair; fora da janela de 24 h só sai template
         aprovado; mensagem por tempo só sai no horário de atendimento; a resposta do cliente cancela
-        o que estava pendente; ação que pede aprovação vence em {travas.aprovacaoHoras} h.
+        o que estava pendente nos gatilhos por tempo (os de entrada na etapa seguem); ação que pede
+        aprovação vence em {travas.aprovacaoHoras} h.
       </p>
 
       {salvar.error && !Object.keys(errosCliente).length && (

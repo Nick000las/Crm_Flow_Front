@@ -6,6 +6,8 @@ import {
   qualidadePorCanal,
   retomadoAMao,
   rotuloDaQualidade,
+  rotuloDoEvento,
+  rotuloDoLimite,
   TEXTOS_QUALIDADE,
   varianteDaQualidade,
 } from './qualidade-do-numero.js';
@@ -37,5 +39,18 @@ describe('qualidade do número (S3-D04)', () => {
     assert.equal(mapa.get('a').pausa, 'total');
     assert.equal(qualidadePorCanal(undefined).size, 0);
     assert.match(TEXTOS_QUALIDADE.confirmarRetomarTitulo('Recepção'), /Recepção/);
+  });
+});
+
+describe('limite e último aviso da Meta', () => {
+  it('traduz os códigos conhecidos e mantém os desconhecidos', () => {
+    assert.equal(rotuloDoLimite('TIER_250'), '250 conversas por dia');
+    assert.equal(rotuloDoLimite('TIER_2K'), '2.000 conversas por dia');
+    assert.equal(rotuloDoLimite('TIER_UNLIMITED'), 'sem limite de conversas');
+    assert.equal(rotuloDoLimite('TIER_NOVO'), 'TIER_NOVO');
+    assert.equal(rotuloDoLimite(null), null);
+    assert.equal(rotuloDoEvento('DOWNGRADE'), 'limite reduzido');
+    assert.equal(rotuloDoEvento('OUTRO'), 'OUTRO');
+    assert.equal(rotuloDoEvento(null), null);
   });
 });

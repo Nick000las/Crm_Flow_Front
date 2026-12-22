@@ -48,6 +48,18 @@ export const TEXTOS_QUALIDADE = Object.freeze({
   confirmarRetomarAcao: 'Retomar envios',
   retomando: 'Retomando…',
   erro: 'Não foi possível ler a qualidade dos números.',
+  limite: (texto) => `Limite na Meta: ${texto}`,
+  semLimite: 'sem limite de conversas',
+  conversasPorDia: (numero) => `${numero.toLocaleString('pt-BR')} conversas por dia`,
+  ultimoEvento: (texto) => `Último aviso da Meta: ${texto}`,
+  eventos: Object.freeze({
+    ONBOARDING: 'número em ativação',
+    FLAGGED: 'número sinalizado por qualidade baixa',
+    UNFLAGGED: 'sinalização removida',
+    UPGRADE: 'limite aumentado',
+    DOWNGRADE: 'limite reduzido',
+    THROUGHPUT_UPGRADE: 'velocidade de envio aumentada',
+  }),
 });
 
 /**
@@ -70,6 +82,31 @@ export function varianteDaQualidade(qualidade) {
 /** @param {string | null | undefined} qualidade */
 export function rotuloDaQualidade(qualidade) {
   return TEXTOS_QUALIDADE.qualidades[qualidade] ?? TEXTOS_QUALIDADE.qualidades.UNKNOWN;
+}
+
+/**
+ * O limite de conversas da Meta (`TIER_250`, `TIER_2K`, `TIER_UNLIMITED`) em texto. Código
+ * desconhecido aparece como veio.
+ *
+ * @param {string | null | undefined} limite
+ */
+export function rotuloDoLimite(limite) {
+  if (!limite) {
+    return null;
+  }
+
+  if (limite === 'TIER_UNLIMITED') {
+    return TEXTOS_QUALIDADE.semLimite;
+  }
+
+  const [, numero, mil] = /^TIER_(\d+)(K?)$/.exec(limite) ?? [];
+
+  return numero ? TEXTOS_QUALIDADE.conversasPorDia(Number(numero) * (mil ? 1000 : 1)) : limite;
+}
+
+/** @param {string | null | undefined} evento o `event` do webhook da Meta */
+export function rotuloDoEvento(evento) {
+  return evento ? (TEXTOS_QUALIDADE.eventos[evento] ?? evento) : null;
 }
 
 /**

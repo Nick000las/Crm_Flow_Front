@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { Link2, MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -247,12 +248,18 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
   const { data: bot } = useConfiguracaoBot();
   const podeVincular = podeVer({ roles: [ROLES.DONO], feature: ATENDIMENTO_FEATURES.INBOX }, user);
   // S3-D04: a qualidade aparece quando o back responde; retomar é só do DONO.
-  const { data: listaDaQualidade } = useQualidadeDosCanais();
+  const { data: listaDaQualidade, error: erroDaQualidade } = useQualidadeDosCanais();
   const qualidade = listaDaQualidade ? qualidadePorCanal(listaDaQualidade) : null;
   const podeRetomar = user?.role === ROLES.DONO;
 
   return (
     <Card className="theme-data-table overflow-x-auto" layout="plain">
+      <ApiErrorAlert
+        className="m-3"
+        error={erroDaQualidade}
+        id="qualidade-dos-canais-erro"
+        title={TQ.erro}
+      />
       <Table>
         <TableHeader>
           <TableRow>
