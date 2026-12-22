@@ -24,6 +24,7 @@ import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '..
 import { canalResponde } from '../../lib/bot';
 import { recusaDeLigar } from '../../lib/configuracao-guiada';
 import { ComportamentoDoBot } from './comportamento-do-bot';
+import { EntenderDocumentos } from './entender-documentos';
 import { EntenderImagens } from './entender-imagens';
 import { EsperaParaAgrupar } from './espera-para-agrupar';
 import { MensagensAutomaticas } from './mensagens-automaticas';
@@ -158,6 +159,8 @@ export function SecaoBot({ onSujoChange }) {
         <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
 
         <EntenderImagens />
+
+        <EntenderDocumentos />
 
         <ComportamentoDoBot onSujoChange={setComportamentoSujo} />
       </div>

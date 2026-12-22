@@ -151,10 +151,33 @@ export function rotuloDoGatilho(gatilho) {
 }
 
 /**
- * Sem nenhuma conversa nem mensagem no período: o painel mostra o estado vazio.
+ * Sem nenhuma conversa, mensagem nem ganho influenciado no período: o painel mostra o estado vazio.
  *
- * @param {{ resumo?: { conversas?: number, mensagensRecebidas?: number } } | null | undefined} metricas
+ * @param {{ resumo?: { conversas?: number, mensagensRecebidas?: number },
+ *   receitaInfluenciada?: { negocios?: number } } | null | undefined} metricas
  */
 export function periodoSemMovimento(metricas) {
-  return !metricas?.resumo?.conversas && !metricas?.resumo?.mensagensRecebidas;
+  return (
+    !metricas?.resumo?.conversas &&
+    !metricas?.resumo?.mensagensRecebidas &&
+    !metricas?.receitaInfluenciada?.negocios
+  );
+}
+
+/**
+ * As etapas do funil da conversa com o rótulo, a taxa escrita e a largura da barra (0 a 100, sobre
+ * as iniciadas). Etapa que a tela não conhece fica de fora.
+ *
+ * @param {{ etapa: string, conversas: number, taxa: number | null }[]} [funil]
+ */
+export function etapasDoFunil(funil) {
+  return (funil ?? [])
+    .filter(({ etapa }) => T.etapasDoFunil[etapa])
+    .map(({ etapa, conversas, taxa }) => ({
+      etapa,
+      conversas,
+      rotulo: T.etapasDoFunil[etapa],
+      taxa: textoDaTaxa(taxa),
+      largura: Math.min(CEM, Math.max(0, (taxa ?? 0) * CEM)),
+    }));
 }

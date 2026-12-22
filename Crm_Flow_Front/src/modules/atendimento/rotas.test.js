@@ -88,13 +88,13 @@ describe('rotas do Atendimento', () => {
     assert.ok(!paginas.includes(ROTAS_ATENDIMENTO.INBOX));
   });
 
-  it('Configurações é do bot: some sem a flag `atendimento.ia`, como as rotas do back', () => {
+  it('Configurações continua sem a flag `atendimento.ia`: a seção Privacidade vale para todos', () => {
     const semIA = { ...DONO, featuresAtivas: [ATENDIMENTO_FEATURES.CANAL_WHATSAPP] };
     const paginas = modulosVisiveis(semIA)
       .find((m) => m.key === 'atendimento')
       .pages.map((p) => p.path);
 
     assert.ok(paginas.includes(ROTAS_ATENDIMENTO.TEMPLATES));
-    assert.ok(!paginas.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
+    assert.ok(paginas.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
   });
 });

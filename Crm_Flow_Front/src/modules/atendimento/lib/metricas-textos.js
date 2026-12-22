@@ -32,6 +32,22 @@ export const TEXTOS_METRICAS = Object.freeze({
   oportunidadesGeradas: 'Oportunidades criadas',
   oportunidadesGanhas: (n) => `${n} ganhas`,
   deTotal: (n) => `de ${n} conversas`,
+  tituloReceita: 'Receita influenciada pelo bot',
+  receitaAjuda: (dias) =>
+    `Negócios ganhos no período em que o bot falou com a pessoa nos ${dias} dias anteriores ao ganho. Cada negócio conta uma vez.`,
+  receitaNegocios: (n) => (n === 1 ? '1 negócio ganho' : `${n} negócios ganhos`),
+  receitaSemValor: (n) =>
+    n === 1 ? '1 deles sem valor informado' : `${n} deles sem valor informado`,
+  tituloFunil: 'Funil da conversa',
+  funilAjuda:
+    'Das conversas abertas no período. Cada etapa só conta quem passou pela anterior. "Agendada ou orçada" cobre só o que o bot fez: o que a equipe agendou ou orçou à mão não aparece.',
+  funilTaxa: (taxa) => `${taxa} das iniciadas`,
+  etapasDoFunil: Object.freeze({
+    iniciada: 'Iniciadas',
+    qualificada: 'Qualificadas (têm oportunidade)',
+    agendada_ou_orcada: 'Agendadas ou orçadas pelo bot',
+    ganha: 'Ganhas',
+  }),
   tituloTempos: 'Tempos',
   primeiraResposta: 'Primeira resposta',
   primeiraRespostaAjuda: 'Do primeiro recado do cliente à primeira resposta, do bot ou da equipe.',

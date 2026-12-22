@@ -3,14 +3,44 @@
  * claramente diferente de mensagem, que diz que só a equipe vê. Os "@colegas" aparecem em
  * destaque.
  */
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Lock } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 import { horaDaMensagem } from '../lib/inbox';
 import { pedacosDaNota } from '../lib/notas';
 import { TEXTOS_NOTAS as T } from '../lib/notas-textos';
+import { NotaInternaDialog } from './nota-interna-dialog';
+import { VersoesDaNota } from './versoes-da-nota';
+
+/** O botão e o diálogo de edição: só na nota do próprio autor. */
+function EditarNota({ nota }) {
+  const [aberto, setAberto] = useState(false);
+
+  return (
+    <>
+      <Button
+        aria-label={T.editarAria}
+        onClick={() => setAberto(true)}
+        size="xs"
+        type="button"
+        variant="ghost"
+      >
+        {T.editar}
+      </Button>
+      {aberto && (
+        <NotaInternaDialog
+          conversaId={nota.conversaId}
+          nota={nota}
+          onOpenChange={setAberto}
+          open={aberto}
+        />
+      )}
+    </>
+  );
+}
 
 /**
  * @param {{
@@ -50,9 +80,14 @@ export function NotaDaConversa({ nota, usuarioLogadoId }) {
           ),
         )}
       </p>
-      <p className="text-2xs text-muted-foreground">
-        {autor} · <span className="tabular-nums">{horaDaMensagem(nota.criadaEm)}</span>
-      </p>
+      <div className="flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
+        <p>
+          {autor} · <span className="tabular-nums">{horaDaMensagem(nota.criadaEm)}</span>
+          {nota.editadaEm && ` · ${T.editada}`}
+        </p>
+        {nota.editadaEm && <VersoesDaNota nota={nota} />}
+        {minha && <EditarNota nota={nota} />}
+      </div>
     </li>
   );
 }

@@ -2,7 +2,7 @@
  * @file Uma pergunta sem resposta (S2-C06): a pergunta representativa (já sem dado pessoal), os
  * números e as ações do dono, todas por teclado. O texto do cliente é mostrado como texto puro.
  */
-import { BookPlus, CheckCheck, EyeOff, Undo2 } from 'lucide-react';
+import { BookPlus, CheckCheck, EyeOff, FilePlus2, Undo2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,9 +44,10 @@ const AJUDAS = Object.freeze({
  *   faqCheia: boolean,
  *   onAdicionar: (item: object) => void,
  *   onDecidir: (item: object, acao: string) => void,
+ *   onDocumento: (item: object) => void,
  * }} props
  */
-export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir }) {
+export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir, onDocumento }) {
   const detalhes = detalhesDaLacuna(item);
 
   return (
@@ -85,6 +86,19 @@ export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir 
             </Button>
           );
         })}
+        {item.situacao === 'aberta' && (
+          <Button
+            aria-label={T.documento.botaoDe(item.pergunta)}
+            disabled={ocupada}
+            onClick={() => onDocumento(item)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <FilePlus2 aria-hidden="true" data-icon="inline-start" />
+            {T.documento.botao}
+          </Button>
+        )}
       </div>
     </li>
   );

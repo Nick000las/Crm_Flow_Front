@@ -64,7 +64,7 @@ function imagem(id, extra = {}) {
 
 /** API em memória, com o envelope `{ data }` do back. */
 async function mockApi(page, { disponivel = true } = {}) {
-  const estado = { ligado: false };
+  const estado = { ligado: false, documentos: false };
   const gravacoes = [];
   const mensagens = [
     imagem('m-comprovante', {
@@ -74,6 +74,16 @@ async function mockApi(page, { disponivel = true } = {}) {
       },
     }),
     imagem('m-sem-leitura'),
+    imagem('m-pdf', {
+      tipo: 'documento',
+      midia: { arquivoId: 'arq-pdf', mime: 'application/pdf', nome: null, disponivel: true },
+      seq: '3',
+      leituraDaImagem: {
+        tipo: 'documento',
+        origem: 'documento',
+        nota: 'PDF de 3 páginas: Contrato de locação',
+      },
+    }),
   ];
 
   await page.route('**/api/**', async (route) => {
@@ -108,6 +118,22 @@ async function mockApi(page, { disponivel = true } = {}) {
       }
 
       data = { ligado: estado.ligado, disponivel, limites: LIMITES };
+    } else if (path === '/atendimento/configuracao/entender-documentos') {
+      if (metodo === 'PUT') {
+        gravacoes.push({ documentos: request.postDataJSON() });
+        estado.documentos = request.postDataJSON().ligado;
+      }
+
+      data = {
+        ligado: estado.documentos,
+        limites: {
+          megabytesPorDocumento: 5,
+          paginas: 30,
+          caracteres: 1500,
+          porConversaNaHora: 5,
+          porTenantNoDia: 200,
+        },
+      };
     } else if (path === '/atendimento/conversas') {
       data = { itens: [conversa()], proximoCursor: null };
     } else if (daConversa && /\/mensagens\/[^/]+\/midia$/.test(path)) {
@@ -181,6 +207,37 @@ test('ligado em ambiente sem o provedor de visão: avisa que nada será lido', a
 
   await bloco.getByRole('switch', { name: 'Ler as imagens que o cliente envia' }).click();
   await expect(bloco).toContainText('Este ambiente ainda não tem o serviço de leitura de imagens');
+});
+
+test('entender documentos (S3-F04): nasce desligado, explica limites e privacidade e liga', async ({
+  page,
+}) => {
+  const gravacoes = await mockApi(page);
+
+  await page.goto('/atendimento/configuracoes/bot');
+
+  const bloco = page.locator('[data-entender-documentos]');
+  const chave = bloco.getByRole('switch', { name: 'Ler os PDFs que o cliente envia' });
+
+  await expect(chave).not.toBeChecked();
+  await expect(bloco).toContainText('de até 5 MB e 30 páginas');
+  await expect(bloco).toContainText('nunca como ordem');
+  await chave.click();
+  await expect.poll(() => gravacoes).toEqual([{ documentos: { ligado: true } }]);
+  await expect(chave).toBeChecked();
+  // A chave das fotos é outra.
+  await expect(page.locator('[data-entender-imagens]').getByRole('switch')).not.toBeChecked();
+});
+
+test('inbox: a nota do PDF tem o selo dele', async ({ page }) => {
+  await mockApi(page);
+  await page.routeWebSocket(/\/socket\.io\//, () => {});
+  await page.goto(`/atendimento/inbox?conversa=${ANA}`);
+
+  const nota = page.locator('[data-mensagem-id="m-pdf"] [data-leitura-da-imagem]');
+
+  await expect(nota).toContainText('Texto do PDF, confira');
+  await expect(nota).toContainText('PDF de 3 páginas: Contrato de locação');
 });
 
 test('inbox: a nota "Lido por IA, confira" aparece abaixo da foto; foto sem leitura não tem nota', async ({

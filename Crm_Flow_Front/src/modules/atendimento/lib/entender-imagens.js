@@ -1,10 +1,11 @@
 /**
  * @file Lógica pura de "entender imagens": estado da chave para a tela e a nota "lido por IA" que
- * aparece abaixo da foto na bolha.
+ * aparece abaixo da foto (ou do PDF, S3-F04) na bolha.
  */
 import {
   TEXTOS_ENTENDER_IMAGENS as T,
   TEXTOS_LEITURA_DA_IMAGEM,
+  TEXTOS_LEITURA_DO_DOCUMENTO,
 } from './entender-imagens-textos.js';
 
 /**
@@ -25,11 +26,11 @@ export function estadoDaChave({ ligado, disponivel }) {
 }
 
 /**
- * A nota abaixo da foto: o texto que o back gerou e o selo fixo. `null` sem leitura (recurso
+ * A nota abaixo da foto ou do PDF: o texto que o back gerou e o selo fixo da origem. `null` sem leitura (recurso
  * desligado, limite, falha): a bolha fica como sempre foi. Nota em branco também vale `null`.
  *
- * @param {{ nota?: string | null, tipo?: string | null } | null | undefined} leitura
- * @returns {{ texto: string, selo: string, comprovante: boolean } | null}
+ * @param {{ nota?: string | null, tipo?: string | null, origem?: string } | null | undefined} leitura
+ * @returns {{ texto: string, selo: string, rotulo: string, comprovante: boolean, documento: boolean } | null}
  */
 export function notaDaLeitura(leitura) {
   const texto = typeof leitura?.nota === 'string' ? leitura.nota.trim() : '';
@@ -38,9 +39,14 @@ export function notaDaLeitura(leitura) {
     return null;
   }
 
+  const documento = leitura.origem === 'documento';
+  const { selo, rotulo } = documento ? TEXTOS_LEITURA_DO_DOCUMENTO : TEXTOS_LEITURA_DA_IMAGEM;
+
   return {
     texto,
-    selo: TEXTOS_LEITURA_DA_IMAGEM.selo,
+    selo,
+    rotulo,
+    documento,
     comprovante: leitura?.tipo === 'comprovante_de_pagamento',
   };
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  etapasDoFunil,
   periodoDaUrl,
   periodoSemMovimento,
   rotuloDoMotivo,
@@ -77,4 +78,34 @@ test('textos: strings sem espaço nas bordas e objeto congelado', () => {
       assert.ok(valor.length > 0, chave);
     }
   }
+});
+
+test('funil: rótulo, taxa sobre as iniciadas e largura da barra; etapa desconhecida sai', () => {
+  const linhas = etapasDoFunil([
+    { etapa: 'iniciada', conversas: 8, taxa: 1 },
+    { etapa: 'qualificada', conversas: 5, taxa: 0.625 },
+    { etapa: 'ganha', conversas: 0, taxa: null },
+    { etapa: 'codigo_novo', conversas: 1, taxa: 0.1 },
+  ]);
+
+  assert.deepEqual(
+    linhas.map(({ etapa, taxa, largura }) => [etapa, taxa, largura]),
+    [
+      ['iniciada', '100%', 100],
+      ['qualificada', '62,5%', 62.5],
+      ['ganha', '—', 0],
+    ],
+  );
+
+  assert.deepEqual(etapasDoFunil(undefined), []);
+});
+
+test('ganho influenciado sem conversa nova no período não é período vazio', () => {
+  assert.equal(
+    periodoSemMovimento({
+      resumo: { conversas: 0, mensagensRecebidas: 0 },
+      receitaInfluenciada: { negocios: 1 },
+    }),
+    false,
+  );
 });

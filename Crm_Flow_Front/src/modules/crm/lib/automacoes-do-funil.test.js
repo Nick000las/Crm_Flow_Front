@@ -303,3 +303,22 @@ test('data do cliente e reativação nascem desligadas, sem etapa, e são valida
     false,
   );
 });
+
+test('impedimento passageiro: mostra a próxima tentativa e quando desistiu', () => {
+  const nomes = { nomeDaEtapa: new Map(), nomeDoTemplate: new Map() };
+  const detalhe = (estado, tentativas) =>
+    textoDaExecucao(
+      {
+        acaoTipo: 'enviar_template',
+        acao: {},
+        etapa: 'proposta',
+        estado,
+        motivo: 'limite_diario',
+        resultado: { tentativas },
+      },
+      nomes,
+    ).detalhe;
+
+  assert.match(detalhe('agendada', 1), /tentar de novo \(tentativa 2 de 3\)\.$/u);
+  assert.match(detalhe('pulada', 3), /Desisti depois de 3 tentativas\.$/u);
+});

@@ -192,12 +192,12 @@ export function linhaDaFonte(fonte) {
 /**
  * O que as ferramentas pedidas na rodada diriam ao dono: nada é executado no teste.
  *
- * @param {{ nome: string, situacao?: string }[] | null | undefined} ferramentas
+ * @param {{ nome: string, situacao?: string, codigo?: string | null }[] | null | undefined} ferramentas
  * @returns {string[]}
  */
 export function linhasDasFerramentas(ferramentas) {
   return (ferramentas ?? []).map((ferramenta) =>
-    T.ferramentaPedida(ferramenta.nome, ferramenta.situacao),
+    T.ferramentaPedida(ferramenta.nome, ferramenta.situacao, ferramenta.codigo),
   );
 }
 

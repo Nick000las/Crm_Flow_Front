@@ -1,6 +1,6 @@
 /**
- * @file Regras puras da gravação de áudio (S2-G06): escolha do formato que o WhatsApp aceita,
- * máquina de estados, tradução do erro do navegador, nome do arquivo e cronômetro.
+ * @file Regras puras da gravação de áudio (S2-G06): escolha do formato que o WhatsApp aceita
+ * (ou que dá para converter), máquina de estados, tradução do erro do navegador, nome do arquivo e cronômetro.
  */
 import {
   DURACAO_MAXIMA_S,
@@ -9,12 +9,14 @@ import {
   ESTADOS_DA_GRAVACAO as ESTADOS,
   EVENTOS_DA_GRAVACAO as EVENTOS,
   EXTENSAO_DA_GRAVACAO,
+  MIME_A_CONVERTER,
   MIMES_DE_GRAVACAO,
 } from '../gravacao-constants.js';
 import { normalizarMime } from './anexo.js';
+import { webmParaOgg } from './webm-para-ogg.js';
 
 /**
- * O primeiro formato aceito pelo canal que o navegador sabe gravar; `null` se nenhum.
+ * O primeiro formato aproveitável pelo canal que o navegador sabe gravar; `null` se nenhum.
  *
  * @param {(mime: string) => boolean} [suporta]  `MediaRecorder.isTypeSupported`
  * @returns {string | null}
@@ -42,6 +44,25 @@ export function suporteDeGravacao(navegador, gravador) {
   const mime = escolherMimeDeGravacao(gravador.isTypeSupported?.bind(gravador));
 
   return mime ? { ok: true, mime } : { ok: false, motivo: ERROS.SEM_FORMATO };
+}
+
+/** Gravou em WebM: o WhatsApp só aceita depois de converter. */
+export const precisaConverter = (mime) => normalizarMime(mime) === normalizarMime(MIME_A_CONVERTER);
+
+/**
+ * A gravação no formato do canal: WebM vira OGG; o resto passa direto. Rejeita se não converter.
+ *
+ * @param {Blob} blob
+ * @returns {Promise<Blob>}
+ */
+export async function prepararGravacao(blob) {
+  if (!precisaConverter(blob.type)) {
+    return blob;
+  }
+
+  const paginas = webmParaOgg(new Uint8Array(await blob.arrayBuffer()));
+
+  return new Blob(paginas, { type: 'audio/ogg' });
 }
 
 /** `NotAllowedError` etc. do `getUserMedia` viram o motivo da interface. */

@@ -11,6 +11,8 @@ import {
   gravacaoEmAndamento,
   motivoDoErroDoNavegador,
   nomeDaGravacao,
+  precisaConverter,
+  prepararGravacao,
   reduzirGravacao,
   segundosDecorridos,
   suporteDeGravacao,
@@ -36,16 +38,21 @@ describe('escolherMimeDeGravacao', () => {
     );
   });
 
-  it('nunca escolhe WebM: navegador que só grava WebM fica sem formato', () => {
+  it('WebM/Opus é o último recurso, só quando não há OGG nem MP4', () => {
     assert.equal(
       escolherMimeDeGravacao((m) => m.includes('webm')),
-      null,
+      'audio/webm;codecs=opus',
+    );
+
+    assert.equal(
+      escolherMimeDeGravacao((m) => m.includes('webm') || m === 'audio/mp4'),
+      'audio/mp4',
     );
 
     assert.equal(escolherMimeDeGravacao(), null);
   });
 
-  it('todo formato escolhido passa na validação do anexo', () => {
+  it('todo formato que não é convertido passa na validação do anexo', () => {
     for (const mime of ['audio/ogg;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4']) {
       assert.equal(validarAnexo({ type: mime, size: 1000 }).ok, true, mime);
     }
@@ -64,13 +71,28 @@ describe('suporteDeGravacao', () => {
     assert.equal(suporteDeGravacao(nav, undefined).motivo, 'sem_suporte');
   });
 
-  it('só WebM: sem_formato; com OGG: ok', () => {
+  it('nenhum formato: sem_formato; com OGG: ok', () => {
     assert.equal(suporteDeGravacao(nav, { isTypeSupported: () => false }).motivo, 'sem_formato');
 
     assert.deepEqual(suporteDeGravacao(nav, { isTypeSupported: (m) => m.includes('ogg') }), {
       ok: true,
       mime: 'audio/ogg;codecs=opus',
     });
+  });
+});
+
+describe('prepararGravacao', () => {
+  it('só o WebM precisa de conversão; os demais passam intactos', async () => {
+    assert.equal(precisaConverter('audio/webm;codecs=opus'), true);
+    assert.equal(precisaConverter('audio/ogg;codecs=opus'), false);
+
+    const mp4 = new Blob(['x'], { type: 'audio/mp4' });
+
+    assert.equal(await prepararGravacao(mp4), mp4);
+  });
+
+  it('WebM que não converte rejeita (a interface mostra o aviso de formato)', async () => {
+    await assert.rejects(prepararGravacao(new Blob(['lixo'], { type: 'audio/webm' })));
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * @file Diálogo da nota interna (S2-G03, INB-06 e INB-07): o texto que só a equipe vê e, ao digitar
  * "@", a lista de colegas que veem a conversa. Quem for mencionado recebe um aviso no sino. A
- * nota nunca é enviada ao cliente e pode ser escrita com a janela de 24 h fechada.
+ * nota nunca é enviada ao cliente e pode ser escrita com a janela de 24 h fechada. O mesmo
+ * diálogo edita a nota do próprio autor (S3-F08).
  */
 import { useId, useRef, useState } from 'react';
 
@@ -22,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
-import { useColegasParaMencao, useCriarNota } from '../hooks/use-notas';
+import { useColegasParaMencao, useCriarNota, useEditarNota } from '../hooks/use-notas';
 import {
   filtrarColegas,
   inserirMencao,
@@ -34,21 +35,32 @@ import { TEXTOS_NOTAS as T } from '../lib/notas-textos';
 import { LIMITES_DAS_NOTAS } from '../respostas-rapidas-constants';
 
 /** Montado só com o diálogo aberto: sempre abre limpo. */
-function FormDaNota({ conversaId, onSalva, onSalvandoChange }) {
+function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
   const prefixo = useId();
   const campoRef = useRef(null);
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(nota?.texto ?? '');
+  // O que foi lido ao abrir: se a nota mudar enquanto se edita, o back recusa (409).
+  const [lidaEm] = useState(nota?.editadaEm ?? null);
   const [cursor, setCursor] = useState(0);
   const [destaque, setDestaque] = useState(0);
   const [erroLocal, setErroLocal] = useState(null);
   const [fechadaEm, setFechadaEm] = useState(null);
   const colegas = useColegasParaMencao(conversaId, true);
   const criar = useCriarNota(conversaId);
+  const editar = useEditarNota({ conversaId, id: nota?.id });
+  const salvar = nota ? editar : criar;
   const lista = colegas.data ?? [];
+  // Quem já estava mencionado continua valendo, mesmo que não apareça mais entre os colegas.
+  const mencionaveis = [
+    ...lista,
+    ...(nota?.mencionados ?? []).filter((antes) => !lista.some((colega) => colega.id === antes.id)),
+  ];
   const mencao = mencaoEmDigitacao(texto, cursor);
   const sugeridos = mencao && fechadaEm !== texto ? filtrarColegas(lista, mencao.consulta) : [];
   const indice = Math.min(destaque, Math.max(sugeridos.length - 1, 0));
-  const mencionados = lista.filter((colega) => mencoesDoTexto(texto, lista).includes(colega.id));
+  const mencionados = mencionaveis.filter((colega) =>
+    mencoesDoTexto(texto, mencionaveis).includes(colega.id),
+  );
   const listaId = `${prefixo}-colegas`;
   const campoId = `${prefixo}-nota`;
   const erroId = `${prefixo}-erro`;
@@ -60,8 +72,8 @@ function FormDaNota({ conversaId, onSalva, onSalvandoChange }) {
     setErroLocal(null);
     setDestaque(0);
 
-    if (criar.error) {
-      criar.reset();
+    if (salvar.error) {
+      salvar.reset();
     }
   }
 
@@ -114,21 +126,20 @@ function FormDaNota({ conversaId, onSalva, onSalvandoChange }) {
 
     onSalvandoChange(true);
 
-    criar.mutate(
-      { texto: texto.trim(), mencoes: mencoesDoTexto(texto, lista) },
-      {
-        onSuccess: () => {
-          onSalvandoChange(false);
-          onSalva();
-        },
-        onError: () => onSalvandoChange(false),
+    const corpo = { texto: texto.trim(), mencoes: mencoesDoTexto(texto, mencionaveis) };
+
+    salvar.mutate(nota ? { ...corpo, editadaEm: lidaEm } : corpo, {
+      onSuccess: () => {
+        onSalvandoChange(false);
+        onSalva();
       },
-    );
+      onError: () => onSalvandoChange(false),
+    });
   }
 
   return (
     <Form className="grid gap-3" noValidate onSubmit={enviar}>
-      {criar.error && <ApiErrorAlert error={criar.error} title={T.erroSalvar} />}
+      {salvar.error && <ApiErrorAlert error={salvar.error} title={T.erroSalvar} />}
 
       <div className="grid gap-1.5">
         <Label htmlFor={campoId}>{T.campo}</Label>
@@ -222,11 +233,13 @@ function FormDaNota({ conversaId, onSalva, onSalvandoChange }) {
       </div>
 
       <DialogFooter>
-        <DialogClose render={<Button disabled={criar.isPending} type="button" variant="outline" />}>
+        <DialogClose
+          render={<Button disabled={salvar.isPending} type="button" variant="outline" />}
+        >
           {T.cancelar}
         </DialogClose>
-        <Button loading={criar.isPending} loadingText={T.salvando} type="submit">
-          {T.salvar}
+        <Button loading={salvar.isPending} loadingText={T.salvando} type="submit">
+          {nota ? T.salvarEdicao : T.salvar}
         </Button>
       </DialogFooter>
     </Form>
@@ -239,9 +252,16 @@ function FormDaNota({ conversaId, onSalva, onSalvandoChange }) {
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   onSalva?: () => void,
- * }} props
+ *   nota?: import('../api/notas.api').NotaInterna | null,
+ * }} props  Com `nota`, edita o texto dela em vez de criar outra.
  */
-export function NotaInternaDialog({ conversaId, open, onOpenChange, onSalva = () => {} }) {
+export function NotaInternaDialog({
+  conversaId,
+  open,
+  onOpenChange,
+  onSalva = () => {},
+  nota = null,
+}) {
   const [salvando, setSalvando] = useState(false);
 
   return (
@@ -255,12 +275,13 @@ export function NotaInternaDialog({ conversaId, open, onOpenChange, onSalva = ()
     >
       <DialogContent className="sm:max-w-lg" showCloseButton={!salvando}>
         <DialogHeader>
-          <DialogTitle>{T.titulo}</DialogTitle>
+          <DialogTitle>{nota ? T.tituloEditar : T.titulo}</DialogTitle>
           <DialogDescription>{T.descricao}</DialogDescription>
         </DialogHeader>
         {open && (
           <FormDaNota
             conversaId={conversaId}
+            nota={nota}
             onSalva={() => {
               onOpenChange(false);
               onSalva();

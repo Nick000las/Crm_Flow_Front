@@ -1,6 +1,6 @@
 /**
  * @file Números do atendimento (`/atendimento/metricas`, S2-H01 e S2-H02): resolução pelo bot,
- * transbordo e motivos, leads e oportunidades gerados, tempos de resposta e de resolução, e volume
+ * transbordo e motivos, leads e oportunidades gerados, receita influenciada, funil da conversa, tempos de resposta e de resolução, e volume
  * por dia, hora e canal, num período escolhido (padrão: 30 dias) e por canal.
  */
 import { useId } from 'react';
@@ -28,7 +28,9 @@ import {
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { isAccessError } from '@/services/api-error';
 
+import { FunilDaConversa } from '../components/metricas/funil-da-conversa';
 import { GraficoDeVolume } from '../components/metricas/grafico-de-volume';
+import { ReceitaInfluenciada } from '../components/metricas/receita-influenciada';
 import { useCanais } from '../hooks/use-canais';
 import { useMetricas } from '../hooks/use-metricas';
 import {
@@ -273,6 +275,10 @@ function Conteudo({ dados }) {
           />
         </div>
       </Card>
+
+      {dados.receitaInfluenciada && <ReceitaInfluenciada receita={dados.receitaInfluenciada} />}
+
+      {dados.funil && <FunilDaConversa funil={dados.funil} />}
 
       <Card as="section" aria-label={T.tituloTempos} className="overflow-hidden p-0" layout="plain">
         <div className="border-b border-border px-5 py-4">

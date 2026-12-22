@@ -2,8 +2,8 @@
  * @file Uma linha da "Validade e categoria" da Base de conhecimento (S2-C05): data de validade,
  * arquivar ou reativar e categoria. Cada mudança grava na hora e refaz a lista pelo back.
  */
-import { useId } from 'react';
-import { Archive, ArchiveRestore } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Archive, ArchiveRestore, ListTree, RefreshCw } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 
 import { useAtualizarConfiguracaoDocumento } from '../../hooks/use-configuracao-documentos';
+import { useReprocessarDocumento } from '../../hooks/use-documentos';
 import {
   avisoDeVencido,
   avisoDeVencimento,
@@ -22,6 +23,8 @@ import {
   TEXTOS_CONFIGURACAO_DOCUMENTO as T,
   valoresIniciaisDaConfiguracao,
 } from '../../lib/configuracao-documentos';
+import { TEXTOS_DOCUMENTOS as TD } from '../../lib/documentos-da-base';
+import { TrechosDoDocumento } from './trechos-do-documento';
 
 const VARIANTE_DA_SITUACAO = Object.freeze({
   vigente: 'success',
@@ -44,6 +47,9 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
   const valores = valoresIniciaisDaConfiguracao(documento);
   const situacao = situacaoDoDocumento(documento);
   const arquivado = situacao === 'arquivado';
+  const reprocessar = useReprocessarDocumento();
+  const [verTrechos, setVerTrechos] = useState(false);
+  const processando = documento.estado === 'enviado' || documento.estado === 'processando';
 
   async function salvar(mudanca) {
     try {
@@ -75,6 +81,10 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
             <p className="text-xs text-muted-foreground">{avisoDeVencimento(valores.validoAte)}</p>
           )}
           {arquivado && <p className="text-xs text-muted-foreground">{T.arquivadoAjuda}</p>}
+          {processando && <p className="text-xs text-muted-foreground">{TD.processando}</p>}
+          {documento.estado === 'erro' && (
+            <p className="text-xs font-medium text-destructive">{TD.falhou}</p>
+          )}
         </div>
 
         <Button
@@ -142,6 +152,37 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
       </div>
 
       {gravar.error && <ApiErrorAlert error={gravar.error} title={T.erroValidade} />}
+
+      <div className="flex flex-wrap gap-1.5">
+        {documento.totalTrechos > 0 && (
+          <Button
+            aria-expanded={verTrechos}
+            aria-label={TD.trechosDe(documento.nome)}
+            onClick={() => setVerTrechos((aberto) => !aberto)}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <ListTree aria-hidden="true" data-icon="inline-start" />
+            {TD.trechos}
+          </Button>
+        )}
+        {documento.estado === 'erro' && documento.origem !== 'url' && (
+          <Button
+            aria-label={TD.reprocessarDe(documento.nome)}
+            loading={reprocessar.isPending}
+            onClick={() => reprocessar.mutate(documento.id)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <RefreshCw aria-hidden="true" data-icon="inline-start" />
+            {TD.reprocessar}
+          </Button>
+        )}
+      </div>
+      {reprocessar.error && <ApiErrorAlert error={reprocessar.error} title={TD.erroReprocessar} />}
+      {verTrechos && <TrechosDoDocumento documentoId={documento.id} onAviso={onAviso} />}
     </li>
   );
 }

@@ -34,6 +34,25 @@ export const TEXTOS_LACUNAS = Object.freeze({
   adicionarDe: (pergunta) => `Adicionar conteúdo para a pergunta: ${pergunta}`,
   adicionarAjuda:
     'Abre o formulário da pergunta frequente com esta pergunta já escrita. Você escreve a resposta e salva; nada é salvo sozinho.',
+  documento: Object.freeze({
+    botao: 'Criar documento',
+    botaoDe: (pergunta) => `Criar documento para a pergunta: ${pergunta}`,
+    titulo: 'Responder com um documento',
+    descricao:
+      'O texto vira um documento da Base de conhecimento e a pergunta sai da lista. Nada é salvo antes de você confirmar.',
+    campoTitulo: 'Título',
+    campoTexto: 'Resposta',
+    campoValidade: 'Válido até (opcional)',
+    faltaTitulo: 'Dê um título ao documento.',
+    faltaTexto: 'Escreva a resposta.',
+    salvar: 'Criar documento',
+    salvando: 'Criando…',
+    cancelar: 'Cancelar',
+    erro: 'Não foi possível criar o documento',
+    criado: 'Documento criado e pergunta marcada como respondida.',
+    falhou:
+      'O documento foi guardado, mas não foi processado: a pergunta continua aberta. Reprocesse o documento e marque "Já respondido".',
+  }),
   resolver: 'Já respondido',
   resolverDe: (pergunta) => `Marcar como já respondida a pergunta: ${pergunta}`,
   resolverAjuda:

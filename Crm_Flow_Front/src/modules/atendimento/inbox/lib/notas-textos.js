@@ -25,6 +25,19 @@ export const TEXTOS_NOTAS = Object.freeze({
   erroSalvar: 'Não foi possível salvar a nota.',
   contador: (usados, maximo) => `${usados}/${maximo}`,
 
+  // Edição (só o autor) e versões (a equipe)
+  tituloEditar: 'Editar nota interna',
+  salvarEdicao: 'Salvar alteração',
+  editar: 'Editar',
+  editarAria: 'Editar sua nota interna',
+  editada: 'editada',
+  verVersoes: 'Ver versões',
+  versoesTitulo: 'Versões anteriores da nota',
+  versoesDescricao: 'Os textos que a nota já teve. Só a equipe vê.',
+  carregandoVersoes: 'Carregando as versões…',
+  erroVersoes: 'Não foi possível carregar as versões.',
+  substituidaEm: (quando) => `Substituída em ${quando}`,
+
   // Na linha do tempo
   rotulo: 'Nota interna',
   soEquipe: 'só a equipe vê',

@@ -31,7 +31,7 @@ Status de 16/12/2026. Base: a Sprint 2 concluída (back e front na branch `Sprin
 | 4    | Equipe: carteira, limite de chats, SLA e vários números     | Concluída | 8d2eeb6 e 45f3b39 | 50c6f9c e esta entrega |
 | 5    | Régua, reativação, freio de qualidade, status e consulta    | Concluída | 77d6091           | esta entrega           |
 | 6    | Canvas visual (schema, conversão, leitura e edição)         | Concluída | 27837a2           | esta entrega           |
-| 7    | Cortável: ROI, expurgo, retenção, leitura de PDF e herdados | Pendente  | —                 | —                      |
+| 7    | Cortável: ROI, expurgo, retenção, leitura de PDF e herdados | Concluída | 2d7be88           | esta entrega           |
 
 **Onda 1, o que ficou de fora (lacunas do back):** preço e anamnese por serviço não existem (o S3-A03 trouxe só as instruções de preparo); o vínculo do profissional com um usuário não tem seletor no front; bloqueio não tem edição na tela. As telas foram validadas só com a API simulada: falta conferir com o back real.
 

@@ -22,6 +22,7 @@ import {
   SITUACOES_DAS_LACUNAS,
 } from '../../lib/lacunas';
 import { TEXTOS_LACUNAS as T } from '../../lib/lacunas-textos';
+import { DialogDocumentoDaLacuna } from './dialog-documento-da-lacuna';
 import { DialogItemBase } from './dialog-item-base';
 import { LinhaDaLacuna } from './linha-da-lacuna';
 
@@ -38,6 +39,7 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
   const decidir = useDecidirLacuna();
   const [dialog, setDialog] = useState({ aberto: false, item: null, abertura: 0 });
   const [falhou, setFalhou] = useState(null);
+  const [comDocumento, setComDocumento] = useState(null);
 
   // O resumo vem junto com toda lista; sem dados ainda, os números ficam escondidos.
   const itens = data?.itens ?? [];
@@ -129,6 +131,7 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
                   ocupada={decidir.isPending}
                   onAdicionar={abrirFormulario}
                   onDecidir={aplicar}
+                  onDocumento={setComDocumento}
                 />
               ))}
             </ul>
@@ -139,6 +142,12 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
       <p className="border-t border-border bg-surface/60 px-5 py-2.5 text-xs text-muted-foreground">
         {T.privacidade(data?.retencaoDias ?? 90)}
       </p>
+
+      <DialogDocumentoDaLacuna
+        item={comDocumento}
+        onAviso={onAviso}
+        onFechar={() => setComDocumento(null)}
+      />
 
       <DialogItemBase
         abertura={dialog.abertura}

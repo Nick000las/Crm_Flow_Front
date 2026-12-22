@@ -11,6 +11,8 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 
 import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
@@ -30,20 +32,19 @@ import { SecaoPersona } from '../components/configuracoes/secao-persona';
 import { SecaoPesquisa } from '../components/configuracoes/secao-pesquisa';
 import { SecaoPoliticas } from '../components/configuracoes/secao-politicas';
 import { SecaoPontuacao } from '../components/configuracoes/secao-pontuacao';
+import { SecaoPrivacidade } from '../components/configuracoes/secao-privacidade';
 import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
 import { SecaoTestesDoBot } from '../components/configuracoes/secao-testes-do-bot';
 import { SecaoVisaoDoBot } from '../components/configuracoes/secao-visao-do-bot';
-import { ROTAS_ATENDIMENTO } from '../constants';
+import { ATENDIMENTO_FEATURES, ROTAS_ATENDIMENTO } from '../constants';
 import { TEXTOS_GUIADA } from '../lib/configuracao-guiada-textos';
 import { TEXTOS_HORARIO } from '../lib/horario-textos';
 import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
 import { TEXTOS_LEMBRETES } from '../lib/lembretes-textos';
 import {
-  buscarSecaoAtendimento,
   caminhoDaSecaoAtendimento,
-  SECAO_PADRAO_ATENDIMENTO,
-  SECOES_CONFIGURACOES_ATENDIMENTO,
+  secoesVisiveisDoAtendimento,
 } from '../lib/secoes-configuracoes';
 
 /** Uma tela por seção; o aviso "em breve" fica só como reserva para chave sem tela. */
@@ -68,6 +69,7 @@ const TELA_DA_SECAO = Object.freeze({
   pesquisa: SecaoPesquisa,
   assinatura: SecaoAssinatura,
   equipes: SecaoEquipes,
+  privacidade: SecaoPrivacidade,
 });
 
 /** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */
@@ -79,13 +81,17 @@ const DESCARTE_DA_SECAO = Object.freeze({
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();
   const navigate = useNavigate();
-  const atual = buscarSecaoAtendimento(secao);
+  const { user } = useAuth();
+  const secoes = secoesVisiveisDoAtendimento(user);
+  const atual = secoes.find((item) => item.key === secao);
   const TelaDaSecao = atual ? TELA_DA_SECAO[atual.key] : null;
   const [sujo, setSujo] = useState(false);
   const [destino, setDestino] = useState(null);
 
   if (!atual) {
-    return <Navigate to={caminhoDaSecaoAtendimento(SECAO_PADRAO_ATENDIMENTO)} replace />;
+    const destinoPadrao = secoes[0] ? caminhoDaSecaoAtendimento(secoes[0].key) : '/dashboard';
+
+    return <Navigate to={destinoPadrao} replace />;
   }
 
   /** Trocar de seção com texto não salvo pede confirmação antes. */
@@ -110,12 +116,14 @@ export default function ConfiguracoesAtendimentoPage() {
     <>
       <PageHeader
         actions={
-          <Link
-            className={buttonVariants({ size: 'sm', variant: 'outline' })}
-            to={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}
-          >
-            {TEXTOS_GUIADA.linkConfiguracoes}
-          </Link>
+          temFeature(user, ATENDIMENTO_FEATURES.IA) && (
+            <Link
+              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+              to={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}
+            >
+              {TEXTOS_GUIADA.linkConfiguracoes}
+            </Link>
+          )
         }
         eyebrow="Atendimento"
         title="Configurações do atendimento"
@@ -128,7 +136,7 @@ export default function ConfiguracoesAtendimentoPage() {
           data-tour="atendimento-config-nav"
         >
           <ul className="flex flex-wrap gap-1.5 xl:grid">
-            {SECOES_CONFIGURACOES_ATENDIMENTO.map((item) => {
+            {secoes.map((item) => {
               const ativa = item.key === atual.key;
 
               return (

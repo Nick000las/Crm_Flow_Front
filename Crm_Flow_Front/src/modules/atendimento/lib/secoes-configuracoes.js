@@ -2,45 +2,55 @@
  * @file Subseções da área Configurações do Atendimento (`/atendimento/configuracoes/:secao`),
  * no mesmo formato das subseções do CRM (`secoes-configuracoes.js`).
  */
-import { ROTAS_ATENDIMENTO } from '../constants.js';
+import { podeVer } from '../../../lib/acesso.js';
+import { ATENDIMENTO_FEATURES, MODULO_ATENDIMENTO, ROTAS_ATENDIMENTO } from '../constants.js';
 
 /**
  * @typedef {Object} SecaoAtendimento
  * @property {string} key segmento de `/atendimento/configuracoes/:secao`
  * @property {string} label
+ * @property {string} [feature] flag que libera a seção (sem ela, basta o módulo)
  */
+
+/** As seções do bot: a mesma flag das rotas do back. */
+const comIA = (key, label) => Object.freeze({ key, label, feature: ATENDIMENTO_FEATURES.IA });
 
 /** @type {readonly SecaoAtendimento[]} */
 export const SECOES_CONFIGURACOES_ATENDIMENTO = Object.freeze([
-  Object.freeze({ key: 'bot', label: 'Bot' }),
-  Object.freeze({ key: 'instrucoes', label: 'Instruções' }),
-  Object.freeze({ key: 'visao', label: 'Visão do bot' }),
-  Object.freeze({ key: 'rotinas', label: 'Rotinas' }),
-  Object.freeze({ key: 'autonomia', label: 'Autonomia' }),
-  Object.freeze({ key: 'politicas', label: 'Políticas' }),
-  Object.freeze({ key: 'etapas', label: 'Etapas do funil' }),
-  Object.freeze({ key: 'persona', label: 'Persona' }),
-  Object.freeze({ key: 'horario', label: 'Horário' }),
-  Object.freeze({ key: 'lembretes', label: 'Lembretes' }),
-  Object.freeze({ key: 'base', label: 'Base de conhecimento' }),
-  Object.freeze({ key: 'catalogo', label: 'Catálogo' }),
-  Object.freeze({ key: 'arquivos', label: 'Arquivos' }),
-  Object.freeze({ key: 'campos', label: 'Campos coletados' }),
-  Object.freeze({ key: 'simulador', label: 'Simulador' }),
-  Object.freeze({ key: 'testes', label: 'Testes do bot' }),
-  Object.freeze({ key: 'pontuacao', label: 'O que mais conta' }),
-  Object.freeze({ key: 'pesquisa', label: 'Pesquisa de satisfação' }),
-  Object.freeze({ key: 'assinatura', label: 'Assinatura' }),
-  Object.freeze({ key: 'equipes', label: 'Equipes e filas' }),
+  comIA('bot', 'Bot'),
+  comIA('instrucoes', 'Instruções'),
+  comIA('visao', 'Visão do bot'),
+  comIA('rotinas', 'Rotinas'),
+  comIA('autonomia', 'Autonomia'),
+  comIA('politicas', 'Políticas'),
+  comIA('etapas', 'Etapas do funil'),
+  comIA('persona', 'Persona'),
+  comIA('horario', 'Horário'),
+  comIA('lembretes', 'Lembretes'),
+  comIA('base', 'Base de conhecimento'),
+  comIA('catalogo', 'Catálogo'),
+  comIA('arquivos', 'Arquivos'),
+  comIA('campos', 'Campos coletados'),
+  comIA('simulador', 'Simulador'),
+  comIA('testes', 'Testes do bot'),
+  comIA('pontuacao', 'O que mais conta'),
+  comIA('pesquisa', 'Pesquisa de satisfação'),
+  comIA('assinatura', 'Assinatura'),
+  comIA('equipes', 'Equipes e filas'),
+  // S3-F03: o expurgo vale para todo tenant com o módulo, com ou sem IA.
+  Object.freeze({ key: 'privacidade', label: 'Privacidade' }),
 ]);
 
-/** Subseção aberta quando o segmento de `:secao` falta ou não existe. */
-export const SECAO_PADRAO_ATENDIMENTO = SECOES_CONFIGURACOES_ATENDIMENTO[0].key;
-
-/** @param {string | undefined} key */
-export function buscarSecaoAtendimento(key) {
-  return SECOES_CONFIGURACOES_ATENDIMENTO.find((item) => item.key === key) ?? null;
-}
+/**
+ * Seções que a sessão enxerga; a primeira abre quando o segmento de `:secao` falta, não existe ou
+ * não está liberado.
+ *
+ * @param {Parameters<typeof podeVer>[1]} user
+ */
+export const secoesVisiveisDoAtendimento = (user) =>
+  SECOES_CONFIGURACOES_ATENDIMENTO.filter((secao) =>
+    podeVer({ ...secao, moduleKey: MODULO_ATENDIMENTO }, user),
+  );
 
 /** @param {string} key */
 export const caminhoDaSecaoAtendimento = (key) =>

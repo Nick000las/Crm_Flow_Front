@@ -43,6 +43,7 @@ import {
   PAPEIS_QUE_GERENCIAM_ETIQUETAS,
 } from '@/modules/atendimento/inbox/constants';
 import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
+import { SECOES_CONFIGURACOES_ATENDIMENTO } from '@/modules/atendimento/lib/secoes-configuracoes';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
@@ -242,8 +243,8 @@ const MODULES = [
         icon: Settings2,
         configuracao: true,
         roles: PAPEIS_CANAIS,
-        // As seções são todas do bot: a mesma flag das rotas do back (G01, C11).
-        feature: ATENDIMENTO_FEATURES.IA,
+        // Cada seção tem a própria flag; Privacidade só pede o módulo.
+        secoes: SECOES_CONFIGURACOES_ATENDIMENTO,
         ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
       },
     ],

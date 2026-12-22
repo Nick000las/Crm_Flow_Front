@@ -49,6 +49,11 @@ export const atendimentoKeys = {
   mensagensAutomaticas: () => ['atendimento', 'configuracoes', 'mensagens-automaticas'],
   esperaParaAgrupar: () => ['atendimento', 'configuracoes', 'espera-para-agrupar'],
   entenderImagens: () => ['atendimento', 'configuracoes', 'entender-imagens'],
+  entenderDocumentos: () => ['atendimento', 'configuracoes', 'entender-documentos'],
+  // Expurgo das conversas antigas (S3-F03): a configuração e, dentro do prefixo, as rodadas.
+  expurgo: () => ['atendimento', 'configuracoes', 'expurgo'],
+  expurgoConfig: () => ['atendimento', 'configuracoes', 'expurgo', 'config'],
+  expurgoExecucoes: () => ['atendimento', 'configuracoes', 'expurgo', 'execucoes'],
   promessasProibidas: () => ['atendimento', 'configuracoes', 'promessas-proibidas'],
   politicasDoBot: () => ['atendimento', 'configuracoes', 'politicas'],
   // Pontuação da conversa, "O que mais conta" (S2-E06): a regra e, dentro do prefixo, a prévia.

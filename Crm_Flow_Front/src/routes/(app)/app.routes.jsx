@@ -187,13 +187,10 @@ export const appRoutes = [
       },
       {
         // Sem `:secao` (ou com um inexistente), a página leva à primeira seção.
+        // Sem flag na rota: a página filtra as seções (Privacidade vale sem a IA).
         path: 'configuracoes/:secao?',
         element: (
-          <RequireRole
-            roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.IA}
-            fallback="/dashboard"
-          >
+          <RequireRole roles={PAPEIS_CANAIS} fallback="/dashboard">
             <ConfiguracoesAtendimentoRoute />
           </RequireRole>
         ),

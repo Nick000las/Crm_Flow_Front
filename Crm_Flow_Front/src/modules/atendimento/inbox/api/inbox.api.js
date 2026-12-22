@@ -81,7 +81,7 @@
  *   tipoExterno: string | null,
  *   conteudo: string | null,
  *   transcricao: string | null,
- *   leituraDaImagem?: { tipo: string | null, nota: string } | null,
+ *   leituraDaImagem?: { tipo: string | null, nota: string, origem?: 'imagem' | 'documento' } | null,
  *   orcamentoEnviado?: { numero: number } | null,
  *   template: { nome: string } | null,
  *   midia: { arquivoId: string, mime: string | null, nome: string | null, disponivel: boolean } | null,

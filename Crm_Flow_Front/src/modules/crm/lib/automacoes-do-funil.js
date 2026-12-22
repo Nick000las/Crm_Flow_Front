@@ -155,6 +155,30 @@ const ROTULOS_DO_MOTIVO = Object.freeze({
   erro: 'erro inesperado; tente de novo mais tarde',
 });
 
+/** Impedimentos passageiros: o back agenda outra tentativa (até 3 no total). */
+const TENTATIVAS_MAXIMAS = 3;
+
+/**
+ * "Tentativa 2 de 3" de uma ação que esbarrou num impedimento passageiro, ou `null`.
+ *
+ * @param {{ estado: string, resultado?: { tentativas?: number } | null }} execucao
+ */
+function textoDasTentativas({ estado, resultado }) {
+  const feitas = Number(resultado?.tentativas ?? 0);
+
+  if (!feitas) {
+    return null;
+  }
+
+  if (estado === ESTADOS_DA_EXECUCAO.AGENDADA) {
+    return `Vai tentar de novo (tentativa ${Math.min(feitas + 1, TENTATIVAS_MAXIMAS)} de ${TENTATIVAS_MAXIMAS}).`;
+  }
+
+  return estado === ESTADOS_DA_EXECUCAO.PULADA
+    ? `Desisti depois de ${feitas} ${feitas === 1 ? 'tentativa' : 'tentativas'}.`
+    : null;
+}
+
 /** @param {string} estado */
 export function rotuloDoEstado(estado) {
   return ROTULOS_DO_ESTADO[estado] ?? estado;
@@ -603,8 +627,9 @@ export function textoDaExecucao(execucao, { nomeDaEtapa, nomeDoTemplate }) {
     }[execucao.quando] ?? 'ao entrar em';
   const onde = temEtapaOpcional(execucao.quando) && !execucao.etapa ? '' : ` ${etapa}`;
 
-  return {
-    titulo: `${oQue} ${quando}${onde}`,
-    detalhe: porque ? `Motivo: ${porque}.` : null,
-  };
+  const detalhe = [porque && `Motivo: ${porque}.`, textoDasTentativas(execucao)]
+    .filter(Boolean)
+    .join(' ');
+
+  return { titulo: `${oQue} ${quando}${onde}`, detalhe: detalhe || null };
 }

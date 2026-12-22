@@ -77,7 +77,12 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     etapa_parar_bot: 'O card está numa etapa que para o bot.',
     irritacao_do_cliente: 'O cliente parece irritado; uma pessoa assume a conversa.',
   }),
-  ferramentaPedida: (nome, situacao) => {
+  ferramentaPedida: (nome, situacao, codigo) => {
+    // S3-F05: a recusa do roteiro de retenção não é uma regra barrando, é o bot oferecendo remarcar.
+    if (codigo === 'retencao_oferecida') {
+      return `O bot pediria: ${nome} (antes de cancelar, ofereceria remarcar). Nada foi executado no teste.`;
+    }
+
     const quando = {
       executaria: 'faria sozinho',
       sugerida: 'só como sugestão, para uma pessoa aprovar',

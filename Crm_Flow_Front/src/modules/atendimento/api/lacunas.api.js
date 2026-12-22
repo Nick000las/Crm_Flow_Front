@@ -47,3 +47,16 @@ export function listarLacunas(authApi, situacao, options) {
 export function decidirLacuna(authApi, id, acao) {
   return authApi.post(`${BASE}/${encodeURIComponent(id)}/${acao}`, {});
 }
+
+/**
+ * A resposta vira um documento TXT da base e a pergunta é marcada como respondida. Se o documento
+ * não puder ser processado (`documento.estado === 'erro'`), a pergunta continua aberta.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {string} id
+ * @param {{ titulo: string, texto: string, validoAte?: string | null }} corpo
+ * @returns {Promise<{ documento: { estado: string }, lacuna: { id: string, situacao: string } }>}
+ */
+export function criarDocumentoDaLacuna(authApi, id, corpo) {
+  return authApi.post(`${BASE}/${encodeURIComponent(id)}/documento`, corpo);
+}

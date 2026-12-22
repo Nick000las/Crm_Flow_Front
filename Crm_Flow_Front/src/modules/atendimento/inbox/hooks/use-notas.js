@@ -6,7 +6,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
 
-import { criarNota, listarColegasParaMencao, listarNotas } from '../api/notas.api';
+import {
+  criarNota,
+  editarNota,
+  listarColegasParaMencao,
+  listarNotas,
+  listarVersoesDaNota,
+} from '../api/notas.api';
 import { inboxKeys } from '../query-keys';
 
 /** As notas da conversa, da mais antiga para a mais nova. Falha na leitura vira sem notas. @param {string} conversaId */
@@ -53,5 +59,27 @@ export function useCriarNota(conversaId) {
   return useMutation({
     mutationFn: (corpo) => criarNota(authApi, conversaId, corpo),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: inboxKeys.notas(conversaId) }),
+  });
+}
+
+/** `mutate({ texto, mencoes, editadaEm })`. Relê as notas também no erro (409: a nota mudou). */
+export function useEditarNota(nota) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (corpo) => editarNota(authApi, nota, corpo),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: inboxKeys.notas(nota.conversaId) }),
+  });
+}
+
+/** Os textos anteriores; montado só com o diálogo aberto. */
+export function useVersoesDaNota(nota) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: [...inboxKeys.notas(nota.conversaId), nota.id, 'versoes', nota.editadaEm],
+    queryFn: ({ signal }) => listarVersoesDaNota(authApi, nota, { signal }),
+    select: (dados) => (Array.isArray(dados?.itens) ? dados.itens : []),
   });
 }

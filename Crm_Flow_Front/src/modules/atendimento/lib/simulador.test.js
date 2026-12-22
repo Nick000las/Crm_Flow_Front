@@ -153,6 +153,13 @@ describe('S2-AJ06: fonte, ferramentas e voltar a um turno', () => {
     assert.match(linha, /^O bot pediria: criar_negocio \(faria sozinho\)\./u);
     assert.match(linha, /Nada foi executado/u);
     assert.deepEqual(linhasDasFerramentas(null), []);
+
+    const [retencao] = linhasDasFerramentas([
+      { nome: 'cancelar_agendamento', situacao: 'recusada', codigo: 'retencao_oferecida' },
+    ]);
+
+    assert.match(retencao, /ofereceria remarcar/u);
+    assert.doesNotMatch(retencao, /retencao_oferecida|regras/u);
   });
 
   it('voltarAoTurno devolve os turnos anteriores e a mensagem do turno no campo', () => {

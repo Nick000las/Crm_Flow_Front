@@ -1,6 +1,7 @@
 /**
- * @file Bloco "Validade e categoria" da Base de conhecimento (S2-C05): para cada documento (arquivo
- * ou página), até quando vale, se está arquivado e em que categoria entra. Só DONO com `atendimento.ia`.
+ * @file Bloco "Validade e categoria" da Base de conhecimento (S2-C05 e S3-F07): envio de documento,
+ * histórico de mudanças e, para cada documento (arquivo ou página), até quando vale, se está
+ * arquivado, em que categoria entra e a validade por trecho. Só DONO com `atendimento.ia`.
  */
 import { CalendarClock } from 'lucide-react';
 
@@ -11,6 +12,8 @@ import { Card } from '@/components/ui/card';
 
 import { useDocumentosDaBase } from '../../hooks/use-configuracao-documentos';
 import { TEXTOS_CONFIGURACAO_DOCUMENTO as T } from '../../lib/configuracao-documentos';
+import { FormularioEnviarDocumento } from './formulario-enviar-documento';
+import { HistoricoDosDocumentos } from './historico-dos-documentos';
 import { LinhaConfiguracaoDocumento } from './linha-configuracao-documento';
 
 /** @param {{ onAviso: (texto: string) => void }} props */
@@ -25,7 +28,10 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
           <h3 className="text-sm font-semibold text-foreground">{T.titulo}</h3>
           <p className="text-xs text-muted-foreground">{T.descricao}</p>
         </div>
+        <HistoricoDosDocumentos />
       </div>
+
+      <FormularioEnviarDocumento maximoBytes={data?.limites.tamanhoMaximoBytes} onAviso={onAviso} />
 
       {error ? (
         <div className="px-5 py-4">

@@ -1607,3 +1607,65 @@ test('rascunho e transbordo juntos: resumo recolhido e Aprovar e Enviar na tela'
     ratio: 1,
   });
 });
+
+test('S3-F08: o autor edita a própria nota, com 409 e versões', async ({ page }) => {
+  let nota = {
+    id: 'n1',
+    conversaId: ANA,
+    texto: 'texto antigo',
+    mencoes: [],
+    mencionados: [],
+    criadaEm: new Date().toISOString(),
+    editadaEm: null,
+    autor: { id: user.userId ?? user.id, nome: user.nome },
+  };
+  const alheia = { ...nota, id: 'n2', texto: 'de outra pessoa', autor: { id: 'x', nome: 'Outro' } };
+  const pedidos = [];
+
+  await abrirInbox(page);
+
+  await page.route('**/api/atendimento/conversas/*/notas**', async (route) => {
+    const request = route.request();
+    const caminho = new URL(request.url()).pathname;
+
+    if (request.method() === 'PATCH') {
+      pedidos.push(request.postDataJSON());
+
+      if (pedidos.length === 1) {
+        await route.fulfill({
+          status: 409,
+          json: { error: { code: 'RESOURCE_CONFLICT', message: 'A nota mudou' } },
+        });
+
+        return;
+      }
+
+      nota = { ...nota, texto: pedidos.at(-1).texto, editadaEm: new Date().toISOString() };
+      await route.fulfill({ json: nota });
+    } else if (caminho.endsWith('/versoes')) {
+      await route.fulfill({
+        json: { itens: [{ id: 'v1', texto: 'texto antigo', substituidaEm: nota.editadaEm }] },
+      });
+    } else {
+      await route.fulfill({ json: { itens: [nota, alheia] } });
+    }
+  });
+
+  await page.goto(`/atendimento/inbox?conversa=${ANA}`);
+  await expect(page.getByText('de outra pessoa')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar sua nota interna' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Editar sua nota interna' }).click();
+
+  const dialog = page.getByRole('dialog');
+
+  await expect(dialog.getByLabel('Nota')).toHaveValue('texto antigo');
+  await dialog.getByLabel('Nota').fill('texto novo');
+  await dialog.getByRole('button', { name: 'Salvar alteração' }).click();
+  await expect(dialog.getByText('A nota mudou')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Salvar alteração' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByText('texto novo')).toBeVisible();
+  expect(pedidos[1]).toEqual({ texto: 'texto novo', mencoes: [], editadaEm: null });
+  await page.getByRole('button', { name: 'Ver versões' }).click();
+  await expect(dialog.getByText('texto antigo')).toBeVisible();
+});

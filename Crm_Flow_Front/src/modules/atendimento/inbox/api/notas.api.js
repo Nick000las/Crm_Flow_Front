@@ -6,6 +6,7 @@
  * @typedef {{
  *   id: string, conversaId: string, texto: string, mencoes: string[],
  *   mencionados: { id: string, nome: string }[], criadaEm: string,
+ *   editadaEm?: string | null,
  *   autor: { id: string, nome: string | null } | null,
  * }} NotaInterna
  *
@@ -49,4 +50,30 @@ export function listarColegasParaMencao(authApi, conversaId, options) {
  */
 export function criarNota(authApi, conversaId, corpo) {
   return authApi.post(`${base(conversaId)}/notas`, corpo);
+}
+
+/**
+ * Só o autor. 403 para os demais; 409 se a nota mudou desde `editadaEm` (o que se leu).
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ conversaId: string, id: string }} nota
+ * @param {{ texto: string, mencoes: string[], editadaEm: string | null }} corpo
+ * @returns {Promise<NotaInterna>}
+ */
+export function editarNota(authApi, { conversaId, id }, corpo) {
+  return authApi.patch(`${base(conversaId)}/notas/${encodeURIComponent(id)}`, corpo);
+}
+
+/**
+ * Os textos anteriores, do mais antigo para o mais novo. Quem vê a conversa vê.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ conversaId: string, id: string }} nota
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ itens: { id: string, texto: string,
+ *   mencionados: { id: string, nome: string }[], escritaEm: string,
+ *   substituidaEm: string }[] }>}
+ */
+export function listarVersoesDaNota(authApi, { conversaId, id }, options) {
+  return authApi.get(`${base(conversaId)}/notas/${encodeURIComponent(id)}/versoes`, options);
 }

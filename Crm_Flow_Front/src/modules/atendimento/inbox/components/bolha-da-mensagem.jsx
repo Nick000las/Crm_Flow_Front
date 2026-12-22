@@ -1,6 +1,6 @@
 /**
  * @file Bolha de uma mensagem da conversa: texto, mídia (com a transcrição do áudio abaixo do
- * player e a nota "lido por IA" abaixo da foto), template, autor, hora, tique de entrega e o motivo do erro em português.
+ * player e a nota do que o bot leu abaixo da foto ou do PDF), template, autor, hora, tique de entrega e o motivo do erro em português.
  */
 import { useState } from 'react';
 import { CircleAlert, FileText, LayoutTemplate, Quote } from 'lucide-react';

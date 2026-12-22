@@ -1,6 +1,6 @@
 /**
  * @file Gravação de áudio pelo navegador (S2-G06): pede o microfone, grava no formato que o
- * WhatsApp aceita, para sozinha no limite e entrega o `File` (que vira o anexo com prévia). Libera
+ * WhatsApp aceita (WebM vira OGG ao parar), para sozinha no limite e entrega o `File` (que vira o anexo com prévia). Libera
  * o microfone ao parar, cancelar, trocar de conversa ou desmontar.
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
@@ -18,6 +18,8 @@ import {
   ESTADO_INICIAL_DA_GRAVACAO,
   motivoDoErroDoNavegador,
   nomeDaGravacao,
+  precisaConverter,
+  prepararGravacao,
   reduzirGravacao,
   segundosDecorridos,
   suporteDeGravacao,
@@ -104,7 +106,10 @@ export function useGravadorDeAudio({ ativo, chave, aoGravar }) {
     let stream;
 
     try {
-      stream = await globalThis.navigator.mediaDevices.getUserMedia({ audio: true });
+      // A conversão não mexe nos canais, e a Meta documenta OGG/Opus só mono: pede mono já na captura.
+      stream = await globalThis.navigator.mediaDevices.getUserMedia({
+        audio: precisaConverter(suporte.mime) ? { channelCount: 1 } : true,
+      });
     } catch (erro) {
       if (sessao.current === atual) {
         sessao.current = null;
@@ -142,31 +147,49 @@ export function useGravadorDeAudio({ ativo, chave, aoGravar }) {
         }
       };
 
-      gravador.onstop = () => {
-        const cancelada = atual.cancelada;
+      gravador.onstop = async () => {
         const segundos = segundosDecorridos(inicio, Date.now());
         const mime = normalizarMime(gravador.mimeType || suporte.mime);
         const blob = new Blob(pedacos, { type: mime });
 
+        clearInterval(atual.cronometro);
         stream.getTracks().forEach((faixa) => faixa.stop());
 
-        if (sessao.current === atual) {
-          sessao.current = null;
-        }
-
-        if (cancelada) {
+        if (atual.cancelada) {
           return;
         }
 
         if (!duracaoValida(segundos, blob.size)) {
+          sessao.current = null;
           despachar({ tipo: EVENTOS.FALHAR, motivo: ERROS.CURTA });
+
+          return;
+        }
+
+        let pronta = null;
+
+        try {
+          pronta = await prepararGravacao(blob);
+        } catch {
+          // Sem conversão não há o que enviar: cai no aviso de formato.
+        }
+
+        // Cancelou (ou trocou de conversa) durante a conversão.
+        if (atual.cancelada) {
+          return;
+        }
+
+        sessao.current = null;
+
+        if (!pronta) {
+          despachar({ tipo: EVENTOS.FALHAR, motivo: ERROS.SEM_FORMATO });
 
           return;
         }
 
         despachar({ tipo: EVENTOS.FINALIZAR });
         setAnuncio(segundos >= DURACAO_MAXIMA_S ? T.limiteAtingido(DURACAO_MAXIMA_S) : T.terminou);
-        aoGravarRef.current(new File([blob], nomeDaGravacao(mime), { type: mime }));
+        aoGravarRef.current(new File([pronta], nomeDaGravacao(pronta.type), { type: pronta.type }));
       };
 
       gravador.start();
@@ -197,6 +220,7 @@ export function useGravadorDeAudio({ ativo, chave, aoGravar }) {
 
     return () => {
       liberar();
+      despachar({ tipo: EVENTOS.CANCELAR });
     };
   }, [ativo, chave, cancelar, liberar]);
 

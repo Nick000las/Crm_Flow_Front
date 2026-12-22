@@ -41,8 +41,21 @@ describe('notaDaLeitura', () => {
     assert.deepEqual(nota, {
       texto: 'Comprovante de pagamento detectado: R$ 150,00 em 11/12',
       selo: 'Lido por IA, confira',
+      rotulo: 'Leitura da imagem',
+      documento: false,
       comprovante: true,
     });
+  });
+
+  it('PDF tem o selo dele: o texto não passou por IA', () => {
+    const nota = notaDaLeitura({
+      tipo: 'documento',
+      origem: 'documento',
+      nota: 'PDF de 1 página: x',
+    });
+
+    assert.equal(nota.selo, 'Texto do PDF, confira');
+    assert.equal(nota.documento, true);
   });
 
   it('print de tela não é comprovante', () => {
