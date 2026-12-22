@@ -27,8 +27,8 @@
  * @typedef {{
  *   disponivel: boolean,
  *   motivo: string | null,
- *   alvos: { alvo: string, titulo: string, modulo: string }[],
- * }} AlvosDoAssistente
+ *   alvos: { alvo: string, titulo: string, modulo: string | null }[],
+ * }} AlvosDoAssistente  `modulo: null`: alvo do core (alertas da equipe)
  */
 
 /**

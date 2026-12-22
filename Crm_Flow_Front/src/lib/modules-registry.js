@@ -4,6 +4,7 @@
  */
 import {
   Activity,
+  BellRing,
   ClipboardList,
   Construction,
   ContactRound,
@@ -29,6 +30,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
+import { PAPEIS_ALERTAS, ROTA_ALERTAS } from '@/modules/alertas/lib/alertas';
 import {
   ATENDIMENTO_FEATURES,
   MODULO_ATENDIMENTO,
@@ -258,6 +260,23 @@ const MODULES = [
         path: ROTAS_FINANCEIRO.CATEGORIAS,
         icon: Tags,
         roles: PAPEIS_FINANCEIRO,
+      },
+    ],
+  },
+  {
+    // M8.3: do core (sem módulo contratável); os tipos disponíveis vêm do back.
+    key: 'alertas',
+    label: 'Alertas',
+    subtitle: 'Avisos para a equipe',
+    icon: BellRing,
+    path: ROTA_ALERTAS,
+    pages: [
+      {
+        key: 'alertas',
+        label: 'Alertas',
+        path: ROTA_ALERTAS,
+        icon: BellRing,
+        roles: PAPEIS_ALERTAS,
       },
     ],
   },

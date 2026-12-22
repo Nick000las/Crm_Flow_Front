@@ -63,6 +63,10 @@ const MAX_CONTADOR = 9;
 /** Recarga periódica do contador — não há push. */
 export const INTERVALO_NOTIFICACOES_MS = 60_000;
 
+/** Alertas da equipe (M8.3): `alerta.<tipo>`, com `dados.rota` e `dados.prioridade`. */
+const MODULO_ALERTAS = 'alertas';
+const PREFIXO_ALERTA = 'alerta.';
+
 /** @type {Readonly<Record<string, (dados: Notificacao['dados'], tipo: string) => string | null>>} */
 const DESTINO_POR_MODULO = Object.freeze({
   crm: destinoCrm,
@@ -103,6 +107,8 @@ function destinoCore(_dados, tipo) {
  *   | 'atendimento'
  *   | 'lead'
  *   | 'revisao'
+ *   | 'alerta'
+ *   | 'alertaUrgente'
  * )} AparenciaDaNotificacao
  */
 
@@ -133,10 +139,16 @@ const APARENCIA_POR_TIPO = Object.freeze({
  * Ícone do item no sino (B1, B7, B8), ou `null` (aparência comum). Só o
  * ícone muda: título e corpo são sempre os do back.
  *
- * @param {Pick<Notificacao, 'modulo' | 'tipo'>} notificacao
+ * O alerta da equipe não tem ícone por tipo (o back cria tipos novos): só a prioridade muda.
+ *
+ * @param {Pick<Notificacao, 'modulo' | 'tipo'> & { dados?: Notificacao['dados'] }} notificacao
  * @returns {AparenciaDaNotificacao | null}
  */
-export function aparenciaDaNotificacao({ modulo, tipo }) {
+export function aparenciaDaNotificacao({ modulo, tipo, dados }) {
+  if (modulo === MODULO_ALERTAS && tipo.startsWith(PREFIXO_ALERTA)) {
+    return dados?.prioridade === 'urgente' ? 'alertaUrgente' : 'alerta';
+  }
+
   return Object.hasOwn(APARENCIA_POR_TIPO, `${modulo}/${tipo}`)
     ? APARENCIA_POR_TIPO[`${modulo}/${tipo}`]
     : null;
@@ -200,6 +212,7 @@ const ROTULO_POR_MODULO = Object.freeze({
   atendimento: 'Atendimento',
   kanban: 'Kanban',
   core: 'Sistema',
+  alertas: 'Alertas',
 });
 
 /** Rótulo legível do módulo de origem para a etiqueta discreta no item do sino. */

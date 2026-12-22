@@ -10,24 +10,21 @@ import {
   totalDePaginasNotificacoes,
 } from './notificacoes.js';
 
-test('CRM: /crm/leads vira a lista com o filtro na URL', () => {
-  const destino = destinoDaNotificacao({
-    modulo: 'crm',
-    dados: {
-      rota: '/crm/leads',
-      filtro: { esfriando: true, usuarioResponsavelId: 'u-1' },
-      total: 3,
-    },
+test('alerta da equipe abre dados.rota, com ícone pela prioridade', () => {
+  const alerta = (rota, prioridade = 'normal') => ({
+    modulo: 'alertas',
+    tipo: 'alerta.crm.tarefa_atrasada',
+    dados: { rota, alertaId: 'a-1', prioridade, total: 2 },
   });
-  const url = new URL(destino, 'http://x');
 
-  assert.equal(url.pathname, '/crm');
+  for (const rota of ['/atendimento', '/atendimento/canais', '/crm', '/financeiro']) {
+    assert.equal(destinoDaNotificacao(alerta(rota)), rota);
+  }
 
-  assert.deepEqual(JSON.parse(url.searchParams.get('f')), {
-    filtros: [],
-    usuarioResponsavelId: 'u-1',
-    esfriando: true,
-  });
+  assert.equal(destinoDaNotificacao(alerta('https://mal.example')), null);
+  assert.equal(aparenciaDaNotificacao(alerta('/crm')), 'alerta');
+  assert.equal(aparenciaDaNotificacao(alerta('/crm', 'urgente')), 'alertaUrgente');
+  assert.equal(rotuloDoModuloNotificacao('alertas'), 'Alertas');
 });
 
 test('CRM com leadId (crm.lead_atribuido) abre o lead', () => {
@@ -136,19 +133,6 @@ test('contador e rótulo do sino', () => {
 test('total de páginas nunca é zero', () => {
   assert.equal(totalDePaginasNotificacoes(0), 1);
   assert.equal(totalDePaginasNotificacoes(21, 10), 3);
-});
-
-test('CRM sem responsável: o filtro vai inteiro para a URL', () => {
-  const destino = destinoDaNotificacao({
-    modulo: 'crm',
-    dados: { rota: '/crm/leads', filtro: { esfriando: true, semResponsavel: true }, total: 2 },
-  });
-
-  assert.deepEqual(JSON.parse(new URL(destino, 'http://x').searchParams.get('f')), {
-    filtros: [],
-    esfriando: true,
-    semResponsavel: true,
-  });
 });
 
 test('aparência: um ícone por tipo novo, pelo módulo e pelo tipo', () => {

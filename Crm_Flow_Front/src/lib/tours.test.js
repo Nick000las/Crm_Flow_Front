@@ -47,6 +47,7 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/crm/importar').id, 'crm-import');
     assert.equal(resolveTourForRoute('/crm/configuracoes').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/crm/configuracoes/campos').id, 'crm-settings');
+    assert.equal(resolveTourForRoute('/alertas').id, 'alertas');
     assert.equal(resolveTourForRoute('/configuracoes').id, 'account-settings');
     assert.equal(resolveTourForRoute('/atendimento').id, 'atendimento-canais');
     assert.equal(resolveTourForRoute('/atendimento/canais').id, 'atendimento-canais');

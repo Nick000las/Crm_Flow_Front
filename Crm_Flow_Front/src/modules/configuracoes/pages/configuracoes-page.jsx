@@ -7,6 +7,8 @@ import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVerAcessosDoSuporte } from '@/lib/impersonacao';
+import { ResumoDiarioSection } from '@/modules/alertas/components/resumo-diario-section';
+import { temPreferenciaDeResumo } from '@/modules/alertas/lib/alertas';
 import { InstallAppSection } from '@/pwa/install-app-section';
 
 import { AccountSection } from '../components/account-section';
@@ -48,6 +50,7 @@ export default function ConfiguracoesPage() {
         ) : null}
       </AsyncContent>
 
+      {temPreferenciaDeResumo(user) && <ResumoDiarioSection />}
       {podeVerAcessosDoSuporte(user) && <AcessosDoSuporteSection />}
       <AppearanceSection />
       <InstallAppSection />

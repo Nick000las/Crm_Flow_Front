@@ -1,5 +1,5 @@
 /**
- * @file Para onde vai uma notificação do CRM (`crm.esfriando`…). O back aponta a lista como
+ * @file Para onde vai uma notificação do CRM (`crm.lead_atribuido`…). O back aponta a lista como
  * `/crm/leads`, que no front é `/crm` (`/crm/leads/:id` é o Sheet); `dados.filtro` entra na URL
  * como uma view aplicada. Com `dados.leadId` (`crm.lead_atribuido`), abre o lead.
  */
@@ -19,7 +19,7 @@ export const TIPO_CRM_OPORTUNIDADE_MOVIDA = 'crm.oportunidade_movida';
 export const TIPO_CRM_LEMBRETE_FALHOU = 'crm.lembrete_falhou';
 
 /**
- * Para onde vai uma notificação do CRM (`crm.esfriando`, `crm.lead_atribuido`,
+ * Para onde vai uma notificação do CRM (`crm.lead_atribuido`, `crm.leads_atribuidos`,
  * `crm.atendimento_criado`, `crm.origem_reaberta`, etc.).
  *
  * Com `dados.atividadeId` (`crm.lembrete_falhou`), a ficha abre na aba Atividades com a tarefa

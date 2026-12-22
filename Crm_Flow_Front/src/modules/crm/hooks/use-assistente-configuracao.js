@@ -29,7 +29,7 @@ import { crmKeys } from '../query-keys';
  *   alvo: string,
  *   chaveDosDados: readonly unknown[],
  *   onAviso: (texto: string) => void,
- *   onSalvo?: (item: any) => void,
+ *   onSalvo?: (item: any, proposta: any) => void,
  * }} opcoes `chaveDosDados`: a query da tela, relida depois de gravar. `onSalvo`: o que fazer com o
  *   item gravado, no lugar do aviso padrão (a regra de comissão segue para a prévia)
  */
@@ -105,7 +105,7 @@ export function useAssistenteConfiguracao({ alvo, chaveDosDados, onAviso, onSalv
         recomecar();
 
         if (onSalvo) {
-          onSalvo(item);
+          onSalvo(item, proposta);
 
           return;
         }

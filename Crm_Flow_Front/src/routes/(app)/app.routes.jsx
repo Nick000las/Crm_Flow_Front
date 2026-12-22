@@ -3,6 +3,8 @@
  */
 import { Navigate } from 'react-router-dom';
 
+import { PAPEIS_ALERTAS } from '@/modules/alertas/lib/alertas';
+import AlertasPage from '@/modules/alertas/pages/alertas-page';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
 import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
@@ -192,6 +194,15 @@ export const appRoutes = [
       { path: 'comissoes', element: <ComissoesPage /> },
       { path: 'categorias', element: <CategoriasPage /> },
     ],
+  },
+  {
+    // M8.3: alertas internos da equipe; a configuração é só do DONO.
+    path: 'alertas',
+    element: (
+      <RequireRole roles={PAPEIS_ALERTAS} fallback="/dashboard">
+        <AlertasPage />
+      </RequireRole>
+    ),
   },
   { path: 'configuracoes', element: <ConfiguracoesPage /> },
   // M3: só o DONO, enquanto o guia não foi dispensado; a própria página guarda.

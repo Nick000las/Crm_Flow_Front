@@ -10,6 +10,7 @@ import {
   Ban,
   Bell,
   BellOff,
+  BellRing,
   Check,
   CheckCheck,
   ChevronLeft,
@@ -112,6 +113,14 @@ const VISUAL_DA_APARENCIA = Object.freeze({
     icone: ClipboardList,
     caixa: 'border-warning/30 bg-warning/10 text-warning',
   },
+  alerta: {
+    icone: BellRing,
+    caixa: 'border-info/30 bg-info/10 text-info',
+  },
+  alertaUrgente: {
+    icone: BellRing,
+    caixa: 'border-destructive/30 bg-destructive/10 text-destructive',
+  },
 });
 
 function Carregando() {
@@ -189,6 +198,9 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
             >
               {naoLida && <span className="sr-only">Não lida: </span>}
               {aviso && <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoAviso}</span>}
+              {aparencia === 'alertaUrgente' && (
+                <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoUrgente}</span>
+              )}
               {notificacao.titulo}
             </span>
             {naoLida && (

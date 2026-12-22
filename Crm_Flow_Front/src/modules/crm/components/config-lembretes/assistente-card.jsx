@@ -19,6 +19,7 @@ import { PreviaDaProposta } from './previa-da-proposta';
  * @param {{
  *   assistente: ReturnType<typeof import('../../hooks/use-assistente-configuracao').useAssistenteConfiguracao>,
  *   onAjustar: (proposta: import('../../api/assistente-configuracao.api').Proposta) => void,
+ *   descricao?: string,
  *   exemplo?: string,
  *   renderPrevia?: (proposta: any) => import('react').ReactNode,
  *   extras?: import('react').ReactNode,
@@ -31,6 +32,7 @@ import { PreviaDaProposta } from './previa-da-proposta';
 export function AssistenteCard({
   assistente,
   onAjustar,
+  descricao = 'O assistente monta a regra e mostra a prévia. Nada é salvo antes de você confirmar.',
   exemplo = 'Ex.: mande um e-mail ao cliente 1 dia antes de cada reunião',
   renderPrevia = (proposta) => <PreviaDaProposta proposta={proposta} />,
   extras = null,
@@ -58,9 +60,7 @@ export function AssistenteCard({
               <Sparkles aria-hidden="true" className="size-4 text-primary" />
               Descreva o que você quer
             </CardTitle>
-            <CardDescription>
-              O assistente monta a regra e mostra a prévia. Nada é salvo antes de você confirmar.
-            </CardDescription>
+            <CardDescription>{descricao}</CardDescription>
           </div>
           {comecou && (
             <Button

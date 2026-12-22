@@ -57,9 +57,9 @@ const SLICES = [
     file: 'shell-auth-admin.md',
     title: 'Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin',
     description:
-      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`) e painel master (`admin/`).',
+      'Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`), alertas da equipe (`alertas/`) e painel master (`admin/`).',
     match: (rel) =>
-      /^src\/modules\/(shell|dashboard|auth|legal|onboarding|suporte|status|configuracoes|notificacoes|admin)\//.test(
+      /^src\/modules\/(shell|dashboard|auth|legal|onboarding|suporte|status|configuracoes|notificacoes|alertas|admin)\//.test(
         rel,
       ),
     groupOf: (rel) => {
@@ -74,6 +74,7 @@ const SLICES = [
         status: 'Página pública de status (`src/modules/status/`)',
         configuracoes: 'Configurações da conta (`src/modules/configuracoes/`)',
         notificacoes: 'Notificações (`src/modules/notificacoes/`)',
+        alertas: 'Alertas da equipe (`src/modules/alertas/`)',
         admin: 'Administração Master (`src/modules/admin/`)',
       };
 
@@ -409,6 +410,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/login` | `src/modules/auth/pages/email-login.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/dashboard` | `src/modules/dashboard/pages/dashboard-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/configuracoes` | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/alertas` | `src/modules/alertas/pages/alertas-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/guia` | `src/modules/onboarding/pages/guia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/acessos-suporte` | `src/modules/suporte/pages/acessos-do-suporte-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/sessao-suporte/:id` (aba de suporte) | `src/modules/suporte/sessao/sessao-de-suporte-provider.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',

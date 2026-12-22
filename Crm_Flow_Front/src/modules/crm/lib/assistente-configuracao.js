@@ -6,6 +6,7 @@ import { ROLES } from '../../../lib/roles.js';
 
 export const ALVO_LEMBRETES = 'crm.lembretes';
 export const ALVO_COMISSAO = 'financeiro.comissao';
+export const ALVO_ALERTAS = 'core.alertas';
 
 export const LIMITES_ASSISTENTE = Object.freeze({ MENSAGENS: 20, TEXTO: 2000 });
 
@@ -15,7 +16,7 @@ export const SITUACAO_PROPOSTA = 'proposta';
 export const CONVERSA_VAZIA = Object.freeze({ mensagens: [], resposta: null });
 
 const AVISO_DO_MOTIVO = Object.freeze({
-  teto_mensal: 'O limite de IA deste mês acabou. Use o formulário para criar a regra.',
+  teto_mensal: 'O limite de IA deste mês acabou. Use o formulário.',
 });
 const AVISO_INDISPONIVEL = 'O assistente não está disponível agora. Use o formulário.';
 

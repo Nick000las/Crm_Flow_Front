@@ -17,4 +17,5 @@ export const TIPO_IMPERSONACAO_PEDIDA = 'impersonacao_pedida';
 /** Textos só para leitor de tela (não aparecem na tela). */
 export const TEXTOS_NOTIFICACAO = Object.freeze({
   prefixoAviso: 'Aviso: ',
+  prefixoUrgente: 'Urgente: ',
 });

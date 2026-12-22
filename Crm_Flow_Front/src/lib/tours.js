@@ -419,6 +419,40 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  alertas: {
+    id: 'alertas',
+    title: 'Alertas da equipe',
+    steps: [
+      {
+        popover: {
+          title: 'Alertas para a sua equipe',
+          description:
+            'Escolha o que deve avisar a equipe e por onde: no sino, por e-mail na hora ou no resumo diário.',
+        },
+      },
+      {
+        element: '[data-tour="alertas-assistente"]',
+        popover: {
+          title: 'Peça em português',
+          description:
+            'Descreva o aviso que você quer. O assistente mostra a prévia e só salva quando você confirmar.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="alertas-lista"]',
+        popover: {
+          title: 'Seus alertas',
+          description:
+            'Ligue, desligue ou edite cada alerta. Os padrões não podem ser excluídos, só desligados.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'account-settings': {
     id: 'account-settings',
     title: 'Preferências e segurança da conta',
@@ -910,6 +944,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/atendimento/configuracoes' || path.startsWith('/atendimento/configuracoes/')) {
     return TOURS['atendimento-configuracoes'];
+  }
+
+  if (path === '/alertas') {
+    return TOURS.alertas;
   }
 
   if (path === '/configuracoes') {
