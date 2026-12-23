@@ -10,6 +10,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components
 import { moverPara } from '../../lib/ordem';
 import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { LinhaOpcao } from './linha-opcao';
 
 /**
@@ -35,6 +36,8 @@ export function TabelaOpcoes({
   onSalvo,
   acaoVazio,
 }) {
+  const chegouDepois = useChegouDepois(opcoes.map((opcao) => opcao.id));
+
   if (opcoes.length === 0) {
     return (
       <EmptyState
@@ -85,6 +88,7 @@ export function TabelaOpcoes({
               <LinhaOpcao
                 indice={indice}
                 key={opcao.id}
+                nova={chegouDepois(opcao.id)}
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onMover={mover}

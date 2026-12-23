@@ -79,7 +79,7 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'automacao',
     label: 'Automação comercial',
-    description: 'Distribuição e pontuação.',
+    description: 'Distribuição e perfil.',
     icon: Zap,
     keys: ['distribuicao', 'pontuacao'],
   },
@@ -106,6 +106,11 @@ function montarHubs(secoes) {
     const itens = hub.keys.map((key) => porChave.get(key)).filter(Boolean);
 
     itens.forEach((item) => usadas.add(item.key));
+
+    // Quem só consulta vê apenas o Catálogo deste grupo: o nome do grupo acompanha.
+    if (hub.key === 'dados' && itens.length === 1 && itens[0].key === 'catalogo') {
+      return { ...hub, label: itens[0].label, description: 'Produtos e serviços.', itens };
+    }
 
     return { ...hub, itens };
   }).filter((hub) => hub.itens.length > 0);
@@ -292,7 +297,7 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
         </TrocaDeConteudo>
 
         {/* A nota vai abaixo da seção: enquanto ela carrega, apareceria e depois desceria. */}
-        <div className="empty:hidden [section:has([aria-busy=true])_&]:invisible">
+        <div className="transition-[opacity,visibility] duration-(--motion-duration-fast) empty:hidden [section:has([aria-busy=true])_&]:invisible [section:has([aria-busy=true])_&]:opacity-0">
           <NotaDoHub hub={hubAtivo.key} />
         </div>
       </section>

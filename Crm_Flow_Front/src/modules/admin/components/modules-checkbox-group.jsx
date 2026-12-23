@@ -39,7 +39,7 @@ export function ModulesCheckboxGroup({
   }
 
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2">
+    <div className="flow-aparece grid gap-2.5 sm:grid-cols-2">
       {modulosParaEscolher(modulos, selecionados).map((moduleKey) => {
         const id = `${idPrefix}-${moduleKey}`;
 

@@ -141,6 +141,7 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
   const { user } = useAuth();
   const { data, isPending, error } = useCustos();
   const ehDono = user?.role === ROLES.DONO;
+  const [veioDoEsqueleto] = useState(isPending);
 
   if (error) {
     return <ApiErrorAlert error={error} />;
@@ -160,7 +161,7 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
   return (
     <Card
       as="section"
-      className="overflow-hidden p-0"
+      className={cn('overflow-hidden p-0', veioDoEsqueleto && 'flow-aparece')}
       data-tour="atendimento-custos"
       layout="plain"
     >

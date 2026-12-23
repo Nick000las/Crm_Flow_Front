@@ -12,6 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { NumerosSkeleton } from '@/components/loading-skeletons-telas';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -35,6 +36,7 @@ import { FunilDaConversa } from '../components/metricas/funil-da-conversa';
 import { GraficoDeVolume } from '../components/metricas/grafico-de-volume';
 import { ReceitaInfluenciada } from '../components/metricas/receita-influenciada';
 import { useCanais } from '../hooks/use-canais';
+import { useChaveExibida } from '../hooks/use-chave-exibida';
 import { useMetricas } from '../hooks/use-metricas';
 import {
   ATALHOS_DE_PERIODO,
@@ -97,7 +99,8 @@ export default function MetricasPage() {
   const periodoRecusado = Boolean(searchParams.get('de') || searchParams.get('ate')) && !periodo;
   const canalId = searchParams.get('canal');
   const filtros = { de: periodo?.de ?? null, ate: periodo?.ate ?? null, canalId: canalId || null };
-  const { data, isPending, error, refetch } = useMetricas(filtros);
+  const { data, isPending, error, refetch, isPlaceholderData } = useMetricas(filtros);
+  const filtrosExibidos = useChaveExibida(JSON.stringify(filtros), isPlaceholderData);
   const { data: canais } = useCanais();
   const idDe = useId();
   const idAte = useId();
@@ -205,24 +208,26 @@ export default function MetricasPage() {
       )}
 
       <AsyncContent loading={isPending && !error} skeleton={<MetricasSkeleton />}>
-        {error ? (
-          semAcesso ? (
-            <AcessoIndisponivel error={error} />
-          ) : (
-            <div className="grid justify-items-start gap-3">
-              <ApiErrorAlert className="w-full" error={error} />
-              <Button onClick={() => refetch()} type="button" variant="outline">
-                {T.tentarDeNovo}
-              </Button>
-            </div>
-          )
-        ) : data ? (
-          periodoSemMovimento(data) ? (
-            <EmptyState description={T.vazioDescricao} icon={BarChart3} title={T.vazioTitulo} />
-          ) : (
-            <Conteudo dados={data} />
-          )
-        ) : null}
+        <TrocaDeConteudo chave={filtrosExibidos}>
+          {error ? (
+            semAcesso ? (
+              <AcessoIndisponivel error={error} />
+            ) : (
+              <div className="grid justify-items-start gap-3">
+                <ApiErrorAlert className="w-full" error={error} />
+                <Button onClick={() => refetch()} type="button" variant="outline">
+                  {T.tentarDeNovo}
+                </Button>
+              </div>
+            )
+          ) : data ? (
+            periodoSemMovimento(data) ? (
+              <EmptyState description={T.vazioDescricao} icon={BarChart3} title={T.vazioTitulo} />
+            ) : (
+              <Conteudo dados={data} />
+            )
+          ) : null}
+        </TrocaDeConteudo>
       </AsyncContent>
     </div>
   );

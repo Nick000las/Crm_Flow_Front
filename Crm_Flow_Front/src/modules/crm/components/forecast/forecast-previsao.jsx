@@ -10,10 +10,12 @@ import { FieldError } from '@/components/field-error';
 import { PrevisaoSkeleton } from '@/components/loading-skeletons-telas';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { FORECAST, PAPEIS_GESTAO, TIPOS_MES } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
+import { useEsperou } from '../../hooks/use-esperou';
 import { useForecast, useListaDoForecast } from '../../hooks/use-forecast';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useSelecaoLeads } from '../../hooks/use-selecao-leads';
@@ -257,7 +259,7 @@ export function ForecastPrevisao() {
 }
 
 /** Gráfico, blocos, grupos e a lista aberta, a partir de uma resposta já carregada. */
-function ListaDrilldown({ chave, children }) {
+function ListaDrilldown({ chave, entrar, children }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -265,7 +267,7 @@ function ListaDrilldown({ chave, children }) {
   }, [chave]);
 
   return (
-    <div ref={ref} className="scroll-mt-4">
+    <div ref={ref} className={cn('scroll-mt-4', entrar && 'flow-entra')}>
       {children}
     </div>
   );
@@ -288,6 +290,8 @@ function ConteudoDoForecast({
   onAtualizarData,
   onCriar,
 }) {
+  // Lista já aberta pela URL entra com o conteúdo; só a aberta por clique tem entrada própria.
+  const abriuPorClique = useEsperou(!consulta.lista);
   const aviso = (
     <AvisoCamposDesligados chaves={resposta.camposDesligados ?? SEM_ITENS} ehGestao={ehGestao} />
   );
@@ -334,7 +338,7 @@ function ConteudoDoForecast({
       />
 
       {lista && (
-        <ListaDrilldown chave={`${lista.mes ?? ''}:${lista.tipo ?? ''}`}>
+        <ListaDrilldown entrar={abriuPorClique} chave={`${lista.mes ?? ''}:${lista.tipo ?? ''}`}>
           <ListaDoForecast
             abaAtual={mesAberto ? lista.tipo : undefined}
             abas={abas}

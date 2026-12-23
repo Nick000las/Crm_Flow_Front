@@ -8,6 +8,7 @@ import { useDroppable } from '@dnd-kit/core';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
 import { cn } from '@/lib/utils';
 
 import { useDescartarDaEntrada } from '../../hooks/use-entrada-do-quadro';
+import { useEsperou } from '../../hooks/use-esperou';
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import {
   avisoDeDescarte,
@@ -67,6 +69,8 @@ export function ColunaEntrada({
   const descartar = useDescartarDaEntrada(quadroRef, coluna.ref);
   const [descartando, setDescartando] = useState(null);
   const cards = cardsDasPaginas(cardsQuery.data);
+  // Card em cache fica com a entrada do quadro; só esmaece o que veio depois do esqueleto.
+  const esperou = useEsperou(cardsQuery.isPending);
   const destinos = colunasDeDestino(colunas, coluna.ref);
   const destinoDoAceite = colunaDeAceite(pipeline, colunas);
   const total = resumoQuery.data?.total;
@@ -113,15 +117,29 @@ export function ColunaEntrada({
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
         ) : (
           // Um só contêiner para vazio e lista: o primeiro card a chegar não repete a entrada.
-          <div className={cn('flow-aparece flex flex-col', cards.length === 0 && 'flex-1')}>
+          <div
+            className={cn(
+              'flex flex-col',
+              esperou && 'flow-aparece',
+              cards.length === 0 && 'flex-1',
+            )}
+          >
             {cards.length === 0 ? (
               <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
                 {consulta?.filtros ? 'Nenhum negócio neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
               </div>
             ) : (
-              <ul className="flex flex-col gap-2.5">
+              <ListaAnimada
+                className="flex flex-col gap-2.5"
+                ordem={cards.map((card) => card.entidadeId)}
+                subir={false}
+              >
                 {cards.map((card) => (
-                  <li className="grid gap-1.5" key={card.entidadeId}>
+                  <li
+                    className="grid gap-1.5"
+                    data-item-animado={card.entidadeId}
+                    key={card.entidadeId}
+                  >
                     <ul className="contents">
                       <CardQuadro
                         campos={campos}
@@ -164,7 +182,7 @@ export function ColunaEntrada({
                     )}
                   </li>
                 ))}
-              </ul>
+              </ListaAnimada>
             )}
           </div>
         )}

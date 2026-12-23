@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -38,7 +39,11 @@ function ResultadoDoMover({ resposta }) {
   const resumo = resumoDoMover(resposta);
 
   return (
-    <div aria-live="polite" className="grid gap-1 border border-border p-3 text-sm" role="status">
+    <div
+      aria-live="polite"
+      className="flow-aparece grid gap-1 border border-border p-3 text-sm"
+      role="status"
+    >
       <p className="font-medium">{resumo.movidos}</p>
       {resumo.ignorados && <p className="text-muted-foreground">{resumo.ignorados}</p>}
       {resumo.falhas.length > 0 && (
@@ -110,48 +115,51 @@ function Conteudo({ pipeline, etapa, onDesativada }) {
 
       {!semNegocios && (
         <div className="grid gap-3">
-          <CampoForm
-            erro={erro && !destinoId ? erro : null}
-            id="mover-destino"
-            label="Etapa de destino"
-          >
-            {(controle) => (
-              <SelectSimples
-                {...controle}
-                disabled={ocupado || destinos.length === 0}
-                onChange={(valor) => {
-                  setDestinoId(valor);
-                  setErro(null);
-                }}
-                opcoes={destinos}
-                placeholder="Escolha a etapa"
-                value={destinoId}
-              />
-            )}
-          </CampoForm>
-
-          {pedeMotivo && (
+          <div>
             <CampoForm
-              erro={erro && destinoId && !motivo ? erro : null}
-              id="mover-motivo"
-              label="Motivo da perda"
-              obrigatorio
+              erro={erro && !destinoId ? erro : null}
+              id="mover-destino"
+              label="Etapa de destino"
             >
               {(controle) => (
                 <SelectSimples
                   {...controle}
-                  disabled={ocupado}
+                  disabled={ocupado || destinos.length === 0}
                   onChange={(valor) => {
-                    setMotivo(valor);
+                    setDestinoId(valor);
                     setErro(null);
                   }}
-                  opcoes={motivos}
-                  placeholder="Escolha o motivo"
-                  value={motivo}
+                  opcoes={destinos}
+                  placeholder="Escolha a etapa"
+                  value={destinoId}
                 />
               )}
             </CampoForm>
-          )}
+            <Recolhivel aberto={Boolean(pedeMotivo)}>
+              <div className="pt-3">
+                <CampoForm
+                  erro={erro && destinoId && !motivo ? erro : null}
+                  id="mover-motivo"
+                  label="Motivo da perda"
+                  obrigatorio
+                >
+                  {(controle) => (
+                    <SelectSimples
+                      {...controle}
+                      disabled={ocupado}
+                      onChange={(valor) => {
+                        setMotivo(valor);
+                        setErro(null);
+                      }}
+                      opcoes={motivos}
+                      placeholder="Escolha o motivo"
+                      value={motivo}
+                    />
+                  )}
+                </CampoForm>
+              </div>
+            </Recolhivel>
+          </div>
 
           {destinos.length === 0 && (
             <FieldError message="Não há outra etapa ativa neste funil para receber os negócios." />

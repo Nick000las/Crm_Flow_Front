@@ -137,7 +137,7 @@ export function SecaoAssinatura() {
   }
 
   return (
-    <div className="grid gap-6" data-secao-assinatura="">
+    <div className="flow-entra grid gap-6" data-secao-assinatura="">
       <p className="text-sm text-muted-foreground">{T.descricao}</p>
 
       <section aria-labelledby="assinatura-padrao" className="grid gap-3">

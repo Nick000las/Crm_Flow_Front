@@ -22,6 +22,7 @@ import { focusFirstInvalidField } from '@/lib/form-validation';
 import { semChave } from '@/lib/objetos';
 import { toApiError } from '@/services/api';
 
+import { useEsperou } from '../../hooks/use-esperou';
 import { useLead } from '../../hooks/use-lead';
 import { useAtualizarLead } from '../../hooks/use-lead-mutations';
 import { useEditarOportunidade, useOportunidades } from '../../hooks/use-oportunidades';
@@ -241,6 +242,7 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   const oportunidadesQuery = useOportunidades(card.leadId);
   const leadQuery = useLead(card.leadId);
   const falha = oportunidadesQuery.error ?? leadQuery.error;
+  const esperou = useEsperou(oportunidadesQuery.isPending || leadQuery.isPending);
 
   if (falha) {
     return <ApiErrorAlert error={falha} id={`${ERRO_ID}-carregar`} />;
@@ -263,17 +265,19 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   }
 
   return (
-    <FormObrigatorios
-      // Por conteúdo: o próximo personalizado repete a chave `customFields`.
-      key={JSON.stringify(erro.fields)}
-      lead={leadQuery.data}
-      obrigatorios={separarObrigatorios(erro.fields, campos)}
-      onMover={onMover}
-      onRecusado={onRecusado}
-      onSalvo={onSalvo}
-      oportunidade={oportunidade}
-      pendencia={pendencia}
-    />
+    <div className={esperou ? 'flow-aparece' : undefined}>
+      <FormObrigatorios
+        // Por conteúdo: o próximo personalizado repete a chave `customFields`.
+        key={JSON.stringify(erro.fields)}
+        lead={leadQuery.data}
+        obrigatorios={separarObrigatorios(erro.fields, campos)}
+        onMover={onMover}
+        onRecusado={onRecusado}
+        onSalvo={onSalvo}
+        oportunidade={oportunidade}
+        pendencia={pendencia}
+      />
+    </div>
   );
 }
 

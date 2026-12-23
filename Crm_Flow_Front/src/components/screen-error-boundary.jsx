@@ -25,9 +25,9 @@ export class ScreenErrorBoundary extends Component {
     return null;
   }
 
-  componentDidCatch(error, info) {
+  componentDidCatch(error) {
+    // O React já escreve o erro no console; repetir aqui o mostraria duas vezes.
     relatarErro(error);
-    console.error('Erro ao renderizar a tela', error, info?.componentStack);
   }
 
   render() {

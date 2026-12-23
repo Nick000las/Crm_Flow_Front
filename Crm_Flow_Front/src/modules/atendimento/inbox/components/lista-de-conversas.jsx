@@ -266,7 +266,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
     conteudo = <EsqueletoDaLista />;
   } else if (error && conversas.length === 0) {
     conteudo = (
-      <div className="grid gap-3 p-3">
+      <div className="flow-aparece grid gap-3 p-3">
         <ApiErrorAlert error={error} title={termo ? TB.erro : T.erroConversas} />
         <Button onClick={() => void refetch()} size="sm" type="button" variant="outline">
           {T.tentarDeNovo}
@@ -275,7 +275,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
     );
   } else if (conversas.length === 0 && termo) {
     conteudo = (
-      <div className="grid gap-3 p-3">
+      <div className="flow-aparece grid gap-3 p-3">
         <EmptyState
           className="py-10"
           description={TB.semResultadosDescricao(termo)}
@@ -287,7 +287,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   } else if (conversas.length === 0) {
     conteudo = (
       <EmptyState
-        className="m-3 py-10"
+        className="flow-aparece m-3 py-10"
         description={T.semConversasDescricao}
         icon={MessagesSquare}
         title={T.semConversasTitulo}

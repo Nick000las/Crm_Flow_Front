@@ -10,6 +10,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -111,53 +112,56 @@ export function SecaoListas() {
       </TabsList>
 
       {/* Um painel só: o da aba ativa (as outras não carregam nada a mais). */}
-      <TabsContent className="grid gap-4" value={tipo}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Ordem e opções exibidas nos seletores.
-          </p>
-          {opcoes.length > 0 && botaoNovo}
-        </div>
+      <TabsContent value={tipo}>
+        <TrocaDeConteudo chave={tipo} className="grid gap-4" deslocar={false}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              Ordem e opções exibidas nos seletores.
+            </p>
+            {opcoes.length > 0 && botaoNovo}
+          </div>
 
-        <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-        <ApiErrorAlert
-          error={reordenar.error}
-          id="config-listas-ordem-erro"
-          title={ERRO_SALVAR_ORDEM}
-        />
+          <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+          <ApiErrorAlert
+            error={reordenar.error}
+            id="config-listas-ordem-erro"
+            title={ERRO_SALVAR_ORDEM}
+          />
 
-        <TabelaOpcoes
-          acaoVazio={botaoNovo}
-          onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
-          onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-          onReordenar={(ids) =>
-            reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
-          }
-          onSalvo={setAviso}
-          opcoes={opcoes}
-          ordemOcupada={reordenar.isPending}
-          tipo={tipo}
-        />
+          <TabelaOpcoes
+            key={tipo}
+            acaoVazio={botaoNovo}
+            onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
+            onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
+            onReordenar={(ids) =>
+              reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
+            }
+            onSalvo={setAviso}
+            opcoes={opcoes}
+            ordemOcupada={reordenar.isPending}
+            tipo={tipo}
+          />
 
-        <OpcaoDialog
-          onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}
-          onSalvo={(salva) =>
-            salva &&
-            setAviso(
-              emEdicao ? `Opção "${salva.label}" atualizada.` : `Opção "${salva.label}" criada.`,
-            )
-          }
-          open={emEdicao !== undefined}
-          opcao={emEdicao}
-          rotuloDaLista={rotuloDaLista}
-          tipo={tipo}
-        />
-        <ExcluirOpcaoDialog
-          onExcluida={(label) => setAviso(`Opção "${label}" excluída.`)}
-          onOpenChange={(aberto) => !aberto && setAExcluir(null)}
-          opcao={aExcluir}
-          tipo={tipo}
-        />
+          <OpcaoDialog
+            onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}
+            onSalvo={(salva) =>
+              salva &&
+              setAviso(
+                emEdicao ? `Opção "${salva.label}" atualizada.` : `Opção "${salva.label}" criada.`,
+              )
+            }
+            open={emEdicao !== undefined}
+            opcao={emEdicao}
+            rotuloDaLista={rotuloDaLista}
+            tipo={tipo}
+          />
+          <ExcluirOpcaoDialog
+            onExcluida={(label) => setAviso(`Opção "${label}" excluída.`)}
+            onOpenChange={(aberto) => !aberto && setAExcluir(null)}
+            opcao={aExcluir}
+            tipo={tipo}
+          />
+        </TrocaDeConteudo>
       </TabsContent>
     </Tabs>
   );

@@ -8,11 +8,13 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 import { LIMITES_LAYOUT } from '../../constants';
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { SeletorOrdenado } from './seletor-ordenado';
 
 const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
@@ -32,6 +34,7 @@ const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
  */
 export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
   const cheio = secoes.length >= LIMITES_LAYOUT.SECOES;
+  const chegouDepois = useChegouDepois(secoes.map((_, indice) => indice));
 
   function alterar(indice, mudancas) {
     onChange(secoes.map((secao, atual) => (atual === indice ? { ...secao, ...mudancas } : secao)));
@@ -66,7 +69,13 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
         const rotulo = secao.nome.trim() || `Seção ${indice + 1}`;
 
         return (
-          <div className="grid gap-3 border border-border p-3" key={indice}>
+          <div
+            className={cn(
+              'grid gap-3 border border-border p-3',
+              chegouDepois(indice) && 'flow-aparece',
+            )}
+            key={indice}
+          >
             <div className="flex items-center gap-1">
               <Input
                 aria-label={`Nome da seção ${indice + 1}`}

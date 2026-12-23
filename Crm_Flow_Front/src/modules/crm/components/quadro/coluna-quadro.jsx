@@ -7,12 +7,14 @@ import { useDroppable } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
 import { cn } from '@/lib/utils';
 
+import { useEsperou } from '../../hooks/use-esperou';
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import { cardsDasPaginas, colunasDeDestino, somaDoResumo } from '../../lib/quadro';
 import { CardQuadro } from './card-quadro';
@@ -61,6 +63,8 @@ export function ColunaQuadro({
   const cardsQuery = useCardsDaColuna(quadroRef, coluna.ref, consulta, visivel);
   const resumoQuery = useResumoDaColuna(quadroRef, coluna.ref, consulta, visivel);
   const cards = cardsDasPaginas(cardsQuery.data);
+  // Card em cache fica com a entrada do quadro; só esmaece o que veio depois do esqueleto.
+  const esperou = useEsperou(cardsQuery.isPending);
   const destinos = colunasDeDestino(colunas, coluna.ref);
   const soma = somaDoResumo(resumoQuery.data);
   const total = resumoQuery.data?.total;
@@ -109,7 +113,13 @@ export function ColunaQuadro({
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
         ) : (
           // Um só contêiner para vazio e lista: o primeiro card a chegar não repete a entrada.
-          <div className={cn('flow-aparece flex flex-col', cards.length === 0 && 'flex-1')}>
+          <div
+            className={cn(
+              'flex flex-col',
+              esperou && 'flow-aparece',
+              cards.length === 0 && 'flex-1',
+            )}
+          >
             {cards.length === 0 ? (
               <div
                 className={cn(
@@ -126,7 +136,11 @@ export function ColunaQuadro({
                     : 'Nenhum negócio nesta etapa.'}
               </div>
             ) : (
-              <ul className="flex flex-col gap-2.5">
+              <ListaAnimada
+                className="flex flex-col gap-2.5"
+                ordem={cards.map((card) => card.entidadeId)}
+                subir={false}
+              >
                 {cards.map((card) => (
                   <CardQuadro
                     campos={campos}
@@ -140,7 +154,7 @@ export function ColunaQuadro({
                     realcado={ehRealcado(card)}
                   />
                 ))}
-              </ul>
+              </ListaAnimada>
             )}
           </div>
         )}

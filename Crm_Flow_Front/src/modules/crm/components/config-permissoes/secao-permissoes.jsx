@@ -113,7 +113,7 @@ function FormPermissoes({ config, onSalvo }) {
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
       {(errosDePapel.length > 0 || erros.outros.length > 0) && (
         <ul
-          className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="flow-aparece grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {errosDePapel.map(([papel, mensagem]) => (
@@ -223,6 +223,8 @@ export function SecaoPermissoes() {
   const permissoesQuery = usePermissoes();
   const [aviso, setAviso] = useState(null);
   const erro = permissoesQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(permissoesQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -239,7 +241,7 @@ export function SecaoPermissoes() {
   const config = permissoesQuery.data;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Defina por papel se cada campo pode ser{' '}
@@ -254,7 +256,9 @@ export function SecaoPermissoes() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

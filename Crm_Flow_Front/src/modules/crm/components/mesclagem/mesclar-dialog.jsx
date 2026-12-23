@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -302,22 +303,24 @@ export function MesclarDialog({ leads, campos, nomePorId, onOpenChange, onMescla
           <DialogTitle>Mesclar leads</DialogTitle>
           <DialogDescription>Junta dois leads repetidos em um só.</DialogDescription>
         </DialogHeader>
-        {primeiro &&
-          (segundo ? (
-            <Comparar
-              campos={camposDaFicha}
-              idA={primeiro.id}
-              idB={segundo.id}
-              key={`${primeiro.id}:${segundo.id}`}
-              nomePorId={nomePorId}
-              onMesclado={(principalId) => {
-                setEscolhido(null);
-                onMesclado(principalId);
-              }}
-            />
-          ) : (
-            <EscolherOutro lead={primeiro} onEscolher={setEscolhido} />
-          ))}
+        <TrocaDeConteudo chave={segundo?.id ?? ''} className="grid min-w-0 gap-4">
+          {primeiro &&
+            (segundo ? (
+              <Comparar
+                campos={camposDaFicha}
+                idA={primeiro.id}
+                idB={segundo.id}
+                key={`${primeiro.id}:${segundo.id}`}
+                nomePorId={nomePorId}
+                onMesclado={(principalId) => {
+                  setEscolhido(null);
+                  onMesclado(principalId);
+                }}
+              />
+            ) : (
+              <EscolherOutro lead={primeiro} onEscolher={setEscolhido} />
+            ))}
+        </TrocaDeConteudo>
       </DialogContent>
     </Dialog>
   );

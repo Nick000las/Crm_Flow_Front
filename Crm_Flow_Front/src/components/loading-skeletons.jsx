@@ -2,8 +2,10 @@
  * @file Kit de skeletons espelhados no layout real e wrapper `AsyncContent` com crossfade suave
  * entre carregamento e dados reais (com anti-flash e suporte a `reducedMotion`).
  */
+import { useContext, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
+import { EntradaDaAbaContext } from '@/components/motion/entrada-da-aba';
 import { TRANSITION_FAST } from '@/components/motion/motion-tokens';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDelayedLoading } from '@/hooks/use-delayed-loading';
@@ -15,11 +17,17 @@ const COL_WIDTHS = ['w-2/5', 'w-1/4', 'w-1/5', 'w-1/6', 'w-16'];
 /**
  * Envolve áreas assíncronas: o skeleton aparece junto com o clique e os dados entram com um fade
  * curto. `delayMs` só para recargas pequenas dentro de uma tela já aberta, onde o skeleton
- * piscaria.
+ * piscaria. Numa aba com os dados já prontos, quem anima é ela: aqui seria a segunda entrada.
  */
 export function AsyncContent({ loading, skeleton, children, className, delayMs = 0 }) {
   const showSkeleton = useDelayedLoading(loading, delayMs);
   const reduceMotion = useReducedMotion();
+  const abaAnima = useContext(EntradaDaAbaContext);
+  const [esperou, setEsperou] = useState(loading);
+
+  if (loading && !esperou) {
+    setEsperou(true);
+  }
 
   if (loading) {
     return showSkeleton ? (
@@ -31,7 +39,7 @@ export function AsyncContent({ loading, skeleton, children, className, delayMs =
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+      initial={reduceMotion || (abaAnima && !esperou) ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduceMotion ? { duration: 0 } : TRANSITION_FAST}
       className={className}

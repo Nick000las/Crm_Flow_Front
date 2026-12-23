@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -79,29 +80,37 @@ export function ListaDoForecast({
 
       {erro ? (
         <ApiErrorAlert error={erro} title="Não foi possível carregar a lista" />
-      ) : carregando ? (
-        <div aria-busy="true" className="grid gap-2">
-          <LoadingState somenteLeitor label="Carregando negócios…" />
-          {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
-            <Skeleton className="h-8 w-full" key={linha} />
-          ))}
-        </div>
-      ) : total === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Nenhum negócio nesta lista.
-        </p>
       ) : (
-        <>
-          {children}
-          <Paginacao
-            onChange={onPagina}
-            pagina={pagina}
-            rotuloTamanho="Negócios por página"
-            tamanho={tamanho}
-            tamanhos={FORECAST.TAMANHOS}
-            total={total}
-          />
-        </>
+        <TrocaDeConteudo
+          chave={`${titulo}:${abaAtual ?? ''}:${carregando}:${pagina}:${tamanho}`}
+          className="grid gap-3"
+          deslocar={false}
+        >
+          {carregando ? (
+            <div aria-busy="true" className="grid gap-2">
+              <LoadingState somenteLeitor label="Carregando negócios…" />
+              {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
+                <Skeleton className="h-8 w-full" key={linha} />
+              ))}
+            </div>
+          ) : total === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Nenhum negócio nesta lista.
+            </p>
+          ) : (
+            <>
+              {children}
+              <Paginacao
+                onChange={onPagina}
+                pagina={pagina}
+                rotuloTamanho="Negócios por página"
+                tamanho={tamanho}
+                tamanhos={FORECAST.TAMANHOS}
+                total={total}
+              />
+            </>
+          )}
+        </TrocaDeConteudo>
       )}
     </Card>
   );

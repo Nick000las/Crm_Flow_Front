@@ -16,7 +16,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import {
   alternarFerramenta,
   autonomiaEfetiva,
-  AUTONOMIAS_DA_ROTINA,
+  autonomiaNaTela,
+  autonomiasParaEscolher,
   definirAutonomia,
   ferramentasParaEscolher,
   rotuloDaAutonomia,
@@ -57,7 +58,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
           )}
           {!item.sumiu && (
             <p className="text-xs text-muted-foreground">
-              {T.autonomiaLiberada(rotuloDaAutonomia(doTenant))}
+              {T.autonomiaLiberada(rotuloDaAutonomia(doTenant, item.nome))}
             </p>
           )}
         </div>
@@ -74,17 +75,17 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
           <NativeSelect
             id={`${id}-autonomia`}
             onChange={(evento) => onAutonomia(evento.target.value)}
-            value={escolhida.autonomia}
+            value={autonomiaNaTela(item.nome, escolhida.autonomia)}
           >
-            {AUTONOMIAS_DA_ROTINA.map((valor) => (
+            {autonomiasParaEscolher(item.nome).map((valor) => (
               <option key={valor} value={valor}>
-                {rotuloDaAutonomia(valor)}
+                {rotuloDaAutonomia(valor, item.nome)}
               </option>
             ))}
           </NativeSelect>
           <p className="text-xs text-muted-foreground">
             {T.autonomiaNaPratica(
-              rotuloDaAutonomia(autonomiaEfetiva(escolhida.autonomia, doTenant)),
+              rotuloDaAutonomia(autonomiaEfetiva(escolhida.autonomia, doTenant), item.nome),
             )}
           </p>
           {doTenant === 'desligado' && (

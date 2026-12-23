@@ -10,7 +10,9 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -80,77 +82,84 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
             <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {R.tiposPlural[grupo.tipo]} ({grupo.itens.length})
             </h3>
-            <ul className="grid gap-2">
-              {grupo.itens.map((recurso) => (
-                <LinhaDoCadastro
-                  acoes={
-                    podeEditar && (
-                      <>
-                        <Button
-                          onClick={() => abrir(recurso)}
-                          size="sm"
-                          type="button"
-                          variant="outline"
-                        >
-                          {T.editar}
-                        </Button>
-                        {recurso.ativo ? (
+            <ListaAnimada
+              className="relative grid gap-2"
+              entrar={false}
+              ordem={grupo.itens.map((item) => item.id)}
+            >
+              <PresencaDeItens>
+                {grupo.itens.map((recurso) => (
+                  <LinhaDoCadastro
+                    acoes={
+                      podeEditar && (
+                        <>
                           <Button
-                            onClick={() => setConfirmacao({ acao: 'desativar', recurso })}
+                            onClick={() => abrir(recurso)}
                             size="sm"
                             type="button"
                             variant="outline"
                           >
-                            {R.desativar}
+                            {T.editar}
                           </Button>
-                        ) : (
+                          {recurso.ativo ? (
+                            <Button
+                              onClick={() => setConfirmacao({ acao: 'desativar', recurso })}
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                            >
+                              {R.desativar}
+                            </Button>
+                          ) : (
+                            <Button
+                              loading={editar.isPending && editar.variables?.id === recurso.id}
+                              onClick={() => void ativar(recurso)}
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                            >
+                              {R.ativar}
+                            </Button>
+                          )}
                           <Button
-                            loading={editar.isPending && editar.variables?.id === recurso.id}
-                            onClick={() => void ativar(recurso)}
+                            onClick={() => setConfirmacao({ acao: 'excluir', recurso })}
                             size="sm"
                             type="button"
-                            variant="outline"
+                            variant="destructive"
                           >
-                            {R.ativar}
+                            {T.excluir}
                           </Button>
-                        )}
-                        <Button
-                          onClick={() => setConfirmacao({ acao: 'excluir', recurso })}
-                          size="sm"
-                          type="button"
-                          variant="destructive"
-                        >
-                          {T.excluir}
-                        </Button>
-                      </>
-                    )
-                  }
-                  inativo={!recurso.ativo}
-                  key={recurso.id}
-                >
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <TextoCortado className="min-w-0 truncate text-sm font-medium">
-                      {recurso.nome}
-                    </TextoCortado>
-                    {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
-                    {recurso.usuarioId && <Badge variant="outline">{R.ligadoAoUsuario}</Badge>}
-                  </div>
-                  {recurso.unidadeId && nomeDe.has(recurso.unidadeId) && (
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {R.daUnidade(nomeDe.get(recurso.unidadeId))}
-                    </p>
-                  )}
-                  {recurso.descricao && (
-                    <TextoCortado
-                      as="p"
-                      className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
-                    >
-                      {recurso.descricao}
-                    </TextoCortado>
-                  )}
-                </LinhaDoCadastro>
-              ))}
-            </ul>
+                        </>
+                      )
+                    }
+                    inativo={!recurso.ativo}
+                    id={recurso.id}
+                    key={recurso.id}
+                  >
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <TextoCortado className="min-w-0 truncate text-sm font-medium">
+                        {recurso.nome}
+                      </TextoCortado>
+                      {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
+                      {recurso.usuarioId && <Badge variant="outline">{R.ligadoAoUsuario}</Badge>}
+                    </div>
+                    {recurso.unidadeId && nomeDe.has(recurso.unidadeId) && (
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {R.daUnidade(nomeDe.get(recurso.unidadeId))}
+                      </p>
+                    )}
+                    {recurso.descricao && (
+                      <TextoCortado
+                        as="p"
+                        className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                      >
+                        {recurso.descricao}
+                      </TextoCortado>
+                    )}
+                  </LinhaDoCadastro>
+                ))}
+              </PresencaDeItens>
+            </ListaAnimada>
           </section>
         ))}
       </div>

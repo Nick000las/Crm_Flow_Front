@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -128,7 +129,7 @@ export function SeletorDeHorario({
   }
 
   return (
-    <div className="grid gap-2" data-seletor-de-horario="">
+    <div className="flow-aparece grid gap-2" data-seletor-de-horario="">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{T.dialogo.horarios}</p>
         <div className="flex items-center gap-1">
@@ -154,7 +155,13 @@ export function SeletorDeHorario({
           </Button>
         </div>
       </div>
-      {corpo}
+      {/* A chave vem do que está desenhado: esqueleto, depois cada semana. */}
+      <TrocaDeConteudo
+        chave={consulta.isPending ? 'carregando' : dias.map((dia) => dia.data).join()}
+        deslocar={false}
+      >
+        {corpo}
+      </TrocaDeConteudo>
     </div>
   );
 }

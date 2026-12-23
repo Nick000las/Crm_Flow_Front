@@ -3,11 +3,10 @@
  * `acoesDeArquivo` só vem com `crm.arquivo`; `onMesclar`, com `crm.duplicidade` para
  * DONO/MASTER; `selecao`, com isso ou `crm.massa`.
  */
-import { useState } from 'react';
-
 import { ApiErrorAlert } from '@/components/api-error-alert';
 
 import { SITUACOES_LEAD } from '../constants';
+import { useEsperou } from '../hooks/use-esperou';
 import { contarFiltros, FILTRO_VAZIO, filtroSemChaves } from '../lib/filtro';
 import { FiltroComCampoOculto } from './filtro-com-campo-oculto';
 import { LeadsTable, LeadsTableSkeleton } from './leads-table';
@@ -69,12 +68,11 @@ export function LeadsConteudo({
   selecao,
   ocultosNoFiltro = [],
 }) {
-  // Só entra animado o que chegou depois do esqueleto.
-  const [esperou, setEsperou] = useState(carregando);
-
-  if (carregando && !esperou) {
-    setEsperou(true);
-  }
+  // A tabela só anima a entrada se veio depois do esqueleto ou de um estado vazio. Daí em diante,
+  // página, filtro e linhas são com a `ListaAnimada` da tabela.
+  const esperou = useEsperou(
+    Boolean(carregando || erro || !leadsQuery.data?.total || !leadsQuery.data.itens.length),
+  );
 
   if (erro && ocultosNoFiltro.length > 0) {
     return (

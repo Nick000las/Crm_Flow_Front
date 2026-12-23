@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -256,7 +257,9 @@ function FormRegra({ regra, campos, onSalvo }) {
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContent value={valores.kind}>{corpo}</TabsContent>
+          <TabsContent value={valores.kind}>
+            <TrocaDeConteudo chave={valores.kind}>{corpo}</TrocaDeConteudo>
+          </TabsContent>
         </Tabs>
       )}
 

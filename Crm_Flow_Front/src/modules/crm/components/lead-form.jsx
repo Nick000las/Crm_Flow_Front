@@ -53,7 +53,7 @@ function ParecidosAoVivo({ candidatos }) {
     <div
       className={
         candidatos.length > 0
-          ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+          ? 'flow-entra rounded-lg border border-border bg-surface px-3 py-2 text-sm'
           : 'sr-only'
       }
       role="status"

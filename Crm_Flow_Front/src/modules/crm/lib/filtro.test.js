@@ -460,9 +460,9 @@ describe('faixaScore (crm.score)', () => {
 
     const [chip] = chipsDoFiltro(filtro, [], new Map(), [{ chave: 'quente', rotulo: 'Quente' }]);
 
-    assert.equal(chip.texto, 'Pontuação: Quente');
+    assert.equal(chip.texto, 'Perfil: Quente');
     assert.equal(chip.remover().faixaScore, undefined);
-    assert.equal(chipsDoFiltro(filtro, [], new Map())[0].texto, 'Pontuação: quente');
+    assert.equal(chipsDoFiltro(filtro, [], new Map())[0].texto, 'Perfil: quente');
 
     assert.deepEqual(filtroDoRascunho(rascunhoDoFiltro(filtro, []), []).filtro, filtro);
   });

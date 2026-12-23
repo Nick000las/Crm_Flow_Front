@@ -8,6 +8,7 @@ import { ShieldCheck } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { isAbortError, toApiError } from '@/services/api';
@@ -78,13 +79,17 @@ export function MfaSection({ initialEnabled, syncMfaEnabled, authApi }) {
         </div>
       </CardHeader>
 
-      {(isSubmitting || submitError) && (
-        <CardContent className="grid gap-4">
+      {/* A margem anula o `gap` do cartão, que apareceria de uma vez; o respiro vai dentro. */}
+      <Recolhivel
+        aberto={Boolean(isSubmitting || submitError)}
+        className="-mt-(--card-spacing) shrink-0"
+      >
+        <CardContent className="grid gap-4 pt-(--card-spacing)">
           {isSubmitting && <LoadingState inline label="Ativando verificação em duas etapas…" />}
 
           <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
         </CardContent>
-      )}
+      </Recolhivel>
 
       <DisableMfaDialog
         open={isDisableDialogOpen}

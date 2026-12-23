@@ -78,6 +78,7 @@ export function ItemDoFormulario({
   onEditarPergunta,
   onMover,
   onRemover,
+  novo,
 }) {
   const { linha, puxador } = useLinhaOrdenavel(item.chaveLocal, false);
   const pergunta = ehPergunta(item) ? item.pergunta : null;
@@ -104,6 +105,7 @@ export function ItemDoFormulario({
       className={cn(
         'grid gap-2 border border-border bg-background p-2 text-sm',
         mensagens.length > 0 && 'border-destructive/50',
+        novo && 'flow-aparece',
         linha.className,
       )}
     >

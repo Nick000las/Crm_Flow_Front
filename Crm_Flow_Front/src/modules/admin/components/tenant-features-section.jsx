@@ -104,7 +104,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
               const todasLigadas = features.every((chave) => selecionadas.includes(chave));
 
               return (
-                <fieldset className="grid gap-3" key={moduleKey}>
+                <fieldset className="flow-aparece grid gap-3" key={moduleKey}>
                   <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                     <legend className="meta-label text-muted-foreground">
                       {rotuloDoModulo(moduleKey)}

@@ -598,7 +598,8 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
       // Só as mensagens (e os blocos que abrem ao tocar) rolam. A coluna rola quando nem o mínimo
       // de cada parte cabe: tela baixa, teclado aberto.
       className={cn(
-        'relative flex min-h-0 flex-col overflow-y-auto bg-card wrap-anywhere',
+        // Só opacidade: a troca de conversa não pode mover o que está sendo clicado.
+        'flow-aparece relative flex min-h-0 flex-col overflow-y-auto bg-card wrap-anywhere',
         className,
       )}
       data-conversa-aberta={conversaId}
@@ -611,7 +612,7 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
     >
       {arrastando && (
         <div
-          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary"
+          className="flow-aparece pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary"
           data-soltar-arquivo=""
         >
           <Paperclip aria-hidden="true" className="size-4" />

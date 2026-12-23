@@ -178,7 +178,7 @@ export function EditorFormulario({
         title={falha?.publicando ? 'Não foi possível publicar' : 'Não foi possível salvar'}
       />
       {erros?.outros.length > 0 && (
-        <ul className="grid gap-1 text-sm wrap-anywhere text-destructive">
+        <ul className="flow-aparece grid gap-1 text-sm wrap-anywhere text-destructive">
           {erros.outros.map((mensagem) => (
             <li key={mensagem}>{mensagem}</li>
           ))}

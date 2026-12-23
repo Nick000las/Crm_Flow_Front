@@ -5,7 +5,10 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import { esmaecerCopia } from '@/components/motion/esmaecer-copia';
 import { createDriverOptions, resolveTourForRoute, resolveVisibleTourSteps } from '@/lib/tours';
+
+const TUTORIAL = '.driver-overlay, .driver-popover';
 
 function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -30,6 +33,7 @@ export function useTour() {
     pedidoRef.current = null;
 
     if (instanceRef.current) {
+      esmaecerCopia(TUTORIAL);
       instanceRef.current.destroy();
       instanceRef.current = null;
     }
@@ -64,6 +68,11 @@ export function useTour() {
 
     const driverInstance = biblioteca.driver({
       ...createDriverOptions(steps, { reducedMotion: prefersReducedMotion() }),
+      // O Driver.js retira tudo na hora, e a tela clarearia de uma vez.
+      onDestroyStarted: () => {
+        esmaecerCopia(TUTORIAL);
+        driverInstance.destroy();
+      },
       onDestroyed: () => {
         if (instanceRef.current === driverInstance) {
           instanceRef.current = null;

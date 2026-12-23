@@ -232,7 +232,7 @@ function Campo({ erro, id, label, className, ...props }) {
         {...props}
       />
       {erro && (
-        <p className="text-sm text-destructive" id={erroId}>
+        <p className="flow-aparece text-sm text-destructive" id={erroId}>
           {erro}
         </p>
       )}

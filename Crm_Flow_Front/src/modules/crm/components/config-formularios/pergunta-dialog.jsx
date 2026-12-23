@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -93,24 +94,28 @@ function FormPergunta({ pergunta, onConfirmar }) {
           />
         )}
       </CampoForm>
-      <CampoForm id="pergunta-tipo" label="Tipo de resposta" obrigatorio>
-        {(controle) => (
-          <SelectSimples
-            {...controle}
-            onChange={(tipo) => tipo && mudar('tipo', tipo)}
-            opcoes={OPCOES_TIPO_PERGUNTA}
-            value={valores.tipo}
-          />
-        )}
-      </CampoForm>
-      {comOpcoes && (
-        <OpcoesEditor
-          erro={erros.opcoes}
-          erroId="pergunta-opcoes-erro"
-          onChange={(opcoes) => mudar('opcoes', opcoes)}
-          opcoes={valores.opcoes}
-        />
-      )}
+      <div>
+        <CampoForm id="pergunta-tipo" label="Tipo de resposta" obrigatorio>
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={(tipo) => tipo && mudar('tipo', tipo)}
+              opcoes={OPCOES_TIPO_PERGUNTA}
+              value={valores.tipo}
+            />
+          )}
+        </CampoForm>
+        <Recolhivel aberto={comOpcoes}>
+          <div className="pt-4">
+            <OpcoesEditor
+              erro={erros.opcoes}
+              erroId="pergunta-opcoes-erro"
+              onChange={(opcoes) => mudar('opcoes', opcoes)}
+              opcoes={valores.opcoes}
+            />
+          </div>
+        </Recolhivel>
+      </div>
       <label className="flex items-start gap-2 text-sm" htmlFor="pergunta-sensivel">
         <Checkbox
           checked={valores.sensivel}

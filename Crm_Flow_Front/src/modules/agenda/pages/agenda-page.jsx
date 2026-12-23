@@ -345,7 +345,10 @@ export default function AgendaPage() {
 
       <AsyncContent loading={carregando} skeleton={<AgendaSkeleton label={T.carregando} />}>
         {/* A chave vem do que está desenhado: a grade anterior fica à vista até a nova chegar. */}
-        <TrocaDeConteudo chave={`${dados?.dias[0]?.data}|${dados?.dias.length}`} deslocar={false}>
+        <TrocaDeConteudo
+          chave={`${comCanceladas}|${colunas.map((coluna) => coluna.chave).join()}`}
+          deslocar={false}
+        >
           {conteudo}
         </TrocaDeConteudo>
       </AsyncContent>

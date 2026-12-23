@@ -3,6 +3,7 @@
 :root {
   --motion-content-offset: 6px;
   --motion-duration-destaque: 900ms;
+  --motion-duration-barra: 400ms;
 }
 
 /* Só `from`: ao terminar não sobra `transform`, que prenderia filhos `fixed` e `sticky`. */
@@ -16,6 +17,12 @@
 @keyframes flow-aparece {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes flow-cresce {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -35,6 +42,12 @@
   /* Só opacidade: erros, quadros, colunas e abas. */
   .flow-aparece {
     animation: flow-aparece var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+  }
+
+  /* Barra de uso: enche uma vez, da esquerda. */
+  .flow-cresce {
+    transform-origin: left;
+    animation: flow-cresce var(--motion-duration-barra) var(--motion-ease-standard) backwards;
   }
 
   /* Realce de um item que chegou ou mudou de lugar; roda uma vez e não recebe clique. */

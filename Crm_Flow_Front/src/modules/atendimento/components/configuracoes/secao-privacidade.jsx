@@ -316,7 +316,7 @@ export function SecaoPrivacidade({ onSujoChange }) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="flow-entra grid gap-6">
       <Limpeza config={data} onSujoChange={onSujoChange} podeMudar={podeMudarExpurgo(user)} />
       <UltimasLimpezas />
     </div>

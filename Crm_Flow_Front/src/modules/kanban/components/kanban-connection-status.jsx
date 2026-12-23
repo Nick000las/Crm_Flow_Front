@@ -12,7 +12,7 @@ export function KanbanConnectionStatus() {
   }
 
   return (
-    <p className="kb-connection-status" data-status={status} role="status">
+    <p className="kb-connection-status flow-aparece" data-status={status} role="status">
       <span aria-hidden="true" /> Tempo real indisponível
     </p>
   );

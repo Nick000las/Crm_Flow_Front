@@ -7,7 +7,9 @@ import { Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
@@ -108,47 +110,56 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
               {R.semExcecoes}
             </p>
           ) : (
-            <ul className="grid gap-2">
-              {dados.porRecurso.map((item) => {
-                const recurso = recursoPorId.get(item.recursoId);
+            <ListaAnimada
+              className="relative grid gap-2"
+              entrar={false}
+              ordem={dados.porRecurso.map((item) => item.recursoId)}
+            >
+              <PresencaDeItens>
+                {dados.porRecurso.map((item) => {
+                  const recurso = recursoPorId.get(item.recursoId);
 
-                return (
-                  <LinhaDoCadastro
-                    acoes={
-                      podeEditar && (
-                        <>
-                          <Button
-                            onClick={() =>
-                              setExcecao({
-                                aberto: true,
-                                recurso: recurso ?? { id: item.recursoId, nome: '—' },
-                              })
-                            }
-                            size="sm"
-                            type="button"
-                            variant="outline"
-                          >
-                            {T.editar}
-                          </Button>
-                          <Button
-                            onClick={() => setRemocao(recurso ?? { id: item.recursoId, nome: '—' })}
-                            size="sm"
-                            type="button"
-                            variant="destructive"
-                          >
-                            {R.removerExcecao}
-                          </Button>
-                        </>
-                      )
-                    }
-                    key={item.recursoId}
-                  >
-                    <p className="text-sm font-medium">{recurso?.nome ?? '—'}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{resumoDaRegra(item)}</p>
-                  </LinhaDoCadastro>
-                );
-              })}
-            </ul>
+                  return (
+                    <LinhaDoCadastro
+                      acoes={
+                        podeEditar && (
+                          <>
+                            <Button
+                              onClick={() =>
+                                setExcecao({
+                                  aberto: true,
+                                  recurso: recurso ?? { id: item.recursoId, nome: '—' },
+                                })
+                              }
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                            >
+                              {T.editar}
+                            </Button>
+                            <Button
+                              onClick={() =>
+                                setRemocao(recurso ?? { id: item.recursoId, nome: '—' })
+                              }
+                              size="sm"
+                              type="button"
+                              variant="destructive"
+                            >
+                              {R.removerExcecao}
+                            </Button>
+                          </>
+                        )
+                      }
+                      id={item.recursoId}
+                      key={item.recursoId}
+                    >
+                      <p className="text-sm font-medium">{recurso?.nome ?? '—'}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{resumoDaRegra(item)}</p>
+                    </LinhaDoCadastro>
+                  );
+                })}
+              </PresencaDeItens>
+            </ListaAnimada>
           )}
         </section>
       </div>

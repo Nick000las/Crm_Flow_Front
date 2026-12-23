@@ -4,14 +4,14 @@
  */
 export const TEXTOS_AUTONOMIA = Object.freeze({
   descricao:
-    'Escolha o que o bot faz em cada situação. Por enquanto, o que ele escreve ao cliente ou muda no sistema passa pela aprovação da equipe; consultar horários e usar o preço do catálogo ele faz sozinho.',
+    'Escolha o que o bot faz em cada situação. Por enquanto, o que ele escreve ao cliente ou muda no sistema passa pela aprovação da equipe; consultar horários ele faz sozinho.',
   // S3-A07: o que cada nível faz, em uma linha, com a diferença entre "Passa para a equipe" e "Nunca faz".
   niveisTitulo: 'O que quer dizer cada opção',
   niveisExplicados: Object.freeze([
     Object.freeze({
       nivel: 'autonomo',
       texto:
-        'vale hoje para consultas (como horários livres) e para o preço do catálogo. O resto ainda espera a aprovação da equipe.',
+        'só nas consultas, como horários livres e andamento do pedido: o bot consulta sem esperar aprovação.',
     }),
     Object.freeze({
       nivel: 'sombra',
@@ -56,14 +56,11 @@ export const TEXTOS_AUTONOMIA = Object.freeze({
     // S3-A07: no histórico, o assunto que ainda não tinha sido escolhido.
     padrao: 'Padrão',
   }),
-  limiteSempreAprova:
-    'Esta ação sempre pede sua aprovação porque mexe em algo importante. Por isso "Faz sozinho" não está disponível.',
-  limiteIrreversivel:
-    'Esta ação não pode ser desfeita, então sempre pede sua aprovação. Por isso "Faz sozinho" não está disponível.',
-  limiteGenerico:
-    'Esta ação sempre pede sua aprovação. Por isso "Faz sozinho" não está disponível.',
+  limiteSempreAprova: 'Esta ação sempre pede sua aprovação porque mexe em algo importante.',
+  limiteIrreversivel: 'Esta ação não pode ser desfeita, então sempre pede sua aprovação.',
+  limiteGenerico: 'Esta ação sempre pede sua aprovação.',
   semTetoAviso: 'Defina um teto de desconto para liberar esta ação.',
-  semTetoAssunto: 'Defina um teto de desconto para o bot dar desconto sozinho.',
+  semTetoAssunto: 'Defina um teto de desconto para o bot oferecer desconto.',
 
   assuntoPadrao: 'Você ainda não escolheu: vale o padrão que aparece aqui.',
   irParaTeto: 'Definir o teto',

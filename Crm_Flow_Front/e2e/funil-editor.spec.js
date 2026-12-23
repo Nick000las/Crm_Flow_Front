@@ -143,7 +143,7 @@ test('o botão voltar do navegador fecha o editor, e a URL direta o abre', async
   await expect(editor(page, 'Funil Vendas')).toBeVisible();
 });
 
-test('o OPERADOR não vê o lápis, nem abre o editor pela URL', async ({ page }) => {
+test('o OPERADOR não vê o lápis, nem abre o editor pela URL do quadro', async ({ page }) => {
   await mockApi(page, 'OPERADOR');
   await page.goto('/kanban/pipeline/p1?editar=funil');
 
@@ -175,13 +175,16 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await expect(page.getByRole('button', { name: 'Editar funil Pós-venda' })).toBeFocused();
 });
 
-test('o OPERADOR não abre o editor por Configurações', async ({ page }) => {
+test('em Configurações, o OPERADOR abre o editor só para leitura', async ({ page }) => {
   await mockApi(page, 'OPERADOR');
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
 
-  // A área leva à única seção dele (o próprio Layout).
-  await expect(page).toHaveURL(/\/crm\/configuracoes\/layout$/);
-  await expect(page.getByRole('dialog', { name: 'Funil Vendas' })).toHaveCount(0);
+  const painel = editor(page, 'Funil Vendas');
+
+  await expect(painel).toBeVisible();
+  await painel.getByRole('tab', { name: 'Acesso' }).click();
+  await expect(painel.getByRole('switch')).toHaveCount(0);
+  await expect(page.getByText('Edite um funil')).toHaveCount(0);
 });
 
 // ---------------------------------------------------------------------------

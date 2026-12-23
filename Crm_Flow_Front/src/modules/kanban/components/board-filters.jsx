@@ -6,13 +6,16 @@ import { useId, useState } from 'react';
 import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { PRIORITIES } from '../lib/card-details';
 
@@ -70,6 +73,8 @@ export function BoardFilters({
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [removingView, setRemovingView] = useState(null);
+  // O primeiro filtro salvo monta a fileira; os já salvos entram com o painel.
+  const semViews = useEsperou(views.length === 0);
   const [savedOpen, setSavedOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelId = useId();
@@ -167,7 +172,7 @@ export function BoardFilters({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 text-muted-foreground hover:text-foreground"
+              className="flow-aparece h-8 text-muted-foreground hover:text-foreground"
               onClick={() => {
                 onChange(EMPTY);
                 setMoreOpen(false);
@@ -255,54 +260,62 @@ export function BoardFilters({
               Salve a combinação de filtros atual para reaplicar com um clique. Fica neste
               navegador, até 10 por quadro.
             </p>
-            {active > 0 ? (
-              <Form
-                noValidate
-                className="flex flex-col gap-2 sm:flex-row sm:items-center"
-                onSubmit={(e) => {
-                  e.preventDefault();
+            <TrocaDeConteudo chave={active > 0 ? 'form' : 'dica'} deslocar={false}>
+              {active > 0 ? (
+                <Form
+                  noValidate
+                  className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                  onSubmit={(e) => {
+                    e.preventDefault();
 
-                  if (name.trim() && views.length < MAX_VIEWS) {
-                    persist([
-                      ...views,
-                      { id: crypto.randomUUID(), nome: name.trim(), filters: value },
-                    ]);
+                    if (name.trim() && views.length < MAX_VIEWS) {
+                      persist([
+                        ...views,
+                        { id: crypto.randomUUID(), nome: name.trim(), filters: value },
+                      ]);
 
-                    setName('');
-                  }
-                }}
-              >
-                <Input
-                  size="sm"
-                  aria-label="Nome do filtro"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={40}
-                  required
-                  placeholder="Nome, ex.: Minhas entregas"
-                  className="flex-1 text-xs"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="submit"
-                  className="shrink-0 px-3"
-                  disabled={!name.trim() || views.length >= MAX_VIEWS}
+                      setName('');
+                    }
+                  }}
                 >
-                  <Save className="size-3.5" aria-hidden="true" />
-                  Salvar filtro
-                </Button>
-              </Form>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Aplique um filtro para poder salvá-lo.
-              </p>
-            )}
+                  <Input
+                    size="sm"
+                    aria-label="Nome do filtro"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={40}
+                    required
+                    placeholder="Nome, ex.: Minhas entregas"
+                    className="flex-1 text-xs"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    type="submit"
+                    className="shrink-0 px-3"
+                    disabled={!name.trim() || views.length >= MAX_VIEWS}
+                  >
+                    <Save className="size-3.5" aria-hidden="true" />
+                    Salvar filtro
+                  </Button>
+                </Form>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Aplique um filtro para poder salvá-lo.
+                </p>
+              )}
+            </TrocaDeConteudo>
 
             {views.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <ListaAnimada
+                as="div"
+                className={cn('flex flex-wrap items-center gap-1.5', semViews && 'flow-aparece')}
+                ordem={views.map((view) => view.id)}
+                subir={false}
+              >
                 {views.map((view) => (
                   <div
+                    data-item-animado={view.id}
                     key={view.id}
                     className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
                   >
@@ -323,11 +336,11 @@ export function BoardFilters({
                     </button>
                   </div>
                 ))}
-              </div>
+              </ListaAnimada>
             )}
 
             {error && (
-              <p role="alert" className="text-xs text-destructive">
+              <p role="alert" className="flow-aparece text-xs text-destructive">
                 {error}
               </p>
             )}

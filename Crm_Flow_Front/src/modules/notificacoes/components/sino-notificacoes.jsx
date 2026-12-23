@@ -153,9 +153,9 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
     <li className="group/item relative flex items-stretch">
       <button
         className={cn(
-          'group relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left outline-none transition-colors duration-(--motion-duration-fast)',
+          'group relative flex w-full cursor-pointer items-start gap-3 py-3 pr-10 pl-4 text-left outline-none transition-colors duration-(--motion-duration-fast)',
           'hover:bg-accent/65 focus-visible:bg-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          naoLida && 'bg-primary/[0.045] pr-10 dark:bg-primary/[0.07]',
+          naoLida && 'bg-primary/[0.045] dark:bg-primary/[0.07]',
         )}
         onClick={() => onAbrir(notificacao)}
         type="button"
@@ -230,7 +230,12 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
           </div>
         </div>
       </button>
-      {naoLida && onMarcarLida && (
+      <Presenca
+        as="span"
+        className="absolute top-2.5 right-2"
+        deslocar={false}
+        visivel={Boolean(naoLida && onMarcarLida)}
+      >
         <Button
           type="button"
           size="icon-xs"
@@ -238,11 +243,11 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
           aria-label={`Marcar "${notificacao.titulo}" como lida`}
           title="Marcar como lida"
           onClick={() => onMarcarLida(notificacao.id)}
-          className="absolute top-2.5 right-2 text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-foreground"
+          className="text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-foreground"
         >
           <Check className="size-3.5" aria-hidden="true" />
         </Button>
-      )}
+      </Presenca>
     </li>
   );
 }
@@ -314,7 +319,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
               )}
             >
               <span className="relative inline-flex shrink-0">
-                <Bell aria-hidden="true" className={label ? 'size-4' : 'size-4.5'} />
+                <Bell aria-hidden="true" className={noRail ? 'size-4' : 'size-4.5'} />
                 {!label && (
                   <Presenca
                     aria-hidden="true"
@@ -330,7 +335,14 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
                   </Presenca>
                 )}
               </span>
-              {label && <TextoCortado className="truncate">{label}</TextoCortado>}
+              <Presenca
+                as="span"
+                className="flex min-w-0"
+                deslocar={false}
+                visivel={Boolean(label)}
+              >
+                <TextoCortado className="truncate">{label}</TextoCortado>
+              </Presenca>
               {label && (
                 <Presenca
                   as="span"
@@ -360,11 +372,11 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
             <PopoverTitle className="text-sm font-semibold tracking-tight text-foreground">
               Notificações
             </PopoverTitle>
-            {naoLidas > 0 && (
+            <Presenca as="span" className="inline-flex" deslocar={false} visivel={naoLidas > 0}>
               <Badge className="h-5 px-1.5 text-2xs font-medium tabular-nums" variant="secondary">
                 {naoLidas} {naoLidas === 1 ? 'não lida' : 'não lidas'}
               </Badge>
-            )}
+            </Presenca>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -418,7 +430,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
             </Button>
           </div>
         ) : dados.itens.length === 0 ? (
-          <div className="grid justify-items-center gap-2 px-6 py-10 text-center">
+          <div className="flow-aparece grid justify-items-center gap-2 px-6 py-10 text-center">
             <span className="theme-empty-icon grid size-10 place-items-center rounded-xl border border-border bg-surface text-muted-foreground">
               <BellOff aria-hidden="true" className="size-4.5" />
             </span>
@@ -429,6 +441,8 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
           </div>
         ) : (
           <ul
+            // Página nova é lista nova: volta ao topo e esmaece.
+            key={dados.pagina}
             aria-busy={query.isPlaceholderData}
             aria-label="Notificações"
             className={cn(

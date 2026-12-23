@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { cn } from '@/lib/utils';
 import { CampoForm } from '@/modules/crm/components/campo-form';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
@@ -61,6 +62,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
   const candidatos = servico ? recursosDoServico(todos, servico) : todos.filter((r) => r.ativo);
   const sugerido = todos.find((item) => item.id === sugestao?.recursoId);
   const pendente = servicos.isPending || recursos.isPending;
+  const [veioDoEsqueleto] = useState(pendente);
   const erroDeApoio = servicos.error ?? recursos.error;
 
   function escolherServico(id) {
@@ -142,7 +144,11 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
+    <Form
+      className={cn('grid min-w-0 gap-4', veioDoEsqueleto && 'flow-aparece')}
+      noValidate
+      onSubmit={confirmar}
+    >
       {sugerido && sugestao.instante && (
         <p className="surface-subtle px-3 py-2 text-sm font-medium" data-sugestao="">
           {N.apartirDe(

@@ -100,7 +100,15 @@ export function FiltrosDoQuadro({
           Mais opções
         </Button>
         {/* No celular, o secundário fica recolhido para o quadro aparecer na primeira tela. */}
-        <div className={cn('contents', !opcoesAbertas && 'max-sm:hidden')} id={idOpcoes}>
+        <div
+          className={cn(
+            'contents',
+            opcoesAbertas
+              ? 'max-sm:*:animate-[flow-aparece_var(--motion-duration-fast)_backwards]'
+              : 'max-sm:hidden',
+          )}
+          id={idOpcoes}
+        >
           <ViewsMenu
             onAplicar={(filtros) =>
               atualizar({ ...estadoDaVisao(filtros), situacao: SITUACOES_LEAD.ATIVOS })

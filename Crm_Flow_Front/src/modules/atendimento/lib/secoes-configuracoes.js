@@ -70,7 +70,7 @@ export const GRUPOS_CONFIGURACOES_ATENDIMENTO = Object.freeze([
       roles: PAPEIS_GESTAO_BOT,
     }),
     comIA('assinatura', 'Assinatura', 'nome do atendente'),
-    comIA('pontuacao', 'Pontuação da conversa', 'o que mais conta frio morno quente'),
+    comIA('pontuacao', 'Interesse', 'pontuação nota o que mais conta frio morno quente'),
   ]),
   grupo('whatsapp', 'WhatsApp e avisos', 'Números, lembretes e limpeza.', [
     secao('canais', 'Números de WhatsApp', 'canais do whatsapp token', {

@@ -9,11 +9,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { PAPEIS_GESTAO } from '../../constants';
@@ -54,6 +56,8 @@ export function SecaoPipelines() {
   const [criando, setCriando] = useState(false);
   const [aviso, setAviso] = useState(null);
   const editor = useEditorDeFunil();
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(pipelinesQuery.isPending);
 
   if (isAccessError(pipelinesQuery.error)) {
     return <AcessoIndisponivel error={pipelinesQuery.error} />;
@@ -79,15 +83,17 @@ export function SecaoPipelines() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Edite um funil para mudar nome, etapas, automações e acesso.
-        </p>
+        {podeEditar && (
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Edite um funil para mudar nome, etapas, automações e acesso.
+          </p>
+        )}
         {podeEditar && (
           <div className="flex items-center gap-3">
             {limite.resumo && (
-              <span className="text-xs text-muted-foreground">{limite.resumo}</span>
+              <span className="flow-aparece text-xs text-muted-foreground">{limite.resumo}</span>
             )}
             <ControleTravado motivo={motivoNovo} motivoId="pipeline-novo-motivo">
               <Button
@@ -109,21 +115,24 @@ export function SecaoPipelines() {
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      <ul aria-label="Funis" className="grid gap-3">
-        {pipelines.map((pipeline) => (
-          <LinhaFunil
-            key={pipeline.id}
-            onAviso={setAviso}
-            onDuplicado={aoDuplicar}
-            onEditar={() => {
-              setAviso(null);
-              editor.abrirFunil(pipeline.id);
-            }}
-            pipeline={pipeline}
-            pipelines={pipelines}
-            podeEditar={podeEditar}
-          />
-        ))}
+      <ul aria-label="Funis" className="relative grid gap-3">
+        <PresencaDeItens>
+          {pipelines.map((pipeline) => (
+            <ItemPresente as="li" key={pipeline.id}>
+              <LinhaFunil
+                onAviso={setAviso}
+                onDuplicado={aoDuplicar}
+                onEditar={() => {
+                  setAviso(null);
+                  editor.abrirFunil(pipeline.id);
+                }}
+                pipeline={pipeline}
+                pipelines={pipelines}
+                podeEditar={podeEditar}
+              />
+            </ItemPresente>
+          ))}
+        </PresencaDeItens>
       </ul>
 
       <FunilEditor

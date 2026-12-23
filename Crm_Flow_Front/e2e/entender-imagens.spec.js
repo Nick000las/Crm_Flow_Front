@@ -102,7 +102,7 @@ async function mockApi(page, { disponivel = true } = {}) {
     } else if (path === '/me') {
       data = dono;
     } else if (path === '/auth/settings') {
-      data = { email: dono.email, mfaEnabled: false, mfa: { enabled: false } };
+      data = { email: dono.email, mfaAtivo: false };
     } else if (path === '/notificacoes') {
       data = { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 };
     } else if (path === '/notificacoes/nao-lidas') {

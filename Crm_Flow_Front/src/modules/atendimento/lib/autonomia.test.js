@@ -14,6 +14,7 @@ import {
   corpoDoTeto,
   descreverMudanca,
   formatarQuando,
+  nivelNaTela,
   opcoesDaAcao,
   rotuloDoNivel,
   textoDoPercentual,
@@ -47,35 +48,37 @@ describe('rotuloDoNivel', () => {
 });
 
 describe('opcoesDaAcao', () => {
-  it('habilita tudo quando o teto da ação é autonomo', () => {
-    const opcoes = opcoesDaAcao(LIVRE);
+  it('sem modo automático, "Faz sozinho" não é oferecido fora das consultas', () => {
+    for (const item of [LIVRE, LIMITADA, IRREVERSIVEL]) {
+      const opcoes = opcoesDaAcao(item);
 
-    assert.deepEqual(
-      opcoes.map((o) => o.valor),
-      ['autonomo', 'sombra', 'bloqueado', 'desligado'],
-    );
+      assert.deepEqual(
+        opcoes.map((o) => o.valor),
+        ['sombra', 'bloqueado', 'desligado'],
+      );
 
-    assert.ok(opcoes.every((o) => o.habilitada && o.motivo === null));
+      assert.ok(opcoes.every((o) => o.habilitada && o.motivo === null));
+    }
   });
 
-  it('desabilita "Faz sozinho" quando o teto é sombra, com o motivo', () => {
-    const [autonomo, sombra, bloqueado, desligado] = opcoesDaAcao(LIMITADA);
+  it('consulta mantém "Faz sozinho": roda sem aprovação', () => {
+    const consulta = { ...LIVRE, nome: 'consultar_disponibilidade' };
 
-    assert.equal(autonomo.habilitada, false);
-    assert.match(autonomo.motivo, /sempre pede sua aprovação porque mexe em algo importante/);
-    assert.equal(sombra.habilitada, true);
-
-    assert.equal(
-      bloqueado.habilitada,
-      true,
-      '"Passa para a equipe" vale mesmo com teto em aprovação',
-    );
-
-    assert.equal(desligado.habilitada, true);
+    assert.equal(opcoesDaAcao(consulta)[0].rotulo, 'Faz sozinho');
+    assert.equal(nivelNaTela({ ...consulta, autonomia: 'autonomo' }), 'autonomo');
   });
 
-  it('explica a ação irreversível', () => {
-    assert.match(opcoesDaAcao(IRREVERSIVEL)[0].motivo, /não pode ser desfeita/);
+  it('o valor salvo como autonomo aparece como "Pede minha aprovação", sem mudar o item', () => {
+    const item = { ...LIVRE, autonomia: 'autonomo' };
+
+    assert.equal(nivelNaTela(item), 'sombra');
+    assert.equal(item.autonomia, 'autonomo');
+
+    // "Informar preço" não tem o nível de aprovação: o próprio autonomo leva o rótulo.
+    const preco = { ...item, nome: 'informar_preco', niveis: ['autonomo', 'bloqueado'] };
+
+    assert.equal(nivelNaTela(preco), 'autonomo');
+    assert.equal(opcoesDaAcao(preco)[0].rotulo, 'Pede minha aprovação');
   });
 
   it('sem teto de desconto só "Passa para a equipe" e "Nunca faz" ficam habilitados (não executam)', () => {
@@ -83,36 +86,19 @@ describe('opcoesDaAcao', () => {
 
     assert.deepEqual(
       opcoes.map((o) => o.habilitada),
-      [false, false, true, true],
+      [false, true, true],
     );
 
     assert.match(opcoes[0].motivo, /Defina um teto de desconto/);
   });
 
-  it('S3-A07: o assunto mostra só os níveis que aceita (preço: Faz sozinho e Passa para a equipe)', () => {
+  it('S3-A07: o assunto mostra só os níveis que aceita (preço: aprovação e Passa para a equipe)', () => {
     const preco = { ...LIVRE, tipo: 'assunto', niveis: ['autonomo', 'bloqueado'] };
 
     assert.deepEqual(
       opcoesDaAcao(preco).map((o) => o.valor),
       ['autonomo', 'bloqueado'],
     );
-  });
-
-  it('S3-A07: desconto sem teto: só "Faz sozinho" fica indisponível, com o motivo', () => {
-    const desconto = {
-      ...LIVRE,
-      tipo: 'assunto',
-      niveis: ['autonomo', 'sombra', 'bloqueado', 'desligado'],
-      semTetoParaFazerSozinho: true,
-    };
-    const opcoes = opcoesDaAcao(desconto);
-
-    assert.deepEqual(
-      opcoes.map((o) => o.habilitada),
-      [false, true, true, true],
-    );
-
-    assert.match(opcoes[0].motivo, /teto de desconto para o bot dar desconto sozinho/);
   });
 });
 
@@ -149,6 +135,10 @@ describe('grupos e chave do CRM', () => {
 });
 
 describe('textoDoTeto', () => {
+  it('explica a ação irreversível', () => {
+    assert.match(textoDoTeto(IRREVERSIVEL), /não pode ser desfeita/);
+  });
+
   it('é nulo quando o teto é autonomo', () => {
     assert.equal(textoDoTeto(LIVRE), null);
   });

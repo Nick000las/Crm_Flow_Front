@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -131,47 +132,51 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusIn
         )}
       </CampoForm>
 
-      {comMotivo && (
-        <CampoForm
-          erro={porCampo.motivoPerda}
-          id="oportunidade-motivo"
-          label={campoMotivo.label}
-          motivoTravado={motivoEditavel ? null : MENSAGEM_SEM_PERMISSAO}
-        >
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => alterar(setMotivo, valor)}
-              opcoes={opcoesDoSeletor(campoMotivo, motivo)}
-              value={motivo}
-              vazio="Nenhum"
-            />
-          )}
-        </CampoForm>
-      )}
+      <Presenca visivel={comMotivo}>
+        {comMotivo && (
+          <CampoForm
+            erro={porCampo.motivoPerda}
+            id="oportunidade-motivo"
+            label={campoMotivo.label}
+            motivoTravado={motivoEditavel ? null : MENSAGEM_SEM_PERMISSAO}
+          >
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(valor) => alterar(setMotivo, valor)}
+                opcoes={opcoesDoSeletor(campoMotivo, motivo)}
+                value={motivo}
+                vazio="Nenhum"
+              />
+            )}
+          </CampoForm>
+        )}
+      </Presenca>
 
-      {comProbabilidade && (
-        <CampoForm
-          ajuda="Vazio volta à probabilidade da etapa nova."
-          erro={erroProbabilidade ?? porCampo.probabilidadeFechamento}
-          id="oportunidade-status-probabilidade"
-          label="Probabilidade (%)"
-        >
-          {(controle) => (
-            <Input
-              {...controle}
-              className={`${INPUT_CLASS} w-48 tabular-nums`}
-              inputMode="numeric"
-              onChange={(event) => {
-                setErroProbabilidade(null);
-                alterar(setProbabilidade, event.target.value);
-              }}
-              placeholder={placeholderDoPadrao(escolhido?.probabilidadePadrao)}
-              value={probabilidade}
-            />
-          )}
-        </CampoForm>
-      )}
+      <Presenca visivel={comProbabilidade}>
+        {comProbabilidade && (
+          <CampoForm
+            ajuda="Vazio volta à probabilidade da etapa nova."
+            erro={erroProbabilidade ?? porCampo.probabilidadeFechamento}
+            id="oportunidade-status-probabilidade"
+            label="Probabilidade (%)"
+          >
+            {(controle) => (
+              <Input
+                {...controle}
+                className={`${INPUT_CLASS} w-48 tabular-nums`}
+                inputMode="numeric"
+                onChange={(event) => {
+                  setErroProbabilidade(null);
+                  alterar(setProbabilidade, event.target.value);
+                }}
+                placeholder={placeholderDoPadrao(escolhido?.probabilidadePadrao)}
+                value={probabilidade}
+              />
+            )}
+          </CampoForm>
+        )}
+      </Presenca>
 
       <ErrosDoDialog
         erro={mudar.error}

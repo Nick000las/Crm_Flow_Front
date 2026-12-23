@@ -10,6 +10,7 @@ import { CONTEXTOS } from '../../lib/configuracoes-campos';
 import { moverPara } from '../../lib/ordem';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { LinhaCampo } from './linha-campo';
 
 /**
@@ -26,6 +27,7 @@ import { LinhaCampo } from './linha-campo';
  */
 export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExcluir, onSalvo }) {
   const ids = campos.map((campo) => campo.id);
+  const chegouDepois = useChegouDepois(ids);
   const rotuloDe = (id) => campos.find((campo) => campo.id === id)?.label ?? '';
 
   function mover(de, para) {
@@ -81,6 +83,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
                 campo={campo}
                 indice={indice}
                 key={campo.id}
+                nova={chegouDepois(campo.id)}
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onMover={mover}

@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -148,7 +149,7 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
       </div>
 
       {funil && (
-        <div className="grid gap-2">
+        <div className="flow-entra grid gap-2" key={funil.id}>
           <span className="text-sm font-medium" id="mover-funil-etapas-rotulo">
             Etapa
           </span>
@@ -177,24 +178,26 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
         </div>
       )}
 
-      {comMotivo && (
-        <CampoForm
-          erro={porCampo.motivoPerda}
-          id="mover-funil-motivo"
-          label={campoMotivo.label}
-          motivoTravado={motivoEditavel ? null : MENSAGEM_SEM_PERMISSAO}
-        >
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => alterar({ motivoPerda: valor })}
-              opcoes={opcoesDoSeletor(campoMotivo, escolha.motivoPerda)}
-              value={escolha.motivoPerda}
-              vazio="Nenhum"
-            />
-          )}
-        </CampoForm>
-      )}
+      <Presenca visivel={comMotivo}>
+        {comMotivo && (
+          <CampoForm
+            erro={porCampo.motivoPerda}
+            id="mover-funil-motivo"
+            label={campoMotivo.label}
+            motivoTravado={motivoEditavel ? null : MENSAGEM_SEM_PERMISSAO}
+          >
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(valor) => alterar({ motivoPerda: valor })}
+                opcoes={opcoesDoSeletor(campoMotivo, escolha.motivoPerda)}
+                value={escolha.motivoPerda}
+                vazio="Nenhum"
+              />
+            )}
+          </CampoForm>
+        )}
+      </Presenca>
 
       {porCampo.pipelineId && <FieldError className="text-sm" message={porCampo.pipelineId} />}
 

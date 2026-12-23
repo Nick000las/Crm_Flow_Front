@@ -13,6 +13,8 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
+import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { LABEL_COLORS } from '../lib/card-details';
 
@@ -38,6 +40,8 @@ export function BulkCardActions({
 }) {
   const [action, setAction] = useState('mover');
   const [confirmArchive, setConfirmArchive] = useState(false);
+  // O campo da primeira ação entra com a barra; os das trocas seguintes têm entrada própria.
+  const trocouAcao = useEsperou(action !== 'mover');
   const titleId = useId();
   const descriptionId = useId();
   const panelId = useId();
@@ -165,7 +169,12 @@ export function BulkCardActions({
                 </NativeSelect>
               </div>
               {action === 'mover' && (
-                <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
+                <div
+                  className={cn(
+                    'grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0',
+                    trocouAcao && 'flow-aparece',
+                  )}
+                >
                   <Label htmlFor="bulk-column">Coluna de destino</Label>
                   <NativeSelect id="bulk-column" name="colunaId" disabled={busy}>
                     {columns.map((column) => (
@@ -177,7 +186,12 @@ export function BulkCardActions({
                 </div>
               )}
               {action === 'atribuir' && (
-                <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
+                <div
+                  className={cn(
+                    'grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0',
+                    trocouAcao && 'flow-aparece',
+                  )}
+                >
                   <Label htmlFor="bulk-assignee">Responsável dos cards</Label>
                   <NativeSelect id="bulk-assignee" name="responsavelId" disabled={busy}>
                     <option value="">Sem responsável</option>
@@ -191,11 +205,21 @@ export function BulkCardActions({
               )}
               {action === 'etiquetar' && (
                 <>
-                  <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
+                  <div
+                    className={cn(
+                      'grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0',
+                      trocouAcao && 'flow-aparece',
+                    )}
+                  >
                     <Label htmlFor="bulk-label">Nome da etiqueta</Label>
                     <Input id="bulk-label" name="nome" required maxLength={30} disabled={busy} />
                   </div>
-                  <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
+                  <div
+                    className={cn(
+                      'grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0',
+                      trocouAcao && 'flow-aparece',
+                    )}
+                  >
                     <Label htmlFor="bulk-color">Cor</Label>
                     <NativeSelect id="bulk-color" name="cor" disabled={busy}>
                       {LABEL_COLORS.map((color) => (

@@ -386,7 +386,7 @@ export function SecaoEquipes() {
   }
 
   return (
-    <div className="grid gap-6" data-secao-equipes="">
+    <div className="flow-entra grid gap-6" data-secao-equipes="">
       <p className="text-sm text-muted-foreground">{T.descricao}</p>
       {!podeMudar && (
         <p className="text-xs text-muted-foreground" role="note">

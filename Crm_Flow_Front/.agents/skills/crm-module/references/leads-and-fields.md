@@ -87,7 +87,7 @@ FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
   via `errosDasAcoes`) e exibe `proibidas` somente leitura. Autoria identificada por
   `autor.papel === 'BOT'` (`ehAssistente`, nunca por nome) renderiza `MarcaAssistente` no histórico
   e nas atividades; `GET /crm/usuarios` já omite o Assistente.
-- **Pontuação (`crm.score`):** PUT e “Recalcular agora” acompanham progresso em polling de 1 s
+- **Perfil (`crm.score`, pontuação por regras):** PUT e “Recalcular agora” acompanham progresso em polling de 1 s
   (`useConfigScore({ acompanhar })`); form monta sem `recalculo` na `key`. `SeloScore` usa
   `faixaDoScore`; `leadScore` calculado é travado (`motivoTravado`), removido do payload, da
   mesclagem e do preview de importação. Condições compartilhadas com distribuição em

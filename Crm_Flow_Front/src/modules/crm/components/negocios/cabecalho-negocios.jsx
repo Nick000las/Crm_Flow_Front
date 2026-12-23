@@ -133,15 +133,14 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      {criandoEm && (
-        <NovoCardDialog
-          campos={campos}
-          coluna={criandoEm}
-          onFechar={() => setCriandoEm(null)}
-          onSalvo={setAviso}
-          quadroRef={funilId}
-        />
-      )}
+      {/* Sempre montado: fora dele, a janela sumiria sem a saída. */}
+      <NovoCardDialog
+        campos={campos}
+        coluna={criandoEm}
+        onFechar={() => setCriandoEm(null)}
+        onSalvo={setAviso}
+        quadroRef={funilId}
+      />
 
       {gestao && (
         <RascunhoConfigProvider>

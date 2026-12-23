@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -16,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
+import { useChaveExibida } from '../../hooks/use-chave-exibida';
 import {
   usePesquisaConfig,
   useResumoDaPesquisa,
@@ -173,7 +175,9 @@ function Numero({ rotulo, valor, detalhe }) {
 function ResumoDaPesquisa() {
   const id = useId();
   const [dias, setDias] = useState(PERIODO_PADRAO_DA_PESQUISA);
-  const { data, isPending, error } = useResumoDaPesquisa(dias);
+  const { data, isPending, error, isPlaceholderData } = useResumoDaPesquisa(dias);
+  const diasExibidos = useChaveExibida(dias, isPlaceholderData);
+  const [veioDoEsqueleto] = useState(isPending);
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="grid gap-3" data-pesquisa-resumo="">
@@ -202,41 +206,52 @@ function ResumoDaPesquisa() {
       ) : isPending || !data ? (
         <ResumoDaPesquisaEsqueleto label={T.carregandoResumo} />
       ) : (
-        <Card className="grid gap-4 p-5" layout="plain">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Numero rotulo={T.media} valor={mediaFormatada(data.media)} />
-            <Numero
-              detalhe={T.taxa(data.taxaDeResposta)}
-              rotulo={T.respondidas}
-              valor={data.respondidas}
-            />
-            <Numero rotulo={T.enviadas} valor={data.enviadas} />
-          </div>
+        <TrocaDeConteudo
+          chave={diasExibidos}
+          className={veioDoEsqueleto ? 'flow-aparece' : undefined}
+        >
+          <Card className="grid gap-4 p-5" layout="plain">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Numero rotulo={T.media} valor={mediaFormatada(data.media)} />
+              <Numero
+                detalhe={T.taxa(data.taxaDeResposta)}
+                rotulo={T.respondidas}
+                valor={data.respondidas}
+              />
+              <Numero rotulo={T.enviadas} valor={data.enviadas} />
+            </div>
 
-          {data.respondidas === 0 ? (
-            <p className="text-sm text-muted-foreground">{T.semRespostas}</p>
-          ) : (
-            <ul className="grid gap-1.5" aria-label={T.resumoTitulo}>
-              {NOTAS_DA_PESQUISA.map((nota) => {
-                const quantas = data.distribuicao?.[nota] ?? 0;
-                const largura = Math.round((quantas / data.respondidas) * 100);
+            {data.respondidas === 0 ? (
+              <p className="text-sm text-muted-foreground">{T.semRespostas}</p>
+            ) : (
+              <ul className="grid gap-1.5" aria-label={T.resumoTitulo}>
+                {NOTAS_DA_PESQUISA.map((nota) => {
+                  const quantas = data.distribuicao?.[nota] ?? 0;
+                  const largura = Math.round((quantas / data.respondidas) * 100);
 
-                return (
-                  <li className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2" key={nota}>
-                    <span className="text-xs text-muted-foreground">{T.notaRotulo(nota)}</span>
-                    <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+                  return (
+                    <li
+                      className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2"
+                      key={nota}
+                    >
+                      <span className="text-xs text-muted-foreground">{T.notaRotulo(nota)}</span>
                       <span
-                        className="block h-full rounded-full bg-primary"
-                        style={{ width: `${largura}%` }}
-                      />
-                    </span>
-                    <span className="text-right text-xs tabular-nums">{quantas}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
+                        aria-hidden="true"
+                        className="h-2 overflow-hidden rounded-full bg-muted"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-primary"
+                          style={{ width: `${largura}%` }}
+                        />
+                      </span>
+                      <span className="text-right text-xs tabular-nums">{quantas}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        </TrocaDeConteudo>
       )}
     </section>
   );
@@ -265,7 +280,7 @@ export function SecaoPesquisa() {
   }
 
   return (
-    <div className="grid gap-6" data-secao-pesquisa="">
+    <div className="flow-entra grid gap-6" data-secao-pesquisa="">
       <p className="text-sm text-muted-foreground">{T.descricao}</p>
       <EditorDaPesquisa config={data} />
       <ResumoDaPesquisa />

@@ -13,7 +13,9 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -39,7 +41,7 @@ import {
 } from '../inbox/respostas-rapidas-constants';
 
 /** Uma resposta: atalho, título, trecho do texto, situação e as ações. Empilha no celular. */
-function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
+function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso, ref }) {
   const editar = useEditarRespostaRapida();
   const ativa = resposta.ativa;
 
@@ -55,9 +57,12 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
   }
 
   return (
-    <li
+    <ItemPresente
+      as="li"
       className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5"
+      data-item-animado={resposta.id}
       data-resposta-id={resposta.id}
+      ref={ref}
     >
       <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
         <p className="flex min-w-0 items-center gap-2 text-sm">
@@ -99,7 +104,7 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
           {T.apagar}
         </Button>
       </div>
-    </li>
+    </ItemPresente>
   );
 }
 
@@ -193,17 +198,24 @@ export default function RespostasRapidasPage() {
         >
           {cheio ? T.limiteAtingido(limite) : T.usoDoLimite(respostas.length, limite)}
         </p>
-        <ul aria-label={T.titulo} className="grid gap-2">
-          {respostas.map((resposta) => (
-            <LinhaDaResposta
-              key={resposta.id}
-              onApagar={setApagando}
-              onAviso={setAviso}
-              onEditar={abrir}
-              resposta={resposta}
-            />
-          ))}
-        </ul>
+        <ListaAnimada
+          aria-label={T.titulo}
+          className="relative grid gap-2"
+          entrar={false}
+          ordem={respostas.map((item) => item.id)}
+        >
+          <PresencaDeItens>
+            {respostas.map((resposta) => (
+              <LinhaDaResposta
+                key={resposta.id}
+                onApagar={setApagando}
+                onAviso={setAviso}
+                onEditar={abrir}
+                resposta={resposta}
+              />
+            ))}
+          </PresencaDeItens>
+        </ListaAnimada>
       </div>
     );
   }

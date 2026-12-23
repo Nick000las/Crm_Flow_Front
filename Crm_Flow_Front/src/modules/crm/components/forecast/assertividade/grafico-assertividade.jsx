@@ -41,6 +41,9 @@ const COR_FAIXA = Object.freeze({
   pessimista: 'var(--info)',
 });
 
+/** Em número, não em 100%: com a tela escondida na troca de rota, o Recharts avisava altura zero. */
+const ALTURA = 320;
+
 const TICK = {
   fill: 'var(--muted-foreground)',
   fontSize: 11,
@@ -215,8 +218,8 @@ export function GraficoAssertividade({ pontos, mesAberto, onAbrirMes }) {
 
   return (
     <div data-tour="crm-forecast-chart" className="grid gap-3">
-      <div aria-label={resumo} className="h-80 w-full" role="img">
-        <ResponsiveContainer height="100%" width="100%">
+      <div aria-label={resumo} className="w-full" role="img" style={{ height: ALTURA }}>
+        <ResponsiveContainer height={ALTURA} width="100%">
           <ComposedChart
             accessibilityLayer={false}
             barCategoryGap="22%"

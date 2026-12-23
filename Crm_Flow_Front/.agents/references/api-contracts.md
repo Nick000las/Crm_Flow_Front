@@ -103,7 +103,8 @@ módulo `agenda` em `modulosAtivos` **e** a flag `agenda.base` (`agendaDisponive
 
 ### Pontuação da conversa (S2-E06)
 
-Nome na tela: "Pontuação da conversa" (não é o Lead score manual do M14, `selo-score.jsx`). Só
+Nome na tela: "Interesse" (a nota das regras do CRM, `selo-score.jsx`, chama-se "Perfil"; chaves,
+faixas e API não mudam). Só
 informação: nunca move etapa, atribui, silencia o bot nem vai ao cliente. Leitura no CRM
 (`crm/api/pontuacao.api.js`, `hooks/use-pontuacao.js`, chaves `crmKeys.pontuacoes()` / `pontuacaoDaPessoa(id)` /
 `pontuacoesEmLote(ids)`), configuração no Atendimento (`atendimento/api/pontuacao.api.js`, `hooks/use-pontuacao.js`,

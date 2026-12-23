@@ -207,7 +207,7 @@ test.describe('pontuação no painel da conversa', () => {
     const bloco = page.locator('[data-painel-bloco="pontuacao"]');
     const selo = bloco.locator('[data-selo-pontuacao]');
 
-    await expect(bloco.getByRole('heading', { name: 'Pontuação da conversa' })).toBeVisible();
+    await expect(bloco.getByRole('heading', { name: 'Interesse' })).toBeVisible();
     await expect(selo).toContainText('Quente · 82');
     await expect(selo).toContainText('Subiu desde a última conversa');
 
@@ -244,7 +244,7 @@ test.describe('pontuação no painel da conversa', () => {
 
     const bloco = page.locator('[data-painel-bloco="pontuacao"]');
 
-    await expect(bloco).toContainText('Ainda sem pontuação.');
+    await expect(bloco).toContainText('Ainda sem nota de interesse.');
     await expect(bloco).toContainText('depois que a pessoa conversar');
   });
 
@@ -383,19 +383,19 @@ async function mockLista(page, { configuracao: config = 'ok', features } = {}) {
 }
 
 test.describe('pontuação na lista de Negócios', () => {
-  test('a coluna Pontuação mostra faixa e número, e "Sem pontuação" para quem não tem', async ({
+  test('a coluna Interesse mostra faixa e número, e "Sem nota" para quem não tem', async ({
     page,
   }) => {
     await mockLista(page);
     await page.goto('/crm/negocios?visao=lista');
 
-    await expect(page.getByRole('columnheader', { name: /Pontuação/ })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Interesse/ })).toBeVisible();
 
     const linhaAna = page.getByRole('row', { name: /Ana Souza/ });
     const linhaCarla = page.getByRole('row', { name: /Carla Dias/ });
 
     await expect(linhaAna.locator('[data-selo-pontuacao]')).toContainText('Quente · 82');
-    await expect(linhaCarla).toContainText('Sem pontuação');
+    await expect(linhaCarla).toContainText('Sem nota');
   });
 
   test('o filtro por faixa pede ao back e fica na URL; limpar volta tudo', async ({ page }) => {
@@ -404,7 +404,7 @@ test.describe('pontuação na lista de Negócios', () => {
     await page.goto('/crm/negocios?visao=lista');
     await expect(page.getByRole('link', { name: 'Abrir Ana Souza' })).toBeVisible();
 
-    await page.getByRole('combobox', { name: 'Filtrar por pontuação' }).click();
+    await page.getByRole('combobox', { name: 'Filtrar por interesse' }).click();
     await page.getByRole('option', { name: 'Quente' }).click();
 
     await expect(page).toHaveURL(/faixa=quente/);
@@ -412,8 +412,8 @@ test.describe('pontuação na lista de Negócios', () => {
     await expect(page.getByRole('link', { name: 'Abrir Bruno Lima' })).toHaveCount(0);
     expect(pedidos.at(-1).get('faixaPontuacao')).toBe('quente');
 
-    await page.getByRole('combobox', { name: 'Filtrar por pontuação' }).click();
-    await page.getByRole('option', { name: 'Todas as pontuações' }).click();
+    await page.getByRole('combobox', { name: 'Filtrar por interesse' }).click();
+    await page.getByRole('option', { name: 'Todos os níveis de interesse' }).click();
     await expect(page.getByRole('link', { name: 'Abrir Bruno Lima' })).toBeVisible();
     await expect(page).not.toHaveURL(/faixa=/);
   });
@@ -425,7 +425,7 @@ test.describe('pontuação na lista de Negócios', () => {
 
     await page.goto('/crm/negocios?visao=lista');
     await expect(page.getByRole('link', { name: 'Abrir Ana Souza' })).toBeVisible();
-    await page.getByRole('button', { name: /^Pontuação/ }).click();
+    await page.getByRole('button', { name: /^Interesse/ }).click();
 
     await expect(page).toHaveURL(/ordem=pontuacao/);
     await expect.poll(() => pedidos.at(-1).get('ordem')).toBe('pontuacao');
@@ -447,8 +447,8 @@ test.describe('pontuação na lista de Negócios', () => {
     await page.goto('/crm/negocios?visao=lista');
 
     await expect(page.getByRole('link', { name: 'Abrir Ana Souza' })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Filtrar por pontuação' })).toHaveCount(0);
-    await expect(page.getByRole('columnheader', { name: /Pontuação/ })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Filtrar por interesse' })).toHaveCount(0);
+    await expect(page.getByRole('columnheader', { name: /Interesse/ })).toBeVisible();
   });
 });
 
@@ -551,7 +551,7 @@ async function abrirAvancado(page) {
   await page.getByText('Ajuste avançado').click();
 }
 
-test.describe('aba "Pontuação da conversa"', () => {
+test.describe('aba "Interesse"', () => {
   test('o dono vê os sinais em linguagem comum, a prévia e o aviso de privacidade', async ({
     page,
   }) => {
@@ -561,7 +561,7 @@ test.describe('aba "Pontuação da conversa"', () => {
 
     await expect(campoPeso(page, 'Pediu orçamento')).toBeHidden();
     await page.getByText('Ajuste avançado').click();
-    await expect(page.getByRole('switch', { name: 'Ligar pontuação' })).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Ligar o interesse' })).toBeChecked();
     await expect(campoPeso(page, 'Pediu orçamento')).toHaveValue('25');
     await expect(page.getByRole('heading', { name: 'Tempo sem resposta' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Privacidade' })).toBeVisible();
@@ -681,6 +681,6 @@ test.describe('aba "Pontuação da conversa"', () => {
     await page.goto('/atendimento/configuracoes/pontuacao');
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole('switch', { name: 'Ligar pontuação' })).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Ligar o interesse' })).toHaveCount(0);
   });
 });

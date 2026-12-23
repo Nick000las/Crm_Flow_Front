@@ -14,6 +14,7 @@ import { useParams } from 'react-router-dom';
 import { FieldError } from '@/components/field-error';
 import { PaginaPublicaSkeleton } from '@/components/loading-skeletons-telas';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -67,7 +68,7 @@ function Moldura({ children }) {
 function Aviso({ icone: Icone, titulo, texto, children }) {
   return (
     <Moldura>
-      <div className="grid justify-items-center gap-3 py-8 text-center" role="status">
+      <div className="flow-entra grid justify-items-center gap-3 py-8 text-center" role="status">
         <Icone aria-hidden="true" className="size-6 text-muted-foreground" />
         <h1 className="text-lg font-semibold">{titulo}</h1>
         {texto && <p className="max-w-sm text-sm text-muted-foreground">{texto}</p>}
@@ -123,7 +124,7 @@ function EscolhaDeHorario({
     return (
       <fieldset className="grid gap-2" id="escolha-horario">
         <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
+        <div className="flow-entra flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
           <p className="min-w-0 text-sm" role="status">
             <span className="block font-medium first-letter:uppercase">
               {rotuloDoDiaPublico(horario.data)} às {horario.hora}
@@ -219,7 +220,7 @@ function EscolhaDeHorario({
       )}
 
       {diaAberto && (
-        <>
+        <div className="flow-aparece grid gap-3">
           <div aria-label={T.dia} className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group">
             {dias.map((dia) => (
               <Opcao
@@ -232,7 +233,12 @@ function EscolhaDeHorario({
               </Opcao>
             ))}
           </div>
-          <div aria-label={diaAberto.rotulo} className="grid gap-2" role="group">
+          <TrocaDeConteudo
+            aria-label={diaAberto.rotulo}
+            chave={diaAberto.data}
+            className="grid gap-2"
+            role="group"
+          >
             <p className="text-sm font-medium first-letter:uppercase">{diaAberto.rotulo}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {diaAberto.horarios.map((item) => (
@@ -252,8 +258,8 @@ function EscolhaDeHorario({
                 </Opcao>
               ))}
             </div>
-          </div>
-        </>
+          </TrocaDeConteudo>
+        </div>
       )}
       <FieldError id="escolha-horario-erro" message={erro} />
     </fieldset>
@@ -267,7 +273,7 @@ function CamposDaEspera({ dados, servicoId, espera, onMudar, onVoltar, erros, ho
   const ultimoDia = somarDiasPublico(hoje, SEMANAS_PUBLICAS * DIAS_POR_SEMANA_PUBLICA - 1);
 
   return (
-    <fieldset className="grid gap-4" id="escolha-espera">
+    <fieldset className="flow-entra grid gap-4" id="escolha-espera">
       <legend className="mb-1 text-base font-semibold">{T.espera.titulo}</legend>
       <Button className="w-fit" onClick={onVoltar} size="sm" type="button" variant="ghost">
         <ChevronLeft aria-hidden="true" />
@@ -504,7 +510,7 @@ function Agendamento({ token, dados, onAgendado, onNaLista, onFechou }) {
   }
 
   return (
-    <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
+    <Form className="flow-entra grid gap-6" noValidate onSubmit={handleSubmit}>
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-base font-semibold">{T.servico}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -722,7 +728,7 @@ export default function AgendamentoPublicoPage() {
 
   return (
     <Moldura>
-      <header className="grid gap-1">
+      <header className="flow-entra grid gap-1">
         {dados.empresa.nome && (
           <p className="text-sm text-muted-foreground">{dados.empresa.nome}</p>
         )}

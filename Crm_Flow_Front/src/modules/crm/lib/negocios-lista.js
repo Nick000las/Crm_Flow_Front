@@ -36,7 +36,7 @@ export const COLUNAS_DA_LISTA = Object.freeze([
     ordem: 'probabilidadeFechamento',
     exigeCampo: 'probabilidadeFechamento',
   },
-  { id: 'pontuacao', rotulo: 'Pontuação', ordem: 'pontuacao' },
+  { id: 'pontuacao', rotulo: 'Interesse', ordem: 'pontuacao' },
   { id: 'ultimaInteracao', rotulo: 'Última interação', ordem: 'ultimaInteracao' },
   { id: 'status', rotulo: 'Status' },
 ]);

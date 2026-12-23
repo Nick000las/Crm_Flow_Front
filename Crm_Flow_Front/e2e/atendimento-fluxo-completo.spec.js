@@ -223,7 +223,7 @@ function leitura(backend, path) {
   const itens = () => (backend.mensagens.length ? [backend.item()] : []);
   const rotas = {
     '/me': () => user,
-    '/auth/settings': () => ({ email: user.email, mfaEnabled: false, mfa: { enabled: false } }),
+    '/auth/settings': () => ({ email: user.email, mfaAtivo: false }),
     '/auth/preferencias': () => ({ menu: { recolhido: false, gruposAbertos: [] } }),
     '/notificacoes': () => ({ itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 }),
     '/notificacoes/nao-lidas': () => ({ total: 0 }),

@@ -8,7 +8,9 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
+import { useEsperou } from '../../hooks/use-esperou';
 import { useAcaoDaOportunidade, useLixeiraDeOportunidades } from '../../hooks/use-oportunidades';
 
 /**
@@ -25,6 +27,7 @@ import { useAcaoDaOportunidade, useLixeiraDeOportunidades } from '../../hooks/us
 export function LixeiraOportunidades({ leadId, pipelines, podeRestaurar, onRestaurada }) {
   const lixeiraQuery = useLixeiraDeOportunidades(leadId);
   const acao = useAcaoDaOportunidade(leadId);
+  const esperou = useEsperou(lixeiraQuery.isPending);
 
   if (lixeiraQuery.error) {
     return <ApiErrorAlert error={lixeiraQuery.error} id="oportunidades-lixeira-erro" />;
@@ -44,7 +47,7 @@ export function LixeiraOportunidades({ leadId, pipelines, podeRestaurar, onResta
   }
 
   return (
-    <div className="grid gap-2">
+    <div className={cn('grid gap-2', esperou && 'flow-aparece')}>
       <ApiErrorAlert
         error={acao.error}
         id="oportunidades-restaurar-erro"

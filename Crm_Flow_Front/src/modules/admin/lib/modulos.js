@@ -31,7 +31,7 @@ const RECURSOS = Object.freeze({
   'crm.cnpj': 'Consulta de CNPJ',
   'crm.distribuicao': 'Distribuição de leads',
   'crm.permissoes': 'Permissões por campo',
-  'crm.score': 'Pontuação',
+  'crm.score': 'Perfil',
   'crm.lgpd': 'Privacidade (LGPD)',
   'crm.timeline': 'Histórico do lead',
   'crm.quadro_comercial': 'Quadro comercial',

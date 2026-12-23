@@ -385,8 +385,11 @@ test('escolhe ferramentas com a autonomia do dono à vista e a da rotina', async
 
   await page.getByRole('checkbox', { name: 'Mover o negócio de etapa' }).click();
 
-  await page.getByLabel('Nesta rotina').selectOption({ label: 'Faz sozinho' });
-  // A autonomia que vale é a menor entre a da rotina e a do dono.
+  // Sem modo automático, a rotina não oferece "Faz sozinho".
+  await expect(page.getByLabel('Nesta rotina').getByRole('option')).toHaveText([
+    'Pede minha aprovação',
+  ]);
+
   await expect(page.getByText('Na prática: Pede minha aprovação')).toBeVisible();
   await avancar(page);
 
@@ -394,7 +397,7 @@ test('escolhe ferramentas com a autonomia do dono à vista e a da rotina', async
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await expect(page.getByText(/Rotina "Mudar de etapa" salva/)).toBeVisible();
 
-  expect(chamadas[1][2].ferramentas).toEqual([{ nome: 'mover_etapa', autonomia: 'autonomo' }]);
+  expect(chamadas[1][2].ferramentas).toEqual([{ nome: 'mover_etapa', autonomia: 'sombra' }]);
 });
 
 test('edita uma rotina com a versão atual e vê o histórico recolhido', async ({ page }) => {

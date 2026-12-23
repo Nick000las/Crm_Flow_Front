@@ -12,7 +12,9 @@ import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -37,7 +39,7 @@ import { TEXTOS_LINK_PUBLICO as T } from '../../lib/link-publico-textos';
 import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
 
 /** Um link vigente: endereço, copiar, abrir, ligar/desligar e revogar. */
-function LinhaDoLink({ link, onAviso, onRevogar }) {
+function LinhaDoLink({ link, onAviso, onRevogar, ref }) {
   const campo = useRef(null);
   const ligar = useLigarLink();
   const desligar = useDesligarLink();
@@ -105,7 +107,9 @@ function LinhaDoLink({ link, onAviso, onRevogar }) {
           </Button>
         </>
       }
+      id={link.id}
       inativo={!link.ligado}
+      ref={ref}
     >
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -270,11 +274,17 @@ export function AbaLinkPublico({ recursos, podeEditar, onAviso }) {
         {itens.length === 0 ? (
           <EmptyState description={T.descricao} icon={Link2} title={T.vazio} />
         ) : (
-          <ul className="grid gap-2">
-            {itens.map((link) => (
-              <LinhaDoLink key={link.id} link={link} onAviso={onAviso} onRevogar={setRevogando} />
-            ))}
-          </ul>
+          <ListaAnimada
+            className="relative grid gap-2"
+            entrar={false}
+            ordem={itens.map((item) => item.id)}
+          >
+            <PresencaDeItens>
+              {itens.map((link) => (
+                <LinhaDoLink key={link.id} link={link} onAviso={onAviso} onRevogar={setRevogando} />
+              ))}
+            </PresencaDeItens>
+          </ListaAnimada>
         )}
         <LigarNovo links={itens} onAviso={onAviso} recursos={recursos} />
       </div>

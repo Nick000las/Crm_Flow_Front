@@ -32,6 +32,7 @@ import { ROTAS_CRM } from '@/modules/crm/rotas';
 import BoardsGalleryPage from '@/modules/kanban/pages/boards-gallery-page';
 
 import { criarCarregador } from './carregador';
+import { chaveDaTela } from './chave-da-tela';
 
 /**
  * @typedef {Object} Tela
@@ -219,6 +220,7 @@ const DEFINICOES = {
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/respostas-rapidas-page')),
+    depois: ['templates'],
   },
   templates: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.TEMPLATES),
@@ -230,6 +232,7 @@ const DEFINICOES = {
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/templates-page')),
+    depois: ['respostasRapidas'],
   },
   metricas: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.METRICAS),
@@ -242,6 +245,7 @@ const DEFINICOES = {
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/metricas-page')),
+    depois: ['usoDeIa'],
   },
   usoDeIa: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.USO_IA),
@@ -253,6 +257,7 @@ const DEFINICOES = {
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/uso-ia-page')),
+    depois: ['metricas'],
   },
   fluxoDaRotina: {
     ehDaqui: ({ pathname }) =>
@@ -352,6 +357,19 @@ const LISTA = Object.values(TELAS);
 /** A tela de um endereço, ou `null` (redirecionamento ou rota desconhecida). */
 export const telaDoEndereco = (endereco) =>
   LISTA.find((tela) => !tela.porCima && tela.ehDaqui(endereco)) ?? null;
+
+/**
+ * A tela que o clique abre no lugar da atual, ou `null` se ela continua. Aba vizinha conta como a
+ * mesma tela: o esqueleto inteiro faria o título e as abas piscarem.
+ */
+export function trocaDeTela(atual, destino) {
+  const proxima = telaDoEndereco(destino);
+  const continua =
+    proxima === telaDoEndereco(atual) ||
+    chaveDaTela(destino.pathname) === chaveDaTela(atual.pathname);
+
+  return continua ? null : proxima;
+}
 
 /** Adianta o código. Falha em silêncio: o clique tenta de novo e cuida do erro. */
 export async function precarregar(tela) {

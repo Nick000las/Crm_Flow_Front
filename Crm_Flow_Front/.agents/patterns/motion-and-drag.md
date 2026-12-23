@@ -30,8 +30,10 @@ quadros Kanban/CRM.
   no JSX nem aumente a especificidade de `.kb-card` no tema claro (use `:where`).
 - **Giro de carregamento:** `motion-safe:animate-spin` (como o `Spinner`).
 - **Primitivos compartilhados:**
-  - `ContentTransition` faz fade discreto sem esconder/mover/remontar.
-  - `PageTransition` reage apenas ao `pathname` (filtros, busca e paginação não animam a página).
+  - `PageTransition` / `ContentTransition`: a tela nova esmaece e sobe 8 px em 220 ms, sem remontar. A
+    entrada começa no clique, com o esqueleto, e o conteúdo chega dentro dela (`trocaDeTela`, em
+    `lib/telas.jsx`). Se demorar mais, `useRevelarTela` esmaece a troca. Ficha por cima, seção de
+    Configurações e aba por link não animam a tela: registre-as em `lib/chave-da-tela.js`.
   - `StaggerList` / `StaggerItem` entram como conjunto (sem cascata atrasando item por item).
   - `InteractiveCard` realça borda/sombra no hover sem deslocar ou encolher o alvo do clique.
   - No `AuthShell`, título e formulário mudam juntos, sem `key` artificial para forçar animação.
@@ -43,14 +45,17 @@ quadros Kanban/CRM.
 Antes de criar uma animação, use uma peça pronta. Todas já tratam "reduzir movimento".
 
 - **Classes (`src/styles/animacoes.css`):** `flow-entra` (conteúdo entra: 180 ms, sobe 6 px),
-  `flow-aparece` (só opacidade, 120 ms: erros, quadros, colunas, abas) e `flow-destaque` (realce de
-  900 ms, uma vez).
+  `flow-aparece` (só opacidade, 120 ms: erros, quadros, colunas, abas, ícone que troca),
+  `flow-cresce` (barra de uso enche uma vez) e `flow-destaque` (realce de 900 ms, uma vez).
 - **Entrar e sair:** `Presenca` (um bloco) e `PresencaDeItens` + `ItemPresente` (lista curta), em
   `presenca.jsx`; `ModalPresence` (saída de `ConfirmationDialog` e outros `NativeDialog`).
 - **Layout:** `Recolhivel` (painel pequeno), `ListaAnimada` (desliza quem mudou de lugar e dá entrada
   a quem chegou) e `TrocaDeConteudo` (passo, seção ou período, sem remontar os filhos).
 - **Hooks e tema:** `useDestaque` (qual item leva `flow-destaque`), `useMontadoAteSair` (janela do
-  Base UI montada só quando aberta) e `aplicarTema` (`troca-de-tema.js`).
+  Base UI montada só quando aberta), `aplicarTema` (`troca-de-tema.js`) e `esmaecerCopia` (saída do que
+  código de fora do React remove na hora, como o tutorial).
+- **Consulta com `keepPreviousData`:** a `chave` de `TrocaDeConteudo` vem de `useChaveExibida`
+  (`modules/atendimento/hooks/use-chave-exibida.js`), que só muda quando os dados novos chegam.
 
 ### Cuidados
 
@@ -71,7 +76,12 @@ Antes de criar uma animação, use uma peça pronta. Todas já tratam "reduzir m
   `data-item-animado` usam o mesmo valor, que não muda quando o id provisório vira definitivo.
 - **Abas (`ui/tabs.jsx`):** na variante `line`, o traço é um `Tabs.Indicator` só, que desliza com
   `translate` e `scale`. Não desenhe traço no `TabsTrigger`; a cor muda em `TracoDaAbaAtiva`.
-- Não some duas entradas no mesmo conteúdo; telas com `AsyncContent` já têm a sua.
+- Não some duas entradas no mesmo conteúdo; telas com `AsyncContent` já têm a sua (dentro de
+  `TabsContent` com dados prontos, ele deixa a entrada para a aba).
+- `LinhaDoCadastro` (agenda) é um `ItemPresente`: a lista que a usa precisa de `PresencaDeItens`.
+- **Menus, selects e dicas:** saem 4 px do lado do gatilho e só esmaecem ao fechar (`motion.css`).
+- **Menu lateral:** ícones não andam ao recolher (`ICON_ONLY` sem centralizar), rótulos usam `Presenca`
+  e o item ativo usa `TracoAtivo`. A paleta filtra sem animar e fica presa pelo topo.
 - **Propriedades:** anime só `transform` e `opacity`. Exceções: altura no `Recolhivel` e cor (fundo e
   borda) na troca de tema.
 

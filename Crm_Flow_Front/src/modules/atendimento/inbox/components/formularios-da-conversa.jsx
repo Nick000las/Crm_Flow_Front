@@ -31,7 +31,7 @@ export function FormulariosDaConversa({ conversaId }) {
   return (
     <section
       aria-label={T.secaoEnvios}
-      className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2"
+      className="flow-aparece flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2"
     >
       <h3 className="text-xs font-medium text-muted-foreground">{T.secaoEnvios}</h3>
       <ul className="flex flex-wrap gap-1.5" role="list">

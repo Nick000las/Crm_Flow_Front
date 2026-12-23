@@ -32,7 +32,13 @@ import {
   useMetricasDeAprovacao,
 } from '../../hooks/use-autonomia';
 import { metricaDaAcao } from '../../lib/aprovacoes';
-import { acessoDaAcaoAoCrm, agruparAcoes, rotuloDoNivel } from '../../lib/autonomia';
+import {
+  acessoDaAcaoAoCrm,
+  agruparAcoes,
+  ehConsulta,
+  rotuloDoNivel,
+  rotuloDoNivelDaAcao,
+} from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 import { ChaveComAjuda } from './chave-com-ajuda';
 import { HistoricoDeAutonomia } from './historico-de-autonomia';
@@ -88,7 +94,7 @@ export function SecaoAutonomia() {
       { nome, autonomia, anterior },
       {
         onError: falhou,
-        onSuccess: () => setAviso(T.nivelSalvo(titulo, rotuloDoNivel(autonomia))),
+        onSuccess: () => setAviso(T.nivelSalvo(titulo, rotuloDoNivelDaAcao(nome, autonomia))),
       },
     );
   }
@@ -168,11 +174,17 @@ export function SecaoAutonomia() {
         <details className="surface-subtle px-4 py-3 text-sm">
           <summary className="w-fit cursor-pointer font-medium">{T.niveisTitulo}</summary>
           <ul className="mt-2 grid gap-1 text-muted-foreground">
-            {T.niveisExplicados.map(({ nivel: valor, texto }) => (
-              <li key={valor}>
-                <span className="font-medium text-foreground">{rotuloDoNivel(valor)}:</span> {texto}
-              </li>
-            ))}
+            {T.niveisExplicados
+              .filter(
+                ({ nivel: valor }) =>
+                  valor !== 'autonomo' || data.itens.some((item) => ehConsulta(item.nome)),
+              )
+              .map(({ nivel: valor, texto }) => (
+                <li key={valor}>
+                  <span className="font-medium text-foreground">{rotuloDoNivel(valor)}:</span>{' '}
+                  {texto}
+                </li>
+              ))}
           </ul>
         </details>
 

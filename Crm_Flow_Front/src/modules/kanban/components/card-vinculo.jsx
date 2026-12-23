@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -76,12 +77,12 @@ function BuscaDePessoa({ disabled, onLink }) {
       {busca.isFetching && <LoadingState inline label="Buscando leads…" />}
       <ApiErrorAlert error={busca.error} id={`${id}-erro`} />
       {procurou && pessoas.length === 0 && (
-        <p className="text-xs text-muted-foreground" role="status">
+        <p className="flow-aparece text-xs text-muted-foreground" role="status">
           Nenhum lead encontrado.
         </p>
       )}
       {pessoas.length > 0 && (
-        <ul className="max-h-48 overflow-y-auto rounded-lg border border-border bg-card">
+        <ul className="flow-aparece max-h-48 overflow-y-auto rounded-lg border border-border bg-card">
           {pessoas.map((pessoa) => (
             <li key={pessoa.id}>
               <Button
@@ -139,20 +140,22 @@ export function CardVinculo({ vinculo, canLink, disabled, onLink, onUnlink }) {
           </p>
         )}
       </div>
-      {vinculo && <PessoaVinculada vinculo={vinculo} />}
-      {vinculo && canLink && (
-        <Button
-          className="w-fit"
-          disabled={disabled}
-          onClick={() => setConfirmandoRemocao(true)}
-          type="button"
-          variant="destructive"
-          size="sm"
-        >
-          <X className="size-3.5" aria-hidden="true" /> Remover vínculo
-        </Button>
-      )}
-      {!vinculo && canLink && <BuscaDePessoa disabled={disabled} onLink={onLink} />}
+      <TrocaDeConteudo chave={vinculo ? 'vinculado' : 'busca'} className="grid gap-3">
+        {vinculo && <PessoaVinculada vinculo={vinculo} />}
+        {vinculo && canLink && (
+          <Button
+            className="w-fit"
+            disabled={disabled}
+            onClick={() => setConfirmandoRemocao(true)}
+            type="button"
+            variant="destructive"
+            size="sm"
+          >
+            <X className="size-3.5" aria-hidden="true" /> Remover vínculo
+          </Button>
+        )}
+        {!vinculo && canLink && <BuscaDePessoa disabled={disabled} onLink={onLink} />}
+      </TrocaDeConteudo>
 
       <ModalPresence>
         {confirmandoRemocao && vinculo && (

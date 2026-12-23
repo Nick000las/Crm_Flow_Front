@@ -104,7 +104,10 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
   }
 
   return (
-    <Card className="grid grid-cols-[minmax(0,1fr)] gap-5 p-5 wrap-anywhere" layout="plain">
+    <Card
+      className="flow-aparece grid grid-cols-[minmax(0,1fr)] gap-5 p-5 wrap-anywhere"
+      layout="plain"
+    >
       <div className="grid gap-1">
         <h2 className="text-base font-semibold">{T.titulo}</h2>
         <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>

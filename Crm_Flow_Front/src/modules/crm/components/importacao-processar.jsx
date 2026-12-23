@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 import { IMPORT_JOB_STATUS } from '../constants';
 import { useConfirmarImportacao, useImportacao } from '../hooks/use-importacao';
@@ -136,7 +137,7 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
           </Button>
         )}
         {terminou && (
-          <Link className={buttonVariants()} to={ROTAS_CRM.LISTA}>
+          <Link className={cn(buttonVariants(), 'flow-aparece')} to={ROTAS_CRM.LISTA}>
             Ver leads
           </Link>
         )}

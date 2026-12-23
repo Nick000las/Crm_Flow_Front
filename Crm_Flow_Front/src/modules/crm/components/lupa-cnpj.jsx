@@ -253,7 +253,7 @@ export function LupaCnpj({ idBase, cnpj, campos, valores, onAplicar, onErroNoCam
 
       <div aria-live="polite" className="grid gap-2">
         {erro?.code === SERVICO_INDISPONIVEL && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+          <div className="flow-aparece flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
             {MENSAGENS_CNPJ.INDISPONIVEL}
             <Button onClick={buscar} size="sm" type="button" variant="ghost">
               Tentar de novo
@@ -269,12 +269,12 @@ export function LupaCnpj({ idBase, cnpj, campos, valores, onAplicar, onErroNoCam
         )}
 
         {resultado && resultado.status !== 'ok' && (
-          <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+          <p className="flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm">
             {MENSAGEM_POR_STATUS[resultado.status]}
           </p>
         )}
         {resultado?.status === 'ok' && (
-          <>
+          <div className="flow-entra grid gap-2">
             <SeloSituacao situacao={situacaoDestacada(resultado.dados)} />
             {resultado.itens.length > 0 && (
               <Sugestoes
@@ -311,7 +311,7 @@ export function LupaCnpj({ idBase, cnpj, campos, valores, onAplicar, onErroNoCam
                 Fechar
               </Button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

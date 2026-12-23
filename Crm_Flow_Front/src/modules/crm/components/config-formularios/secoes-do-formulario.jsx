@@ -21,6 +21,7 @@ import {
 import { MessageSquarePlus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,6 +47,7 @@ import {
 import { BotaoIcone } from '../botao-icone';
 import { DefinicaoDialog } from '../definicao-dialog';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { SelectSimples } from '../select-simples';
 import { ItemDoFormulario } from './item-do-formulario';
 import { PerguntaDialog } from './pergunta-dialog';
@@ -122,6 +124,7 @@ export function SecoesDoFormulario({
   const campoPorId = new Map(elegiveis.map((campo) => [campo.id, campo]));
   const disponiveis = camposDisponiveis(elegiveis, rascunho);
   const itens = rascunho.secoes.flatMap((secao) => secao.itens);
+  const chegouDepois = useChegouDepois(itens.map((item) => item.chaveLocal));
   const opcoesDeSecao = rascunho.secoes.map((secao, indice) => ({
     valor: secao.chaveLocal,
     rotulo: nomeDaSecao(secao, indice),
@@ -168,7 +171,7 @@ export function SecoesDoFormulario({
   }
 
   return (
-    <div className="grid gap-3" ref={boundary} data-drag-boundary>
+    <div className="relative grid gap-3" ref={boundary} data-drag-boundary>
       <DndContext
         accessibility={{
           announcements: {
@@ -192,135 +195,141 @@ export function SecoesDoFormulario({
         onDragEnd={aoSoltar}
         sensors={sensores}
       >
-        {rascunho.secoes.map((secao, indiceSecao) => {
-          const nome = nomeDaSecao(secao, indiceSecao);
-          const idTitulo = `formulario-secao-${secao.chaveLocal}-titulo`;
-          const erroDaSecao = errosPorSecao[secao.chaveLocal];
+        <PresencaDeItens>
+          {rascunho.secoes.map((secao, indiceSecao) => {
+            const nome = nomeDaSecao(secao, indiceSecao);
+            const idTitulo = `formulario-secao-${secao.chaveLocal}-titulo`;
+            const erroDaSecao = errosPorSecao[secao.chaveLocal];
 
-          return (
-            <section
-              aria-label={nome}
-              className="grid gap-3 rounded-xl border border-border bg-surface p-4"
-              key={secao.chaveLocal}
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="sr-only" htmlFor={idTitulo}>
-                  Título da {nome}
-                </label>
-                <Input
-                  aria-describedby={erroDaSecao ? `${idTitulo}-erro` : undefined}
-                  aria-invalid={erroDaSecao ? true : undefined}
-                  className="min-w-48 flex-1 bg-background"
-                  id={idTitulo}
-                  onChange={(event) =>
-                    onChange(renomearSecao(rascunho, secao.chaveLocal, event.target.value))
-                  }
-                  placeholder="Título da seção (opcional)"
-                  value={secao.titulo}
-                />
-                <BotoesOrdem
-                  desabilitado={false}
-                  indice={indiceSecao}
-                  onMover={(de, para) => onChange(moverSecao(rascunho, de, para))}
-                  rotulo={nome}
-                  total={rascunho.secoes.length}
-                />
-                <BotaoIcone
-                  icone={Trash2}
-                  onClick={() => onChange(removerSecao(rascunho, secao.chaveLocal))}
-                  rotulo={`Remover ${nome} (os itens saem do formulário)`}
-                />
-              </div>
-              {erroDaSecao && <FieldError id={`${idTitulo}-erro`} message={erroDaSecao} />}
-
-              <SortableContext
-                id={secao.chaveLocal}
-                items={secao.itens.map((item) => item.chaveLocal)}
-                strategy={verticalListSortingStrategy}
-              >
-                {secao.itens.length === 0 ? (
-                  <AlvoDaSecaoVazia chaveLocal={secao.chaveLocal}>
-                    Arraste um item para cá, adicione um campo do CRM ou uma pergunta.
-                  </AlvoDaSecaoVazia>
-                ) : (
-                  <ul className="grid gap-2">
-                    {secao.itens.map((item, indice) => (
-                      <ItemDoFormulario
-                        campo={'campoId' in item ? campoPorId.get(item.campoId) : undefined}
-                        erros={errosPorItem[item.chaveLocal]}
-                        indice={indice}
-                        indisponivel={indisponiveis.has(item.chaveLocal)}
-                        item={item}
-                        key={item.chaveLocal}
-                        onAlterar={(mudancas) =>
-                          onChange(alterarItem(rascunho, item.chaveLocal, mudancas))
-                        }
-                        onEditarPergunta={() => setPerguntaAberta({ chaveLocal: item.chaveLocal })}
-                        onMover={(destino) =>
-                          onChange(moverItem(rascunho, item.chaveLocal, destino))
-                        }
-                        onRemover={() => onChange(removerItem(rascunho, item.chaveLocal))}
-                        rotulo={rotuloDoItem(item, campoPorId)}
-                        secao={secao.chaveLocal}
-                        secoes={opcoesDeSecao}
-                        total={secao.itens.length}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </SortableContext>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {disponiveis.length > 0 && (
-                  <SelectSimples
-                    aria-label={`Adicionar campo do CRM em ${nome}`}
-                    className="w-full bg-background sm:w-72"
-                    onChange={(campoId) => {
-                      const campo = campoPorId.get(campoId);
-
-                      if (campo) {
-                        onChange(adicionarItem(rascunho, secao.chaveLocal, campo));
+            return (
+              <ItemPresente deslocar={false} key={secao.chaveLocal}>
+                <section
+                  aria-label={nome}
+                  className="grid gap-3 rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="sr-only" htmlFor={idTitulo}>
+                      Título da {nome}
+                    </label>
+                    <Input
+                      aria-describedby={erroDaSecao ? `${idTitulo}-erro` : undefined}
+                      aria-invalid={erroDaSecao ? true : undefined}
+                      className="min-w-48 flex-1 bg-background"
+                      id={idTitulo}
+                      onChange={(event) =>
+                        onChange(renomearSecao(rascunho, secao.chaveLocal, event.target.value))
                       }
-                    }}
-                    opcoes={disponiveis.map((campo) => ({
-                      valor: campo.id,
-                      rotulo: campo.sensivel ? `${campo.label} (sensível)` : campo.label,
-                    }))}
-                    placeholder="Adicionar campo do CRM…"
-                    value=""
-                  />
-                )}
-                <Button
-                  className="bg-background"
-                  onClick={() => setPerguntaAberta({ secao: secao.chaveLocal })}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <MessageSquarePlus aria-hidden="true" />
-                  Adicionar pergunta
-                  <span className="sr-only"> em {nome}</span>
-                </Button>
-                <Button
-                  className="bg-background"
-                  onClick={() => setCriandoCampo(true)}
-                  size="sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <SlidersHorizontal aria-hidden="true" />
-                  Novo campo do CRM
-                </Button>
-              </div>
-              {disponiveis.length === 0 && indiceSecao === rascunho.secoes.length - 1 && (
-                <p className="text-xs text-muted-foreground">
-                  Todos os campos existentes do CRM já estão neste formulário. Use “Novo campo do
-                  CRM” acima para criar um campo personalizado sem sair daqui.
-                </p>
-              )}
-            </section>
-          );
-        })}
+                      placeholder="Título da seção (opcional)"
+                      value={secao.titulo}
+                    />
+                    <BotoesOrdem
+                      desabilitado={false}
+                      indice={indiceSecao}
+                      onMover={(de, para) => onChange(moverSecao(rascunho, de, para))}
+                      rotulo={nome}
+                      total={rascunho.secoes.length}
+                    />
+                    <BotaoIcone
+                      icone={Trash2}
+                      onClick={() => onChange(removerSecao(rascunho, secao.chaveLocal))}
+                      rotulo={`Remover ${nome} (os itens saem do formulário)`}
+                    />
+                  </div>
+                  {erroDaSecao && <FieldError id={`${idTitulo}-erro`} message={erroDaSecao} />}
+
+                  <SortableContext
+                    id={secao.chaveLocal}
+                    items={secao.itens.map((item) => item.chaveLocal)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {secao.itens.length === 0 ? (
+                      <AlvoDaSecaoVazia chaveLocal={secao.chaveLocal}>
+                        Arraste um item para cá, adicione um campo do CRM ou uma pergunta.
+                      </AlvoDaSecaoVazia>
+                    ) : (
+                      <ul className="grid gap-2">
+                        {secao.itens.map((item, indice) => (
+                          <ItemDoFormulario
+                            campo={'campoId' in item ? campoPorId.get(item.campoId) : undefined}
+                            erros={errosPorItem[item.chaveLocal]}
+                            indice={indice}
+                            indisponivel={indisponiveis.has(item.chaveLocal)}
+                            item={item}
+                            key={item.chaveLocal}
+                            novo={chegouDepois(item.chaveLocal)}
+                            onAlterar={(mudancas) =>
+                              onChange(alterarItem(rascunho, item.chaveLocal, mudancas))
+                            }
+                            onEditarPergunta={() =>
+                              setPerguntaAberta({ chaveLocal: item.chaveLocal })
+                            }
+                            onMover={(destino) =>
+                              onChange(moverItem(rascunho, item.chaveLocal, destino))
+                            }
+                            onRemover={() => onChange(removerItem(rascunho, item.chaveLocal))}
+                            rotulo={rotuloDoItem(item, campoPorId)}
+                            secao={secao.chaveLocal}
+                            secoes={opcoesDeSecao}
+                            total={secao.itens.length}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </SortableContext>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {disponiveis.length > 0 && (
+                      <SelectSimples
+                        aria-label={`Adicionar campo do CRM em ${nome}`}
+                        className="w-full bg-background sm:w-72"
+                        onChange={(campoId) => {
+                          const campo = campoPorId.get(campoId);
+
+                          if (campo) {
+                            onChange(adicionarItem(rascunho, secao.chaveLocal, campo));
+                          }
+                        }}
+                        opcoes={disponiveis.map((campo) => ({
+                          valor: campo.id,
+                          rotulo: campo.sensivel ? `${campo.label} (sensível)` : campo.label,
+                        }))}
+                        placeholder="Adicionar campo do CRM…"
+                        value=""
+                      />
+                    )}
+                    <Button
+                      className="bg-background"
+                      onClick={() => setPerguntaAberta({ secao: secao.chaveLocal })}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      <MessageSquarePlus aria-hidden="true" />
+                      Adicionar pergunta
+                      <span className="sr-only"> em {nome}</span>
+                    </Button>
+                    <Button
+                      className="bg-background"
+                      onClick={() => setCriandoCampo(true)}
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <SlidersHorizontal aria-hidden="true" />
+                      Novo campo do CRM
+                    </Button>
+                  </div>
+                  {disponiveis.length === 0 && indiceSecao === rascunho.secoes.length - 1 && (
+                    <p className="text-xs text-muted-foreground">
+                      Todos os campos existentes do CRM já estão neste formulário. Use “Novo campo
+                      do CRM” acima para criar um campo personalizado sem sair daqui.
+                    </p>
+                  )}
+                </section>
+              </ItemPresente>
+            );
+          })}
+        </PresencaDeItens>
       </DndContext>
 
       {erroDasSecoes && <FieldError className="text-sm" message={erroDasSecoes} />}

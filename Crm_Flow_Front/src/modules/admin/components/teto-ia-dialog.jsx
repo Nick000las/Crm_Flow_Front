@@ -120,7 +120,7 @@ function FormTeto({ adminApi, item, onSalvo, onSalvandoChange }) {
 
       {aviso && (
         <p
-          className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning"
+          className="flow-aparece rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning"
           role="status"
         >
           {aviso}

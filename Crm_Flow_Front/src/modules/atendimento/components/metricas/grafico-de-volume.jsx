@@ -21,6 +21,7 @@ import { TEXTOS_METRICAS as T } from '../../lib/metricas-textos';
 
 const COR_CONVERSAS = 'var(--info)';
 const COR_MENSAGENS = 'var(--success)';
+/** Em número, não em 100%: com a tela escondida na troca de rota, o Recharts avisava altura zero. */
 const ALTURA = 224;
 const TICK = {
   fill: 'var(--muted-foreground)',
@@ -95,7 +96,7 @@ export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
       </div>
 
       <div aria-label={resumo} role="img" style={{ height: ALTURA }}>
-        <ResponsiveContainer height="100%" width="100%">
+        <ResponsiveContainer height={ALTURA} width="100%">
           <BarChart
             accessibilityLayer={false}
             data={pontos}

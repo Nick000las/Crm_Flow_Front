@@ -9,6 +9,7 @@
   --motion-modal-ease-enter: var(--motion-ease-standard);
   --motion-modal-ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
   --motion-surface-offset: 12px;
+  --motion-menu-offset: 4px;
   --modal-backdrop-color: rgb(0 0 0 / 32%);
 }
 
@@ -34,14 +35,43 @@
 :where(
   [data-slot='dialog-overlay'],
   [data-slot='alert-dialog-overlay'],
-  [data-slot='sheet-overlay'],
+  [data-slot='sheet-overlay']
+) {
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+/* Menus, listas e dicas saem do lado do gatilho; ao fechar, só esmaecem. */
+:where(
   [data-slot='select-content'],
   [data-slot='dropdown-menu-content'],
   [data-slot='dropdown-menu-sub-content'],
   [data-slot='popover-content'],
   [data-slot='tooltip-content']
 ) {
-  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    translate var(--motion-duration-standard) var(--motion-ease-standard);
+
+  &[data-starting-style][data-side='bottom'] {
+    translate: 0 calc(-1 * var(--motion-menu-offset));
+  }
+
+  &[data-starting-style][data-side='top'] {
+    translate: 0 var(--motion-menu-offset);
+  }
+
+  &[data-starting-style][data-side='right'] {
+    translate: calc(-1 * var(--motion-menu-offset)) 0;
+  }
+
+  &[data-starting-style][data-side='left'] {
+    translate: var(--motion-menu-offset) 0;
+  }
+}
+
+/* De um ícone para o vizinho a dica já está aberta: troca sem piscar. */
+[data-slot='tooltip-content'][data-instant='delay'] {
+  transition: none;
 }
 
 :where([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {

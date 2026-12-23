@@ -13,17 +13,31 @@ export const ITEM =
 export const ITEM_IDLE =
   'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground';
 export const ITEM_ACTIVE = 'bg-sidebar-accent font-medium text-sidebar-foreground';
-export const ICON_ONLY = 'justify-center px-0';
+// Sem centralizar: na largura recolhida o ícone já cai no meio, e ele não anda enquanto o menu anima.
+export const ICON_ONLY = 'px-3';
 
-/** Envolve o item com tooltip só quando a barra está recolhida (o rótulo some). */
-export function WithTooltip({ show, label, children }) {
-  if (!show) {
-    return children;
-  }
-
+/** Traço do item ativo: cresce ao acender e encolhe ao apagar. */
+export function TracoAtivo({ ativo }) {
   return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
+    <span
+      className={cn(
+        'absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary transition-[opacity,scale] duration-(--motion-duration-standard) ease-(--motion-ease-standard)',
+        !ativo && 'scale-y-0 opacity-0',
+      )}
+      data-traco-ativo={ativo}
+      aria-hidden="true"
+    />
+  );
+}
+
+/**
+ * Dica do item, só com a barra recolhida (o rótulo some). O item nunca é remontado: perderia o foco e
+ * a saída do rótulo. Sem dica, não se anuncia como gatilho, para o `TextoCortado` mostrar a dele.
+ */
+export function WithTooltip({ show, label, children }) {
+  return (
+    <Tooltip disabled={!show}>
+      <TooltipTrigger data-slot={show ? 'tooltip-trigger' : undefined} render={children} />
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
   );
@@ -48,12 +62,7 @@ export function NavItem({
         aria-label={collapsed ? label : undefined}
         className={cn(ITEM, active ? ITEM_ACTIVE : ITEM_IDLE, collapsed && ICON_ONLY)}
       >
-        {active && (
-          <span
-            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary"
-            aria-hidden="true"
-          />
-        )}
+        <TracoAtivo ativo={active} />
         {Icon && (
           <Icon
             className={cn(

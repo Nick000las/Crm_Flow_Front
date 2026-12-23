@@ -1,7 +1,7 @@
 /**
  * @file Cartão somente leitura de pendências de anonimização LGPD em retentativa automática.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 import { usePendenciasAnonimizacao } from '../../hooks/use-pendencias-anonimizacao';
 import {
@@ -37,6 +38,8 @@ export function PendenciasAnonimizacao() {
   // nesta tela, é outra navegação e volta ao cartão.
   const focadoNa = useRef(null);
   const visivel = isSuccess && mostraCartao(data);
+  // Só esmaece quando chega depois da tela; do cache, a troca de seção já anima.
+  const [esperou] = useState(!isSuccess);
   const veioDoSino = hash === `#${ANCORA_PENDENCIAS}`;
 
   useEffect(() => {
@@ -57,7 +60,10 @@ export function PendenciasAnonimizacao() {
     <Card
       aria-labelledby={ID_TITULO}
       as="section"
-      className="grid gap-4 border-warning/35 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        'grid gap-4 border-warning/35 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        esperou && 'flow-aparece',
+      )}
       id={ANCORA_PENDENCIAS}
       layout="plain"
       ref={ref}

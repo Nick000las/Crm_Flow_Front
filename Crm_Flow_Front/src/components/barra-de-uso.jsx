@@ -42,7 +42,7 @@ export function BarraDeUso({ percentual, ariaLabel, ariaValueText, aviso, alerta
       >
         <div
           className={cn(
-            'h-full rounded-full transition-[width] duration-(--motion-duration-standard)',
+            'flow-cresce h-full rounded-full transition-[width] duration-(--motion-duration-standard)',
             BARRA_POR_NIVEL[nivel],
           )}
           style={{ width: `${largura}%` }}
@@ -51,7 +51,7 @@ export function BarraDeUso({ percentual, ariaLabel, ariaValueText, aviso, alerta
 
       {nivel === 'aviso' && (
         <div
-          className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground dark:text-warning"
+          className="flow-aparece flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground dark:text-warning"
           role="status"
         >
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -60,7 +60,7 @@ export function BarraDeUso({ percentual, ariaLabel, ariaValueText, aviso, alerta
       )}
       {nivel === 'cheio' && alerta && (
         <div
-          className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          className="flow-aparece flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
           role="alert"
         >
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

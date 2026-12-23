@@ -58,6 +58,7 @@ export default function ConfiguracaoGuiadaPage() {
   const guiada = useConfiguracaoGuiada(pedido);
   const [confirmandoPulo, setConfirmandoPulo] = useState(false);
   const { passos, carregando, erro, ehDono } = guiada;
+  const [veioDoEsqueleto] = useState(carregando);
 
   if (!ehDono) {
     return (
@@ -87,7 +88,7 @@ export default function ConfiguracaoGuiadaPage() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="flow-entra grid gap-5">
       <PageHeader
         className="mb-0"
         description={T.descricao}
@@ -104,7 +105,7 @@ export default function ConfiguracaoGuiadaPage() {
           <Skeleton className="h-40 w-full rounded-xl" />
         </div>
       ) : (
-        <>
+        <div className={cn('grid gap-5', veioDoEsqueleto && 'flow-aparece')}>
           <p className="text-sm text-muted-foreground" role="status">
             {T.progresso(resolvidos, total)}
           </p>
@@ -211,7 +212,7 @@ export default function ConfiguracaoGuiadaPage() {
               </div>
             </TrocaDeConteudo>
           </Card>
-        </>
+        </div>
       )}
     </div>
   );

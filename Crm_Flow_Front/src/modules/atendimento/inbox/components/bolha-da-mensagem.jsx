@@ -107,7 +107,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId, itemAni
         {autor && <p className="text-2xs font-medium text-muted-foreground">{autor}</p>}
         <Conteudo conversaId={conversaId} mensagem={mensagem} />
         {ofensiva.aviso}
-        <p className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
+        <div className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
           {comFonte && (
             <Button
               aria-haspopup="dialog"
@@ -125,7 +125,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId, itemAni
           {ofensiva.acao}
           <time dateTime={mensagem.criadaEm}>{horaDaMensagem(mensagem.criadaEm)}</time>
           <TiqueDeEntrega tique={tique} />
-        </p>
+        </div>
       </div>
       {comFonte && fonteMontada && (
         <FonteDaRespostaDialog

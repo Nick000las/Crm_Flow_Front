@@ -7,6 +7,7 @@ import { Link2, MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -155,7 +156,10 @@ function LinhaCanal({
   }
 
   return (
-    <TableRow className="max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3">
+    <TableRow
+      className="max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3"
+      data-item-animado={canal.id}
+    >
       {/* No celular o `pr-12` guarda o lugar do "⋯", que fica no canto do cartão. */}
       <TableCell
         className={cn(
@@ -280,7 +284,11 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="max-md:block">
+        <ListaAnimada
+          as={TableBody}
+          className="max-md:block"
+          ordem={canais.map((canal) => canal.id)}
+        >
           {canais.map((canal) => (
             <LinhaCanal
               bot={bot}
@@ -295,7 +303,7 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
               onGerarLink={onGerarLink}
             />
           ))}
-        </TableBody>
+        </ListaAnimada>
       </Table>
       {podeVincular && filas && (
         <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">

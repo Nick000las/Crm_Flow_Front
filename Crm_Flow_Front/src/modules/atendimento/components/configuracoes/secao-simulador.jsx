@@ -51,7 +51,7 @@ function Simulador() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flow-entra grid gap-4">
       <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">

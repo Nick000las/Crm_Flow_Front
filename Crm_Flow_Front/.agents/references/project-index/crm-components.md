@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes Operacionais)
 
-> Gerado automaticamente por `pnpm index:update` (148 arquivos).
+> Gerado automaticamente por `pnpm index:update` (149 arquivos).
 > Lista e ficha de leads, atividades, histórico, mesclagem, oportunidades, quadro comercial, forecast, formulários na ficha e projetos.
 
 ## Leads, busca, filtros e importação (`components/`)
@@ -173,6 +173,7 @@
 - `src/modules/crm/components/ordenavel/lista-ordenavel.jsx` — `ListaOrdenavel` · Lista reordenável por arrastar (Campos, Listas e o que vier).
 - `src/modules/crm/components/ordenavel/puxador-ordem.jsx` — `PuxadorOrdem` · Alça de arrastar de uma linha. Recebe as props de 'useLinhaOrdenavel().puxador'.
 - `src/modules/crm/components/ordenavel/textos-ordem.js` — `INSTRUCOES_ORDEM, anunciosDeOrdem` · Textos do arrastar para leitor de tela (dnd-kit 'accessibility'), em pt-BR. O dnd-kit anuncia em inglês…
+- `src/modules/crm/components/ordenavel/use-chegou-depois.js` — `useChegouDepois` · Diz quais itens de uma lista chegaram depois que ela montou, para só eles esmaecerem.
 - `src/modules/crm/components/ordenavel/use-linha-ordenavel.js` — `useLinhaOrdenavel` · Liga uma linha ('<tr>') ao 'ListaOrdenavel'. Devolve as props da linha e as do puxador, já com o motion…
 
 ## Projetos vinculados (`components/projetos/`)

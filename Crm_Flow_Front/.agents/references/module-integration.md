@@ -110,8 +110,11 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   corpo sempre leva `interativas` (`[]` limpa) e o erro `interativas.N...` do back cai no bloco.
 - Autonomia do bot (`/atendimento/configuracoes/autonomia`, S2-A08/S2-A10, `atendimento.ia`; DONO
   edita, MASTER só lê): usa a MESMA query key `ferramentasDoBot()` das rotinas (mesma URL),
-  então as duas telas dividem o cache. Cada ação tem um grupo de rádio (`Faz sozinho` / `Pede minha
-aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinho" com o motivo e
+  então as duas telas dividem o cache. Cada ação tem um seletor de nível. Sem modo automático,
+  "Faz sozinho" (`autonomo`) só aparece nas consultas (`ehConsulta`), que rodam sem aprovação; no
+  resto, o valor salvo aparece como "Pede minha aprovação" (`nivelNaTela`), sem regravar. Vale
+  também nas rotinas e no fluxo. As automações do funil no CRM executam de verdade e mantêm a
+  opção.
   `bloqueio = 'sem_teto_de_desconto'` deixa só "Nunca faz". Nível e modo observação gravam
   otimista (volta só aquela ação se o back recusar, mensagem do back no `StatusToast`); o teto de
   desconto é formulário com `onSujoChange`. Regras em `lib/autonomia.js`, textos em

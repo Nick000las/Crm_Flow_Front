@@ -83,7 +83,7 @@ export function AuthShell({
   return (
     <>
       <PwaStatus />
-      <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[1fr_1fr]">
+      <div className="flow-aparece grid min-h-dvh bg-background text-foreground lg:grid-cols-[1fr_1fr]">
         {/* Painel institucional sempre escuro (#101c31), sem degradês nem sombras pesadas */}
         <aside
           aria-label={isAdmin ? 'Apresentação administrativa Matiz' : 'Apresentação Matiz'}

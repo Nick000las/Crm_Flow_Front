@@ -67,13 +67,13 @@ describe('selo', () => {
 
     assert.equal(
       descricaoDoSelo({ score: 82, faixa: { rotulo: 'Quente' } }),
-      'Pontuação da conversa: 82, faixa Quente',
+      'Interesse: 82, faixa Quente',
     );
   });
 
   it('sem faixa, só o número', () => {
     assert.equal(textoDoSelo({ score: 40, faixa: null }), '40');
-    assert.equal(descricaoDoSelo({ score: 40, faixa: null }), 'Pontuação da conversa: 40');
+    assert.equal(descricaoDoSelo({ score: 40, faixa: null }), 'Interesse: 40');
   });
 
   it('toda cor do contrato vira uma classe de token, sem hexadecimal', () => {

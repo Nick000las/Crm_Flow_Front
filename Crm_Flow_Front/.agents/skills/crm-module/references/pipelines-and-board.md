@@ -40,8 +40,7 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   define os cartões de todos os funis),
   Automações (resumo somente leitura via `resumoDaAutomacao`, com link para o funil de destino) e
   Acesso (`VisibilidadeDoPipeline`; só gestão altera). Abre por `?editar=funil`: no quadro
-  pelo lápis ao lado do seletor (só `podeGerirFunil`: DONO/MASTER) e em Configurações → Funis pelo
-  botão "Editar funil" (a seção é só de gestão), preservando `?pipeline=`. Abrir empilha uma entrada no
+  pelo lápis ao lado do seletor (só `podeGerirFunil`: DONO/MASTER) e em Configurações → Funis por "Editar"/"Ver" (todos consultam), preservando `?pipeline=`. Abrir empilha uma entrada no
   histórico (voltar fecha); foco volta ao botão (`focoAoFechar`). No quadro o editor roda dentro de
   um `RascunhoConfigProvider` próprio; fechar com rascunho pede descarte via `useRascunhoConfig`.
 - **Aba Etapas editável (`funil-editor/aba-etapas.jsx`, `lib/etapas-funil.js`):** cartões lado a
@@ -66,7 +65,7 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   `-inserir` (só gestão), `-finais`, `-aba-acesso` e `-ajuda`; os passos não dependem de dados. A aba
   Automações também linka o funil de origem. E2E ponta a ponta: `e2e/funil-fluxo-completo.spec.js`
   (fixtures em `e2e/helpers/funil.js`): criar por modelo em 3 cliques (meta 4), adicionar etapa em 2
-  (meta 3), mover negócios, reabrir pelo lápis e OPERADOR sem edição.
+  (meta 3), mover negócios, reabrir pelo lápis e OPERADOR só em consulta.
 - **Duplicar funil (S2-018, `funil-editor/botao-duplicar-funil.jsx`, `lib/duplicar-funil.js`):** botão
   "Duplicar funil" (só gestão, com `ConfirmationDialog` antes de criar) no cabeçalho do editor (prop `onDuplicado` do `FunilEditor`) e na lista
   de Configurações → Funis. `POST …/pipelines/:id/duplicar` (`duplicarPipeline`, `useDuplicarPipeline`)

@@ -782,7 +782,7 @@ export function chipsDoFiltro(filtro, campos, nomePorId, faixas = null) {
     // `chave`: o 400 de faixa apagada vem em `filtros.faixaScore` e destaca este chip.
     chips.push({
       id: 'faixaScore',
-      texto: `Pontuação: ${faixa?.rotulo ?? filtro.faixaScore}`,
+      texto: `Perfil: ${faixa?.rotulo ?? filtro.faixaScore}`,
       chave: CHAVE_ERRO_FAIXA,
       remover: sem('faixaScore'),
     });

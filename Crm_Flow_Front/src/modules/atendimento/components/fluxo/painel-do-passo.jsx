@@ -20,7 +20,7 @@ import {
   trocarTipoDaResposta,
 } from '../../lib/fluxo-da-rotina';
 import { TEXTOS_FLUXO as T } from '../../lib/fluxo-da-rotina-textos';
-import { rotuloDaAutonomia } from '../../lib/rotinas';
+import { autonomiaNaTela, autonomiasParaEscolher, rotuloDaAutonomia } from '../../lib/rotinas';
 
 function Campo({ rotulo, children }) {
   const id = useId();
@@ -225,9 +225,10 @@ function Condicao({ dados, alterar }) {
 
 /** Autonomias que o passo pode escolher: a ferramenta limita o máximo. */
 const autonomiasDe = (ferramenta) =>
-  (ferramenta?.autonomiaMaxima === 'autonomo' ? ['sombra', 'autonomo'] : ['sombra']).map(
-    (valor) => ({ valor, rotulo: rotuloDaAutonomia(valor) }),
-  );
+  (ferramenta?.autonomiaMaxima === 'autonomo'
+    ? autonomiasParaEscolher(ferramenta.nome)
+    : ['sombra']
+  ).map((valor) => ({ valor, rotulo: rotuloDaAutonomia(valor, ferramenta?.nome) }));
 
 function Acao({ tipo, dados, catalogo, alterar }) {
   const ferramentas = (catalogo.ferramentas ?? []).filter((f) => f.tipoDeNo === tipo);
@@ -256,7 +257,7 @@ function Acao({ tipo, dados, catalogo, alterar }) {
         onChange={(autonomia) => alterar({ autonomia })}
         opcoes={autonomiasDe(ferramentas.find((f) => f.nome === nome))}
         rotulo={T.autonomia}
-        valor={dados.autonomia}
+        valor={autonomiaNaTela(nome, dados.autonomia)}
       />
       {usa.includes('pipelineId') && (
         <Escolha

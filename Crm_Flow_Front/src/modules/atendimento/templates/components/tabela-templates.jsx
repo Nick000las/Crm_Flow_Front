@@ -4,6 +4,7 @@
  */
 import { MoreHorizontal, Pencil, Send, Trash2 } from 'lucide-react';
 
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -54,10 +55,15 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="max-md:block">
+        <ListaAnimada
+          as={TableBody}
+          className="max-md:block"
+          ordem={templates.map((template) => template.id)}
+        >
           {templates.map((template) => (
             <TableRow
               className="max-md:relative max-md:flex max-md:flex-col max-md:items-start max-md:gap-2 max-md:p-3"
+              data-item-animado={template.id}
               key={template.id}
             >
               <TableCell className="font-medium wrap-anywhere whitespace-normal max-md:w-full max-md:p-0 max-md:pr-12">
@@ -115,7 +121,7 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
               </TableCell>
             </TableRow>
           ))}
-        </TableBody>
+        </ListaAnimada>
       </Table>
     </Card>
   );

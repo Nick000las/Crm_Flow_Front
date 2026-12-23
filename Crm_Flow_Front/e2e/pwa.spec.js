@@ -88,7 +88,7 @@ async function mockApi(page) {
     } else if (path === '/me') {
       data = user;
     } else if (path === '/auth/settings') {
-      data = { email: user.email, mfaEnabled: false, mfa: { enabled: false } };
+      data = { email: user.email, mfaAtivo: false };
     } else if (path === '/crm/configuracoes/campos' || path === '/crm/leads/fields') {
       data = fields;
     } else if (path === '/crm/leads/search') {
@@ -423,6 +423,11 @@ test('linhas reordenáveis ficam dentro da lista mesmo com o ponteiro fora dela'
   const row = page.locator('tbody tr').filter({ hasText: 'E-mail' });
 
   await expect(handle).toBeVisible();
+
+  // A tela entra subindo 8 px: medir antes do fim daria a posição errada da lista.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animacao) => animacao.playState !== 'running'),
+  );
 
   const start = await handle.boundingBox();
   const origin = await row.boundingBox();

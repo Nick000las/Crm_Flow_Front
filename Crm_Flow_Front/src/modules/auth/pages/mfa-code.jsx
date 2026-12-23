@@ -142,7 +142,7 @@ export function MfaCode({ onSuccess, sessionScope = 'tenant' }) {
       {resentNotice && (
         <p
           role="status"
-          className="rounded-lg border border-border bg-surface/80 px-3 py-2 text-xs text-muted-foreground"
+          className="flow-entra rounded-lg border border-border bg-surface/80 px-3 py-2 text-xs text-muted-foreground"
         >
           Enviamos um novo código de 6 dígitos para o seu e-mail.
         </p>

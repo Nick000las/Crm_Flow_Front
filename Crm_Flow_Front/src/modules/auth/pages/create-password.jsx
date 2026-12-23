@@ -113,7 +113,11 @@ export function CreatePassword({ onSuccess, sessionScope = 'tenant' }) {
             disabled={isSubmitting}
             onClick={() => setShowPassword((isVisible) => !isVisible)}
           >
-            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showPassword ? (
+              <EyeOff className="flow-aparece size-4" />
+            ) : (
+              <Eye className="flow-aparece size-4" />
+            )}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">Use pelo menos 8 caracteres.</p>

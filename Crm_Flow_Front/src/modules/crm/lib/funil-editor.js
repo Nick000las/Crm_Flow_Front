@@ -1,5 +1,5 @@
 /**
- * @file Regras puras do editor de funil: quem vê o lápis, a URL `?editar=funil`, as abas, o texto
+ * @file Regras puras do editor de funil: quem edita (lápis; os demais só consultam), a URL `?editar=funil`, as abas, o texto
  * dos dias para esfriar e as automações de pós-venda que saem ou chegam ao funil.
  */
 import { podeVer } from '../../../lib/acesso.js';

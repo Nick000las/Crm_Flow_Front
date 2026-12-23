@@ -81,10 +81,10 @@ test('valor e probabilidade somem das colunas quando o papel não vê o campo', 
   ]);
 });
 
-test('a coluna Pontuação ordena por `pontuacao` e some com a pontuação desligada', () => {
+test('a coluna Interesse ordena por `pontuacao` e some com a pontuação desligada', () => {
   const coluna = colunasDaLista([]).find((item) => item.id === 'pontuacao');
 
-  assert.equal(coluna.rotulo, 'Pontuação');
+  assert.equal(coluna.rotulo, 'Interesse');
   assert.equal(coluna.ordem, 'pontuacao');
 
   assert.equal(

@@ -35,8 +35,9 @@ teclado.
   notificações e destinos recentes já gravados guardam o caminho antigo. Ao mover a página, tire o
   prefixo antigo de `ativoEm` só depois de o redirecionamento existir.
 - **Configuração só para quem altera:** seção de configurações do CRM só aparece para o papel que
-  pode gravá-la (`secoes-configuracoes.js`; o OPERADOR vê apenas o Layout). Tela só de leitura com
-  tudo desabilitado não entra no menu, mesmo que a API permita ler.
+  pode gravá-la (`secoes-configuracoes.js`; o OPERADOR vê o Layout e, só para consulta, Funis e
+  Catálogo). Fora dessas exceções, tela só de leitura não entra no menu, mesmo que a API permita ler.
+  Na consulta não há controles de edição nem texto que mande editar.
 - **Um destino por ação no shell:** o tutorial abre por "Ajuda e tutorial" (menu lateral; no celular,
   também o botão do cabeçalho) e a aparência fica em Minha conta e na paleta, não no menu da conta.
 - **Sem abas duplicando a sidebar:** páginas registradas em `modules-registry.js` são acessadas pelo
@@ -77,8 +78,8 @@ teclado.
   uma só segue link direto. A página marcada `configuracao: true` no registry vai para o fim do
   grupo como "Configurar <módulo>" (a rota continua no registry e na paleta). Regras puras em
   `shell/lib/grupos-menu.js` (`grupoAtivo`, `secaoAtiva`, `estaAberto`, `alternarGrupo`); telas em
-  `nav-grupo.jsx` (`GrupoExpandido`: botão com `aria-expanded`/`aria-controls`, altura animada com
-  `motion/react` e `useReducedMotion`; `GrupoRecolhido`: `DropdownMenu` com `openOnHover`, setas,
+  `nav-grupo.jsx` (`GrupoExpandido`: botão com `aria-expanded`/`aria-controls`, altura animada
+  com `Recolhivel`; `GrupoRecolhido`: `DropdownMenu` com `openOnHover`, setas,
   Enter e Esc nativos) e `nav-item.jsx`. Aberto = salvo em `gruposAbertos` OU grupo da tela atual;
   abrir por navegação não grava, só o clique na seta grava (chave do grupo = `entry.key`, ≤ 40
   caracteres). Fechar o grupo da tela vale até ela trocar de grupo. A `AppShell` passa

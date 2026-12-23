@@ -166,7 +166,7 @@ export function PasswordRecovery({
 
   if (completed) {
     return (
-      <div className="grid gap-5">
+      <div className="flow-entra grid gap-5">
         <div
           className="surface-subtle grid justify-items-center gap-3 px-6 py-8 text-center"
           role="status"
@@ -233,7 +233,7 @@ export function PasswordRecovery({
       </div>
 
       {codeSent && (
-        <>
+        <div className="flow-entra grid gap-5">
           <p
             className="rounded-lg border border-border bg-surface/80 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
             role="status"
@@ -301,7 +301,11 @@ export function PasswordRecovery({
                 disabled={isSubmitting}
                 onClick={() => setShowPassword((visible) => !visible)}
               >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                {showPassword ? (
+                  <EyeOff className="flow-aparece size-4" />
+                ) : (
+                  <Eye className="flow-aparece size-4" />
+                )}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">Use pelo menos 8 caracteres.</p>
@@ -336,7 +340,7 @@ export function PasswordRecovery({
               message={fieldErrors.passwordConfirmation}
             />
           </div>
-        </>
+        </div>
       )}
 
       <ApiErrorAlert error={error} />

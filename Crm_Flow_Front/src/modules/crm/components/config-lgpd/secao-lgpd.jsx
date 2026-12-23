@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
@@ -138,6 +139,8 @@ function ConteudoLgpd({ podeEditar }) {
   const configQuery = useConfigLgpd();
   const [aviso, setAviso] = useState(null);
   const erro = configQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(configQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -154,7 +157,7 @@ function ConteudoLgpd({ podeEditar }) {
   const config = configQuery.data;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Define a base legal (LGPD) dos leads.{' '}
@@ -164,7 +167,9 @@ function ConteudoLgpd({ podeEditar }) {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

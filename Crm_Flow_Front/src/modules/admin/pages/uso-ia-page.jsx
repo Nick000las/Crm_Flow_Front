@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -100,14 +101,14 @@ export default function UsoIaAdminPage() {
     <div className="mx-auto w-full max-w-tabela">
       <PageHeader actions={acoesCabecalho} description={T.subtitulo} title={T.titulo} />
 
-      {aviso && (
+      <Recolhivel aberto={Boolean(aviso)}>
         <p
           className="mb-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
           role="status"
         >
           {aviso}
         </p>
-      )}
+      </Recolhivel>
 
       <AsyncContent
         loading={carregando}
@@ -118,7 +119,7 @@ export default function UsoIaAdminPage() {
         ) : itens ? (
           <div aria-busy={atualizando} className="grid gap-4" data-tour="admin-ai-usage-table">
             {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
-            {atualizando && <LoadingState inline label="Atualizando uso de IA…" />}
+            {atualizando && <LoadingState somenteLeitor label="Atualizando uso de IA…" />}
             <UsoIaTable
               itens={itens}
               onEditar={(item) => {

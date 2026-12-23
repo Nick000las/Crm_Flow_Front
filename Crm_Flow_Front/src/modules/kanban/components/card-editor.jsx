@@ -481,7 +481,7 @@ export function CardEditor({
       </ModalPresence>
 
       {changedElsewhere && (
-        <div className="kb-card-conflict shrink-0" role="status">
+        <div className="kb-card-conflict flow-entra shrink-0" role="status">
           <p>Este card foi atualizado enquanto você editava. Seu rascunho foi mantido.</p>
           <Button
             variant="outline"
@@ -664,13 +664,13 @@ export function CardEditor({
                       />
                       Entrega concluída
                       {!details.prazo && (
-                        <span className="font-normal text-muted-foreground/75">
+                        <span className="flow-aparece font-normal text-muted-foreground/75">
                           (defina um prazo acima)
                         </span>
                       )}
                     </label>
                     {due && (
-                      <span className="kb-due" data-state={due.key}>
+                      <span className="kb-due flow-aparece" data-state={due.key}>
                         {due.label} · {formatDueDate(details.prazo)}
                       </span>
                     )}

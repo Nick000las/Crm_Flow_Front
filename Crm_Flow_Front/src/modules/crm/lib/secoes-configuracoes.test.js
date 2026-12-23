@@ -33,11 +33,15 @@ test('Listas aparece só com crm.listas, na ordem da spec', () => {
   );
 });
 
-test('OPERADOR só vê o que pode alterar: o próprio Layout', () => {
+test('OPERADOR altera o próprio Layout e consulta Funis e Catálogo', () => {
   const operador = { ...dono, role: 'OPERADOR' };
 
-  assert.deepEqual(chaves(operador), []);
-  assert.deepEqual(chaves({ ...operador, featuresAtivas: ['crm.layout'] }), ['layout']);
+  assert.deepEqual(chaves(operador), ['pipelines']);
+
+  assert.deepEqual(chaves({ ...operador, featuresAtivas: ['crm.layout'] }), [
+    'layout',
+    'pipelines',
+  ]);
 
   assert.deepEqual(
     chaves({
@@ -56,7 +60,7 @@ test('OPERADOR só vê o que pode alterar: o próprio Layout', () => {
         'crm.assistente',
       ],
     }),
-    [],
+    ['pipelines', 'catalogo'],
   );
 });
 
@@ -84,7 +88,9 @@ test('Enriquecimento aparece com crm.cnpj; não para o OPERADOR', () => {
     ['campos', 'pipelines', 'enriquecimento', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.cnpj'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.cnpj'] }), [
+    'pipelines',
+  ]);
 });
 
 test('Distribuição aparece com crm.distribuicao; não para o OPERADOR', () => {
@@ -93,7 +99,9 @@ test('Distribuição aparece com crm.distribuicao; não para o OPERADOR', () => 
     ['campos', 'pipelines', 'distribuicao', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.distribuicao'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.distribuicao'] }), [
+    'pipelines',
+  ]);
 });
 
 test('Permissões por campo aparece com crm.permissoes, só para gestão', () => {
@@ -102,16 +110,20 @@ test('Permissões por campo aparece com crm.permissoes, só para gestão', () =>
     ['campos', 'pipelines', 'permissoes', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.permissoes'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.permissoes'] }), [
+    'pipelines',
+  ]);
 });
 
-test('Pontuação aparece com crm.score; não para o OPERADOR', () => {
+test('Perfil aparece com crm.score; não para o OPERADOR', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.score'] }).map((secao) => secao.key),
     ['campos', 'pipelines', 'pontuacao', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.score'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.score'] }), [
+    'pipelines',
+  ]);
 });
 
 test('Privacidade aparece com crm.lgpd; não para o OPERADOR', () => {
@@ -120,7 +132,9 @@ test('Privacidade aparece com crm.lgpd; não para o OPERADOR', () => {
     ['campos', 'pipelines', 'privacidade', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.lgpd'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.lgpd'] }), [
+    'pipelines',
+  ]);
 });
 
 test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente, só para gestão', () => {
@@ -139,16 +153,18 @@ test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente,
     'marca',
   ]);
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.assistente'] }), []);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.assistente'] }), [
+    'pipelines',
+  ]);
 });
 
-test('Catálogo aparece só com crm.catalogo, só para gestão', () => {
+test('Catálogo aparece só com crm.catalogo (o OPERADOR consulta)', () => {
   assert.equal(chaves(dono).includes('catalogo'), false);
 
   const comFlag = { ...dono, featuresAtivas: ['crm.catalogo'] };
 
   assert.equal(chaves(comFlag).includes('catalogo'), true);
-  assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), false);
+  assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), true);
 });
 
 test('Marca do orçamento (VEN-05) aparece só para o DONO, sem flag', () => {

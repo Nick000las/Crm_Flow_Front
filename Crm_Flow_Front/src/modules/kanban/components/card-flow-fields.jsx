@@ -2,6 +2,7 @@
  * @file Edita próxima ação, motivo do bloqueio e dependências do card dentro do formulário
  * compartilhado.
  */
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -33,50 +34,55 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
           />
           Definir próxima ação
         </Label>
-        {action && (
-          <>
-            <div className="grid gap-1.5">
-              <Label htmlFor="next-action-title">O que fazer</Label>
-              <Input
-                id="next-action-title"
-                value={action.titulo}
-                maxLength={200}
-                placeholder="Ex.: Ligar para o cliente"
-                onChange={(event) =>
-                  onChange({ proximaAcao: { ...action, titulo: event.target.value } })
-                }
-              />
+        <Recolhivel aberto={Boolean(action)}>
+          {action && (
+            <div className="grid gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="next-action-title">O que fazer</Label>
+                <Input
+                  id="next-action-title"
+                  value={action.titulo}
+                  maxLength={200}
+                  placeholder="Ex.: Ligar para o cliente"
+                  onChange={(event) =>
+                    onChange({ proximaAcao: { ...action, titulo: event.target.value } })
+                  }
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="next-action-date">Data da próxima ação</Label>
+                <Input
+                  id="next-action-date"
+                  type="date"
+                  value={action.data}
+                  onChange={(event) =>
+                    onChange({ proximaAcao: { ...action, data: event.target.value } })
+                  }
+                />
+              </div>
+              <Label className="flex items-center gap-2">
+                <Checkbox
+                  checked={action.lembrar}
+                  onCheckedChange={(lembrar) => onChange({ proximaAcao: { ...action, lembrar } })}
+                />
+                Lembrar o responsável por e-mail
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                O lembrete segue as preferências de e-mail do responsável e é enviado na data da
+                ação.
+              </p>
+              <Label className="flex items-center gap-2">
+                <Checkbox
+                  checked={action.concluida}
+                  onCheckedChange={(concluida) =>
+                    onChange({ proximaAcao: { ...action, concluida } })
+                  }
+                />
+                Ação concluída
+              </Label>
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="next-action-date">Data da próxima ação</Label>
-              <Input
-                id="next-action-date"
-                type="date"
-                value={action.data}
-                onChange={(event) =>
-                  onChange({ proximaAcao: { ...action, data: event.target.value } })
-                }
-              />
-            </div>
-            <Label className="flex items-center gap-2">
-              <Checkbox
-                checked={action.lembrar}
-                onCheckedChange={(lembrar) => onChange({ proximaAcao: { ...action, lembrar } })}
-              />
-              Lembrar o responsável por e-mail
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              O lembrete segue as preferências de e-mail do responsável e é enviado na data da ação.
-            </p>
-            <Label className="flex items-center gap-2">
-              <Checkbox
-                checked={action.concluida}
-                onCheckedChange={(concluida) => onChange({ proximaAcao: { ...action, concluida } })}
-              />
-              Ação concluída
-            </Label>
-          </>
-        )}
+          )}
+        </Recolhivel>
       </section>
       <section className="grid gap-2" aria-label="Bloqueio do card">
         <Label htmlFor="kb-card-blocker">Motivo do bloqueio</Label>
@@ -88,8 +94,8 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
           placeholder="Deixe vazio para desbloquear"
           onChange={(event) => onChange({ bloqueio: event.target.value })}
         />
-        {details.bloqueio && (
-          <>
+        <Recolhivel aberto={Boolean(details.bloqueio)}>
+          <div className="grid gap-2">
             <Label htmlFor="blocker-owner">Quem precisa resolver</Label>
             <NativeSelect
               id="blocker-owner"
@@ -106,8 +112,8 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
             <p className="text-xs text-muted-foreground">
               Resolva o bloqueio para mover ou concluir o card.
             </p>
-          </>
-        )}
+          </div>
+        </Recolhivel>
       </section>
       <section className="grid gap-2" aria-label="Dependências do card">
         <Label htmlFor="card-dependency">Depende da conclusão de</Label>

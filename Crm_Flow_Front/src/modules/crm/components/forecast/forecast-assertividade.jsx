@@ -7,8 +7,11 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { MetricsSkeleton } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { cn } from '@/lib/utils';
 
 import { useAssertividade } from '../../hooks/use-assertividade';
+import { useEsperou } from '../../hooks/use-esperou';
 import {
   erroDaAssertividade,
   escreverConsultaAssertividade,
@@ -60,6 +63,7 @@ export function ForecastAssertividade({ onOculta }) {
   const query = useAssertividade(
     paramsDaAssertividade(urlValida ? consulta : { ...consulta, de: null, ate: null }),
   );
+  const esperou = useEsperou(query.isPending);
   const resposta = query.data;
   const ultimoFechado = ultimoMesFechado(resposta?.fuso);
   const erro = query.error ? erroDaAssertividade(query.error) : null;
@@ -127,24 +131,26 @@ export function ForecastAssertividade({ onOculta }) {
       {resposta && todosSemDados(meses) && <AssertividadeVazia />}
 
       {resposta && !todosSemDados(meses) && (
-        <>
+        <div className={cn('grid gap-6', esperou && 'flow-entra')}>
           <GraficoAssertividade
             mesAberto={mesAberto}
             onAbrirMes={(mes) => atualizar({ mes: mes === mesAberto ? null : mes })}
             pontos={serieDaAssertividade(meses, mesAberto).pontos}
           />
 
-          <LeituraAssertividade mes={mesDaLeitura} />
+          <TrocaDeConteudo chave={mesAbertoDados?.mes ?? ''} className="grid gap-6">
+            <LeituraAssertividade mes={mesDaLeitura} />
 
-          {mesAbertoDados ? (
-            <TabelaPorResponsavel
-              linhas={linhasPorResponsavel(mesAbertoDados)}
-              titulo={`Por responsável · ${maiuscula(rotuloDoMes(mesAbertoDados.mes))}`}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">{TEXTOS_ASSERTIVIDADE.escolhaUmMes}</p>
-          )}
-        </>
+            {mesAbertoDados ? (
+              <TabelaPorResponsavel
+                linhas={linhasPorResponsavel(mesAbertoDados)}
+                titulo={`Por responsável · ${maiuscula(rotuloDoMes(mesAbertoDados.mes))}`}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">{TEXTOS_ASSERTIVIDADE.escolhaUmMes}</p>
+            )}
+          </TrocaDeConteudo>
+        </div>
       )}
     </div>
   );

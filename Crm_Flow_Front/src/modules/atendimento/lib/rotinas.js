@@ -5,6 +5,7 @@
  */
 import { ApiError } from '../../../services/api-error.js';
 import { ROTAS_ATENDIMENTO } from '../constants.js';
+import { ehConsulta } from './autonomia.js';
 import { corpoDasInterativas, validarInterativas, valoresDasInterativas } from './interativas.js';
 import { TEXTOS_ROTINAS as T } from './rotinas-textos.js';
 
@@ -61,8 +62,26 @@ export const PASSOS_DO_ASSISTENTE = Object.freeze([
 /** @param {Partial<typeof LIMITES_PADRAO_DAS_ROTINAS> | undefined | null} limites */
 export const limitesDasRotinas = (limites) => ({ ...LIMITES_PADRAO_DAS_ROTINAS, ...limites });
 
-/** @param {string} autonomia @returns {string} texto do dono ("Faz sozinho"...). */
-export const rotuloDaAutonomia = (autonomia) => T.autonomias[autonomia] ?? T.autonomias.desligado;
+/**
+ * O texto do dono. Com a ferramenta, `autonomo` só é "Faz sozinho" nas consultas.
+ *
+ * @param {string} autonomia
+ * @param {string} [nome]
+ */
+export const rotuloDaAutonomia = (autonomia, nome) => {
+  const valor =
+    autonomia === AUTONOMIAS.AUTONOMO && !ehConsulta(nome) ? AUTONOMIAS.SOMBRA : autonomia;
+
+  return T.autonomias[valor] ?? T.autonomias.desligado;
+};
+
+/** O que a tela deixa escolher na rotina ou no passo do fluxo, por ferramenta. */
+export const autonomiasParaEscolher = (nome) =>
+  ehConsulta(nome) ? AUTONOMIAS_DA_ROTINA : Object.freeze([AUTONOMIAS.SOMBRA]);
+
+/** O valor selecionado na tela; o salvo não muda. */
+export const autonomiaNaTela = (nome, autonomia) =>
+  autonomia === AUTONOMIAS.AUTONOMO && !ehConsulta(nome) ? AUTONOMIAS.SOMBRA : autonomia;
 
 /**
  * O que vale de fato: o menor entre a autonomia da rotina e a do tenant. Sem uma delas,

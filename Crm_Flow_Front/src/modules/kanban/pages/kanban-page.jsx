@@ -1088,7 +1088,7 @@ export default function KanbanPage({ boardId }) {
           <BoardSkeleton label="Carregando quadro…" />
         </>
       ) : !board ? (
-        <div className="kb-empty">
+        <div className="kb-empty flow-aparece">
           <h2>Quadro indisponível</h2>
           <p>Volte à lista de quadros ou tente atualizar esta página.</p>
         </div>
@@ -1143,7 +1143,10 @@ export default function KanbanPage({ boardId }) {
           <CardsDoQuadro
             chaves={new Set(board.colunas.flatMap((column) => column.cards.map(chaveDoCard)))}
           >
-            <div
+            {/* Colunas criadas, excluídas ou reordenadas: entram e deslizam. */}
+            <ListaAnimada
+              as="div"
+              ordem={board.colunas.map((column) => column.id)}
               className="kb-board flow-aparece"
               data-drag-boundary
               data-tour="kanban-board-columns"
@@ -1165,6 +1168,7 @@ export default function KanbanPage({ boardId }) {
                   <section
                     key={column.id}
                     className="kb-column group/column"
+                    data-item-animado={column.id}
                     aria-label={column.nome}
                     data-wip-exceeded={wipExceeded ? true : undefined}
                     data-drag-over={dropTarget?.columnId === column.id ? true : undefined}
@@ -1291,7 +1295,7 @@ export default function KanbanPage({ boardId }) {
                     </header>
 
                     {column.wipLimit && column.cards.length >= column.wipLimit && (
-                      <p className="kb-wip-warning" role="status">
+                      <p className="kb-wip-warning flow-aparece" role="status">
                         {wipExceeded
                           ? 'Limite de trabalho excedido'
                           : 'Limite de trabalho atingido'}
@@ -1370,7 +1374,7 @@ export default function KanbanPage({ boardId }) {
                         ))}
                       </PresencaDeItens>
                       {visibleCards.length === 0 && (
-                        <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
+                        <div className="flow-aparece flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
                           {column.cards.length
                             ? 'Nenhum card corresponde aos filtros'
                             : 'Nenhum card nesta coluna'}
@@ -1470,10 +1474,10 @@ export default function KanbanPage({ boardId }) {
                   </section>
                 );
               })}
-            </div>
+            </ListaAnimada>
           </CardsDoQuadro>
           {!board.colunas.length && (
-            <div className="rounded-xl border border-dashed border-border bg-card/40 p-10 text-center">
+            <div className="flow-aparece rounded-xl border border-dashed border-border bg-card/40 p-10 text-center">
               <p className="text-sm font-medium text-foreground">
                 Este quadro ainda não tem colunas.
               </p>

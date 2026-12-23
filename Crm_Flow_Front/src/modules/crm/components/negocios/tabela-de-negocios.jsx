@@ -5,18 +5,12 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { cn } from '@/lib/utils';
 
@@ -184,6 +178,7 @@ function CartaoDoNegocio({ colunas, negocio, nomePorId, onAbrir }) {
     <Card
       as="li"
       className="grid gap-2 p-3 text-sm"
+      data-item-animado={negocio.id}
       data-interactive="true"
       layout="plain"
       onClick={(event) =>
@@ -233,10 +228,14 @@ export function TabelaDeNegocios({
     return (
       <div className="grid gap-2" data-tour="crm-negocios-tabela">
         <OrdemNoCelular colunas={colunas} onOrdenar={onOrdenar} ordem={ordem} />
-        <ul
+        <ListaAnimada
           aria-busy={atualizando}
           aria-label="Negócios"
-          className={cn('grid gap-2', atualizando && 'opacity-60')}
+          className={cn(
+            'grid gap-2 transition-opacity duration-(--motion-duration-standard)',
+            atualizando && 'opacity-60',
+          )}
+          ordem={negocios.map((negocio) => negocio.id)}
         >
           {negocios.map((negocio) => (
             <CartaoDoNegocio
@@ -247,7 +246,7 @@ export function TabelaDeNegocios({
               onAbrir={onAbrir}
             />
           ))}
-        </ul>
+        </ListaAnimada>
       </div>
     );
   }
@@ -278,10 +277,16 @@ export function TabelaDeNegocios({
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <ListaAnimada
+          as="tbody"
+          className="[&_tr:last-child]:border-0"
+          data-slot="table-body"
+          ordem={negocios.map((negocio) => negocio.id)}
+        >
           {negocios.map((negocio) => (
             <TableRow
               className="group/linha hover:bg-muted/40"
+              data-item-animado={negocio.id}
               data-interactive="true"
               key={negocio.id}
               onClick={(event) =>
@@ -303,7 +308,7 @@ export function TabelaDeNegocios({
               ))}
             </TableRow>
           ))}
-        </TableBody>
+        </ListaAnimada>
       </Table>
     </div>
   );

@@ -34,14 +34,14 @@ export function BarraSelecao({
         {total} {total === 1 ? 'selecionado' : 'selecionados'}
       </Badge>
       {dicaMesclar && (
-        <span className="text-xs text-muted-foreground">
+        <span className="flow-aparece text-xs text-muted-foreground">
           {total < PARA_MESCLAR
             ? 'Marque mais um para mesclar.'
             : 'Mesclar exige exatamente 2 leads.'}
         </span>
       )}
       {onMesclar && bloqueioMesclar && (
-        <span className="text-xs text-muted-foreground">{bloqueioMesclar}</span>
+        <span className="flow-aparece text-xs text-muted-foreground">{bloqueioMesclar}</span>
       )}
       <div className="ml-auto flex flex-wrap gap-2">
         {onEditarEmMassa && (

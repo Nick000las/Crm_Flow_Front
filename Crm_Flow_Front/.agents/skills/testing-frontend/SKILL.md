@@ -58,3 +58,6 @@ nativo do Node (`node:test` + `node:assert/strict`), e a suíte E2E usa Playwrig
    Node puro não compila JSX nem aliases `@/`.
 3. **Limpeza de timers e globais:** sempre limpe `setTimeout`/`setInterval` e restaure
    `globalThis.window`/`document` para não travar o processo do `node --test`.
+4. **Console limpo:** nenhuma tela deixa erro ou aviso no console, em `pnpm dev` ou no build. Gráfico
+   do Recharts recebe `height` em número (com `100%` ele avisa altura zero ao trocar de tela), e
+   `StatusToast`/`ApiErrorAlert` nunca ficam dentro de `<p>`. Corrija a causa; não silencie.

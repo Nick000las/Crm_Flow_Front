@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { LinhaItem } from './linha-item';
 
 /**
@@ -22,10 +23,16 @@ import { LinhaItem } from './linha-item';
  * }} props
  */
 export function TabelaCatalogo({ itens, podeEditar, onEditar, onExcluir, onSalvo, acaoVazio }) {
+  const chegouDepois = useChegouDepois(itens.map((item) => item.id));
+
   if (itens.length === 0) {
     return (
       <EmptyState
-        description="Cadastre os produtos e serviços com o preço que o Assistente pode informar."
+        description={
+          podeEditar
+            ? 'Cadastre os produtos e serviços com o preço que o Assistente pode informar.'
+            : 'Ainda não há produtos nem serviços cadastrados.'
+        }
         icon={PackageOpen}
         title="Nenhum item no catálogo"
       >
@@ -59,6 +66,7 @@ export function TabelaCatalogo({ itens, podeEditar, onEditar, onExcluir, onSalvo
             <LinhaItem
               item={item}
               key={item.id}
+              novo={chegouDepois(item.id)}
               onEditar={onEditar}
               onExcluir={onExcluir}
               onSalvo={onSalvo}

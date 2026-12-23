@@ -8,6 +8,8 @@ import { Copy, Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -189,77 +191,79 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
                 )}
               </div>
 
-              {aberto && (
-                <div className="mt-2 grid gap-2">
-                  {turnos.map((turno, indice) => {
-                    const erro = validacao.turnos[turno.chave];
-                    const base = `expediente-${dia.valor}-${turno.chave}`;
+              <Recolhivel aberto={aberto}>
+                <div className="relative grid gap-2 pt-2">
+                  <PresencaDeItens>
+                    {turnos.map((turno, indice) => {
+                      const erro = validacao.turnos[turno.chave];
+                      const base = `expediente-${dia.valor}-${turno.chave}`;
 
-                    return (
-                      <div className="grid gap-1" key={turno.chave}>
-                        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:flex">
-                          <div className="grid min-w-0 gap-1">
-                            <Label
-                              className="text-xs text-muted-foreground"
-                              htmlFor={`${base}-inicio`}
-                            >
-                              {T.inicio}
-                              <span className="max-sm:sr-only"> · {T.turno(indice + 1)}</span>
-                            </Label>
-                            <Input
-                              aria-invalid={erro ? true : undefined}
-                              className="w-full sm:w-36"
-                              disabled={!podeEditar}
-                              id={`${base}-inicio`}
-                              onChange={(e) =>
-                                mudarTurno(dia.valor, turno.chave, 'inicio', e.target.value)
-                              }
-                              step={300}
-                              type="time"
-                              value={turno.inicio}
-                            />
+                      return (
+                        <ItemPresente className="grid gap-1" key={turno.chave}>
+                          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:flex">
+                            <div className="grid min-w-0 gap-1">
+                              <Label
+                                className="text-xs text-muted-foreground"
+                                htmlFor={`${base}-inicio`}
+                              >
+                                {T.inicio}
+                                <span className="max-sm:sr-only"> · {T.turno(indice + 1)}</span>
+                              </Label>
+                              <Input
+                                aria-invalid={erro ? true : undefined}
+                                className="w-full sm:w-36"
+                                disabled={!podeEditar}
+                                id={`${base}-inicio`}
+                                onChange={(e) =>
+                                  mudarTurno(dia.valor, turno.chave, 'inicio', e.target.value)
+                                }
+                                step={300}
+                                type="time"
+                                value={turno.inicio}
+                              />
+                            </div>
+                            <div className="grid min-w-0 gap-1">
+                              <Label
+                                className="text-xs text-muted-foreground"
+                                htmlFor={`${base}-fim`}
+                              >
+                                {T.fim}
+                              </Label>
+                              <Input
+                                aria-invalid={erro ? true : undefined}
+                                className="w-full sm:w-36"
+                                disabled={!podeEditar}
+                                id={`${base}-fim`}
+                                onChange={(e) =>
+                                  mudarTurno(dia.valor, turno.chave, 'fim', e.target.value)
+                                }
+                                step={300}
+                                type="time"
+                                value={turno.fim}
+                              />
+                            </div>
+                            {podeEditar && (
+                              <Button
+                                aria-label={T.remover(dia.nome, indice + 1)}
+                                onClick={() =>
+                                  mudarDia(
+                                    dia.valor,
+                                    turnos.filter((atual) => atual.chave !== turno.chave),
+                                  )
+                                }
+                                size="icon"
+                                type="button"
+                                variant="ghost"
+                              >
+                                <Trash2 aria-hidden="true" />
+                              </Button>
+                            )}
                           </div>
-                          <div className="grid min-w-0 gap-1">
-                            <Label
-                              className="text-xs text-muted-foreground"
-                              htmlFor={`${base}-fim`}
-                            >
-                              {T.fim}
-                            </Label>
-                            <Input
-                              aria-invalid={erro ? true : undefined}
-                              className="w-full sm:w-36"
-                              disabled={!podeEditar}
-                              id={`${base}-fim`}
-                              onChange={(e) =>
-                                mudarTurno(dia.valor, turno.chave, 'fim', e.target.value)
-                              }
-                              step={300}
-                              type="time"
-                              value={turno.fim}
-                            />
-                          </div>
-                          {podeEditar && (
-                            <Button
-                              aria-label={T.remover(dia.nome, indice + 1)}
-                              onClick={() =>
-                                mudarDia(
-                                  dia.valor,
-                                  turnos.filter((atual) => atual.chave !== turno.chave),
-                                )
-                              }
-                              size="icon"
-                              type="button"
-                              variant="ghost"
-                            >
-                              <Trash2 aria-hidden="true" />
-                            </Button>
-                          )}
-                        </div>
-                        <FieldError message={erro} />
-                      </div>
-                    );
-                  })}
+                          <FieldError message={erro} />
+                        </ItemPresente>
+                      );
+                    })}
+                  </PresencaDeItens>
                   <FieldError message={validacao.dias[dia.valor]} />
                   {pausas.length > 0 && (
                     <p className="text-xs text-muted-foreground">
@@ -279,7 +283,7 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
                     </Button>
                   )}
                 </div>
-              )}
+              </Recolhivel>
             </li>
           );
         })}

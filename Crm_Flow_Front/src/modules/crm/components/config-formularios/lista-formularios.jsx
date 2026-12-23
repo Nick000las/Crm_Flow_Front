@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { useFormularios } from '../../hooks/use-formularios';
@@ -50,6 +51,7 @@ function Carregando() {
 export function ListaFormularios({ onAbrir }) {
   const formulariosQuery = useFormularios();
   const [criando, setCriando] = useState(false);
+  const [esperou] = useState(formulariosQuery.isPending);
 
   if (isAccessError(formulariosQuery.error)) {
     return <AcessoIndisponivel error={formulariosQuery.error} />;
@@ -81,7 +83,7 @@ export function ListaFormularios({ onAbrir }) {
   );
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       {formularios.length > 0 && (
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground tabular-nums">

@@ -17,9 +17,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
+import { useEsperou } from '../../hooks/use-esperou';
 import { useAtualizarLead } from '../../hooks/use-lead-mutations';
 import { useRespostaDeFormulario } from '../../hooks/use-links-formulario';
 import { lerValorDoCampo } from '../../lib/colunas';
@@ -148,6 +150,7 @@ function Conteudo({ lead, respostaId, nomePorId }) {
   const respostaQuery = useRespostaDeFormulario(lead.id, respostaId);
   const campos = useCampos().data ?? CAMPOS_VAZIOS;
   const [usados, setUsados] = useState(() => new Set());
+  const esperou = useEsperou(respostaQuery.isPending);
 
   if (respostaQuery.error) {
     return <ApiErrorAlert error={respostaQuery.error} id="resposta-formulario-erro" />;
@@ -168,7 +171,7 @@ function Conteudo({ lead, respostaId, nomePorId }) {
   const apagada = respostasApagadas(lead);
 
   return (
-    <div className="grid max-h-[70vh] gap-4 overflow-y-auto pr-1">
+    <div className={cn('grid max-h-[70vh] gap-4 overflow-y-auto pr-1', esperou && 'flow-aparece')}>
       {apagada && (
         <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm" role="status">
           {MENSAGEM_RESPOSTAS_APAGADAS}

@@ -2,6 +2,8 @@
  * @file Prévia de uma versão publicada, só leitura. Os nomes são os do dia da publicação:
  * renomear o campo depois não muda a versão.
  */
+import { useState } from 'react';
+
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import {
@@ -12,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 import { ROTULOS_TIPO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
@@ -60,6 +63,7 @@ function AlertasDaVersao({ versao }) {
 
 function Conteudo({ formularioId, versaoId }) {
   const versaoQuery = useVersaoDoFormulario(formularioId, versaoId);
+  const [esperou] = useState(versaoQuery.isPending);
 
   if (versaoQuery.error) {
     return <ApiErrorAlert error={versaoQuery.error} id="formulario-previa-erro" />;
@@ -78,7 +82,7 @@ function Conteudo({ formularioId, versaoId }) {
   const versao = versaoQuery.data;
 
   return (
-    <div className="grid max-h-[65vh] gap-4 overflow-y-auto pr-1">
+    <div className={cn('grid max-h-[65vh] gap-4 overflow-y-auto pr-1', esperou && 'flow-aparece')}>
       {versao.introducao && <p className="text-sm whitespace-pre-wrap">{versao.introducao}</p>}
       {versao.secoes.map((secao, indice) => (
         <section className="grid gap-2" key={indice}>

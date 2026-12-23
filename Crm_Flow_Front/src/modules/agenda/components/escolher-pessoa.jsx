@@ -183,7 +183,7 @@ export function EscolherPessoa({ pessoa, onChange }) {
 
   if (pessoa) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
+      <div className="flow-aparece flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
         <p className="text-sm">
           <span className="text-muted-foreground">{N.escolhida}: </span>
           <span className="font-medium" data-pessoa-escolhida="">
@@ -250,7 +250,7 @@ export function EscolherPessoa({ pessoa, onChange }) {
       {itens.length > 0 && (
         <ul
           aria-label={N.encontradas}
-          className="grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-border p-1"
+          className="flow-aparece grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-border p-1"
           id={idDaLista}
           role="listbox"
         >

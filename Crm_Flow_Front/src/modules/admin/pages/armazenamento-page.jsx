@@ -78,7 +78,7 @@ export default function ArmazenamentoPage() {
         ) : resumo ? (
           <div aria-busy={atualizando} className="grid grid-cols-1 gap-6">
             {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
-            {atualizando && <LoadingState inline label="Atualizando armazenamento…" />}
+            {atualizando && <LoadingState somenteLeitor label="Atualizando armazenamento…" />}
             <ResumoDeUso resumo={resumo} />
             <div data-tour="admin-storage-table">
               <ArmazenamentoTable porTenant={resumo.porTenant} />

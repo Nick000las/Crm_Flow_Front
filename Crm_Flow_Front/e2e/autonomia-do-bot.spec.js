@@ -250,13 +250,15 @@ test('avisa na linha quando falta liberar a ação no CRM, e só libera com o cl
   expect(gravacoes.crm).toEqual([{ acoes: { 'oportunidade.mover': true } }]);
 });
 
-test('ação com teto não deixa escolher "Faz sozinho" e explica o motivo', async ({ page }) => {
+test('sem modo automático, "Faz sozinho" não é oferecido, e o teto é explicado', async ({
+  page,
+}) => {
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/autonomia');
 
   const ganho = nivel(page, 'Marcar o negócio como ganho');
 
-  await expect(opcao(ganho, 'Faz sozinho')).toBeDisabled();
+  await expect(opcao(ganho, 'Faz sozinho')).toHaveCount(0);
   await expect(opcao(ganho, 'Pede minha aprovação')).toBeEnabled();
 
   await abrir(page, 'marcar_ganho');
@@ -304,7 +306,8 @@ test('valida e grava o teto de desconto, e libera a ação de desconto', async (
 
   await expect(page.getByText('Teto de desconto salvo.')).toBeVisible();
   expect(gravacoes.teto).toEqual([{ percentualMaximo: 12.5 }]);
-  await expect(opcao(desconto, 'Faz sozinho')).toBeEnabled();
+  await expect(opcao(desconto, 'Pede minha aprovação')).toBeEnabled();
+  await expect(opcao(desconto, 'Faz sozinho')).toHaveCount(0);
 });
 
 test('ação de desconto sem teto só aceita "Passa para a equipe" e "Nunca faz" e leva ao campo do teto', async ({
@@ -315,7 +318,7 @@ test('ação de desconto sem teto só aceita "Passa para a equipe" e "Nunca faz"
 
   const desconto = nivel(page, 'Oferecer desconto');
 
-  await expect(opcao(desconto, 'Faz sozinho')).toBeDisabled();
+  await expect(opcao(desconto, 'Faz sozinho')).toHaveCount(0);
   await expect(opcao(desconto, 'Pede minha aprovação')).toBeDisabled();
   await expect(opcao(desconto, 'Passa para a equipe')).toBeEnabled();
   await expect(opcao(desconto, 'Nunca faz')).toBeEnabled();
@@ -324,7 +327,7 @@ test('ação de desconto sem teto só aceita "Passa para a equipe" e "Nunca faz"
   await expect(page.getByLabel('Desconto máximo (%)')).toBeFocused();
 });
 
-test('S3-A07: explica cada nível e o preço vira assunto com "Faz sozinho" e "Passa para a equipe"', async ({
+test('S3-A07: explica cada nível e o preço vira assunto com "Pede minha aprovação" e "Passa para a equipe"', async ({
   page,
 }) => {
   const gravacoes = await mockApi(page);
@@ -340,6 +343,7 @@ test('S3-A07: explica cada nível e o preço vira assunto com "Faz sozinho" e "P
 
   await expect(preco.getByRole('option')).toHaveCount(2);
   await expect(preco).toHaveValue('autonomo');
+  await expect(preco.locator('option:checked')).toHaveText('Pede minha aprovação');
 
   await abrir(page, 'informar_preco');
 
@@ -360,7 +364,7 @@ test('quando o back recusa, o nível volta e a mensagem aparece', async ({ page 
 
   const mover = nivel(page, 'Mover o negócio de etapa');
 
-  await mover.selectOption('autonomo');
+  await mover.selectOption('sombra');
 
   await expect(page.getByText(/Esta ferramenta sempre pede aprovação/)).toBeVisible();
   await expect(mover).toHaveValue('desligado');

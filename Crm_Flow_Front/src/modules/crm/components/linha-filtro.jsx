@@ -40,6 +40,7 @@ export function LinhaFiltro({ linha, campos, erro, erroDoServidor = false, onCha
 
   return (
     <li
+      data-item-animado={linha.id}
       className={cn(
         'grid gap-2 border border-border p-2 sm:grid-cols-[10rem_8rem_minmax(0,1fr)_auto] sm:items-start',
         invalido && 'border-destructive/60',

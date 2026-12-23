@@ -32,6 +32,7 @@ import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
+import { cn } from '@/lib/utils';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { FiltroComCampoOculto } from '../components/filtro-com-campo-oculto';
@@ -50,6 +51,7 @@ import {
   INSTRUCOES_DO_ARRASTE,
 } from '../components/quadro/teclado-do-quadro';
 import { useCampos } from '../hooks/use-campos';
+import { useEsperou } from '../hooks/use-esperou';
 import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useOrdemDoQuadro } from '../hooks/use-ordem-do-quadro';
@@ -121,9 +123,10 @@ function QuadroIndisponivel() {
  * cima). Busca e filtro moram na URL, como na lista; quem filtra e ordena é o servidor. O socket
  * vem do `KanbanLayout`, pelo `Outlet`: o CRM não importa o Kanban.
  *
- * @param {{ quadroRef: string }} props `quadroRef`: o id do funil
+ * @param {{ quadroRef: string, entrar?: boolean }} props `quadroRef`: o id do funil; `entrar`: o
+ *   quadro substituiu outra tela
  */
-export default function QuadroPage({ quadroRef }) {
+export default function QuadroPage({ quadroRef, entrar = false }) {
   const boardBoundary = useRef(null);
   // O destino que as setas escolheram no arraste pelo teclado (`teclado-do-quadro.js`).
   const alvoDoTeclado = useRef(null);
@@ -143,6 +146,7 @@ export default function QuadroPage({ quadroRef }) {
   const socket = useOutletContext()?.socket;
   const navigate = useNavigate();
   const colunasQuery = useColunasDoQuadro(quadroRef);
+  const esperou = useEsperou(colunasQuery.isPending);
   const pipelinesQuery = usePipelines();
   const camposQuery = useCampos();
   const { estado: estadoDaUrl, atualizar } = useEstadoLista();
@@ -312,6 +316,8 @@ export default function QuadroPage({ quadroRef }) {
     pedirMover(card, colunaRef, destino, { faixa: alvo.faixa });
   }
 
+  const trocouFechados = useEsperou(fechados);
+
   function alternarFechados() {
     setSearchParams(escreverNegocios(searchParams, { fechados: !fechados }), { replace: true });
   }
@@ -361,8 +367,13 @@ export default function QuadroPage({ quadroRef }) {
         sensors={sensores}
       >
         {/* A área do arraste inclui as faixas Ganhou e Perdeu, que ficam por cima do quadro. */}
+        {/* A chave reinicia a entrada ao trocar de funil ou entre abertos e fechados. */}
         <div
-          className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+          className={cn(
+            'relative flex min-h-0 min-w-0 flex-1 flex-col',
+            (entrar || esperou || trocouFechados) && 'flow-aparece',
+          )}
+          key={`${quadroRef}:${fechados}`}
           data-drag-boundary
           ref={boardBoundary}
         >

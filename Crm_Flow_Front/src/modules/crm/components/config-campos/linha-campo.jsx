@@ -28,6 +28,9 @@ const CELULA_DA_MATRIZ = cn(
   '@max-3xl:order-1',
 );
 
+/** As células fixas têm fundo próprio: sem isto, o destaque da linha arrastada falharia nelas. */
+const FUNDO_NO_ARRASTE = '[tr.bg-muted>&]:bg-muted';
+
 const CAMPOS_DO_ERRO = Object.freeze(['visibilidade', 'obrigatorio', 'label', 'sensivel']);
 
 /** Mensagem do 400 por campo (`fields.visibilidade` etc.), senão a geral. */
@@ -63,6 +66,7 @@ export function LinhaCampo({
   onEditar,
   onExcluir,
   onSalvo,
+  nova,
 }) {
   const atualizar = useAtualizarCampoConfigurado();
   const { linha, puxador } = useLinhaOrdenavel(campo.id, ordemOcupada);
@@ -88,7 +92,7 @@ export function LinhaCampo({
   }
 
   return (
-    <TableRow {...linha} className={EM_CARTOES.linha}>
+    <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
       <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
@@ -96,6 +100,7 @@ export function LinhaCampo({
       <TableCell
         className={cn(
           'sticky left-0 z-10 min-w-36 bg-card whitespace-normal @5xl:min-w-48',
+          FUNDO_NO_ARRASTE,
           EM_CARTOES.celula,
           '@max-3xl:flex-1',
         )}
@@ -171,6 +176,7 @@ export function LinhaCampo({
       <TableCell
         className={cn(
           'bg-card text-right whitespace-nowrap @5xl:sticky @5xl:right-0 @5xl:z-10',
+          FUNDO_NO_ARRASTE,
           EM_CARTOES.celula,
         )}
       >

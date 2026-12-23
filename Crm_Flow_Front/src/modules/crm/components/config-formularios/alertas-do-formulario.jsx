@@ -6,6 +6,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -37,11 +38,15 @@ const MOTIVO_LIMITE = `O limite é de ${LIMITES_ALERTA.POR_FORMULARIO} alertas p
  *   onRemover: () => void,
  * }} props
  */
-function LinhaDoAlerta({ alerta, numero, alvos, erros, onChange, onRemover }) {
+function LinhaDoAlerta({ ref, alerta, numero, alvos, erros, onChange, onRemover }) {
   const idBase = `alerta-${alerta.chaveLocal}`;
 
   return (
-    <li className="grid gap-3 rounded-xl border border-border bg-card p-4">
+    <ItemPresente
+      ref={ref}
+      as="li"
+      className="grid gap-3 rounded-xl border border-border bg-card p-4"
+    >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">Alerta {numero}</p>
         <Button onClick={onRemover} size="sm" type="button" variant="ghost">
@@ -88,7 +93,7 @@ function LinhaDoAlerta({ alerta, numero, alvos, erros, onChange, onRemover }) {
           )}
         </CampoForm>
       </div>
-    </li>
+    </ItemPresente>
   );
 }
 
@@ -135,8 +140,9 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
       </p>
       {erroGeral && <FieldError className="text-sm" message={erroGeral} />}
 
-      {rascunho.alertas.length > 0 && (
-        <ol className="grid gap-3">
+      {/* Montada mesmo vazia, para o último alerta poder sair. */}
+      <ol className="relative grid gap-3 empty:hidden">
+        <PresencaDeItens>
           {rascunho.alertas.map((alerta, indice) => (
             <LinhaDoAlerta
               alerta={alerta}
@@ -155,8 +161,8 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
               }
             />
           ))}
-        </ol>
-      )}
+        </PresencaDeItens>
+      </ol>
 
       <div>
         <ControleTravado motivo={motivo} motivoId="formulario-alerta-motivo">

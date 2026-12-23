@@ -37,7 +37,7 @@ export function ThemeToggle({ className, side = 'right', align = 'end' }) {
           />
         }
       >
-        <ActiveIcon className="size-4" aria-hidden="true" />
+        <ActiveIcon className="flow-aparece size-4" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side} align={align} className="w-36">
         {OPCOES_TEMA.map(({ value, label, icon: Icon }) => {

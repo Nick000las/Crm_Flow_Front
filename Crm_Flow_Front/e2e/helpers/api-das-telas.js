@@ -243,6 +243,41 @@ const METRICAS = {
   porCanal: [],
 };
 
+const USO_DE_IA = {
+  mes: '2026-12',
+  totalCentavos: 1234,
+  tetoCentavos: 5000,
+  percentual: 24.7,
+  permitido: true,
+  porModelo: [
+    {
+      modelo: 'claude-sonnet',
+      chamadas: 120,
+      tokensEntrada: 45000,
+      tokensSaida: 9000,
+      tokensCache: 3000,
+      totalCentavos: 1234,
+    },
+  ],
+};
+const CUSTOS = {
+  moeda: 'BRL',
+  valoresPorMensagem: { marketing: 0.35, utility: 0.05, authentication: null },
+  valorInformado: true,
+  aviso: null,
+  meses: ['2026-12', '2026-11'].map((mes) => ({
+    mes,
+    ia: { totalCentavos: 1234 },
+    meta: {
+      mensagens: { marketing: 10, utility: 20, authentication: 0, semCategoria: 0, total: 30 },
+      custoCentavos: 450,
+      completo: true,
+    },
+    totalCentavos: 1684,
+    totalParcial: false,
+  })),
+};
+
 const CONFIG = '/atendimento/configuracao';
 const FIXAS = {
   '/auth/preferencias': {
@@ -250,8 +285,7 @@ const FIXAS = {
   },
   '/auth/settings': {
     email: usuarioDasTelas.email,
-    mfaEnabled: false,
-    mfa: { enabled: false },
+    mfaAtivo: false,
   },
   '/notificacoes': { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 },
   '/notificacoes/nao-lidas': { total: 0 },
@@ -265,6 +299,13 @@ const FIXAS = {
   '/crm/forecast': FORECAST,
   '/crm/oportunidades': { itens: [NEGOCIO], total: 1, pagina: 1, tamanho: 25 },
   '/crm/leads/l1/oportunidades': [NEGOCIO],
+  '/crm/oportunidades/o1/orcamentos': {
+    itens: [],
+    teto: { definido: true, percentualMaximo: 10, porProduto: [] },
+    podeExcederTeto: true,
+    hoje: '2026-12-22',
+    limites: { itens: 50, quantidadeMaxima: 9999, observacoes: 500, validadeMaximaDias: 365 },
+  },
   '/kanban/boards': [{ ...QUADRO, totalParticipantes: 2 }],
   '/kanban/boards/b1': QUADRO,
   '/atendimento/conversas': { itens: CONVERSAS, proximoCursor: null },
@@ -279,6 +320,8 @@ const FIXAS = {
   '/atendimento/usuarios-para-transferencia': { itens: [] },
   '/atendimento/etiquetas': { itens: [], limite: 50 },
   '/atendimento/metricas': METRICAS,
+  '/atendimento/uso-ia': USO_DE_IA,
+  '/atendimento/custos': CUSTOS,
   [`${CONFIG}/bot`]: { ligado: false, canais: [] },
   [`${CONFIG}/instrucoes`]: { instrucoes: 'Somos um salão.', limite: 4000 },
   [`${CONFIG}/rotinas`]: { itens: [], limites: {} },
@@ -366,16 +409,20 @@ export function dadosDaTela(path, params, corpo) {
  * @param {{ latenciaMs?: number }} [opcoes] espera fixa de cada resposta, para medir com rede real
  */
 export async function simularApiDasTelas(page, { latenciaMs = 0 } = {}) {
-  await page.route('**/api/**', async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    const corpo = request.method() === 'GET' ? null : request.postDataJSON();
-    const data = dadosDaTela(url.pathname.replace(/^\/api/, ''), url.searchParams, corpo);
+  // Pelo início do caminho: no servidor de desenvolvimento, `src/**/api/*.js` também casaria com `/api/`.
+  await page.route(
+    ({ pathname }) => pathname.startsWith('/api/'),
+    async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const corpo = request.method() === 'GET' ? null : request.postDataJSON();
+      const data = dadosDaTela(url.pathname.replace(/^\/api/, ''), url.searchParams, corpo);
 
-    if (latenciaMs) {
-      await new Promise((resolve) => setTimeout(resolve, latenciaMs));
-    }
+      if (latenciaMs) {
+        await new Promise((resolve) => setTimeout(resolve, latenciaMs));
+      }
 
-    await route.fulfill({ json: { statusCode: 200, data } });
-  });
+      await route.fulfill({ json: { statusCode: 200, data } });
+    },
+  );
 }

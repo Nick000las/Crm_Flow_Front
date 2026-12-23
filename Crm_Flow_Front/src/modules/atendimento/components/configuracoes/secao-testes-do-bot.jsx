@@ -361,7 +361,7 @@ function Testes() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flow-entra grid gap-4">
       <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
 
       {formulario ? (

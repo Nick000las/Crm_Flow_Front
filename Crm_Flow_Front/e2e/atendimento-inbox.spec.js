@@ -276,7 +276,7 @@ async function mockApi(page, backend) {
     } else if (path === '/me') {
       data = eu;
     } else if (path === '/auth/settings') {
-      data = { email: eu.email, mfaEnabled: false, mfa: { enabled: false } };
+      data = { email: eu.email, mfaAtivo: false };
     } else if (path === `/crm/leads/${PESSOA_ANA}/resumo-para-conversa`) {
       data = { pessoaId: PESSOA_ANA, total: 0, comOrcamentos: false, oportunidades: [] };
     } else if (daFicha && backend.leads[daFicha[1]] && metodo === 'GET') {

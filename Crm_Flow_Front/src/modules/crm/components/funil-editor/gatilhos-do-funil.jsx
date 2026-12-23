@@ -13,6 +13,10 @@ import { Plus, Trash2, Zap } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -63,11 +67,11 @@ import { HistoricoDasAutomacoes } from './historico-das-automacoes';
  *   onRemover: () => void,
  * }} props
  */
-function EditorDaAcao({ acao, idBase, erroDe, templates, usuarios, onMudar, onRemover }) {
+function EditorDaAcao({ acao, idBase, erroDe, templates, usuarios, onMudar, onRemover, ...props }) {
   const ehTarefa = acao.tipo === TIPOS_DE_ACAO.CRIAR_TAREFA;
 
   return (
-    <li className="grid gap-3 rounded-md border border-border p-3">
+    <li {...props} className="grid gap-3 rounded-md border border-border p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">
           {ehTarefa ? 'Criar tarefa' : 'Enviar template do WhatsApp'}
@@ -430,153 +434,173 @@ function EditorDosGatilhos({ pipelineId, dados }) {
         />
       )}
 
-      <ul className="grid gap-4">
-        {gatilhos.map((gatilho, i) => {
-          const idBase = `gatilho-${gatilho.id}`;
+      <ul className="relative grid gap-4">
+        <PresencaDeItens>
+          {gatilhos.map((gatilho, i) => {
+            const idBase = `gatilho-${gatilho.id}`;
 
-          return (
-            <li key={gatilho.id}>
-              <Card as="section" className="grid gap-3 p-4" layout="plain">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <CampoForm id={`${idBase}-quando`} label="Quando">
-                    {(controle) => (
-                      <SelectSimples
-                        {...controle}
-                        onChange={(quando) =>
-                          mudarGatilho(i, (atual) => trocarQuandoDoGatilho(atual, quando, etapas))
-                        }
-                        opcoes={[...OPCOES_DE_QUANDO]}
-                        value={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
-                      />
-                    )}
-                  </CampoForm>
-                  <CampoForm
-                    erro={erroDe(`gatilhos.${i}.etapa`)}
-                    id={`${idBase}-etapa`}
-                    label={ROTULO_DA_ETAPA[gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA]}
-                    obrigatorio={!temEtapaOpcional(gatilho.quando)}
-                  >
-                    {(controle) => (
-                      <SelectSimples
-                        {...controle}
-                        onChange={(valor) =>
-                          mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
-                        }
-                        opcoes={etapasDoTipo(etapas, gatilho.quando).map((etapa) => ({
-                          valor: etapa.chave,
-                          rotulo: etapa.nome,
-                        }))}
-                        placeholder="Escolha a etapa"
-                        value={gatilho.etapa}
-                        vazio={
-                          temEtapaOpcional(gatilho.quando)
-                            ? 'Qualquer (aberto ou ganho)'
-                            : undefined
-                        }
-                      />
-                    )}
-                  </CampoForm>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="flex items-center gap-2 text-sm" htmlFor={`${idBase}-ativo`}>
-                    <Switch
-                      checked={gatilho.ativo}
-                      id={`${idBase}-ativo`}
-                      onCheckedChange={(ativo) => mudarGatilho(i, (atual) => ({ ...atual, ativo }))}
-                    />
-                    Ligado
-                  </label>
-                  <Button
-                    onClick={() => setGatilhos((atuais) => atuais.filter((_, j) => j !== i))}
-                    size="sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Trash2 aria-hidden="true" />
-                    Remover gatilho
-                  </Button>
-                </div>
-
-                {gatilho.quando && gatilho.quando !== QUANDO.ENTROU_NA_ETAPA && (
-                  <>
-                    {temEtapaOpcional(gatilho.quando) ? (
-                      <CamposEmDias
-                        campos={dados.opcoes.camposDeData ?? []}
-                        erroDe={(campo) => erroDe(`gatilhos.${i}.${campo}`)}
-                        gatilho={gatilho}
-                        idBase={idBase}
-                        onMudar={(parcial) =>
-                          mudarGatilho(i, (atual) => ({ ...atual, ...parcial }))
-                        }
-                      />
-                    ) : (
-                      <CamposDeTempo
-                        erroDe={(campo) => erroDe(`gatilhos.${i}.${campo}`)}
-                        gatilho={gatilho}
-                        idBase={idBase}
-                        onMudar={(parcial) =>
-                          mudarGatilho(i, (atual) => ({ ...atual, ...parcial }))
-                        }
-                        teto={travas.followUpsTeto ?? LIMITES_DO_GATILHO.FOLLOW_UPS_TETO}
-                      />
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {AJUDA_DO_TIPO[gatilho.quando]}
-                      {gatilho.quando === QUANDO.SEM_INTERACAO &&
-                        travas.reativacoesPorDia &&
-                        ` No máximo ${travas.reativacoesPorDia} por gatilho em 24 h.`}
-                    </p>
-                  </>
-                )}
-
-                <p className="meta-label text-muted-foreground">Faça</p>
-                {erroDe(`gatilhos.${i}.acoes`) && (
-                  <FieldError className="text-sm" message={erroDe(`gatilhos.${i}.acoes`)} />
-                )}
-                <ul className="grid gap-3">
-                  {gatilho.acoes.map((acao, j) => (
-                    <EditorDaAcao
-                      acao={acao}
-                      erroDe={(campo) => erroDe(`gatilhos.${i}.acoes.${j}.${campo}`)}
-                      idBase={`${idBase}-acao-${j}`}
-                      key={`${gatilho.id}-${j}`}
-                      onMudar={(parcial) => mudarAcao(i, j, parcial)}
-                      onRemover={() =>
-                        mudarGatilho(i, (atual) => ({
-                          ...atual,
-                          acoes: atual.acoes.filter((_, k) => k !== j),
-                        }))
-                      }
-                      templates={templates}
-                      usuarios={usuarios}
-                    />
-                  ))}
-                </ul>
-                {gatilho.acoes.length < LIMITES_DO_GATILHO.ACOES && (
-                  <div className="flex flex-wrap gap-2">
-                    {OPCOES_DE_ACAO.map(({ valor, rotulo }) => (
+            return (
+              <ItemPresente as="li" key={gatilho.id}>
+                <Card as="section" className="grid gap-3 p-4" layout="plain">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <CampoForm id={`${idBase}-quando`} label="Quando">
+                      {(controle) => (
+                        <SelectSimples
+                          {...controle}
+                          onChange={(quando) =>
+                            mudarGatilho(i, (atual) => trocarQuandoDoGatilho(atual, quando, etapas))
+                          }
+                          opcoes={[...OPCOES_DE_QUANDO]}
+                          value={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
+                        />
+                      )}
+                    </CampoForm>
+                    <CampoForm
+                      erro={erroDe(`gatilhos.${i}.etapa`)}
+                      id={`${idBase}-etapa`}
+                      label={ROTULO_DA_ETAPA[gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA]}
+                      obrigatorio={!temEtapaOpcional(gatilho.quando)}
+                    >
+                      {(controle) => (
+                        <SelectSimples
+                          {...controle}
+                          onChange={(valor) =>
+                            mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
+                          }
+                          opcoes={etapasDoTipo(etapas, gatilho.quando).map((etapa) => ({
+                            valor: etapa.chave,
+                            rotulo: etapa.nome,
+                          }))}
+                          placeholder="Escolha a etapa"
+                          value={gatilho.etapa}
+                          vazio={
+                            temEtapaOpcional(gatilho.quando)
+                              ? 'Qualquer (aberto ou ganho)'
+                              : undefined
+                          }
+                        />
+                      )}
+                    </CampoForm>
+                  </div>
+                  {/* Sem `gap` entre os dois: o do cartão apareceria antes do painel abrir. */}
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label
+                        className="flex items-center gap-2 text-sm"
+                        htmlFor={`${idBase}-ativo`}
+                      >
+                        <Switch
+                          checked={gatilho.ativo}
+                          id={`${idBase}-ativo`}
+                          onCheckedChange={(ativo) =>
+                            mudarGatilho(i, (atual) => ({ ...atual, ativo }))
+                          }
+                        />
+                        Ligado
+                      </label>
                       <Button
-                        key={valor}
-                        onClick={() =>
-                          mudarGatilho(i, (atual) => ({
-                            ...atual,
-                            acoes: [...atual.acoes, acaoNova(valor)],
-                          }))
-                        }
+                        onClick={() => setGatilhos((atuais) => atuais.filter((_, j) => j !== i))}
                         size="sm"
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                       >
-                        <Plus aria-hidden="true" />
-                        {rotulo}
+                        <Trash2 aria-hidden="true" />
+                        Remover gatilho
                       </Button>
-                    ))}
+                    </div>
+                    <Recolhivel
+                      aberto={Boolean(gatilho.quando) && gatilho.quando !== QUANDO.ENTROU_NA_ETAPA}
+                    >
+                      <TrocaDeConteudo
+                        chave={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
+                        className="grid gap-3 pt-3"
+                        deslocar={false}
+                      >
+                        {temEtapaOpcional(gatilho.quando) ? (
+                          <CamposEmDias
+                            campos={dados.opcoes.camposDeData ?? []}
+                            erroDe={(campo) => erroDe(`gatilhos.${i}.${campo}`)}
+                            gatilho={gatilho}
+                            idBase={idBase}
+                            onMudar={(parcial) =>
+                              mudarGatilho(i, (atual) => ({ ...atual, ...parcial }))
+                            }
+                          />
+                        ) : (
+                          <CamposDeTempo
+                            erroDe={(campo) => erroDe(`gatilhos.${i}.${campo}`)}
+                            gatilho={gatilho}
+                            idBase={idBase}
+                            onMudar={(parcial) =>
+                              mudarGatilho(i, (atual) => ({ ...atual, ...parcial }))
+                            }
+                            teto={travas.followUpsTeto ?? LIMITES_DO_GATILHO.FOLLOW_UPS_TETO}
+                          />
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          {AJUDA_DO_TIPO[gatilho.quando]}
+                          {gatilho.quando === QUANDO.SEM_INTERACAO &&
+                            travas.reativacoesPorDia &&
+                            ` No máximo ${travas.reativacoesPorDia} por gatilho em 24 h.`}
+                        </p>
+                      </TrocaDeConteudo>
+                    </Recolhivel>
                   </div>
-                )}
-              </Card>
-            </li>
-          );
-        })}
+
+                  <p className="meta-label text-muted-foreground">Faça</p>
+                  {erroDe(`gatilhos.${i}.acoes`) && (
+                    <FieldError className="text-sm" message={erroDe(`gatilhos.${i}.acoes`)} />
+                  )}
+                  <ListaAnimada
+                    className="grid gap-3"
+                    deslizar={false}
+                    ordem={gatilho.acoes.map((_, j) => String(j))}
+                  >
+                    {gatilho.acoes.map((acao, j) => (
+                      <EditorDaAcao
+                        acao={acao}
+                        data-item-animado={String(j)}
+                        erroDe={(campo) => erroDe(`gatilhos.${i}.acoes.${j}.${campo}`)}
+                        idBase={`${idBase}-acao-${j}`}
+                        key={`${gatilho.id}-${j}`}
+                        onMudar={(parcial) => mudarAcao(i, j, parcial)}
+                        onRemover={() =>
+                          mudarGatilho(i, (atual) => ({
+                            ...atual,
+                            acoes: atual.acoes.filter((_, k) => k !== j),
+                          }))
+                        }
+                        templates={templates}
+                        usuarios={usuarios}
+                      />
+                    ))}
+                  </ListaAnimada>
+                  {gatilho.acoes.length < LIMITES_DO_GATILHO.ACOES && (
+                    <div className="flex flex-wrap gap-2">
+                      {OPCOES_DE_ACAO.map(({ valor, rotulo }) => (
+                        <Button
+                          key={valor}
+                          onClick={() =>
+                            mudarGatilho(i, (atual) => ({
+                              ...atual,
+                              acoes: [...atual.acoes, acaoNova(valor)],
+                            }))
+                          }
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          <Plus aria-hidden="true" />
+                          {rotulo}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              </ItemPresente>
+            );
+          })}
+        </PresencaDeItens>
       </ul>
 
       {etapas.length > 0 && (
@@ -686,6 +710,7 @@ function EditorDosGatilhos({ pipelineId, dados }) {
 export function GatilhosDoFunil({ pipeline, podeEditar }) {
   const consulta = useGatilhosDoFunil(pipeline.id);
   const dados = consulta.data;
+  const [esperou] = useState(!dados);
 
   let conteudo;
 
@@ -699,7 +724,11 @@ export function GatilhosDoFunil({ pipeline, podeEditar }) {
       </div>
     );
   } else if (podeEditar) {
-    conteudo = <EditorDosGatilhos dados={dados} key={dados.versao} pipelineId={pipeline.id} />;
+    conteudo = (
+      <div className={esperou ? 'flow-aparece' : undefined}>
+        <EditorDosGatilhos dados={dados} key={dados.versao} pipelineId={pipeline.id} />
+      </div>
+    );
   } else {
     const nomeDaEtapa = new Map(
       (dados.opcoes.funis.find((item) => item.id === pipeline.id)?.etapas ?? []).map((etapa) => [

@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { useAcoesDoAssistente, useSalvarAcoesDoAssistente } from '../../hooks/use-assistente';
@@ -93,7 +94,7 @@ function FormAssistente({ config, onSemAcesso }) {
     <div aria-busy={salvar.isPending} className="grid gap-6">
       {erros.geral.length > 0 && (
         <ul
-          className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="flow-aparece grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {erros.geral.map((mensagem) => (
@@ -183,6 +184,8 @@ export function SecaoAssistente() {
   const acoesQuery = useAcoesDoAssistente();
   const [aviso, setAviso] = useState(null);
   const [semAcesso, setSemAcesso] = useState(null);
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(acoesQuery.isPending);
   const erro = semAcesso ?? acoesQuery.error;
 
   if (isAccessError(erro)) {
@@ -200,12 +203,14 @@ export function SecaoAssistente() {
   const config = acoesQuery.data;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <p className="max-w-2xl text-sm text-muted-foreground">{TEXTOS_ASSISTENTE.INTRO}</p>
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

@@ -76,7 +76,7 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
 
   if (pessoas.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-surface/60 px-3 py-2.5 text-sm">
+      <div className="flow-aparece flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-surface/60 px-3 py-2.5 text-sm">
         <span className="text-muted-foreground">Nenhum lead encontrado.</span>
         {onCriarNovo && (
           <Button
@@ -94,7 +94,7 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
   }
 
   return (
-    <ul className="grid max-h-40 overflow-y-auto rounded-lg border border-border bg-card">
+    <ul className="flow-aparece grid max-h-40 overflow-y-auto rounded-lg border border-border bg-card">
       {pessoas.map((pessoa) => (
         <li key={pessoa.id}>
           <button
@@ -257,7 +257,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
         )}
       </CampoForm>
       {pessoa ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
+        <div className="flow-aparece flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
           <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
             <UserCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
             <TextoCortado className="truncate">

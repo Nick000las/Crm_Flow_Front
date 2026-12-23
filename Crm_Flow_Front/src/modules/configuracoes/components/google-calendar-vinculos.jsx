@@ -174,7 +174,7 @@ export function GoogleCalendarVinculos({ user, estado, onAviso, onReautorizar })
   const totais = totaisDeSincronizacao(estado.vinculos);
 
   return (
-    <div className="grid gap-3">
+    <div className="flow-entra grid gap-3">
       <div>
         <h3 className="text-sm font-medium">Calendário de cada recurso</h3>
         <p className="text-xs text-muted-foreground">

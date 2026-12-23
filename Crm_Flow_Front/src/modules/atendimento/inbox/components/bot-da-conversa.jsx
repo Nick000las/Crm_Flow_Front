@@ -70,7 +70,7 @@ export function BotDaConversa({ conversaId }) {
   return (
     <div
       aria-label={T.regiao}
-      className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-1.5"
+      className="flow-aparece flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-1.5"
       data-bot-calado={bot.calado ? bot.motivo : undefined}
       data-bot-da-conversa=""
       role="region"

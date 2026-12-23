@@ -10,12 +10,14 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { TIPOS_EVENTO } from '../../constants';
+import { useEsperou } from '../../hooks/use-esperou';
 import { useCategoriasHistorico, useHistorico } from '../../hooks/use-historico';
 import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';
@@ -107,7 +109,7 @@ function Evento({ evento, nomePorId, onAbrirResposta }) {
   const itens = itensDoEvento(evento, nomePorId);
 
   return (
-    <li className="relative grid gap-1 pb-5 pl-5 last:pb-0">
+    <li className="relative grid gap-1 pb-5 pl-5 last:pb-0" data-item-animado={evento.id}>
       <span
         aria-hidden="true"
         className="absolute top-1.5 -left-[4.5px] size-2 rounded-full bg-primary/80 ring-2 ring-background"
@@ -178,6 +180,9 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
     .map((categoria) => categoria.key);
   const historico = useHistorico(leadId, filtro);
 
+  // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
+  const esperou = useEsperou(historico.isPending);
+
   if (isAccessError(historico.error)) {
     return <AcessoIndisponivel error={historico.error} />;
   }
@@ -207,7 +212,7 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
   const carregandoFiltro = historico.isPlaceholderData;
 
   return (
-    <div className="grid gap-3">
+    <div className={cn('grid gap-3', esperou && 'flow-aparece')}>
       {chips}
       <span className="sr-only" role="status">
         {carregandoFiltro ? 'Carregando histórico…' : ''}
@@ -232,9 +237,14 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
           />
         )
       ) : (
-        <ol
+        <ListaAnimada
+          as="ol"
           aria-busy={carregandoFiltro}
-          className={cn('ml-1 border-l border-border pt-0.5', carregandoFiltro && 'opacity-60')}
+          className={cn(
+            'ml-1 border-l border-border pt-0.5 transition-opacity duration-(--motion-duration-standard)',
+            carregandoFiltro && 'opacity-60',
+          )}
+          ordem={eventos.map((evento) => evento.id)}
         >
           {eventos.map((evento) => (
             <Evento
@@ -244,7 +254,7 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
               onAbrirResposta={onAbrirResposta}
             />
           ))}
-        </ol>
+        </ListaAnimada>
       )}
 
       {/* Erro ao carregar a próxima página: o que já veio continua na tela. */}

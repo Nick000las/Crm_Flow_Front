@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import {
@@ -138,6 +139,8 @@ export function SecaoDuplicidade() {
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
   const regrasQuery = useRegrasDuplicidade();
   const [aviso, setAviso] = useState(null);
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(regrasQuery.isPending);
 
   if (isAccessError(regrasQuery.error)) {
     return <AcessoIndisponivel error={regrasQuery.error} />;
@@ -154,7 +157,7 @@ export function SecaoDuplicidade() {
   const { regras, configurado } = regrasQuery.data;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Detecta leads repetidos por campo: <strong>Avisar</strong> permite salvar;{' '}
@@ -166,7 +169,9 @@ export function SecaoDuplicidade() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

@@ -4,6 +4,7 @@
  */
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTheme } from '@/hooks/use-theme';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
@@ -89,7 +90,7 @@ export function AppearanceSection() {
                 <div className="flex w-full items-center justify-between gap-2">
                   <span
                     className={cn(
-                      'grid size-8 place-items-center rounded-lg border',
+                      'grid size-8 place-items-center rounded-lg border transition-colors',
                       active
                         ? 'border-primary/30 bg-primary/12 text-primary'
                         : 'border-border bg-card text-muted-foreground',
@@ -97,14 +98,15 @@ export function AppearanceSection() {
                   >
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
-                  {active && (
-                    <span
-                      className="grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"
-                      aria-hidden="true"
-                    >
-                      <Check className="size-3" />
-                    </span>
-                  )}
+                  <Presenca
+                    as="span"
+                    className="grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"
+                    aria-hidden="true"
+                    deslocar={false}
+                    visivel={active}
+                  >
+                    <Check className="size-3" />
+                  </Presenca>
                 </div>
                 <div>
                   <p className="text-sm font-medium">{label}</p>

@@ -297,7 +297,7 @@ export const SCORE = Object.freeze({
 export const CHAVE_PROBABILIDADE = 'probabilidadeFechamento';
 export const CHAVE_SCORE = 'leadScore';
 
-export const MENSAGEM_CALCULADO = 'Calculado pelas regras de pontuação';
+export const MENSAGEM_CALCULADO = 'Calculado pelas regras de perfil';
 
 /** LGPD (`crm.lgpd`): chaves da base legal e do opt-out (este só no payload, sim/não). */
 export const CAMPOS_LGPD = Object.freeze({ BASE_LEGAL: 'baseLegal', OPT_OUT: 'optOutMarketing' });

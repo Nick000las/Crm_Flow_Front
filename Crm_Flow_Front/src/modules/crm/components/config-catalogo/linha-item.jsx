@@ -29,7 +29,7 @@ import { textoDoPreco } from '../../lib/catalogo';
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
+export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo, novo }) {
   const atualizar = useAtualizarItem();
   const ativo = atualizar.isPending ? atualizar.variables.parcial.ativo : item.ativo;
 
@@ -44,7 +44,7 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
   }
 
   return (
-    <TableRow>
+    <TableRow className={novo ? 'flow-aparece' : undefined}>
       <TableCell className="min-w-48 whitespace-normal">
         <p className="text-sm font-medium">{item.nome}</p>
         {item.descricao && (

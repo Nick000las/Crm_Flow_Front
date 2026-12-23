@@ -9,6 +9,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Label } from '@/components/ui/label';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
@@ -99,7 +100,7 @@ export function AbaExpediente({ recursos, podeEditar, onAviso }) {
         />
       </div>
       <AsyncContent loading={expediente.isPending} skeleton={<FormSkeleton fields={5} />}>
-        {conteudo}
+        <TrocaDeConteudo chave={recursoId}>{conteudo}</TrocaDeConteudo>
       </AsyncContent>
 
       <ModalPresence>

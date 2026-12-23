@@ -122,7 +122,11 @@ export function Password({ email, onSuccess, onForgotPassword, sessionScope = 't
             disabled={isSubmitting}
             onClick={() => setShowPassword((isVisible) => !isVisible)}
           >
-            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showPassword ? (
+              <EyeOff className="flow-aparece size-4" />
+            ) : (
+              <Eye className="flow-aparece size-4" />
+            )}
           </Button>
         </div>
         <FieldError id={PASSWORD_ERROR_ID} message={passwordError} />

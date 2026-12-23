@@ -5,12 +5,14 @@
 import { useState } from 'react';
 import { ListFilter, Plus } from 'lucide-react';
 
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
 import { BUSCA_LEADS } from '../constants';
+import { useEsperou } from '../hooks/use-esperou';
 import {
   contarFiltros,
   filtroDoRascunho,
@@ -54,6 +56,8 @@ export function ConstrutorFiltro({
   const [rascunhoPendente, setRascunhoPendente] = useState(false);
   const [chaveDoFiltroBase, setChaveDoFiltroBase] = useState(() => JSON.stringify(filtro));
   const [erros, setErros] = useState({});
+  // A primeira linha monta a lista; reabrir o painel com linhas não anima.
+  const adicionou = useEsperou(aberto && rascunho.linhas.length === 0);
   const total = contarFiltros(filtro);
   const limiteAtingido = rascunho.linhas.length >= BUSCA_LEADS.MAX_FILTROS;
   const chaveAtual = JSON.stringify(filtro);
@@ -138,7 +142,7 @@ export function ConstrutorFiltro({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <PopoverTitle className="text-sm font-medium">{titulo}</PopoverTitle>
           {rascunhoPendente && (
-            <span className="text-xs text-muted-foreground" role="status">
+            <span className="flow-aparece text-xs text-muted-foreground" role="status">
               Alterações não aplicadas
             </span>
           )}
@@ -147,7 +151,11 @@ export function ConstrutorFiltro({
         {rascunho.linhas.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum filtro adicionado.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ListaAnimada
+            className={cn('grid gap-2', adicionou && 'flow-aparece')}
+            ordem={rascunho.linhas.map((linha) => linha.id)}
+            subir={false}
+          >
             {rascunho.linhas.map((linha) => (
               <LinhaFiltro
                 campos={campos}
@@ -165,7 +173,7 @@ export function ConstrutorFiltro({
                 }
               />
             ))}
-          </ul>
+          </ListaAnimada>
         )}
 
         <Button
@@ -197,7 +205,13 @@ export function ConstrutorFiltro({
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div>
             {rascunhoPendente && (
-              <Button onClick={descartarRascunho} size="sm" type="button" variant="ghost">
+              <Button
+                className="flow-aparece"
+                onClick={descartarRascunho}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
                 Descartar alterações
               </Button>
             )}

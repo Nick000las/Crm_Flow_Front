@@ -243,7 +243,11 @@ export function BoardSettingsForm({
                   <span className="font-medium text-muted-foreground">Colunas iniciais:</span>
                   {selectedLayout.colunas.length ? (
                     selectedLayout.colunas.map((column) => (
-                      <Badge key={column} variant="secondary" className="font-normal">
+                      <Badge
+                        key={`${layoutId}:${column}`}
+                        variant="secondary"
+                        className="flow-aparece font-normal"
+                      >
                         {column}
                       </Badge>
                     ))
@@ -297,15 +301,17 @@ export function BoardSettingsForm({
               )}
 
               {!membersLoading && !membersError && selectableMembers.length > 0 && (
-                <TeamMemberPicker
-                  members={selectableMembers}
-                  selectedIds={selectedIds}
-                  onChange={setSelectedIds}
-                  permissions={permissions}
-                  onPermissionChange={(id, permissao) =>
-                    setPermissions((value) => ({ ...value, [id]: permissao }))
-                  }
-                />
+                <div className="flow-aparece">
+                  <TeamMemberPicker
+                    members={selectableMembers}
+                    selectedIds={selectedIds}
+                    onChange={setSelectedIds}
+                    permissions={permissions}
+                    onPermissionChange={(id, permissao) =>
+                      setPermissions((value) => ({ ...value, [id]: permissao }))
+                    }
+                  />
+                </div>
               )}
             </section>
           </fieldset>

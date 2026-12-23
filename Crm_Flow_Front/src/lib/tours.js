@@ -235,7 +235,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Quadro, Lista e editar estrutura',
           description:
-            'Alterne entre Quadro e Lista de negócios, recarregue os dados ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, automações e acesso.',
+            'Alterne entre Quadro e Lista de negócios, recarregue os dados ou use o botão ao lado do seletor de funil para ver etapas, automações e acesso (o gestor também edita).',
           side: 'bottom',
           align: 'end',
         },
@@ -315,7 +315,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Editor de funil',
           description:
-            'Abra o editor pelo lápis ao lado do seletor de funil no quadro ou em Configurações, Funis. Para criar outro funil, use Novo funil em Configurações, Funis: escolha um modelo, confirme o nome e crie. O editor do novo funil abre sozinho.',
+            'Abra o editor pelo botão ao lado do seletor de funil no quadro ou em Configurações, Funis; quem não é gestor só consulta. Para criar outro funil, o gestor usa Novo funil em Configurações, Funis: escolha um modelo, confirme o nome e crie. O editor do novo funil abre sozinho.',
         },
       },
       {

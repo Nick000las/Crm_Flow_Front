@@ -90,7 +90,7 @@ export function PassoRevisao({
                     {tituloDaAcao(item)}
                     <span className="text-muted-foreground">
                       {' '}
-                      · {rotuloDaAutonomia(item.autonomiaEfetiva)}
+                      · {rotuloDaAutonomia(item.autonomiaEfetiva, item.nome)}
                     </span>
                     {!item.disponivel && (
                       <span className="block text-xs text-warning">{T.ferramentaIndisponivel}</span>

@@ -105,11 +105,7 @@ export function LinhaFunil({ pipeline, pipelines, podeEditar, onAviso, onEditar,
   const Icone = podeEditar ? Pencil : Eye;
 
   return (
-    <Card
-      as="li"
-      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-      layout="plain"
-    >
+    <Card className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" layout="plain">
       <div className="grid min-w-0 gap-0.5">
         <h3 className="text-sm font-semibold break-words">{pipeline.nome}</h3>
         <p className="text-sm text-muted-foreground">

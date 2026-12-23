@@ -56,9 +56,9 @@ export default function TenantDetailPage() {
     <div className="mx-auto w-full max-w-formulario">
       <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
-      <div className="grid gap-6" aria-busy={atualizando}>
+      <div className="flow-entra grid gap-6" aria-busy={atualizando}>
         {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}
-        {atualizando && <LoadingState inline label="Atualizando dados da empresa…" />}
+        {atualizando && <LoadingState somenteLeitor label="Atualizando dados da empresa…" />}
         {/* Sem `key` de remontagem: depois de um salvamento bem-sucedido o
             estado local de cada seção já é igual ao que foi gravado — é o que
             faz os botões voltarem a ficar desabilitados. Remontar aqui só

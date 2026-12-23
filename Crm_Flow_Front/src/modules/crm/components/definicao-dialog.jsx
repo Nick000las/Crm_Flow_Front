@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -103,30 +104,35 @@ function FormDefinicao({ definicao, proximaOrdem, onSalvo }) {
         </p>
       )}
 
-      <CampoForm erro={erroDe('tipo')} id="definicao-tipo" label="Tipo" obrigatorio>
-        {(controle) => (
-          <SelectSimples
-            {...controle}
-            onChange={(tipo) => alterar('tipo', tipo)}
-            opcoes={OPCOES_TIPO}
-            value={valores.tipo}
-          />
+      {/* Sem `gap` entre o seletor e o painel: o espaço vai dentro dele e acompanha a altura. */}
+      <div>
+        <CampoForm erro={erroDe('tipo')} id="definicao-tipo" label="Tipo" obrigatorio>
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={(tipo) => alterar('tipo', tipo)}
+              opcoes={OPCOES_TIPO}
+              value={valores.tipo}
+            />
+          )}
+        </CampoForm>
+        {editando && valores.tipo !== definicao.tipo && (
+          <p className="flow-aparece mt-2 text-xs text-muted-foreground" role="status">
+            Mudar o tipo não converte os valores já salvos nos leads.
+          </p>
         )}
-      </CampoForm>
-      {editando && valores.tipo !== definicao.tipo && (
-        <p className="-mt-2 text-xs text-muted-foreground" role="status">
-          Mudar o tipo não converte os valores já salvos nos leads.
-        </p>
-      )}
 
-      {usaOpcoes(valores.tipo) && (
-        <OpcoesEditor
-          erro={erroDe('opcoes')}
-          erroId="definicao-opcoes-erro"
-          onChange={(opcoes) => alterar('opcoes', opcoes)}
-          opcoes={valores.opcoes}
-        />
-      )}
+        <Recolhivel aberto={usaOpcoes(valores.tipo)}>
+          <div className="pt-4">
+            <OpcoesEditor
+              erro={erroDe('opcoes')}
+              erroId="definicao-opcoes-erro"
+              onChange={(opcoes) => alterar('opcoes', opcoes)}
+              opcoes={valores.opcoes}
+            />
+          </div>
+        </Recolhivel>
+      </div>
 
       {erroSemCampo && (
         <ApiErrorAlert error={mutacao.error} id="definicao-erro" title="Não foi possível salvar" />

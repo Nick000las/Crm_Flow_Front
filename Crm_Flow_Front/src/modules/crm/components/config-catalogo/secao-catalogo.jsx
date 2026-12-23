@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
@@ -46,6 +47,8 @@ export function SecaoCatalogo() {
   const [emEdicao, setEmEdicao] = useState(undefined);
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(catalogoQuery.isPending);
 
   if (isAccessError(catalogoQuery.error)) {
     return <AcessoIndisponivel error={catalogoQuery.error} />;
@@ -74,7 +77,7 @@ export function SecaoCatalogo() {
   ) : null;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>

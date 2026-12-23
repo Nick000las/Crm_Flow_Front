@@ -10,7 +10,9 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -80,73 +82,85 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
     );
   } else {
     conteudo = (
-      <ul className="grid gap-2">
-        {itens.map((servico) => (
-          <LinhaDoCadastro
-            acoes={
-              podeEditar && (
-                <>
-                  <Button onClick={() => abrir(servico)} size="sm" type="button" variant="outline">
-                    {T.editar}
-                  </Button>
-                  {servico.ativo ? (
+      <ListaAnimada
+        className="relative grid gap-2"
+        entrar={false}
+        ordem={itens.map((item) => item.id)}
+      >
+        <PresencaDeItens>
+          {itens.map((servico) => (
+            <LinhaDoCadastro
+              acoes={
+                podeEditar && (
+                  <>
                     <Button
-                      onClick={() => setConfirmacao({ acao: 'desativar', servico })}
+                      onClick={() => abrir(servico)}
                       size="sm"
                       type="button"
                       variant="outline"
                     >
-                      {S.desativar}
+                      {T.editar}
                     </Button>
-                  ) : (
+                    {servico.ativo ? (
+                      <Button
+                        onClick={() => setConfirmacao({ acao: 'desativar', servico })}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        {S.desativar}
+                      </Button>
+                    ) : (
+                      <Button
+                        loading={editar.isPending && editar.variables?.id === servico.id}
+                        onClick={() => void ativar(servico)}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        {S.ativar}
+                      </Button>
+                    )}
                     <Button
-                      loading={editar.isPending && editar.variables?.id === servico.id}
-                      onClick={() => void ativar(servico)}
+                      onClick={() => setConfirmacao({ acao: 'excluir', servico })}
                       size="sm"
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                     >
-                      {S.ativar}
+                      {T.excluir}
                     </Button>
-                  )}
-                  <Button
-                    onClick={() => setConfirmacao({ acao: 'excluir', servico })}
-                    size="sm"
-                    type="button"
-                    variant="destructive"
-                  >
-                    {T.excluir}
-                  </Button>
-                </>
-              )
-            }
-            inativo={!servico.ativo}
-            key={servico.id}
-          >
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <TextoCortado className="min-w-0 truncate text-sm font-medium">
-                {servico.nome}
-              </TextoCortado>
-              {!servico.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
-              {servico.recursoIds.length === 0 && servico.ativo && (
-                <Badge variant="warning">{S.atendidoPor(0)}</Badge>
+                  </>
+                )
+              }
+              inativo={!servico.ativo}
+              id={servico.id}
+              key={servico.id}
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <TextoCortado className="min-w-0 truncate text-sm font-medium">
+                  {servico.nome}
+                </TextoCortado>
+                {!servico.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
+                {servico.recursoIds.length === 0 && servico.ativo && (
+                  <Badge variant="warning">{S.atendidoPor(0)}</Badge>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {S.duracao(formatarDuracao(servico.duracaoMinutos))} ·{' '}
+                {servico.intervaloMinutos > 0
+                  ? S.intervalo(formatarDuracao(servico.intervaloMinutos))
+                  : S.semIntervalo}
+                {servico.recursoIds.length > 0 && ` · ${S.atendidoPor(servico.recursoIds.length)}`}
+              </p>
+              {servico.descricao && (
+                <TextoCortado as="p" className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                  {servico.descricao}
+                </TextoCortado>
               )}
-            </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {S.duracao(formatarDuracao(servico.duracaoMinutos))} ·{' '}
-              {servico.intervaloMinutos > 0
-                ? S.intervalo(formatarDuracao(servico.intervaloMinutos))
-                : S.semIntervalo}
-              {servico.recursoIds.length > 0 && ` · ${S.atendidoPor(servico.recursoIds.length)}`}
-            </p>
-            {servico.descricao && (
-              <TextoCortado as="p" className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                {servico.descricao}
-              </TextoCortado>
-            )}
-          </LinhaDoCadastro>
-        ))}
-      </ul>
+            </LinhaDoCadastro>
+          ))}
+        </PresencaDeItens>
+      </ListaAnimada>
     );
   }
 

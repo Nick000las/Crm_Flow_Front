@@ -7,12 +7,15 @@ import { ExternalLink, Link2, Paperclip, Plus, Repeat, UserCheck, Workflow, X } 
 import { Link } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
+import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 const MAX_FILE_BYTES = 200000;
@@ -34,6 +37,9 @@ export function CardExtensions({
   const [loading, setLoading] = useState(false);
   const links = details.links ?? [];
   const files = details.anexos ?? [];
+  // O primeiro link ou anexo monta a lista; os que já vieram entram com a seção.
+  const semLinks = useEsperou(links.length === 0);
+  const semArquivos = useEsperou(files.length === 0);
   const rules = details.automacoes ?? [];
 
   function reportDraft(nextName = linkName, nextUrl = linkUrl, nextLead = lead, reading = false) {
@@ -236,9 +242,14 @@ export function CardExtensions({
         <FieldError id="kb-link-erro" message={linkError} />
 
         {links.length > 0 && (
-          <div className="space-y-1.5">
+          <ListaAnimada
+            as="div"
+            className={cn('space-y-1.5', semLinks && 'flow-aparece')}
+            ordem={links.map((item) => item.id)}
+          >
             {links.map((item) => (
               <div
+                data-item-animado={item.id}
                 key={item.id}
                 className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-sm"
               >
@@ -262,7 +273,7 @@ export function CardExtensions({
                 </Button>
               </div>
             ))}
-          </div>
+          </ListaAnimada>
         )}
 
         <div className="space-y-2 rounded-lg border border-dashed border-border bg-muted/20 p-3">
@@ -279,9 +290,14 @@ export function CardExtensions({
             />
           </label>
           {files.length > 0 && (
-            <div className="space-y-1.5 pt-1">
+            <ListaAnimada
+              as="div"
+              className={cn('space-y-1.5 pt-1', semArquivos && 'flow-aparece')}
+              ordem={files.map((item) => item.id)}
+            >
               {files.map((item) => (
                 <div
+                  data-item-animado={item.id}
                   key={item.id}
                   className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-card px-2.5 py-1.5 text-xs"
                 >
@@ -303,7 +319,7 @@ export function CardExtensions({
                   </Button>
                 </div>
               ))}
-            </div>
+            </ListaAnimada>
           )}
         </div>
       </section>

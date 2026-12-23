@@ -12,6 +12,7 @@ import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { CAMADA, ERRO_SALVAR_ORDEM } from '../../constants';
@@ -50,6 +51,8 @@ export function SecaoCampos() {
   const [aExcluir, setAExcluir] = useState(null);
   const [restaurando, setRestaurando] = useState(false);
   const [aviso, setAviso] = useState(null);
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(camposQuery.isPending);
 
   if (isAccessError(camposQuery.error)) {
     return <AcessoIndisponivel error={camposQuery.error} />;
@@ -78,7 +81,7 @@ export function SecaoCampos() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Defina visibilidade, obrigatoriedade e ordem dos campos. Alterações salvam na hora.

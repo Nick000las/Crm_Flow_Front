@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, Users } from 'lucide-react';
 
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -126,58 +128,62 @@ export function TeamMemberPicker({
       </div>
 
       {/* Lista de funcionários */}
-      <Card layout="plain" className="max-h-60 divide-y divide-border overflow-y-auto">
-        {visible.map((member) => {
-          const isSelected = selectedIds.has(member.id);
+      <TrocaDeConteudo chave={`${filter}:${page}`} deslocar={false}>
+        <Card layout="plain" className="max-h-60 divide-y divide-border overflow-y-auto">
+          {visible.map((member) => {
+            const isSelected = selectedIds.has(member.id);
 
-          return (
-            <div
-              key={member.id}
-              className={cn(
-                'flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 transition-colors',
-                isSelected ? 'bg-primary/[0.04]' : 'hover:bg-accent/50',
-              )}
-            >
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-                <Checkbox
-                  checked={isSelected}
-                  onCheckedChange={(checkedValue) => {
-                    const checked = checkedValue;
+            return (
+              <div
+                key={member.id}
+                className={cn(
+                  'relative flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 transition-colors',
+                  isSelected ? 'bg-primary/[0.04]' : 'hover:bg-accent/50',
+                )}
+              >
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+                  <Checkbox
+                    checked={isSelected}
+                    onCheckedChange={(checkedValue) => {
+                      const checked = checkedValue;
 
-                    onChange((current) => updateTeamSelection(current, [member.id], checked));
-                  }}
-                  className="shrink-0 cursor-pointer"
-                />
-                <MemberAvatar name={member.nome} />
-                <TextoCortado className="truncate text-sm font-medium text-foreground">
-                  {member.nome}
-                </TextoCortado>
-              </label>
+                      onChange((current) => updateTeamSelection(current, [member.id], checked));
+                    }}
+                    className="shrink-0 cursor-pointer"
+                  />
+                  <MemberAvatar name={member.nome} />
+                  <TextoCortado className="truncate text-sm font-medium text-foreground">
+                    {member.nome}
+                  </TextoCortado>
+                </label>
 
-              {onPermissionChange && isSelected && (
-                <div className="relative shrink-0">
-                  <NativeSelect
-                    size="sm"
-                    aria-label={`Acesso de ${member.nome}`}
-                    value={permissions[member.id] ?? 'editor'}
-                    onChange={(event) => onPermissionChange(member.id, event.target.value)}
-                    className="cursor-pointer pr-7 pl-2.5 text-xs font-medium hover:border-border-strong"
-                  >
-                    <option value="editor">Pode editar</option>
-                    <option value="leitor">Somente leitura</option>
-                  </NativeSelect>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                <PresencaDeItens>
+                  {onPermissionChange && isSelected && (
+                    <ItemPresente className="relative shrink-0" deslocar={false} key="acesso">
+                      <NativeSelect
+                        size="sm"
+                        aria-label={`Acesso de ${member.nome}`}
+                        value={permissions[member.id] ?? 'editor'}
+                        onChange={(event) => onPermissionChange(member.id, event.target.value)}
+                        className="cursor-pointer pr-7 pl-2.5 text-xs font-medium hover:border-border-strong"
+                      >
+                        <option value="editor">Pode editar</option>
+                        <option value="leitor">Somente leitura</option>
+                      </NativeSelect>
+                    </ItemPresente>
+                  )}
+                </PresencaDeItens>
+              </div>
+            );
+          })}
 
-        {!filtered.length && (
-          <p className="px-4 py-8 text-center text-xs text-muted-foreground">
-            Nenhum funcionário neste filtro. Ajuste a busca ou escolha “Todos”.
-          </p>
-        )}
-      </Card>
+          {!filtered.length && (
+            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+              Nenhum funcionário neste filtro. Ajuste a busca ou escolha “Todos”.
+            </p>
+          )}
+        </Card>
+      </TrocaDeConteudo>
 
       {/* Paginação */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">

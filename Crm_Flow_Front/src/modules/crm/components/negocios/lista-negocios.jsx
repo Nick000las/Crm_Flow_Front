@@ -12,11 +12,13 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { usePontuacaoConfig } from '@/modules/atendimento/hooks/use-pontuacao';
 import { isAccessError } from '@/services/api';
 
 import { CATEGORIAS_STATUS } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
+import { useEsperou } from '../../hooks/use-esperou';
 import { useEstadoLista } from '../../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../../hooks/use-filtro-permitido';
 import { useNegocios } from '../../hooks/use-negocios';
@@ -52,9 +54,9 @@ const EM_ANDAMENTO = [CATEGORIAS_STATUS.ABERTO];
 const FECHADOS = [CATEGORIAS_STATUS.GANHO, CATEGORIAS_STATUS.PERDIDO];
 
 /**
- * @param {{ funilId: string }} props
+ * @param {{ funilId: string, entrar?: boolean }} props `entrar`: a tabela substituiu outra visão
  */
-export function ListaNegocios({ funilId }) {
+export function ListaNegocios({ funilId, entrar = false }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -97,6 +99,7 @@ export function ListaNegocios({ funilId }) {
       })
     : null;
   const query = useNegocios(consulta);
+  const esperou = useEsperou(!query.data?.total || !query.data.itens.length);
   const comFiltro = Boolean(
     estado.busca || Object.keys(doFiltro).length > 0 || filtros.faixaPontuacao,
   );
@@ -174,8 +177,9 @@ export function ListaNegocios({ funilId }) {
       </EmptyState>
     );
   } else {
+    // Só a entrada da tabela: página, ordem e filtro são com a `ListaAnimada` dela.
     conteudo = (
-      <>
+      <div className={cn('flex min-w-0 flex-col gap-4', (entrar || esperou) && 'flow-aparece')}>
         <TabelaDeNegocios
           atualizando={query.isPlaceholderData}
           colunas={colunas}
@@ -197,7 +201,7 @@ export function ListaNegocios({ funilId }) {
           tamanhos={TAMANHOS_DA_LISTA}
           total={pagina.total}
         />
-      </>
+      </div>
     );
   }
 

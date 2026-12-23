@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -253,6 +254,7 @@ function CartaoDoLead({
     <Card
       as="li"
       className="grid gap-2 p-3"
+      data-item-animado={lead.id}
       data-interactive={lixeira ? undefined : 'true'}
       data-selected={selecao?.ids.has(lead.id) || undefined}
       layout="plain"
@@ -399,10 +401,14 @@ export function LeadsTable({
         {selecao?.emMassa && leads.length > 0 && (
           <SelecionarPagina comTexto leads={leads} selecao={selecao} />
         )}
-        <ul
+        <ListaAnimada
           aria-busy={atualizando}
           aria-label="Leads"
-          className={cn('grid gap-2 sm:grid-cols-2', atualizando && 'opacity-60')}
+          className={cn(
+            'grid gap-2 transition-opacity duration-(--motion-duration-standard) sm:grid-cols-2',
+            atualizando && 'opacity-60',
+          )}
+          ordem={leads.map((lead) => lead.id)}
         >
           {leads.map((lead) => (
             <CartaoDoLead
@@ -417,7 +423,7 @@ export function LeadsTable({
               selecao={selecao}
             />
           ))}
-        </ul>
+        </ListaAnimada>
       </div>
     );
   }
@@ -439,12 +445,18 @@ export function LeadsTable({
           identificador={identificador}
           lixeira={lixeira}
         />
-        <TableBody>
+        <ListaAnimada
+          as="tbody"
+          className="[&_tr:last-child]:border-0"
+          data-slot="table-body"
+          ordem={leads.map((lead) => lead.id)}
+        >
           {leads.map((lead) => {
             const titulo = tituloDoLead(lead, identificador);
 
             return (
               <TableRow
+                data-item-animado={lead.id}
                 data-selected={selecao?.ids.has(lead.id) || undefined}
                 className={cn('group/linha', !lixeira && 'hover:bg-muted/40')}
                 data-interactive={lixeira ? undefined : 'true'}
@@ -518,7 +530,7 @@ export function LeadsTable({
               </TableRow>
             );
           })}
-        </TableBody>
+        </ListaAnimada>
       </Table>
     </div>
   );

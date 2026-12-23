@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { getFieldError, isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
@@ -208,6 +209,8 @@ export function SecaoCnpj() {
   const camposQuery = useCamposConfigurados();
   const [aviso, setAviso] = useState(null);
   const erro = configQuery.error ?? camposQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(configQuery.isPending || camposQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -224,7 +227,7 @@ export function SecaoCnpj() {
   const config = configQuery.data;
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Preenche dados públicos da Receita a partir do CNPJ do lead.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}

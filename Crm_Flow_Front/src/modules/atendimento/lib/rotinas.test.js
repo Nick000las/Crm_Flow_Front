@@ -218,7 +218,8 @@ describe('autonomia', () => {
   it('usa os textos do dono, nunca os termos técnicos', () => {
     assert.equal(rotuloDaAutonomia('desligado'), 'Nunca faz');
     assert.equal(rotuloDaAutonomia('sombra'), 'Pede minha aprovação');
-    assert.equal(rotuloDaAutonomia('autonomo'), 'Faz sozinho');
+    assert.equal(rotuloDaAutonomia('autonomo', 'consultar_disponibilidade'), 'Faz sozinho');
+    assert.equal(rotuloDaAutonomia('autonomo', 'mover_etapa'), 'Pede minha aprovação');
   });
 
   it('ao ligar uma ferramenta começa pedindo aprovação, e "Nunca faz" não é escolha da rotina', () => {

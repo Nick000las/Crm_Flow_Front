@@ -277,7 +277,12 @@ export function CardQuadro({
 
   if (card.restrito) {
     return (
-      <Card as="li" layout="plain" className={cn(CAIXA, 'text-muted-foreground')}>
+      <Card
+        as="li"
+        className={cn(CAIXA, 'text-muted-foreground')}
+        data-item-animado={card.entidadeId}
+        layout="plain"
+      >
         Registro restrito
       </Card>
     );
@@ -339,6 +344,7 @@ function CardArrastavel({
       as="li"
       layout="plain"
       {...listeners}
+      data-item-animado={card.entidadeId}
       aria-current={destacado ? 'true' : undefined}
       className={cn(
         CAIXA,

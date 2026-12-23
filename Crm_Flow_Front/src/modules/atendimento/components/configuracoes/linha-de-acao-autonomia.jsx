@@ -13,6 +13,7 @@ import {
   ACESSO_AO_CRM,
   ehAssunto,
   estaBloqueadaPorDesconto,
+  nivelNaTela,
   opcoesDaAcao,
   semTetoParaFazerSozinho,
   textoDoTeto,
@@ -94,7 +95,7 @@ export function LinhaDeAcaoAutonomia({
           aria-label={T.nivelRotulo(item.titulo)}
           disabled={somenteLeitura}
           onChange={(evento) => onEscolher(item.nome, evento.target.value, item.autonomia)}
-          value={item.autonomia}
+          value={nivelNaTela(item)}
         >
           {opcoesDaAcao(item).map((opcao) => (
             <option disabled={!opcao.habilitada} key={opcao.valor} value={opcao.valor}>

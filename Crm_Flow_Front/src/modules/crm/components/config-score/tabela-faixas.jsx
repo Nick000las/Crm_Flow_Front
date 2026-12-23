@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { SCORE } from '../../constants';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 
 const INPUT_CLASS = 'w-full';
 const CELULA_CURTA = cn('align-top', EM_CARTOES.celula, EM_CARTOES.comRotulo);
@@ -66,6 +67,7 @@ export function TabelaFaixas({
   onAdicionar,
 }) {
   const travado = ocupado || !podeEditar;
+  const chegouDepois = useChegouDepois(faixas.map((faixa) => faixa.chaveLocal));
 
   return (
     <div className="grid gap-2">
@@ -97,7 +99,10 @@ export function TabelaFaixas({
               });
 
               return (
-                <TableRow className={EM_CARTOES.linha} key={faixa.chaveLocal}>
+                <TableRow
+                  className={cn(EM_CARTOES.linha, chegouDepois(faixa.chaveLocal) && 'flow-aparece')}
+                  key={faixa.chaveLocal}
+                >
                   <TableCell
                     className={cn('min-w-40 align-top', EM_CARTOES.celula, '@max-3xl:w-full')}
                   >

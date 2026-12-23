@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Archive, Columns3, RefreshCw, RotateCcw, Search, UserRound, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -153,7 +154,7 @@ export function BoardArchives({
             <LoadingState label="Carregando arquivo…" />
           </div>
         ) : !error && rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
+          <div className="flow-aparece flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
             <span
               className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground"
               aria-hidden="true"
@@ -178,14 +179,14 @@ export function BoardArchives({
             />
 
             {visibleRows.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
+              <div className="flow-aparece rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
                 <p className="text-sm font-medium text-foreground">Nenhum card encontrado</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Tente outro termo ou limpe a busca.
                 </p>
               </div>
             ) : (
-              <ul className="space-y-2">
+              <ListaAnimada className="space-y-2" ordem={visibleRows.map((card) => card.id)}>
                 {visibleRows.map((card) => {
                   const columnName = columnNameById.get(card.colunaId) ?? card.colunaNome ?? null;
                   const memberName =
@@ -193,6 +194,7 @@ export function BoardArchives({
 
                   return (
                     <li
+                      data-item-animado={card.id}
                       key={card.id}
                       className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-border-strong"
                     >
@@ -248,7 +250,7 @@ export function BoardArchives({
                     </li>
                   );
                 })}
-              </ul>
+              </ListaAnimada>
             )}
           </div>
         )}

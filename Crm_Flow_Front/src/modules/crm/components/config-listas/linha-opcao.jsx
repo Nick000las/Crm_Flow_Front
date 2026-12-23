@@ -48,6 +48,7 @@ export function LinhaOpcao({
   onEditar,
   onExcluir,
   onSalvo,
+  nova,
 }) {
   const atualizar = useAtualizarOpcao();
   const { linha, puxador } = useLinhaOrdenavel(opcao.id, ordemOcupada);
@@ -56,7 +57,7 @@ export function LinhaOpcao({
   const motivoExcluir = motivoNaoExclui(opcao);
 
   return (
-    <TableRow {...linha} className={EM_CARTOES.linha}>
+    <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
       <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>

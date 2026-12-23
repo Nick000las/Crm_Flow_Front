@@ -199,7 +199,7 @@ export default function InboxPage() {
           </>
         ) : (
           <div
-            className="hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex"
+            className="flow-aparece hidden min-h-0 items-center justify-center bg-background/60 p-6 md:flex"
             data-tour="atendimento-inbox-conversa"
           >
             <EmptyState

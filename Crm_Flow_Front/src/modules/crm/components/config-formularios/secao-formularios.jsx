@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+
 import { FormularioAberto } from './formulario-aberto';
 import { ListaFormularios } from './lista-formularios';
 
@@ -40,17 +42,21 @@ export function SecaoFormularios() {
     <div className="grid gap-4">
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >
         {aviso}
       </p>
-      {id ? (
-        <FormularioAberto id={id} key={id} onAviso={setAviso} onVoltar={() => abrir(null)} />
-      ) : (
-        <ListaFormularios onAbrir={abrir} />
-      )}
+      <TrocaDeConteudo chave={id ?? 'lista'} deslocar={false}>
+        {id ? (
+          <FormularioAberto id={id} key={id} onAviso={setAviso} onVoltar={() => abrir(null)} />
+        ) : (
+          <ListaFormularios onAbrir={abrir} />
+        )}
+      </TrocaDeConteudo>
     </div>
   );
 }

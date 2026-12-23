@@ -5,6 +5,7 @@
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import { cva } from 'class-variance-authority';
 
+import { EntradaDaAbaContext } from '@/components/motion/entrada-da-aba';
 import { cn } from '@/lib/utils';
 
 function Tabs({ className, orientation = 'horizontal', ...props }) {
@@ -85,7 +86,7 @@ function TabsTrigger({ className, ...props }) {
   );
 }
 
-function TabsContent({ className, ...props }) {
+function TabsContent({ className, children, ...props }) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
@@ -95,7 +96,9 @@ function TabsContent({ className, ...props }) {
         className,
       )}
       {...props}
-    />
+    >
+      <EntradaDaAbaContext value>{children}</EntradaDaAbaContext>
+    </TabsPrimitive.Panel>
   );
 }
 

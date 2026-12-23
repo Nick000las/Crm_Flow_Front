@@ -11,6 +11,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { BarraDeUso } from '@/components/barra-de-uso';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -180,22 +181,24 @@ export default function UsoIaPage() {
       <AbasDoTitulo />
 
       <AsyncContent loading={isPending && !error} skeleton={<UsoIaSkeleton />}>
-        {error ? (
-          semAcesso ? (
-            <AcessoIndisponivel error={error} />
-          ) : (
-            <div className="grid justify-items-start gap-3">
-              <ApiErrorAlert className="w-full" error={error} />
-              {error.status === 400 && (
-                <Button onClick={voltarAoMesAtual} type="button" variant="outline">
-                  {T.voltarAoMesAtual}
-                </Button>
-              )}
-            </div>
-          )
-        ) : data ? (
-          <ConteudoDoMes uso={data} />
-        ) : null}
+        <TrocaDeConteudo chave={data?.mes ?? ''}>
+          {error ? (
+            semAcesso ? (
+              <AcessoIndisponivel error={error} />
+            ) : (
+              <div className="grid justify-items-start gap-3">
+                <ApiErrorAlert className="w-full" error={error} />
+                {error.status === 400 && (
+                  <Button onClick={voltarAoMesAtual} type="button" variant="outline">
+                    {T.voltarAoMesAtual}
+                  </Button>
+                )}
+              </div>
+            )
+          ) : data ? (
+            <ConteudoDoMes uso={data} />
+          ) : null}
+        </TrocaDeConteudo>
       </AsyncContent>
 
       {!semAcesso && (

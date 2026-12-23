@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -81,34 +82,37 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
           {botaoNovo}
         </EmptyState>
       ) : (
-        <ul className="border border-border">
-          {grupos.map((grupo) => (
-            <li
-              className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
-              key={grupo.id}
-            >
-              <div className="grid min-w-0 flex-1 gap-0.5">
-                <p className="text-sm font-medium">{grupo.nome}</p>
-                <p className="text-sm text-muted-foreground">
-                  {textoDosMembros(grupo.membros, nomePorId)}
-                </p>
-              </div>
-              {podeEditar && (
-                <div className="flex">
-                  <BotaoIcone
-                    icone={Pencil}
-                    onClick={() => setEmEdicao(grupo)}
-                    rotulo={`Editar grupo ${grupo.nome}`}
-                  />
-                  <BotaoIcone
-                    icone={Trash2}
-                    onClick={() => setAExcluir(grupo)}
-                    rotulo={`Excluir grupo ${grupo.nome}`}
-                  />
+        <ul className="relative border border-border">
+          <PresencaDeItens>
+            {grupos.map((grupo) => (
+              <ItemPresente
+                as="li"
+                className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
+                key={grupo.id}
+              >
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <p className="text-sm font-medium">{grupo.nome}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {textoDosMembros(grupo.membros, nomePorId)}
+                  </p>
                 </div>
-              )}
-            </li>
-          ))}
+                {podeEditar && (
+                  <div className="flex">
+                    <BotaoIcone
+                      icone={Pencil}
+                      onClick={() => setEmEdicao(grupo)}
+                      rotulo={`Editar grupo ${grupo.nome}`}
+                    />
+                    <BotaoIcone
+                      icone={Trash2}
+                      onClick={() => setAExcluir(grupo)}
+                      rotulo={`Excluir grupo ${grupo.nome}`}
+                    />
+                  </div>
+                )}
+              </ItemPresente>
+            ))}
+          </PresencaDeItens>
         </ul>
       )}
 

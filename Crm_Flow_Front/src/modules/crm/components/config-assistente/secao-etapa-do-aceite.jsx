@@ -130,6 +130,7 @@ export function SecaoEtapaDoAceite() {
   const { user } = useAuth();
   const configQuery = useEtapaDoAceite();
   const pipelinesQuery = usePipelines();
+  const [esperou] = useState(configQuery.isPending || pipelinesQuery.isPending);
 
   if (!podeVer({ feature: CRM_FEATURES.ORCAMENTOS }, user)) {
     return null;
@@ -156,12 +157,14 @@ export function SecaoEtapaDoAceite() {
     );
   } else {
     conteudo = (
-      <FormEtapaDoAceite
-        config={configQuery.data}
-        key={`${configQuery.data.versao}`}
-        onRecarregar={() => configQuery.refetch()}
-        pipelines={pipelinesQuery.data ?? []}
-      />
+      <div className={esperou ? 'flow-aparece' : undefined}>
+        <FormEtapaDoAceite
+          config={configQuery.data}
+          key={`${configQuery.data.versao}`}
+          onRecarregar={() => configQuery.refetch()}
+          pipelines={pipelinesQuery.data ?? []}
+        />
+      </div>
     );
   }
 

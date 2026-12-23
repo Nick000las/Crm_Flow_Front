@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { LinhaDoTempoDaPessoa } from '@/modules/atendimento/components/historico-da-pessoa/linha-do-tempo';
 
@@ -54,11 +55,13 @@ export function HistoricoDoLead({
           ))}
         </div>
       )}
-      {visao === 'interacoes' ? (
-        <LinhaDoTempoDaPessoa pessoaId={leadId} />
-      ) : (
-        <AbaHistorico leadId={leadId} nomePorId={nomePorId} onAbrirResposta={onAbrirResposta} />
-      )}
+      <TrocaDeConteudo chave={visao}>
+        {visao === 'interacoes' ? (
+          <LinhaDoTempoDaPessoa pessoaId={leadId} />
+        ) : (
+          <AbaHistorico leadId={leadId} nomePorId={nomePorId} onAbrirResposta={onAbrirResposta} />
+        )}
+      </TrocaDeConteudo>
     </div>
   );
 }

@@ -20,7 +20,7 @@ a experiência de onboarding.
   `aria-hidden="true"` ou `0` rects — como menus desktop no mobile ou botões restritos a gestores).
   Isso mantém o contador `{{current}} de {{total}}` sempre exato.
 - **Ciclo de vida seguro (`useTour`):** `src/hooks/use-tour.js` resolve a rota via
-  `resolveTourForRoute(pathname, search)`, respeita `prefers-reduced-motion` (`animate` e
+  `resolveTourForRoute(pathname, search)`, esmaece ao fechar (`esmaecerCopia`), respeita `prefers-reduced-motion` (`animate` e
   `smoothScroll` desligados) e destrói a instância ao navegar ou desmontar.
 - **Pontos de acesso sempre visíveis:** o usuário pode acionar o tutorial pelo botão `?` no
   `ModuleRail`, cabeçalho mobile do `AppShell`, `AccountMenu`, `CommandPalette` (`⌘K`/`Ctrl+K`),

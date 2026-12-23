@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { getFieldError } from '@/services/api';
 
 import {
@@ -242,6 +243,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
 export function SecaoDestinos({ onAviso }) {
   const destinosQuery = useDestinosDoAssistente();
   const pipelinesQuery = usePipelines();
+  const [esperou] = useState(destinosQuery.isPending || pipelinesQuery.isPending);
 
   if (destinosQuery.error) {
     return <ApiErrorAlert error={destinosQuery.error} id="assistente-destinos-erro" />;
@@ -264,7 +266,10 @@ export function SecaoDestinos({ onAviso }) {
   const pipelines = pipelinesQuery.data ?? [];
 
   return (
-    <section aria-labelledby="assistente-destinos" className="grid gap-2">
+    <section
+      aria-labelledby="assistente-destinos"
+      className={cn('grid gap-2', esperou && 'flow-aparece')}
+    >
       <h3 className="text-sm font-semibold" id="assistente-destinos">
         {TEXTOS_DESTINO.PIPELINE} e etapa do negócio
       </h3>

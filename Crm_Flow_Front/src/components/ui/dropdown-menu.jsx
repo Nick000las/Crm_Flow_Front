@@ -146,7 +146,7 @@ function DropdownMenuCheckboxItem({ className, children, checked, inset, ...prop
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon />
+          <CheckIcon className="flow-aparece" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -174,7 +174,7 @@ function DropdownMenuRadioItem({ className, children, inset, ...props }) {
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon />
+          <CheckIcon className="flow-aparece" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

@@ -131,7 +131,7 @@ export function AppShell({ children }) {
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenShortcuts={openHelp}
             onStartTour={hasTour ? startTourAfterOverlay : undefined}
-            className="hidden menu-fixo:flex"
+            className="flow-aparece hidden menu-fixo:flex"
           />
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 menu-fixo:hidden [@media(max-height:500px)]:min-h-11">

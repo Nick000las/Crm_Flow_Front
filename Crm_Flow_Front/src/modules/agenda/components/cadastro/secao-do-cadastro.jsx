@@ -1,8 +1,9 @@
 /**
  * @file Peças compartilhadas das abas do cadastro da agenda (S3-A01): cabeçalho da seção, linha de
- * lista com ações, erro de carga com "tentar de novo" e a escolha de recurso por select.
+ * lista com ações (dentro de `PresencaDeItens`), erro de carga com "tentar de novo" e a escolha de recurso por select.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ItemPresente } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -41,20 +42,24 @@ export function ErroDaSecao({ erro, titulo, onTentar }) {
  * Uma linha de lista: conteúdo à esquerda e ações à direita (embaixo no celular).
  *
  * @param {{ children: import('react').ReactNode, acoes?: import('react').ReactNode,
- *   inativo?: boolean, className?: string }} props
+ *   inativo?: boolean, className?: string, id?: string, ref?: import('react').Ref<HTMLLIElement> }} props
+ *   `id`: a chave do item na `ListaAnimada`
  */
-export function LinhaDoCadastro({ children, acoes, inativo = false, className }) {
+export function LinhaDoCadastro({ children, acoes, inativo = false, className, id, ref }) {
   return (
-    <li
+    <ItemPresente
+      as="li"
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between',
         inativo && 'bg-muted/40',
         className,
       )}
       data-inativo={inativo || undefined}
+      data-item-animado={id}
+      ref={ref}
     >
       <div className="min-w-0 flex-1">{children}</div>
       {acoes && <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">{acoes}</div>}
-    </li>
+    </ItemPresente>
   );
 }

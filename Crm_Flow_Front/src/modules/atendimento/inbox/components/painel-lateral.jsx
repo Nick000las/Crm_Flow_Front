@@ -4,6 +4,7 @@
  * conversa no celular não mudar. O botão do cabeçalho e a tecla `P` abrem e fecham; `Esc`
  * fecha a gaveta e devolve o foco ao botão.
  */
+import { useState } from 'react';
 import { PanelRight, PanelRightClose } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,7 @@ export function BotaoDoPainel({ aberto, onAlternar }) {
 /** @param {{ conversaId: string }} props */
 function ConteudoDoPainel({ conversaId }) {
   const { data: conversa } = useConversa(conversaId);
+  const [veioDoEsqueleto] = useState(!conversa);
 
   if (!conversa) {
     return (
@@ -66,7 +68,11 @@ function ConteudoDoPainel({ conversaId }) {
     );
   }
 
-  return <PainelDaConversa conversa={conversa} />;
+  return (
+    <div className={veioDoEsqueleto ? 'flow-aparece' : undefined}>
+      <PainelDaConversa conversa={conversa} />
+    </div>
+  );
 }
 
 /**

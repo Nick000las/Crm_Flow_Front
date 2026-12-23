@@ -9,6 +9,7 @@ import { CircleAlert, Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -50,6 +51,7 @@ function errosDoServidor(fields, chavesDasRegras, chavesDasFaixas) {
 
 /** Uma regra do rascunho: nome, condições, pontos com sinal, liga/desliga e ações. */
 function LinhaRegra({
+  ref,
   regra,
   descricao,
   erro,
@@ -64,7 +66,9 @@ function LinhaRegra({
   const idErro = `score-${regra.chaveLocal}-erro`;
 
   return (
-    <li
+    <ItemPresente
+      ref={ref}
+      as="li"
       aria-describedby={erro ? idErro : undefined}
       className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
     >
@@ -104,7 +108,7 @@ function LinhaRegra({
           </div>
         )}
       </div>
-    </li>
+    </ItemPresente>
   );
 }
 
@@ -225,7 +229,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
     const chavesDasFaixas = valores.faixas.map((faixa) => faixa.chaveLocal);
 
     salvar.mutate(resultado.corpo, {
-      onSuccess: () => onSalvo('Pontuação salva e leads recalculados.'),
+      onSuccess: () => onSalvo('Perfil salvo e leads recalculados.'),
       onError: (erro) =>
         setErros(errosDoServidor(toApiError(erro).fields, chavesDasRegras, chavesDasFaixas)),
     });
@@ -265,37 +269,39 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
 
           {valores.regras.length === 0 ? (
             <EmptyState
-              description="Sem regras, todo lead fica com pontuação 0."
+              description="Sem regras, todo lead fica com 0 pontos no perfil."
               icon={Sigma}
               title="Nenhuma regra ainda"
             >
               {botaoNovaRegra}
             </EmptyState>
           ) : (
-            <ul aria-busy={ocupado} className="border border-border">
-              {valores.regras.map((regra) => {
-                const daRegra = erros.regras[regra.chaveLocal];
+            <ul aria-busy={ocupado} className="relative border border-border">
+              <PresencaDeItens>
+                {valores.regras.map((regra) => {
+                  const daRegra = erros.regras[regra.chaveLocal];
 
-                return (
-                  <LinhaRegra
-                    descricao={descreverCondicoes(regra, campos, nomePorId)}
-                    erro={daRegra ? `Revise esta regra: ${Object.values(daRegra)[0]}` : null}
-                    key={regra.chaveLocal}
-                    ocupado={travado}
-                    onAlternar={(ativo) =>
-                      alterar({
-                        regras: valores.regras.map((atual) =>
-                          atual === regra ? { ...atual, ativo } : atual,
-                        ),
-                      })
-                    }
-                    onEditar={() => setEmEdicao({ regra, nova: false })}
-                    onRemover={() => removerRegra(regra.chaveLocal)}
-                    podeEditar={podeEditar}
-                    regra={regra}
-                  />
-                );
-              })}
+                  return (
+                    <LinhaRegra
+                      descricao={descreverCondicoes(regra, campos, nomePorId)}
+                      erro={daRegra ? `Revise esta regra: ${Object.values(daRegra)[0]}` : null}
+                      key={regra.chaveLocal}
+                      ocupado={travado}
+                      onAlternar={(ativo) =>
+                        alterar({
+                          regras: valores.regras.map((atual) =>
+                            atual === regra ? { ...atual, ativo } : atual,
+                          ),
+                        })
+                      }
+                      onEditar={() => setEmEdicao({ regra, nova: false })}
+                      onRemover={() => removerRegra(regra.chaveLocal)}
+                      podeEditar={podeEditar}
+                      regra={regra}
+                    />
+                  );
+                })}
+              </PresencaDeItens>
             </ul>
           )}
         </section>
@@ -306,8 +312,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
               Faixas
             </h3>
             <p className="text-xs text-muted-foreground">
-              Dão nome e cor à pontuação na tabela e no lead. Limites inclusivos; vazio = sem
-              limite.
+              Dão nome e cor ao perfil na tabela e no lead. Limites inclusivos; vazio = sem limite.
               {!config.faixasConfiguradas && ' A empresa ainda usa as faixas padrão.'}
             </p>
           </div>
@@ -339,7 +344,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
 
         {podeEditar && (
           <BarraSalvarConfig
-            ajuda="Salvar recalcula a pontuação de todos os leads."
+            ajuda="Salvar recalcula o perfil de todos os leads."
             desabilitado={travado}
             mudou={mudou}
             onDescartar={descartar}

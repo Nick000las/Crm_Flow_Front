@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { semChave } from '@/lib/objetos';
+import { cn } from '@/lib/utils';
 import { getFieldError, isAccessError } from '@/services/api';
 
 import { LIMITES_ATIVIDADE } from '../../constants';
@@ -135,32 +137,36 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
         )}
       </CampoForm>
 
-      {!editando && (
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={valores.jaAconteceu}
-            id="atividade-ja-aconteceu"
-            onCheckedChange={(ligado) => alterar('jaAconteceu', ligado)}
-          />
-          <Label htmlFor="atividade-ja-aconteceu">
-            Já aconteceu (registra como concluída agora)
-          </Label>
-        </div>
-      )}
-
-      {!valores.jaAconteceu && (
-        <CampoForm erro={erroDe('agendadaPara')} id="atividade-agenda" label="Agendada para">
-          {(controle) => (
-            <Input
-              {...controle}
-              className={`${INPUT_CLASS} tabular-nums`}
-              onChange={(event) => alterar('agendadaPara', event.target.value)}
-              type="datetime-local"
-              value={valores.agendadaPara}
+      <div>
+        {!editando && (
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={valores.jaAconteceu}
+              id="atividade-ja-aconteceu"
+              onCheckedChange={(ligado) => alterar('jaAconteceu', ligado)}
             />
-          )}
-        </CampoForm>
-      )}
+            <Label htmlFor="atividade-ja-aconteceu">
+              Já aconteceu (registra como concluída agora)
+            </Label>
+          </div>
+        )}
+
+        <Recolhivel aberto={!valores.jaAconteceu}>
+          <div className={cn(!editando && 'pt-4')}>
+            <CampoForm erro={erroDe('agendadaPara')} id="atividade-agenda" label="Agendada para">
+              {(controle) => (
+                <Input
+                  {...controle}
+                  className={`${INPUT_CLASS} tabular-nums`}
+                  onChange={(event) => alterar('agendadaPara', event.target.value)}
+                  type="datetime-local"
+                  value={valores.agendadaPara}
+                />
+              )}
+            </CampoForm>
+          </div>
+        </Recolhivel>
+      </div>
 
       {erroSemCampo && (
         <ApiErrorAlert error={mutacao.error} id="atividade-erro" title="Não foi possível salvar" />

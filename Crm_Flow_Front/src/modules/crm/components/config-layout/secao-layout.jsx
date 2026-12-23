@@ -9,11 +9,13 @@ import { RotateCcw } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { CONTEXTO, PAPEIS_GESTAO } from '../../constants';
@@ -74,6 +76,7 @@ export function SecaoLayout() {
   const [modo, setModo] = useState(gestao ? MODO.PADRAO : MODO.MEU);
   const [voltando, setVoltando] = useState(false);
   const [aviso, setAviso] = useState(null);
+  const [esperou] = useState(layoutQuery.isPending);
 
   if (isAccessError(layoutQuery.error)) {
     return <AcessoIndisponivel error={layoutQuery.error} />;
@@ -102,8 +105,9 @@ export function SecaoLayout() {
     />
   );
 
+  // Com abas, o `TabsContent` já esmaece na entrada.
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && !gestao && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1 text-sm text-muted-foreground">
           <p>Personalize colunas da tabela, cabeçalho e seções da ficha do lead.</p>
@@ -124,7 +128,9 @@ export function SecaoLayout() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >
@@ -149,9 +155,11 @@ export function SecaoLayout() {
             <TabsTrigger value={MODO.PADRAO}>Padrão da empresa</TabsTrigger>
             <TabsTrigger value={MODO.MEU}>Só para mim</TabsTrigger>
           </TabsList>
-          <TabsContent className="grid gap-4" value={modo}>
-            <p className="text-sm text-muted-foreground">{DESCRICAO_MODO[modo]}</p>
-            {formulario}
+          <TabsContent value={modo}>
+            <TrocaDeConteudo chave={modo} className="grid gap-4" deslocar={false}>
+              <p className="text-sm text-muted-foreground">{DESCRICAO_MODO[modo]}</p>
+              {formulario}
+            </TrocaDeConteudo>
           </TabsContent>
         </Tabs>
       ) : (

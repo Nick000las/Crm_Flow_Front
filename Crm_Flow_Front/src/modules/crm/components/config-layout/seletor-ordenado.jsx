@@ -13,12 +13,13 @@ import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { SelectSimples } from '../select-simples';
 
 const INDISPONIVEL = 'Campo indisponível';
 
-function ItemEscolhido({ itemRef, rotulo, indice, total, onMover, onRemover }) {
+function ItemEscolhido({ itemRef, rotulo, indice, total, novo, onMover, onRemover }) {
   const { linha, puxador } = useLinhaOrdenavel(itemRef, false);
 
   return (
@@ -26,6 +27,7 @@ function ItemEscolhido({ itemRef, rotulo, indice, total, onMover, onRemover }) {
       {...linha}
       className={cn(
         'flex items-center gap-1 border-b border-border py-1 pr-1 pl-0.5 last:border-b-0',
+        novo && 'flow-aparece',
         linha.className,
       )}
     >
@@ -65,6 +67,7 @@ function ItemEscolhido({ itemRef, rotulo, indice, total, onMover, onRemover }) {
  * }} props
  */
 export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, onChange }) {
+  const chegouDepois = useChegouDepois(valor);
   const porRef = new Map(opcoes.map((opcao) => [opcao.ref, opcao.label]));
   const rotuloDe = (ref) => porRef.get(ref) ?? INDISPONIVEL;
   const disponiveis = opcoes
@@ -109,6 +112,7 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
                 indice={indice}
                 itemRef={ref}
                 key={ref}
+                novo={chegouDepois(ref)}
                 onMover={mover}
                 onRemover={() => onChange(valor.filter((atual) => atual !== ref))}
                 rotulo={rotuloDe(ref)}

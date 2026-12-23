@@ -9,6 +9,8 @@ import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
+import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { EditorDialog } from './editor-dialog';
 
@@ -16,6 +18,7 @@ export function EmailPreferences({ authApi, onClose }) {
   const [loaded, setLoaded] = useState(false);
   const [enabled, setEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
+  const esperou = useEsperou(loading);
   const [saving, setSaving] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [error, setError] = useState('');
@@ -114,7 +117,7 @@ export function EmailPreferences({ authApi, onClose }) {
             <LoadingState label="Carregando preferência…" />
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className={cn('space-y-2', esperou && 'flow-aparece')}>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/80 bg-muted/25 p-4 transition-colors hover:border-border-strong">
               <Checkbox
                 checked={enabled}
@@ -134,7 +137,10 @@ export function EmailPreferences({ authApi, onClose }) {
               </div>
             </label>
             {savedFeedback && !saving && !error && (
-              <p role="status" className="flex items-center gap-1.5 text-xs text-success">
+              <p
+                role="status"
+                className="flow-aparece flex items-center gap-1.5 text-xs text-success"
+              >
                 <Check className="size-3.5" aria-hidden="true" />
                 Preferência salva automaticamente.
               </p>

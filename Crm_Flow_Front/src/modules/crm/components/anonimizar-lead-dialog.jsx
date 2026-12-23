@@ -61,7 +61,7 @@ function FormAnonimizar({ lead, comFormularios, onAnonimizado }) {
         )}
         <p>
           <span className="font-medium">Fica, para as estatísticas:</span> etapa, valor, origem,
-          pontuação, datas, responsável, cidade/UF, etiquetas e o histórico (sem os valores
+          perfil, interesse, datas, responsável, cidade/UF, etiquetas e o histórico (sem os valores
           pessoais).
         </p>
         <p>Os leads que foram mesclados neste também são anonimizados.</p>

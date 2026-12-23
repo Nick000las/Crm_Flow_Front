@@ -77,7 +77,7 @@ export default function TenantsPage() {
             className="grid grid-cols-1 gap-3"
           >
             {erro && <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />}
-            {atualizando && <LoadingState inline label="Atualizando empresas…" />}
+            {atualizando && <LoadingState somenteLeitor label="Atualizando empresas…" />}
             {tenants && tenants.length > 0 && (
               <div
                 data-tour="admin-tenants-filters"

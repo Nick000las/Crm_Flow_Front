@@ -10,10 +10,12 @@ import { RefreshCw } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { CHAVE_SCORE, MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
@@ -28,7 +30,7 @@ const PORCENTAGEM = 100;
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando pontuação…" />
+      <LoadingState somenteLeitor label="Carregando o perfil…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-14" key={indice} />
       ))}
@@ -53,7 +55,7 @@ function Recalculo({ recalculo }) {
       <p className="text-xs text-muted-foreground" role="status">
         {texto}
       </p>
-      {emAndamento && (
+      <Presenca deslocar={false} visivel={emAndamento}>
         <div
           aria-label="Progresso do recálculo"
           aria-valuemax={PORCENTAGEM}
@@ -67,7 +69,7 @@ function Recalculo({ recalculo }) {
             style={{ width: `${parte}%` }}
           />
         </div>
-      )}
+      </Presenca>
     </div>
   );
 }
@@ -89,6 +91,8 @@ export function SecaoScore() {
   const { nomePorId } = useUsuarios();
   const [aviso, setAviso] = useState(null);
   const erro = scoreQuery.error ?? camposQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(scoreQuery.isPending || camposQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -108,9 +112,9 @@ export function SecaoScore() {
   const ocupado = trabalhando || Boolean(config.recalculo?.emAndamento);
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>Regras que somam ou subtraem pontos para calcular a pontuação do lead.</p>
+        <p>Regras que somam ou subtraem pontos para calcular o perfil do lead.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
@@ -122,7 +126,7 @@ export function SecaoScore() {
             disabled={ocupado}
             onClick={() => {
               setAviso(null);
-              recalcular.mutate(undefined, { onSuccess: () => setAviso('Pontuação recalculada.') });
+              recalcular.mutate(undefined, { onSuccess: () => setAviso('Perfil recalculado.') });
             }}
             size="sm"
             variant="outline"
@@ -142,7 +146,9 @@ export function SecaoScore() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

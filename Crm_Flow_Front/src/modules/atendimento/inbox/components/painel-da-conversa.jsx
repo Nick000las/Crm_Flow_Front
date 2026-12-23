@@ -20,6 +20,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -62,7 +63,7 @@ import { ResumoSobDemanda } from './resumo-sob-demanda';
  * @param {{ id: string, titulo: string, icone: import('lucide-react').LucideIcon,
  *   children: import('react').ReactNode }} props
  */
-function Bloco({ id, titulo, icone: Icone, children }) {
+function Bloco({ id, titulo, icone: Icone, estado = '', children }) {
   const tituloId = useId();
 
   return (
@@ -74,7 +75,10 @@ function Bloco({ id, titulo, icone: Icone, children }) {
         <Icone aria-hidden="true" className="size-3.5" />
         {titulo}
       </h3>
-      {children}
+      {/* Só anima quando `estado` muda: ao abrir o painel, quem entra é o painel. */}
+      <TrocaDeConteudo chave={estado} className="grid min-w-0 gap-2">
+        {children}
+      </TrocaDeConteudo>
     </section>
   );
 }
@@ -125,7 +129,7 @@ function BlocoDaPessoa({ conversa }) {
   const edita = podeEditarPessoa(conversa, user);
 
   return (
-    <Bloco icone={ContactRound} id="pessoa" titulo={T.pessoa.titulo}>
+    <Bloco estado={String(editando)} icone={ContactRound} id="pessoa" titulo={T.pessoa.titulo}>
       {conversa.pessoa && editando ? (
         <EdicaoDaPessoa
           conversaId={conversa.id}
@@ -278,7 +282,12 @@ function BlocoDeOportunidades({ pessoaId }) {
   }
 
   return (
-    <Bloco icone={BriefcaseBusiness} id="oportunidades" titulo={T.oportunidades.titulo}>
+    <Bloco
+      estado={String(consulta.isPending)}
+      icone={BriefcaseBusiness}
+      id="oportunidades"
+      titulo={T.oportunidades.titulo}
+    >
       {corpo}
     </Bloco>
   );
@@ -311,7 +320,12 @@ function BlocoDaPontuacao({ pessoaId }) {
   }
 
   return (
-    <Bloco icone={Gauge} id="pontuacao" titulo={T.pontuacao.titulo}>
+    <Bloco
+      estado={String(consulta.isPending)}
+      icone={Gauge}
+      id="pontuacao"
+      titulo={T.pontuacao.titulo}
+    >
       {corpo}
     </Bloco>
   );
@@ -350,7 +364,12 @@ function BlocoDeAgendamentos({ pessoaId, fichaPara }) {
   }
 
   return (
-    <Bloco icone={CalendarDays} id="agendamentos" titulo={T.agendamentos.titulo}>
+    <Bloco
+      estado={String(consulta.isPending)}
+      icone={CalendarDays}
+      id="agendamentos"
+      titulo={T.agendamentos.titulo}
+    >
       {corpo}
       {fichaPara && (
         <Link

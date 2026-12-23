@@ -3,12 +3,15 @@
  * estado ("Feita", "Não feita" e o porquê, "Aguardando sua aprovação") e, para o DONO, aprovar ou
  * descartar a ação pendente. É a auditoria: tudo que o gatilho fez, ou deixou de fazer, aparece.
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 import { useDecidirExecucao, useExecucoesDoFunil } from '../../hooks/use-automacoes';
 import {
@@ -44,6 +47,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
     nomeDoTemplate: new Map(templates.map((template) => [template.id, template.nome])),
   };
   const itens = consulta.data?.itens ?? [];
+  const [esperou] = useState(!consulta.data);
 
   let conteudo;
 
@@ -59,62 +63,65 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
     );
   } else {
     conteudo = (
-      <ul className="grid gap-2">
-        {itens.map((execucao) => {
-          const { titulo, detalhe } = textoDaExecucao(execucao, nomes);
-          const pendente = execucao.estado === ESTADOS_DA_EXECUCAO.AGUARDANDO_APROVACAO;
+      <ul className={cn('relative grid gap-2', esperou && 'flow-aparece')}>
+        <PresencaDeItens>
+          {itens.map((execucao) => {
+            const { titulo, detalhe } = textoDaExecucao(execucao, nomes);
+            const pendente = execucao.estado === ESTADOS_DA_EXECUCAO.AGUARDANDO_APROVACAO;
 
-          return (
-            <li
-              className="grid gap-1 rounded-md border border-border p-3 text-sm"
-              key={execucao.id}
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={VARIANTE_DO_ESTADO[execucao.estado] ?? 'outline'}>
-                  {rotuloDoEstado(execucao.estado)}
-                </Badge>
-                <span className="font-medium">{titulo}</span>
-              </div>
-              {detalhe && <p className="text-muted-foreground">{detalhe}</p>}
-              <p className="text-xs text-muted-foreground">
-                {quando(execucao.criadaEm)}
-                {execucao.estado === ESTADOS_DA_EXECUCAO.AGENDADA &&
-                  execucao.executarEm &&
-                  ` · sai em ${quando(execucao.executarEm)}`}
-                {pendente && execucao.venceEm && ` · vence em ${quando(execucao.venceEm)}`}
-                {execucao.pessoaId && (
-                  <>
-                    {' · '}
-                    <Link className={CLASSE_LINK} to={ROTAS_CRM.lead(execucao.pessoaId)}>
-                      Ver lead
-                    </Link>
-                  </>
-                )}
-              </p>
-              {pendente && podeDecidir && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Button
-                    disabled={decidir.isPending}
-                    onClick={() => decidir.mutate({ id: execucao.id, decisao: 'aprovar' })}
-                    size="sm"
-                    type="button"
-                  >
-                    Aprovar e fazer agora
-                  </Button>
-                  <Button
-                    disabled={decidir.isPending}
-                    onClick={() => decidir.mutate({ id: execucao.id, decisao: 'descartar' })}
-                    size="sm"
-                    type="button"
-                    variant="outline"
-                  >
-                    Descartar
-                  </Button>
+            return (
+              <ItemPresente
+                as="li"
+                className="grid gap-1 rounded-md border border-border p-3 text-sm"
+                key={execucao.id}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={VARIANTE_DO_ESTADO[execucao.estado] ?? 'outline'}>
+                    {rotuloDoEstado(execucao.estado)}
+                  </Badge>
+                  <span className="font-medium">{titulo}</span>
                 </div>
-              )}
-            </li>
-          );
-        })}
+                {detalhe && <p className="text-muted-foreground">{detalhe}</p>}
+                <p className="text-xs text-muted-foreground">
+                  {quando(execucao.criadaEm)}
+                  {execucao.estado === ESTADOS_DA_EXECUCAO.AGENDADA &&
+                    execucao.executarEm &&
+                    ` · sai em ${quando(execucao.executarEm)}`}
+                  {pendente && execucao.venceEm && ` · vence em ${quando(execucao.venceEm)}`}
+                  {execucao.pessoaId && (
+                    <>
+                      {' · '}
+                      <Link className={CLASSE_LINK} to={ROTAS_CRM.lead(execucao.pessoaId)}>
+                        Ver lead
+                      </Link>
+                    </>
+                  )}
+                </p>
+                {pendente && podeDecidir && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      disabled={decidir.isPending}
+                      onClick={() => decidir.mutate({ id: execucao.id, decisao: 'aprovar' })}
+                      size="sm"
+                      type="button"
+                    >
+                      Aprovar e fazer agora
+                    </Button>
+                    <Button
+                      disabled={decidir.isPending}
+                      onClick={() => decidir.mutate({ id: execucao.id, decisao: 'descartar' })}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      Descartar
+                    </Button>
+                  </div>
+                )}
+              </ItemPresente>
+            );
+          })}
+        </PresencaDeItens>
       </ul>
     );
   }

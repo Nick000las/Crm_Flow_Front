@@ -8,6 +8,25 @@ import { TEXTOS_AUTONOMIA as T } from './autonomia-textos.js';
 /** Do mais livre ao mais restrito, na ordem em que aparecem na tela. */
 export const NIVEIS_DE_AUTONOMIA = Object.freeze(['autonomo', 'sombra', 'bloqueado', 'desligado']);
 
+/**
+ * Consultas: as únicas em que `autonomo` roda hoje sem aprovação (laço de leitura do back). No resto,
+ * enquanto não há modo automático, tudo espera a equipe: "Faz sozinho" não é oferecido.
+ */
+const CONSULTAS = Object.freeze(['consultar_disponibilidade', 'consultar_status_do_pedido']);
+
+/** @param {string} nome */
+export const ehConsulta = (nome) => CONSULTAS.includes(nome);
+
+const niveisAceitos = (item) => (Array.isArray(item.niveis) ? item.niveis : NIVEIS_DE_AUTONOMIA);
+
+/** `autonomo` fora das consultas, num item que tem "Pede minha aprovação" para mostrar no lugar. */
+const escondeFazSozinho = (item) =>
+  !ehConsulta(item.nome) && niveisAceitos(item).includes('sombra');
+
+/** O nível selecionado na tela. Só mostra: o valor salvo não é regravado. */
+export const nivelNaTela = (item) =>
+  item.autonomia === 'autonomo' && escondeFazSozinho(item) ? 'sombra' : item.autonomia;
+
 /** Níveis que não executam nada: valem mesmo sem teto de desconto. */
 const NIVEIS_QUE_NAO_EXECUTAM = Object.freeze(['bloqueado', 'desligado']);
 
@@ -93,6 +112,10 @@ export function acessoDaAcaoAoCrm(item, { temAcesso, acoes }) {
 /** @param {string} nivel */
 export const rotuloDoNivel = (nivel) => T.niveis[nivel] ?? nivel;
 
+/** O rótulo do nível numa ação: `autonomo` só é "Faz sozinho" nas consultas. */
+export const rotuloDoNivelDaAcao = (nome, nivel) =>
+  rotuloDoNivel(nivel === 'autonomo' && !ehConsulta(nome) ? 'sombra' : nivel);
+
 /**
  * Motivo por extenso de "Faz sozinho" estar indisponível por causa do teto, ou `null`.
  *
@@ -131,7 +154,9 @@ export const semTetoParaFazerSozinho = (item) => item?.semTetoParaFazerSozinho =
 export function opcoesDaAcao(item) {
   const bloqueada = estaBloqueadaPorDesconto(item);
   const limitada = item.autonomiaMaxima !== 'autonomo';
-  const aceitos = Array.isArray(item.niveis) ? item.niveis : NIVEIS_DE_AUTONOMIA;
+  const aceitos = niveisAceitos(item).filter(
+    (valor) => valor !== 'autonomo' || !escondeFazSozinho(item),
+  );
 
   return NIVEIS_DE_AUTONOMIA.filter((valor) => aceitos.includes(valor)).map((valor) => {
     let motivo = null;
@@ -144,7 +169,12 @@ export function opcoesDaAcao(item) {
       motivo = textoDoTeto(item);
     }
 
-    return { valor, rotulo: rotuloDoNivel(valor), habilitada: motivo === null, motivo };
+    return {
+      valor,
+      rotulo: rotuloDoNivelDaAcao(item.nome, valor),
+      habilitada: motivo === null,
+      motivo,
+    };
   });
 }
 
@@ -239,8 +269,8 @@ export function descreverMudanca(mudanca, itens = []) {
   return T.mudanca(
     mudanca.por?.nome ?? T.alguem,
     titulo ?? mudanca.ferramenta,
-    rotuloDoNivel(mudanca.de),
-    rotuloDoNivel(mudanca.para),
+    rotuloDoNivelDaAcao(mudanca.ferramenta, mudanca.de),
+    rotuloDoNivelDaAcao(mudanca.ferramenta, mudanca.para),
     formatarQuando(mudanca.em),
   );
 }

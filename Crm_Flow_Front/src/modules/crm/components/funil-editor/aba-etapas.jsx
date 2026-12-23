@@ -11,9 +11,12 @@ import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Presenca } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { getFieldError, toApiError } from '@/services/api';
 
 import { CRM_FEATURES, ERRO_SALVAR_ORDEM, TIPOS_LISTA } from '../../constants';
@@ -30,6 +33,7 @@ import {
 import { BotaoIcone } from '../botao-icone';
 import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
+import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { CartaoEtapa } from './cartao-etapa';
 import { EntradaDoFunil } from './entrada-do-funil';
@@ -52,11 +56,11 @@ function BotaoInserir({ rotulo, disabled, onClick, ...props }) {
 }
 
 /** Etapa aberta: arrasta e leva o "+" que insere logo depois dela. */
-function ItemMovel({ etapa, indice, ocupado, podeEditar, editando, acoes }) {
+function ItemMovel({ etapa, indice, ocupado, podeEditar, editando, acoes, nova }) {
   const { linha, puxador } = useLinhaOrdenavel(etapa.id, ocupado || !podeEditar);
 
   return (
-    <li {...linha} className={`flex items-stretch ${linha.className ?? ''}`}>
+    <li {...linha} className={cn('flex items-stretch', nova && 'flow-aparece', linha.className)}>
       <CartaoEtapa
         {...acoes}
         editando={editando}
@@ -91,10 +95,13 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
   const atualizar = useAtualizarOpcao(pipeline.id);
   const [depoisDe, setDepoisDe] = useState(undefined);
   const [editandoId, setEditandoId] = useState(null);
+  // Reabrir durante a saída do painel não pode reaproveitar o rascunho dele.
+  const [abertura, setAbertura] = useState(0);
   const [emUsoId, setEmUsoId] = useState(null);
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
   const { moveis, finais } = separarZonas(pipeline.status);
+  const chegouDepois = useChegouDepois(moveis.map((etapa) => etapa.id));
   const ocupado = reordenar.isPending || atualizar.isPending;
   const editando = pipeline.status.find((etapa) => etapa.id === editandoId);
 
@@ -124,6 +131,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
     onEditar: (etapa) => {
       limpar();
       setEditandoId(etapa.id);
+      setAbertura((atual) => atual + 1);
     },
     onAlternarAtivo: (etapa) => {
       if (!etapa.ativo) {
@@ -201,6 +209,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
               etapa={etapa}
               indice={indice}
               key={etapa.id}
+              nova={chegouDepois(etapa.id)}
               ocupado={ocupado}
               podeEditar={podeEditar}
             />
@@ -225,27 +234,31 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
         </ul>
       </section>
 
-      {podeEditar && editando && (
-        <EtapaPainel
-          comDias={comDias}
-          etapa={editando}
-          key={`${editando.id}-${editando.label}-${editando.color}-${editando.probabilidadePadrao}-${editando.staleDays}`}
-          onExcluir={
-            podeDesativarEtapa(editando) && editando.usos === 0
-              ? () => {
-                  limpar();
-                  setAExcluir(editando);
-                }
-              : undefined
-          }
-          onFechar={() => setEditandoId(null)}
-          onSalva={(etapa) => {
-            setEditandoId(null);
-            setAviso(`Etapa "${etapa.label}" atualizada.`);
-          }}
-          pipelineId={pipeline.id}
-        />
-      )}
+      <Presenca visivel={Boolean(podeEditar && editando)}>
+        {editando && (
+          <TrocaDeConteudo chave={editando.id} deslocar={false}>
+            <EtapaPainel
+              comDias={comDias}
+              etapa={editando}
+              key={`${abertura}-${editando.id}-${editando.label}-${editando.color}-${editando.probabilidadePadrao}-${editando.staleDays}`}
+              onExcluir={
+                podeDesativarEtapa(editando) && editando.usos === 0
+                  ? () => {
+                      limpar();
+                      setAExcluir(editando);
+                    }
+                  : undefined
+              }
+              onFechar={() => setEditandoId(null)}
+              onSalva={(etapa) => {
+                setEditandoId(null);
+                setAviso(`Etapa "${etapa.label}" atualizada.`);
+              }}
+              pipelineId={pipeline.id}
+            />
+          </TrocaDeConteudo>
+        )}
+      </Presenca>
 
       <p className="text-sm text-muted-foreground">
         Os campos obrigatórios para mover um negócio seguem as regras por categoria de etapa. Veja e

@@ -9,10 +9,12 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
@@ -36,11 +38,15 @@ function Carregando() {
 }
 
 /** Uma regra: campo, frase, selo do sistema, liga/desliga e ações. */
-function LinhaRegra({ regra, descricao, alternando, onAlternar, onEditar, onExcluir }) {
+function LinhaRegra({ ref, regra, descricao, alternando, onAlternar, onEditar, onExcluir }) {
   const idAtivo = `regra-${regra.id}-ativa`;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0">
+    <ItemPresente
+      ref={ref}
+      as="li"
+      className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
+    >
       <div className="grid min-w-0 flex-1 gap-0.5">
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
           {regra.alvo.label}
@@ -76,7 +82,7 @@ function LinhaRegra({ regra, descricao, alternando, onAlternar, onEditar, onExcl
           />
         </div>
       )}
-    </li>
+    </ItemPresente>
   );
 }
 
@@ -94,6 +100,8 @@ export function SecaoRegras() {
   const [aviso, setAviso] = useState(null);
 
   const erro = regrasQuery.error ?? camposQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(regrasQuery.isPending || camposQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -133,7 +141,7 @@ export function SecaoRegras() {
   );
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Campos obrigatórios ou condicionais na criação, edição e importação.
@@ -143,7 +151,9 @@ export function SecaoRegras() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >
@@ -164,18 +174,20 @@ export function SecaoRegras() {
           {botaoNova}
         </EmptyState>
       ) : (
-        <ul className="border border-border">
-          {regras.map((regra) => (
-            <LinhaRegra
-              alternando={alternar.isPending && alternar.variables?.id === regra.id}
-              descricao={descreverRegra(regra, campos)}
-              key={regra.id}
-              onAlternar={(ativo) => alternarAtiva(regra, ativo)}
-              onEditar={() => abrir(() => setEmEdicao(regra))}
-              onExcluir={() => abrir(() => setAExcluir(regra))}
-              regra={regra}
-            />
-          ))}
+        <ul className="relative border border-border">
+          <PresencaDeItens>
+            {regras.map((regra) => (
+              <LinhaRegra
+                alternando={alternar.isPending && alternar.variables?.id === regra.id}
+                descricao={descreverRegra(regra, campos)}
+                key={regra.id}
+                onAlternar={(ativo) => alternarAtiva(regra, ativo)}
+                onEditar={() => abrir(() => setEmEdicao(regra))}
+                onExcluir={() => abrir(() => setAExcluir(regra))}
+                regra={regra}
+              />
+            ))}
+          </PresencaDeItens>
         </ul>
       )}
 

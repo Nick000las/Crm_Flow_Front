@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { textoDaOrigem } from '@/lib/origem-whatsapp';
 import { toApiError } from '@/services/api';
@@ -153,25 +154,27 @@ export function ResumoDaPessoa({
           </Button>
         )}
       </div>
-      {editando ? (
-        <EdicaoRapida
-          key={versao}
-          onFechar={() => {
-            setVersao((atual) => atual + 1);
-            onFecharEdicao();
-          }}
-          onSalvo={onSalvo}
-          onSujo={onSujo}
-          pessoa={pessoa}
-          usuarios={usuarios}
-        />
-      ) : (
-        <LeituraDaPessoa
-          nomePorId={nomePorId}
-          pessoa={pessoa}
-          responsavelDoNegocio={responsavelDoNegocio}
-        />
-      )}
+      <TrocaDeConteudo chave={editando}>
+        {editando ? (
+          <EdicaoRapida
+            key={versao}
+            onFechar={() => {
+              setVersao((atual) => atual + 1);
+              onFecharEdicao();
+            }}
+            onSalvo={onSalvo}
+            onSujo={onSujo}
+            pessoa={pessoa}
+            usuarios={usuarios}
+          />
+        ) : (
+          <LeituraDaPessoa
+            nomePorId={nomePorId}
+            pessoa={pessoa}
+            responsavelDoNegocio={responsavelDoNegocio}
+          />
+        )}
+      </TrocaDeConteudo>
     </section>
   );
 }

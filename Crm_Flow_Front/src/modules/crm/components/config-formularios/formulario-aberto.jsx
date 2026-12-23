@@ -59,7 +59,10 @@ export function FormularioAberto({ id, onVoltar, onAviso }) {
    *   rascunho: import('../../lib/formularios').RascunhoNoForm,
    *   publicarDepois: boolean,
    * }} pedido `corpo: null` = nada a salvar antes
-   */
+   */ const [esperou] = useState(
+    formularioQuery.isPending || elegiveisQuery.isPending || camposQuery.isPending,
+  );
+
   async function gravar({ corpo, rascunho, publicarDepois }) {
     setFalha(null);
     onAviso(null);
@@ -114,19 +117,22 @@ export function FormularioAberto({ id, onVoltar, onAviso }) {
     return <Carregando />;
   }
 
+  // A classe fica por fora: o editor remonta a cada gravação.
   return (
-    <EditorFormulario
-      campos={camposQuery.data}
-      detalhe={formularioQuery.data}
-      elegiveis={elegiveisQuery.data}
-      falha={falha}
-      // Salvar devolve o detalhe novo: o editor recomeça dele.
-      key={formularioQuery.data.atualizadoEm}
-      nomePorId={nomePorId}
-      ocupado={salvar.isPending || publicar.isPending}
-      onGravar={gravar}
-      onMudou={() => setFalha(null)}
-      onVoltar={onVoltar}
-    />
+    <div className={esperou ? 'flow-aparece' : undefined}>
+      <EditorFormulario
+        campos={camposQuery.data}
+        detalhe={formularioQuery.data}
+        elegiveis={elegiveisQuery.data}
+        falha={falha}
+        // Salvar devolve o detalhe novo: o editor recomeça dele.
+        key={formularioQuery.data.atualizadoEm}
+        nomePorId={nomePorId}
+        ocupado={salvar.isPending || publicar.isPending}
+        onGravar={gravar}
+        onMudou={() => setFalha(null)}
+        onVoltar={onVoltar}
+      />
+    </div>
   );
 }

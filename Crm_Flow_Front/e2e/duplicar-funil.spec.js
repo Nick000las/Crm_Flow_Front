@@ -1,7 +1,7 @@
 /**
  * @file E2E de "Duplicar funil" (S2-018): a ação na lista de funis e no editor pede confirmação e
  * abre a cópia no editor, o limite do plano trava o botão, o 400 do limite no back mostra a mensagem pronta e o
- * OPERADOR não vê a ação nem as configurações de funis. Back falso com estado, sem servidor real.
+ * OPERADOR consulta os funis e não vê a ação. Back falso com estado, sem servidor real.
  */
 import { expect, test } from '@playwright/test';
 
@@ -164,10 +164,10 @@ test('limite recusado pelo back (400) mostra a mensagem pronta e não abre o edi
   await expect(page).not.toHaveURL(/editar=funil/);
 });
 
-test('o OPERADOR não entra nas configurações de funis', async ({ page }) => {
+test('o OPERADOR consulta os funis, sem "Duplicar funil"', async ({ page }) => {
   mockApi(page, { role: 'OPERADOR' });
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
-  await expect(page).toHaveURL(/\/crm\/configuracoes\/layout$/);
+  await expect(editor(page, 'Funil Vendas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duplicar funil' })).toHaveCount(0);
 });

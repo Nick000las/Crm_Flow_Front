@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import {
@@ -268,7 +269,8 @@ export function CommandPalette({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         data-command-palette=""
-        className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl [@media(max-height:500px)]:overflow-y-hidden [@media(max-height:500px)]:*:flex-initial"
+        // Presa pelo topo: a lista encolhe ao filtrar, e o campo de busca não pode andar.
+        className="top-[max(0.5rem,calc(50dvh-14rem))] flex translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl [@media(max-height:500px)]:overflow-y-hidden [@media(max-height:500px)]:*:flex-initial"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
@@ -298,7 +300,7 @@ export function CommandPalette({
             aria-activedescendant={filtered.length ? `${listId}-${safeIndex}` : undefined}
             className="h-6 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-sm font-medium shadow-none placeholder:font-normal placeholder:text-muted-foreground/70 hover:enabled:border-transparent focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent"
           />
-          {query && (
+          <Presenca as="span" className="inline-flex" deslocar={false} visivel={Boolean(query)}>
             <button
               type="button"
               aria-label="Limpar busca"
@@ -311,7 +313,7 @@ export function CommandPalette({
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
-          )}
+          </Presenca>
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
@@ -334,7 +336,7 @@ export function CommandPalette({
           aria-label="Comandos"
         >
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
+            <div className="flow-aparece flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
               <span className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground">
                 <Search className="size-4" aria-hidden="true" />
               </span>
@@ -378,10 +380,10 @@ export function CommandPalette({
                         onMouseEnter={() => setSelectedIndex(item.flatIndex)}
                         onClick={() => executeItem(item)}
                         className={cn(
-                          'relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors pointer-coarse:min-h-11',
+                          'relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors pointer-coarse:min-h-11 before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary before:transition-opacity',
                           active
-                            ? 'bg-accent text-foreground before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
-                            : 'text-muted-foreground hover:bg-accent/55 hover:text-foreground',
+                            ? 'bg-accent text-foreground'
+                            : 'text-muted-foreground before:opacity-0 hover:bg-accent/55 hover:text-foreground',
                         )}
                       >
                         <span className="flex min-w-0 flex-1 items-center gap-3">

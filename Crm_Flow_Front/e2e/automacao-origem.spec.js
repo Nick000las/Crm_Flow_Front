@@ -228,11 +228,12 @@ test('o back recusa a automação: a mensagem aparece no formulário', async ({ 
   ).toBeVisible();
 });
 
-test('o OPERADOR não abre a automação pelas Configurações', async ({ page }) => {
+test('pelas Configurações, o OPERADOR só consulta a automação', async ({ page }) => {
   mockApi(page, { funis: base(), role: 'OPERADOR' });
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
+  await editor(page).getByRole('tab', { name: 'Automações' }).click();
 
-  await expect(page).not.toHaveURL(/pipelines/);
-  await expect(page.getByRole('dialog', { name: 'Funil Vendas' })).toHaveCount(0);
+  await expect(editor(page).getByRole('switch')).toHaveCount(0);
+  await expect(editor(page).getByRole('button', { name: 'Salvar automação' })).toHaveCount(0);
 });

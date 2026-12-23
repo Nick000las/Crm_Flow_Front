@@ -9,12 +9,14 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { ROLES } from '@/lib/roles';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { useMarca, useRemoverLogo, useSalvarLogo } from '../../hooks/use-marca';
@@ -58,6 +60,7 @@ export function SecaoMarca() {
   const [rascunho, setRascunho] = useState(null);
   const [erroLocal, setErroLocal] = useState(null);
   const [status, setStatus] = useState(null);
+  const [esperou] = useState(marcaQuery.isPending);
 
   if (isAccessError(marcaQuery.error)) {
     return <AcessoIndisponivel error={marcaQuery.error} />;
@@ -135,7 +138,7 @@ export function SecaoMarca() {
   const mensagemDeErro = erroLocal ?? erroDeSalvar ?? erroDeRemover;
 
   return (
-    <section className="grid gap-4" aria-label="Logo do orçamento">
+    <section className={cn('grid gap-4', esperou && 'flow-aparece')} aria-label="Logo do orçamento">
       <p className="text-sm text-muted-foreground">
         A logo aparece no cabeçalho do PDF do orçamento, junto com o nome e a cor do tema. PNG ou
         JPEG, até 200 KB.
@@ -143,71 +146,79 @@ export function SecaoMarca() {
 
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex h-24 w-48 items-center justify-center rounded-md border bg-muted/40 p-2">
-          {(rascunho?.dataUri ?? logoAtual) ? (
-            <img
-              alt={rascunho ? 'Prévia da logo escolhida' : 'Logo atual do orçamento'}
-              className="max-h-full max-w-full object-contain"
-              src={rascunho?.dataUri ?? logoAtual}
-            />
-          ) : (
-            <p className="text-center text-sm text-muted-foreground">Sem logo</p>
-          )}
+          <TrocaDeConteudo
+            chave={rascunho?.dataUri ?? logoAtual ?? ''}
+            className="flex size-full items-center justify-center"
+            deslocar={false}
+          >
+            {(rascunho?.dataUri ?? logoAtual) ? (
+              <img
+                alt={rascunho ? 'Prévia da logo escolhida' : 'Logo atual do orçamento'}
+                className="max-h-full max-w-full object-contain"
+                src={rascunho?.dataUri ?? logoAtual}
+              />
+            ) : (
+              <p className="text-center text-sm text-muted-foreground">Sem logo</p>
+            )}
+          </TrocaDeConteudo>
         </div>
 
-        {rascunho ? (
-          <div className="grid gap-2">
-            <p className="text-sm text-muted-foreground">
-              Prévia de <span className="font-medium">{rascunho.nome}</span>. Ainda não foi salva.
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                disabled={ocupado}
-                loading={salvar.isPending}
-                onClick={salvarRascunho}
-                type="button"
-              >
-                Salvar logo
-              </Button>
-              <Button
-                disabled={ocupado}
-                onClick={() => {
-                  limparErros();
-                  setRascunho(null);
-                }}
-                type="button"
-                variant="ghost"
-              >
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        ) : (
-          podeEditar && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                disabled={ocupado}
-                onClick={() => inputRef.current?.click()}
-                type="button"
-                variant="outline"
-              >
-                <ImagePlus className="size-4" aria-hidden="true" />
-                {logoAtual ? 'Trocar logo' : 'Enviar logo'}
-              </Button>
-              {logoAtual && (
+        <TrocaDeConteudo chave={rascunho ? 'previa' : 'acoes'} deslocar={false}>
+          {rascunho ? (
+            <div className="grid gap-2">
+              <p className="text-sm text-muted-foreground">
+                Prévia de <span className="font-medium">{rascunho.nome}</span>. Ainda não foi salva.
+              </p>
+              <div className="flex items-center gap-2">
                 <Button
                   disabled={ocupado}
-                  loading={remover.isPending}
-                  onClick={removerLogo}
+                  loading={salvar.isPending}
+                  onClick={salvarRascunho}
+                  type="button"
+                >
+                  Salvar logo
+                </Button>
+                <Button
+                  disabled={ocupado}
+                  onClick={() => {
+                    limparErros();
+                    setRascunho(null);
+                  }}
                   type="button"
                   variant="ghost"
                 >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                  Remover logo
+                  Cancelar
                 </Button>
-              )}
+              </div>
             </div>
-          )
-        )}
+          ) : (
+            podeEditar && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  disabled={ocupado}
+                  onClick={() => inputRef.current?.click()}
+                  type="button"
+                  variant="outline"
+                >
+                  <ImagePlus className="size-4" aria-hidden="true" />
+                  {logoAtual ? 'Trocar logo' : 'Enviar logo'}
+                </Button>
+                {logoAtual && (
+                  <Button
+                    disabled={ocupado}
+                    loading={remover.isPending}
+                    onClick={removerLogo}
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Remover logo
+                  </Button>
+                )}
+              </div>
+            )
+          )}
+        </TrocaDeConteudo>
       </div>
 
       <Input
@@ -224,7 +235,7 @@ export function SecaoMarca() {
         <FieldError className="text-sm" id="config-marca-erro" message={mensagemDeErro} />
       )}
       {status && (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="flow-aparece text-sm text-muted-foreground" role="status">
           {status}
         </p>
       )}

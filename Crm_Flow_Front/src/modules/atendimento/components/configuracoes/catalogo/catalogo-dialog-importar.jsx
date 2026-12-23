@@ -48,7 +48,7 @@ function PreviaDaImportacao({ previa }) {
   const { resumo, linhas, colunasIgnoradas } = previa;
 
   return (
-    <section aria-label={I.previaTitulo} className="grid gap-3">
+    <section aria-label={I.previaTitulo} className="flow-aparece grid gap-3">
       <h3 className="text-sm font-semibold text-foreground">{I.previaTitulo}</h3>
       <p className="text-sm text-foreground" data-resumo-da-previa>
         {I.resumo(resumo)}

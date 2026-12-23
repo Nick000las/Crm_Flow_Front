@@ -114,7 +114,7 @@ async function mockApi(page, { eu = usuario('DONO'), ativo = false } = {}) {
     } else if (path === '/me') {
       data = eu;
     } else if (path === '/auth/settings') {
-      data = { email: eu.email, mfaEnabled: false, mfa: { enabled: false } };
+      data = { email: eu.email, mfaAtivo: false };
     } else if (path === '/notificacoes') {
       data = { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 };
     } else if (path === '/notificacoes/nao-lidas') {

@@ -97,6 +97,7 @@ function FormNovoFunil({ modelosQuery, onCriado }) {
   const erroDe = (campo) => (criar.error ? getFieldError(criar.error, campo) : null);
   const erroSemCampo = criar.error && !CAMPOS_DO_SERVIDOR.some(erroDe);
   const erroDoPlano = erroDe('pipeline');
+  const [esperou] = useState(modelosQuery.isPending);
 
   function alterar(proximo) {
     setEscolha(proximo);
@@ -134,7 +135,11 @@ function FormNovoFunil({ modelosQuery, onCriado }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form
+      className={cn('grid gap-4', esperou && 'flow-aparece')}
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <p className="text-sm text-muted-foreground">{ORIENTACAO_NOVO_FUNIL}</p>
 
       <div className="grid gap-2">

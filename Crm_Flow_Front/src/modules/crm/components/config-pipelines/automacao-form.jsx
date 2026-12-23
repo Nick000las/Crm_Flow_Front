@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { getFieldError } from '@/services/api';
@@ -108,84 +109,93 @@ export function AutomacaoForm({
 
   return (
     <Form className="grid max-w-md gap-4" noValidate onSubmit={handleSubmit}>
-      <label className="flex items-center gap-2 text-sm" htmlFor={`${idBase}-ativa`}>
-        <Switch
-          checked={valores.ativa}
-          id={`${idBase}-ativa`}
-          onCheckedChange={(ativa) => alterar('ativa', ativa)}
-        />
-        {rotuloAtiva}
-      </label>
+      {/* Sem `gap` entre os dois: o do formulário apareceria antes do painel abrir. */}
+      <div>
+        <label className="flex items-center gap-2 text-sm" htmlFor={`${idBase}-ativa`}>
+          <Switch
+            checked={valores.ativa}
+            id={`${idBase}-ativa`}
+            onCheckedChange={(ativa) => alterar('ativa', ativa)}
+          />
+          {rotuloAtiva}
+        </label>
+        <Recolhivel aberto={valores.ativa}>
+          <div className="grid gap-4 pt-4">
+            {seletorDoDestino}
+            {origemFixa ? (
+              erroDe('automacao.origemId') && (
+                <FieldError className="text-sm" message={erroDe('automacao.origemId')} />
+              )
+            ) : (
+              <CampoForm
+                erro={erroDe('automacao.origemId')}
+                id={`${idBase}-origem`}
+                label="Funil de origem"
+              >
+                {(controle) => (
+                  <SelectSimples
+                    {...controle}
+                    onChange={(valor) => alterar('origemId', valor)}
+                    opcoes={origensDaAutomacao(pipelines)}
+                    value={valores.origemId}
+                  />
+                )}
+              </CampoForm>
+            )}
 
-      {valores.ativa && (
-        <>
-          {seletorDoDestino}
-          {origemFixa ? (
-            erroDe('automacao.origemId') && (
-              <FieldError className="text-sm" message={erroDe('automacao.origemId')} />
-            )
-          ) : (
+            {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
+            {bloqueio && (
+              <FieldError className="text-sm" id={`${idBase}-bloqueio`} message={bloqueio} />
+            )}
+
             <CampoForm
-              erro={erroDe('automacao.origemId')}
-              id={`${idBase}-origem`}
-              label="Funil de origem"
+              erro={erroDe('automacao.statusInicial')}
+              id={`${idBase}-status`}
+              label="Etapa inicial"
             >
               {(controle) => (
                 <SelectSimples
                   {...controle}
-                  onChange={(valor) => alterar('origemId', valor)}
-                  opcoes={origensDaAutomacao(pipelines)}
-                  value={valores.origemId}
+                  onChange={(valor) => alterar('statusInicial', valor)}
+                  opcoes={statusAbertos(pipeline)}
+                  value={valores.statusInicial}
                 />
               )}
             </CampoForm>
-          )}
 
-          {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
-          {bloqueio && (
-            <FieldError className="text-sm" id={`${idBase}-bloqueio`} message={bloqueio} />
-          )}
-
-          <CampoForm
-            erro={erroDe('automacao.statusInicial')}
-            id={`${idBase}-status`}
-            label="Etapa inicial"
-          >
-            {(controle) => (
-              <SelectSimples
-                {...controle}
-                onChange={(valor) => alterar('statusInicial', valor)}
-                opcoes={statusAbertos(pipeline)}
-                value={valores.statusInicial}
-              />
-            )}
-          </CampoForm>
-
-          <CampoForm id={`${idBase}-regra`} label="Responsável pelo negócio">
-            {(controle) => (
-              <SelectSimples
-                {...controle}
-                onChange={(valor) => alterar('regraDoDono', valor)}
-                opcoes={OPCOES_REGRA}
-                value={valores.regraDoDono}
-              />
-            )}
-          </CampoForm>
-
-          {valores.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO && (
-            <CampoForm erro={erroDe('automacao.donoId')} id={`${idBase}-dono`} label="Usuário">
-              {(controle) => (
-                <SelectSimples
-                  {...controle}
-                  onChange={(valor) => alterar('donoId', valor)}
-                  opcoes={opcoesDono}
-                  value={valores.donoId}
-                />
-              )}
-            </CampoForm>
-          )}
-        </>
-      )}
+            <div>
+              <CampoForm id={`${idBase}-regra`} label="Responsável pelo negócio">
+                {(controle) => (
+                  <SelectSimples
+                    {...controle}
+                    onChange={(valor) => alterar('regraDoDono', valor)}
+                    opcoes={OPCOES_REGRA}
+                    value={valores.regraDoDono}
+                  />
+                )}
+              </CampoForm>
+              <Recolhivel aberto={valores.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO}>
+                <div className="pt-4">
+                  <CampoForm
+                    erro={erroDe('automacao.donoId')}
+                    id={`${idBase}-dono`}
+                    label="Usuário"
+                  >
+                    {(controle) => (
+                      <SelectSimples
+                        {...controle}
+                        onChange={(valor) => alterar('donoId', valor)}
+                        opcoes={opcoesDono}
+                        value={valores.donoId}
+                      />
+                    )}
+                  </CampoForm>
+                </div>
+              </Recolhivel>
+            </div>
+          </div>
+        </Recolhivel>
+      </div>
 
       {erroSemCampo && (
         <ApiErrorAlert

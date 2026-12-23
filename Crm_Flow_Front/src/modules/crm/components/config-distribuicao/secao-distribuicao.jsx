@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/loading-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO, TIPOS_DESTINO } from '../../constants';
@@ -58,6 +59,8 @@ export function SecaoDistribuicao() {
   const { usuarios, nomePorId } = useUsuarios();
   const [aviso, setAviso] = useState(null);
   const erro = distribuicaoQuery.error ?? camposQuery.error;
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(distribuicaoQuery.isPending || camposQuery.isPending);
 
   if (isAccessError(erro)) {
     return <AcessoIndisponivel error={erro} />;
@@ -76,7 +79,7 @@ export function SecaoDistribuicao() {
   const campos = camposQuery.data.filter((campo) => campo.id);
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Define automaticamente o responsável de leads novos sem atribuição manual.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
@@ -84,7 +87,9 @@ export function SecaoDistribuicao() {
 
       <p
         className={
-          aviso ? 'rounded-lg border border-border bg-surface px-3 py-2 text-sm' : 'sr-only'
+          aviso
+            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
+            : 'sr-only'
         }
         role="status"
       >

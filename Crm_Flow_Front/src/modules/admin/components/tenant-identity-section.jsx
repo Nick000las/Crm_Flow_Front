@@ -4,6 +4,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -168,11 +169,15 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
             <Button type="submit" disabled={isSubmitting} loading={isSubmitting}>
               {isSubmitting ? 'Salvando...' : 'Salvar alterações'}
             </Button>
-            {salvo && (
-              <p className="text-sm text-muted-foreground" role="status">
-                Alterações salvas.
-              </p>
-            )}
+            <Presenca
+              as="p"
+              className="text-sm text-muted-foreground"
+              deslocar={false}
+              role="status"
+              visivel={salvo}
+            >
+              Alterações salvas.
+            </Presenca>
           </div>
         </Form>
       </CardContent>
@@ -216,7 +221,7 @@ function CampoDeLista({ erro, id, label, children, ...props }) {
         {children}
       </NativeSelect>
       {erro && (
-        <p className="text-sm text-destructive" id={erroId}>
+        <p className="flow-aparece text-sm text-destructive" id={erroId}>
           {erro}
         </p>
       )}
@@ -244,7 +249,7 @@ function Campo({ ajuda, erro, id, label, className, ...props }) {
         </p>
       )}
       {erro && (
-        <p className="text-sm text-destructive" id={erroId}>
+        <p className="flow-aparece text-sm text-destructive" id={erroId}>
           {erro}
         </p>
       )}

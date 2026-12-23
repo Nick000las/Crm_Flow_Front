@@ -22,6 +22,7 @@ import { toApiError } from '@/services/api';
 
 import { AVISOS_LEAD, CRM_FEATURES, PAPEIS_GESTAO } from '../constants';
 import { useContextoDoForm } from '../hooks/use-contexto-do-form';
+import { useEsperou } from '../hooks/use-esperou';
 import { useLayoutEfetivo } from '../hooks/use-layout';
 import { useLead } from '../hooks/use-lead';
 import {
@@ -179,6 +180,8 @@ function SheetDoLead({ leadId }) {
   const mostrarForm = criando || (editando && !anonimizado);
   // Só entra animado o que chegou depois do esqueleto.
   const [esperou] = useState(carregando);
+  // Passar do detalhe para o formulário dá entrada a ele; o detalhe já tem a das abas.
+  const abriuForm = useEsperou(!carregando && !mostrarForm);
   const [formSujo, setFormSujo] = useState(false);
   const [descartando, setDescartando] = useState(null);
 
@@ -244,7 +247,7 @@ function SheetDoLead({ leadId }) {
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
           {maisNovo && mostrarForm && (
             <div
-              className="mx-6 mt-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5"
+              className="flow-entra mx-6 mt-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5"
               role="alert"
             >
               <p className="text-sm">Outra pessoa alterou este lead enquanto você editava.</p>
@@ -267,23 +270,25 @@ function SheetDoLead({ leadId }) {
           ) : (
             <div className={cn('flex min-h-0 flex-1 flex-col', esperou && 'flow-entra')}>
               {mostrarForm ? (
-                <LeadForm
-                  campos={campos}
-                  enviando={criar.isPending || atualizar.isPending}
-                  iniciais={iniciais}
-                  key={criando ? ID_NOVO_LEAD : `${leadId}:${formAtual}`}
-                  avaliarRegras={avaliarRegras}
-                  comLgpd={comLgpd}
-                  distribuicaoLigada={distribuicaoLigada}
-                  leadId={criando ? undefined : leadId}
-                  modo={criando ? 'criar' : 'editar'}
-                  onAbrirLead={(id) => abrirLead(id)}
-                  onCancelar={pedirCancelar}
-                  onDirtyChange={setFormSujo}
-                  onSalvar={salvar}
-                  optOutDesde={lead?.marketing_opt_out_at ?? null}
-                  usuarios={usuarios}
-                />
+                <div className={cn('flex min-h-0 flex-1 flex-col', abriuForm && 'flow-entra')}>
+                  <LeadForm
+                    campos={campos}
+                    enviando={criar.isPending || atualizar.isPending}
+                    iniciais={iniciais}
+                    key={criando ? ID_NOVO_LEAD : `${leadId}:${formAtual}`}
+                    avaliarRegras={avaliarRegras}
+                    comLgpd={comLgpd}
+                    distribuicaoLigada={distribuicaoLigada}
+                    leadId={criando ? undefined : leadId}
+                    modo={criando ? 'criar' : 'editar'}
+                    onAbrirLead={(id) => abrirLead(id)}
+                    onCancelar={pedirCancelar}
+                    onDirtyChange={setFormSujo}
+                    onSalvar={salvar}
+                    optOutDesde={lead?.marketing_opt_out_at ?? null}
+                    usuarios={usuarios}
+                  />
+                </div>
               ) : (
                 <LeadAbas
                   abaInicial={location.state?.aba}

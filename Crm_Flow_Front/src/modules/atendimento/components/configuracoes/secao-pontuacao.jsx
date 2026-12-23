@@ -174,7 +174,7 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
 
   return (
     <>
-      <div className="grid gap-4" data-pontuacao-editor="">
+      <div className="flow-entra grid gap-4" data-pontuacao-editor="">
         <p className="text-sm text-muted-foreground">{T.intro}</p>
 
         {!podeEditar && (

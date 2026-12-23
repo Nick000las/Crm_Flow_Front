@@ -167,7 +167,7 @@ export function LeadsToolbar({
 
       <div className="ml-auto flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
         {total !== undefined && (
-          <p className="px-1 tabular-nums">
+          <p className="flow-aparece px-1 tabular-nums">
             {totalFormatter.format(total)} {total === 1 ? 'lead' : 'leads'}
           </p>
         )}

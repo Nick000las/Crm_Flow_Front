@@ -7,6 +7,7 @@ import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search, X } 
 import { Link } from 'react-router-dom';
 
 import { MatizLogo } from '@/components/matiz-brand';
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { useDestino } from '@/hooks/use-destino';
 import { useAuth } from '@/hooks/useAuth';
@@ -95,7 +96,7 @@ export function AppSidebar({
       data-tour={isDesktop ? 'shell-sidebar' : undefined}
       data-collapsed={collapsed || undefined}
       className={cn(
-        'theme-app-sidebar relative flex shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-(--motion-duration-standard)',
+        'theme-app-sidebar relative flex shrink-0 flex-col overflow-x-clip bg-sidebar text-sidebar-foreground transition-[width] duration-(--motion-duration-standard) ease-(--motion-ease-standard)',
         collapsed ? 'w-16' : 'w-64',
         // Arrastando, a largura segue o ponteiro sem a transição atrasar.
         arrastando && 'select-none transition-none',
@@ -118,7 +119,7 @@ export function AppSidebar({
             title={`${rotuloDoAlternador} (${ATALHO_MENU})`}
             className={BOTAO_DO_TOPO}
           >
-            <IconeDoAlternador className="size-4" aria-hidden="true" />
+            <IconeDoAlternador className="flow-aparece size-4" aria-hidden="true" />
           </button>
         )}
         {onClose && (
@@ -131,16 +132,16 @@ export function AppSidebar({
             <X className="size-5" aria-hidden="true" />
           </button>
         )}
-        {!collapsed && (
+        <Presenca deslocar={false} visivel={!collapsed}>
           <Link
             to="/dashboard"
             onClick={onNavigate}
             aria-label="Matiz — Ir para o início"
             className="flex min-w-0 items-center rounded-lg px-1 py-1 outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
           >
-            <MatizLogo theme="dark" className="h-7 w-auto" />
+            <MatizLogo theme="dark" className="h-7 w-auto max-w-none" />
           </Link>
-        )}
+        </Presenca>
       </div>
 
       {onOpenPalette && (
@@ -153,20 +154,24 @@ export function AppSidebar({
               aria-label={collapsed ? 'Buscar ou ir para…' : undefined}
               className={cn(
                 'flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-2.5 text-sm text-sidebar-foreground/60 outline-none transition-colors hover:border-sidebar-foreground/25 hover:text-sidebar-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring',
-                collapsed && ICON_ONLY,
+                // Um pixel a menos que os outros itens: a borda ocupa o lugar dele.
+                collapsed && 'px-[11px]',
               )}
             >
               <Search className="size-4 shrink-0" aria-hidden="true" />
-              {!collapsed && (
-                <>
-                  <TextoCortado className="flex-1 truncate text-left">
-                    Buscar ou ir para…
-                  </TextoCortado>
-                  <kbd className="rounded border border-sidebar-border px-1.5 py-0.5 text-2xs font-medium pointer-coarse:hidden">
-                    {shortcutLabel}
-                  </kbd>
-                </>
-              )}
+              <Presenca
+                as="span"
+                className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap"
+                deslocar={false}
+                visivel={!collapsed}
+              >
+                <TextoCortado className="flex-1 truncate text-left">
+                  Buscar ou ir para…
+                </TextoCortado>
+                <kbd className="shrink-0 rounded border border-sidebar-border px-1.5 py-0.5 text-2xs font-medium pointer-coarse:hidden">
+                  {shortcutLabel}
+                </kbd>
+              </Presenca>
             </button>
           </WithTooltip>
         </div>
@@ -175,51 +180,62 @@ export function AppSidebar({
       <nav
         data-tour={isDesktop ? 'shell-rail' : undefined}
         aria-label="Módulos"
-        className="rolagem-com-indicio flex-1 space-y-1 overflow-y-auto px-3 py-2 [@media(max-height:700px)]:space-y-0.5 [@media(max-height:700px)]:py-1 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
+        className="rolagem-com-indicio relative flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 [@media(max-height:700px)]:py-1 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
       >
-        {modules.map((entry) => {
-          if (!ehGrupo(entry)) {
-            return (
-              <NavItem
-                key={entry.key}
-                to={entry.path}
-                label={entry.label}
-                icon={entry.icon}
-                active={isPageActive(entry.pages[0] ?? entry, pathname)}
-                collapsed={collapsed}
-                onNavigate={onNavigate}
-                trailing={
-                  entry.pages[0]?.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorDoInbox /> : undefined
-                }
-              />
-            );
-          }
+        {/* Recolhido e expandido têm alturas diferentes: um esmaece por cima do outro. */}
+        <PresencaDeItens>
+          <ItemPresente
+            className="space-y-1 [@media(max-height:700px)]:space-y-0.5"
+            deslocar={false}
+            key={collapsed ? 'icones' : 'completo'}
+          >
+            {modules.map((entry) => {
+              if (!ehGrupo(entry)) {
+                return (
+                  <NavItem
+                    key={entry.key}
+                    to={entry.path}
+                    label={entry.label}
+                    icon={entry.icon}
+                    active={isPageActive(entry.pages[0] ?? entry, pathname)}
+                    collapsed={collapsed}
+                    onNavigate={onNavigate}
+                    trailing={
+                      entry.pages[0]?.path === ROTAS_ATENDIMENTO.INBOX ? (
+                        <ContadorDoInbox />
+                      ) : undefined
+                    }
+                  />
+                );
+              }
 
-          const secaoAtivaKey = secaoAtiva(entry, pathname, isPageActive);
+              const secaoAtivaKey = secaoAtiva(entry, pathname, isPageActive);
 
-          if (collapsed) {
-            return (
-              <GrupoRecolhido
-                key={entry.key}
-                entry={entry}
-                secaoAtivaKey={secaoAtivaKey}
-                onNavigate={onNavigate}
-              />
-            );
-          }
+              if (collapsed) {
+                return (
+                  <GrupoRecolhido
+                    key={entry.key}
+                    entry={entry}
+                    secaoAtivaKey={secaoAtivaKey}
+                    onNavigate={onNavigate}
+                  />
+                );
+              }
 
-          return (
-            <GrupoExpandido
-              key={entry.key}
-              entry={entry}
-              scope={layoutScope}
-              aberto={estaAberto(entry.key, estadoDosGrupos)}
-              onToggle={() => alternar(entry.key)}
-              secaoAtivaKey={secaoAtivaKey}
-              onNavigate={onNavigate}
-            />
-          );
-        })}
+              return (
+                <GrupoExpandido
+                  key={entry.key}
+                  entry={entry}
+                  scope={layoutScope}
+                  aberto={estaAberto(entry.key, estadoDosGrupos)}
+                  onToggle={() => alternar(entry.key)}
+                  secaoAtivaKey={secaoAtivaKey}
+                  onNavigate={onNavigate}
+                />
+              );
+            })}
+          </ItemPresente>
+        </PresencaDeItens>
       </nav>
 
       {/* Em altura baixa, ajuda e notificações dividem uma linha e sobra espaço para os módulos. */}
@@ -241,11 +257,14 @@ export function AppSidebar({
                 className="size-4 shrink-0 text-sidebar-foreground/60"
                 aria-hidden="true"
               />
-              {!collapsed && (
-                <span className="whitespace-nowrap">
-                  Ajuda<span className="[@media(max-height:700px)]:sr-only"> e tutorial</span>
-                </span>
-              )}
+              <Presenca
+                as="span"
+                className="whitespace-nowrap"
+                deslocar={false}
+                visivel={!collapsed}
+              >
+                Ajuda<span className="[@media(max-height:700px)]:sr-only"> e tutorial</span>
+              </Presenca>
             </button>
           </WithTooltip>
         )}
@@ -279,7 +298,7 @@ export function AppSidebar({
                   title={collapsed ? user.nome || user.email : undefined}
                   className={cn(
                     'group flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring data-popup-open:bg-sidebar-accent',
-                    collapsed && 'justify-center',
+                    collapsed && 'px-1',
                   )}
                 >
                   <span
@@ -288,25 +307,28 @@ export function AppSidebar({
                   >
                     {initials}
                   </span>
-                  {!collapsed && (
-                    <>
-                      <span className="min-w-0 flex-1">
-                        <TextoCortado
-                          quebrarNoToque={false}
-                          className="block truncate text-sm font-medium text-sidebar-foreground"
-                        >
-                          {user.nome || user.email}
-                        </TextoCortado>
-                        <TextoCortado className="block truncate text-xs text-sidebar-foreground/55">
-                          {user.role ? rotuloDoRole(user.role) : user.email}
-                        </TextoCortado>
-                      </span>
-                      <ChevronsUpDown
-                        className="size-3.5 shrink-0 text-sidebar-foreground/50"
-                        aria-hidden="true"
-                      />
-                    </>
-                  )}
+                  <Presenca
+                    as="span"
+                    className="flex min-w-0 flex-1 items-center gap-2.5"
+                    deslocar={false}
+                    visivel={!collapsed}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <TextoCortado
+                        quebrarNoToque={false}
+                        className="block truncate text-sm font-medium text-sidebar-foreground"
+                      >
+                        {user.nome || user.email}
+                      </TextoCortado>
+                      <TextoCortado className="block truncate text-xs text-sidebar-foreground/55">
+                        {user.role ? rotuloDoRole(user.role) : user.email}
+                      </TextoCortado>
+                    </span>
+                    <ChevronsUpDown
+                      className="size-3.5 shrink-0 text-sidebar-foreground/50"
+                      aria-hidden="true"
+                    />
+                  </Presenca>
                 </button>
               }
             />

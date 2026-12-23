@@ -9,13 +9,17 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
+import { useChaveExibida } from '@/modules/atendimento/hooks/use-chave-exibida';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { ErroDaSecao, LinhaDoCadastro } from '../components/cadastro/secao-do-cadastro';
@@ -46,6 +50,7 @@ export default function ListaDeEsperaPage() {
   const [remocao, setRemocao] = useState(null);
   const [aviso, setAviso] = useState('');
   const lista = useListaDeEspera({ estado, porPagina });
+  const estadoExibido = useChaveExibida(estado, lista.isPlaceholderData);
   const remover = useRemoverDaListaDeEspera();
   const fuso = lista.data?.fuso;
   const itens = lista.data?.itens ?? [];
@@ -62,44 +67,55 @@ export default function ListaDeEsperaPage() {
   } else {
     conteudo = (
       <div className="grid gap-2">
-        <ul className="grid gap-2">
-          {itens.map((entrada) => (
-            <LinhaDoCadastro
-              acoes={
-                podeRemover &&
-                entrada.estado === 'aguardando' && (
-                  <Button
-                    onClick={() => setRemocao(entrada)}
-                    size="sm"
-                    type="button"
-                    variant="destructive"
-                  >
-                    {T.remover}
-                  </Button>
-                )
-              }
-              inativo={entrada.estado !== 'aguardando'}
-              key={entrada.id}
-            >
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="min-w-0 text-sm font-medium">
-                  {entrada.pessoaNome || T.clienteSemNome}
-                </span>
-                <Badge variant={VARIANTE_DO_ESTADO[entrada.estado] ?? 'secondary'}>
-                  {T.estados[entrada.estado] ?? entrada.estado}
-                </Badge>
-              </div>
-              <p className="mt-0.5 text-sm">{descricaoDoPedido(entrada)}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {T.entrouEm(dataHoraCurta(entrada.criadaEm, fuso), T.origens[entrada.origem] ?? '')}
-                {' · '}
-                {T.avisos(entrada.avisos, dataHoraCurta(entrada.ultimoAvisoEm, fuso))}
-                {entrada.estado === 'aguardando' &&
-                  ` · ${T.expiraEm(dataHoraCurta(entrada.expiraEm, fuso))}`}
-              </p>
-            </LinhaDoCadastro>
-          ))}
-        </ul>
+        <ListaAnimada
+          key={estadoExibido}
+          className="relative grid gap-2"
+          entrar={false}
+          ordem={itens.map((item) => item.id)}
+        >
+          <PresencaDeItens>
+            {itens.map((entrada) => (
+              <LinhaDoCadastro
+                acoes={
+                  podeRemover &&
+                  entrada.estado === 'aguardando' && (
+                    <Button
+                      onClick={() => setRemocao(entrada)}
+                      size="sm"
+                      type="button"
+                      variant="destructive"
+                    >
+                      {T.remover}
+                    </Button>
+                  )
+                }
+                inativo={entrada.estado !== 'aguardando'}
+                id={entrada.id}
+                key={entrada.id}
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="min-w-0 text-sm font-medium">
+                    {entrada.pessoaNome || T.clienteSemNome}
+                  </span>
+                  <Badge variant={VARIANTE_DO_ESTADO[entrada.estado] ?? 'secondary'}>
+                    {T.estados[entrada.estado] ?? entrada.estado}
+                  </Badge>
+                </div>
+                <p className="mt-0.5 text-sm">{descricaoDoPedido(entrada)}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {T.entrouEm(
+                    dataHoraCurta(entrada.criadaEm, fuso),
+                    T.origens[entrada.origem] ?? '',
+                  )}
+                  {' · '}
+                  {T.avisos(entrada.avisos, dataHoraCurta(entrada.ultimoAvisoEm, fuso))}
+                  {entrada.estado === 'aguardando' &&
+                    ` · ${T.expiraEm(dataHoraCurta(entrada.expiraEm, fuso))}`}
+                </p>
+              </LinhaDoCadastro>
+            ))}
+          </PresencaDeItens>
+        </ListaAnimada>
         {total > itens.length && (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs text-muted-foreground">{T.mostrando(itens.length, total)}</p>
@@ -144,7 +160,7 @@ export default function ListaDeEsperaPage() {
       </div>
 
       <AsyncContent loading={lista.isPending} skeleton={<ListaSkeleton />}>
-        {conteudo}
+        <TrocaDeConteudo chave={estadoExibido}>{conteudo}</TrocaDeConteudo>
       </AsyncContent>
 
       {podeConfigurarAvisos(user) && <ConfigDaListaDeEspera onAviso={setAviso} />}

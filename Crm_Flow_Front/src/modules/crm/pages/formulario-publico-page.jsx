@@ -61,7 +61,7 @@ function Moldura({ children }) {
 function Aviso({ icone: Icone, titulo, texto, children }) {
   return (
     <Moldura>
-      <div className="grid justify-items-center gap-3 py-8 text-center" role="status">
+      <div className="flow-entra grid justify-items-center gap-3 py-8 text-center" role="status">
         <Icone aria-hidden="true" className="size-6 text-muted-foreground" />
         <h1 className="text-lg font-semibold">{titulo}</h1>
         {texto && <p className="max-w-sm text-sm text-muted-foreground">{texto}</p>}
@@ -153,7 +153,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
   }
 
   return (
-    <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
+    <Form className="flow-entra grid gap-6" noValidate onSubmit={handleSubmit}>
       {versao.introducao && <p className="text-sm whitespace-pre-wrap">{versao.introducao}</p>}
 
       {obrigatorios.length >= 4 && (
@@ -255,7 +255,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
 
       {(erros.outros.length > 0 || temErros(erros)) && (
         <p
-          className="rounded-lg border border-destructive/30 px-3 py-2 text-sm text-destructive"
+          className="flow-aparece rounded-lg border border-destructive/30 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {erros.outros[0] ?? 'Revise os campos marcados.'}
@@ -349,7 +349,7 @@ export default function FormularioPublicoPage() {
 
   return (
     <Moldura>
-      <header className="grid gap-1">
+      <header className="flow-entra grid gap-1">
         {dados.pessoa.primeiroNome && (
           <p className="text-sm text-muted-foreground">Olá, {dados.pessoa.primeiroNome}</p>
         )}

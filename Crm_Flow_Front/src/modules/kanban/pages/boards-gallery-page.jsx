@@ -12,8 +12,8 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { GaleriaSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { StaggerItem, StaggerList } from '@/components/motion/stagger-list';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -269,12 +269,18 @@ export default function BoardsGalleryPage() {
             </div>
 
             {visibleBoards.length > 0 ? (
-              <StaggerList
+              <ListaAnimada
+                as="div"
+                ordem={visibleBoards.map((board) => String(board.id ?? board.quadroRef))}
                 data-tour="kanban-gallery-grid"
                 className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
               >
                 {visibleBoards.map((board) => (
-                  <StaggerItem key={board.id ?? board.quadroRef} className="h-full">
+                  <div
+                    key={board.id ?? board.quadroRef}
+                    className="h-full"
+                    data-item-animado={String(board.id ?? board.quadroRef)}
+                  >
                     <AvailableBoardCard
                       board={board}
                       busy={preparing === board.id}
@@ -287,9 +293,9 @@ export default function BoardsGalleryPage() {
                           : undefined
                       }
                     />
-                  </StaggerItem>
+                  </div>
                 ))}
-              </StaggerList>
+              </ListaAnimada>
             ) : (
               <EmptyState
                 icon={Search}

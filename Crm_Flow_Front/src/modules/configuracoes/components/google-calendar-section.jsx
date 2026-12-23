@@ -147,14 +147,14 @@ function Corpo({ user }) {
       )}
 
       {tela === ESTADOS_DA_TELA.DESCONECTADO && (
-        <>
+        <div className="flow-entra grid gap-4">
           <ExplicacaoDoQueFazemos />
           {botaoConectar('Conectar Google Calendar')}
-        </>
+        </div>
       )}
 
       {tela === ESTADOS_DA_TELA.REAUTORIZAR && (
-        <>
+        <div className="flow-entra grid gap-4">
           <Alert variant="warning">
             <p className="font-medium">O Google recusou o acesso ao seu calendário</p>
             <p className="mt-0.5 opacity-90">
@@ -164,11 +164,11 @@ function Corpo({ user }) {
             </p>
           </Alert>
           {botaoConectar('Reconectar Google Calendar')}
-        </>
+        </div>
       )}
 
       {tela === ESTADOS_DA_TELA.CONECTADO && dados.conexao && (
-        <>
+        <div className="flow-entra grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 text-sm">
               Conectado como{' '}
@@ -202,7 +202,7 @@ function Corpo({ user }) {
             onReautorizar={aoPedirReautorizar}
           />
           <ExplicacaoDoQueFazemos />
-        </>
+        </div>
       )}
 
       <ApiErrorAlert error={erroDeConexao} title="Não foi possível conectar" />
@@ -251,7 +251,7 @@ function CartaoDoGoogle({ user }) {
   }
 
   return (
-    <Card data-tour="settings-google-calendar">
+    <Card className="flow-entra" data-tour="settings-google-calendar">
       <CardHeader>
         <div className="grid gap-1">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

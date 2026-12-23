@@ -3,10 +3,9 @@
  * fecha as seções; com o menu recolhido, ícone que mostra as seções numa lista flutuante.
  */
 import { ChevronRight } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
-import { MOTION_DURATION, MOTION_EASE } from '@/components/motion/motion-tokens';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import {
   DropdownMenu,
@@ -22,7 +21,7 @@ import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
 import { ContadorDoInbox } from '@/modules/atendimento/inbox/components/contador-do-inbox';
 
 import { rotuloConfigurar, separarPaginas } from '../lib/grupos-menu';
-import { ICON_ONLY, ITEM, ITEM_ACTIVE, ITEM_IDLE, NavItem } from './nav-item';
+import { ICON_ONLY, ITEM, ITEM_ACTIVE, ITEM_IDLE, NavItem, TracoAtivo } from './nav-item';
 
 const contadorDe = (page) => (page.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorDoInbox /> : null);
 
@@ -39,14 +38,10 @@ const contadorDe = (page) => (page.path === ROTAS_ATENDIMENTO.INBOX ? <ContadorD
  * }} props
  */
 export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, onNavigate }) {
-  const reduzir = useReducedMotion();
   const { secoes, configuracao } = separarPaginas(entry);
   const Icone = entry.icon;
   const idLista = `nav-${scope}-${entry.key}-secoes`;
   const temAtiva = secaoAtivaKey !== null;
-  const transicao = reduzir
-    ? { duration: 0 }
-    : { duration: MOTION_DURATION.standard, ease: MOTION_EASE };
 
   return (
     <div data-grupo-menu={entry.key}>
@@ -65,7 +60,7 @@ export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, 
         {Icone && (
           <Icone
             className={cn(
-              'size-4 shrink-0',
+              'size-4 shrink-0 transition-colors',
               temAtiva ? 'text-sidebar-primary' : 'text-sidebar-foreground/60',
             )}
             aria-hidden="true"
@@ -80,49 +75,37 @@ export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, 
           aria-hidden="true"
         />
       </button>
-      <AnimatePresence initial={false}>
-        {aberto && (
-          <motion.div
-            id={idLista}
-            key="secoes"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={transicao}
-            className="-mx-1 overflow-hidden px-1"
-          >
-            <ul className="ml-4 grid gap-0.5 border-l border-sidebar-border py-0.5 pl-2">
-              {secoes.map((page) => (
-                <li key={page.key}>
-                  <NavItem
-                    to={page.path}
-                    label={page.label}
-                    icon={page.icon}
-                    active={page.key === secaoAtivaKey}
-                    collapsed={false}
-                    onNavigate={onNavigate}
-                    trailing={contadorDe(page) ?? undefined}
-                  />
-                </li>
-              ))}
-              {configuracao && (
-                <li className="mt-1 border-t border-sidebar-border pt-1">
-                  <NavItem
-                    to={configuracao.path}
-                    label={rotuloConfigurar(entry)}
-                    icon={configuracao.icon}
-                    active={configuracao.key === secaoAtivaKey}
-                    collapsed={false}
-                    onNavigate={onNavigate}
-                    // "Configurações do Atendimento" não cabe numa linha na largura padrão.
-                    quebrar
-                  />
-                </li>
-              )}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Recolhivel aberto={aberto} id={idLista}>
+        <ul className="ml-4 grid gap-0.5 border-l border-sidebar-border py-0.5 pl-2">
+          {secoes.map((page) => (
+            <li key={page.key}>
+              <NavItem
+                to={page.path}
+                label={page.label}
+                icon={page.icon}
+                active={page.key === secaoAtivaKey}
+                collapsed={false}
+                onNavigate={onNavigate}
+                trailing={contadorDe(page) ?? undefined}
+              />
+            </li>
+          ))}
+          {configuracao && (
+            <li className="mt-1 border-t border-sidebar-border pt-1">
+              <NavItem
+                to={configuracao.path}
+                label={rotuloConfigurar(entry)}
+                icon={configuracao.icon}
+                active={configuracao.key === secaoAtivaKey}
+                collapsed={false}
+                onNavigate={onNavigate}
+                // "Configurações do Atendimento" não cabe numa linha na largura padrão.
+                quebrar
+              />
+            </li>
+          )}
+        </ul>
+      </Recolhivel>
     </div>
   );
 }
@@ -162,16 +145,11 @@ export function GrupoRecolhido({ entry, secaoAtivaKey, onNavigate }) {
           />
         }
       >
-        {temAtiva && (
-          <span
-            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary"
-            aria-hidden="true"
-          />
-        )}
+        <TracoAtivo ativo={temAtiva} />
         {Icone && (
           <Icone
             className={cn(
-              'size-4 shrink-0',
+              'size-4 shrink-0 transition-colors',
               temAtiva ? 'text-sidebar-primary' : 'text-sidebar-foreground/60',
             )}
             aria-hidden="true"
