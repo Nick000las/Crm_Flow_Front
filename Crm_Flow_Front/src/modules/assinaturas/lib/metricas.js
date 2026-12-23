@@ -1,5 +1,5 @@
 /**
- * @file As métricas das assinaturas (M9.7) em português: indicadores do mês com a diferença para o
+ * @file As métricas das assinaturas (M9.7 e M9.8) em português: indicadores do mês com a diferença para o
  * anterior, movimento do MRR, vencimentos e faixas de atraso. As contas são do back; aqui só se
  * comparam dois meses e se somam as partes. `null` é "não dá para calcular" e aparece como "—". Puro.
  */
@@ -191,6 +191,7 @@ export const situacoesDoMes = (mes) => [
 /** Na ordem da conta: o que entra e depois o que sai. A API manda tudo positivo. */
 export const MOVIMENTOS = Object.freeze([
   { chave: 'novos', rotulo: 'Novos', entra: true },
+  { chave: 'migrados', rotulo: 'Migrados', entra: true },
   { chave: 'reativacoes', rotulo: 'Reativações', entra: true },
   { chave: 'retomadas', rotulo: 'Retomadas', entra: true },
   { chave: 'expansao', rotulo: 'Expansão', entra: true },
@@ -214,9 +215,10 @@ export const linhaDoMovimento = (movimento) =>
     };
   });
 
+/** Sem os migrados, que já pagavam por fora: não são crescimento. */
 const totalDe = (movimento, queEntra) =>
   comSinal(
-    MOVIMENTOS.filter(({ entra }) => entra === queEntra).reduce(
+    MOVIMENTOS.filter(({ chave, entra }) => entra === queEntra && chave !== 'migrados').reduce(
       (soma, { chave }) => soma + movimento[chave].mrrCentavos,
       0,
     ),
@@ -278,6 +280,9 @@ export const dicaDoMrr = ({ mrrCentavos, clientes, movimento }) => [
   ['MRR', textoDeCentavos(mrrCentavos)],
   ['Clientes', String(clientes)],
   ['Entrou', totalDe(movimento, true)],
+  ...(movimento.migrados.mrrCentavos > 0
+    ? [['Migrados', comSinal(movimento.migrados.mrrCentavos, true)]]
+    : []),
   ['Saiu', totalDe(movimento, false)],
 ];
 

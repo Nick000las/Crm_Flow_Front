@@ -1,5 +1,5 @@
 /**
- * @file Consultas e gravações do módulo Assinaturas (M9.1 a M9.7). Toda gravação relê o
+ * @file Consultas e gravações do módulo Assinaturas (M9.1 a M9.8). Toda gravação relê o
  * módulo inteiro; a ação sobre uma assinatura troca o detalhe pela resposta.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -152,13 +152,21 @@ export function useAcaoDaAssinatura(assinaturaId, fazer) {
   });
 }
 
-/** Contrata; a resposta já é o detalhe da assinatura nova. */
-export function useContratacao() {
+/** @param {string} query de `queryDaLista` */
+export const useMigraveis = (query) =>
+  useConsulta(
+    ['migracao', query],
+    (authApi, opcoes) => api.listarMigraveis(authApi, query, opcoes),
+    { placeholderData: keepPreviousData },
+  );
+
+/** Contrata ou migra; a resposta já é o detalhe da assinatura nova. @param {typeof api.contratar} gravar */
+export function useContratacao(gravar = api.contratar) {
   const { authApi } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (corpo) => api.contratar(authApi, corpo),
+    mutationFn: (corpo) => gravar(authApi, corpo),
     onSuccess: (assinatura) =>
       queryClient.setQueryData(chaveDaAssinatura(assinatura.id), assinatura),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [RAIZ] }),

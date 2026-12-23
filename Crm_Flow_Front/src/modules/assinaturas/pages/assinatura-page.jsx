@@ -1,5 +1,5 @@
 /**
- * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2, M9.4 e M9.6):
+ * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2, M9.4, M9.6 e M9.8):
  * atraso, plano, período, próxima cobrança, cobranças com as operações, histórico e as ações. Só o DONO
  * altera.
  */
@@ -23,6 +23,7 @@ import { AvisoDeAtraso } from '../components/aviso-de-atraso';
 import { AvisosDaAssinatura } from '../components/avisos-da-assinatura';
 import { CancelamentoDialog } from '../components/cancelamento-dialog';
 import { CupomDaAssinaturaDialog } from '../components/cupom-da-assinatura-dialog';
+import { DesfazerMigracaoDialog } from '../components/desfazer-migracao-dialog';
 import { ErroAoSalvar } from '../components/erro-ao-salvar';
 import { CobrancasDaAssinatura, HistoricoDaAssinatura } from '../components/listas-da-assinatura';
 import { OperacaoNaCobranca } from '../components/operacao-na-cobranca';
@@ -107,7 +108,7 @@ function Acoes({ acoes, assinatura, onAbrir }) {
 
 function Detalhe({ assinatura, onAviso }) {
   const opcoes = useOpcoes();
-  // O diálogo aberto: `troca`, `cupom`, `pausa`, `cancelamento`, `retomar` ou `tirarCupom`.
+  // O diálogo aberto: `troca`, `cupom`, `pausa`, `cancelamento`, `migracao`, `retomar` ou `tirarCupom`.
   const [aberto, setAberto] = useState(null);
   // A ação pedida numa cobrança: `{ operacao, cobranca }`.
   const [naCobranca, setNaCobranca] = useState(null);
@@ -132,7 +133,7 @@ function Detalhe({ assinatura, onAviso }) {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <SeloDaAssinatura situacao={assinatura.situacao} />
+          <SeloDaAssinatura assinatura={assinatura} />
           <Link
             className="rounded-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
             to={rotaDoCliente(assinatura.cliente.id)}
@@ -148,12 +149,18 @@ function Detalhe({ assinatura, onAviso }) {
       <AvisosDaAssinatura
         assinatura={assinatura}
         desfazendo={desfazendo.isPending && !confirmacao ? desfazendo.variables : null}
-        onDesfazer={(acao) =>
-          acao === 'pausa' && estaPausada(assinatura)
-            ? abrir('retomar')
-            : desfazendo.mutate(acao, { onSuccess: () => onAviso(DESFEITO[acao]) })
+        onDesfazer={(acao) => {
+          if (acao === 'migracao') {
+            abrir('migracao');
+          } else if (acao === 'pausa' && estaPausada(assinatura)) {
+            abrir('retomar');
+          } else {
+            desfazendo.mutate(acao, { onSuccess: () => onAviso(DESFEITO[acao]) });
+          }
+        }}
+        podeDesfazer={(acao) =>
+          ({ migracao: acoes.desfazerMigracao, pausa: acoes.desfazerPausa })[acao] ?? acoes.desfazer
         }
-        podeDesfazer={(acao) => (acao === 'pausa' ? acoes.desfazerPausa : acoes.desfazer)}
       />
       <ResumoDaAssinatura assinatura={assinatura} />
       <Tabs className="gap-4" defaultValue="cobrancas">
@@ -213,6 +220,14 @@ function Detalhe({ assinatura, onAviso }) {
         <CancelamentoDialog
           {...comum}
           onFeito={(atualizada) => concluir(avisoDoCancelamento(atualizada))}
+        />
+      )}
+      {aberto === 'migracao' && (
+        <DesfazerMigracaoDialog
+          {...comum}
+          onFeito={() =>
+            concluir('Migração desfeita. A empresa continua ativa e voltou para A migrar.')
+          }
         />
       )}
       {confirmacao && (

@@ -1,5 +1,5 @@
 /**
- * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.7): opções, clientes, planos e add-ons (as
+ * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.8): opções, clientes, planos e add-ons (as
  * mesmas rotas em caminhos diferentes), cupons e assinaturas. Dinheiro em centavos; o `PATCH` leva só
  * o que mudou. Toda ação sobre uma assinatura responde a assinatura inteira.
  */
@@ -99,6 +99,20 @@ export const previaDaContratacao = (api, corpo) => api.post(`${ASSINATURAS}/prev
 
 /** @param {AuthApi} api */
 export const contratar = (api, corpo) => api.post(ASSINATURAS, corpo);
+
+/** Empresas ativas sem assinatura, por nome (M9.8). @param {AuthApi} api @param {string} query de `queryDaLista` */
+export const listarMigraveis = (api, query, options) =>
+  api.get(`${BASE}/migracao?${query}`, options);
+
+/** Não grava. @param {AuthApi} api */
+export const previaDaMigracao = (api, corpo) => api.post(`${BASE}/migracao/previa`, corpo);
+
+/** @param {AuthApi} api */
+export const migrar = (api, corpo) => api.post(`${BASE}/migracao`, corpo);
+
+/** Só até a primeira cobrança. @param {AuthApi} api @param {{ motivo: string }} corpo */
+export const desfazerMigracao = (api, assinaturaId, corpo) =>
+  api.post(daAssinatura(assinaturaId, '/migracao/desfazer'), corpo);
 
 /** Não grava. @param {AuthApi} api */
 export const previaDaTroca = (api, assinaturaId, corpo) =>

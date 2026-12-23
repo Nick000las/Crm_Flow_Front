@@ -40,6 +40,7 @@ const mesDe = (mudancas = {}) => ({
   movimento: {
     inicialCentavos: 110000,
     novos: nada,
+    migrados: nada,
     reativacoes: nada,
     retomadas: nada,
     expansao: nada,
@@ -147,16 +148,34 @@ test('o movimento ganha sinal, e a dica soma o que entrou e saiu', () => {
 
   assert.deepEqual(
     linha.map(({ texto }) => limpo(texto)),
-    ['R$ 0,00', 'R$ 0,00', 'R$ 0,00', 'R$ 0,00', '−R$ 200,00', 'R$ 0,00', '−R$ 100,00'],
+    [...Array(5).fill('R$ 0,00'), '−R$ 200,00', 'R$ 0,00', '−R$ 100,00'],
   );
 
   assert.equal(linha[0].clientes, null);
-  assert.equal(linha[4].clientes, '1 cliente');
+  assert.equal(linha[5].clientes, '1 cliente');
 
   assert.deepEqual(
     dicaDoMrr(mesDe()).map(([, texto]) => limpo(texto)),
     ['R$ 800,00', '3', 'R$ 0,00', '−R$ 300,00'],
   );
+});
+
+test('os migrados aparecem à parte, fora do que entrou', () => {
+  const { movimento } = mesDe();
+  const dica = Object.fromEntries(
+    dicaDoMrr(
+      mesDe({
+        movimento: {
+          ...movimento,
+          novos: { clientes: 1, mrrCentavos: 5000 },
+          migrados: { clientes: 2, mrrCentavos: 40000 },
+        },
+      }),
+    ).map(([rotulo, texto]) => [rotulo, limpo(texto)]),
+  );
+
+  assert.equal(dica.Entrou, '+R$ 50,00');
+  assert.equal(dica.Migrados, '+R$ 400,00');
 });
 
 test('o gráfico some com um mês só ou tudo zerado, e marca o incompleto', () => {

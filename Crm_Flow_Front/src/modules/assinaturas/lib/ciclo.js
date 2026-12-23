@@ -1,5 +1,5 @@
 /**
- * @file O ciclo da assinatura (M9.2, M9.4 e M9.6): situações, datas, cobranças e histórico em português, e o
+ * @file O ciclo da assinatura (M9.2, M9.4, M9.6 e M9.8): situações, datas, cobranças e histórico em português, e o
  * que dá para fazer em cada situação. As datas são dias (`AAAA-MM-DD`), e o fim de um período vem como o
  * primeiro dia do seguinte. Puro.
  */
@@ -32,6 +32,12 @@ const SITUACOES = Object.freeze({
 /** @param {string} situacao */
 export const situacaoDaAssinatura = (situacao) =>
   SITUACOES[situacao] ?? { rotulo: situacao, variante: 'outline' };
+
+/** A migração desfeita vem como `cancelada`, mas a empresa continua ativa. @param {any} assinatura */
+export const seloDe = ({ situacao, migracao }) =>
+  migracao?.desfeita
+    ? { rotulo: 'Migração desfeita', variante: 'outline' }
+    : situacaoDaAssinatura(situacao);
 
 /** @param {string[]} [chaves] de `opcoes.situacoesDaAssinatura` */
 export const opcoesDeSituacao = (chaves = []) =>
@@ -84,7 +90,7 @@ export function textoDoMomento(assinatura) {
   const { situacao, trialAte, periodo, pausa, cancelamento, canceladaEm } = assinatura;
 
   if (canceladaEm) {
-    return `Cancelada em ${formatarDia(canceladaEm)}`;
+    return `${assinatura.migracao?.desfeita ? 'Desfeita' : 'Cancelada'} em ${formatarDia(canceladaEm)}`;
   }
 
   if (temCancelamentoAgendado(assinatura)) {
@@ -137,6 +143,7 @@ export function acoesDaAssinatura(assinatura, podeEditar) {
     pausar: semCancelamento && situacao === ATIVA && !pausa,
     cancelar: viva,
     desfazer: viva,
+    desfazerMigracao: viva && assinatura.migracao?.podeDesfazer === true,
     // A pausa agendada também: com a empresa suspensa, a API recusa.
     desfazerPausa: viva && situacao !== SUSPENSA,
     // Também na cancelada: a dívida fica.
@@ -174,6 +181,8 @@ export const estadoDaCobranca = ({ estado, descontoCentavos }) =>
 
 const EVENTOS = Object.freeze({
   criada: 'Assinatura criada',
+  migrada: 'Migrada: já pagava por fora',
+  migracao_desfeita: 'Migração desfeita',
   ativada: 'A assinatura começou a valer',
   renovada: 'Renovada',
   troca_feita: 'Troca feita',
@@ -254,7 +263,7 @@ function textoSemDia(tipo, { em, voltaEm }) {
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
   const { valorCentavos, vencimento, pagoEm, devolvidoEm, forma, de, para } = dados ?? {};
-  const { atraso, destinatarios } = dados ?? {};
+  const { atraso, destinatarios, primeiroVencimento } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -264,6 +273,7 @@ export function descreverEvento({ tipo, dados }) {
     addons?.length > 0 && `Add-ons: ${textoDosAddons(addons)}`,
     acertoDaTroca(dados?.rateioCentavos),
     cupom && `Cupom ${cupom}`,
+    comData('Primeira cobrança em', primeiroVencimento),
     comData('Período a partir de', periodoInicio),
     comData('Vale em', em),
     comData('Volta em', voltaEm),

@@ -137,7 +137,7 @@ export default function AssinaturasPage() {
                 </Link>
               </TableCell>
               <TableCell>
-                <SeloDaAssinatura situacao={assinatura.situacao} />
+                <SeloDaAssinatura assinatura={assinatura} />
               </TableCell>
               <TableCell className="min-w-40">
                 {assinatura.plano.nome}

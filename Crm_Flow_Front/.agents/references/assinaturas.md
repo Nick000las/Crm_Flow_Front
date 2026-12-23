@@ -1,4 +1,4 @@
-# Assinaturas (M9.1, M9.2, M9.4, M9.6 e M9.7)
+# Assinaturas (M9.1, M9.2, M9.4, M9.6 a M9.8)
 
 Uso interno da Matiz: como ela cobra as empresas da plataforma. Contrato: handoff do front M9, no
 repositório do back. Código em `src/modules/assinaturas/`.
@@ -72,3 +72,14 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **Mês marcado:** `fechado: false` é "Em andamento" e `parcial: true` é "Incompleto" (`selosDoMes`).
 - **Texto:** "pago depois do aviso", nunca como se o aviso fosse a causa.
 - **Gráficos:** somem com um mês só ou tudo zerado; a tabela da seção traz os mesmos números.
+
+## Migração de quem paga por fora (M9.8)
+
+- **Tela:** `/assinaturas/migracao` (`MigracaoDialog`), com `FormularioComPrevia` e a prévia própria
+  (`PreviaDaMigracao`). A lista é a única fonte da sugestão, então o diálogo guarda o item de quando abriu.
+- **Data:** `data: null` é a sugerida, que acompanha o ciclo. `diaVencimento` só vai quando a data enviada é a
+  sugerida (`lerMigracao`).
+- **`migracao` na assinatura:** `avisoDaMigracao` ("Pago por fora até"); desfeita vem como `cancelada`, e o selo
+  sai de `seloDe`, não de `situacao`.
+- **Contratar cobra hoje:** a ficha de empresa ativa sem assinatura oferece a migração primeiro.
+- **Métricas:** `migrados` tem coluna própria e não soma com os novos nem com "Entrou".

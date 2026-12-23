@@ -4,6 +4,7 @@
  */
 import {
   Activity,
+  ArrowRightLeft,
   BellRing,
   Building2,
   ChartColumn,
@@ -307,6 +308,12 @@ const MODULES = [
         path: ROTAS_ASSINATURAS.CLIENTES,
         icon: Building2,
         ativoEm: [ROTAS_ASSINATURAS.CLIENTES],
+      },
+      {
+        key: 'a-migrar',
+        label: 'A migrar',
+        path: ROTAS_ASSINATURAS.MIGRACAO,
+        icon: ArrowRightLeft,
       },
       { key: 'planos', label: 'Planos', path: ROTAS_ASSINATURAS.PLANOS, icon: Package },
       { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },

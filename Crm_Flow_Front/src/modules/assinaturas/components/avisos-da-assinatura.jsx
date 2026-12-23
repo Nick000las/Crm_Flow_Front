@@ -1,5 +1,5 @@
 /**
- * @file O que espera uma data nesta assinatura (M9.2): teste, troca, pausa e cancelamento, com o botão
+ * @file O que espera uma data nesta assinatura (M9.2 e M9.8): migração, teste, troca, pausa e cancelamento, com o botão
  * de desfazer cada um.
  */
 import { CalendarClock } from 'lucide-react';
@@ -15,6 +15,7 @@ import {
   textoDosAddons,
   textoDoValor,
 } from '../lib/ciclo';
+import { avisoDaMigracao, migracaoDesfeita } from '../lib/migracao';
 
 const volta = (voltaEm) => (voltaEm ? `Volta em ${formatarDia(voltaEm)}.` : 'Sem data de volta.');
 
@@ -23,8 +24,10 @@ function avisosDe(assinatura) {
   const { situacao, trialAte, troca, pausa, cancelamento, canceladaEm } = assinatura;
   const pausada = estaPausada(assinatura);
   const vaiCancelar = temCancelamentoAgendado(assinatura);
+  const migracao = avisoDaMigracao(assinatura);
 
   return [
+    migracao && { chave: 'migracao', ...migracao, botao: 'Desfazer migração' },
     trialAte && {
       chave: 'trial',
       texto: `Em teste até ${formatarDia(trialAte)}.`,
@@ -48,7 +51,7 @@ function avisosDe(assinatura) {
       chave: 'cancelamento',
       texto: vaiCancelar
         ? `Cancela em ${formatarDia(cancelamento.em)}.`
-        : `Cancelada em ${formatarDia(canceladaEm)}.`,
+        : `${migracaoDesfeita(assinatura) ? 'Migração desfeita' : 'Cancelada'} em ${formatarDia(canceladaEm)}.`,
       detalhe: `Motivo: ${cancelamento.motivo}`,
       botao: vaiCancelar ? 'Desfazer cancelamento' : undefined,
     },
@@ -57,7 +60,7 @@ function avisosDe(assinatura) {
 
 /**
  * @param {{ assinatura: any, podeDesfazer: (acao: string) => boolean, desfazendo: string | null,
- *   onDesfazer: (acao: 'troca' | 'pausa' | 'cancelamento') => void }} props `desfazendo`: a ação em curso
+ *   onDesfazer: (acao: 'migracao' | 'troca' | 'pausa' | 'cancelamento') => void }} props `desfazendo`: a ação em curso
  */
 export function AvisosDaAssinatura({ assinatura, podeDesfazer, desfazendo, onDesfazer }) {
   const avisos = avisosDe(assinatura);

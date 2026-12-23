@@ -34,6 +34,9 @@ function Conteudo({ cliente, podeContratar }) {
     podeAssinar(cliente.empresa) &&
     (!assinatura || assinatura.situacao === CANCELADA);
 
+  // Ativa e sem assinatura: já paga por fora, e contratar cobraria hoje.
+  const migrar = contratar && cliente.empresa.status === 'active';
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {assinatura ? (
@@ -45,7 +48,7 @@ function Conteudo({ cliente, podeContratar }) {
             >
               {assinatura.plano.nome}
             </Link>
-            <SeloDaAssinatura situacao={assinatura.situacao} />
+            <SeloDaAssinatura assinatura={assinatura} />
           </p>
           <p className="text-muted-foreground">
             {textoDoValor(assinatura)}, sem cupom · {textoDoMomento(assinatura)}
@@ -58,12 +61,22 @@ function Conteudo({ cliente, podeContratar }) {
         <p className="text-sm text-muted-foreground">Este cliente não tem assinatura.</p>
       )}
       {contratar && (
-        <Link
-          className={buttonVariants({ size: 'sm' })}
-          to={`${ROTAS_ASSINATURAS.NOVA}?clienteId=${encodeURIComponent(cliente.id)}`}
-        >
-          Contratar
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {migrar && (
+            <Link
+              className={buttonVariants({ size: 'sm' })}
+              to={`${ROTAS_ASSINATURAS.MIGRACAO}?busca=${encodeURIComponent(cliente.nome)}`}
+            >
+              Migrar sem cobrar hoje
+            </Link>
+          )}
+          <Link
+            className={buttonVariants({ size: 'sm', variant: migrar ? 'outline' : 'default' })}
+            to={`${ROTAS_ASSINATURAS.NOVA}?clienteId=${encodeURIComponent(cliente.id)}`}
+          >
+            {migrar ? 'Contratar e cobrar hoje' : 'Contratar'}
+          </Link>
+        </div>
       )}
     </div>
   );

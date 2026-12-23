@@ -1,13 +1,13 @@
 /**
- * @file Situação de uma assinatura (M9.2).
+ * @file Situação de uma assinatura (M9.2 e M9.8).
  */
 import { Badge } from '@/components/ui/badge';
 
-import { situacaoDaAssinatura } from '../lib/ciclo';
+import { seloDe } from '../lib/ciclo';
 
-/** @param {{ situacao: string }} props */
-export function SeloDaAssinatura({ situacao }) {
-  const { rotulo, variante } = situacaoDaAssinatura(situacao);
+/** @param {{ assinatura: { situacao: string, migracao?: any } }} props */
+export function SeloDaAssinatura({ assinatura }) {
+  const { rotulo, variante } = seloDe(assinatura);
 
   return <Badge variant={variante}>{rotulo}</Badge>;
 }

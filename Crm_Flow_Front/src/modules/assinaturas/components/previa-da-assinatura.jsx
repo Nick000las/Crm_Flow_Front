@@ -15,7 +15,7 @@ function quandoVale({ efeito, valeEm }) {
     : `Na renovação, em ${formatarDia(valeEm)}`;
 }
 
-function Secao({ titulo, children }) {
+export function Secao({ titulo, children }) {
   return (
     <section className="grid gap-2 rounded-xl border border-border p-4">
       <h3 className="text-sm font-semibold">{titulo}</h3>

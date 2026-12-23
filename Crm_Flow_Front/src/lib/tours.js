@@ -720,6 +720,30 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  'assinaturas-migracao': {
+    id: 'assinaturas-migracao',
+    title: 'A migrar',
+    steps: [
+      {
+        popover: {
+          title: 'Quem paga por fora',
+          description:
+            'Passe um cliente por vez para assinatura. O mês já pago não é cobrado de novo. O sistema não avisa o cliente: combine com ele antes.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'Último pagamento e vencimento',
+          description:
+            'A data sugerida vem do último pagamento registrado. Sem ele, o responsável pela conta escolhe a data ao migrar.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'assinaturas-metricas': {
     id: 'assinaturas-metricas',
     title: 'Métricas das assinaturas',
@@ -1313,6 +1337,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/assinaturas/metricas' || path === '/admin/metricas') {
     return TOURS['assinaturas-metricas'];
+  }
+
+  if (path === '/assinaturas/migracao') {
+    return TOURS['assinaturas-migracao'];
   }
 
   if (path === '/assinaturas/cupons') {

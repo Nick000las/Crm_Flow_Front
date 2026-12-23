@@ -16,6 +16,7 @@ import {
   textoDoValor,
 } from '../lib/ciclo';
 import { textoDaDuracao, textoDoDesconto } from '../lib/cupons';
+import { migracaoDesfeita } from '../lib/migracao';
 import { ContaDaCobranca } from './conta-da-cobranca';
 import { Dados } from './dados';
 
@@ -78,7 +79,9 @@ export function ResumoDaAssinatura({ assinatura }) {
           <ContaDaCobranca cobranca={proximaCobranca} />
         ) : (
           <p className="text-sm text-muted-foreground">
-            {SEM_PROXIMA[situacao] ?? 'Nenhuma cobrança prevista.'}
+            {migracaoDesfeita(assinatura)
+              ? 'A migração foi desfeita. A empresa continua ativa e nada é cobrado por aqui.'
+              : (SEM_PROXIMA[situacao] ?? 'Nenhuma cobrança prevista.')}
           </p>
         )}
         <p className="text-xs text-muted-foreground">{SEM_ENVIO}</p>

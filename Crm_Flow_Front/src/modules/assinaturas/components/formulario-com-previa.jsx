@@ -1,5 +1,5 @@
 /**
- * @file Formulário em dois passos, comum a contratar e trocar (M9.2): os campos e, depois de conferir a
+ * @file Formulário em dois passos, comum a contratar, trocar (M9.2) e migrar (M9.8): os campos e, depois de conferir a
  * prévia, a confirmação, que envia o mesmo corpo e o `previaHash` dela. Se o resultado mudou desde a prévia, ela é
  * calculada de novo, para conferir outra vez; outro erro ao confirmar volta aos campos.
  */
@@ -18,6 +18,7 @@ import { PreviaDaAssinatura } from './previa-da-assinatura';
 
 /** O que foi pedido, à vista e com o foco: a tela trocou debaixo do botão que a pessoa apertou. */
 function Conferencia({
+  Previa,
   previa,
   mudou,
   recalculando,
@@ -46,7 +47,7 @@ function Conferencia({
           confirme de novo.
         </p>
       )}
-      <PreviaDaAssinatura previa={previa} />
+      <Previa previa={previa} />
       <p className="text-xs text-muted-foreground">{SEM_ENVIO}</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button
@@ -77,6 +78,7 @@ function Conferencia({
  *   gravacao: import('@tanstack/react-query').UseMutationResult<any, any, any>,
  *   onFeito: (assinatura: any) => void,
  *   children: (dados: { valores: any, mudar: (parcial: object) => void, erro: (chave: string) => string | null }) => import('react').ReactNode,
+ *   Previa?: import('react').ComponentType<{ previa: any }>,
  * }} props `campos`: os que mostram o próprio erro
  */
 export function FormularioComPrevia({
@@ -88,6 +90,7 @@ export function FormularioComPrevia({
   calcular,
   gravacao,
   onFeito,
+  Previa = PreviaDaAssinatura,
   children,
 }) {
   const [valores, setValores] = useState(iniciais);
@@ -162,6 +165,7 @@ export function FormularioComPrevia({
   if (conferida) {
     return (
       <Conferencia
+        Previa={Previa}
         confirmando={confirmando}
         confirmar={confirmar}
         gravando={gravacao.isPending}

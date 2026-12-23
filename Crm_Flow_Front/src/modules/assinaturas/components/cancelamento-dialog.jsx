@@ -63,6 +63,8 @@ export function CancelamentoDialog({ assinatura: atual, onClose, onFeito }) {
       <p className="rounded-lg border border-warning/25 bg-warning/15 px-3 py-2 text-sm">
         Quando o cancelamento valer, a empresa perde o acesso. O dono dela tem 30 dias para exportar
         os dados.
+        {assinatura.migracao?.podeDesfazer &&
+          ' Se a migração foi um engano, volte e use Desfazer migração: a empresa continua ativa.'}
       </p>
       {opcoes.length > 0 && (
         <CampoDeSelect

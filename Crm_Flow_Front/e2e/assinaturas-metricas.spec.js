@@ -28,6 +28,7 @@ const mesDe = (mes, mudancas = {}) => ({
   movimento: {
     inicialCentavos: 80000,
     novos: nada,
+    migrados: nada,
     reativacoes: nada,
     retomadas: nada,
     expansao: nada,
@@ -59,7 +60,8 @@ const ATUAL = mesDe('2027-04', {
   nrrPercentual: 112.5,
   movimento: {
     ...mesDe('2027-04').movimento,
-    novos: { clientes: 1, mrrCentavos: 10000 },
+    novos: { clientes: 1, mrrCentavos: 5000 },
+    migrados: { clientes: 1, mrrCentavos: 5000 },
     expansao: { clientes: 1, mrrCentavos: 20000 },
     cancelamentos: { clientes: 1, mrrCentavos: 10000 },
   },
@@ -181,7 +183,8 @@ for (const [quem, role, rota] of [
     const atual = movimento.getByRole('row').nth(1);
 
     await expect(atual).toContainText('Em andamento');
-    await expect(atual).toContainText(/\+R\$\s100,00/);
+    await expect(atual).toContainText(/\+R\$\s50,00/);
+    await expect(movimento.getByRole('columnheader', { name: 'Migrados' })).toBeVisible();
     await expect(atual).toContainText(/−R\$\s100,00/);
     await expect(atual).toContainText('2 entraram e saíram no mês');
     await expect(movimento.getByRole('row').last()).toContainText('Incompleto');
@@ -215,7 +218,7 @@ test('o gráfico mostra os números do mês ao passar o mouse', async ({ page })
   await expect(grafico.locator('.recharts-bar-rectangle')).toHaveCount(5);
   await grafico.locator('.recharts-bar-rectangle').last().hover();
   await expect(grafico.getByText('abril de 2027, em andamento')).toBeVisible();
-  await expect(grafico.getByText(/^\+R\$\s300,00$/)).toBeVisible();
+  await expect(grafico.getByText(/^\+R\$\s250,00$/)).toBeVisible();
 });
 
 test('com um mês só, diz desde quando há histórico e não compara', async ({ page }) => {

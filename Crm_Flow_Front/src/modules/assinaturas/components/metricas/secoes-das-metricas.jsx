@@ -65,7 +65,7 @@ export function ReceitaMesAMes({ meses }) {
 
   return (
     <Secao
-      descricao="O que entrou e o que saiu em cada mês. Reativação é de quem cancelou e voltou; retomada, de quem estava em pausa ou com a conta suspensa."
+      descricao="O que entrou e o que saiu em cada mês. Migrado é quem já pagava por fora, e não conta como novo. Reativação é de quem cancelou e voltou; retomada, de quem estava em pausa ou com a conta suspensa."
       id="metricas-receita"
       titulo="MRR mês a mês"
       data-tour="assinaturas-metricas-receita"

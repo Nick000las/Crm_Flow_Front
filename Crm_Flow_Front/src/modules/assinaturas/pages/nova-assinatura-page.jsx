@@ -2,7 +2,7 @@
  * @file Nova assinatura (`/assinaturas/assinaturas/nova?clienteId=`, M9.2): cliente, plano, ciclo,
  * add-ons e cupom, com a prévia antes de contratar. Só o DONO.
  */
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FormSkeleton } from '@/components/loading-skeletons';
@@ -91,7 +91,15 @@ export default function NovaAssinaturaPage() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <PageHeader
-        description="Você vê quanto vai ser cobrado antes de confirmar."
+        description={
+          <>
+            Você vê quanto vai ser cobrado antes de confirmar. Se a empresa já paga por fora, use{' '}
+            <Link className="text-primary hover:underline" to={ROTAS_ASSINATURAS.MIGRACAO}>
+              A migrar
+            </Link>
+            : contratar cobra hoje.
+          </>
+        }
         title="Nova assinatura"
         trail={TRILHA}
       />
