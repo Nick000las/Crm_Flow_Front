@@ -65,3 +65,53 @@ jobs:
             Crm_Flow_Front/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  e2e-real:
+    name: Ponta a ponta com o back real
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Crm_Flow_Front
+    steps:
+      - uses: actions/checkout@v4
+      # Back privado: crie o segredo CRM_FLOW_BACK_TOKEN (só leitura de conteúdo do repositório).
+      - name: Baixar o back
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.E2E_BACK_REPO || 'Nick000las/Crm_Flow_Back' }}
+          ref: ${{ vars.E2E_BACK_REF }}
+          token: ${{ secrets.CRM_FLOW_BACK_TOKEN || github.token }}
+          path: Crm_Flow_Back
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: pnpm
+          cache-dependency-path: |
+            Crm_Flow_Front/pnpm-lock.yaml
+            Crm_Flow_Back/pnpm-lock.yaml
+      - name: Instalar dependências do front
+        run: pnpm install --frozen-lockfile
+      - name: Instalar dependências do back
+        run: pnpm install --frozen-lockfile
+        working-directory: Crm_Flow_Back
+      - name: Instalar o Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Rodar os testes com o back real
+        env:
+          E2E_BACK_DIR: ${{ github.workspace }}/Crm_Flow_Back
+        run: pnpm test:e2e:real
+      - name: Guardar o relatório e os logs da falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-real
+          path: |
+            Crm_Flow_Front/playwright-report/
+            Crm_Flow_Front/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -27,6 +27,7 @@ nativo do Node (`node:test` + `node:assert/strict`), e a suíte E2E usa Playwrig
 | Rodar testes das regras ESLint                  | `pnpm test:lint`                                                             |
 | Validar integridade de `.agents/` e `data-tour` | `node --test tooling/agents-integrity.test.js`                               |
 | Rodar E2E Playwright (320–1440 px)              | `pnpm test:e2e`                                                              |
+| Rodar E2E com o back real (Docker)              | `pnpm test:e2e:real` ([docs](../../../docs/e2e-real.md))                     |
 
 ## Convenções obrigatórias
 
