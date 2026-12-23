@@ -13,6 +13,7 @@ import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
 import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
 import DemandasAssistentePage from '@/modules/admin/pages/demandas-assistente-page';
 import DocumentosLegaisPage from '@/modules/admin/pages/documentos-legais-page';
+import MetricasAdminPage from '@/modules/admin/pages/metricas-admin-page';
 import StatusAdminPage from '@/modules/admin/pages/status-admin-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
@@ -63,6 +64,7 @@ export function useAdminRoutes() {
         { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
         { path: 'armazenamento', element: <ArmazenamentoPage /> },
         { path: 'uso-ia', element: <UsoIaAdminPage /> },
+        { path: 'metricas', element: <MetricasAdminPage /> },
         { path: 'assistente', element: <DemandasAssistentePage /> },
         { path: 'documentos-legais', element: <DocumentosLegaisPage /> },
         { path: 'acessos', element: <AcessosPage /> },

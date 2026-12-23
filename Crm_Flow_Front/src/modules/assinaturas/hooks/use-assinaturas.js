@@ -1,5 +1,5 @@
 /**
- * @file Consultas e gravações do módulo Assinaturas (M9.1 a M9.6). Toda gravação relê o
+ * @file Consultas e gravações do módulo Assinaturas (M9.1 a M9.7). Toda gravação relê o
  * módulo inteiro; a ação sobre uma assinatura troca o detalhe pela resposta.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 
 import * as api from '../api/assinaturas.api';
 import { permissoesDe } from '../lib/assinaturas';
+import { MESES_DAS_METRICAS } from '../lib/metricas';
 
 const RAIZ = 'assinaturas';
 
@@ -26,6 +27,22 @@ export function useOpcoes() {
   const consulta = useConsulta(['opcoes'], api.buscarOpcoes);
 
   return { ...consulta, permissoes: permissoesDe(consulta.data) };
+}
+
+/** No mesmo formato do painel do MASTER (`useAdminRecurso`): a tela é uma só. */
+export function useMetricas() {
+  const { data, error, isPending, isFetching, refetch } = useConsulta(
+    ['metricas'],
+    (authApi, opcoes) => api.buscarMetricas(authApi, MESES_DAS_METRICAS, opcoes),
+  );
+
+  return {
+    dados: data ?? null,
+    erro: error,
+    carregando: isPending,
+    atualizando: isFetching && !isPending,
+    recarregar: () => refetch(),
+  };
 }
 
 /** @param {string} query de `queryDaLista` */

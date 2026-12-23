@@ -720,6 +720,49 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  'assinaturas-metricas': {
+    id: 'assinaturas-metricas',
+    title: 'Métricas das assinaturas',
+    steps: [
+      {
+        popover: {
+          title: 'Como vão as assinaturas',
+          description:
+            'Receita, clientes e inadimplência de até 12 meses, com o atual ainda em andamento. Só totais, sem nome de cliente.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-metricas-numeros"]',
+        popover: {
+          title: 'Os números do mês',
+          description:
+            'Cada cartão explica a conta e mostra a diferença para o mês anterior. Um traço quer dizer que ainda não dá para calcular.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-metricas-receita"]',
+        popover: {
+          title: 'De onde veio a mudança',
+          description: 'A tabela mostra o que entrou e o que saiu do MRR em cada mês.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-metricas-atraso"]',
+        popover: {
+          title: 'O que está atrasado hoje',
+          description:
+            'As cobranças vencidas, por dias de atraso. Mais abaixo está o que aconteceu com os vencimentos de cada mês.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'assinaturas-cupons': {
     id: 'assinaturas-cupons',
     title: 'Cupons',
@@ -1266,6 +1309,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/assinaturas/planos' || path === '/assinaturas/addons') {
     return TOURS['assinaturas-catalogo'];
+  }
+
+  if (path === '/assinaturas/metricas' || path === '/admin/metricas') {
+    return TOURS['assinaturas-metricas'];
   }
 
   if (path === '/assinaturas/cupons') {

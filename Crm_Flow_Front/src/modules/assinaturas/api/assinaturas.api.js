@@ -1,5 +1,5 @@
 /**
- * @file Rotas do módulo Assinaturas (Negócio M9.1, M9.2 e M9.4): opções, clientes, planos e add-ons (as
+ * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.7): opções, clientes, planos e add-ons (as
  * mesmas rotas em caminhos diferentes), cupons e assinaturas. Dinheiro em centavos; o `PATCH` leva só
  * o que mudou. Toda ação sobre uma assinatura responde a assinatura inteira.
  */
@@ -13,6 +13,10 @@ const id = (valor) => encodeURIComponent(valor);
 
 /** @param {AuthApi} api */
 export const buscarOpcoes = (api, options) => api.get(`${BASE}/opcoes`, options);
+
+/** Do mais antigo ao mês atual. @param {AuthApi} api @param {number} meses */
+export const buscarMetricas = (api, meses, options) =>
+  api.get(`${BASE}/metricas?meses=${meses}`, options);
 
 /** `{ itens, total, page, perPage }`. @param {AuthApi} api @param {string} query de `queryDaLista` */
 export const listarClientes = (api, query, options) =>

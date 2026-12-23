@@ -6,6 +6,7 @@ import {
   Activity,
   BellRing,
   Building2,
+  ChartColumn,
   ClipboardList,
   Construction,
   ContactRound,
@@ -310,6 +311,7 @@ const MODULES = [
       { key: 'planos', label: 'Planos', path: ROTAS_ASSINATURAS.PLANOS, icon: Package },
       { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },
       { key: 'cupons', label: 'Cupons', path: ROTAS_ASSINATURAS.CUPONS, icon: TicketPercent },
+      { key: 'metricas', label: 'Métricas', path: ROTAS_ASSINATURAS.METRICAS, icon: ChartColumn },
       {
         ...PORTAO_REGRAS,
         key: 'regras-das-assinaturas',

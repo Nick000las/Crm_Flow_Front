@@ -163,14 +163,14 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   hora de Brasília enviada com `-03:00`, `lib/documentos-legais.js`) confirma antes de publicar,
   porque não há edição nem exclusão. O 409 de vigência aparece no campo. Aceites por tenant na aba
   `Aceites legais` (IP e user-agent).
-- **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`), com
-  navegação integrada no `AdminShell` (`Tenants`, `Armazenamento` e `Uso de IA`). Exibe o percentual
-  devolvido pelo backend sem recalcular (`uso-da-cota.js` + `BarraDeUso`: aviso ≥ 80%, cota esgotada
-  ≥ 100%), bytes em base decimal (`src/lib/bytes.js`) e tabela por empresa clicável.
+- **Armazenamento (`/admin/armazenamento`):** somente leitura (`GET /admin/armazenamento`). Exibe o
+  percentual devolvido pelo backend sem recalcular (`uso-da-cota.js` + `BarraDeUso`: aviso ≥ 80%,
+  cota esgotada ≥ 100%), bytes em base decimal (`src/lib/bytes.js`) e tabela por empresa clicável.
 - **Uso de IA (`/admin/uso-ia`):** consulta `GET /admin/atendimento/uso-ia?mes=` (`useUsoIaAdmin`),
   exibe gasto, limite, percentual e estado de permissão por empresa (`UsoIaTable`) e permite ajustar
   o teto mensal em reais via `TetoIaDialog` (`PUT /admin/tenants/:tenantId/atendimento/teto-ia`,
   `tetoCentavos: number | null`).
+- **Métricas (`/admin/metricas`, M9.7):** a tela do módulo Assinaturas (`PainelDeMetricas`), só leitura.
 - **Pedidos ao assistente (`/admin/assistente`, M8.2):** só leitura, `GET /admin/assistente/demandas`.
 - **Armadilhas conhecidas:**
   1. `VerificationCode` precisa propagar `sessionScope` (ex.: `admin` em `admin-login-page.jsx`).

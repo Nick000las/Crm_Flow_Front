@@ -1,11 +1,11 @@
 # Assinaturas: pendências
 
-Conferido em 22/12/2026. O front do **M9.6** (desfazer pagamento, reembolsar, dar desconto e adiar) está pronto, com os seis ajustes combinados com o back. Contrato: `docs/negocio/handoff-front-m9.md`, no back.
+Conferido em 23/12/2026. O front do **M9.7** (métricas, no módulo e no painel do MASTER) está pronto. O front do **M9.6** (desfazer pagamento, reembolsar, dar desconto e adiar) está pronto, com os seis ajustes combinados com o back. Contrato: `docs/negocio/handoff-front-m9.md`, no back.
 
 ## Antes de publicar
 
 - [ ] **Teste com a API real.** Até aqui, só API simulada. Testar: pagar, desfazer, reembolsar, dar desconto (parcial e de 100%), adiar, contratar e trocar com `previaHash`, empresa suspensa pela régua e pelo MASTER, e o desfazer do MASTER.
-- [ ] **Publicar o back primeiro**, com as migrações até a `0138`, e depois o front.
+- [ ] **Publicar o back primeiro**, com as migrações até a `0139`, e depois o front.
 - [ ] **Não dar desconto antes de o front novo estar no ar:** o front anterior mostra o valor sem o desconto.
 
 ## Outras
@@ -14,4 +14,4 @@ Conferido em 22/12/2026. O front do **M9.6** (desfazer pagamento, reembolsar, da
 
 ## Etapas ainda sem contrato para o front
 
-- M9.3 (cobrança automática pelo Asaas, à espera do CNPJ), M9.5, M9.7 e M9.8.
+- M9.3 (cobrança automática pelo Asaas, à espera do CNPJ), M9.5 e M9.8.

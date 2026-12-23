@@ -1,4 +1,4 @@
-# Assinaturas (M9.1, M9.2 e M9.4)
+# Assinaturas (M9.1, M9.2, M9.4, M9.6 e M9.7)
 
 Uso interno da Matiz: como ela cobra as empresas da plataforma. Contrato: handoff do front M9, no
 repositório do back. Código em `src/modules/assinaturas/`.
@@ -62,3 +62,13 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **MASTER:** só o pagamento manual se desfaz no painel (`podeDesfazerPagamento`): o de assinatura vem sem a
   chave `estornadaEm`.
 - **Conta da empresa:** `PagamentosDaContaSection`, em Minha conta, só para o DONO.
+
+## Métricas (M9.7)
+
+- **Uma tela só:** `PainelDeMetricas` (`components/metricas/`), em `/assinaturas/metricas` e `/admin/metricas`.
+  Cada página só busca na sua rota; no painel, o 404 é o módulo desligado.
+- **Contas:** são do back. `lib/metricas.js` compara o mês atual (o último) com o anterior. `null` é "—", nunca
+  zero, e não gera diferença.
+- **Mês marcado:** `fechado: false` é "Em andamento" e `parcial: true` é "Incompleto" (`selosDoMes`).
+- **Texto:** "pago depois do aviso", nunca como se o aviso fosse a causa.
+- **Gráficos:** somem com um mês só ou tudo zerado; a tabela da seção traz os mesmos números.

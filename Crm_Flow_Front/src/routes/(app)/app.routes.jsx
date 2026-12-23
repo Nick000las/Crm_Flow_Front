@@ -12,6 +12,7 @@ import CatalogoPage from '@/modules/assinaturas/pages/catalogo-page';
 import ClientePage from '@/modules/assinaturas/pages/cliente-page';
 import ClientesPage from '@/modules/assinaturas/pages/clientes-page';
 import CuponsPage from '@/modules/assinaturas/pages/cupons-page';
+import MetricasPage from '@/modules/assinaturas/pages/metricas-page';
 import NovaAssinaturaPage from '@/modules/assinaturas/pages/nova-assinatura-page';
 import RegrasDasAssinaturasPage from '@/modules/assinaturas/pages/regras-page';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
@@ -219,6 +220,7 @@ export const appRoutes = [
       { path: 'planos', element: <CatalogoPage key="planos" tipo="planos" /> },
       { path: 'addons', element: <CatalogoPage key="addons" tipo="addons" /> },
       { path: 'cupons', element: <CuponsPage /> },
+      { path: 'metricas', element: <MetricasPage /> },
       { path: 'regras', element: <RegrasDasAssinaturasPage /> },
     ],
   },
