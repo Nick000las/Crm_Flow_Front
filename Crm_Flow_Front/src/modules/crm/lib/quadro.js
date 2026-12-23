@@ -1,10 +1,12 @@
 /**
  * @file O form deixou de cobrir a recusa? Então ele remonta com o que falta.
  */
+import { podeVer } from '../../../lib/acesso.js';
 import {
   CAMADA,
   CATEGORIAS_STATUS,
   CHAVE_VALOR,
+  CRM_FEATURES,
   TIPOS_CAMPO,
   TIPOS_PIPELINE,
 } from '../constants.js';
@@ -36,6 +38,19 @@ import { textoDoValor } from './layout.js';
  * }} Obrigatorios  `noMover`: vão em `campos` do próprio mover; `bloqueados`:
  *   mensagens do que este papel não preenche
  */
+
+/** O que as rotas `/kanban/quadros` exigem no back: o módulo Kanban e as duas flags do quadro. */
+const ACESSO_AO_QUADRO = Object.freeze({
+  moduleKey: 'kanban_universal',
+  feature: ['kanban_universal.quadros_entidade', CRM_FEATURES.QUADRO_COMERCIAL],
+});
+
+/**
+ * As rotas do quadro respondem para esta sessão? Criar negócio pelo quadro depende delas.
+ *
+ * @param {Parameters<typeof podeVer>[1]} user
+ */
+export const temQuadroComercial = (user) => podeVer(ACESSO_AO_QUADRO, user);
 
 export const CODIGO_CAMPOS_OBRIGATORIOS = 'CAMPOS_OBRIGATORIOS';
 

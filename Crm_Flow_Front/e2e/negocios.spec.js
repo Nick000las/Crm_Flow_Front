@@ -115,10 +115,13 @@ function listaDoServidor(consulta) {
 
 /**
  * @param {import('@playwright/test').Page} page
- * @param {{ role?: string, falhaNaLista?: boolean, gruposAbertos?: string[] }} [opcoes]
+ * @param {{ role?: string, falhaNaLista?: boolean, gruposAbertos?: string[], sessao?: object }} [opcoes]
  */
-async function mockApi(page, { role = 'DONO', falhaNaLista = false, gruposAbertos = [] } = {}) {
-  const user = usuario(role);
+async function mockApi(
+  page,
+  { role = 'DONO', falhaNaLista = false, gruposAbertos = [], sessao = {} } = {},
+) {
+  const user = { ...usuario(role), ...sessao };
   const pedidos = [];
 
   await page.route('**/api/**', async (route) => {
@@ -459,4 +462,31 @@ test('a notificação antiga (rota /kanban/pipeline) abre o quadro do funil em N
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p2$/);
   await expect(coluna(page, 'Aguardando início')).toBeVisible();
+});
+
+test('"Novo negócio" só aparece quando as rotas do quadro respondem para a empresa', async ({
+  page,
+}) => {
+  const novo = page.getByRole('button', { name: 'Novo negócio' });
+  const abrir = async (sessao) => {
+    await mockApi(page, { sessao });
+
+    await page.route('**/api/crm/leads/fields', (route) =>
+      route.fulfill(
+        resposta([...campos, { chave: 'status', label: 'Etapa', tipo: 'selecao', camada: 1 }]),
+      ),
+    );
+
+    await page.goto('/crm/negocios?visao=lista');
+    await expect(page.getByRole('link', { name: 'Abrir Ana Souza' })).toBeVisible();
+  };
+
+  await abrir({});
+  await expect(novo).toBeVisible();
+
+  for (const sessao of [{ modulosAtivos: ['crm'] }, { featuresAtivas: ['crm.quadro_comercial'] }]) {
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await abrir(sessao);
+    await expect(novo).toHaveCount(0);
+  }
 });

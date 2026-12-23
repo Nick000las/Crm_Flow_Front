@@ -263,3 +263,16 @@ test.describe('no celular', () => {
     }
   });
 });
+
+test('no tablet, a edição em massa seleciona a página acima dos cartões', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1100 });
+  await mockApi(page, { features: ['crm.massa'] });
+  await page.goto('/crm');
+
+  const lead = page.getByRole('checkbox', { name: 'Selecionar Ana Souza' });
+
+  await page.getByText('Selecionar os leads desta página').click();
+  await expect(lead).toBeChecked();
+  await page.getByRole('checkbox', { name: 'Desmarcar os leads desta página' }).click();
+  await expect(lead).not.toBeChecked();
+});

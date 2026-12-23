@@ -188,6 +188,8 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
 - **Flags no backend:** `crm.quadro_comercial` e `kanban_universal.quadros_entidade`. A visão Quadro
   de Negócios é o `QuadroPage`; a galeria navega via `rotaDoQuadro` (`board-modo.js`) sem acoplar
   Kanban → CRM (o caminho antigo redireciona).
+- **"Novo negócio" no cabeçalho:** salva por `/kanban/quadros`, então só aparece com
+  `temQuadroComercial(user)` (`lib/quadro.js`: módulo Kanban e as duas flags), nas duas visões.
 - **Ficha sobre o quadro:** o `Outlet` com `baseDoLead` mora em `NegociosPage`; devolve a navegação
   para Negócios e restaura o foco ao card (`state.focoAoFechar`, `state.aba`).
 - **Movimentação e campos obrigatórios:**

@@ -571,6 +571,24 @@ test.describe('Agenda: criar, remarcar e cancelar', () => {
     await expect(page.getByRole('dialog', { name: 'Agendamento' })).toBeVisible();
   });
 
+  test('do detalhe para Remarcar, o foco fica na janela nova', async ({ page }) => {
+    await abrir(page);
+    await bloco(page, 'r4').click();
+
+    await page
+      .getByRole('dialog', { name: 'Agendamento' })
+      .getByRole('button', { name: 'Remarcar' })
+      .click();
+
+    const dialogo = page.getByRole('dialog', { name: 'Remarcar agendamento' });
+
+    await expect(dialogo).toBeVisible();
+    // A primeira janela termina de sair e não pode puxar o foco para o bloco atrás.
+    await expect(page.getByRole('dialog', { name: 'Agendamento', exact: true })).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(dialogo.locator(':focus')).toHaveCount(1);
+  });
+
   test('arrasta o bloco para outro horário, confirma e a agenda relê', async ({ page }) => {
     // Viewport alto: a grade inteira (10 h) cabe na tela e o mouse alcança os dois horários.
     await page.setViewportSize({ width: 1280, height: 1200 });

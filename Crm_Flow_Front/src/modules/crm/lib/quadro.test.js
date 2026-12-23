@@ -16,6 +16,7 @@ import {
   porNoTopo,
   separarObrigatorios,
   somaDoResumo,
+  temQuadroComercial,
   textoDoCard,
   tirarDasPaginas,
   valorNumericoDoCard,
@@ -25,6 +26,20 @@ const card = (entidadeId) => ({ entidadeId, atualizadoEm: '2026-11-06T12:00:00.0
 const pagina = (...ids) => ({ itens: ids.map(card), proximoCursor: null });
 const dados = (...pages) => ({ pages, pageParams: pages.map(() => undefined) });
 const ids = (paginas) => paginas.pages.map((atual) => atual.itens.map((item) => item.entidadeId));
+
+test('temQuadroComercial exige o módulo Kanban e as duas flags', () => {
+  const featuresAtivas = ['kanban_universal.quadros_entidade', 'crm.quadro_comercial'];
+  const user = { role: 'DONO', modulosAtivos: ['crm', 'kanban_universal'], featuresAtivas };
+
+  assert.equal(temQuadroComercial(user), true);
+  assert.equal(temQuadroComercial({ ...user, modulosAtivos: ['crm'] }), false);
+
+  for (const flag of featuresAtivas) {
+    assert.equal(temQuadroComercial({ ...user, featuresAtivas: [flag] }), false);
+  }
+
+  assert.equal(temQuadroComercial(null), false);
+});
 
 test('tirarDasPaginas acha o card em qualquer página', () => {
   assert.deepEqual(ids(tirarDasPaginas(dados(pagina('a'), pagina('b', 'c')), 'b')), [['a'], ['c']]);

@@ -14,6 +14,26 @@ import { CongelaAoFechar } from '@/components/ui/congela-ao-fechar';
 
 const focusOrigins = new WeakMap();
 
+/** O item de menu sai do DOM quando o menu fecha: quem recebe o foco de volta é o gatilho dele. */
+function menuTriggers(element) {
+  const triggers = [];
+  let menu = element?.closest('[role="menu"]');
+
+  while (menu) {
+    const trigger = document.getElementById(menu.getAttribute('aria-labelledby'));
+
+    if (!trigger || triggers.includes(trigger)) {
+      break;
+    }
+
+    triggers.push(trigger);
+    // Gatilho de submenu também é item de um menu.
+    menu = trigger.closest('[role="menu"]');
+  }
+
+  return triggers;
+}
+
 function restoreFocus(element, origins) {
   const active = document.activeElement;
 
@@ -55,7 +75,11 @@ export function NativeDialog({ initialFocusRef, children, onCancel, ...props }) 
     const element = dialog.current;
     const previousFocus = document.activeElement;
     const parentDialog = previousFocus?.closest('dialog[open]');
-    const origins = [previousFocus, ...(focusOrigins.get(parentDialog) ?? [])];
+    const origins = [
+      previousFocus,
+      ...menuTriggers(previousFocus),
+      ...(focusOrigins.get(parentDialog) ?? []),
+    ];
 
     focusOrigins.set(element, origins);
     element.showModal();

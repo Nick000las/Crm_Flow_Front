@@ -77,6 +77,8 @@ export function BoardFilters({
   const [chipsOpen, setChipsOpen] = useState(false);
 
   const active = Object.values(value).filter(Boolean).length;
+  // A busca já está à vista no campo: não conta como filtro.
+  const activeFilters = [value.priority, value.due, value.assignee].filter(Boolean).length;
   const isMine = value.assignee === userId;
   const isOverdue = value.due === 'overdue';
   const isHigh = value.priority === 'alta';
@@ -125,7 +127,7 @@ export function BoardFilters({
           onClick={() => setChipsOpen((open) => !open)}
         >
           <ListFilter className="size-3.5" aria-hidden="true" />
-          Filtros{active > 0 ? ` (${active})` : ''}
+          Filtros{activeFilters > 0 ? ` (${activeFilters})` : ''}
         </Button>
 
         <div

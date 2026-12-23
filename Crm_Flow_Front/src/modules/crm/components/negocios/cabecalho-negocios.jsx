@@ -23,6 +23,7 @@ import { podeGerirFunil } from '../../lib/funil-editor';
 import { paramsAoTrocarDeFunil } from '../../lib/negocios-url';
 import { podeMudarStatus } from '../../lib/oportunidades';
 import { pipelinesAtivos } from '../../lib/pipelines';
+import { temQuadroComercial } from '../../lib/quadro';
 import { crmKeys } from '../../query-keys';
 import { ROTAS_CRM } from '../../rotas';
 import { BotaoIcone } from '../botao-icone';
@@ -59,7 +60,12 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
       etapa.category === CATEGORIAS_STATUS.ABERTO &&
       !ehColunaDeEntrada(pipeline, etapa.key),
   );
-  const podeCriar = Boolean(primeiraEtapa) && Boolean(campos) && podeMudarStatus(campos);
+  // Salvar usa as rotas do quadro: sem elas, o botão só levaria a um erro.
+  const podeCriar =
+    temQuadroComercial(user) &&
+    Boolean(primeiraEtapa) &&
+    Boolean(campos) &&
+    podeMudarStatus(campos);
 
   function atualizar() {
     queryClient.invalidateQueries({ queryKey: crmKeys.quadro(funilId) });

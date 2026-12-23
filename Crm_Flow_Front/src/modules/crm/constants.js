@@ -36,6 +36,7 @@ export const CRM_FEATURES = Object.freeze({
   ASSISTENTE: 'crm.assistente',
   CATALOGO: 'crm.catalogo',
   ORCAMENTOS: 'crm.orcamentos',
+  QUADRO_COMERCIAL: 'crm.quadro_comercial',
 });
 
 /** Listas do tenant (Configurações › Listas); `:tipo` das rotas e `campo.lista`. */

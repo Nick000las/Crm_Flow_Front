@@ -19,11 +19,13 @@ export const usuarioDasTelas = {
     'crm.forecast',
     'crm.formularios',
     'crm.layout',
+    'crm.quadro_comercial',
     'crm.regras',
     'atendimento.inbox',
     'atendimento.canal_whatsapp',
     'atendimento.ia',
     'agenda.base',
+    'kanban_universal.quadros_entidade',
   ],
 };
 

@@ -27,7 +27,14 @@ import { ROLES } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 import { useCustos, useSalvarValoresDaMeta } from '../hooks/use-custos';
-import { CATEGORIAS, linhaDoMes, mesComUso, textoDoValor, valoresDosCampos } from '../lib/custos';
+import {
+  camposDepoisDeSalvar,
+  CATEGORIAS,
+  linhaDoMes,
+  mesComUso,
+  textoDoValor,
+  valoresDosCampos,
+} from '../lib/custos';
 import { TEXTOS_CUSTOS as T } from '../lib/custos-textos';
 import { textoDoMes } from '../lib/uso-ia';
 
@@ -51,6 +58,14 @@ function ValoresDaMeta({ valores }) {
   const [campos, setCampos] = useState(() => camposIniciais(valores));
   const [erros, setErros] = useState({});
   const [aviso, setAviso] = useState('');
+  const [base, setBase] = useState(valores);
+
+  // Valor salvo mudou no servidor: entra nos campos que a pessoa não editou. Sem remontar o
+  // formulário, para o aviso de sucesso não sumir.
+  if (JSON.stringify(base) !== JSON.stringify(valores)) {
+    setBase(valores);
+    setCampos((atuais) => camposDepoisDeSalvar(atuais, camposIniciais(base), valores ?? {}));
+  }
 
   const alterado = CATEGORIAS.some((c) => campos[c] !== textoDoValor(valores?.[c]));
 
@@ -69,7 +84,10 @@ function ValoresDaMeta({ valores }) {
     setErros({});
 
     gravar.mutate(lido.valores, {
-      onSuccess: () => setAviso(T.salvo),
+      onSuccess: () => {
+        setCampos((atuais) => camposDepoisDeSalvar(atuais, campos, lido.valores));
+        setAviso(T.salvo);
+      },
       onError: () => setAviso(T.erroSalvar),
     });
   }
@@ -254,12 +272,7 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
         </p>
       )}
 
-      {ehDono && (
-        <ValoresDaMeta
-          key={JSON.stringify(data.valoresPorMensagem)}
-          valores={data.valoresPorMensagem}
-        />
-      )}
+      {ehDono && <ValoresDaMeta valores={data.valoresPorMensagem} />}
     </Card>
   );
 }

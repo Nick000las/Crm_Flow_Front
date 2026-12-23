@@ -1147,7 +1147,12 @@ export default function KanbanPage({ boardId }) {
               className="kb-board flow-aparece"
               data-drag-boundary
               data-tour="kanban-board-columns"
-              onDragStart={() => setArraste(ARRASTANDO)}
+              onDragStart={(e) => {
+                setArraste(ARRASTANDO);
+                // Se o tempo real tirar o card da tela no meio do arraste, o `dragend` não chega
+                // ao React: o ouvinte no próprio nó ainda é chamado.
+                e.target.addEventListener('dragend', () => setArraste(null), { once: true });
+              }}
               onDragEnd={() => setArraste(null)}
             >
               {board.colunas.map((column, index) => {

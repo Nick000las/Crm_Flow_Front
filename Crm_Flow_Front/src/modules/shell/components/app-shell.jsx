@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useDestino } from '@/hooks/use-destino';
 import { useGlobalShortcuts } from '@/hooks/use-global-shortcuts';
-import { useIntencaoDeAbrir, usePrecargaOciosa } from '@/hooks/use-precarga';
+import { useAdiantarDados, useIntencaoDeAbrir, usePrecargaOciosa } from '@/hooks/use-precarga';
 import { useTour } from '@/hooks/use-tour';
 import { useAuth } from '@/hooks/useAuth';
 import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
@@ -45,8 +45,10 @@ export function AppShell({ children }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const modules = useMemo(() => modulosVisiveis(user), [user]);
 
-  useIntencaoDeAbrir();
-  usePrecargaOciosa(modules);
+  const adiantarDados = useAdiantarDados(modules);
+
+  useIntencaoDeAbrir(adiantarDados);
+  usePrecargaOciosa(modules, adiantarDados);
 
   const activeModule = findActiveModule(pathname, modules);
   // Minha conta não é módulo, mas a barra do celular mostra o nome dela como nas outras telas.

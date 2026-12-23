@@ -1726,3 +1726,47 @@ test('texto cortado mostra a dica no mouse e no foco; texto que cabe, não', asy
   await page.keyboard.press('Tab');
   await expect(dica).toHaveText(nomeLongo);
 });
+
+for (const [width, height] of [
+  [375, 370],
+  [360, 340],
+]) {
+  test(`${width}x${height} com rascunho: a conversa rola até o Enviar`, async ({ page }) => {
+    const { conversa } = await abrirRascunho(page);
+
+    await page.setViewportSize({ width, height });
+
+    const enviar = conversa.getByRole('button', { name: 'Enviar', exact: true });
+
+    await conversa.hover({ position: { x: 100, y: 20 } });
+    await page.mouse.wheel(0, 2000);
+    await expect(enviar).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('cancelar a confirmação aberta por um menu devolve o foco ao gatilho dele', async ({
+  page,
+}) => {
+  await mockApi(page, criarBackend({ usuario: { ...user, role: 'DONO' } }));
+  await socketFalso(page);
+  await page.goto(`/atendimento/inbox?conversa=${ANA}`);
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  for (const [gatilho, item] of [
+    [/^Situação/, 'Encerrar conversa'],
+    ['Mais ações da conversa', /^Bloquear/],
+  ]) {
+    const botao = conversa.getByRole('button', { name: gatilho });
+
+    await botao.click();
+    await page.getByRole('menuitem', { name: item }).click();
+
+    const confirmacao = page.getByRole('alertdialog');
+
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await confirmacao.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(confirmacao).toHaveCount(0);
+    await expect(botao).toBeFocused();
+  }
+});

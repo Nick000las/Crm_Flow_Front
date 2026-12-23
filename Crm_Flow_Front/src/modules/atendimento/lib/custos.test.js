@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { linhaDoMes, mesComUso, textoDoValor, valorDeReais, valoresDosCampos } from './custos.js';
+import {
+  camposDepoisDeSalvar,
+  linhaDoMes,
+  mesComUso,
+  textoDoValor,
+  valorDeReais,
+  valoresDosCampos,
+} from './custos.js';
 
 const semNbsp = (texto) => texto.replace(/\u00a0/g, ' ');
 
@@ -48,6 +55,22 @@ const mes = (extra = {}) => ({
   totalCentavos: 15,
   totalParcial: true,
   ...extra,
+});
+
+test('camposDepoisDeSalvar: normaliza o que foi salvo e mantém o que mudou no meio', () => {
+  const enviados = { marketing: '0,30', utility: 'R$ 0.05', authentication: '' };
+  const { valores } = valoresDosCampos(enviados);
+
+  assert.deepEqual(camposDepoisDeSalvar(enviados, enviados, valores), {
+    marketing: '0,3',
+    utility: '0,05',
+    authentication: '',
+  });
+
+  assert.equal(
+    camposDepoisDeSalvar({ ...enviados, utility: '0,070' }, enviados, valores).utility,
+    '0,070',
+  );
 });
 
 test('linhaDoMes: sem valor informado mostra a contagem e traço, nunca R$ da Meta', () => {

@@ -10,7 +10,12 @@ export const usuario = (role) => ({
   role,
   tenantId: 't1',
   modulosAtivos: ['crm', 'kanban_universal'],
-  featuresAtivas: ['crm.layout', 'crm.regras'],
+  featuresAtivas: [
+    'crm.layout',
+    'crm.regras',
+    'crm.quadro_comercial',
+    'kanban_universal.quadros_entidade',
+  ],
 });
 
 export const semAutomacao = {

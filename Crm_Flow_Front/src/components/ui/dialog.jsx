@@ -59,9 +59,18 @@ function DialogOverlay({ className, ...props }) {
 
 function DialogContent({ className, children, showCloseButton = true, ...props }) {
   const origemDoFoco = useContext(OrigemDoFocoContext);
+  const janela = useRef(null);
 
+  // Com uma função em `finalFocus`, o Base UI devolve o foco mesmo que ele já esteja em outro
+  // lugar. Outra janela aberta no fim desta não pode perdê-lo: `false` não mexe.
   // `true` deixa o Base UI decidir: item de menu que já saiu da tela, por exemplo.
   function devolverFoco() {
+    const ativo = document.activeElement;
+
+    if (ativo && ativo !== document.body && !janela.current?.contains(ativo)) {
+      return false;
+    }
+
     const origem = origemDoFoco?.current;
 
     return origem?.isConnected && origem !== document.body ? origem : true;
@@ -71,6 +80,7 @@ function DialogContent({ className, children, showCloseButton = true, ...props }
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={janela}
         data-slot="dialog-content"
         finalFocus={devolverFoco}
         className={cn(

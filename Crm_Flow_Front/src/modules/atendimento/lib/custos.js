@@ -85,6 +85,18 @@ export function valoresDosCampos(campos) {
     : { valores: /** @type {ValoresDaMeta} */ (valores) };
 }
 
+/**
+ * Depois de salvar, cada campo mostra o valor como o sistema o escreve ("0,30" → "0,3"). O que
+ * mudou enquanto salvava fica como foi digitado.
+ *
+ * @param {Record<string, string>} atuais @param {Record<string, string>} enviados
+ * @param {ValoresDaMeta} valores
+ */
+export const camposDepoisDeSalvar = (atuais, enviados, valores) =>
+  Object.fromEntries(
+    CATEGORIAS.map((c) => [c, atuais[c] === enviados[c] ? textoDoValor(valores[c]) : atuais[c]]),
+  );
+
 /** Mês sem gasto de IA e sem mensagem da Meta não vira linha. @param {CustoDoMes} mes */
 export const mesComUso = (mes) =>
   mes.ia.totalCentavos > 0 || mes.meta.mensagens.total > 0 || mes.totalCentavos > 0;

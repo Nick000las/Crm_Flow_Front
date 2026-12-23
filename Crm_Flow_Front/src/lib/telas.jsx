@@ -26,6 +26,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
+import { consultaDosFunis } from '@/modules/crm/hooks/use-pipelines';
 import LeadsPage from '@/modules/crm/pages/leads-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import BoardsGalleryPage from '@/modules/kanban/pages/boards-gallery-page';
@@ -40,6 +41,8 @@ import { criarCarregador } from './carregador';
  * @property {ReturnType<typeof criarCarregador>} [carregador] sem ele, a tela já está no app
  * @property {string} [exporta] nome exportado pelo módulo; omitido = `default`
  * @property {boolean} [porCima] abre sobre outra tela, que continua montada
+ * @property {(authApi: object) => { queryKey: unknown[], queryFn: Function }} [consulta] a primeira
+ *   leitura da tela, buscada junto com o código para não esperar na fila
  * @property {string[]} [depois] telas que costumam vir em seguida: carregam quando esta aparece
  */
 
@@ -114,6 +117,7 @@ const DEFINICOES = {
     ehDaqui: dentroDe(ROTAS_CRM.NEGOCIOS),
     esqueleto: <NegociosSkeleton />,
     carregador: criarCarregador(() => import('@/modules/crm/pages/negocios-page')),
+    consulta: consultaDosFunis,
     depois: ['painel', 'ficha'],
   },
   previsao: {

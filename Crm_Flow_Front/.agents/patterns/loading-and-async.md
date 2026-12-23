@@ -41,6 +41,11 @@ requisições independentes.
   (`useIntencaoDeAbrir`, `src/hooks/use-precarga.js`) e, no ocioso, as mais usadas e as de `depois`
   em `telas.jsx`. Basta usar `<a>`/`Link`; não crie precarga própria. Telas leves e muito usadas vão
   no arquivo de abertura (`jaNoApp`).
+- **Primeira leitura adiantada:** tela que só dispara as outras consultas depois de uma primeira
+  (Negócios: funis → colunas → cards) declara `consulta` em `telas.jsx`; a precarga faz o
+  `prefetchQuery` na intenção e no ocioso (`useAdiantarDados`), só para quem tem a página no menu e
+  sem avisar erro. Hook e busca adiantada usam a mesma definição exportada (ex.: `consultaDosFunis`);
+  `queryKey`, `queryFn` ou `staleTime` diferentes viram requisição dobrada.
 - **Abertura inicial da sessão:** use `AppSplashLoader` (`src/components/app-splash-loader.jsx`) nos
   portões de restauração de sessão (`app-routes.jsx` e `admin.routes.jsx`).
 - **Spinner e estado inline:** use `Spinner` (`src/components/ui/spinner.jsx`) e `LoadingState`

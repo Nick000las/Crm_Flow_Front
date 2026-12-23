@@ -595,10 +595,10 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
   return (
     <section
       aria-label={conversa ? nomeDaConversa(conversa) : T.carregandoMensagens}
-      // No celular o cabeçalho e o campo ficam fixos: só as mensagens (e os blocos que abrem ao
-      // tocar) rolam. Do tablet para cima a coluna rola quando tudo não cabe.
+      // Só as mensagens (e os blocos que abrem ao tocar) rolam. A coluna rola quando nem o mínimo
+      // de cada parte cabe: tela baixa, teclado aberto.
       className={cn(
-        'relative flex min-h-0 flex-col overflow-y-auto bg-card wrap-anywhere max-md:overflow-hidden',
+        'relative flex min-h-0 flex-col overflow-y-auto bg-card wrap-anywhere',
         className,
       )}
       data-conversa-aberta={conversaId}

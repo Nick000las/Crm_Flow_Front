@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -44,19 +45,29 @@ const FUNDO_DO_TITULO = 'bg-surface dark:bg-card';
 const COLUNAS_DO_CARTAO = ['telefone', 'status', 'valor'];
 const MAXIMO_NO_CARTAO = 3;
 
-/** Marca ou desmarca a página inteira (edição em massa). */
-function SelecionarPagina({ selecao, leads }) {
+/** Marca ou desmarca a página inteira (edição em massa). Com `comTexto`, o rótulo aparece. */
+function SelecionarPagina({ selecao, leads, comTexto = false }) {
   const marcados = leads.filter((lead) => selecao.ids.has(lead.id)).length;
   const todos = leads.length > 0 && marcados === leads.length;
 
-  return (
+  const rotulo = todos ? 'Desmarcar os leads desta página' : 'Selecionar os leads desta página';
+  const caixa = (
     <Checkbox
-      aria-label={todos ? 'Desmarcar os leads desta página' : 'Selecionar os leads desta página'}
+      aria-label={rotulo}
       checked={todos}
       disabled={!todos && selecao.cheia}
       indeterminate={marcados > 0 && !todos}
       onCheckedChange={() => selecao.alternarPagina(leads)}
     />
+  );
+
+  return comTexto ? (
+    <Label className="w-fit px-3 pointer-coarse:min-h-11">
+      {caixa}
+      {rotulo}
+    </Label>
+  ) : (
+    caixa
   );
 }
 
@@ -384,25 +395,30 @@ export function LeadsTable({
 
   if (emCartoes) {
     return (
-      <ul
-        aria-busy={atualizando}
-        aria-label="Leads"
-        className={cn('grid gap-2 sm:grid-cols-2', atualizando && 'opacity-60')}
-      >
-        {leads.map((lead) => (
-          <CartaoDoLead
-            acoes={acoesDoLead(lead, tituloDoLead(lead, identificador))}
-            colunas={colunas}
-            identificador={identificador}
-            key={lead.id}
-            lead={lead}
-            lixeira={lixeira}
-            nomePorId={nomePorId}
-            onAbrir={onAbrir}
-            selecao={selecao}
-          />
-        ))}
-      </ul>
+      <div className="grid gap-2">
+        {selecao?.emMassa && leads.length > 0 && (
+          <SelecionarPagina comTexto leads={leads} selecao={selecao} />
+        )}
+        <ul
+          aria-busy={atualizando}
+          aria-label="Leads"
+          className={cn('grid gap-2 sm:grid-cols-2', atualizando && 'opacity-60')}
+        >
+          {leads.map((lead) => (
+            <CartaoDoLead
+              acoes={acoesDoLead(lead, tituloDoLead(lead, identificador))}
+              colunas={colunas}
+              identificador={identificador}
+              key={lead.id}
+              lead={lead}
+              lixeira={lixeira}
+              nomePorId={nomePorId}
+              onAbrir={onAbrir}
+              selecao={selecao}
+            />
+          ))}
+        </ul>
+      </div>
     );
   }
 

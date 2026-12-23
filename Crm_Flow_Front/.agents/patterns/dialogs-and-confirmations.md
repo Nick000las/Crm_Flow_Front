@@ -32,6 +32,8 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
 - **Top layer para modais aninhados:** `ConfirmationDialog` usa `<dialog>` nativo por portal na top
   layer, funcionando sobre o `CardEditor` (que também usa `<dialog>`). Não troque por portal comum
   que fique atrás do editor.
+- **Foco ao fechar:** `NativeDialog` devolve o foco a quem o abriu. Aberto por um item de menu, que já
+  saiu do DOM, o foco volta ao gatilho do menu (achado pelo `aria-labelledby` do `role="menu"`).
 - **Exclusão de tenant:** mantém o modal especializado `DeleteTenantDialog` com confirmação digitada
   do subdomínio.
 - **Itens em rascunho:** remover item ainda não persistido (ex.: etiqueta ou item de checklist novo)

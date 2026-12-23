@@ -22,15 +22,17 @@ import { invalidarStatus } from './use-listas';
 
 const CHAVE = crmKeys.pipelines();
 
+/** A consulta dos funis, a mesma no hook e na busca adiantada (`telas.jsx`). */
+export const consultaDosFunis = (authApi) => ({
+  queryKey: CHAVE,
+  queryFn: ({ signal }) => listarPipelines(authApi, { signal }),
+});
+
 /** @param {{ enabled?: boolean }} [opcoes]  `enabled: false` adia a leitura (ex.: até abrir um menu) */
 export function usePipelines({ enabled = true } = {}) {
   const { authApi } = useAuth();
 
-  return useQuery({
-    queryKey: CHAVE,
-    queryFn: ({ signal }) => listarPipelines(authApi, { signal }),
-    enabled,
-  });
+  return useQuery({ ...consultaDosFunis(authApi), enabled });
 }
 
 /**
