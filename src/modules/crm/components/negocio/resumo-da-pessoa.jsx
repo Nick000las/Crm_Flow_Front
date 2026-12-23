@@ -9,7 +9,9 @@ import { Pencil } from 'lucide-react';
 
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { textoDaOrigem } from '@/lib/origem-whatsapp';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
@@ -66,6 +68,7 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
     lead: pessoa,
   });
   const atualizar = useAtualizarLead(pessoa.id);
+  const esperou = useEsperou(esperando);
 
   if (esperando) {
     return (
@@ -98,7 +101,7 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
   }
 
   return (
-    <div className="-mx-6 overflow-hidden border-y border-border">
+    <div className={cn('-mx-6 overflow-hidden border-y border-border', esperou && 'flow-aparece')}>
       <LeadForm
         avaliarRegras={avaliarRegras}
         campos={rapidos}

@@ -54,7 +54,7 @@ function CadastroRapido({ onCriada, onVoltar }) {
   return (
     <div
       aria-label={N.cadastrar}
-      className="grid gap-3 rounded-lg border border-border p-3"
+      className="flow-aparece grid gap-3 rounded-lg border border-border p-3"
       onKeyDown={(evento) => {
         // Enter num campo cadastra a pessoa, sem enviar o formulário do agendamento (que a contém).
         if (evento.key === 'Enter' && !evento.nativeEvent.isComposing) {

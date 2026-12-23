@@ -102,7 +102,7 @@ function DadosDoTemplate({ conversaId, template, onEnviado }) {
       )}
       <ApiErrorAlert error={previa.error} title={T.erroPrevia} />
       {previa.data && !previa.error && (
-        <>
+        <div className="flow-aparece grid gap-4">
           {posicoes.map((posicao) =>
             previa.data.pendentes.includes(posicao) ? (
               <Campo
@@ -134,7 +134,7 @@ function DadosDoTemplate({ conversaId, template, onEnviado }) {
             />
           ))}
           <PreviaDoTemplate campos={[]} valores={valoresDaPrevia(dados)} />
-        </>
+        </div>
       )}
       <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       {naoSaiu && <Alert variant="destructive">{envio.data.erroMotivo ?? T.naoSaiu}</Alert>}
@@ -163,7 +163,7 @@ function EscolhaDoTemplate({ conversaId, onEnviado }) {
   const escolhido = lista.find((template) => template.id === templateId);
 
   if (templates.data && lista.length === 0) {
-    return <p className="text-sm text-muted-foreground">{T.semTemplates}</p>;
+    return <p className="flow-aparece text-sm text-muted-foreground">{T.semTemplates}</p>;
   }
 
   return (

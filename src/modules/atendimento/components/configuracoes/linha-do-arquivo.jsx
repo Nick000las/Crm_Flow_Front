@@ -43,7 +43,11 @@ export function LinhaDoArquivo({ item, onAbrir, onEditar, onAlternarEstado, onRe
   const arquivado = item.estado === 'arquivado';
 
   return (
-    <li className="flex items-start gap-3 px-5 py-3.5" data-arquivo={item.id}>
+    <li
+      className="flex items-start gap-3 px-5 py-3.5"
+      data-arquivo={item.id}
+      data-item-animado={item.id}
+    >
       <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">

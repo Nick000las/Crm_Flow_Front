@@ -10,6 +10,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -202,9 +203,9 @@ function Filas({ painel, podeMudar, onAviso }) {
         <p className="text-xs text-muted-foreground">{T.limiteDeFilas(painel.limites.filas)}</p>
       )}
 
-      <ul className="grid gap-2">
+      <ListaAnimada className="grid gap-2" ordem={painel.filas.map((fila) => fila.id)}>
         {painel.filas.map((fila) => (
-          <li key={fila.id}>
+          <li data-item-animado={fila.id} key={fila.id}>
             <Card
               className="flex flex-wrap items-start justify-between gap-3 p-4"
               data-fila={fila.id}
@@ -251,7 +252,7 @@ function Filas({ painel, podeMudar, onAviso }) {
             </Card>
           </li>
         ))}
-      </ul>
+      </ListaAnimada>
 
       <FilaDialog
         atendentes={painel.atendentes}

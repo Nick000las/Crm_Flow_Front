@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { Star } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { usePesquisaDaConversa } from '../../hooks/use-pesquisa-de-satisfacao';
@@ -40,32 +41,34 @@ export function PesquisaDoPainel({ conversa }) {
         <Star aria-hidden="true" className="size-3.5" />
         {T.titulo}
       </h3>
-      {error ? (
-        <ApiErrorAlert error={error} title={T.erro} />
-      ) : isPending ? (
-        <div aria-busy="true" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-10" />
-        </div>
-      ) : (
-        <div className="surface-subtle flex min-w-0 items-center gap-2 p-3" data-pesquisa-nota="">
-          {linha.nota !== null && (
-            <span aria-hidden="true" className="flex gap-0.5">
-              {Array.from({ length: NOTA_MAXIMA }, (_, indice) => (
-                <Star
-                  className={
-                    indice < linha.nota
-                      ? 'size-3.5 fill-current text-primary'
-                      : 'size-3.5 text-muted-foreground'
-                  }
-                  key={indice}
-                />
-              ))}
-            </span>
-          )}
-          <p className="text-sm wrap-anywhere">{linha.texto}</p>
-        </div>
-      )}
+      <TrocaDeConteudo chave={String(isPending)}>
+        {error ? (
+          <ApiErrorAlert error={error} title={T.erro} />
+        ) : isPending ? (
+          <div aria-busy="true" role="status">
+            <span className="sr-only">{T.carregando}</span>
+            <Skeleton className="h-10" />
+          </div>
+        ) : (
+          <div className="surface-subtle flex min-w-0 items-center gap-2 p-3" data-pesquisa-nota="">
+            {linha.nota !== null && (
+              <span aria-hidden="true" className="flex gap-0.5">
+                {Array.from({ length: NOTA_MAXIMA }, (_, indice) => (
+                  <Star
+                    className={
+                      indice < linha.nota
+                        ? 'size-3.5 fill-current text-primary'
+                        : 'size-3.5 text-muted-foreground'
+                    }
+                    key={indice}
+                  />
+                ))}
+              </span>
+            )}
+            <p className="text-sm wrap-anywhere">{linha.texto}</p>
+          </div>
+        )}
+      </TrocaDeConteudo>
     </section>
   );
 }

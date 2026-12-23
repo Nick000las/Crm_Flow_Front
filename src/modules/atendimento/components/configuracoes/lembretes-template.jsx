@@ -7,6 +7,8 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -67,7 +69,7 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, aprovados, e
         </div>
       </div>
 
-      {valor.usar && (
+      <Presenca visivel={valor.usar}>
         <div className="grid gap-4">
           {aprovados.length > 0 ? (
             <div className="grid gap-1.5">
@@ -135,10 +137,11 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, aprovados, e
             {valor.variaveis.length === 0 ? (
               <p className="text-xs text-muted-foreground">{T.variaveisVazio}</p>
             ) : (
-              <ol className="grid gap-1.5">
+              <ListaAnimada as="ol" className="grid gap-1.5" ordem={valor.variaveis}>
                 {valor.variaveis.map((nome, indice) => (
                   <li
                     className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5"
+                    data-item-animado={nome}
                     key={nome}
                   >
                     <span className="text-xs font-medium tabular-nums text-muted-foreground">{`{{${indice + 1}}}`}</span>
@@ -180,7 +183,7 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, aprovados, e
                     </Button>
                   </li>
                 ))}
-              </ol>
+              </ListaAnimada>
             )}
             {livres.length > 0 && podeAdicionarVariavel(valor.variaveis) && (
               <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +231,7 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, aprovados, e
             </div>
           )}
         </div>
-      )}
+      </Presenca>
 
       {sugerido && (
         <details className="group rounded-md border border-border bg-card px-3 py-2">

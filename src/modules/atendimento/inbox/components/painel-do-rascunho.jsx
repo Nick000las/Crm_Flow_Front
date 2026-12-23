@@ -7,6 +7,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Bot, Check, Hand, Pencil, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -305,7 +307,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
 
   return (
     <div className="empty:hidden" ref={raizRef}>
-      {(temPainel || erro || erroDeLeitura) && (
+      <Presenca visivel={Boolean(temPainel || erro || erroDeLeitura)}>
         <section
           aria-label={T.titulo}
           className="grid gap-2 border-t border-border px-[max(0.75rem,calc(50%-28rem))] py-3"
@@ -342,7 +344,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
             </>
           )}
           {temPainel && (
-            <div className="surface-subtle flow-entra grid gap-2 p-3">
+            <div className="surface-subtle grid gap-2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold">
                   <Bot aria-hidden="true" className="size-4 text-primary" />
@@ -351,12 +353,14 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
                 <Badge variant="outline">{T.pendente}</Badge>
               </div>
               {janelaFechada && <p className="text-xs text-foreground">{T.janelaFechada}</p>}
-              {conteudo()}
+              <TrocaDeConteudo chave={edicao ? 'edicao' : 'leitura'} className="grid gap-2">
+                {conteudo()}
+              </TrocaDeConteudo>
               <p className="text-2xs text-muted-foreground">{T.explicacao}</p>
             </div>
           )}
         </section>
-      )}
+      </Presenca>
     </div>
   );
 }

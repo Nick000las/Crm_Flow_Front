@@ -4,6 +4,7 @@
  */
 import { AlertTriangle, Info, OctagonAlert } from 'lucide-react';
 
+import { ItemPresente } from '@/components/motion/presenca';
 import { cn } from '@/lib/utils';
 
 import { NIVEIS_ALERTA, rotuloDoNivel } from '../lib/alertas-formulario';
@@ -27,13 +28,16 @@ const ESTILO_DO_NIVEL = Object.freeze({
 const estiloDe = (nivel) => ESTILO_DO_NIVEL[nivel] ?? ESTILO_DO_NIVEL[NIVEIS_ALERTA.INFO];
 
 /**
- * Item de lista com as cores do nível (o alerta na ficha). `apagado`: já visto.
+ * Item de lista com as cores do nível (o alerta na ficha). `apagado`: já visto. Vai dentro de
+ * `PresencaDeItens`.
  *
- * @param {{ nivel: string, apagado?: boolean, className?: string, children: import('react').ReactNode }} props
+ * @param {{ ref?: import('react').Ref<HTMLElement>, nivel: string, apagado?: boolean, className?: string, children: import('react').ReactNode }} props
  */
-export function CaixaDoNivel({ nivel, apagado = false, className, children }) {
+export function CaixaDoNivel({ ref, nivel, apagado = false, className, children }) {
   return (
-    <li
+    <ItemPresente
+      ref={ref}
+      as="li"
       className={cn(
         'rounded-lg border',
         apagado ? 'border-border text-muted-foreground' : estiloDe(nivel).classes,
@@ -41,7 +45,7 @@ export function CaixaDoNivel({ nivel, apagado = false, className, children }) {
       )}
     >
       {children}
-    </li>
+    </ItemPresente>
   );
 }
 

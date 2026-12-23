@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -55,13 +56,14 @@ export function AnamneseDoPainel({ conversa }) {
         <ClipboardList aria-hidden="true" className="size-3.5" />
         {T.acoes.titulo}
       </h3>
-      {itens.length > 0 && (
-        <ul className="grid gap-1.5" role="list">
+      {/* Sempre montada, para o primeiro envio também entrar animado. */}
+      <ul className="relative grid gap-1.5 empty:hidden" role="list">
+        <PresencaDeItens>
           {itens.map((envio) => {
             const situacao = situacaoDoEnvio(envio);
 
             return (
-              <li key={envio.id} className="min-w-0 text-xs">
+              <ItemPresente as="li" key={envio.id} className="min-w-0 text-xs">
                 <span className="block wrap-anywhere text-muted-foreground">
                   {envio.formulario?.nome ?? F.acao}
                 </span>
@@ -72,11 +74,11 @@ export function AnamneseDoPainel({ conversa }) {
                 >
                   {situacao.rotulo}
                 </Badge>
-              </li>
+              </ItemPresente>
             );
           })}
-        </ul>
-      )}
+        </PresencaDeItens>
+      </ul>
       {podeEnviar && (
         <>
           <Button

@@ -73,6 +73,8 @@ export function EspacoDoRascunho({ conversaId, janelaFechada }) {
         className={cn(
           'max-md:max-h-[40dvh] max-md:min-h-0 max-md:overflow-y-auto',
           temPendencia && !aberto && 'max-md:hidden',
+          // Só o botão do celular liga `aberto`: o corpo esmaece ao aparecer.
+          aberto && 'flow-aparece',
         )}
         id={corpoId}
       >

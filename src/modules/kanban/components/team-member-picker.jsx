@@ -178,7 +178,7 @@ export function TeamMemberPicker({
           })}
 
           {!filtered.length && (
-            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+            <p className="flow-aparece px-4 py-8 text-center text-xs text-muted-foreground">
               Nenhum funcionário neste filtro. Ajuste a busca ou escolha “Todos”.
             </p>
           )}

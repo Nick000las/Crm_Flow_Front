@@ -178,7 +178,7 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
       {itens.length > 0 && (
         <ul
           aria-label={T.pessoasEncontradas}
-          className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-border p-1"
+          className="flow-aparece grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-border p-1"
           id={idDaLista}
           role="listbox"
         >
@@ -221,7 +221,7 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
       )}
 
       {escolhida && (
-        <p className="text-sm">
+        <p className="flow-aparece text-sm">
           <span className="text-muted-foreground">{T.pessoaEscolhida}: </span>
           <span className="font-medium">{rotuloDaPessoa(escolhida)}</span>
         </p>

@@ -42,6 +42,8 @@ function SelectTrigger({ className, size = 'default', children, ...props }) {
       data-size={size}
       className={cn(
         controlVariants({ size }),
+        // Vence a altura que o chamador fixa em `className`: quem pede `sm` fica com 32px.
+        'data-[size=sm]:h-8',
         "flex items-center justify-between gap-2 whitespace-nowrap select-none data-placeholder:text-muted-foreground *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}

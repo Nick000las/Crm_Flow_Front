@@ -12,9 +12,11 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
@@ -101,6 +103,8 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(disponiveisQuery.isPending || linksQuery.isPending);
   const respostasQuery = useRespostasDeFormulario(lead.id);
+  const esperouRespostas = useEsperou(respostasQuery.isPending);
+  const estavaSemLinks = useEsperou(linksQuery.data?.length === 0);
   const obter = useObterLink(lead.id);
   const revogar = useRevogarLink(lead.id);
   const [escolhido, setEscolhido] = useState('');
@@ -238,10 +242,17 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
         {respostas.length === 0 ? (
           !respostasQuery.isPending &&
           !respostasQuery.error && (
-            <p className="text-sm text-muted-foreground">Nenhuma resposta ainda.</p>
+            <p className={cn('text-sm text-muted-foreground', esperouRespostas && 'flow-aparece')}>
+              Nenhuma resposta ainda.
+            </p>
           )
         ) : (
-          <ul className="surface-subtle grid divide-y divide-border/60 overflow-hidden">
+          <ul
+            className={cn(
+              'surface-subtle grid divide-y divide-border/60 overflow-hidden',
+              esperouRespostas && 'flow-aparece',
+            )}
+          >
             {respostas.map((resposta) => (
               <li key={resposta.id}>
                 <button
@@ -287,91 +298,98 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
             title="Nenhum link ainda"
           />
         ) : (
-          <ul className="surface-subtle grid divide-y divide-border/60 overflow-hidden">
-            {links.map((link) => {
-              const { rotulo, acao } = estadoDoLink(link);
-              const criadoPor = link.criadoPor
-                ? (nomePorId.get(link.criadoPor) ?? ROTULO_USUARIO_REMOVIDO)
-                : null;
+          <ul
+            className={cn(
+              'surface-subtle relative grid divide-y divide-border/60 overflow-hidden',
+              estavaSemLinks && 'flow-aparece',
+            )}
+          >
+            <PresencaDeItens>
+              {links.map((link) => {
+                const { rotulo, acao } = estadoDoLink(link);
+                const criadoPor = link.criadoPor
+                  ? (nomePorId.get(link.criadoPor) ?? ROTULO_USUARIO_REMOVIDO)
+                  : null;
 
-              return (
-                <li className="grid gap-2 px-3.5 py-3 text-sm" key={link.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span>
-                      <span className="font-medium">{link.formulario.nome}</span>
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        v{link.versao.versao}
+                return (
+                  <ItemPresente as="li" className="grid gap-2 px-3.5 py-3 text-sm" key={link.id}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span>
+                        <span className="font-medium">{link.formulario.nome}</span>
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          v{link.versao.versao}
+                        </span>
                       </span>
-                    </span>
-                    <span className="text-xs">{rotulo}</span>
-                  </div>
-                  <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <div className="flex gap-1">
-                      <dt>Criado em</dt>
-                      <dd className="tabular-nums">{formatarInstante(link.criadoEm)}</dd>
+                      <span className="text-xs">{rotulo}</span>
                     </div>
-                    <div className="flex gap-1">
-                      <dt>Vence em</dt>
-                      <dd className="tabular-nums">{formatarInstante(link.expiraEm)}</dd>
-                    </div>
-                    {criadoPor && (
+                    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <div className="flex gap-1">
-                        <dt>Por</dt>
-                        <dd>{criadoPor}</dd>
+                        <dt>Criado em</dt>
+                        <dd className="tabular-nums">{formatarInstante(link.criadoEm)}</dd>
                       </div>
-                    )}
-                  </dl>
-                  {link.status === STATUS_LINK.RESPONDIDO && respostaDoLink(link.id) && (
-                    <div>
-                      <Button
-                        onClick={() => onAbrirResposta(respostaDoLink(link.id).id)}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        Ver respostas
-                        <span className="sr-only"> — {link.formulario.nome}</span>
-                      </Button>
-                    </div>
-                  )}
-                  {acao && !motivo && (
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        disabled={obter.isPending}
-                        onClick={() =>
-                          pedirLink(link.formulario.id, link.formulario.nome, {
-                            copiarDireto: acao === 'copiar',
-                          })
-                        }
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        {acao === 'copiar' ? (
-                          <Copy aria-hidden="true" />
-                        ) : (
-                          <RotateCcw aria-hidden="true" />
-                        )}
-                        {acao === 'copiar' ? 'Copiar link' : 'Gerar novo'}
-                        <span className="sr-only"> — {link.formulario.nome}</span>
-                      </Button>
-                      {acao === 'copiar' && (
+                      <div className="flex gap-1">
+                        <dt>Vence em</dt>
+                        <dd className="tabular-nums">{formatarInstante(link.expiraEm)}</dd>
+                      </div>
+                      {criadoPor && (
+                        <div className="flex gap-1">
+                          <dt>Por</dt>
+                          <dd>{criadoPor}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {link.status === STATUS_LINK.RESPONDIDO && respostaDoLink(link.id) && (
+                      <div>
                         <Button
-                          onClick={() => setARevogar(link)}
+                          onClick={() => onAbrirResposta(respostaDoLink(link.id).id)}
                           size="sm"
                           type="button"
-                          variant="ghost"
+                          variant="outline"
                         >
-                          <XCircle aria-hidden="true" />
-                          Revogar
+                          Ver respostas
                           <span className="sr-only"> — {link.formulario.nome}</span>
                         </Button>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+                      </div>
+                    )}
+                    {acao && !motivo && (
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          disabled={obter.isPending}
+                          onClick={() =>
+                            pedirLink(link.formulario.id, link.formulario.nome, {
+                              copiarDireto: acao === 'copiar',
+                            })
+                          }
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          {acao === 'copiar' ? (
+                            <Copy aria-hidden="true" />
+                          ) : (
+                            <RotateCcw aria-hidden="true" />
+                          )}
+                          {acao === 'copiar' ? 'Copiar link' : 'Gerar novo'}
+                          <span className="sr-only"> — {link.formulario.nome}</span>
+                        </Button>
+                        {acao === 'copiar' && (
+                          <Button
+                            onClick={() => setARevogar(link)}
+                            size="sm"
+                            type="button"
+                            variant="ghost"
+                          >
+                            <XCircle aria-hidden="true" />
+                            Revogar
+                            <span className="sr-only"> — {link.formulario.nome}</span>
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </ItemPresente>
+                );
+              })}
+            </PresencaDeItens>
           </ul>
         )}
       </section>

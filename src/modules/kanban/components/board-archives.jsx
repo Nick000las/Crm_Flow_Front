@@ -118,7 +118,7 @@ export function BoardArchives({
                 Cards arquivados
               </h2>
               {!loading && rows.length > 0 && (
-                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
+                <span className="flow-aparece inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
                   {rows.length}
                 </span>
               )}

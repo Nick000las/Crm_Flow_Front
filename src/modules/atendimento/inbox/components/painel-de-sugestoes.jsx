@@ -6,6 +6,7 @@
 import { useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -70,85 +71,92 @@ export function PainelDeSugestoes({ conversaId, onAviso }) {
     );
   }
 
-  if (pendentes.length === 0) {
-    return null;
-  }
-
   return (
-    <section
-      aria-label={pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)}
-      className="grid min-w-0 gap-2 border-t border-border bg-surface/60 px-3 py-3 sm:px-4"
-      data-sugestoes-do-bot
-    >
-      <div className="grid gap-0.5">
-        <h3 className="text-sm font-semibold">
-          {pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {podeDecidir ? T.painelAjuda : T.somenteLeitura}
-        </p>
-      </div>
-
-      {erro && (
-        <Alert variant="destructive">
-          <p className="text-sm" role="alert">
-            {erro}
+    <Presenca visivel={pendentes.length > 0}>
+      <section
+        aria-label={
+          pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)
+        }
+        className="grid min-w-0 gap-2 border-t border-border bg-surface/60 px-3 py-3 sm:px-4"
+        data-sugestoes-do-bot
+      >
+        <div className="grid gap-0.5">
+          <h3 className="text-sm font-semibold">
+            {pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {podeDecidir ? T.painelAjuda : T.somenteLeitura}
           </p>
-        </Alert>
-      )}
+        </div>
 
-      <ul className="grid min-w-0 gap-2">
-        {pendentes.map((item) => {
-          const nome = nomeDaSugestao(item);
-          const abrindo = rejeitando === item.id;
+        {erro && (
+          <Alert variant="destructive">
+            <p className="text-sm" role="alert">
+              {erro}
+            </p>
+          </Alert>
+        )}
 
-          return (
-            <li className="grid min-w-0 gap-2" data-sugestao={item.ferramenta} key={item.id}>
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <p className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{nome}</p>
-                {podeDecidir && !abrindo && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      aria-label={T.aprovarAcao(nome)}
-                      disabled={aprovar.isPending || rejeitar.isPending}
-                      loading={aprovar.isPending && aprovar.variables?.chamadaId === item.id}
-                      loadingText={T.aprovando}
-                      onClick={() => aprovarSugestao(item)}
-                      size="sm"
-                      type="button"
-                    >
-                      <Check aria-hidden="true" data-icon="inline-start" />
-                      {T.aprovar}
-                    </Button>
-                    <Button
-                      aria-label={T.rejeitarAcao(nome)}
-                      disabled={aprovar.isPending || rejeitar.isPending}
-                      onClick={() => {
-                        setErro('');
-                        setRejeitando(item.id);
-                      }}
-                      size="sm"
-                      type="button"
-                      variant="outline"
-                    >
-                      <X aria-hidden="true" data-icon="inline-start" />
-                      {T.rejeitar}
-                    </Button>
+        <ul className="relative grid min-w-0 gap-2">
+          <PresencaDeItens>
+            {pendentes.map((item) => {
+              const nome = nomeDaSugestao(item);
+              const abrindo = rejeitando === item.id;
+
+              return (
+                <ItemPresente
+                  as="li"
+                  className="grid min-w-0 gap-2"
+                  data-sugestao={item.ferramenta}
+                  key={item.id}
+                >
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <p className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{nome}</p>
+                    {podeDecidir && !abrindo && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          aria-label={T.aprovarAcao(nome)}
+                          disabled={aprovar.isPending || rejeitar.isPending}
+                          loading={aprovar.isPending && aprovar.variables?.chamadaId === item.id}
+                          loadingText={T.aprovando}
+                          onClick={() => aprovarSugestao(item)}
+                          size="sm"
+                          type="button"
+                        >
+                          <Check aria-hidden="true" data-icon="inline-start" />
+                          {T.aprovar}
+                        </Button>
+                        <Button
+                          aria-label={T.rejeitarAcao(nome)}
+                          disabled={aprovar.isPending || rejeitar.isPending}
+                          onClick={() => {
+                            setErro('');
+                            setRejeitando(item.id);
+                          }}
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          <X aria-hidden="true" data-icon="inline-start" />
+                          {T.rejeitar}
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              {abrindo && (
-                <RejeitarComMotivo
-                  enviando={rejeitar.isPending}
-                  nome={nome}
-                  onCancelar={() => setRejeitando(null)}
-                  onConfirmar={(corpo) => rejeitarSugestao(item, corpo)}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+                  <Presenca visivel={abrindo}>
+                    <RejeitarComMotivo
+                      enviando={rejeitar.isPending}
+                      nome={nome}
+                      onCancelar={() => setRejeitando(null)}
+                      onConfirmar={(corpo) => rejeitarSugestao(item, corpo)}
+                    />
+                  </Presenca>
+                </ItemPresente>
+              );
+            })}
+          </PresencaDeItens>
+        </ul>
+      </section>
+    </Presenca>
   );
 }

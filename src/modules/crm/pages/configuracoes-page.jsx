@@ -7,6 +7,7 @@
 import { ImageIcon, KanbanSquare, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { RealceAtivo } from '@/components/motion/realce-ativo';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -34,6 +35,7 @@ import { SecaoScore } from '../components/config-score/secao-score';
 import { CLASSE_LINK } from '../components/funil-editor/link-de-configuracao';
 import { RascunhoConfigProvider } from '../components/rascunho-config-provider';
 import { CRM_FEATURES } from '../constants';
+import { ABAS_EM_UMA_LINHA, useAbaAVista } from '../hooks/use-aba-a-vista';
 import { useRascunhoConfig } from '../hooks/use-rascunho-config';
 import { podeAbrirCatalogoDoAtendimento } from '../lib/atalho-do-catalogo';
 import { caminhoDaSecao, secoesVisiveis } from '../lib/secoes-configuracoes';
@@ -166,10 +168,10 @@ function NavegacaoHubs({ hubs, hubAtivo, onIrParaSecao }) {
               <Link
                 aria-current={atual ? 'page' : undefined}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 outline-none transition-colors duration-(--motion-duration-fast)',
+                  'relative flex items-start gap-2.5 rounded-xl border px-3 py-2.5 outline-none transition-colors duration-(--motion-duration-fast)',
                   'focus-visible:ring-2 focus-visible:ring-ring/50',
                   atual
-                    ? 'border-primary/30 bg-primary/[0.07] text-foreground shadow-xs'
+                    ? 'border-transparent text-foreground'
                     : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-accent/40 hover:text-foreground',
                 )}
                 onClick={(event) => {
@@ -189,14 +191,15 @@ function NavegacaoHubs({ hubs, hubAtivo, onIrParaSecao }) {
                 }}
                 to={caminhoDaSecao(destino)}
               >
+                {atual && <RealceAtivo grupo="menu-config-crm" />}
                 <Icon
                   aria-hidden="true"
                   className={cn(
-                    'mt-0.5 size-4 shrink-0',
+                    'relative mt-0.5 size-4 shrink-0',
                     atual ? 'text-primary' : 'text-muted-foreground',
                   )}
                 />
-                <span className="grid min-w-0 gap-0.5">
+                <span className="relative grid min-w-0 gap-0.5">
                   <span className="text-sm font-medium">{hub.label}</span>
                   {hub.description && (
                     <span className="text-xs leading-snug text-muted-foreground">
@@ -248,6 +251,7 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
   const navigate = useNavigate();
   const { confirmarDescarte } = useRascunhoConfig();
   const Tela = TELA_DA_SECAO[atual.key];
+  const refDasAbas = useAbaAVista(atual.key);
 
   function irParaSecao(proxima) {
     if (proxima === atual.key) {
@@ -279,7 +283,8 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
             <Tabs onValueChange={irParaSecao} value={atual.key}>
               <TabsList
                 aria-label={`Subseções de ${hubAtivo.label}`}
-                className="flex w-full flex-wrap justify-start"
+                className={cn('w-full', ABAS_EM_UMA_LINHA)}
+                ref={refDasAbas}
                 variant="line"
               >
                 {hubAtivo.itens.map((item) => (
@@ -349,7 +354,7 @@ export default function ConfiguracoesCrmPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-configuracoes">
       <RascunhoConfigProvider>
-        <PageHeader title="Configurações do CRM" />
+        <PageHeader eyebrow="CRM" title="Configurações do CRM" />
         <ConteudoConfiguracoes atual={atual} hubAtivo={hubAtivo} hubs={hubs} />
       </RascunhoConfigProvider>
     </div>

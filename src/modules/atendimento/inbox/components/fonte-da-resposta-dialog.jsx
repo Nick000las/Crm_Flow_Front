@@ -5,6 +5,7 @@
  */
 import { CircleAlert } from 'lucide-react';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import {
   Dialog,
@@ -65,26 +66,28 @@ export function FonteDaRespostaDialog({ aberto, onOpenChange, conversaId, mensag
 
   return (
     <Moldura aberto={aberto} descricao={T.descricao} onOpenChange={onOpenChange}>
-      {fonte.isPending && (
-        <div aria-live="polite" className="grid gap-2" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      )}
+      <TrocaDeConteudo chave={fonte.status} className="grid gap-4">
+        {fonte.isPending && (
+          <div aria-live="polite" className="grid gap-2" role="status">
+            <span className="sr-only">{T.carregando}</span>
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        )}
 
-      {semRegistro && <p className="text-sm text-muted-foreground">{T.semRegistro}</p>}
+        {semRegistro && <p className="text-sm text-muted-foreground">{T.semRegistro}</p>}
 
-      {fonte.isError && !semRegistro && (
-        <Alert icon={CircleAlert} variant="destructive">
-          <p className="text-sm font-medium">{T.erroTitulo}</p>
-          <p className="mt-0.5 text-sm opacity-90">{fonte.error?.message ?? T.erroTitulo}</p>
-        </Alert>
-      )}
+        {fonte.isError && !semRegistro && (
+          <Alert icon={CircleAlert} variant="destructive">
+            <p className="text-sm font-medium">{T.erroTitulo}</p>
+            <p className="mt-0.5 text-sm opacity-90">{fonte.error?.message ?? T.erroTitulo}</p>
+          </Alert>
+        )}
 
-      {semFontes && <p className="text-sm text-muted-foreground">{T.semFontes}</p>}
+        {semFontes && <p className="text-sm text-muted-foreground">{T.semFontes}</p>}
 
-      <FonteDaRespostaSecoes secoes={secoes} />
+        <FonteDaRespostaSecoes secoes={secoes} />
+      </TrocaDeConteudo>
     </Moldura>
   );
 }

@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -66,18 +67,20 @@ function Conteudo({ resumo, resumir }) {
         )}
       </Bloco>
       <Bloco titulo={daIa ? T.conversa : T.ultimasFalas}>
-        {texto.linhas.length === 0 ? (
-          <p className="text-muted-foreground">{T.semFalas}</p>
-        ) : (
-          <ul className="grid gap-0.5 wrap-anywhere">
-            {texto.linhas.map((linha, indice) => (
-              <li key={`${indice}-${linha}`}>{daIa ? linha : `“${linha}”`}</li>
-            ))}
-          </ul>
-        )}
+        <TrocaDeConteudo chave={texto.origem}>
+          {texto.linhas.length === 0 ? (
+            <p className="text-muted-foreground">{T.semFalas}</p>
+          ) : (
+            <ul className="grid gap-0.5 wrap-anywhere">
+              {texto.linhas.map((linha, indice) => (
+                <li key={`${indice}-${linha}`}>{daIa ? linha : `“${linha}”`}</li>
+              ))}
+            </ul>
+          )}
+        </TrocaDeConteudo>
         {daIa && <p className="text-2xs text-muted-foreground">{T.resumidoPorIa}</p>}
         {iaFalhou && (
-          <p className="text-muted-foreground" role="status">
+          <p className="flow-aparece text-muted-foreground" role="status">
             {T.iaIndisponivel}
           </p>
         )}
@@ -190,7 +193,13 @@ function Painel({ conversaId, desde, comRascunho }) {
           // Rolável: precisa receber o foco para rolar pelo teclado.
           tabIndex={0}
         >
-          {conteudo}
+          <TrocaDeConteudo
+            chave={resumo ? 'pronto' : consulta.error ? 'erro' : 'carregando'}
+            className="grid gap-3"
+            deslocar={false}
+          >
+            {conteudo}
+          </TrocaDeConteudo>
         </div>
       </div>
     </section>

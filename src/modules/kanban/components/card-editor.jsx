@@ -812,7 +812,7 @@ export function CardEditor({
                     aria-valuemax={100}
                     aria-valuenow={progress}
                     aria-label={`${progress}% do checklist concluído`}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                    className="flow-aparece h-1.5 w-full overflow-hidden rounded-full bg-muted"
                   >
                     <div
                       className="h-full rounded-full bg-primary transition-[width] duration-(--motion-duration-standard)"

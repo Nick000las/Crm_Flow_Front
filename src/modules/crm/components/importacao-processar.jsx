@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
 import { IMPORT_JOB_STATUS } from '../constants';
@@ -80,6 +81,9 @@ const MENSAGEM_POR_STATUS = Object.freeze({
 export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
   const { data: job, error, isPending } = useImportacao(jobId);
   const confirmar = useConfirmarImportacao();
+  const esperou = useEsperou(isPending);
+  const estavaPendente = useEsperou(job?.status === IMPORT_JOB_STATUS.PENDENTE);
+  const estavaSemErros = useEsperou(Boolean(job) && !job.relatorio_erro?.length);
 
   if (error) {
     return (
@@ -101,19 +105,27 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
   const filaFora = confirmar.error?.code === 'QUEUE_UNAVAILABLE';
 
   return (
-    <div className="grid gap-6">
+    <div className={cn('grid gap-6', esperou && 'flow-aparece')}>
       <p aria-live="polite" className="text-sm">
         {MENSAGEM_POR_STATUS[job.status] ?? job.status}
       </p>
 
-      {!pendente && <Progresso job={job} />}
-      {!pendente && <Contadores job={job} />}
+      {!pendente && (
+        <div className={cn('grid gap-6', estavaPendente && 'flow-aparece')}>
+          <Progresso job={job} />
+          <Contadores job={job} />
+        </div>
+      )}
 
-      <ImportacaoErros
-        erros={job.relatorio_erro ?? []}
-        nomeRelatorio="erros-importacao.csv"
-        titulo="Linhas que falharam ao gravar"
-      />
+      {job.relatorio_erro?.length > 0 && (
+        <div className={estavaSemErros ? 'flow-aparece' : undefined}>
+          <ImportacaoErros
+            erros={job.relatorio_erro}
+            nomeRelatorio="erros-importacao.csv"
+            titulo="Linhas que falharam ao gravar"
+          />
+        </div>
+      )}
 
       <ApiErrorAlert
         error={confirmar.error}

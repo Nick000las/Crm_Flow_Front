@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Bell, BellRing } from 'lucide-react';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
@@ -73,7 +74,7 @@ export function PreferenciasDeAviso({ children = null }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-1.5rem)]">
         <div aria-label={T.grupo} className="grid justify-items-start gap-3 text-xs" role="group">
-          {notificacoes}
+          <TrocaDeConteudo chave={permissao}>{notificacoes}</TrocaDeConteudo>
           <label className="flex cursor-pointer items-center gap-2 text-foreground">
             <Switch aria-label={T.som} checked={som} onCheckedChange={alternarSom} size="sm" />
             {T.som}

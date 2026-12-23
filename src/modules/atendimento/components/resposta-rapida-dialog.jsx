@@ -167,7 +167,7 @@ function FormResposta({ resposta, onSalvo, onSalvandoChange }) {
 
       {texto.trim() && (
         <div
-          className="grid gap-1 rounded-lg border border-border bg-muted/40 p-2.5 text-sm"
+          className="flow-aparece grid gap-1 rounded-lg border border-border bg-muted/40 p-2.5 text-sm"
           data-previa=""
         >
           <p className="text-xs font-medium text-muted-foreground">{T.previa}</p>

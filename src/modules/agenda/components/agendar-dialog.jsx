@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -252,7 +253,7 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
       )}
 
       {mover && (
-        <fieldset className="grid gap-2 rounded-lg border border-border p-3">
+        <fieldset className="flow-aparece grid rounded-lg border border-border p-3">
           <legend className="sr-only">{D.mover}</legend>
           <div className="flex items-start gap-2">
             <Checkbox
@@ -267,7 +268,11 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
               <p className="text-xs text-muted-foreground">{D.moverAjuda}</p>
             </div>
           </div>
-          {moverLigado && <EscolhaDeEtapa mover={mover} onChange={setDestino} valor={destino} />}
+          <Recolhivel aberto={moverLigado}>
+            <div className="pt-2">
+              <EscolhaDeEtapa mover={mover} onChange={setDestino} valor={destino} />
+            </div>
+          </Recolhivel>
         </fieldset>
       )}
 

@@ -14,6 +14,7 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { AgendarDialog } from '@/modules/agenda/components/agendar-dialog';
@@ -58,6 +59,8 @@ export function AbaAgendamentos({ lead }) {
   const consulta = useReservasDaPessoa(lead.id);
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(consulta.isPending);
+  const estavaSemProximas = useEsperou(consulta.data?.proximas?.length === 0);
+  const estavaSemPassadas = useEsperou(consulta.data?.passadas?.length === 0);
   const oportunidades = useOportunidades(lead.id);
   const pipelines = usePipelines();
   const mudarStatus = useMudarStatusDaOportunidade(lead.id);
@@ -113,7 +116,7 @@ export function AbaAgendamentos({ lead }) {
               title={T.vazioProximos}
             />
           ) : (
-            <ul className="grid gap-2">
+            <ul className={cn('grid gap-2', estavaSemProximas && 'flow-aparece')}>
               {proximas.map((reserva) => (
                 <ItemDeAgendamento
                   key={reserva.id}
@@ -131,7 +134,7 @@ export function AbaAgendamentos({ lead }) {
           {passadas.length === 0 ? (
             <p className="text-sm text-muted-foreground">{T.vazioHistorico}</p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className={cn('grid gap-2', estavaSemPassadas && 'flow-aparece')}>
               {passadas.map((reserva) => (
                 <ItemDeAgendamento key={reserva.id} fuso={fuso} reserva={reserva} />
               ))}

@@ -25,6 +25,7 @@ import {
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { RealceAtivo } from '@/components/motion/realce-ativo';
 import { PageHeader } from '@/components/page-header';
 import { PageHeaderEmbutido } from '@/components/page-header-contexto';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -150,9 +151,9 @@ function NavegacaoDosGrupos({ grupos, grupoAtual, atual, irPara }) {
               <Link
                 aria-current={ativo ? 'page' : undefined}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
+                  'relative flex items-start gap-2.5 rounded-xl border px-3 py-2.5 outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
                   ativo
-                    ? 'border-primary/30 bg-primary/[0.07] text-foreground shadow-xs'
+                    ? 'border-transparent text-foreground'
                     : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-accent/40 hover:text-foreground',
                 )}
                 onClick={(event) => {
@@ -166,14 +167,15 @@ function NavegacaoDosGrupos({ grupos, grupoAtual, atual, irPara }) {
                 }}
                 to={caminhoDaSecaoAtendimento(destino)}
               >
+                {ativo && <RealceAtivo grupo="menu-config-atendimento" />}
                 <Icone
                   aria-hidden="true"
                   className={cn(
-                    'mt-0.5 size-4 shrink-0',
+                    'relative mt-0.5 size-4 shrink-0',
                     ativo ? 'text-primary' : 'text-muted-foreground',
                   )}
                 />
-                <span className="grid min-w-0 gap-0.5">
+                <span className="relative grid min-w-0 gap-0.5">
                   <span className="text-sm font-medium">{grupo.label}</span>
                   <span className="text-xs leading-snug text-muted-foreground">
                     {grupo.descricao}

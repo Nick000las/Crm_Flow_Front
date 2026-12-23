@@ -184,7 +184,11 @@ function FormLink({ canal }) {
           </Button>
           {link && (
             <a
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              className={buttonVariants({
+                variant: 'outline',
+                size: 'sm',
+                className: 'flow-aparece',
+              })}
               href={link}
               rel="noopener noreferrer"
               target="_blank"

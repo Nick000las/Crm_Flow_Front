@@ -7,6 +7,7 @@ import { useId, useRef, useState } from 'react';
 import { BookOpenText, Clock, Paperclip, Plus, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -19,7 +20,6 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
-import { ESTADOS_DA_GRAVACAO } from '../gravacao-constants';
 import { useGravadorDeAudio } from '../hooks/use-gravador-de-audio';
 import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
 import { useRespostasRapidasNoCampo } from '../hooks/use-respostas-rapidas';
@@ -121,10 +121,6 @@ export function CampoDeResposta({
     ativo: podeEnviar && !bloqueada,
   });
 
-  const gravacaoAVista =
-    gravador.estado === ESTADOS_DA_GRAVACAO.PEDINDO ||
-    gravador.estado === ESTADOS_DA_GRAVACAO.GRAVANDO;
-
   if (!podeEnviar) {
     return (
       <div className="shrink-0 border-t border-border px-3 py-3 text-sm text-muted-foreground">
@@ -170,12 +166,10 @@ export function CampoDeResposta({
           {aviso}
         </Alert>
       )}
-      {/* Sempre montada, para a região falada não remontar; `contents` não abre espaço no `gap`. */}
-      <div className={gravacaoAVista ? 'flow-entra min-w-0' : 'contents'}>
-        <BarraDeGravacao gravador={gravador} />
-      </div>
-      {anexo && !bloqueada && (
-        <div className="flow-entra min-w-0">
+      {/* Sempre montada, para a região falada não remontar. */}
+      <BarraDeGravacao gravador={gravador} />
+      <Presenca className="min-w-0" visivel={Boolean(anexo) && !bloqueada}>
+        {anexo && (
           <PreviaDoAnexo
             arquivo={anexo}
             enviando={enviandoAnexo}
@@ -186,23 +180,21 @@ export function CampoDeResposta({
             onEnviar={enviarAnexo}
             onTrocar={() => seletorRef.current?.click()}
           />
-        </div>
-      )}
+        )}
+      </Presenca>
       {bloqueada && (
         <AvisoDaJanelaFechada conversaId={conversaId} id={avisoId} nuncaAbriu={janela.nuncaAbriu} />
       )}
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}
-      {consultando && (
-        <div className="flow-entra" id={consultaId}>
-          <ConsultaABase
-            conversaId={conversaId}
-            inserirDesabilitado={bloqueada}
-            onInserir={(resposta) => setTexto((atual) => comRespostaDaBase(atual, resposta))}
-          />
-        </div>
-      )}
+      <Presenca id={consultaId} visivel={consultando}>
+        <ConsultaABase
+          conversaId={conversaId}
+          inserirDesabilitado={bloqueada}
+          onInserir={(resposta) => setTexto((atual) => comRespostaDaBase(atual, resposta))}
+        />
+      </Presenca>
       <SugestoesDeRespostaRapida sugestoes={sugestoes} />
       <Form className="grid gap-1.5" onSubmit={enviar}>
         <Label className="sr-only" htmlFor={campoId}>
@@ -225,7 +217,7 @@ export function CampoDeResposta({
             className={cn(
               '@sm:contents',
               maisOpcoes
-                ? '@max-sm:order-first @max-sm:flex @max-sm:basis-full @max-sm:flex-wrap @max-sm:gap-2'
+                ? 'flow-aparece @max-sm:order-first @max-sm:flex @max-sm:basis-full @max-sm:flex-wrap @max-sm:gap-2'
                 : '@max-sm:hidden',
             )}
             id={`${id}-extras`}
@@ -291,7 +283,7 @@ export function CampoDeResposta({
             <TooltipContent>{`${T.enviar} (${modificador} + Enter)`}</TooltipContent>
           </Tooltip>
         </div>
-        <div className={cn(!maisOpcoes && '@max-sm:hidden')}>
+        <div className={cn(maisOpcoes ? 'flow-aparece' : '@max-sm:hidden')}>
           <AssistenteDoCompositor
             conversaId={conversaId}
             desabilitado={bloqueada || enviandoAnexo || envio.isPending}

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ItemPresente } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -59,7 +60,7 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
           </CampoForm>
           {query.error && <ApiErrorAlert error={query.error} title="Não foi possível buscar" />}
           {!query.error && query.data && itens.length === 0 && (
-            <p className="text-sm text-muted-foreground" role="status">
+            <p className="flow-aparece text-sm text-muted-foreground" role="status">
               {termo.trim()
                 ? 'Nenhum item ativo do catálogo com esse nome. Você pode adicionar um item avulso.'
                 : 'O catálogo ainda não tem itens ativos. Adicione um item avulso ou cadastre itens em Configurações → Catálogo.'}
@@ -68,7 +69,7 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
           {itens.length > 0 && (
             <ul
               aria-label="Itens do catálogo"
-              className="grid max-h-48 gap-1 overflow-y-auto"
+              className="flow-aparece grid max-h-48 gap-1 overflow-y-auto"
               data-testid="orcamento-resultados"
             >
               {itens.map((item) => (
@@ -124,6 +125,7 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
  * }} props `semDesconto`: sem teto definido; um desconto já digitado ainda pode ser apagado
  */
 export function LinhaDoItem({
+  ref,
   linha,
   indice,
   erros,
@@ -138,8 +140,10 @@ export function LinhaDoItem({
   const rotulo = `Item ${indice + 1}`;
 
   return (
-    <li
+    <ItemPresente
+      ref={ref}
       aria-label={rotulo}
+      as="li"
       className="grid gap-3 rounded-lg border border-border bg-card p-3 data-[acima=true]:border-warning/60"
       data-acima={acimaDoTeto ? 'true' : undefined}
       role="group"
@@ -230,12 +234,12 @@ export function LinhaDoItem({
         </div>
       </div>
       {acimaDoTeto && (
-        <p className="text-xs text-warning-foreground dark:text-warning">
+        <p className="flow-aparece text-xs text-warning-foreground dark:text-warning">
           {acimaDoTeto.tetoPercentual === null
             ? 'Este desconto passa do teto: não há teto de desconto definido.'
             : `Este desconto passa do teto de ${formatarPercentual(acimaDoTeto.tetoPercentual)}.`}
         </p>
       )}
-    </li>
+    </ItemPresente>
   );
 }

@@ -7,6 +7,7 @@ import { Plus, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -155,13 +156,15 @@ function EditorDasPromessas({ config }) {
             {lista.length === 0 ? (
               <p className="text-sm text-muted-foreground">{T.vazio}</p>
             ) : (
-              <ul
+              <ListaAnimada
                 aria-labelledby={`${prefixo}-lista`}
                 className="divide-y divide-border rounded-lg border border-border"
+                ordem={lista}
               >
                 {lista.map((termo) => (
                   <li
                     className="flex items-center justify-between gap-3 py-1 pr-1 pl-3"
+                    data-item-animado={termo}
                     key={termo}
                   >
                     <span className="min-w-0 text-sm break-words">{termo}</span>
@@ -177,7 +180,7 @@ function EditorDasPromessas({ config }) {
                     </Button>
                   </li>
                 ))}
-              </ul>
+              </ListaAnimada>
             )}
             <FieldError id={`${prefixo}-erro-lista`} message={erroDoServidor} />
           </div>

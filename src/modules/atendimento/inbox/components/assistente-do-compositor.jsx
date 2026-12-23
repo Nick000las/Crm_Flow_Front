@@ -123,6 +123,7 @@ export function AssistenteDoCompositor({
         </Tooltip>
         {aviso && anterior !== null && (
           <Button
+            className="flow-aparece"
             onClick={() => {
               onTexto(anterior);
               limpar();
@@ -140,8 +141,8 @@ export function AssistenteDoCompositor({
         {(sugerir.error || melhorar.error) && (
           <ApiErrorAlert error={sugerir.error ?? melhorar.error} title={T.erro} />
         )}
-        {semTexto && <p className="text-2xs text-muted-foreground">{semTexto}</p>}
-        {aviso && <p className="text-2xs text-muted-foreground">{aviso}</p>}
+        {semTexto && <p className="flow-aparece text-2xs text-muted-foreground">{semTexto}</p>}
+        {aviso && <p className="flow-aparece text-2xs text-muted-foreground">{aviso}</p>}
       </div>
     </div>
   );

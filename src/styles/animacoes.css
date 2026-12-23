@@ -87,9 +87,13 @@
       content-visibility var(--motion-duration-standard) allow-discrete;
   }
 
+  /* Ao abrir, `content-visibility` troca na hora: em transição, o 1º quadro ainda recusa foco. */
   details[open]::details-content {
     block-size: auto;
     opacity: 1;
+    transition:
+      block-size var(--motion-duration-standard) var(--motion-ease-standard),
+      opacity var(--motion-duration-standard) var(--motion-ease-standard);
   }
 }
 

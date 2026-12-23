@@ -35,6 +35,8 @@ export function OpcaoBadge({ opcao, className, cortar = false }) {
     <Badge
       className={cn(
         'max-w-full gap-1.5 border-border px-1.5 text-2xs font-normal',
+        // No toque o `TextoCortado` quebra a linha: o selo cresce junto.
+        cortar && 'pointer-coarse:h-auto pointer-coarse:min-h-5',
         tom ?? 'text-foreground',
         className,
       )}

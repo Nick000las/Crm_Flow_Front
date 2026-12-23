@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -186,8 +187,9 @@ function FormDoBloqueio({ recursos, fuso, hoje, recursoInicial, onConcluido }) {
             />
           )}
         </CampoForm>
-        {!valores.diaInteiro && (
-          <>
+        {/* A margem anula o `gap` da grade, que apareceria de uma vez; o respiro vai dentro. */}
+        <Recolhivel aberto={!valores.diaInteiro} className="col-span-full -mt-4">
+          <div className="grid items-start gap-4 pt-4 sm:grid-cols-2">
             <CampoForm
               erro={erros.horaInicio}
               id="bloqueio-hora-inicio"
@@ -215,8 +217,8 @@ function FormDoBloqueio({ recursos, fuso, hoje, recursoInicial, onConcluido }) {
                 />
               )}
             </CampoForm>
-          </>
-        )}
+          </div>
+        </Recolhivel>
       </div>
       {fuso && <p className="-mt-2 text-xs text-muted-foreground">{D.fusoAjuda(fuso)}</p>}
 

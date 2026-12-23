@@ -468,7 +468,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
         )}
 
         {dados && dados.itens.length > 0 && (
-          <footer className="flex items-center justify-between gap-2 border-t border-border/80 bg-surface/40 px-4 py-2">
+          <footer className="flow-aparece flex items-center justify-between gap-2 border-t border-border/80 bg-surface/40 px-4 py-2">
             <span className="text-2xs text-muted-foreground tabular-nums">
               {totalPaginas > 1
                 ? `Página ${pagina} de ${totalPaginas}`

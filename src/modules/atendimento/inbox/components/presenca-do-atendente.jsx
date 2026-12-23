@@ -32,7 +32,7 @@ export function PresencaDoAtendente() {
 
   return (
     <div
-      className="flex items-center gap-2 text-xs"
+      className="flow-aparece flex items-center gap-2 text-xs"
       data-presenca={estado}
       role="group"
       aria-label={T.rotulo}
@@ -68,12 +68,12 @@ export function PresencaDoAtendente() {
         {AJUDA[estado]}
       </span>
       {estado === ESTADOS_DA_PRESENCA.FORA_DO_HORARIO && (
-        <span className="text-muted-foreground" role="note">
+        <span className="flow-aparece text-muted-foreground" role="note">
           {T.foraDoHorario}
         </span>
       )}
       {gravar.error && (
-        <span className="text-destructive" role="alert">
+        <span className="flow-aparece text-destructive" role="alert">
           {T.erroSalvar}
         </span>
       )}

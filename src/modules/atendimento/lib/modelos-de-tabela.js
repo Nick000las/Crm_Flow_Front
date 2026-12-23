@@ -30,7 +30,7 @@ const acoes = (rotulo) => ({
  */
 export const modeloDosCanais = ({ qualidade, fila, bot }) => ({
   linha: 'md:[&>tbody>tr]:h-16.5',
-  cartoes: { ate: 'md', juntos: true, altura: 'h-47.5 min-[360px]:h-33' },
+  cartoes: { ate: 'md', juntos: true, altura: 'h-47.5 min-[360px]:h-40.25' },
   colunas: [
     { id: 'nome', rotulo: TC.colunaNome, largura: 8.5 },
     { id: 'numero', rotulo: TC.colunaNumero, largura: 9.75 },
@@ -49,10 +49,10 @@ export const MODELO_TEMPLATES = Object.freeze({
   linha: 'md:[&>tbody>tr]:h-14',
   cartoes: { ate: 'md', juntos: true, altura: 'h-18.5' },
   colunas: [
-    { id: 'nome', rotulo: TT.colunaNome, largura: 14 },
-    { id: 'canal', rotulo: TT.colunaCanal, largura: 9, desde: 'md' },
-    { id: 'categoria', rotulo: TT.colunaCategoria, largura: 7.5, desde: 'md' },
-    { id: 'status', rotulo: TT.colunaStatus, largura: 9, espera: 'selo' },
+    { id: 'nome', rotulo: TT.colunaNome, largura: 16 },
+    { id: 'canal', rotulo: TT.colunaCanal, largura: 12, desde: 'md' },
+    { id: 'categoria', rotulo: TT.colunaCategoria, largura: 6, desde: 'md' },
+    { id: 'status', rotulo: TT.colunaStatus, largura: 7, espera: 'selo' },
     acoes(TT.colunaAcoes),
   ],
 });

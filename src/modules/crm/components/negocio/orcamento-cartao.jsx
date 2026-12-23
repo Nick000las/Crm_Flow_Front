@@ -6,10 +6,13 @@ import { useState } from 'react';
 import { Check, Copy, FileDown, History, LoaderCircle, Pencil, Send, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ItemPresente } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
 
 import { useHistoricoDoOrcamento } from '../../hooks/use-orcamentos';
 import { useBaixarPdfDoOrcamento } from '../../hooks/use-pdf-do-orcamento';
@@ -37,6 +40,7 @@ function dataEHora(iso) {
 /** Histórico simples do orçamento, carregado só ao abrir. */
 function HistoricoDoOrcamento({ oportunidadeId, orcamentoId }) {
   const query = useHistoricoDoOrcamento(oportunidadeId, orcamentoId);
+  const esperou = useEsperou(!query.data);
 
   if (query.error) {
     return <ApiErrorAlert error={query.error} title="Não foi possível carregar o histórico" />;
@@ -47,11 +51,18 @@ function HistoricoDoOrcamento({ oportunidadeId, orcamentoId }) {
   }
 
   if (query.data.itens.length === 0) {
-    return <p className="text-xs text-muted-foreground">Sem registros ainda.</p>;
+    return (
+      <p className={cn('text-xs text-muted-foreground', esperou && 'flow-aparece')}>
+        Sem registros ainda.
+      </p>
+    );
   }
 
   return (
-    <ul aria-label="Histórico do orçamento" className="grid gap-1 text-xs">
+    <ul
+      aria-label="Histórico do orçamento"
+      className={cn('grid gap-1 text-xs', esperou && 'flow-aparece')}
+    >
       {query.data.itens.map((registro) => (
         <li className="flex flex-wrap gap-x-2 text-muted-foreground" key={registro.id}>
           <span className="font-medium text-foreground">{rotuloDoHistorico(registro.acao)}</span>
@@ -80,6 +91,7 @@ function HistoricoDoOrcamento({ oportunidadeId, orcamentoId }) {
  * }} props
  */
 export function CartaoDoOrcamento({
+  ref,
   orcamento,
   oportunidadeId,
   hoje,
@@ -103,8 +115,10 @@ export function CartaoDoOrcamento({
   const erroDoPdf = pdf.isError ? mensagemDoErroDoPdf(pdf.error) : null;
 
   return (
-    <li
+    <ItemPresente
+      ref={ref}
       aria-label={titulo}
+      as="li"
       className="grid gap-3 rounded-lg border border-border bg-card p-3"
       data-testid={`orcamento-${orcamento.numero}`}
       role="group"
@@ -298,6 +312,6 @@ export function CartaoDoOrcamento({
           </div>
         </Recolhivel>
       </div>
-    </li>
+    </ItemPresente>
   );
 }

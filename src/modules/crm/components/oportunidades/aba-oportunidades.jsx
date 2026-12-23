@@ -11,10 +11,12 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
@@ -71,6 +73,9 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
   const idLixeira = useId();
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(oportunidadesQuery.isPending || pipelinesQuery.isPending);
+  const estavaSemAtivas = useEsperou(
+    Boolean(oportunidadesQuery.data?.every((item) => item.arquivadaEm)),
+  );
 
   useEffect(() => {
     if (!oportunidadeDestacada || !oportunidadesQuery.data) {
@@ -177,7 +182,11 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
         </EmptyState>
       ) : (
         <div className="grid gap-4">
-          {ativas.length > 0 && <ul className="grid gap-2.5">{ativas.map(renderItem)}</ul>}
+          {ativas.length > 0 && (
+            <ul className={cn('relative grid gap-2.5', estavaSemAtivas && 'flow-aparece')}>
+              <PresencaDeItens>{ativas.map(renderItem)}</PresencaDeItens>
+            </ul>
+          )}
           {arquivadas.length > 0 && (
             <section className="grid gap-2">
               <Button
@@ -195,8 +204,8 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
                 Arquivados ({arquivadas.length})
               </Button>
               {mostrarArquivadas && (
-                <ul className={cn('grid gap-2.5', verArquivadas && 'flow-aparece')}>
-                  {arquivadas.map(renderItem)}
+                <ul className={cn('relative grid gap-2.5', verArquivadas && 'flow-aparece')}>
+                  <PresencaDeItens>{arquivadas.map(renderItem)}</PresencaDeItens>
                 </ul>
               )}
             </section>

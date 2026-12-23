@@ -42,7 +42,7 @@ function TituloOrdenavel({ coluna, ordem, onOrdenar }) {
 
   return (
     <button
-      className="-ml-1 inline-flex max-w-full items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="-ml-1 inline-flex max-w-full items-center gap-1 rounded-sm px-1 [text-transform:inherit] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       onClick={() => onOrdenar(coluna.ordem)}
       type="button"
     >

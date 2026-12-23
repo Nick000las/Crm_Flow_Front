@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
 /**
@@ -23,6 +24,7 @@ import { cn } from '@/lib/utils';
  */
 export function ChipsFiltro({ chips, chavesComErro, onRemover, onLimpar }) {
   const temChips = chips.length > 0;
+  const estavaSemChips = useEsperou(!temChips);
 
   // Fica montado sem filtro (e sem margem), para o último chip conseguir sair.
   return (
@@ -58,7 +60,11 @@ export function ChipsFiltro({ chips, chavesComErro, onRemover, onLimpar }) {
         </PresencaDeItens>
       </ul>
       {temChips && (
-        <Button className="h-7 px-2 text-xs" onClick={onLimpar} variant="ghost">
+        <Button
+          className={cn('h-7 px-2 text-xs', estavaSemChips && 'flow-aparece')}
+          onClick={onLimpar}
+          variant="ghost"
+        >
           Limpar tudo
         </Button>
       )}

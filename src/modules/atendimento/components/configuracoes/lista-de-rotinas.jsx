@@ -7,6 +7,7 @@ import { ListChecks, Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -233,7 +234,10 @@ export function ListaDeRotinas({
         <EstadoVazio modelos={modelos} onComecarDoZero={onNova} onUsar={onUsarExemplo} />
       ) : (
         <>
-          <ul className="divide-y divide-border">
+          <ListaAnimada
+            className="divide-y divide-border"
+            ordem={ordenadas.map((rotina) => rotina.id)}
+          >
             {ordenadas.map((rotina) => (
               <LinhaDaRotina
                 key={rotina.id}
@@ -245,7 +249,7 @@ export function ListaDeRotinas({
                 rotina={rotina}
               />
             ))}
-          </ul>
+          </ListaAnimada>
           {!noLimite && (
             <div className="grid gap-3 border-t border-border px-5 py-4">
               <Button

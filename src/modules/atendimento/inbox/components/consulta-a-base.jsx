@@ -72,10 +72,10 @@ export function ConsultaABase({ conversaId, onInserir, inserirDesabilitado = fal
       <div aria-live="polite" className="grid gap-1.5" role="status">
         {consulta.error && <ApiErrorAlert error={consulta.error} title={TEXTOS_COPILOTO.erro} />}
         {resultado && !resultado.disponivel && (
-          <p className="text-xs text-muted-foreground">{textoDoMotivo(resultado)}</p>
+          <p className="flow-aparece text-xs text-muted-foreground">{textoDoMotivo(resultado)}</p>
         )}
         {resultado?.disponivel && (
-          <div className="grid gap-1.5 rounded-lg border border-border bg-surface/60 px-3 py-2">
+          <div className="flow-entra grid gap-1.5 rounded-lg border border-border bg-surface/60 px-3 py-2">
             <p className="text-sm wrap-anywhere whitespace-pre-wrap">{resultado.resposta}</p>
             <p className="text-xs wrap-anywhere text-muted-foreground">
               {T.fontes} {resultado.fonte.documentos.map((doc) => doc.titulo).join(', ')}
@@ -97,7 +97,9 @@ export function ConsultaABase({ conversaId, onInserir, inserirDesabilitado = fal
                 {T.inserir}
               </Button>
             </div>
-            {inserido && <p className="text-2xs text-muted-foreground">{T.inserido}</p>}
+            {inserido && (
+              <p className="flow-aparece text-2xs text-muted-foreground">{T.inserido}</p>
+            )}
           </div>
         )}
       </div>

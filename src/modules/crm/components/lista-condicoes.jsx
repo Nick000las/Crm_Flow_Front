@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 
 import { condicaoDoCampo } from '../lib/regras';
@@ -58,38 +59,40 @@ export function ListaCondicoes({
   }
 
   return (
-    <fieldset className="grid gap-3">
+    <fieldset className="relative grid gap-3">
       <legend className="mb-1 text-sm font-medium">{legenda}</legend>
       <p className="-mt-1 text-xs text-muted-foreground">
         Todas as condições precisam valer. Sem condição, a regra vale para todos os leads.
       </p>
       {erroDe('condicoes') && <FieldError message={erroDe('condicoes')} />}
 
-      {condicoes.map((condicao, indice) => {
-        const erro = erroDe(`condicoes.${indice}`);
-        const temCampo = campos.some((campo) => campo.id === condicao.campoId);
+      <PresencaDeItens>
+        {condicoes.map((condicao, indice) => {
+          const erro = erroDe(`condicoes.${indice}`);
+          const temCampo = campos.some((campo) => campo.id === condicao.campoId);
 
-        return (
-          <div className="grid gap-3 border border-border p-3" key={chaves[indice]}>
-            <div className="flex items-center justify-between gap-2">
-              <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
-              <BotaoIcone
-                icone={Trash2}
-                onClick={() => remover(indice)}
-                rotulo={`Remover condição ${indice + 1}`}
+          return (
+            <ItemPresente className="grid gap-3 border border-border p-3" key={chaves[indice]}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
+                <BotaoIcone
+                  icone={Trash2}
+                  onClick={() => remover(indice)}
+                  rotulo={`Remover condição ${indice + 1}`}
+                />
+              </div>
+              <CondicaoDeCampo
+                campos={campos}
+                condicao={condicao}
+                erros={temCampo ? { valor: erro } : { campo: erro }}
+                idBase={`${idBase}-${chaves[indice]}`}
+                onChange={(proxima) => alterar(indice, proxima)}
+                rotuloCampo="Campo"
               />
-            </div>
-            <CondicaoDeCampo
-              campos={campos}
-              condicao={condicao}
-              erros={temCampo ? { valor: erro } : { campo: erro }}
-              idBase={`${idBase}-${chaves[indice]}`}
-              onChange={(proxima) => alterar(indice, proxima)}
-              rotuloCampo="Campo"
-            />
-          </div>
-        );
-      })}
+            </ItemPresente>
+          );
+        })}
+      </PresencaDeItens>
 
       <div>
         <Button disabled={cheia} onClick={adicionar} size="sm" type="button" variant="outline">
@@ -97,7 +100,7 @@ export function ListaCondicoes({
           Adicionar condição
         </Button>
         {cheia && (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="flow-aparece mt-1 text-xs text-muted-foreground">
             Máximo de {maximo} condições por regra.
           </p>
         )}

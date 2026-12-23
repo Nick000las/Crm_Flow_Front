@@ -417,8 +417,7 @@ export function LeadsTable({
                   return (
                     <TableCell
                       className={cn(
-                        comLink && 'font-medium',
-                        !identificador && indice === 0 && FIXA_ESQUERDA,
+                        !identificador && indice === 0 && `${FIXA_ESQUERDA} font-medium`,
                       )}
                       key={coluna.id}
                     >

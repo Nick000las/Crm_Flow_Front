@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { ItemPresente } from '@/components/motion/presenca';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -62,6 +63,7 @@ function Detalhe({ rotulo, children }) {
  * }} props `destinoNoQuadro` (S2-006): o link "Ver no quadro", que leva ao card no funil dele
  */
 export function ItemOportunidade({
+  ref,
   oportunidade,
   pipelines,
   campos,
@@ -101,7 +103,9 @@ export function ItemOportunidade({
   const temMenuSecundario = Boolean(onArquivar || onDesarquivar || onExcluir);
 
   return (
-    <li
+    <ItemPresente
+      ref={ref}
+      as="li"
       id={`oportunidade-item-${oportunidade.id}`}
       className={cn(
         'surface-subtle grid gap-2.5 p-3.5 transition-colors hover:border-border-strong',
@@ -227,6 +231,6 @@ export function ItemOportunidade({
           A venda que originou este atendimento foi reaberta.
         </p>
       )}
-    </li>
+    </ItemPresente>
   );
 }

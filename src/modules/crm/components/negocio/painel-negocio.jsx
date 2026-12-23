@@ -41,8 +41,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 
 import { ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
@@ -161,6 +163,7 @@ function SheetDoNegocio({ oportunidadeId }) {
   const pipelinesQuery = usePipelines();
   const { usuarios, nomePorId } = useUsuarios();
   const painel = query.data;
+  const esperou = useEsperou(!painel);
   const oportunidade = painel?.oportunidade;
   const pipelines = pipelinesQuery.data ?? [];
   const pipeline = pipelines.find((item) => item.id === oportunidade?.pipelineId);
@@ -236,7 +239,12 @@ function SheetDoNegocio({ oportunidadeId }) {
     );
   } else {
     corpo = (
-      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-6 py-5">
+      <div
+        className={cn(
+          'grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-6 py-5',
+          esperou && 'flow-aparece',
+        )}
+      >
         {oportunidade.arquivadaEm && <Badge variant="outline">Arquivado</Badge>}
         <DadosDoNegocio nomePorId={nomePorId} oportunidade={oportunidade} pipeline={pipeline} />
         <div className="flex flex-wrap gap-2">

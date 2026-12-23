@@ -51,7 +51,7 @@ function Descricao({ total }) {
 /** Depois do pedido: quantas mudaram e, uma por uma, as que ficaram de fora. */
 function Resultado({ resumo, onFechar }) {
   return (
-    <div className="grid gap-4">
+    <div className="flow-entra grid gap-4">
       <p
         className="rounded-lg border border-border bg-surface px-3 py-2 text-xs tabular-nums"
         role="status"

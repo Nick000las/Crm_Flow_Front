@@ -117,7 +117,7 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso, onExcluir }) {
   }
 
   return (
-    <li className="grid gap-3 px-5 py-3.5">
+    <li className="grid gap-3 px-5 py-3.5" data-item-animado={documento.id}>
       {/* Sem o `gap` do item entre o cabeçalho e o painel: o espaço vai dentro dele. */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">

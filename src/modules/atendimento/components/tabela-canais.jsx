@@ -204,7 +204,7 @@ function LinhaCanal({
         </TableCell>
       )}
       {colunas.has('fila') && (
-        <TableCell className={CELULA_NO_CELULAR}>
+        <TableCell className={cn(CELULA_NO_CELULAR, 'max-md:w-full')}>
           {filas ? (
             <FilaDoCanal
               canal={canal}
@@ -218,7 +218,7 @@ function LinhaCanal({
         </TableCell>
       )}
       {colunas.has('bot') && (
-        <TableCell className={CELULA_NO_CELULAR}>
+        <TableCell className={cn(CELULA_NO_CELULAR, 'max-md:w-full')}>
           {bot ? (
             <BotDoCanal canal={canal} configuracao={bot} />
           ) : (

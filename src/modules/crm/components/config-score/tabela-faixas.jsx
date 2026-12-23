@@ -158,12 +158,15 @@ export function TabelaFaixas({
                     <TableCell
                       className={cn('text-right align-top', EM_CARTOES.celula, '@max-3xl:ml-auto')}
                     >
-                      <BotaoIcone
-                        disabled={travado || faixas.length === 1}
-                        icone={Trash2}
-                        onClick={() => onRemover(faixa.chaveLocal)}
-                        rotulo={`Remover faixa ${nome}`}
-                      />
+                      {/* A altura dos campos, para a lixeira ficar no meio deles mesmo com erro embaixo. */}
+                      <div className="flex h-9 items-center justify-end pointer-coarse:h-11">
+                        <BotaoIcone
+                          disabled={travado || faixas.length === 1}
+                          icone={Trash2}
+                          onClick={() => onRemover(faixa.chaveLocal)}
+                          rotulo={`Remover faixa ${nome}`}
+                        />
+                      </div>
                     </TableCell>
                   )}
                 </TableRow>

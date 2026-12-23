@@ -49,7 +49,10 @@ export function BarraDaAgenda({
   // No celular o filtro e os cancelados ficam recolhidos, para a agenda aparecer na primeira tela.
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const filtrosAtivos = Number(Boolean(recursoId)) + Number(comCanceladas);
-  const recolhido = filtrosAbertos ? '' : 'max-sm:hidden';
+  // Só o celular esconde: no desktop os filtros já estão na tela e não repetem a entrada.
+  const recolhido = filtrosAbertos
+    ? 'max-sm:animate-[flow-aparece_var(--motion-duration-fast)_var(--motion-ease-standard)_backwards]'
+    : 'max-sm:hidden';
 
   return (
     <div className="grid gap-3" data-barra-da-agenda="">
@@ -98,7 +101,7 @@ export function BarraDaAgenda({
 
         <div
           aria-label={T.visaoLabel}
-          className="flex rounded-lg border border-border p-0.5"
+          className="flex h-8 rounded-lg border border-border p-0.5 pointer-coarse:h-auto"
           role="group"
         >
           {[
@@ -108,7 +111,7 @@ export function BarraDaAgenda({
             <button
               aria-pressed={visao === valor}
               className={cn(
-                'h-7 rounded-md px-3 text-xs pointer-coarse:h-11 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                'h-full rounded-md px-3 text-xs pointer-coarse:h-11 font-medium outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-3 focus-visible:ring-ring/50',
                 visao === valor ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
               )}
               key={valor}
@@ -142,6 +145,7 @@ export function BarraDaAgenda({
             onChange={onRecurso}
             opcoes={recursos.map((recurso) => ({ valor: recurso.id, rotulo: recurso.nome }))}
             placeholder={T.todosRecursos}
+            size="sm"
             value={recursoId}
             vazio={visao === VISOES.SEMANA ? undefined : T.todosRecursos}
           />

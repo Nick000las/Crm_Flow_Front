@@ -79,6 +79,7 @@ export function CatalogoLinhaDoItem({ item, podeEditar, onEditar, onArquivar, on
   return (
     <li
       className="surface-subtle flex min-w-0 items-start gap-3 p-3.5"
+      data-item-animado={item.id}
       data-item-catalogo={item.id}
     >
       <div className="grid min-w-0 flex-1 gap-1.5">

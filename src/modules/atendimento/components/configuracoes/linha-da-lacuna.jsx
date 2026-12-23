@@ -31,7 +31,7 @@ export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir,
   const detalhes = detalhesDaLacuna(item);
 
   return (
-    <li className="grid gap-2.5 px-5 py-3.5">
+    <li className="grid gap-2.5 px-5 py-3.5" data-item-animado={item.id}>
       <div className="grid min-w-0 gap-1">
         <p className="text-sm font-medium break-words text-foreground">
           <span className="sr-only">Pergunta: </span>

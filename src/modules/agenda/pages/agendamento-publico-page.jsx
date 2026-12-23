@@ -200,7 +200,7 @@ function EscolhaDeHorario({
       )}
 
       {horarios.data && dias.length === 0 && (
-        <div className="grid gap-3" role="status">
+        <div className="flow-aparece grid gap-3" role="status">
           <p className="text-sm text-muted-foreground">{T.semHorarios}</p>
           {onEntrarNaEspera && (
             <div className="grid gap-2 rounded-lg border border-border bg-surface px-3 py-3">

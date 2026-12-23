@@ -42,7 +42,7 @@ export function SugestoesDeRespostaRapida({ sugestoes }) {
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-md"
+      className="flow-aparece overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-md"
       data-sugestoes-de-resposta=""
     >
       {aviso ? (

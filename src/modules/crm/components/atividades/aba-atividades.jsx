@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,13 +17,19 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { TIPOS_LISTA } from '../../constants';
 import { useAtividades, useCriarAtividade, useEditarAtividade } from '../../hooks/use-atividades';
 import { useListas } from '../../hooks/use-listas';
-import { opcoesDeTipo, semAsDaAgenda, separarAtividades } from '../../lib/atividades';
+import {
+  estaConcluida,
+  opcoesDeTipo,
+  semAsDaAgenda,
+  separarAtividades,
+} from '../../lib/atividades';
 import { AtividadeDialog } from './atividade-dialog';
 import { ExcluirAtividadeDialog } from './excluir-atividade-dialog';
 import { ItemAtividade } from './item-atividade';
@@ -38,11 +45,13 @@ function Carregando() {
   );
 }
 
-function Grupo({ titulo, children }) {
+function Grupo({ titulo, entrar, children }) {
   return (
-    <section className="grid gap-2">
+    <section className={cn('grid gap-2', entrar && 'flow-aparece')}>
       <h3 className="eyebrow px-0.5 text-muted-foreground">{titulo}</h3>
-      <ul className="surface-subtle divide-y divide-border/60 px-3.5">{children}</ul>
+      <ul className="surface-subtle relative divide-y divide-border/60 px-3.5">
+        <PresencaDeItens>{children}</PresencaDeItens>
+      </ul>
     </section>
   );
 }
@@ -60,6 +69,7 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
   const listasQuery = useListas();
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(atividadesQuery.isPending);
+  const estavaSemAbertas = useEsperou(Boolean(atividadesQuery.data?.every(estaConcluida)));
   const criarRapida = useCriarAtividade(leadId);
   const alternar = useEditarAtividade(leadId);
   // `undefined` = fechado; `null` = registrando; objeto = editando.
@@ -240,7 +250,11 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
         />
       ) : (
         <>
-          {abertas.length > 0 && <Grupo titulo="Em aberto">{abertas.map(item)}</Grupo>}
+          {abertas.length > 0 && (
+            <Grupo entrar={estavaSemAbertas} titulo="Em aberto">
+              {abertas.map(item)}
+            </Grupo>
+          )}
           {concluidas.length > 0 && (
             <section className="grid gap-2">
               <Button
@@ -260,11 +274,11 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
               {(verConcluidas || abertas.length === 0) && (
                 <ul
                   className={cn(
-                    'surface-subtle divide-y divide-border/60 px-3.5',
+                    'surface-subtle relative divide-y divide-border/60 px-3.5',
                     verConcluidas && 'flow-aparece',
                   )}
                 >
-                  {concluidas.map(item)}
+                  <PresencaDeItens>{concluidas.map(item)}</PresencaDeItens>
                 </ul>
               )}
             </section>

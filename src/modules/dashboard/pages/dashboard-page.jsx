@@ -119,10 +119,7 @@ export default function DashboardPage() {
                 <Link
                   key={to}
                   to={to}
-                  className={cn(
-                    buttonVariants({ variant: primaria ? 'default' : 'outline', size: 'sm' }),
-                    'gap-1.5',
-                  )}
+                  className={buttonVariants({ variant: primaria ? 'default' : 'outline' })}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                   {label}
@@ -159,7 +156,10 @@ export default function DashboardPage() {
             outrosQuadros.length > LIMITE_QUADROS && (
               <Link
                 to="/kanban"
-                className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'gap-1')}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'xs' }),
+                  'flow-aparece gap-1',
+                )}
               >
                 Ver todos ({totalQuadros})
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -174,7 +174,7 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : quadros.isError ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="flow-aparece text-sm text-muted-foreground">
               Não foi possível carregar seus quadros.{' '}
               <Link
                 to="/kanban"

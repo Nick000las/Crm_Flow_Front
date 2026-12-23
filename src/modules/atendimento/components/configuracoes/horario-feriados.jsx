@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,7 +29,11 @@ function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlt
   const id = (campo) => `${idPrefixo}-${campo}-${linha.id}`;
 
   return (
-    <li aria-label={T.feriado(numero)} className="grid gap-2 px-4 py-3">
+    <li
+      aria-label={T.feriado(numero)}
+      className="grid gap-2 px-4 py-3"
+      data-item-animado={linha.id}
+    >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[11rem_minmax(0,1fr)_auto]">
         <div className="col-span-2 grid gap-1 sm:col-span-1">
           <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('data')}>
@@ -159,7 +164,10 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
       <Card className="overflow-hidden p-0" layout="plain">
         <Form className="grid" noValidate onSubmit={handleSubmit}>
           {linhas.length > 0 && (
-            <ul className="divide-y divide-border border-b border-border">
+            <ListaAnimada
+              className="divide-y divide-border border-b border-border"
+              ordem={linhas.map((linha) => linha.id)}
+            >
               {linhas.map((linha, indice) => (
                 <Feriado
                   disabled={salvando}
@@ -182,7 +190,7 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
                   }
                 />
               ))}
-            </ul>
+            </ListaAnimada>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">

@@ -12,6 +12,11 @@ import { cn } from '@/lib/utils';
 
 const Abas = createContext(null);
 
+// Cada aba tem título, descrição e botões próprios: o bloco do título reserva as duas linhas de
+// descrição para as abas não subirem nem descerem na troca.
+const CABECALHO_DE_ALTURA_FIXA =
+  'contents sm:[&_.theme-page-header]:items-start sm:[&_.theme-page-header>div:first-child]:min-h-[6.375rem]';
+
 /** Onde as abas aparecem: logo depois do `PageHeader` de cada página. */
 export function AbasDoTitulo() {
   return useContext(Abas);
@@ -48,7 +53,9 @@ export function AbasDaPagina({ rotulo, abas }) {
 
   return (
     <Abas.Provider value={navegacao || null}>
-      <Outlet />
+      <div className={navegacao ? CABECALHO_DE_ALTURA_FIXA : 'contents'}>
+        <Outlet />
+      </div>
     </Abas.Provider>
   );
 }

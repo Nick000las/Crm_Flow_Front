@@ -31,7 +31,7 @@ function Progresso({ etapa }) {
   const texto = naMensagem ? T.anexo.etapaMensagem : T.anexo.etapaArquivo;
 
   return (
-    <div className="grid gap-1">
+    <div className="flow-aparece grid gap-1">
       <div
         aria-label={T.anexo.progresso}
         aria-valuemax={100}
@@ -139,7 +139,7 @@ export function PreviaDoAnexo({
             value={legenda}
           />
           {longa && (
-            <p className="text-xs text-destructive" role="alert">
+            <p className="flow-aparece text-xs text-destructive" role="alert">
               {T.anexo.legendaLonga(LEGENDA_MAXIMA)}
             </p>
           )}

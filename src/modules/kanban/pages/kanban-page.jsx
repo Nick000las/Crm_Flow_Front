@@ -921,7 +921,7 @@ export default function KanbanPage({ boardId }) {
               {board?.nome ?? 'Quadro Kanban'}
             </h1>
             {board && !canEdit && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+              <span className="flow-aparece inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
                 <Eye className="h-3 w-3" aria-hidden="true" />
                 Somente leitura
               </span>
@@ -934,7 +934,7 @@ export default function KanbanPage({ boardId }) {
           className="flex flex-wrap items-center gap-2 lg:shrink-0"
         >
           {board && canEdit && (board.modelos ?? []).length > 0 && (
-            <div className="relative">
+            <div className="flow-aparece relative">
               <FileText
                 className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -969,7 +969,12 @@ export default function KanbanPage({ boardId }) {
             </div>
           )}
           {board && (
-            <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flow-aparece"
+              onClick={() => setReportOpen(true)}
+            >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               Métricas de fluxo
             </Button>
@@ -1009,7 +1014,12 @@ export default function KanbanPage({ boardId }) {
             </>
           )}
           {board && canManage && (
-            <Button size="sm" disabled={busy} onClick={() => setEditor({ kind: 'column' })}>
+            <Button
+              size="sm"
+              className="flow-aparece"
+              disabled={busy}
+              onClick={() => setEditor({ kind: 'column' })}
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Nova coluna
             </Button>

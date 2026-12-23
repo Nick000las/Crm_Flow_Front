@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -448,17 +449,19 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
               selecionado={selecionado}
               somenteLeitura={somenteLeitura}
             />
-            <PainelDoPasso
-              catalogo={catalogo}
-              grafo={grafo}
-              id={selecionado}
-              itens={porNo[selecionado] ?? []}
-              onAlterar={(novos) => trocarGrafo(atualizarDados(grafo, selecionado, novos))}
-              onRemover={() => {
-                trocarGrafo(removerNo(grafo, selecionado));
-                setSelecionado(null);
-              }}
-            />
+            <TrocaDeConteudo chave={selecionado ?? ''} className="min-w-0">
+              <PainelDoPasso
+                catalogo={catalogo}
+                grafo={grafo}
+                id={selecionado}
+                itens={porNo[selecionado] ?? []}
+                onAlterar={(novos) => trocarGrafo(atualizarDados(grafo, selecionado, novos))}
+                onRemover={() => {
+                  trocarGrafo(removerNo(grafo, selecionado));
+                  setSelecionado(null);
+                }}
+              />
+            </TrocaDeConteudo>
           </div>
           <ListaDePassos
             erros={porNo}

@@ -6,8 +6,10 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
+import { cn } from '@/lib/utils';
 
 const TECLAS_ADICIONAR = new Set(['Enter', ',']);
 
@@ -58,7 +60,8 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
   }
 
   return (
-    <div className="grid gap-2">
+    // Sem `gap`: a lista fica montada vazia, para a última etiqueta conseguir sair.
+    <div>
       <Input
         {...controle}
 
@@ -70,11 +73,16 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
         placeholder={controle.disabled ? undefined : 'Digite e tecle Enter'}
         value={texto}
       />
-      {value.length > 0 && (
-        <ul className="flex flex-wrap gap-1" aria-label="Itens adicionados">
+      <ul
+        aria-label={value.length > 0 ? 'Itens adicionados' : undefined}
+        className={cn('relative flex flex-wrap gap-1', value.length > 0 && 'mt-2')}
+      >
+        <PresencaDeItens>
           {value.map((tag) => (
-            <li
+            <ItemPresente
+              as="li"
               className="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-xs"
+              deslocar={false}
               key={tag}
             >
               {tag}
@@ -88,10 +96,10 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
                   <X className="size-3" aria-hidden="true" />
                 </button>
               )}
-            </li>
+            </ItemPresente>
           ))}
-        </ul>
-      )}
+        </PresencaDeItens>
+      </ul>
       {disponiveis.length > 0 && (
         <datalist id={listaId}>
           {disponiveis.map((sugestao) => (

@@ -62,7 +62,14 @@ export function LinhaOpcao({
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>
 
-      <TableCell className={cn('whitespace-normal', EM_CARTOES.celula, 'max-md:flex-1')}>
+      {/* No cartão, o nome fica com o resto da linha do puxador (3,5rem); o que sobra vai abaixo. */}
+      <TableCell
+        className={cn(
+          'whitespace-normal',
+          EM_CARTOES.celula,
+          'max-md:grow max-md:basis-[calc(100%-3.5rem)]',
+        )}
+      >
         <OpcaoBadge cortar opcao={{ ...opcao, ativo }} />
         {atualizar.error && (
           <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
@@ -81,6 +88,7 @@ export function LinhaOpcao({
         <Switch
           aria-label={`Ativa: ${opcao.label}`}
           checked={ativo}
+          className="align-middle"
           disabled={atualizar.isPending}
           id={`${idBase}-ativa`}
           onCheckedChange={(proximo) =>

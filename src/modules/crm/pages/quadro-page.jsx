@@ -368,9 +368,10 @@ export default function QuadroPage({ quadroRef, entrar = false }) {
       >
         {/* A área do arraste inclui as faixas Ganhou e Perdeu, que ficam por cima do quadro. */}
         {/* A chave reinicia a entrada ao trocar de funil ou entre abertos e fechados. */}
+        {/* `basis-0`: o quadro ocupa o que sobra da tela, e não a altura dos cards, que rolam por dentro. */}
         <div
           className={cn(
-            'relative flex min-h-0 min-w-0 flex-1 flex-col',
+            'relative flex min-h-[min(24rem,calc(100dvh-7rem))] min-w-0 flex-1 basis-0 flex-col',
             (entrar || esperou || trocouFechados) && 'flow-aparece',
           )}
           key={`${quadroRef}:${fechados}`}

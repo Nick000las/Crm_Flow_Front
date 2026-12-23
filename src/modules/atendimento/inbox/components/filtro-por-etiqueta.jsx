@@ -3,6 +3,7 @@
  * com a contagem de conversas abertas, escolha entre "qualquer uma" e "todas juntas" e o estado
  * na URL (`?etiquetas=`). Estados de carregando, erro e catálogo vazio explicam o que fazer.
  */
+import { useState } from 'react';
 import { Tags, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -53,6 +54,8 @@ export function FiltroPorEtiqueta() {
   const { filtro, alternar, mudarModo, limpar } = useFiltroPorEtiqueta();
   const { data, error, isPending, refetch } = useEtiquetas();
   const etiquetas = data?.itens ?? [];
+  // Com o catálogo em cache, quem entra é o popover.
+  const [veioDoEsqueleto] = useState(isPending);
   const desconhecidas = idsForaDoCatalogo(filtro.ids, data?.itens);
 
   // Etiqueta sem conversa aberta não filtra nada; a marcada segue à vista para desmarcar.
@@ -78,7 +81,7 @@ export function FiltroPorEtiqueta() {
   if (error) {
     return (
       <div
-        className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
+        className="flow-aparece flex flex-wrap items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
         data-filtro-etiquetas="erro"
         role="alert"
       >
@@ -116,7 +119,10 @@ export function FiltroPorEtiqueta() {
   return (
     <div
       aria-label={T.filtroTitulo}
-      className="grid gap-1.5 border-t border-border px-3 py-2"
+      className={cn(
+        'grid gap-1.5 border-t border-border px-3 py-2',
+        veioDoEsqueleto && 'flow-aparece',
+      )}
       data-filtro-etiquetas="lista"
       role="group"
     >
@@ -150,7 +156,7 @@ export function FiltroPorEtiqueta() {
         })}
       </div>
       {filtro.ids.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flow-aparece flex flex-wrap items-center gap-2">
           {filtro.ids.length > 1 && <ModoDoFiltro modo={filtro.modo} onMudar={mudarModo} />}
           <Button
             className="h-7 px-2 text-xs font-normal"
@@ -165,7 +171,7 @@ export function FiltroPorEtiqueta() {
         </div>
       )}
       {desconhecidas.length > 0 && (
-        <p className="text-xs text-muted-foreground" role="status">
+        <p className="flow-aparece text-xs text-muted-foreground" role="status">
           {T.etiquetaRemovidaDoFiltro}
         </p>
       )}

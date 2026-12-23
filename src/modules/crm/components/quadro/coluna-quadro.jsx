@@ -74,7 +74,7 @@ export function ColunaQuadro({
     <section
       aria-label={coluna.nome}
       className={cn(
-        'flex max-h-[calc(100dvh-15rem)] min-h-[min(24rem,calc(100dvh-7rem))] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-(--motion-duration-fast)',
+        'flex w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-(--motion-duration-fast)',
         isOver && 'border-primary/80 bg-primary/[0.05] ring-2 ring-primary/20',
       )}
       ref={setNodeRef}
@@ -179,7 +179,7 @@ export function ColunaQuadro({
       {onAdicionar && coluna.ativa && (
         <Button
           aria-label={`Adicionar em ${coluna.nome}`}
-          className="mt-auto w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+          className="mt-2.5 w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
           onClick={onAdicionar}
           size="sm"
           type="button"

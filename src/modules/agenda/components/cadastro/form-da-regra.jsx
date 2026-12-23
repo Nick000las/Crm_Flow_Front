@@ -101,7 +101,7 @@ export function FormDaRegra({
           {R.minimaAjuda}
         </p>
         {erros.minima && (
-          <p className="text-xs text-destructive" role="alert">
+          <p className="flow-aparece text-xs text-destructive" role="alert">
             {erros.minima}
           </p>
         )}

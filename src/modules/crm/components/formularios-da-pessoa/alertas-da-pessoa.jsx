@@ -6,7 +6,10 @@ import { Check } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { useAlertasDaPessoa, useMarcarAlertaVisto } from '../../hooks/use-links-formulario';
@@ -25,13 +28,18 @@ const ALERTAS_VAZIOS = [];
  *   marcar?: ReturnType<typeof useMarcarAlertaVisto>,
  * }} props sem `marcar`, só leitura (já visto)
  */
-function ItemDoAlerta({ alerta, onAbrirResposta, marcar }) {
+function ItemDoAlerta({ ref, alerta, onAbrirResposta, marcar }) {
   const marcandoEste = marcar?.isPending && marcar.variables === alerta.id;
   const erroDeste = marcar?.error && marcar.variables === alerta.id ? marcar.error : null;
   const visto = Boolean(alerta.vistoEm);
 
   return (
-    <CaixaDoNivel apagado={visto} className="grid gap-1.5 px-3 py-2 text-sm" nivel={alerta.nivel}>
+    <CaixaDoNivel
+      ref={ref}
+      apagado={visto}
+      className="grid gap-1.5 px-3 py-2 text-sm"
+      nivel={alerta.nivel}
+    >
       <div className="flex flex-wrap items-baseline gap-2">
         <SeloAlerta className="bg-background" nivel={alerta.nivel} />
         <span className="min-w-0 font-medium break-words text-foreground">{alerta.texto}</span>
@@ -106,26 +114,26 @@ export function AlertasDaPessoa({ leadId, onAbrirResposta }) {
     );
   }
 
-  if (alertas.length === 0) {
-    return null;
-  }
-
   return (
-    <section aria-labelledby="alertas-pessoa-titulo" className="mx-6 mt-4 grid gap-1.5">
-      <h3 className="sr-only" id="alertas-pessoa-titulo">
-        Alertas do formulário
-      </h3>
-      <ul className="grid max-h-56 gap-1.5 overflow-y-auto">
-        {alertas.map((alerta) => (
-          <ItemDoAlerta
-            alerta={alerta}
-            key={alerta.id}
-            marcar={marcar}
-            onAbrirResposta={onAbrirResposta}
-          />
-        ))}
-      </ul>
-    </section>
+    <Presenca className="mx-6 mt-4" visivel={alertas.length > 0}>
+      <section aria-labelledby="alertas-pessoa-titulo" className="grid gap-1.5">
+        <h3 className="sr-only" id="alertas-pessoa-titulo">
+          Alertas do formulário
+        </h3>
+        <ul className="relative grid max-h-56 gap-1.5 overflow-y-auto">
+          <PresencaDeItens>
+            {alertas.map((alerta) => (
+              <ItemDoAlerta
+                alerta={alerta}
+                key={alerta.id}
+                marcar={marcar}
+                onAbrirResposta={onAbrirResposta}
+              />
+            ))}
+          </PresencaDeItens>
+        </ul>
+      </section>
+    </Presenca>
   );
 }
 
@@ -137,6 +145,7 @@ export function AlertasDaPessoa({ leadId, onAbrirResposta }) {
  */
 export function TodosOsAlertas({ leadId, onAbrirResposta }) {
   const alertasQuery = useAlertasDaPessoa(leadId, { todos: true });
+  const esperou = useEsperou(alertasQuery.isPending);
   const marcar = useMarcarAlertaVisto(leadId);
   const alertas = alertasQuery.data ?? ALERTAS_VAZIOS;
 
@@ -148,17 +157,23 @@ export function TodosOsAlertas({ leadId, onAbrirResposta }) {
       <ApiErrorAlert error={alertasQuery.error} id="formularios-alertas-erro" />
       {alertas.length === 0 ? (
         !alertasQuery.isPending &&
-        !alertasQuery.error && <p className="text-sm text-muted-foreground">Nenhum alerta.</p>
+        !alertasQuery.error && (
+          <p className={cn('text-sm text-muted-foreground', esperou && 'flow-aparece')}>
+            Nenhum alerta.
+          </p>
+        )
       ) : (
-        <ul className="grid gap-1.5">
-          {alertas.map((alerta) => (
-            <ItemDoAlerta
-              alerta={alerta}
-              key={alerta.id}
-              marcar={alerta.vistoEm ? undefined : marcar}
-              onAbrirResposta={onAbrirResposta}
-            />
-          ))}
+        <ul className={cn('relative grid gap-1.5', esperou && 'flow-aparece')}>
+          <PresencaDeItens>
+            {alertas.map((alerta) => (
+              <ItemDoAlerta
+                alerta={alerta}
+                key={alerta.id}
+                marcar={alerta.vistoEm ? undefined : marcar}
+                onAbrirResposta={onAbrirResposta}
+              />
+            ))}
+          </PresencaDeItens>
         </ul>
       )}
     </section>

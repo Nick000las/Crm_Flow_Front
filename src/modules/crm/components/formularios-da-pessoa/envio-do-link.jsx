@@ -67,7 +67,7 @@ export function EnvioDoLink({ obtido, telefone, primeiroNome }) {
   }
 
   return (
-    <div className="surface-subtle grid gap-3 p-3.5">
+    <div className="flow-entra surface-subtle grid gap-3 p-3.5">
       <p className="text-sm">
         <span className="font-medium">{obtido.formulario}</span>
         <span className="ml-2 text-xs text-muted-foreground">v{obtido.link.versao.versao}</span>

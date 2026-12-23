@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Presenca } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 
@@ -94,7 +95,7 @@ function EditorDasCidades({ config }) {
           <FieldError id={`${prefixo}-sem-cidade`} message={T.geografiaAviso} />
         )}
 
-        {(valor.geografia.ligada || valor.geografia.cidades.length > 0) && (
+        <Presenca visivel={valor.geografia.ligada || valor.geografia.cidades.length > 0}>
           <div className="grid gap-5 border-t border-border pt-5">
             <PoliticasCidades
               cidades={valor.geografia.cidades}
@@ -111,7 +112,7 @@ function EditorDasCidades({ config }) {
               rotulo={T.convitePresencialRotulo}
             />
           </div>
-        )}
+        </Presenca>
 
         {previa.length > 0 && (
           <details className="text-xs text-muted-foreground">

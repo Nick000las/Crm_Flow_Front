@@ -5,6 +5,7 @@
  */
 import { Mic, Square, X } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
@@ -47,7 +48,7 @@ export function BarraDeGravacao({ gravador }) {
       {estado === ESTADOS_DA_GRAVACAO.ERRO && (
         <Alert variant="warning">{T.erros[motivo] ?? T.erros.falhou}</Alert>
       )}
-      {(gravando || pedindo) && (
+      <Presenca className="min-w-0" visivel={gravando || pedindo}>
         <section
           aria-label={T.grupo}
           className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2"
@@ -94,7 +95,7 @@ export function BarraDeGravacao({ gravador }) {
             </Button>
           )}
         </section>
-      )}
+      </Presenca>
     </>
   );
 }

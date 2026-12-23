@@ -81,7 +81,7 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
           ))}
         </NativeSelect>
         {semDestinos && (
-          <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+          <p className="flow-aparece text-xs text-muted-foreground" id={`${id}-ajuda`}>
             {T.semDestinos}
           </p>
         )}

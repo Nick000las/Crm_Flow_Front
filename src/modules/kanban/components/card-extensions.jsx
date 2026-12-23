@@ -160,7 +160,7 @@ export function CardExtensions({
           </div>
           {details.leadId && (
             <Link
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+              className="flow-aparece inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
               to={ROTAS_CRM.lead(details.leadId)}
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -391,6 +391,7 @@ export function CardExtensions({
                         type="button"
                         variant="ghost"
                         size="xs"
+                        className="flow-aparece"
                         onClick={() =>
                           onChange({
                             automacoes: rules.filter((item) => item.colunaId !== column.id),

@@ -33,6 +33,7 @@ function ListaDaBiblioteca({ conversaId, onEnviado }) {
   const { data, isPending, error } = useArquivosEnviaveis();
   const envio = useEnviarDaBiblioteca(conversaId);
   const [enviandoId, setEnviandoId] = useState(null);
+  const [veioDoCarregamento] = useState(isPending);
   const ativos = (data?.itens ?? []).filter((item) => item.estado === 'ativo');
   const naoSaiu = envio.data?.envioEstado === FALHOU;
 
@@ -69,7 +70,7 @@ function ListaDaBiblioteca({ conversaId, onEnviado }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className={veioDoCarregamento ? 'flow-aparece grid gap-3' : 'grid gap-3'}>
       {envio.error && <ApiErrorAlert error={envio.error} title={T.naoSaiu} />}
       {naoSaiu && <Alert variant="destructive">{envio.data.erroMotivo ?? T.naoSaiu}</Alert>}
       <ul className="grid max-h-80 divide-y divide-border overflow-y-auto rounded-lg border border-border">

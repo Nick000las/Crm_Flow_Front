@@ -157,6 +157,7 @@ export function EmailPreferences({ authApi, onClose }) {
               type="button"
               variant="outline"
               size="sm"
+              className="flow-aparece"
               onClick={() => {
                 setLoading(true);
                 setRevision((v) => v + 1);

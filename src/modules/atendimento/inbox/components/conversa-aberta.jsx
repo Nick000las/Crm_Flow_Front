@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { Presenca } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -390,7 +391,9 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
       </div>
     );
   } else if (mensagens.length === 0) {
-    conteudo = <p className="p-6 text-center text-sm text-muted-foreground">{T.semMensagens}</p>;
+    conteudo = (
+      <p className="flow-aparece p-6 text-center text-sm text-muted-foreground">{T.semMensagens}</p>
+    );
   } else {
     conteudo = (
       <div className={cn(veioDoEsqueleto && 'flow-aparece')}>
@@ -580,7 +583,7 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
           {T.voltar}
         </Link>
         {naoEncontrada ? (
-          <p className="text-sm text-muted-foreground" role="status">
+          <p className="flow-aparece text-sm text-muted-foreground" role="status">
             {T.conversaNaoEncontrada}
           </p>
         ) : (
@@ -610,15 +613,15 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
       onDrop={aoSoltar}
       onPaste={aoColar}
     >
-      {arrastando && (
-        <div
-          className="flow-aparece pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary"
-          data-soltar-arquivo=""
-        >
-          <Paperclip aria-hidden="true" className="size-4" />
-          {T.anexo.soltar}
-        </div>
-      )}
+      <Presenca
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-background/80 text-sm font-medium text-primary"
+        data-soltar-arquivo=""
+        deslocar={false}
+        visivel={arrastando}
+      >
+        <Paperclip aria-hidden="true" className="size-4" />
+        {T.anexo.soltar}
+      </Presenca>
       {conversa ? (
         <Cabecalho
           conversa={conversa}

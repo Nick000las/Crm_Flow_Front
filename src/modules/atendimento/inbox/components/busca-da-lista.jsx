@@ -35,6 +35,7 @@ export function BuscaDaLista() {
         {texto && (
           <Button
             aria-label={T.limpar}
+            className="flow-aparece"
             onClick={limpar}
             size="icon-sm"
             type="button"
@@ -45,8 +46,8 @@ export function BuscaDaLista() {
         )}
       </div>
       <p aria-live="polite" className="text-2xs text-muted-foreground" role="status">
-        {curta && T.curta(BUSCA_DA_LISTA.MINIMO)}
-        {!curta && aguardando && T.buscando}
+        {curta && <span className="flow-aparece">{T.curta(BUSCA_DA_LISTA.MINIMO)}</span>}
+        {!curta && aguardando && <span className="flow-aparece">{T.buscando}</span>}
       </p>
     </div>
   );

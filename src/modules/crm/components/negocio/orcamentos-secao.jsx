@@ -12,10 +12,13 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FormSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 
 import { CRM_FEATURES } from '../../constants';
 import {
@@ -45,6 +48,8 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
   const [falha, setFalha] = useState(null);
   const [conflito, setConflito] = useState(false);
   const dados = query.data;
+  // A lista esmaece ao chegar depois do esqueleto ou do estado vazio.
+  const esperou = useEsperou(!dados?.itens.length);
   const ocupado = situacao.isPending || novaVersao.isPending || excluir.isPending;
 
   function abrirEditor(orcamento) {
@@ -149,24 +154,29 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
             title="Nenhum orçamento ainda"
           />
         ) : (
-          <ul aria-label="Orçamentos do negócio" className="grid gap-3">
-            {dados.itens.map((orcamento) => (
-              <CartaoDoOrcamento
-                acao={falha?.orcamentoId === orcamento.id ? falha.acao : null}
-                erro={falha?.orcamentoId === orcamento.id ? falha.info : null}
-                hoje={dados.hoje}
-                key={orcamento.id}
-                ocupado={ocupado}
-                onEditar={() => abrirEditor(orcamento)}
-                onExcluir={() => setExcluindo(orcamento)}
-                onNovaVersao={() => criarNovaVersao(orcamento)}
-                onSituacao={(proxima, exceder) => mudarSituacao(orcamento, proxima, exceder)}
-                oportunidadeId={oportunidadeId}
-                orcamento={orcamento}
-                podeExcederTeto={dados.podeExcederTeto}
-                somenteLeitura={somenteLeitura}
-              />
-            ))}
+          <ul
+            aria-label="Orçamentos do negócio"
+            className={cn('relative grid gap-3', esperou && 'flow-aparece')}
+          >
+            <PresencaDeItens>
+              {dados.itens.map((orcamento) => (
+                <CartaoDoOrcamento
+                  acao={falha?.orcamentoId === orcamento.id ? falha.acao : null}
+                  erro={falha?.orcamentoId === orcamento.id ? falha.info : null}
+                  hoje={dados.hoje}
+                  key={orcamento.id}
+                  ocupado={ocupado}
+                  onEditar={() => abrirEditor(orcamento)}
+                  onExcluir={() => setExcluindo(orcamento)}
+                  onNovaVersao={() => criarNovaVersao(orcamento)}
+                  onSituacao={(proxima, exceder) => mudarSituacao(orcamento, proxima, exceder)}
+                  oportunidadeId={oportunidadeId}
+                  orcamento={orcamento}
+                  podeExcederTeto={dados.podeExcederTeto}
+                  somenteLeitura={somenteLeitura}
+                />
+              ))}
+            </PresencaDeItens>
           </ul>
         )}
         {query.error && <ApiErrorAlert error={query.error} title="Não foi possível atualizar" />}

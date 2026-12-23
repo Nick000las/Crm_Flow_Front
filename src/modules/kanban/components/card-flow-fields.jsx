@@ -2,6 +2,7 @@
  * @file Edita próxima ação, motivo do bloqueio e dependências do card dentro do formulário
  * compartilhado.
  */
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -134,35 +135,39 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
             </option>
           ))}
         </NativeSelect>
-        <ul className="grid gap-2">
-          {dependencies.map((id) => {
-            const dependency = cards.find((card) => card.id === id);
+        <ul className="relative grid gap-2">
+          <PresencaDeItens>
+            {dependencies.map((id) => {
+              const dependency = cards.find((card) => card.id === id);
 
-            return (
-              <li
-                key={id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm"
-              >
-                <span className="min-w-0 break-words">
-                  {dependency?.titulo ?? 'Dependência indisponível'}{' '}
-                  <Badge variant="secondary">
-                    {dependency?.dadosExtras?.prazoConcluido ? 'Concluída' : 'Pendente'}
-                  </Badge>
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    onChange({ dependencias: dependencies.filter((item) => item !== id) })
-                  }
-                  aria-label={`Remover dependência ${dependency?.titulo ?? id}`}
+              return (
+                <ItemPresente
+                  as="li"
+                  deslocar={false}
+                  key={id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm"
                 >
-                  Remover
-                </Button>
-              </li>
-            );
-          })}
+                  <span className="min-w-0 break-words">
+                    {dependency?.titulo ?? 'Dependência indisponível'}{' '}
+                    <Badge variant="secondary">
+                      {dependency?.dadosExtras?.prazoConcluido ? 'Concluída' : 'Pendente'}
+                    </Badge>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      onChange({ dependencias: dependencies.filter((item) => item !== id) })
+                    }
+                    aria-label={`Remover dependência ${dependency?.titulo ?? id}`}
+                  >
+                    Remover
+                  </Button>
+                </ItemPresente>
+              );
+            })}
+          </PresencaDeItens>
         </ul>
         <p className="text-xs text-muted-foreground">
           Cards dependentes só avançam quando as tarefas vinculadas forem concluídas.

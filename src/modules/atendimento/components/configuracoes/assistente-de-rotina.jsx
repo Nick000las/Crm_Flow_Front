@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -399,29 +400,31 @@ export function AssistenteDeRotina({
             </Alert>
           )}
 
-          {emIntro && <IntroDoExemplo modelo={modelo} />}
-          {!emIntro && passo === 0 && <PassoNomeEQuando {...propsDosCampos} />}
-          {!emIntro && passo === 1 && <PassoPassoAPasso {...propsDosCampos} />}
-          {!emIntro && passo === 2 && (
-            <PassoFerramentas
-              catalogo={catalogo}
-              erro={erroDe('ferramentas')}
-              ferramentas={valores.ferramentas}
-              idDe={idDe}
-              limite={l.ferramentas}
-              onChange={(ferramentas) => alterar('ferramentas', ferramentas)}
-            />
-          )}
-          {!emIntro && passo === 3 && (
-            <PassoRevisao
-              interativas={valores.interativas}
-              nova={!editando}
-              onAtualizar={gerarPrevia}
-              previa={previa}
-              titulos={catalogo.data?.itens}
-              valores={valores}
-            />
-          )}
+          <TrocaDeConteudo chave={emIntro ? 'intro' : passo} className="grid min-w-0 gap-4">
+            {emIntro && <IntroDoExemplo modelo={modelo} />}
+            {!emIntro && passo === 0 && <PassoNomeEQuando {...propsDosCampos} />}
+            {!emIntro && passo === 1 && <PassoPassoAPasso {...propsDosCampos} />}
+            {!emIntro && passo === 2 && (
+              <PassoFerramentas
+                catalogo={catalogo}
+                erro={erroDe('ferramentas')}
+                ferramentas={valores.ferramentas}
+                idDe={idDe}
+                limite={l.ferramentas}
+                onChange={(ferramentas) => alterar('ferramentas', ferramentas)}
+              />
+            )}
+            {!emIntro && passo === 3 && (
+              <PassoRevisao
+                interativas={valores.interativas}
+                nova={!editando}
+                onAtualizar={gerarPrevia}
+                previa={previa}
+                titulos={catalogo.data?.itens}
+                valores={valores}
+              />
+            )}
+          </TrocaDeConteudo>
 
           {!emIntro && passo < ULTIMO_PASSO && (
             <section

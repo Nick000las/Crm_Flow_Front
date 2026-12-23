@@ -69,7 +69,7 @@ function Alteracao({ id, rotulo, ativa, onAtivar, erro, desabilitado, children }
 /** Depois do pedido: resumo e as falhas, uma por lead. */
 function Resultado({ resposta, falhas }) {
   return (
-    <div className="grid gap-3">
+    <div className="flow-entra grid gap-3">
       <p
         className="rounded-lg border border-border bg-surface px-3 py-2 text-xs tabular-nums"
         role="status"

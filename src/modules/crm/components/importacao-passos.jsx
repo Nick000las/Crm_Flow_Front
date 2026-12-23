@@ -21,7 +21,7 @@ export function ImportacaoPassos({ atual }) {
     <ol
       aria-label="Etapas da importação"
       data-tour="crm-import-steps"
-      className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:gap-x-0"
+      className="mb-6 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:flex sm:items-center sm:gap-x-0"
     >
       {PASSOS.map((passo, indice) => {
         const ativo = indice === indiceAtual;
@@ -32,6 +32,7 @@ export function ImportacaoPassos({ atual }) {
             aria-current={ativo ? 'step' : undefined}
             className={cn(
               'flex items-center gap-2',
+              indice > 0 && 'sm:flex-1',
               ativo ? 'font-medium text-foreground' : 'text-muted-foreground',
             )}
             key={passo.id}
@@ -40,7 +41,7 @@ export function ImportacaoPassos({ atual }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'mx-2 hidden h-px w-10 sm:block',
+                  'mx-2 hidden h-px min-w-6 flex-1 sm:block',
                   feito || ativo ? 'bg-primary/50' : 'bg-border',
                 )}
               />

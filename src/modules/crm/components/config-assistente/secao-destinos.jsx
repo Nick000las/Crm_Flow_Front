@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { getFieldError } from '@/services/api';
 
@@ -54,6 +55,8 @@ function CartaoDestino({ item, pipelines, onAviso }) {
   const salvar = useSalvarDestinoDoAssistente();
   const remover = useRemoverDestinoDoAssistente();
   const mudou = mudouDestino(valores, destino);
+  const teveDestino = useEsperou(Boolean(destino));
+  const estavaSemDestino = useEsperou(!destino);
   const pipeline = pipelines.find((opcao) => opcao.id === valores.pipelineId);
   const opcoesPipeline = pipelinesDoDestino(pipelines, valores.pipelineId);
   const opcoesEtapa = etapasDoDestino(pipeline, valores.statusKey);
@@ -137,7 +140,11 @@ function CartaoDestino({ item, pipelines, onAviso }) {
         </p>
       )}
 
-      {!destino && <p className="text-sm text-muted-foreground">{TEXTOS_DESTINO.SEM_DESTINO}</p>}
+      {!destino && (
+        <p className={cn('text-sm text-muted-foreground', teveDestino && 'flow-aparece')}>
+          {TEXTOS_DESTINO.SEM_DESTINO}
+        </p>
+      )}
 
       <div className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -195,7 +202,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
         )}
 
         {destino && (
-          <div>
+          <div className={estavaSemDestino ? 'flow-aparece' : undefined}>
             <Button
               disabled={ocupado}
               onClick={() => setConfirmandoRemocao(true)}

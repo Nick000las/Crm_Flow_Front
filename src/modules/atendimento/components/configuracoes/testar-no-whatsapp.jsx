@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { MessageSquare, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -120,7 +121,7 @@ export function TestarNoWhatsapp() {
       )}
 
       {cadastrado && (
-        <div className="grid min-w-0 gap-3">
+        <div className="flow-aparece grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-foreground" role="status">
               {T.whatsappCadastrado(
@@ -140,7 +141,7 @@ export function TestarNoWhatsapp() {
             </Button>
           </div>
           {aviso && (
-            <p className="text-xs text-muted-foreground" role="status">
+            <p className="flow-aparece text-xs text-muted-foreground" role="status">
               {aviso}
             </p>
           )}
@@ -149,9 +150,17 @@ export function TestarNoWhatsapp() {
           {respostas.data?.itens?.length === 0 && (
             <p className="text-sm text-muted-foreground">{T.whatsappRespostasVazias}</p>
           )}
-          <ul className="grid gap-2" aria-label={T.whatsappRespostasTitulo}>
+          <ListaAnimada
+            aria-label={T.whatsappRespostasTitulo}
+            className="grid gap-2"
+            ordem={(respostas.data?.itens ?? []).map((resposta) => resposta.id)}
+          >
             {(respostas.data?.itens ?? []).map((resposta) => (
-              <li className="surface-subtle grid min-w-0 gap-2 p-3.5" key={resposta.id}>
+              <li
+                className="surface-subtle grid min-w-0 gap-2 p-3.5"
+                data-item-animado={resposta.id}
+                key={resposta.id}
+              >
                 <p className="break-words text-sm text-foreground">{resposta.trechoDaResposta}</p>
                 <p className="text-xs text-muted-foreground">
                   {T.whatsappRespostaQuando(quandoTexto(resposta.recebidaEm))}
@@ -162,7 +171,7 @@ export function TestarNoWhatsapp() {
                 />
               </li>
             ))}
-          </ul>
+          </ListaAnimada>
         </div>
       )}
     </Card>

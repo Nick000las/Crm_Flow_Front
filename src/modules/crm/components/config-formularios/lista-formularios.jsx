@@ -26,16 +26,43 @@ import {
 } from '../../lib/formularios';
 import { MODELO_FORMULARIOS } from '../../lib/modelos-de-tabela';
 import { ControleTravado } from '../controle-travado';
-import { FormularioDialog } from './formulario-dialog';
 
 const SEM_FORMULARIOS = [];
+
+/**
+ * A ação principal da tela, no cabeçalho. Some quando a lista não pôde ser lida.
+ *
+ * @param {{ onNovo: () => void }} props
+ */
+export function BotaoNovoFormulario({ onNovo }) {
+  const { data, error, isPending } = useFormularios();
+  const motivo = data?.length >= LIMITE_FORMULARIOS ? MENSAGENS_FORMULARIO.LIMITE : null;
+
+  if (error) {
+    return null;
+  }
+
+  return (
+    <ControleTravado motivo={motivo} motivoId="formulario-novo-motivo">
+      <Button
+        aria-describedby={motivo ? 'formulario-novo-motivo' : undefined}
+        className={motivo ? 'pointer-events-none' : undefined}
+        disabled={isPending || Boolean(motivo)}
+        onClick={onNovo}
+        type="button"
+      >
+        <Plus aria-hidden="true" />
+        Novo formulário
+      </Button>
+    </ControleTravado>
+  );
+}
 
 /**
  * @param {{ onAbrir: (id: string, aviso?: string) => void }} props
  */
 export function ListaFormularios({ onAbrir }) {
   const formulariosQuery = useFormularios();
-  const [criando, setCriando] = useState(false);
   const [esperou] = useState(formulariosQuery.isPending);
 
   if (isAccessError(formulariosQuery.error)) {
@@ -48,26 +75,11 @@ export function ListaFormularios({ onAbrir }) {
 
   const carregando = formulariosQuery.isPending;
   const formularios = formulariosQuery.data ?? SEM_FORMULARIOS;
-  const motivoNovo = formularios.length >= LIMITE_FORMULARIOS ? MENSAGENS_FORMULARIO.LIMITE : null;
-  const botaoNovo = (
-    <ControleTravado motivo={motivoNovo} motivoId="formulario-novo-motivo">
-      <Button
-        aria-describedby={motivoNovo ? 'formulario-novo-motivo' : undefined}
-        className={motivoNovo ? 'pointer-events-none' : undefined}
-        disabled={carregando || Boolean(motivoNovo)}
-        onClick={() => setCriando(true)}
-        type="button"
-      >
-        <Plus aria-hidden="true" />
-        Novo formulário
-      </Button>
-    </ControleTravado>
-  );
 
   return (
     <div className="grid gap-4">
       {(carregando || formularios.length > 0) && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex h-4 items-center">
           {carregando ? (
             <Skeleton className="h-3.5 w-24" />
           ) : (
@@ -75,7 +87,6 @@ export function ListaFormularios({ onAbrir }) {
               {formularios.length} {formularios.length === 1 ? 'formulário' : 'formulários'}
             </p>
           )}
-          {botaoNovo}
         </div>
       )}
 
@@ -87,9 +98,7 @@ export function ListaFormularios({ onAbrir }) {
             description="Monte o primeiro com os campos que a pessoa deve responder."
             icon={ClipboardList}
             title="Nenhum formulário ainda"
-          >
-            {botaoNovo}
-          </EmptyState>
+          />
         </TabelaVazia>
       ) : (
         <Card layout="plain" className={cn('overflow-x-auto', esperou && 'flow-aparece')}>
@@ -143,12 +152,6 @@ export function ListaFormularios({ onAbrir }) {
           </Table>
         </Card>
       )}
-
-      <FormularioDialog
-        onCriado={(detalhe) => onAbrir(detalhe.id, `Formulário "${detalhe.nome}" criado.`)}
-        onOpenChange={setCriando}
-        open={criando}
-      />
     </div>
   );
 }

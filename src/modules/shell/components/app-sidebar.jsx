@@ -251,7 +251,12 @@ export function AppSidebar({
               type="button"
               onClick={onStartTour}
               aria-label={collapsed ? 'Ajuda e tutorial' : undefined}
-              className={cn(ITEM, ITEM_IDLE, 'cursor-pointer', collapsed ? ICON_ONLY : MEIA_LINHA)}
+              className={cn(
+                ITEM,
+                ITEM_IDLE,
+                'flow-aparece cursor-pointer',
+                collapsed ? ICON_ONLY : MEIA_LINHA,
+              )}
             >
               <CircleHelp
                 className="size-4 shrink-0 text-sidebar-foreground/60"

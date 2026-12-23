@@ -56,10 +56,13 @@ export function ResumoSobDemanda({ conversa }) {
       <div aria-live="polite" role="status">
         {resumir.error && <ApiErrorAlert error={resumir.error} title={TEXTOS_COPILOTO.erro} />}
         {resposta && !resposta.disponivel && (
-          <p className="text-xs text-muted-foreground">{textoDoMotivo(resposta)}</p>
+          <p className="flow-aparece text-xs text-muted-foreground">{textoDoMotivo(resposta)}</p>
         )}
         {resposta?.disponivel && (
-          <div className="surface-subtle grid min-w-0 gap-1 p-3" data-resumo-da-conversa="">
+          <div
+            className="surface-subtle flow-entra grid min-w-0 gap-1 p-3"
+            data-resumo-da-conversa=""
+          >
             {linhas.map((linha, indice) => (
               <p key={indice} className="text-sm wrap-anywhere">
                 {linha}

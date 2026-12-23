@@ -5,7 +5,7 @@
 - Faça a tela funcionar de 320 a 1440 px e em monitor largo; role de lado só tabela e quadro, nunca a página.
 - Mantenha a ação principal visível em 320 px; filtros secundários vão para um botão "Filtros".
 - Tabela de gestão vira cartões no celular, com rótulo em cada célula.
-- Abas que não cabem quebram de linha (`flex-wrap`).
+- Abas que não cabem ficam numa linha só e rolam de lado, nunca quebram (`flex-wrap`).
 - Conteúdo dentro de coluna estreita quebra por container query (`@container`), não por `sm:`.
 - Use `h-dvh` e `.app-safe-area` em tela cheia.
 - Trate altura até 500 px com `[@media(max-height:500px)]:`: celular deitado, teclado aberto e zoom.

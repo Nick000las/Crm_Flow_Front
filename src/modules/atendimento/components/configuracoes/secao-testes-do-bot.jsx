@@ -10,7 +10,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -67,7 +70,7 @@ function LinhaDoCaso({ caso, titulos, ocupado, onApagar, onAtivo, onEditar }) {
   const linhas = resumoDoEsperado(caso.esperado, titulos);
 
   return (
-    <li className="surface-subtle grid min-w-0 gap-2.5 p-3.5">
+    <li className="surface-subtle grid min-w-0 gap-2.5 p-3.5" data-item-animado={caso.id}>
       <div className="flex min-w-0 flex-wrap items-start gap-3">
         <div className="grid min-w-0 flex-1 gap-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
@@ -134,7 +137,11 @@ function ListaDeCasos({ casos, titulos, limite, aoCriar, aoEditar, aoApagar, aoA
   }
 
   return (
-    <ul aria-label={T.casosTitulo} className="grid gap-2">
+    <ListaAnimada
+      aria-label={T.casosTitulo}
+      className="grid gap-2"
+      ordem={casos.map((caso) => caso.id)}
+    >
       {casos.map((caso) => (
         <LinhaDoCaso
           caso={caso}
@@ -149,7 +156,7 @@ function ListaDeCasos({ casos, titulos, limite, aoCriar, aoEditar, aoApagar, aoA
       <li aria-hidden="true" className="sr-only">
         {T.contadorDeCasos(casos.length, limite)}
       </li>
-    </ul>
+    </ListaAnimada>
   );
 }
 
@@ -364,53 +371,55 @@ function Testes() {
     <div className="flow-entra grid gap-4">
       <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
 
-      {formulario ? (
-        <FormularioDoCaso
-          caso={formulario.caso}
-          erroDoServidor={erroDoServidor}
-          rascunhoInicial={formulario.rascunho ?? null}
-          ferramentas={titulos}
-          key={formulario.caso?.id ?? 'novo'}
-          onCancelar={() => setFormulario(null)}
-          onSalvar={salvarCaso}
-          salvando={salvando}
-        />
-      ) : (
-        <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="grid gap-0.5">
-              <h3 className="text-sm font-semibold">{T.casosTitulo}</h3>
-              <p className="text-xs text-muted-foreground">
-                {T.contadorDeCasos(itens.length, limite)}
-              </p>
-            </div>
-            {itens.length > 0 && (
-              <Button disabled={noLimite} onClick={() => abrirFormulario(null)} size="sm">
-                <Plus aria-hidden="true" />
-                {T.novoCaso}
-              </Button>
-            )}
-          </div>
-          {noLimite && (
-            <Alert variant="warning">
-              <p>{T.limiteAtingido(limite)}</p>
-            </Alert>
-          )}
-          {(alternar.error || apagar.error) && (
-            <ApiErrorAlert error={alternar.error ?? apagar.error} />
-          )}
-          <ListaDeCasos
-            aoApagar={setApagando}
-            aoAtivo={(caso, ativo) => alternar.mutate({ id: caso.id, ativo })}
-            aoCriar={() => abrirFormulario(null)}
-            aoEditar={abrirFormulario}
-            casos={itens}
-            limite={limite}
-            ocupado={alternar.isPending}
-            titulos={titulos}
+      <TrocaDeConteudo chave={formulario ? 'formulario' : 'lista'} className="grid min-w-0">
+        {formulario ? (
+          <FormularioDoCaso
+            caso={formulario.caso}
+            erroDoServidor={erroDoServidor}
+            rascunhoInicial={formulario.rascunho ?? null}
+            ferramentas={titulos}
+            key={formulario.caso?.id ?? 'novo'}
+            onCancelar={() => setFormulario(null)}
+            onSalvar={salvarCaso}
+            salvando={salvando}
           />
-        </Card>
-      )}
+        ) : (
+          <Card className="grid min-w-0 gap-4 p-5" layout="plain">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="grid gap-0.5">
+                <h3 className="text-sm font-semibold">{T.casosTitulo}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {T.contadorDeCasos(itens.length, limite)}
+                </p>
+              </div>
+              {itens.length > 0 && (
+                <Button disabled={noLimite} onClick={() => abrirFormulario(null)} size="sm">
+                  <Plus aria-hidden="true" />
+                  {T.novoCaso}
+                </Button>
+              )}
+            </div>
+            {noLimite && (
+              <Alert variant="warning">
+                <p>{T.limiteAtingido(limite)}</p>
+              </Alert>
+            )}
+            {(alternar.error || apagar.error) && (
+              <ApiErrorAlert error={alternar.error ?? apagar.error} />
+            )}
+            <ListaDeCasos
+              aoApagar={setApagando}
+              aoAtivo={(caso, ativo) => alternar.mutate({ id: caso.id, ativo })}
+              aoCriar={() => abrirFormulario(null)}
+              aoEditar={abrirFormulario}
+              casos={itens}
+              limite={limite}
+              ocupado={alternar.isPending}
+              titulos={titulos}
+            />
+          </Card>
+        )}
+      </TrocaDeConteudo>
 
       <Card className="grid min-w-0 gap-4 p-5" layout="plain">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -456,7 +465,9 @@ function Testes() {
         />
       </Card>
 
-      {conferindo && <ConferenciaDaConfiguracao onFechar={() => setConferindo(false)} />}
+      <Presenca visivel={conferindo}>
+        <ConferenciaDaConfiguracao onFechar={() => setConferindo(false)} />
+      </Presenca>
 
       <Card className="grid min-w-0 gap-4 p-5" layout="plain">
         <div className="grid gap-0.5">

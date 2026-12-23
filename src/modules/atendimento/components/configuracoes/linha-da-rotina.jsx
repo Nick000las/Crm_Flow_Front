@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { History, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -39,7 +40,7 @@ export function LinhaDaRotina({
   const ferramentas = rotina.ferramentas.map((item) => nomeDasFerramentas(item.nome)).join(', ');
 
   return (
-    <li className="grid gap-2 px-5 py-4">
+    <li className="grid gap-2 px-5 py-4" data-item-animado={rotina.id}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium break-words text-foreground">{rotina.titulo}</p>
@@ -82,7 +83,9 @@ export function LinhaDaRotina({
         </DropdownMenu>
       </div>
 
-      {historicoAberto && <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />}
+      <Presenca visivel={historicoAberto}>
+        <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />
+      </Presenca>
     </li>
   );
 }

@@ -288,14 +288,20 @@ export function BoardSettingsForm({
                   <Alert variant="destructive" role="alert" className="!m-0">
                     {membersError}
                   </Alert>
-                  <Button type="button" size="sm" variant="outline" onClick={onRetryMembers}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="flow-aparece"
+                    onClick={onRetryMembers}
+                  >
                     Tentar carregar participantes novamente
                   </Button>
                 </div>
               )}
 
               {!membersLoading && !membersError && selectableMembers.length === 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p className="flow-aparece text-xs text-muted-foreground">
                   Nenhum outro usuário ativo disponível.
                 </p>
               )}

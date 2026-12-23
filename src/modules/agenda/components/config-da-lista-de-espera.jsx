@@ -44,7 +44,7 @@ function Campo({ id, rotulo, valor, erro, onChange, inputMode }) {
         value={valor}
       />
       {erro && (
-        <p className="text-xs text-destructive" id={`${id}-erro`}>
+        <p className="flow-aparece text-xs text-destructive" id={`${id}-erro`}>
           {erro}
         </p>
       )}

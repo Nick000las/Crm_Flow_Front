@@ -7,6 +7,8 @@ import { useId, useState } from 'react';
 import { Plus, Tags } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -73,6 +75,7 @@ function Combobox({ postas, onEscolher, gerencia }) {
   const [busca, setBusca] = useState('');
   const [destaque, setDestaque] = useState(SEM_DESTAQUE);
   const { data, error, isPending, refetch } = useEtiquetas();
+  const [veioDoEsqueleto] = useState(isPending);
   const catalogo = data?.itens ?? [];
   const opcoes = opcoesParaEtiquetar(catalogo, postas, busca);
   const motivo = motivoSemOpcoes(catalogo, postas, opcoes.length);
@@ -115,7 +118,7 @@ function Combobox({ postas, onEscolher, gerencia }) {
 
   if (error) {
     return (
-      <div className="grid gap-2 text-xs" role="alert">
+      <div className="flow-aparece grid gap-2 text-xs" role="alert">
         <p className="text-muted-foreground">{T.erroOpcoes}</p>
         <Button onClick={() => void refetch()} size="xs" type="button" variant="outline">
           {T.tentarDeNovo}
@@ -125,7 +128,7 @@ function Combobox({ postas, onEscolher, gerencia }) {
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className={cn('grid gap-1.5', veioDoEsqueleto && 'flow-aparece')}>
       <Input
         aria-activedescendant={destaque >= 0 ? opcaoId(destaque) : undefined}
         aria-autocomplete="list"
@@ -201,7 +204,8 @@ export function EtiquetasDaConversa({ conversa, noPainel = false }) {
   // Na conversa só aparecem as etiquetas já postas; pôr e tirar é no painel.
   const muda = noPainel && edita;
 
-  if (!muda && postas.length === 0) {
+  // Na conversa, a faixa abre e fecha com a primeira e a última etiqueta.
+  if (noPainel && !muda && postas.length === 0) {
     return null;
   }
 
@@ -221,51 +225,64 @@ export function EtiquetasDaConversa({ conversa, noPainel = false }) {
     });
   }
 
+  const faixa = (
+    <div
+      aria-label={T.daConversa}
+      className={cn(
+        'relative flex flex-wrap items-center gap-1.5',
+        !noPainel && 'border-b border-border px-3 py-2',
+      )}
+      data-conversa-etiquetas={conversa.id}
+      role="group"
+    >
+      <Tags aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+      <PresencaDeItens>
+        {postas.map((etiqueta) => (
+          <ItemPresente key={etiqueta.id} as="span" className="inline-flex max-w-full min-w-0">
+            <EtiquetaChip
+              etiqueta={etiqueta}
+              onTirar={muda ? () => tirarDaConversa(etiqueta) : null}
+              tirando={tirar.isPending}
+            />
+          </ItemPresente>
+        ))}
+      </PresencaDeItens>
+      {muda && (
+        <Popover onOpenChange={setAberto} open={aberto}>
+          <PopoverTrigger
+            aria-label={T.adicionarAriaLabel}
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'xs' }),
+              'h-6 rounded-full border-dashed font-normal',
+            )}
+            disabled={!cabeMais}
+            title={cabeMais ? undefined : T.limiteDaConversa(LIMITES_DAS_ETIQUETAS.POR_CONVERSA)}
+          >
+            <Plus aria-hidden="true" data-icon="inline-start" />
+            {T.adicionar}
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-72 max-w-[calc(100vw-1.5rem)]">
+            <Combobox gerencia={gerencia} onEscolher={escolher} postas={postas} />
+          </PopoverContent>
+        </Popover>
+      )}
+      {muda && !cabeMais && (
+        <span className="flow-aparece text-2xs text-muted-foreground">
+          {T.limiteDaConversa(LIMITES_DAS_ETIQUETAS.POR_CONVERSA)}
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <>
-      <div
-        aria-label={T.daConversa}
-        className={cn(
-          'flex flex-wrap items-center gap-1.5',
-          !noPainel && 'shrink-0 border-b border-border px-3 py-2',
-        )}
-        data-conversa-etiquetas={conversa.id}
-        role="group"
-      >
-        <Tags aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-        {postas.map((etiqueta) => (
-          <EtiquetaChip
-            key={etiqueta.id}
-            etiqueta={etiqueta}
-            onTirar={muda ? () => tirarDaConversa(etiqueta) : null}
-            tirando={tirar.isPending}
-          />
-        ))}
-        {muda && (
-          <Popover onOpenChange={setAberto} open={aberto}>
-            <PopoverTrigger
-              aria-label={T.adicionarAriaLabel}
-              className={cn(
-                buttonVariants({ variant: 'outline', size: 'xs' }),
-                'h-6 rounded-full border-dashed font-normal',
-              )}
-              disabled={!cabeMais}
-              title={cabeMais ? undefined : T.limiteDaConversa(LIMITES_DAS_ETIQUETAS.POR_CONVERSA)}
-            >
-              <Plus aria-hidden="true" data-icon="inline-start" />
-              {T.adicionar}
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-72 max-w-[calc(100vw-1.5rem)]">
-              <Combobox gerencia={gerencia} onEscolher={escolher} postas={postas} />
-            </PopoverContent>
-          </Popover>
-        )}
-        {muda && !cabeMais && (
-          <span className="text-2xs text-muted-foreground">
-            {T.limiteDaConversa(LIMITES_DAS_ETIQUETAS.POR_CONVERSA)}
-          </span>
-        )}
-      </div>
+      {noPainel ? (
+        faixa
+      ) : (
+        <Recolhivel aberto={postas.length > 0} className="shrink-0">
+          {faixa}
+        </Recolhivel>
+      )}
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );

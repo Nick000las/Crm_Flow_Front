@@ -6,6 +6,8 @@ import { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaAnimada } from '@/components/motion/lista-animada';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -110,7 +112,7 @@ export function LembretesAnamnese({
             onCheckedChange={(ativo) => onPadrao({ ...padrao, ativo })}
           />
         </div>
-        {padrao.ativo && (
+        <Presenca visivel={padrao.ativo}>
           <CamposDaRegra
             erros={{
               formulario: erros['anamnese.padrao.formulario'],
@@ -123,7 +125,7 @@ export function LembretesAnamnese({
             limites={limites}
             onChange={(parte) => onPadrao({ ...padrao, ...parte })}
           />
-        )}
+        </Presenca>
       </div>
 
       <div className="grid gap-3">
@@ -136,7 +138,10 @@ export function LembretesAnamnese({
           <p className="text-xs text-muted-foreground">{T.vazio}</p>
         )}
 
-        <ul className="grid gap-3">
+        <ListaAnimada
+          className="grid gap-3"
+          ordem={servicosComRegra.map((item, indice) => item.servicoId || `novo-${indice}`)}
+        >
           {servicosComRegra.map((item, indice) => {
             const idBase = `${prefixo}-servico-${indice}`;
             const opcoes = servicosLivres(servicos, servicosComRegra, item.servicoId);
@@ -145,6 +150,7 @@ export function LembretesAnamnese({
               <li
                 className="surface-subtle grid min-w-0 gap-3 p-4"
                 data-anamnese="servico"
+                data-item-animado={item.servicoId || `novo-${indice}`}
                 key={item.servicoId || `novo-${indice}`}
               >
                 <div className="flex flex-wrap items-start gap-3">
@@ -205,7 +211,7 @@ export function LembretesAnamnese({
               </li>
             );
           })}
-        </ul>
+        </ListaAnimada>
 
         <FieldError id={`${prefixo}-servicos-erro`} message={erros['anamnese.servicos']} />
 

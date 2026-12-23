@@ -18,6 +18,7 @@
 | Um bloco entra e sai                  | `Presenca`                                     |
 | Itens de lista curta entram e saem    | `PresencaDeItens` com `ItemPresente`           |
 | Lista desliza ao mudar de ordem       | `ListaAnimada`                                 |
+| Item ativo de um menu de links        | `RealceAtivo` (o fundo desliza)                |
 | Abrir e fechar painel                 | `Recolhivel`                                   |
 | `<details>` nativo                    | nada: `animacoes.css` já anima                 |
 | Trocar passo, seção ou período        | `TrocaDeConteudo`                              |

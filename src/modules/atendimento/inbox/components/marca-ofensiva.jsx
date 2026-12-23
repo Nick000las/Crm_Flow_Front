@@ -67,7 +67,14 @@ export function useMarcaOfensiva({ mensagem, conversaId }) {
   ) : null;
 
   const aviso = marcada ? (
-    <p className="flex items-center gap-1 text-2xs font-medium text-destructive" data-ofensiva="">
+    <p
+      // Só anima quando a pessoa acabou de marcar; a que já veio marcada entra com a lista.
+      className={cn(
+        'flex items-center gap-1 text-2xs font-medium text-destructive',
+        local !== null && 'flow-aparece',
+      )}
+      data-ofensiva=""
+    >
       <Flag aria-hidden="true" className="size-3" />
       {T.avisoOfensiva}
     </p>

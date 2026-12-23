@@ -108,7 +108,11 @@ export function BoardFilters({
   const patch = (values) => onChange({ ...value, ...values });
 
   return (
-    <section data-tour="kanban-board-filters" aria-label="Busca e filtros de cards">
+    <section
+      className="flow-aparece"
+      data-tour="kanban-board-filters"
+      aria-label="Busca e filtros de cards"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
           <Input

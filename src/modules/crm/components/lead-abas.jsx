@@ -7,9 +7,11 @@ import { useState } from 'react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { agendaDisponivel } from '@/modules/agenda/lib/agendamentos';
 import { podeVerLinhaDoTempo } from '@/modules/atendimento/lib/historico-da-pessoa';
 
+import { ABAS_EM_UMA_LINHA, useAbaAVista } from '../hooks/use-aba-a-vista';
 import { useProjetosDoLead } from '../hooks/use-projetos-do-lead';
 import { abaVisivel } from '../lib/abas-do-lead';
 import { ABAS_LEAD as ABA } from '../rotas';
@@ -77,14 +79,16 @@ export function LeadAbas({
     comHistorico,
     comProjetos,
   });
+  const refDasAbas = useAbaAVista(abaAtual);
 
   return (
     <>
       {comFormularios && <AlertasDaPessoa leadId={lead.id} onAbrirResposta={abrirResposta} />}
       <Tabs className="min-h-0 flex-1 gap-0" onValueChange={setAba} value={abaAtual}>
-        <div className="shrink-0 border-b border-border bg-surface/30 px-6">
+        <div className="shrink-0 border-b border-border bg-surface/30 px-6 max-sm:px-3">
           <TabsList
-            className="flex w-full flex-wrap justify-start gap-x-1 border-b-0"
+            className={cn('w-full border-b-0 max-sm:gap-0', ABAS_EM_UMA_LINHA)}
+            ref={refDasAbas}
             variant="line"
           >
             <TabsTrigger value={ABA.DADOS}>Dados</TabsTrigger>

@@ -7,6 +7,7 @@ import { MessageSquare, Send, Trash2 } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -163,7 +164,7 @@ export function CardComments({
             </NativeSelect>
           </label>
           {mentioned.length > 0 && (
-            <div className="kb-mention-recipients">
+            <div className="kb-mention-recipients flow-aparece">
               <span>Notificar:</span>
               {mentioned.map((member) => (
                 <Button
@@ -199,7 +200,9 @@ export function CardComments({
         </Alert>
       )}
       {!loading && !error && comments.length === 0 && (
-        <p className="kb-hint">As conversas da equipe sobre este card aparecerão aqui.</p>
+        <p className="kb-hint flow-aparece">
+          As conversas da equipe sobre este card aparecerão aqui.
+        </p>
       )}
       {primeiraCargaFeita && (
         <PresencaDeItens>
@@ -215,59 +218,64 @@ export function CardComments({
                     })}
                   </time>
                 </div>
-                {editing === comment.id ? (
-                  <Form
-                    noValidate
-                    onSubmit={async (event) => {
-                      event.preventDefault();
+                <TrocaDeConteudo
+                  chave={editing === comment.id ? 'edicao' : 'leitura'}
+                  deslocar={false}
+                >
+                  {editing === comment.id ? (
+                    <Form
+                      noValidate
+                      onSubmit={async (event) => {
+                        event.preventDefault();
 
-                      const payload = restoreMentions(editText.trim(), editMentions);
+                        const payload = restoreMentions(editText.trim(), editMentions);
 
-                      if (payload && (await onEdit(comment.id, payload))) {
-                        setEditing(null);
-                        setEditOriginal('');
-                        setEditMentions([]);
-                        notifyDraft(content, null, '', '');
-                      }
-                    }}
-                  >
-                    <label>
-                      Editar comentário
-                      <Textarea
-                        id="kb-comment-edit"
-                        value={editText}
-                        maxLength={10000}
-                        disabled={busy}
-                        onChange={(event) => {
-                          const next = event.target.value;
-
-                          setEditText(next);
-                          notifyDraft(content, editing, next, editOriginal);
-                        }}
-                      />
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button type="submit" disabled={busy || !editText.trim()}>
-                        Salvar comentário
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => {
+                        if (payload && (await onEdit(comment.id, payload))) {
                           setEditing(null);
                           setEditOriginal('');
                           setEditMentions([]);
                           notifyDraft(content, null, '', '');
-                        }}
-                      >
-                        Cancelar edição
-                      </Button>
-                    </div>
-                  </Form>
-                ) : (
-                  <p>{formatMentions(comment.conteudo, members)}</p>
-                )}
+                        }
+                      }}
+                    >
+                      <label>
+                        Editar comentário
+                        <Textarea
+                          id="kb-comment-edit"
+                          value={editText}
+                          maxLength={10000}
+                          disabled={busy}
+                          onChange={(event) => {
+                            const next = event.target.value;
+
+                            setEditText(next);
+                            notifyDraft(content, editing, next, editOriginal);
+                          }}
+                        />
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button type="submit" disabled={busy || !editText.trim()}>
+                          Salvar comentário
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => {
+                            setEditing(null);
+                            setEditOriginal('');
+                            setEditMentions([]);
+                            notifyDraft(content, null, '', '');
+                          }}
+                        >
+                          Cancelar edição
+                        </Button>
+                      </div>
+                    </Form>
+                  ) : (
+                    <p>{formatMentions(comment.conteudo, members)}</p>
+                  )}
+                </TrocaDeConteudo>
                 {comment.editedAt && (
                   <small>
                     Editado em{' '}

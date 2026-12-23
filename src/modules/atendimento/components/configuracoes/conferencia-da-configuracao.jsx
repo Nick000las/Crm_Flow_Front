@@ -148,7 +148,7 @@ export function ConferenciaDaConfiguracao({ onFechar }) {
           </Alert>
 
           {resumo.inconsistencias.length > 0 && (
-            <ul aria-label={T.listaTitulo} className="grid min-w-0 gap-2">
+            <ul aria-label={T.listaTitulo} className="flow-entra grid min-w-0 gap-2">
               {agruparPorRotina(resumo.inconsistencias).map((grupo) => {
                 if (grupo.tipo === 'liberar') {
                   return <LiberarDaRotina key={grupo.rotinaId} {...grupo} />;

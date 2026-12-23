@@ -14,9 +14,11 @@ import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { ERRO_SALVAR_ORDEM, ROTULOS_LISTA, TIPOS_LISTA } from '../../constants';
+import { ABAS_EM_UMA_LINHA, useAbaAVista } from '../../hooks/use-aba-a-vista';
 import { useListas, useReordenarOpcoes } from '../../hooks/use-listas';
 import { MODELO_OPCOES } from '../../lib/modelos-de-tabela';
 import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
@@ -41,6 +43,7 @@ export function SecaoListas() {
   const tipo = TIPOS.includes(searchParams.get(PARAM_LISTA))
     ? searchParams.get(PARAM_LISTA)
     : LISTA_PADRAO;
+  const refDasAbas = useAbaAVista(tipo);
   const listasQuery = useListas();
   const reordenar = useReordenarOpcoes();
   // `undefined` = fechado; `null` = criando; objeto = editando.
@@ -89,7 +92,12 @@ export function SecaoListas() {
 
   return (
     <Tabs onValueChange={trocarLista} value={tipo}>
-      <TabsList className="mb-4 flex-wrap" variant="line">
+      {/* Outro desenho, para não parecer mais uma linha das abas da página. */}
+      <TabsList
+        className={cn('mb-4 group-data-horizontal/tabs:pointer-coarse:h-11', ABAS_EM_UMA_LINHA)}
+        ref={refDasAbas}
+        variant="default"
+      >
         {TIPOS.map((item) => (
           <TabsTrigger key={item} value={item}>
             {ROTULOS_LISTA[item]}

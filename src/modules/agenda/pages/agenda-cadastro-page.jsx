@@ -40,7 +40,6 @@ export default function AgendaCadastroPage() {
   const semRecursosAtivos = recursos.isSuccess && !lista.some((recurso) => recurso.ativo);
   const cabecalho = (
     <PageHeader
-      className="mb-0"
       description={T.descricao}
       title={T.titulo}
       trail={[{ label: T.voltar, to: ROTAS_AGENDA.RAIZ }]}
@@ -90,7 +89,11 @@ export default function AgendaCadastroPage() {
         }}
         value={aba}
       >
-        <TabsList aria-label={T.abasLabel} className="h-auto w-full flex-wrap" variant="line">
+        <TabsList
+          aria-label={T.abasLabel}
+          className="flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          variant="line"
+        >
           {ORDEM_DAS_ABAS.map((chave) => (
             <TabsTrigger className="pointer-coarse:min-h-11" key={chave} value={chave}>
               {T.abas[chave]}

@@ -7,6 +7,7 @@ import { BookOpenText, HelpCircle, MoreHorizontal, Pencil, Plus, Trash2 } from '
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,7 @@ function LinhaDoItem({ tipo, item, onEditar, onExcluir }) {
   const titulo = item[tipo.campo1];
 
   return (
-    <li className="flex items-start gap-3 px-5 py-3.5">
+    <li className="flex items-start gap-3 px-5 py-3.5" data-item-animado={item.id}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
           <span className="min-w-0 break-words">{titulo}</span>
@@ -127,7 +128,7 @@ export function BlocoBase({ tipo, itens, onAviso }) {
           {botaoNovo}
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border">
+        <ListaAnimada className="divide-y divide-border" ordem={itens.map((item) => item.id)}>
           {itens.map((item) => (
             <LinhaDoItem
               item={item}
@@ -137,7 +138,7 @@ export function BlocoBase({ tipo, itens, onAviso }) {
               tipo={tipo}
             />
           ))}
-        </ul>
+        </ListaAnimada>
       )}
 
       <DialogItemBase

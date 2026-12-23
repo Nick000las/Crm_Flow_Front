@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
 import { usePontuacaoDaPessoa } from '../hooks/use-pontuacao';
@@ -76,13 +77,13 @@ function iniciaisDoTitulo(titulo) {
 }
 
 /** Chips de destaque em grade uniforme: rótulo pequeno + valor no mesmo formato da tabela. */
-function Destaques({ lead, itens, nomePorId }) {
+function Destaques({ lead, itens, nomePorId, entrar }) {
   if (itens.length === 0) {
     return null;
   }
 
   return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <dl className={cn('grid grid-cols-2 gap-2 sm:grid-cols-3', entrar && 'flow-aparece')}>
       {itens.map((item) => {
         const coluna = colunaDoItem(item);
 
@@ -238,6 +239,10 @@ export function LeadCabecalho({
   const pontuacao = usePontuacaoDaPessoa(lead?.id, {
     enabled: !criando && !lead?.anonimizado_em,
   });
+  // Só esmaece o que chegou com a ficha já aberta.
+  const esperouPontuacao = useEsperou(!pontuacao.data);
+  const estavaAtivo = useEsperou(Boolean(lead) && !arquivado);
+  const estavaSemDestaques = useEsperou(editando || !lead || !layout);
 
   return (
     <SheetHeader className="shrink-0 gap-3.5 border-b border-border bg-surface/60 px-6 pt-5 pb-4">
@@ -252,14 +257,18 @@ export function LeadCabecalho({
           <div className="flex flex-wrap items-center gap-2">
             <SheetTitle className="min-w-0 wrap-anywhere">{titulo}</SheetTitle>
             {arquivado && (
-              <Badge variant="outline">
+              <Badge className={estavaAtivo ? 'flow-aparece' : undefined} variant="outline">
                 <Archive aria-hidden="true" />
                 Arquivado
               </Badge>
             )}
             {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
             {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
-            {!criando && pontuacao.data && <SeloPontuacao pontuacao={pontuacao.data} />}
+            {!criando && pontuacao.data && (
+              <span className={cn('inline-flex max-w-full', esperouPontuacao && 'flow-aparece')}>
+                <SeloPontuacao pontuacao={pontuacao.data} />
+              </span>
+            )}
           </div>
           {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
               Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}
@@ -283,7 +292,12 @@ export function LeadCabecalho({
       </div>
 
       {lead && layout && !criando && !editando && (
-        <Destaques itens={layout.destaques} lead={lead} nomePorId={nomePorId} />
+        <Destaques
+          entrar={estavaSemDestaques}
+          itens={layout.destaques}
+          lead={lead}
+          nomePorId={nomePorId}
+        />
       )}
 
       {!criando && lead && !editando && (

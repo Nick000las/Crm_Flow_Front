@@ -169,7 +169,7 @@ function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
         <FieldError id={erroId} message={erroLocal} />
 
         {abertaALista && (
-          <div className="overflow-hidden rounded-lg border border-border bg-popover shadow-sm">
+          <div className="flow-aparece overflow-hidden rounded-lg border border-border bg-popover shadow-sm">
             {colegas.isPending && (
               <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
                 {T.carregandoColegas}

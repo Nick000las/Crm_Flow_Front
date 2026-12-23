@@ -238,7 +238,9 @@ export function SimuladorConversa({
             ))}
           </ul>
         )}
-        {pendente && <p className="mt-2 text-xs text-muted-foreground">{T.respondendo}</p>}
+        {pendente && (
+          <p className="flow-aparece mt-2 text-xs text-muted-foreground">{T.respondendo}</p>
+        )}
       </div>
 
       {!limitado && simular.error && (

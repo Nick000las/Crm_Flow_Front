@@ -7,6 +7,8 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
 import { ItemDeAgendamento } from '@/modules/agenda/components/item-de-agendamento';
 import {
   useAgendaDisponivel,
@@ -17,6 +19,7 @@ import { TEXTOS_AGENDAMENTOS as T } from '@/modules/agenda/lib/agendamentos-text
 /** @param {{ oportunidadeId: string }} props */
 function Lista({ oportunidadeId }) {
   const consulta = useReservasDaOportunidade(oportunidadeId);
+  const esperou = useEsperou(consulta.isPending);
 
   if (consulta.isPending) {
     return (
@@ -49,7 +52,7 @@ function Lista({ oportunidadeId }) {
 
   if (reservas.length === 0) {
     return (
-      <div className="grid gap-1 text-sm text-muted-foreground">
+      <div className={cn('grid gap-1 text-sm text-muted-foreground', esperou && 'flow-aparece')}>
         <p>{T.vazioNegocio}</p>
         <p className="text-xs">{T.vazioNegocioAjuda}</p>
       </div>
@@ -57,7 +60,7 @@ function Lista({ oportunidadeId }) {
   }
 
   return (
-    <ul className="grid gap-2">
+    <ul className={cn('grid gap-2', esperou && 'flow-aparece')}>
       {reservas.map((reserva) => (
         <ItemDeAgendamento key={reserva.id} fuso={fuso} reserva={reserva} />
       ))}

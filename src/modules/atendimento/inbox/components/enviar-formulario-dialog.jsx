@@ -91,7 +91,7 @@ function FormEnviarFormulario({ conversaId, onEnviada }) {
       <ApiErrorAlert error={enviar.error} title={T.erroEnviar} />
 
       {reaproveitado && (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="flow-aparece text-sm text-muted-foreground" role="status">
           {T.reaproveitado}
         </p>
       )}

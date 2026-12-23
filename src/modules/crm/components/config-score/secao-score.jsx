@@ -32,10 +32,12 @@ const PORCENTAGEM = 100;
 function Carregando({ podeEditar }) {
   return (
     <div className="grid gap-4">
-      <div className="grid gap-1">
-        <Linha altura="h-5" className="w-96 max-w-full" />
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-80">
+          <Linha altura="h-5" className="w-96 max-w-full" />
+        </div>
+        {podeEditar && <Skeleton className="h-8 w-36 rounded-lg pointer-coarse:h-11" />}
       </div>
-      {podeEditar && <Skeleton className="h-8 w-40 rounded-lg" />}
       <div className="grid gap-8">
         <div className="grid gap-2">
           <Linha altura="h-5" className="w-16" />
@@ -130,13 +132,11 @@ export function SecaoScore() {
 
   return (
     <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
-      <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>Regras que somam ou subtraem pontos para calcular o perfil do lead.</p>
-        {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
-      </div>
-
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <Recalculo recalculo={config.recalculo} />
+        <div className="grid min-w-0 flex-1 basis-80 gap-1 text-sm text-muted-foreground">
+          <p>Regras que somam ou subtraem pontos para calcular o perfil do lead.</p>
+          {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
+        </div>
         {podeEditar && (
           <Button
             aria-busy={recalcular.isPending}
@@ -155,6 +155,7 @@ export function SecaoScore() {
           </Button>
         )}
       </div>
+      <Recalculo recalculo={config.recalculo} />
       <ApiErrorAlert
         error={recalcular.error}
         id="score-recalcular-erro"

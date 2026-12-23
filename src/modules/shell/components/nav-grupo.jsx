@@ -69,7 +69,7 @@ export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, 
         <TextoCortado className="flex-1 truncate text-left">{entry.label}</TextoCortado>
         <ChevronRight
           className={cn(
-            'size-3.5 shrink-0 text-sidebar-foreground/50 transition-transform duration-(--motion-duration-fast) motion-reduce:transition-none',
+            'size-3.5 shrink-0 text-sidebar-foreground/50 transition-transform duration-(--motion-duration-standard) ease-(--motion-ease-standard) motion-reduce:transition-none',
             aberto && 'rotate-90',
           )}
           aria-hidden="true"

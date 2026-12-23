@@ -64,7 +64,7 @@ function Corpo({ regraInicial, recursoFixo, recursosLivres, onConcluido }) {
             value={recursoId}
           />
           {faltouRecurso && !recursoId && (
-            <p className="text-xs text-destructive" role="alert">
+            <p className="flow-aparece text-xs text-destructive" role="alert">
               {R.faltouRecurso}
             </p>
           )}

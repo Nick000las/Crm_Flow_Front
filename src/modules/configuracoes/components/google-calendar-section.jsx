@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -131,20 +132,30 @@ function Corpo({ user }) {
 
   return (
     <div className="grid gap-4">
-      {avisoRetorno && (
-        <Alert
-          id={ID_AVISO}
-          variant={avisoRetorno.tipo === 'sucesso' ? 'success' : 'warning'}
-          role={avisoRetorno.tipo === 'sucesso' ? 'status' : 'alert'}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p>{avisoRetorno.texto}</p>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setAvisoRetorno(null)}>
-              Dispensar
-            </Button>
+      {/* A margem anula o `gap` do pai, que sumiria de uma vez; o respiro vai dentro. */}
+      <Recolhivel aberto={Boolean(avisoRetorno)} className="-mb-4">
+        {avisoRetorno && (
+          <div className="pb-4">
+            <Alert
+              id={ID_AVISO}
+              variant={avisoRetorno.tipo === 'sucesso' ? 'success' : 'warning'}
+              role={avisoRetorno.tipo === 'sucesso' ? 'status' : 'alert'}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p>{avisoRetorno.texto}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setAvisoRetorno(null)}
+                >
+                  Dispensar
+                </Button>
+              </div>
+            </Alert>
           </div>
-        </Alert>
-      )}
+        )}
+      </Recolhivel>
 
       {tela === ESTADOS_DA_TELA.DESCONECTADO && (
         <div className="flow-entra grid gap-4">

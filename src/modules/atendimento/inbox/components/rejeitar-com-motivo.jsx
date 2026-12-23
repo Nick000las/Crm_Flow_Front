@@ -118,7 +118,11 @@ export function RejeitarComMotivo({ nome, enviando, erro, onConfirmar, onCancela
           ))}
         </div>
         {erros.motivo && (
-          <p className="text-xs text-destructive" id={`${id}-erro-motivo`} role="alert">
+          <p
+            className="flow-aparece text-xs text-destructive"
+            id={`${id}-erro-motivo`}
+            role="alert"
+          >
             {erros.motivo}
           </p>
         )}
@@ -146,7 +150,7 @@ export function RejeitarComMotivo({ nome, enviando, erro, onConfirmar, onCancela
       </div>
 
       {erro && (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="flow-aparece text-xs text-destructive" role="alert">
           {erro}
         </p>
       )}

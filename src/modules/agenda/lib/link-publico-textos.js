@@ -14,6 +14,7 @@ export const TEXTOS_LINK_PUBLICO = Object.freeze({
   semPermissao: 'Só o proprietário pode criar, pausar e excluir o link de agendamento.',
   erro: 'Não foi possível carregar os links de agendamento.',
   vazio: 'Nenhum link criado ainda.',
+  vazioDescricao: 'Crie o primeiro abaixo e envie o endereço aos clientes.',
   novo: 'Criar um link',
   escopo: 'Para quem',
   escopos: Object.freeze({

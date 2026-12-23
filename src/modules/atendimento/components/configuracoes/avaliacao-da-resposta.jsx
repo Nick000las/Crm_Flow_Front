@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import { FilePlus, ThumbsDown, ThumbsUp } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -91,13 +92,13 @@ export function AvaliacaoDaResposta({
           {T.avaliacaoRuim}
         </Button>
         {salva && (
-          <span className="text-xs text-muted-foreground" role="status">
+          <span className="flow-aparece text-xs text-muted-foreground" role="status">
             {T.avaliacaoMarcada(salva === BOA ? T.avaliacaoBoa : T.avaliacaoRuim)}
           </span>
         )}
       </div>
 
-      {nota && (
+      <Presenca visivel={Boolean(nota)}>
         <Form className="grid min-w-0 gap-2" noValidate onSubmit={salvar}>
           <Label htmlFor={`${id}-comentario`}>{T.comentarioRotulo}</Label>
           <Input
@@ -131,7 +132,7 @@ export function AvaliacaoDaResposta({
           )}
           {registrar.error && <ApiErrorAlert error={registrar.error} title={T.avaliacaoFalhou} />}
         </Form>
-      )}
+      </Presenca>
     </div>
   );
 }

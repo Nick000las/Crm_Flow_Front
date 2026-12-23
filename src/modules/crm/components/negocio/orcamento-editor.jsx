@@ -11,12 +11,14 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 import { useCriarOrcamento, useEditarOrcamento } from '../../hooks/use-orcamentos';
 import {
@@ -66,7 +68,7 @@ function TotalDaPrevia({ previa }) {
         <span className="tabular-nums">{formatarCentavos(previa.subtotalCentavos)}</span>
       </p>
       {previa.descontoCentavos > 0 && (
-        <p className="flex justify-between gap-4 text-muted-foreground">
+        <p className="flow-aparece flex justify-between gap-4 text-muted-foreground">
           <span>Descontos</span>
           <span className="tabular-nums">− {formatarCentavos(previa.descontoCentavos)}</span>
         </p>
@@ -246,35 +248,46 @@ function EditorAberto({
               onCatalogo={(item) => adicionar(linhaDoCatalogo(item))}
             />
             {limiteDeItens && (
-              <p className="text-sm text-muted-foreground" role="status">
+              <p className="flow-aparece text-sm text-muted-foreground" role="status">
                 Limite de {limites.itens} itens por orçamento atingido.
               </p>
             )}
 
-            {errosLocais.geral && <FieldError className="text-sm" message={errosLocais.geral} />}
-            {form.itens.length === 0 && !errosLocais.geral && (
-              <p className="rounded-lg border border-dashed border-border-strong/70 px-4 py-6 text-center text-sm text-muted-foreground">
-                Nenhum item ainda. Busque no catálogo ou adicione um item avulso.
-              </p>
-            )}
-            {form.itens.length > 0 && (
-              <ul aria-label="Itens do orçamento" className="grid gap-3">
-                {form.itens.map((linha, indice) => (
-                  <LinhaDoItem
-                    acimaDoTeto={acima.find((item) => item.indice === indice) ?? null}
-                    desabilitado={salvando}
-                    erros={{ ...errosDoBack.itens[indice], ...errosLocais.itens[indice] }}
-                    indice={indice}
-                    key={linha.chave}
-                    linha={linha}
-                    semDesconto={semDesconto}
-                    onMudar={(parcial) => mudarLinha(linha.chave, parcial)}
-                    onRemover={() => mudar({ itens: form.itens.filter((x) => x !== linha) })}
-                    totalCentavos={previa.itens[indice]?.totalCentavos ?? 0}
-                  />
-                ))}
+            {/* A lista fica montada vazia, sem `gap` em volta, para o último item conseguir sair. */}
+            <div>
+              {errosLocais.geral && (
+                <FieldError
+                  className={cn('text-sm', form.itens.length > 0 && 'mb-5')}
+                  message={errosLocais.geral}
+                />
+              )}
+              {form.itens.length === 0 && !errosLocais.geral && (
+                <p className="flow-aparece rounded-lg border border-dashed border-border-strong/70 px-4 py-6 text-center text-sm text-muted-foreground">
+                  Nenhum item ainda. Busque no catálogo ou adicione um item avulso.
+                </p>
+              )}
+              <ul
+                aria-label={form.itens.length > 0 ? 'Itens do orçamento' : undefined}
+                className="relative grid gap-3"
+              >
+                <PresencaDeItens>
+                  {form.itens.map((linha, indice) => (
+                    <LinhaDoItem
+                      acimaDoTeto={acima.find((item) => item.indice === indice) ?? null}
+                      desabilitado={salvando}
+                      erros={{ ...errosDoBack.itens[indice], ...errosLocais.itens[indice] }}
+                      indice={indice}
+                      key={linha.chave}
+                      linha={linha}
+                      semDesconto={semDesconto}
+                      onMudar={(parcial) => mudarLinha(linha.chave, parcial)}
+                      onRemover={() => mudar({ itens: form.itens.filter((x) => x !== linha) })}
+                      totalCentavos={previa.itens[indice]?.totalCentavos ?? 0}
+                    />
+                  ))}
+                </PresencaDeItens>
               </ul>
-            )}
+            </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <CampoForm

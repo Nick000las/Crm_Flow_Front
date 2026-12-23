@@ -18,7 +18,7 @@ import { PorQueRespondeuDialog } from './por-que-respondeu-dialog';
 
 function Balao({ autor, texto, doBot = false, tracejado = false, citando = null }) {
   return (
-    <div className={cn('flex flex-col', doBot ? 'items-end' : 'items-start')}>
+    <div className={cn('flow-entra flex flex-col', doBot ? 'items-end' : 'items-start')}>
       <div
         className={cn(
           'grid max-w-[min(32rem,85%)] gap-1 rounded-xl border px-3 py-2',

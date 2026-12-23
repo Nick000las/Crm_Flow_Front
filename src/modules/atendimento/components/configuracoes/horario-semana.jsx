@@ -6,6 +6,8 @@ import { useId } from 'react';
 import { Copy, Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -52,79 +54,81 @@ function Intervalo({
   const descricao = erro ? id('erro') : undefined;
 
   return (
-    <li className="grid gap-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[9rem_9rem_auto]">
-        <div className="grid gap-1">
-          <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('inicio')}>
-            {T.inicio}
-            {detalhe}
-          </Label>
-          <Input
-            aria-describedby={descricao}
-            aria-invalid={erro ? true : undefined}
-            className="px-2 tabular-nums sm:px-3"
-            disabled={disabled}
-            id={id('inicio')}
-            onChange={(evento) => onAlterar({ inicio: evento.target.value })}
-            type="time"
-            value={linha.inicio}
-          />
-        </div>
-        <div className="grid gap-1">
-          <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('fim')}>
-            {T.fim}
-            {detalhe}
-          </Label>
-          {/* O campo de hora do navegador não aceita 24:00: vira texto só de leitura. */}
-          <Input
-            aria-describedby={descricao}
-            aria-invalid={erro ? true : undefined}
-            className="px-2 tabular-nums sm:px-3"
-            disabled={disabled}
-            id={id('fim')}
-            key={ateOFim ? 'texto' : 'hora'}
-            onChange={(evento) => onAlterar({ fim: evento.target.value })}
-            readOnly={ateOFim}
-            type={ateOFim ? 'text' : 'time'}
-            value={linha.fim}
-          />
-        </div>
-        <Button
-          aria-label={T.removerIntervalo(numero, nomeDoDia)}
-          disabled={disabled}
-          onClick={onRemover}
-          size="icon"
-          type="button"
-          variant="ghost"
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
-        {(ultimo || ateOFim) && (
-          <div className="flex items-center gap-2">
-            <Checkbox
-              checked={ateOFim}
-              disabled={disabled}
-              id={id('ate24')}
-              onCheckedChange={(marcado) => onAlterar({ fim: marcado ? FIM_DO_DIA : '' })}
-            />
-            <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('ate24')}>
-              {T.ate24}
+    <ItemRecolhivel as="li">
+      <div className="grid gap-2 pb-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[9rem_9rem_auto]">
+          <div className="grid gap-1">
+            <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('inicio')}>
+              {T.inicio}
               {detalhe}
             </Label>
+            <Input
+              aria-describedby={descricao}
+              aria-invalid={erro ? true : undefined}
+              className="px-2 tabular-nums sm:px-3"
+              disabled={disabled}
+              id={id('inicio')}
+              onChange={(evento) => onAlterar({ inicio: evento.target.value })}
+              type="time"
+              value={linha.inicio}
+            />
           </div>
-        )}
-        {cruzaMeiaNoite(linha) && (
-          <p className="text-xs text-muted-foreground">
-            {T.terminaNoDiaSeguinte(NOMES_DOS_DIAS[proximoDia(dia)])}
-          </p>
-        )}
-      </div>
+          <div className="grid gap-1">
+            <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('fim')}>
+              {T.fim}
+              {detalhe}
+            </Label>
+            {/* O campo de hora do navegador não aceita 24:00: vira texto só de leitura. */}
+            <Input
+              aria-describedby={descricao}
+              aria-invalid={erro ? true : undefined}
+              className="px-2 tabular-nums sm:px-3"
+              disabled={disabled}
+              id={id('fim')}
+              key={ateOFim ? 'texto' : 'hora'}
+              onChange={(evento) => onAlterar({ fim: evento.target.value })}
+              readOnly={ateOFim}
+              type={ateOFim ? 'text' : 'time'}
+              value={linha.fim}
+            />
+          </div>
+          <Button
+            aria-label={T.removerIntervalo(numero, nomeDoDia)}
+            disabled={disabled}
+            onClick={onRemover}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
 
-      <FieldError id={id('erro')} message={erro} />
-    </li>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
+          {(ultimo || ateOFim) && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                checked={ateOFim}
+                disabled={disabled}
+                id={id('ate24')}
+                onCheckedChange={(marcado) => onAlterar({ fim: marcado ? FIM_DO_DIA : '' })}
+              />
+              <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('ate24')}>
+                {T.ate24}
+                {detalhe}
+              </Label>
+            </div>
+          )}
+          {cruzaMeiaNoite(linha) && (
+            <p className="text-xs text-muted-foreground">
+              {T.terminaNoDiaSeguinte(NOMES_DOS_DIAS[proximoDia(dia)])}
+            </p>
+          )}
+        </div>
+
+        <FieldError id={id('erro')} message={erro} />
+      </div>
+    </ItemRecolhivel>
   );
 }
 
@@ -215,129 +219,140 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
         <p className="text-sm text-muted-foreground">{T.semanaDescricao}</p>
       </div>
 
-      {vazia && (
-        <div
-          className="surface-subtle flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-          data-sem-horario=""
-        >
-          <p className="max-w-prose text-sm text-muted-foreground">{T.semHorario}</p>
-          <Button
-            disabled={salvando}
-            onClick={usarComercial}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {T.usarComercial}
-          </Button>
-        </div>
-      )}
-
-      <Card className="overflow-hidden p-0" layout="plain">
-        <Form className="grid" noValidate onSubmit={handleSubmit}>
-          <div className="divide-y divide-border">
-            {ORDEM_DOS_DIAS.map((dia) => {
-              const linhas = dias[dia];
-              const noLimite = linhas.length >= limitePorDia;
-              const idTitulo = `${idPrefixo}-dia-${dia}`;
-
-              return (
-                <div
-                  aria-labelledby={idTitulo}
-                  className="grid gap-3 px-5 py-3.5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-start"
-                  key={dia}
-                  role="group"
-                >
-                  <h4 className="text-sm font-medium md:pt-1.5" id={idTitulo}>
-                    {NOMES_DOS_DIAS[dia]}
-                  </h4>
-                  {linhas.length === 0 ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm text-muted-foreground">
-                        {vazia ? T.semHorarioNoDia : T.fechado}
-                      </p>
-                      <Button
-                        disabled={salvando || noLimite}
-                        id={idAdicionar(dia)}
-                        onClick={() => adicionar(dia)}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Plus aria-hidden="true" data-icon="inline-start" />
-                        {T.adicionarIntervalo}
-                        <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                      <ul className="grid w-full gap-3">
-                        {linhas.map((linha, indice) => (
-                          <Intervalo
-                            dia={dia}
-                            disabled={salvando}
-                            erro={erros[linha.id]}
-                            idPrefixo={idPrefixo}
-                            key={linha.id}
-                            linha={linha}
-                            numero={indice + 1}
-                            ultimo={indice === linhas.length - 1}
-                            onAlterar={(mudanca) =>
-                              trocarDia(
-                                dia,
-                                linhas.map((item) =>
-                                  item.id === linha.id ? { ...item, ...mudanca } : item,
-                                ),
-                              )
-                            }
-                            onRemover={() =>
-                              trocarDia(
-                                dia,
-                                linhas.filter((item) => item.id !== linha.id),
-                                idAdicionar(dia),
-                              )
-                            }
-                          />
-                        ))}
-                      </ul>
-                      <Button
-                        disabled={salvando || noLimite}
-                        id={idAdicionar(dia)}
-                        onClick={() => adicionar(dia)}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Plus aria-hidden="true" data-icon="inline-start" />
-                        {T.adicionarIntervalo}
-                        <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
-                      </Button>
-                      <Button
-                        disabled={salvando}
-                        onClick={() => copiarParaOsOutros(dia)}
-                        size="sm"
-                        type="button"
-                        variant="ghost"
-                      >
-                        <Copy aria-hidden="true" data-icon="inline-start" />
-                        {T.copiar}
-                        <span className="sr-only">{T.de(NOMES_DOS_DIAS[dia])}</span>
-                      </Button>
-                      {noLimite && (
-                        <p className="text-xs text-muted-foreground">
-                          {T.limiteDeIntervalos(limitePorDia)}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+      {/* Sem `gap` entre o aviso e o cartão: o espaço vai dentro do painel, para sumir junto. */}
+      <div className="grid">
+        <Recolhivel aberto={vazia}>
+          <div className="pb-3">
+            <div
+              className="surface-subtle flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              data-sem-horario=""
+            >
+              <p className="max-w-prose text-sm text-muted-foreground">{T.semHorario}</p>
+              <Button
+                disabled={salvando}
+                onClick={usarComercial}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {T.usarComercial}
+              </Button>
+            </div>
           </div>
+        </Recolhivel>
 
-          <ErroDeGravacao erro={mutacao.error} />
-        </Form>
-      </Card>
+        <Card className="overflow-hidden p-0" layout="plain">
+          <Form className="grid" noValidate onSubmit={handleSubmit}>
+            <div className="divide-y divide-border">
+              {ORDEM_DOS_DIAS.map((dia) => {
+                const linhas = dias[dia];
+                const noLimite = linhas.length >= limitePorDia;
+                const idTitulo = `${idPrefixo}-dia-${dia}`;
+
+                return (
+                  <div
+                    aria-labelledby={idTitulo}
+                    className="grid gap-3 px-5 py-3.5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-start"
+                    key={dia}
+                    role="group"
+                  >
+                    <h4 className="text-sm font-medium md:pt-1.5" id={idTitulo}>
+                      {NOMES_DOS_DIAS[dia]}
+                    </h4>
+                    <div className="min-w-0">
+                      <ul>
+                        <ListaRecolhivel ids={linhas.map((linha) => linha.id)}>
+                          {linhas.map((linha, indice) => (
+                            <Intervalo
+                              dia={dia}
+                              disabled={salvando}
+                              erro={erros[linha.id]}
+                              idPrefixo={idPrefixo}
+                              key={linha.id}
+                              linha={linha}
+                              numero={indice + 1}
+                              ultimo={indice === linhas.length - 1}
+                              onAlterar={(mudanca) =>
+                                trocarDia(
+                                  dia,
+                                  linhas.map((item) =>
+                                    item.id === linha.id ? { ...item, ...mudanca } : item,
+                                  ),
+                                )
+                              }
+                              onRemover={() =>
+                                trocarDia(
+                                  dia,
+                                  linhas.filter((item) => item.id !== linha.id),
+                                  idAdicionar(dia),
+                                )
+                              }
+                            />
+                          ))}
+                        </ListaRecolhivel>
+                      </ul>
+                      <TrocaDeConteudo chave={linhas.length === 0 ? 'vazio' : 'com-horario'}>
+                        {linhas.length === 0 ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm text-muted-foreground">
+                              {vazia ? T.semHorarioNoDia : T.fechado}
+                            </p>
+                            <Button
+                              disabled={salvando || noLimite}
+                              id={idAdicionar(dia)}
+                              onClick={() => adicionar(dia)}
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                            >
+                              <Plus aria-hidden="true" data-icon="inline-start" />
+                              {T.adicionarIntervalo}
+                              <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <Button
+                              disabled={salvando || noLimite}
+                              id={idAdicionar(dia)}
+                              onClick={() => adicionar(dia)}
+                              size="sm"
+                              type="button"
+                              variant="outline"
+                            >
+                              <Plus aria-hidden="true" data-icon="inline-start" />
+                              {T.adicionarIntervalo}
+                              <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
+                            </Button>
+                            <Button
+                              disabled={salvando}
+                              onClick={() => copiarParaOsOutros(dia)}
+                              size="sm"
+                              type="button"
+                              variant="ghost"
+                            >
+                              <Copy aria-hidden="true" data-icon="inline-start" />
+                              {T.copiar}
+                              <span className="sr-only">{T.de(NOMES_DOS_DIAS[dia])}</span>
+                            </Button>
+                            {noLimite && (
+                              <p className="text-xs text-muted-foreground">
+                                {T.limiteDeIntervalos(limitePorDia)}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </TrocaDeConteudo>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <ErroDeGravacao erro={mutacao.error} />
+          </Form>
+        </Card>
+      </div>
     </section>
   );
 }

@@ -20,7 +20,9 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useTour } from '@/hooks/use-tour';
+import { cn } from '@/lib/utils';
 
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
@@ -46,14 +48,18 @@ function Carregando() {
  *   pipeline: import('../../api/pipelines.api').Pipeline,
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
  *   podeEditar: boolean,
- * }} props
+ *   entrar: boolean,
+ * }} props  `entrar`: chegou depois do esqueleto, então esmaece
  */
-function Abas({ pipeline, pipelines, podeEditar }) {
+function Abas({ pipeline, pipelines, podeEditar, entrar }) {
   const [aba, setAba] = useState(ABAS_DO_EDITOR.ETAPAS);
 
   return (
     <Tabs
-      className="min-h-0 flex-1 [@media(max-height:500px)]:flex-none"
+      className={cn(
+        'min-h-0 flex-1 [@media(max-height:500px)]:flex-none',
+        entrar && 'flow-aparece',
+      )}
       onValueChange={setAba}
       value={aba}
     >
@@ -100,6 +106,7 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
   const { startTour } = useTour();
   const pipelinesQuery = usePipelines({ enabled: open });
   const pipelines = pipelinesQuery.data;
+  const esperou = useEsperou(open && !pipelines);
   const pipeline = pipelines?.find((item) => item.id === pipelineId);
   const [renomeando, setRenomeando] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -120,7 +127,13 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
     );
   } else {
     conteudo = (
-      <Abas key={pipeline.id} pipeline={pipeline} pipelines={pipelines} podeEditar={podeEditar} />
+      <Abas
+        entrar={esperou}
+        key={pipeline.id}
+        pipeline={pipeline}
+        pipelines={pipelines}
+        podeEditar={podeEditar}
+      />
     );
   }
 

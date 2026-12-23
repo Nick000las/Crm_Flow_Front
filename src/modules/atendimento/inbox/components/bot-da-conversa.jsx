@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Bot, BotOff, ChevronDown, Pause, Undo2 } from 'lucide-react';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -44,14 +45,11 @@ export function BotDaConversa({ conversaId }) {
   const pausar = usePausarBot(conversaId);
   const [aviso, setAviso] = useState('');
 
-  if (!mostrarFaixaDoBot(bot)) {
-    return null;
-  }
-
+  const visivel = mostrarFaixaDoBot(bot);
   const podeMudar = PAPEIS_QUE_MUDAM_O_BOT.includes(user?.role);
-  const Icone = bot.calado ? BotOff : Bot;
+  const Icone = bot?.calado ? BotOff : Bot;
   const ocupado = devolver.isPending || pausar.isPending;
-  const quemResponde = textoDeQuemResponde(bot);
+  const quemResponde = visivel ? textoDeQuemResponde(bot) : null;
 
   function aoDevolver() {
     devolver.mutate(undefined, {
@@ -67,10 +65,10 @@ export function BotDaConversa({ conversaId }) {
     });
   }
 
-  return (
+  const faixa = visivel && (
     <div
       aria-label={T.regiao}
-      className="flow-aparece flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-1.5"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-1.5"
       data-bot-calado={bot.calado ? bot.motivo : undefined}
       data-bot-da-conversa=""
       role="region"
@@ -135,7 +133,16 @@ export function BotDaConversa({ conversaId }) {
           )}
         </div>
       )}
-      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </div>
+  );
+
+  return (
+    <>
+      <Recolhivel aberto={visivel} className="shrink-0">
+        {faixa}
+      </Recolhivel>
+      {/* Fora do painel: o aviso é flutuante e o recorte do painel o cortaria. */}
+      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+    </>
   );
 }

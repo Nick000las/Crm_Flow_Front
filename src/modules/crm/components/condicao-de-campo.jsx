@@ -3,6 +3,9 @@
  * como o `ValorDoFiltro` edita). Usada pela regra de campo (M8) e pelas regras de distribuição
  * (M12). Trocar o campo zera operador e valor.
  */
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
+
 import { operadoresDoCampo, ROTULOS_OPERADOR, trocarOperador } from '../lib/filtro';
 import { condicaoDoCampo } from '../lib/regras';
 import { CampoForm } from './campo-form';
@@ -32,6 +35,8 @@ export function CondicaoDeCampo({
   rotuloCampo = 'Quando o campo',
 }) {
   const campo = campos.find((atual) => atual.id === condicao.campoId);
+  // Condição já salva entra com o formulário; só a escolha feita aqui esmaece.
+  const escolheuAgora = useEsperou(!campo);
   const opcoesCampo = campos.map((atual) => ({ valor: atual.id, rotulo: atual.label }));
   const opcoesOperador = campo
     ? operadoresDoCampo(campo).map((operador) => ({
@@ -53,7 +58,12 @@ export function CondicaoDeCampo({
         )}
       </CampoForm>
       {campo && (
-        <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <div
+          className={cn(
+            'grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]',
+            escolheuAgora && 'flow-aparece',
+          )}
+        >
           <CampoForm erro={erros.operador} id={`${idBase}-operador`} label="Operador">
             {(controle) => (
               <SelectSimples

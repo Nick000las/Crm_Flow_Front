@@ -4,6 +4,7 @@
  */
 import { Pencil, Trash2 } from 'lucide-react';
 
+import { ItemPresente } from '@/components/motion/presenca';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
@@ -48,12 +49,12 @@ function Quando({ atividade }) {
  *   onExcluir: () => void,
  * }} props
  */
-export function ItemAtividade({ atividade, tipos, ocupado, onAlternar, onEditar, onExcluir }) {
+export function ItemAtividade({ ref, atividade, tipos, ocupado, onAlternar, onEditar, onExcluir }) {
   const concluida = estaConcluida(atividade);
   const id = `atividade-${atividade.id}`;
 
   return (
-    <li className="flex gap-3 py-3">
+    <ItemPresente ref={ref} as="li" className="flex gap-3 py-3">
       <Checkbox
         aria-busy={ocupado}
         aria-label={`${concluida ? 'Reabrir' : 'Concluir'} ${atividade.titulo}`}
@@ -91,6 +92,6 @@ export function ItemAtividade({ atividade, tipos, ocupado, onAlternar, onEditar,
         <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${atividade.titulo}`} />
         <BotaoIcone icone={Trash2} onClick={onExcluir} rotulo={`Remover ${atividade.titulo}`} />
       </div>
-    </li>
+    </ItemPresente>
   );
 }

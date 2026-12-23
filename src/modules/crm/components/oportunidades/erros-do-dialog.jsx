@@ -19,7 +19,7 @@ export function ErrosDoDialog({ erro, id, titulo, outros, mostrar }) {
     <div className="grid gap-1">
       <ApiErrorAlert error={erro} id={id} title={titulo} />
       {outros.length > 0 && (
-        <ul className="list-inside list-disc text-sm text-destructive">
+        <ul className="flow-aparece list-inside list-disc text-sm text-destructive">
           {outros.map((mensagem) => (
             <li key={mensagem}>{mensagem}</li>
           ))}

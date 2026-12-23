@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -136,27 +137,30 @@ function FormDoRecurso({ recurso, unidades, onConcluido }) {
         )}
       </CampoForm>
 
-      {mostraUnidade && (
-        <CampoForm
-          ajuda={D.unidadeAjuda}
-          erro={erroDe('unidadeId')}
-          id="recurso-unidade"
-          label={D.unidade}
-        >
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => mudar('unidadeId', valor)}
-              opcoes={opcoesDeUnidade}
-              value={valores.unidadeId}
-              vazio={D.semUnidade}
-            />
-          )}
-        </CampoForm>
-      )}
+      {/* A margem anula o `gap` do formulário, que apareceria de uma vez; o respiro vai dentro. */}
+      <Recolhivel aberto={mostraUnidade} className="-mt-4">
+        <div className="pt-4">
+          <CampoForm
+            ajuda={D.unidadeAjuda}
+            erro={erroDe('unidadeId')}
+            id="recurso-unidade"
+            label={D.unidade}
+          >
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(valor) => mudar('unidadeId', valor)}
+                opcoes={opcoesDeUnidade}
+                value={valores.unidadeId}
+                vazio={D.semUnidade}
+              />
+            )}
+          </CampoForm>
+        </div>
+      </Recolhivel>
 
-      {valores.tipo === TIPOS_DE_RECURSO.UNIDADE && (
-        <>
+      <Recolhivel aberto={valores.tipo === TIPOS_DE_RECURSO.UNIDADE} className="-mt-4">
+        <div className="grid gap-4 pt-4">
           <CampoForm
             ajuda={D.enderecoAjuda}
             erro={erroDe('endereco')}
@@ -192,8 +196,8 @@ function FormDoRecurso({ recurso, unidades, onConcluido }) {
               />
             )}
           </CampoForm>
-        </>
-      )}
+        </div>
+      </Recolhivel>
 
       <CampoForm
         ajuda={D.descricaoAjuda}

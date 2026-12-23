@@ -83,8 +83,8 @@ const LARGURA_DO_CONTEXTO = Object.freeze({
 
 /** Células justas: com o menu do hub ao lado, as dez colunas precisam caber. */
 export const MODELO_CAMPOS = Object.freeze({
-  linha: '[&_td]:px-1.5 [&_th]:px-1.5 @3xl:[&>tbody>tr]:h-14.5',
-  cartoes: { ate: 'conteiner', juntos: true, altura: 'h-33 @lg:h-27' },
+  linha: '@3xl:[&_td]:px-1.5 @3xl:[&_th]:px-1.5 @3xl:[&>tbody>tr]:h-14.5',
+  cartoes: { ate: 'conteiner', juntos: true, altura: 'h-33 @min-[37.25rem]:h-27' },
   colunas: [
     ordem,
     {
@@ -106,7 +106,11 @@ export const MODELO_CAMPOS = Object.freeze({
 /** @type {ModeloDaTabela} */
 export const MODELO_OPCOES = Object.freeze({
   linha: 'md:[&>tbody>tr]:h-13.5',
-  cartoes: { ate: 'md', juntos: true, altura: 'h-23' },
+  cartoes: {
+    ate: 'md',
+    juntos: true,
+    altura: 'h-23 pointer-coarse:h-33 pointer-coarse:sm:h-26',
+  },
   colunas: [
     ordem,
     { id: 'opcao', rotulo: 'Opção', largura: 13, espera: 'selo' },

@@ -4,6 +4,7 @@
  * do CRM (mesma validação, mesmas regras, mesmo payload e a mesma trava de versão), como o
  * painel do negócio. Montado só com a edição aberta: cada abertura parte dos dados atuais.
  */
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -25,11 +26,12 @@ import { inboxKeys } from '../query-keys';
  * @param {{
  *   pessoa: import('@/modules/crm/types').Lead,
  *   conversaId: string,
+ *   veioDaLeitura: boolean,
  *   onFechar: () => void,
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-function Formulario({ pessoa, conversaId, onFechar, onSalvo }) {
+function Formulario({ pessoa, conversaId, veioDaLeitura, onFechar, onSalvo }) {
   const queryClient = useQueryClient();
   const { usuarios } = useUsuarios();
   const { campos, iniciais, avaliarRegras, esperando } = useContextoDoForm({
@@ -37,6 +39,8 @@ function Formulario({ pessoa, conversaId, onFechar, onSalvo }) {
     lead: pessoa,
   });
   const atualizar = useAtualizarLead(pessoa.id);
+  // Com tudo em cache, quem entra é a troca do bloco.
+  const [veioDoCarregamento] = useState(esperando);
 
   if (esperando) {
     return <LoadingState inline label={T.pessoa.carregandoCampos} />;
@@ -69,7 +73,13 @@ function Formulario({ pessoa, conversaId, onFechar, onSalvo }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div
+      className={
+        veioDoCarregamento || veioDaLeitura
+          ? 'flow-aparece overflow-hidden rounded-lg border border-border'
+          : 'overflow-hidden rounded-lg border border-border'
+      }
+    >
       <LeadForm
         avaliarRegras={avaliarRegras}
         campos={rapidos}
@@ -95,6 +105,7 @@ function Formulario({ pessoa, conversaId, onFechar, onSalvo }) {
  */
 export function EdicaoDaPessoa({ pessoaId, conversaId, onFechar, onSalvo }) {
   const lead = useLead(pessoaId);
+  const [veioDaLeitura] = useState(lead.isPending);
 
   if (lead.isPending) {
     return <LoadingState inline label={T.pessoa.carregandoCampos} />;
@@ -105,6 +116,12 @@ export function EdicaoDaPessoa({ pessoaId, conversaId, onFechar, onSalvo }) {
   }
 
   return (
-    <Formulario conversaId={conversaId} onFechar={onFechar} onSalvo={onSalvo} pessoa={lead.data} />
+    <Formulario
+      conversaId={conversaId}
+      onFechar={onFechar}
+      onSalvo={onSalvo}
+      pessoa={lead.data}
+      veioDaLeitura={veioDaLeitura}
+    />
   );
 }

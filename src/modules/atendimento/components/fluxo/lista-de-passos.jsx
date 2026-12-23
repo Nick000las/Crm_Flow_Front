@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -43,13 +44,14 @@ export function ListaDePassos({
         <h2 className="text-sm font-semibold">{T.passos}</h2>
         <p className="text-xs text-muted-foreground">{T.passosAjuda}</p>
       </div>
-      <ol className="divide-y divide-border">
+      <ListaAnimada as="ol" className="divide-y divide-border" ordem={grafo.nos.map((no) => no.id)}>
         {grafo.nos.map((no) => {
           const nome = nomeDoNo(grafo, no.id);
 
           return (
             <li
               className={cn('grid gap-2 px-4 py-3', selecionado === no.id && 'bg-accent/50')}
+              data-item-animado={no.id}
               data-passo={no.id}
               key={no.id}
             >
@@ -101,7 +103,7 @@ export function ListaDePassos({
             </li>
           );
         })}
-      </ol>
+      </ListaAnimada>
       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
         <NativeSelect
           aria-label={T.tipoNovo}

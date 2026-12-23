@@ -63,7 +63,12 @@ function ConteudoDoMover({ reserva, destino, fuso, onEscolherOutro, onConcluido 
           {M.manter}
         </DialogClose>
         {mover.error && (
-          <Button onClick={() => onEscolherOutro(reserva)} type="button" variant="outline">
+          <Button
+            className="flow-aparece"
+            onClick={() => onEscolherOutro(reserva)}
+            type="button"
+            variant="outline"
+          >
             {M.escolherOutro}
           </Button>
         )}

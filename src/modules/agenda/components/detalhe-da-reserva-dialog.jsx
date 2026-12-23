@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { SituacaoDosLembretes } from '@/modules/atendimento/components/situacao-dos-lembretes';
 import { useEstadoDosLembretes } from '@/modules/atendimento/hooks/use-lembretes';
 import { linhasDosLembretes } from '@/modules/atendimento/lib/lembretes';
@@ -27,10 +28,10 @@ import { textoDoEstado } from '../lib/reserva-visual';
 
 const D = T.detalhe;
 
-/** @param {{ rotulo: string, children: import('react').ReactNode }} props */
-function Linha({ rotulo, children }) {
+/** @param {{ rotulo: string, className?: string, children: import('react').ReactNode }} props */
+function Linha({ rotulo, className, children }) {
   return (
-    <div className="grid gap-0.5 sm:grid-cols-[7rem_1fr] sm:gap-3">
+    <div className={cn('grid gap-0.5 sm:grid-cols-[7rem_1fr] sm:gap-3', className)}>
       <dt className="text-xs font-medium text-muted-foreground">{rotulo}</dt>
       <dd className="min-w-0 text-sm break-words">{children}</dd>
     </div>
@@ -93,7 +94,7 @@ export function DetalheDaReservaDialog({
               <Linha rotulo={D.expiraEm}>{formatarDataHora(reserva.expiraEm, fuso)}</Linha>
             )}
             {linhasDosLembretes(lembretes.data?.[reserva.id]).length > 0 && (
-              <Linha rotulo={D.lembretes}>
+              <Linha className="flow-aparece" rotulo={D.lembretes}>
                 <SituacaoDosLembretes estado={lembretes.data[reserva.id]} />
               </Linha>
             )}

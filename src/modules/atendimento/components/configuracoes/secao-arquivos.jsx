@@ -11,6 +11,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -186,7 +187,10 @@ export function SecaoArquivos() {
                 {T.semResultado}
               </p>
             ) : (
-              <ul className="divide-y divide-border">
+              <ListaAnimada
+                className="divide-y divide-border"
+                ordem={visiveis.map((item) => item.id)}
+              >
                 {visiveis.map((item) => (
                   <LinhaDoArquivo
                     item={item}
@@ -197,7 +201,7 @@ export function SecaoArquivos() {
                     onRemover={setRemovendo}
                   />
                 ))}
-              </ul>
+              </ListaAnimada>
             )}
           </>
         )}

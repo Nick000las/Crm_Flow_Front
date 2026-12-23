@@ -145,7 +145,7 @@ const DEFINICOES = {
     ehDaqui: dentroDe(ROTAS_CRM.FORMULARIOS),
     esqueleto: (
       <>
-        <CabecalhoSkeleton descricao sobretitulo />
+        <CabecalhoSkeleton acoes={1} descricao sobretitulo />
         <TableSkeleton label="Carregando formulários…" modelo={MODELO_FORMULARIOS} rows={3} />
       </>
     ),
@@ -154,14 +154,14 @@ const DEFINICOES = {
   importar: {
     ehDaqui: dentroDe(ROTAS_CRM.IMPORTAR),
     esqueleto: (
-      <>
+      <div className="mx-auto w-full max-w-formulario">
         <CabecalhoSkeleton descricao sobretitulo />
-        <Skeleton className="mb-4 h-6 max-w-xl" />
+        <Skeleton className="mb-6 h-6" />
         <div aria-busy="true" role="status">
           <span className="sr-only">Carregando a importação…</span>
-          <Skeleton className="h-40 rounded-xl" />
+          <Skeleton className="h-112 rounded-xl" />
         </div>
-      </>
+      </div>
     ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/importar-page')),
   },
@@ -169,7 +169,7 @@ const DEFINICOES = {
     ehDaqui: dentroDe(ROTAS_CRM.CONFIGURACOES),
     esqueleto: (
       <>
-        <CabecalhoSkeleton />
+        <CabecalhoSkeleton sobretitulo />
         <ConfiguracoesSkeleton abas={5} />
       </>
     ),

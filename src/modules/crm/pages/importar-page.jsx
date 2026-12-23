@@ -111,9 +111,11 @@ export default function ImportarPage() {
         description="Importe leads a partir de uma planilha .xlsx."
       />
       <ImportacaoPassos atual={estado.passo} />
-      {ORIENTACAO_PASSO[estado.passo] && (
-        <p className="mb-4 text-sm text-muted-foreground">{ORIENTACAO_PASSO[estado.passo]}</p>
-      )}
+      <TrocaDeConteudo chave={estado.passo} deslocar={false}>
+        {ORIENTACAO_PASSO[estado.passo] && (
+          <p className="mb-4 text-sm text-muted-foreground">{ORIENTACAO_PASSO[estado.passo]}</p>
+        )}
+      </TrocaDeConteudo>
 
       <div data-tour="crm-import-stage">
         <TrocaDeConteudo chave={estado.passo}>

@@ -1,32 +1,35 @@
 /**
- * @file Abre e fecha painéis pequenos animando a altura. Para lista longa use `flow-aparece`: a altura
+ * @file Abre e fecha painéis pequenos animando a altura, no mesmo tempo nos dois sentidos: o que
+ * está abaixo se desloca junto e, numa saída mais curta, pularia. Para lista longa use `flow-aparece`: a altura
  * recalcula o layout a cada quadro.
  */
+import { useState } from 'react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 
-import { SEM_TRANSICAO, TRANSICAO_ENTRADA, TRANSICAO_SAIDA } from './animacao-tokens';
+import { SEM_TRANSICAO, TRANSICAO_ENTRADA } from './animacao-tokens';
 
 const FECHADO = Object.freeze({ height: 0, opacity: 0 });
 const ABERTO = Object.freeze({ height: 'auto', opacity: 1 });
 // A margem do recorte deixa o anel de foco dos campos aparecer.
 const RECORTE = Object.freeze({ overflow: 'clip', overflowClipMargin: '4px' });
 
-function Painel({ children, style, ...props }) {
+function Painel({ as = 'div', children, style, ...props }) {
+  const Elemento = as === 'li' ? motion.li : motion.div;
   const presente = useIsPresent();
   const reduzir = useReducedMotion();
 
   return (
-    <motion.div
+    <Elemento
       {...props}
       animate={ABERTO}
-      exit={{ ...FECHADO, transition: reduzir ? SEM_TRANSICAO : TRANSICAO_SAIDA }}
+      exit={{ ...FECHADO, transition: reduzir ? SEM_TRANSICAO : TRANSICAO_ENTRADA }}
       inert={!presente}
       initial={reduzir ? false : FECHADO}
       style={{ ...style, ...RECORTE }}
       transition={reduzir ? SEM_TRANSICAO : TRANSICAO_ENTRADA}
     >
       {children}
-    </motion.div>
+    </Elemento>
   );
 }
 
@@ -46,4 +49,35 @@ export function Recolhivel({ aberto, children, ...props }) {
       )}
     </AnimatePresence>
   );
+}
+
+/**
+ * Itens de lista curta que abrem espaço ao entrar e o fecham ao sair. Fica montada mesmo sem itens,
+ * para o primeiro também animar; o espaço entre eles vai dentro de cada um. Quando todos são trocados
+ * de uma vez (descartar, copiar de outro), a lista muda sem animar: os dois conjuntos apareceriam
+ * juntos.
+ *
+ * @param {{ ids: string[], children: import('react').ReactNode }} props
+ */
+export function ListaRecolhivel({ ids, children }) {
+  const assinatura = ids.join();
+  const [vista, setVista] = useState({ ids, assinatura, versao: 0 });
+
+  if (vista.assinatura !== assinatura) {
+    const trocouTudo =
+      ids.length > 0 && vista.ids.length > 0 && !ids.some((id) => vista.ids.includes(id));
+
+    setVista({ ids, assinatura, versao: vista.versao + (trocouTudo ? 1 : 0) });
+  }
+
+  return (
+    <AnimatePresence initial={false} key={vista.versao}>
+      {children}
+    </AnimatePresence>
+  );
+}
+
+/** Um item de `ListaRecolhivel`; precisa de `key` estável. */
+export function ItemRecolhivel(props) {
+  return <Painel {...props} />;
 }

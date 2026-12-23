@@ -8,6 +8,7 @@ import { Ban, CircleCheck } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -31,15 +32,17 @@ const formatar = (iso) => formatoDaData.format(new Date(iso));
  * @param {{ bloqueio?: import('../api/moderacao.api').BloqueioDoContato }} props
  */
 export function SeloDoBloqueio({ bloqueio }) {
-  if (!bloqueio?.bloqueado) {
-    return null;
-  }
+  const bloqueado = Boolean(bloqueio?.bloqueado);
 
   return (
-    <Badge data-bloqueado="" title={ajudaDoSelo(bloqueio, formatar)} variant="destructive">
-      <Ban aria-hidden="true" data-icon="inline-start" />
-      {T.selo}
-    </Badge>
+    <Presenca as="span" className="inline-flex" deslocar={false} visivel={bloqueado}>
+      {bloqueado && (
+        <Badge data-bloqueado="" title={ajudaDoSelo(bloqueio, formatar)} variant="destructive">
+          <Ban aria-hidden="true" data-icon="inline-start" />
+          {T.selo}
+        </Badge>
+      )}
+    </Presenca>
   );
 }
 

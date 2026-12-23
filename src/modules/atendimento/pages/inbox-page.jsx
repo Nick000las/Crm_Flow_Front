@@ -169,8 +169,7 @@ export default function InboxPage() {
 
       <div
         className={cn(
-          conversaId && 'max-md:h-[calc(100dvh-7rem)]',
-          'grid h-[calc(100dvh-12rem)] min-h-[min(26rem,calc(100dvh-7rem))] md:h-[calc(100dvh-7rem)] overflow-hidden rounded-xl border border-border md:grid-cols-[clamp(12rem,35%,20rem)_minmax(0,1fr)]',
+          'grid min-h-[min(26rem,calc(100dvh-7rem))] md:h-[calc(100dvh-7rem)] max-md:flex-1 max-md:basis-0 overflow-hidden rounded-xl border border-border md:grid-cols-[clamp(12rem,35%,20rem)_minmax(0,1fr)]',
           painelFixoAberto &&
             '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',
         )}

@@ -14,7 +14,7 @@ import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -168,7 +168,7 @@ function LigarNovo({ recursos, links, onAviso }) {
 
   return (
     <div className="grid gap-3 rounded-lg border border-dashed border-border p-3">
-      <div className="grid items-start gap-3 sm:grid-cols-2">
+      <div className="relative grid items-start gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="link-escopo">{T.escopo}</Label>
           <NativeSelect
@@ -189,32 +189,34 @@ function LigarNovo({ recursos, links, onAviso }) {
               ))}
           </NativeSelect>
         </div>
-        {precisaDeRecurso && (
-          <div className="grid gap-1.5">
-            <Label htmlFor="link-recurso">{T.recurso}</Label>
-            <NativeSelect
-              aria-describedby={faltou ? 'link-recurso-erro' : undefined}
-              aria-invalid={faltou || undefined}
-              disabled={opcoes.length === 0}
-              id="link-recurso"
-              onChange={(event) => {
-                setRecursoId(event.target.value);
-                setFaltou(false);
-              }}
-              value={recursoId}
-            >
-              <option value="">
-                {opcoes.length === 0 ? T.semRecursoDoTipo : T.escolherRecurso}
-              </option>
-              {opcoes.map((recurso) => (
-                <option key={recurso.id} value={recurso.id}>
-                  {recurso.nome}
+        <PresencaDeItens>
+          {precisaDeRecurso && (
+            <ItemPresente className="grid gap-1.5" deslocar={false} key="recurso">
+              <Label htmlFor="link-recurso">{T.recurso}</Label>
+              <NativeSelect
+                aria-describedby={faltou ? 'link-recurso-erro' : undefined}
+                aria-invalid={faltou || undefined}
+                disabled={opcoes.length === 0}
+                id="link-recurso"
+                onChange={(event) => {
+                  setRecursoId(event.target.value);
+                  setFaltou(false);
+                }}
+                value={recursoId}
+              >
+                <option value="">
+                  {opcoes.length === 0 ? T.semRecursoDoTipo : T.escolherRecurso}
                 </option>
-              ))}
-            </NativeSelect>
-            <FieldError id="link-recurso-erro" message={faltou ? T.faltouRecurso : null} />
-          </div>
-        )}
+                {opcoes.map((recurso) => (
+                  <option key={recurso.id} value={recurso.id}>
+                    {recurso.nome}
+                  </option>
+                ))}
+              </NativeSelect>
+              <FieldError id="link-recurso-erro" message={faltou ? T.faltouRecurso : null} />
+            </ItemPresente>
+          )}
+        </PresencaDeItens>
       </div>
       {ligar.error && <ApiErrorAlert error={ligar.error} />}
       <Button
@@ -272,7 +274,7 @@ export function AbaLinkPublico({ recursos, podeEditar, onAviso }) {
     conteudo = (
       <div className="grid gap-3">
         {itens.length === 0 ? (
-          <EmptyState description={T.descricao} icon={Link2} title={T.vazio} />
+          <EmptyState description={T.vazioDescricao} icon={Link2} title={T.vazio} />
         ) : (
           <ListaAnimada
             className="relative grid gap-2"

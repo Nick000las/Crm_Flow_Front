@@ -22,7 +22,10 @@ export function FiltroPorFila() {
   }
 
   return (
-    <div className="flex items-center gap-2 border-t border-border px-3 py-2" data-filtro-fila="">
+    <div
+      className="flow-aparece flex items-center gap-2 border-t border-border px-3 py-2"
+      data-filtro-fila=""
+    >
       <Label className="meta-label text-muted-foreground" htmlFor={id}>
         {T.filtros.fila}
       </Label>

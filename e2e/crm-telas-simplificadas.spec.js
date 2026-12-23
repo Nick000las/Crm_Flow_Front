@@ -241,7 +241,7 @@ test('o catálogo do CRM leva direto ao do atendimento para quem pode abri-lo', 
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('leads viram cartões e as abas da ficha cabem sem rolar', async ({ page }) => {
+  test('leads viram cartões e as abas da ficha ficam numa linha só, roláveis', async ({ page }) => {
     await mockApi(page, { features: ['crm.atividades', 'crm.formularios'] });
     await page.goto('/crm');
 
@@ -256,11 +256,13 @@ test.describe('no celular', () => {
 
     await expect(abas).toHaveText(['Dados', 'Negócios', 'Atividades', 'Histórico', 'Formulários']);
 
-    for (const aba of await abas.all()) {
-      const caixa = await aba.boundingBox();
+    const topos = await abas.evaluateAll((nos) =>
+      nos.map((no) => Math.round(no.getBoundingClientRect().top)),
+    );
 
-      expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
-    }
+    expect(new Set(topos).size).toBe(1);
+    await abas.last().scrollIntoViewIfNeeded();
+    await expect(abas.last()).toBeInViewport({ ratio: 1 });
   });
 });
 

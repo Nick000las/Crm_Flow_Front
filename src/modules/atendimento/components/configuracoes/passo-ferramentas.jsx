@@ -70,7 +70,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
       </div>
 
       {escolhida && !item.sumiu && (
-        <div className="grid gap-1.5 pl-7">
+        <div className="flow-entra grid gap-1.5 pl-7">
           <Label htmlFor={`${id}-autonomia`}>{T.autonomiaDaRotina}</Label>
           <NativeSelect
             id={`${id}-autonomia`}
