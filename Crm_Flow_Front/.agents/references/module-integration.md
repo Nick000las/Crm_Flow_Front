@@ -48,9 +48,8 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 
 ## Rotas, navegação e permissões
 
-- `src/routes/(app)/app.routes.jsx` reúne Dashboard, CRM, Kanban, Atendimento
-  (`/atendimento`, `/atendimento/inbox`, `/atendimento/canais`, `/atendimento/uso-ia`) e configurações
-  da conta. As rotas de administração ficam em `src/routes/(admin)`.
+- `src/routes/(app)/app.routes.jsx` reúne Início, CRM, Kanban, Atendimento,
+  Agenda e Minha conta. As rotas de administração ficam em `src/routes/(admin)`.
 - `/crm` mantém `LeadsPage` montada enquanto `/crm/leads/:leadId` abre o
   `LeadSheet` por cima. Use `src/modules/crm/rotas.js` para caminhos, criação e
   retorno de foco. Preserve busca, filtros e paginação na URL.
@@ -58,7 +57,7 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
   resolve a primeira subseção visível; `/crm/campos` mantém o redirecionamento
   para compatibilidade com links antigos.
 - `/kanban` usa `KanbanLayout` e `KanbanRealtimeProvider`. A galeria abre um
-  quadro por `?quadro=<id>`; `/kanban/quadros` acessa a gestão para DONO/MASTER.
+  quadro por `?quadro=<id>`; a gestão (DONO/MASTER) fica na própria galeria.
 - `src/lib/modules-registry.js` define os destinos. `modulosVisiveis` filtra
   módulos e páginas; o shell compartilha o resultado entre a `AppSidebar` e a paleta,
   incluindo o menu para telas pequenas. Preserve `ativoEm` nos detalhes.
@@ -68,7 +67,7 @@ do tenant para qualquer papel. Apenas usuários sem tenant recebem listas vazias
 - `RequireRole` protege a apresentação das rotas aplicáveis. O backend autoriza
   as operações. Erros `MODULE_NOT_ENABLED` e `FEATURE_NOT_ENABLED` mantêm o
   tratamento por `isAccessError` e pelo estado `AcessoIndisponivel`.
-- Link de WhatsApp com origem (S2-E05, CAN-06): em `/atendimento/canais`, a ação "Gerar link de
+- Link de WhatsApp com origem (S2-E05, CAN-06): em `/atendimento/configuracoes/canais`, a ação "Gerar link de
   WhatsApp" monta `https://wa.me/<número>?text=<mensagem> [origem:<código>]` só no front
   (`lib/link-whatsapp.js`); o back tira o marcador do texto e grava a origem na pessoa e na
   oportunidade (CAN-07: anúncio vira origem `anuncio`). Formato do código e rótulos:
@@ -119,16 +118,12 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   `lib/autonomia-textos.js`, contrato em `api/autonomia.api.js` (`PUT .../ferramentas/:nome`,
   `.../observacao`, `.../teto-desconto`, `GET .../ferramentas/historico`). O OPERADOR nem chega à
   rota; a nota "Só o proprietário..." é defesa em profundidade.
-- Políticas do bot (`/atendimento/configuracoes/politicas`, S2-AJ05, `atendimento.ia`; só DONO lê e
-  grava, o MASTER vê a nota): duas políticas numa só chave do back. Fechamento de turno (Switch) e
-  regra geográfica (Switch, Switch de convite presencial e lista de cidades com `PoliticasCidades`).
-  A cidade é validada na tela (2 a 60 letras, até 4 palavras, sem repetir) e o back valida de novo. A
-  prévia é o texto exato que o modelo recebe: `lib/politicas.js` espelha `bot/politicas/prompt.js`
-  do back para o que ainda não foi salvo, e depois de salvar mostra a `previa` que o GET devolve.
-  Gravação é formulário com `onSujoChange` (a lista inteira vai no `PUT`); erro do back em
-  `valor.*` cai no campo. Regras em `lib/politicas.js`, textos em `lib/politicas-textos.js`,
-  contrato em `api/politicas.api.js` (`GET` e `PUT .../configuracao/politicas`). Query key
-  `atendimentoKeys.politicasDoBot()`.
+- Políticas do bot (S2-AJ05, `atendimento.ia`; só DONO lê e grava): sem tela própria. A regra
+  geográfica (`cidades-atendidas.jsx`) fica em "Sobre a empresa" (`instrucoes`) e o comportamento
+  (`comportamento-do-bot.jsx`) em "Jeito de conversar" (`persona`). A cidade é validada na tela (2 a
+  60 letras, até 4 palavras, sem repetir) e no back; `lib/politicas.js` espelha
+  `bot/politicas/prompt.js`. Contrato em `api/politicas.api.js` (`GET`/`PUT .../configuracao/politicas`),
+  query key `atendimentoKeys.politicasDoBot()`.
 - Testes do bot (`/atendimento/configuracoes/testes`, S2-A16, `atendimento.ia`; só DONO usa, o MASTER
   vê a nota): casos com resposta esperada (conversa de até 20 mensagens, o que a resposta deve e não
   pode conter, ferramentas que o bot deve ou não sugerir, passar para a equipe), até 100 por empresa.
@@ -196,13 +191,10 @@ aprovação` / `Nunca faz`); `autonomiaMaxima = 'sombra'` desabilita "Faz sozinh
   por `regraAplicada` em `bot-na-conversa-textos.js`, regra desconhecida usa o `motivo` do back,
   back sem o campo não mostra a linha). A etapa do negócio continua só no painel do negócio e no
   quadro; não a deduza do estado do bot. A ordem de precedência vive no back (`quemResponde`).
-- Visão do bot (`/atendimento/configuracoes/visao`, S2-A14, DONO): resumo de rotinas e ações sem
-  duplicar telas. Os botões levam às telas existentes e abrem direto: `rotinas?editar=<id>`,
-  `?nova=1` e `?exemplos=1` (lidos por `SecaoRotinas` via `useSearchParams`, sem efeito de estado),
-  Base de conhecimento e Etiquetas. O nível de cada ação muda num seletor (mesma mutação otimista
-  da Autonomia). Regras em `lib/visao-do-bot.js`. No assistente de rotina, "Ver prévia do que o bot
-  recebe" mostra a mesma prévia do passo 4 (`PassoRevisao compacta`) em qualquer passo, avisando
-  quando o texto mudou depois dela.
+- Rotinas abrem direto por `rotinas?editar=<id>`, `?nova=1` e `?exemplos=1` (`SecaoRotinas`, via
+  `useSearchParams`). `/configuracoes/visao` e `/politicas` redirecionam (`SECOES_ANTIGAS`). No
+  assistente de rotina, "Ver prévia do que o bot recebe" mostra `PassoRevisao compacta` em qualquer
+  passo, avisando quando o texto mudou depois dela.
 - Exemplos por segmento (S2-A13): o back manda `segmento` em cada modelo; o filtro da tela é
   `lib/exemplos.js` (`filtrarExemplos`, `segmentosComExemplo`), e `Usar este exemplo` só preenche.
 - Rejeitar com motivo e taxa (S2-A15): `inbox/components/painel-de-sugestoes.jsx` (acima do campo

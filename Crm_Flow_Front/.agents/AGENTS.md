@@ -20,6 +20,10 @@ da área que você vai alterar — evitando varrer o repositório inteiro.
 4. **Valide antes de concluir**: rode `pnpm lint:fix` nos arquivos alterados e verifique com
    `pnpm check` (ou `eslint`, `node --test` e `vite build`).
 5. **Autorização real vive no backend**: esconder botões, abas ou rotas no frontend é apenas UX.
+6. **`.agents/` acompanha o código**: toda mudança de comportamento, padrão, comando ou deploy
+   atualiza o documento na mesma entrega.
+
+O pré-commit (`.githooks/`, ativado por `pnpm install`) roda ESLint e Prettier nos arquivos em stage.
 
 ## Organização e evolução de `.agents/`
 

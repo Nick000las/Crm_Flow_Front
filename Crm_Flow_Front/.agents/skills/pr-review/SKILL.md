@@ -48,6 +48,7 @@ Use esta skill ao revisar diffs, investigar regressões ou auditar alterações 
 - Funciona em modo Claro e Escuro sem sobrescrever `.dark` nem utilitários Tailwind com CSS solto.
 - Botões só com ícone têm `aria-label`; linhas clicáveis têm `data-interactive="true"`; sem
   overflow horizontal de página em `320–768 px`.
+- Nada de dado pessoal no monitoramento; tela nova passa no axe; `.agents/` atualizado junto.
 - Novas telas principais têm `data-tour` + registro em `src/lib/tours.js` e `src/lib/tours.test.js`.
 
 ### 5. Índice, documentação e validação final

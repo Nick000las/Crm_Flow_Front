@@ -23,6 +23,10 @@ requisições independentes.
   a rota usa `<Tela de={TELAS.chave} />`, sem `React.lazy`: o `Suspense` segura a troca por até 300 ms
   mesmo com o código já baixado. O menu e o esqueleto respondem pelo `useDestino` (muda no clique); a
   tela usa o `useLocation` (muda quando ela monta). Confira com `pnpm medir:navegacao` (≤ 100 ms).
+- **Pré-carregamento:** o código da tela vem antes do clique: link sob mouse, foco ou dedo
+  (`useIntencaoDeAbrir`, `src/hooks/use-precarga.js`) e, no ocioso, as mais usadas e as de `depois`
+  em `telas.jsx`. Basta usar `<a>`/`Link`; não crie precarga própria. Telas leves e muito usadas vão
+  no arquivo de abertura (`jaNoApp`).
 - **Abertura inicial da sessão:** use `AppSplashLoader` (`src/components/app-splash-loader.jsx`) nos
   portões de restauração de sessão (`app-routes.jsx` e `admin.routes.jsx`).
 - **Spinner e estado inline:** use `Spinner` (`src/components/ui/spinner.jsx`) e `LoadingState`

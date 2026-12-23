@@ -29,6 +29,12 @@ nativo do Node (`node:test` + `node:assert/strict`), e a suíte E2E usa Playwrig
 | Rodar E2E Playwright (320–1440 px)              | `pnpm test:e2e`                                                              |
 | Rodar E2E com o back real (Docker)              | `pnpm test:e2e:real` ([docs](../../../docs/e2e-real.md))                     |
 
+- **Acessibilidade:** `e2e/acessibilidade.spec.js` passa o axe (WCAG A/AA, claro, escuro e celular);
+  tela principal nova entra na lista `TELAS` dele. Violação grave ou crítica reprova.
+- **Back real:** `e2e-real/` cobre os fluxos que cruzam tudo (login, conversas, negócio, agendamento,
+  isolamento entre empresas); mudou um deles, rode `pnpm test:e2e:real`.
+- **CI:** `../.github/workflows/quality.yml` roda `pnpm check`, `test:e2e` e `test:e2e:real`.
+
 ## Convenções obrigatórias
 
 - **Nome e localização:** crie `*.test.js` ao lado do arquivo testado (ex.: `src/lib/tours.js` →

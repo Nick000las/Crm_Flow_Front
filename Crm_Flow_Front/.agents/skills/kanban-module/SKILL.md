@@ -1,6 +1,6 @@
 ---
 name: kanban-module
-description: Implementar e revisar o módulo Kanban nativo no frontend Flow CRM: galeria de quadros (/kanban), quadro nativo (?quadro=:id), gestão de quadros e equipe (/kanban/quadros), colunas, cards avançados, extensões, automações de fluxo, ações em lote, relatórios e tempo real via Socket.IO. Para o quadro comercial de pipelines (/crm/negocios), use crm-module.
+description: Implementar e revisar o módulo Kanban nativo no frontend Flow CRM: galeria de quadros (/kanban), quadro nativo (?quadro=:id), criação e configuração de quadros e equipe (na própria /kanban), colunas, cards avançados, extensões, automações de fluxo, ações em lote, relatórios e tempo real via Socket.IO. Para o quadro comercial de pipelines (/crm/negocios), use crm-module.
 ---
 
 # Módulo Kanban Nativo — Frontend Flow CRM
@@ -19,9 +19,9 @@ Use esta skill ao trabalhar em `src/modules/kanban/`. Combine com
 - **Galeria (`/kanban`):** lista quadros nativos e pipelines comerciais disponíveis; abre nativos
   via `?quadro=<id>` e pipelines via `/kanban/pipeline/:quadroRef` (`board-modo.js`, sem importar o
   CRM).
-- **Gestão (`/kanban/quadros` — `DONO`/`MASTER`):** toda criação/edição de quadros e seleção de
-  participantes fica aqui. **Não exiba** lista/avatares de equipe na tela operacional do quadro
-  (preserve apenas seletores de responsável em cards e filtros).
+- **Gestão na própria galeria (`/kanban`, `DONO`/`MASTER`):** criar, configurar e excluir pelo
+  menu "⋯" de cada quadro; `/kanban/quadros` só redireciona. **Não exiba** lista/avatares de equipe
+  na tela operacional do quadro (só seletores de responsável em cards e filtros).
 - **Criação com modelos (`board-layouts.js`):** exibe as etapas antes de salvar e envia
   `colunasIniciais` na mesma requisição de criação. Não aplique modelo em edição.
 - **Acesso automático do autor:** `BoardSettingsForm` recebe `currentUser` e inclui o autor uma

@@ -54,6 +54,13 @@ Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de even
   envio invalida os envios, as mensagens e as listas. Fora da janela de 24 h, o item do menu fica
   desabilitado com o motivo ao lado (nunca só cor).
 
+## Monitoramento de erros
+
+- Só por `relatarErro` (`src/lib/monitoramento.js`); nunca importe `@sentry/*` fora de
+  `monitoramento-sentry.js`. Sem `VITE_SENTRY_DSN` nada é enviado; `ApiError` não é relatado.
+- Todo evento é remontado e redigido por `monitoramento-limpeza.js` (sem ids, tokens, e-mail, números
+  ou texto digitado). Campo novo entra ali, com teste; nunca mande corpo, usuário ou URL crua.
+
 ## Referência real no código
 
 - `src/hooks/create-auth-session.js`, `src/services/session.js`, `src/services/api.js`, `src/services/api-error.js`
