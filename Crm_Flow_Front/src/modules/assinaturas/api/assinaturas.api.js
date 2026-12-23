@@ -1,5 +1,5 @@
 /**
- * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.8): opções, clientes, planos e add-ons (as
+ * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.8, com a M9.3): opções, clientes, planos e add-ons (as
  * mesmas rotas em caminhos diferentes), cupons e assinaturas. Dinheiro em centavos; o `PATCH` leva só
  * o que mudou. Toda ação sobre uma assinatura responde a assinatura inteira.
  */
@@ -29,6 +29,10 @@ export const buscarCliente = (api, clienteId, options) =>
 /** @param {AuthApi} api @param {string} clienteId @param {object} corpo */
 export const editarCliente = (api, clienteId, corpo) =>
   api.patch(`${BASE}/clientes/${id(clienteId)}`, corpo);
+
+/** Responde o cliente. @param {AuthApi} api @param {{ origem: string, cartaoAutomatico: boolean }} corpo sempre os dois */
+export const configurarCobranca = (api, clienteId, corpo) =>
+  api.put(`${BASE}/clientes/${id(clienteId)}/cobranca`, corpo);
 
 /** Lista simples, por nome. @param {AuthApi} api @param {'planos' | 'addons'} tipo */
 export const listarItens = (api, tipo, incluirArquivados, options) =>
@@ -113,6 +117,14 @@ export const migrar = (api, corpo) => api.post(`${BASE}/migracao`, corpo);
 /** Só até a primeira cobrança. @param {AuthApi} api @param {{ motivo: string }} corpo */
 export const desfazerMigracao = (api, assinaturaId, corpo) =>
   api.post(daAssinatura(assinaturaId, '/migracao/desfazer'), corpo);
+
+/** Lê o Asaas na hora e reenvia o que falhou (M9.3). @param {AuthApi} api */
+export const atualizarNoAsaas = (api, assinaturaId) =>
+  api.post(daAssinatura(assinaturaId, '/asaas/atualizar'));
+
+/** Inteiro, e uma vez só. @param {AuthApi} api @param {string} pagamentoId de `pagamentosForaDaCobranca` */
+export const devolverPagamento = (api, assinaturaId, pagamentoId) =>
+  api.post(daAssinatura(assinaturaId, `/pagamentos/${id(pagamentoId)}/devolver`));
 
 /** Não grava. @param {AuthApi} api */
 export const previaDaTroca = (api, assinaturaId, corpo) =>

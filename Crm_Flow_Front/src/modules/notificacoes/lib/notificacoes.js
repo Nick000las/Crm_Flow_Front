@@ -3,6 +3,7 @@
  * destino e formatação de contadores.
  */
 import { ROTA_ACESSOS_DO_SUPORTE } from '../../../lib/impersonacao.js';
+import { destinoAssinaturas, TIPOS_DO_ASAAS } from '../../assinaturas/lib/notificacoes.js';
 import {
   destinoAtendimento,
   TIPO_DADOS_PARA_REVISAR,
@@ -79,6 +80,7 @@ const DESTINO_POR_MODULO = Object.freeze({
   kanban: destinoKanban,
   core: destinoCore,
   financeiro: destinoFinanceiro,
+  assinaturas: destinoAssinaturas,
 });
 
 /**
@@ -162,6 +164,7 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`crm/${TIPO_CRM_EMAIL_RECEBIDO}`]: 'email',
   [`crm/${TIPO_CRM_EMAIL_TRIAGEM}`]: 'revisao',
   [`financeiro/${TIPO_PAGAMENTO_DESFEITO_COM_BAIXA}`]: 'aviso',
+  ...Object.fromEntries(TIPOS_DO_ASAAS.map((tipo) => [`assinaturas/${tipo}`, 'aviso'])),
 });
 
 /**
@@ -243,6 +246,7 @@ const ROTULO_POR_MODULO = Object.freeze({
   core: 'Sistema',
   alertas: 'Alertas',
   financeiro: 'Financeiro',
+  assinaturas: 'Assinaturas',
 });
 
 /** Rótulo legível do módulo de origem para a etiqueta discreta no item do sino. */

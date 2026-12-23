@@ -4,6 +4,7 @@
  */
 import { centavosDeReais, textoDeCentavos } from '../../../lib/dinheiro.js';
 import { dataValida, formatarDia } from '../../financeiro/lib/financeiro.js';
+import { reembolsaPeloAsaas } from './asaas.js';
 import { COBRANCA_ABERTA, COBRANCA_PAGA, somarDias } from './ciclo.js';
 import { erroDoMotivo } from './contratacao.js';
 import { lerPercentual } from './cupons.js';
@@ -12,9 +13,14 @@ import { avisoComReativacao } from './pagamento.js';
 /** O que se deve, ou o que foi pago. A prévia não traz `aPagarCentavos`: nela, não há desconto dado. */
 export const aPagarDe = ({ aPagarCentavos, valorCentavos }) => aPagarCentavos ?? valorCentavos;
 
-/** Quanto do pagamento ainda pode voltar. */
+/** O que entrou: o Asaas pode receber mais do que se devia (multa, juros). @param {any} cobranca paga */
+export const recebidoDe = (cobranca) => aPagarDe(cobranca) + (cobranca.acrescimoCentavos ?? 0);
+
+/** Quanto do pagamento ainda pode voltar, sem o que o Asaas já está devolvendo. */
 export const saldoAReembolsar = (cobranca) =>
-  aPagarDe(cobranca) - (cobranca.reembolsadoCentavos ?? 0);
+  recebidoDe(cobranca) -
+  (cobranca.reembolsadoCentavos ?? 0) -
+  (cobranca.asaas?.reembolsoPedidoCentavos ?? 0);
 
 /** Na ordem do menu. @typedef {'desfazerPagamento' | 'reembolso' | 'desconto' | 'desfazerDesconto' | 'adiamento'} Operacao */
 
@@ -28,7 +34,8 @@ export function operacoesDaCobranca(cobranca, hoje) {
   const paga = cobranca.estado === COBRANCA_PAGA;
   const cabe = {
     reembolso: paga && saldoAReembolsar(cobranca) > 0,
-    desfazerPagamento: paga && !cobranca.reembolsadoCentavos,
+    // O que veio do Asaas só volta por reembolso.
+    desfazerPagamento: paga && !cobranca.asaas && !cobranca.reembolsadoCentavos,
     desconto: aberta,
     desfazerDesconto: aberta && cobranca.descontoCentavos > 0,
     adiamento: aberta && Boolean(cobranca.adiavelAte) && cobranca.adiavelAte >= hoje,
@@ -55,7 +62,12 @@ export const lerMotivo = ({ motivo }) => resultado({}, {}, motivo);
  * @param {{ cobranca: any, chave: string, hoje: string }} contexto `chave`: a mesma em todo reenvio
  */
 export function lerReembolso(valores, { cobranca, chave, hoje }) {
-  const { devolvidoEm, forma, motivo } = valores;
+  const { motivo } = valores;
+  const peloAsaas = reembolsaPeloAsaas(cobranca);
+  // Pelo Asaas, a API pede os dois e não os usa: é hoje, na forma em que foi pago.
+  const { devolvidoEm, forma } = peloAsaas
+    ? { devolvidoEm: hoje, forma: cobranca.pagamento.forma }
+    : valores;
   const saldo = saldoAReembolsar(cobranca);
   const pagoEm = cobranca.pagamento?.pagoEm;
   const lido = centavosDeReais(valores.valorCentavos);
@@ -66,6 +78,10 @@ export function lerReembolso(valores, { cobranca, chave, hoje }) {
     erros.valorCentavos = 'Informe um valor maior que zero, como 50,00.';
   } else if (valorCentavos > saldo) {
     erros.valorCentavos = `Dá para devolver até ${textoDeCentavos(saldo)}.`;
+  }
+
+  if (peloAsaas) {
+    return resultado({ chave, valorCentavos, devolvidoEm, forma }, erros, motivo);
   }
 
   if (!dataValida(devolvidoEm)) {
@@ -192,7 +208,9 @@ export function avisoDaOperacao({ operacao, corpo }, cobranca, assinatura) {
     case 'desfazerPagamento':
       return 'Pagamento desfeito. A cobrança voltou a ficar em aberto.';
     case 'reembolso':
-      return `Reembolso de ${textoDeCentavos(corpo.valorCentavos)} registrado.`;
+      return reembolsaPeloAsaas(cobranca)
+        ? `Reembolso de ${textoDeCentavos(corpo.valorCentavos)} aceito pelo Asaas. Pode demorar a aparecer na cobrança.`
+        : `Reembolso de ${textoDeCentavos(corpo.valorCentavos)} registrado.`;
     case 'desfazerDesconto':
       return 'Desconto desfeito.';
     case 'adiamento':

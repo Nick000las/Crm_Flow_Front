@@ -1,9 +1,16 @@
 /**
- * @file Leva o foco ao primeiro campo com erro depois que a tela mostra os erros.
+ * @file Leva o foco a um campo: ao primeiro com erro, depois que a tela mostra os erros, ou a um escolhido.
  */
 
 /** Até quando esperar a tela: com a máquina ocupada, o erro pode não estar no próximo quadro. */
 const QUADROS = 20;
+
+const ESPERA_DO_DIALOGO_MS = 100;
+
+/** Depois que um diálogo fecha: ele devolve o foco ao botão que o abriu, e só então dá para mudar. @param {string} id */
+export function focarCampo(id) {
+  setTimeout(() => document.getElementById(id)?.focus(), ESPERA_DO_DIALOGO_MS);
+}
 
 /** @param {{ current: HTMLFormElement | null }} form @param {number} [restam] */
 export function focarPrimeiroErro(form, restam = QUADROS) {

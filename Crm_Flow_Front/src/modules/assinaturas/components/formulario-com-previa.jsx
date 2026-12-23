@@ -11,13 +11,14 @@ import { toApiError } from '@/services/api-error';
 
 import { usePreviaDaAssinatura } from '../hooks/use-assinaturas';
 import { erroPorCampo } from '../lib/assinaturas';
-import { SEM_ENVIO } from '../lib/ciclo';
 import { focarPrimeiroErro } from '../lib/foco';
 import { ErroAoSalvar } from './erro-ao-salvar';
 import { PreviaDaAssinatura } from './previa-da-assinatura';
+import { TextoDoEnvio } from './texto-do-envio';
 
 /** O que foi pedido, à vista e com o foco: a tela trocou debaixo do botão que a pessoa apertou. */
 function Conferencia({
+  clienteId,
   Previa,
   previa,
   mudou,
@@ -48,7 +49,7 @@ function Conferencia({
         </p>
       )}
       <Previa previa={previa} />
-      <p className="text-xs text-muted-foreground">{SEM_ENVIO}</p>
+      <TextoDoEnvio clienteId={clienteId} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button
           disabled={gravando || recalculando}
@@ -78,8 +79,9 @@ function Conferencia({
  *   gravacao: import('@tanstack/react-query').UseMutationResult<any, any, any>,
  *   onFeito: (assinatura: any) => void,
  *   children: (dados: { valores: any, mudar: (parcial: object) => void, erro: (chave: string) => string | null }) => import('react').ReactNode,
- *   Previa?: import('react').ComponentType<{ previa: any }>,
- * }} props `campos`: os que mostram o próprio erro
+ *   clienteId?: string, Previa?: import('react').ComponentType<{ previa: any }>,
+ * }} props `campos`: os que mostram o próprio erro;
+ *   `clienteId`: se o corpo não o traz
  */
 export function FormularioComPrevia({
   iniciais,
@@ -90,6 +92,7 @@ export function FormularioComPrevia({
   calcular,
   gravacao,
   onFeito,
+  clienteId,
   Previa = PreviaDaAssinatura,
   children,
 }) {
@@ -166,6 +169,7 @@ export function FormularioComPrevia({
     return (
       <Conferencia
         Previa={Previa}
+        clienteId={clienteId ?? conferida.corpo.clienteId}
         confirmando={confirmando}
         confirmar={confirmar}
         gravando={gravacao.isPending}

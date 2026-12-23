@@ -1,6 +1,6 @@
 /**
- * @file Abas de cobranças e histórico de uma assinatura (M9.2, M9.4 e M9.6), paginadas, da mais nova para
- * a mais antiga.
+ * @file Abas de cobranças e histórico de uma assinatura (M9.2, M9.4, M9.6 e M9.3), paginadas, da mais
+ * nova para a mais antiga.
  */
 import { useState } from 'react';
 import { ChevronDown, History, Receipt } from 'lucide-react';
@@ -32,7 +32,8 @@ import {
   textoDoPeriodo,
   tipoDaCobranca,
 } from '../lib/ciclo';
-import { aPagarDe, operacoesDaCobranca } from '../lib/operacoes';
+import { aPagarDe, operacoesDaCobranca, recebidoDe } from '../lib/operacoes';
+import { CobrancaNoAsaas } from './cobranca-no-asaas';
 import { ContaDaCobranca } from './conta-da-cobranca';
 
 function Lista({ assinaturaId, lista, carregando, erro, porPagina, vazio, children }) {
@@ -66,19 +67,34 @@ function Lista({ assinaturaId, lista, carregando, erro, porPagina, vazio, childr
   );
 }
 
-function Pagamento({ pagamento }) {
+function Pagamento({ cobranca }) {
+  const { pagamento, asaas, acrescimoCentavos, tarifaCentavos } = cobranca;
+
   return (
     <div className="mt-3 grid gap-0.5 border-t border-border pt-3 text-sm">
       <p>
         Pago em {formatarDia(pagamento.pagoEm)} · {rotuloDaForma(pagamento.forma)}
       </p>
+      {acrescimoCentavos > 0 && (
+        <p>
+          Recebido: {textoDeCentavos(recebidoDe(cobranca))}, com{' '}
+          {textoDeCentavos(acrescimoCentavos)} a mais (multa, juros ou o valor de antes de um
+          desconto)
+        </p>
+      )}
+      {tarifaCentavos > 0 && (
+        <p className="text-muted-foreground">
+          Tarifa do Asaas: {textoDeCentavos(tarifaCentavos)}. Vai para as despesas do financeiro.
+        </p>
+      )}
       {pagamento.observacao && (
         <p className="break-words whitespace-pre-line text-muted-foreground">
           {pagamento.observacao}
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Registrado em {formatarMomento(pagamento.registradoEm)}
+        {asaas ? 'Confirmado pelo Asaas' : 'Registrado'} em{' '}
+        {formatarMomento(pagamento.registradoEm)}
       </p>
     </div>
   );
@@ -113,10 +129,14 @@ const ROTULO_DA_OPERACAO = Object.freeze({
   adiamento: 'Adiar vencimento',
 });
 
+/** Diz qual é a cobrança, para o nome acessível dos botões. */
+const qualCobranca = (cobranca) =>
+  `${textoDeCentavos(aPagarDe(cobranca))}, vencimento ${formatarDia(cobranca.vencimento)}`;
+
 /** O que dá para fazer com a cobrança agora. O nome acessível diz qual é ela. */
 function AcoesDaCobranca({ cobranca, hoje, onOperar }) {
   const operacoes = operacoesDaCobranca(cobranca, hoje);
-  const qual = `${textoDeCentavos(aPagarDe(cobranca))}, vencimento ${formatarDia(cobranca.vencimento)}`;
+  const qual = qualCobranca(cobranca);
 
   if (operacoes.length === 0) {
     return null;
@@ -155,7 +175,7 @@ function AcoesDaCobranca({ cobranca, hoje, onOperar }) {
   );
 }
 
-function Cobranca({ cobranca, hoje, onOperar }) {
+function Cobranca({ cobranca, hoje, noAsaas, onOperar }) {
   const { tipo, periodoInicio, periodoFim, vencimento, vencimentoOriginal, pagamento } = cobranca;
   const { valorCentavos, descontoCentavos, reembolsadoCentavos, reembolsos } = cobranca;
   const { rotulo, variante } = estadoDaCobranca(cobranca);
@@ -193,21 +213,24 @@ function Cobranca({ cobranca, hoje, onOperar }) {
         </summary>
         <div className="border-t border-border px-4 py-3">
           <ContaDaCobranca cobranca={cobranca} />
-          {pagamento && <Pagamento pagamento={pagamento} />}
+          {pagamento && <Pagamento cobranca={cobranca} />}
           {reembolsos?.length > 0 && <Reembolsos reembolsos={reembolsos} />}
         </div>
       </details>
+      {cobranca.asaas && (
+        <CobrancaNoAsaas acoes={noAsaas} asaas={cobranca.asaas} qual={qualCobranca(cobranca)} />
+      )}
       {onOperar && <AcoesDaCobranca cobranca={cobranca} hoje={hoje} onOperar={onOperar} />}
     </li>
   );
 }
 
 /**
- * @param {{ assinaturaId: string,
+ * @param {{ assinaturaId: string, noAsaas: import('./cobranca-no-asaas').AcoesNoAsaas,
  *   onOperar: ((operacao: 'pagamento' | import('../lib/operacoes').Operacao, cobranca: any) => void) | null }} props
  *   `onOperar`: só para quem pode
  */
-export function CobrancasDaAssinatura({ assinaturaId, onOperar }) {
+export function CobrancasDaAssinatura({ assinaturaId, noAsaas, onOperar }) {
   const hoje = hojeEmSaoPaulo();
 
   return (
@@ -220,7 +243,13 @@ export function CobrancasDaAssinatura({ assinaturaId, onOperar }) {
       vazio={<EmptyState icon={Receipt} title="Nenhuma cobrança ainda" />}
     >
       {(cobranca) => (
-        <Cobranca cobranca={cobranca} hoje={hoje} key={cobranca.id} onOperar={onOperar} />
+        <Cobranca
+          cobranca={cobranca}
+          hoje={hoje}
+          key={cobranca.id}
+          noAsaas={noAsaas}
+          onOperar={onOperar}
+        />
       )}
     </Lista>
   );

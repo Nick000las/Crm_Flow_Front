@@ -64,6 +64,9 @@ const CAMPOS = Object.freeze({
 
 export const CAMPOS_DO_CLIENTE = Object.freeze(Object.keys(CAMPOS));
 
+/** O `id` do campo na ficha. @param {string} caminho */
+export const idDoCampo = (caminho) => `cliente-${caminho.replace('.', '-')}`;
+
 const noCaminho = (objeto, caminho) =>
   caminho.split('.').reduce((valor, chave) => valor?.[chave], objeto);
 

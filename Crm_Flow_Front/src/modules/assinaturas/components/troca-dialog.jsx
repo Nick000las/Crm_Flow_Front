@@ -57,6 +57,7 @@ export function TrocaDialog({ assinatura: atual, ciclos, onClose, onFeito }) {
           <FormularioComPrevia
             calcular={(api, corpo) => previaDaTroca(api, assinatura.id, corpo)}
             campos={CAMPOS}
+            clienteId={assinatura.cliente.id}
             confirmando="Trocando…"
             confirmar="Confirmar troca"
             gravacao={gravacao}

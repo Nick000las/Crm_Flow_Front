@@ -527,7 +527,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Quem assina',
           description:
-            'Cada assinatura tem um plano, um ciclo e, se quiser, add-ons e cupom. As cobranças ainda não são enviadas por aqui; o pagamento é registrado à mão.',
+            'Cada assinatura tem um plano, um ciclo e, se quiser, add-ons e cupom. Como cada cliente é cobrado, pelo Asaas ou à mão, fica na ficha dele.',
         },
       },
       {
@@ -610,7 +610,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Cobranças e histórico',
           description:
-            'Veja o que já foi gerado e quem fez cada mudança. Na cobrança, registre o pagamento quando o cliente pagar; em "Mais ações", dê desconto, adie, reembolse ou desfaça.',
+            'Veja o que já foi gerado e quem fez cada mudança. Na cobrança, copie o link do Asaas ou registre o pagamento feito por fora; em "Mais ações", dê desconto, adie, reembolse ou desfaça.',
           side: 'bottom',
           align: 'start',
         },
@@ -626,7 +626,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'As regras da cobrança',
           description:
-            'Defina o que acontece quando uma cobrança atrasa, e quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
+            'Defina o que acontece quando uma cobrança atrasa, como o Asaas cobra, e quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
         },
       },
       {
@@ -634,7 +634,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Ligada ou desligada',
           description:
-            'Sem regra ativa, a régua de atraso fica desligada, e a troca e o cancelamento seguem o padrão.',
+            'Sem regra ativa, a régua de atraso fica desligada, e as outras seguem o padrão.',
           side: 'bottom',
           align: 'start',
         },
@@ -682,6 +682,16 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Dados para faturar',
           description: 'Os campos que faltam para faturar ficam marcados.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-cobranca"]',
+        popover: {
+          title: 'Como ele é cobrado',
+          description:
+            'À mão, ou pelo Asaas: o cliente recebe o link por e-mail, e a baixa aparece sozinha.',
+          side: 'bottom',
+          align: 'start',
         },
       },
       {

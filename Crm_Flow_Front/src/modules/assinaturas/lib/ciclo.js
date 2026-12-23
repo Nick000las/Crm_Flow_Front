@@ -16,9 +16,6 @@ export const CANCELAMENTO_AGENDADO = 'cancelamento_agendado';
 export const INADIMPLENTE = 'inadimplente';
 export const SUSPENSA = 'suspensa';
 
-export const SEM_ENVIO =
-  'As cobranças ainda não são enviadas ao cliente por aqui. Quando ele pagar, registre o pagamento na cobrança.';
-
 const SITUACOES = Object.freeze({
   [TRIAL]: { rotulo: 'Em teste', variante: 'info' },
   [ATIVA]: { rotulo: 'Ativa', variante: 'success' },
@@ -208,6 +205,9 @@ const EVENTOS = Object.freeze({
   desconto_dado: 'Desconto dado',
   desconto_desfeito: 'Desconto desfeito',
   vencimento_adiado: 'Vencimento adiado',
+  cartao_recusado: 'Cartão recusado',
+  contestada: 'O cliente contestou a compra no cartão',
+  sobra_devolvida: 'Pagamento sem cobrança devolvido',
 });
 
 const comData = (rotulo, dia) => dia && `${rotulo} ${formatarDia(dia)}`;
@@ -263,7 +263,7 @@ function textoSemDia(tipo, { em, voltaEm }) {
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
   const { valorCentavos, vencimento, pagoEm, devolvidoEm, forma, de, para } = dados ?? {};
-  const { atraso, destinatarios, primeiroVencimento } = dados ?? {};
+  const { atraso, destinatarios, primeiroVencimento, tentativa, final } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -286,6 +286,8 @@ export function descreverEvento({ tipo, dados }) {
     forma && rotuloDaForma(forma),
     de && para && `De ${formatarDia(de)} para ${formatarDia(para)}`,
     textoDoAtraso(atraso),
+    final && `Cartão final ${final}`,
+    tentativa > 0 && `Tentativa ${tentativa}`,
     typeof destinatarios === 'number' && contar(destinatarios, 'destinatário', 'destinatários'),
     motivo && `Motivo: ${motivo}`,
   ];

@@ -1,4 +1,4 @@
-# Assinaturas (M9.1, M9.2, M9.4, M9.6 a M9.8)
+# Assinaturas (M9.1 a M9.4, M9.6 a M9.8)
 
 Uso interno da Matiz: como ela cobra as empresas da plataforma. Contrato: handoff do front M9, no
 repositório do back. Código em `src/modules/assinaturas/`.
@@ -33,7 +33,21 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **Regra `assinaturas.ciclo`:** em `/assinaturas/regras`, só DONO, sobre `src/modules/regras/`
   ([regras-do-tenant.md](regras-do-tenant.md)). Não há tela geral `/regras`. O padrão sem regra
   (`REGRA_PADRAO`) copia o do back.
-- **Ainda não existe:** envio da cobrança (M9.3). O estado `quitada` é "Sem valor a cobrar", e não "paga".
+- **Quitada:** o estado `quitada` é "Sem valor a cobrar", e não "paga".
+
+## Cobrança pelo Asaas (M9.3)
+
+- **Cartão de crédito:** nunca há formulário aqui; o cliente paga na página do Asaas.
+- **Ações:** só com `situacaoDoAsaas(opcoes).configurado` (`lib/asaas.js`) e `permissoes.editarAssinatura`. O
+  selo do sandbox é `SeloDeTestes`.
+- **Cliente:** `CobrancaDoCliente`. O `PUT` leva sempre `origem` e `cartaoAutomatico` (`corpoDaCobranca`): sem o
+  segundo, a API desliga o cartão. O 409 em `cliente` leva ao campo que falta na ficha.
+- **Como a cobrança chega:** `TextoDoEnvio` lê a origem do cliente. Não escreva esse texto à mão.
+- **Reembolso:** `reembolsaPeloAsaas` (Pix ou cartão) devolve na hora: sem data nem forma na tela, embora a API
+  as exija no corpo. O boleto é só registro. `saldoAReembolsar` soma `acrescimoCentavos` e desconta
+  `reembolsoPedidoCentavos`.
+- **Fora da cobrança:** `PagamentosForaDaCobranca`; "Devolver" só na sobra.
+- **Envio da próxima cobrança:** vai antes de ela nascer, e a API ainda não mostra o link nem a falha dele.
 
 ## Pagamento, atraso e suspensão (M9.4)
 
@@ -44,7 +58,7 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **Depois de pagar:** `avisoComReativacao`, por `suspensaPor`: `regua` volta sem nada vencido, `master` só o
   MASTER desfaz (não prometa a volta), `null` a empresa já voltou.
 - **Regra `assinaturas.regua`:** sem regra ativa, a régua está desligada. `suspensaoDias` é `null` sem
-  `suspender`. As duas regras usam `RegraUnica` e `RegraEmDialogo`.
+  `suspender`. As três regras (com `assinaturas.cobranca`) usam `RegraUnica` e `RegraEmDialogo`.
 - **MASTER:** ao lançar pagamento, o 409 `RESOURCE_CONFLICT` com `details.cobrancas` mostra
   `CobrancasEmAberto`; escolher só preenche o formulário.
 

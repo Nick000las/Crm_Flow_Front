@@ -63,7 +63,7 @@ export default function AssinaturasPage() {
             </Link>
           )
         }
-        description="Quem assina, o quê e quando renova. As cobranças ainda não são enviadas por aqui; o pagamento é registrado à mão."
+        description="Quem assina, o quê e quando renova. Como cada cliente é cobrado, pelo Asaas ou à mão, fica na ficha dele."
         eyebrow="Assinaturas"
         title="Assinaturas"
       />

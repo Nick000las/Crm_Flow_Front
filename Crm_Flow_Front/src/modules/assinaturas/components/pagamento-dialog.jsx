@@ -17,7 +17,7 @@ import { erroPorCampo } from '../lib/assinaturas';
 import { aPagarDe } from '../lib/operacoes';
 import { lerPagamento, OBSERVACAO_MAX, opcoesDeForma, valoresDoPagamento } from '../lib/pagamento';
 import { FormularioEmDialogo } from './formulario-em-dialogo';
-import { ValorDaCobranca } from './partes-da-operacao';
+import { Aviso, ValorDaCobranca } from './partes-da-operacao';
 
 /**
  * @param {{ assinaturaId: string, cobranca: any, formas: string[], onClose: () => void,
@@ -58,6 +58,12 @@ export function PagamentoDialog({ assinaturaId, cobranca, formas, onClose, onFei
         cobranca={cobranca}
         rotulo="Valor pago, sempre o total"
       />
+      {cobranca.asaas && (
+        <Aviso>
+          Use só se o cliente pagou por fora. O que ele paga pelo Asaas entra sozinho, e o link
+          deixa de valer.
+        </Aviso>
+      )}
       <CampoDeData
         erro={erro('pagoEm')}
         id="pagamento-dia"

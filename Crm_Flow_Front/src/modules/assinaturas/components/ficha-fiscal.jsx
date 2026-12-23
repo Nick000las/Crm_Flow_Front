@@ -15,6 +15,7 @@ import { erroPorCampo } from '../lib/assinaturas';
 import {
   CAMPOS_DO_CLIENTE,
   corpoDoCliente,
+  idDoCampo,
   mascararDocumento,
   UFS,
   validarCliente,
@@ -44,7 +45,6 @@ const ENDERECO = [
   { caminho: 'endereco.cidade', rotulo: 'Cidade', maxLength: 100 },
 ];
 const OPCOES_DE_UF = UFS.map((uf) => ({ valor: uf, rotulo: uf }));
-const idDoCampo = (caminho) => `cliente-${caminho.replace('.', '-')}`;
 
 /** @param {{ cliente: any, podeEditar: boolean, onSalvo: () => void }} props */
 export function FichaFiscal({ cliente, podeEditar, onSalvo }) {

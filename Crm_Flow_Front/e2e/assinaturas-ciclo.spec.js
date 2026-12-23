@@ -428,7 +428,7 @@ test('detalhe: período até a véspera, conta aberta e o que não foi pago não
 
   await expect(page.getByText('De 10/04/2027 a 09/05/2027')).toBeVisible();
   await expect(page.getByText('Começa em 10/05/2027')).toBeVisible();
-  await expect(page.getByText(/ainda não são enviadas ao cliente por aqui/)).toBeVisible();
+  await expect(page.getByText(/a cobrança não é enviada por aqui/)).toBeVisible();
   await expect(page.getByText('Crédito da troca de plano').first()).toBeVisible();
   await expect(page.getByText('Sem valor a cobrar')).toBeVisible();
   await expect(page.getByText(/\b(paga|pago em|quitada)\b/i)).toHaveCount(0);
@@ -649,7 +649,13 @@ test('regra: parte do padrão, salva o rascunho e ativa com o hash da prévia', 
 
   await page.goto('/assinaturas/regras');
   await expect(page.getByText('Régua desligada')).toBeVisible();
-  await expect(page.getByText('Valendo agora: o padrão')).toBeVisible();
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Troca de plano e cancelamento' })
+      .getByText('Valendo agora: o padrão'),
+  ).toBeVisible();
+
   await page.getByRole('button', { name: 'Mudar o padrão' }).click();
   await page.getByRole('combobox', { name: 'Trocar para um plano mais caro' }).click();
   await page.getByRole('option', { name: 'Na próxima renovação' }).click();
@@ -658,7 +664,12 @@ test('regra: parte do padrão, salva o rascunho e ativa com o hash da prévia', 
   await expect(page.getByText(/Crédito pelos dias que faltam/)).toBeVisible();
   await page.getByRole('button', { name: 'Confirmar e ativar' }).click();
   await expect(page.getByText(/^Regra ativada\./)).toBeVisible();
-  await expect(page.getByText('Valendo agora: o padrão')).toHaveCount(0);
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Troca de plano e cancelamento' })
+      .getByText('Valendo agora: o padrão'),
+  ).toHaveCount(0);
 
   expect(corpos(chamadas, 'POST', '/regras')).toEqual([
     {

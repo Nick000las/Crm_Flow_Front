@@ -170,3 +170,38 @@ test('aviso: só adiar e quitar prometem a volta da empresa', () => {
   assert.equal(aviso('reembolso', { valorCentavos: 5000 }), 'Reembolso de R$ 50,00 registrado.');
   assert.match(aviso('desfazerPagamento', {}), /voltou a ficar em aberto/);
 });
+
+test('pelo Asaas: não se desfaz, soma o que veio a mais e desconta o que está sendo devolvido', () => {
+  const cobranca = {
+    ...PAGA,
+    acrescimoCentavos: 700,
+    asaas: { estado: 'paga', reembolsoPedidoCentavos: 5000 },
+  };
+  const valores = { valorCentavos: '207,00', devolvidoEm: '', forma: '', motivo };
+
+  assert.deepEqual(operacoesDaCobranca(cobranca, HOJE), ['reembolso']);
+  assert.equal(saldoAReembolsar(cobranca), 20700);
+
+  assert.deepEqual(lerReembolso(valores, { cobranca, chave: 'k', hoje: HOJE }), {
+    corpo: {
+      chave: 'k',
+      valorCentavos: 20700,
+      devolvidoEm: HOJE,
+      forma: 'pix',
+      motivo: 'Combinado',
+    },
+  });
+
+  // Só um registro no boleto: a data e a forma voltam a ser pedidas.
+  const boleto = { ...cobranca, pagamento: { ...PAGA.pagamento, forma: 'boleto' } };
+
+  assert.deepEqual(
+    Object.keys(lerReembolso(valores, { cobranca: boleto, chave: 'k', hoje: HOJE }).erros),
+    ['devolvidoEm', 'forma'],
+  );
+
+  const pedido = { operacao: 'reembolso', corpo: { valorCentavos: 100 } };
+
+  assert.match(avisoDaOperacao(pedido, cobranca, {}), /aceito pelo Asaas/);
+  assert.match(avisoDaOperacao(pedido, boleto, {}), /registrado/);
+});

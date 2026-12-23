@@ -1,6 +1,6 @@
 /**
  * @file Ficha de um cliente das assinaturas (`/assinaturas/clientes/:clienteId`, M9.1): a situação da
- * empresa, a assinatura (M9.2) e os dados fiscais.
+ * empresa, a assinatura (M9.2), como é cobrado (M9.3) e os dados fiscais.
  */
 import { useState } from 'react';
 import { SearchX } from 'lucide-react';
@@ -17,6 +17,7 @@ import { formatarMomento } from '@/lib/status-plataforma';
 import { toApiError } from '@/services/api-error';
 
 import { AssinaturaDoCliente } from '../components/assinatura-do-cliente';
+import { CobrancaDoCliente } from '../components/cobranca-do-cliente';
 import { FichaFiscal } from '../components/ficha-fiscal';
 import { SeloDaEmpresa } from '../components/selo-da-empresa';
 import { useCliente, useOpcoes } from '../hooks/use-assinaturas';
@@ -25,7 +26,7 @@ import { ROTAS_ASSINATURAS } from '../lib/assinaturas';
 const TRILHA = [{ label: 'Clientes', to: ROTAS_ASSINATURAS.CLIENTES }];
 const NAO_ENCONTRADO = 404;
 
-function Conteudo({ consulta, clienteId, onSalvo }) {
+function Conteudo({ consulta, clienteId, onAviso }) {
   const opcoes = useOpcoes();
   const { data: cliente, error } = consulta;
 
@@ -70,10 +71,11 @@ function Conteudo({ consulta, clienteId, onSalvo }) {
       </div>
       <ApiErrorAlert error={opcoes.error} title="Não foi possível conferir a sua permissão" />
       <AssinaturaDoCliente cliente={cliente} podeContratar={opcoes.permissoes.editarAssinatura} />
+      <CobrancaDoCliente cliente={cliente} onAviso={onAviso} />
       <FichaFiscal
         cliente={cliente}
         key={clienteId}
-        onSalvo={onSalvo}
+        onSalvo={() => onAviso('Dados salvos.')}
         podeEditar={opcoes.permissoes.editarCliente}
       />
     </div>
@@ -92,11 +94,7 @@ export default function ClientePage() {
         title={consulta.data?.nome ?? 'Cliente'}
         trail={TRILHA}
       />
-      <Conteudo
-        clienteId={clienteId}
-        consulta={consulta}
-        onSalvo={() => setAviso('Dados salvos.')}
-      />
+      <Conteudo clienteId={clienteId} consulta={consulta} onAviso={setAviso} />
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
     </div>
   );

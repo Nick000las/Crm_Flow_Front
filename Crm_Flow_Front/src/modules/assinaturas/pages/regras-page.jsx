@@ -1,7 +1,7 @@
 /**
  * @file Regras das assinaturas (`/assinaturas/regras`, só DONO): "Atraso e suspensão" (M9.4), desligada
- * sem regra ativa, e "Troca de plano e cancelamento" (M9.2), que sem regra segue o padrão. No suporte,
- * só lê.
+ * sem regra ativa; "Cobrança pelo Asaas" (M9.3) e "Troca de plano e cancelamento" (M9.2), que sem regra
+ * seguem o padrão. No suporte, só lê.
  */
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -12,12 +12,23 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 
+import { ExemploDaCobranca } from '../components/exemplo-da-cobranca';
 import { ExemploDaRegua } from '../components/exemplo-da-regua';
 import { ExemploDoCiclo } from '../components/exemplo-do-ciclo';
+import { RegraDaCobrancaDialog } from '../components/regra-da-cobranca-dialog';
 import { RegraDoCicloDialog } from '../components/regra-do-ciclo-dialog';
 import { RegraUnica } from '../components/regra-unica';
 import { ReguaDialog } from '../components/regua-dialog';
+import { SeloDeTestes } from '../components/selo-de-testes';
+import { useOpcoes } from '../hooks/use-assinaturas';
+import { situacaoDoAsaas } from '../lib/asaas';
 import { PORTAO_REGRAS, ROTAS_ASSINATURAS } from '../lib/assinaturas';
+import {
+  COBRANCA_PADRAO,
+  descreverRegraDaCobranca,
+  NOME_DA_COBRANCA,
+  TIPO_COBRANCA,
+} from '../lib/regra-da-cobranca';
 import { descreverRegra, NOME_DA_REGRA, REGRA_PADRAO, TIPO_CICLO } from '../lib/regra-do-ciclo';
 import { descreverRegua, NOME_DA_REGUA, TIPO_REGUA } from '../lib/regua';
 
@@ -44,12 +55,31 @@ function EstadoDaRegua({ ativa }) {
   );
 }
 
-function EstadoDoCiclo({ ativa }) {
-  return ativa ? null : (
+function Padrao({ children }) {
+  return (
     <Quadro>
       <h3 className="font-semibold">Valendo agora: o padrão</h3>
-      <p className="text-muted-foreground">{descreverRegra(REGRA_PADRAO)}</p>
+      <p className="text-muted-foreground">{children}</p>
     </Quadro>
+  );
+}
+
+const EstadoDoCiclo = ({ ativa }) =>
+  ativa ? null : <Padrao>{descreverRegra(REGRA_PADRAO)}</Padrao>;
+
+function EstadoDaCobranca({ ativa }) {
+  const opcoes = useOpcoes();
+
+  return (
+    <>
+      <SeloDeTestes />
+      {opcoes.data && !situacaoDoAsaas(opcoes.data).configurado && (
+        <p className="text-sm text-muted-foreground">
+          O Asaas não está configurado neste servidor. A regra só tem efeito depois disso.
+        </p>
+      )}
+      {!ativa && <Padrao>{descreverRegraDaCobranca(COBRANCA_PADRAO)}</Padrao>}
+    </>
   );
 }
 
@@ -66,6 +96,21 @@ const REGUA = Object.freeze({
     arquivar:
       'A régua desliga: ninguém mais é avisado, marcado nem suspenso por atraso. Quem já está suspenso continua assim até pagar.',
     arquivada: 'Regra arquivada. A régua está desligada.',
+  },
+});
+
+const COBRANCA = Object.freeze({
+  nome: NOME_DA_COBRANCA,
+  tipo: TIPO_COBRANCA,
+  criar: 'Configurar o Asaas',
+  descrever: descreverRegraDaCobranca,
+  renderExemplo: (exemplo) => <ExemploDaCobranca exemplo={exemplo} />,
+  Formulario: RegraDaCobrancaDialog,
+  Estado: EstadoDaCobranca,
+  textos: {
+    ativada: 'Regra ativada. Vale para as cobranças enviadas a partir de agora.',
+    arquivar: 'Volta a valer o padrão nas próximas cobranças enviadas ao Asaas.',
+    arquivada: 'Regra arquivada. Vale o padrão.',
   },
 });
 
@@ -96,12 +141,12 @@ export default function RegrasPage() {
   return (
     <>
       <PageHeader
-        description="O que acontece quando uma cobrança atrasa, e quando valem a troca de plano e o cancelamento."
+        description="O que acontece quando uma cobrança atrasa, como o Asaas cobra, e quando valem a troca de plano e o cancelamento."
         eyebrow="Assinaturas"
         title="Regras"
       />
       <div className="grid gap-8" data-tour="assinaturas-regras">
-        {[REGUA, CICLO].map((config) => (
+        {[REGUA, COBRANCA, CICLO].map((config) => (
           <RegraUnica
             config={config}
             key={config.nome}

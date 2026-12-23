@@ -241,3 +241,23 @@ test('filtro da URL: situação desconhecida cai fora', () => {
     'cancelamento_agendado',
   );
 });
+
+test('histórico do Asaas: cartão recusado, contestação e sobra devolvida', () => {
+  const de = (tipo, dados) => {
+    const { titulo, detalhe } = descreverEvento({ tipo, dados });
+
+    return [titulo, comEspaco(detalhe)];
+  };
+
+  assert.deepEqual(de('cartao_recusado', { cobrancaId: 'b1', tentativa: 2, final: '8829' }), [
+    'Cartão recusado',
+    'Cartão final 8829 · Tentativa 2',
+  ]);
+
+  assert.deepEqual(de('contestada', { cobrancaId: null, valorCentavos: 30000 }), [
+    'O cliente contestou a compra no cartão',
+    'R$ 300,00',
+  ]);
+
+  assert.deepEqual(de('sobra_devolvida', {}), ['Pagamento sem cobrança devolvido', '']);
+});

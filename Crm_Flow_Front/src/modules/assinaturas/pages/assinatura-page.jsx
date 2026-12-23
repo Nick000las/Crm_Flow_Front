@@ -1,6 +1,6 @@
 /**
- * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2, M9.4, M9.6 e M9.8):
- * atraso, plano, período, próxima cobrança, cobranças com as operações, histórico e as ações. Só o DONO
+ * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2 a M9.4, M9.6 e M9.8):
+ * atraso, pagamentos fora da cobrança, plano, período, próxima cobrança, cobranças com as operações, histórico e as ações. Só o DONO
  * altera.
  */
 import { useState } from 'react';
@@ -18,20 +18,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 import { toApiError } from '@/services/api-error';
 
-import { desfazer } from '../api/assinaturas.api';
+import { atualizarNoAsaas, desfazer } from '../api/assinaturas.api';
 import { AvisoDeAtraso } from '../components/aviso-de-atraso';
 import { AvisosDaAssinatura } from '../components/avisos-da-assinatura';
 import { CancelamentoDialog } from '../components/cancelamento-dialog';
+import { BarraDoAsaas } from '../components/cobranca-no-asaas';
 import { CupomDaAssinaturaDialog } from '../components/cupom-da-assinatura-dialog';
 import { DesfazerMigracaoDialog } from '../components/desfazer-migracao-dialog';
 import { ErroAoSalvar } from '../components/erro-ao-salvar';
 import { CobrancasDaAssinatura, HistoricoDaAssinatura } from '../components/listas-da-assinatura';
 import { OperacaoNaCobranca } from '../components/operacao-na-cobranca';
+import { PagamentosForaDaCobranca } from '../components/pagamentos-fora-da-cobranca';
 import { PausaDialog } from '../components/pausa-dialog';
 import { ResumoDaAssinatura } from '../components/resumo-da-assinatura';
 import { SeloDaAssinatura } from '../components/selo-da-assinatura';
+import { SeloDeTestes } from '../components/selo-de-testes';
 import { TrocaDialog } from '../components/troca-dialog';
-import { useAcaoDaAssinatura, useAssinatura, useOpcoes } from '../hooks/use-assinaturas';
+import {
+  useAcaoDaAssinatura,
+  useAssinatura,
+  useCliente,
+  useOpcoes,
+} from '../hooks/use-assinaturas';
+import { pagaPeloAsaas, situacaoDoAsaas } from '../lib/asaas';
 import { rotaDoCliente, ROTAS_ASSINATURAS } from '../lib/assinaturas';
 import { acoesDaAssinatura, estaPausada, temCancelamentoAgendado } from '../lib/ciclo';
 
@@ -114,6 +123,20 @@ function Detalhe({ assinatura, onAviso }) {
   const [naCobranca, setNaCobranca] = useState(null);
   const desfazendo = useAcaoDaAssinatura(assinatura.id, desfazer);
   const acoes = acoesDaAssinatura(assinatura, opcoes.permissoes.editarAssinatura);
+  const cliente = useCliente(assinatura.cliente.id);
+  const lendoAsaas = useAcaoDaAssinatura(assinatura.id, atualizarNoAsaas);
+  const { configurado } = situacaoDoAsaas(opcoes.data);
+  const podeNoAsaas = configurado && acoes.operarCobranca;
+  const noAsaas = {
+    configurado,
+    atualizando: lendoAsaas.isPending,
+    onAtualizar: podeNoAsaas
+      ? () =>
+          lendoAsaas.mutate(undefined, {
+            onSuccess: () => onAviso('Cobranças conferidas no Asaas.'),
+          })
+      : null,
+  };
   const confirmacao = CONFIRMACOES[aberto];
   const fechar = () => setAberto(null);
 
@@ -146,6 +169,11 @@ function Detalhe({ assinatura, onAviso }) {
       <ApiErrorAlert error={opcoes.error} title="Não foi possível conferir a sua permissão" />
       {!confirmacao && <ErroAoSalvar error={desfazendo.error} title="Não foi possível concluir" />}
       <AvisoDeAtraso assinatura={assinatura} />
+      <PagamentosForaDaCobranca
+        assinatura={assinatura}
+        onAviso={onAviso}
+        podeDevolver={podeNoAsaas}
+      />
       <AvisosDaAssinatura
         assinatura={assinatura}
         desfazendo={desfazendo.isPending && !confirmacao ? desfazendo.variables : null}
@@ -169,8 +197,15 @@ function Detalhe({ assinatura, onAviso }) {
           <TabsTrigger value="historico">Histórico</TabsTrigger>
         </TabsList>
         <TabsContent value="cobrancas">
+          {configurado && pagaPeloAsaas(cliente.data) && (
+            <BarraDoAsaas acoes={noAsaas}>
+              <SeloDeTestes />
+            </BarraDoAsaas>
+          )}
+          <ErroAoSalvar error={lendoAsaas.error} title="Não foi possível conferir no Asaas" />
           <CobrancasDaAssinatura
             assinaturaId={assinatura.id}
+            noAsaas={noAsaas}
             onOperar={
               acoes.operarCobranca
                 ? (operacao, cobranca) => setNaCobranca({ operacao, cobranca })

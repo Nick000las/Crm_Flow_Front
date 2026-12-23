@@ -7,7 +7,6 @@ import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 import {
   CANCELADA,
   rotuloDoCiclo,
-  SEM_ENVIO,
   SUSPENSA,
   temCancelamentoAgendado,
   textoDoAjuste,
@@ -19,6 +18,7 @@ import { textoDaDuracao, textoDoDesconto } from '../lib/cupons';
 import { migracaoDesfeita } from '../lib/migracao';
 import { ContaDaCobranca } from './conta-da-cobranca';
 import { Dados } from './dados';
+import { TextoDoEnvio } from './texto-do-envio';
 
 const SEM_PROXIMA = Object.freeze({
   [CANCELADA]: 'A assinatura foi cancelada e não gera mais cobrança.',
@@ -84,7 +84,7 @@ export function ResumoDaAssinatura({ assinatura }) {
               : (SEM_PROXIMA[situacao] ?? 'Nenhuma cobrança prevista.')}
           </p>
         )}
-        <p className="text-xs text-muted-foreground">{SEM_ENVIO}</p>
+        <TextoDoEnvio clienteId={assinatura.cliente.id} />
       </Cartao>
     </div>
   );
