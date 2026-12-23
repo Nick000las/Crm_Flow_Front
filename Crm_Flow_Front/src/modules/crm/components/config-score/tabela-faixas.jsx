@@ -20,12 +20,12 @@ import {
 import { cn } from '@/lib/utils';
 
 import { SCORE } from '../../constants';
-import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
+import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
 
 const INPUT_CLASS = 'w-full';
 const CELULA_CURTA = cn('align-top', EM_CARTOES.celula, EM_CARTOES.comRotulo);
-const NUMERO_CLASS = 'w-24 tabular-nums';
+const NUMERO_CLASS = 'w-28 tabular-nums';
 // Valor do seletor de cor quando o hex digitado ainda não é válido (ele não aceita outro formato).
 const COR_DO_SELETOR = '#6b7280';
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -69,7 +69,7 @@ export function TabelaFaixas({
 
   return (
     <div className="grid gap-2">
-      <Card layout="plain" className="overflow-x-auto">
+      <Card layout="plain" className="@container overflow-x-auto">
         <Table className={EM_CARTOES.tabela}>
           <TableHeader>
             <TableRow>
@@ -99,7 +99,7 @@ export function TabelaFaixas({
               return (
                 <TableRow className={EM_CARTOES.linha} key={faixa.chaveLocal}>
                   <TableCell
-                    className={cn('min-w-40 align-top', EM_CARTOES.celula, 'max-md:w-full')}
+                    className={cn('min-w-40 align-top', EM_CARTOES.celula, '@max-3xl:w-full')}
                   >
                     <Input
                       {...comum('rotulo')}
@@ -170,7 +170,7 @@ export function TabelaFaixas({
                   </TableCell>
                   {podeEditar && (
                     <TableCell
-                      className={cn('text-right align-top', EM_CARTOES.celula, 'max-md:ml-auto')}
+                      className={cn('text-right align-top', EM_CARTOES.celula, '@max-3xl:ml-auto')}
                     >
                       <BotaoIcone
                         disabled={travado || faixas.length === 1}

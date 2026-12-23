@@ -57,7 +57,7 @@ import { TEXTOS_NOTIFICACAO } from '../lib/notificacoes-textos';
 const PRIMEIRA_PAGINA = 1;
 
 const DEFAULT_TRIGGER_CLASS =
-  'inline-grid size-8 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-(--motion-duration-fast) hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50';
+  'alvo-de-toque inline-grid size-8 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-(--motion-duration-fast) hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50';
 
 /** Ícone e superfície semântica por aparência (`aparenciaDaNotificacao`). */
 const VISUAL_DA_APARENCIA = Object.freeze({
@@ -209,7 +209,7 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
           <div className="mt-0.5 flex items-center justify-between gap-2 text-2xs text-muted-foreground">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {moduloRotulo && (
-                <span className="inline-flex items-center rounded border border-border/80 bg-surface px-1.5 py-px text-3xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center rounded border border-border/80 bg-surface px-1.5 py-px text-2xs font-medium text-muted-foreground">
                   {moduloRotulo}
                 </span>
               )}
@@ -316,7 +316,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'absolute -top-2 -right-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-3xs leading-none font-semibold text-primary-foreground ring-2 tabular-nums shadow-xs',
+                      'absolute -top-2 -right-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-2xs leading-none font-semibold text-primary-foreground ring-2 tabular-nums shadow-xs',
                       noRail ? 'ring-sidebar' : 'ring-surface',
                     )}
                   >

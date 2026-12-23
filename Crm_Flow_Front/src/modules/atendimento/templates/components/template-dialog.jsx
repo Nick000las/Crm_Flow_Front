@@ -198,11 +198,11 @@ function FormTemplate({
 
   return (
     <Form
-      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
       noValidate
       onSubmit={handleSubmit}
     >
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible">
         <div className="min-w-0 space-y-5 px-6 py-5 lg:overflow-y-auto">
           {geral && <ApiErrorAlert error={geral} />}
           {template?.motivoRejeicao && !erro && (
@@ -480,7 +480,7 @@ export function TemplateDialog({
   return (
     <>
       <Dialog onOpenChange={(proximo) => !proximo && pedirFechar()} open={open}>
-        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl [@media(max-height:500px)]:overflow-y-auto">
           <DialogHeader className="shrink-0 border-b border-border px-6 py-4 pr-12">
             <DialogTitle>{tituloDo(template)}</DialogTitle>
             <DialogDescription>{T.descricaoDialog}</DialogDescription>

@@ -53,7 +53,7 @@ function BrandLockup({ isAdmin, theme = 'auto' }) {
     <div className="flex items-center gap-2.5">
       <MatizLogo layout="horizontal" theme={theme} className="h-8" alt="Matiz" />
       {isAdmin && (
-        <Badge variant="outline" className="bg-card text-3xs tracking-[0.14em] uppercase">
+        <Badge variant="outline" className="bg-card text-2xs tracking-[0.14em] uppercase">
           master
         </Badge>
       )}

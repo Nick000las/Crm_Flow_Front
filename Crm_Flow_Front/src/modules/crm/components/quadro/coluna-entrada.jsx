@@ -69,7 +69,7 @@ export function ColunaEntrada({
   return (
     <section
       aria-label={coluna.nome}
-      className="flex max-h-[calc(100dvh-15rem)] min-h-[24rem] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-dashed border-primary/40 bg-surface p-3.5"
+      className="flex max-h-[calc(100dvh-15rem)] min-h-[min(24rem,calc(100dvh-7rem))] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-dashed border-primary/40 bg-surface p-3.5"
       data-tour="crm-pipeline-entrada"
       ref={setNodeRef}
     >

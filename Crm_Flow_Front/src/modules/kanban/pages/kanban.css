@@ -31,7 +31,7 @@
   scroll-snap-type: x proximity;
   align-items: stretch;
   padding-bottom: 1.5rem;
-  min-height: 24rem;
+  min-height: min(24rem, calc(100dvh - 7rem));
 }
 .kb-column {
   display: flex;
@@ -42,7 +42,7 @@
   border: 1px solid var(--border);
   padding: 0.85rem;
   border-radius: var(--radius-xl);
-  min-height: 15rem;
+  min-height: min(15rem, calc(100dvh - 7rem));
   transition:
     border-color var(--motion-duration-fast) ease-out,
     background-color var(--motion-duration-fast) ease-out,

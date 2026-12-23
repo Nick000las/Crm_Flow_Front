@@ -69,14 +69,14 @@ export default function ArmazenamentoPage() {
   );
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-tabela">
       <PageHeader actions={acaoAtualizar} description={T.subtitulo} title={T.titulo} />
 
       <AsyncContent loading={carregando} skeleton={<ArmazenamentoSkeleton />}>
         {erro && !resumo ? (
           <ApiErrorAlert error={erro} id={ERRO_ID} />
         ) : resumo ? (
-          <div aria-busy={atualizando} className="grid gap-6">
+          <div aria-busy={atualizando} className="grid grid-cols-1 gap-6">
             {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
             {atualizando && <LoadingState inline label="Atualizando armazenamento…" />}
             <ResumoDeUso resumo={resumo} />
@@ -86,7 +86,7 @@ export default function ArmazenamentoPage() {
           </div>
         ) : null}
       </AsyncContent>
-    </>
+    </div>
   );
 }
 

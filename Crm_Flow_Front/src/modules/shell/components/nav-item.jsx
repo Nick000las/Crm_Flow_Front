@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 export const ITEM =
-  'group relative flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-3 focus-visible:ring-sidebar-ring';
+  'group relative flex min-h-9 [@media(max-height:700px)]:min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-3 focus-visible:ring-sidebar-ring';
 export const ITEM_IDLE =
   'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground';
 export const ITEM_ACTIVE = 'bg-sidebar-accent font-medium text-sidebar-foreground';

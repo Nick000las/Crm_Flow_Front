@@ -175,7 +175,7 @@ export default function BoardsGalleryPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-painel space-y-6">
       <PageHeader
         title="Quadros"
         actions={

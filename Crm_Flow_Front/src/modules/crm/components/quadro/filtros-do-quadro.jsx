@@ -3,9 +3,11 @@
  * view vale nas duas telas. O quadro só tem cards ativos, então a `situacao` de uma view não se
  * aplica aqui.
  */
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Trophy } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, SlidersHorizontal, Trophy } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import { SITUACOES_LEAD } from '../../constants';
 import { useLayoutEfetivo } from '../../hooks/use-layout';
@@ -59,6 +61,8 @@ export function FiltrosDoQuadro({
   placeholder,
   children,
 }) {
+  const idOpcoes = useId();
+  const [opcoesAbertas, setOpcoesAbertas] = useState(Boolean(fechados));
   const layout = useLayoutEfetivo();
   const faixasScore = useFaixasScore();
   const crescente = ordem?.direcao === DIRECAO.ASC;
@@ -87,50 +91,67 @@ export function FiltrosDoQuadro({
           titulo="Filtrar negócios"
           usuarios={usuarios}
         />
-        <ViewsMenu
-          onAplicar={(filtros) =>
-            atualizar({ ...estadoDaVisao(filtros), situacao: SITUACOES_LEAD.ATIVOS })
-          }
-          visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
-        />
         <Button
-          aria-pressed={fechados}
-          onClick={onFechados}
+          aria-controls={idOpcoes}
+          aria-expanded={opcoesAbertas}
+          className="sm:hidden"
+          onClick={() => setOpcoesAbertas((aberto) => !aberto)}
           size="sm"
           type="button"
-          variant={fechados ? 'secondary' : 'outline'}
+          variant="ghost"
         >
-          <Trophy aria-hidden="true" />
-          Ganhos / Perdidos
+          <SlidersHorizontal aria-hidden="true" />
+          Mais opções
         </Button>
-        {children}
-        {onOrdem && (
-          <div className="flex items-center gap-1.5 sm:ml-auto">
-            <SelectSimples
-              aria-label="Ordenar por"
-              className="w-48 text-sm"
-              size="sm"
-              onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
-              opcoes={opcoesDeOrdem(campos)}
-              value={ordem.campo}
-            />
-            <Button
-              aria-label={
-                crescente
-                  ? 'Ordem crescente. Mudar para decrescente'
-                  : 'Ordem decrescente. Mudar para crescente'
-              }
-              className="size-8"
-              onClick={() => onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })}
-              size="icon"
-              title={crescente ? 'Crescente' : 'Decrescente'}
-              type="button"
-              variant="outline"
-            >
-              <IconeDaDirecao className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
-        )}
+        {/* No celular, o secundário fica recolhido para o quadro aparecer na primeira tela. */}
+        <div className={cn('contents', !opcoesAbertas && 'max-sm:hidden')} id={idOpcoes}>
+          <ViewsMenu
+            onAplicar={(filtros) =>
+              atualizar({ ...estadoDaVisao(filtros), situacao: SITUACOES_LEAD.ATIVOS })
+            }
+            visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
+          />
+          <Button
+            aria-pressed={fechados}
+            onClick={onFechados}
+            size="sm"
+            type="button"
+            variant={fechados ? 'secondary' : 'outline'}
+          >
+            <Trophy aria-hidden="true" />
+            Ganhos / Perdidos
+          </Button>
+          {children}
+          {onOrdem && (
+            <div className="flex items-center gap-1.5 sm:ml-auto">
+              <SelectSimples
+                aria-label="Ordenar por"
+                className="w-48 text-sm"
+                size="sm"
+                onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
+                opcoes={opcoesDeOrdem(campos)}
+                value={ordem.campo}
+              />
+              <Button
+                aria-label={
+                  crescente
+                    ? 'Ordem crescente. Mudar para decrescente'
+                    : 'Ordem decrescente. Mudar para crescente'
+                }
+                className="size-8"
+                onClick={() =>
+                  onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })
+                }
+                size="icon"
+                title={crescente ? 'Crescente' : 'Decrescente'}
+                type="button"
+                variant="outline"
+              >
+                <IconeDaDirecao className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       {chips.length > 0 && (

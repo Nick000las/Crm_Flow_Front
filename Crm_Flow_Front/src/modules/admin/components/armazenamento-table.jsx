@@ -57,7 +57,7 @@ export function ArmazenamentoTable({ porTenant }) {
                 navigate(`/admin/tenants/${item.tenantId}`);
               }}
             >
-              <TableCell className="font-medium">
+              <TableCell className="font-medium whitespace-normal wrap-anywhere">
                 <Link
                   className="underline-offset-4 outline-none hover:underline focus-visible:underline"
                   to={`/admin/tenants/${item.tenantId}`}

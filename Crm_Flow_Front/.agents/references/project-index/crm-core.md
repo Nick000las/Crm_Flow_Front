@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Páginas, APIs, Hooks e Libs)
 
-> Gerado automaticamente por `pnpm index:update` (181 arquivos).
+> Gerado automaticamente por `pnpm index:update` (182 arquivos).
 > Páginas, camada `.api.js`, hooks TanStack Query, funções puras `lib/`, constantes, rotas e query keys de `src/modules/crm/`.
 
 ## Transporte HTTP (`api/`)
@@ -100,6 +100,7 @@
 - `src/modules/crm/hooks/use-salvar-junto.js` — `SalvarJuntoContext, useParteDoSalvar` · Uma barra de salvar para várias partes da mesma tela. Cada parte registra se mudou, se está pronta e com…
 - `src/modules/crm/hooks/use-score.js` — `useConfigScore, useFaixasScore, useSalvarScore, useRecalcularScore` · A resposta é a configuração inteira (já recalculada): vira o cache.
 - `src/modules/crm/hooks/use-selecao-leads.js` — `useSelecaoLeads` · Depois da edição em massa: só as falhas continuam marcadas.
+- `src/modules/crm/hooks/use-tabela-em-cartoes.js` — `useTabelaEmCartoes` · Abaixo de 'lg', a tabela de leads vira cartões: com o menu lateral, um tablet não tem largura para as co…
 - `src/modules/crm/hooks/use-tempo-real-do-quadro.js` — `useTempoRealDoQuadro` · Mantém o quadro aberto em dia: entra na sala, junta os avisos e relê os cards com o filtro da tela.
 - `src/modules/crm/hooks/use-usuarios.js` — `useUsuarios` · Usuários do tenant e um mapa 'id → nome'. Falhar aqui não derruba a tela: quem consome cai para o ID cur…
 - `src/modules/crm/hooks/use-views.js` — `useViews, useSalvarView, useExcluirView`
@@ -185,7 +186,7 @@
 - `src/modules/crm/lib/respostas-formulario.js` — `textoDaEscrita, MENSAGEM_RESPOSTAS_APAGADAS, respostasApagadas, podeUsarValor, precisaRevisar, rotuloDeQuemPreencheu +1` · "2 atualizados · 1 para revisar", sem o que é zero.
 - `src/modules/crm/lib/score.js` — `MENSAGENS_SCORE, faixaDoScore, textoDosPontos, valoresDoScore, novaRegraScore, novaFaixa +6` · O filtro que vai para a busca. Sem a flag, 'faixaScore' sai (o back daria 400): um link ou view antiga n…
 - `src/modules/crm/lib/secoes-configuracoes.js` — `SECOES_CONFIGURACOES, secoesVisiveis, caminhoDaSecao` · Subseções da área Configurações do CRM (spec "Configurações e Features", tabela de subseções).
-- `src/modules/crm/lib/tabela-em-cartoes.js` — `EM_CARTOES` · Tabelas de Configurações no celular: cada linha vira um cartão, sem rolar de lado. São só classes 'max-m…
+- `src/modules/crm/lib/tabela-em-cartoes.js` — `EM_CARTOES, EM_CARTOES_PELO_CONTEINER` · Tabelas de Configurações no celular: cada linha vira um cartão, sem rolar de lado. São só classes 'max-m…
 - `src/modules/crm/lib/url-state.js` — `ESTADO_LISTA_PADRAO, lerEstadoLista, escreverEstadoLista, visaoDoEstado, estadoDaVisao, totalDePaginas` · View salva → mudanças no estado da lista (volta para a 1ª página).
 
 ## Páginas (`pages/`)

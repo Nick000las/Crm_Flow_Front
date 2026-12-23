@@ -83,17 +83,14 @@ export function BlocoDaReserva({
           <TextoCortado quebrarNoToque={false} className="w-full truncate font-semibold">
             {reserva.pessoaNome || T.semNome}
           </TextoCortado>
-          <TextoCortado
-            quebrarNoToque={false}
-            className="w-full truncate text-[0.6875rem] opacity-80"
-          >
+          <TextoCortado quebrarNoToque={false} className="w-full truncate text-2xs opacity-80">
             {faixaDeHoras(reserva, fuso)}
             {reserva.servicoNome ? ` · ${reserva.servicoNome}` : ''}
           </TextoCortado>
           {reserva.estado !== ESTADOS_DA_RESERVA.CONFIRMADA && (
             <TextoCortado
               quebrarNoToque={false}
-              className="w-full truncate text-[0.625rem] font-medium uppercase opacity-70"
+              className="w-full truncate text-2xs font-medium uppercase opacity-70"
             >
               {textoDoEstado(reserva)}
             </TextoCortado>

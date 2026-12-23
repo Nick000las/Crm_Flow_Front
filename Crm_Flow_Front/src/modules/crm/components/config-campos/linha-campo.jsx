@@ -13,7 +13,7 @@ import { toApiError } from '@/services/api';
 import { CAMADA, ROTULOS_CONTEXTO, ROTULOS_TIPO } from '../../constants';
 import { useAtualizarCampoConfigurado } from '../../hooks/use-configuracoes-campos';
 import { bloqueios, CONTEXTOS, parcialDeVisibilidade } from '../../lib/configuracoes-campos';
-import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
+import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
 import { MenuExcluir } from '../menu-excluir';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
@@ -25,7 +25,7 @@ const CELULA_DA_MATRIZ = cn(
   'text-center',
   EM_CARTOES.celula,
   EM_CARTOES.comRotulo,
-  'max-md:order-1',
+  '@max-3xl:order-1',
 );
 
 const CAMPOS_DO_ERRO = Object.freeze(['visibilidade', 'obrigatorio', 'label', 'sensivel']);
@@ -95,9 +95,9 @@ export function LinhaCampo({
 
       <TableCell
         className={cn(
-          'sticky left-0 z-10 min-w-36 bg-card whitespace-normal sm:min-w-48',
+          'sticky left-0 z-10 min-w-36 bg-card whitespace-normal @5xl:min-w-48',
           EM_CARTOES.celula,
-          'max-md:flex-1',
+          '@max-3xl:flex-1',
         )}
       >
         <span className="font-medium" title={`Chave: ${campo.chave}`}>
@@ -115,11 +115,11 @@ export function LinhaCampo({
         className={cn(
           'text-sm whitespace-nowrap',
           EM_CARTOES.celula,
-          'max-md:order-1 max-md:w-full',
+          '@max-3xl:order-1 @max-3xl:w-full',
         )}
       >
         {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
-        <span className="meta-label block text-muted-foreground max-md:ml-2 max-md:inline">
+        <span className="meta-label block text-muted-foreground @max-3xl:ml-2 @max-3xl:inline">
           {personalizado ? 'Personalizado' : 'Sistema'}
         </span>
       </TableCell>
@@ -170,7 +170,7 @@ export function LinhaCampo({
 
       <TableCell
         className={cn(
-          'sticky right-0 z-10 bg-card text-right whitespace-nowrap',
+          'bg-card text-right whitespace-nowrap @5xl:sticky @5xl:right-0 @5xl:z-10',
           EM_CARTOES.celula,
         )}
       >

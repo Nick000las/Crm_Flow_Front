@@ -98,6 +98,52 @@ test('a borda redimensiona, lembra a largura, volta ao padrão e recolhe', async
   await expect.poll(() => largura(page)).toBe(272);
 });
 
+test('em tablet em pé e celular deitado o menu é gaveta e o conteúdo usa a largura toda', async ({
+  page,
+}) => {
+  await abrir(page);
+
+  for (const [width, height] of [
+    [768, 1024],
+    [844, 390],
+    [1280, 400],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(menu(page)).toBeHidden();
+    expect((await page.locator('#conteudo-principal').boundingBox()).width).toBe(width);
+  }
+
+  // Muito baixo: rola o menu inteiro, e o rodapé continua alcançável.
+  await page.getByRole('button', { name: /abrir menu de navegação/ }).click();
+
+  const conta = page.getByRole('dialog').getByRole('button', { name: /Dora Dona/ });
+
+  await conta.scrollIntoViewIfNeeded();
+  await expect(conta).toBeInViewport();
+
+  // Voltar a caber fecha a gaveta em vez de deixá-la sobre o menu fixo.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu(page)).toBeVisible();
+});
+
+test('nome comprido da conta não sai do menu', async ({ page }) => {
+  const nome = user.nome;
+
+  user.nome = 'Maria Aparecida dos Santos Albuquerque Vasconcelos Figueiredo Neta';
+
+  try {
+    await abrir(page);
+    await expect(menu(page)).toBeVisible();
+
+    expect(
+      await menu(page).evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth + 1),
+    ).toBe(true);
+  } finally {
+    user.nome = nome;
+  }
+});
+
 test('no celular o botão de fechar fica onde estava o de abrir, sem redimensionar', async ({
   page,
 }) => {

@@ -26,6 +26,10 @@ import { GrupoExpandido, GrupoRecolhido } from './nav-grupo';
 import { ICON_ONLY, ITEM, ITEM_IDLE, NavItem, WithTooltip } from './nav-item';
 import { RedimensionarMenu } from './redimensionar-menu';
 
+/** Item do rodapé que, em altura baixa, divide a linha com o vizinho. */
+const MEIA_LINHA =
+  '[@media(max-height:700px)]:w-auto [@media(max-height:700px)]:min-w-0 [@media(max-height:700px)]:flex-auto';
+
 /**
  * @param {{
  *   modules: import('@/lib/modules-registry').ModuleEntry[],
@@ -96,13 +100,15 @@ export function AppSidebar({
         // Arrastando, a largura segue o ponteiro sem a transição atrasar.
         arrastando && 'select-none transition-none',
         isDesktop && 'border-r border-sidebar-border',
+        // Tela muito baixa: rola o menu inteiro, e não só uma fresta entre topo e rodapé.
+        '[@media(max-height:500px)]:overflow-y-auto',
         className,
       )}
       aria-label="Navegação do Matiz"
       style={redimensiona ? { width: largura } : undefined}
     >
       {/* Fechar e abrir ficam no mesmo ponto: o primeiro botão do topo, nos dois estados. */}
-      <div className="flex h-14 shrink-0 items-center gap-2 px-4">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-4 [@media(max-height:500px)]:sticky [@media(max-height:500px)]:top-0 [@media(max-height:500px)]:z-10 [@media(max-height:500px)]:h-11 [@media(max-height:500px)]:bg-sidebar">
         {isDesktop && onToggleCollapsed && (
           <button
             type="button"
@@ -156,7 +162,7 @@ export function AppSidebar({
                   <TextoCortado className="flex-1 truncate text-left">
                     Buscar ou ir para…
                   </TextoCortado>
-                  <kbd className="rounded border border-sidebar-border px-1.5 py-0.5 text-3xs font-medium">
+                  <kbd className="rounded border border-sidebar-border px-1.5 py-0.5 text-2xs font-medium pointer-coarse:hidden">
                     {shortcutLabel}
                   </kbd>
                 </>
@@ -169,7 +175,7 @@ export function AppSidebar({
       <nav
         data-tour={isDesktop ? 'shell-rail' : undefined}
         aria-label="Módulos"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-2"
+        className="rolagem-com-indicio flex-1 space-y-1 overflow-y-auto px-3 py-2 [@media(max-height:700px)]:space-y-0.5 [@media(max-height:700px)]:py-1 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
       >
         {modules.map((entry) => {
           if (!ehGrupo(entry)) {
@@ -216,20 +222,30 @@ export function AppSidebar({
         })}
       </nav>
 
-      <div className="grid gap-0.5 border-t border-sidebar-border px-3 py-3">
+      {/* Em altura baixa, ajuda e notificações dividem uma linha e sobra espaço para os módulos. */}
+      <div
+        className={cn(
+          'grid shrink-0 grid-cols-1 gap-0.5 border-t border-sidebar-border px-3 py-3 [@media(max-height:700px)]:py-1.5',
+          !collapsed && '[@media(max-height:700px)]:flex [@media(max-height:700px)]:flex-wrap',
+        )}
+      >
         {onStartTour && (
           <WithTooltip show={collapsed} label="Tutorial desta tela">
             <button
               type="button"
               onClick={onStartTour}
               aria-label={collapsed ? 'Ajuda e tutorial' : undefined}
-              className={cn(ITEM, ITEM_IDLE, 'cursor-pointer', collapsed && ICON_ONLY)}
+              className={cn(ITEM, ITEM_IDLE, 'cursor-pointer', collapsed ? ICON_ONLY : MEIA_LINHA)}
             >
               <CircleHelp
                 className="size-4 shrink-0 text-sidebar-foreground/60"
                 aria-hidden="true"
               />
-              {!collapsed && <span>Ajuda e tutorial</span>}
+              {!collapsed && (
+                <span className="whitespace-nowrap">
+                  Ajuda<span className="[@media(max-height:700px)]:sr-only"> e tutorial</span>
+                </span>
+              )}
             </button>
           </WithTooltip>
         )}
@@ -242,12 +258,15 @@ export function AppSidebar({
             ITEM,
             ITEM_IDLE,
             '[&_svg]:text-sidebar-foreground/60',
-            collapsed && ICON_ONLY,
+            collapsed ? ICON_ONLY : MEIA_LINHA,
           )}
         />
 
         {user && (
-          <div className="mt-1" data-tour={isDesktop ? 'shell-account-menu' : undefined}>
+          <div
+            className="mt-1 min-w-0 [@media(max-height:700px)]:mt-0 [@media(max-height:700px)]:basis-full"
+            data-tour={isDesktop ? 'shell-account-menu' : undefined}
+          >
             <AccountMenu
               side={collapsed ? 'right' : 'top'}
               align={collapsed ? 'end' : 'start'}
@@ -272,7 +291,10 @@ export function AppSidebar({
                   {!collapsed && (
                     <>
                       <span className="min-w-0 flex-1">
-                        <TextoCortado className="block truncate text-sm font-medium text-sidebar-foreground">
+                        <TextoCortado
+                          quebrarNoToque={false}
+                          className="block truncate text-sm font-medium text-sidebar-foreground"
+                        >
                           {user.nome || user.email}
                         </TextoCortado>
                         <TextoCortado className="block truncate text-xs text-sidebar-foreground/55">

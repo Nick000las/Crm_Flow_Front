@@ -268,7 +268,7 @@ export function CommandPalette({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         data-command-palette=""
-        className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl"
+        className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl [@media(max-height:500px)]:overflow-y-hidden [@media(max-height:500px)]:*:flex-initial"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
@@ -307,7 +307,7 @@ export function CommandPalette({
                 setSelectedIndex(0);
                 inputRef.current?.focus();
               }}
-              className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="alvo-de-toque inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
@@ -316,9 +316,13 @@ export function CommandPalette({
             type="button"
             onClick={() => handleOpenChange(false)}
             aria-label="Fechar busca rápida"
-            className="shrink-0 cursor-pointer rounded-md transition-opacity hover:opacity-80"
+            className="alvo-de-toque inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:opacity-80"
           >
-            <KeyCap>Esc</KeyCap>
+            <KeyCap className="pointer-coarse:hidden">Esc</KeyCap>
+            <X
+              className="hidden size-5 text-muted-foreground pointer-coarse:block"
+              aria-hidden="true"
+            />
           </button>
         </div>
 
@@ -374,13 +378,13 @@ export function CommandPalette({
                         onMouseEnter={() => setSelectedIndex(item.flatIndex)}
                         onClick={() => executeItem(item)}
                         className={cn(
-                          'relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+                          'relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors pointer-coarse:min-h-11',
                           active
                             ? 'bg-accent text-foreground before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary'
                             : 'text-muted-foreground hover:bg-accent/55 hover:text-foreground',
                         )}
                       >
-                        <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex min-w-0 flex-1 items-center gap-3">
                           {Icon && (
                             <span
                               className={cn(
@@ -393,19 +397,19 @@ export function CommandPalette({
                               <Icon className="size-3.5" aria-hidden="true" />
                             </span>
                           )}
-                          <span className="flex min-w-0 items-baseline gap-2">
+                          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
                             <TextoCortado className="truncate font-medium text-foreground">
                               {item.label}
                             </TextoCortado>
                             {item.subtitle && item.subtitle !== item.label && (
-                              <span className="shrink-0 rounded-md bg-muted/70 px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
+                              <span className="shrink-0 rounded-md bg-muted/70 px-1.5 py-0.5 text-2xs font-medium text-muted-foreground max-sm:bg-transparent max-sm:p-0">
                                 {item.subtitle}
                               </span>
                             )}
                           </span>
                         </span>
 
-                        <span className="flex shrink-0 items-center gap-1">
+                        <span className="flex shrink-0 items-center gap-1 max-sm:hidden pointer-coarse:hidden">
                           {item.chord ? (
                             <>
                               <KeyCap>G</KeyCap>
@@ -435,7 +439,7 @@ export function CommandPalette({
         </div>
 
         {/* Rodapé com legenda de teclado e acesso rápido aos atalhos */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-surface/80 px-4 py-2.5 text-2xs text-muted-foreground">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-surface/80 px-4 py-2.5 text-2xs text-muted-foreground pointer-coarse:hidden [@media(max-height:500px)]:hidden">
           <span className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <KeyCap>↑</KeyCap>

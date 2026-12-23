@@ -78,7 +78,7 @@ function Celula({ coluna, negocio, nomePorId }) {
         <>
           <Link
             aria-label={`Abrir ${titulo}`}
-            className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
             id={idNegocioDaLista(id)}
             state={{ focoAoFechar: idNegocioDaLista(id) }}
             to={caminhoDoPainel(id, search)}

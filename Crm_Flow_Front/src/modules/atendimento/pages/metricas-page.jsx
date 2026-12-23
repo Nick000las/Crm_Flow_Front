@@ -192,7 +192,7 @@ export default function MetricasPage() {
   ) : null;
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-painel">
       <PageHeader description={T.subtitulo} eyebrow="Atendimento" title={T.titulo} />
       <AbasDoTitulo />
 
@@ -224,7 +224,7 @@ export default function MetricasPage() {
           )
         ) : null}
       </AsyncContent>
-    </>
+    </div>
   );
 }
 

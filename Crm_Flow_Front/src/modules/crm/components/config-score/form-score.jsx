@@ -69,39 +69,41 @@ function LinhaRegra({
       className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
     >
       <span className="w-14 text-right text-sm tabular-nums">{textoDosPontos(regra.pontos)}</span>
-      <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="grid min-w-0 flex-[1_1_9rem] gap-0.5 sm:flex-[1_1_16rem]">
         <p className="text-sm font-medium">{nome}</p>
         <p className="text-sm text-muted-foreground">{descricao}</p>
         {erro && <FieldError id={idErro} message={erro} />}
       </div>
 
-      <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
-        <Switch
-          checked={regra.ativo}
-          disabled={!podeEditar || ocupado}
-          id={idAtiva}
-          onCheckedChange={onAlternar}
-        />
-        {regra.ativo ? 'Ligada' : 'Desligada'}
-        <span className="sr-only">: {nome}</span>
-      </label>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+        <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
+          <Switch
+            checked={regra.ativo}
+            disabled={!podeEditar || ocupado}
+            id={idAtiva}
+            onCheckedChange={onAlternar}
+          />
+          {regra.ativo ? 'Ligada' : 'Desligada'}
+          <span className="sr-only">: {nome}</span>
+        </label>
 
-      {podeEditar && (
-        <div className="flex">
-          <BotaoIcone
-            disabled={ocupado}
-            icone={Pencil}
-            onClick={onEditar}
-            rotulo={`Editar ${nome}`}
-          />
-          <BotaoIcone
-            disabled={ocupado}
-            icone={Trash2}
-            onClick={onRemover}
-            rotulo={`Remover ${nome}`}
-          />
-        </div>
-      )}
+        {podeEditar && (
+          <div className="flex">
+            <BotaoIcone
+              disabled={ocupado}
+              icone={Pencil}
+              onClick={onEditar}
+              rotulo={`Editar ${nome}`}
+            />
+            <BotaoIcone
+              disabled={ocupado}
+              icone={Trash2}
+              onClick={onRemover}
+              rotulo={`Remover ${nome}`}
+            />
+          </div>
+        )}
+      </div>
     </li>
   );
 }

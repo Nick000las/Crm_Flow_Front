@@ -67,7 +67,7 @@ export function ColunaQuadro({
     <section
       aria-label={coluna.nome}
       className={cn(
-        'flex max-h-[calc(100dvh-15rem)] min-h-[24rem] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-(--motion-duration-fast)',
+        'flex max-h-[calc(100dvh-15rem)] min-h-[min(24rem,calc(100dvh-7rem))] w-[min(20rem,calc(100vw-3rem))] shrink-0 flex-col rounded-xl border border-border bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-(--motion-duration-fast)',
         isOver && 'border-primary/80 bg-primary/[0.05] ring-2 ring-primary/20',
       )}
       ref={setNodeRef}

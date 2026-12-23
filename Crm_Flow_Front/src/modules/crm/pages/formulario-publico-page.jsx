@@ -192,7 +192,10 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
             { valor: QUEM_PREENCHE.TITULAR, rotulo: 'Eu mesmo' },
             { valor: QUEM_PREENCHE.RESPONSAVEL, rotulo: 'Responsável' },
           ].map((opcao) => (
-            <label className="flex items-center gap-2 text-sm" key={opcao.valor}>
+            <label
+              className="flex items-center gap-2 text-sm pointer-coarse:min-h-11"
+              key={opcao.valor}
+            >
               <Radio
                 checked={preenchidoPor === opcao.valor}
                 className="size-4"

@@ -52,7 +52,11 @@ function Abas({ pipeline, pipelines, podeEditar }) {
   const [aba, setAba] = useState(ABAS_DO_EDITOR.ETAPAS);
 
   return (
-    <Tabs className="min-h-0 flex-1" onValueChange={setAba} value={aba}>
+    <Tabs
+      className="min-h-0 flex-1 [@media(max-height:500px)]:flex-none"
+      onValueChange={setAba}
+      value={aba}
+    >
       <TabsList className="shrink-0" data-tour="funil-editor-abas" variant="line">
         {ROTULOS_ABAS_DO_EDITOR.map(({ valor, rotulo }) => (
           <TabsTrigger
@@ -64,7 +68,7 @@ function Abas({ pipeline, pipelines, podeEditar }) {
           </TabsTrigger>
         ))}
       </TabsList>
-      <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible">
         <TabsContent value={ABAS_DO_EDITOR.ETAPAS}>
           <AbaEtapas pipeline={pipeline} podeEditar={podeEditar} />
           <NotaDosCartoes />

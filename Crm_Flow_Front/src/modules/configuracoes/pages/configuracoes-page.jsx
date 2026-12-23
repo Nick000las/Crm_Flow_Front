@@ -22,7 +22,7 @@ export default function ConfiguracoesPage() {
   const { settings, carregando, erro } = useAuthSettings(authApi);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-formulario space-y-6">
       <PageHeader title="Minha conta" />
 
       <AsyncContent loading={carregando} skeleton={<ContaSkeleton />}>

@@ -170,7 +170,7 @@ export default function UsoIaPage() {
   ) : null;
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-painel">
       <PageHeader
         actions={filtroMes}
         description={T.subtitulo}
@@ -203,7 +203,7 @@ export default function UsoIaPage() {
           <CustosMensais mesSelecionado={mesExibido} onEscolherMes={trocarMes} />
         </div>
       )}
-    </>
+    </div>
   );
 }
 

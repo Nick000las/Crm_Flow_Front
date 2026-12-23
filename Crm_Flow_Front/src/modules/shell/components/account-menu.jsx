@@ -82,7 +82,7 @@ export function AccountMenu({
                 <Keyboard className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span>Atalhos de teclado</span>
               </span>
-              <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-surface px-1 text-3xs font-medium text-muted-foreground">
+              <kbd className="pointer-coarse:hidden inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-surface px-1 text-2xs font-medium text-muted-foreground">
                 ?
               </kbd>
             </DropdownMenuItem>

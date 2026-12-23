@@ -8,6 +8,7 @@ import { XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CongelaAoFechar, ModalFechandoContext } from '@/components/ui/congela-ao-fechar';
 import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
+import { ROLA_POR_INTEIRO } from '@/lib/tela-baixa';
 import { cn } from '@/lib/utils';
 
 function Dialog({ open, onOpenChangeComplete, ...props }) {
@@ -50,6 +51,8 @@ function DialogContent({ className, children, showCloseButton = true, ...props }
         data-slot="dialog-content"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
+          ROLA_POR_INTEIRO,
+          '[@media(max-height:500px)]:max-h-[calc(100dvh-1rem)]',
           className,
         )}
         {...props}

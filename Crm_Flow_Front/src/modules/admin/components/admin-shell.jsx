@@ -28,7 +28,7 @@ import { TEXTOS_USO_IA_ADMIN } from '../lib/uso-ia-textos';
 
 const navClass = (isActive) =>
   cn(
-    'inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-(--motion-duration-fast)',
+    'inline-flex items-center whitespace-nowrap rounded-md px-2 py-1.5 sm:px-2.5 text-sm font-medium outline-none pointer-coarse:min-h-11 transition-colors duration-(--motion-duration-fast)',
     'focus-visible:ring-2 focus-visible:ring-sidebar-ring',
     isActive
       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
@@ -64,13 +64,16 @@ export function AdminShell({ children }) {
     <div className="app-safe-area flex min-h-dvh min-w-0 flex-col bg-background text-foreground">
       <SkipLink />
       <PwaStatus />
-      <header className="sticky top-0 z-40 flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-sidebar-border bg-sidebar/95 px-4 py-2 text-sidebar-foreground backdrop-blur-sm sm:h-13 sm:flex-nowrap sm:py-0 sm:px-6">
+      <header className="top-0 z-40 flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-x-1 gap-y-2 border-b border-sidebar-border bg-sidebar/95 px-3 py-2 text-sidebar-foreground backdrop-blur-sm sm:sticky sm:h-13 sm:gap-x-4 sm:flex-nowrap sm:py-0 sm:px-6 [@media(max-height:500px)]:static">
         <Link
-          className="flex shrink-0 items-center gap-2.5 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
+          className="flex shrink-0 items-center gap-2 rounded-lg pointer-coarse:min-h-11 sm:gap-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
           to="/admin"
         >
           <MatizLogo layout="horizontal" className="h-6.5" alt="Matiz" />
-          <Badge variant="outline" className="text-3xs tracking-[0.14em] uppercase">
+          <Badge
+            variant="outline"
+            className="text-2xs tracking-[0.14em] uppercase max-sm:px-1.5 max-sm:tracking-normal"
+          >
             master
           </Badge>
         </Link>
@@ -78,14 +81,14 @@ export function AdminShell({ children }) {
         <nav
           aria-label={T.navAriaLabel}
           data-tour="admin-nav"
-          className="order-last flex w-full items-center gap-1 border-t border-sidebar-border/70 pt-2 sm:order-none sm:w-auto sm:flex-1 sm:border-t-0 sm:pt-0"
+          className="order-last flex w-full items-center gap-0.5 border-t border-sidebar-border/70 pt-2 sm:order-none sm:w-auto sm:flex-1 sm:gap-1 sm:border-t-0 sm:pt-0"
         >
           <ItemDoMenu to="/admin/tenants">{T.navTenants}</ItemDoMenu>
           <ItemDoMenu to="/admin/armazenamento">{T.navArmazenamento}</ItemDoMenu>
           <ItemDoMenu to="/admin/uso-ia">{TEXTOS_USO_IA_ADMIN.navUsoIa}</ItemDoMenu>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center sm:gap-2">
           {user?.email && (
             <span className="hidden text-xs text-muted-foreground lg:inline">{user.email}</span>
           )}

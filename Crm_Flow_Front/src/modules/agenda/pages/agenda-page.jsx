@@ -201,7 +201,7 @@ export default function AgendaPage() {
     );
   } else if (dados) {
     conteudo = (
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {quadro.error && <ApiErrorAlert error={quadro.error} title={T.erro} />}
         {dados.truncado && (
           <Alert variant="warning">

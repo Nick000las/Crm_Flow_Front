@@ -86,7 +86,7 @@ export function CampoDeResposta({
 }) {
   const [texto, setTexto] = useState('');
   const [consultando, setConsultando] = useState(false);
-  // No celular os botões extras ficam atrás do "+", para o campo e o "Enviar" caberem na tela.
+  // Na coluna estreita os botões extras ficam atrás do "+", para o campo e o "Enviar" caberem na tela.
   const [maisOpcoes, setMaisOpcoes] = useState(false);
   const { user } = useAuth();
   const consultaId = useId();
@@ -158,7 +158,8 @@ export function CampoDeResposta({
   }
 
   return (
-    <div className="grid shrink-0 gap-2 border-t border-border px-3 py-3">
+    // `@container`: a quebra segue a largura da coluna, não a da janela. O padding centra em 56rem.
+    <div className="@container grid shrink-0 gap-2 border-t border-border px-[max(0.75rem,calc(50%-28rem))] py-3">
       {aviso && (
         <Alert id={`${id}-aviso-anexo`} variant="warning">
           {aviso}
@@ -197,12 +198,12 @@ export function CampoDeResposta({
         <Label className="sr-only" htmlFor={campoId}>
           {T.campoResposta}
         </Label>
-        <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
+        <div className="flex flex-wrap items-end gap-2 @lg:flex-nowrap">
           <Button
             aria-controls={`${id}-extras`}
             aria-expanded={maisOpcoes}
             aria-label={maisOpcoes ? T.menosOpcoes : T.maisOpcoes}
-            className="sm:hidden pointer-coarse:size-11"
+            className="@sm:hidden pointer-coarse:size-11"
             onClick={() => setMaisOpcoes((aberto) => !aberto)}
             size="icon"
             type="button"
@@ -212,10 +213,10 @@ export function CampoDeResposta({
           </Button>
           <div
             className={cn(
-              'sm:contents',
+              '@sm:contents',
               maisOpcoes
-                ? 'max-sm:order-first max-sm:flex max-sm:basis-full max-sm:flex-wrap max-sm:gap-2'
-                : 'max-sm:hidden',
+                ? '@max-sm:order-first @max-sm:flex @max-sm:basis-full @max-sm:flex-wrap @max-sm:gap-2'
+                : '@max-sm:hidden',
             )}
             id={`${id}-extras`}
           >
@@ -255,7 +256,7 @@ export function CampoDeResposta({
             {...sugestoes.ariaDoCampo}
             aria-describedby={bloqueada ? avisoId : dicaId}
             aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
-            className="field-sizing-content h-auto max-h-32 min-h-10 min-w-0 flex-1 basis-0 resize-none wrap-anywhere sm:max-h-40"
+            className="field-sizing-content h-auto max-h-32 min-h-10 min-w-0 flex-1 resize-none wrap-anywhere @max-lg:order-first @max-lg:basis-full @lg:max-h-40 @lg:basis-0"
             data-campo-de-resposta=""
             disabled={bloqueada}
             id={campoId}
@@ -266,7 +267,7 @@ export function CampoDeResposta({
             value={texto}
           />
           <Tooltip>
-            <TooltipTrigger render={<span className="inline-flex" />}>
+            <TooltipTrigger render={<span className="ml-auto inline-flex" />}>
               <Button
                 disabled={bloqueada || vazio}
                 loading={envio.isPending}
@@ -280,7 +281,7 @@ export function CampoDeResposta({
             <TooltipContent>{`${T.enviar} (${modificador} + Enter)`}</TooltipContent>
           </Tooltip>
         </div>
-        <div className={cn(!maisOpcoes && 'max-sm:hidden')}>
+        <div className={cn(!maisOpcoes && '@max-sm:hidden')}>
           <AssistenteDoCompositor
             conversaId={conversaId}
             desabilitado={bloqueada || enviandoAnexo || envio.isPending}
@@ -304,8 +305,8 @@ export function CampoDeResposta({
         </div>
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
-          {/* No celular não há atalho de teclado: a dica só ocuparia a conversa. */}
-          <span className="max-md:sr-only">
+          {/* Coluna estreita (celular, tablet): a dica de atalhos só ocuparia a conversa. */}
+          <span className="@max-lg:sr-only">
             {T.atalhoEnviar(modificador)} {T.anexarDica} {TR.dicaDoComando}
           </span>
         </p>

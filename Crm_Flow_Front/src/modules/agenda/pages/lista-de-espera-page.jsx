@@ -120,7 +120,10 @@ export default function ListaDeEsperaPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-6" data-lista-de-espera-page="">
+    <div
+      className="mx-auto w-full min-w-0 max-w-configuracoes space-y-6"
+      data-lista-de-espera-page=""
+    >
       <PageHeader
         description={T.descricao}
         title={T.titulo}

@@ -76,7 +76,7 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
                 navigate(`/admin/tenants/${tenant.id}`);
               }}
             >
-              <TableCell className="block font-medium md:table-cell">
+              <TableCell className="block font-medium whitespace-normal wrap-anywhere md:table-cell">
                 <Link
                   className="underline-offset-4 outline-none hover:underline focus-visible:underline"
                   to={`/admin/tenants/${tenant.id}`}
@@ -84,7 +84,7 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
                   {tenant.nome}
                 </Link>
               </TableCell>
-              <TableCell className="block py-1 text-muted-foreground md:table-cell md:py-3">
+              <TableCell className="block py-1 whitespace-normal wrap-anywhere text-muted-foreground md:table-cell md:py-3">
                 {tenant.subdomain}
               </TableCell>
               <TableCell className="block py-1 whitespace-normal text-muted-foreground md:table-cell md:py-3">

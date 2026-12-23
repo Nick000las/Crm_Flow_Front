@@ -3,7 +3,8 @@
  * ir para uma data), visão de dia ou semana, filtro por recurso, "mostrar cancelados" e o resumo
  * dos atalhos de teclado.
  */
-import { CalendarDays, ChevronLeft, ChevronRight, Keyboard } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, Keyboard, ListFilter } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -45,6 +46,11 @@ export function BarraDaAgenda({
   onRecurso,
   onCanceladas,
 }) {
+  // No celular o filtro e os cancelados ficam recolhidos, para a agenda aparecer na primeira tela.
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const filtrosAtivos = Number(Boolean(recursoId)) + Number(comCanceladas);
+  const recolhido = filtrosAbertos ? '' : 'max-sm:hidden';
+
   return (
     <div className="grid gap-3" data-barra-da-agenda="">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -102,7 +108,7 @@ export function BarraDaAgenda({
             <button
               aria-pressed={visao === valor}
               className={cn(
-                'h-7 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                'h-7 rounded-md px-3 text-xs pointer-coarse:h-11 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                 visao === valor ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
               )}
               key={valor}
@@ -114,7 +120,20 @@ export function BarraDaAgenda({
           ))}
         </div>
 
-        <div className="min-w-44">
+        <Button
+          aria-expanded={filtrosAbertos}
+          className="sm:hidden"
+          onClick={() => setFiltrosAbertos((abertos) => !abertos)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <ListFilter aria-hidden="true" />
+          {T.filtros}
+          {filtrosAtivos > 0 && ` (${filtrosAtivos})`}
+        </Button>
+
+        <div className={cn('min-w-44', recolhido)}>
           <Label className="sr-only" htmlFor="agenda-recurso">
             {T.recurso}
           </Label>
@@ -128,13 +147,16 @@ export function BarraDaAgenda({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className={cn('flex items-center gap-2', recolhido)}>
           <Checkbox
             checked={comCanceladas}
             id="agenda-canceladas"
             onCheckedChange={(marcado) => onCanceladas(Boolean(marcado))}
           />
-          <Label className="text-sm font-normal" htmlFor="agenda-canceladas">
+          <Label
+            className="text-sm font-normal pointer-coarse:min-h-11"
+            htmlFor="agenda-canceladas"
+          >
             {T.mostrarCanceladas}
           </Label>
         </div>

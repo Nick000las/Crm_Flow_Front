@@ -107,7 +107,7 @@ export default function DashboardPage() {
   const todosRetomados = totalQuadros > 0 && outrosQuadros.length === 0;
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-painel space-y-8">
       <PageHeader
         className="theme-dashboard-welcome border-b-0 pb-0"
         eyebrow={hoje}

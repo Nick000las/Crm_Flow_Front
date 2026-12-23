@@ -34,10 +34,14 @@ Sempre que criar ou estilizar páginas, cards, botões, inputs, tabelas, badges 
   `after:absolute after:inset-0` sobre um contêiner `relative`; controles internos com `relative
 z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com submenus), nunca
   numa gaveta de selects dentro do item.
-- **Layout e cabeçalhos:** áreas autenticadas usam toda a largura disponível após o shell (sem
-  `max-w-*` centralizando o conteúdo). `PageHeader` mantém `eyebrow` em `text-muted-foreground`,
+- **Layout e cabeçalhos:** a raiz da tela autenticada leva `mx-auto w-full` e o máximo do
+  seu tipo: `max-w-formulario` (conta, empresa no admin), `max-w-configuracoes` (lista de espera,
+  cadastro da agenda), `max-w-painel` (Início) ou `max-w-tabela` (tabelas); quadro e agenda ficam
+  sem máximo. No celular, filtros secundários ficam atrás de um botão "Filtros". `PageHeader` mantém `eyebrow` em `text-muted-foreground`,
   sem fundo colorido. Áreas cujo uso não é evidente usam `SectionIntro` (título + descrição visível;
   ajuda essencial nunca depende só de tooltip/hover).
+- **Colunas estreitas:** conteúdo de coluna (conversa) quebra por container query (`@container`,
+  `@max-lg:`), não por `sm:`; na conversa, mensagens e compositor ficam centrados em 56rem.
 - **Tabelas e matrizes:** cabeçalhos seguem `TableHead`, células têm padding simétrico. Matrizes
   com `Checkbox` centralizam via contêiner `flex` (não `text-center`). Linhas clicáveis fora de
   botão/link expõem `data-interactive="true"` para exibir `cursor: pointer`.
@@ -48,8 +52,8 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
   `theme-data-table`. Apenas `flow-crm:theme` vai para `localStorage`.
 - **Tipografia e idioma:** rótulos em português com `Geist Variable` (`font-sans`) e `tabular-nums`
   em números/moedas/datas. Use `font-mono` **apenas** para códigos técnicos (OTP, `requestId`,
-  chaves de API, subdomínios de confirmação). Abaixo de `text-xs`, use `text-2xs` (11 px) e
-  `text-3xs` (10 px), nunca `text-[Npx]`. Caixa alta tem dois papéis, com classe própria em
+  chaves de API, subdomínios de confirmação). Abaixo de `text-xs`, use `text-2xs` (11 px, o
+  piso), nunca `text-[Npx]`; `text-3xs` é legado. Caixa alta tem dois papéis, com classe própria em
   `src/index.css`: `eyebrow` (rótulo de seção: "ETIQUETAS", grupos de menu) e `meta-label` (rótulo
   de dado: "VALOR", legendas, `TableHead`, sobretítulo do `PageHeader`); selos ficam no `Badge`.
   Títulos de seção (`h2`/`h3`) são `font-semibold`; ícones usam classe (`size-4`), não `size={n}`.
@@ -64,17 +68,18 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
 
 ## Cabeçalho, barra de filtros e erros de tela
 
-- `PageHeader` não tem linha divisória. Subpáginas e fluxos usam `trail` (`PageTrail`: "Pai › Atual")
-  no lugar do sobretítulo e não repetem um botão "Voltar".
+- `PageHeader` não tem linha divisória; as ações descem se não sobram 20rem para o título.
+  Subpáginas usam `trail` (`PageTrail`: "Pai › Atual") como sobretítulo, sem botão "Voltar".
 - Barras de lista seguem o formato do Kanban: busca `h-8`, atalhos de 1 clique em chips
   `rounded-full` com `aria-pressed`, filtro completo em botão `outline sm`; à direita, contagem e
   ações secundárias (`ghost xs`: Visões, Colunas, Filtros salvos).
 - Ações destrutivas de um registro aberto (Excluir) ficam no menu "⋯", com confirmação. No CRM,
   também nas linhas e cartões (`modules/crm/components/menu-excluir.jsx`; travado, o menu diz o
   motivo).
+- Menu em gaveta, altura baixa e `alvo-de-toque`: [pwa-and-mobile](../skills/pwa-and-mobile/SKILL.md).
 - Abas que não cabem quebram de linha (`flex-wrap`), não rolam cortadas.
-- Tabela de configuração no celular vira um cartão por linha, sem rolar de lado, só com classes
-  `max-md:` (`modules/crm/lib/tabela-em-cartoes.js`) e o rótulo em cada célula.
+- No celular, tabela de configuração vira um cartão por linha, com rótulo na célula
+  (`lib/tabela-em-cartoes.js` do CRM; matriz larga decide pelo contêiner). Leads: cartões até `lg`.
 - A raiz do `AppShell` é `relative` + `overflow-hidden`: elementos `absolute` sem ancestral
   posicionado (ex.: textos `sr-only` em colunas fora da tela) ficam recortados e não alargam a
   página. Não remova o `relative`.
@@ -97,8 +102,7 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
 
 ## Anti-padrões
 
-- Recriar borda/fundo/raio de card ou input com classes copiadas por módulo.
-- Sobrescrever `input`, `select`, `textarea` ou `button` por seletor genérico em CSS de módulo.
+- Recriar borda/fundo/raio de card ou input por módulo, ou sobrescrever controles por seletor genérico.
 - Usar `rounded-none` em controles/modais ou `font-mono` para valores monetários e datas.
 - Transformar cores de etiqueta/status em novas variantes de botão.
 

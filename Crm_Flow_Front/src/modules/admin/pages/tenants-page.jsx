@@ -61,7 +61,7 @@ export default function TenantsPage() {
   );
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-tabela">
       <PageHeader actions={botaoNovo} title="Empresas" />
 
       <AsyncContent
@@ -140,6 +140,6 @@ export default function TenantsPage() {
         onOpenChange={setIsCreateOpen}
         open={isCreateOpen}
       />
-    </>
+    </div>
   );
 }

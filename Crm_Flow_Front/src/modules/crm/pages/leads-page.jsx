@@ -300,7 +300,7 @@ export default function LeadsPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full min-w-0 max-w-tabela">
       <PageHeader actions={acoesDoCabecalho} eyebrow="CRM" title="Leads" />
       {comArquivo ? (
         <AbasSituacao
@@ -384,6 +384,6 @@ export default function LeadsPage() {
       )}
 
       <Outlet />
-    </>
+    </div>
   );
 }

@@ -359,7 +359,7 @@ export default function QuadroPage({ quadroRef }) {
         >
           <div
             data-tour="crm-pipeline-board"
-            className="flex min-h-0 min-w-0 flex-1 items-stretch gap-4 overflow-x-auto pb-2"
+            className="relative flex min-h-0 min-w-0 flex-1 items-stretch gap-4 overflow-x-auto pb-2"
           >
             {colunas.length === 0 && (
               <p className="m-auto text-sm text-muted-foreground">

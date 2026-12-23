@@ -49,7 +49,9 @@ export function EventoDaConversa({ evento }) {
           {detalhe ? ': ' : ''}
           {detalhe && <span className="text-foreground">{detalhe}</span>}
         </span>
-        <span className="text-2xs tabular-nums">{horaDaMensagem(evento.criadoEm)}</span>
+        <span className="shrink-0 text-2xs whitespace-nowrap tabular-nums">
+          {horaDaMensagem(evento.criadoEm)}
+        </span>
       </span>
     </li>
   );

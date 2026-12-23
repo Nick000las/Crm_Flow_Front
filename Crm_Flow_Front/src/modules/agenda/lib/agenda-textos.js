@@ -18,6 +18,7 @@ export const TEXTOS_AGENDA = Object.freeze({
   todosRecursos: 'Toda a equipe e salas',
   semanaPedeRecurso: 'A semana mostra um profissional ou sala por vez.',
   mostrarCanceladas: 'Mostrar cancelados',
+  filtros: 'Filtros',
   carregando: 'Carregando a agenda…',
   erro: 'Não foi possível carregar a agenda.',
   tentarDeNovo: 'Tentar de novo',

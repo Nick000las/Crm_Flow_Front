@@ -339,9 +339,11 @@ export default function ConfiguracoesCrmPage() {
   const hubAtivo = hubs.find((hub) => hub.itens.some((item) => item.key === atual.key)) ?? hubs[0];
 
   return (
-    <RascunhoConfigProvider>
-      <PageHeader title="Configurações do CRM" />
-      <ConteudoConfiguracoes atual={atual} hubAtivo={hubAtivo} hubs={hubs} />
-    </RascunhoConfigProvider>
+    <div className="mx-auto w-full min-w-0 max-w-configuracoes">
+      <RascunhoConfigProvider>
+        <PageHeader title="Configurações do CRM" />
+        <ConteudoConfiguracoes atual={atual} hubAtivo={hubAtivo} hubs={hubs} />
+      </RascunhoConfigProvider>
+    </div>
   );
 }

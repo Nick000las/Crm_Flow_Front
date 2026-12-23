@@ -131,7 +131,7 @@ export function LeadsToolbar({
 
       {/* Filtros rápidos de 1 clique, no mesmo formato dos atalhos do Kanban. */}
       <div
-        className="-mx-1 flex max-w-full items-center gap-1.5 overflow-x-auto px-1 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="flex max-w-full flex-wrap items-center gap-1.5"
         role="group"
         aria-label="Filtros rápidos"
       >

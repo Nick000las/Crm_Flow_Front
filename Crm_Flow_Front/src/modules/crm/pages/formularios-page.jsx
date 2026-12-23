@@ -15,13 +15,15 @@ export default function FormulariosPage() {
   useRecarregarSessaoAoAbrir('formularios');
 
   return (
-    <RascunhoConfigProvider>
-      <PageHeader
-        eyebrow="CRM"
-        title="Formulários"
-        description="Crie formulários para coletar dados dos leads."
-      />
-      <SecaoFormularios />
-    </RascunhoConfigProvider>
+    <div className="mx-auto w-full min-w-0 max-w-painel">
+      <RascunhoConfigProvider>
+        <PageHeader
+          eyebrow="CRM"
+          title="Formulários"
+          description="Crie formulários para coletar dados dos leads."
+        />
+        <SecaoFormularios />
+      </RascunhoConfigProvider>
+    </div>
   );
 }

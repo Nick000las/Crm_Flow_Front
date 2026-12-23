@@ -37,7 +37,7 @@ export function AppSplashLoader({
         <div className="flex flex-col items-center gap-2.5">
           <MatizLogo layout="stacked" className="h-24" alt="Matiz" />
           {isAdmin && (
-            <Badge variant="outline" className="bg-card text-3xs tracking-[0.14em] uppercase">
+            <Badge variant="outline" className="bg-card text-2xs tracking-[0.14em] uppercase">
               master
             </Badge>
           )}

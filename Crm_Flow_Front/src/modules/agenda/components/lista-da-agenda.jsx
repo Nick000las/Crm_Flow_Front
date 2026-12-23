@@ -152,7 +152,7 @@ export function ListaDaAgenda({
                   ) : (
                     <li key={`livre-${item.livre.inicio}`}>
                       <button
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-success/30 bg-success/5 px-3 py-1.5 text-left text-xs font-medium text-success outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:cursor-default"
+                        className="alvo-de-toque flex w-full items-center justify-between gap-2 rounded-lg border border-success/30 bg-success/5 px-3 py-1.5 text-left text-xs font-medium text-success outline-none focus-visible:ring-3 focus-visible:ring-ring/60 disabled:cursor-default"
                         data-livre={`${item.livre.inicio}-${item.livre.fim}`}
                         disabled={!podeEditar}
                         onClick={() =>

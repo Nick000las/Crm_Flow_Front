@@ -9,6 +9,7 @@ import { XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CongelaAoFechar, ModalFechandoContext } from '@/components/ui/congela-ao-fechar';
 import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
+import { ROLA_POR_INTEIRO } from '@/lib/tela-baixa';
 import { cn } from '@/lib/utils';
 
 const sheetContentVariants = cva(
@@ -90,7 +91,7 @@ function SheetContent({
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
-        className={cn(sheetContentVariants({ side, size }), className)}
+        className={cn(sheetContentVariants({ side, size }), ROLA_POR_INTEIRO, className)}
         {...props}
       >
         <CongelaAoFechar>

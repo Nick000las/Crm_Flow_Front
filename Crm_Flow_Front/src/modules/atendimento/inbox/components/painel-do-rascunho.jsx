@@ -308,7 +308,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
       {(temPainel || erro || erroDeLeitura) && (
         <section
           aria-label={T.titulo}
-          className="grid gap-2 border-t border-border px-3 py-3"
+          className="grid gap-2 border-t border-border px-[max(0.75rem,calc(50%-28rem))] py-3"
           data-rascunho-id={rascunho?.id}
         >
           {erroDeLeitura && (

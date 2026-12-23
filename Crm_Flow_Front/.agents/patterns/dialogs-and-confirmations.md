@@ -41,6 +41,10 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
     o fechamento inicial técnico e navegando só após a saída pedida pelo usuário).
   - Diálogos nativos usam `NativeDialog` envolvidos por `ModalPresence`; `Escape` fecha apenas o
     diálogo do topo (`cancel` não propaga). Bloqueie novos envios durante a saída.
+- **Altura baixa (até 500 px):** `DialogContent` e `SheetContent` rolam por inteiro, sem cabeçalho e
+  rodapé fixos (`ROLA_POR_INTEIRO`, `src/lib/tela-baixa.js`). Vale para os filhos diretos; quem
+  aninha outra coluna com rolagem repete `[@media(max-height:500px)]:flex-none` nela. Só a busca
+  rápida mantém o campo fixo.
 - **Altura, largura e responsividade:** modais respeitam a altura da viewport com rolagem interna
   própria. Painéis laterais (`SheetContent`) escolhem largura pela prop `size` (`sm`, `default`,
   `lg`, `xl`), com classes utilitárias simples (sem prefixo `data-[side=*]:` em largura) para

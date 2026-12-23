@@ -121,7 +121,14 @@ export default function InboxPage() {
   return (
     <>
       {/* No celular, com a conversa aberta, o cabeçalho da página dá lugar a ela. */}
-      <div className={cn(conversaId && 'max-md:hidden')}>
+      <div
+        className={cn(
+          // Altura baixa: título só para leitor de tela, as ações continuam à mão.
+          '[@media(max-height:600px)]:[&_h1]:sr-only [@media(max-height:600px)]:[&_header]:mb-2 [@media(max-height:600px)]:[&_p]:hidden',
+          // No celular, deitado ou em pé, a conversa aberta ocupa o lugar do título.
+          conversaId && 'max-md:hidden [@media(max-height:500px)]:hidden',
+        )}
+      >
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -163,7 +170,7 @@ export default function InboxPage() {
       <div
         className={cn(
           conversaId && 'max-md:h-[calc(100dvh-7rem)]',
-          'grid h-[calc(100dvh-12rem)] min-h-[26rem] md:h-[calc(100dvh-7rem)] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]',
+          'grid h-[calc(100dvh-12rem)] min-h-[min(26rem,calc(100dvh-7rem))] md:h-[calc(100dvh-7rem)] overflow-hidden rounded-xl border border-border md:grid-cols-[clamp(12rem,35%,20rem)_minmax(0,1fr)]',
           painelFixoAberto &&
             '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',
         )}

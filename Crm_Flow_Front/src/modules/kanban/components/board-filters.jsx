@@ -72,6 +72,8 @@ export function BoardFilters({
   const [savedOpen, setSavedOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelId = useId();
+  const chipsId = useId();
+  const [chipsOpen, setChipsOpen] = useState(false);
 
   const active = Object.values(value).filter(Boolean).length;
   const isMine = value.assignee === userId;
@@ -104,7 +106,7 @@ export function BoardFilters({
       aria-label="Busca e filtros de cards"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-64">
+        <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
           <Input
             startIcon={Search}
             type="search"
@@ -116,8 +118,22 @@ export function BoardFilters({
           />
         </div>
 
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-controls={chipsId}
+          aria-expanded={chipsOpen}
+          className="h-8 sm:hidden"
+          onClick={() => setChipsOpen((open) => !open)}
+        >
+          <ListFilter className="size-3.5" aria-hidden="true" />
+          Filtros{active > 0 ? ` (${active})` : ''}
+        </Button>
+
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          id={chipsId}
+          className={cn('flex flex-wrap items-center gap-1.5', !chipsOpen && 'max-sm:hidden')}
           role="group"
           aria-label="Atalhos de filtro"
         >
@@ -189,7 +205,10 @@ export function BoardFilters({
       </div>
 
       {showMore && (
-        <div id={morePanelId} className="grid gap-2 sm:max-w-2xl sm:grid-cols-3">
+        <div
+          id={morePanelId}
+          className={cn('grid gap-2 sm:max-w-2xl sm:grid-cols-3', !chipsOpen && 'max-sm:hidden')}
+        >
           <NativeSelect
             size="sm"
             aria-label="Filtrar por prioridade"

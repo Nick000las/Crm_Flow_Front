@@ -33,27 +33,27 @@ export default function TenantDetailPage() {
 
   if (carregando) {
     return (
-      <>
+      <div className="mx-auto w-full max-w-formulario">
         <PageHeader trail={trilha} title="Empresa" />
         <div className="grid gap-6">
           <FormSkeleton fields={4} label="Carregando dados da empresa…" />
           <FormSkeleton fields={2} label="Carregando módulos e recursos…" />
         </div>
-      </>
+      </div>
     );
   }
 
   if (erro && !tenant) {
     return (
-      <>
+      <div className="mx-auto w-full max-w-formulario">
         <PageHeader trail={trilha} title="Empresa" />
         <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-formulario">
       <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
       <div className="grid gap-6" aria-busy={atualizando}>
@@ -96,6 +96,6 @@ export default function TenantDetailPage() {
         open={isDeleteOpen}
         tenant={tenant}
       />
-    </>
+    </div>
   );
 }

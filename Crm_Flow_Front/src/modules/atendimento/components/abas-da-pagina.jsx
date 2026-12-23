@@ -24,7 +24,7 @@ export function AbasDaPagina({ rotulo, abas }) {
 
   const navegacao = visiveis.length > 1 && (
     <nav aria-label={rotulo} className="mb-5 border-b border-border">
-      <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      <ul className="flex flex-wrap gap-x-1">
         {visiveis.map((aba) => (
           <li key={aba.key}>
             <NavLink

@@ -41,7 +41,7 @@ export default function ForecastPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full min-w-0 max-w-painel">
       <PageHeader
         eyebrow="CRM"
         description={TEXTOS_FORECAST.subtitulo}
@@ -71,6 +71,6 @@ export default function ForecastPage() {
       )}
 
       <Outlet context={{ baseDoLead: ROTAS_CRM.FORECAST }} />
-    </>
+    </div>
   );
 }

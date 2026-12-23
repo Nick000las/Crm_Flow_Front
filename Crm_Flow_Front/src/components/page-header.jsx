@@ -29,7 +29,7 @@ export function PageTrail({ items, current, className }) {
         <span key={item.to} className="flex shrink-0 items-center gap-1">
           <Link
             to={item.to}
-            className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="relative rounded-sm outline-none transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             {item.label}
           </Link>
@@ -42,6 +42,13 @@ export function PageTrail({ items, current, className }) {
     </nav>
   );
 }
+
+/**
+ * As ações descem para a linha de baixo quando não sobram 20rem para o título. Vale a largura do
+ * cabeçalho, não a da janela: o menu lateral e o zoom também apertam.
+ */
+const BLOCO_DO_TITULO = 'min-w-0 flex-1 basis-80';
+const BLOCO_DAS_ACOES = 'flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full';
 
 /**
  * @param {{
@@ -59,16 +66,13 @@ export function PageHeader({ eyebrow, trail, title, description, actions, classN
   if (embutido) {
     return (
       <header
-        className={cn(
-          'mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6',
-          className,
-        )}
+        className={cn('mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3', className)}
       >
-        <div className="grid min-w-0 gap-1">
+        <div className={cn(BLOCO_DO_TITULO, 'grid grid-cols-1 gap-1')}>
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className={BLOCO_DAS_ACOES}>{actions}</div>}
       </header>
     );
   }
@@ -76,11 +80,11 @@ export function PageHeader({ eyebrow, trail, title, description, actions, classN
   return (
     <header
       className={cn(
-        'theme-page-header mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6',
+        'theme-page-header mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 [@media(max-height:500px)]:mb-4 [@media(max-height:500px)]:gap-y-2',
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className={BLOCO_DO_TITULO}>
         {trail ? (
           <PageTrail items={trail} current={typeof title === 'string' ? title : ''} />
         ) : (
@@ -95,11 +99,7 @@ export function PageHeader({ eyebrow, trail, title, description, actions, classN
           </p>
         )}
       </div>
-      {actions && (
-        <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-          {actions}
-        </div>
-      )}
+      {actions && <div className={BLOCO_DAS_ACOES}>{actions}</div>}
     </header>
   );
 }

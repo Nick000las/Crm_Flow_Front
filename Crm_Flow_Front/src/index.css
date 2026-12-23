@@ -8,12 +8,22 @@
 @import './styles/driver-theme.css';
 
 @custom-variant dark (&:is(.dark *));
+/* Menu lateral fixo; fora disso ele é gaveta. Espelha `src/lib/menu-fixo.js`. */
+@custom-variant menu-fixo (@media (min-width: 64rem) and (min-height: 501px));
 
 @theme inline {
-  /* Escala abaixo de `text-xs` (12 px): rótulos, metadados e selos. Nunca `text-[Npx]`. */
+  /* Largura máxima por tipo de tela (`max-w-formulario`, `max-w-painel`…): sem limite, campos e
+     tabelas esticam por milhares de px em monitores largos. Quadro e agenda ficam sem máximo. */
+  --container-formulario: 56rem;
+  --container-configuracoes: 80rem;
+  --container-painel: 96rem;
+  --container-tabela: 112rem;
+
+  /* Abaixo de `text-xs` (12 px) o piso é 11 px: use `text-2xs`, nunca `text-[Npx]`. `text-3xs`
+     vale o mesmo e só existe pelos usos antigos. */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
-  --text-3xs: 0.625rem;
+  --text-3xs: 0.6875rem;
   --text-3xs--line-height: 0.875rem;
   /* `transition`/`transition-colors` sem duração explícita usam o token de feedback (120 ms). */
   --default-transition-duration: var(--motion-duration-fast);
@@ -269,6 +279,16 @@
     @apply rounded-xl border border-border bg-surface;
   }
 
+  /* Lista que rola mostra um brilho na borda enquanto houver itens escondidos daquele lado. As
+     capas (`local`) acompanham o conteúdo e cobrem o brilho (`scroll`) no começo e no fim. */
+  .rolagem-com-indicio {
+    background:
+      linear-gradient(var(--sidebar) 40%, transparent) top / 100% 2rem no-repeat local,
+      linear-gradient(transparent, var(--sidebar) 60%) bottom / 100% 2rem no-repeat local,
+      linear-gradient(rgb(255 255 255 / 14%), transparent) top / 100% 0.75rem no-repeat scroll,
+      linear-gradient(transparent, rgb(255 255 255 / 14%)) bottom / 100% 0.75rem no-repeat scroll;
+  }
+
   /* Rótulo de seção em caixa alta ("ETIQUETAS", grupos de menu). Cor fica com o uso. */
   .eyebrow {
     font-size: var(--text-2xs);
@@ -330,17 +350,24 @@ body,
 }
 
 @media (pointer: coarse) {
-  [data-slot='button'],
+  /* `alvo-de-toque` vem no `Button` e em `buttonVariants()`: gatilhos de menu trocam o
+     `data-slot` do botão, então a classe é o que os identifica. */
+  .alvo-de-toque,
   [data-slot='input']:not([type='file']),
   [data-slot='select-trigger'],
   [data-slot='native-select'] {
     min-height: 44px;
   }
-  [data-slot='button']:has(> svg:only-child),
+  .alvo-de-toque,
   .theme-app-sidebar a,
   .theme-app-sidebar button {
     min-width: 44px;
     min-height: 44px;
+  }
+  /* Switch: o desenho fica 18.4px de altura; a área de toque (pseudo `after`) cresce até 44px
+     sem alterar o visual. */
+  [data-slot='switch']::after {
+    inset-block: -12.8px;
   }
   [data-slot='input'],
   [data-slot='textarea'],

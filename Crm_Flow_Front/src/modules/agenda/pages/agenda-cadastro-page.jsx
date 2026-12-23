@@ -57,7 +57,7 @@ export default function AgendaCadastroPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-4" data-agenda-cadastro="">
+    <div className="mx-auto w-full min-w-0 max-w-configuracoes space-y-4" data-agenda-cadastro="">
       {cabecalho}
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 

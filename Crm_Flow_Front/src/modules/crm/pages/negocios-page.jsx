@@ -15,6 +15,7 @@ import { NegociosSkeleton } from '@/components/loading-skeletons-telas';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { recordRecentDestination } from '@/lib/recent-destinations';
+import { cn } from '@/lib/utils';
 
 import { CabecalhoNegocios } from '../components/negocios/cabecalho-negocios';
 import { ListaNegocios } from '../components/negocios/lista-negocios';
@@ -71,7 +72,12 @@ export default function NegociosPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col gap-4',
+        visao === VISOES.LISTA && 'mx-auto w-full max-w-tabela',
+      )}
+    >
       <CabecalhoNegocios
         funilId={funilId}
         pipeline={pipeline}

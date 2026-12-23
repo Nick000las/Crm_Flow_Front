@@ -23,7 +23,7 @@ export function LinkDoLead({ lead, titulo, children }) {
   return (
     <Link
       aria-label={`Abrir ${titulo ?? lead.nome}`}
-      className="underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
       id={idLinkDoLead(lead.id)}
       to={destinos.lead(lead.id)}
     >

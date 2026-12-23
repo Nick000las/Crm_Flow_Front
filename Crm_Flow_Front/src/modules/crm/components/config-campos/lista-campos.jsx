@@ -3,11 +3,12 @@
  */
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 import { ROTULOS_CONTEXTO } from '../../constants';
 import { CONTEXTOS } from '../../lib/configuracoes-campos';
 import { moverPara } from '../../lib/ordem';
-import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
+import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaCampo } from './linha-campo';
 
@@ -37,8 +38,14 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
 
   return (
     <ListaOrdenavel ids={ids} onMover={mover} rotuloDe={rotuloDe}>
-      <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
-        <Table className={EM_CARTOES.tabela}>
+      <Card layout="plain" aria-busy={ordemOcupada} className="@container overflow-x-auto">
+        <Table
+          className={cn(
+            EM_CARTOES.tabela,
+            // Notebook com o menu do hub ao lado: células justas para as ações caberem.
+            '@max-5xl:[&_td]:px-1.5 @max-5xl:[&_th]:px-1.5',
+          )}
+        >
           <TableHeader>
             <TableRow>
               <TableHead scope="col">
@@ -59,7 +66,10 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
               <TableHead className="text-center" scope="col">
                 Sensível
               </TableHead>
-              <TableHead className="sticky right-0 z-10 bg-surface dark:bg-card" scope="col">
+              <TableHead
+                className="bg-surface @5xl:sticky @5xl:right-0 @5xl:z-10 dark:bg-card"
+                scope="col"
+              >
                 <span className="sr-only">Ações</span>
               </TableHead>
             </TableRow>

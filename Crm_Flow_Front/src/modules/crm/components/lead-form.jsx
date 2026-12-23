@@ -290,7 +290,7 @@ export function LeadForm({
       noValidate
       onSubmit={handleSubmit}
     >
-      <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-5">
+      <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-5 [@media(max-height:500px)]:flex-none">
         <ApiErrorAlert error={erroGeral} id={ERRO_GERAL_ID} title="Não foi possível salvar" />
         <ParecidosAoVivo candidatos={parecidos} />
 

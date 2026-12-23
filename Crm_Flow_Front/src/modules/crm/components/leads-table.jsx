@@ -19,9 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { cn } from '@/lib/utils';
 
+import { useTabelaEmCartoes } from '../hooks/use-tabela-em-cartoes';
 import { textoDaPurga } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
 import { tituloDoLead } from '../lib/layout';
@@ -40,7 +40,7 @@ const FIXA_ESQUERDA = `${FIXA} left-0 min-w-52 max-w-64 whitespace-normal`;
 const FIXA_DIREITA = `${FIXA} right-0`;
 /** A linha de títulos tem fundo próprio no tema claro. */
 const FUNDO_DO_TITULO = 'bg-surface dark:bg-card';
-/** No cartão do celular, o resumo que decide se vale abrir o lead. */
+/** No cartão, o resumo que decide se vale abrir o lead. */
 const COLUNAS_DO_CARTAO = ['telefone', 'status', 'valor'];
 const MAXIMO_NO_CARTAO = 3;
 
@@ -101,7 +101,7 @@ function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, 
 }
 
 /**
- * Espera da lista: cartões no celular, tabela no resto. Sem os campos (`colunas` ainda por chegar),
+ * Espera da lista: cartões abaixo de `lg`, tabela no resto. Sem os campos (`colunas` ainda por chegar),
  * não desenha uma tabela de uma coluna só.
  *
  * @param {{
@@ -110,9 +110,9 @@ function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, 
  * }} props
  */
 export function LeadsTableSkeleton({ colunas, identificador }) {
-  const telaEstreita = useTelaEstreita();
+  const emCartoes = useTabelaEmCartoes();
 
-  if (telaEstreita || colunas.length < 2) {
+  if (emCartoes || colunas.length < 2) {
     return <TableSkeleton label="Carregando leads…" rows={LINHAS_SKELETON} />;
   }
 
@@ -221,7 +221,7 @@ function Restaurar({ lead, titulo, restaurando, onRestaurar }) {
   );
 }
 
-/** O lead no celular: nome, menu e o resumo; a ficha tem o resto. */
+/** O lead em cartão (celular e tablet): nome, menu e o resumo; a ficha tem o resto. */
 function CartaoDoLead({
   acoes,
   colunas,
@@ -340,7 +340,7 @@ export function LeadsTable({
   onAnonimizar,
   selecao = null,
 }) {
-  const telaEstreita = useTelaEstreita();
+  const emCartoes = useTabelaEmCartoes();
 
   /** O menu da linha; na lixeira, restaurar e anonimizar. */
   function acoesDoLead(lead, titulo) {
@@ -382,12 +382,12 @@ export function LeadsTable({
     );
   }
 
-  if (telaEstreita) {
+  if (emCartoes) {
     return (
       <ul
         aria-busy={atualizando}
         aria-label="Leads"
-        className={cn('grid gap-2', atualizando && 'opacity-60')}
+        className={cn('grid gap-2 sm:grid-cols-2', atualizando && 'opacity-60')}
       >
         {leads.map((lead) => (
           <CartaoDoLead

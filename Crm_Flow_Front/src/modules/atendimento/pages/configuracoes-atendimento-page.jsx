@@ -274,7 +274,7 @@ export default function ConfiguracoesAtendimentoPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-configuracoes">
       <PageHeader eyebrow="Atendimento" title="Configurações do atendimento" />
 
       <div className="grid gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
@@ -332,6 +332,6 @@ export default function ConfiguracoesAtendimentoPage() {
           />
         )}
       </ModalPresence>
-    </>
+    </div>
   );
 }

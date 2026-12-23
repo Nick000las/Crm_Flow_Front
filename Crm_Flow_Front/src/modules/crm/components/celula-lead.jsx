@@ -176,7 +176,7 @@ export function CelulaLead({
     case TIPOS_CAMPO.BOOLEANO:
       return valor ? 'Sim' : 'Não';
     case TIPOS_CAMPO.TELEFONE:
-      return <span className={DADO}>{formatarTelefone(valor)}</span>;
+      return <span className={`${DADO} whitespace-nowrap`}>{formatarTelefone(valor)}</span>;
     case TIPOS_CAMPO.HORA:
       return <span className={DADO}>{String(valor)}</span>;
     case TIPOS_CAMPO.INTERVALO_DATAS:
@@ -193,7 +193,9 @@ export function CelulaLead({
 
     case TIPOS_CAMPO.EMAIL: {
       const texto = cortar ? (
-        <TextoCortado className="block max-w-52 truncate">{String(valor)}</TextoCortado>
+        <TextoCortado className="block min-w-40 max-w-52 truncate 2xl:max-w-96">
+          {String(valor)}
+        </TextoCortado>
       ) : (
         String(valor)
       );

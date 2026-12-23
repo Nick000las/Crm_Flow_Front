@@ -97,7 +97,7 @@ export default function UsoIaAdminPage() {
   );
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-tabela">
       <PageHeader actions={acoesCabecalho} description={T.subtitulo} title={T.titulo} />
 
       {aviso && (
@@ -140,6 +140,6 @@ export default function UsoIaAdminPage() {
         }}
         onSalvo={aoSalvar}
       />
-    </>
+    </div>
   );
 }

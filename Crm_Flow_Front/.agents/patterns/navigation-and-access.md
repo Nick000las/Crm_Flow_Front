@@ -85,7 +85,7 @@ teclado.
   `gruposAbertos`/`onChangeGruposAbertos` à barra desktop e à do `Sheet`. Seções novas entram só
   declarando a página no registry; meta: qualquer seção em até 2 cliques.
 - **Acessibilidade e mobile:** preserve `SkipLink` para `main#conteudo-principal`, `aria-label` em
-  botões só com ícone e menu mobile consolidado abaixo de `md` mantendo notificações no cabeçalho.
+  botões só com ícone e menu mobile em gaveta (sem `menu-fixo:`) mantendo notificações no cabeçalho.
 
 ## Referência real no código
 

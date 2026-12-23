@@ -13,6 +13,7 @@ import {
   isEditableTarget,
   isMenuToggleShortcut,
 } from '@/lib/keyboard-shortcuts';
+import { CONSULTA_MENU_FIXO } from '@/lib/menu-fixo';
 import { isPageActive } from '@/lib/modules-registry';
 
 const CHORD_TIMEOUT_MS = 900;
@@ -113,11 +114,11 @@ export function useGlobalShortcuts({
         return;
       }
 
-      // `[` recolhe/expande o menu; no mobile o menu é um Sheet, sem estado recolhido
+      // `[` recolhe/expande o menu; na gaveta (telas menores) não há estado recolhido
       if (isMenuToggleShortcut(event) && onToggleMenu) {
         clearChord();
 
-        if (window.matchMedia?.('(min-width: 768px)').matches) {
+        if (window.matchMedia?.(CONSULTA_MENU_FIXO).matches) {
           event.preventDefault();
           onToggleMenu();
         }

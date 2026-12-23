@@ -96,8 +96,8 @@ function useJanela(janelaAbertaAte) {
 /**
  * Cabeçalho da conversa: nome, telefone, canal e responsável à esquerda; à direita "Atribuir a
  * mim", "Transferir", a situação ("Aberta ▾"), o painel e o menu "⋯" com as ocasionais. A ficha
- * e a edição das etiquetas ficam só no painel. No celular, "Atribuir a mim" e "Transferir" ficam
- * só com o ícone. O back confere o papel de novo em cada ação.
+ * e a edição das etiquetas ficam só no painel. Na coluna estreita (abaixo de 32rem), "Atribuir
+ * a mim" e "Transferir" ficam só com o ícone. O back confere o papel de novo em cada ação.
  *
  * @param {{
  *   conversa: import('../api/inbox.api').Conversa,
@@ -134,7 +134,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
   const temAcaoOcasional = Boolean(onVincular) || podeEnviarFormulario || moderador;
 
   return (
-    <header className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border px-3 py-2.5">
+    <header className="@container flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border px-3 py-2.5 [@media(max-height:600px)]:py-1">
       <Link
         aria-label={T.voltar}
         className={cn(
@@ -158,14 +158,14 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
           </span>
         </TextoCortado>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-sm:w-full max-sm:justify-end sm:ml-auto sm:justify-end">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 @max-lg:w-full @max-lg:justify-end @max-lg:gap-0.5 @lg:ml-auto @lg:justify-end">
         <StatusToast
           message={textoDoAvisoDeLimite(atribuir.data?.aviso)}
           onDismiss={atribuir.reset}
         />
         {mostrarAtribuir && (
           <Button
-            className="max-sm:w-8 max-sm:px-0 pointer-coarse:max-sm:w-11"
+            className="@max-lg:w-8 @max-lg:px-0 pointer-coarse:@max-lg:w-11"
             loading={atribuir.isPending}
             loadingText={T.atribuindo}
             onClick={() => atribuir.mutate()}
@@ -173,20 +173,20 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
             type="button"
             variant="outline"
           >
-            <UserPlus aria-hidden="true" className="max-sm:m-0" data-icon="inline-start" />
-            <span className="max-sm:sr-only">{T.atribuirAMim}</span>
+            <UserPlus aria-hidden="true" className="@max-lg:m-0" data-icon="inline-start" />
+            <span className="@max-lg:sr-only">{T.atribuirAMim}</span>
           </Button>
         )}
         {mostrarTransferir && (
           <Button
-            className="max-sm:w-8 max-sm:px-0 pointer-coarse:max-sm:w-11"
+            className="@max-lg:w-8 @max-lg:px-0 pointer-coarse:@max-lg:w-11"
             onClick={() => setTransferindo(true)}
             size="sm"
             type="button"
             variant="outline"
           >
-            <ArrowRightLeft aria-hidden="true" className="max-sm:m-0" data-icon="inline-start" />
-            <span className="max-sm:sr-only">{T.transferir}</span>
+            <ArrowRightLeft aria-hidden="true" className="@max-lg:m-0" data-icon="inline-start" />
+            <span className="@max-lg:sr-only">{T.transferir}</span>
           </Button>
         )}
         <SeloDoBloqueio bloqueio={bloqueio} />
@@ -398,7 +398,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
           )}
         </div>
         <div aria-label={T.mensagens} role="log">
-          <ol className="grid gap-4 px-3 pb-4 sm:px-4">
+          <ol className="mx-auto grid w-full max-w-formulario gap-4 px-3 pb-4 sm:px-4">
             {grupos.map((grupo) => (
               <li key={grupo.chave} className="grid gap-2">
                 <p className="sticky top-0 z-10 flex justify-center py-1">

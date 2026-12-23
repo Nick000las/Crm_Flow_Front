@@ -69,7 +69,7 @@ export function UsoIaTable({ itens, onEditar }) {
                 className="grid grid-cols-1 py-2 hover:bg-muted/40 md:table-row md:py-0"
                 key={item.tenantId}
               >
-                <TableCell className="block font-medium md:table-cell">
+                <TableCell className="block font-medium whitespace-normal wrap-anywhere md:table-cell">
                   <Link
                     className="underline-offset-4 outline-none hover:underline focus-visible:underline"
                     to={`/admin/tenants/${item.tenantId}`}

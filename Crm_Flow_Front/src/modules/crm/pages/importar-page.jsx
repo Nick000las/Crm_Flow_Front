@@ -103,7 +103,7 @@ export default function ImportarPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full min-w-0 max-w-formulario">
       <PageHeader
         trail={[{ label: 'Leads', to: ROTAS_CRM.LISTA }]}
         title="Importar leads"
@@ -178,6 +178,6 @@ export default function ImportarPage() {
           />
         )}
       </ModalPresence>
-    </>
+    </div>
   );
 }

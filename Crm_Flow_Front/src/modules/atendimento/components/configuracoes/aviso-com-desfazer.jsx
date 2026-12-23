@@ -32,7 +32,7 @@ export function AvisoComDesfazer({ aviso, onDispensar, duracao = 8000 }) {
   return (
     <div
       aria-live="polite"
-      className="fixed right-5 bottom-5 z-40 flex max-w-md items-center gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-xs font-medium text-popover-foreground shadow-lg"
+      className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 mx-auto flex w-fit max-w-md items-center gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-xs font-medium text-popover-foreground shadow-lg lg:top-auto lg:right-5 lg:bottom-5 lg:left-auto lg:mx-0"
       role="status"
     >
       <Info aria-hidden="true" className="size-4 shrink-0 text-primary" />

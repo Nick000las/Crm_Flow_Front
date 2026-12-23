@@ -18,6 +18,7 @@ import { useIntencaoDeAbrir, usePrecargaOciosa } from '@/hooks/use-precarga';
 import { useTour } from '@/hooks/use-tour';
 import { useAuth } from '@/hooks/useAuth';
 import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
+import { CONSULTA_MENU_FIXO } from '@/lib/menu-fixo';
 import { findActiveModule, modulosVisiveis, UTILITY_ITEMS } from '@/lib/modules-registry';
 import { SHELL_EVENT_OPEN_PALETTE, SHELL_EVENT_START_TOUR } from '@/lib/recent-destinations';
 import { NotificadorDoInbox } from '@/modules/atendimento/inbox/components/notificador-do-inbox';
@@ -92,6 +93,16 @@ export function AppShell({ children }) {
     };
   }, [hasTour, startTour]);
 
+  // Girar o tablet com a gaveta aberta não pode deixá-la sobre o menu fixo.
+  useEffect(() => {
+    const media = window.matchMedia?.(CONSULTA_MENU_FIXO);
+    const aoMudar = () => setMobileNavOpen(false);
+
+    media?.addEventListener('change', aoMudar);
+
+    return () => media?.removeEventListener('change', aoMudar);
+  }, []);
+
   useGlobalShortcuts({
     commands,
     activeModule,
@@ -118,10 +129,10 @@ export function AppShell({ children }) {
             onOpenPalette={() => setPaletteOpen(true)}
             onOpenShortcuts={openHelp}
             onStartTour={hasTour ? startTourAfterOverlay : undefined}
-            className="hidden md:flex"
+            className="hidden menu-fixo:flex"
           />
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-            <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 md:hidden">
+            <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 menu-fixo:hidden [@media(max-height:500px)]:min-h-11">
               <Button
                 type="button"
                 variant="ghost"
@@ -181,7 +192,7 @@ export function AppShell({ children }) {
             <main
               id="conteudo-principal"
               tabIndex={-1}
-              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pb-16 [@media(max-height:500px)]:scroll-pb-0"
             >
               <PageTransition className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-5">
                 <ConteudoDaRota>{children}</ConteudoDaRota>
