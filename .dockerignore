@@ -11,3 +11,7 @@ e2e
 playwright*
 test-results
 *.log
+.git
+.github
+.githooks
+.DS_Store

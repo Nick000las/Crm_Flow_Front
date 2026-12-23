@@ -9,7 +9,7 @@ pnpm test:e2e:real login           # um arquivo; o que vier depois vai ao Playwr
 ```
 
 Precisa de Docker, `openssl`, o Chromium do Playwright (`pnpm exec playwright install chromium`, ou
-`CHROMIUM_PATH`) e as dependências do back instaladas. O back é procurado em `../../Crm_Flow_Back`;
+`CHROMIUM_PATH`) e as dependências do back instaladas. O back é procurado em `../Crm_Flow_Back`;
 `E2E_BACK_DIR` aponta outra pasta.
 
 ## O que o comando faz

@@ -12,9 +12,6 @@ concurrency:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Crm_Flow_Front
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -22,9 +19,9 @@ jobs:
           version: 11.8.0
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.x"
+          node-version: '22.x'
           cache: pnpm
-          cache-dependency-path: Crm_Flow_Front/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - name: Instalar dependências
         run: pnpm install --frozen-lockfile
       - name: Verificar padrões, testes e build
@@ -34,9 +31,6 @@ jobs:
     name: Testes de navegador (Playwright)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: Crm_Flow_Front
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -44,9 +38,9 @@ jobs:
           version: 11.8.0
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.x"
+          node-version: '22.x'
           cache: pnpm
-          cache-dependency-path: Crm_Flow_Front/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - name: Instalar dependências
         run: pnpm install --frozen-lockfile
       - name: Instalar o Chromium
@@ -61,8 +55,8 @@ jobs:
         with:
           name: playwright-report
           path: |
-            Crm_Flow_Front/playwright-report/
-            Crm_Flow_Front/test-results/
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -70,9 +64,6 @@ jobs:
     name: Ponta a ponta com o back real
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: Crm_Flow_Front
     steps:
       - uses: actions/checkout@v4
       # Back privado: crie o segredo CRM_FLOW_BACK_TOKEN (só leitura de conteúdo do repositório).
@@ -89,10 +80,10 @@ jobs:
           version: 11.8.0
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.x"
+          node-version: '22.x'
           cache: pnpm
           cache-dependency-path: |
-            Crm_Flow_Front/pnpm-lock.yaml
+            pnpm-lock.yaml
             Crm_Flow_Back/pnpm-lock.yaml
       - name: Instalar dependências do front
         run: pnpm install --frozen-lockfile
@@ -111,7 +102,7 @@ jobs:
         with:
           name: e2e-real
           path: |
-            Crm_Flow_Front/playwright-report/
-            Crm_Flow_Front/test-results/
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
           retention-days: 7

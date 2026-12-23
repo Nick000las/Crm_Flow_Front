@@ -20,7 +20,7 @@ import { cadastrarEmpresa, EMPRESAS, SEGREDO_DO_WEBHOOK } from './infra/empresas
 import { criarCertificado, subirMetaFalsa } from './infra/meta-falsa.js';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
-const BACK = path.resolve(process.env.E2E_BACK_DIR ?? path.join(RAIZ, '../../Crm_Flow_Back'));
+const BACK = path.resolve(process.env.E2E_BACK_DIR ?? path.join(RAIZ, '../Crm_Flow_Back'));
 const LOGS = path.join(RAIZ, 'test-results/e2e-real-logs');
 // As mesmas imagens do CI e da produção do back.
 const IMAGENS = { postgres: 'pgvector/pgvector:0.8.2-pg18', redis: 'redis:7-alpine' };

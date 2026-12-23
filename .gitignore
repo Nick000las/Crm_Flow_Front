@@ -31,3 +31,6 @@ playwright-report/
 test-results/
 
 dist-e2e/
+
+# Cache local do pnpm
+.pnpm-store/

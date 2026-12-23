@@ -10,9 +10,9 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ ! -d "Crm_Flow_Front/node_modules" ]; then
+if [ ! -d "node_modules" ]; then
   echo 'pre-commit: dependências ausentes; rode "pnpm install".' >&2
   exit 1
 fi
 
-exec node "Crm_Flow_Front/tooling/lint-em-stage.js"
+exec node "tooling/lint-em-stage.js"
