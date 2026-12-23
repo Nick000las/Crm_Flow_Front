@@ -68,6 +68,31 @@
   }
 }
 
+/* `<details>` nativo abre e fecha animando a altura, sem JavaScript. Onde o navegador não anima
+   até `auto`, fica só o esmaecer; sem `::details-content`, abre direto. */
+@media (prefers-reduced-motion: no-preference) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    display: flow-root;
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    opacity: 0;
+    transition:
+      block-size var(--motion-duration-standard) var(--motion-ease-standard),
+      opacity var(--motion-duration-standard) var(--motion-ease-standard),
+      content-visibility var(--motion-duration-standard) allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
 /* Fora de camada para vencer as transições do componente. Só superfícies: animar a cor de todos os
    elementos trava a tela. Janelas e menus ficam de fora para não perder a própria animação. */
 @media (prefers-reduced-motion: no-preference) {

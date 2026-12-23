@@ -5,7 +5,7 @@
 - Nada surge nem some do nada: entrada, saída e troca de conteúdo usam uma peça pronta de `src/components/motion/`.
 - Respeite "reduzir movimento": as peças prontas já tratam; em código próprio, use `useReducedMotion` ou a media query.
 - A animação nunca atrasa clique, foco ou envio.
-- Anime só `transform` e `opacity`; exceções: altura no `Recolhivel`, enchimento de barra e cor (hover e tema).
+- Anime só `transform` e `opacity`; exceções: altura no `Recolhivel` e no `<details>`, enchimento de barra e cor (hover e tema).
 - Use as durações de `src/styles/motion.css` (`duration-(--motion-duration-fast)`), nunca número fixo.
 - Liste as propriedades da transição, nunca `transition-all`.
 - Sem mola, zoom, `hover:scale-*` nem cascata em lista de trabalho.
@@ -19,6 +19,7 @@
 | Itens de lista curta entram e saem    | `PresencaDeItens` com `ItemPresente`           |
 | Lista desliza ao mudar de ordem       | `ListaAnimada`                                 |
 | Abrir e fechar painel                 | `Recolhivel`                                   |
+| `<details>` nativo                    | nada: `animacoes.css` já anima                 |
 | Trocar passo, seção ou período        | `TrocaDeConteudo`                              |
 | Realçar um item uma vez               | `useDestaque` com `flow-destaque`              |
 | Saída do que sai do DOM fora do React | `esmaecerCopia`                                |
