@@ -1,6 +1,6 @@
 /**
  * @file Ficha de um cliente das assinaturas (`/assinaturas/clientes/:clienteId`, M9.1): a situação da
- * empresa e os dados fiscais.
+ * empresa, a assinatura (M9.2) e os dados fiscais.
  */
 import { useState } from 'react';
 import { SearchX } from 'lucide-react';
@@ -16,6 +16,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { formatarMomento } from '@/lib/status-plataforma';
 import { toApiError } from '@/services/api-error';
 
+import { AssinaturaDoCliente } from '../components/assinatura-do-cliente';
 import { FichaFiscal } from '../components/ficha-fiscal';
 import { SeloDaEmpresa } from '../components/selo-da-empresa';
 import { useCliente, useOpcoes } from '../hooks/use-assinaturas';
@@ -68,6 +69,7 @@ function Conteudo({ consulta, clienteId, onSalvo }) {
         )}
       </div>
       <ApiErrorAlert error={opcoes.error} title="Não foi possível conferir a sua permissão" />
+      <AssinaturaDoCliente cliente={cliente} podeContratar={opcoes.permissoes.editarAssinatura} />
       <FichaFiscal
         cliente={cliente}
         key={clienteId}

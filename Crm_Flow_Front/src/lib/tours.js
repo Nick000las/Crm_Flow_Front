@@ -495,6 +495,126 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  assinaturas: {
+    id: 'assinaturas',
+    title: 'Assinaturas',
+    steps: [
+      {
+        popover: {
+          title: 'Quem assina',
+          description:
+            'Cada assinatura tem um plano, um ciclo e, se quiser, add-ons e cupom. As cobranças ainda não são enviadas nem recebidas por aqui.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-filtros"]',
+        popover: {
+          title: 'Encontre uma assinatura',
+          description: 'Busque pelo cliente ou filtre por situação e plano.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'A lista',
+          description: 'Clique no cliente para ver as cobranças, o histórico e as ações.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinatura-nova': {
+    id: 'assinatura-nova',
+    title: 'Nova assinatura',
+    steps: [
+      {
+        popover: {
+          title: 'Contratar um plano',
+          description:
+            'Escolha o cliente, o plano, o ciclo e os extras. Antes de confirmar, você vê quanto vai ser cobrado.',
+        },
+      },
+      {
+        element: '[data-tour="assinatura-formulario"]',
+        popover: {
+          title: 'O que vai ser assinado',
+          description:
+            'O teste grátis do plano entra no lugar da avaliação da empresa. Nada é gravado até você confirmar a prévia.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  assinatura: {
+    id: 'assinatura',
+    title: 'Detalhe da assinatura',
+    steps: [
+      {
+        popover: {
+          title: 'Uma assinatura',
+          description: 'Plano, próxima cobrança, histórico e tudo o que está agendado.',
+        },
+      },
+      {
+        element: '[data-tour="assinatura-acoes"]',
+        popover: {
+          title: 'Ações',
+          description:
+            'Troque o plano, aplique um cupom, pause ou cancele. O que fica agendado pode ser desfeito.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinatura-resumo"]',
+        popover: {
+          title: 'Plano e próxima cobrança',
+          description: 'A próxima cobrança mostra cada linha da conta.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinatura-abas"]',
+        popover: {
+          title: 'Cobranças e histórico',
+          description: 'Veja o que já foi gerado e quem fez cada mudança.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-regras': {
+    id: 'assinaturas-regras',
+    title: 'Regras das assinaturas',
+    steps: [
+      {
+        popover: {
+          title: 'Troca e cancelamento',
+          description:
+            'Defina quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-regras"]',
+        popover: {
+          title: 'A regra',
+          description: 'Sem regra ativa, vale o padrão. Só uma fica ativa por vez.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'assinaturas-clientes': {
     id: 'assinaturas-clientes',
     title: 'Clientes das assinaturas',
@@ -588,7 +708,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Situação e validade',
           description:
-            'Veja quais estão ativos, agendados ou expirados. A validade e o limite podem ser alterados.',
+            'Veja quais estão ativos, agendados, expirados ou esgotados. A validade e o limite podem ser alterados.',
           side: 'bottom',
           align: 'start',
         },
@@ -1089,7 +1209,23 @@ export function resolveTourForRoute(pathname = '', search = '') {
     return TOURS['atendimento-configuracoes'];
   }
 
-  if (path === '/assinaturas' || path === '/assinaturas/clientes') {
+  if (path === '/assinaturas' || path === '/assinaturas/assinaturas') {
+    return TOURS.assinaturas;
+  }
+
+  if (path === '/assinaturas/assinaturas/nova') {
+    return TOURS['assinatura-nova'];
+  }
+
+  if (path.startsWith('/assinaturas/assinaturas/')) {
+    return TOURS.assinatura;
+  }
+
+  if (path === '/assinaturas/regras') {
+    return TOURS['assinaturas-regras'];
+  }
+
+  if (path === '/assinaturas/clientes') {
     return TOURS['assinaturas-clientes'];
   }
 

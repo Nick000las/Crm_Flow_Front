@@ -7,6 +7,7 @@ import {
   textoDaDuracao,
   textoDaValidade,
   textoDoDesconto,
+  textoDosUsos,
   valoresDaValidade,
   valoresDoCupomNovo,
 } from './cupons.js';
@@ -67,4 +68,9 @@ test('textos do cupom', () => {
   assert.equal(textoDaDuracao({ duracao: 'meses', meses: 1 }), 'Por 1 mês');
   assert.equal(textoDaValidade({ validoDe: null, validoAte: '2027-01-31' }), 'Até 31/01/2027');
   assert.equal(textoDaValidade({ validoDe: null, validoAte: null }), 'Sem prazo');
+});
+
+test('usos: com limite e sem limite', () => {
+  assert.equal(textoDosUsos({ usos: 3, limiteUsos: 50 }), '3 de 50');
+  assert.equal(textoDosUsos({ usos: 0, limiteUsos: null }), '0');
 });

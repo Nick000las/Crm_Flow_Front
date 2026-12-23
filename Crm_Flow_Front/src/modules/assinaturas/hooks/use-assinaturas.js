@@ -1,5 +1,6 @@
 /**
- * @file Consultas e gravações do módulo Assinaturas (M9.1). Toda gravação relê o módulo inteiro.
+ * @file Consultas e gravações do módulo Assinaturas (M9.1 e M9.2). Toda gravação relê o
+ * módulo inteiro; a ação sobre uma assinatura troca o detalhe pela resposta.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -28,7 +29,7 @@ export function useOpcoes() {
   return { ...consulta, permissoes: permissoesDe(consulta.data, user) };
 }
 
-/** @param {string} query de `queryDosClientes` */
+/** @param {string} query de `queryDaLista` */
 export const useClientes = (query) =>
   useConsulta(
     ['clientes', query],
@@ -40,8 +41,10 @@ export const useClientes = (query) =>
 
 /** @param {string} clienteId */
 export const useCliente = (clienteId) =>
-  useConsulta(['cliente', clienteId], (authApi, opcoes) =>
-    api.buscarCliente(authApi, clienteId, opcoes),
+  useConsulta(
+    ['cliente', clienteId],
+    (authApi, opcoes) => api.buscarCliente(authApi, clienteId, opcoes),
+    { enabled: Boolean(clienteId) },
   );
 
 /** @param {'planos' | 'addons'} tipo @param {boolean} incluirArquivados */
@@ -75,5 +78,84 @@ export function useGravacao(gravar) {
     mutationFn: (variaveis) => gravar(authApi, variaveis),
     // Também no erro: 404 e 409 dizem que a lista da tela está velha.
     onSettled: () => queryClient.invalidateQueries({ queryKey: [RAIZ] }),
+  });
+}
+
+/** Os que podem ser aplicados agora. */
+export const useCuponsAtivos = () => useConsulta(['cupons', 'ativos'], api.listarCuponsAtivos);
+
+/** @param {string} query de `queryDaLista` */
+export const useAssinaturas = (query) =>
+  useConsulta(
+    ['assinaturas', query],
+    (authApi, opcoes) => api.listarAssinaturas(authApi, query, opcoes),
+    { placeholderData: keepPreviousData },
+  );
+
+const chaveDaAssinatura = (assinaturaId) => [RAIZ, 'assinatura', assinaturaId];
+
+/** @param {string} assinaturaId */
+export const useAssinatura = (assinaturaId) =>
+  useConsulta(['assinatura', assinaturaId], (authApi, opcoes) =>
+    api.buscarAssinatura(authApi, assinaturaId, opcoes),
+  );
+
+/** @param {string} assinaturaId @param {'cobrancas' | 'eventos'} lista @param {{ pagina: number, tamanho: number }} pagina */
+export const useListaDaAssinatura = (assinaturaId, lista, pagina) =>
+  useConsulta(
+    [lista, assinaturaId, pagina],
+    (authApi, opcoes) => api.listarDaAssinatura(authApi, assinaturaId, lista, pagina, opcoes),
+    { placeholderData: keepPreviousData },
+  );
+
+/**
+ * Ação sobre uma assinatura. A resposta já é o detalhe atualizado; o resto do módulo (cobranças,
+ * histórico, listas, usos do cupom) é relido. No erro, relê também o detalhe: o 409 diz que ele mudou.
+ *
+ * @param {string} assinaturaId
+ * @param {(api: import('@/hooks/create-auth-session').AuthApi, assinaturaId: string, variaveis: any) => Promise<any>} fazer
+ */
+export function useAcaoDaAssinatura(assinaturaId, fazer) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+  const chave = chaveDaAssinatura(assinaturaId);
+
+  return useMutation({
+    mutationFn: (variaveis) => fazer(authApi, assinaturaId, variaveis),
+    onSuccess: async (assinatura) => {
+      // Uma leitura em voo chegaria depois, com o estado de antes.
+      await queryClient.cancelQueries({ queryKey: chave });
+      queryClient.setQueryData(chave, assinatura);
+
+      queryClient.invalidateQueries({
+        queryKey: [RAIZ],
+        predicate: ({ queryKey }) => queryKey[1] !== chave[1] || queryKey[2] !== assinaturaId,
+      });
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: [RAIZ] }),
+  });
+}
+
+/** Contrata; a resposta já é o detalhe da assinatura nova. */
+export function useContratacao() {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (corpo) => api.contratar(authApi, corpo),
+    onSuccess: (assinatura) =>
+      queryClient.setQueryData(chaveDaAssinatura(assinatura.id), assinatura),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [RAIZ] }),
+  });
+}
+
+/** Cálculo sem gravação. No erro, relê o módulo: o que a tela mostra pode ter mudado. */
+export function usePreviaDaAssinatura(calcular) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (corpo) => calcular(authApi, corpo),
+    onError: () => queryClient.invalidateQueries({ queryKey: [RAIZ] }),
   });
 }

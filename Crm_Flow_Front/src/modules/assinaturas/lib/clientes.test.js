@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { queryDaLista } from './assinaturas.js';
 import {
   corpoDoCliente,
   lerFiltroDeClientes,
   mascararDocumento,
-  queryDosClientes,
   validarCliente,
   valoresDoCliente,
 } from './clientes.js';
@@ -86,7 +86,7 @@ test('filtro na URL e query da API', () => {
   assert.deepEqual(filtro, { busca: 'ana', situacao: '', pagina: 1, tamanho: 25 });
 
   assert.equal(
-    queryDosClientes({ busca: ' ana ', situacao: 'pendente', pagina: 2, tamanho: 50 }),
+    queryDaLista({ busca: ' ana ', situacao: 'pendente', pagina: 2, tamanho: 50 }),
     'page=2&perPage=50&busca=ana&situacao=pendente',
   );
 });

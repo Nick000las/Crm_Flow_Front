@@ -36,7 +36,11 @@ import {
 } from 'lucide-react';
 
 import { PAPEIS_ALERTAS, ROTA_ALERTAS } from '@/modules/alertas/lib/alertas';
-import { PORTAO_ASSINATURAS, ROTAS_ASSINATURAS } from '@/modules/assinaturas/lib/assinaturas';
+import {
+  PORTAO_ASSINATURAS,
+  PORTAO_REGRA_DO_CICLO,
+  ROTAS_ASSINATURAS,
+} from '@/modules/assinaturas/lib/assinaturas';
 import {
   ATENDIMENTO_FEATURES,
   MODULO_ATENDIMENTO,
@@ -279,6 +283,13 @@ const MODULES = [
     path: ROTAS_ASSINATURAS.RAIZ,
     pages: [
       {
+        key: 'assinaturas',
+        label: 'Assinaturas',
+        path: ROTAS_ASSINATURAS.ASSINATURAS,
+        icon: Repeat,
+        ativoEm: [ROTAS_ASSINATURAS.ASSINATURAS],
+      },
+      {
         key: 'clientes',
         label: 'Clientes',
         path: ROTAS_ASSINATURAS.CLIENTES,
@@ -288,6 +299,13 @@ const MODULES = [
       { key: 'planos', label: 'Planos', path: ROTAS_ASSINATURAS.PLANOS, icon: Package },
       { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },
       { key: 'cupons', label: 'Cupons', path: ROTAS_ASSINATURAS.CUPONS, icon: TicketPercent },
+      {
+        ...PORTAO_REGRA_DO_CICLO,
+        key: 'regras-do-ciclo',
+        label: 'Regras',
+        path: ROTAS_ASSINATURAS.REGRAS,
+        icon: SlidersHorizontal,
+      },
     ],
   },
   {

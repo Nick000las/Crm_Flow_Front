@@ -109,9 +109,9 @@ const SLICES = [
   },
   {
     file: 'assinaturas.md',
-    title: 'Índice do Projeto — Módulo Assinaturas (Clientes, Planos, Add-ons e Cupons)',
+    title: 'Índice do Projeto — Módulo Assinaturas (Ciclo, Clientes, Planos, Add-ons e Cupons)',
     description:
-      'Uso interno da Matiz: clientes e ficha fiscal (`/assinaturas/clientes`), planos (`/assinaturas/planos`), add-ons (`/assinaturas/addons`) e cupons (`/assinaturas/cupons`), APIs, hooks e regras puras em `src/modules/assinaturas/`.',
+      'Uso interno da Matiz: assinaturas e o ciclo delas (`/assinaturas/assinaturas`), a regra do ciclo (`/assinaturas/regras`), clientes e ficha fiscal (`/assinaturas/clientes`), planos (`/assinaturas/planos`), add-ons (`/assinaturas/addons`) e cupons (`/assinaturas/cupons`), APIs, hooks e regras puras em `src/modules/assinaturas/`.',
     match: (rel) => rel.startsWith('src/modules/assinaturas/'),
     groupOf: (rel) => {
       const labels = {
@@ -149,7 +149,7 @@ const SLICES = [
     file: 'regras.md',
     title: 'Índice do Projeto — Regras do tenant (M8.1)',
     description:
-      'Regras configuráveis da empresa com rascunho, prévia, ativação, versões e restauração, sem rota própria (usadas pelas comissões do financeiro, M7.4): páginas, APIs, hooks e regras puras em `src/modules/regras/`.',
+      'Regras configuráveis da empresa com rascunho, prévia, ativação, versões e restauração, sem rota própria (usadas pelas comissões do financeiro, M7.4, e pelo ciclo das assinaturas, M9.2): páginas, APIs, hooks e regras puras em `src/modules/regras/`.',
     match: (rel) => rel.startsWith('src/modules/regras/'),
     groupOf: (rel) => {
       const labels = {
@@ -450,6 +450,10 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/atendimento/templates` | `src/modules/atendimento/pages/templates-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/canais` | `src/modules/atendimento/pages/canais-page.jsx` | [atendimento.md](atendimento.md) |',
     '| `/atendimento/uso-ia` | `src/modules/atendimento/pages/uso-ia-page.jsx` | [atendimento.md](atendimento.md) |',
+    '| `/assinaturas/assinaturas?busca=&situacao=&planoId=&pagina=` | `src/modules/assinaturas/pages/assinaturas-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/assinaturas/nova?clienteId=` | `src/modules/assinaturas/pages/nova-assinatura-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/assinaturas/:assinaturaId` | `src/modules/assinaturas/pages/assinatura-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/regras` | `src/modules/assinaturas/pages/regra-do-ciclo-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/clientes?busca=&situacao=&pagina=` | `src/modules/assinaturas/pages/clientes-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/clientes/:clienteId` | `src/modules/assinaturas/pages/cliente-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/planos` | `src/modules/assinaturas/pages/catalogo-page.jsx` | [assinaturas.md](assinaturas.md) |',

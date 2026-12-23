@@ -1,6 +1,6 @@
 /**
  * @file Cupons das assinaturas (`/assinaturas/cupons`, M9.1): lista com a situação, criar, editar a
- * validade e o limite, arquivar e reativar. Editar é só do DONO. A contagem de usos ainda não existe.
+ * validade e o limite, arquivar e reativar. Editar é só do DONO.
  */
 import { useState } from 'react';
 import { Pencil, Plus, TicketPercent } from 'lucide-react';
@@ -26,9 +26,10 @@ import {
   textoDaDuracao,
   textoDaValidade,
   textoDoDesconto,
+  textoDosUsos,
 } from '../lib/cupons';
 
-const COLUNAS = ['Código', 'Situação', 'Desconto', 'Validade', 'Limite de usos', ''];
+const COLUNAS = ['Código', 'Situação', 'Desconto', 'Validade', 'Usos', ''];
 
 export default function CuponsPage() {
   const [filtro, setFiltro] = useState({
@@ -116,7 +117,10 @@ export default function CuponsPage() {
                 </TableCell>
                 <TableCell>{textoDaValidade(cupom)}</TableCell>
                 <TableCell className="tabular-nums">
-                  {cupom.limiteUsos?.toLocaleString('pt-BR') ?? 'Sem limite'}
+                  {textoDosUsos(cupom)}
+                  {cupom.limiteUsos === null && (
+                    <span className="block text-xs text-muted-foreground">Sem limite</span>
+                  )}
                 </TableCell>
                 <TableCell className="text-right whitespace-nowrap">
                   {editarCatalogo && (

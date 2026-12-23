@@ -10,7 +10,7 @@ import {
   mascararCpf,
   mascararTelefone,
 } from '../../crm/lib/formatadores.js';
-import { TAMANHOS_DA_LISTA, textoOuNull } from './assinaturas.js';
+import { lerPaginaDaUrl, textoOuNull } from './assinaturas.js';
 
 const DIGITOS_CPF = 11;
 const DIGITOS_CNPJ = 14;
@@ -133,28 +133,10 @@ export function corpoDoCliente(iniciais, valores) {
 /** Filtro da URL; valor inválido cai no padrão. @param {URLSearchParams} params */
 export function lerFiltroDeClientes(params) {
   const situacao = params.get('situacao') ?? '';
-  const pagina = Number(params.get('pagina'));
-  const tamanho = Number(params.get('tamanho'));
 
   return {
     busca: params.get('busca') ?? '',
     situacao: Object.hasOwn(SITUACOES_DO_CLIENTE, situacao) ? situacao : '',
-    pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
-    tamanho: TAMANHOS_DA_LISTA.includes(tamanho) ? tamanho : TAMANHOS_DA_LISTA[0],
+    ...lerPaginaDaUrl(params),
   };
-}
-
-/** @param {ReturnType<typeof lerFiltroDeClientes>} filtro */
-export function queryDosClientes({ busca, situacao, pagina, tamanho }) {
-  const params = new URLSearchParams({ page: String(pagina), perPage: String(tamanho) });
-
-  if (busca.trim()) {
-    params.set('busca', busca.trim());
-  }
-
-  if (situacao) {
-    params.set('situacao', situacao);
-  }
-
-  return params.toString();
 }

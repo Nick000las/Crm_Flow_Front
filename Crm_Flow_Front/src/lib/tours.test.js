@@ -48,6 +48,11 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/crm/configuracoes').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/crm/configuracoes/campos').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/roteiro').id, 'roteiro');
+    assert.equal(resolveTourForRoute('/assinaturas').id, 'assinaturas');
+    assert.equal(resolveTourForRoute('/assinaturas/assinaturas').id, 'assinaturas');
+    assert.equal(resolveTourForRoute('/assinaturas/assinaturas/nova').id, 'assinatura-nova');
+    assert.equal(resolveTourForRoute('/assinaturas/assinaturas/1').id, 'assinatura');
+    assert.equal(resolveTourForRoute('/assinaturas/regras').id, 'assinaturas-regras');
     assert.equal(resolveTourForRoute('/assinaturas/clientes').id, 'assinaturas-clientes');
     assert.equal(resolveTourForRoute('/assinaturas/clientes/1').id, 'assinaturas-cliente');
     assert.equal(resolveTourForRoute('/assinaturas/planos').id, 'assinaturas-catalogo');

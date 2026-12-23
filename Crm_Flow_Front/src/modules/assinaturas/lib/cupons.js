@@ -7,11 +7,13 @@ import { dataValida, formatarDia } from '../../financeiro/lib/financeiro.js';
 import { lerInteiro, soOQueMudou, textoOuNull } from './assinaturas.js';
 
 export const SITUACAO_ARQUIVADO = 'arquivado';
+export const SITUACAO_ATIVO = 'ativo';
 
 const SITUACOES = Object.freeze({
-  ativo: { rotulo: 'Ativo', variante: 'success' },
+  [SITUACAO_ATIVO]: { rotulo: 'Ativo', variante: 'success' },
   agendado: { rotulo: 'Agendado', variante: 'info' },
   expirado: { rotulo: 'Expirado', variante: 'warning' },
+  esgotado: { rotulo: 'Esgotado', variante: 'warning' },
   [SITUACAO_ARQUIVADO]: { rotulo: 'Arquivado', variante: 'outline' },
 });
 
@@ -49,6 +51,13 @@ export function textoDaDuracao({ duracao, meses }) {
     ? `Por ${meses} ${meses === 1 ? 'mês' : 'meses'}`
     : (DURACOES[duracao] ?? duracao);
 }
+
+/** "3 de 50" ou, sem limite, "3". */
+export const textoDosUsos = ({ usos, limiteUsos }) =>
+  [usos, limiteUsos]
+    .filter((numero) => typeof numero === 'number')
+    .map((numero) => numero.toLocaleString('pt-BR'))
+    .join(' de ');
 
 export function textoDaValidade({ validoDe, validoAte }) {
   if (validoDe && validoAte) {

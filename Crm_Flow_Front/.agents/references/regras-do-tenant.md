@@ -1,8 +1,8 @@
 # Regras do tenant (Negócio M8.1)
 
-**Fora do ar desde 21/12/2026 (decisão do dono):** não há página de regras. Configurar por texto é o assistente dentro da tela que já existe (M8.2, ver [leads-and-fields.md](../skills/crm-module/references/leads-and-fields.md)). O módulo `src/modules/regras/` não tem rota nem menu: serve de base às regras sem lugar próprio. O primeiro uso é a comissão (M7.4), em `/financeiro/comissoes`. Não religue `/regras`.
+**Fora do ar desde 21/12/2026 (decisão do dono):** não há página de regras. Configurar por texto é o assistente dentro da tela que já existe (M8.2, ver [leads-and-fields.md](../skills/crm-module/references/leads-and-fields.md)). O módulo `src/modules/regras/` não tem rota nem menu: serve de base às regras sem lugar próprio. Usos: a comissão (M7.4), em `/financeiro/comissoes`, e o ciclo das assinaturas (M9.2), em `/assinaturas/regras`. Não religue `/regras`.
 
-- **Em uso:** `api/`, `hooks/` (`useRegras(tipo)`), `estadoDaRegra`, `PreviaDialog` (`renderExemplo`) e `VersoesDialog` (`descrever`).
+- **Em uso:** `api/`, `hooks/` (`useRegras(tipo)`), `LinhaDaRegra` (item da lista), `DadosDaRegraAtiva` (lê a versão que vale), `PreviaDialog` (`renderExemplo`) e `VersoesDialog` (`descrever`).
 
 ## Ciclo
 

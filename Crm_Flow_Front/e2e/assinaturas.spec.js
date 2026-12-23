@@ -56,6 +56,7 @@ const CUPOM = {
   validoDe: null,
   validoAte: '2027-01-31',
   limiteUsos: 50,
+  usos: 0,
   situacao: 'ativo',
 };
 
@@ -141,6 +142,8 @@ async function mockApi(
         return ok(plano);
       case 'GET /assinaturas/planos/p1/versoes':
         return ok(pagina([VERSAO, { ...VERSAO, id: 'v1', numero: 1, criadaPor: null }]));
+      case 'GET /assinaturas/assinaturas':
+        return ok(pagina([]));
       case 'GET /assinaturas/cupons':
         return ok(pagina([cupom]));
 
@@ -162,8 +165,7 @@ const corpos = (chamadas, metodo, path) =>
 test('clientes: busca e filtro vão à API e ficam na URL', async ({ page }) => {
   const chamadas = await mockApi(page);
 
-  await page.goto('/assinaturas');
-  await expect(page).toHaveURL(/\/assinaturas\/clientes$/);
+  await page.goto('/assinaturas/clientes');
   await expect(page.getByRole('table').getByText('Dados incompletos')).toBeVisible();
   await expect(page.getByRole('button', { name: /novo cliente/i })).toHaveCount(0);
 

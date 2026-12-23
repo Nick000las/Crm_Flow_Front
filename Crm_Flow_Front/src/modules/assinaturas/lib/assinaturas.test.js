@@ -11,16 +11,14 @@ import {
 } from './assinaturas.js';
 
 test('permissões vêm do back; suporte só lê, mesmo com o papel do DONO', () => {
-  const opcoes = { permissoes: { editarCliente: true, editarCatalogo: true } };
+  const tudo = { editarCliente: true, editarCatalogo: true, editarAssinatura: true };
+  const nada = { editarCliente: false, editarCatalogo: false, editarAssinatura: false };
+  const opcoes = { permissoes: tudo };
 
-  assert.deepEqual(permissoesDe(opcoes, {}), { editarCliente: true, editarCatalogo: true });
+  assert.deepEqual(permissoesDe(opcoes, {}), tudo);
 
-  assert.deepEqual(permissoesDe(opcoes, { impersonacao: { id: 'i' } }), {
-    editarCliente: false,
-    editarCatalogo: false,
-  });
-
-  assert.deepEqual(permissoesDe(undefined, {}), { editarCliente: false, editarCatalogo: false });
+  assert.deepEqual(permissoesDe(opcoes, { impersonacao: { id: 'i' } }), nada);
+  assert.deepEqual(permissoesDe(undefined, {}), nada);
 });
 
 test('inteiro: vazio é null; fora da faixa ou com vírgula é erro', () => {
@@ -61,4 +59,14 @@ test('erro por campo: tela, caminho com ponto, item de lista e nome repetido', (
 
   assert.equal(erroPorCampo({}, repetido, 'nome')('nome'), 'Já existe');
   assert.equal(erroPorCampo({}, repetido, 'nome')('descricao'), null);
+});
+
+test('409: a mensagem do campo que repete a do erro não aparece duas vezes', () => {
+  const erro = new ApiError('Já foi cancelada', {
+    status: 409,
+    code: 'RESOURCE_CONFLICT',
+    fields: { situacao: ['Já foi cancelada'] },
+  });
+
+  assert.deepEqual(errosSemCampo(erro, ['motivo']), []);
 });

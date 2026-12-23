@@ -6,7 +6,6 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,9 +20,10 @@ import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { criarRegra, salvarRascunho } from '@/modules/regras/api/regras.api';
-import { useMutacaoDeRegra, useVersoes } from '@/modules/regras/hooks/use-regras';
+import { DadosDaRegraAtiva } from '@/modules/regras/components/dados-da-regra-ativa';
+import { useMutacaoDeRegra } from '@/modules/regras/hooks/use-regras';
 import { nomeDuplicado } from '@/modules/regras/lib/regras';
-import { ApiError, toApiError } from '@/services/api-error';
+import { toApiError } from '@/services/api-error';
 
 import {
   corpoDaRegra,
@@ -36,10 +36,6 @@ import {
 } from '../../lib/comissao';
 import { erroDoCampo, opcoesDe } from '../../lib/formulario';
 import { CampoDeDinheiro, CampoDeSelect, CampoDeTexto } from '../campos';
-
-const VERSAO_SUMIU = new ApiError(
-  'A versão que está valendo não foi encontrada. Recarregue a página.',
-);
 
 function CampoDePercentual(props) {
   return <CampoDeTexto autoComplete="off" inputMode="decimal" {...props} />;
@@ -293,26 +289,6 @@ function Formulario({ regra, iniciais, textoOriginal, cadastros, onSalva }) {
   );
 }
 
-/** Lê os dados da versão ativa antes de abrir o formulário. */
-function FormularioDaRegraAtiva({ regra, ...props }) {
-  const versoes = useVersoes(regra.id);
-  const ativa = versoes.data?.find(({ versao }) => versao === regra.versaoAtiva);
-
-  if (ativa) {
-    return (
-      <Formulario {...props} iniciais={valoresDaRegra(regra.nome, ativa.dados)} regra={regra} />
-    );
-  }
-
-  if (versoes.isFetching) {
-    return <LoadingState label="Carregando a regra…" />;
-  }
-
-  return (
-    <ApiErrorAlert error={versoes.error ?? VERSAO_SUMIU} title="Não foi possível abrir a regra" />
-  );
-}
-
 /**
  * @param {{
  *   aberto: { regra?: any, proposta?: any } | null,
@@ -339,7 +315,15 @@ export function RegraDeComissaoDialog({ aberto, cadastros, onClose, onSalva }) {
         </DialogHeader>
         {aberto &&
           (regra && !dados ? (
-            <FormularioDaRegraAtiva key={regra.id} regra={regra} {...comum} />
+            <DadosDaRegraAtiva key={regra.id} regra={regra}>
+              {(ativos) => (
+                <Formulario
+                  {...comum}
+                  iniciais={valoresDaRegra(regra.nome, ativos)}
+                  regra={regra}
+                />
+              )}
+            </DadosDaRegraAtiva>
           ) : (
             <Formulario
               key={regra?.id ?? 'nova'}

@@ -5,11 +5,15 @@ import { Navigate } from 'react-router-dom';
 
 import { PAPEIS_ALERTAS } from '@/modules/alertas/lib/alertas';
 import AlertasPage from '@/modules/alertas/pages/alertas-page';
+import AssinaturaPage from '@/modules/assinaturas/pages/assinatura-page';
 import AssinaturasLayout from '@/modules/assinaturas/pages/assinaturas-layout';
+import AssinaturasPage from '@/modules/assinaturas/pages/assinaturas-page';
 import CatalogoPage from '@/modules/assinaturas/pages/catalogo-page';
 import ClientePage from '@/modules/assinaturas/pages/cliente-page';
 import ClientesPage from '@/modules/assinaturas/pages/clientes-page';
 import CuponsPage from '@/modules/assinaturas/pages/cupons-page';
+import NovaAssinaturaPage from '@/modules/assinaturas/pages/nova-assinatura-page';
+import RegraDoCicloPage from '@/modules/assinaturas/pages/regra-do-ciclo-page';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
 import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
@@ -192,12 +196,16 @@ export const appRoutes = [
     path: 'assinaturas',
     element: <AssinaturasLayout />,
     children: [
-      { index: true, element: <Navigate to="clientes" replace /> },
+      { index: true, element: <Navigate to="assinaturas" replace /> },
+      { path: 'assinaturas', element: <AssinaturasPage /> },
+      { path: 'assinaturas/nova', element: <NovaAssinaturaPage /> },
+      { path: 'assinaturas/:assinaturaId', element: <AssinaturaPage /> },
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'clientes/:clienteId', element: <ClientePage /> },
       { path: 'planos', element: <CatalogoPage key="planos" tipo="planos" /> },
       { path: 'addons', element: <CatalogoPage key="addons" tipo="addons" /> },
       { path: 'cupons', element: <CuponsPage /> },
+      { path: 'regras', element: <RegraDoCicloPage /> },
     ],
   },
   {
