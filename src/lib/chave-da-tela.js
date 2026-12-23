@@ -9,7 +9,18 @@ const MESMA_TELA = [
   [/^\/atendimento\/(metricas|uso-ia)$/, '/atendimento/resultados'],
 ];
 
-/** @param {string} pathname */
-export function chaveDaTela(pathname) {
+/** @param {string} search */
+export const temQuadro = (search) => Boolean(new URLSearchParams(search).get('quadro'));
+
+/**
+ * A galeria e o quadro dividem o endereço `/kanban`, e só a busca (`?quadro=`) os separa.
+ *
+ * @param {{ pathname: string, search?: string }} endereco
+ */
+export function chaveDaTela({ pathname, search = '' }) {
+  if (pathname === '/kanban' && temQuadro(search)) {
+    return '/kanban/quadro';
+  }
+
   return MESMA_TELA.reduce((chave, [padrao, troca]) => chave.replace(padrao, troca), pathname);
 }

@@ -18,7 +18,7 @@ export function ConteudoDaRota({ children }) {
   const proxima = trocaDeTela(atual, destino);
   const trocando = proxima !== null;
   const abrindoPorCima = !trocando && destino.pathname !== atual.pathname;
-  const chave = chaveDaTela(atual.pathname);
+  const chave = chaveDaTela(atual);
   const antes = useRef({ trocando, chave });
   const revelar = useRevelarTela();
 

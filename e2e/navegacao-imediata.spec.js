@@ -48,6 +48,36 @@ test('o clique marca o menu e mostra o esqueleto antes de o código chegar', asy
   await expect(page.locator('[data-esqueleto]')).toHaveCount(0);
 });
 
+test('abrir um quadro mostra o esqueleto dele no clique, com a mesma entrada das outras telas', async ({
+  page,
+}) => {
+  await abrirInicio(page);
+  await noMenu(page, 'Kanban').click();
+
+  const quadro = page.locator('#conteudo-principal a[href="/kanban?quadro=b1"]');
+
+  await expect(quadro).toBeVisible();
+
+  // A entrada da galeria acaba antes: a animação contada abaixo é a do quadro.
+  await expect
+    .poll(() => page.locator('.page-transition').evaluate((el) => el.getAnimations().length))
+    .toBe(0);
+
+  // O clique responde na hora: o esqueleto e a animação já existem quando o evento termina.
+  const noClique = await quadro.evaluate((link) => {
+    link.click();
+
+    return Promise.resolve().then(() => ({
+      esqueleto: document.querySelector('[data-esqueleto="quadro"]') !== null,
+      entradas: document.querySelector('.page-transition').getAnimations().length,
+    }));
+  });
+
+  expect(noClique).toEqual({ esqueleto: true, entradas: 1 });
+  await expect(page.getByText('Tarefa 1.1', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-esqueleto]')).toHaveCount(0);
+});
+
 test('passar o mouse no menu já pede o código da tela', async ({ page }) => {
   await abrirInicio(page);
 

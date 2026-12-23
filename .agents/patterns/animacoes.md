@@ -37,6 +37,7 @@
 - Item arrastável usa só opacidade, e `ListaAnimada` não serve para lista do `@dnd-kit`.
 - Com `keepPreviousData`, a `chave` de `TrocaDeConteudo` vem de `useChaveExibida`.
 - Ficha por cima, seção ou aba por link não animam a tela: registre em `src/lib/chave-da-tela.js`.
+- Duas telas no mesmo caminho, separadas só pela busca (`/kanban` e `?quadro=`), precisam de chaves diferentes ali, senão o clique fica sem esqueleto.
 - Coluna do Kanban usa `LugarDoCard`: quem mudou de coluna some da origem na hora.
 - O traço da aba ativa é um só e desliza (`src/components/ui/tabs.jsx`): não desenhe outro no `TabsTrigger`.
 

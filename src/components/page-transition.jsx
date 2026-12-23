@@ -16,11 +16,11 @@ import { cn } from '@/lib/utils';
 export function PageTransition({ children, className }) {
   const atual = useLocation();
   const destino = useDestino();
-  const { pathname } = trocaDeTela(atual, destino) ? destino : atual;
+  const endereco = trocaDeTela(atual, destino) ? destino : atual;
 
   return (
     <ContentTransition
-      transitionKey={chaveDaTela(pathname)}
+      transitionKey={chaveDaTela(endereco)}
       className={cn('page-transition', className)}
     >
       {children}

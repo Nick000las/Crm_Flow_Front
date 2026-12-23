@@ -32,7 +32,7 @@ import { ROTAS_CRM } from '@/modules/crm/rotas';
 import BoardsGalleryPage from '@/modules/kanban/pages/boards-gallery-page';
 
 import { criarCarregador } from './carregador';
-import { chaveDaTela } from './chave-da-tela';
+import { chaveDaTela, temQuadro } from './chave-da-tela';
 
 /**
  * @typedef {Object} Tela
@@ -65,7 +65,6 @@ const dentroDe =
   (raiz) =>
   ({ pathname }) =>
     pathname === raiz || pathname.startsWith(`${raiz}/`);
-const temQuadro = (search) => Boolean(new URLSearchParams(search).get('quadro'));
 
 /** @type {Record<string, Omit<Tela, 'chave'>>} */
 const DEFINICOES = {
@@ -364,9 +363,7 @@ export const telaDoEndereco = (endereco) =>
  */
 export function trocaDeTela(atual, destino) {
   const proxima = telaDoEndereco(destino);
-  const continua =
-    proxima === telaDoEndereco(atual) ||
-    chaveDaTela(destino.pathname) === chaveDaTela(atual.pathname);
+  const continua = proxima === telaDoEndereco(atual) || chaveDaTela(destino) === chaveDaTela(atual);
 
   return continua ? null : proxima;
 }
