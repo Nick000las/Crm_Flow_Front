@@ -3,8 +3,8 @@
 > Estado em 10/12/2026, branch `Sprint2` nos dois repositórios. Documento de leitura: nada foi alterado no código.
 > Fontes: `docs/sprint-2_1.md` (seções 4, 9, 10, Blocos 0B e 0C), docs de produto do back
 > (`crm-oportunidades-e-pipelines.md`, `crm-quadro-comercial.md`, `crm-qualidade-e-produtividade.md`,
-> `crm-forecast.md`, `kanban.md`), `.agents/skills/crm-module/references/pipelines-and-board.md`,
-> `.agents/patterns/navigation-and-access.md` e o código real.
+> `crm-forecast.md`, `kanban.md`), `.agents/skills/vendas/SKILL.md`,
+> `.agents/patterns/navegacao.md` e o código real.
 > Siglas: **B** = back (`Crm_Flow_Back`, em `src/modules/nucleo/...`), **F** = front (`src/modules/...`).
 > Os cliques da seção 5 foram contados lendo o código; **não rodei o app nem o Playwright**.
 
@@ -513,8 +513,8 @@ funil-editor.jsx` (Sheet largo ou diálogo grande com abas Etapas, Cartão, Auto
   Cartão: texto + link para Configurações → Layout (não há layout por funil). Automações: resumo somente
   leitura (`resumoDaAutomacao`) com link para o destino, até a S2-011. Testar: render por papel; link correto.
 - **T12 (F, Sonnet) — testes e2e e tutorial do editor.** `e2e/` (Playwright, com contagem de cliques das metas
-  "adicionar etapa até 3" e "criar funil até 4"), `lib/tours.js` (tour do editor), `.agents/skills/crm-module/
-references/pipelines-and-board.md`, `docs/produto` do back. Depende de T5 e T9.
+  "adicionar etapa até 3" e "criar funil até 4"), `lib/tours.js` (tour do editor), `.agents/skills/vendas/
+SKILL.md`, `docs/produto` do back. Depende de T5 e T9.
 
 ### Fase 3 — S2-020 (já iniciado por outro agente)
 

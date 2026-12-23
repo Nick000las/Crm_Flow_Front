@@ -14,7 +14,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm test && pnpm build",
-    "index:update": "node tooling/generate-project-index.js",
     "test:e2e": "playwright test",
     "test:e2e:real": "node e2e-real/rodar.js",
     "medir:navegacao": "node tooling/medir-navegacao.js",

@@ -84,4 +84,4 @@ Exemplos: `src/hooks/create-auth-session.js` cuida do ciclo de sessão; `src/mod
 
 Configure o editor para usar Prettier e ESLint ao salvar. As configurações do projeto são a fonte de verdade, independentemente do editor.
 
-As orientações para agentes ficam em [.agents/AGENTS.md](.agents/AGENTS.md) e na [skill do frontend](.agents/skills/flow-frontend/SKILL.md).
+As orientações para agentes ficam em [.agents/AGENTS.md](.agents/AGENTS.md) e na [skill do frontend](.agents/skills/frontend/SKILL.md).
