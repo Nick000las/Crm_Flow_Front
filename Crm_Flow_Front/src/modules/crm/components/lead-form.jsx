@@ -19,6 +19,7 @@ import {
   ehErroDeDuplicidade,
 } from '../lib/duplicidade';
 import {
+  camposDaCriacao,
   camposDoStatus,
   CHAVE_OPT_OUT,
   CHAVE_RESPONSAVEL,
@@ -129,8 +130,10 @@ const RESPONSAVEL_AUTOMATICO = Object.freeze({
  *   avaliarRegras?: (valores: Record<string, unknown>) => { obrigatorios: string[], ocultos: string[] },
  *   distribuicaoLigada?: boolean,
  *   comLgpd?: boolean,
+ *   comNegocio?: boolean,
  *   optOutDesde?: string | null,
  * }} props `distribuicaoLigada`: na criação, o responsável vazio vira "Automático";
+ *   `comNegocio`: criando pelo quadro, valor, probabilidade e previsão do negócio também aparecem;
  *   `comLgpd`: mostra o opt-out de marketing (`optOutDesde` = a data já gravada)
  */
 export function LeadForm({
@@ -146,6 +149,7 @@ export function LeadForm({
   avaliarRegras,
   distribuicaoLigada = false,
   comLgpd = false,
+  comNegocio = false,
   optOutDesde = null,
 }) {
   const { rotuloEnviar, responsavelVazio } = POR_MODO[modo];
@@ -162,10 +166,12 @@ export function LeadForm({
     return () => onDirtyChange?.(false);
   }, [sujo, onDirtyChange]);
 
-  const camposVisiveis = camposComRegras(
+  const comRegras = camposComRegras(
     camposDoStatus(campos, valores),
     avaliarRegras?.(valores) ?? SEM_REGRAS,
   );
+  const camposVisiveis =
+    modo === 'criar' ? camposDaCriacao(comRegras, { comNegocio, erros }) : comRegras;
   const checar = useChecarDuplicados();
   const parecidos = checar.data?.duplicados ?? [];
 

@@ -11,7 +11,7 @@ export const TEXTOS_ASSINATURA = Object.freeze({
   padraoChave: 'Assinar as mensagens enviadas pela equipe',
   padraoLigado: 'Ligado: cada atendente assina, a não ser que escolha o contrário.',
   padraoDesligado: 'Desligado: ninguém assina, a não ser que o atendente ligue para si.',
-  padraoSoDono: 'Só o dono da conta muda o padrão da empresa.',
+  padraoSoDono: 'Só o proprietário da conta muda o padrão da empresa.',
   minhaTitulo: 'Minha preferência',
   minhaRotulo: 'Assinar minhas mensagens',
   minhaSoLeitura:

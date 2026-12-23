@@ -124,10 +124,10 @@ export function ForecastAssertividade({ onOculta }) {
         <MetricsSkeleton stats={3} rows={4} label="Carregando a assertividade…" />
       )}
 
-      {resposta && (
-        <>
-          {todosSemDados(meses) && <AssertividadeVazia />}
+      {resposta && todosSemDados(meses) && <AssertividadeVazia />}
 
+      {resposta && !todosSemDados(meses) && (
+        <>
           <GraficoAssertividade
             mesAberto={mesAberto}
             onAbrirMes={(mes) => atualizar({ mes: mes === mesAberto ? null : mes })}

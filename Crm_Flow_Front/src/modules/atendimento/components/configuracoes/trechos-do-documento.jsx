@@ -6,6 +6,7 @@ import { useId } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,9 +33,12 @@ function LinhaDoTrecho({ documentoId, trecho, onAviso }) {
       <p className="text-xs font-medium text-foreground">
         {T.trecho(trecho.posicao, trecho.pagina)}
       </p>
-      <p className="line-clamp-3 text-sm break-words whitespace-pre-line text-muted-foreground">
+      <TextoCortado
+        as="p"
+        className="line-clamp-3 text-sm break-words whitespace-pre-line text-muted-foreground"
+      >
         {trecho.texto}
-      </p>
+      </TextoCortado>
       <div className="flex flex-wrap items-center gap-2">
         <Label htmlFor={id}>{T.validadeDoTrecho(trecho.posicao)}</Label>
         <Input

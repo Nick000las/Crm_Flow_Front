@@ -2,10 +2,14 @@
  * @file Cabeçalho padrão das telas autenticadas: trilha (ou sobretítulo), título, descrição e
  * ações. `PageTrail` também serve a cabeçalhos próprios, como o do quadro Kanban.
  */
+import { useContext } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
+
+import { PageHeaderEmbutido } from './page-header-contexto';
 
 /**
  * Trilha "Pai › Atual" acima do título, para telas que nascem de outra (subpáginas e fluxos).
@@ -32,9 +36,9 @@ export function PageTrail({ items, current, className }) {
           <ChevronRight className="size-3" aria-hidden="true" />
         </span>
       ))}
-      <span className="truncate" aria-current="page">
+      <TextoCortado className="truncate" aria-current="page">
         {current}
-      </span>
+      </TextoCortado>
     </nav>
   );
 }
@@ -47,9 +51,28 @@ export function PageTrail({ items, current, className }) {
  *   description?: import('react').ReactNode,
  *   actions?: import('react').ReactNode,
  *   className?: string,
- * }} props `trail` substitui o `eyebrow` quando a tela tem uma tela-mãe.
+ * }} props Dentro de `PageHeaderEmbutido` vira título de seção. `trail` substitui o `eyebrow` quando a tela tem uma tela-mãe.
  */
 export function PageHeader({ eyebrow, trail, title, description, actions, className }) {
+  const embutido = useContext(PageHeaderEmbutido);
+
+  if (embutido) {
+    return (
+      <header
+        className={cn(
+          'mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6',
+          className,
+        )}
+      >
+        <div className="grid min-w-0 gap-1">
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </header>
+    );
+  }
+
   return (
     <header
       className={cn(

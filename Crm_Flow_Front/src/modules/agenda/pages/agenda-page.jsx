@@ -4,8 +4,8 @@
  * recurso moram na URL (`?data=&visao=&recurso=`). No celular a grade vira lista do dia.
  */
 import { useState } from 'react';
-import { CalendarDays, Hourglass, Settings2 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { CalendarDays, Ellipsis, Hourglass, Settings2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -15,7 +15,14 @@ import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { BarraDaAgenda } from '../components/barra-da-agenda';
@@ -47,6 +54,7 @@ import { TEXTOS_LISTA_DE_ESPERA } from '../lib/lista-de-espera-textos';
 
 export default function AgendaPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const podeEditar = podeEditarNaAgenda(user);
   const podeConfigurar = podeConfigurarAAgenda(user);
@@ -154,7 +162,7 @@ export default function AgendaPage() {
   if (isAccessError(quadro.error) || isAccessError(recursos.error)) {
     return (
       <>
-        <PageHeader description={T.descricao} eyebrow={T.eyebrow} title={T.titulo} />
+        <PageHeader description={T.descricao} title={T.titulo} />
         <AcessoIndisponivel error={quadro.error ?? recursos.error} />
       </>
     );
@@ -238,22 +246,40 @@ export default function AgendaPage() {
     );
   }
 
+  const atalhosDaTela = [
+    { to: ROTAS_AGENDA.CADASTRO, rotulo: TEXTOS_CADASTRO.abrir, icon: Settings2 },
+    { to: ROTAS_AGENDA.LISTA_DE_ESPERA, rotulo: TEXTOS_LISTA_DE_ESPERA.abrir, icon: Hourglass },
+  ];
+
   return (
     <div className="min-w-0 space-y-4" data-agenda-page="">
       <PageHeader
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_AGENDA.CADASTRO}>
-              <Settings2 aria-hidden="true" />
-              {TEXTOS_CADASTRO.abrir}
-            </Link>
-            <Link
-              className={buttonVariants({ variant: 'outline' })}
-              to={ROTAS_AGENDA.LISTA_DE_ESPERA}
-            >
-              <Hourglass aria-hidden="true" />
-              {TEXTOS_LISTA_DE_ESPERA.abrir}
-            </Link>
+            {atalhosDaTela.map(({ to, rotulo, icon: Icon }) => (
+              <Link
+                className={cn(buttonVariants({ variant: 'outline' }), 'hidden md:inline-flex')}
+                key={to}
+                to={to}
+              >
+                <Icon aria-hidden="true" />
+                {rotulo}
+              </Link>
+            ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button className="md:hidden" variant="outline" />}>
+                <Ellipsis aria-hidden="true" />
+                {T.mais}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                {atalhosDaTela.map(({ to, rotulo, icon: Icon }) => (
+                  <DropdownMenuItem key={to} onClick={() => navigate(to)}>
+                    <Icon aria-hidden="true" />
+                    {rotulo}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             {podeEditar && (
               <Button onClick={() => setNovo({ aberto: true, sugestao: null })} type="button">
                 {T.novo}
@@ -262,8 +288,7 @@ export default function AgendaPage() {
           </div>
         }
         className="mb-0"
-        description={T.descricao}
-        eyebrow={T.eyebrow}
+        description={<span className="hidden md:inline">{T.descricao}</span>}
         title={T.titulo}
       />
 
@@ -292,7 +317,11 @@ export default function AgendaPage() {
         visao={visao}
       />
 
-      <h2 aria-live="polite" className="text-base font-semibold" data-periodo="">
+      <h2
+        aria-live="polite"
+        className="text-base font-semibold first-letter:uppercase"
+        data-periodo=""
+      >
         {rotuloDoPeriodo(visao, data)}
       </h2>
 
@@ -334,6 +363,7 @@ export default function AgendaPage() {
         aberto={novo.aberto}
         onAbertoChange={(aberto) => !aberto && setNovo({ aberto: false, sugestao: null })}
         onConcluido={setAviso}
+        fuso={fuso}
         sugestao={novo.sugestao}
       />
     </div>

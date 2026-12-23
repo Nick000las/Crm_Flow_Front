@@ -3,18 +3,21 @@
  * direto aos quadros. A navegação entre módulos fica só na barra lateral.
  */
 import { useMemo } from 'react';
-import { ArrowRight, Clock, Eye, FileUp, KanbanSquare, Plus, Settings2 } from 'lucide-react';
+import { ArrowRight, Clock, Eye, FileUp, KanbanSquare, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { TextoCortado } from '@/components/texto-cortado';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
 import { modulosVisiveis } from '@/lib/modules-registry';
 import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 import { CartaoConfiguracaoGuiada } from '@/modules/atendimento/components/configuracao-guiada/cartao-de-entrada';
+import { PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import { ehQuadroDeEntidade, rotaDoQuadro } from '@/modules/kanban/lib/board-modo';
 
@@ -60,8 +63,14 @@ function LinhaDeQuadro({ to, titulo, detalhe, icon: Icon }) {
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-foreground">{titulo}</span>
-        {detalhe && <span className="block truncate text-xs text-muted-foreground">{detalhe}</span>}
+        <TextoCortado className="block truncate text-sm font-medium text-foreground">
+          {titulo}
+        </TextoCortado>
+        {detalhe && (
+          <TextoCortado className="block truncate text-xs text-muted-foreground">
+            {detalhe}
+          </TextoCortado>
+        )}
       </span>
       <ArrowRight
         className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
@@ -78,7 +87,8 @@ export default function DashboardPage() {
   const recentes = useMemo(() => readRecentDestinations(scopeKey).slice(0, 3), [scopeKey]);
 
   const temKanban = modules.some((entry) => entry.key === 'kanban');
-  const podeGerirQuadros = temPagina(modules, 'kanban', 'boards');
+  const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
+  const podeGerirQuadros = temKanban && gestao;
   const temLeads = temPagina(modules, 'crm', 'leads');
   const quadros = useQuadrosDoDashboard(temKanban);
 
@@ -87,8 +97,7 @@ export default function DashboardPage() {
   const hoje = dataPorExtenso.charAt(0).toLocaleUpperCase('pt-BR') + dataPorExtenso.slice(1);
   const acoes = [
     temLeads && { to: ROTAS_CRM.NOVO_LEAD, label: 'Novo lead', icon: Plus, primaria: true },
-    temLeads && { to: ROTAS_CRM.IMPORTAR, label: 'Importar leads', icon: FileUp },
-    podeGerirQuadros && { to: '/kanban/quadros', label: 'Gerenciar quadros', icon: Settings2 },
+    temLeads && gestao && { to: ROTAS_CRM.IMPORTAR, label: 'Importar leads', icon: FileUp },
   ].filter(Boolean);
   const listaQuadros = (quadros.data ?? []).slice(0, LIMITE_QUADROS);
   const totalQuadros = quadros.data?.length ?? 0;
@@ -130,7 +139,7 @@ export default function DashboardPage() {
                 key={item.id}
                 to={item.path}
                 titulo={item.label}
-                detalhe={item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro Kanban'}
+                detalhe={item.kind === 'pipeline' ? 'Funil comercial' : 'Quadro de tarefas'}
                 icon={Clock}
               />
             ))}
@@ -181,7 +190,7 @@ export default function DashboardPage() {
               }
               action={
                 podeGerirQuadros && (
-                  <Link to="/kanban/quadros" className={buttonVariants({ size: 'sm' })}>
+                  <Link to="/kanban?novo=1" className={buttonVariants({ size: 'sm' })}>
                     Criar quadro
                   </Link>
                 )

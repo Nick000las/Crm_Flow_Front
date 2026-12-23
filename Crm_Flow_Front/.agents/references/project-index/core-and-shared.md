@@ -1,6 +1,6 @@
 # Índice do Projeto — Core, Rotas e Componentes Compartilhados
 
-> Gerado automaticamente por `pnpm index:update` (115 arquivos).
+> Gerado automaticamente por `pnpm index:update` (119 arquivos).
 > Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
 
 ## Entrada (`src/`)
@@ -25,6 +25,7 @@
 - `src/components/loading-state.jsx` — `LoadingState` · Carregamento limitado à área que consulta dados; nunca cobre a aplicação.
 - `src/components/matiz-brand.jsx` — `MatizMark, MatizLogo` · Marca oficial Matiz: símbolo vetorial para espaços compactos (Rail/ícones) e lockups horizontal/empilhad…
 - `src/components/module-placeholder.jsx` — `ModulePlaceholder`
+- `src/components/page-header-contexto.js` — `PageHeaderEmbutido` · Contexto que avisa o 'PageHeader' de que a página está dentro de outra (uma aba das Configurações): ele…
 - `src/components/page-header.jsx` — `PageTrail, PageHeader` · Cabeçalho padrão das telas autenticadas: trilha (ou sobretítulo), título, descrição e ações. 'PageTrail'…
 - `src/components/page-transition.jsx` — `PageTransition` · Anima o conteúdo da rota sem remontar seus filhos nem descartar estado local.
 - `src/components/screen-error-boundary.jsx` — `ScreenErrorBoundary` · Captura erros inesperados de renderização de uma tela e mostra uma recuperação no lugar dela, mantendo m…
@@ -33,6 +34,7 @@
 - `src/components/skip-link.jsx` — `SkipLink`
 - `src/components/stat-card.jsx` — `StatCard` · Cartão de métrica Enterprise com valor em fonte Geist e números tabulares.
 - `src/components/status-toast.jsx` — `StatusToast` · Renderiza avisos breves flutuantes ('role="status"') sem causar deslocamento de layout.
+- `src/components/texto-cortado.jsx` — `TextoCortado` · Texto que pode não caber no espaço ('truncate'/'line-clamp'): só quando ele é cortado de verdade, o mous…
 - `src/components/theme-provider.jsx` — `ThemeProvider`
 - `src/components/theme-toggle.jsx` — `ThemeToggle`
 
@@ -86,6 +88,7 @@
 - `src/hooks/use-global-shortcuts.js` — `useGlobalShortcuts` · Registra atalhos globais de navegação do AppShell: - '⌘K' / 'Ctrl+K': abre ou fecha a paleta de comandos…
 - `src/hooks/use-login-flow.js` — `LOGIN_STEP, useLoginFlow` · Orquestração do login, compartilhada pelo login do tenant e pelo da área master.
 - `src/hooks/use-recarregar-sessao.js` — `useRecarregarSessaoAoAbrir` · Hook que relê '/me' ao abrir telas de configuração ou acesso indisponível para sincronizar flags do back…
+- `src/hooks/use-tela-estreita.js` — `useTelaEstreita` · Tela estreita (celular): tabelas largas viram cartões. Troca o que é renderizado, em vez de esconder por…
 - `src/hooks/use-theme.js` — `THEME_STORAGE_KEY, THEME_OPTIONS, ThemeContext, isValidTheme, resolveTheme, readStoredTheme +1`
 - `src/hooks/use-tour.js` — `useTour` · Gerencia o ciclo de vida do tutorial interativo (Driver.js) para a rota atual, respeitando elementos vis…
 - `src/hooks/use-visivel-uma-vez.js` — `useVisivelUmaVez` · Vira 'true' na primeira vez que o elemento aparece e não volta: serve para adiar uma busca até ela ser n…
@@ -133,6 +136,7 @@
 - `src/routes/(app)/app.routes.jsx` — `appRoutes` · Rotas autenticadas. O portão de acesso mora na rota-pai (AppLayout).
 - `src/routes/(auth)/auth.routes.jsx` — `useAuthRoutes` · Login do tenant — sem shell, layout mínimo.
 - `src/routes/app-routes.jsx` — `AppRoutes` · Define as rotas de app routes, na área de aplicação, conectando telas ou endpoints aos seus pontos de en…
+- `src/routes/redirecionar.jsx` — `Redirecionar` · Redireciona uma rota antiga para a nova, mantendo a busca, a âncora e o estado do link.
 - `src/routes/require-role.jsx` — `RequireRole` · Portão de papel (e, opcionalmente, de feature flag) para rotas. É só UX — esconde a tela de quem não pod…
 
 ## Serviços HTTP e sessão (`src/services/`)

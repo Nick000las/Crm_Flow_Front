@@ -114,7 +114,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
       <DialogContent className="sm:max-w-lg" showCloseButton={!isSubmitting}>
         <Form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Novo tenant</DialogTitle>
+            <DialogTitle>Nova empresa</DialogTitle>
             <DialogDescription>
               A conta do responsável é criada junto e recebe o acesso inicial.
             </DialogDescription>
@@ -207,7 +207,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
               }
             />
             <Button type="submit" disabled={isSubmitting} loading={isSubmitting}>
-              {isSubmitting ? 'Criando...' : 'Criar tenant'}
+              {isSubmitting ? 'Criando...' : 'Criar empresa'}
             </Button>
           </DialogFooter>
         </Form>

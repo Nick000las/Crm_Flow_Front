@@ -50,6 +50,7 @@ const CHAVES_COMERCIAIS = new Set([
   'motivoPerda',
   CHAVE_DATA_CONVERSAO,
 ]);
+const CHAVE_ULTIMA_INTERACAO = 'ultimaInteracaoEm';
 const PROBABILIDADE_MAXIMA = 100;
 
 /**
@@ -393,6 +394,43 @@ export function camposDoStatus(campos, valores) {
   const ganho = categoriaDoStatus(campos, valores[idNoForm(status)]) === CATEGORIAS_STATUS.GANHO;
 
   return ganho ? campos : campos.filter((campo) => campo.chave !== CHAVE_DATA_CONVERSAO);
+}
+
+/**
+ * O que não se pergunta ao criar: a venda mora no negócio, a última interação é automática e o
+ * primeiro nome sai do Nome.
+ */
+const CHAVES_FORA_DA_CRIACAO = new Set([
+  ...CHAVES_COMERCIAIS,
+  CHAVE_ULTIMA_INTERACAO,
+  'primeiroNome',
+]);
+/** Criando pelo quadro, o negócio nasce junto: estes dados são dele. */
+const CHAVES_DO_NEGOCIO_NOVO = new Set([
+  CHAVE_VALOR,
+  'probabilidadeFechamento',
+  'dataPrevistaFechamento',
+]);
+
+/**
+ * Campos que "Novo lead" mostra. Um campo fora da lista ainda aparece se for obrigatório (pela
+ * matriz ou por uma regra) ou se o back o recusou: sem ele não haveria como salvar. Vale só para a
+ * tela: o payload e a API seguem aceitando todos.
+ *
+ * @template {{ chave: string, camada?: number, obrigatorio?: boolean }} T
+ * @param {T[]} campos já com as regras aplicadas
+ * @param {{ comNegocio?: boolean, erros?: Record<string, unknown> }} [opcoes]
+ * @returns {T[]}
+ */
+export function camposDaCriacao(campos, { comNegocio = false, erros = {} } = {}) {
+  return campos.filter(
+    (campo) =>
+      campo.camada === CAMADA.CAMADA_3 ||
+      !CHAVES_FORA_DA_CRIACAO.has(campo.chave) ||
+      (comNegocio && CHAVES_DO_NEGOCIO_NOVO.has(campo.chave)) ||
+      campo.obrigatorio ||
+      Boolean(erros[idNoForm(campo)]),
+  );
 }
 
 /** Campos que entram no payload. */

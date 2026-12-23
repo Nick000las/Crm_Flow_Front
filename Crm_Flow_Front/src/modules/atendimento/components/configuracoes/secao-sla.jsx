@@ -6,12 +6,12 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { useDefinirSla, useSla } from '../../hooks/use-sla';
 import { corpoDoSla } from '../../lib/sla';
 import { TEXTOS_SLA as T } from '../../lib/sla-textos';
@@ -27,6 +27,31 @@ function Formulario({ config, podeMudar, onSalvo }) {
   };
   const corpo = corpoDoSla(atual);
   const mudar = (parte) => setEdicao({ ...atual, ...parte });
+
+  function salvar() {
+    gravar.mutate(
+      // Com a distribuição desligada, o back recusa reencaminhar.
+      { ...corpo, reencaminhar: corpo.reencaminhar && config.roteamentoAtivo },
+      {
+        onSuccess: () => {
+          setEdicao(null);
+          onSalvo();
+        },
+      },
+    );
+  }
+
+  useRascunhoDaSecao({
+    sujo: edicao !== null,
+    salvando: gravar.isPending,
+    podeSalvar: Boolean(corpo),
+    salvar,
+    descartar: () => {
+      setEdicao(null);
+      gravar.reset();
+    },
+  });
+
   const podeReencaminhar = config.roteamentoAtivo && atual.prazo.trim() !== '';
 
   return (
@@ -76,30 +101,6 @@ function Formulario({ config, podeMudar, onSalvo }) {
       )}
       <FieldError id={`${id}-erro`} message={corpo ? null : T.invalido} />
       <ApiErrorAlert error={gravar.error} title={T.erroSalvar} />
-      {podeMudar && (
-        <Button
-          className="justify-self-start"
-          disabled={!edicao || !corpo || gravar.isPending}
-          loading={gravar.isPending}
-          loadingText={T.salvando}
-          onClick={() =>
-            gravar.mutate(
-              // Com o roteamento desligado, o back recusa reencaminhar.
-              { ...corpo, reencaminhar: corpo.reencaminhar && config.roteamentoAtivo },
-              {
-                onSuccess: () => {
-                  setEdicao(null);
-                  onSalvo();
-                },
-              },
-            )
-          }
-          size="sm"
-          type="button"
-        >
-          {T.salvar}
-        </Button>
-      )}
     </Card>
   );
 }

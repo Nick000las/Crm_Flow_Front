@@ -1,41 +1,21 @@
 /**
  * @file Uma pergunta sem resposta (S2-C06): a pergunta representativa (já sem dado pessoal), os
- * números e as ações do dono, todas por teclado. O texto do cliente é mostrado como texto puro.
+ * números, o botão Responder e o menu com as outras saídas. O texto do cliente é mostrado como texto puro.
  */
-import { BookPlus, CheckCheck, EyeOff, FilePlus2, Undo2 } from 'lucide-react';
+import { CheckCheck, EyeOff, FilePlus2, MoreHorizontal, Reply, Undo2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
-import { acoesDaLacuna, detalhesDaLacuna } from '../../lib/lacunas';
+import { ACOES_DA_LACUNA } from '../../api/lacunas.api';
+import { detalhesDaLacuna } from '../../lib/lacunas';
 import { TEXTOS_LACUNAS as T } from '../../lib/lacunas-textos';
-
-const ICONES = Object.freeze({
-  adicionar: BookPlus,
-  resolver: CheckCheck,
-  ignorar: EyeOff,
-  reabrir: Undo2,
-});
-
-const ROTULOS = Object.freeze({
-  adicionar: T.adicionar,
-  resolver: T.resolver,
-  ignorar: T.ignorar,
-  reabrir: T.reabrir,
-});
-
-const NOMES_ACESSIVEIS = Object.freeze({
-  adicionar: T.adicionarDe,
-  resolver: T.resolverDe,
-  ignorar: T.ignorarDe,
-  reabrir: T.reabrirDe,
-});
-
-const AJUDAS = Object.freeze({
-  adicionar: T.adicionarAjuda,
-  resolver: T.resolverAjuda,
-  ignorar: T.ignorarAjuda,
-});
 
 /**
  * @param {{
@@ -65,41 +45,57 @@ export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir,
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {acoesDaLacuna(item).map(({ chave, acao }) => {
-          const Icone = ICONES[chave];
-          const adicionar = chave === 'adicionar';
-
-          return (
-            <Button
-              aria-label={NOMES_ACESSIVEIS[chave](item.pergunta)}
-              disabled={ocupada || (adicionar && faqCheia)}
-              key={chave}
-              onClick={() => (adicionar ? onAdicionar(item) : onDecidir(item, acao))}
-              size="sm"
-              title={AJUDAS[chave]}
-              type="button"
-              variant={adicionar ? 'default' : chave === 'ignorar' ? 'ghost' : 'outline'}
-            >
-              <Icone aria-hidden="true" data-icon="inline-start" />
-              {ROTULOS[chave]}
-            </Button>
-          );
-        })}
-        {item.situacao === 'aberta' && (
+      {item.situacao === 'aberta' ? (
+        <div className="flex items-center gap-1.5">
           <Button
-            aria-label={T.documento.botaoDe(item.pergunta)}
-            disabled={ocupada}
-            onClick={() => onDocumento(item)}
+            aria-label={T.adicionarDe(item.pergunta)}
+            disabled={ocupada || faqCheia}
+            onClick={() => onAdicionar(item)}
             size="sm"
+            title={T.adicionarAjuda}
             type="button"
-            variant="outline"
           >
-            <FilePlus2 aria-hidden="true" data-icon="inline-start" />
-            {T.documento.botao}
+            <Reply aria-hidden="true" data-icon="inline-start" />
+            {T.adicionar}
           </Button>
-        )}
-      </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={T.maisAcoes(item.pergunta)}
+              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+              disabled={ocupada}
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48 ring-border">
+              <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.RESOLVER)}>
+                <CheckCheck aria-hidden="true" />
+                {T.resolver}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.IGNORAR)}>
+                <EyeOff aria-hidden="true" />
+                {T.ignorar}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDocumento(item)}>
+                <FilePlus2 aria-hidden="true" />
+                {T.documento.botao}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ) : (
+        <Button
+          aria-label={T.reabrirDe(item.pergunta)}
+          className="w-fit"
+          disabled={ocupada}
+          onClick={() => onDecidir(item, ACOES_DA_LACUNA.REABRIR)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <Undo2 aria-hidden="true" data-icon="inline-start" />
+          {T.reabrir}
+        </Button>
+      )}
     </li>
   );
 }

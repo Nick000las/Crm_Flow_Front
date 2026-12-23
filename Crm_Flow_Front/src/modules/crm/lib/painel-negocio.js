@@ -88,7 +88,7 @@ export function legendaDoHistorico(historico) {
     return 'Nada registrado ainda.';
   }
 
-  return historico.vinculado ? 'Deste negócio' : 'Da pessoa';
+  return historico.vinculado ? 'Deste negócio' : 'Do lead';
 }
 
 /**

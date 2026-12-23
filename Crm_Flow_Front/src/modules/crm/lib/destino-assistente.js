@@ -10,20 +10,18 @@ import { statusAbertos } from './pipelines.js';
 
 export const TEXTOS_DESTINO = Object.freeze({
   INTRO:
-    'Quando o Assistente registra uma oportunidade, ela cai no funil e na etapa escolhidos aqui. Sem destino válido, a ação não cria oportunidade.',
-  SEM_DESTINO: 'Não configurado: o Assistente não cria oportunidade nesta ação.',
+    'Quando o Assistente registra um negócio, ele cai no funil e na etapa escolhidos aqui. Sem destino válido, a ação não cria negócio.',
+  SEM_DESTINO: 'Não configurado: o Assistente não cria negócio nesta ação.',
   VALIDO: 'Válido',
   NAO_VALE: 'Não vale',
   NAO_CONFIGURADO: 'Não configurado',
   PIPELINE: 'Funil',
   ETAPA: 'Etapa',
-  SALVAR: 'Salvar',
-  SALVO: 'Destino da oportunidade salvo.',
   REMOVER: 'Remover destino',
-  REMOVIDO: 'Destino da oportunidade removido.',
+  REMOVIDO: 'Destino do negócio removido.',
   CONFIRMAR_REMOCAO_TITULO: 'Remover destino',
   CONFIRMAR_REMOCAO_TEXTO:
-    'Sem destino, o Assistente deixa de criar oportunidade nesta ação. Dá para configurar de novo depois.',
+    'Sem destino, o Assistente deixa de criar negócio nesta ação. Dá para configurar de novo depois.',
   CONFIRMAR_REMOCAO_ACAO: 'Remover',
   INDISPONIVEL: '(indisponível)',
   INATIVO: '(inativo)',

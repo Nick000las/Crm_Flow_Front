@@ -1,5 +1,5 @@
 /**
- * @file Taxa de aprovação sem edição de uma ação do bot (S2-A15, SOM-05), na seção Autonomia: das
+ * @file Taxa de aprovação sem edição de uma ação do bot (S2-A15, SOM-05), na aba "O que o bot pode fazer": das
  * sugestões dos últimos 30 dias, quantas o dono aprovou como vieram, as rejeitadas com o motivo mais
  * comum e uma leitura simples para decidir se sobe o nível. Só lê; quem muda o nível é o dono.
  */
@@ -24,20 +24,12 @@ const COR_DA_LEITURA = Object.freeze({
 
 /**
  * @param {{
- *   metrica: import('../../api/autonomia.api').MetricaDeAprovacao | null,
+ *   metrica: import('../../api/autonomia.api').MetricaDeAprovacao,
  *   janelaDias?: number,
- * }} props `metrica` nula (sem dados ou falha ao carregar) mostra "ainda sem sugestões".
+ * }} props `metrica` com ao menos uma sugestão.
  */
 export function TaxaDeAprovacao({ metrica, janelaDias = JANELA_DA_TAXA_DIAS }) {
   const id = useId();
-
-  if (!metrica || metrica.sugeridas === 0) {
-    return (
-      <p className="text-xs text-muted-foreground" data-taxa-de-aprovacao="vazia">
-        {T.taxaSemDados(janelaDias)}
-      </p>
-    );
-  }
 
   const leitura = leituraDaTaxa(metrica);
   const comum = motivoMaisComum(metrica.motivosDaRejeicao);

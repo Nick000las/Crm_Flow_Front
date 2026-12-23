@@ -108,8 +108,23 @@ export function buildNavigationCommands(modules = [], utilityItems = []) {
           path: page.path,
           icon: page.icon ?? mod.icon,
           chord: index === 0 ? chord : null,
-          keywords: `${mod.label} ${page.label} ${mod.subtitle ?? ''}`,
+          keywords: `${mod.label} ${page.label} ${mod.subtitle ?? ''} ${mod.termos ?? ''} ${page.termos ?? ''}`,
         });
+
+        // Abas e seções da página: muitas para a lista inicial, então só aparecem ao digitar.
+        for (const destino of page.destinos ?? []) {
+          commands.push({
+            id: `${mod.key}:${page.key}:${destino.key}`,
+            group: 'Navegação',
+            label: destino.label,
+            subtitle: `${mod.label} › ${page.label}`,
+            path: destino.path,
+            icon: page.icon ?? mod.icon,
+            chord: null,
+            soNaBusca: true,
+            keywords: destino.termos ?? '',
+          });
+        }
       });
     } else {
       commands.push({
@@ -157,13 +172,13 @@ export function findChordDestination(commands, key) {
 }
 
 /**
- * Filtra comandos ignorando acentos e maiúsculas/minúsculas.
+ * Filtra comandos ignorando acentos e maiúsculas/minúsculas. Sem texto, esconde os `soNaBusca`.
  */
 export function filterCommands(commands, query) {
   const normalized = normalizeQuery(query);
 
   if (!normalized) {
-    return commands;
+    return commands.filter((cmd) => !cmd.soNaBusca);
   }
 
   const terms = normalized.split(/\s+/).filter(Boolean);

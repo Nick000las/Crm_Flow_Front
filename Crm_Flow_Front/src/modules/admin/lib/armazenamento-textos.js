@@ -5,7 +5,7 @@
 export const TEXTOS_ARMAZENAMENTO = Object.freeze({
   titulo: 'Armazenamento',
   subtitulo: 'Uso dos arquivos na plataforma.',
-  navTenants: 'Tenants',
+  navTenants: 'Empresas',
   navArmazenamento: 'Armazenamento',
   navAriaLabel: 'Navegação da área master',
   rotuloUso: 'Uso total',

@@ -233,8 +233,8 @@ test('menu móvel mostra módulos e páginas de uma vez e volta ao conteúdo', a
   await expect(page).toHaveURL(/\/crm$/);
   await page.getByRole('button', { name: /abrir menu de navegação/i }).click();
   // O grupo da tela atual abre sozinho.
-  await expect(menu.getByRole('link', { name: 'Forecast', exact: true })).toBeVisible();
-  await menu.getByRole('link', { name: 'Forecast', exact: true }).click();
+  await expect(menu.getByRole('link', { name: 'Previsão de vendas', exact: true })).toBeVisible();
+  await menu.getByRole('link', { name: 'Previsão de vendas', exact: true }).click();
   await expect(page).toHaveURL(/\/crm\/forecast$/);
   await expectNoPageOverflow(page);
 });
@@ -381,7 +381,7 @@ test('itens clicáveis usam cursor de clique e campos editáveis preservam o cur
   await mockApi(page);
   await page.goto('/crm/configuracoes/campos');
 
-  await expect(page.getByRole('link', { name: 'Forecast', exact: true })).toHaveCSS(
+  await expect(page.getByRole('link', { name: 'Previsão de vendas', exact: true })).toHaveCSS(
     'cursor',
     'pointer',
   );
@@ -620,9 +620,19 @@ for (const editing of [false, true]) {
     await page.route('**/api/kanban/boards/b1/membros', (route) => route.fulfill({ json: team }));
     await page.goto('/kanban/quadros');
 
-    await page
-      .getByRole('button', { name: editing ? 'Configurar quadro' : 'Novo quadro', exact: true })
-      .click();
+    // Rota antiga: a gestão ficou na própria tela de Quadros.
+    await expect(page).toHaveURL(/\/kanban$/);
+
+    if (editing) {
+      await page
+        .getByRole('button', { name: /^Ações do quadro/ })
+        .first()
+        .click();
+
+      await page.getByRole('menuitem', { name: 'Configurar quadro' }).click();
+    } else {
+      await page.getByRole('button', { name: 'Novo quadro', exact: true }).click();
+    }
 
     await expect(
       page.getByText('Você (Maria Silva) terá permissão para editar automaticamente.'),
@@ -845,7 +855,7 @@ test('fluxo Kanban: relatório mostra métricas e permanece responsivo', async (
     }),
   );
 
-  await page.getByRole('button', { name: 'Relatório', exact: true }).click();
+  await page.getByRole('button', { name: 'Métricas de fluxo', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Métricas de fluxo' })).toBeVisible();
   await expect(page.getByText('Concluídos (30 dias)', { exact: true })).toBeVisible();
   await expect(page.getByText('24 h', { exact: true })).toBeVisible();

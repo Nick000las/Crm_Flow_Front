@@ -1,6 +1,6 @@
 /**
  * @file Cartão de uma chave "o bot lê o que o cliente manda" (fotos ou PDFs): liga ou desliga, com o
- * custo e a privacidade explicados por extenso, e aviso se o back recusar.
+ * custo e a privacidade em "Saiba mais", e aviso se o back recusar.
  */
 import { useId, useState } from 'react';
 
@@ -62,11 +62,14 @@ export function CartaoDaLeitura({ config, gravar, icon: Icone, situacao, textos:
           />
         </div>
 
-        <ul className="grid gap-2 text-sm text-muted-foreground">
-          <li>{T.custo(config.limites)}</li>
-          <li>{T.privacidade}</li>
-          <li>{T.seguranca}</li>
-        </ul>
+        <details className="text-sm text-muted-foreground">
+          <summary className="w-fit cursor-pointer font-medium">{T.saibaMais}</summary>
+          <ul className="mt-2 grid gap-2">
+            <li>{T.custo(config.limites)}</li>
+            <li>{T.privacidade}</li>
+            <li>{T.seguranca}</li>
+          </ul>
+        </details>
       </Card>
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />

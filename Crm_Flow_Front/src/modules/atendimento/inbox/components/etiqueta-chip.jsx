@@ -4,6 +4,7 @@
  */
 import { X } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
 import { classesDaCor } from '../lib/etiquetas';
@@ -32,7 +33,7 @@ export function EtiquetaChip({ etiqueta, onTirar = null, tirando = false, classN
       data-etiqueta-id={etiqueta.id}
       title={desativada ? `${etiqueta.nome} (${T.desativadaNaConversa})` : etiqueta.nome}
     >
-      <span className="truncate">{etiqueta.nome}</span>
+      <TextoCortado className="truncate">{etiqueta.nome}</TextoCortado>
       {desativada && <span className="sr-only"> ({T.desativadaNaConversa})</span>}
       {onTirar && (
         <button

@@ -21,7 +21,7 @@ import {
   validarFeriados,
 } from '../../lib/horario';
 import { TEXTOS_HORARIO as T } from '../../lib/horario-textos';
-import { RodapeDoHorario } from './horario-rodape';
+import { ErroDeGravacao } from './erro-de-gravacao';
 
 function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlterar, onRemover }) {
   const detalhe = <span className="sr-only">{T.doFeriado(numero)}</span>;
@@ -97,11 +97,10 @@ function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlt
  *   inicial: import('../../api/horario.api').Feriado[],
  *   limite: number,
  *   limiteDoNome: number,
- *   onSujoChange: (sujo: boolean) => void,
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, onSalvo }) {
+export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
   const idPrefixo = useId();
   const idAdicionar = `${idPrefixo}-adicionar`;
   const mutacao = useSalvarFeriados();
@@ -111,7 +110,7 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, o
     paraGravar: feriadosParaGravar,
     mutacao,
     parte: 'feriados',
-    onSujoChange,
+    conferir,
     onSalvo: () => onSalvo(T.feriadosSalvos),
   });
   const linhas = rascunho.valor;
@@ -130,21 +129,21 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, o
     alterar([...linhas, linha], `${idPrefixo}-data-${linha.id}`);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const encontrados = validarFeriados(linhas, limiteDoNome);
-    const primeiro = linhas.find(({ id }) => encontrados[id]);
+  function conferir(valor) {
+    const encontrados = validarFeriados(valor, limiteDoNome);
+    const primeiro = valor.find(({ id }) => encontrados[id]);
 
     if (primeiro) {
       const campo = encontrados[primeiro.id].data ? 'data' : 'nome';
 
-      rascunho.setMostrarErros(true);
       document.getElementById(`${idPrefixo}-${campo}-${primeiro.id}`)?.focus();
-
-      return;
     }
 
+    return !primeiro;
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
     rascunho.gravar();
   }
 
@@ -207,14 +206,7 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSujoChange, o
             </Button>
           </div>
 
-          <RodapeDoHorario
-            erro={mutacao.error}
-            onDescartar={rascunho.descartar}
-            rotuloDescartar={T.descartarFeriados}
-            rotuloSalvar={T.salvarFeriados}
-            salvando={salvando}
-            sujo={rascunho.sujo}
-          />
+          <ErroDeGravacao erro={mutacao.error} />
         </Form>
       </Card>
     </section>

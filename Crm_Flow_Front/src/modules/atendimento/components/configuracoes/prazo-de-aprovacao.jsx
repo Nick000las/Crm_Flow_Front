@@ -2,12 +2,11 @@
  * @file Bloco "Prazo de aprovação" da seção Bot (S1-D02, SOM-07): o prazo e o que fazer com a
  * resposta do bot que ninguém aprovou (segurar, avisar o cliente ou enviar).
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -18,19 +17,18 @@ import { cn } from '@/lib/utils';
 import { ApiError } from '@/services/api-error';
 
 import { usePrazoDeAprovacao, useSalvarPrazoDeAprovacao } from '../../hooks/use-prazo';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { corpoDoPrazo, OPCOES_DO_PRAZO, validarPrazo, valoresDoPrazo } from '../../lib/prazo';
 
 const T = Object.freeze({
   carregando: 'Carregando o prazo de aprovação…',
-  titulo: 'Prazo de aprovação',
-  descricao: 'No modo sombra, cada resposta do bot espera a aprovação de alguém da equipe.',
+  titulo: 'Aprovação das respostas',
+  descricao: 'Cada resposta do bot espera a aprovação de alguém da equipe.',
   prazo: 'Prazo em minutos',
   prazoAjuda: (minimo, maximo) => `De ${minimo} a ${maximo}. Em branco, a resposta não vence.`,
   acao: 'Se ninguém aprovar no prazo',
   regra:
-    'Vale para as respostas redigidas depois de salvar. Nada sai ao cliente com a janela de 24 horas fechada, com a conversa aguardando um atendente ou sem permissão de contato no CRM.',
-  salvar: 'Salvar prazo',
-  salvando: 'Salvando…',
+    'Vale para as próximas respostas. Nada é enviado a quem não escreve há mais de 24 horas, a quem espera uma pessoa ou a quem pediu para parar.',
   salvo: 'Prazo de aprovação salvo.',
 });
 
@@ -39,10 +37,9 @@ const T = Object.freeze({
  *
  * @param {{
  *   config: import('../../api/prazo.api').PrazoDeAprovacao,
- *   onSujoChange?: (sujo: boolean) => void,
  * }} props
  */
-function FormPrazo({ config, onSujoChange }) {
+function FormPrazo({ config }) {
   const prefixo = useId();
   const id = (campo) => `${prefixo}-${campo}`;
   const [valores, setValores] = useState(() => valoresDoPrazo(config));
@@ -56,12 +53,6 @@ function FormPrazo({ config, onSujoChange }) {
   const salvos = valoresDoPrazo(config);
   const mudou = valores.prazo !== salvos.prazo || valores.acao !== salvos.acao;
 
-  useEffect(() => {
-    onSujoChange?.(mudou);
-  }, [mudou, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
   function alterar(campo, valor) {
     setValores((atuais) => ({ ...atuais, [campo]: valor }));
 
@@ -70,9 +61,7 @@ function FormPrazo({ config, onSujoChange }) {
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     if (erroDoCliente) {
       setMostrarErro(true);
 
@@ -86,6 +75,22 @@ function FormPrazo({ config, onSujoChange }) {
         setAviso(T.salvo);
       },
     });
+  }
+
+  useRascunhoDaSecao({
+    sujo: mudou,
+    salvando: gravar.isPending,
+    salvar,
+    descartar: () => {
+      setValores(salvos);
+      setMostrarErro(false);
+      gravar.reset();
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
   }
 
   return (
@@ -155,18 +160,9 @@ function FormPrazo({ config, onSujoChange }) {
             </fieldset>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3">
-            <p className="max-w-prose text-xs text-muted-foreground">{T.regra}</p>
-            <Button
-              disabled={!mudou}
-              loading={gravar.isPending}
-              loadingText={T.salvando}
-              size="sm"
-              type="submit"
-            >
-              {T.salvar}
-            </Button>
-          </div>
+          <p className="border-t border-border bg-surface/60 px-5 py-3 text-xs text-muted-foreground">
+            {T.regra}
+          </p>
         </Form>
       </Card>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
@@ -174,10 +170,7 @@ function FormPrazo({ config, onSujoChange }) {
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa quando há prazo não salvo.
- */
-export function PrazoDeAprovacao({ onSujoChange }) {
+export function PrazoDeAprovacao() {
   const { data, isPending, error } = usePrazoDeAprovacao();
   const idTitulo = useId();
 
@@ -197,7 +190,7 @@ export function PrazoDeAprovacao({ onSujoChange }) {
         </div>
       )}
       {error && <ApiErrorAlert error={error} />}
-      {data?.limites && <FormPrazo config={data} onSujoChange={onSujoChange} />}
+      {data?.limites && <FormPrazo config={data} />}
     </section>
   );
 }

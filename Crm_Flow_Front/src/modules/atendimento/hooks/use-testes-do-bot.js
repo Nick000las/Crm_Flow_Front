@@ -23,7 +23,6 @@ import {
   obterEstimativaDosTestes,
   obterNumeroDeTeste,
   obterSituacaoDosTestes,
-  publicarBot,
   registrarAvaliacao,
   removerNumeroDeTeste,
 } from '../api/testes-do-bot.api';
@@ -155,17 +154,6 @@ export function useExecutarCasos() {
 
   return useMutation({
     mutationFn: (opcoes) => executarCasosDeTeste(authApi, opcoes),
-    onSuccess: invalidar,
-  });
-}
-
-/** `mutate({ execucaoId, confirmarAvisos, observacao })` (reprovado não publica, S2-AJ11). */
-export function usePublicarBot() {
-  const { authApi } = useAuth();
-  const invalidar = useInvalidarTestes();
-
-  return useMutation({
-    mutationFn: (corpo) => publicarBot(authApi, corpo),
     onSuccess: invalidar,
   });
 }

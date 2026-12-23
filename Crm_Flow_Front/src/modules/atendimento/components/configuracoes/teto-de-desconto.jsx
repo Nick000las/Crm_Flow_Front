@@ -3,12 +3,11 @@
  * oferecer. Sem teto, o bot nunca oferece desconto. Valida na hora e avisa a página se há mudança
  * não salva.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -16,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { ApiError } from '@/services/api-error';
 
 import { useDefinirTetoDeDesconto } from '../../hooks/use-autonomia';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { corpoDoTeto, textoDoPercentual, validarPercentual } from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 
@@ -24,10 +24,9 @@ import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
  *   teto: import('../../api/autonomia.api').AutonomiaDoBot['tetoDeDesconto'],
  *   idDoCampo: string,
  *   somenteLeitura?: boolean,
- *   onSujoChange?: (sujo: boolean) => void,
  * }} props
  */
-export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false, onSujoChange }) {
+export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false }) {
   const prefixo = useId();
   const [texto, setTexto] = useState(() => textoDoPercentual(teto.percentualMaximo));
   const [aviso, setAviso] = useState('');
@@ -45,12 +44,6 @@ export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false, onSujo
   const mensagem = erro ?? erroDoServidor;
   const porProduto = teto.porProduto ?? [];
 
-  useEffect(() => {
-    onSujoChange?.(mudou);
-  }, [mudou, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
   function alterar(novo) {
     setTexto(novo);
 
@@ -59,9 +52,7 @@ export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false, onSujo
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     if (erro || !mudou || somenteLeitura) {
       return;
     }
@@ -72,6 +63,19 @@ export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false, onSujo
         setAviso(T.tetoSalvo);
       },
     });
+  }
+
+  useRascunhoDaSecao({
+    sujo: mudou && !somenteLeitura,
+    salvando: gravar.isPending,
+    podeSalvar: erro === null,
+    salvar,
+    descartar: () => alterar(textoDoPercentual(teto.percentualMaximo)),
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
   }
 
   return (
@@ -112,20 +116,6 @@ export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false, onSujo
               )}
             </div>
           </div>
-
-          {!somenteLeitura && (
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface/60 px-5 py-3">
-              <Button
-                disabled={!mudou || erro !== null}
-                loading={gravar.isPending}
-                loadingText={T.tetoSalvando}
-                size="sm"
-                type="submit"
-              >
-                {T.tetoSalvar}
-              </Button>
-            </div>
-          )}
         </Form>
       </Card>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />

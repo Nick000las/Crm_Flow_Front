@@ -194,7 +194,7 @@ function EscolhaDeHorario({
 
       {dias.map((dia) => (
         <div className="grid gap-2" key={dia.data} role="group" aria-label={dia.rotulo}>
-          <p className="text-sm font-medium capitalize">{dia.rotulo}</p>
+          <p className="text-sm font-medium first-letter:uppercase">{dia.rotulo}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {dia.horarios.map((item) => (
               <Opcao

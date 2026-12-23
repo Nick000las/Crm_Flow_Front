@@ -26,20 +26,20 @@ const TENANT_PILLARS = [
   {
     accent: 'bg-[#0fb8a5]',
     title: 'Atendimento',
-    description: 'Pós-venda e alertas automáticos.',
+    description: 'WhatsApp com bot e equipe.',
   },
 ];
 
 const ADMIN_PILLARS = [
   {
     accent: 'bg-[#2058f8]',
-    title: 'Tenants',
-    description: 'Empresas e status isolados.',
+    title: 'Empresas',
+    description: 'Cadastro e status de cada uma.',
   },
   {
     accent: 'bg-[#f1f5fb]',
     title: 'Módulos',
-    description: 'Flags liberadas por conta.',
+    description: 'Recursos liberados por empresa.',
   },
   {
     accent: 'bg-[#0fb8a5]',
@@ -158,7 +158,7 @@ export function AuthShell({
 
                   {showEmailContext && email && (
                     <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs">
-                      <span className="truncate font-medium text-foreground">{email}</span>
+                      <span className="wrap-anywhere font-medium text-foreground">{email}</span>
                       {onChangeEmail && (
                         <button
                           type="button"

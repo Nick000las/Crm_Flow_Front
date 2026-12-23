@@ -3,8 +3,8 @@
  */
 export const TEXTOS_CUSTOS = Object.freeze({
   titulo: 'Custo por mês',
-  descricao:
-    'IA e mensagens de template da Meta nos últimos 12 meses. Clique num mês para ver o detalhe da IA acima.',
+  descricao: 'IA e mensagens aprovadas da Meta. Só aparecem os meses com uso.',
+  semUso: 'Nenhum uso nos últimos 12 meses.',
   carregando: 'Carregando custos…',
   colunaMes: 'Mês',
   colunaIa: 'IA',

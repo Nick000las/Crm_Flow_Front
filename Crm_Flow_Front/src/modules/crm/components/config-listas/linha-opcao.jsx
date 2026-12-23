@@ -9,17 +9,14 @@ import { Switch } from '@/components/ui/switch';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { toApiError } from '@/services/api';
 
-import { ROTULOS_CATEGORIA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
-import { motivoNaoExclui, temCategoria } from '../../lib/listas';
+import { motivoNaoExclui } from '../../lib/listas';
 import { BotaoIcone } from '../botao-icone';
 import { ControleTravado } from '../controle-travado';
 import { OpcaoBadge } from '../opcao-badge';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-
-const USOS_DE_PIPELINE = Object.freeze(['oportunidade', 'oportunidades']);
 
 /**
  * Uma opção da lista. "Ativa" salva na hora; desativar some dos seletores,
@@ -36,9 +33,7 @@ const USOS_DE_PIPELINE = Object.freeze(['oportunidade', 'oportunidades']);
  *   onEditar: (opcao: import('../../lib/listas').OpcaoConfigurada) => void,
  *   onExcluir: (opcao: import('../../lib/listas').OpcaoConfigurada) => void,
  *   onSalvo?: (mensagem: string) => void,
- *   pipelineId?: string,
- * }} props `pipelineId`: etapa de funil. Probabilidade e dias para esfriar não aparecem aqui:
- *   editam-se só no editor do funil (S2-010)
+ * }} props
  */
 export function LinhaOpcao({
   tipo,
@@ -50,13 +45,12 @@ export function LinhaOpcao({
   onEditar,
   onExcluir,
   onSalvo,
-  pipelineId,
 }) {
-  const atualizar = useAtualizarOpcao(pipelineId);
+  const atualizar = useAtualizarOpcao();
   const { linha, puxador } = useLinhaOrdenavel(opcao.id, ordemOcupada);
   const ativo = atualizar.isPending ? atualizar.variables.parcial.ativo : opcao.ativo;
   const idBase = `opcao-${opcao.id}`;
-  const motivoExcluir = motivoNaoExclui(opcao, pipelineId ? USOS_DE_PIPELINE : undefined);
+  const motivoExcluir = motivoNaoExclui(opcao);
 
   return (
     <TableRow {...linha}>
@@ -64,7 +58,7 @@ export function LinhaOpcao({
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>
 
-      <TableCell className="min-w-48">
+      <TableCell className="whitespace-normal sm:min-w-48">
         <span title={`Chave: ${opcao.key}`}>
           <OpcaoBadge opcao={{ ...opcao, ativo }} />
         </span>
@@ -74,10 +68,6 @@ export function LinhaOpcao({
           </p>
         )}
       </TableCell>
-
-      {temCategoria(tipo) && (
-        <TableCell className="text-sm">{ROTULOS_CATEGORIA[opcao.category] ?? '—'}</TableCell>
-      )}
 
       <TableCell className="text-right text-xs tabular-nums">
         {opcao.usos.toLocaleString('pt-BR')}

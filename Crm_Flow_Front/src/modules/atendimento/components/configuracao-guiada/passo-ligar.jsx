@@ -1,6 +1,6 @@
 /**
  * @file Último passo da configuração guiada (S2-G10): mostra a conferência da configuração (a
- * mesma do publicar) e só liga o bot sem bloqueio nem caso de ouro reprovado; aviso pede "li os
+ * mesma do publicar) e só liga o bot sem bloqueio nem teste do sistema reprovado; aviso pede "li os
  * avisos"; passos pulados são lembrados antes de ligar. O back confere de novo ao ligar: a recusa
  * (409 `BOT_NAO_PODE_LIGAR`) vira uma mensagem clara com o que bloqueia.
  */
@@ -44,7 +44,7 @@ export function PassoLigar({ guiada }) {
       {ligado && <Alert variant="success">{T.ligado}</Alert>}
       {pulados.length > 0 && <Alert variant="warning">{T.pulados(pulados.join(', '))}</Alert>}
 
-      <ConferenciaDaConfiguracao modo="verificar" onFechar={() => {}} />
+      <ConferenciaDaConfiguracao />
 
       {!ligado && ouroQueBloqueia.length > 0 && (
         <div className="grid gap-2">

@@ -22,7 +22,7 @@ export default function ConfiguracoesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Preferências" title="Minha conta" />
+      <PageHeader title="Minha conta" />
 
       <AsyncContent
         loading={carregando}

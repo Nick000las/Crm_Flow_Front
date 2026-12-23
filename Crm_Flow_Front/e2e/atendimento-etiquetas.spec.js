@@ -248,6 +248,21 @@ async function abrir(page, role, caminho, preparar = () => {}) {
 
 const lista = (page) => page.getByRole('list', { name: 'Conversas' });
 const filtro = (page) => page.getByRole('group', { name: 'Filtrar por etiqueta' });
+/** As etiquetas do filtro ficam no botão "Filtros". */
+const abrirFiltros = (page) => page.getByRole('button', { name: /^Filtros/ }).click();
+
+/** Pôr e tirar etiqueta é no painel da pessoa. */
+async function abrirPainel(page) {
+  const bloco = page.locator('[data-painel-bloco="etiquetas"]');
+
+  await expect(page.getByRole('button', { name: /painel da pessoa/ }).first()).toBeAttached();
+
+  if (!(await bloco.isVisible())) {
+    await page.getByRole('button', { name: 'Abrir painel da pessoa' }).click();
+  }
+
+  return bloco.getByRole('group', { name: 'Etiquetas da conversa' });
+}
 
 test.describe('filtro por etiqueta no inbox', () => {
   test('marca uma e várias etiquetas, troca E/OU, guarda tudo na URL e limpa', async ({ page }) => {
@@ -256,6 +271,8 @@ test.describe('filtro por etiqueta no inbox', () => {
     await expect(lista(page).getByRole('link')).toHaveCount(2);
     // Etiquetas aparecem nas linhas da lista.
     await expect(lista(page).getByRole('link', { name: /Ana Souza/ })).toBeVisible();
+
+    await abrirFiltros(page);
 
     // Só as ativas viram chip, com a contagem.
     await expect(filtro(page).getByRole('button', { name: /Antiga/ })).toHaveCount(0);
@@ -293,6 +310,7 @@ test.describe('filtro por etiqueta no inbox', () => {
     await expect(page).toHaveURL(/etiquetas=/);
     await expect(page).toHaveURL(/conversa=/);
 
+    await abrirFiltros(page);
     await filtro(page).getByRole('button', { name: 'Limpar etiquetas' }).click();
     await expect(page).not.toHaveURL(/etiquetas=/);
     await expect(lista(page).getByRole('link')).toHaveCount(2);
@@ -302,6 +320,7 @@ test.describe('filtro por etiqueta no inbox', () => {
     await abrir(page, 'OPERADOR', `/atendimento/inbox?etiquetas=${DUV}`);
 
     await expect(lista(page).getByRole('link')).toHaveCount(1);
+    await abrirFiltros(page);
 
     await expect(filtro(page).getByRole('button', { name: /Dúvida/ })).toHaveAttribute(
       'aria-pressed',
@@ -311,6 +330,7 @@ test.describe('filtro por etiqueta no inbox', () => {
 
   test('etiqueta desativada no link avisa e deixa limpar', async ({ page }) => {
     await abrir(page, 'OPERADOR', `/atendimento/inbox?etiquetas=${ANT}`);
+    await abrirFiltros(page);
 
     await expect(filtro(page).getByText(/não existe mais ou está desativada/)).toBeVisible();
     await filtro(page).getByRole('button', { name: 'Limpar etiquetas' }).click();
@@ -322,6 +342,8 @@ test.describe('filtro por etiqueta no inbox', () => {
       b.catalogo = [];
     });
 
+    await abrirFiltros(page);
+
     await expect(page.getByText('Ainda não há etiquetas.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Criar etiquetas' })).toBeVisible();
   });
@@ -330,6 +352,8 @@ test.describe('filtro por etiqueta no inbox', () => {
     const backend = await abrir(page, 'OPERADOR', '/atendimento/inbox', (b) => {
       b.catalogoComErro = true;
     });
+
+    await abrirFiltros(page);
 
     await expect(page.getByText('Não foi possível carregar as etiquetas.')).toBeVisible();
     backend.catalogoComErro = false;
@@ -341,7 +365,7 @@ test.describe('filtro por etiqueta no inbox', () => {
 test.describe('etiquetar a conversa', () => {
   test('põe pelo combobox de teclado e tira pelo "x"', async ({ page }) => {
     const backend = await abrir(page, 'OPERADOR', `/atendimento/inbox?conversa=${ANA}`);
-    const faixa = page.getByRole('group', { name: 'Etiquetas da conversa' });
+    const faixa = await abrirPainel(page);
 
     await expect(faixa.getByText('Reclamação')).toBeVisible();
 
@@ -378,6 +402,8 @@ test.describe('etiquetar a conversa', () => {
   test('Esc fecha o combobox e devolve o foco ao botão', async ({ page }) => {
     await abrir(page, 'OPERADOR', `/atendimento/inbox?conversa=${ANA}`);
 
+    await abrirPainel(page);
+
     const botao = page.getByRole('button', { name: 'Adicionar etiqueta à conversa' });
 
     await botao.click();
@@ -391,6 +417,7 @@ test.describe('etiquetar a conversa', () => {
     page,
   }) => {
     await abrir(page, 'OPERADOR', `/atendimento/inbox?conversa=${BRUNO}`);
+    await abrirPainel(page);
     await page.getByRole('button', { name: 'Adicionar etiqueta à conversa' }).click();
 
     await expect(
@@ -403,7 +430,7 @@ test.describe('etiquetar a conversa', () => {
       b.limiteDaConversa = true;
     });
 
-    const faixa = page.getByRole('group', { name: 'Etiquetas da conversa' });
+    const faixa = await abrirPainel(page);
 
     await faixa.getByRole('button', { name: 'Adicionar etiqueta à conversa' }).click();
     await page.getByRole('option', { name: 'Dúvida' }).click();

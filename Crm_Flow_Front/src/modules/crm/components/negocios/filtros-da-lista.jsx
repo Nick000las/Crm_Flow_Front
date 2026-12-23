@@ -49,11 +49,7 @@ export function FiltrosDaLista({
       className="flex flex-wrap items-center gap-2"
       data-tour="crm-negocios-filtros"
     >
-      <BuscaLeads
-        busca={busca}
-        onBuscaChange={onBusca}
-        placeholder="Buscar por negócio ou pessoa…"
-      />
+      <BuscaLeads busca={busca} onBuscaChange={onBusca} placeholder="Buscar por negócio ou lead…" />
       <SelectSimples
         aria-label="Filtrar por etapa"
         className="w-44 text-sm"

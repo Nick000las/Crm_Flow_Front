@@ -58,10 +58,10 @@ test('configura o que fazer quando ninguém aprova no prazo', async ({ page }) =
   await page.goto('/atendimento/configuracoes/bot');
 
   const prazo = page.getByRole('spinbutton', { name: 'Prazo em minutos' });
-  const salvar = page.getByRole('button', { name: 'Salvar prazo' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
   await expect(page.getByRole('radio', { name: 'Segurar a resposta' })).toBeChecked();
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await page.getByRole('radio', { name: 'Avisar o cliente' }).check();
   await salvar.click();
@@ -83,7 +83,7 @@ test('pede confirmação ao sair da seção com prazo não salvo', async ({ page
   await page.goto('/atendimento/configuracoes/bot');
 
   await page.getByRole('spinbutton', { name: 'Prazo em minutos' }).fill('45');
-  await page.getByRole('link', { name: 'Persona' }).click();
+  await page.getByRole('link', { name: 'O que o bot sabe' }).click();
 
   await expect(
     page.getByRole('alertdialog').getByText('Descartar alterações não salvas?'),

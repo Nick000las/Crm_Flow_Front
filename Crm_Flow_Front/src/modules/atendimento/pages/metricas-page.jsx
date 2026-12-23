@@ -240,11 +240,7 @@ function Conteudo({ dados }) {
   return (
     <div className="grid gap-6">
       <p className="text-xs text-muted-foreground">
-        {T.periodoDoPainel(
-          textoDoDiaCompleto(periodo.de),
-          textoDoDiaCompleto(periodo.ate),
-          periodo.fuso,
-        )}
+        {T.periodoDoPainel(textoDoDiaCompleto(periodo.de), textoDoDiaCompleto(periodo.ate))}
       </p>
 
       <Card as="section" aria-label={T.tituloResumo} className="overflow-hidden p-0" layout="plain">

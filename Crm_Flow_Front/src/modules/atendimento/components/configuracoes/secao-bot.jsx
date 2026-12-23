@@ -1,17 +1,19 @@
 /**
- * @file Seção Bot das Configurações do Atendimento: chave geral e uma chave por canal (só DONO,
- * flag `atendimento.ia`). Atualização otimista, com volta se o back recusar. Ligar com bloqueio na
- * conferência ou caso de ouro reprovado é recusado pelo back (409 `BOT_NAO_PODE_LIGAR`), com aviso
- * próprio; desligar sempre passa.
+ * @file Aba "Início" das Configurações do Atendimento: liga o bot, escolhe em quais números ele
+ * responde e o que fazer com a resposta que ninguém aprovou (só DONO, flag `atendimento.ia`).
+ * Atualização otimista, com volta se o back recusar. A recusa de ligar (409 `BOT_NAO_PODE_LIGAR`) leva
+ * ao passo final da configuração guiada, que lista o que corrigir; desligar sempre passa.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,35 +21,26 @@ import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
-import { PAPEIS_GESTAO_BOT } from '../../constants';
+import { PAPEIS_GESTAO_BOT, ROTAS_ATENDIMENTO } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { canalResponde } from '../../lib/bot';
-import { recusaDeLigar } from '../../lib/configuracao-guiada';
-import { ComportamentoDoBot } from './comportamento-do-bot';
-import { EntenderDocumentos } from './entender-documentos';
-import { EntenderImagens } from './entender-imagens';
-import { EsperaParaAgrupar } from './espera-para-agrupar';
-import { MensagensAutomaticas } from './mensagens-automaticas';
+import { PASSOS, recusaDeLigar } from '../../lib/configuracao-guiada';
 import { PrazoDeAprovacao } from './prazo-de-aprovacao';
 
 const T = Object.freeze({
   carregando: 'Carregando configuração do bot…',
-  geral: 'Bot geral',
-  geralAjuda: 'Liga ou desliga o bot em todo o atendimento.',
-  titulosCanais: 'Canais',
-  regra: 'Cada canal só responde se o bot geral estiver ligado.',
-  ligadoParado: 'Ligado, mas não responde enquanto o bot geral estiver desligado.',
-  respondendo: 'Respondendo agora.',
-  vazioTitulo: 'Nenhum canal cadastrado',
-  vazioDescricao: 'Cadastre um canal do WhatsApp para ligar o bot nele.',
-  soDono: 'Só o proprietário da conta altera a chave do bot.',
+  geral: 'Bot ligado',
+  geralLigado: 'Ligado: escreve respostas para a equipe aprovar.',
+  geralDesligado: 'Desligado: só a equipe responde.',
+  titulosCanais: 'Onde o bot responde',
+  ligadoParado: 'Só responde depois que você ligar o bot acima.',
+  respondendo: 'Escrevendo respostas para aprovação.',
+  vazioTitulo: 'Nenhum número conectado',
+  vazioDescricao: 'Conecte um número de WhatsApp para ligar o bot nele.',
+  conectar: 'Conectar número',
+  soDono: 'Só o proprietário da conta liga e desliga o bot.',
   erroSalvar: 'Não foi possível salvar. A chave voltou ao estado anterior.',
-  recusadoLigar:
-    'O bot não foi ligado: a conferência da configuração tem problema que bloqueia ou há caso de ouro reprovado. Veja em Testes do bot.',
 });
-
-/** O aviso do erro ao mudar a chave: a recusa de ligar tem texto próprio. */
-const avisoDoErro = (erro) => (recusaDeLigar(erro) ? T.recusadoLigar : T.erroSalvar);
 
 function BotSkeleton() {
   return (
@@ -60,7 +53,7 @@ function BotSkeleton() {
   );
 }
 
-export function SecaoBot({ onSujoChange }) {
+export function SecaoBot() {
   const { user } = useAuth();
   const { data, isPending, error } = useConfiguracaoBot();
   const geral = useDefinirBotGeral();
@@ -68,19 +61,7 @@ export function SecaoBot({ onSujoChange }) {
   const [aviso, setAviso] = useState('');
   const idGeral = useId();
   const idTitulo = useId();
-  // Espera, prazo, mensagens e comportamento têm formulários próprios: a página só precisa
-  // saber se algum mudou.
-  const [prazoSujo, setPrazoSujo] = useState(false);
-  const [mensagensSujas, setMensagensSujas] = useState(false);
-  const [esperaSuja, setEsperaSuja] = useState(false);
-  const [comportamentoSujo, setComportamentoSujo] = useState(false);
-  const sujo = esperaSuja || prazoSujo || mensagensSujas || comportamentoSujo;
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
+  const navigate = useNavigate();
 
   if (!PAPEIS_GESTAO_BOT.includes(user?.role)) {
     return (
@@ -90,12 +71,21 @@ export function SecaoBot({ onSujoChange }) {
     );
   }
 
+  /** Recusado: o passo final da guiada mostra a lista do que corrigir. */
+  function aoFalhar(erro) {
+    if (recusaDeLigar(erro)) {
+      navigate(`${ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}?passo=${PASSOS.LIGAR}`);
+    } else {
+      setAviso(T.erroSalvar);
+    }
+  }
+
   function alterarGeral(ligado) {
-    geral.mutate({ ligado }, { onError: (erro) => setAviso(avisoDoErro(erro)) });
+    geral.mutate({ ligado }, { onError: aoFalhar });
   }
 
   function alterarCanal(canalId, ligado) {
-    canal.mutate({ canalId, ligado }, { onError: (erro) => setAviso(avisoDoErro(erro)) });
+    canal.mutate({ canalId, ligado }, { onError: aoFalhar });
   }
 
   let conteudo = null;
@@ -112,21 +102,32 @@ export function SecaoBot({ onSujoChange }) {
         <Card className="flex items-center justify-between gap-4 p-5" layout="plain">
           <div className="grid gap-1">
             <Label htmlFor={idGeral}>{T.geral}</Label>
-            <p className="text-sm text-muted-foreground">{T.geralAjuda}</p>
+            <p className="text-sm text-muted-foreground" id={`${idGeral}-ajuda`}>
+              {data.ligado ? T.geralLigado : T.geralDesligado}
+            </p>
           </div>
-          <Switch id={idGeral} checked={data.ligado} onCheckedChange={alterarGeral} />
+          <Switch
+            aria-describedby={`${idGeral}-ajuda`}
+            checked={data.ligado}
+            id={idGeral}
+            onCheckedChange={alterarGeral}
+          />
         </Card>
 
         <section aria-labelledby={idTitulo} className="grid gap-3">
-          <div className="grid gap-1">
-            <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
-              {T.titulosCanais}
-            </h3>
-            <p className="text-sm text-muted-foreground">{T.regra}</p>
-          </div>
+          <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+            {T.titulosCanais}
+          </h3>
 
           {data.canais.length === 0 ? (
-            <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo} />
+            <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
+              <Link
+                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                to={ROTAS_ATENDIMENTO.CANAIS}
+              >
+                {T.conectar}
+              </Link>
+            </EmptyState>
           ) : (
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">
               {data.canais.map((item) => {
@@ -154,15 +155,7 @@ export function SecaoBot({ onSujoChange }) {
           )}
         </section>
 
-        <EsperaParaAgrupar onSujoChange={setEsperaSuja} />
-
-        <PrazoDeAprovacao onSujoChange={setPrazoSujo} />
-
-        <EntenderImagens />
-
-        <EntenderDocumentos />
-
-        <ComportamentoDoBot onSujoChange={setComportamentoSujo} />
+        <PrazoDeAprovacao />
       </div>
     );
   }
@@ -172,7 +165,6 @@ export function SecaoBot({ onSujoChange }) {
       <AsyncContent loading={isPending && !error} skeleton={<BotSkeleton />}>
         {conteudo}
       </AsyncContent>
-      <MensagensAutomaticas onSujoChange={setMensagensSujas} />
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );

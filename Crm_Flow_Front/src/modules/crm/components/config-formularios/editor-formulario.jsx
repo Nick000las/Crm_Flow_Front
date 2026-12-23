@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -158,7 +159,7 @@ export function EditorFormulario({
             <ArrowLeft aria-hidden="true" />
             Formulários
           </Button>
-          <p className="truncate text-sm">
+          <TextoCortado as="p" className="truncate text-sm">
             <span className="font-medium">{detalhe.nome}</span>
             <span className="ml-2 text-muted-foreground">
               {situacao.rotulo}
@@ -166,7 +167,7 @@ export function EditorFormulario({
                 <span className="ml-1.5 text-xs">v{situacao.versao}</span>
               )}
             </span>
-          </p>
+          </TextoCortado>
         </div>
       </div>
 

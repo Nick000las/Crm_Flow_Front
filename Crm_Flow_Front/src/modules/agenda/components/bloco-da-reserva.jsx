@@ -3,15 +3,20 @@
  * visível, rótulo completo para o leitor de tela e atalhos R (remarcar) e C (cancelar) com o foco
  * nele. O arraste é iniciado por quem monta a grade; o clique abre o detalhe.
  */
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
+import { ESTADOS_DA_RESERVA } from '../constants';
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
+import { formatarHora } from '../lib/agendamentos';
 import {
   classesDoEstado,
   faixaDeHoras,
   rotuloDaReserva,
   textoDoEstado,
 } from '../lib/reserva-visual';
+
+const MINUTOS_DE_BLOCO_CURTO = 45;
 
 /**
  * @param {{
@@ -39,6 +44,8 @@ export function BlocoDaReserva({
 }) {
   const { reserva, topo, altura, coluna, colunas } = bloco;
   const largura = 100 / colunas;
+  // Em menos de 45 min só cabe uma linha; o resto fica no title e no detalhe.
+  const curto = bloco.fim - bloco.inicio < MINUTOS_DE_BLOCO_CURTO;
 
   return (
     <button
@@ -62,17 +69,37 @@ export function BlocoDaReserva({
         width: `calc(${largura}% - 4px)`,
       }}
       tabIndex={tabIndex}
-      title={arrastavel ? T.moverDialogo.arrastar : undefined}
+      title={[rotuloDaReserva(reserva, fuso), arrastavel && T.moverDialogo.arrastar]
+        .filter(Boolean)
+        .join('. ')}
       type="button"
     >
-      <span className="w-full truncate font-semibold">{reserva.pessoaNome || T.semNome}</span>
-      <span className="w-full truncate text-[0.6875rem] opacity-80">
-        {faixaDeHoras(reserva, fuso)}
-        {reserva.servicoNome ? ` · ${reserva.servicoNome}` : ''}
-      </span>
-      <span className="w-full truncate text-[0.625rem] font-medium uppercase opacity-70">
-        {textoDoEstado(reserva)}
-      </span>
+      {curto ? (
+        <TextoCortado quebrarNoToque={false} className="w-full truncate font-semibold">
+          {formatarHora(reserva.inicio, fuso)} {reserva.pessoaNome || T.semNome}
+        </TextoCortado>
+      ) : (
+        <>
+          <TextoCortado quebrarNoToque={false} className="w-full truncate font-semibold">
+            {reserva.pessoaNome || T.semNome}
+          </TextoCortado>
+          <TextoCortado
+            quebrarNoToque={false}
+            className="w-full truncate text-[0.6875rem] opacity-80"
+          >
+            {faixaDeHoras(reserva, fuso)}
+            {reserva.servicoNome ? ` · ${reserva.servicoNome}` : ''}
+          </TextoCortado>
+          {reserva.estado !== ESTADOS_DA_RESERVA.CONFIRMADA && (
+            <TextoCortado
+              quebrarNoToque={false}
+              className="w-full truncate text-[0.625rem] font-medium uppercase opacity-70"
+            >
+              {textoDoEstado(reserva)}
+            </TextoCortado>
+          )}
+        </>
+      )}
     </button>
   );
 }

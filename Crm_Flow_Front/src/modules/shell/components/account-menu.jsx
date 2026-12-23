@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TextoCortado } from '@/components/texto-cortado';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,11 +56,13 @@ export function AccountMenu({
         >
           {/* Cabeçalho com resumo da conta */}
           <div className="min-w-0 px-2.5 py-2">
-            <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+            <TextoCortado as="p" className="truncate text-sm font-semibold text-foreground">
+              {displayName}
+            </TextoCortado>
             {user.email && user.email !== displayName && (
-              <p className="truncate text-xs text-muted-foreground" title={user.email}>
+              <TextoCortado as="p" className="truncate text-xs text-muted-foreground">
                 {user.email}
-              </p>
+              </TextoCortado>
             )}
           </div>
 
@@ -73,7 +76,7 @@ export function AccountMenu({
             }}
           >
             <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>Minha conta e segurança</span>
+            <span>Minha conta</span>
           </DropdownMenuItem>
 
           {onStartTour && (

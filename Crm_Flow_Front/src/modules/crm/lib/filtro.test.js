@@ -460,9 +460,9 @@ describe('faixaScore (crm.score)', () => {
 
     const [chip] = chipsDoFiltro(filtro, [], new Map(), [{ chave: 'quente', rotulo: 'Quente' }]);
 
-    assert.equal(chip.texto, 'Score: Quente');
+    assert.equal(chip.texto, 'Pontuação: Quente');
     assert.equal(chip.remover().faixaScore, undefined);
-    assert.equal(chipsDoFiltro(filtro, [], new Map())[0].texto, 'Score: quente');
+    assert.equal(chipsDoFiltro(filtro, [], new Map())[0].texto, 'Pontuação: quente');
 
     assert.deepEqual(filtroDoRascunho(rascunhoDoFiltro(filtro, []), []).filtro, filtro);
   });
@@ -616,7 +616,7 @@ describe('ciclo de vida (FC4)', () => {
     assert.equal(porId.clienteDesde.chave, 'clienteDesdeDe');
     assert.equal(porId.ultimaCompra.texto, 'Última compra: de 01/04/2026 a 30/06/2026');
     assert.equal(porId.ultimaCompra.chave, 'ultimaCompraDe');
-    assert.equal(porId.oportunidadesAbertas.texto, 'Oportunidades abertas: de 0 a 3');
+    assert.equal(porId.oportunidadesAbertas.texto, 'Negócios abertos: de 0 a 3');
     assert.equal(porId.oportunidadesAbertas.chave, 'oportunidadesAbertasMin');
 
     const semCompra = porId.ultimaCompra.remover();
@@ -640,7 +640,7 @@ describe('ciclo de vida (FC4)', () => {
 
     assert.deepEqual(
       chips.map((chip) => chip.texto),
-      ['Última compra: até 30/06/2026', 'Oportunidades abertas: a partir de 1'],
+      ['Última compra: até 30/06/2026', 'Negócios abertos: a partir de 1'],
     );
   });
 

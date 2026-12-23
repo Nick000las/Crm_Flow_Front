@@ -2,16 +2,14 @@
  * @file Busca, filtros, views e colunas da lista. Tudo que muda a consulta passa por
  * `atualizar` (URL) e volta para a primeira página.
  */
-import { Flame, SlidersHorizontal, UserCheck, UserX } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Flame, UserCheck, UserX } from 'lucide-react';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 
 import { CRM_FEATURES } from '../constants';
-import { caminhoDaSecao } from '../lib/secoes-configuracoes';
 import { estadoDaVisao, visaoDoEstado } from '../lib/url-state';
 import { BuscaLeads } from './busca-leads';
 import { ConstrutorFiltro } from './construtor-filtro';
@@ -25,7 +23,7 @@ function Atalho({ ativo, icon: Icon, onClick, tom = ATALHO_ATIVO, children }) {
   return (
     <Button
       aria-pressed={ativo}
-      className={cn('h-8 rounded-full px-3 font-normal', ativo && tom)}
+      className={cn('h-8 shrink-0 rounded-full px-3 font-normal', ativo && tom)}
       onClick={onClick}
       size="sm"
       type="button"
@@ -133,7 +131,7 @@ export function LeadsToolbar({
 
       {/* Filtros rápidos de 1 clique, no mesmo formato dos atalhos do Kanban. */}
       <div
-        className="flex flex-wrap items-center gap-1.5"
+        className="-mx-1 flex max-w-full items-center gap-1.5 overflow-x-auto px-1 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         role="group"
         aria-label="Filtros rápidos"
       >
@@ -181,21 +179,9 @@ export function LeadsToolbar({
         <SeletorColunas
           colunas={colunas}
           onAlternar={onAlternarColuna}
+          comLayout={comLayout}
           selecionadas={colunasSelecionadas}
         />
-        {comLayout && (
-          <Link
-            className={cn(
-              buttonVariants({ variant: 'ghost', size: 'xs' }),
-              'gap-1.5 text-muted-foreground hover:text-foreground',
-            )}
-            title="Personalizar layout da ficha e destaques do lead"
-            to={caminhoDaSecao('layout')}
-          >
-            <SlidersHorizontal aria-hidden="true" />
-            Layout
-          </Link>
-        )}
       </div>
     </div>
   );

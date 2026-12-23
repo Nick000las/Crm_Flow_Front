@@ -2,12 +2,11 @@
  * @file Textos da lista de espera na agenda (S3-B02): a tela da equipe e a configuração dos avisos.
  */
 export const TEXTOS_LISTA_DE_ESPERA = Object.freeze({
-  eyebrow: 'Agenda',
   titulo: 'Lista de espera',
   descricao:
     'Quem pediu um horário que não havia. Quando uma reserva compatível é cancelada ou remarcada, o sistema avisa pela conversa, na ordem da lista. Nada é reservado sozinho: o cliente responde e o agendamento segue normal.',
   abrir: 'Lista de espera',
-  voltar: 'Voltar para a agenda',
+  voltar: 'Agenda',
   filtro: 'Mostrar',
   estados: Object.freeze({
     aguardando: 'Aguardando',
@@ -63,9 +62,11 @@ export const TEXTOS_LISTA_DE_ESPERA = Object.freeze({
       'Sem template, quem não conversou nas últimas 24 horas não recebe o aviso e a vez passa ao próximo. Cadastre na Meta como Utilidade e informe aqui o nome aprovado.',
     templateNome: 'Nome do template',
     templateIdioma: 'Idioma',
-    templateVariaveis: 'Variáveis, na ordem de {{1}}, {{2}}… (separe por vírgula)',
+    templateVariaveis: 'Variáveis do texto, na ordem (separe por vírgula)',
     usarSugerido: 'Usar o modelo sugerido',
     sugerido: 'Texto sugerido para cadastrar na Meta',
+    avancado: 'Avançado: usar outro modelo',
+    emUso: (nome) => `Modelo escolhido: ${nome}. Salve para valer.`,
     semTemplate: 'Deixe o nome em branco para não usar template.',
     salvar: 'Salvar',
     salvando: 'Salvando…',

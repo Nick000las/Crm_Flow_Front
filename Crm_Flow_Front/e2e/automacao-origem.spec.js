@@ -1,6 +1,6 @@
 /**
  * @file E2E do Pós-venda configurado no funil de origem (S2-011): na aba Automações de um funil de
- * Vendas, "Ao ganhar, criar card em [Pós-venda]" grava no destino; avisa quando o destino já recebe
+ * Vendas, "Ao ganhar, criar negócio em [Pós-venda]" grava no destino; avisa quando o destino já recebe
  * de outra origem; bloqueia o segundo destino para a mesma origem (criaria dois cards); mostra a
  * mensagem do back. Back falso com estado, sem servidor real.
  */
@@ -110,7 +110,7 @@ async function abrirAutomacoes(page) {
   await editor(page).getByRole('tab', { name: 'Automações' }).click();
 }
 
-test('o DONO liga "Ao ganhar, criar card em Pós-venda" no funil de Vendas e grava no destino', async ({
+test('o DONO liga "Ao ganhar, criar negócio em Pós-venda" no funil de Vendas e grava no destino', async ({
   page,
 }) => {
   const { chamadas } = mockApi(page, { funis: base() });
@@ -119,11 +119,11 @@ test('o DONO liga "Ao ganhar, criar card em Pós-venda" no funil de Vendas e gra
 
   const painel = editor(page);
 
-  await painel.getByRole('combobox', { name: 'Ao ganhar, criar card em' }).click();
+  await painel.getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
   await page.getByRole('option', { name: 'Pós-venda' }).click();
 
   await expect(
-    painel.getByRole('switch', { name: 'Ao ganhar, criar card em Pós-venda' }),
+    painel.getByRole('switch', { name: 'Ao ganhar, criar negócio em Pós-venda' }),
   ).toBeChecked();
 
   await painel.getByRole('combobox', { name: 'Etapa inicial' }).click();
@@ -158,7 +158,7 @@ test('destino que já recebe de outra origem avisa que passa a receber só desta
   mockApi(page, { funis });
 
   await abrirAutomacoes(page);
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar card em' }).click();
+  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
   await page.getByRole('option', { name: 'Pós-venda' }).click();
 
   await expect(
@@ -190,17 +190,17 @@ test('dois destinos para a mesma origem: o segundo é bloqueado e a mensagem diz
 
   // O Pós-venda que já recebe de Vendas vem escolhido.
   await expect(
-    editor(page).getByRole('combobox', { name: 'Ao ganhar, criar card em' }),
+    editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }),
   ).toContainText('Pós-venda');
 
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar card em' }).click();
+  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
   await page.getByRole('option', { name: 'Suporte' }).click();
 
   await expect(
-    editor(page).getByText(/"Pós-venda" já cria um card quando "Vendas" ganha/),
+    editor(page).getByText(/"Pós-venda" já cria um negócio quando "Vendas" ganha/),
   ).toBeVisible();
 
-  await expect(editor(page).getByText(/cada venda ganha criaria dois cards/)).toBeVisible();
+  await expect(editor(page).getByText(/cada venda ganha criaria dois negócios/)).toBeVisible();
   await expect(editor(page).getByRole('button', { name: 'Salvar automação' })).toBeDisabled();
   expect(chamadas).toHaveLength(0);
 });
@@ -208,15 +208,15 @@ test('dois destinos para a mesma origem: o segundo é bloqueado e a mensagem diz
 test('o back recusa a automação: a mensagem aparece no formulário', async ({ page }) => {
   mockApi(page, {
     funis: base(),
-    erroDoPut: 'O funil "Suporte" já cria um card ao ganhar "Vendas".',
+    erroDoPut: 'O funil "Suporte" já cria um negócio ao ganhar "Vendas".',
   });
 
   await abrirAutomacoes(page);
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar card em' }).click();
+  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
   await page.getByRole('option', { name: 'Pós-venda' }).click();
 
   await expect(
-    editor(page).getByRole('switch', { name: 'Ao ganhar, criar card em Pós-venda' }),
+    editor(page).getByRole('switch', { name: 'Ao ganhar, criar negócio em Pós-venda' }),
   ).toBeChecked();
 
   await editor(page).getByRole('combobox', { name: 'Etapa inicial' }).click();
@@ -224,7 +224,7 @@ test('o back recusa a automação: a mensagem aparece no formulário', async ({ 
   await editor(page).getByRole('button', { name: 'Salvar automação' }).click();
 
   await expect(
-    editor(page).getByText('O funil "Suporte" já cria um card ao ganhar "Vendas".'),
+    editor(page).getByText('O funil "Suporte" já cria um negócio ao ganhar "Vendas".'),
   ).toBeVisible();
 });
 

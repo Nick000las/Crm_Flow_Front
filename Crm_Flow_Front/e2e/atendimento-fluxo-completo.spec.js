@@ -371,6 +371,9 @@ async function socketFalso(page) {
   };
 }
 
+/** A fila de aprovação fica no botão "Filtros". */
+const abrirFiltros = (page) => page.getByRole('button', { name: /^Filtros/ }).click();
+
 /**
  * Inbox vazio; o cliente escreve, a pessoa abre a conversa e o bot redige o rascunho. Tudo chega
  * pelo socket, sem recarregar a página.
@@ -387,7 +390,9 @@ async function ateORascunho(page, opcoes) {
   const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
 
   await expect(page.getByText('Nenhuma conversa ainda')).toBeVisible();
+  await abrirFiltros(page);
   await expect(fila).toContainText('0');
+  await page.keyboard.press('Escape');
 
   await page.evaluate(() => {
     window.__semRecarregar = true;
@@ -412,7 +417,9 @@ async function ateORascunho(page, opcoes) {
 
   socket.avisar('rascunho', { rascunhoId: rascunho.id });
   await expect(painel.getByText(RESPOSTA)).toBeVisible();
+  await abrirFiltros(page);
   await expect(fila).toContainText('1');
+  await page.keyboard.press('Escape');
 
   const enviada = conversa.locator('li[data-mensagem-id]', { hasText: RESPOSTA });
 
@@ -428,7 +435,9 @@ test('mensagem chega, o rascunho aparece, é aprovado e os tiques avançam', asy
 
   await expect(painel).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'aprovado e enviado' })).toBeVisible();
+  await abrirFiltros(page);
   await expect(fila).toContainText('0');
+  await page.keyboard.press('Escape');
   await expect(enviada).toHaveCount(1);
   await expect(enviada).toHaveAttribute('data-tique', 'pendente');
   await expect(conversa.getByText('Olívia Operadora pegou a conversa')).toBeVisible();
@@ -469,7 +478,9 @@ test('aprovado com a fila de envio fora: avisa que não saiu e mostra a falha', 
   await expect(painel.getByText(FILA_FORA)).toBeVisible();
   await expect(painel.getByText(/pode ter saído/)).toHaveCount(0);
   await expect(painel.getByText(RESPOSTA)).toBeVisible();
+  await abrirFiltros(page);
   await expect(fila).toContainText('1');
+  await page.keyboard.press('Escape');
   await expect(page.getByText('aprovado e enviado')).toHaveCount(0);
   await expect(enviada).toHaveAttribute('data-tique', 'falhou');
 

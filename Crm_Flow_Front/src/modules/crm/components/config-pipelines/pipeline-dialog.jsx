@@ -109,7 +109,7 @@ export function PipelineDialog({ open, onOpenChange, onSalvo, pipeline }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Renomear funil</DialogTitle>
-          <DialogDescription>O nome aparece nas oportunidades e nos quadros.</DialogDescription>
+          <DialogDescription>O nome aparece nos negócios e no quadro.</DialogDescription>
         </DialogHeader>
         {open && (
           <FormPipeline

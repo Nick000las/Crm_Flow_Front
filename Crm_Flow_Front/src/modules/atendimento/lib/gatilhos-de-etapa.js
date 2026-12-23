@@ -152,3 +152,7 @@ export function seloDaCategoria(categoria) {
 /** Opções do seletor de rotina: só as ativas, "Nenhuma" fica por conta do componente. */
 export const opcoesDeRotina = (rotinas) =>
   (rotinas ?? []).map((rotina) => ({ valor: rotina.id, rotulo: rotina.titulo }));
+
+/** As colunas da lista (Etapa · Parar o bot · Rotina preferida); sem rotina ativa, sem a última. */
+export const COLUNAS_COM_ROTINA = 'md:grid-cols-[minmax(0,1fr)_7rem_minmax(0,15rem)]';
+export const COLUNAS_SEM_ROTINA = 'md:grid-cols-[minmax(0,1fr)_7rem]';

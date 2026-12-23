@@ -3,14 +3,20 @@
  * dinâmicos.
  */
 import { useMemo, useState } from 'react';
-import { Download, KanbanSquare, Plus, Upload } from 'lucide-react';
+import { Download, KanbanSquare, MoreHorizontal, Plus, Upload } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer, temFeature } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
@@ -172,30 +178,39 @@ export default function LeadsPage() {
   );
 
   const acoesDoCabecalho = (
-    <div data-tour="crm-leads-actions" className="flex flex-wrap items-center gap-2">
-      {funilPrincipal && (
-        <Link
-          className={buttonVariants({ variant: 'outline' })}
-          to={ROTAS_CRM.quadro(funilPrincipal.id)}
-        >
-          <KanbanSquare aria-hidden="true" />
-          Ver funil
-        </Link>
-      )}
-      {/* Importar e Exportar ficam próximos à tabela de leads (a lixeira não se exporta). */}
-      {gestao && (
-        <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_CRM.IMPORTAR}>
-          <Upload aria-hidden="true" />
-          Importar
-        </Link>
-      )}
-      {gestao && !naLixeira && (
-        <Button onClick={() => setExportando(true)} variant="outline">
-          <Download aria-hidden="true" />
-          Exportar
-        </Button>
-      )}
+    <div data-tour="crm-leads-actions" className="flex items-center gap-2">
       {botaoNovo(true)}
+      {(funilPrincipal || gestao) && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Mais ações de leads"
+            className={buttonVariants({ variant: 'outline', size: 'icon' })}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            {gestao && (
+              <DropdownMenuItem render={<Link to={ROTAS_CRM.IMPORTAR} />}>
+                <Upload aria-hidden="true" />
+                Importar
+              </DropdownMenuItem>
+            )}
+            {/* A lixeira não se exporta. */}
+            {gestao && !naLixeira && (
+              <DropdownMenuItem onClick={() => setExportando(true)}>
+                <Download aria-hidden="true" />
+                Exportar
+              </DropdownMenuItem>
+            )}
+            {funilPrincipal && (
+              <DropdownMenuItem render={<Link to={ROTAS_CRM.quadro(funilPrincipal.id)} />}>
+                <KanbanSquare aria-hidden="true" />
+                Ver funil
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 

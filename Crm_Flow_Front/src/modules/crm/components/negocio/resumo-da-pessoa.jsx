@@ -32,9 +32,11 @@ function Linha({ rotulo, children }) {
   );
 }
 
-/** @param {{ pessoa: import('../../types').Lead, nomePorId: Map<string, string> }} props */
-function LeituraDaPessoa({ pessoa, nomePorId }) {
+/** @param {{ pessoa: import('../../types').Lead, nomePorId: Map<string, string>, responsavelDoNegocio: string | null }} props */
+function LeituraDaPessoa({ pessoa, nomePorId, responsavelDoNegocio }) {
   const responsavelId = pessoa.usuario_responsavel_id;
+  // O do negócio já aparece no topo do painel: aqui, só quando é outra pessoa.
+  const mesmoResponsavel = (responsavelId ?? null) === responsavelDoNegocio;
   const responsavel = responsavelId
     ? (nomePorId.get(responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
     : ROTULO_SEM_RESPONSAVEL;
@@ -47,7 +49,7 @@ function LeituraDaPessoa({ pessoa, nomePorId }) {
         <Linha rotulo="Telefone">{formatarTelefone(pessoa.telefone) || TRACO}</Linha>
       )}
       {'email' in pessoa && <Linha rotulo="E-mail">{pessoa.email || TRACO}</Linha>}
-      <Linha rotulo="Responsável">{responsavel}</Linha>
+      {!mesmoResponsavel && <Linha rotulo="Responsável">{responsavel}</Linha>}
       {origem && <Linha rotulo="Origem">{origem}</Linha>}
       <Linha rotulo="Última interação">
         {formatarInstante(pessoa.ultima_interacao_em) ?? 'Sem interação'}
@@ -90,7 +92,7 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
       }
     }
 
-    await onSalvo(payloadVazio(payload) ? null : 'Dados da pessoa salvos.');
+    await onSalvo(payloadVazio(payload) ? null : 'Dados do lead salvos.');
     onFechar();
   }
 
@@ -122,6 +124,7 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
  *   onFecharEdicao: () => void,
  *   onSalvo: (aviso: string | null) => Promise<unknown> | void,
  *   onSujo: (sujo: boolean) => void,
+ *   responsavelDoNegocio?: string | null,
  * }} props
  */
 export function ResumoDaPessoa({
@@ -133,6 +136,7 @@ export function ResumoDaPessoa({
   onFecharEdicao,
   onSalvo,
   onSujo,
+  responsavelDoNegocio = null,
 }) {
   const [versao, setVersao] = useState(0);
 
@@ -140,12 +144,12 @@ export function ResumoDaPessoa({
     <section aria-labelledby="painel-pessoa" className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold" id="painel-pessoa">
-          Pessoa
+          Lead
         </h3>
         {!editando && !pessoa.anonimizado_em && (
           <Button onClick={onEditar} size="sm" type="button" variant="outline">
             <Pencil aria-hidden="true" />
-            Editar pessoa
+            Editar lead
           </Button>
         )}
       </div>
@@ -162,7 +166,11 @@ export function ResumoDaPessoa({
           usuarios={usuarios}
         />
       ) : (
-        <LeituraDaPessoa nomePorId={nomePorId} pessoa={pessoa} />
+        <LeituraDaPessoa
+          nomePorId={nomePorId}
+          pessoa={pessoa}
+          responsavelDoNegocio={responsavelDoNegocio}
+        />
       )}
     </section>
   );

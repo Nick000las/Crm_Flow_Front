@@ -2,7 +2,7 @@
  * @file Regras puras da automação vista da origem (S2-011): "Ao ganhar, criar card em [funil de
  * Pós-venda]". O dado continua sendo do destino (`PUT …/pipelines/:destinoId` com
  * `automacao.origemId`): um destino tem uma origem só, e vários destinos podem apontar para a mesma
- * origem, o que criaria dois cards no ganho. O back recusa o segundo ligado; aqui a tela avisa
+ * origem, o que criaria dois negócios no ganho. O back recusa o segundo ligado; aqui a tela avisa
  * antes e ensina o que fazer.
  */
 import { TIPOS_PIPELINE } from '../constants.js';
@@ -12,7 +12,7 @@ import { valoresDaAutomacao } from './pipelines.js';
  * @typedef {import('../api/pipelines.api.js').Pipeline} Pipeline
  */
 
-export const ROTULO_DA_ORIGEM = 'Ao ganhar, criar card em';
+export const ROTULO_DA_ORIGEM = 'Ao ganhar, criar negócio em';
 
 /**
  * Funis que podem receber o card: Pós-venda ativos.
@@ -68,7 +68,7 @@ export function valoresNaOrigem(destino, origemId) {
 /**
  * Avisos de quem fica com o quê. `substitui`: o destino hoje recebe de outro funil e passa a
  * receber só desta origem (um destino tem uma origem só). `bloqueio`: outro destino ativo já cria
- * card para esta origem; ligar este criaria dois cards em cada venda ganha.
+ * card para esta origem; ligar este criaria dois negócios em cada venda ganha.
  *
  * @param {Pipeline[]} pipelines
  * @param {Pipeline} origem
@@ -90,7 +90,7 @@ export function avisosDaOrigem(pipelines, origem, destino) {
       ? `"${destino.nome}" hoje recebe as vendas ganhas de "${outraOrigem.nome}". Ao salvar, passa a receber só de "${origem.nome}".`
       : null,
     bloqueio: concorrente
-      ? `"${concorrente.nome}" já cria um card quando "${origem.nome}" ganha. Com os dois ligados, cada venda ganha criaria dois cards. Desligue a automação de "${concorrente.nome}" ou escolha outro funil.`
+      ? `"${concorrente.nome}" já cria um negócio quando "${origem.nome}" ganha. Com os dois ligados, cada venda ganha criaria dois negócios. Desligue a automação de "${concorrente.nome}" ou escolha outro funil.`
       : null,
   };
 }

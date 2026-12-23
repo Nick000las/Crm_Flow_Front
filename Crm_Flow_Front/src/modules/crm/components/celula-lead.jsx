@@ -3,7 +3,9 @@
  * longo inteiro; na tabela ele fica em uma linha. `semLink` evita link dentro de link quando a
  * célula já está no link do lead.
  */
-import { CHAVE_SCORE, TIPOS_CAMPO } from '../constants';
+import { TextoCortado } from '@/components/texto-cortado';
+
+import { CHAVE_PROBABILIDADE, CHAVE_SCORE, TIPOS_CAMPO } from '../constants';
 import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
 import { TIPO_COLUNA } from '../lib/colunas';
 import {
@@ -140,6 +142,10 @@ export function CelulaLead({ coluna, valor, nomePorId, completo = false, semLink
     return <SeloScore valor={valor} />;
   }
 
+  if (coluna.id === CHAVE_PROBABILIDADE) {
+    return <span className={DADO}>{formatarNumero(valor) ?? '—'}%</span>;
+  }
+
   const mascara = MASCARA_POR_TIPO[coluna.tipo];
 
   if (mascara) {
@@ -175,13 +181,7 @@ export function CelulaLead({ coluna, valor, nomePorId, completo = false, semLink
         return <Vazio />;
       }
 
-      return completo ? (
-        texto
-      ) : (
-        <span className="line-clamp-1" title={texto}>
-          {texto}
-        </span>
-      );
+      return completo ? texto : <TextoCortado className="line-clamp-1">{texto}</TextoCortado>;
     }
 
     case TIPOS_CAMPO.EMAIL:
@@ -198,9 +198,7 @@ export function CelulaLead({ coluna, valor, nomePorId, completo = false, semLink
       return completo ? (
         <span className="whitespace-pre-wrap">{String(valor)}</span>
       ) : (
-        <span className="line-clamp-1" title={String(valor)}>
-          {String(valor)}
-        </span>
+        <TextoCortado className="line-clamp-1">{String(valor)}</TextoCortado>
       );
     case TIPOS_CAMPO.SELECAO:
       return <OpcaoBadge opcao={opcaoDoCampo(coluna.campo, valor)} />;

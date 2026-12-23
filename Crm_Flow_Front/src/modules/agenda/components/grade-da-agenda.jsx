@@ -8,6 +8,7 @@
  */
 import { useCallback, useRef, useState } from 'react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
@@ -287,13 +288,21 @@ export function GradeDaAgenda({
                 key={coluna.chave}
                 role="columnheader"
               >
-                <p className="truncate text-sm font-semibold">
+                <TextoCortado
+                  as="p"
+                  quebrarNoToque={false}
+                  className="truncate text-sm font-semibold"
+                >
                   {visao === 'semana' ? rotuloCurtoDoDia(coluna.dia.data) : coluna.recurso.nome}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
+                </TextoCortado>
+                <TextoCortado
+                  as="p"
+                  quebrarNoToque={false}
+                  className="truncate text-xs text-muted-foreground"
+                >
                   {visao === 'semana' ? coluna.recurso.nome : coluna.recurso.tipo}
                   {ehHoje && visao === 'semana' ? ' · hoje' : ''}
-                </p>
+                </TextoCortado>
               </div>
             );
           })}
@@ -418,10 +427,10 @@ export function GradeDaAgenda({
                       role="note"
                       style={{ top: `${topo}%`, height: `${altura}%` }}
                     >
-                      <span className="block truncate">
+                      <TextoCortado quebrarNoToque={false} className="block truncate">
                         {nome}
                         {bloqueio.motivo ? `: ${bloqueio.motivo}` : ''}
-                      </span>
+                      </TextoCortado>
                     </div>
                   );
                 })}

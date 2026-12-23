@@ -29,6 +29,7 @@ import { toApiError } from '@/services/api';
 import { useAgendar, useRecursosDaAgenda, useServicosDaAgenda } from '../hooks/use-reservas';
 import { novaChaveDeAgendamento, recursosDoServico, textoDoConflito } from '../lib/agendamentos';
 import { TEXTOS_AGENDAMENTOS as T } from '../lib/agendamentos-textos';
+import { formatarDuracao } from '../lib/duracao';
 import { SeletorDeHorario } from './seletor-de-horario';
 
 const D = T.dialogo;
@@ -204,7 +205,7 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
               onChange={escolherServico}
               opcoes={(servicos.data?.itens ?? []).map((item) => ({
                 valor: item.id,
-                rotulo: `${item.nome} · ${item.duracaoMinutos} min`,
+                rotulo: `${item.nome} · ${formatarDuracao(item.duracaoMinutos)}`,
               }))}
               placeholder={D.servicoVazio}
               value={servicoId}

@@ -15,15 +15,15 @@ export const TEXTOS_ARQUIVOS = Object.freeze({
   soltando: 'Solte para enviar',
   vazioTitulo: 'Nenhum arquivo ainda',
   vazioDescricao:
-    'Envie o cardápio ou a tabela de preços e escreva quando enviar. Depois, libere a ação "Enviar arquivo da biblioteca" em Autonomia para o bot mandar sozinho, com a sua aprovação.',
+    'Envie o cardápio ou a tabela de preços e escreva quando enviar. Depois, libere "Enviar arquivo da biblioteca" em "O que o bot pode fazer".',
   semResultado: 'Nenhum arquivo neste filtro.',
   filtros: Object.freeze({ todos: 'Todos', ativos: 'Ativos', arquivados: 'Arquivados' }),
   filtroRotulo: 'Mostrar',
   uso: (arquivos, maxArquivos, usado, maxEspaco) =>
     `${arquivos} de ${maxArquivos} arquivos · ${usado} de ${maxEspaco}`,
   usoRotulo: 'Uso da biblioteca',
-  limiteDeArquivos: (max) => `Limite de ${max} arquivos atingido. Remova um para enviar outro.`,
-  limiteDeEspaco: 'O espaço da biblioteca acabou. Remova um arquivo para enviar outro.',
+  limiteDeArquivos: (max) => `Limite de ${max} arquivos atingido. Exclua um para enviar outro.`,
+  limiteDeEspaco: 'O espaço da biblioteca acabou. Exclua um arquivo para enviar outro.',
   avisoBot: (max) =>
     `O bot enxerga os ${max} primeiros arquivos ativos. Arquive os que ele não precisa.`,
   tipos: Object.freeze({ documento: 'Documento', imagem: 'Imagem', audio: 'Áudio' }),
@@ -35,8 +35,8 @@ export const TEXTOS_ARQUIVOS = Object.freeze({
   editar: 'Editar',
   arquivar: 'Arquivar',
   reativar: 'Reativar',
-  remover: 'Remover',
-  removendo: 'Removendo…',
+  remover: 'Excluir',
+  removendo: 'Excluindo…',
   acoes: (nome) => `Ações do arquivo ${nome}`,
   cancelar: 'Cancelar',
   salvar: 'Salvar',
@@ -70,16 +70,16 @@ export const TEXTOS_ARQUIVOS = Object.freeze({
     geral: 'Não foi possível enviar o arquivo.',
     umSo: 'Envie um arquivo por vez.',
   }),
-  confirmarRemocaoTitulo: 'Remover arquivo?',
+  confirmarRemocaoTitulo: 'Excluir arquivo?',
   confirmarRemocaoDescricao: (nome) =>
     `"${nome}" sai da biblioteca e deixa de ser enviado. Mensagens que já o enviaram continuam na conversa. Para só pausar, arquive.`,
-  confirmarRemocaoAcao: 'Remover arquivo',
+  confirmarRemocaoAcao: 'Excluir arquivo',
   avisos: Object.freeze({
     enviado: 'Arquivo enviado para a biblioteca.',
     atualizado: 'Arquivo atualizado.',
     arquivado: 'Arquivo arquivado. O bot e a equipe deixam de enviá-lo.',
     reativado: 'Arquivo reativado.',
-    removido: 'Arquivo removido.',
+    removido: 'Arquivo excluído.',
   }),
   abrirErro: 'Não foi possível abrir o arquivo agora.',
   compositor: Object.freeze({
@@ -88,7 +88,7 @@ export const TEXTOS_ARQUIVOS = Object.freeze({
     descricao: 'Escolha um arquivo para mandar ao cliente nesta conversa.',
     vazioTitulo: 'A biblioteca está vazia',
     vazioDescricao:
-      'O dono da conta cadastra os arquivos em Atendimento > Configurações > Arquivos.',
+      'O proprietário da conta cadastra os arquivos nas Configurações do atendimento > Arquivos.',
     enviar: 'Enviar',
     enviarArquivo: (nome) => `Enviar ${nome}`,
     enviado: (nome) => `${nome} enviado.`,

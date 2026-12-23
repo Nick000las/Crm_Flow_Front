@@ -29,6 +29,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -323,7 +324,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
                   </span>
                 )}
               </span>
-              {label && <span className="truncate">{label}</span>}
+              {label && <TextoCortado className="truncate">{label}</TextoCortado>}
               {label && contador && (
                 <span className="ml-auto inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums">
                   {contador}

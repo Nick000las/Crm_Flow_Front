@@ -1,22 +1,27 @@
 /**
- * @file Configurações › Catálogo: produtos e serviços com preço, de onde o Assistente tira o que
- * pode dizer sobre valores. Todos leem; criar, editar, desativar e excluir, só gestão.
+ * @file Configurações › Catálogo. Quem abre o catálogo do atendimento (mesmos itens, com importação,
+ * tipo e categoria) recebe só o atalho; os demais usam esta tela: produtos e serviços com preço, de
+ * onde o Assistente tira o que pode dizer sobre valores. Todos leem; alterar, só gestão.
  */
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PackageSearch, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { caminhoDaSecaoAtendimento } from '@/modules/atendimento/lib/secoes-configuracoes';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useCatalogo } from '../../hooks/use-catalogo';
+import { podeAbrirCatalogoDoAtendimento } from '../../lib/atalho-do-catalogo';
 import { ExcluirItemDialog } from './excluir-item-dialog';
 import { ItemDialog } from './item-dialog';
 import { TabelaCatalogo } from './tabela-catalogo';
@@ -34,11 +39,32 @@ function Carregando() {
   );
 }
 
+/** O mesmo catálogo tem uma tela completa no atendimento: aqui fica só o caminho. */
+function AtalhoDoCatalogo() {
+  return (
+    <EmptyState
+      description="O catálogo é um só para orçamentos e para o assistente. Itens, preços e importação ficam no Atendimento."
+      icon={PackageSearch}
+      title="O catálogo fica no Atendimento"
+    >
+      <Link className={buttonVariants()} to={caminhoDaSecaoAtendimento('catalogo')}>
+        Abrir catálogo
+      </Link>
+    </EmptyState>
+  );
+}
+
 /**
  * Configurações › Catálogo. `emEdicao`: `undefined` = fechado, `null` = criando, objeto =
  * editando.
  */
 export function SecaoCatalogo() {
+  const { user } = useAuth();
+
+  return podeAbrirCatalogoDoAtendimento(user) ? <AtalhoDoCatalogo /> : <CatalogoDoCrm />;
+}
+
+function CatalogoDoCrm() {
   const { user } = useAuth();
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
   const catalogoQuery = useCatalogo();

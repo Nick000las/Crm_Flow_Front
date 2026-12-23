@@ -34,14 +34,24 @@ teclado.
   prefixo antigo de `ativoEm` só depois de o redirecionamento existir.
 - **Sem abas duplicando a sidebar:** páginas registradas em `modules-registry.js` são acessadas pelo
   shell; não replique os mesmos destinos em abas dentro da página.
+- **Páginas que dividem um item do menu:** declare `secoes` com `path`, papel e flag próprios na página do
+  registry (ex.: `ABAS_DE_RESULTADOS`); `modulosVisiveis` abre na primeira visível e a rota usa
+  `AbasDaPagina` como pai. Cada aba mantém a própria rota.
+- **Configurações em grupos:** `secoes-configuracoes.js` do Atendimento declara 6 grupos com abas; seção que
+  sai do menu entra em `SECOES_ANTIGAS`, e rota que vira aba usa `Redirecionar` (`src/routes`). Página embutida
+  numa aba recebe `PageHeaderEmbutido`.
+- **Busca:** nomes antigos vão em `termos`; seções com endereço (`caminhoDaSecao`) só aparecem ao digitar.
 - **Atalhos globais (`useGlobalShortcuts`):**
   - `⌘K`/`Ctrl+K`: paleta de comandos (`CommandPalette`).
-  - `G` + `D`/`C`/`K`/`S`: Dashboard, CRM, Kanban, Configurações (filtrados por `modulosVisiveis`).
+  - `G` + `D`/`C`/`K`/`S`: Início, CRM, Kanban, Configurações (filtrados por `modulosVisiveis`).
   - `Alt+↑`/`Alt+↓`: alterna páginas do módulo atual.
   - `/`: foca busca principal da tela; `?`: abre `ShortcutsHelpDialog`.
   - `[`: recolhe/expande o menu lateral, só no desktop (`ATALHO_MENU` e `isMenuToggleShortcut` em
     `keyboard-shortcuts.js`; listada no `ShortcutsHelpDialog`; os botões Recolher/Expandir mantêm
     `aria-label` e tooltip com a tecla).
+  - Abrir e fechar ficam no mesmo ponto (primeiro botão do topo; no celular, o "Fechar menu" fica
+    onde estava o de abrir). No desktop a borda direita redimensiona (`largura-menu.js`, 208–400 px,
+    lembrada no navegador; duplo clique volta ao padrão; arrastar abaixo de 160 px recolhe).
   - Sempre ignore atalhos simples dentro de campos editáveis (`isEditableTarget`), composição IME
     (`isComposingKeyEvent`), eventos já tratados (`defaultPrevented`) ou sobreposições abertas
     (`hasOpenOverlay`, incluindo modais, menus e `.driver-popover`).

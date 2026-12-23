@@ -25,6 +25,7 @@ import {
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -380,7 +381,7 @@ export function CardEditor({
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 <Columns3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{columnName || 'Card do quadro'}</span>
+                <TextoCortado className="truncate">{columnName || 'Card do quadro'}</TextoCortado>
               </span>
             )}
             {card.id && (
@@ -871,7 +872,7 @@ export function CardEditor({
                       id="kb-new-checklist-item"
                       aria-label="Novo item do checklist"
                       maxLength={200}
-                      placeholder="Adicionar uma etapa da tarefa…"
+                      placeholder="Adicionar item ao checklist…"
                       value={itemTitle}
                       onChange={(event) => setItemTitle(event.target.value)}
                       onKeyDown={(event) => addOnEnter(event, addItem)}

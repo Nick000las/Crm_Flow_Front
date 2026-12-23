@@ -1,5 +1,5 @@
 /**
- * @file Bloco da base de conhecimento (lista de FAQ ou de dados fixos) com criar, editar e
+ * @file Bloco da base de conhecimento (lista de perguntas ou de informações da empresa) com criar, editar e
  * excluir no menu "⋯", e os estados vazio e de limite.
  */
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { BookOpenText, HelpCircle, MoreHorizontal, Pencil, Plus, Trash2 } from '
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -33,9 +34,12 @@ function LinhaDoItem({ tipo, item, onEditar, onExcluir }) {
           <span className="min-w-0 break-words">{titulo}</span>
           {tipo.temAtivo && !item.ativo && <Badge variant="outline">{T.inativa}</Badge>}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground">
+        <TextoCortado
+          as="p"
+          className="mt-0.5 line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground"
+        >
           {item[tipo.campo2]}
-        </p>
+        </TextoCortado>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -49,7 +53,7 @@ function LinhaDoItem({ tipo, item, onEditar, onExcluir }) {
             <Pencil aria-hidden="true" />
             {T.editar}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onExcluir(item)}>
+          <DropdownMenuItem onClick={() => onExcluir(item)} variant="destructive">
             <Trash2 aria-hidden="true" />
             {T.excluir}
           </DropdownMenuItem>

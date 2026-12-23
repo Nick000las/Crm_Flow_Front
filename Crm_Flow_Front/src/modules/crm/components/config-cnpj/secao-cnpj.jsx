@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
+import { Alert } from '@/components/ui/alert';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -59,6 +60,9 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
   const mudou = configMudou(valores, config);
 
   useRegistrarRascunhoConfig(mudou);
+
+  const semDestino =
+    valores.ativo && !config.camposReceita.some((dado) => Boolean(valores.mapeamento[dado.chave]));
 
   // Sem ser gestão, tudo fica travado (o PUT daria 403).
   const ocupado = salvar.isPending || !podeEditar;
@@ -124,6 +128,12 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
           Sobrescrever campos já preenchidos
         </label>
       </div>
+
+      {semDestino && (
+        <Alert className="max-w-2xl" role="status" variant="warning">
+          Nenhum dado será preenchido: escolha abaixo o destino de ao menos um dado da Receita.
+        </Alert>
+      )}
 
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Para onde vai cada dado da Receita</legend>

@@ -1,8 +1,8 @@
 /**
- * @file Bloco "Espera para juntar mensagens" da seção Bot: quantos segundos o bot espera o cliente
+ * @file Bloco "Espera para juntar mensagens" da aba "Jeito de conversar": quantos segundos o bot espera o cliente
  * terminar de escrever antes de responder.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useEspera, useSalvarEspera } from '../../hooks/use-espera';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { validarEspera } from '../../lib/espera';
 
 const T = Object.freeze({
@@ -25,18 +26,15 @@ const T = Object.freeze({
   campo: 'Espera em segundos',
   ajuda: (minimo, maximo, padrao) => `De ${minimo} a ${maximo} segundos. O padrão é ${padrao}.`,
   usarPadrao: 'Usar o padrão',
-  salvar: 'Salvar espera',
-  salvando: 'Salvando…',
   salvo: 'Espera para juntar mensagens salva.',
 });
 
 /**
  * @param {{
  *   config: import('../../api/espera.api').EsperaParaAgrupar,
- *   onSujoChange?: (sujo: boolean) => void,
  * }} props
  */
-function FormEspera({ config, onSujoChange }) {
+function FormEspera({ config }) {
   const prefixo = useId();
   const idCampo = `${prefixo}-segundos`;
   const idAjuda = `${prefixo}-ajuda`;
@@ -53,12 +51,6 @@ function FormEspera({ config, onSujoChange }) {
   const erroDoServidor = gravar.error?.fields?.segundos?.[0] ?? null;
   const erro = (mostrarErro && erroDoCliente) || erroDoServidor || null;
 
-  useEffect(() => {
-    onSujoChange?.(mudou);
-  }, [mudou, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
   function alterar(novo) {
     setRascunho(novo);
     setAviso('');
@@ -68,9 +60,7 @@ function FormEspera({ config, onSujoChange }) {
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     if (erroDoCliente) {
       setMostrarErro(true);
       campoRef.current?.focus();
@@ -87,6 +77,22 @@ function FormEspera({ config, onSujoChange }) {
     });
   }
 
+  useRascunhoDaSecao({
+    sujo: mudou,
+    salvando: gravar.isPending,
+    salvar,
+    descartar: () => {
+      setRascunho(null);
+      setMostrarErro(false);
+      gravar.reset();
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
+  }
+
   return (
     <>
       <Card className="overflow-hidden p-0" layout="plain">
@@ -96,45 +102,37 @@ function FormEspera({ config, onSujoChange }) {
 
             <div className="grid gap-1.5">
               <Label htmlFor={idCampo}>{T.campo}</Label>
-              <Input
-                aria-describedby={[idAjuda, erro && idErro].filter(Boolean).join(' ')}
-                aria-invalid={erro ? true : undefined}
-                className="w-40 tabular-nums"
-                id={idCampo}
-                inputMode="numeric"
-                max={config.maximo}
-                min={config.minimo}
-                onChange={(event) => alterar(event.target.value)}
-                ref={campoRef}
-                type="number"
-                value={valor}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  aria-describedby={[idAjuda, erro && idErro].filter(Boolean).join(' ')}
+                  aria-invalid={erro ? true : undefined}
+                  className="w-40 tabular-nums"
+                  id={idCampo}
+                  inputMode="numeric"
+                  max={config.maximo}
+                  min={config.minimo}
+                  onChange={(event) => alterar(event.target.value)}
+                  ref={campoRef}
+                  type="number"
+                  value={valor}
+                />
+                {valor !== String(config.padrao) && (
+                  <Button
+                    disabled={gravar.isPending}
+                    onClick={() => alterar(String(config.padrao))}
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                  >
+                    {T.usarPadrao}
+                  </Button>
+                )}
+              </div>
               <p className="text-xs text-muted-foreground" id={idAjuda}>
                 {T.ajuda(config.minimo, config.maximo, config.padrao)}
               </p>
               <FieldError id={idErro} message={erro} />
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface/60 px-5 py-3">
-            <Button
-              disabled={valor === String(config.padrao) || gravar.isPending}
-              onClick={() => alterar(String(config.padrao))}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {T.usarPadrao}
-            </Button>
-            <Button
-              disabled={!mudou}
-              loading={gravar.isPending}
-              loadingText={T.salvando}
-              size="sm"
-              type="submit"
-            >
-              {T.salvar}
-            </Button>
           </div>
         </Form>
       </Card>
@@ -143,10 +141,7 @@ function FormEspera({ config, onSujoChange }) {
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa quando há espera não salva.
- */
-export function EsperaParaAgrupar({ onSujoChange }) {
+export function EsperaParaAgrupar() {
   const { data, isPending, error } = useEspera();
   const idTitulo = useId();
 
@@ -171,7 +166,7 @@ export function EsperaParaAgrupar({ onSujoChange }) {
       )}
       {error && <ApiErrorAlert error={error} />}
       {/* `maximo` ausente é resposta fora do contrato: não monta o formulário. */}
-      {data?.maximo && <FormEspera config={data} onSujoChange={onSujoChange} />}
+      {data?.maximo && <FormEspera config={data} />}
     </section>
   );
 }

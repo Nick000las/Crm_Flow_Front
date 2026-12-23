@@ -291,7 +291,8 @@ test('a lista mostra pessoa, funil, etapa, valor, responsável, probabilidade e 
   await expect(proposta).toContainText('R$');
   await expect(proposta).toContainText('Dora Dona');
   await expect(proposta).toContainText('40%');
-  await expect(proposta).toContainText('Ativo');
+  // "Ativo" é o normal: só ganho e perdido têm selo.
+  await expect(proposta).not.toContainText('Ativo');
   await expect(page.getByRole('row').filter({ hasText: 'Carla Dias' })).toContainText('Ganho');
 
   expect(Object.fromEntries(pedidos[0])).toMatchObject({

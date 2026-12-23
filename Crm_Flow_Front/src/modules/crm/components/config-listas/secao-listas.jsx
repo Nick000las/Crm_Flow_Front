@@ -1,11 +1,11 @@
 /**
- * @file Configurações › Listas: status, origem, motivos de perda, tipos de atividade e tags do
+ * @file Configurações › Listas: origem, motivos de perda, tipos de atividade e etiquetas do
  * tenant. A key de cada opção é o que o lead grava, e não muda ao renomear; desativar tira dos
  * seletores sem mexer em lead nenhum. A aba fica na URL (`?lista=`) para dar link direto.
  */
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -24,7 +24,9 @@ import { OpcaoDialog } from './opcao-dialog';
 import { TabelaOpcoes } from './tabela-opcoes';
 
 const PARAM_LISTA = 'lista';
-const TIPOS = Object.values(TIPOS_LISTA);
+/** As etapas se editam só no editor do funil. */
+const TIPOS = Object.values(TIPOS_LISTA).filter((tipo) => tipo !== TIPOS_LISTA.STATUS);
+const [LISTA_PADRAO] = TIPOS;
 const LINHAS_SKELETON = 6;
 
 function Carregando() {
@@ -39,7 +41,7 @@ function Carregando() {
 }
 
 /**
- * Configurações › Listas: status, origem, motivos de perda, tipos de
+ * Configurações › Listas: origem, motivos de perda, tipos de
  * atividade e tags do tenant. A key de cada opção é o que o lead grava, e
  * não muda ao renomear; desativar tira dos seletores sem mexer em lead
  * nenhum. A aba fica na URL (`?lista=`) para dar link direto.
@@ -48,13 +50,18 @@ export function SecaoListas() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tipo = TIPOS.includes(searchParams.get(PARAM_LISTA))
     ? searchParams.get(PARAM_LISTA)
-    : TIPOS_LISTA.STATUS;
+    : LISTA_PADRAO;
   const listasQuery = useListas();
   const reordenar = useReordenarOpcoes();
   // `undefined` = fechado; `null` = criando; objeto = editando.
   const [emEdicao, setEmEdicao] = useState(undefined);
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
+
+  // Link antigo da lista de etapas.
+  if (searchParams.get(PARAM_LISTA) === TIPOS_LISTA.STATUS) {
+    return <Navigate replace to={caminhoDaSecao('pipelines')} />;
+  }
 
   if (isAccessError(listasQuery.error)) {
     return <AcessoIndisponivel error={listasQuery.error} />;
@@ -75,7 +82,7 @@ export function SecaoListas() {
     setAviso(null);
     reordenar.reset();
 
-    setSearchParams(proximo === TIPOS_LISTA.STATUS ? {} : { [PARAM_LISTA]: proximo }, {
+    setSearchParams(proximo === LISTA_PADRAO ? {} : { [PARAM_LISTA]: proximo }, {
       replace: true,
     });
   }
@@ -108,19 +115,6 @@ export function SecaoListas() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-2xl text-sm text-muted-foreground">
             Ordem e opções exibidas nos seletores.
-            {tipo === TIPOS_LISTA.STATUS && (
-              <>
-                {' '}
-                Etapas do funil padrão; os demais ficam em{' '}
-                <Link
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                  to={caminhoDaSecao('pipelines')}
-                >
-                  Funis
-                </Link>
-                . Probabilidade e dias para esfriar se editam no editor do funil.
-              </>
-            )}
           </p>
           {opcoes.length > 0 && botaoNovo}
         </div>

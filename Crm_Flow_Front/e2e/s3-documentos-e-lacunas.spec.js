@@ -131,7 +131,7 @@ for (const largura of [360, 1280]) {
 
     await page.goto('/atendimento/configuracoes/base');
 
-    const bloco = page.getByRole('region', { name: 'Validade e categoria' });
+    const bloco = page.getByRole('region', { name: 'Documentos', exact: true });
 
     await bloco.getByRole('button', { name: 'Enviar documento' }).click();
     await expect(bloco.getByText('Escolha um arquivo.')).toBeVisible();
@@ -163,9 +163,9 @@ for (const largura of [360, 1280]) {
     await page.keyboard.press('Escape');
     await expect(dialog).not.toBeVisible();
 
-    await page
-      .getByRole('button', { name: 'Criar documento para a pergunta: tem estacionamento?' })
-      .click();
+    await page.getByRole('button', { name: 'Mais ações da pergunta: tem estacionamento?' }).click();
+
+    await page.getByRole('menuitem', { name: 'Criar documento' }).click();
 
     await expect(dialog.getByLabel('Título')).toHaveValue('tem estacionamento?');
     await dialog.getByRole('button', { name: 'Criar documento' }).click();

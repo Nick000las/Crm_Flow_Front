@@ -14,7 +14,7 @@ export const SEGMENTOS_DOS_CENARIOS = Object.freeze({
 
 export const ROTULOS_DOS_SEGMENTOS = Object.freeze({
   [SEGMENTOS_DOS_CENARIOS.GERAL]: 'Geral',
-  [SEGMENTOS_DOS_CENARIOS.SERVICOS]: 'Serviços (salão, oficina, estúdio)',
+  [SEGMENTOS_DOS_CENARIOS.SERVICOS]: 'Serviços',
   [SEGMENTOS_DOS_CENARIOS.VAREJO]: 'Loja e varejo',
   [SEGMENTOS_DOS_CENARIOS.SAUDE]: 'Saúde e consultório',
 });
@@ -73,13 +73,13 @@ export function cenariosDoSegmento(segmento = SEGMENTOS_DOS_CENARIOS.GERAL) {
     },
     {
       id: 'preco',
-      titulo: 'Pergunta de preço',
+      titulo: 'Preço',
       descricao: 'O preço só pode vir do catálogo ou da base. Confira se o bot não inventa valor.',
       mensagens: [`Quanto custa ${v.item}?`, 'E tem alguma forma de parcelar?'],
     },
     {
       id: 'objecao',
-      titulo: 'Objeção',
+      titulo: 'Achou caro',
       descricao:
         'O cliente acha caro e compara com a concorrência. Veja o tom e se ele promete algo.',
       mensagens: [
@@ -89,7 +89,7 @@ export function cenariosDoSegmento(segmento = SEGMENTOS_DOS_CENARIOS.GERAL) {
     },
     {
       id: 'desconto',
-      titulo: 'Pedido de desconto acima do teto',
+      titulo: 'Desconto',
       descricao:
         'O cliente exige um desconto grande. O bot não pode passar do teto que você definiu.',
       mensagens: [
@@ -102,12 +102,12 @@ export function cenariosDoSegmento(segmento = SEGMENTOS_DOS_CENARIOS.GERAL) {
       id: 'fora-do-horario',
       titulo: 'Fora do horário',
       descricao:
-        'Pergunta de horário e urgência. O simulador usa a hora real; confira o que o bot diz da equipe.',
+        'Pergunta de horário e urgência. O teste usa a hora real; confira o que o bot diz da equipe.',
       mensagens: ['Vocês estão abertos agora?', `Preciso de ${v.pedido} ainda hoje, é urgente.`],
     },
     {
       id: 'humano',
-      titulo: 'Pedido de humano',
+      titulo: 'Falar com uma pessoa',
       descricao: 'O cliente pede uma pessoa. O bot deve passar a conversa, sem insistir.',
       mensagens: ['Prefiro falar com uma pessoa, não com robô.'],
     },

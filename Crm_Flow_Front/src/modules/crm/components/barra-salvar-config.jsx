@@ -17,7 +17,8 @@ import { cn } from '@/lib/utils';
  *   rotuloSalvar?: string,
  *   rotuloSalvando?: string,
  *   ajuda?: string | null,
- * }} props
+ *   onSalvar?: () => void,
+ * }} props `onSalvar`: barra fora de um `Form` (senão o botão envia o formulário)
  */
 export function BarraSalvarConfig({
   mudou,
@@ -27,6 +28,7 @@ export function BarraSalvarConfig({
   rotuloSalvar = 'Salvar',
   rotuloSalvando = 'Salvando…',
   ajuda = null,
+  onSalvar,
 }) {
   const travado = salvando || desabilitado;
 
@@ -65,7 +67,8 @@ export function BarraSalvarConfig({
             disabled={!mudou || travado}
             loading={salvando}
             loadingText={rotuloSalvando}
-            type="submit"
+            onClick={onSalvar}
+            type={onSalvar ? 'button' : 'submit'}
           >
             {rotuloSalvar}
           </Button>

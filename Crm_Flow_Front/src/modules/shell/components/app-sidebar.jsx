@@ -3,10 +3,11 @@
  * rápida, ajuda, notificações e conta. Recolhe para uma coluna de ícones no desktop.
  */
 import { useState } from 'react';
-import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
+import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
-import { MatizLogo, MatizMark } from '@/components/matiz-brand';
+import { MatizLogo } from '@/components/matiz-brand';
+import { TextoCortado } from '@/components/texto-cortado';
 import { useAuth } from '@/hooks/useAuth';
 import { ATALHO_MENU, isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
@@ -17,10 +18,12 @@ import { ContadorDoInbox } from '@/modules/atendimento/inbox/components/contador
 import { SinoNotificacoes } from '@/modules/notificacoes/components/sino-notificacoes';
 
 import { alternarGrupo, ehGrupo, estaAberto, grupoAtivo, secaoAtiva } from '../lib/grupos-menu';
+import { lerLargura, salvarLargura } from '../lib/largura-menu';
 import { getInitials } from '../lib/user-initials';
 import { AccountMenu } from './account-menu';
 import { GrupoExpandido, GrupoRecolhido } from './nav-grupo';
 import { ICON_ONLY, ITEM, ITEM_IDLE, NavItem, WithTooltip } from './nav-item';
+import { RedimensionarMenu } from './redimensionar-menu';
 
 /**
  * @param {{
@@ -28,6 +31,7 @@ import { ICON_ONLY, ITEM, ITEM_IDLE, NavItem, WithTooltip } from './nav-item';
  *   collapsed?: boolean,
  *   onToggleCollapsed?: () => void,
  *   onNavigate?: () => void,
+ *   onClose?: () => void,
  *   gruposAbertos?: string[],
  *   onChangeGruposAbertos?: (grupos: string[]) => void,
  *   onOpenPalette?: () => void,
@@ -42,6 +46,7 @@ export function AppSidebar({
   collapsed = false,
   onToggleCollapsed,
   onNavigate,
+  onClose,
   gruposAbertos = [],
   onChangeGruposAbertos,
   onOpenPalette,
@@ -53,6 +58,13 @@ export function AppSidebar({
   const { pathname } = useLocation();
   const { user } = useAuth();
   const isDesktop = layoutScope === 'desktop';
+  const [largura, setLargura] = useState(lerLargura);
+  const [arrastando, setArrastando] = useState(false);
+  const redimensiona = isDesktop && !collapsed && Boolean(onToggleCollapsed);
+  const rotuloDoAlternador = collapsed ? 'Expandir menu' : 'Recolher menu';
+  const IconeDoAlternador = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const BOTAO_DO_TOPO =
+    'grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-sidebar-foreground/60 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring';
   const initials = getInitials(user?.nome, user?.email);
   const shortcutLabel = isMacPlatform() ? '⌘K' : 'Ctrl K';
   const ativo = grupoAtivo(modules, pathname, isPageActive);
@@ -78,42 +90,49 @@ export function AppSidebar({
       data-tour={isDesktop ? 'shell-sidebar' : undefined}
       data-collapsed={collapsed || undefined}
       className={cn(
-        'theme-app-sidebar flex shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-(--motion-duration-standard)',
+        'theme-app-sidebar relative flex shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-(--motion-duration-standard)',
         collapsed ? 'w-16' : 'w-64',
+        // Arrastando, a largura segue o ponteiro sem a transição atrasar.
+        arrastando && 'select-none transition-none',
         isDesktop && 'border-r border-sidebar-border',
         className,
       )}
       aria-label="Navegação do Matiz"
+      style={redimensiona ? { width: largura } : undefined}
     >
-      <div
-        className={cn(
-          'flex h-14 shrink-0 items-center gap-2 px-3',
-          collapsed ? 'justify-center' : 'justify-between',
-        )}
-      >
-        <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          aria-label="Matiz — Ir para o início"
-          className="flex min-w-0 items-center rounded-lg px-1 py-1 outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
-        >
-          {collapsed ? (
-            <MatizMark variant="dark" className="size-7" />
-          ) : (
-            <MatizLogo theme="dark" className="h-7 w-auto" />
-          )}
-        </Link>
-        {isDesktop && onToggleCollapsed && !collapsed && (
+      {/* Fechar e abrir ficam no mesmo ponto: o primeiro botão do topo, nos dois estados. */}
+      <div className="flex h-14 shrink-0 items-center gap-2 px-4">
+        {isDesktop && onToggleCollapsed && (
           <button
             type="button"
             onClick={onToggleCollapsed}
-            aria-label="Recolher menu"
+            aria-label={rotuloDoAlternador}
             aria-keyshortcuts={ATALHO_MENU}
-            title={`Recolher menu (${ATALHO_MENU})`}
-            className="grid size-8 cursor-pointer place-items-center rounded-lg text-sidebar-foreground/60 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring"
+            title={`${rotuloDoAlternador} (${ATALHO_MENU})`}
+            className={BOTAO_DO_TOPO}
           >
-            <PanelLeftClose className="size-4" aria-hidden="true" />
+            <IconeDoAlternador className="size-4" aria-hidden="true" />
           </button>
+        )}
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar menu"
+            className={BOTAO_DO_TOPO}
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        )}
+        {!collapsed && (
+          <Link
+            to="/dashboard"
+            onClick={onNavigate}
+            aria-label="Matiz — Ir para o início"
+            className="flex min-w-0 items-center rounded-lg px-1 py-1 outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring"
+          >
+            <MatizLogo theme="dark" className="h-7 w-auto" />
+          </Link>
         )}
       </div>
 
@@ -133,7 +152,9 @@ export function AppSidebar({
               <Search className="size-4 shrink-0" aria-hidden="true" />
               {!collapsed && (
                 <>
-                  <span className="flex-1 truncate text-left">Buscar ou ir para…</span>
+                  <TextoCortado className="flex-1 truncate text-left">
+                    Buscar ou ir para…
+                  </TextoCortado>
                   <kbd className="rounded border border-sidebar-border px-1.5 py-0.5 text-3xs font-medium">
                     {shortcutLabel}
                   </kbd>
@@ -224,20 +245,6 @@ export function AppSidebar({
           )}
         />
 
-        {isDesktop && onToggleCollapsed && collapsed && (
-          <WithTooltip show label={`Expandir menu (${ATALHO_MENU})`}>
-            <button
-              type="button"
-              onClick={onToggleCollapsed}
-              aria-label="Expandir menu"
-              aria-keyshortcuts={ATALHO_MENU}
-              className={cn(ITEM, ITEM_IDLE, 'cursor-pointer', ICON_ONLY)}
-            >
-              <PanelLeftOpen className="size-4" aria-hidden="true" />
-            </button>
-          </WithTooltip>
-        )}
-
         {user && (
           <div className="mt-1" data-tour={isDesktop ? 'shell-account-menu' : undefined}>
             <AccountMenu
@@ -265,12 +272,12 @@ export function AppSidebar({
                   {!collapsed && (
                     <>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-sidebar-foreground">
+                        <TextoCortado className="block truncate text-sm font-medium text-sidebar-foreground">
                           {user.nome || user.email}
-                        </span>
-                        <span className="block truncate text-xs text-sidebar-foreground/55">
+                        </TextoCortado>
+                        <TextoCortado className="block truncate text-xs text-sidebar-foreground/55">
                           {user.role ? rotuloDoRole(user.role) : user.email}
-                        </span>
+                        </TextoCortado>
                       </span>
                       <ChevronsUpDown
                         className="size-3.5 shrink-0 text-sidebar-foreground/50"
@@ -284,6 +291,16 @@ export function AppSidebar({
           </div>
         )}
       </div>
+
+      {redimensiona && (
+        <RedimensionarMenu
+          largura={largura}
+          onArrastando={setArrastando}
+          onMudar={setLargura}
+          onRecolher={onToggleCollapsed}
+          onSoltar={salvarLargura}
+        />
+      )}
     </aside>
   );
 }

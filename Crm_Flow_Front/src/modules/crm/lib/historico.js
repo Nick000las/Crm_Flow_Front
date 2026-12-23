@@ -31,11 +31,11 @@ const TITULO_DO_TIPO = Object.freeze({
   [TIPOS_EVENTO.EXCLUIDO]: 'Enviado para a lixeira',
   [TIPOS_EVENTO.RESTAURADO]: 'Restaurado da lixeira',
   [TIPOS_EVENTO.ANONIMIZADO]: 'Dados pessoais removidos a pedido do titular',
-  [TIPOS_EVENTO.OPORTUNIDADE_CRIADA]: 'Oportunidade criada',
-  [TIPOS_EVENTO.OPORTUNIDADE_ARQUIVADA]: 'Oportunidade arquivada',
-  [TIPOS_EVENTO.OPORTUNIDADE_DESARQUIVADA]: 'Oportunidade desarquivada',
-  [TIPOS_EVENTO.OPORTUNIDADE_EXCLUIDA]: 'Oportunidade enviada para a lixeira',
-  [TIPOS_EVENTO.OPORTUNIDADE_RESTAURADA]: 'Oportunidade restaurada da lixeira',
+  [TIPOS_EVENTO.OPORTUNIDADE_CRIADA]: 'Negócio criado',
+  [TIPOS_EVENTO.OPORTUNIDADE_ARQUIVADA]: 'Negócio arquivado',
+  [TIPOS_EVENTO.OPORTUNIDADE_DESARQUIVADA]: 'Negócio desarquivado',
+  [TIPOS_EVENTO.OPORTUNIDADE_EXCLUIDA]: 'Negócio enviado para a lixeira',
+  [TIPOS_EVENTO.OPORTUNIDADE_RESTAURADA]: 'Negócio restaurado da lixeira',
 });
 
 /** `autor: null` = sistema (import, job) ou usuário removido. */

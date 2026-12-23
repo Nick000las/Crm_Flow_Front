@@ -132,7 +132,7 @@ function FormEtiqueta({ etiqueta, catalogo, onSalvo, onSalvandoChange }) {
 
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{T.campoCor}</legend>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="radiogroup">
+        <div className="grid grid-cols-2 gap-1.5" role="radiogroup">
           {coresDaPaleta().map((opcao) => (
             <label
               key={opcao.cor}

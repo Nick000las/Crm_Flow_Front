@@ -28,17 +28,17 @@ import {
   linhaAvulsa,
   linhaDoCatalogo,
   previaDoFormulario,
-  TEXTO_SEM_TETO,
   textoDoAvisoDeTeto,
+  textoSemTeto,
   validarFormulario,
 } from '../../lib/orcamento';
 import { CampoForm } from '../campo-form';
 import { AdicionarItens, LinhaDoItem } from './orcamento-itens';
 
 /** Resumo do teto vigente, sempre visível no editor. */
-function TextoDoTeto({ teto }) {
+function TextoDoTeto({ teto, podeExceder }) {
   if (!teto?.definido) {
-    return <p className="text-sm text-muted-foreground">{TEXTO_SEM_TETO}</p>;
+    return <p className="text-sm text-muted-foreground">{textoSemTeto(podeExceder)}</p>;
   }
 
   return (
@@ -126,6 +126,8 @@ function EditorAberto({
   const erroValidade = errosLocais.validade ?? errosDoBack.campos.validade;
   const erroDescontoGeral = errosLocais.descontoGeral ?? errosDoBack.campos.descontoGeral;
   const erroObservacoes = errosLocais.observacoes ?? errosDoBack.campos.observacoes;
+  // Sem teto definido, o back recusa qualquer desconto (o dono ainda pode abrir exceção).
+  const semDesconto = !teto?.definido && !dados.podeExcederTeto;
   const limiteDeItens = form.itens.length >= limites.itens;
 
   function mudar(parcial) {
@@ -222,9 +224,7 @@ function EditorAberto({
           <DialogTitle>
             {orcamento ? `Editar orçamento ${orcamento.numero}` : 'Novo orçamento'}
           </DialogTitle>
-          <DialogDescription>
-            Monte os itens, os descontos e a validade. O total salvo é calculado pelo sistema.
-          </DialogDescription>
+          <DialogDescription>Escolha os itens e a validade.</DialogDescription>
         </div>
 
         <Form
@@ -269,6 +269,7 @@ function EditorAberto({
                     indice={indice}
                     key={linha.chave}
                     linha={linha}
+                    semDesconto={semDesconto}
                     onMudar={(parcial) => mudarLinha(linha.chave, parcial)}
                     onRemover={() => mudar({ itens: form.itens.filter((x) => x !== linha) })}
                     totalCentavos={previa.itens[indice]?.totalCentavos ?? 0}
@@ -287,7 +288,7 @@ function EditorAberto({
                   <Input
                     {...controle}
                     className="tabular-nums"
-                    disabled={salvando}
+                    disabled={salvando || (semDesconto && !form.descontoGeral)}
                     inputMode="decimal"
                     onChange={(event) => mudar({ descontoGeral: event.target.value })}
                     placeholder="0"
@@ -326,7 +327,7 @@ function EditorAberto({
               )}
             </CampoForm>
 
-            <TextoDoTeto teto={teto} />
+            <TextoDoTeto podeExceder={dados.podeExcederTeto} teto={teto} />
             {aviso && !erroBack?.acimaDoTeto && (
               <Alert aria-live="polite" icon={TriangleAlert} role="status" variant="warning">
                 <p className="font-medium">Desconto acima do teto</p>

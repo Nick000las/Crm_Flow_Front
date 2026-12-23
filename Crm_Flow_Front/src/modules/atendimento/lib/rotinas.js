@@ -4,8 +4,13 @@
  * dos erros da API (campo certo e códigos 409).
  */
 import { ApiError } from '../../../services/api-error.js';
+import { ROTAS_ATENDIMENTO } from '../constants.js';
 import { corpoDasInterativas, validarInterativas, valoresDasInterativas } from './interativas.js';
 import { TEXTOS_ROTINAS as T } from './rotinas-textos.js';
+
+/** O desenho da rotina. @param {string} id */
+export const caminhoDoFluxo = (id) =>
+  `${ROTAS_ATENDIMENTO.CONFIGURACOES}/rotinas/${encodeURIComponent(id)}/fluxo`;
 
 /** Limites do contrato, usados até a lista chegar (ela traz os valores vigentes em `limites`). */
 export const LIMITES_PADRAO_DAS_ROTINAS = Object.freeze({

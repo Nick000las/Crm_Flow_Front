@@ -519,7 +519,7 @@ export function resumoDaAcao(resposta, selecionados) {
   const atualizadas = resposta?.atualizadas;
   const ignoradas = (resposta?.ignoradas ?? []).map((ignorada) => ({
     id: ignorada.id,
-    nome: textoOuNulo(nomePorId.get(ignorada.id) ?? null) ?? 'Oportunidade',
+    nome: textoOuNulo(nomePorId.get(ignorada.id) ?? null) ?? 'Negócio',
     motivo: textoDoMotivo(ignorada.motivo),
   }));
 

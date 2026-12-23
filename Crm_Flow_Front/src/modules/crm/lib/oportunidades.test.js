@@ -7,6 +7,7 @@ import {
   campoDoMotivo,
   errosDoDialog,
   funilDaNovaOportunidade,
+  negocioSemDados,
   payloadDaCriacao,
   payloadDaEdicao,
   payloadDoStatus,
@@ -243,4 +244,28 @@ test('a nova oportunidade sugere o funil preferido, se ativo; senão o padrão',
   assert.equal(funilDaNovaOportunidade(funis), 'p1');
   assert.equal(funilDaNovaOportunidade([{ id: 'p2', ativo: true }]), 'p2');
   assert.equal(funilDaNovaOportunidade([]), undefined);
+});
+
+test('negocioSemDados: só o aberto que ninguém preencheu', () => {
+  const vazio = {
+    categoria: 'aberto',
+    titulo: null,
+    valor: null,
+    probabilidadeFechamento: null,
+    dataPrevistaFechamento: null,
+    arquivadaEm: null,
+    origemId: null,
+  };
+
+  assert.equal(negocioSemDados(vazio), true);
+  assert.equal(negocioSemDados({ ...vazio, titulo: 'Pacote' }), false);
+  assert.equal(negocioSemDados({ ...vazio, valor: 0 }), false);
+  assert.equal(negocioSemDados({ ...vazio, categoria: 'ganho' }), false);
+  assert.equal(negocioSemDados({ ...vazio, origemId: 'o1' }), false);
+
+  // Papel que não vê o valor: não dá para afirmar que está vazio.
+  const { valor, ...semValor } = vazio;
+
+  assert.equal(valor, null);
+  assert.equal(negocioSemDados(semValor), false);
 });

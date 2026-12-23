@@ -4,6 +4,7 @@
  */
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +29,16 @@ export function WithTooltip({ show, label, children }) {
   );
 }
 
-export function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate, trailing }) {
+export function NavItem({
+  to,
+  label,
+  icon: Icon,
+  active,
+  collapsed,
+  onNavigate,
+  trailing,
+  quebrar,
+}) {
   return (
     <WithTooltip show={collapsed} label={label}>
       <Link
@@ -53,7 +63,12 @@ export function NavItem({ to, label, icon: Icon, active, collapsed, onNavigate, 
             aria-hidden="true"
           />
         )}
-        {!collapsed && <span className="truncate">{label}</span>}
+        {!collapsed &&
+          (quebrar ? (
+            <span className="min-w-0 py-1 leading-snug">{label}</span>
+          ) : (
+            <TextoCortado className="truncate">{label}</TextoCortado>
+          ))}
         {!collapsed && trailing}
       </Link>
     </WithTooltip>

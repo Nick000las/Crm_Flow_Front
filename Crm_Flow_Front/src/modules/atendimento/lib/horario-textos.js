@@ -4,14 +4,15 @@
 export const TEXTOS_HORARIO = Object.freeze({
   soDono: 'Só o proprietário da conta altera o horário de atendimento.',
   carregando: 'Carregando o horário…',
-  fuso: 'Fuso da empresa:',
-  fusoAjuda: 'Os horários e feriados valem neste fuso.',
+  fuso: (nome) => `Os horários e feriados seguem o ${nome}.`,
 
   semanaTitulo: 'Horário semanal',
   semanaDescricao:
     'Quando há alguém da equipe para atender. Se o fim for menor que o início, o turno segue até o dia seguinte.',
   semHorario:
-    'Sem nenhum intervalo, o bot considera que sempre há alguém disponível, e os feriados não têm efeito.',
+    'Sem horário definido: o bot considera que sempre há alguém da equipe, e os feriados não têm efeito.',
+  semHorarioNoDia: 'Sem horário definido',
+  usarComercial: 'Usar seg a sex, 9h às 18h',
   fechado: 'Fechado',
   inicio: 'Início',
   fim: 'Fim',
@@ -22,8 +23,6 @@ export const TEXTOS_HORARIO = Object.freeze({
   removerIntervalo: (numero, dia) => `Remover intervalo ${numero} de ${dia}`,
   terminaNoDiaSeguinte: (dia) => `Termina no dia seguinte (${dia}).`,
   limiteDeIntervalos: (limite) => `Limite de ${limite} intervalos por dia.`,
-  salvarSemana: 'Salvar horário',
-  descartarSemana: 'Descartar horário',
   semanaSalva: 'Horário salvo.',
 
   feriadosTitulo: 'Feriados',
@@ -38,13 +37,5 @@ export const TEXTOS_HORARIO = Object.freeze({
   adicionarFeriado: 'Adicionar feriado',
   removerFeriado: (numero) => `Remover feriado ${numero}`,
   limiteDeFeriados: (limite) => `Limite de ${limite} feriados.`,
-  salvarFeriados: 'Salvar feriados',
-  descartarFeriados: 'Descartar feriados',
   feriadosSalvos: 'Feriados salvos.',
-
-  salvando: 'Salvando…',
-  alteracoesNaoSalvas: 'Você tem alterações não salvas',
-  semAlteracoes: 'Nenhuma alteração pendente',
-  descartarDescricao:
-    'Você tem alterações não salvas no horário de atendimento. Se continuar, elas serão perdidas.',
 });

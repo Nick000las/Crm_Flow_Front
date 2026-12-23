@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -56,7 +57,7 @@ export function VendaDaConversa({ pessoaId, venda, aoFalhar }) {
         className="flex items-center justify-between gap-2 text-xs"
         onClick={() => escolher(etapa)}
       >
-        <span className="truncate">{etapa.label}</span>
+        <TextoCortado className="truncate">{etapa.label}</TextoCortado>
         {etapa.key === venda.etapaId && <Check aria-hidden="true" className="size-3.5" />}
       </DropdownMenuItem>
     ));
@@ -74,7 +75,7 @@ export function VendaDaConversa({ pessoaId, venda, aoFalhar }) {
           data-etapa-chip
         >
           <Badge className="max-w-full gap-1" variant="outline">
-            <span className="truncate">{venda.etapaNome}</span>
+            <TextoCortado className="truncate">{venda.etapaNome}</TextoCortado>
             <ChevronDown aria-hidden="true" className="size-3 shrink-0" />
           </Badge>
         </DropdownMenuTrigger>
@@ -83,9 +84,9 @@ export function VendaDaConversa({ pessoaId, venda, aoFalhar }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {valor && (
-        <span className="truncate text-2xs font-medium text-muted-foreground tabular-nums">
+        <TextoCortado className="truncate text-2xs font-medium text-muted-foreground tabular-nums">
           {valor}
-        </span>
+        </TextoCortado>
       )}
     </span>
   );

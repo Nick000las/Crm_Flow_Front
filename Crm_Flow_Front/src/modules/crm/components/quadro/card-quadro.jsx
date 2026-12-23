@@ -10,6 +10,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { ArrowRightLeft, GripVertical, Shuffle, UserRound } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -100,27 +101,30 @@ function CorpoDoCard({ card, campos, nomePorId, titulo }) {
         <p className="break-words text-muted-foreground">{card.tituloOportunidade}</p>
       )}
       {subtitulo.map(({ item, texto }) => (
-        <p className="truncate text-xs text-muted-foreground" key={item.ref}>
+        <TextoCortado as="p" className="truncate text-xs text-muted-foreground" key={item.ref}>
           <span className="sr-only">{item.label}: </span>
           {texto}
-        </p>
+        </TextoCortado>
       ))}
       {destaques.length > 0 && (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 rounded-lg bg-muted/35 px-2.5 py-2 text-xs">
           {destaques.map(({ item, texto }) => (
             <div className="contents" key={item.ref}>
               <dt className="text-muted-foreground">{item.label}</dt>
-              <dd className="truncate text-right font-medium text-foreground tabular-nums">
+              <TextoCortado
+                as="dd"
+                className="truncate text-right font-medium text-foreground tabular-nums"
+              >
                 {texto}
-              </dd>
+              </TextoCortado>
             </div>
           ))}
         </dl>
       )}
       {responsavel && (
-        <p className="flex items-center gap-1.5 truncate border-t border-border/60 pt-2 text-xs text-muted-foreground">
+        <p className="flex min-w-0 items-center gap-1.5 border-t border-border/60 pt-2 text-xs text-muted-foreground">
           <UserRound className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
-          <span className="truncate">{responsavel}</span>
+          <TextoCortado className="truncate">{responsavel}</TextoCortado>
         </p>
       )}
       {selos.length > 0 && (

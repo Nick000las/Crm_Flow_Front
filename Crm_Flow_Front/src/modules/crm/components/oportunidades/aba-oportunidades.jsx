@@ -1,5 +1,5 @@
 /**
- * @file Aba "Oportunidades" do drawer: uma pessoa pode ter várias, cada uma em um pipeline e
+ * @file Aba "Negócios" do drawer: uma pessoa pode ter várias, cada uma em um pipeline e
  * com o próprio status.
  */
 import { useEffect, useState } from 'react';
@@ -19,7 +19,7 @@ import { useCampos } from '../../hooks/use-campos';
 import { useAcaoDaOportunidade, useOportunidades } from '../../hooks/use-oportunidades';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { destinoDoCardNoQuadro, temCardNoQuadro } from '../../lib/card-no-quadro';
-import { podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
+import { negocioSemDados, podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
 import { ItemOportunidade } from './item-oportunidade';
 import { LixeiraOportunidades } from './lixeira-oportunidades';
 import { MudarStatusDialog } from './mudar-status-dialog';
@@ -27,15 +27,15 @@ import { OportunidadeDialog } from './oportunidade-dialog';
 
 const CAMPOS_VAZIOS = [];
 const AVISO_DA_ACAO = Object.freeze({
-  arquivar: 'Oportunidade arquivada.',
-  desarquivar: 'Oportunidade desarquivada.',
-  excluir: 'Oportunidade na lixeira.',
+  arquivar: 'Negócio arquivado.',
+  desarquivar: 'Negócio desarquivado.',
+  excluir: 'Negócio na lixeira.',
 });
 
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando oportunidades…" />
+      <LoadingState label="Carregando negócios…" />
       {Array.from({ length: 2 }, (_, indice) => (
         <Skeleton className="h-20" key={indice} />
       ))}
@@ -44,7 +44,7 @@ function Carregando() {
 }
 
 /**
- * Aba "Oportunidades" do drawer: uma pessoa pode ter várias, cada uma em um
+ * Aba "Negócios" do drawer: uma pessoa pode ter várias, cada uma em um
  * pipeline e com o próprio status. Os dados comerciais do lead vêm da
  * principal, que o back escolhe. Nomes e status vêm dos pipelines, liberados
  * a todos os papéis, e a permissão de cada campo, de `/fields` inteiro (não só
@@ -110,10 +110,11 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
     acao.mutate({ id, acao: nome }, { onSuccess: () => setAviso(AVISO_DA_ACAO[nome]) });
   }
 
+  const semDados = oportunidades.find(negocioSemDados);
   const botaoNovo = !anonimizado && (
-    <Button onClick={() => abrir(() => setEmEdicao(null))} size="sm">
+    <Button onClick={() => abrir(() => setEmEdicao(semDados ?? null))} size="sm">
       <Plus aria-hidden="true" />
-      Nova oportunidade
+      {semDados ? 'Preencher negócio' : 'Novo negócio'}
     </Button>
   );
 
@@ -157,14 +158,14 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
       <ApiErrorAlert
         error={acao.error}
         id="oportunidades-acao-erro"
-        title="Não foi possível alterar a oportunidade"
+        title="Não foi possível alterar o negócio"
       />
 
       {oportunidades.length === 0 ? (
         <EmptyState
-          description="Registre as negociações e os atendimentos desta pessoa."
+          description="Registre as negociações e os atendimentos deste lead."
           icon={Handshake}
-          title="Nenhuma oportunidade ainda"
+          title="Nenhum negócio ainda"
         >
           {botaoNovo}
         </EmptyState>
@@ -185,7 +186,7 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
                   aria-hidden="true"
                   className={`size-3.5 transition-transform ${mostrarArquivadas ? 'rotate-180' : ''}`}
                 />
-                Arquivadas ({arquivadas.length})
+                Arquivados ({arquivadas.length})
               </Button>
               {mostrarArquivadas && <ul className="grid gap-2.5">{arquivadas.map(renderItem)}</ul>}
             </section>
@@ -208,7 +209,7 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
         {comLixeira && (
           <LixeiraOportunidades
             leadId={lead.id}
-            onRestaurada={() => setAviso('Oportunidade restaurada.')}
+            onRestaurada={() => setAviso('Negócio restaurado.')}
             pipelines={pipelines}
             podeRestaurar={!anonimizado}
           />
@@ -234,28 +235,28 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
       />
       {aArquivar && (
         <ConfirmationDialog
-          confirmLabel="Arquivar oportunidade"
-          description="Ela sairá do quadro ativo, mas poderá ser desarquivada a qualquer momento nesta aba."
+          confirmLabel="Arquivar negócio"
+          description="Ele sai do quadro, mas pode ser desarquivado a qualquer momento nesta aba."
           onClose={() => setAArquivar(null)}
           onConfirm={async () => {
             await acao.mutateAsync({ id: aArquivar.id, acao: 'arquivar' });
             setAviso(AVISO_DA_ACAO.arquivar);
           }}
           pendingLabel="Arquivando…"
-          title="Arquivar esta oportunidade?"
+          title="Arquivar este negócio?"
         />
       )}
       {aExcluir && (
         <ConfirmationDialog
           confirmLabel="Mover para a lixeira"
-          description="Ela sai da ficha e do quadro. Dá para restaurar pela lixeira desta aba."
+          description="Ele sai da ficha e do quadro. Dá para restaurar pela lixeira desta aba."
           onClose={() => setAExcluir(null)}
           onConfirm={async () => {
             await acao.mutateAsync({ id: aExcluir.id, acao: 'excluir' });
             setAviso(AVISO_DA_ACAO.excluir);
           }}
           pendingLabel="Movendo…"
-          title="Mover esta oportunidade para a lixeira?"
+          title="Mover este negócio para a lixeira?"
         />
       )}
     </div>

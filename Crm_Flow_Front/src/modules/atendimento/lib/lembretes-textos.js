@@ -4,7 +4,6 @@
 
 export const TEXTOS_LEMBRETES = Object.freeze({
   carregando: 'Carregando os lembretes…',
-  titulo: 'Confirmação, lembrete e anamnese',
   descricao:
     'O cliente recebe a confirmação ao agendar, o lembrete com os botões “Confirmo” e “Quero remarcar” e, se você quiser, o formulário de anamnese.',
   janela: {
@@ -24,7 +23,7 @@ export const TEXTOS_LEMBRETES = Object.freeze({
       }),
     ]),
     marqueAsDuas:
-      'Pode marcar as duas. Quem já confirmou a presença recebe o de 2 horas só como aviso (fora da janela de 24 horas do WhatsApp, vai o mesmo template). Agendamento marcado em cima da hora recebe um só. Sem nenhuma marcada, nenhum lembrete é enviado.',
+      'Pode marcar as duas. Quem já confirmou a presença recebe o de 2 horas só como aviso (depois de 24 horas sem escrever, vai a mesma mensagem aprovada). Agendamento marcado em cima da hora recebe um só. Sem nenhuma marcada, nenhum lembrete é enviado.',
   },
   confirmacao: {
     rotulo: 'Enviar a confirmação ao agendar',
@@ -38,22 +37,22 @@ export const TEXTOS_LEMBRETES = Object.freeze({
       '“Quero remarcar” devolve a conversa ao bot com os dados do agendamento, para oferecer novos horários.',
   },
   template: {
-    titulo: 'Template da Meta (fora da janela de 24 horas)',
+    titulo: 'Mensagem para quem não escreve há mais de 24 horas',
     descricao:
-      'O WhatsApp só deixa mandar texto livre até 24 horas depois da última mensagem do cliente. Fora disso, é preciso um template de utilidade aprovado pela Meta. Sem template, a mensagem só sai dentro da janela; fora dela, fica “não enviado: janela fechada” e a equipe vê o motivo.',
-    usar: 'Usar um template aprovado',
-    nome: 'Nome do template',
+      'Depois de 24 horas sem mensagem do cliente, o WhatsApp só entrega mensagens aprovadas pela Meta. Sem uma mensagem aprovada aqui, o lembrete não chega a esses clientes e a equipe vê o motivo.',
+    usar: 'Usar uma mensagem aprovada',
+    nome: 'Nome da mensagem aprovada',
     nomeAjuda: 'Exatamente como foi aprovado na Meta: minúsculas, números e _.',
     idioma: 'Idioma',
     idiomaAjuda: 'Por exemplo, pt_BR.',
     variaveis: 'Variáveis, na ordem de {{1}}, {{2}}…',
-    variaveisVazio: 'Nenhuma variável: o texto do template não tem {{1}}.',
+    variaveisVazio: 'Nenhuma variável: o texto da mensagem não tem {{1}}.',
     adicionar: 'Adicionar variável',
     escolher: 'Escolher…',
     subir: 'Subir',
     descer: 'Descer',
     remover: 'Remover',
-    comBotoes: 'O template tem os botões “Confirmo” e “Quero remarcar”',
+    comBotoes: 'A mensagem tem os botões “Confirmo” e “Quero remarcar”',
     comBotoesAjuda:
       'Cadastre-os na Meta como botões de resposta rápida, nesta ordem: Confirmo, Quero remarcar.',
     sugerido: 'Texto sugerido para cadastrar na Meta',
@@ -110,14 +109,11 @@ export const TEXTOS_LEMBRETES = Object.freeze({
     todosOsServicos: 'Todos os serviços já têm regra.',
     vazio: 'Nenhuma anamnese configurada: nada é enviado.',
   },
-  salvar: 'Salvar lembretes',
-  salvando: 'Salvando…',
   salvo: 'Lembretes salvos.',
-  descartarDescricao: 'Os lembretes alterados e não salvos serão descartados.',
   quemEnvia:
     'O link da anamnese é gerado em nome de quem salvou esta tela. Se você mudar de dono, salve de novo.',
   erroNoCampo: 'Corrija os campos em destaque.',
-  naoEntrou: 'Esta seção é só do dono, com o atendimento ativo.',
+  naoEntrou: 'Só o proprietário da conta altera os lembretes.',
 });
 
 /** Rótulos da situação mostrada na reserva e na ficha. */
@@ -144,7 +140,7 @@ export const TEXTOS_SITUACAO_DOS_LEMBRETES = Object.freeze({
     cancelado: 'cancelado',
   }),
   motivos: Object.freeze({
-    janela_fechada: 'janela de 24 horas fechada e sem template',
+    janela_fechada: 'mais de 24 horas sem escrever e sem mensagem aprovada',
     opt_out: 'o cliente não quer receber mensagens',
     contato_bloqueado: 'contato bloqueado pela equipe',
     ja_enviada: 'já enviado há pouco',

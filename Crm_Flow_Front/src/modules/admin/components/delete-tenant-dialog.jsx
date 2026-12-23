@@ -88,7 +88,7 @@ export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDel
       <DialogContent className="sm:max-w-md" showCloseButton={!isSubmitting}>
         <Form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Excluir tenant</DialogTitle>
+            <DialogTitle>Excluir empresa</DialogTitle>
             <DialogDescription>
               Remove {tenant.nome} e os dados associados. A ação não pode ser desfeita.
             </DialogDescription>
@@ -131,7 +131,7 @@ export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDel
               type="submit"
               variant="destructive"
             >
-              {isSubmitting ? 'Excluindo...' : 'Excluir tenant'}
+              {isSubmitting ? 'Excluindo...' : 'Excluir empresa'}
             </Button>
           </DialogFooter>
         </Form>

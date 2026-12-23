@@ -27,7 +27,7 @@ import { ROLES } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 import { useCustos, useSalvarValoresDaMeta } from '../hooks/use-custos';
-import { CATEGORIAS, linhaDoMes, textoDoValor, valoresDosCampos } from '../lib/custos';
+import { CATEGORIAS, linhaDoMes, mesComUso, textoDoValor, valoresDosCampos } from '../lib/custos';
 import { TEXTOS_CUSTOS as T } from '../lib/custos-textos';
 import { textoDoMes } from '../lib/uso-ia';
 
@@ -128,7 +128,7 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
     );
   }
 
-  const linhas = data.meses.map(linhaDoMes);
+  const linhas = data.meses.filter(mesComUso).map(linhaDoMes);
   const algumParcial = linhas.some((linha) => linha.parcial);
 
   return (
@@ -149,7 +149,9 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
         </p>
       </div>
 
-      <div className="theme-data-table overflow-x-auto">
+      {linhas.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">{T.semUso}</p>}
+
+      <div className="theme-data-table overflow-x-auto" hidden={linhas.length === 0}>
         <Table aria-label={T.ariaTabela}>
           <TableHeader>
             <TableRow>

@@ -31,6 +31,9 @@ const OPCOES_FORMATO = Object.freeze([
   { valor: FORMATOS_EXPORTACAO.CSV, rotulo: 'CSV (.csv)' },
 ]);
 
+const textoDosFiltros = (total) =>
+  total === 0 ? 'nenhum aplicado' : total === 1 ? '1 aplicado' : `${total} aplicados`;
+
 const SUBIR = -1;
 const DESCER = 1;
 
@@ -129,9 +132,18 @@ function FormExportar({ campos, idsVisiveis, busca, filtro, situacao, comMassa, 
       />
 
       <label className="flex items-center gap-2 text-sm" htmlFor="exportar-usar-filtros">
-        <Switch checked={usarFiltros} id="exportar-usar-filtros" onCheckedChange={setUsarFiltros} />
-        Usar a busca e os filtros atuais
-        <span className="text-xs text-muted-foreground tabular-nums">({totalFiltros})</span>
+        <Switch
+          checked={usarFiltros && totalFiltros > 0}
+          disabled={totalFiltros === 0}
+          id="exportar-usar-filtros"
+          onCheckedChange={setUsarFiltros}
+        />
+        <span>
+          Usar a busca e os filtros atuais{' '}
+          <span className="text-xs text-muted-foreground tabular-nums">
+            ({textoDosFiltros(totalFiltros)})
+          </span>
+        </span>
       </label>
       <p className="-mt-2 text-xs text-muted-foreground">
         Até {EXPORTACAO.MAX_LINHAS.toLocaleString('pt-BR')} leads por planilha.

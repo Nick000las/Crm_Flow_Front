@@ -85,12 +85,12 @@ test('destino que recebe de outra origem avisa que passa a receber só desta', (
 
   assert.equal(
     bloqueio,
-    '"Pós-venda" já cria um card quando "Vendas" ganha. Com os dois ligados, cada venda ganha criaria dois cards. Desligue a automação de "Pós-venda" ou escolha outro funil.',
+    '"Pós-venda" já cria um negócio quando "Vendas" ganha. Com os dois ligados, cada venda ganha criaria dois negócios. Desligue a automação de "Pós-venda" ou escolha outro funil.',
   );
 });
 
 test('dois destinos para a mesma origem: o segundo é bloqueado e o primeiro não', () => {
-  assert.match(avisosDaOrigem(todos, vendas, posB).bloqueio, /dois cards/);
+  assert.match(avisosDaOrigem(todos, vendas, posB).bloqueio, /dois negócios/);
   assert.equal(avisosDaOrigem(todos, vendas, posA).bloqueio, null);
   assert.equal(avisosDaOrigem(todos, vendas, posA).substitui, null);
 });

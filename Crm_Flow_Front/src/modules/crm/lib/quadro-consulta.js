@@ -33,10 +33,10 @@ const ORDENS = Object.freeze([
 
 const DIRECOES = new Set(Object.values(DIRECAO));
 
-const AVISO_MOVIDO = 'Card movido.';
-const AVISO_CONFLITO = 'Card movido, mas outra pessoa mexeu nesta oportunidade antes. Confira.';
+const AVISO_MOVIDO = 'Negócio movido.';
+const AVISO_CONFLITO = 'Negócio movido, mas outra pessoa mexeu neste negócio antes. Confira.';
 const AVISO_SAIU_DO_FILTRO = 'Movido. Não aparece no filtro atual.';
-const AVISO_CONFLITO_FORA_DO_FILTRO = `${AVISO_SAIU_DO_FILTRO} Outra pessoa mexeu nesta oportunidade antes.`;
+const AVISO_CONFLITO_FORA_DO_FILTRO = `${AVISO_SAIU_DO_FILTRO} Outra pessoa mexeu neste negócio antes.`;
 
 /**
  * Ordens que este papel pode escolher.

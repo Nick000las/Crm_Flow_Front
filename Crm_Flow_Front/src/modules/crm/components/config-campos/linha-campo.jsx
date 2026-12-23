@@ -82,7 +82,7 @@ export function LinhaCampo({
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
 
-      <TableCell className="min-w-48">
+      <TableCell className="sticky left-0 z-10 min-w-36 bg-card whitespace-normal sm:min-w-48">
         <span className="font-medium" title={`Chave: ${campo.chave}`}>
           {campo.label}
         </span>
@@ -138,7 +138,7 @@ export function LinhaCampo({
         />
       </TableCell>
 
-      <TableCell className="text-right whitespace-nowrap">
+      <TableCell className="sticky right-0 z-10 bg-card text-right whitespace-nowrap">
         <BotoesOrdem
           desabilitado={ordemOcupada}
           indice={indice}

@@ -33,10 +33,9 @@ export const TEXTOS_APROVACOES = Object.freeze({
   rejeitando: 'Rejeitando…',
   cancelar: 'Cancelar',
 
-  // Taxa por ação (tela de Autonomia)
+  // Taxa por ação ("O que o bot pode fazer")
   taxaTitulo: 'Acerto do bot nesta ação',
   taxaJanela: (dias) => `Últimos ${dias} dias`,
-  taxaSemDados: (dias) => `Ainda sem sugestões nos últimos ${dias} dias.`,
   taxaResumo: (percentual, aprovadas, sugeridas) =>
     `${percentual} aprovadas sem edição (${aprovadas} de ${sugeridas} sugestões)`,
   taxaRejeitadas: (rejeitadas) => (rejeitadas === 1 ? '1 rejeitada' : `${rejeitadas} rejeitadas`),
@@ -45,9 +44,9 @@ export const TEXTOS_APROVACOES = Object.freeze({
   leitura: Object.freeze({
     poucos: (minimo) =>
       `Ainda são poucas sugestões para decidir. Espere pelo menos ${minimo} para mudar o nível.`,
-    boa: 'O bot está acertando. Se quiser, já pode mudar esta ação para "Faz sozinho".',
-    media: 'O bot acerta parte das vezes. Vale ver os motivos antes de liberar mais autonomia.',
-    baixa: 'O bot ainda erra bastante aqui. Mantenha pedindo a sua aprovação.',
+    boa: 'O bot está acertando nesta ação.',
+    media: 'O bot acerta parte das vezes. Vale ver os motivos das rejeições.',
+    baixa: 'O bot ainda erra bastante aqui. Confira antes de aprovar.',
   }),
   taxaErro: 'Não foi possível carregar o acerto do bot por ação.',
   semMotivo: 'Sem motivo informado',

@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -87,7 +88,7 @@ function TrechoDaBusca({ acerto }) {
   const origem = TB.origem[acerto.origem];
 
   return (
-    <span className="truncate" data-busca-origem={acerto.origem}>
+    <TextoCortado className="truncate" data-busca-origem={acerto.origem}>
       {origem && acerto.origem !== ORIGENS_DA_BUSCA.MENSAGEM && (
         <span className="mr-1 font-medium">{origem}:</span>
       )}
@@ -100,7 +101,7 @@ function TrechoDaBusca({ acerto }) {
           <span key={indice}>{segmento.texto}</span>
         ),
       )}
-    </span>
+    </TextoCortado>
   );
 }
 
@@ -137,7 +138,7 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
   return (
     <li
       className={cn(
-        'relative rounded-lg transition-colors',
+        'relative min-w-0 rounded-lg transition-colors',
         aberta ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
       )}
     >
@@ -155,18 +156,20 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
           {iniciais(nome)}
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-medium text-foreground">{nome}</span>
+          <span className="flex min-w-0 items-baseline justify-between gap-2">
+            <TextoCortado className="truncate text-sm font-medium text-foreground">
+              {nome}
+            </TextoCortado>
             <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
               {quandoNaLista(ultima?.em ?? conversa.atividadeEm)}
             </span>
           </span>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <TiqueDeEntrega tique={tique} />
             {acerto ? (
               <TrechoDaBusca acerto={acerto} />
             ) : (
-              <span className="truncate">{resumoDaUltima(ultima)}</span>
+              <TextoCortado className="truncate">{resumoDaUltima(ultima)}</TextoCortado>
             )}
             <SeloDoSla sla={conversa.sla} />
             {encerrada && (
@@ -294,9 +297,8 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
       className={cn('flex min-h-0 flex-col border-border bg-card', className)}
       data-tour="atendimento-inbox-lista"
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2.5">
-        <h2 className="text-sm font-semibold">{T.conversas}</h2>
-      </div>
+      {/* O título da página já diz "Conversas": aqui ele fica só para o leitor de tela. */}
+      <h2 className="sr-only">{T.conversas}</h2>
       <BuscaDaLista />
       <EspacoDosFiltros />
       <div ref={rolagemRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

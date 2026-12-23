@@ -15,7 +15,7 @@ import { isAbortError, toApiError } from '@/services/api';
 
 import { useFeatureCatalog } from '../hooks/use-feature-catalog';
 import { agruparFeaturesPorModulo, mesmoConjunto } from '../lib/features';
-import { rotuloDoModulo } from '../lib/modulos';
+import { rotuloDoModulo, rotuloDoRecurso } from '../lib/modulos';
 
 const SUBMIT_ERROR_ID = 'tenant-features-error';
 
@@ -84,10 +84,8 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Feature flags</CardTitle>
-        <CardDescription>
-          Ative ou desative recursos para este tenant em tempo real.
-        </CardDescription>
+        <CardTitle>Recursos</CardTitle>
+        <CardDescription>Ligue ou desligue recursos desta empresa. Vale na hora.</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -95,12 +93,12 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
           {erroCatalogo ? (
             <ApiErrorAlert
               error={erroCatalogo}
-              title="Não foi possível carregar o catálogo de flags"
+              title="Não foi possível carregar o catálogo de recursos"
             />
           ) : carregando ? (
-            <LoadingState label="Carregando flags…" />
+            <LoadingState label="Carregando recursos…" />
           ) : grupos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum módulo declara feature flags.</p>
+            <p className="text-sm text-muted-foreground">Nenhum recurso para ligar.</p>
           ) : (
             grupos.map(({ moduleKey, features }) => {
               const todasLigadas = features.every((chave) => selecionadas.includes(chave));
@@ -138,7 +136,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
                             onCheckedChange={(marcado) => alternar(featureKey, marcado)}
                           />
                           <Label className="text-xs font-normal" htmlFor={id}>
-                            {featureKey}
+                            {rotuloDoRecurso(featureKey)}
                           </Label>
                         </div>
                       );
@@ -158,7 +156,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
                 disabled={isSubmitting || mesmoConjunto(selecionadas, ligadas)}
                 type="submit"
               >
-                {isSubmitting ? 'Salvando...' : 'Salvar flags'}
+                {isSubmitting ? 'Salvando...' : 'Salvar recursos'}
               </Button>
             </div>
           )}

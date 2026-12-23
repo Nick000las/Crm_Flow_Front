@@ -17,7 +17,6 @@ export const TEXTOS_PAINEL = Object.freeze({
       'Outra pessoa alterou esta ficha. Os dados foram recarregados; confira e salve de novo.',
     carregandoCampos: 'Carregando campos…',
     erroAoCarregar: 'Não foi possível carregar os dados da pessoa.',
-    verLinhaDoTempo: 'Ver histórico completo',
     semPessoaTitulo: 'Sem pessoa do CRM nesta conversa',
     semPessoaAjuda:
       'Ligue a conversa a uma pessoa pelo menu ⋯ → Vincular pessoa para ver etiquetas, negócios e agendamentos.',
@@ -25,7 +24,7 @@ export const TEXTOS_PAINEL = Object.freeze({
   etiquetas: Object.freeze({
     titulo: 'Etiquetas da conversa',
     vazio: 'Nenhuma etiqueta nesta conversa.',
-    vazioAjuda: 'Use o botão "Etiqueta" logo abaixo do cabeçalho para marcar.',
+    vazioAjuda: 'Quem atende marca as etiquetas por aqui.',
     ajudaEdicao: 'Só quem atende (dono e operadores) põe ou tira etiquetas.',
   }),
   pontuacao: Object.freeze({

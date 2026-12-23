@@ -1,6 +1,6 @@
 /**
- * @file O rascunho da distribuição: liga/desliga, fallback e as regras na ordem de avaliação.
- * Nada sai daqui até o "Salvar", que manda tudo num PUT. Montado com `key` pela configuração
+ * @file A distribuição: liga/desliga, fallback e as regras na ordem de avaliação. Uma regra se
+ * grava no próprio diálogo; o resto espera o "Salvar". Os dois mandam tudo num PUT. Montado com `key` pela configuração
  * salva (sem os grupos — ver `chaveDaConfig`).
  */
 import { useRef, useState } from 'react';
@@ -185,22 +185,43 @@ export function FormDistribuicao({
     }
   }
 
-  function confirmarRegra(confirmada) {
-    const existe = valores.regras.some((regra) => regra.chaveLocal === confirmada.chaveLocal);
+  /**
+   * "Salvar regra": grava a configuração com ela (e com o que mais estiver pendente na tela).
+   * Devolve os erros da regra, ou `null` se salvou.
+   */
+  async function salvarRegra(regra) {
+    const existe = valores.regras.some(({ chaveLocal }) => chaveLocal === regra.chaveLocal);
+    const regras = existe
+      ? valores.regras.map((atual) => (atual.chaveLocal === regra.chaveLocal ? regra : atual))
+      : [...valores.regras, regra];
+    const resultado = distribuicaoParaEnvio({ ...valores, regras }, campos);
 
-    alterarRegras(
-      existe
-        ? valores.regras.map((regra) =>
-            regra.chaveLocal === confirmada.chaveLocal ? confirmada : regra,
-          )
-        : [...valores.regras, confirmada],
-    );
+    if ('erros' in resultado) {
+      return (
+        resultado.erros[regra.chaveLocal] ?? {
+          regra: resultado.geral ?? 'Há outra regra para revisar na lista. Corrija-a antes.',
+        }
+      );
+    }
 
-    // A regra foi revista: o erro dela sai.
-    setErros(({ porRegra, outros }) => ({
-      porRegra: semChave(porRegra, confirmada.chaveLocal),
-      outros,
-    }));
+    try {
+      await salvar.mutateAsync(resultado.corpo);
+    } catch (erro) {
+      const apiError = toApiError(erro);
+      const { porRegra } = errosDoPut(
+        apiError.fields,
+        regras.map(({ chaveLocal }) => chaveLocal),
+      );
+
+      salvar.reset();
+
+      return porRegra[regra.chaveLocal] ?? { regra: apiError.message };
+    }
+
+    setEmEdicao(undefined);
+    onSalvo(`Regra "${regra.nome}" salva.`);
+
+    return null;
   }
 
   function remover(chaveLocal) {
@@ -264,7 +285,7 @@ export function FormDistribuicao({
 
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor="distribuicao-fallback">
-              Quando nenhuma regra casar
+              Se nenhuma regra se aplicar
             </label>
             <SelectSimples
               className="max-w-xs"
@@ -284,7 +305,7 @@ export function FormDistribuicao({
                 Regras
               </h3>
               <p className="text-xs text-muted-foreground">
-                Avaliadas de cima para baixo: a primeira que casar define o responsável.
+                Avaliadas de cima para baixo: a primeira que se aplicar define o responsável.
                 {valores.regras.length > 0 && (
                   <span>
                     {' '}
@@ -298,7 +319,7 @@ export function FormDistribuicao({
 
           {valores.regras.length === 0 ? (
             <EmptyState
-              description="Sem regras, todo lead novo segue o que está escolhido em “Quando nenhuma regra casar”."
+              description="Sem regras, todo lead novo segue o que está escolhido em “Se nenhuma regra se aplicar”."
               icon={Shuffle}
               title="Nenhuma regra ainda"
             >
@@ -385,8 +406,9 @@ export function FormDistribuicao({
         campos={campos}
         errosDoServidor={emEdicao ? erros.porRegra[emEdicao.regra.chaveLocal] : undefined}
         nova={Boolean(emEdicao?.nova)}
-        onConfirmar={confirmarRegra}
-        onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}
+        onSalvar={salvarRegra}
+        salvando={salvar.isPending}
+        onOpenChange={(aberto) => !aberto && !salvar.isPending && setEmEdicao(undefined)}
         opcoesDestino={opcoesDestino}
         regra={emEdicao?.regra ?? null}
       />

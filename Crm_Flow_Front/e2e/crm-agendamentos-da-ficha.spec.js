@@ -298,10 +298,11 @@ test.describe('aba Agendamentos da ficha', () => {
     expect(estado.status[0]).toMatchObject({ status: 'agendado' });
   });
 
-  test('sem o módulo agenda contratado a aba não existe', async ({ page }) => {
+  test('sem o módulo agenda contratado a ficha não mostra agendamentos', async ({ page }) => {
     await abrirFicha(page, ['crm']);
 
-    await expect(page.getByRole('tab', { name: 'Oportunidades' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Negócios' })).toBeVisible();
     await expect(aba(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Agendar', exact: true })).toHaveCount(0);
   });
 });

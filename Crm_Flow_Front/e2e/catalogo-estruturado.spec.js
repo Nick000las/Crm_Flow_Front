@@ -228,6 +228,7 @@ test('cria um item com composição: incluso e opcional com preço adicional', a
 
   await dialogo.getByLabel('Nome', { exact: true }).fill('Pacote noiva');
   await dialogo.getByLabel('Tipo', { exact: true }).selectOption('servico');
+  await dialogo.getByText('Mais detalhes').click();
   await dialogo.getByLabel('Código (SKU)').fill('NOIVA-1');
 
   // A máscara cresce da direita: 150000 vira 1.500,00.
@@ -286,6 +287,7 @@ test('erro de validação ensina e não envia nada', async ({ page }) => {
 
   await dialogo.getByLabel('Nome', { exact: true }).fill('Kit');
   await dialogo.getByLabel('Preço (R$)', { exact: true }).pressSequentially('1000');
+  await dialogo.getByText('Mais detalhes').click();
   await dialogo.getByLabel('Preço especial (R$)').pressSequentially('1000');
   await dialogo.getByRole('button', { name: 'Adicionar componente' }).click();
   await dialogo.getByLabel('Componente 1: nome').fill('Brinde');
@@ -453,6 +455,7 @@ test('no celular não há rolagem horizontal, na lista, no formulário e na impo
 
   const dialogo = page.getByRole('dialog', { name: 'Novo item do catálogo' });
 
+  await dialogo.getByText('Mais detalhes').click();
   await dialogo.getByRole('button', { name: 'Adicionar componente' }).click();
   await dialogo.getByLabel('Componente 1: situação').selectOption('opcional');
   await expect(dialogo.getByLabel('Componente 1: preço adicional (R$)')).toBeVisible();

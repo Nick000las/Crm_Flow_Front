@@ -1,6 +1,6 @@
 /**
- * @file Lista dos casos de teste reprovados que barram publicar ou ligar o bot (S2-AJ11): título,
- * selo de ouro e o motivo de cada falha, com o como corrigir. Não há "publicar mesmo assim".
+ * @file Lista dos casos de teste reprovados que impedem de ligar o bot (S2-AJ11): título, selo do
+ * sistema e o motivo de cada falha, com o como corrigir.
  */
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';

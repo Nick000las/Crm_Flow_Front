@@ -16,7 +16,7 @@ test('o objeto de textos é congelado', () => {
 });
 
 test('desativeAntesDeRemover tem o texto esperado', () => {
-  assert.equal(TEXTOS_CANAIS.desativeAntesDeRemover, 'Desative o canal antes de remover o token.');
+  assert.equal(TEXTOS_CANAIS.desativeAntesDeRemover, 'Desative o número antes de remover o token.');
 });
 
 test('textos da conferência de posse na Meta (R-30)', () => {

@@ -1,10 +1,10 @@
 /**
- * @file Área Configurações do CRM (`/crm/configuracoes/:secao`). Agrupa as subseções em 4 hubs
+ * @file Área Configurações do CRM (`/crm/configuracoes/:secao`). Agrupa as subseções em hubs
  * temáticos com abas internas para aproximar recursos relacionados, mantendo todas as URLs
  * diretas (`/crm/configuracoes/:secao`) e redirecionando `/crm/configuracoes/formularios` para
  * `/crm/formularios`.
  */
-import { KanbanSquare, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
+import { ImageIcon, KanbanSquare, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { PageHeader } from '@/components/page-header';
@@ -54,8 +54,8 @@ const TELA_DA_SECAO = Object.freeze({
 });
 
 /**
- * 4 hubs temáticos de configuração. Itens relacionados (ex.: Campos, Listas, Regras, Permissões e
- * Layout) viram abas internas dentro do mesmo hub, reduzindo a navegação lateral de 14 para 4.
+ * Hubs temáticos de configuração. Itens relacionados (ex.: Campos, Listas, Regras, Permissões e
+ * Layout) viram abas internas dentro do mesmo hub, reduzindo a navegação lateral.
  */
 const HUBS_CONFIGURACOES = [
   {
@@ -75,16 +75,23 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'automacao',
     label: 'Automação comercial',
-    description: 'Distribuição, score e inatividade.',
+    description: 'Distribuição, pontuação e inatividade.',
     icon: Zap,
     keys: ['distribuicao', 'pontuacao', 'inatividade'],
   },
   {
     key: 'dados',
     label: 'Dados e Governança',
-    description: 'Duplicidade, CNPJ, LGPD, bot e catálogo.',
+    description: 'Duplicidade, CNPJ, LGPD, assistente e catálogo.',
     icon: ShieldCheck,
     keys: ['duplicidade', 'enriquecimento', 'privacidade', 'assistente', 'catalogo'],
+  },
+  {
+    key: 'marca',
+    label: 'Marca do orçamento',
+    description: 'Logo do PDF enviado ao cliente.',
+    icon: ImageIcon,
+    keys: ['marca'],
   },
 ];
 

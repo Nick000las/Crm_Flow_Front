@@ -4,9 +4,12 @@
  */
 import { useState } from 'react';
 import { Plus, UserCheck, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 
 import { LoadingState } from '@/components/loading-state';
-import { Button } from '@/components/ui/button';
+import { TextoCortado } from '@/components/texto-cortado';
+import { Alert } from '@/components/ui/alert';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -26,16 +29,19 @@ import { toApiError } from '@/services/api';
 
 import { useContextoDoForm } from '../../hooks/use-contexto-do-form';
 import { useNavegacaoLeads } from '../../hooks/use-navegacao-leads';
+import { useOportunidades } from '../../hooks/use-oportunidades';
 import { useBuscaDePessoas, useCriarCard } from '../../hooks/use-quadro';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { montarPayloadCriacao } from '../../lib/form-lead';
 import {
   acessoAosDados,
   errosDoDialog,
+  negocioSemDados,
   payloadDaCriacao,
   validarOportunidade,
   valoresDaOportunidade,
 } from '../../lib/oportunidades';
+import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { camposDaPessoaNova } from '../../lib/quadro';
 import { CampoForm } from '../campo-form';
 import { INPUT_CLASS } from '../campos-texto';
@@ -52,7 +58,7 @@ const CHAVES_DO_FORM = Object.freeze([
   'dataPrevistaFechamento',
   'responsavelId',
 ]);
-const AVISO_CRIADO = 'Card criado.';
+const AVISO_CRIADO = 'Negócio criado.';
 
 /** Lista de leads: a escolha fica marcada, com `aria-pressed`. */
 function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
@@ -108,8 +114,37 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
   );
 }
 
+/**
+ * O lead já tem um negócio sem dados neste funil (nasce junto com ele): abrir esse evita deixar um
+ * cartão vazio ao lado do novo. Se a lista não carregar, nada aparece e criar segue funcionando.
+ */
+function AvisoDeNegocioSemDados({ leadId, quadroRef, onAbrir }) {
+  const { search } = useLocation();
+  const { data } = useOportunidades(leadId);
+  const semDados = data?.find?.(
+    (negocio) => negocio.pipelineId === quadroRef && negocioSemDados(negocio),
+  );
+
+  if (!semDados) {
+    return null;
+  }
+
+  return (
+    <Alert className="flex flex-wrap items-center justify-between gap-2" role="status">
+      <span>Este lead já tem um negócio sem dados neste funil.</span>
+      <Link
+        className={buttonVariants({ size: 'xs', variant: 'outline' })}
+        onClick={onAbrir}
+        to={caminhoDoPainel(semDados.id, search)}
+      >
+        Abrir esse negócio
+      </Link>
+    </Alert>
+  );
+}
+
 /** Lead que já existe: ganha uma oportunidade neste pipeline, nesta coluna. */
-function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }) {
+function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onCriarNovo }) {
   const criar = useCriarCard(quadroRef);
   const { usuarios } = useUsuarios();
   const [termo, setTermo] = useState('');
@@ -139,7 +174,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }
 
     const erros = {
       ...validarOportunidade(valores),
-      ...(!pessoa && { leadId: 'Escolha a pessoa' }),
+      ...(!pessoa && { leadId: 'Escolha o lead' }),
     };
 
     if (Object.keys(erros).length > 0) {
@@ -194,10 +229,10 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }
         <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
           <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
             <UserCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="truncate">
+            <TextoCortado className="truncate">
               Selecionado: {pessoa.nome ?? 'Lead sem nome'}
               {pessoa.email ? ` (${pessoa.email})` : ''}
-            </span>
+            </TextoCortado>
           </span>
           <Button
             aria-label="Trocar lead selecionado"
@@ -218,6 +253,10 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }
         />
       )}
 
+      {pessoa && (
+        <AvisoDeNegocioSemDados leadId={pessoa.id} onAbrir={onFechar} quadroRef={quadroRef} />
+      )}
+
       <CamposOportunidade
         acesso={acesso}
         erroDe={(chave) => errosCliente[chave] ?? porCampo[chave]}
@@ -231,7 +270,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }
         id="quadro-novo-card-erro"
         mostrar={semCampo}
         outros={outros}
-        titulo="Não foi possível criar o card"
+        titulo="Não foi possível criar o negócio"
       />
 
       <DialogFooter>
@@ -245,7 +284,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onSalvo, onCriarNovo }
           loading={criar.isPending}
           loadingText="Criando…"
         >
-          {'Criar card'}
+          Criar negócio
         </Button>
       </DialogFooter>
     </Form>
@@ -287,6 +326,7 @@ function FormPessoaNova({ quadroRef, coluna, nomeInicial = '', onCancelar, onSal
         avaliarRegras={avaliarRegras}
         campos={daPessoa}
         comLgpd={comLgpd}
+        comNegocio
         distribuicaoLigada={distribuicaoLigada}
         enviando={criar.isPending}
         iniciais={iniciaisComNome}
@@ -320,8 +360,8 @@ export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo })
     <Dialog onOpenChange={(aberto) => !aberto && fechar()} open={Boolean(coluna)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Adicionar em {coluna?.nome}</DialogTitle>
-          <DialogDescription>O card entra nesta coluna, neste funil.</DialogDescription>
+          <DialogTitle>Adicionar negócio em {coluna?.nome}</DialogTitle>
+          <DialogDescription>O negócio entra nesta etapa.</DialogDescription>
         </DialogHeader>
         {coluna && (
           <Tabs className="gap-3" onValueChange={setAba} value={aba}>
@@ -337,6 +377,7 @@ export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo })
                   setNomeInicial(termo);
                   setAba(ABA.NOVA);
                 }}
+                onFechar={fechar}
                 onSalvo={salvo}
                 quadroRef={quadroRef}
               />

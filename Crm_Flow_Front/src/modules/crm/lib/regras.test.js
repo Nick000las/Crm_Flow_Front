@@ -141,7 +141,12 @@ const CONDICIONAL = {
 test('descreverRegra', () => {
   assert.equal(
     descreverRegra(POR_STATUS, CAMPOS),
-    'Obrigatório quando a etapa é Proposta ou uma etapa da categoria perdido',
+    'Obrigatório quando a etapa é Proposta ou qualquer etapa de perdido',
+  );
+
+  assert.equal(
+    descreverRegra({ ...POR_STATUS, condicao: { categorias: ['perdido'] } }, CAMPOS),
+    'Obrigatório ao marcar o negócio como perdido',
   );
 
   assert.equal(

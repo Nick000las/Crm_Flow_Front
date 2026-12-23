@@ -278,7 +278,7 @@ test('um clique no card mostra o resumo da pessoa, sem sair do quadro', async ({
   const dialogo = painel(page);
 
   await expect(dialogo).toBeVisible();
-  await expect(dialogo.getByText('Vendas › Novo')).toBeVisible();
+  await expect(dialogo.getByText('Vendas', { exact: true })).toBeVisible();
   await expect(dialogo.getByText('R$ 1.500,00')).toBeVisible();
   await expect(dialogo.getByText('40%')).toBeVisible();
 
@@ -289,7 +289,7 @@ test('um clique no card mostra o resumo da pessoa, sem sair do quadro', async ({
   await expect(dialogo.getByText('ana@exemplo.test')).toBeVisible();
   await expect(dialogo.getByText('Dora Dona').first()).toBeVisible();
   await expect(dialogo.getByText('Ligar para fechar')).toBeVisible();
-  await expect(dialogo.getByText('Oportunidade criada')).toBeVisible();
+  await expect(dialogo.getByText('Negócio criado')).toBeVisible();
   await expect(dialogo.getByText('Deste negócio')).toBeVisible();
   // O quadro continua atrás: não saiu de Negócios.
   await expect(page.getByRole('region', { name: 'Novo', includeHidden: true })).toBeAttached();
@@ -314,11 +314,11 @@ test('editar a pessoa e fechar em 4 cliques atualiza o card do quadro', async ({
 
   const dialogo = painel(page);
 
-  await clicar(dialogo.getByRole('button', { name: 'Editar pessoa' }));
+  await clicar(dialogo.getByRole('button', { name: 'Editar lead' }));
   await dialogo.getByLabel('Nome').fill('Ana Souza Lima');
   await clicar(dialogo.getByRole('button', { name: 'Salvar alterações' }));
 
-  await expect(dialogo.getByText('Dados da pessoa salvos.')).toBeVisible();
+  await expect(dialogo.getByText('Dados do lead salvos.')).toBeVisible();
   expect(estado.puts).toEqual([{ nome: 'Ana Souza Lima', expectedUpdatedAt: VERSAO }]);
 
   await clicar(dialogo.getByRole('button', { name: 'Fechar', exact: true }));
@@ -409,7 +409,7 @@ test('sem vínculo, o histórico é o da pessoa e a legenda diz isso', async ({ 
   await mockApi(page, { vinculado: false });
   await page.goto('/crm/negocios/oportunidades/o1?pipeline=p1');
 
-  await expect(painel(page).getByText('Da pessoa')).toBeVisible();
+  await expect(painel(page).getByText('Do lead')).toBeVisible();
 });
 
 test('o OPERADOR não vê valor, probabilidade nem etapa que o papel não vê', async ({ page }) => {

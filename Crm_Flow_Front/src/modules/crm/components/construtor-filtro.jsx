@@ -35,6 +35,7 @@ import { LinhaFiltro } from './linha-filtro';
  *   comCiclo?: boolean,
  *   comDataConversao?: boolean,
  *   onAplicar: (filtro: import('../lib/filtro').FiltroAplicado) => void,
+ *   titulo?: string,
  * }} props
  */
 export function ConstrutorFiltro({
@@ -46,6 +47,7 @@ export function ConstrutorFiltro({
   comCiclo = false,
   comDataConversao = true,
   onAplicar,
+  titulo = 'Filtrar leads',
 }) {
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState(rascunhoVazio);
@@ -111,7 +113,9 @@ export function ConstrutorFiltro({
 
   return (
     <Popover onOpenChange={handleOpenChange} open={aberto}>
-      <PopoverTrigger className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8')}>
+      <PopoverTrigger
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-8 shrink-0')}
+      >
         <ListFilter aria-hidden="true" />
         Filtros
         {total > 0 && <span className="text-xs tabular-nums">({total})</span>}
@@ -132,7 +136,7 @@ export function ConstrutorFiltro({
         className="w-[min(44rem,calc(100vw-2rem))] gap-3 p-3 ring-border"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <PopoverTitle className="text-sm font-medium">Filtrar leads</PopoverTitle>
+          <PopoverTitle className="text-sm font-medium">{titulo}</PopoverTitle>
           {rascunhoPendente && (
             <span className="text-xs text-muted-foreground" role="status">
               Alterações não aplicadas
@@ -141,7 +145,7 @@ export function ConstrutorFiltro({
         </div>
 
         {rascunho.linhas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum filtro por campo.</p>
+          <p className="text-sm text-muted-foreground">Nenhum filtro adicionado.</p>
         ) : (
           <ul className="grid gap-2">
             {rascunho.linhas.map((linha) => (

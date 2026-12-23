@@ -1,15 +1,16 @@
 /**
- * @file Uma ação do bot na seção Autonomia (S2-A08, S3-A07): título e explicação simples, os níveis
- * que ela aceita num grupo de rádio (setas mudam), o motivo do teto, a falta de teto de desconto, o
- * aviso de que o assunto ainda vale o padrão e os casos que sempre pedem aprovação.
+ * @file Uma ação do bot em "O que o bot pode fazer" (S2-A08, S3-A07): título, o nível num seletor e, ao
+ * abrir "O que faz", a explicação, os casos que sempre pedem aprovação e quanto o bot acertou. Avisos
+ * que pedem uma atitude do dono (liberar no CRM, definir o teto de desconto) ficam sempre à vista.
  */
 import { useId } from 'react';
+import { TriangleAlert } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Radio } from '@/components/ui/radio';
-import { cn } from '@/lib/utils';
+import { NativeSelect } from '@/components/ui/native-select';
 
 import {
+  ACESSO_AO_CRM,
   ehAssunto,
   estaBloqueadaPorDesconto,
   opcoesDaAcao,
@@ -19,95 +20,107 @@ import {
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
 import { TaxaDeAprovacao } from './taxa-de-aprovacao';
 
+/** Um aviso na linha com a ação que resolve. */
+function Aviso({ texto, rotulo, carregando = false, aoClicar }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-warning" role="note">
+      <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+      <span>{texto}</span>
+      {aoClicar && (
+        <Button
+          loading={carregando}
+          loadingText={T.crmLiberando}
+          onClick={aoClicar}
+          size="xs"
+          type="button"
+          variant="outline"
+        >
+          {rotulo}
+        </Button>
+      )}
+    </p>
+  );
+}
+
 /**
  * @param {{
  *   item: import('../../api/autonomia.api').FerramentaDeAutonomia,
+ *   acessoAoCrm?: string,
+ *   liberando?: boolean,
  *   somenteLeitura?: boolean,
  *   onEscolher: (nome: string, autonomia: string, anterior: string) => void,
- *   onIrParaTeto?: () => void,
+ *   onIrParaTeto: () => void,
+ *   onLiberarNoCrm: (item: object) => void,
  *   metrica?: import('../../api/autonomia.api').MetricaDeAprovacao | null,
- *   comMetrica?: boolean,
- * }} props
+ * }} props `acessoAoCrm`: se a ação também depende de uma chave do CRM (`acessoDaAcaoAoCrm`).
  */
 export function LinhaDeAcaoAutonomia({
   item,
+  acessoAoCrm = ACESSO_AO_CRM.OK,
+  liberando = false,
   somenteLeitura = false,
   onEscolher,
   onIrParaTeto,
+  onLiberarNoCrm,
   metrica = null,
-  comMetrica = false,
 }) {
   const id = useId();
-  const opcoes = opcoesDaAcao(item);
-  const motivoDoTeto = textoDoTeto(item);
   const semTeto = estaBloqueadaPorDesconto(item);
   const assuntoSemTeto = semTetoParaFazerSozinho(item);
+  const motivoDoTeto = semTeto ? null : textoDoTeto(item);
 
   return (
-    <li className="grid min-w-0 gap-3 px-5 py-4" data-acao={item.nome}>
-      <div className="grid min-w-0 gap-1">
-        <h4 className="text-sm font-medium" id={`${id}-titulo`}>
-          {item.titulo}
-        </h4>
-        <p className="text-sm text-muted-foreground">{item.explicacao}</p>
+    <li className="grid min-w-0 gap-2 px-5 py-3.5" data-acao={item.nome}>
+      <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-center">
+        <h4 className="min-w-0 text-sm font-medium break-words">{item.titulo}</h4>
+        <NativeSelect
+          aria-describedby={`${id}-avisos`}
+          aria-label={T.nivelRotulo(item.titulo)}
+          disabled={somenteLeitura}
+          onChange={(evento) => onEscolher(item.nome, evento.target.value, item.autonomia)}
+          value={item.autonomia}
+        >
+          {opcoesDaAcao(item).map((opcao) => (
+            <option disabled={!opcao.habilitada} key={opcao.valor} value={opcao.valor}>
+              {opcao.rotulo}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
-
-      <div
-        aria-describedby={`${id}-avisos`}
-        aria-labelledby={`${id}-titulo`}
-        className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap"
-        role="radiogroup"
-      >
-        {opcoes.map((opcao) => {
-          const marcada = item.autonomia === opcao.valor;
-          const desabilitada = somenteLeitura || !opcao.habilitada;
-
-          return (
-            <label
-              className={cn(
-                'flex min-w-0 items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors',
-                desabilitada ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
-                marcada ? 'border-primary/40 bg-primary/5' : 'border-border',
-                !desabilitada && !marcada && 'hover:bg-surface/60',
-              )}
-              key={opcao.valor}
-            >
-              <Radio
-                checked={marcada}
-                disabled={desabilitada}
-                name={`${id}-nivel`}
-                onChange={() => onEscolher(item.nome, opcao.valor, item.autonomia)}
-                value={opcao.valor}
-              />
-              <span className="font-medium">{opcao.rotulo}</span>
-            </label>
-          );
-        })}
-      </div>
-
-      {comMetrica && <TaxaDeAprovacao metrica={metrica} />}
 
       <div className="grid gap-1.5" id={`${id}-avisos`}>
-        {motivoDoTeto && !semTeto && (
-          <p className="text-xs text-muted-foreground">{motivoDoTeto}</p>
+        {acessoAoCrm === ACESSO_AO_CRM.FALTA_LIBERAR && (
+          <Aviso
+            aoClicar={somenteLeitura ? undefined : () => onLiberarNoCrm(item)}
+            carregando={liberando}
+            rotulo={T.crmLiberar}
+            texto={T.crmFaltaLiberar}
+          />
         )}
+        {acessoAoCrm === ACESSO_AO_CRM.INDISPONIVEL && <Aviso texto={T.crmIndisponivel} />}
         {(semTeto || assuntoSemTeto) && (
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-warning" role="note">
-            <span>{semTeto ? T.semTetoAviso : T.semTetoAssunto}</span>
-            {onIrParaTeto && (
-              <Button onClick={onIrParaTeto} size="sm" type="button" variant="link">
-                {T.irParaTeto}
-              </Button>
-            )}
-          </p>
-        )}
-        {ehAssunto(item) && item.padrao && (
-          <p className="text-xs text-muted-foreground">{T.assuntoPadrao}</p>
-        )}
-        {item.casosQuePedemAprovacao && (
-          <p className="text-xs text-muted-foreground">{item.casosQuePedemAprovacao}</p>
+          <Aviso
+            aoClicar={somenteLeitura ? undefined : onIrParaTeto}
+            rotulo={T.irParaTeto}
+            texto={semTeto ? T.semTetoAviso : T.semTetoAssunto}
+          />
         )}
       </div>
+
+      <details className="text-xs text-muted-foreground">
+        <summary className="w-fit cursor-pointer font-medium">
+          {T.oQueFaz}
+          <span className="sr-only">: {item.titulo}</span>
+        </summary>
+        <div className="mt-1.5 grid max-w-prose gap-1.5">
+          <p>{item.explicacao}</p>
+          {motivoDoTeto && <p>{motivoDoTeto}</p>}
+          {item.casosQuePedemAprovacao && <p>{item.casosQuePedemAprovacao}</p>}
+          {ehAssunto(item) && item.padrao && <p>{T.assuntoPadrao}</p>}
+        </div>
+      </details>
+
+      {metrica?.sugeridas > 0 && <TaxaDeAprovacao metrica={metrica} />}
     </li>
   );
 }

@@ -5,7 +5,8 @@
  * certo, leva o foco ao primeiro campo inválido e avisa de alterações não salvas.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft, CircleAlert } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Workflow } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
@@ -16,11 +17,11 @@ import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
 
-import { useRascunhoDaRotina, useSalvarRascunho } from '../../hooks/use-fluxo-da-rotina';
+import { useRascunhoDaRotina } from '../../hooks/use-fluxo-da-rotina';
 import { useCriarRotina, useEditarRotina, usePreviaDaRotina } from '../../hooks/use-rotinas';
-import { lerErroDoFluxo } from '../../lib/fluxo-da-rotina';
 import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import {
+  caminhoDoFluxo,
   corpoDaRotina,
   lerErroDaRotina,
   limitesDasRotinas,
@@ -81,7 +82,6 @@ function IndicadorDePassos({ passo, nomes }) {
  *   limites?: Record<string, number>,
  *   catalogo: object,
  *   onConcluir: (rotina: import('../../api/rotinas.api').Rotina, nova: boolean) => void,
- *   onRascunhoSalvo: (rotina: object) => void,
  *   onSair: () => void,
  *   onSujoChange?: (sujo: boolean) => void,
  * }} props `rotina` edita; sem ela cria (com `valoresIniciais` do exemplo, se houver).
@@ -93,7 +93,6 @@ export function AssistenteDeRotina({
   limites,
   catalogo,
   onConcluir,
-  onRascunhoSalvo,
   onSair,
   onSujoChange,
 }) {
@@ -107,7 +106,9 @@ export function AssistenteDeRotina({
   const [errosCliente, setErrosCliente] = useState({});
   const [erroApi, setErroApi] = useState(null);
   const focoPendente = useRef(null);
-  const [descartando, setDescartando] = useState(false);
+  // Para onde ir depois de descartar: a lista ou o desenho.
+  const [descartando, setDescartando] = useState(null);
+  const navigate = useNavigate();
   // Prévia ao vivo (S2-A14): aberta a qualquer momento; guarda o texto de quando foi gerada.
   const [previaAberta, setPreviaAberta] = useState(false);
   const [previaDe, setPreviaDe] = useState(null);
@@ -118,8 +119,6 @@ export function AssistenteDeRotina({
   const l = limitesDasRotinas(limites);
   const editando = Boolean(rotina);
   const rascunho = useRascunhoDaRotina(rotina?.id, editando);
-  const salvarRascunho = useSalvarRascunho(rotina?.id);
-  const [erroDoRascunho, setErroDoRascunho] = useState(null);
   const rascunhoAtual = rascunho.data?.rascunho ?? null;
   const fluxoPublicado = Boolean(rascunho.data?.publicado?.grafo);
   const comIntro = Boolean(modelo && !editando);
@@ -265,39 +264,6 @@ export function AssistenteDeRotina({
     }
   }
 
-  /** Guarda o texto sem publicar: o bot continua com a versão atual. */
-  function salvarComoRascunho() {
-    const erros = validarTudo(valores, limites);
-
-    if (Object.keys(erros).length > 0) {
-      const campo = primeiroCampoComErro(erros);
-
-      setErrosCliente(erros);
-      setPasso(PASSOS_DO_ASSISTENTE.find((item) => item.campos.includes(campo)).indice);
-      focoPendente.current = campo;
-
-      return;
-    }
-
-    setErroDoRascunho(null);
-
-    salvarRascunho.mutate(
-      {
-        conteudo: corpoDaRotina(valores),
-        revisao: rascunhoAtual?.revisao ?? 0,
-        versaoLida: rotina.versao,
-      },
-      {
-        onSuccess: () => onRascunhoSalvo(rotina),
-        onError: (error) => {
-          const lido = lerErroDoFluxo(error);
-
-          setErroDoRascunho([lido.mensagem, ...lido.campos].join(' '));
-        },
-      },
-    );
-  }
-
   function handleSubmit(evento) {
     evento.preventDefault();
 
@@ -310,11 +276,14 @@ export function AssistenteDeRotina({
     }
   }
 
-  function aoPedirSaida() {
+  const verDesenho = () => navigate(caminhoDoFluxo(rotina.id));
+
+  /** Sair com texto não salvo pede confirmação antes. */
+  function pedirSaida(sair) {
     if (sujo) {
-      setDescartando(true);
+      setDescartando(() => sair);
     } else {
-      onSair();
+      sair();
     }
   }
 
@@ -334,16 +303,30 @@ export function AssistenteDeRotina({
           <h3 className="text-sm font-semibold text-foreground">
             {editando ? T.assistenteTituloEditar : T.assistenteTituloNova}
           </h3>
-          <Button
-            disabled={salvando}
-            onClick={aoPedirSaida}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            <ArrowLeft aria-hidden="true" data-icon="inline-start" />
-            {T.voltarParaLista}
-          </Button>
+          <div className="flex flex-wrap items-center gap-1">
+            {editando && (
+              <Button
+                disabled={salvando}
+                onClick={() => pedirSaida(verDesenho)}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                <Workflow aria-hidden="true" data-icon="inline-start" />
+                {T.verComoDesenho}
+              </Button>
+            )}
+            <Button
+              disabled={salvando}
+              onClick={() => pedirSaida(onSair)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <ArrowLeft aria-hidden="true" data-icon="inline-start" />
+              {T.voltarParaLista}
+            </Button>
+          </div>
         </div>
         <IndicadorDePassos nomes={nomesDosPassos} passo={posicao} />
         <p className="sr-only" role="status">
@@ -410,12 +393,6 @@ export function AssistenteDeRotina({
             </Alert>
           )}
 
-          {erroDoRascunho && (
-            <Alert icon={CircleAlert} variant="destructive">
-              <p className="text-sm">{erroDoRascunho}</p>
-            </Alert>
-          )}
-
           {temErroDeOutroPasso && (
             <Alert icon={CircleAlert} variant="destructive">
               <p className="text-sm">{T.erroNoPasso(erroApi.passo + 1)}</p>
@@ -441,6 +418,7 @@ export function AssistenteDeRotina({
               nova={!editando}
               onAtualizar={gerarPrevia}
               previa={previa}
+              titulos={catalogo.data?.itens}
             />
           )}
 
@@ -467,6 +445,7 @@ export function AssistenteDeRotina({
                   nova={!editando}
                   onAtualizar={gerarPreviaAoVivo}
                   previa={previa}
+                  titulos={catalogo.data?.itens}
                 />
               )}
             </section>
@@ -487,19 +466,6 @@ export function AssistenteDeRotina({
             >
               {T.voltar}
             </Button>
-            {editando && (
-              <Button
-                disabled={salvando || !rascunho.data || rascunhoAtual?.desatualizado}
-                loading={salvarRascunho.isPending}
-                loadingText={TEXTOS_FLUXO.salvando}
-                onClick={salvarComoRascunho}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {TEXTOS_FLUXO.salvarComoRascunho}
-              </Button>
-            )}
             {emIntro ? (
               <Button key="intro" onClick={sairDaIntro} size="sm" type="button">
                 {T.introContinuar}
@@ -530,8 +496,8 @@ export function AssistenteDeRotina({
             cancelLabel="Continuar editando"
             confirmLabel="Descartar alterações"
             description="Você tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas."
-            onClose={() => setDescartando(false)}
-            onConfirm={onSair}
+            onClose={() => setDescartando(null)}
+            onConfirm={descartando}
             pendingLabel="Descartando…"
             title={T.descartarTitulo}
           />

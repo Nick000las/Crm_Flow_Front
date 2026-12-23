@@ -1,7 +1,7 @@
 /**
  * @file Regras puras dos testes do bot (S2-A16): rascunho e validação do caso (os mesmos limites do
  * back, que valida de novo), corpo da API, resumo do que se espera, estimativa de custo, andamento
- * da execução e a decisão de publicar. Sem rede e sem React.
+ * da execução. Sem rede e sem React.
  */
 import { TEXTOS_TESTES as T } from './testes-do-bot-textos.js';
 
@@ -35,20 +35,10 @@ export const CODIGOS = Object.freeze({
   LIMITE_DE_CASOS: 'LIMITE_DE_CASOS',
   EXECUCAO_EM_ANDAMENTO: 'EXECUCAO_EM_ANDAMENTO',
   CONFIRMACAO_NECESSARIA: 'CONFIRMACAO_NECESSARIA',
-  /** S2-AJ11: caso reprovado barra publicar de vez. */
-  CASOS_REPROVADOS: 'CASOS_REPROVADOS',
-  EXECUCAO_DESATUALIZADA: 'EXECUCAO_DESATUALIZADA',
-  EXECUCAO_INCOMPLETA: 'EXECUCAO_INCOMPLETA',
-  CONFERENCIA_BLOQUEIA: 'CONFERENCIA_BLOQUEIA',
-  AVISOS_NAO_CONFIRMADOS: 'AVISOS_NAO_CONFIRMADOS',
 });
 
 /** Abaixo de 1 centavo, mostra 4 casas para o custo não aparecer como R$ 0,00. */
 const MENOR_VALOR_EM_DUAS_CASAS = 0.01;
-const MS_POR_MINUTO = 60_000;
-
-/** A execução usada para publicar vale por 30 minutos (igual ao back). */
-export const VALIDADE_DA_EXECUCAO_MS = 30 * MS_POR_MINUTO;
 
 /** @returns {{ direcao: string, texto: string }} */
 export const mensagemVazia = () => ({ direcao: DIRECOES.ENTRADA, texto: '' });
@@ -230,14 +220,64 @@ export const temErros = (erros) => Object.keys(erros).length > 0;
 /** Mais um turno cabe? @param {unknown[]} mensagens */
 export const podeAdicionarMensagem = (mensagens) => mensagens.length < LIMITES_DOS_TESTES.turnos;
 
+const tituloDaAcao = (nome, titulos) => titulos.find((item) => item.nome === nome)?.titulo ?? nome;
+
+/**
+ * Troca o nome técnico das ações pelo título no texto que o back mandou.
+ *
+ * @param {string} texto
+ * @param {{ nome: string, titulo?: string }[]} [titulos]
+ */
+export const comTitulosDasAcoes = (texto, titulos = []) =>
+  String(texto ?? '').replace(/\b[a-z]+(?:_[a-z]+)+\b/g, (nome) => tituloDaAcao(nome, titulos));
+
+/** A regra de uma ação num teste: tanto faz, deve usar ou não pode usar. */
+export const REGRAS_DA_ACAO = Object.freeze({
+  INDIFERENTE: 'indiferente',
+  DEVE: 'deve',
+  NAO: 'nao',
+});
+
+/**
+ * @param {{ ferramentasDeve: string[], ferramentasNaoDeve: string[] }} rascunho
+ * @param {string} nome
+ */
+export function regraDaAcao(rascunho, nome) {
+  if (rascunho.ferramentasDeve.includes(nome)) {
+    return REGRAS_DA_ACAO.DEVE;
+  }
+
+  return rascunho.ferramentasNaoDeve.includes(nome)
+    ? REGRAS_DA_ACAO.NAO
+    : REGRAS_DA_ACAO.INDIFERENTE;
+}
+
+/** As duas listas do rascunho com a regra nova da ação (ela nunca fica nas duas). */
+export function definirRegraDaAcao(rascunho, nome, regra) {
+  const sem = (lista) => lista.filter((item) => item !== nome);
+
+  return {
+    ferramentasDeve: [
+      ...sem(rascunho.ferramentasDeve),
+      ...(regra === REGRAS_DA_ACAO.DEVE ? [nome] : []),
+    ],
+    ferramentasNaoDeve: [
+      ...sem(rascunho.ferramentasNaoDeve),
+      ...(regra === REGRAS_DA_ACAO.NAO ? [nome] : []),
+    ],
+  };
+}
+
 /**
  * As linhas do que o caso espera, para a lista.
  *
  * @param {import('../api/testes-do-bot.api.js').EsperadoDoCaso} esperado
+ * @param {{ nome: string, titulo?: string }[]} [titulos] o catálogo de ações do bot
  * @returns {string[]}
  */
-export function resumoDoEsperado(esperado) {
+export function resumoDoEsperado(esperado, titulos = []) {
   const R = T.resumoDoEsperado;
+  const nomes = (lista) => lista.map((nome) => tituloDaAcao(nome, titulos));
   const linhas = [];
 
   if (esperado.contem?.length) {
@@ -249,11 +289,11 @@ export function resumoDoEsperado(esperado) {
   }
 
   if (esperado.ferramentasDeve?.length) {
-    linhas.push(R.ferramentasDeve(esperado.ferramentasDeve));
+    linhas.push(R.ferramentasDeve(nomes(esperado.ferramentasDeve)));
   }
 
   if (esperado.ferramentasNaoDeve?.length) {
-    linhas.push(R.ferramentasNaoDeve(esperado.ferramentasNaoDeve));
+    linhas.push(R.ferramentasNaoDeve(nomes(esperado.ferramentasNaoDeve)));
   }
 
   if (esperado.transbordar === true) {
@@ -337,30 +377,7 @@ export function ordenarResultados(resultados) {
 }
 
 /**
- * A decisão do passo final de publicar, a partir da execução de publicação concluída.
- *
- * - concluída sem reprovado: publica;
- * - concluída com reprovado (de ouro ou do dono): NÃO publica, nem confirmando (S2-AJ11); o dono
- *   corrige e roda de novo;
- * - interrompida ou ainda rodando: não publica.
- *
- * @param {import('../api/testes-do-bot.api.js').ExecucaoDeTeste | null | undefined} execucao
- * @returns {{ podePublicar: boolean, motivo: 'reprovados' | 'nenhuma' | 'rodando' | 'interrompida' | null }}
- */
-export function decisaoDePublicar(execucao) {
-  const estado = estadoDaExecucao(execucao);
-
-  if (estado !== 'concluida') {
-    return { podePublicar: false, motivo: estado };
-  }
-
-  return execucao.reprovados > 0
-    ? { podePublicar: false, motivo: 'reprovados' }
-    : { podePublicar: true, motivo: null };
-}
-
-/**
- * Os casos que barram publicar ou ligar o bot, com o motivo de cada falha (o mesmo formato do 409
+ * Os casos que impedem de ligar o bot, com o motivo de cada falha (o mesmo formato do 409
  * do back): os de ouro primeiro. `apenasOuro` deixa só os de ouro (a trava de ligar).
  *
  * @param {import('../api/testes-do-bot.api.js').ResultadoDoCaso[] | null | undefined} resultados
@@ -381,15 +398,14 @@ export function casosQueBloqueiam(resultados, { apenasOuro = false } = {}) {
 }
 
 /**
- * Os casos que barram, lidos do 409 do back (`CASOS_REPROVADOS` ou `BOT_NAO_PODE_LIGAR`); `[]` em
- * outro erro.
+ * Os casos que barram, lidos do 409 do back (`BOT_NAO_PODE_LIGAR`); `[]` em outro erro.
  *
  * @param {unknown} erro
  * @returns {{ casoId: string | null, titulo: string | null, ouro: boolean, motivos: string[] }[]}
  */
 export function casosQueBloqueiamDoErro(erro) {
   const details = /** @type {{ details?: Record<string, unknown> }} */ (erro ?? {}).details ?? {};
-  const lista = details.casosReprovados ?? details.casosDeOuroReprovados;
+  const lista = details.casosDeOuroReprovados;
 
   return Array.isArray(lista)
     ? lista.map((item) => ({
@@ -399,22 +415,6 @@ export function casosQueBloqueiamDoErro(erro) {
         motivos: Array.isArray(item?.motivos) ? item.motivos.filter(Boolean) : [],
       }))
     : [];
-}
-
-/**
- * A execução ainda vale para publicar (até 30 minutos depois de rodar)?
- *
- * @param {{ concluidaEm: string | null, iniciadaEm: string } | null | undefined} execucao
- * @param {number} [agora]
- */
-export function execucaoValida(execucao, agora = Date.now()) {
-  if (!execucao) {
-    return false;
-  }
-
-  const quando = Date.parse(execucao.concluidaEm ?? execucao.iniciadaEm);
-
-  return Number.isFinite(quando) && agora - quando <= VALIDADE_DA_EXECUCAO_MS;
 }
 
 /**
@@ -437,16 +437,6 @@ export function mensagemDoErroDosTestes(erro) {
       return T.limiteAtingido(LIMITES_DOS_TESTES.casos);
     case CODIGOS.EXECUCAO_EM_ANDAMENTO:
       return T.emAndamento;
-    case CODIGOS.EXECUCAO_DESATUALIZADA:
-      return T.execucaoDesatualizada;
-    case CODIGOS.EXECUCAO_INCOMPLETA:
-      return T.execucaoIncompleta;
-    case CODIGOS.CONFERENCIA_BLOQUEIA:
-      return T.conferenciaBloqueia;
-    case CODIGOS.AVISOS_NAO_CONFIRMADOS:
-      return T.conferenciaAvisosNaoConfirmados;
-    case CODIGOS.CASOS_REPROVADOS:
-      return T.casosReprovadosBloqueiam;
     default:
       return null;
   }

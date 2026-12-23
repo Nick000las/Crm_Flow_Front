@@ -1,11 +1,11 @@
 /**
- * @file Configuração guiada do bot (`/atendimento/configuracao-guiada`, S2-G10): cinco passos
+ * @file Configuração guiada do bot (`/atendimento/configuracoes/guiada`, S2-G10): cinco passos
  * (canal, empresa, modelo do segmento, teste, ligar) com o estado derivado de dados reais. Os
  * passos levam às telas que já existem; voltar, pular com aviso e retomar de onde parou. Só o
  * DONO, com a flag `atendimento.ia`.
  */
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -32,17 +32,21 @@ import { caminhoDaSecaoAtendimento } from '../lib/secoes-configuracoes';
 
 const caminhoDoPasso = (chave) => `${ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}?passo=${chave}`;
 
+/** A tela do passo, com `?guia=` para ela mostrar o passo atual e o caminho de volta. */
+const telaDoPasso = (passo, secao, texto) =>
+  Object.freeze({ to: `${caminhoDaSecaoAtendimento(secao)}?guia=${passo}`, texto });
+
 /** As telas existentes de cada passo (`ligar` não tem: o painel é próprio). */
 const DESTINOS = Object.freeze({
-  [PASSOS.CANAL]: [{ to: ROTAS_ATENDIMENTO.CANAIS, texto: 'acao' }],
+  [PASSOS.CANAL]: [telaDoPasso(PASSOS.CANAL, 'canais', 'acao')],
   [PASSOS.EMPRESA]: [
-    { to: caminhoDaSecaoAtendimento('instrucoes'), texto: 'acao' },
-    { to: caminhoDaSecaoAtendimento('persona'), texto: 'acaoExtra' },
+    telaDoPasso(PASSOS.EMPRESA, 'instrucoes', 'acao'),
+    telaDoPasso(PASSOS.EMPRESA, 'persona', 'acaoExtra'),
   ],
-  [PASSOS.MODELO]: [{ to: caminhoDaSecaoAtendimento('rotinas'), texto: 'acao' }],
+  [PASSOS.MODELO]: [telaDoPasso(PASSOS.MODELO, 'rotinas', 'acao')],
   [PASSOS.TESTE]: [
-    { to: caminhoDaSecaoAtendimento('simulador'), texto: 'acao' },
-    { to: caminhoDaSecaoAtendimento('testes'), texto: 'acaoExtra' },
+    telaDoPasso(PASSOS.TESTE, 'simulador', 'acao'),
+    telaDoPasso(PASSOS.TESTE, 'testes', 'acaoExtra'),
   ],
 });
 
@@ -81,8 +85,13 @@ export default function ConfiguracaoGuiadaPage() {
   }
 
   return (
-    <div className="grid gap-6">
-      <PageHeader description={T.descricao} eyebrow="Atendimento" title={T.titulo} />
+    <div className="grid gap-5">
+      <PageHeader
+        className="mb-0"
+        description={T.descricao}
+        eyebrow="Atendimento"
+        title={T.titulo}
+      />
 
       {erro && <ApiErrorAlert error={erro} title={T.erro} />}
 
@@ -126,7 +135,7 @@ export default function ConfiguracaoGuiadaPage() {
                     to={destino.to}
                   >
                     {textos[destino.texto]}
-                    <ExternalLink aria-hidden="true" />
+                    <ArrowRight aria-hidden="true" />
                   </Link>
                 ))}
                 {atual === PASSOS.TESTE && (

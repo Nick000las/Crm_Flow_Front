@@ -270,7 +270,7 @@ test('o OPERADOR vê o editor só leitura em todas as abas', async ({ page }) =>
   ).toHaveAttribute('href', '/crm/configuracoes/layout');
 
   await painel.getByRole('tab', { name: 'Automações' }).click();
-  await expect(painel.getByText(/Venda ganha em Vendas cria um card em Entrada/)).toBeVisible();
+  await expect(painel.getByText(/Venda ganha em Vendas cria um negócio em Entrada/)).toBeVisible();
 
   await expect(painel.getByRole('link', { name: 'Vendas' })).toHaveAttribute(
     'href',

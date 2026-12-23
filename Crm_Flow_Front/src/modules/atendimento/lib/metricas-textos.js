@@ -13,7 +13,7 @@ export const TEXTOS_METRICAS = Object.freeze({
   todosOsCanais: 'Todos os canais',
   atalhos: 'Período',
   ultimosDias: (n) => `Últimos ${n} dias`,
-  periodoDoPainel: (de, ate, fuso) => `${de} a ${ate} (fuso ${fuso})`,
+  periodoDoPainel: (de, ate) => `${de} a ${ate}`,
   periodoInvalido: 'Esse período não vale. Mostrando os últimos 30 dias.',
   vazioTitulo: 'Nenhuma conversa neste período',
   vazioDescricao:
@@ -55,7 +55,7 @@ export const TEXTOS_METRICAS = Object.freeze({
   primeiraRespostaHumanaAjuda: 'Do primeiro recado do cliente à primeira resposta de uma pessoa.',
   resolucao: 'Resolução',
   resolucaoAjuda: 'Do primeiro recado do cliente à última mensagem da conversa resolvida.',
-  mediana: 'Mediana',
+  mediana: 'Valor típico',
   media: 'Média',
   amostra: (n) => (n === 1 ? 'em 1 conversa' : `em ${n} conversas`),
   semAmostra: 'Sem conversas para medir neste período.',

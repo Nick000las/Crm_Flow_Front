@@ -55,7 +55,7 @@ export function AutomacaoForm({
   onAviso,
   origemFixa,
   valoresIniciais,
-  rotuloAtiva = 'Criar card aqui quando uma venda for ganha',
+  rotuloAtiva = 'Criar negócio aqui quando uma venda for ganha',
   substitui = null,
   bloqueio = null,
 }) {
@@ -155,7 +155,7 @@ export function AutomacaoForm({
         )}
       </CampoForm>
 
-      <CampoForm id={`${idBase}-regra`} label="Responsável pelo card">
+      <CampoForm id={`${idBase}-regra`} label="Responsável pelo negócio">
         {(controle) => (
           <SelectSimples
             {...controle}

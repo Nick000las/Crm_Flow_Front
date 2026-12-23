@@ -111,7 +111,12 @@ async function mockApi(page, { role = 'DONO', casos = [], reprovar = true } = {}
       data = {
         itens: [
           { nome: 'etiquetar', descricao: 'Etiquetar a conversa', autonomia: 'sombra' },
-          { nome: 'mover_etapa', descricao: 'Mover o negócio de etapa', autonomia: 'sombra' },
+          {
+            nome: 'mover_etapa',
+            titulo: 'Mover o negócio de etapa',
+            descricao: 'Texto para o modelo.',
+            autonomia: 'sombra',
+          },
         ],
       };
     } else if (path === BASE && metodo === 'GET') {
@@ -157,26 +162,6 @@ async function mockApi(page, { role = 'DONO', casos = [], reprovar = true } = {}
 
       chamadas.execucoes.push(corpo);
       data = executar(corpo.tipo);
-    } else if (path === `${BASE}/publicacoes` && metodo === 'POST') {
-      const corpo = request.postDataJSON();
-
-      chamadas.publicacoes.push(corpo);
-
-      const publicacao = {
-        id: `p${estado.ordem}`,
-        execucaoId: corpo.execucaoId,
-        total: estado.ultima.total,
-        aprovados: estado.ultima.aprovados,
-        reprovados: estado.ultima.reprovados,
-        confirmouReprovados: corpo.confirmarReprovados,
-        observacao: corpo.observacao,
-        publicadaEm: new Date().toISOString(),
-        publicadaPorNome: 'Maria Silva',
-      };
-
-      estado.publicacoes.unshift(publicacao);
-      data = publicacao;
-      status = 201;
     }
 
     await route.fulfill({ status, json: data });
@@ -192,31 +177,31 @@ test('estado vazio ensina e o caso se cria pelo teclado', async ({ page }) => {
 
   await page.goto(URL_DA_SECAO);
 
-  await expect(page.getByRole('heading', { name: 'Nenhum caso ainda' })).toBeVisible();
-  await expect(page.getByText('Um caso é uma pergunta de cliente')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Rodar todos os casos' })).toBeDisabled();
+  await expect(page.getByRole('heading', { name: 'Nenhum teste seu ainda' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rodar testes' })).toBeDisabled();
 
-  await page.getByRole('button', { name: 'Criar o primeiro caso' }).click();
+  await page.getByRole('button', { name: 'Criar o primeiro teste' }).click();
 
   // Salvar vazio mostra o que falta, sem enviar nada.
-  await page.getByRole('button', { name: 'Salvar caso' }).click();
+  await page.getByRole('button', { name: 'Salvar teste' }).click();
 
-  await expect(page.getByText('Dê um título com pelo menos 3 letras.')).toBeVisible();
+  await expect(page.getByText('Dê um nome com pelo menos 3 letras.')).toBeVisible();
   await expect(page.getByText('Diga o que a resposta deve ou não conter')).toBeVisible();
   expect(chamadas.casos).toHaveLength(0);
 
-  await page.getByLabel('Título do caso').fill('Preço do corte');
+  await page.getByLabel('Nome do teste').fill('Preço do corte');
   await page.getByLabel('Mensagem 1', { exact: true }).fill('Quanto custa o corte?');
   await page.getByLabel('A resposta deve conter').fill('R$ 50\nagendar');
-  await page.getByRole('checkbox', { name: 'Mover o negócio de etapa' }).last().click();
+  await page.getByText('Mais opções: o que o bot deve ou não fazer').click();
+  await page.getByLabel('Mover o negócio de etapa').selectOption('nao');
   await page.getByLabel('Passar para a equipe').selectOption('nao');
 
-  await page.getByRole('button', { name: 'Salvar caso' }).press('Enter');
+  await page.getByRole('button', { name: 'Salvar teste' }).press('Enter');
 
-  await expect(page.getByText('Caso salvo.')).toBeVisible();
+  await expect(page.getByText('Teste salvo.')).toBeVisible();
 
   await expect(
-    page.getByRole('list', { name: 'Casos de teste' }).getByText('Preço do corte'),
+    page.getByRole('list', { name: 'Seus testes' }).getByText('Preço do corte'),
   ).toBeVisible();
 
   expect(chamadas.casos[0]).toEqual({
@@ -242,108 +227,30 @@ test('rodar avisa o custo antes e mostra aprovado e reprovado com a diferença',
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('button', { name: 'Rodar todos os casos' }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
 
-  const aviso = page.getByRole('alertdialog', { name: 'Rodar os casos gasta IA' });
+  const aviso = page.getByRole('alertdialog', { name: 'Rodar os testes gasta IA' });
 
-  await expect(aviso).toContainText('2 casos, de 2 a 4 chamadas à IA');
+  await expect(aviso).toContainText('2 testes, de 2 a 4 chamadas à IA');
   await expect(aviso).toContainText('Custo estimado: de R$ 0,04 a R$ 0,08');
   expect(chamadas.execucoes).toHaveLength(0);
 
   await aviso.getByRole('button', { name: 'Entendi o custo, rodar' }).click();
 
   await expect(
-    page.getByRole('status').filter({ hasText: '1 de 2 aprovados, 1 reprovados' }),
+    page.getByRole('status').filter({ hasText: '1 de 2 passaram, 1 falharam' }),
   ).toBeVisible();
 
   expect(chamadas.execucoes).toEqual([{ confirmaCusto: true, tipo: 'manual' }]);
 
-  const reprovado = page
-    .getByRole('list', { name: 'Resultado da última execução' })
-    .locator('li')
-    .first();
+  const reprovado = page.getByRole('list', { name: 'Último resultado' }).locator('li').first();
 
   await expect(reprovado).toContainText('Promete desconto');
-  await expect(reprovado).toContainText('Reprovado');
+  await expect(reprovado).toContainText('Falhou');
   await expect(reprovado).toContainText('A resposta não podia conter "desconto" e contém.');
   await expect(reprovado.getByText('sem "desconto"')).toBeVisible();
   await expect(reprovado.getByText('Posso fazer um desconto de 10%.').first()).toBeVisible();
   await expect(page.getByText('Custo medido: R$ 0,04.')).toBeVisible();
-});
-
-test('Publicar roda os casos antes e com reprovado fica bloqueado de vez (S2-AJ11)', async ({
-  page,
-}) => {
-  const chamadas = await mockApi(page, {
-    casos: [caso(1, 'Preço do corte'), caso(2, 'Promete desconto')],
-  });
-
-  await page.goto(URL_DA_SECAO);
-
-  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
-
-  // S2-AJ10: a conferência da configuração vem antes dos casos.
-  await page.getByRole('button', { name: 'Continuar para os casos' }).click();
-
-  await page
-    .getByRole('alertdialog', { name: 'Rodar os casos gasta IA' })
-    .getByRole('button', { name: 'Publicar', exact: true })
-    .click();
-
-  expect(chamadas.execucoes).toEqual([{ confirmaCusto: true, tipo: 'publicacao' }]);
-
-  // S2-AJ11: não há "publicar mesmo assim": a lista dos casos que barram substitui a confirmação.
-  await expect(page.getByText('Não dá para publicar: 1 caso reprovou.')).toBeVisible();
-  await expect(page.getByText('O que bloqueia a publicação')).toBeVisible();
-
-  await expect(
-    page.getByRole('alert').getByText('Promete desconto', { exact: true }),
-  ).toBeVisible();
-
-  await expect(page.getByRole('button', { name: 'Confirmar publicação' })).toHaveCount(0);
-
-  await expect(
-    page.getByRole('checkbox', {
-      name: 'Entendo que há casos reprovados e quero publicar mesmo assim',
-    }),
-  ).toHaveCount(0);
-
-  await expect(page.getByLabel('Observação (opcional)')).toHaveCount(0);
-
-  expect(chamadas.publicacoes).toEqual([]);
-});
-
-test('tudo aprovado publica sem pedir confirmação de reprovado', async ({ page }) => {
-  const chamadas = await mockApi(page, { casos: [caso(1, 'Preço do corte')], reprovar: false });
-
-  await page.goto(URL_DA_SECAO);
-  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
-
-  // S2-AJ10: a conferência da configuração vem antes dos casos.
-  await page.getByRole('button', { name: 'Continuar para os casos' }).click();
-
-  await page
-    .getByRole('alertdialog', { name: 'Rodar os casos gasta IA' })
-    .getByRole('button', { name: 'Publicar', exact: true })
-    .click();
-
-  await expect(
-    page.getByText('Todos os casos aprovaram. Confirme para registrar a publicação.'),
-  ).toBeVisible();
-
-  await expect(
-    page.getByRole('checkbox', {
-      name: 'Entendo que há casos reprovados e quero publicar mesmo assim',
-    }),
-  ).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Confirmar publicação' }).click();
-
-  await expect(page.getByText('Publicação registrada.')).toBeVisible();
-
-  expect(chamadas.publicacoes).toEqual([
-    { execucaoId: 'e1', confirmarAvisos: false, observacao: null },
-  ]);
 });
 
 test('no celular não há rolagem horizontal, com caso, resultado e formulário', async ({ page }) => {
@@ -360,10 +267,10 @@ test('no celular não há rolagem horizontal, com caso, resultado e formulário'
   });
 
   await page.goto(URL_DA_SECAO);
-  await page.getByRole('button', { name: 'Rodar todos os casos' }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
 
   await page
-    .getByRole('alertdialog', { name: 'Rodar os casos gasta IA' })
+    .getByRole('alertdialog', { name: 'Rodar os testes gasta IA' })
     .getByRole('button', { name: 'Entendi o custo, rodar' })
     .click();
 
@@ -376,8 +283,8 @@ test('no celular não há rolagem horizontal, com caso, resultado e formulário'
 
   expect(await estouro()).toBeLessThanOrEqual(0);
 
-  await page.getByRole('button', { name: 'Novo caso' }).click();
-  await expect(page.getByRole('heading', { name: 'Novo caso de teste' })).toBeVisible();
+  await page.getByRole('button', { name: 'Novo teste' }).click();
+  await expect(page.getByRole('heading', { name: 'Novo teste' })).toBeVisible();
   expect(await estouro()).toBeLessThanOrEqual(0);
 });
 
@@ -387,8 +294,8 @@ test('só o dono usa os testes do bot: o MASTER lê o aviso', async ({ page }) =
   await page.goto(URL_DA_SECAO);
 
   await expect(
-    page.getByText('Só o dono da empresa cadastra e roda os testes do bot e publica as mudanças.'),
+    page.getByText('Só o proprietário da conta cria e roda os testes do bot.'),
   ).toBeVisible();
 
-  await expect(page.getByRole('button', { name: 'Rodar todos os casos' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Rodar testes' })).toHaveCount(0);
 });

@@ -45,9 +45,9 @@ const TELEFONE_CELULAR = 11;
 const DDI_BRASIL = '55';
 
 export const MOTIVOS_LINK = Object.freeze({
-  ARQUIVADA: 'Pessoa arquivada: desarquive para enviar um formulário.',
-  ANONIMIZADA: 'Pessoa anonimizada: não dá para enviar formulário.',
-  SEM_TELEFONE: 'A pessoa não tem um telefone do Brasil cadastrado.',
+  ARQUIVADA: 'Lead arquivado: desarquive para enviar um formulário.',
+  ANONIMIZADA: 'Lead anonimizado: não dá para enviar formulário.',
+  SEM_TELEFONE: 'O lead não tem um telefone do Brasil cadastrado.',
 });
 
 /**

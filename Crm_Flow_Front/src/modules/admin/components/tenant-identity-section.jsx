@@ -9,12 +9,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 const SUBMIT_ERROR_ID = 'tenant-identity-error';
-const FUSOS_LIST_ID = 'tenant-edit-fusos';
+const REGIOES = Object.freeze({ 'sa-east-1': 'Brasil (São Paulo)' });
+const FUSOS_DO_BRASIL = Object.freeze({
+  'America/Sao_Paulo': 'Brasília (São Paulo)',
+  'America/Manaus': 'Amazonas (Manaus)',
+  'America/Cuiaba': 'Mato Grosso (Cuiabá)',
+  'America/Rio_Branco': 'Acre (Rio Branco)',
+  'America/Noronha': 'Fernando de Noronha',
+});
 
-/** Sugestões IANA do navegador; o backend valida e normaliza o fuso. */
+/** Fusos IANA do navegador; o backend valida e normaliza o fuso. */
 const FUSOS_IANA =
   typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
 
@@ -77,7 +85,7 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
     <Card>
       <CardHeader>
         <CardTitle>Identidade</CardTitle>
-        <CardDescription>Dados de exibição e de residência dos dados deste tenant.</CardDescription>
+        <CardDescription>Nome, endereço e dados desta empresa.</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -97,14 +105,14 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
             disabled={isSubmitting}
             erro={getFieldError(submitError, 'dominioCustomizado')}
             id="tenant-edit-dominio"
-            label="Domínio customizado"
+            label="Domínio próprio"
             name="dominioCustomizado"
             onChange={limpar}
             placeholder="app.acme.com"
           />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo
+            <CampoDeLista
               defaultValue={tenant.dataRegion ?? ''}
               disabled={isSubmitting}
               erro={getFieldError(submitError, 'dataRegion')}
@@ -112,8 +120,9 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
               label="Região dos dados"
               name="dataRegion"
               onChange={limpar}
-              placeholder="br-south"
-            />
+            >
+              <Opcoes atual={tenant.dataRegion} opcoes={REGIOES} />
+            </CampoDeLista>
 
             <Campo
               defaultValue={tenant.retencaoConversaMeses ?? ''}
@@ -121,6 +130,7 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
               erro={getFieldError(submitError, 'retencaoConversaMeses')}
               id="tenant-edit-retencao"
               label="Retenção de conversas (meses)"
+              ajuda="Prazo sugerido para quem ainda não configurou a limpeza de conversas. Com a limpeza ligada, o texto antigo é anonimizado e não dá para recuperar."
               min="1"
               name="retencaoConversaMeses"
               onChange={limpar}
@@ -130,23 +140,27 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
           </div>
 
           {/* A key mostra o fuso canônico devolvido pelo backend após salvar. */}
-          <Campo
+          <CampoDeLista
             defaultValue={tenant.fusoHorario ?? ''}
             key={tenant.fusoHorario ?? ''}
             disabled={isSubmitting}
             erro={getFieldError(submitError, 'fusoHorario')}
             id="tenant-edit-fuso"
             label="Fuso horário"
-            list={FUSOS_LIST_ID}
             name="fusoHorario"
             onChange={limpar}
-            placeholder="America/Sao_Paulo"
-          />
-          <datalist id={FUSOS_LIST_ID}>
-            {FUSOS_IANA.map((fuso) => (
-              <option key={fuso} value={fuso} />
-            ))}
-          </datalist>
+          >
+            <Opcoes atual={tenant.fusoHorario} opcoes={FUSOS_DO_BRASIL} />
+            <optgroup label="Outros fusos">
+              {FUSOS_IANA.filter(
+                (fuso) => !FUSOS_DO_BRASIL[fuso] && fuso !== tenant.fusoHorario,
+              ).map((fuso) => (
+                <option key={fuso} value={fuso}>
+                  {fuso.replaceAll('_', ' ')}
+                </option>
+              ))}
+            </optgroup>
+          </CampoDeLista>
 
           <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
 
@@ -171,20 +185,64 @@ function somenteCamposPreenchidos(valores) {
   return Object.fromEntries(Object.entries(valores).filter(([, valor]) => valor !== ''));
 }
 
-function Campo({ erro, id, label, className, ...props }) {
+/** As opções conhecidas; um valor gravado fora delas continua na lista. */
+function Opcoes({ atual, opcoes }) {
+  return (
+    <>
+      {!atual && <option value="">Não definido</option>}
+      {atual && !opcoes[atual] && <option value={atual}>{atual}</option>}
+      {Object.entries(opcoes).map(([valor, rotulo]) => (
+        <option key={valor} value={valor}>
+          {rotulo}
+        </option>
+      ))}
+    </>
+  );
+}
+
+function CampoDeLista({ erro, id, label, children, ...props }) {
   const erroId = `${id}-error`;
 
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect
+        aria-describedby={erro ? erroId : undefined}
+        aria-invalid={Boolean(erro)}
+        size="lg"
+        id={id}
+        {...props}
+      >
+        {children}
+      </NativeSelect>
+      {erro && (
+        <p className="text-sm text-destructive" id={erroId}>
+          {erro}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Campo({ ajuda, erro, id, label, className, ...props }) {
+  const erroId = `${id}-error`;
+
+  return (
+    <div className="grid content-start gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
-        aria-describedby={erro ? erroId : undefined}
+        aria-describedby={erro ? erroId : ajuda ? `${id}-ajuda` : undefined}
         aria-invalid={Boolean(erro)}
         size="lg"
         className={className}
         id={id}
         {...props}
       />
+      {ajuda && (
+        <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+          {ajuda}
+        </p>
+      )}
       {erro && (
         <p className="text-sm text-destructive" id={erroId}>
           {erro}

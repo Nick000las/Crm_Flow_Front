@@ -278,7 +278,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
         </h3>
         {links.length === 0 ? (
           <EmptyState
-            description="Os links gerados para esta pessoa aparecem aqui."
+            description="Os links gerados para este lead aparecem aqui."
             icon={ClipboardList}
             title="Nenhum link ainda"
           />

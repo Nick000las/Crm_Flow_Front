@@ -277,7 +277,10 @@ export function CampoDeResposta({
         </AssistenteDoCompositor>
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
-          {T.atalhoEnviar(modificador)} {T.anexarDica} {TR.dicaDoComando}
+          {/* No celular não há atalho de teclado: a dica só ocuparia a conversa. */}
+          <span className="max-md:sr-only">
+            {T.atalhoEnviar(modificador)} {T.anexarDica} {TR.dicaDoComando}
+          </span>
         </p>
       </Form>
     </div>

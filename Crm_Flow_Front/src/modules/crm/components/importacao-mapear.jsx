@@ -5,6 +5,7 @@
 import { TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Radio } from '@/components/ui/radio';
@@ -202,9 +203,9 @@ export function ImportacaoMapear({
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">
                   {preview.linhas.slice(0, AMOSTRAS).map((linha, indice) => (
-                    <span className="block max-w-56 truncate" key={indice}>
+                    <TextoCortado className="block max-w-56 truncate" key={indice}>
                       {textoDaAmostra(linha[coluna])}
-                    </span>
+                    </TextoCortado>
                   ))}
                 </TableCell>
               </TableRow>

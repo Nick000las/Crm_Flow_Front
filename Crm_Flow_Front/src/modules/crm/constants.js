@@ -52,7 +52,7 @@ export const ROTULOS_LISTA = Object.freeze({
   [TIPOS_LISTA.FONTE_LEAD]: 'Origem',
   [TIPOS_LISTA.MOTIVO_PERDA]: 'Motivos de perda',
   [TIPOS_LISTA.TIPO_ATIVIDADE]: 'Tipos de atividade',
-  [TIPOS_LISTA.TAG]: 'Tags',
+  [TIPOS_LISTA.TAG]: 'Etiquetas',
 });
 
 /** Só em status (obrigatória lá, proibida no resto). Relatórios e regras usam a categoria, não o nome. */
@@ -84,7 +84,7 @@ export const REGRAS_DONO_ATENDIMENTO = Object.freeze({
 });
 
 export const ROTULOS_REGRA_DONO = Object.freeze({
-  [REGRAS_DONO_ATENDIMENTO.PESSOA]: 'O responsável pela pessoa',
+  [REGRAS_DONO_ATENDIMENTO.PESSOA]: 'O responsável pelo lead',
   [REGRAS_DONO_ATENDIMENTO.USUARIO]: 'Um usuário específico',
   [REGRAS_DONO_ATENDIMENTO.NINGUEM]: 'Ninguém',
 });
@@ -279,7 +279,7 @@ export const ACESSO_PADRAO_DO_PAPEL = Object.freeze({
 });
 
 export const MENSAGEM_SEM_PERMISSAO = 'Sem permissão para editar';
-export const MENSAGEM_SEM_ACESSO_PIPELINE = 'Sem acesso ao funil desta oportunidade';
+export const MENSAGEM_SEM_ACESSO_PIPELINE = 'Sem acesso ao funil deste negócio';
 
 /** Campo do sistema Valor (M3): pode não vir para o papel, e aí some da lista toda. */
 export const CHAVE_VALOR = 'valor';
@@ -293,6 +293,7 @@ export const SCORE = Object.freeze({
 });
 
 /** O campo nativo calculado pela pontuação. */
+export const CHAVE_PROBABILIDADE = 'probabilidadeFechamento';
 export const CHAVE_SCORE = 'leadScore';
 
 export const MENSAGEM_CALCULADO = 'Calculado pelas regras de pontuação';

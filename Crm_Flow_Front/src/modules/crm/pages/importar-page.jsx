@@ -107,7 +107,7 @@ export default function ImportarPage() {
       <PageHeader
         trail={[{ label: 'Leads', to: ROTAS_CRM.LISTA }]}
         title="Importar leads"
-        description="Importe contatos a partir de uma planilha .xlsx."
+        description="Importe leads a partir de uma planilha .xlsx."
       />
       <ImportacaoPassos atual={estado.passo} />
       {ORIENTACAO_PASSO[estado.passo] && (

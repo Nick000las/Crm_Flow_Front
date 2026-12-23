@@ -6,8 +6,6 @@ export const TEXTOS_ROTINAS = Object.freeze({
   titulo: 'Rotinas do bot',
   descricao:
     'Uma rotina ensina o bot a conduzir um assunto do começo ao fim, do seu jeito. Escreva em linguagem comum.',
-  comoFunciona:
-    'O bot vê só o nome e o "quando usar" das rotinas ativas. Quando a conversa pede uma delas, ele recebe o passo a passo completo. O que você escreve orienta o bot, mas nunca muda as regras de segurança: no piloto, toda resposta continua esperando a sua aprovação.',
   carregando: 'Carregando as rotinas…',
   soDono: 'Só o proprietário da conta cria e altera as rotinas do bot.',
   novaRotina: 'Nova rotina',
@@ -31,41 +29,36 @@ export const TEXTOS_ROTINAS = Object.freeze({
   previaAoVivoBotao: 'Ver prévia do que o bot recebe',
   previaAoVivoEsconder: 'Esconder a prévia',
   previaAoVivoTitulo: 'Prévia do que o bot recebe',
-  previaAoVivoIntro:
-    'É assim que esta rotina chega ao bot e o que cada ferramenta poderá fazer. Nada é salvo.',
+  previaAoVivoIntro: 'É assim que esta rotina chega ao bot e o que ele poderá fazer. Nada é salvo.',
   previaDesatualizada: 'Você mudou o texto depois desta prévia. Toque em "Atualizar prévia".',
   segmentoRotulo: 'Filtrar os exemplos por tipo de negócio',
   exemplosVisiveis: (total) => (total === 1 ? '1 exemplo à vista' : `${total} exemplos à vista`),
   verExemplos: 'Ver exemplos prontos',
   esconderExemplos: 'Esconder exemplos prontos',
-  exemploFerramentas: 'Ferramentas sugeridas:',
+  exemploFerramentas: 'Ações sugeridas:',
   exemploSemFechamento: 'Não fecha venda: só conversa e sugere, e você aprova.',
   comecarDoZero: 'Começar do zero',
 
-  ativa: 'Ativa',
-  desativada: 'Desativada',
-  versao: (numero) => `versão ${numero}`,
   quandoUsarRotulo: 'Quando usar:',
-  semFerramentas: 'Só conversa, sem ferramentas',
-  ferramentasDaRotina: (nomes) => `Ferramentas: ${nomes}`,
+  semFerramentas: 'Só conversa',
+  ferramentasDaRotina: (nomes) => `Pode: ${nomes}`,
   acoesDaRotina: (titulo) => `Ações da rotina ${titulo}`,
   alternarAtiva: (titulo) => `Rotina ${titulo} ativa`,
   editar: 'Editar',
-  apagar: 'Apagar',
+  apagar: 'Excluir',
   historico: 'Histórico',
-  historicoDaRotina: (aberto, titulo) =>
-    `${aberto ? 'Fechar histórico' : 'Histórico'} da rotina ${titulo}`,
+  fecharHistorico: 'Fechar histórico',
   ativadaAviso: (titulo) => `Rotina "${titulo}" ativada. O bot já pode usá-la.`,
   desativadaAviso: (titulo) => `Rotina "${titulo}" desativada. O bot deixa de usá-la.`,
   desfazer: 'Desfazer',
   desfeitoAviso: (titulo) => `Pronto, a rotina "${titulo}" voltou ao que era.`,
-  apagarTitulo: 'Apagar esta rotina?',
+  apagarTitulo: 'Excluir esta rotina?',
   apagarDescricao: (titulo) =>
-    `A rotina "${titulo}" será apagada e o bot deixa de usá-la. Isso não tem como desfazer. Se só quer pausar, desative a rotina em vez de apagar.`,
-  apagarConfirmar: 'Apagar rotina',
+    `A rotina "${titulo}" será excluída e o bot deixa de usá-la. Isso não tem como desfazer. Se só quer pausar, desative a rotina.`,
+  apagarConfirmar: 'Excluir rotina',
   apagarCancelar: 'Cancelar',
-  apagando: 'Apagando…',
-  apagadaAviso: (titulo) => `Rotina "${titulo}" apagada.`,
+  apagando: 'Excluindo…',
+  apagadaAviso: (titulo) => `Rotina "${titulo}" excluída.`,
 
   historicoTitulo: (titulo) => `Histórico da rotina ${titulo}`,
   historicoCarregando: 'Carregando o histórico…',
@@ -84,12 +77,13 @@ export const TEXTOS_ROTINAS = Object.freeze({
   assistenteTituloNova: 'Nova rotina',
   assistenteTituloEditar: 'Editar rotina',
   voltarParaLista: 'Voltar para a lista',
+  verComoDesenho: 'Ver como desenho',
   passosRotulo: 'Passos do assistente',
   passoAtual: (numero, total) => `Passo ${numero} de ${total}`,
   nomesDosPassos: Object.freeze([
     'Nome e quando usar',
     'Passo a passo',
-    'Ferramentas',
+    'O que pode fazer',
     'Revisar e salvar',
   ]),
   voltar: 'Voltar',
@@ -113,10 +107,10 @@ export const TEXTOS_ROTINAS = Object.freeze({
   introContinuar: 'Entendi, ver o formulário',
 
   titulo1Rotulo: 'Nome da rotina',
-  titulo1Ajuda: 'Um nome curto que só você vai ver. Ex.: Orçamento de transplante.',
+  titulo1Ajuda: 'Um nome curto que só você vai ver. Ex.: Orçamento de serviço.',
   quandoUsarRotulo2: 'Quando o bot deve usar esta rotina',
   quandoUsarAjuda:
-    'Diga em uma frase quando a conversa pede esta rotina. Ex.: Quando o cliente pedir orçamento ou preço de transplante.',
+    'Diga em uma frase quando a conversa pede esta rotina. Ex.: Quando o cliente pedir orçamento ou preço de um serviço.',
   passosRotuloCampo: 'Passo a passo',
   passosAjuda:
     'Escreva o que o bot deve fazer, em ordem, como explicaria a um atendente novo. Ex.: 1. Pergunte o nome. 2. Pergunte o perfil. 3. Pergunte o prazo. 4. Só no fim, sugira a próxima ação.',
@@ -134,27 +128,27 @@ export const TEXTOS_ROTINAS = Object.freeze({
 
   ferramentasTitulo: 'O que o bot pode fazer nesta rotina',
   ferramentasIntro:
-    'Marque as ferramentas que esta rotina pode usar. A rotina nunca dá ao bot mais permissão do que você liberou em cada ferramenta: ela só pode pedir mais cuidado, nunca menos.',
+    'Marque o que o bot pode fazer nesta rotina. Vale sempre o limite que você definiu em "O que o bot pode fazer".',
   ferramentasPiloto:
-    'No piloto, todas as ações do bot passam pela sua aprovação, mesmo as marcadas como "Faz sozinho".',
-  ferramentasVazioTitulo: 'Ainda não há ferramentas para o bot usar',
+    'Por enquanto, tudo o que o bot escreve ou muda passa pela aprovação da equipe.',
+  ferramentasVazioTitulo: 'Ainda não há ações para o bot usar',
   ferramentasVazioDescricao:
-    'Por enquanto, a rotina funciona só com conversa: o bot segue o passo a passo e responde. Quando novas ferramentas chegarem, elas aparecem aqui e você pode editar a rotina para liberá-las.',
-  ferramentasErro: 'Não foi possível carregar as ferramentas.',
+    'Por enquanto, a rotina funciona só com conversa: o bot segue o passo a passo e responde. Quando houver novas ações, elas aparecem aqui.',
+  ferramentasErro: 'Não foi possível carregar as ações do bot.',
   autonomiaDaRotina: 'Nesta rotina',
   autonomiaLiberada: (rotulo) => `Você liberou: ${rotulo}`,
   autonomiaNaPratica: (rotulo) => `Na prática: ${rotulo}`,
   ferramentaBloqueada:
-    'Esta ferramenta está em "Nunca faz". A rotina pode listá-la, mas o bot só a usa depois que você liberar.',
-  ferramentaSumiu: (nome) =>
-    `A ferramenta "${nome}" não existe mais. Tire-a da lista para poder salvar.`,
+    'Esta ação está em "Nunca faz". O bot só a usa depois que você liberar em "O que o bot pode fazer".',
+  ferramentaSumiu: (nome) => `A ação "${nome}" não existe mais. Tire-a da lista para poder salvar.`,
   tirarFerramenta: (nome) => `Tirar ${nome} da rotina`,
   autonomias: Object.freeze({
+    bloqueado: 'Passa para a equipe',
     desligado: 'Nunca faz',
     sombra: 'Pede minha aprovação',
     autonomo: 'Faz sozinho',
   }),
-  limiteFerramentas: (limite) => `Uma rotina aceita até ${limite} ferramentas.`,
+  limiteFerramentas: (limite) => `Uma rotina aceita até ${limite} ações.`,
 
   revisarTitulo: 'Revise antes de salvar',
   revisarIntro: 'É isto que o bot recebe. Confira se está do seu jeito. Nada vale até você salvar.',
@@ -167,8 +161,8 @@ export const TEXTOS_ROTINAS = Object.freeze({
   previaDetalheAjuda: 'O passo a passo completo só entra quando o bot decide usar esta rotina.',
   tokens: (quantidade) => `Cerca de ${quantidade} tokens`,
   atualizarPrevia: 'Atualizar prévia',
-  ferramentasDaPrevia: 'Ferramentas e autonomia na prática',
-  ferramentaIndisponivel: 'Ainda não roda: libere a ferramenta nas configurações do bot.',
+  ferramentasDaPrevia: 'O que o bot pode fazer na prática',
+  ferramentaIndisponivel: 'Ainda não funciona: libere em "O que o bot pode fazer".',
 
   erroNoPasso: (passo) => `Corrija o que está marcado no passo ${passo}.`,
   erroSalvarGeral: 'Não foi possível salvar a rotina. Seu texto continua aqui.',
@@ -178,11 +172,11 @@ export const TEXTOS_ROTINAS = Object.freeze({
   verVersaoAtual: 'Voltar para a lista e recarregar',
   tituloRepetido: 'Já existe uma rotina com este nome. Escolha outro nome para diferenciar.',
   limiteDeRotinas: (limite) =>
-    `Você chegou a ${limite} rotinas. Apague uma que não usa para criar outra.`,
+    `Você chegou a ${limite} rotinas. Exclua uma que não usa para criar outra.`,
   limiteDeAtivas: (limite) => `Já há ${limite} rotinas ativas. Desative uma para ativar esta.`,
 
   erroTituloObrigatorio: (minimo) =>
-    `Dê um nome à rotina, com pelo menos ${minimo} caracteres. Ex.: Orçamento de transplante.`,
+    `Dê um nome à rotina, com pelo menos ${minimo} caracteres. Ex.: Orçamento de serviço.`,
   erroTituloLongo: (limite) => `Use um nome mais curto, com até ${limite} caracteres.`,
   erroQuandoUsarCurto: (minimo) =>
     `Diga quando o bot deve usar esta rotina, com pelo menos ${minimo} caracteres. Ex.: Quando o cliente pedir orçamento.`,
@@ -194,6 +188,6 @@ export const TEXTOS_ROTINAS = Object.freeze({
     `O passo a passo passou de ${limite} caracteres. Encurte o texto ou divida em duas rotinas.`,
   erroQuandoTerminaLongo: (limite) => `Resuma em até ${limite} caracteres.`,
   erroFerramentasMuitas: (limite) =>
-    `Uma rotina aceita até ${limite} ferramentas. Tire algumas da lista.`,
+    `Uma rotina aceita até ${limite} ações. Tire algumas da lista.`,
   erroAoTerminar: 'Escolha o que acontece quando a rotina termina.',
 });

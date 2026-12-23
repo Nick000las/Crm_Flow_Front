@@ -59,15 +59,6 @@ export function obterRascunhoDosGatilhos(authApi, options) {
   return authApi.get(`${BASE}/rascunho`, options);
 }
 
-/**
- * `corpo`: `{ etapas, revisao, versaoLida }` (revisão 0 cria, sobre a versão lida).
- *
- * @returns {Promise<{ rascunho: object }>}
- */
-export function salvarRascunhoDosGatilhos(authApi, corpo) {
-  return authApi.put(`${BASE}/rascunho`, corpo);
-}
-
 export function descartarRascunhoDosGatilhos(authApi) {
   return authApi.delete(`${BASE}/rascunho`);
 }

@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -68,9 +69,11 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
       <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
         <p className="flex min-w-0 items-center gap-2 text-sm">
           <span className="font-semibold">/{resposta.atalho}</span>
-          <span className="truncate text-muted-foreground">{resposta.titulo}</span>
+          <TextoCortado className="truncate text-muted-foreground">{resposta.titulo}</TextoCortado>
         </p>
-        <p className="line-clamp-2 text-xs text-muted-foreground">{resposta.texto}</p>
+        <TextoCortado as="p" className="line-clamp-2 text-xs text-muted-foreground">
+          {resposta.texto}
+        </TextoCortado>
       </div>
       <div className="flex items-center gap-2 text-xs">
         <Switch

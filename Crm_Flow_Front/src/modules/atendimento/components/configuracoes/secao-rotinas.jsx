@@ -4,7 +4,7 @@
  */
 import { useCallback, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -17,8 +17,7 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useFerramentasDoBot, useModelosDeRotina, useRotinas } from '../../hooks/use-rotinas';
-import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
-import { valoresDoModelo } from '../../lib/rotinas';
+import { caminhoDoFluxo, valoresDoModelo } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { AssistenteDeRotina } from './assistente-de-rotina';
 import { AvisoComDesfazer } from './aviso-com-desfazer';
@@ -85,8 +84,9 @@ export function SecaoRotinas({ onSujoChange }) {
   const modelos = useModelosDeRotina();
   // `null` = lista; senão o assistente: `{ rotina, valoresIniciais, modelo }`.
   const [assistente, setAssistente] = useState(null);
-  // A visão do bot abre direto: `?editar=<id>`, `?nova=1` ou `?exemplos=1` (S2-A14).
+  // Links abrem direto: `?editar=<id>`, `?nova=1` ou `?exemplos=1` (S2-A14).
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const daUrl = atalhoDaUrl(params, rotinas.data?.itens);
   const [aviso, setAviso] = useState(null);
   const [erroDaLista, setErroDaLista] = useState(null);
@@ -101,11 +101,25 @@ export function SecaoRotinas({ onSujoChange }) {
   }
 
   const catalogo = ferramentas.data?.itens ?? [];
-  const nomeDaFerramenta = (nome) => catalogo.find((item) => item.nome === nome)?.descricao || nome;
+  const nomeDaFerramenta = (nome) => catalogo.find((item) => item.nome === nome)?.titulo || nome;
 
+  /** Tira do endereço só o atalho; o passo da configuração guiada (`?guia=`) fica. */
   function limparAtalho() {
-    if (params.size > 0) {
-      setParams({}, { replace: true });
+    const restantes = new URLSearchParams(params);
+
+    ['editar', 'nova', 'exemplos'].forEach((chave) => restantes.delete(chave));
+
+    if (restantes.size !== params.size) {
+      setParams(restantes, { replace: true });
+    }
+  }
+
+  /** Um só "Editar": abre o desenho se a rotina tem um; senão, o texto. */
+  function editar(rotina) {
+    if (rotina.temFluxo) {
+      navigate(caminhoDoFluxo(rotina.id));
+    } else {
+      setAssistente({ rotina, valoresIniciais: null, modelo: null });
     }
   }
 
@@ -113,11 +127,6 @@ export function SecaoRotinas({ onSujoChange }) {
     setAssistente(null);
     limparAtalho();
     onSujoChange?.(false);
-  }
-
-  function guardarRascunho(rotina) {
-    sair();
-    setAviso({ texto: TEXTOS_FLUXO.rascunhoSalvoDaRotina(rotina.titulo) });
   }
 
   function concluir(salva, nova) {
@@ -138,7 +147,6 @@ export function SecaoRotinas({ onSujoChange }) {
         catalogo={ferramentas}
         limites={rotinas.data.limites}
         onConcluir={concluir}
-        onRascunhoSalvo={guardarRascunho}
         onSair={sair}
         onSujoChange={onSujoChange}
         modelo={atual.modelo}
@@ -150,7 +158,6 @@ export function SecaoRotinas({ onSujoChange }) {
     conteudo = (
       <div className="grid gap-4">
         <p className="text-sm text-muted-foreground">{T.descricao}</p>
-        <p className="text-xs text-muted-foreground">{T.comoFunciona}</p>
 
         {erroDaLista?.geral && (
           <Alert icon={CircleAlert} variant="destructive">
@@ -164,7 +171,7 @@ export function SecaoRotinas({ onSujoChange }) {
           modelos={modelos}
           nomeDasFerramentas={nomeDaFerramenta}
           onAviso={setAviso}
-          onEditar={(rotina) => setAssistente({ rotina, valoresIniciais: null, modelo: null })}
+          onEditar={editar}
           onErro={setErroDaLista}
           onNova={() => setAssistente({ rotina: null, valoresIniciais: null, modelo: null })}
           onUsarExemplo={(modelo) =>

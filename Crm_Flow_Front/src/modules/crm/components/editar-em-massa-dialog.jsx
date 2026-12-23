@@ -34,7 +34,7 @@ import { opcoesDoSeletor, sugestoesDoCampo } from '../lib/opcoes';
 import { SelectSimples } from './select-simples';
 import { TagsInput } from './tags-input';
 
-const ROTULO_TAGS = 'Tags';
+const ROTULO_TAGS = 'Etiquetas';
 
 /**
  * Uma alteração: o checkbox diz se ela vai no pedido; o controle só edita

@@ -5,7 +5,7 @@ import { AGRUPAR_FORECAST, BLOCOS_FORECAST, MOTIVOS_IGNORADA, TIPOS_MES } from '
 
 /** Rótulos dos blocos fora dos meses (chaves de `blocos` na resposta). */
 export const ROTULOS_BLOCO = Object.freeze({
-  [BLOCOS_FORECAST.ATRASADAS]: 'Atrasadas',
+  [BLOCOS_FORECAST.ATRASADAS]: 'Atrasados',
   [BLOCOS_FORECAST.ANTES_DO_PERIODO]: 'Antes do período',
   [BLOCOS_FORECAST.SEM_PREVISAO]: 'Sem previsão',
   [BLOCOS_FORECAST.ALEM_DO_HORIZONTE]: 'Além do horizonte',
@@ -14,13 +14,14 @@ export const ROTULOS_BLOCO = Object.freeze({
 
 /** Uma linha de ajuda por bloco, para o título do card. */
 export const AJUDA_BLOCO = Object.freeze({
-  [BLOCOS_FORECAST.ATRASADAS]: 'Abertas com data prevista antes de hoje.',
+  [BLOCOS_FORECAST.ATRASADAS]: 'Negócios abertos com data prevista antes de hoje.',
   [BLOCOS_FORECAST.ANTES_DO_PERIODO]:
-    'Abertas com data prevista depois de hoje, mas antes do início do período.',
-  [BLOCOS_FORECAST.SEM_PREVISAO]: 'Abertas sem data prevista.',
-  [BLOCOS_FORECAST.ALEM_DO_HORIZONTE]: 'Abertas com data prevista depois do último mês do período.',
+    'Negócios abertos com data prevista depois de hoje, mas antes do início do período.',
+  [BLOCOS_FORECAST.SEM_PREVISAO]: 'Negócios abertos sem data prevista.',
+  [BLOCOS_FORECAST.ALEM_DO_HORIZONTE]:
+    'Negócios abertos com data prevista depois do último mês do período.',
   [BLOCOS_FORECAST.SEM_VALOR]:
-    'Abertas sem valor, em qualquer data. Também aparecem no bloco da data.',
+    'Negócios abertos sem valor, em qualquer data. Também aparecem no bloco da data.',
 });
 
 export const ROTULOS_AGRUPAR = Object.freeze({
@@ -44,9 +45,9 @@ export const ROTULOS_SERIE = Object.freeze({
 });
 
 const TEXTOS_MOTIVO = Object.freeze({
-  [MOTIVOS_IGNORADA.NAO_ENCONTRADA]: 'Oportunidade não encontrada.',
-  [MOTIVOS_IGNORADA.NAO_ABERTA]: 'Já foi encerrada.',
-  [MOTIVOS_IGNORADA.RESOURCE_CONFLICT]: 'Está arquivada.',
+  [MOTIVOS_IGNORADA.NAO_ENCONTRADA]: 'Negócio não encontrado.',
+  [MOTIVOS_IGNORADA.NAO_ABERTA]: 'Já foi encerrado.',
+  [MOTIVOS_IGNORADA.RESOURCE_CONFLICT]: 'Está arquivado.',
 });
 
 const TEXTO_MOTIVO_GENERICO = 'Não foi possível atualizar.';
@@ -64,9 +65,9 @@ export function textoDoMotivo(motivo) {
 /** Aviso de campo desligado (`camposDesligados`), com o texto de quem pode ligar. */
 const AVISOS_CAMPO_DESLIGADO = Object.freeze({
   dataPrevistaFechamento:
-    'Ligue Data prevista de fechamento em Configurações → Campos para o forecast posicionar as oportunidades.',
+    'Ligue Data prevista de fechamento em Configurações → Campos para a previsão posicionar os negócios.',
   probabilidadeFechamento:
-    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
+    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada negócio. Enquanto isso, vale a probabilidade padrão da etapa.',
 });
 
 /**
@@ -87,10 +88,10 @@ export function avisoDoCampoDesligado(chave, ehGestao) {
 }
 
 export const TEXTOS_FORECAST = Object.freeze({
-  vazio: 'Ainda não há oportunidades de venda. Crie a primeira para acompanhar o forecast.',
-  criarOportunidade: 'Criar oportunidade',
+  vazio: 'Ainda não há negócios de venda. Crie o primeiro para acompanhar a previsão.',
+  criarOportunidade: 'Criar negócio',
   semResultado: 'Nenhum resultado para estes filtros',
-  titulo: 'Forecast',
+  titulo: 'Previsão de vendas',
   subtitulo: 'O que já foi vendido e o que se espera vender, mês a mês.',
   atualizarData: 'Atualizar data prevista',
 });
@@ -118,14 +119,14 @@ export function textoGanhasSemValor(n) {
  */
 export function textoAtualizadas(n) {
   if (n === 0) {
-    return 'Nenhuma atualizada';
+    return 'Nenhum atualizado';
   }
 
   if (n === 1) {
-    return '1 atualizada';
+    return '1 atualizado';
   }
 
-  return `${n} atualizadas`;
+  return `${n} atualizados`;
 }
 
 /**

@@ -9,7 +9,6 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 import {
   corpoDoCaso,
+  definirRegraDaAcao,
   DIRECOES,
   errosDoCaso,
   LIMITES_DOS_TESTES,
@@ -26,52 +26,63 @@ import {
   podeAdicionarMensagem,
   rascunhoDoCaso,
   rascunhoVazio,
+  regraDaAcao,
+  REGRAS_DA_ACAO,
   temErros,
   TRANSBORDO,
 } from '../../lib/testes-do-bot';
 import { TEXTOS_TESTES as T } from '../../lib/testes-do-bot-textos';
 
-/** Marca e desmarca ferramentas de uma lista, com o nome que o dono reconhece. */
-function EscolhaDeFerramentas({ id, titulo, ferramentas, marcadas, onChange }) {
+/** Uma lista fechada com a regra de cada ação do bot; abre sozinha se o teste já tem alguma. */
+function RegrasDasAcoes({ id, ferramentas, rascunho, onChange }) {
+  const [aberto] = useState(
+    () => rascunho.ferramentasDeve.length + rascunho.ferramentasNaoDeve.length > 0,
+  );
+
   return (
-    <fieldset className="grid min-w-0 gap-2">
-      <legend className="text-sm font-medium text-foreground">{titulo}</legend>
+    <details className="surface-subtle min-w-0 px-4 py-3" open={aberto}>
+      <summary className="w-fit cursor-pointer text-sm font-medium">{T.maisOpcoes}</summary>
+      <p className="mt-2 text-xs text-muted-foreground">{T.acoesAjuda}</p>
       {ferramentas.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{T.semFerramentas}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{T.semFerramentas}</p>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="mt-2 divide-y divide-border">
           {ferramentas.map((item) => {
             const campo = `${id}-${item.nome}`;
 
             return (
-              <li className="flex items-start gap-2.5" key={item.nome}>
-                <Checkbox
-                  checked={marcadas.includes(item.nome)}
-                  id={campo}
-                  onCheckedChange={(marcado) =>
-                    onChange(
-                      marcado
-                        ? [...marcadas, item.nome]
-                        : marcadas.filter((nome) => nome !== item.nome),
-                    )
-                  }
-                />
-                <Label className="min-w-0 leading-snug break-words" htmlFor={campo}>
-                  {item.descricao || item.nome}
+              <li
+                className="grid gap-1.5 py-2 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center"
+                key={item.nome}
+              >
+                <Label className="min-w-0 leading-snug font-normal break-words" htmlFor={campo}>
+                  {item.titulo || item.nome}
                 </Label>
+                <NativeSelect
+                  id={campo}
+                  onChange={(evento) =>
+                    onChange(definirRegraDaAcao(rascunho, item.nome, evento.target.value))
+                  }
+                  size="sm"
+                  value={regraDaAcao(rascunho, item.nome)}
+                >
+                  <option value={REGRAS_DA_ACAO.INDIFERENTE}>{T.acaoIndiferente}</option>
+                  <option value={REGRAS_DA_ACAO.DEVE}>{T.acaoDeve}</option>
+                  <option value={REGRAS_DA_ACAO.NAO}>{T.acaoNaoPode}</option>
+                </NativeSelect>
               </li>
             );
           })}
         </ul>
       )}
-    </fieldset>
+    </details>
   );
 }
 
 /**
  * @param {{
  *   caso: import('../../api/testes-do-bot.api.js').CasoDeTeste | null,
- *   ferramentas: { nome: string, descricao?: string }[],
+ *   ferramentas: { nome: string, titulo?: string }[],
  *   salvando: boolean,
  *   erroDoServidor: { titulo?: string, geral?: string },
  *   onSalvar: (corpo: object) => void,
@@ -274,23 +285,6 @@ export function FormularioDoCaso({
             <FieldError id={`${prefixo}-nao-contem-erro`} message={mostrar.naoContem} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <EscolhaDeFerramentas
-              ferramentas={ferramentas}
-              id={`${prefixo}-deve`}
-              marcadas={rascunho.ferramentasDeve}
-              onChange={(nomes) => alterar({ ferramentasDeve: nomes })}
-              titulo={T.ferramentasDeve}
-            />
-            <EscolhaDeFerramentas
-              ferramentas={ferramentas}
-              id={`${prefixo}-naodeve`}
-              marcadas={rascunho.ferramentasNaoDeve}
-              onChange={(nomes) => alterar({ ferramentasNaoDeve: nomes })}
-              titulo={T.ferramentasNaoDeve}
-            />
-          </div>
-
           <div className="grid gap-1.5 sm:max-w-sm">
             <Label htmlFor={`${prefixo}-transbordo`}>{T.campoTransbordo}</Label>
             <NativeSelect
@@ -303,6 +297,13 @@ export function FormularioDoCaso({
               <option value={TRANSBORDO.NAO}>{T.transbordoNao}</option>
             </NativeSelect>
           </div>
+
+          <RegrasDasAcoes
+            ferramentas={ferramentas}
+            id={`${prefixo}-acao`}
+            onChange={alterar}
+            rascunho={rascunho}
+          />
 
           <FieldError id={`${prefixo}-esperado-erro`} message={mostrar.esperado} />
         </fieldset>

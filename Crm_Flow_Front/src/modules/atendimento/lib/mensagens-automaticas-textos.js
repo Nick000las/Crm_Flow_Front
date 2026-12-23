@@ -1,10 +1,12 @@
 /**
- * @file Catálogo de textos das mensagens automáticas, na seção Bot das Configurações (S1-C09).
+ * @file Catálogo de textos das mensagens automáticas, das telas Jeito de conversar e Horário (S1-C09).
  */
 export const TEXTOS_MENSAGENS_AUTOMATICAS = Object.freeze({
   titulo: 'Mensagens automáticas',
-  descricao:
-    'Textos que o bot envia sozinho. Deixe vazio para desligar. No modo de aprovação, as boas-vindas e o aviso de fora do horário entram no rascunho.',
+  descricao: 'Deixe vazio para não enviar. As boas-vindas entram na resposta que a equipe aprova.',
+  foraDoHorarioTitulo: 'Mensagem de fora do horário',
+  foraDoHorarioDescricao:
+    'O bot avisa que a equipe volta depois. Deixe vazio para não enviar. Entra na resposta que a equipe aprova.',
   campos: Object.freeze({
     boasVindas: Object.freeze({
       rotulo: 'Boas-vindas',
@@ -12,8 +14,7 @@ export const TEXTOS_MENSAGENS_AUTOMATICAS = Object.freeze({
     }),
     foraDoHorario: Object.freeze({
       rotulo: 'Fora do horário',
-      ajuda:
-        'Usa o horário da seção Horário. A data e a hora de retorno são acrescentadas automaticamente.',
+      ajuda: 'O bot acrescenta sozinho o dia e a hora em que a equipe volta.',
     }),
     inatividade: Object.freeze({
       rotulo: 'Encerramento por inatividade',
@@ -23,8 +24,6 @@ export const TEXTOS_MENSAGENS_AUTOMATICAS = Object.freeze({
   horas: 'Encerrar depois de quantas horas sem resposta',
   ajudaHoras: (minimo, maximo) => `De ${minimo} a ${maximo} horas.`,
   contador: (usados, limite) => `${usados} de ${limite} caracteres`,
-  salvar: 'Salvar mensagens',
-  descartar: 'Descartar mensagens',
   salvo: 'Mensagens salvas.',
   carregando: 'Carregando as mensagens automáticas…',
   erroLongo: (limite) => `Use até ${limite} caracteres.`,

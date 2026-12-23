@@ -158,31 +158,18 @@ test('o editor é o único lugar que grava, e só manda o que mudou', async ({ p
   await expect(lista.getByText('Esfria após 7 dias')).toBeVisible();
 });
 
-test('Funis não mostra nem edita probabilidade e dias: só o link para o editor', async ({
-  page,
-}) => {
+test('Funis é só a lista: etapas, probabilidade e dias ficam no editor', async ({ page }) => {
   mockApi(page);
 
-  await page.goto(`${PIPELINE}?pipeline=p1`);
+  await page.goto(PIPELINE);
 
-  const tabela = page.getByRole('table');
+  await expect(page.getByRole('heading', { name: 'Vendas', exact: true })).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(page.getByText('Proposta')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Nova etapa' })).toHaveCount(0);
 
-  await expect(tabela.getByText('Proposta')).toBeVisible();
-  await expect(tabela.getByRole('columnheader', { name: 'Esfria após' })).toHaveCount(0);
-  await expect(tabela.getByRole('columnheader', { name: 'Probabilidade' })).toHaveCount(0);
-  await expect(tabela.getByText('Esfria após 7 dias')).toHaveCount(0);
-  await expect(tabela.getByText('50%')).toHaveCount(0);
-  await expect(tabela.getByRole('textbox')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Editar no funil' })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Nova etapa' }).click();
-
-  const dialogo = page.getByRole('dialog', { name: 'Nova opção' });
-
-  await expect(dialogo).toBeVisible();
-  await expect(dialogo.getByLabel('Probabilidade (%)')).toHaveCount(0);
-  await expect(dialogo.getByLabel('Esfria após (dias)')).toHaveCount(0);
-  await expect(dialogo.getByText(/se editam no editor do funil/)).toBeVisible();
+  await page.getByRole('button', { name: 'Editar funil Vendas', exact: true }).click();
+  await expect(editor(page)).toBeVisible();
 });
 
 test('texto para o cliente: só em etapa aberta, vazio por padrão, grava e apaga', async ({

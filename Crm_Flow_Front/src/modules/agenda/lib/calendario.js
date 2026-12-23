@@ -104,6 +104,16 @@ export function rotuloCurtoDoDia(data) {
     .replaceAll('.', '');
 }
 
+/** "segunda-feira, 21 de dezembro" (o ano já está no título do período). @param {string} data */
+export function rotuloDoDiaSemAno(data) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(emMsAoMeioDia(data)));
+}
+
 /**
  * "terça-feira, 10 de março de 2026".
  *

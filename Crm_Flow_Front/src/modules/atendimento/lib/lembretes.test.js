@@ -231,7 +231,7 @@ describe('situação na reserva', () => {
 
     assert.match(
       situacaoDoEnvio({ estado: 'nao_enviado', motivo: 'janela_fechada' }).texto,
-      /janela de 24 horas fechada/u,
+      /mais de 24 horas sem escrever/u,
     );
 
     assert.equal(situacaoDoEnvio(null), null);

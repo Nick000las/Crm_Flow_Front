@@ -38,9 +38,9 @@ export const TEXTOS_RESPOSTAS_RAPIDAS = Object.freeze({
   salvando: 'Salvando…',
   editar: 'Editar',
   editarAria: (atalho) => `Editar a resposta /${atalho}`,
-  apagar: 'Apagar',
-  apagarAria: (atalho) => `Apagar a resposta /${atalho}`,
-  apagarTitulo: 'Apagar a resposta rápida?',
+  apagar: 'Excluir',
+  apagarAria: (atalho) => `Excluir a resposta /${atalho}`,
+  apagarTitulo: 'Excluir a resposta rápida?',
   apagarDescricao: (atalho) =>
     `A resposta /${atalho} deixa de existir. Isso não pode ser desfeito.`,
   apagando: 'Apagando…',
@@ -50,7 +50,7 @@ export const TEXTOS_RESPOSTAS_RAPIDAS = Object.freeze({
   desativarAria: (atalho) => `Desativar a resposta /${atalho}`,
   criadaAviso: (atalho) => `Resposta /${atalho} criada.`,
   salvaAviso: (atalho) => `Resposta /${atalho} salva.`,
-  apagadaAviso: (atalho) => `Resposta /${atalho} apagada.`,
+  apagadaAviso: (atalho) => `Resposta /${atalho} excluída.`,
   desativadaAviso: (atalho) => `Resposta /${atalho} desativada.`,
   reativadaAviso: (atalho) => `Resposta /${atalho} reativada.`,
   erroAoMudar: 'Não foi possível salvar a mudança.',
@@ -63,7 +63,7 @@ export const TEXTOS_RESPOSTAS_RAPIDAS = Object.freeze({
   limiteAtingido: (limite) => `Chegou a ${limite} respostas. Apague alguma para criar outra.`,
   semAcessoTitulo: 'Só o dono gerencia as respostas rápidas',
   semAcessoDescricao: 'Peça ao dono da empresa para cadastrar ou mudar as respostas.',
-  irParaInbox: 'Ir para o Inbox',
+  irParaInbox: 'Ir para Conversas',
   carregandoTela: 'Carregando respostas rápidas…',
 
   // Erros de validação

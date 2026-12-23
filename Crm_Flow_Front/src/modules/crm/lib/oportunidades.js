@@ -130,6 +130,25 @@ export function valoresDaOportunidade(oportunidade, padroes = {}) {
   };
 }
 
+/**
+ * O negócio que o back cria junto com o lead e ainda não recebeu nada: aberto, sem título, valor,
+ * probabilidade própria nem previsão. Quem quer um "novo negócio" completa este, em vez de deixar
+ * um cartão vazio no quadro. Sem ver o valor, não dá para saber: não conta como vazio.
+ *
+ * @param {Partial<Oportunidade>} negocio
+ */
+export function negocioSemDados(negocio) {
+  return (
+    negocio.categoria === CATEGORIAS_STATUS.ABERTO &&
+    !negocio.arquivadaEm &&
+    !negocio.origemId &&
+    !negocio.titulo &&
+    negocio.valor === null &&
+    typeof negocio.probabilidadeFechamento !== 'number' &&
+    !negocio.dataPrevistaFechamento
+  );
+}
+
 /** @param {Campo[]} campos */
 const dadosEditaveis = (campos) => DADOS.filter((dado) => acessoAoDado(campos, dado).editavel);
 

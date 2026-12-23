@@ -169,7 +169,7 @@ test('a chave nasce desligada, explica custo e privacidade e liga com { ligado: 
 }) => {
   const gravacoes = await mockApi(page);
 
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   const bloco = page.locator('[data-entender-imagens]');
   const chave = bloco.getByRole('switch', { name: 'Ler as imagens que o cliente envia' });
@@ -201,7 +201,7 @@ test('a chave nasce desligada, explica custo e privacidade e liga com { ligado: 
 test('ligado em ambiente sem o provedor de visão: avisa que nada será lido', async ({ page }) => {
   await mockApi(page, { disponivel: false });
 
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   const bloco = page.locator('[data-entender-imagens]');
 
@@ -214,7 +214,7 @@ test('entender documentos (S3-F04): nasce desligado, explica limites e privacida
 }) => {
   const gravacoes = await mockApi(page);
 
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   const bloco = page.locator('[data-entender-documentos]');
   const chave = bloco.getByRole('switch', { name: 'Ler os PDFs que o cliente envia' });

@@ -3,7 +3,6 @@ import { test } from 'node:test';
 
 import { ACOES_DA_LACUNA } from '../api/lacunas.api.js';
 import {
-  acoesDaLacuna,
   avisoDaAcao,
   detalhesDaLacuna,
   inicialDaFaq,
@@ -77,23 +76,6 @@ test('detalhesDaLacuna: total, janelas com algo e última vez', () => {
     detalhesDaLacuna({ total: 3, nosUltimosSeteDias: 0, nosUltimosTrintaDias: 0 }, AGORA),
     ['3 vezes'],
   );
-});
-
-test('acoesDaLacuna: aberta tem três ações; decidida só volta para a lista', () => {
-  assert.deepEqual(
-    acoesDaLacuna({ situacao: 'aberta' }).map((a) => a.chave),
-    ['adicionar', 'resolver', 'ignorar'],
-  );
-
-  assert.equal(acoesDaLacuna({ situacao: 'aberta' })[0].acao, null);
-
-  assert.deepEqual(acoesDaLacuna({ situacao: 'ignorada' }), [
-    { chave: 'reabrir', acao: ACOES_DA_LACUNA.REABRIR },
-  ]);
-
-  assert.deepEqual(acoesDaLacuna({ situacao: 'resolvida' }), [
-    { chave: 'reabrir', acao: ACOES_DA_LACUNA.REABRIR },
-  ]);
 });
 
 test('avisoDaAcao: um aviso por ação', () => {

@@ -325,6 +325,7 @@ test('permissão só é pedida no clique de "Ativar notificações"', async ({ p
   await abrir(page, '/atendimento/inbox', 'default');
 
   expect(await page.evaluate(() => window.__pedidos)).toBe(0);
+  await page.getByRole('button', { name: 'Avisos' }).click();
   await page.getByRole('button', { name: 'Ativar notificações' }).click();
   await expect(page.getByText('Notificações ativas')).toBeVisible();
   expect(await page.evaluate(() => window.__pedidos)).toBe(1);
@@ -333,6 +334,8 @@ test('permissão só é pedida no clique de "Ativar notificações"', async ({ p
 test('sem permissão não notifica; o som é opcional e vem desligado', async ({ page }) => {
   const { backend, socket } = await abrir(page, '/atendimento/inbox', 'denied');
   const som = page.getByRole('switch', { name: 'Som de aviso' });
+
+  await page.getByRole('button', { name: 'Avisos' }).click();
 
   await expect(page.getByText(/Notificações bloqueadas/)).toBeVisible();
   await expect(som).not.toBeChecked();

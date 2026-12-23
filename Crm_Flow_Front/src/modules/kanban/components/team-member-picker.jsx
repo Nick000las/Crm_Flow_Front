@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, Users } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -148,7 +149,9 @@ export function TeamMemberPicker({
                   className="shrink-0 cursor-pointer"
                 />
                 <MemberAvatar name={member.nome} />
-                <span className="truncate text-sm font-medium text-foreground">{member.nome}</span>
+                <TextoCortado className="truncate text-sm font-medium text-foreground">
+                  {member.nome}
+                </TextoCortado>
               </label>
 
               {onPermissionChange && isSelected && (

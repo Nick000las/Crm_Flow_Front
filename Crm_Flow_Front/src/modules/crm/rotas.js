@@ -52,3 +52,6 @@ export const idNegocioDaLista = (oportunidadeId) => `crm-negocio-${oportunidadeI
 
 /** Link do nome na linha — destino do foco quando o Sheet do lead fecha. */
 export const idLinkDoLead = (id) => `crm-lead-${id}`;
+
+/** Botão que abre o editor de um funil em Configurações — destino do foco quando ele fecha. */
+export const idEditarFunil = (pipelineId) => `config-editar-funil-${pipelineId}`;

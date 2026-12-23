@@ -133,9 +133,9 @@ test('janela do lembrete: o padrão é 24 horas, escolher 2 horas e salvar grava
   await expect(page.getByText('“Confirmo” marca a presença como confirmada')).toBeVisible();
   await expect(page.getByText('“Quero remarcar” devolve a conversa ao bot')).toBeVisible();
 
-  const salvar = page.getByRole('button', { name: 'Salvar lembretes' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await page.getByRole('checkbox', { name: /24 horas antes/u }).uncheck();
   await page.getByRole('checkbox', { name: /2 horas antes/u }).check();
@@ -161,7 +161,7 @@ test('template: mostra o texto sugerido, o modelo preenche e a gravação leva a
 
   await page.goto(URL_DA_SECAO);
 
-  await expect(page.getByText('Fora disso, é preciso um template de utilidade')).toBeVisible();
+  await expect(page.getByText('o WhatsApp só entrega mensagens aprovadas pela Meta')).toBeVisible();
 
   const bloco = page.locator('[data-template="lembrete"]');
 
@@ -175,16 +175,18 @@ test('template: mostra o texto sugerido, o modelo preenche e a gravação leva a
 
   await bloco.getByRole('button', { name: 'Usar o modelo sugerido' }).click();
 
-  await expect(bloco.getByLabel('Nome do template')).toHaveValue('lembrete_de_agendamento');
+  await expect(bloco.getByLabel('Nome da mensagem aprovada')).toHaveValue(
+    'lembrete_de_agendamento',
+  );
 
   await expect(
-    bloco.getByRole('switch', { name: 'O template tem os botões “Confirmo” e “Quero remarcar”' }),
+    bloco.getByRole('switch', { name: 'A mensagem tem os botões “Confirmo” e “Quero remarcar”' }),
   ).toBeChecked();
 
   // A ordem das variáveis é a de {{1}}, {{2}}…: descer o nome do cliente.
   await bloco.getByRole('button', { name: 'Descer: Nome do cliente' }).click();
 
-  await page.getByRole('button', { name: 'Salvar lembretes' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Lembretes salvos.')).toBeVisible();
 
@@ -203,24 +205,28 @@ test('validação ensina: nome fora do padrão da Meta e anamnese sem o link nã
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('switch', { name: 'Usar um template aprovado: Lembrete' }).click();
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
 
   await page
     .locator('[data-template="lembrete"]')
-    .getByLabel('Nome do template')
+    .getByLabel('Nome da mensagem aprovada')
     .fill('Lembrete 1');
 
-  await page.getByRole('switch', { name: 'Usar um template aprovado: Anamnese' }).click();
-  await page.locator('[data-template="anamnese"]').getByLabel('Nome do template').fill('anamnese');
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Anamnese' }).click();
 
-  await page.getByRole('button', { name: 'Salvar lembretes' }).click();
+  await page
+    .locator('[data-template="anamnese"]')
+    .getByLabel('Nome da mensagem aprovada')
+    .fill('anamnese');
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(
-    page.getByText('Use só letras minúsculas, números e _ no nome do template.'),
+    page.getByText('Use só letras minúsculas, números e _ no nome da mensagem aprovada.'),
   ).toBeVisible();
 
   await expect(
-    page.getByText('O template da anamnese precisa da variável “Link do formulário”.'),
+    page.getByText('A mensagem da anamnese precisa da variável “Link do formulário”.'),
   ).toBeVisible();
 
   expect(chamadas.gravacoes).toHaveLength(0);
@@ -248,7 +254,7 @@ test('anamnese: regra para todos e por serviço, com as horas antes', async ({ p
   await servico.getByLabel('Formulário').selectOption(FORM);
   await servico.getByLabel('Reserva sem envio: horas antes').fill('24');
 
-  await page.getByRole('button', { name: 'Salvar lembretes' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Lembretes salvos.')).toBeVisible();
 
@@ -272,7 +278,7 @@ test('anamnese: horas fora do limite e formulário em branco mostram o que falta
     .getByLabel('Reserva sem envio: horas antes')
     .fill('721');
 
-  await page.getByRole('button', { name: 'Salvar lembretes' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Escolha o formulário.')).toBeVisible();
   await expect(page.getByText('Use um número inteiro de 1 a 720 horas.')).toBeVisible();
@@ -294,7 +300,7 @@ test('no celular não há rolagem horizontal, com template e anamnese abertos', 
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('switch', { name: 'Usar um template aprovado: Lembrete' }).click();
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
 
   await page
     .locator('[data-template="lembrete"]')
@@ -323,5 +329,5 @@ test('só o dono configura os lembretes', async ({ page }) => {
 
   await page.goto(URL_DA_SECAO);
 
-  await expect(page.getByText('Esta seção é só do dono, com o atendimento ativo.')).toBeVisible();
+  await expect(page.getByText('Só o proprietário da conta altera os lembretes.')).toBeVisible();
 });

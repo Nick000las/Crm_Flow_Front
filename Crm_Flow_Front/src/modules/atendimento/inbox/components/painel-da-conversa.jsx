@@ -21,6 +21,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -119,10 +120,6 @@ function BlocoDaPessoa({ conversa }) {
   const fichaPara = podeAbrirFicha(conversa, user)
     ? { pathname: caminhoDaFicha(conversa.pessoa.id), search }
     : null;
-  // S2-E04: a linha do tempo completa abre direto na aba da ficha.
-  const linhaDoTempoPara = fichaPara
-    ? { ...fichaPara, state: { aba: ABAS_LEAD.LINHA_DO_TEMPO } }
-    : null;
   const [editando, setEditando] = useState(false);
   const [aviso, setAviso] = useState('');
   const edita = podeEditarPessoa(conversa, user);
@@ -171,15 +168,6 @@ function BlocoDaPessoa({ conversa }) {
               <span className="sr-only"> de {nome}</span>
             </Link>
           )}
-          {linhaDoTempoPara && (
-            <Link
-              className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'w-fit')}
-              to={linhaDoTempoPara}
-            >
-              {T.pessoa.verLinhaDoTempo}
-              <span className="sr-only"> de {nome}</span>
-            </Link>
-          )}
         </div>
       ) : (
         <Vazio ajuda={T.pessoa.semPessoaAjuda} titulo={T.pessoa.semPessoaTitulo} />
@@ -194,7 +182,7 @@ function BlocoDeEtiquetas({ conversa }) {
   const { user } = useAuth();
   const etiquetas = conversa.etiquetas ?? [];
 
-  // DONO e OPERADOR põem e tiram aqui mesmo, com o mesmo combobox da faixa do cabeçalho.
+  // DONO e OPERADOR põem e tiram aqui (é o único lugar).
   if (podeEtiquetar(user?.role)) {
     return (
       <Bloco icone={Tags} id="etiquetas" titulo={T.etiquetas.titulo}>
@@ -231,10 +219,10 @@ function ItemDeOportunidade({ oportunidade }) {
   return (
     <li className="surface-subtle grid min-w-0 gap-1 p-3" data-oportunidade={oportunidade.id}>
       <p className="text-sm font-medium break-words">{oportunidade.funilNome}</p>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {oportunidade.etapaNome && (
           <Badge className="max-w-full" variant="outline">
-            <span className="truncate">{oportunidade.etapaNome}</span>
+            <TextoCortado className="truncate">{oportunidade.etapaNome}</TextoCortado>
           </Badge>
         )}
         <span className="font-medium tabular-nums">{valor ?? T.oportunidades.semValor}</span>

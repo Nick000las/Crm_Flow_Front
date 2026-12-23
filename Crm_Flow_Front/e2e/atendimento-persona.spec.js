@@ -168,13 +168,13 @@ test('muda o nome e o tom, vê a prévia mudar e salva', async ({ page }) => {
   await mockApi(page, backend);
   await page.goto('/atendimento/configuracoes/persona');
 
-  const nome = page.getByRole('textbox', { name: /Nome do assistente/ });
+  const nome = page.getByRole('textbox', { name: /Nome do bot/ });
   const previa = page.locator('[data-previa-autor]');
-  const salvar = page.getByRole('button', { name: 'Salvar' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
   await expect(nome).toHaveValue('Assistente');
   await expect(previa).toHaveText('Assistente');
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await nome.fill('Luna');
   await page.getByRole('radio', { name: /Descontraído/ }).check();
@@ -189,7 +189,7 @@ test('muda o nome e o tom, vê a prévia mudar e salva', async ({ page }) => {
   expect(backend.persona.tom).toBe('descontraido');
 
   await page.reload();
-  await expect(page.getByRole('textbox', { name: /Nome do assistente/ })).toHaveValue('Luna');
+  await expect(page.getByRole('textbox', { name: /Nome do bot/ })).toHaveValue('Luna');
   await expect(page.getByRole('radio', { name: /Descontraído/ })).toBeChecked();
 });
 
@@ -199,10 +199,10 @@ test('nome vazio não sai do navegador; o erro aparece no campo', async ({ page 
   await mockApi(page, backend);
   await page.goto('/atendimento/configuracoes/persona');
 
-  await page.getByRole('textbox', { name: /Nome do assistente/ }).fill('   ');
-  await page.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('textbox', { name: /Nome do bot/ }).fill('   ');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
-  await expect(page.getByText('Informe o nome do assistente.')).toBeVisible();
+  await expect(page.getByText('Informe o nome do bot.')).toBeVisible();
   expect(backend.persona.nomeAssistente).toBe('Assistente');
 });
 

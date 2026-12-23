@@ -12,7 +12,6 @@ import {
   obterRascunhoDosGatilhos,
   publicarGatilhos,
   salvarGatilhosDeEtapa,
-  salvarRascunhoDosGatilhos,
 } from '../api/gatilhos-de-etapa.api';
 import { ATENDIMENTO_FEATURES, PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../constants';
 import { atendimentoKeys } from '../query-keys';
@@ -56,7 +55,7 @@ export function useRascunhoDosGatilhos() {
   });
 }
 
-/** Salvar, descartar e publicar o rascunho; todos relêem o rascunho e a lista publicada. */
+/** Descartar e publicar o rascunho; os dois relêem o rascunho e a lista publicada. */
 function useGravarRascunhoDosGatilhos(mutationFn) {
   const { authApi } = useAuth();
   const queryClient = useQueryClient();
@@ -67,9 +66,6 @@ function useGravarRascunhoDosGatilhos(mutationFn) {
       queryClient.invalidateQueries({ queryKey: atendimentoKeys.rascunhoDosGatilhos() }),
   });
 }
-
-export const useSalvarRascunhoDosGatilhos = () =>
-  useGravarRascunhoDosGatilhos(salvarRascunhoDosGatilhos);
 
 export const useDescartarRascunhoDosGatilhos = () =>
   useGravarRascunhoDosGatilhos((authApi) => descartarRascunhoDosGatilhos(authApi));

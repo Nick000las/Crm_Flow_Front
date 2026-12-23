@@ -36,7 +36,7 @@ function Descricao({ total }) {
     <DialogDescription>
       Mesma data prevista{' '}
       {total === 1 ? (
-        'na oportunidade selecionada'
+        'no negócio selecionado'
       ) : (
         <>
           em <span className="tabular-nums">{total}</span> oportunidades

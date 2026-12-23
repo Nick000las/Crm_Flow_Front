@@ -39,7 +39,7 @@ export const OPCOES_DE_TOM = Object.freeze([
 ]);
 
 export const MENSAGENS_DA_PERSONA = Object.freeze({
-  nomeVazio: 'Informe o nome do assistente.',
+  nomeVazio: 'Informe o nome do bot.',
   nomeLongo: (limite) => `O nome aceita até ${limite} caracteres.`,
   tomInvalido: 'Escolha um dos tons da lista.',
 });

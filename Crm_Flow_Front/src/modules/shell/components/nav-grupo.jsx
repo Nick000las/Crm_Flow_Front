@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
 import { MOTION_DURATION, MOTION_EASE } from '@/components/motion/motion-tokens';
+import { TextoCortado } from '@/components/texto-cortado';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,7 +71,7 @@ export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, 
             aria-hidden="true"
           />
         )}
-        <span className="flex-1 truncate text-left">{entry.label}</span>
+        <TextoCortado className="flex-1 truncate text-left">{entry.label}</TextoCortado>
         <ChevronRight
           className={cn(
             'size-3.5 shrink-0 text-sidebar-foreground/50 transition-transform duration-(--motion-duration-fast) motion-reduce:transition-none',
@@ -113,6 +114,8 @@ export function GrupoExpandido({ entry, scope, aberto, onToggle, secaoAtivaKey, 
                     active={configuracao.key === secaoAtivaKey}
                     collapsed={false}
                     onNavigate={onNavigate}
+                    // "Configurações do Atendimento" não cabe numa linha na largura padrão.
+                    quebrar
                   />
                 </li>
               )}
@@ -220,7 +223,7 @@ function ItemFlutuante({ page, label, ativo, onNavigate }) {
       }
     >
       {Icone && <Icone className="size-4 text-muted-foreground" aria-hidden="true" />}
-      <span className="flex-1 truncate">{label}</span>
+      <TextoCortado className="flex-1 truncate">{label}</TextoCortado>
       {contadorDe(page)}
     </DropdownMenuItem>
   );

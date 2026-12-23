@@ -12,9 +12,9 @@ import {
 } from './forecast-textos.js';
 
 test('cada motivo tem o seu texto, e o resto cai no genérico', () => {
-  assert.equal(textoDoMotivo('NAO_ENCONTRADA'), 'Oportunidade não encontrada.');
-  assert.equal(textoDoMotivo('NAO_ABERTA'), 'Já foi encerrada.');
-  assert.equal(textoDoMotivo('RESOURCE_CONFLICT'), 'Está arquivada.');
+  assert.equal(textoDoMotivo('NAO_ENCONTRADA'), 'Negócio não encontrado.');
+  assert.equal(textoDoMotivo('NAO_ABERTA'), 'Já foi encerrado.');
+  assert.equal(textoDoMotivo('RESOURCE_CONFLICT'), 'Está arquivado.');
   assert.equal(textoDoMotivo('ALGUM_OUTRO_CODE'), 'Não foi possível atualizar.');
   assert.equal(textoDoMotivo(undefined), 'Não foi possível atualizar.');
   assert.equal(textoDoMotivo('constructor'), 'Não foi possível atualizar.');
@@ -23,24 +23,24 @@ test('cada motivo tem o seu texto, e o resto cai no genérico', () => {
 test('texto de campo desligado para gestão usa o "Ligue" do contrato', () => {
   assert.equal(
     avisoDoCampoDesligado('dataPrevistaFechamento', true),
-    'Ligue Data prevista de fechamento em Configurações → Campos para o forecast posicionar as oportunidades.',
+    'Ligue Data prevista de fechamento em Configurações → Campos para a previsão posicionar os negócios.',
   );
 
   assert.equal(
     avisoDoCampoDesligado('probabilidadeFechamento', true),
-    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
+    'Ligue Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada negócio. Enquanto isso, vale a probabilidade padrão da etapa.',
   );
 });
 
 test('quem não é gestão recebe "Peça ao responsável pela conta para ligar"', () => {
   assert.equal(
     avisoDoCampoDesligado('dataPrevistaFechamento', false),
-    'Peça ao responsável pela conta para ligar Data prevista de fechamento em Configurações → Campos para o forecast posicionar as oportunidades.',
+    'Peça ao responsável pela conta para ligar Data prevista de fechamento em Configurações → Campos para a previsão posicionar os negócios.',
   );
 
   assert.equal(
     avisoDoCampoDesligado('probabilidadeFechamento', false),
-    'Peça ao responsável pela conta para ligar Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada oportunidade. Enquanto isso, vale a probabilidade padrão da etapa.',
+    'Peça ao responsável pela conta para ligar Probabilidade de fechamento em Configurações → Campos para ajustar a probabilidade de cada negócio. Enquanto isso, vale a probabilidade padrão da etapa.',
   );
 });
 
@@ -57,9 +57,9 @@ test('textoGanhasSemValor: zero não diz nada; um e plural têm frases próprias
 });
 
 test('textoAtualizadas: zero, um e plural', () => {
-  assert.equal(textoAtualizadas(0), 'Nenhuma atualizada');
-  assert.equal(textoAtualizadas(1), '1 atualizada');
-  assert.equal(textoAtualizadas(12), '12 atualizadas');
+  assert.equal(textoAtualizadas(0), 'Nenhum atualizado');
+  assert.equal(textoAtualizadas(1), '1 atualizado');
+  assert.equal(textoAtualizadas(12), '12 atualizados');
 });
 
 test('contadorSelecao mostra "n de max"', () => {

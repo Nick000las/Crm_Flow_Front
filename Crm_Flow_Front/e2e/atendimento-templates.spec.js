@@ -71,7 +71,7 @@ test('cria um template com variável do CRM, vê a prévia e envia para aprovaç
   const gravacoes = await mockApi(page);
 
   await page.goto('/atendimento/templates');
-  await page.getByRole('button', { name: 'Novo template' }).first().click();
+  await page.getByRole('button', { name: 'Nova mensagem' }).first().click();
 
   const dialog = page.getByRole('dialog');
 
@@ -93,7 +93,7 @@ test('cria um template com variável do CRM, vê a prévia e envia para aprovaç
 
   await dialog.getByRole('button', { name: 'Salvar e enviar para aprovação' }).click();
 
-  await expect(page.getByText('Template enviado para a aprovação da Meta.')).toBeVisible();
+  await expect(page.getByText('Mensagem enviada para a aprovação da Meta.')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Pendente' })).toBeVisible();
 
   expect(gravacoes).toEqual([
@@ -144,7 +144,7 @@ test('o cadastro avisa o custo da categoria antes do envio', async ({ page }) =>
   await page.setViewportSize({ width: 1280, height: 900 });
   await mockApi(page);
   await page.goto('/atendimento/templates');
-  await page.getByRole('button', { name: 'Novo template' }).first().click();
+  await page.getByRole('button', { name: 'Nova mensagem' }).first().click();
 
   const dialog = page.getByRole('dialog');
   const aviso = dialog.locator('[data-aviso-de-custo]');

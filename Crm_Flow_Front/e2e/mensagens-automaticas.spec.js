@@ -59,12 +59,11 @@ async function mockApi(page) {
 test('configura os três textos, exigindo as horas do encerramento', async ({ page }) => {
   const gravacoes = await mockApi(page);
 
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   await page.getByRole('textbox', { name: 'Boas-vindas' }).fill('Olá!');
-  await page.getByRole('textbox', { name: 'Fora do horário' }).fill('Estamos fechados.');
   await page.getByRole('textbox', { name: 'Encerramento por inatividade' }).fill('Até logo!');
-  await page.getByRole('button', { name: 'Salvar mensagens' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   const horas = page.getByRole('textbox', { name: /quantas horas/ });
 
@@ -73,27 +72,31 @@ test('configura os três textos, exigindo as horas do encerramento', async ({ pa
   expect(gravacoes).toEqual([]);
 
   await horas.fill('3');
-  await page.getByRole('button', { name: 'Salvar mensagens' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Mensagens salvas.')).toBeVisible();
-  await expect(page.getByText('Nenhuma alteração pendente')).toBeVisible();
+  await expect(page.getByText('Alterações não salvas')).toHaveCount(0);
+
+  // A mensagem de fora do horário fica na tela Horário e não apaga as outras.
+  await page.goto('/atendimento/configuracoes/horario');
+  await page.getByRole('textbox', { name: 'Fora do horário' }).fill('Estamos fechados.');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByText('Mensagens salvas.')).toBeVisible();
+
+  const conversa = { boasVindas: 'Olá!', inatividade: 'Até logo!', inatividadeHoras: 3 };
 
   expect(gravacoes).toEqual([
-    {
-      boasVindas: 'Olá!',
-      foraDoHorario: 'Estamos fechados.',
-      inatividade: 'Até logo!',
-      inatividadeHoras: 3,
-    },
+    { ...conversa, foraDoHorario: '' },
+    { ...conversa, foraDoHorario: 'Estamos fechados.' },
   ]);
 });
 
 test('pede confirmação ao sair da seção com mensagem não salva', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   await page.getByRole('textbox', { name: 'Boas-vindas' }).fill('Texto não salvo');
-  await page.getByRole('link', { name: 'Persona' }).click();
+  await page.getByRole('link', { name: 'O que o bot sabe' }).click();
 
   await expect(
     page.getByRole('alertdialog').getByText('Descartar alterações não salvas?'),

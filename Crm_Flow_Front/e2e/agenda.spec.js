@@ -309,9 +309,10 @@ async function mockApi(page, role, estado, modulos) {
   });
 }
 
-async function abrir(page, { role = 'OPERADOR', url = `/agenda?data=${DIA}`, modulos } = {}) {
-  const estado = criarEstado();
-
+async function abrir(
+  page,
+  { role = 'OPERADOR', url = `/agenda?data=${DIA}`, modulos, estado = criarEstado() } = {},
+) {
   await mockApi(page, role, estado, modulos);
   await page.goto(url);
 
@@ -447,7 +448,7 @@ test.describe('Agenda: criar, remarcar e cancelar', () => {
 
     const dialogo = page.getByRole('dialog', { name: 'Novo agendamento' });
 
-    await dialogo.getByRole('combobox', { name: /Buscar pessoa/ }).fill('ma');
+    await dialogo.getByRole('combobox', { name: /Buscar cliente/ }).fill('ma');
     await dialogo.getByRole('option', { name: /Maria Souza/ }).click();
     await expect(dialogo.locator('[data-pessoa-escolhida]')).toHaveText('Maria Souza');
 
@@ -482,7 +483,7 @@ test.describe('Agenda: criar, remarcar e cancelar', () => {
     const dialogo = page.getByRole('dialog', { name: 'Novo agendamento' });
 
     await expect(dialogo).toBeVisible();
-    await dialogo.getByRole('button', { name: 'Cadastrar nova pessoa' }).click();
+    await dialogo.getByRole('button', { name: 'Cadastrar novo cliente' }).click();
     await dialogo.getByLabel(/^Nome/).fill('Clara Nunes');
     await dialogo.getByLabel('Telefone').fill('11955554444');
     await dialogo.getByRole('button', { name: 'Cadastrar e usar' }).click();
@@ -509,6 +510,40 @@ test.describe('Agenda: criar, remarcar e cancelar', () => {
     await dialogo.getByLabel('Serviço').click();
     await page.getByRole('option', { name: /Consulta/ }).click();
     await expect(dialogo.getByLabel('Quem atende')).toContainText(/Dra\. Bia|Sala 1/);
+  });
+
+  test('o horário clicado aparece no topo e já vem marcado quando está livre', async ({ page }) => {
+    await abrir(page);
+
+    await page.route('**/horarios-livres**', (route) =>
+      route.fulfill(
+        resposta({
+          fuso: 'America/Sao_Paulo',
+          horarios: [{ inicio: iso(DIA, '08:00'), fim: iso(DIA, '09:00'), data: DIA }],
+        }),
+      ),
+    );
+
+    await page.locator('[data-grade-da-agenda] [data-livre]').first().click();
+
+    const dialogo = page.getByRole('dialog', { name: 'Novo agendamento' });
+
+    await expect(dialogo.locator('[data-sugestao]')).toContainText('Dra. Bia');
+    await expect(dialogo.locator('[data-sugestao]')).toContainText('a partir de 08:00');
+    await expect(dialogo.getByLabel('Quem atende')).toContainText('Dra. Bia');
+    await dialogo.getByLabel('Serviço').click();
+    await page.getByRole('option', { name: 'Consulta · 1 h' }).click();
+    await expect(dialogo.locator('[data-horario]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('reserva de 30 minutos cabe numa linha, com o resto no title', async ({ page }) => {
+    const estado = criarEstado();
+
+    estado.reservas[0].fim = iso(DIA, '10:30');
+    await abrir(page, { estado });
+
+    await expect(bloco(page, 'r1')).toHaveText('10:00 Maria Souza');
+    await expect(bloco(page, 'r1')).toHaveAttribute('title', /Consulta/);
   });
 
   test('remarca por teclado: foco no bloco, R, horário livre e confirmar', async ({ page }) => {

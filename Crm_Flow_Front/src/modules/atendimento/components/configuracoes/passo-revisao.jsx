@@ -35,7 +35,8 @@ function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
  *   onAtualizar: () => void,
  *   compacta?: boolean,
  *   desatualizada?: boolean,
- * }} props `compacta`: a prévia ao vivo dos passos anteriores (S2-A14), sem o texto de revisão final.
+ *   titulos?: { nome: string, titulo?: string }[],
+ * }} props `titulos`: o catálogo, para mostrar o nome da ação e não o código. `compacta`: a prévia ao vivo dos passos anteriores (S2-A14), sem o texto de revisão final.
  */
 export function PassoRevisao({
   previa,
@@ -44,8 +45,10 @@ export function PassoRevisao({
   interativas = [],
   compacta = false,
   desatualizada = false,
+  titulos = [],
 }) {
   const { data, isPending, error } = previa;
+  const tituloDaAcao = ({ nome }) => titulos.find((item) => item.nome === nome)?.titulo ?? nome;
   let corpo;
 
   if (error) {
@@ -91,7 +94,7 @@ export function PassoRevisao({
             <ul className="grid gap-1 text-sm">
               {data.ferramentas.map((item) => (
                 <li className="grid gap-0.5" key={item.nome}>
-                  <span className="font-medium">{item.descricao || item.nome}</span>
+                  <span className="font-medium">{tituloDaAcao(item)}</span>
                   <span className="text-xs text-muted-foreground">
                     {T.autonomiaDaRotina}: {rotuloDaAutonomia(item.autonomiaNaRotina)} ·{' '}
                     {T.autonomiaNaPratica(rotuloDaAutonomia(item.autonomiaEfetiva))}

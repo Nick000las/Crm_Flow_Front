@@ -5,6 +5,7 @@
  */
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
 
 import { useAuth } from '@/hooks/useAuth';
 import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
@@ -62,7 +63,16 @@ export function useAberturaDoPainel() {
     lerPreferencia(CHAVE_DA_PREFERENCIA_DO_PAINEL),
   );
   const [gaveta, setGaveta] = useState(false);
+  const { pathname } = useLocation();
+  const [rota, setRota] = useState(pathname);
   const fixoAberto = painelAbertoPorPadrao(preferencia);
+
+  // A ficha é uma rota filha que abre outro painel modal: com a gaveta ainda aberta, os dois se
+  // sobrepõem e um engole os cliques do outro. Trocar de rota fecha a gaveta.
+  if (rota !== pathname) {
+    setRota(pathname);
+    setGaveta(false);
+  }
 
   const alternar = useCallback(() => {
     if (larga) {

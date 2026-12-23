@@ -120,32 +120,35 @@ export default function InboxPage() {
 
   return (
     <>
-      <PageHeader
-        actions={
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {/* S3-C01: "Disponível/Ausente", só com o roteamento ligado pelo dono. */}
-            <PresencaDoAtendente />
-            <PreferenciasDeAviso />
-            {/* Atalhos de teclado não servem no toque: o botão fica do tablet para cima. */}
-            <Button
-              aria-keyshortcuts={mac ? 'Meta+/' : 'Control+/'}
-              className="hidden md:inline-flex"
-              data-tour="atendimento-inbox-atalhos"
-              onClick={() => setAjudaAberta(true)}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              <Keyboard aria-hidden="true" data-icon="inline-start" />
-              {T.atalhos}
-              <TeclasDoAtalho className="hidden sm:flex" mac={mac} teclas={['Mod', '/']} />
-            </Button>
-          </div>
-        }
-        className="mb-4"
-        eyebrow="Atendimento"
-        title={T.titulo}
-      />
+      {/* No celular, com a conversa aberta, o cabeçalho da página dá lugar a ela. */}
+      <div className={cn(conversaId && 'max-md:hidden')}>
+        <PageHeader
+          actions={
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {/* S3-C01: "Disponível/Ausente", só com o roteamento ligado pelo dono. */}
+              <PresencaDoAtendente />
+              <PreferenciasDeAviso>
+                {/* Atalhos de teclado não servem no toque: o botão fica do tablet para cima. */}
+                <Button
+                  aria-keyshortcuts={mac ? 'Meta+/' : 'Control+/'}
+                  className="hidden md:inline-flex"
+                  onClick={() => setAjudaAberta(true)}
+                  size="xs"
+                  type="button"
+                  variant="outline"
+                >
+                  <Keyboard aria-hidden="true" data-icon="inline-start" />
+                  {T.atalhos}
+                  <TeclasDoAtalho className="hidden sm:flex" mac={mac} teclas={['Mod', '/']} />
+                </Button>
+              </PreferenciasDeAviso>
+            </div>
+          }
+          className="mb-4"
+          eyebrow="Atendimento"
+          title={T.titulo}
+        />
+      </div>
 
       <AtalhosDoInboxDialog onOpenChange={setAjudaAberta} open={ajudaAberta} />
 
@@ -159,6 +162,7 @@ export default function InboxPage() {
 
       <div
         className={cn(
+          conversaId && 'max-md:h-[calc(100dvh-7rem)]',
           'grid h-[calc(100dvh-12rem)] min-h-[26rem] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]',
           painelFixoAberto &&
             '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',

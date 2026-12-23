@@ -79,7 +79,7 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
                 </NativeSelect>
               </h1>
             ) : (
-              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              <h1 className="wrap-anywhere text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {pipeline?.nome ?? 'Funil'}
               </h1>
             )}

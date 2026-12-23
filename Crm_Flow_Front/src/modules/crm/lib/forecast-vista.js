@@ -44,7 +44,7 @@ function numeroOuNulo(valor) {
 
 /** @param {number} n */
 function textoOportunidades(n) {
-  return n === 1 ? '1 oportunidade' : `${n} oportunidades`;
+  return n === 1 ? '1 negócio' : `${n} negócios`;
 }
 
 /**
@@ -183,7 +183,7 @@ export function cardsDosBlocos(blocos, veValor) {
  */
 
 const COLUNAS_FORECAST = Object.freeze([
-  { id: 'pessoa', rotulo: 'Pessoa', chave: null, numerica: false },
+  { id: 'pessoa', rotulo: 'Lead', chave: null, numerica: false },
   { id: 'status', rotulo: 'Etapa', chave: 'statusLabel', numerica: false },
   { id: 'valor', rotulo: 'Valor', chave: 'valor', numerica: true },
   { id: 'probabilidade', rotulo: 'Probabilidade', chave: 'probabilidadeEfetiva', numerica: true },

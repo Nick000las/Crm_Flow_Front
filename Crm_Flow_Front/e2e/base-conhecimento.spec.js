@@ -79,7 +79,7 @@ test('CRUD da base de conhecimento pela tela de Configurações do Atendimento',
 
   await page.goto('/atendimento/configuracoes/base');
   await expect(page.getByText('Nenhuma pergunta cadastrada')).toBeVisible();
-  await expect(page.getByText('Nenhum dado fixo cadastrado')).toBeVisible();
+  await expect(page.getByText('Nenhuma informação cadastrada')).toBeVisible();
 
   // Criar
   await page.getByRole('button', { name: 'Nova pergunta' }).first().click();
@@ -99,10 +99,10 @@ test('CRUD da base de conhecimento pela tela de Configurações do Atendimento',
   await dialog.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Sim, e cartão.')).toBeVisible();
 
-  // Dado fixo
-  await page.getByRole('button', { name: 'Novo dado' }).first().click();
-  await dialog.getByLabel('Rótulo').fill('Endereço');
-  await dialog.getByLabel('Valor').fill('Rua A, 10');
+  // Informação da empresa
+  await page.getByRole('button', { name: 'Nova informação' }).first().click();
+  await dialog.getByLabel('Nome', { exact: true }).fill('Endereço');
+  await dialog.getByLabel('Informação', { exact: true }).fill('Rua A, 10');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Rua A, 10')).toBeVisible();
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
@@ -79,9 +80,9 @@ function LinhaDoRecurso({ linha, opcoes, onAviso, onErro, onReautorizar }) {
   return (
     <li className="grid gap-2 rounded-lg border border-border bg-surface px-3.5 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)_auto] md:items-center">
       <div className="min-w-0">
-        <label htmlFor={idSelect} className="block truncate text-sm font-medium">
+        <TextoCortado as="label" htmlFor={idSelect} className="block truncate text-sm font-medium">
           {linha.nome}
-        </label>
+        </TextoCortado>
         <p className="text-xs text-muted-foreground">
           {TIPOS[linha.tipo] ?? linha.tipo}
           {resumo ? ` · ${resumo}` : ''}

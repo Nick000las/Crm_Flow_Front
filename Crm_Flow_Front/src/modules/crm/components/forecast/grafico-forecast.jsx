@@ -148,7 +148,7 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
   const primeiro = pontos[0]?.rotuloLongo ?? '';
   const ultimo = pontos[pontos.length - 1]?.rotuloLongo ?? '';
   const resumo = `Gráfico de barras de ${
-    emValor ? 'valor em reais' : 'oportunidades'
+    emValor ? 'valor em reais' : 'negócios'
   } por mês, de ${primeiro} a ${ultimo}. Use os botões abaixo para abrir a lista de cada mês.`;
 
   const formatarEixo = (valor) => (emValor ? moedaCompacta.format(valor) : inteiro.format(valor));
@@ -247,7 +247,7 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
 
       <Legenda modo={modo} />
 
-      <div aria-label="Meses do forecast" className="flex flex-wrap gap-1.5" role="group">
+      <div aria-label="Meses da previsão de vendas" className="flex flex-wrap gap-1.5" role="group">
         {pontos.map((ponto) => {
           const aberto = ponto.mes === mesAberto;
 

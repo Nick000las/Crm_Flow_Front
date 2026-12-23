@@ -157,7 +157,7 @@ test('MASTER vê, mas não muda', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Desligar limpeza' })).toHaveCount(0);
 });
 
-test('sem a flag da IA: o menu e a seção Privacidade continuam acessíveis', async ({ page }) => {
+test('sem a flag da IA: o menu e a Limpeza de conversas continuam acessíveis', async ({ page }) => {
   await mockApi(page, { ligado: true, features: [] });
   // Endereço de uma seção do bot (ou nenhum) cai na única liberada.
   await page.goto('/atendimento/configuracoes/bot');
@@ -171,7 +171,8 @@ test('sem a flag da IA: o menu e a seção Privacidade continuam acessíveis', a
 
   const secoes = page.getByRole('navigation', { name: 'Seções de configuração do atendimento' });
 
-  await expect(secoes.getByRole('link')).toHaveText(['Privacidade']);
+  await expect(secoes.getByRole('link')).toHaveCount(1);
+  await expect(secoes.getByRole('link')).toContainText('WhatsApp e avisos');
   await page.getByRole('button', { name: 'Desligar limpeza' }).click();
   await expect(page.locator('[data-estado-expurgo]')).toHaveText('Desligada');
 });

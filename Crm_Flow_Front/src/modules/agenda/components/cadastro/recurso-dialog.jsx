@@ -248,7 +248,13 @@ export function RecursoDialog({ aberto, recurso, unidades, onAbertoChange, onCon
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{recurso ? D.tituloEditar : D.tituloNovo}</DialogTitle>
-          <DialogDescription>{recurso ? D.descricaoEditar : D.descricaoNovo}</DialogDescription>
+          <DialogDescription>
+            {!recurso
+              ? D.descricaoNovo
+              : unidades.some((unidade) => unidade.id !== recurso.id)
+                ? D.descricaoEditar
+                : D.descricaoEditarSemUnidade}
+          </DialogDescription>
         </DialogHeader>
         {aberto && (
           <FormDoRecurso

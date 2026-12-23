@@ -12,6 +12,7 @@ export const TEXTOS_FONTE = Object.freeze({
     'De onde o bot tirou esta resposta. Aparecem só títulos e trechos curtos; o texto completo fica na base.',
   carregando: 'Carregando a fonte…',
   erroTitulo: 'Não foi possível carregar a fonte',
+  semRegistro: 'Não há registro da fonte desta mensagem.',
   semFontes:
     'Esta resposta não usou documentos, rotina, regras, FAQ, dados fixos nem catálogo. Ela veio da conversa e das instruções gerais.',
   documentos: 'Documentos da base',

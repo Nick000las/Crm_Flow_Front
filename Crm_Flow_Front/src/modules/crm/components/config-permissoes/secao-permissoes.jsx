@@ -130,7 +130,7 @@ function FormPermissoes({ config, onSalvo }) {
             <TableRow>
               <TableHead scope="col">Campo</TableHead>
               {config.papeis.map((papel) => (
-                <TableHead className="w-44" key={papel} scope="col">
+                <TableHead className="sm:w-44" key={papel} scope="col">
                   {rotuloDoPapel(papel)}
                 </TableHead>
               ))}
@@ -139,7 +139,7 @@ function FormPermissoes({ config, onSalvo }) {
           <TableBody>
             {config.campos.map((campo) => (
               <TableRow key={campo.id}>
-                <TableCell className="min-w-48">
+                <TableCell className="whitespace-normal sm:min-w-48">
                   <span className="text-sm">{campo.label}</span>
                   {campo.sensivel && <SeloSensivel className="ml-2" />}
                   {campo.camada === CAMADA.CAMADA_3 && (
@@ -166,7 +166,7 @@ function FormPermissoes({ config, onSalvo }) {
                           }
                           aria-invalid={erro ? true : undefined}
                           aria-label={`${campo.label}: acesso do ${rotuloDoPapel(papel)}`}
-                          className={travado ? 'pointer-events-none w-40' : 'w-40'}
+                          className={travado ? 'pointer-events-none w-28 sm:w-40' : 'w-28 sm:w-40'}
                           disabled={travado || salvar.isPending}
                           id={id}
                           onChange={(acesso) => acesso && alterar(papel, campo.id, acesso)}

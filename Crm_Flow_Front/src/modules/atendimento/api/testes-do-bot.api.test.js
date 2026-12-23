@@ -19,7 +19,6 @@ import {
   obterExecucaoDeTeste,
   obterNumeroDeTeste,
   obterSituacaoDosTestes,
-  publicarBot,
   removerNumeroDeTeste,
 } from './testes-do-bot.api.js';
 
@@ -48,8 +47,6 @@ describe('api dos testes do bot', () => {
     await obterExecucaoDeTeste(authApi, 'e1');
     await obterConferenciaDaConfiguracao(authApi);
 
-    await publicarBot(authApi, { execucaoId: 'e1', confirmarAvisos: true });
-
     assert.deepEqual(chamadas, [
       ['GET', BASE],
       ['GET', `${BASE}/estimativa`],
@@ -62,7 +59,6 @@ describe('api dos testes do bot', () => {
       ['POST', `${BASE}/execucoes`, { confirmaCusto: true, tipo: 'publicacao' }],
       ['GET', `${BASE}/execucoes/e1`],
       ['GET', `${BASE}/conferencia`],
-      ['POST', `${BASE}/publicacoes`, { execucaoId: 'e1', confirmarAvisos: true }],
     ]);
   });
 });

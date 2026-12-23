@@ -4,7 +4,7 @@
  * horizontal), com `aria-pressed` e foco visível; um horário ocupado entre a consulta e a
  * confirmação volta como 409 e a tela pede outro.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -39,6 +39,7 @@ export function SeletorDeHorario({
   onChange,
   inicioAtual = null,
   comecandoEm = null,
+  preferido = null,
 }) {
   const [semana, setSemana] = useState(0);
   // A base fica fixa enquanto a tela está aberta: a mesma chave de cache a cada renderização.
@@ -48,6 +49,19 @@ export function SeletorDeHorario({
   const horarios = (consulta.data?.horarios ?? []).filter((item) => item.inicio !== inicioAtual);
   const dias = agruparHorariosPorDia(horarios);
   const fuso = consulta.data?.fuso;
+  // O horário clicado na agenda já vem marcado, uma vez só, se estiver entre os livres.
+  const marcado = useRef(false);
+  const doClique = preferido
+    ? horarios.find((item) => Date.parse(item.inicio) === Date.parse(preferido))?.inicio
+    : undefined;
+
+  useEffect(() => {
+    if (doClique && !marcado.current) {
+      marcado.current = true;
+      onChange(doClique);
+    }
+  }, [doClique, onChange]);
+
   let corpo;
 
   if (consulta.isPending) {
@@ -79,7 +93,9 @@ export function SeletorDeHorario({
       <ul className="grid gap-3">
         {dias.map((dia) => (
           <li key={dia.data} className="grid gap-1.5" data-dia={dia.data}>
-            <p className="text-xs font-medium text-muted-foreground capitalize">{dia.rotulo}</p>
+            <p className="text-xs font-medium text-muted-foreground first-letter:uppercase">
+              {dia.rotulo}
+            </p>
             <ul className="flex flex-wrap gap-1.5">
               {dia.horarios.map((horario) => {
                 const escolhido = horario.inicio === valor;

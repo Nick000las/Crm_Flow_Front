@@ -6,6 +6,8 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -14,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { cn } from '@/lib/utils';
 
 import {
@@ -28,7 +31,10 @@ import {
 import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { TEXTOS_PONTUACAO } from '../../lib/pontuacao-textos';
 import { idNegocioDaLista } from '../../rotas';
+import { SelectSimples } from '../select-simples';
 import { SeloPontuacao } from '../selo-pontuacao';
+
+const COLUNAS_DO_CARTAO = ['etapa', 'valor', 'responsavel'];
 
 /** Clique em controle interno não abre a linha. */
 const CONTROLES = 'a, button, input, label';
@@ -107,7 +113,8 @@ function Celula({ coluna, negocio, nomePorId }) {
     case 'ultimaInteracao':
       return ultimaInteracaoDoNegocio(negocio);
     case 'status': {
-      const rotulo = rotuloDoStatus(categoria);
+      // "Ativo" é o normal: só ganho e perdido merecem o selo.
+      const rotulo = categoria === 'aberto' ? null : rotuloDoStatus(categoria);
 
       return rotulo ? (
         <Badge
@@ -124,6 +131,77 @@ function Celula({ coluna, negocio, nomePorId }) {
     default:
       return null;
   }
+}
+
+/** No celular não há títulos de coluna: a ordem vira um seletor e um botão. */
+function OrdemNoCelular({ colunas, ordem, onOrdenar }) {
+  const opcoes = colunas
+    .filter((coluna) => coluna.ordem)
+    .map((coluna) => ({ valor: coluna.ordem, rotulo: coluna.rotulo }));
+  const crescente = ordem.direcao === 'asc';
+  const Icone = crescente ? ArrowUp : ArrowDown;
+  const conhecida = opcoes.some((opcao) => opcao.valor === ordem.campo);
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <SelectSimples
+        aria-label="Ordenar por"
+        className="flex-1 text-sm"
+        onChange={(campo) => campo && campo !== ordem.campo && onOrdenar(campo)}
+        opcoes={opcoes}
+        placeholder="Atualizados recentemente"
+        size="sm"
+        value={conhecida ? ordem.campo : ''}
+      />
+      <Button
+        aria-label={
+          crescente
+            ? 'Ordem crescente. Mudar para decrescente'
+            : 'Ordem decrescente. Mudar para crescente'
+        }
+        disabled={!conhecida}
+        onClick={() => onOrdenar(ordem.campo)}
+        size="icon-sm"
+        type="button"
+        variant="outline"
+      >
+        <Icone aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
+/** O negócio no celular: título, pessoa e o resumo; o painel tem o resto. */
+function CartaoDoNegocio({ colunas, negocio, nomePorId, onAbrir }) {
+  const resumo = COLUNAS_DO_CARTAO.map((id) => colunas.find((coluna) => coluna.id === id)).filter(
+    Boolean,
+  );
+
+  return (
+    <Card
+      as="li"
+      className="grid gap-2 p-3 text-sm"
+      data-interactive="true"
+      layout="plain"
+      onClick={(event) =>
+        !(event.target instanceof Element && event.target.closest(CONTROLES)) && onAbrir(negocio)
+      }
+    >
+      <div className="min-w-0 break-words">
+        <Celula coluna={{ id: 'titulo' }} negocio={negocio} nomePorId={nomePorId} />
+      </div>
+      <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {resumo.map((coluna) => (
+          <div key={coluna.id}>
+            <dt className="sr-only">{coluna.rotulo}</dt>
+            <dd>
+              <Celula coluna={coluna} negocio={negocio} nomePorId={nomePorId} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
 }
 
 /**
@@ -146,6 +224,31 @@ export function TabelaDeNegocios({
   onOrdenar,
   onAbrir,
 }) {
+  const telaEstreita = useTelaEstreita();
+
+  if (telaEstreita) {
+    return (
+      <div className="grid gap-2" data-tour="crm-negocios-tabela">
+        <OrdemNoCelular colunas={colunas} onOrdenar={onOrdenar} ordem={ordem} />
+        <ul
+          aria-busy={atualizando}
+          aria-label="Negócios"
+          className={cn('grid gap-2', atualizando && 'opacity-60')}
+        >
+          {negocios.map((negocio) => (
+            <CartaoDoNegocio
+              colunas={colunas}
+              key={negocio.id}
+              negocio={negocio}
+              nomePorId={nomePorId}
+              onAbrir={onAbrir}
+            />
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   return (
     <div
       aria-busy={atualizando}
@@ -159,7 +262,14 @@ export function TabelaDeNegocios({
         <TableHeader>
           <TableRow>
             {colunas.map((coluna) => (
-              <TableHead aria-sort={ariaSortDaColuna(coluna, ordem)} key={coluna.id} scope="col">
+              <TableHead
+                aria-sort={ariaSortDaColuna(coluna, ordem)}
+                className={
+                  coluna.id === 'titulo' ? 'sticky left-0 z-10 bg-surface dark:bg-card' : undefined
+                }
+                key={coluna.id}
+                scope="col"
+              >
                 <TituloDaColuna coluna={coluna} onOrdenar={onOrdenar} ordem={ordem} />
               </TableHead>
             ))}
@@ -168,7 +278,7 @@ export function TabelaDeNegocios({
         <TableBody>
           {negocios.map((negocio) => (
             <TableRow
-              className="hover:bg-muted/40"
+              className="group/linha hover:bg-muted/40"
               data-interactive="true"
               key={negocio.id}
               onClick={(event) =>
@@ -178,7 +288,11 @@ export function TabelaDeNegocios({
             >
               {colunas.map((coluna) => (
                 <TableCell
-                  className={coluna.id === 'titulo' ? 'max-w-80' : undefined}
+                  className={
+                    coluna.id === 'titulo'
+                      ? 'sticky left-0 z-10 max-w-80 bg-card whitespace-normal group-hover/linha:bg-muted'
+                      : undefined
+                  }
                   key={coluna.id}
                 >
                   <Celula coluna={coluna} negocio={negocio} nomePorId={nomePorId} />

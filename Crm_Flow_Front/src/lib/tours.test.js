@@ -37,7 +37,6 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/dashboard').id, 'dashboard');
     assert.equal(resolveTourForRoute('/kanban').id, 'kanban-gallery');
     assert.equal(resolveTourForRoute('/kanban', '?quadro=abc-123').id, 'kanban-board');
-    assert.equal(resolveTourForRoute('/kanban/quadros').id, 'kanban-manage');
     assert.equal(resolveTourForRoute('/crm/negocios', '?pipeline=pipe-1').id, 'crm-pipeline');
     assert.equal(resolveTourForRoute('/crm/negocios/leads/lead-9').id, 'crm-pipeline');
 
@@ -69,7 +68,7 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/crm/configuracoes/campos').id, 'crm-settings');
     assert.equal(resolveTourForRoute('/configuracoes').id, 'account-settings');
     assert.equal(resolveTourForRoute('/atendimento').id, 'atendimento-canais');
-    assert.equal(resolveTourForRoute('/atendimento/canais').id, 'atendimento-canais');
+    assert.equal(resolveTourForRoute('/atendimento/configuracoes/canais').id, 'atendimento-canais');
     assert.equal(resolveTourForRoute('/atendimento/uso-ia').id, 'atendimento-uso-ia');
     assert.equal(resolveTourForRoute('/atendimento/inbox').id, 'atendimento-inbox');
     assert.equal(resolveTourForRoute('/atendimento/inbox/leads/lead-9').id, 'atendimento-inbox');

@@ -8,6 +8,7 @@ import { useDroppable } from '@dnd-kit/core';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
@@ -74,9 +75,12 @@ export function ColunaEntrada({
     >
       <header className="mb-3 shrink-0 space-y-1 border-b border-border/60 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+          <TextoCortado
+            as="h2"
+            className="truncate text-sm font-semibold tracking-tight text-foreground"
+          >
             {coluna.nome}
-          </h2>
+          </TextoCortado>
           {total !== undefined && (
             <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground tabular-nums">
               {total}
@@ -96,7 +100,7 @@ export function ColunaEntrada({
         {cardsQuery.isPending ? (
           <div className="grid gap-2.5" aria-busy="true">
             <span className="sr-only" role="status">
-              Carregando cards de {coluna.nome}…
+              Carregando negócios de {coluna.nome}…
             </span>
             <Skeleton className="h-24 rounded-xl" />
           </div>
@@ -104,7 +108,7 @@ export function ColunaEntrada({
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
         ) : cards.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
-            {consulta?.filtros ? 'Nenhum card neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
+            {consulta?.filtros ? 'Nenhum negócio neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
           </div>
         ) : (
           <ul className="flex flex-col gap-2.5">

@@ -1,7 +1,6 @@
 /**
- * @file E2E da "Conferência da configuração" ao publicar o bot (S2-AJ10), com a API mockada: um
- * bloqueio impede de seguir (e leva à tela do item pelo teclado), aviso exige "li os avisos" e vai
- * no corpo da publicação, tudo certo segue direto, o "Verificar agora" avulso e a ausência de
+ * @file E2E da "Conferência da configuração" (S2-AJ10), com a API mockada: em Testes salvos, os
+ * problemas e avisos com o caminho até a tela do item pelo teclado, "Conferir de novo" e a ausência de
  * rolagem horizontal no celular.
  */
 import { expect, test } from '@playwright/test';
@@ -26,7 +25,7 @@ const BLOQUEIO = {
   titulo: 'Rotina permite uma ação que está em "Nunca faz"',
   oQue: 'A rotina "Agendar visita" permite a ação "Agendar horário", mas ela está em "Nunca faz".',
   porQue: 'O bot nunca vai conseguir usar essa ação nessa rotina: o passo não será cumprido.',
-  comoCorrigir: 'Em Autonomia, libere a ação ou tire-a da rotina.',
+  comoCorrigir: 'Em "O que o bot pode fazer", libere a ação ou tire-a da rotina.',
   onde: { tela: 'rotinas', itemId: 'r1', itemNome: 'Agendar visita' },
 };
 
@@ -37,7 +36,8 @@ const AVISO = {
   titulo: 'O modo observação está ligado',
   oQue: 'O modo observação está ligado.',
   porQue: 'Enquanto estiver ligado, o bot não responde nem age: só registra o que faria.',
-  comoCorrigir: 'Em Autonomia, desligue o modo observação quando quiser que o bot atenda.',
+  comoCorrigir:
+    'Em "O que o bot pode fazer", desligue o modo observação quando quiser que o bot atenda.',
   onde: { tela: 'autonomia', itemId: 'observacao', itemNome: 'Modo observação' },
 };
 
@@ -50,15 +50,13 @@ const resultado = (...inconsistencias) => ({
 
 /** API em memória: a conferência é a que o teste manda, e há um caso que aprova. */
 async function mockApi(page, inconsistencias) {
-  const chamadas = { conferencias: 0, execucoes: [], publicacoes: [] };
-  const estado = { ultima: null, publicacoes: [] };
+  const chamadas = { conferencias: 0 };
 
   await page.route('**/api/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace(/^\/api/, '');
     const metodo = request.method();
     let data = [];
-    let status = 200;
 
     if (path === '/auth/session') {
       data = { accessToken: 'test-access-token', user };
@@ -72,9 +70,9 @@ async function mockApi(page, inconsistencias) {
       data = { itens: [] };
     } else if (path === BASE && metodo === 'GET') {
       data = {
-        ultimaExecucao: estado.ultima,
+        ultimaExecucao: null,
         execucoes: [],
-        publicacoes: estado.publicacoes,
+        publicacoes: [],
         totalDeCasos: 1,
         emAndamento: false,
       };
@@ -111,65 +109,9 @@ async function mockApi(page, inconsistencias) {
         limite: 100,
         limiteDeTurnos: 20,
       };
-    } else if (path === `${BASE}/execucoes` && metodo === 'POST') {
-      chamadas.execucoes.push(request.postDataJSON());
-
-      estado.ultima = {
-        id: 'e1',
-        tipo: 'publicacao',
-        situacao: 'concluida',
-        motivoInterrompida: null,
-        total: 1,
-        aprovados: 1,
-        reprovados: 0,
-        chamadasIa: 1,
-        custoCentavos: 2,
-        resultados: [
-          {
-            casoId: 'c1',
-            titulo: 'Preço do corte',
-            aprovado: true,
-            falhas: [],
-            trecho: 'O corte custa R$ 50.',
-            decisao: 'responder',
-            ferramentas: [],
-          },
-        ],
-        iniciadaEm: new Date().toISOString(),
-        concluidaEm: new Date().toISOString(),
-        iniciadaPorNome: 'Maria Silva',
-      };
-
-      data = { ...estado.ultima, situacao: 'executando', resultados: [], concluidaEm: null };
-    } else if (path === `${BASE}/publicacoes` && metodo === 'POST') {
-      const corpo = request.postDataJSON();
-
-      chamadas.publicacoes.push(corpo);
-
-      const publicacao = {
-        id: 'p1',
-        execucaoId: corpo.execucaoId,
-        total: 1,
-        aprovados: 1,
-        reprovados: 0,
-        confirmouReprovados: false,
-        observacao: corpo.observacao,
-        conferencia: {
-          bloqueios: 0,
-          avisos: inconsistencias.length,
-          confirmouAvisos: corpo.confirmarAvisos === true,
-          regras: inconsistencias.map((item) => item.regra),
-        },
-        publicadaEm: new Date().toISOString(),
-        publicadaPorNome: 'Maria Silva',
-      };
-
-      estado.publicacoes.unshift(publicacao);
-      data = publicacao;
-      status = 201;
     }
 
-    await route.fulfill({ status, json: data });
+    await route.fulfill({ json: data });
   });
 
   return chamadas;
@@ -177,24 +119,17 @@ async function mockApi(page, inconsistencias) {
 
 const painel = (page) => page.getByRole('region', { name: 'Conferência da configuração' });
 
-async function abrirPublicar(page) {
+async function verificar(page) {
   await page.goto(URL_DA_SECAO);
-  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await page.getByRole('button', { name: 'Verificar configuração' }).click();
 }
 
-async function rodarCasos(page) {
-  await page
-    .getByRole('alertdialog', { name: 'Rodar os casos gasta IA' })
-    .getByRole('button', { name: 'Publicar', exact: true })
-    .click();
-}
+test('mostra o problema e o aviso e leva à tela pelo teclado', async ({ page }) => {
+  await mockApi(page, [BLOQUEIO, AVISO]);
 
-test('bloqueio impede de seguir, mostra o item e leva à tela pelo teclado', async ({ page }) => {
-  const chamadas = await mockApi(page, [BLOQUEIO, AVISO]);
+  await verificar(page);
 
-  await abrirPublicar(page);
-
-  await expect(painel(page)).toContainText('1 problema impede de publicar e há 1 aviso.');
+  await expect(painel(page)).toContainText('1 problema impede de ligar o bot e há 1 aviso.');
 
   const itens = painel(page).getByRole('list', { name: 'Itens da conferência' }).locator('li');
 
@@ -207,14 +142,6 @@ test('bloqueio impede de seguir, mostra o item e leva à tela pelo teclado', asy
   await expect(itens.first()).toContainText('Como corrigir');
   await expect(itens.nth(1)).toContainText('Aviso');
 
-  // Nem o "li os avisos" libera: com bloqueio o botão fica desligado e não há caixa.
-  await expect(
-    painel(page).getByRole('button', { name: 'Continuar para os casos' }),
-  ).toBeDisabled();
-
-  await expect(painel(page).getByRole('checkbox')).toHaveCount(0);
-  expect(chamadas.execucoes).toHaveLength(0);
-
   // O "Ir para" é um link: alcança a tela do item pelo teclado.
   const irPara = painel(page).getByRole('link', { name: 'Ir para Rotinas: Agendar visita' });
 
@@ -224,68 +151,11 @@ test('bloqueio impede de seguir, mostra o item e leva à tela pelo teclado', asy
   await expect(page).toHaveURL(/\/atendimento\/configuracoes\/rotinas$/);
 });
 
-test('aviso exige "li os avisos" e a confirmação vai no corpo da publicação', async ({ page }) => {
+test('"Conferir de novo" lê outra vez e Fechar esconde o painel', async ({ page }) => {
   const chamadas = await mockApi(page, [AVISO]);
 
-  await abrirPublicar(page);
-
+  await verificar(page);
   await expect(painel(page)).toContainText('1 aviso na configuração');
-
-  const continuar = painel(page).getByRole('button', { name: 'Continuar para os casos' });
-
-  await expect(continuar).toBeDisabled();
-
-  await painel(page)
-    .getByRole('checkbox', { name: 'Li os avisos e quero continuar assim mesmo' })
-    .check();
-
-  await expect(continuar).toBeEnabled();
-  await continuar.click();
-
-  await rodarCasos(page);
-  expect(chamadas.execucoes).toEqual([{ confirmaCusto: true, tipo: 'publicacao' }]);
-
-  await page.getByRole('button', { name: 'Confirmar publicação' }).click();
-
-  await expect(page.getByText('Publicação registrada.')).toBeVisible();
-
-  expect(chamadas.publicacoes).toEqual([
-    { execucaoId: 'e1', confirmarAvisos: true, observacao: null },
-  ]);
-
-  await expect(page.getByText('Conferência: 1 aviso lido e confirmado')).toBeVisible();
-});
-
-test('tudo certo segue sem confirmar nada e não manda confirmarAvisos', async ({ page }) => {
-  const chamadas = await mockApi(page, []);
-
-  await abrirPublicar(page);
-
-  await expect(painel(page)).toContainText('Tudo certo: nenhuma contradição na configuração.');
-  await expect(painel(page).getByRole('checkbox')).toHaveCount(0);
-
-  await painel(page).getByRole('button', { name: 'Continuar para os casos' }).click();
-  await rodarCasos(page);
-  await page.getByRole('button', { name: 'Confirmar publicação' }).click();
-
-  await expect(page.getByText('Publicação registrada.')).toBeVisible();
-  expect(chamadas.publicacoes[0].confirmarAvisos).toBe(false);
-});
-
-test('Verificar agora confere sem publicar e "Conferir de novo" lê outra vez', async ({ page }) => {
-  const chamadas = await mockApi(page, [AVISO]);
-
-  await page.goto(URL_DA_SECAO);
-  await page.getByRole('button', { name: 'Verificar agora' }).click();
-
-  await expect(painel(page)).toContainText('1 aviso na configuração');
-
-  // Avulso: sem "continuar" nem caixa; só fecha ou confere de novo.
-  await expect(painel(page).getByRole('button', { name: 'Continuar para os casos' })).toHaveCount(
-    0,
-  );
-
-  await expect(painel(page).getByRole('checkbox')).toHaveCount(0);
 
   const antes = chamadas.conferencias;
 
@@ -294,7 +164,13 @@ test('Verificar agora confere sem publicar e "Conferir de novo" lê outra vez', 
 
   await painel(page).getByRole('button', { name: 'Fechar' }).click();
   await expect(painel(page)).toHaveCount(0);
-  expect(chamadas.execucoes).toHaveLength(0);
+});
+
+test('tudo certo diz que não há contradição', async ({ page }) => {
+  await mockApi(page, []);
+  await verificar(page);
+
+  await expect(painel(page)).toContainText('Tudo certo: nenhuma contradição na configuração.');
 });
 
 test('no celular o painel não tem rolagem horizontal', async ({ page }) => {
@@ -308,8 +184,8 @@ test('no celular o painel não tem rolagem horizontal', async ({ page }) => {
     AVISO,
   ]);
 
-  await abrirPublicar(page);
-  await expect(painel(page)).toContainText('1 problema impede de publicar');
+  await verificar(page);
+  await expect(painel(page)).toContainText('1 problema impede de ligar o bot');
 
   const estouro = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

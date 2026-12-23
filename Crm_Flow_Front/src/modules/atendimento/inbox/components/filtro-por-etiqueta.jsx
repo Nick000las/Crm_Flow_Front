@@ -6,6 +6,7 @@
 import { Tags, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
@@ -54,11 +55,16 @@ export function FiltroPorEtiqueta() {
   const etiquetas = data?.itens ?? [];
   const desconhecidas = idsForaDoCatalogo(filtro.ids, data?.itens);
 
+  // Etiqueta sem conversa aberta não filtra nada; a marcada segue à vista para desmarcar.
+  const comConversa = etiquetas.filter(
+    (etiqueta) => (etiqueta.conversas ?? 0) > 0 || filtro.ids.includes(etiqueta.id),
+  );
+
   if (isPending) {
     return (
       <div
         aria-busy="true"
-        className="flex gap-1.5 border-b border-border px-3 py-2"
+        className="flex gap-1.5 border-t border-border px-3 py-2"
         data-filtro-etiquetas="carregando"
         role="status"
       >
@@ -72,7 +78,7 @@ export function FiltroPorEtiqueta() {
   if (error) {
     return (
       <div
-        className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground"
+        className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
         data-filtro-etiquetas="erro"
         role="alert"
       >
@@ -88,7 +94,7 @@ export function FiltroPorEtiqueta() {
     // Quem não gerencia não tem o que fazer com um catálogo vazio: a linha some.
     return podeGerenciarEtiquetas(user?.role) ? (
       <p
-        className="flex flex-wrap items-center gap-x-2 border-b border-border px-3 py-2 text-xs text-muted-foreground"
+        className="flex flex-wrap items-center gap-x-2 border-t border-border px-3 py-2 text-xs text-muted-foreground"
         data-filtro-etiquetas="vazio"
       >
         <Tags aria-hidden="true" className="size-3.5" />
@@ -103,16 +109,20 @@ export function FiltroPorEtiqueta() {
     ) : null;
   }
 
+  if (comConversa.length === 0 && filtro.ids.length === 0 && desconhecidas.length === 0) {
+    return null;
+  }
+
   return (
     <div
       aria-label={T.filtroTitulo}
-      className="grid gap-1.5 border-b border-border px-3 py-2"
+      className="grid gap-1.5 border-t border-border px-3 py-2"
       data-filtro-etiquetas="lista"
       role="group"
     >
       <div className="flex max-h-24 flex-wrap items-center gap-1.5 overflow-y-auto">
         <span className="meta-label mr-0.5 text-muted-foreground">{T.filtroRotulo}</span>
-        {etiquetas.map((etiqueta) => {
+        {comConversa.map((etiqueta) => {
           const ativo = filtro.ids.includes(etiqueta.id);
 
           return (
@@ -131,7 +141,7 @@ export function FiltroPorEtiqueta() {
                 aria-hidden="true"
                 className={cn('size-2 shrink-0 rounded-full', classesDaCor(etiqueta.cor).ponto)}
               />
-              <span className="truncate">{etiqueta.nome}</span>
+              <TextoCortado className="truncate">{etiqueta.nome}</TextoCortado>
               <span aria-hidden="true" className="text-muted-foreground tabular-nums">
                 {numero.format(etiqueta.conversas ?? 0)}
               </span>

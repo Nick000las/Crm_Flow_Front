@@ -93,13 +93,13 @@ async function mockApi(page, { falharLeitura = false, recusarPromessas = false }
 test('valida, grava e mantém a espera para juntar mensagens', async ({ page }) => {
   const gravacoes = await mockApi(page);
 
-  await page.goto('/atendimento/configuracoes/bot');
+  await page.goto('/atendimento/configuracoes/persona');
 
   const campo = page.getByRole('spinbutton', { name: 'Espera em segundos' });
-  const salvar = page.getByRole('button', { name: 'Salvar espera' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
   await expect(campo).toHaveValue('8');
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await campo.fill('31');
   await salvar.click();
@@ -122,12 +122,12 @@ test('adiciona, recusa repetida, salva e apaga as promessas proibidas', async ({
 
   const campo = page.getByRole('textbox', { name: 'Nova promessa proibida' });
   const adicionar = page.getByRole('button', { name: 'Adicionar', exact: true });
-  const salvar = page.getByRole('button', { name: 'Salvar promessas' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
   await expect(page.getByText('Nenhuma promessa na sua lista.', { exact: false })).toBeVisible();
   await expect(page.getByText('desconto que a base não prevê')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'brinde' })).toBeVisible();
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await campo.fill('frete grátis');
   await campo.press('Enter');
@@ -138,7 +138,7 @@ test('adiciona, recusa repetida, salva e apaga as promessas proibidas', async ({
   await expect(page.getByText('“FRETE GRATIS” já está na lista.')).toBeVisible();
 
   // Sair com a lista não salva pede confirmação.
-  await page.getByRole('link', { name: 'Persona' }).click();
+  await page.getByRole('link', { name: 'Como o bot age' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Continuar editando' }).click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
@@ -147,12 +147,12 @@ test('adiciona, recusa repetida, salva e apaga as promessas proibidas', async ({
   await campo.fill('entrega hoje');
   await salvar.click();
   await expect(page.getByText('Promessas proibidas salvas.')).toBeVisible();
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Remover “frete grátis”' }).click();
   await page.getByRole('button', { name: 'Remover “entrega hoje”' }).click();
   await salvar.click();
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   expect(gravacoes).toEqual([{ promessas: ['frete grátis', 'entrega hoje'] }, { promessas: [] }]);
 });
@@ -162,7 +162,7 @@ test('mostra o 400 da API no campo e mantém a lista', async ({ page }) => {
   await page.goto('/atendimento/configuracoes/instrucoes');
 
   await page.getByRole('textbox', { name: 'Nova promessa proibida' }).fill('frete grátis');
-  await page.getByRole('button', { name: 'Salvar promessas' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('"frete grátis" está repetida.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remover “frete grátis”' })).toBeVisible();
@@ -171,8 +171,8 @@ test('mostra o 400 da API no campo e mantém a lista', async ({ page }) => {
 test('mostra o erro de leitura nas duas telas', async ({ page }) => {
   await mockApi(page, { falharLeitura: true });
 
-  for (const secao of ['bot', 'instrucoes']) {
+  for (const secao of ['persona', 'instrucoes']) {
     await page.goto(`/atendimento/configuracoes/${secao}`);
-    await expect(page.getByText('Leitura indisponível.')).toBeVisible();
+    await expect(page.getByText('Leitura indisponível.').first()).toBeVisible();
   }
 });

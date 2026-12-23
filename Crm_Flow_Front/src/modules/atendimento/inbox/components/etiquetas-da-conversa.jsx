@@ -1,13 +1,14 @@
 /**
- * @file Etiquetas da conversa aberta (S2-A07, INB-20): os selos com o "x" para tirar e o botão
- * "Etiqueta" que abre um combobox acessível por teclado (setas, Enter, Esc) com as etiquetas
- * ativas do catálogo. Só DONO e OPERADOR mudam; o MASTER só lê. O back confere de novo.
+ * @file Etiquetas da conversa aberta (S2-A07, INB-20): na conversa, só os selos já postos; no
+ * painel, o "x" para tirar e o botão "Etiqueta" com um combobox acessível por teclado (setas,
+ * Enter, Esc) das etiquetas ativas. Só DONO e OPERADOR mudam; o back confere de novo.
  */
 import { useId, useState } from 'react';
 import { Plus, Tags } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -157,7 +158,7 @@ function Combobox({ postas, onEscolher, gerencia }) {
               key={etiqueta.id}
               aria-selected={indice === destaque}
               className={cn(
-                'flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm',
+                'min-w-0 flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm',
                 indice === destaque ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
               )}
               data-etiqueta-id={etiqueta.id}
@@ -170,7 +171,7 @@ function Combobox({ postas, onEscolher, gerencia }) {
                 aria-hidden="true"
                 className={cn('size-2.5 shrink-0 rounded-full', classesDaCor(etiqueta.cor).ponto)}
               />
-              <span className="truncate">{etiqueta.nome}</span>
+              <TextoCortado className="truncate">{etiqueta.nome}</TextoCortado>
             </li>
           ))}
         </ul>
@@ -197,7 +198,10 @@ export function EtiquetasDaConversa({ conversa, noPainel = false }) {
   const gerencia = podeGerenciarEtiquetas(user?.role);
   const cabeMais = cabeMaisEtiqueta(postas);
 
-  if (!edita && postas.length === 0) {
+  // Na conversa só aparecem as etiquetas já postas; pôr e tirar é no painel.
+  const muda = noPainel && edita;
+
+  if (!muda && postas.length === 0) {
     return null;
   }
 
@@ -233,11 +237,11 @@ export function EtiquetasDaConversa({ conversa, noPainel = false }) {
           <EtiquetaChip
             key={etiqueta.id}
             etiqueta={etiqueta}
-            onTirar={edita ? () => tirarDaConversa(etiqueta) : null}
+            onTirar={muda ? () => tirarDaConversa(etiqueta) : null}
             tirando={tirar.isPending}
           />
         ))}
-        {edita && (
+        {muda && (
           <Popover onOpenChange={setAberto} open={aberto}>
             <PopoverTrigger
               aria-label={T.adicionarAriaLabel}
@@ -256,7 +260,7 @@ export function EtiquetasDaConversa({ conversa, noPainel = false }) {
             </PopoverContent>
           </Popover>
         )}
-        {edita && !cabeMais && (
+        {muda && !cabeMais && (
           <span className="text-2xs text-muted-foreground">
             {T.limiteDaConversa(LIMITES_DAS_ETIQUETAS.POR_CONVERSA)}
           </span>

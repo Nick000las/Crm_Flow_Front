@@ -25,7 +25,7 @@ import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 
 /**
  * @param {{
- *   item: { nome: string, descricao?: string, autonomia?: string, sumiu: boolean },
+ *   item: { nome: string, titulo?: string, explicacao?: string, autonomia?: string, sumiu: boolean },
  *   escolhida: { nome: string, autonomia: string } | undefined,
  *   id: string,
  *   onLigar: (ligada: boolean) => void,
@@ -33,8 +33,9 @@ import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
  * }} props
  */
 function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
-  const rotulo = item.descricao || item.nome;
+  const rotulo = item.titulo || item.nome;
   const doTenant = item.autonomia;
+  const explicacao = item.explicacao;
 
   return (
     <li className="surface-subtle grid gap-2.5 p-3.5">
@@ -48,6 +49,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
           <Label className="leading-snug" htmlFor={id}>
             {rotulo}
           </Label>
+          {explicacao && <p className="text-xs text-muted-foreground">{explicacao}</p>}
           {item.sumiu && (
             <p className="text-xs text-destructive" role="alert">
               {T.ferramentaSumiu(item.nome)}
@@ -61,7 +63,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
         </div>
         {item.sumiu && (
           <Button onClick={() => onLigar(false)} size="xs" type="button" variant="outline">
-            {T.tirarFerramenta(item.nome)}
+            {T.tirarFerramenta(rotulo)}
           </Button>
         )}
       </div>
@@ -127,7 +129,7 @@ export function PassoFerramentas({ ferramentas, catalogo, erro, limite, idDe, on
       </div>
     );
   } else if (catalogo.isPending) {
-    corpo = <LoadingState inline label="Carregando as ferramentas…" />;
+    corpo = <LoadingState inline label="Carregando as ações…" />;
   } else if (itens.length === 0) {
     corpo = (
       <EmptyState

@@ -1,6 +1,6 @@
 /**
  * @file Regras puras da autonomia do bot (S2-A08/S2-A10, S3-A07): níveis e rótulos (com
- * "Bloqueado", que passa a conversa para a equipe), opções habilitadas por teto, bloqueio e pelos
+ * "Passa para a equipe", o antigo "Bloqueado"), opções habilitadas por teto, bloqueio e pelos
  * níveis que cada item aceita, validação do teto de desconto, aplicação otimista e histórico.
  */
 import { TEXTOS_AUTONOMIA as T } from './autonomia-textos.js';
@@ -13,6 +13,82 @@ const NIVEIS_QUE_NAO_EXECUTAM = Object.freeze(['bloqueado', 'desligado']);
 
 /** S3-A07: o item é um assunto (preço, desconto), não uma ação que o bot pede. */
 export const ehAssunto = (item) => item?.tipo === 'assunto';
+
+/** Os grupos da tela e as ações de cada um, na ordem em que aparecem. Ação nova cai em "Conversa". */
+const ACOES_POR_GRUPO = Object.freeze({
+  conversa: Object.freeze(['transferir_para_equipe', 'etiquetar', 'enviar_arquivo']),
+  agenda: Object.freeze([
+    'consultar_disponibilidade',
+    'agendar_horario',
+    'confirmar_agendamento',
+    'remarcar_agendamento',
+    'cancelar_agendamento',
+    'entrar_na_lista_de_espera',
+  ]),
+  orcamento: Object.freeze([
+    'informar_preco',
+    'aplicar_desconto',
+    'montar_orcamento',
+    'enviar_orcamento',
+    'registrar_aceite_do_orcamento',
+  ]),
+  crm: Object.freeze([
+    'mover_etapa',
+    'criar_tarefa',
+    'atribuir_responsavel',
+    'abrir_card_servico',
+    'consultar_status_do_pedido',
+  ]),
+});
+
+/**
+ * As ações e os assuntos por grupo, sem os grupos vazios.
+ *
+ * @template {{ nome: string }} T
+ * @param {T[]} itens
+ * @returns {{ chave: string, itens: T[] }[]}
+ */
+export function agruparAcoes(itens) {
+  const conhecidas = new Set(Object.values(ACOES_POR_GRUPO).flat());
+
+  return Object.entries(ACOES_POR_GRUPO)
+    .map(([chave, nomes]) => ({
+      chave,
+      itens: [
+        ...nomes.flatMap((nome) => itens.filter((item) => item.nome === nome)),
+        ...(chave === 'conversa' ? itens.filter((item) => !conhecidas.has(item.nome)) : []),
+      ],
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
+}
+
+/** A ação também depende de uma chave do CRM (`acaoC2`)? Com ela desligada, o back recusa. */
+export const ACESSO_AO_CRM = Object.freeze({
+  OK: 'ok',
+  FALTA_LIBERAR: 'falta_liberar',
+  INDISPONIVEL: 'indisponivel',
+});
+
+/**
+ * Só avisa quando o dono quer que o bot faça (não em "Passa para a equipe" nem "Nunca faz").
+ *
+ * @param {{ acaoC2?: string | null, autonomia: string }} item
+ * @param {{ temAcesso: boolean, acoes?: { acao: string, permitido: boolean }[] }} crm `acoes` ausente =
+ *   ainda não leu: não afirma nada.
+ */
+export function acessoDaAcaoAoCrm(item, { temAcesso, acoes }) {
+  if (!item.acaoC2 || NIVEIS_QUE_NAO_EXECUTAM.includes(item.autonomia)) {
+    return ACESSO_AO_CRM.OK;
+  }
+
+  if (!temAcesso) {
+    return ACESSO_AO_CRM.INDISPONIVEL;
+  }
+
+  const chave = acoes?.find((acao) => acao.acao === item.acaoC2);
+
+  return chave && chave.permitido !== true ? ACESSO_AO_CRM.FALTA_LIBERAR : ACESSO_AO_CRM.OK;
+}
 
 /** @param {string} nivel */
 export const rotuloDoNivel = (nivel) => T.niveis[nivel] ?? nivel;
@@ -39,7 +115,7 @@ export function textoDoTeto(item) {
   return T.limiteGenerico;
 }
 
-/** Ação de desconto sem teto definido: só "Nunca faz" e "Bloqueado" são permitidos. */
+/** Ação de desconto sem teto definido: só "Nunca faz" e "Passa para a equipe" são permitidos. */
 export const estaBloqueadaPorDesconto = (item) => item.bloqueio === 'sem_teto_de_desconto';
 
 /** S3-A07: o desconto como assunto, sem teto: "Faz sozinho" fica indisponível. */

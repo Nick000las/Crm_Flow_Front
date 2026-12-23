@@ -61,6 +61,7 @@ export function FonteDaRespostaDialog({ aberto, onOpenChange, conversaId, mensag
   const fonte = useFonteDaMensagem(conversaId, mensagemId, { ativo: aberto });
   const secoes = secoesDaFonte(fonte.data);
   const semFontes = fonte.isSuccess && secoes.length === 0;
+  const semRegistro = fonte.error?.status === 404;
 
   return (
     <Moldura aberto={aberto} descricao={T.descricao} onOpenChange={onOpenChange}>
@@ -72,7 +73,9 @@ export function FonteDaRespostaDialog({ aberto, onOpenChange, conversaId, mensag
         </div>
       )}
 
-      {fonte.isError && (
+      {semRegistro && <p className="text-sm text-muted-foreground">{T.semRegistro}</p>}
+
+      {fonte.isError && !semRegistro && (
         <Alert icon={CircleAlert} variant="destructive">
           <p className="text-sm font-medium">{T.erroTitulo}</p>
           <p className="mt-0.5 text-sm opacity-90">{fonte.error?.message ?? T.erroTitulo}</p>

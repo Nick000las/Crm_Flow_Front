@@ -296,7 +296,9 @@ test('aprovar executa e o MASTER só lê, sem botões', async ({ page }) => {
   expect(master.aprovacoes).toEqual([]);
 });
 
-test('Autonomia mostra a taxa de aprovação sem edição por ação e a leitura', async ({ page }) => {
+test('O que o bot pode fazer mostra a taxa de aprovação sem edição por ação e a leitura', async ({
+  page,
+}) => {
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/autonomia');
 
@@ -308,30 +310,27 @@ test('Autonomia mostra a taxa de aprovação sem edição por ação e a leitura
   await expect(taxa).toContainText('acerta parte das vezes');
 });
 
-test('visão do bot: aplica exemplo, edita rotina e muda a autonomia em até 2 cliques', async ({
+test('a antiga visão do bot abre "O que o bot pode fazer" e o nível muda num seletor; a rotina abre no texto', async ({
   page,
 }) => {
   const estado = await mockApi(page);
 
   await page.goto('/atendimento/configuracoes/visao');
 
-  // Autonomia: um seletor, uma escolha.
-  await page.getByLabel('Nível de Etiquetar a conversa').selectOption('desligado');
+  await expect(page).toHaveURL(/configuracoes\/autonomia$/);
+  await page.getByRole('combobox', { name: 'Etiquetar a conversa' }).selectOption('desligado');
   await expect.poll(() => estado.niveis).toEqual(['desligado']);
 
-  // Editar: um clique abre o assistente já com a rotina.
-  await page.getByRole('link', { name: 'Editar a rotina Responder objeções' }).click();
+  // Editar abre o assistente já com a rotina.
+  await page.getByRole('tab', { name: 'Rotinas' }).click();
+  await page.getByRole('button', { name: 'Ações da rotina Responder objeções' }).click();
+  await page.getByRole('menuitem', { name: 'Editar' }).click();
   await expect(page.getByRole('heading', { name: 'Editar rotina' })).toBeVisible();
   await expect(page.getByLabel('Nome da rotina')).toHaveValue('Responder objeções');
 
   // Prévia ao vivo, sem sair do passo.
   await page.getByRole('button', { name: 'Ver prévia do que o bot recebe' }).click();
   await expect(page.getByText('Passo a passo da rotina')).toBeVisible();
-
-  // Voltar à visão e aplicar um exemplo.
-  await page.goto('/atendimento/configuracoes/visao');
-  await page.getByRole('link', { name: 'Aplicar um exemplo' }).click();
-  await expect(page.getByRole('heading', { name: 'Exemplos prontos' })).toBeVisible();
 });
 
 test('exemplos filtram por segmento e "Usar este exemplo" só preenche', async ({ page }) => {
@@ -356,11 +355,11 @@ test.describe('celular', () => {
     await mockApi(page);
 
     for (const url of [
-      '/atendimento/configuracoes/visao',
+      '/atendimento/configuracoes/rotinas',
       '/atendimento/configuracoes/autonomia',
     ]) {
       await page.goto(url);
-      await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       const sobra = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

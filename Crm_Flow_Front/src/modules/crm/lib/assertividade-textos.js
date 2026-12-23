@@ -9,9 +9,9 @@ export const TEXTOS_ASSERTIVIDADE = Object.freeze({
   abaPrevisao: 'Previsão',
   semDados: 'Sem dados ainda',
   todosSemDados:
-    'As previsões começam a ser guardadas toda segunda-feira. Volte depois do primeiro mês completo.',
+    'Ainda não há previsões para comparar. A primeira é salva na próxima segunda-feira; volte depois de um mês completo.',
   ajudaSnapshot:
-    'O previsto é o registro do forecast salvo na primeira segunda-feira do mês e não muda depois.',
+    'O previsto é a previsão salva na primeira segunda-feira do mês e não muda depois.',
   ajudaLeitura: 'A assertividade é o realizado dividido pelo previsto.',
   semResponsaveis: 'Nenhum responsável neste mês.',
   escolhaUmMes: 'Clique em um mês para ver por responsável.',

@@ -4,6 +4,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 
+import { useRascunhoDaSecao } from './use-rascunho-da-secao';
+
 /**
  * @param {{
  *   inicial: object[],
@@ -11,9 +13,9 @@ import { useEffect, useRef, useState } from 'react';
  *   paraGravar: (valor: object[]) => object[],
  *   mutacao: import('@tanstack/react-query').UseMutationResult,
  *   parte: 'semana' | 'feriados',
- *   onSujoChange: (sujo: boolean) => void,
+ *   conferir: (valor: object[]) => boolean,
  *   onSalvo: () => void,
- * }} opcoes
+ * }} opcoes `conferir` valida antes de gravar: com erro, mostra e foca o campo e devolve `false`.
  */
 export function useRascunhoEmLista({
   inicial,
@@ -21,7 +23,7 @@ export function useRascunhoEmLista({
   paraGravar,
   mutacao,
   parte,
-  onSujoChange,
+  conferir,
   onSalvo,
 }) {
   const [valor, setValor] = useState(() => paraEditar(inicial));
@@ -29,10 +31,6 @@ export function useRascunhoEmLista({
   const [mostrarErros, setMostrarErros] = useState(false);
   const focoPendente = useRef(null);
   const sujo = JSON.stringify(paraGravar(valor)) !== salvo;
-
-  useEffect(() => {
-    onSujoChange(sujo);
-  }, [sujo, onSujoChange]);
 
   useEffect(() => {
     if (focoPendente.current) {
@@ -56,6 +54,12 @@ export function useRascunhoEmLista({
   }
 
   function gravar() {
+    if (!conferir(valor)) {
+      setMostrarErros(true);
+
+      return;
+    }
+
     mutacao.mutate(paraGravar(valor), {
       onSuccess: (dados) => {
         const gravado = paraEditar(dados[parte]);
@@ -68,5 +72,7 @@ export function useRascunhoEmLista({
     });
   }
 
-  return { valor, sujo, mostrarErros, setMostrarErros, alterar, descartar, gravar };
+  useRascunhoDaSecao({ sujo, salvando: mutacao.isPending, salvar: gravar, descartar });
+
+  return { valor, mostrarErros, alterar, gravar };
 }

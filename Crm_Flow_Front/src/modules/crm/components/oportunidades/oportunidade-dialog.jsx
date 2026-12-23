@@ -126,7 +126,7 @@ function FormOportunidade({
 
     if (!editando) {
       criar.mutate(payloadDaCriacao(valores, campos), {
-        onSuccess: () => onSalvo('Oportunidade criada.'),
+        onSuccess: () => onSalvo('Negócio criado.'),
       });
 
       return;
@@ -143,7 +143,7 @@ function FormOportunidade({
     editar.mutate(
       { id: oportunidade.id, corpo },
       {
-        onSuccess: () => onSalvo('Oportunidade salva.'),
+        onSuccess: () => onSalvo('Negócio salvo.'),
         onError: (erro) => {
           const atual = versaoDoConflito(toApiError(erro));
 
@@ -216,7 +216,7 @@ function FormOportunidade({
           loading={mutacao.isPending}
           loadingText="Salvando…"
         >
-          {editando ? 'Salvar alterações' : 'Criar oportunidade'}
+          {editando ? 'Salvar alterações' : 'Criar negócio'}
         </Button>
       </DialogFooter>
     </Form>
@@ -239,7 +239,7 @@ function ConteudoDoDialog({ oportunidade, onSalvo, ...form }) {
           className="grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2"
           role="alert"
         >
-          <p className="text-sm">Outra pessoa alterou esta oportunidade enquanto você editava.</p>
+          <p className="text-sm">Outra pessoa alterou este negócio enquanto você editava.</p>
           <Button
             onClick={() => {
               setBase(maisNova);
@@ -294,11 +294,11 @@ export function OportunidadeDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{oportunidade ? 'Editar oportunidade' : 'Nova oportunidade'}</DialogTitle>
+          <DialogTitle>{oportunidade ? 'Editar negócio' : 'Novo negócio'}</DialogTitle>
           <DialogDescription>
             {oportunidade
               ? 'Para ganhar ou perder, use "Mudar etapa".'
-              : 'Fica na ficha desta pessoa, com etapa própria.'}
+              : 'Fica na ficha deste lead, com etapa própria.'}
           </DialogDescription>
         </DialogHeader>
         {open && (

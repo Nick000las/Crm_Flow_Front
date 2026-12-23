@@ -17,8 +17,8 @@
  *   id: string, titulo: string, quandoUsar: string, passos: string, quandoTermina: string | null,
  *   aoTerminar: 'voltar_ao_fluxo' | 'transbordar', ferramentas: FerramentaDaRotina[],
  *   interativas?: InterativaDaRotina[], ativa: boolean, versao: number, criadaEm: string, atualizadaEm: string,
- *   atualizadoPor: { id: string, nome: string } | null,
- * }} Rotina
+ *   atualizadoPor: { id: string, nome: string } | null, temFluxo?: boolean,
+ * }} Rotina  `temFluxo`: o texto foi publicado a partir do desenho
  * @typedef {{ itens: Rotina[], limites: Record<string, number> }} ListaDeRotinas
  * @typedef {{
  *   nome: string, descricao: string, modulo: string, feature: string, acaoC2: string,

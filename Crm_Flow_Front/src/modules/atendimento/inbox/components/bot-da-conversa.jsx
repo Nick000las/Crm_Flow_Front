@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Bot, BotOff, ChevronDown, Pause, Undo2 } from 'lucide-react';
 
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -78,16 +79,21 @@ export function BotDaConversa({ conversaId }) {
         aria-hidden="true"
         className={cn('size-4 shrink-0', bot.calado ? 'text-warning' : 'text-primary')}
       />
-      <p aria-live="polite" className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+      <TextoCortado
+        as="p"
+        aria-live="polite"
+        className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+      >
         {textoDoBot(bot)}
-      </p>
+      </TextoCortado>
       {quemResponde && (
-        <p
+        <TextoCortado
+          as="p"
           className="order-last basis-full truncate text-xs text-muted-foreground"
           data-quem-responde={bot.quemResponde.regraAplicada}
         >
           {quemResponde}
-        </p>
+        </TextoCortado>
       )}
       {podeMudar && (
         <div className="flex shrink-0 items-center gap-1">

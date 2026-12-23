@@ -1,19 +1,19 @@
 /**
- * @file Regras puras da "Conferência da configuração" ao publicar o bot (S2-AJ10): lê o resultado
- * do back (`GET /conferencia`), separa bloqueios e avisos, diz se dá para continuar, para onde cada
+ * @file Regras puras da "Conferência da configuração" do bot (S2-AJ10): lê o resultado
+ * do back (`GET /conferencia`), separa bloqueios e avisos, diz para onde cada
  * item leva ("ir para" a tela do item) e o texto de cada estado. Sem React, sem rede.
  */
 import { caminhoDaSecaoAtendimento } from './secoes-configuracoes.js';
 
-/** Severidades que o back devolve (`bloqueia` impede publicar; `avisa` pede "li os avisos"). */
+/** Severidades que o back devolve (`bloqueia` impede de ligar; `avisa` pede "li os avisos"). */
 export const SEVERIDADES = Object.freeze({ BLOQUEIA: 'bloqueia', AVISA: 'avisa' });
 
 /** A tela do item em conflito (`onde.tela` do back) e a subseção das Configurações que a abre. */
 export const TELAS_DA_CONFERENCIA = Object.freeze({
   rotinas: Object.freeze({ secao: 'rotinas', rotulo: 'Rotinas' }),
-  autonomia: Object.freeze({ secao: 'autonomia', rotulo: 'Autonomia' }),
+  autonomia: Object.freeze({ secao: 'autonomia', rotulo: 'O que o bot pode fazer' }),
   etapas: Object.freeze({ secao: 'etapas', rotulo: 'Etapas do funil' }),
-  politicas: Object.freeze({ secao: 'politicas', rotulo: 'Políticas' }),
+  politicas: Object.freeze({ secao: 'instrucoes', rotulo: 'Sobre a empresa' }),
 });
 
 /** Estados do painel, em ordem de gravidade. */
@@ -25,20 +25,16 @@ export const ESTADOS_DA_CONFERENCIA = Object.freeze({
 
 export const TEXTOS_CONFERENCIA = Object.freeze({
   titulo: 'Conferência da configuração',
-  descricaoPublicar:
-    'Antes de rodar os casos, o Flow confere se rotinas, autonomia, etapas do funil e políticas não se contradizem. A conferência é automática e não usa IA.',
-  descricaoVerificar:
-    'O Flow confere se rotinas, autonomia, etapas do funil e políticas não se contradizem. A conferência é automática e não usa IA.',
+  descricao:
+    'Confere se rotinas, o que o bot pode fazer, etapas do funil e cidades não se contradizem. Não gasta IA.',
   carregando: 'Conferindo a configuração…',
   erroTitulo: 'Não foi possível conferir a configuração',
   tudoCerto: 'Tudo certo: nenhuma contradição na configuração.',
-  tudoCertoDetalhe: 'Você pode seguir para rodar os casos.',
   bloqueia: (n) =>
-    `${n} ${n === 1 ? 'problema impede' : 'problemas impedem'} de publicar. Corrija e confira de novo.`,
-  avisa: (n) =>
-    `${n} ${n === 1 ? 'aviso' : 'avisos'} na configuração. Você pode seguir se leu e concorda.`,
+    `${n} ${n === 1 ? 'problema impede' : 'problemas impedem'} de ligar o bot. Corrija e confira de novo.`,
+  avisa: (n) => `${n} ${n === 1 ? 'aviso' : 'avisos'} na configuração.`,
   bloqueiaECom: (b, a) =>
-    `${b} ${b === 1 ? 'problema impede' : 'problemas impedem'} de publicar e há ${a} ${a === 1 ? 'aviso' : 'avisos'}.`,
+    `${b} ${b === 1 ? 'problema impede' : 'problemas impedem'} de ligar o bot e há ${a} ${a === 1 ? 'aviso' : 'avisos'}.`,
   listaTitulo: 'Itens da conferência',
   severidade: Object.freeze({ bloqueia: 'Bloqueia', avisa: 'Aviso' }),
   oQue: 'O que está em conflito',
@@ -46,14 +42,10 @@ export const TEXTOS_CONFERENCIA = Object.freeze({
   comoCorrigir: 'Como corrigir',
   irPara: (tela) => `Ir para ${tela}`,
   irParaLabel: (tela, item) => `Ir para ${tela}${item ? `: ${item}` : ''}`,
-  liOsAvisos: 'Li os avisos e quero continuar assim mesmo',
-  continuar: 'Continuar para os casos',
   conferirDeNovo: 'Conferir de novo',
   conferindoDeNovo: 'Conferindo…',
   fechar: 'Fechar',
-  voltar: 'Voltar',
-  verificarAgora: 'Verificar agora',
-  verificarAjuda: 'Confere a configuração sem publicar nem gastar IA.',
+  verificarAgora: 'Verificar configuração',
 });
 
 /**
@@ -99,20 +91,6 @@ export function fraseDoEstado({ bloqueios, avisos, estado }) {
 }
 
 /**
- * Dá para seguir para os casos? Bloqueio nunca; aviso só com "li os avisos".
- *
- * @param {{ estado: string }} resumo
- * @param {boolean} liOsAvisos
- */
-export function podeContinuar({ estado }, liOsAvisos) {
-  if (estado === ESTADOS_DA_CONFERENCIA.BLOQUEIA) {
-    return false;
-  }
-
-  return estado === ESTADOS_DA_CONFERENCIA.OK || liOsAvisos === true;
-}
-
-/**
  * O "ir para" de um item: a subseção das Configurações e o rótulo da tela. Tela desconhecida (uma
  * regra nova de outro trabalho) cai nas Rotinas, sem quebrar.
  *
@@ -127,14 +105,4 @@ export function destinoDoItem(inconsistencia) {
     rotulo: tela.rotulo,
     item: inconsistencia?.onde?.itemNome ?? null,
   };
-}
-
-/**
- * O corpo de `POST /publicacoes` leva `confirmarAvisos` só quando havia aviso e a pessoa leu.
- *
- * @param {{ estado: string } | null | undefined} resumo
- * @param {boolean} liOsAvisos
- */
-export function confirmouAvisos(resumo, liOsAvisos) {
-  return resumo?.estado === ESTADOS_DA_CONFERENCIA.AVISA && liOsAvisos === true;
 }

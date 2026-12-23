@@ -81,7 +81,7 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
     <Card>
       <CardHeader>
         <CardTitle>Módulos</CardTitle>
-        <CardDescription>Define o que este tenant enxerga na plataforma.</CardDescription>
+        <CardDescription>Define o que esta empresa enxerga na plataforma.</CardDescription>
       </CardHeader>
 
       <CardContent>

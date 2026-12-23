@@ -3,7 +3,6 @@
  * de antecedência e limite por dia (AG-06). Termos do produto, sem jargão técnico.
  */
 export const TEXTOS_CADASTRO = Object.freeze({
-  eyebrow: 'Agenda',
   titulo: 'Cadastro da agenda',
   descricao:
     'Quem atende, o que se atende, em que horários e com que regras. O bot e a equipe só oferecem horários depois que isto está preenchido.',
@@ -62,7 +61,8 @@ export const TEXTOS_CADASTRO = Object.freeze({
       tituloNovo: 'Novo recurso',
       tituloEditar: 'Editar recurso',
       descricaoNovo: 'O tipo não muda depois de criado.',
-      descricaoEditar: 'Alterar o nome, a unidade ou a descrição. O tipo não muda.',
+      descricaoEditar: 'Altere o nome, a unidade ou a descrição. O tipo não muda.',
+      descricaoEditarSemUnidade: 'Altere o nome ou a descrição. O tipo não muda.',
       tipo: 'Tipo',
       nome: 'Nome',
       nomePlaceholder: 'Ex.: Dra. Ana, Sala 2, Unidade Centro',
@@ -191,7 +191,7 @@ export const TEXTOS_CADASTRO = Object.freeze({
     copiarFimDeSemana: 'Sábado e domingo',
     copiado: 'Horário copiado. Confira e salve.',
     modelo: 'Aplicar modelo',
-    modeloComercial: 'Comercial: seg a sex, 08:00 às 12:00 e 14:00 às 18:00',
+    modeloComercial: 'Preencher com horário comercial (seg a sex, 8–12 e 14–18)',
     desfazer: 'Descartar alterações',
     salvar: 'Salvar expediente',
     sucesso: 'Expediente salvo.',

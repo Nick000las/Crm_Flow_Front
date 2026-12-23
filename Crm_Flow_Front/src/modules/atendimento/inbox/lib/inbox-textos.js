@@ -3,14 +3,16 @@
  * resposta, janela de 24 h e tempo real).
  */
 export const TEXTOS_INBOX = Object.freeze({
-  titulo: 'Inbox',
+  titulo: 'Conversas',
   conversas: 'Conversas',
   filtros: {
     titulo: 'Filtros da lista',
     minhas: 'Minhas',
-    semDono: 'Sem dono',
+    todas: 'Todas',
+    maisFiltros: 'Filtros',
+    semDono: 'Sem responsável',
     comBot: 'Com bot',
-    aguardandoHumano: 'Aguardando humano',
+    aguardandoHumano: 'Esperando a equipe',
     aguardandoAprovacao: 'Aguardando aprovação',
     pendentes: 'Pendentes',
     adiadas: 'Adiadas',
@@ -43,7 +45,7 @@ export const TEXTOS_INBOX = Object.freeze({
   contatoSemNome: 'Contato sem nome',
   semMensagemAinda: 'Sem mensagens',
   voce: 'Você',
-  bot: 'Assistente',
+  bot: 'Bot',
   sistema: 'Automação',
   atendente: 'Atendente',
   responsavel: 'Responsável',
@@ -105,9 +107,9 @@ export const TEXTOS_INBOX = Object.freeze({
   // Janela de 24 h
   janelaFechadaTitulo: 'Janela de 24 horas fechada',
   janelaFechada:
-    'Passaram mais de 24 horas desde a última mensagem do cliente. Para retomar a conversa, envie um template aprovado.',
+    'Passaram mais de 24 horas desde a última mensagem do cliente. Para retomar a conversa, envie uma mensagem aprovada.',
   janelaNuncaAberta:
-    'O cliente ainda não escreveu nesta conversa. Para iniciar o contato, envie um template aprovado.',
+    'O cliente ainda não escreveu nesta conversa. Para iniciar o contato, envie uma mensagem aprovada.',
   janelaAbertaAte: (hora) => `Resposta livre até ${hora}.`,
   // Mídia
   midiaIndisponivel: 'Arquivo indisponível',
@@ -141,7 +143,7 @@ export const TEXTOS_INBOX = Object.freeze({
     audio: 'Áudio',
     video: 'Vídeo',
     documento: 'Documento',
-    template: 'Template',
+    template: 'Mensagem aprovada',
     interativo: 'Mensagem com botões',
     outro: 'Mensagem não suportada',
   },
@@ -177,7 +179,7 @@ export const TEXTOS_INBOX = Object.freeze({
     'Atualização automática indisponível. As conversas são relidas ao voltar para esta aba.',
   avisos: {
     pessoa_arquivada: 'A pessoa ligada a esta conversa está arquivada no CRM.',
-    escrita_negada: 'O assistente não conseguiu gravar no CRM por falta de permissão.',
+    escrita_negada: 'O bot não conseguiu gravar no CRM por falta de permissão.',
     canal_com_erro: 'O canal desta conversa está com erro. Peça a um administrador para revisá-lo.',
   },
 });

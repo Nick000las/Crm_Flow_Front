@@ -21,10 +21,11 @@ import { useFormEtapa } from './use-form-etapa';
  *   etapa: import('../../lib/etapas-funil').Etapa,
  *   comDias: boolean,
  *   onFechar: () => void,
+ *   onExcluir?: () => void,
  *   onSalva: (etapa: import('../../lib/etapas-funil').Etapa) => void,
- * }} props
+ * }} props `onExcluir`: só para etapa aberta e sem negócios
  */
-export function EtapaPainel({ pipelineId, etapa, comDias, onFechar, onSalva }) {
+export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, onSalva }) {
   const atualizar = useAtualizarOpcao(pipelineId);
   const { valores, alterar, erroDe, erroSemCampo, setErrosCliente } = useFormEtapa(
     etapa,
@@ -90,6 +91,17 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onFechar, onSalva }) {
         )}
 
         <div className="flex flex-wrap justify-end gap-2">
+          {onExcluir && (
+            <Button
+              className="mr-auto"
+              disabled={atualizar.isPending}
+              onClick={onExcluir}
+              type="button"
+              variant="destructive"
+            >
+              Excluir etapa
+            </Button>
+          )}
           <Button disabled={atualizar.isPending} onClick={onFechar} type="button" variant="outline">
             Fechar edição
           </Button>

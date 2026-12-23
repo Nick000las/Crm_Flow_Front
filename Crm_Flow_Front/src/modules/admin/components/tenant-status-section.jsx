@@ -88,7 +88,7 @@ export function TenantStatusSection({ tenant, adminApi, onSaved }) {
           <div className="grid gap-1">
             <CardTitle>Status</CardTitle>
             <CardDescription>
-              Suspender bloqueia o acesso do tenant sem apagar nada.
+              Suspender bloqueia o acesso da empresa sem apagar nada.
             </CardDescription>
           </div>
           <TenantStatusBadge status={tenant.status} />
@@ -145,7 +145,7 @@ export function TenantStatusSection({ tenant, adminApi, onSaved }) {
                 ? `Todos os usuários de ${tenant.nome} perderão imediatamente o acesso à plataforma até que o status seja reativado.`
                 : `O acesso de todos os usuários de ${tenant.nome} será bloqueado imediatamente. Os dados serão preservados.`
             }
-            confirmLabel={status === 'cancelado' ? 'Cancelar tenant' : 'Suspender tenant'}
+            confirmLabel={status === 'cancelado' ? 'Cancelar empresa' : 'Suspender empresa'}
             pendingLabel="Aplicando…"
             onConfirm={aplicarStatus}
             onClose={() => setConfirmandoStatus(false)}

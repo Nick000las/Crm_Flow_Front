@@ -53,31 +53,31 @@ test('insere um exemplo na tela e salva as instruções', async ({ page }) => {
 
   await page.goto('/atendimento/configuracoes/instrucoes');
 
-  const campo = page.getByRole('textbox', { name: 'Instruções', exact: true });
+  const campo = page.getByRole('textbox', { name: 'Sobre a empresa', exact: true });
 
   await expect(campo).toBeVisible();
   await expect(campo).toHaveValue('');
   await expect(page.getByText('0 de 4000 caracteres')).toBeVisible();
 
   // Os exemplos estão na tela; clicar insere o trecho no texto.
-  await page.getByRole('button', { name: 'Inserir exemplo: Tom de voz' }).click();
-  await expect(campo).toHaveValue(/Atenda sempre de forma cordial/);
+  await page.getByRole('button', { name: 'Inserir exemplo: O que a empresa faz' }).click();
+  await expect(campo).toHaveValue(/Somos uma empresa de/);
   await expect(page.getByText(/de 4000 caracteres/)).not.toHaveText('0 de 4000 caracteres');
-  await expect(page.getByText('Você tem alterações não salvas')).toBeVisible();
+  await expect(page.getByText('Alterações não salvas')).toBeVisible();
 
   // Segundo exemplo entra depois de uma linha em branco.
-  await page.getByRole('button', { name: 'Inserir exemplo: Horário de atendimento' }).click();
-  await expect(campo).toHaveValue(/\n\nInforme o horário de atendimento/);
+  await page.getByRole('button', { name: 'Inserir exemplo: Quando chamar a equipe' }).click();
+  await expect(campo).toHaveValue(/\n\nPasse para um atendente/);
 
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
-  await expect(page.getByText('Nenhuma alteração pendente')).toBeVisible();
-  await expect(page.getByText('Instruções salvas.')).toBeVisible();
+  await expect(page.getByText('Salvo. O bot já usa o texto', { exact: false })).toBeVisible();
+  await expect(page.getByText('Alterações não salvas')).toHaveCount(0);
 
   expect(gravacoes).toEqual([
     {
       instrucoes:
-        'Atenda sempre de forma cordial e objetiva, em português do Brasil. Trate o cliente por você e evite gírias.\n\nInforme o horário de atendimento só quando o cliente perguntar. Fora dele, avise que a equipe responde no próximo dia útil.',
+        'Somos uma empresa de [o que vocês fazem], em [cidade]. Atendemos principalmente [tipo de cliente].\n\nPasse para um atendente quando o cliente pedir para falar com uma pessoa, reclamar ou tratar de cobrança.',
     },
   ]);
 });
@@ -90,10 +90,10 @@ test('pede confirmação ao trocar de seção com texto não salvo', async ({ pa
   await page.goto('/atendimento/configuracoes/instrucoes');
 
   await page
-    .getByRole('textbox', { name: 'Instruções', exact: true })
+    .getByRole('textbox', { name: 'Sobre a empresa', exact: true })
     .fill('Texto ainda não salvo.');
 
-  await page.getByRole('link', { name: 'Persona' }).click();
+  await page.getByRole('link', { name: 'Como o bot age' }).click();
 
   const dialog = page.getByRole('alertdialog');
 
@@ -101,7 +101,7 @@ test('pede confirmação ao trocar de seção com texto não salvo', async ({ pa
   await dialog.getByRole('button', { name: 'Continuar editando' }).click();
   await expect(page).toHaveURL(/\/atendimento\/configuracoes\/instrucoes$/);
 
-  await expect(page.getByRole('textbox', { name: 'Instruções', exact: true })).toHaveValue(
+  await expect(page.getByRole('textbox', { name: 'Sobre a empresa', exact: true })).toHaveValue(
     'Texto ainda não salvo.',
   );
 });

@@ -1,24 +1,23 @@
 /**
- * @file Corpo do drawer no modo de ver: Dados e Oportunidades sempre (M2.5, sem flag);
- * Atividades e Histórico com `crm.atividades`; Formulários com `crm.formularios` (qualquer
- * papel), com os alertas não vistos (FM5) acima das abas; "Projetos" só com cards ligados ao
- * lead; "Agendamentos" só com o módulo agenda contratado (S2-B08).
+ * @file Corpo do drawer no modo de ver, em até cinco abas: Dados, Negócios, Atividades (com os
+ * agendamentos, se a empresa tem agenda), Histórico (alterações do lead e interações) e Formulários
+ * (`crm.formularios`, com os alertas não vistos acima das abas). "Projetos" só com cards ligados.
  */
 import { useState } from 'react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { agendaDisponivel } from '@/modules/agenda/lib/agendamentos';
-import { LinhaDoTempoDaPessoa } from '@/modules/atendimento/components/historico-da-pessoa/linha-do-tempo';
 import { podeVerLinhaDoTempo } from '@/modules/atendimento/lib/historico-da-pessoa';
 
 import { useProjetosDoLead } from '../hooks/use-projetos-do-lead';
+import { abaVisivel } from '../lib/abas-do-lead';
 import { ABAS_LEAD as ABA } from '../rotas';
 import { AbaAgendamentos } from './agendamentos/aba-agendamentos';
 import { AbaAtividades } from './atividades/aba-atividades';
 import { AbaFormularios } from './formularios-da-pessoa/aba-formularios';
 import { AlertasDaPessoa } from './formularios-da-pessoa/alertas-da-pessoa';
-import { AbaHistorico } from './historico/aba-historico';
+import { HistoricoDoLead } from './historico/historico-do-lead';
 import { LeadDetalhe } from './lead-detalhe';
 import { AbaOportunidades } from './oportunidades/aba-oportunidades';
 import { AbaProjetos } from './projetos/aba-projetos';
@@ -26,10 +25,8 @@ import { AbaProjetos } from './projetos/aba-projetos';
 const PAINEL_CLASS = 'min-h-0 flex-1 overflow-y-auto px-6 py-5';
 
 /**
- * Corpo do drawer no modo de ver: Dados e Oportunidades sempre (M2.5, sem
- * flag); Atividades e Histórico com `crm.atividades`; Formulários com
- * `crm.formularios` (qualquer papel), com os alertas não vistos (FM5) acima das
- * abas; "Projetos" só com cards ligados ao lead. Só a aba aberta monta (e busca).
+ * As abas da ficha. Só a aba aberta monta (e busca). `abaInicial` aceita as abas antigas
+ * ("Linha do tempo", "Agendamentos"): abre a que as absorveu.
  *
  * @param {{
  *   abaInicial?: string,
@@ -71,11 +68,15 @@ export function LeadAbas({
   // Linha do tempo (S2-E04): a mesma regra do back (DONO e OPERADOR com a caixa de entrada).
   const comLinhaDoTempo = podeVerLinhaDoTempo(user);
 
-  // A lista pode esvaziar com a aba aberta (vínculo removido em outra tela).
-  const abaAtual =
-    (aba === ABA.PROJETOS && !comProjetos) || (aba === ABA.AGENDAMENTOS && !comAgenda)
-      ? ABA.DADOS
-      : aba;
+  const comHistorico = comAtividades || comLinhaDoTempo;
+  const porAgendamentos = abaInicial === ABA.AGENDAMENTOS;
+  const abaAtual = abaVisivel(aba, {
+    comAgenda,
+    comAtividades,
+    comFormularios,
+    comHistorico,
+    comProjetos,
+  });
 
   return (
     <>
@@ -83,18 +84,17 @@ export function LeadAbas({
       <Tabs className="min-h-0 flex-1 gap-0" onValueChange={setAba} value={abaAtual}>
         <div className="shrink-0 border-b border-border bg-surface/30 px-6">
           <TabsList
-            className="flex w-full justify-start gap-1 overflow-x-auto border-b-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex w-full flex-wrap justify-start gap-x-1 border-b-0"
             variant="line"
           >
             <TabsTrigger value={ABA.DADOS}>Dados</TabsTrigger>
-            <TabsTrigger value={ABA.OPORTUNIDADES}>Oportunidades</TabsTrigger>
+            <TabsTrigger value={ABA.OPORTUNIDADES}>Negócios</TabsTrigger>
             {comAtividades && <TabsTrigger value={ABA.ATIVIDADES}>Atividades</TabsTrigger>}
-            {comAtividades && <TabsTrigger value={ABA.HISTORICO}>Histórico</TabsTrigger>}
-            {comLinhaDoTempo && (
-              <TabsTrigger value={ABA.LINHA_DO_TEMPO}>Linha do tempo</TabsTrigger>
+            {comAgenda && !comAtividades && (
+              <TabsTrigger value={ABA.AGENDAMENTOS}>Agendamentos</TabsTrigger>
             )}
+            {comHistorico && <TabsTrigger value={ABA.HISTORICO}>Histórico</TabsTrigger>}
             {comFormularios && <TabsTrigger value={ABA.FORMULARIOS}>Formulários</TabsTrigger>}
-            {comAgenda && <TabsTrigger value={ABA.AGENDAMENTOS}>Agendamentos</TabsTrigger>}
             {comProjetos && <TabsTrigger value={ABA.PROJETOS}>Projetos</TabsTrigger>}
           </TabsList>
         </div>
@@ -110,21 +110,28 @@ export function LeadAbas({
         </TabsContent>
         {comAtividades && (
           <TabsContent className={PAINEL_CLASS} value={ABA.ATIVIDADES}>
-            <AbaAtividades leadId={lead.id} />
+            <div className="grid gap-6">
+              {/* Quem veio por um agendamento (conversa, painel) encontra ele primeiro. */}
+              {comAgenda && porAgendamentos && <AbaAgendamentos lead={lead} />}
+              <AbaAtividades leadId={lead.id} />
+              {comAgenda && !porAgendamentos && (
+                <div className="border-t border-border pt-5">
+                  <AbaAgendamentos lead={lead} />
+                </div>
+              )}
+            </div>
           </TabsContent>
         )}
-        {comAtividades && (
+        {comHistorico && (
           <TabsContent className={PAINEL_CLASS} value={ABA.HISTORICO}>
-            <AbaHistorico
+            <HistoricoDoLead
+              comAlteracoes={comAtividades}
+              comInteracoes={comLinhaDoTempo}
+              inicial={abaInicial === ABA.LINHA_DO_TEMPO ? 'interacoes' : undefined}
               leadId={lead.id}
               nomePorId={nomePorId}
               onAbrirResposta={comFormularios ? abrirResposta : undefined}
             />
-          </TabsContent>
-        )}
-        {comLinhaDoTempo && (
-          <TabsContent className={PAINEL_CLASS} value={ABA.LINHA_DO_TEMPO}>
-            <LinhaDoTempoDaPessoa pessoaId={lead.id} />
           </TabsContent>
         )}
         {comFormularios && (
@@ -137,7 +144,7 @@ export function LeadAbas({
             />
           </TabsContent>
         )}
-        {comAgenda && (
+        {comAgenda && !comAtividades && (
           <TabsContent className={PAINEL_CLASS} value={ABA.AGENDAMENTOS}>
             <AbaAgendamentos lead={lead} />
           </TabsContent>

@@ -74,10 +74,10 @@ export function colisaoDoTeclado(args, escolhido, reserva) {
 }
 
 const nomeDoAlvo = (over) => over?.data.current?.nome ?? over?.data.current?.coluna?.nome ?? null;
-const tituloDoCard = (active) => active.data.current?.card?.titulo ?? 'o card';
+const tituloDoCard = (active) => active.data.current?.card?.titulo ?? 'o negócio';
 
 export const INSTRUCOES_DO_ARRASTE =
-  'Para arrastar pelo teclado, foque a alça do card e aperte Espaço. As setas escolhem o destino, inclusive Ganhou e Perdeu. Espaço solta e Esc cancela.';
+  'Para arrastar pelo teclado, foque a alça do negócio e aperte Espaço. As setas escolhem o destino, inclusive Ganhou e Perdeu. Espaço solta e Esc cancela.';
 
 /** Avisos do dnd-kit para leitor de tela, no lugar dos padrões em inglês com ids. */
 export const AVISOS_DO_ARRASTE = Object.freeze({

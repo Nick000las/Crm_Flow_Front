@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ExternalLink, Link2, Paperclip, Plus, Repeat, UserCheck, Workflow, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -233,13 +234,13 @@ export function CardExtensions({
                 className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-sm"
               >
                 <a
-                  className="inline-flex min-w-0 items-center gap-1.5 truncate text-primary hover:underline"
+                  className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{item.nome}</span>
+                  <TextoCortado className="truncate">{item.nome}</TextoCortado>
                 </a>
                 <Button
                   type="button"
@@ -276,11 +277,11 @@ export function CardExtensions({
                   className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-card px-2.5 py-1.5 text-xs"
                 >
                   <a
-                    className="min-w-0 truncate font-medium text-foreground hover:text-primary hover:underline"
+                    className="flex min-w-0 font-medium text-foreground hover:text-primary hover:underline"
                     href={item.conteudo}
                     download={item.nome}
                   >
-                    {item.nome}
+                    <TextoCortado className="truncate">{item.nome}</TextoCortado>
                   </a>
                   <Button
                     type="button"
@@ -357,7 +358,9 @@ export function CardExtensions({
                   className="space-y-2.5 rounded-lg border border-border/80 bg-muted/20 p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-xs font-semibold text-foreground">{column.nome}</p>
+                    <TextoCortado as="p" className="truncate text-xs font-semibold text-foreground">
+                      {column.nome}
+                    </TextoCortado>
                     {rule && (
                       <Button
                         type="button"

@@ -1,9 +1,9 @@
 /**
  * @file Pós-venda configurado a partir do funil de origem (S2-011), na aba Automações de um funil
- * de Vendas: "Ao ganhar, criar card em [funil de Pós-venda]". A regra continua gravada no destino
+ * de Vendas: "Ao ganhar, criar negócio em [funil de Pós-venda]". A regra continua gravada no destino
  * (`PUT …/pipelines/:destinoId`, `automacao.origemId`); aqui só se escolhe o destino e reaproveita o
  * formulário de automação. Um destino tem uma origem só, e dois destinos ligados para a mesma
- * origem criariam dois cards no ganho: a tela avisa antes e o back recusa.
+ * origem criariam dois negócios no ganho: a tela avisa antes e o back recusa.
  */
 import { useState } from 'react';
 

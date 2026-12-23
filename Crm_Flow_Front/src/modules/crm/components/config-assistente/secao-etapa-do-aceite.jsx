@@ -11,7 +11,6 @@ import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
@@ -21,7 +20,7 @@ import { ApiError } from '@/services/api-error';
 import { CRM_FEATURES } from '../../constants';
 import { useEtapaDoAceite, useSalvarEtapaDoAceite } from '../../hooks/use-assistente';
 import { usePipelines } from '../../hooks/use-pipelines';
-import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { useParteDoSalvar } from '../../hooks/use-salvar-junto';
 import {
   corpoDoAceite,
   funisDoAceite,
@@ -31,7 +30,6 @@ import {
   TEXTOS_ETAPA_DO_ACEITE as T,
   valoresDoAceite,
 } from '../../lib/etapa-do-aceite';
-import { BarraSalvarConfig } from '../barra-salvar-config';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 
@@ -43,43 +41,50 @@ const HTTP_CONFLITO = 409;
  * @param {{
  *   config: import('../../api/assistente.api').ConfiguracaoDaEtapaDoAceite,
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
- *   onAviso: (texto: string) => void,
  *   onRecarregar: () => void,
  * }} props
  */
-function FormEtapaDoAceite({ config, pipelines, onAviso, onRecarregar }) {
+function FormEtapaDoAceite({ config, pipelines, onRecarregar }) {
   const [valores, setValores] = useState(() => valoresDoAceite(config.valor, pipelines));
   const salvar = useSalvarEtapaDoAceite();
   const funis = funisDoAceite(pipelines, valores);
   const mudou = mudouAceite(valores, config.valor, pipelines);
   const conflito = salvar.error instanceof ApiError && salvar.error.status === HTTP_CONFLITO;
 
-  useRegistrarRascunhoConfig(mudou);
-
   function alterar(pipelineId, etapa) {
     setValores((atuais) => ({ ...atuais, [pipelineId]: etapa }));
     salvar.reset();
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  async function enviar() {
+    try {
+      await salvar.mutateAsync({
+        valor: corpoDoAceite(valores, pipelines),
+        versaoAtual: config.versao,
+      });
 
-    if (!mudou) {
-      return;
+      return true;
+    } catch {
+      // O conflito e o erro aparecem aqui mesmo (`salvar.error`).
+      return false;
     }
-
-    salvar.mutate(
-      { valor: corpoDoAceite(valores, pipelines), versaoAtual: config.versao },
-      { onSuccess: () => onAviso(T.SALVO) },
-    );
   }
+
+  useParteDoSalvar({
+    mudou,
+    salvar: enviar,
+    descartar: () => {
+      setValores(valoresDoAceite(config.valor, pipelines));
+      salvar.reset();
+    },
+  });
 
   if (funis.length === 0) {
     return <p className="text-sm text-muted-foreground">{T.SEM_FUNIL}</p>;
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         {funis.map((pipeline) => {
           const id = `assistente-aceite-${pipeline.id}`;
@@ -113,27 +118,15 @@ function FormEtapaDoAceite({ config, pipelines, onAviso, onRecarregar }) {
           <ApiErrorAlert error={salvar.error} id="assistente-aceite-erro" title={T.ERRO_SALVAR} />
         )
       )}
-
-      <BarraSalvarConfig
-        mudou={mudou}
-        onDescartar={() => {
-          setValores(valoresDoAceite(config.valor, pipelines));
-          salvar.reset();
-        }}
-        rotuloSalvar={T.SALVAR}
-        salvando={salvar.isPending}
-      />
-    </Form>
+    </div>
   );
 }
 
 /**
  * "Quando o cliente aceita o orçamento" (S2-D04). Aparece com `crm.orcamentos`; o MASTER vê o
  * aviso (a configuração da empresa é do dono).
- *
- * @param {{ onAviso: (texto: string) => void }} props
  */
-export function SecaoEtapaDoAceite({ onAviso }) {
+export function SecaoEtapaDoAceite() {
   const { user } = useAuth();
   const configQuery = useEtapaDoAceite();
   const pipelinesQuery = usePipelines();
@@ -166,7 +159,6 @@ export function SecaoEtapaDoAceite({ onAviso }) {
       <FormEtapaDoAceite
         config={configQuery.data}
         key={`${configQuery.data.versao}`}
-        onAviso={onAviso}
         onRecarregar={() => configQuery.refetch()}
         pipelines={pipelinesQuery.data ?? []}
       />

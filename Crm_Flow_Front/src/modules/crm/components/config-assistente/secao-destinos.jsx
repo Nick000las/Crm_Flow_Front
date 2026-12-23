@@ -1,6 +1,6 @@
 /**
  * @file Configurações › Assistente: o pipeline e a etapa de destino da oportunidade por ação do
- * Assistente (S1-B08). Um cartão por ação; cada um salva e remove o próprio destino.
+ * Assistente (S1-B08). Um cartão por ação; quem salva é a barra da tela.
  */
 import { useState } from 'react';
 
@@ -19,7 +19,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getFieldError } from '@/services/api';
 
@@ -29,7 +28,7 @@ import {
   useSalvarDestinoDoAssistente,
 } from '../../hooks/use-assistente';
 import { usePipelines } from '../../hooks/use-pipelines';
-import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { useParteDoSalvar } from '../../hooks/use-salvar-junto';
 import {
   etapasDoDestino,
   mudouDestino,
@@ -39,7 +38,6 @@ import {
   TEXTOS_DESTINO,
   valoresDoDestino,
 } from '../../lib/destino-assistente';
-import { BarraSalvarConfig } from '../barra-salvar-config';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
 
@@ -60,8 +58,6 @@ function CartaoDestino({ item, pipelines, onAviso }) {
   const opcoesEtapa = etapasDoDestino(pipeline, valores.statusKey);
   const ocupado = salvar.isPending || remover.isPending;
 
-  useRegistrarRascunhoConfig(mudou);
-
   const erroDe = (campo) => (salvar.error ? getFieldError(salvar.error, campo) : null);
   const erroSemCampo = salvar.error && !erroDe('pipelineId') && !erroDe('statusKey');
 
@@ -75,18 +71,26 @@ function CartaoDestino({ item, pipelines, onAviso }) {
     salvar.reset();
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  async function enviar() {
+    try {
+      await salvar.mutateAsync({ acao, corpo: payloadDoDestino(valores) });
 
-    if (!mudou || !valores.pipelineId || !valores.statusKey) {
-      return;
+      return true;
+    } catch {
+      // A mensagem aparece no campo ou no alerta do cartão (`salvar.error`).
+      return false;
     }
-
-    salvar.mutate(
-      { acao, corpo: payloadDoDestino(valores) },
-      { onSuccess: () => onAviso(TEXTOS_DESTINO.SALVO) },
-    );
   }
+
+  useParteDoSalvar({
+    mudou,
+    pronto: Boolean(valores.pipelineId && valores.statusKey),
+    salvar: enviar,
+    descartar: () => {
+      setValores(valoresDoDestino(destino));
+      salvar.reset();
+    },
+  });
 
   function confirmarRemocao() {
     remover.mutate(acao, {
@@ -134,7 +138,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
 
       {!destino && <p className="text-sm text-muted-foreground">{TEXTOS_DESTINO.SEM_DESTINO}</p>}
 
-      <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+      <div className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <CampoForm
             erro={erroDe('pipelineId')}
@@ -189,32 +193,20 @@ function CartaoDestino({ item, pipelines, onAviso }) {
           />
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {destino ? (
+        {destino && (
+          <div>
             <Button
               disabled={ocupado}
               onClick={() => setConfirmandoRemocao(true)}
+              size="sm"
               type="button"
               variant="outline"
             >
               {TEXTOS_DESTINO.REMOVER}
             </Button>
-          ) : (
-            <span />
-          )}
-
-          <BarraSalvarConfig
-            desabilitado={!valores.pipelineId || !valores.statusKey}
-            mudou={mudou}
-            onDescartar={() => {
-              setValores(valoresDoDestino(destino));
-              salvar.reset();
-            }}
-            rotuloSalvar={TEXTOS_DESTINO.SALVAR}
-            salvando={salvar.isPending}
-          />
-        </div>
-      </Form>
+          </div>
+        )}
+      </div>
 
       <AlertDialog onOpenChange={setConfirmandoRemocao} open={confirmandoRemocao}>
         <AlertDialogContent>
@@ -262,7 +254,7 @@ export function SecaoDestinos({ onAviso }) {
   if (destinosQuery.isPending || pipelinesQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando destinos da oportunidade…" />
+        <LoadingState label="Carregando destinos do negócio…" />
         <Skeleton className="h-40" />
       </div>
     );
@@ -274,7 +266,7 @@ export function SecaoDestinos({ onAviso }) {
   return (
     <section aria-labelledby="assistente-destinos" className="grid gap-2">
       <h3 className="text-sm font-semibold" id="assistente-destinos">
-        {TEXTOS_DESTINO.PIPELINE} e etapa da oportunidade
+        {TEXTOS_DESTINO.PIPELINE} e etapa do negócio
       </h3>
       <p className="max-w-2xl text-sm text-muted-foreground">{TEXTOS_DESTINO.INTRO}</p>
 

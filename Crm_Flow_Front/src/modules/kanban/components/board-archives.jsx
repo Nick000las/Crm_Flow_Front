@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Archive, Columns3, RefreshCw, RotateCcw, Search, UserRound, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -200,9 +201,9 @@ export function BoardArchives({
                           <span className="font-mono text-2xs text-muted-foreground/75">
                             #{card.id.slice(0, 6).toUpperCase()}
                           </span>
-                          <span className="truncate text-sm font-medium text-foreground">
+                          <TextoCortado className="truncate text-sm font-medium text-foreground">
                             {card.titulo}
-                          </span>
+                          </TextoCortado>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                           {columnName && (

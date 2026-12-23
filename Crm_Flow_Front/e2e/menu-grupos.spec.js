@@ -80,20 +80,27 @@ test('abre e fecha o grupo pela seta e lembra depois de recarregar', async ({ pa
 
   await expect(grupo(page, 'Atendimento')).toHaveAttribute('aria-expanded', 'true');
   await expect(grupo(page, 'CRM')).toHaveAttribute('aria-expanded', 'false');
-  await expect(menu(page).getByRole('link', { name: 'Configurar Atendimento' })).toBeVisible();
+
+  await expect(
+    menu(page).getByRole('link', { name: 'Configurações do Atendimento' }),
+  ).toBeVisible();
+
   await expect(menu(page).getByRole('link', { name: 'Leads' })).toHaveCount(0);
 
   await grupo(page, 'CRM').click();
   await expect(grupo(page, 'CRM')).toHaveAttribute('aria-expanded', 'true');
   await expect(menu(page).getByRole('link', { name: 'Leads' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Negócios' })).toBeVisible();
-  await expect(menu(page).getByRole('link', { name: 'Forecast' })).toBeVisible();
+  await expect(menu(page).getByRole('link', { name: 'Previsão de vendas' })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Formulários' })).toBeVisible();
-  await expect(menu(page).getByRole('link', { name: 'Configurar CRM' })).toBeVisible();
+  await expect(menu(page).getByRole('link', { name: 'Configurações do CRM' })).toBeVisible();
 
   await grupo(page, 'Atendimento').click();
   await expect(grupo(page, 'Atendimento')).toHaveAttribute('aria-expanded', 'false');
-  await expect(menu(page).getByRole('link', { name: 'Configurar Atendimento' })).toHaveCount(0);
+
+  await expect(menu(page).getByRole('link', { name: 'Configurações do Atendimento' })).toHaveCount(
+    0,
+  );
 
   await expect.poll(() => servidor.menu.gruposAbertos).toEqual(['crm']);
 
@@ -109,7 +116,7 @@ test('a seção atual fica destacada e o grupo dela abre sozinho sem gravar', as
 
   await expect(grupo(page, 'CRM')).toHaveAttribute('aria-expanded', 'true');
 
-  await expect(menu(page).getByRole('link', { name: 'Forecast' })).toHaveAttribute(
+  await expect(menu(page).getByRole('link', { name: 'Previsão de vendas' })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -117,18 +124,27 @@ test('a seção atual fica destacada e o grupo dela abre sozinho sem gravar', as
   await expect(menu(page).getByRole('link', { name: 'Leads' })).not.toHaveAttribute('aria-current');
   await expect(grupo(page, 'Atendimento')).toHaveAttribute('aria-expanded', 'false');
 
-  await menu(page).getByRole('link', { name: 'Configurar CRM' }).click();
+  await menu(page).getByRole('link', { name: 'Configurações do CRM' }).click();
   await expect(page).toHaveURL(/\/crm\/configuracoes/);
 
-  await expect(menu(page).getByRole('link', { name: 'Configurar CRM' })).toHaveAttribute(
+  await expect(menu(page).getByRole('link', { name: 'Configurações do CRM' })).toHaveAttribute(
     'aria-current',
     'page',
   );
 
   // Dois cliques chegam a qualquer seção: abrir o grupo e escolher.
   await grupo(page, 'Atendimento').click();
-  await menu(page).getByRole('link', { name: 'Templates' }).click();
+  await menu(page).getByRole('link', { name: 'Mensagens prontas' }).click();
+  await expect(page).toHaveURL(/\/atendimento\/respostas-rapidas/);
+
+  // A aba ao lado mantém o item do menu aceso.
+  await page.getByRole('link', { name: 'Mensagens aprovadas' }).click();
   await expect(page).toHaveURL(/\/atendimento\/templates/);
+
+  await expect(menu(page).getByRole('link', { name: 'Mensagens prontas' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   // Abrir por navegação nunca gravou; só o clique na seta gravou.
   await expect.poll(() => servidor.puts).toEqual([{ gruposAbertos: ['atendimento'] }]);
@@ -159,8 +175,8 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
   await expect(lista).toBeVisible();
   await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeVisible();
   await expect(lista.getByRole('menuitem', { name: 'Negócios' })).toBeVisible();
-  await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeVisible();
-  await expect(lista.getByRole('menuitem', { name: 'Configurar CRM' })).toBeVisible();
+  await expect(lista.getByRole('menuitem', { name: 'Previsão de vendas' })).toBeVisible();
+  await expect(lista.getByRole('menuitem', { name: 'Configurações do CRM' })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(lista).toBeHidden();
@@ -174,7 +190,7 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
   await expect(lista.getByRole('menuitem', { name: 'Negócios' })).toBeFocused();
 
   await page.keyboard.press('ArrowDown');
-  await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeFocused();
+  await expect(lista.getByRole('menuitem', { name: 'Previsão de vendas' })).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(lista).toBeHidden();
@@ -184,7 +200,7 @@ test('menu recolhido: lista flutuante por mouse e por teclado', async ({ page })
   await expect(lista.getByRole('menuitem', { name: 'Leads' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
-  await expect(lista.getByRole('menuitem', { name: 'Forecast' })).toBeFocused();
+  await expect(lista.getByRole('menuitem', { name: 'Previsão de vendas' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/crm\/forecast/);
 });
@@ -203,7 +219,7 @@ test('no celular o grupo abre e fecha do mesmo jeito', async ({ page }) => {
   await crm.click();
   await expect(crm).toHaveAttribute('aria-expanded', 'true');
 
-  await gaveta.getByRole('link', { name: 'Forecast' }).click();
+  await gaveta.getByRole('link', { name: 'Previsão de vendas' }).click();
   await expect(page).toHaveURL(/\/crm\/forecast/);
   await expect(gaveta).toBeHidden();
 });

@@ -172,9 +172,10 @@ export function validarLembretes(valores, opcoes) {
     }
 
     if (modelo.nome.trim() === '') {
-      erros[`template.${tipo}.nome`] = 'Informe o nome do template.';
+      erros[`template.${tipo}.nome`] = 'Informe o nome da mensagem aprovada.';
     } else if (!NOME_DO_TEMPLATE.test(modelo.nome.trim()) || modelo.nome.length > TAMANHO_DO_NOME) {
-      erros[`template.${tipo}.nome`] = 'Use só letras minúsculas, números e _ no nome do template.';
+      erros[`template.${tipo}.nome`] =
+        'Use só letras minúsculas, números e _ no nome da mensagem aprovada.';
     }
 
     if (!IDIOMA_DO_TEMPLATE.test(modelo.idioma.trim())) {
@@ -183,7 +184,7 @@ export function validarLembretes(valores, opcoes) {
 
     if (tipo === 'anamnese' && !modelo.variaveis.includes('link')) {
       erros[`template.${tipo}.variaveis`] =
-        'O template da anamnese precisa da variável “Link do formulário”.';
+        'A mensagem da anamnese precisa da variável “Link do formulário”.';
     }
   }
 

@@ -1,6 +1,6 @@
 /**
  * @file Filtro da lista do inbox por fila de atendimento (S3-C06): um seletor, só quando a empresa
- * tem filas (ou a URL já pede uma). O estado fica na URL (`?fila=`).
+ * tem mais de uma fila (ou a URL já pede uma). O estado fica na URL (`?fila=`).
  */
 import { useId } from 'react';
 
@@ -16,12 +16,13 @@ export function FiltroPorFila() {
   const [fila, mudar] = useFiltroPorFila();
   const { data: filas = [] } = useFilas();
 
-  if (filas.length === 0 && !fila) {
+  // Uma fila só não tem o que filtrar.
+  if (filas.length < 2 && !fila) {
     return null;
   }
 
   return (
-    <div className="flex items-center gap-2 border-b border-border px-3 py-2" data-filtro-fila="">
+    <div className="flex items-center gap-2 border-t border-border px-3 py-2" data-filtro-fila="">
       <Label className="meta-label text-muted-foreground" htmlFor={id}>
         {T.filtros.fila}
       </Label>

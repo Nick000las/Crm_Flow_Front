@@ -86,14 +86,14 @@ test('a probabilidade redefinida entra no aviso, com a padrão do destino', () =
 
   assert.equal(
     avisoDoFormulario({ conflito: false, saiuDoFiltro: false, avisos }, 80),
-    'Card movido. A probabilidade voltou ao padrão da etapa (80%). Antes era 35%.',
+    'Negócio movido. A probabilidade voltou ao padrão da etapa (80%). Antes era 35%.',
   );
 
   assert.equal(avisoDoMovimento({ conflito: false, saiuDoFiltro: false, avisos: [] }, 80), null);
 });
 
 test('avisoDoFormulario sempre confirma, com o aviso exato do filtro', () => {
-  assert.equal(avisoDoFormulario({ conflito: false, saiuDoFiltro: false }), 'Card movido.');
+  assert.equal(avisoDoFormulario({ conflito: false, saiuDoFiltro: false }), 'Negócio movido.');
 
   assert.equal(
     avisoDoFormulario({ conflito: false, saiuDoFiltro: true }),

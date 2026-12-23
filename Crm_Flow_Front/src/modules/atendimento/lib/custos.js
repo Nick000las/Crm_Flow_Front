@@ -85,6 +85,10 @@ export function valoresDosCampos(campos) {
     : { valores: /** @type {ValoresDaMeta} */ (valores) };
 }
 
+/** Mês sem gasto de IA e sem mensagem da Meta não vira linha. @param {CustoDoMes} mes */
+export const mesComUso = (mes) =>
+  mes.ia.totalCentavos > 0 || mes.meta.mensagens.total > 0 || mes.totalCentavos > 0;
+
 /**
  * Linha da tabela: a contagem sempre; reais só quando há valor informado.
  *

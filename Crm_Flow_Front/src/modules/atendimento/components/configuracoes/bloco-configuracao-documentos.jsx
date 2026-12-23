@@ -1,9 +1,9 @@
 /**
- * @file Bloco "Validade e categoria" da Base de conhecimento (S2-C05 e S3-F07): envio de documento,
+ * @file Bloco "Documentos" da Base de conhecimento (S2-C05 e S3-F07): envio de documento,
  * histórico de mudanças e, para cada documento (arquivo ou página), até quando vale, se está
  * arquivado, em que categoria entra e a validade por trecho. Só DONO com `atendimento.ia`.
  */
-import { CalendarClock } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
@@ -46,7 +46,7 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
             <EmptyState
               className="rounded-none border-0 bg-transparent px-5 py-10"
               description={T.vazioDescricao}
-              icon={CalendarClock}
+              icon={FileText}
               title={T.vazioTitulo}
             />
           ) : (

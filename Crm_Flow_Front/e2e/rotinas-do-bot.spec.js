@@ -24,7 +24,8 @@ const LIMITES = {
 };
 const FERRAMENTA = {
   nome: 'mover_etapa',
-  descricao: 'Mover o negócio de etapa no funil',
+  titulo: 'Mover o negócio de etapa',
+  descricao: 'Texto para o modelo.',
   modulo: 'crm',
   feature: 'crm.acoes',
   acaoC2: 'x',
@@ -36,7 +37,8 @@ const FERRAMENTA = {
 const ETIQUETAR = {
   ...FERRAMENTA,
   nome: 'etiquetar',
-  descricao: 'Pôr uma etiqueta na conversa',
+  titulo: 'Pôr etiqueta na conversa',
+  descricao: 'Texto para o modelo.',
   modulo: 'atendimento',
   feature: 'atendimento.inbox',
   autonomiaMaxima: 'autonomo',
@@ -271,7 +273,7 @@ test('estado vazio oferece os dois exemplos prontos e o assistente cria a rotina
   await avancar(page);
 
   // Passo 3: a ferramenta sugerida pelo exemplo já vem marcada, pedindo a aprovação do dono.
-  await expect(page.getByRole('checkbox', { name: 'Pôr uma etiqueta na conversa' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Pôr etiqueta na conversa' })).toBeChecked();
   await avancar(page);
 
   // Passo 4: prévia do que o bot recebe, sem termos técnicos.
@@ -285,7 +287,9 @@ test('estado vazio oferece os dois exemplos prontos e o assistente cria a rotina
     page.getByText(/Rotina "Recomendar produto" salva\. Ela está desativada/),
   ).toBeVisible();
 
-  await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('switch', { name: 'Rotina Recomendar produto ativa' }),
+  ).not.toBeChecked();
 
   expect(chamadas.map(([metodo, caminho]) => `${metodo} ${caminho}`)).toEqual([
     'POST /rotinas/previa',
@@ -368,22 +372,22 @@ test('escolhe ferramentas com a autonomia do dono à vista e a da rotina', async
   await expect(page.getByLabel('Quando a rotina termina (opcional)')).toBeVisible();
   await avancar(page);
 
-  await expect(page.getByText(/nunca dá ao bot mais permissão/)).toBeVisible();
+  await expect(page.getByText(/Vale sempre o limite que você definiu/)).toBeVisible();
 
   await expect(
-    page.getByText(/No piloto, todas as ações do bot passam pela sua aprovação/),
+    page.getByText(/tudo o que o bot escreve ou muda passa pela aprovação da equipe/),
   ).toBeVisible();
 
   await expect(page.getByText('Você liberou: Pede minha aprovação')).toBeVisible();
 
-  await page.getByRole('checkbox', { name: 'Mover o negócio de etapa no funil' }).click();
+  await page.getByRole('checkbox', { name: 'Mover o negócio de etapa' }).click();
 
   await page.getByLabel('Nesta rotina').selectOption({ label: 'Faz sozinho' });
   // A autonomia que vale é a menor entre a da rotina e a do dono.
   await expect(page.getByText('Na prática: Pede minha aprovação')).toBeVisible();
   await avancar(page);
 
-  await expect(page.getByText('Ferramentas e autonomia na prática')).toBeVisible();
+  await expect(page.getByText('O que o bot pode fazer na prática')).toBeVisible();
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await expect(page.getByText(/Rotina "Mudar de etapa" salva/)).toBeVisible();
 
@@ -395,10 +399,10 @@ test('edita uma rotina com a versão atual e vê o histórico recolhido', async 
 
   await page.goto('/atendimento/configuracoes/rotinas');
   await expect(page.getByText('Agendar avaliação', { exact: true })).toBeVisible();
-  await expect(page.getByText('versão 3')).toBeVisible();
-  await expect(page.getByText('Só conversa, sem ferramentas')).toBeVisible();
+  await expect(page.getByText('Só conversa', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Histórico da rotina Agendar avaliação' }).click();
+  await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
+  await page.getByRole('menuitem', { name: 'Histórico' }).click();
   await expect(page.getByText(/Versão 1 · Criada por Maria Silva/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
@@ -409,7 +413,6 @@ test('edita uma rotina com a versão atual e vê o histórico recolhido', async 
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
 
   await expect(page.getByText('Rotina "Agendar visita" atualizada.')).toBeVisible();
-  await expect(page.getByText('versão 4')).toBeVisible();
 
   const put = chamadas.find(([metodo]) => metodo === 'PUT');
 
@@ -430,7 +433,7 @@ test('ativa e desativa com desfazer, sem pedir confirmação', async ({ page }) 
     page.getByText('Rotina "Agendar avaliação" ativada. O bot já pode usá-la.'),
   ).toBeVisible();
 
-  await expect(page.getByText('Ativa', { exact: true })).toBeVisible();
+  await expect(chave).toBeChecked();
 
   await page.getByRole('button', { name: 'Desfazer' }).click();
 
@@ -438,7 +441,7 @@ test('ativa e desativa com desfazer, sem pedir confirmação', async ({ page }) 
     page.getByText('Pronto, a rotina "Agendar avaliação" voltou ao que era.'),
   ).toBeVisible();
 
-  await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
+  await expect(chave).not.toBeChecked();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
   expect(chamadas).toEqual([
@@ -447,12 +450,12 @@ test('ativa e desativa com desfazer, sem pedir confirmação', async ({ page }) 
   ]);
 });
 
-test('apagar pede confirmação e cancelar não chama o back', async ({ page }) => {
+test('excluir pede confirmação e cancelar não chama o back', async ({ page }) => {
   const { chamadas } = await mockApi(page, { rotinas: [rotinaPronta()] });
 
   await page.goto('/atendimento/configuracoes/rotinas');
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
-  await page.getByRole('menuitem', { name: 'Apagar' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
 
   const dialogo = page.getByRole('alertdialog');
 
@@ -461,10 +464,10 @@ test('apagar pede confirmação e cancelar não chama o back', async ({ page }) 
   expect(chamadas).toEqual([]);
 
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
-  await page.getByRole('menuitem', { name: 'Apagar' }).click();
-  await page.getByRole('button', { name: 'Apagar rotina' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
+  await page.getByRole('button', { name: 'Excluir rotina' }).click();
 
-  await expect(page.getByText('Rotina "Agendar avaliação" apagada.')).toBeVisible();
+  await expect(page.getByText('Rotina "Agendar avaliação" excluída.')).toBeVisible();
   await expect(page.getByText('Você ainda não tem rotinas')).toBeVisible();
   expect(chamadas).toEqual([['DELETE', '/rotinas/r1', null]]);
 });
@@ -559,7 +562,9 @@ test('limite de rotinas e de ativas mostram a mensagem que diz o que fazer', asy
     page.getByText('Já há 10 rotinas ativas. Desative uma para ativar esta.'),
   ).toBeVisible();
 
-  await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('switch', { name: 'Rotina Agendar avaliação ativa' }),
+  ).not.toBeChecked();
 
   await page.getByRole('button', { name: 'Nova rotina' }).click();
   await page.getByLabel('Nome da rotina').fill('Outra rotina');
@@ -570,7 +575,7 @@ test('limite de rotinas e de ativas mostram a mensagem que diz o que fazer', asy
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
 
   await expect(
-    page.getByText('Você chegou a 30 rotinas. Apague uma que não usa para criar outra.'),
+    page.getByText('Você chegou a 30 rotinas. Exclua uma que não usa para criar outra.'),
   ).toBeVisible();
 
   // O texto digitado continua lá.
@@ -756,7 +761,10 @@ test('validação que ensina: botão longo, repetido e vazio travam o avanço e 
   // Remover a opção vazia resolve.
   await mensagem.getByRole('button', { name: 'Remover o botão 2' }).click();
   await avancar(page);
-  await expect(page.getByText('O que o bot pode fazer nesta rotina')).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', { name: 'O que o bot pode fazer nesta rotina' }),
+  ).toBeVisible();
 });
 
 test('lista: itens com descrição, nome do botão e limite de 10 itens', async ({ page }) => {

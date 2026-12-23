@@ -302,7 +302,7 @@ function contador() {
 }
 
 test.describe('da ficha ao card e do card à ficha', () => {
-  test('na aba Oportunidades, "Ver no quadro" leva ao card no funil dele, com foco e destaque', async ({
+  test('na aba Negócios, "Ver no quadro" leva ao card no funil dele, com foco e destaque', async ({
     page,
   }) => {
     await mockApi(page);
@@ -312,7 +312,7 @@ test.describe('da ficha ao card e do card à ficha', () => {
     const ficha = page.getByRole('dialog');
     const medida = contador();
 
-    await medida.clicar(ficha.getByRole('tab', { name: 'Oportunidades' }));
+    await medida.clicar(ficha.getByRole('tab', { name: 'Negócios' }));
     await medida.clicar(ficha.getByRole('link', { name: 'Ver Implantação no quadro' }));
 
     await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p2$/);
@@ -338,7 +338,7 @@ test.describe('da ficha ao card e do card à ficha', () => {
 
     const ficha = page.getByRole('dialog');
 
-    await ficha.getByRole('tab', { name: 'Oportunidades' }).click();
+    await ficha.getByRole('tab', { name: 'Negócios' }).click();
     await ficha.getByRole('link', { name: 'Ver Venda de 2025 no quadro' }).click();
 
     await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p1&fechados=1$/);
@@ -406,17 +406,17 @@ test('segunda venda para a mesma pessoa em 3 cliques a partir do card, sem dupli
 
   const painel = page.getByRole('dialog', { name: 'Contrato anual' });
 
-  await medida.clicar(painel.getByRole('button', { name: 'Nova oportunidade' }));
+  await medida.clicar(painel.getByRole('button', { name: 'Novo negócio' }));
 
-  const dialogo = page.getByRole('dialog', { name: 'Nova oportunidade' });
+  const dialogo = page.getByRole('dialog', { name: 'Novo negócio' });
 
   // O funil sugerido é o do negócio aberto (o quadro em que a pessoa está).
   await expect(dialogo.getByText('Vendas')).toBeVisible();
   await expect(dialogo.getByText(/pipeline|status/i)).toHaveCount(0);
-  await medida.clicar(dialogo.getByRole('button', { name: 'Criar oportunidade' }));
+  await medida.clicar(dialogo.getByRole('button', { name: 'Criar negócio' }));
 
   await expect(dialogo).toBeHidden();
-  await expect(painel.getByText('Oportunidade criada.')).toBeVisible();
+  await expect(painel.getByText('Negócio criado.')).toBeVisible();
   expect(medida.cliques).toBeLessThanOrEqual(3);
   expect(estado.criadas).toHaveLength(1);
   expect(estado.criadas[0]).toMatchObject({ pipelineId: 'p1' });
@@ -469,7 +469,7 @@ test.describe('no celular', () => {
       })
       .toBe(true);
 
-    for (const nome of ['Mover para…', 'Ganhou', 'Perdeu', 'Editar pessoa', 'Nova oportunidade']) {
+    for (const nome of ['Mover para…', 'Ganhou', 'Perdeu', 'Editar lead', 'Novo negócio']) {
       const botao = painel.getByRole('button', { name: nome });
 
       await botao.scrollIntoViewIfNeeded();

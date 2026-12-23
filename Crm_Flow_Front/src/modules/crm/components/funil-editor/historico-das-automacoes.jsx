@@ -86,7 +86,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
                   <>
                     {' · '}
                     <Link className={CLASSE_LINK} to={ROTAS_CRM.lead(execucao.pessoaId)}>
-                      Ver pessoa
+                      Ver lead
                     </Link>
                   </>
                 )}

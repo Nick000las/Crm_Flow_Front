@@ -45,7 +45,7 @@ import { ErrosDoDialog } from './erros-do-dialog';
 
 const CHAVES_DO_DIALOG = Object.freeze(['status', 'motivoPerda', 'probabilidadeFechamento']);
 const AVISO_SALVO = 'Etapa alterada.';
-const AVISO_CONFLITO = 'Etapa alterada, mas outra pessoa mexeu nesta oportunidade antes. Confira.';
+const AVISO_CONFLITO = 'Etapa alterada, mas outra pessoa mexeu neste negócio antes. Confira.';
 
 /** Montado só com o dialog aberto: cada abertura parte do status atual. */
 function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusInicial }) {

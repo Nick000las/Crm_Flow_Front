@@ -8,6 +8,8 @@ import { TEXTOS_CADASTRO } from './cadastro-textos.js';
 import { somarDias } from './calendario.js';
 import { instanteLocal, minutosEntre, partesLocais } from './fuso-local.js';
 
+export { formatarDuracao } from './duracao.js';
+
 const E = TEXTOS_CADASTRO.erros;
 const MINUTOS_POR_HORA = 60;
 const MINUTOS_POR_DIA = 1440;
@@ -199,18 +201,6 @@ export function corpoDoServico(valores) {
     duracaoMinutos: lerInteiro(valores.duracao),
     intervaloMinutos: lerInteiro(valores.intervalo === '' ? '0' : valores.intervalo) ?? 0,
   };
-}
-
-/** "45 min", "1 h", "1 h 30 min". @param {number} minutos */
-export function formatarDuracao(minutos) {
-  const horas = Math.floor(minutos / MINUTOS_POR_HORA);
-  const resto = minutos % MINUTOS_POR_HORA;
-
-  if (horas === 0) {
-    return `${resto} min`;
-  }
-
-  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
 }
 
 /**

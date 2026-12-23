@@ -101,8 +101,8 @@ test('serieDoGrafico sem valor: contagens, sem R$ e sem melhor caso', () => {
   assert.equal(pontos[0].melhorCaso, null);
 
   assert.deepEqual(pontos[0].tooltip, [
-    { rotulo: 'Realizado', texto: '1 oportunidade' },
-    { rotulo: 'Em aberto', texto: '4 oportunidades' },
+    { rotulo: 'Realizado', texto: '1 negócio' },
+    { rotulo: 'Em aberto', texto: '4 negócios' },
   ]);
 
   assert.equal(pontos[1].melhorCaso, null);

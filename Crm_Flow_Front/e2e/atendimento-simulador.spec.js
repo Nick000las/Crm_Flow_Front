@@ -109,7 +109,7 @@ test('roda uma conversa de teste, avisa o transbordo e recomeça', async ({ page
 
   await page.goto('/atendimento/configuracoes/simulador');
 
-  await expect(page.getByText('Nada é enviado ao WhatsApp nem gravado no CRM.')).toBeVisible();
+  await expect(page.getByText(/Nada vai ao WhatsApp nem ao CRM/)).toBeVisible();
   await expect(page.getByText('1 item ativo vai no teste.')).toBeVisible();
   await expect(page.getByText('R$ 1,25')).toBeVisible();
 
@@ -122,22 +122,20 @@ test('roda uma conversa de teste, avisa o transbordo e recomeça', async ({ page
   await expect(campo).toHaveValue('');
 
   await expect(
-    conversa.getByText('O bot aplicaria as tags: vip, orçamento (nada foi gravado no teste).'),
+    conversa.getByText('O bot poria as etiquetas: vip, orçamento (nada foi gravado no teste).'),
   ).toBeVisible();
 
   await campo.fill('Quero falar com uma pessoa');
   await page.getByRole('button', { name: 'Enviar' }).click();
 
-  await expect(
-    conversa.getByText('Transbordo: o bot passaria a conversa para uma pessoa'),
-  ).toBeVisible();
+  await expect(conversa.getByText('O bot passaria a conversa para a equipe')).toBeVisible();
 
   await expect(conversa.getByText('O cliente pediu para falar com uma pessoa.')).toBeVisible();
   await expect(campo).toHaveCount(0);
 
   expect(pedidos[0]).toEqual({
     historico: [{ direcao: 'entrada', texto: 'Quanto custa o corte?' }],
-    modoIa: 'autopilot',
+    modoIa: 'shadow',
     catalogo: [{ nome: 'Corte', descricao: null, preco: { centavos: 5000, aPartirDe: false } }],
   });
 
@@ -206,11 +204,10 @@ test('cenário pronto, por que o bot respondeu, voltar a um turno e reiniciar', 
   const campo = page.getByRole('textbox', { name: 'Mensagem do cliente' });
   const conversa = page.getByRole('log', { name: 'Mensagens do teste' });
 
-  await expect(page.getByText('Começar de um cenário')).toBeVisible();
-  await page.getByRole('button', { name: 'Usar este cenário: Pergunta de preço' }).click();
+  await page.getByRole('button', { name: 'Usar o exemplo: Preço' }).click();
 
   await expect(campo).toHaveValue('Quanto custa o serviço de vocês?');
-  await expect(page.getByText('Cenário: mensagem 1 de 2')).toBeVisible();
+  await expect(page.getByText('Exemplo: mensagem 1 de 2')).toBeVisible();
   // Escolher o cenário não envia nada.
   expect(pedidos).toHaveLength(0);
 
@@ -235,9 +232,7 @@ test('cenário pronto, por que o bot respondeu, voltar a um turno e reiniciar', 
 
   await campo.press('Enter');
 
-  await expect(
-    conversa.getByText('Transbordo: o bot passaria a conversa para uma pessoa'),
-  ).toBeVisible();
+  await expect(conversa.getByText('O bot passaria a conversa para a equipe')).toBeVisible();
 
   await expect(
     conversa.getByText('A resposta citava valor, prazo ou item sem fonte.'),
@@ -247,9 +242,7 @@ test('cenário pronto, por que o bot respondeu, voltar a um turno e reiniciar', 
   await page.getByRole('button', { name: 'Voltar a este turno: mensagem 2' }).click();
   await expect(campo).toHaveValue('E tem alguma forma de parcelar?');
 
-  await expect(
-    conversa.getByText('Transbordo: o bot passaria a conversa para uma pessoa'),
-  ).toHaveCount(0);
+  await expect(conversa.getByText('O bot passaria a conversa para a equipe')).toHaveCount(0);
 
   await expect(conversa.getByText('O corte custa R$ 50,00.')).toHaveCount(1);
   expect(pedidos).toHaveLength(2);
@@ -264,7 +257,7 @@ test('no celular, cenários e ações do turno não rolam para o lado', async ({
   await mockApi(page, [{ ...RESPOSTA, fonte: FONTE }]);
 
   await page.goto('/atendimento/configuracoes/simulador');
-  await page.getByRole('button', { name: 'Usar este cenário: Saudação' }).click();
+  await page.getByRole('button', { name: 'Usar o exemplo: Saudação' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
   await expect(page.getByRole('button', { name: /Voltar a este turno/ })).toBeVisible();
 

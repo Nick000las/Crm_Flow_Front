@@ -3,12 +3,11 @@
  * pergunta de 1 a 5 enviada quando a conversa é encerrada (desligada por padrão), o texto da
  * pergunta e o resultado do período (média, respostas e notas). Só o DONO (flag do inbox).
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -23,6 +22,7 @@ import {
   useResumoDaPesquisa,
   useSalvarPesquisa,
 } from '../../hooks/use-pesquisa-de-satisfacao';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import {
   corpoDaPesquisa,
   erroDoTexto,
@@ -48,32 +48,27 @@ function Carregando({ rotulo, altura = 'h-40' }) {
 }
 
 /** O editor: o rascunho é `null` até o dono mexer; o que vale é o do cache. */
-function EditorDaPesquisa({ config, onSujoChange }) {
+function EditorDaPesquisa({ config }) {
   const id = useId();
+  // `null` = sem edição: vale o texto gravado. A chave salva sozinha.
   const [rascunho, setRascunho] = useState(null);
   const [aviso, setAviso] = useState('');
   const [tentou, setTentou] = useState(false);
   const gravar = useSalvarPesquisa();
-  const valor = rascunho ?? { ativo: config.ativo, texto: config.texto };
+  const valor = { ativo: config.ativo, texto: rascunho ?? config.texto };
   const sujo = !mesmaPesquisa(valor, config);
   const erroLocal = erroDoTexto(valor.texto);
   const erroDoCampo = erroDoTextoNoServidor(gravar.error) ?? (tentou ? erroLocal : null);
   const conflito = gravar.error?.status === HTTP_CONFLITO;
 
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  function alterar(mudanca) {
+  function alterar(texto) {
     setAviso('');
 
     if (gravar.error) {
       gravar.reset();
     }
 
-    setRascunho({ ...valor, ...mudanca });
+    setRascunho(texto);
   }
 
   function descartar() {
@@ -101,6 +96,17 @@ function EditorDaPesquisa({ config, onSujoChange }) {
     });
   }
 
+  /** Só a chave mudou: salva na hora, sem levar o texto em edição. */
+  function alternar(ativo) {
+    setAviso('');
+
+    gravar.mutate(corpoDaPesquisa({ ativo, texto: config.texto }, config.versao), {
+      onSuccess: () => setAviso(T.salvo),
+    });
+  }
+
+  useRascunhoDaSecao({ sujo, salvando: gravar.isPending, salvar, descartar });
+
   return (
     <Card className="grid gap-5 p-5" layout="plain">
       <div className="flex items-start justify-between gap-4">
@@ -115,7 +121,7 @@ function EditorDaPesquisa({ config, onSujoChange }) {
           checked={valor.ativo}
           disabled={gravar.isPending}
           id={`${id}-ativo`}
-          onCheckedChange={(ativo) => alterar({ ativo })}
+          onCheckedChange={alternar}
         />
       </div>
 
@@ -132,7 +138,7 @@ function EditorDaPesquisa({ config, onSujoChange }) {
           disabled={gravar.isPending}
           id={`${id}-texto`}
           maxLength={LIMITES_DA_PESQUISA.textoMaximo}
-          onChange={(evento) => alterar({ texto: evento.target.value })}
+          onChange={(evento) => alterar(evento.target.value)}
           value={valor.texto}
         />
         <p className="text-xs text-muted-foreground" id={`${id}-texto-ajuda`}>
@@ -155,20 +161,6 @@ function EditorDaPesquisa({ config, onSujoChange }) {
         gravar.error &&
         !erroDoTextoNoServidor(gravar.error) && <ApiErrorAlert error={gravar.error} />
       )}
-
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button
-          disabled={!sujo || gravar.isPending}
-          onClick={descartar}
-          type="button"
-          variant="outline"
-        >
-          {T.descartar}
-        </Button>
-        <Button disabled={!sujo || gravar.isPending} onClick={salvar} type="button">
-          {gravar.isPending ? T.salvando : T.salvar}
-        </Button>
-      </div>
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </Card>
@@ -260,7 +252,7 @@ function ResumoDaPesquisa() {
 }
 
 /** Lê a configuração (só DONO) e mostra o editor e o resultado. */
-export function SecaoPesquisa({ onSujoChange }) {
+export function SecaoPesquisa() {
   const { user } = useAuth();
   const { data, isPending, error } = usePesquisaConfig();
   const somenteDono = !PAPEIS_GESTAO_BOT.includes(user?.role);
@@ -284,7 +276,7 @@ export function SecaoPesquisa({ onSujoChange }) {
   return (
     <div className="grid gap-6" data-secao-pesquisa="">
       <p className="text-sm text-muted-foreground">{T.descricao}</p>
-      <EditorDaPesquisa config={data} onSujoChange={onSujoChange} />
+      <EditorDaPesquisa config={data} />
       <ResumoDaPesquisa />
     </div>
   );

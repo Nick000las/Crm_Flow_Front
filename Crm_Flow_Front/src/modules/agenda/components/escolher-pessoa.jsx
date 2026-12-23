@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import { Search, UserPlus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -257,7 +258,7 @@ export function EscolherPessoa({ pessoa, onChange }) {
             <li
               aria-selected={indice === indiceAtivo}
               className={cn(
-                'flex cursor-pointer flex-col gap-0.5 rounded-md px-3 py-1.5 text-sm hover:bg-accent',
+                'min-w-0 flex cursor-pointer flex-col gap-0.5 rounded-md px-3 py-1.5 text-sm hover:bg-accent',
                 indice === indiceAtivo && 'bg-accent text-accent-foreground',
               )}
               id={`${idBase}-opcao-${indice}`}
@@ -266,10 +267,10 @@ export function EscolherPessoa({ pessoa, onChange }) {
               onMouseDown={(evento) => evento.preventDefault()}
               role="option"
             >
-              <span className="truncate font-medium">{rotuloDaPessoa(lead)}</span>
-              <span className="truncate text-xs text-muted-foreground">
+              <TextoCortado className="truncate font-medium">{rotuloDaPessoa(lead)}</TextoCortado>
+              <TextoCortado className="truncate text-xs text-muted-foreground">
                 {[lead.telefone, lead.email].filter(Boolean).join(' · ')}
-              </span>
+              </TextoCortado>
             </li>
           ))}
         </ul>

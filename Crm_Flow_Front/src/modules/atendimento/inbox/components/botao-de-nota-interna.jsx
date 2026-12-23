@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { StickyNote } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { TEXTOS_NOTAS as T } from '../lib/notas-textos';
 import { NotaInternaDialog } from './nota-interna-dialog';
@@ -17,20 +16,17 @@ export function BotaoDeNotaInterna({ conversaId, onSalva }) {
 
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" />}>
-          <Button
-            aria-label={T.botaoAria}
-            onClick={() => setAberto(true)}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <StickyNote aria-hidden="true" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{T.botao}</TooltipContent>
-      </Tooltip>
+      {/* Com o texto à vista: nota interna não pode ser confundida com a resposta. */}
+      <Button
+        aria-label={T.botaoAria}
+        onClick={() => setAberto(true)}
+        size="sm"
+        type="button"
+        variant="ghost"
+      >
+        <StickyNote aria-hidden="true" data-icon="inline-start" />
+        {T.botao}
+      </Button>
       <NotaInternaDialog
         conversaId={conversaId}
         onOpenChange={setAberto}

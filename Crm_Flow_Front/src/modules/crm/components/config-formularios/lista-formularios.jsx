@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -117,8 +118,12 @@ export function ListaFormularios({ onAbrir }) {
                 <TableHead scope="col">Formulário</TableHead>
                 <TableHead scope="col">Situação</TableHead>
                 <TableHead scope="col">Ativo</TableHead>
-                <TableHead scope="col">Validade do link</TableHead>
-                <TableHead scope="col">Atualizado em</TableHead>
+                <TableHead className="hidden sm:table-cell" scope="col">
+                  Validade do link
+                </TableHead>
+                <TableHead className="hidden sm:table-cell" scope="col">
+                  Atualizado em
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -138,7 +143,7 @@ export function ListaFormularios({ onAbrir }) {
                     onAbrir(formulario.id);
                   }}
                 >
-                  <TableCell className="min-w-48">
+                  <TableCell className="whitespace-normal sm:min-w-48">
                     <button
                       className="text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
                       onClick={() => onAbrir(formulario.id)}
@@ -147,9 +152,9 @@ export function ListaFormularios({ onAbrir }) {
                       {formulario.nome}
                     </button>
                     {formulario.descricao && (
-                      <span className="block truncate text-xs text-muted-foreground">
+                      <TextoCortado className="block truncate text-xs text-muted-foreground">
                         {formulario.descricao}
-                      </span>
+                      </TextoCortado>
                     )}
                   </TableCell>
                   <TableCell>
@@ -158,10 +163,10 @@ export function ListaFormularios({ onAbrir }) {
                   <TableCell className="text-sm">
                     {formulario.ativo ? 'Ativo' : 'Inativo'}
                   </TableCell>
-                  <TableCell className="text-sm tabular-nums">
+                  <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                     {formulario.validadeDias} {formulario.validadeDias === 1 ? 'dia' : 'dias'}
                   </TableCell>
-                  <TableCell className="text-sm tabular-nums">
+                  <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                     {formatarInstante(formulario.atualizadoEm)}
                   </TableCell>
                 </TableRow>

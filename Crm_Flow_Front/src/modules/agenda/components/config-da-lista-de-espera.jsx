@@ -185,30 +185,49 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
               </Button>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-            <Campo
-              erro={visiveis.templateNome}
-              id={`${prefixo}-template-nome`}
-              onChange={(templateNome) => alterar({ templateNome })}
-              rotulo={T.templateNome}
-              valor={valores.templateNome}
-            />
-            <Campo
-              erro={visiveis.templateIdioma}
-              id={`${prefixo}-template-idioma`}
-              onChange={(templateIdioma) => alterar({ templateIdioma })}
-              rotulo={T.templateIdioma}
-              valor={valores.templateIdioma}
-            />
-          </div>
-          <Campo
-            erro={visiveis.templateVariaveis}
-            id={`${prefixo}-template-variaveis`}
-            onChange={(templateVariaveis) => alterar({ templateVariaveis })}
-            rotulo={T.templateVariaveis}
-            valor={valores.templateVariaveis}
-          />
-          <p className="text-xs text-muted-foreground">{T.semTemplate}</p>
+          {valores.templateNome && (
+            <p className="text-xs font-medium" role="status">
+              {T.emUso(valores.templateNome)}
+            </p>
+          )}
+          <details
+            className="text-sm"
+            open={
+              Boolean(
+                visiveis.templateNome || visiveis.templateIdioma || visiveis.templateVariaveis,
+              ) || undefined
+            }
+          >
+            <summary className="w-fit cursor-pointer rounded-md text-xs font-medium text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              {T.avancado}
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                <Campo
+                  erro={visiveis.templateNome}
+                  id={`${prefixo}-template-nome`}
+                  onChange={(templateNome) => alterar({ templateNome })}
+                  rotulo={T.templateNome}
+                  valor={valores.templateNome}
+                />
+                <Campo
+                  erro={visiveis.templateIdioma}
+                  id={`${prefixo}-template-idioma`}
+                  onChange={(templateIdioma) => alterar({ templateIdioma })}
+                  rotulo={T.templateIdioma}
+                  valor={valores.templateIdioma}
+                />
+              </div>
+              <Campo
+                erro={visiveis.templateVariaveis}
+                id={`${prefixo}-template-variaveis`}
+                onChange={(templateVariaveis) => alterar({ templateVariaveis })}
+                rotulo={T.templateVariaveis}
+                valor={valores.templateVariaveis}
+              />
+              <p className="text-xs text-muted-foreground">{T.semTemplate}</p>
+            </div>
+          </details>
         </div>
 
         <div className="flex justify-end">

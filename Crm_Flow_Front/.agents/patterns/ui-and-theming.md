@@ -88,3 +88,10 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
 - Sobrescrever `input`, `select`, `textarea` ou `button` por seletor genérico em CSS de módulo.
 - Usar `rounded-none` em controles/modais ou `font-mono` para valores monetários e datas.
 - Transformar cores de etiqueta/status em novas variantes de botão.
+
+## Texto que pode não caber
+
+Texto variável com `truncate`/`line-clamp-*` usa `TextoCortado` (`@/components/texto-cortado`): a
+dica só aparece quando há corte de verdade (mouse ou foco); no toque o texto quebra a linha
+(`quebrarNoToque={false}` em caixas de altura fixa). Em títulos e valores, prefira quebrar a linha.
+O pai em `grid`/`flex` precisa de `min-w-0`, senão a linha cresce e nada é cortado.

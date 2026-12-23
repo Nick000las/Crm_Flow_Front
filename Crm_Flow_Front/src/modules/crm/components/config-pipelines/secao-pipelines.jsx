@@ -1,6 +1,6 @@
 /**
- * @file Configurações › Pipelines: um pipeline por aba (`?pipeline=`, para dar link direto),
- * com os status e a automação. Todos leem; alterar, só gestão.
+ * @file Configurações › Funis: a lista de funis. Tudo de um funil se edita no editor, que abre pela
+ * URL (`?pipeline=&editar=funil`). Todos leem; alterar, só gestão.
  */
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -12,7 +12,6 @@ import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { isAccessError } from '@/services/api';
@@ -20,12 +19,12 @@ import { isAccessError } from '@/services/api';
 import { PAPEIS_GESTAO } from '../../constants';
 import { useEditorDeFunil } from '../../hooks/use-editor-de-funil';
 import { useModelosDeFunil, usePipelines } from '../../hooks/use-pipelines';
-import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { avisoDeFunilDuplicado, searchDaCopia } from '../../lib/duplicar-funil';
 import { estadoDoLimite, searchDoFunilCriado } from '../../lib/modelos-de-funil';
+import { idEditarFunil } from '../../rotas';
 import { ControleTravado } from '../controle-travado';
 import { FunilEditor } from '../funil-editor/funil-editor';
-import { DetalhePipeline, ID_EDITAR_FUNIL_CONFIG } from './detalhe-pipeline';
+import { LinhaFunil } from './linha-funil';
 import { NovoFunilDialog } from './novo-funil-dialog';
 
 const PARAM_PIPELINE = 'pipeline';
@@ -42,14 +41,13 @@ function Carregando() {
 }
 
 /**
- * Configurações › Pipelines: um pipeline por aba (`?pipeline=`, para dar link
- * direto), com os status e a automação. Todos leem; alterar, só gestão.
+ * Configurações › Funis: a lista de funis e o editor de cada um. Todos leem;
+ * alterar, só gestão.
  */
 export function SecaoPipelines() {
   const { user } = useAuth();
-  const { confirmarDescarte } = useRascunhoConfig();
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const pipelinesQuery = usePipelines();
   const modelosQuery = useModelosDeFunil({ enabled: podeEditar });
@@ -80,22 +78,11 @@ export function SecaoPipelines() {
     navigate({ search: searchDaCopia(searchParams.toString(), copia.id) });
   }
 
-  function abrirPipeline(id) {
-    if (id === atual?.id) {
-      return;
-    }
-
-    confirmarDescarte(() => {
-      setAviso(null);
-      setSearchParams({ [PARAM_PIPELINE]: id }, { replace: true });
-    });
-  }
-
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Configure funis e etapas das oportunidades.
+          Edite um funil para mudar nome, etapas, automações e acesso.
         </p>
         {podeEditar && (
           <div className="flex items-center gap-3">
@@ -122,33 +109,25 @@ export function SecaoPipelines() {
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      <Tabs onValueChange={abrirPipeline} value={atual?.id}>
-        <TabsList className="mb-4 flex-wrap" variant="line">
-          {pipelines.map((pipeline) => (
-            <TabsTrigger key={pipeline.id} value={pipeline.id}>
-              {pipeline.nome}
-              {!pipeline.ativo && <span className="text-muted-foreground"> (inativo)</span>}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {atual && (
-          <TabsContent value={atual.id}>
-            <DetalhePipeline
-              key={atual.id}
-              onAviso={setAviso}
-              onDuplicado={aoDuplicar}
-              onEditar={editor.abrir}
-              pipeline={atual}
-              pipelines={pipelines}
-              podeEditar={podeEditar}
-            />
-          </TabsContent>
-        )}
-      </Tabs>
+      <ul aria-label="Funis" className="grid gap-3">
+        {pipelines.map((pipeline) => (
+          <LinhaFunil
+            key={pipeline.id}
+            onAviso={setAviso}
+            onDuplicado={aoDuplicar}
+            onEditar={() => {
+              setAviso(null);
+              editor.abrirFunil(pipeline.id);
+            }}
+            pipeline={pipeline}
+            pipelines={pipelines}
+            podeEditar={podeEditar}
+          />
+        ))}
+      </ul>
 
       <FunilEditor
-        focoAoFechar={ID_EDITAR_FUNIL_CONFIG}
+        focoAoFechar={atual ? idEditarFunil(atual.id) : undefined}
         onClose={editor.fechar}
         onDuplicado={aoDuplicar}
         open={editor.aberto && Boolean(atual)}

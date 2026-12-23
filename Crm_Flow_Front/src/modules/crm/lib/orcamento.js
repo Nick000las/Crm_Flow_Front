@@ -79,6 +79,16 @@ export const SITUACOES = Object.freeze({
 export const TEXTO_SEM_TETO =
   'Não há teto de desconto definido: nenhum desconto é aceito. O dono define o teto em Atendimento → Configurações → Autonomia.';
 
+/**
+ * Sem teto, a equipe não dá desconto; o dono dá, como exceção.
+ *
+ * @param {boolean} podeExceder
+ */
+export const textoSemTeto = (podeExceder) =>
+  podeExceder
+    ? 'Não há teto de desconto definido: só você, como dono, pode dar desconto (fica registrado como exceção). Para liberar a equipe, defina o teto em Atendimento → Configurações → Autonomia.'
+    : TEXTO_SEM_TETO;
+
 /** Rótulos das ações do histórico do orçamento. */
 export const ROTULOS_DO_HISTORICO = Object.freeze({
   criado: 'Criado',

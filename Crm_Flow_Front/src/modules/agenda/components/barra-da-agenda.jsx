@@ -140,7 +140,10 @@ export function BarraDaAgenda({
         </div>
       </div>
 
-      <details className="group text-xs text-muted-foreground" data-atalhos-da-agenda="">
+      <details
+        className="group hidden text-xs text-muted-foreground md:block"
+        data-atalhos-da-agenda=""
+      >
         <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50">
           <Keyboard aria-hidden="true" className="size-3.5" />
           {T.atalhos.titulo}

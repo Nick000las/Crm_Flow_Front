@@ -29,17 +29,18 @@ export const PAPEIS_PERSONA = Object.freeze([ROLES.DONO, ROLES.MASTER]);
 /** Configurações do bot (chaves e base de conhecimento): só o DONO, como no back. */
 export const PAPEIS_GESTAO_BOT = Object.freeze([ROLES.DONO]);
 
+/** Canais, Etiquetas e a guiada são abas das Configurações; as rotas antigas redirecionam. */
 export const ROTAS_ATENDIMENTO = Object.freeze({
   RAIZ: '/atendimento',
   INBOX: '/atendimento/inbox',
   TEMPLATES: '/atendimento/templates',
   CONFIGURACOES: '/atendimento/configuracoes',
-  CANAIS: '/atendimento/canais',
+  CANAIS: '/atendimento/configuracoes/canais',
   USO_IA: '/atendimento/uso-ia',
   METRICAS: '/atendimento/metricas',
-  ETIQUETAS: '/atendimento/etiquetas',
+  ETIQUETAS: '/atendimento/configuracoes/etiquetas',
   RESPOSTAS_RAPIDAS: '/atendimento/respostas-rapidas',
-  CONFIGURACAO_GUIADA: '/atendimento/configuracao-guiada',
+  CONFIGURACAO_GUIADA: '/atendimento/configuracoes/guiada',
 });
 
 /** `motivo` do bloqueio da IA (B7), quando `permitido: false`. */

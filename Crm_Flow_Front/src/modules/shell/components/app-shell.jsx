@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { PageTransition } from '@/components/page-transition';
 import { ScreenErrorBoundary } from '@/components/screen-error-boundary';
 import { SkipLink } from '@/components/skip-link';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -123,7 +124,9 @@ export function AppShell({ children }) {
                 className="min-w-0 gap-2 text-foreground"
               >
                 <Menu className="size-5 shrink-0" aria-hidden="true" />
-                <span className="truncate font-medium">{tituloDaBarra}</span>
+                <TextoCortado quebrarNoToque={false} className="truncate font-medium">
+                  {tituloDaBarra}
+                </TextoCortado>
               </Button>
               <div className="flex items-center gap-1">
                 {hasTour && (
@@ -156,6 +159,7 @@ export function AppShell({ children }) {
                   onChangeGruposAbertos={definirGruposAbertos}
                   className="h-full w-full"
                   onNavigate={() => setMobileNavOpen(false)}
+                  onClose={() => setMobileNavOpen(false)}
                   onStartTour={hasTour ? startTourAfterOverlay : undefined}
                   onOpenPalette={() => {
                     setMobileNavOpen(false);

@@ -81,14 +81,14 @@ export function ListaDoForecast({
         <ApiErrorAlert error={erro} title="Não foi possível carregar a lista" />
       ) : carregando ? (
         <div aria-busy="true" className="grid gap-2">
-          <LoadingState label="Carregando oportunidades…" />
+          <LoadingState label="Carregando negócios…" />
           {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
             <Skeleton className="h-8 w-full" key={linha} />
           ))}
         </div>
       ) : total === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          Nenhuma oportunidade nesta lista.
+          Nenhum negócio nesta lista.
         </p>
       ) : (
         <>
@@ -96,7 +96,7 @@ export function ListaDoForecast({
           <Paginacao
             onChange={onPagina}
             pagina={pagina}
-            rotuloTamanho="Oportunidades por página"
+            rotuloTamanho="Negócios por página"
             tamanho={tamanho}
             tamanhos={FORECAST.TAMANHOS}
             total={total}

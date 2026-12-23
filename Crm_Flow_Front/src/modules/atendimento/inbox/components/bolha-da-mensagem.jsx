@@ -81,13 +81,14 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
   const falhou = tique === TIQUES.FALHOU;
   const autor = saida ? nomeDoAutor(mensagem.autor, usuarioLogadoId) : null;
   const motivoId = `motivo-${mensagem.id}`;
-  const daBot = saida && mensagem.autor?.tipo === AUTORES.BOT;
+  // `temFonte` vem do back: sem registro, o botão não aparece.
+  const comFonte = saida && mensagem.autor?.tipo === AUTORES.BOT && mensagem.temFonte !== false;
   const [fonteAberta, setFonteAberta] = useState(false);
   const ofensiva = useMarcaOfensiva({ conversaId, mensagem });
 
   return (
     <li
-      className={cn('flex flex-col gap-1', saida ? 'items-end' : 'items-start')}
+      className={cn('group flex flex-col gap-1', saida ? 'items-end' : 'items-start')}
       data-mensagem-id={mensagem.id}
       data-tique={tique ?? undefined}
     >
@@ -103,7 +104,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
         <Conteudo conversaId={conversaId} mensagem={mensagem} />
         {ofensiva.aviso}
         <p className="flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums">
-          {daBot && (
+          {comFonte && (
             <Button
               aria-haspopup="dialog"
               className="mr-auto"
@@ -122,7 +123,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
           <TiqueDeEntrega tique={tique} />
         </p>
       </div>
-      {daBot && fonteAberta && (
+      {comFonte && fonteAberta && (
         <FonteDaRespostaDialog
           aberto={fonteAberta}
           conversaId={conversaId}

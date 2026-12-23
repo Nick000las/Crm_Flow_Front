@@ -29,7 +29,7 @@ const STEP_CONTENT = {
   },
   [LOGIN_STEP.EMAIL]: {
     title: 'Acesso administrativo',
-    description: 'Área master da plataforma, isolada do acesso dos tenants.',
+    description: 'Área da plataforma, separada do acesso das empresas.',
   },
   [LOGIN_STEP.PASSWORD]: {
     title: 'Digite sua senha',
@@ -76,15 +76,6 @@ export default function AdminLoginPage() {
     step === LOGIN_STEP.CREATE_PASSWORD ||
     step === LOGIN_STEP.MFA_CODE;
 
-  const footer =
-    step !== LOGIN_STEP.EMAIL && step !== LOGIN_STEP.SUCCESS && step !== LOGIN_STEP.RECOVERY ? (
-      <div className="flex justify-center">
-        <Button type="button" variant="ghost" size="sm" onClick={restartLogin}>
-          Usar outro e-mail
-        </Button>
-      </div>
-    ) : null;
-
   return (
     <AuthShell
       variant="admin"
@@ -94,7 +85,6 @@ export default function AdminLoginPage() {
       email={email}
       showEmailContext={showEmailContext}
       onChangeEmail={restartLogin}
-      footer={footer}
     >
       {step === LOGIN_STEP.EMAIL && (
         <Form className="grid gap-5" noValidate submitOnEnter onSubmit={handleSubmit}>
@@ -111,7 +101,7 @@ export default function AdminLoginPage() {
                 id="admin-email"
                 name="email"
                 type="email"
-                placeholder="admin@crmflow.com"
+                placeholder="voce@empresa.com"
                 autoComplete="email"
                 enterKeyHint="go"
                 autoFocus

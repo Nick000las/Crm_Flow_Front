@@ -213,10 +213,15 @@ export function ForecastPrevisao() {
             </p>
           )}
         {forecastQuery.error && !erroDeFiltro && (
-          <ApiErrorAlert error={forecastQuery.error} title="Não foi possível carregar o forecast" />
+          <ApiErrorAlert
+            error={forecastQuery.error}
+            title="Não foi possível carregar a previsão de vendas"
+          />
         )}
 
-        {!resposta && forecastQuery.isPending && <MetricsSkeleton label="Carregando o forecast…" />}
+        {!resposta && forecastQuery.isPending && (
+          <MetricsSkeleton label="Carregando a previsão de vendas…" />
+        )}
 
         {resposta && (
           <ConteudoDoForecast

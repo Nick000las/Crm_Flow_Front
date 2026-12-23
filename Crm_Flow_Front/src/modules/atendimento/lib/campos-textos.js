@@ -1,39 +1,33 @@
 /**
- * @file Catálogo de textos da seção "Campos coletados" das Configurações do Atendimento (CFG-05).
+ * @file Catálogo de textos da aba "Dados que pergunta" das Configurações do Atendimento (CFG-05).
  */
 export const TEXTOS_CAMPOS = Object.freeze({
-  titulo: 'O que o bot coleta',
+  titulo: 'Dados que o bot pergunta',
   descricao:
-    'Marque os dados que o bot deve pedir na conversa e grave no CRM. Só aparecem os campos que o Assistente pode editar.',
+    'Marque os dados que o bot deve pedir na conversa e gravar no CRM. Só aparecem os campos liberados para o bot.',
   obrigatoriedade: (rotulo) => `Obrigatoriedade de ${rotulo}`,
   obrigatorio: 'Obrigatório',
   opcional: 'Opcional',
   sensivel: 'Sensível',
   resumo: (total, obrigatorios) => `${total} marcados, ${obrigatorios} obrigatórios`,
   acimaDoLimite: (limite) => `Marque até ${limite} campos.`,
-  salvar: 'Salvar',
-  salvando: 'Salvando…',
-  descartar: 'Descartar',
-  alteracoesNaoSalvas: 'Você tem alterações não salvas',
-  semAlteracoes: 'Nenhuma alteração pendente',
   salvo: 'Campos salvos. O bot já usa a lista na próxima resposta.',
   soDono: 'Só o proprietário da conta escolhe os campos que o bot coleta.',
   carregando: 'Carregando os campos…',
   semAcaoDeEditar:
-    'O Assistente não tem a ação "Editar pessoas". Enquanto ela não for liberada, o bot não coleta nenhum campo.',
-  liberarAcao: 'Liberar ações do Assistente',
+    'O bot ainda não pode "Editar pessoas" no CRM. Enquanto essa ação não for liberada, ele não grava nenhum dado.',
+  liberarAcao: 'Liberar no CRM',
   vazios: Object.freeze({
     assistente_desligado: Object.freeze({
-      titulo: 'O Assistente do CRM está desligado',
-      descricao:
-        'Sem o Assistente, o bot não grava dados no CRM. Fale com o suporte para ativá-lo.',
+      titulo: 'O bot não tem acesso ao CRM',
+      descricao: 'Sem esse acesso, o bot não grava dados no CRM. Fale com o suporte para ativar.',
     }),
     crm_indisponivel: Object.freeze({
       titulo: 'CRM indisponível',
       descricao: 'A coleta de campos precisa do módulo CRM ativo na sua conta.',
     }),
     nenhum_liberado: Object.freeze({
-      titulo: 'Nenhum campo liberado ao Assistente',
+      titulo: 'Nenhum campo liberado para o bot',
       descricao:
         'Em Permissões por campo, no CRM, libere a edição dos campos que o bot pode preencher.',
     }),

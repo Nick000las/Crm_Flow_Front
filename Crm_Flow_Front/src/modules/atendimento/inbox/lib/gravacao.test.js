@@ -38,7 +38,7 @@ describe('escolherMimeDeGravacao', () => {
     );
   });
 
-  it('WebM/Opus é o último recurso, só quando não há OGG nem MP4', () => {
+  it('sem OGG nem AAC, grava em WebM (convertido) antes do MP4 sem codec', () => {
     assert.equal(
       escolherMimeDeGravacao((m) => m.includes('webm')),
       'audio/webm;codecs=opus',
@@ -46,7 +46,7 @@ describe('escolherMimeDeGravacao', () => {
 
     assert.equal(
       escolherMimeDeGravacao((m) => m.includes('webm') || m === 'audio/mp4'),
-      'audio/mp4',
+      'audio/webm;codecs=opus',
     );
 
     assert.equal(escolherMimeDeGravacao(), null);

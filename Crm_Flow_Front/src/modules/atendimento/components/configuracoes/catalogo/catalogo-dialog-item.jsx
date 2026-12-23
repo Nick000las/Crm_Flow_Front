@@ -129,12 +129,16 @@ function SeletorDeMidias({ escolhidas, onChange, prefixo }) {
   );
 }
 
+/** Os que ficam à vista; o resto abre em "Mais detalhes". */
+const CAMPOS_ESSENCIAIS = Object.freeze(['nome', 'tipo', 'preco']);
+
 /** Montado só com o diálogo aberto: o rascunho nasce do item e morre ao fechar. */
 function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
   const editando = Boolean(item);
   const prefixo = useId();
   const [v, setV] = useState(() => valoresIniciais(item));
   const [erros, setErros] = useState({});
+  const [detalhes, setDetalhes] = useState(false);
   const criar = useCriarItemDoCatalogo();
   const editar = useEditarItemDoCatalogo();
   const recarregar = useRecarregarItemDoCatalogo();
@@ -184,6 +188,8 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
   }
 
   const temErros = Object.keys(todos).length > 0;
+  // Erro num campo recolhido abre os detalhes sozinho.
+  const erroNosDetalhes = Object.keys(todos).some((chave) => !CAMPOS_ESSENCIAIS.includes(chave));
 
   function campo(chave, rotulo, ajuda, controle, extra) {
     const id = `${prefixo}-${chave}`;
@@ -247,7 +253,7 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
         <Alert variant="destructive">Confira os campos marcados em vermelho.</Alert>
       )}
 
-      <Bloco titulo={D.secaoBasico}>
+      <div className="grid gap-4">
         {campo('nome', D.nome, D.nomeAjuda, (props) => (
           <Input
             {...props}
@@ -258,7 +264,7 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
             value={v.nome}
           />
         ))}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-start gap-3 sm:grid-cols-2">
           {campo('tipo', D.tipo, null, (props) => (
             <NativeSelect
               {...props}
@@ -269,175 +275,187 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
               <option value="servico">{T.tipos.servico}</option>
             </NativeSelect>
           ))}
-          {campo('codigo', D.codigo, D.codigoAjuda, (props) => (
-            <Input
-              {...props}
-              autoComplete="off"
-              maxLength={60}
-              onChange={(e) => alterar({ codigo: e.target.value })}
-              value={v.codigo}
-            />
-          ))}
-        </div>
-        {campo('categoria', D.categoria, D.categoriaAjuda, (props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            maxLength={60}
-            onChange={(e) => alterar({ categoria: e.target.value })}
-            value={v.categoria}
-          />
-        ))}
-        {campo('descricaoCurta', D.descricaoCurta, D.descricaoCurtaAjuda, (props) => (
-          <Textarea
-            {...props}
-            className="field-sizing-fixed h-16 resize-none"
-            maxLength={200}
-            onChange={(e) => alterar({ descricaoCurta: e.target.value })}
-            value={v.descricaoCurta}
-          />
-        ))}
-        {campo('descricao', D.descricao, null, (props) => (
-          <Textarea
-            {...props}
-            className="field-sizing-fixed h-24 resize-none"
-            maxLength={2000}
-            onChange={(e) => alterar({ descricao: e.target.value })}
-            value={v.descricao}
-          />
-        ))}
-      </Bloco>
-
-      <Bloco titulo={D.secaoPreco}>
-        <div className="grid gap-3 sm:grid-cols-2">
           {campo('preco', D.preco, D.precoAjuda, reais('preco'))}
-          {campo('unidade', D.unidade, D.unidadeAjuda, (props) => (
-            <Input
-              {...props}
-              autoComplete="off"
-              maxLength={30}
-              onChange={(e) => alterar({ unidade: e.target.value })}
-              value={v.unidade}
-            />
-          ))}
         </div>
-        <div className="flex items-center gap-2.5">
-          <Checkbox
-            checked={v.aPartirDe}
-            id={`${prefixo}-apartir`}
-            onCheckedChange={(marcado) => alterar({ aPartirDe: Boolean(marcado) })}
-          />
-          <Label htmlFor={`${prefixo}-apartir`}>{D.aPartirDe}</Label>
-        </div>
-        {campo('precoEspecial', D.precoEspecial, D.precoEspecialAjuda, reais('precoEspecial'))}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {campo('especialInicio', D.especialInicio, null, (props) => (
-            <Input
-              {...props}
-              onChange={(e) => alterar({ especialInicio: e.target.value })}
-              type="date"
-              value={v.especialInicio}
-            />
-          ))}
-          {campo('especialFim', D.especialFim, null, (props) => (
-            <Input
-              {...props}
-              onChange={(e) => alterar({ especialFim: e.target.value })}
-              type="date"
-              value={v.especialFim}
-            />
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">{D.especialDatasAjuda}</p>
-      </Bloco>
-
-      <Bloco titulo={D.secaoComposicao}>
-        <CatalogoComposicao
-          componentes={v.composicao}
-          erros={todos}
-          limite={componentesPorItem}
-          onChange={(composicao) => alterar({ composicao })}
-          prefixo={prefixo}
-        />
-      </Bloco>
-
-      <Bloco titulo={D.secaoPrazo}>
-        {campo('prazoTexto', D.prazoTexto, D.prazoTextoAjuda, (props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            maxLength={120}
-            onChange={(e) => alterar({ prazoTexto: e.target.value })}
-            value={v.prazoTexto}
-          />
-        ))}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {campo('prazoValor', D.prazoValor, null, (props) => (
-            <Input
-              {...props}
-              inputMode="numeric"
-              onChange={(e) => alterar({ prazoValor: e.target.value.replace(/\D/g, '') })}
-              value={v.prazoValor}
-            />
-          ))}
-          {campo('prazoUnidade', D.prazoUnidade, null, (props) => (
-            <NativeSelect
-              {...props}
-              onChange={(e) => alterar({ prazoUnidade: e.target.value })}
-              value={v.prazoUnidade}
-            >
-              <option value="">{D.prazoSemUnidade}</option>
-              <option value="dias">{D.prazoDias}</option>
-              <option value="horas">{D.prazoHoras}</option>
-            </NativeSelect>
-          ))}
-        </div>
-      </Bloco>
-
-      <Bloco titulo={D.secaoBot}>
-        {campo('politicaPreco', D.politicaPreco, D.politicaPrecoAjuda, (props) => (
-          <NativeSelect
-            {...props}
-            onChange={(e) => alterar({ politicaPreco: e.target.value })}
-            value={v.politicaPreco}
-          >
-            {POLITICAS_DE_PRECO.map((politica) => (
-              <option key={politica} value={politica}>
-                {D.politicas[politica]}
-              </option>
-            ))}
-          </NativeSelect>
-        ))}
-        <div className="grid gap-1.5">
-          <Label>{D.midias}</Label>
-          <p className="text-xs text-muted-foreground">{D.midiasAjuda(MIDIAS_POR_ITEM_MAXIMO)}</p>
-          <SeletorDeMidias
-            escolhidas={v.midias}
-            onChange={(midias) => alterar({ midias })}
-            prefixo={prefixo}
-          />
-          <FieldError id={`${prefixo}-midias-erro`} message={todos.midias} />
-        </div>
-      </Bloco>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor={`${prefixo}-ativo`}>{D.ativo}</Label>
-          <Switch
-            checked={v.ativo}
-            id={`${prefixo}-ativo`}
-            onCheckedChange={(ativo) => alterar({ ativo })}
-          />
-        </div>
-        {campo('ordem', D.ordem, D.ordemAjuda, (props) => (
-          <Input
-            {...props}
-            inputMode="numeric"
-            onChange={(e) => alterar({ ordem: e.target.value.replace(/\D/g, '') })}
-            value={v.ordem}
-          />
-        ))}
       </div>
+
+      <details
+        className="rounded-xl border border-border px-4 py-3"
+        onToggle={(event) => setDetalhes(event.currentTarget.open)}
+        open={detalhes || erroNosDetalhes}
+      >
+        <summary className="w-fit cursor-pointer text-sm font-medium">{D.maisDetalhes}</summary>
+        <div className="mt-4 grid gap-5">
+          <Bloco titulo={D.secaoBasico}>
+            {campo('codigo', D.codigo, D.codigoAjuda, (props) => (
+              <Input
+                {...props}
+                autoComplete="off"
+                maxLength={60}
+                onChange={(e) => alterar({ codigo: e.target.value })}
+                value={v.codigo}
+              />
+            ))}
+            {campo('categoria', D.categoria, D.categoriaAjuda, (props) => (
+              <Input
+                {...props}
+                autoComplete="off"
+                maxLength={60}
+                onChange={(e) => alterar({ categoria: e.target.value })}
+                value={v.categoria}
+              />
+            ))}
+            {campo('descricaoCurta', D.descricaoCurta, D.descricaoCurtaAjuda, (props) => (
+              <Textarea
+                {...props}
+                className="field-sizing-fixed h-16 resize-none"
+                maxLength={200}
+                onChange={(e) => alterar({ descricaoCurta: e.target.value })}
+                value={v.descricaoCurta}
+              />
+            ))}
+            {campo('descricao', D.descricao, null, (props) => (
+              <Textarea
+                {...props}
+                className="field-sizing-fixed h-24 resize-none"
+                maxLength={2000}
+                onChange={(e) => alterar({ descricao: e.target.value })}
+                value={v.descricao}
+              />
+            ))}
+          </Bloco>
+
+          <Bloco titulo={D.secaoPreco}>
+            {campo('unidade', D.unidade, D.unidadeAjuda, (props) => (
+              <Input
+                {...props}
+                autoComplete="off"
+                maxLength={30}
+                onChange={(e) => alterar({ unidade: e.target.value })}
+                value={v.unidade}
+              />
+            ))}
+            <div className="flex items-center gap-2.5">
+              <Checkbox
+                checked={v.aPartirDe}
+                id={`${prefixo}-apartir`}
+                onCheckedChange={(marcado) => alterar({ aPartirDe: Boolean(marcado) })}
+              />
+              <Label htmlFor={`${prefixo}-apartir`}>{D.aPartirDe}</Label>
+            </div>
+            {campo('precoEspecial', D.precoEspecial, D.precoEspecialAjuda, reais('precoEspecial'))}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {campo('especialInicio', D.especialInicio, null, (props) => (
+                <Input
+                  {...props}
+                  onChange={(e) => alterar({ especialInicio: e.target.value })}
+                  type="date"
+                  value={v.especialInicio}
+                />
+              ))}
+              {campo('especialFim', D.especialFim, null, (props) => (
+                <Input
+                  {...props}
+                  onChange={(e) => alterar({ especialFim: e.target.value })}
+                  type="date"
+                  value={v.especialFim}
+                />
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">{D.especialDatasAjuda}</p>
+          </Bloco>
+
+          <Bloco titulo={D.secaoComposicao}>
+            <CatalogoComposicao
+              componentes={v.composicao}
+              erros={todos}
+              limite={componentesPorItem}
+              onChange={(composicao) => alterar({ composicao })}
+              prefixo={prefixo}
+            />
+          </Bloco>
+
+          <Bloco titulo={D.secaoPrazo}>
+            {campo('prazoTexto', D.prazoTexto, D.prazoTextoAjuda, (props) => (
+              <Input
+                {...props}
+                autoComplete="off"
+                maxLength={120}
+                onChange={(e) => alterar({ prazoTexto: e.target.value })}
+                value={v.prazoTexto}
+              />
+            ))}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {campo('prazoValor', D.prazoValor, null, (props) => (
+                <Input
+                  {...props}
+                  inputMode="numeric"
+                  onChange={(e) => alterar({ prazoValor: e.target.value.replace(/\D/g, '') })}
+                  value={v.prazoValor}
+                />
+              ))}
+              {campo('prazoUnidade', D.prazoUnidade, null, (props) => (
+                <NativeSelect
+                  {...props}
+                  onChange={(e) => alterar({ prazoUnidade: e.target.value })}
+                  value={v.prazoUnidade}
+                >
+                  <option value="">{D.prazoSemUnidade}</option>
+                  <option value="dias">{D.prazoDias}</option>
+                  <option value="horas">{D.prazoHoras}</option>
+                </NativeSelect>
+              ))}
+            </div>
+          </Bloco>
+
+          <Bloco titulo={D.secaoBot}>
+            {campo('politicaPreco', D.politicaPreco, D.politicaPrecoAjuda, (props) => (
+              <NativeSelect
+                {...props}
+                onChange={(e) => alterar({ politicaPreco: e.target.value })}
+                value={v.politicaPreco}
+              >
+                {POLITICAS_DE_PRECO.map((politica) => (
+                  <option key={politica} value={politica}>
+                    {D.politicas[politica]}
+                  </option>
+                ))}
+              </NativeSelect>
+            ))}
+            <div className="grid gap-1.5">
+              <Label>{D.midias}</Label>
+              <p className="text-xs text-muted-foreground">
+                {D.midiasAjuda(MIDIAS_POR_ITEM_MAXIMO)}
+              </p>
+              <SeletorDeMidias
+                escolhidas={v.midias}
+                onChange={(midias) => alterar({ midias })}
+                prefixo={prefixo}
+              />
+              <FieldError id={`${prefixo}-midias-erro`} message={todos.midias} />
+            </div>
+          </Bloco>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor={`${prefixo}-ativo`}>{D.ativo}</Label>
+              <Switch
+                checked={v.ativo}
+                id={`${prefixo}-ativo`}
+                onCheckedChange={(ativo) => alterar({ ativo })}
+              />
+            </div>
+            {campo('ordem', D.ordem, D.ordemAjuda, (props) => (
+              <Input
+                {...props}
+                inputMode="numeric"
+                onChange={(e) => alterar({ ordem: e.target.value.replace(/\D/g, '') })}
+                value={v.ordem}
+              />
+            ))}
+          </div>
+        </div>
+      </details>
 
       <DialogFooter>
         <DialogClose

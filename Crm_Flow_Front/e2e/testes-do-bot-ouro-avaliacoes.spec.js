@@ -225,34 +225,32 @@ async function mockApi(page, { ouro = OURO, reprovar = true, respostasDoSimulado
   return chamadas;
 }
 
-test('casos de ouro: selo Ouro, sem editar nem apagar, e desligar pede confirmação', async ({
+test('testes do sistema: com selo, sem editar nem excluir, e desligar pede confirmação', async ({
   page,
 }) => {
   const chamadas = await mockApi(page);
 
   await page.goto(URL_DA_SECAO);
 
-  const lista = page.getByRole('list', { name: 'Casos de ouro', exact: true });
+  const lista = page.getByRole('list', { name: 'Testes prontos do sistema', exact: true });
 
-  await expect(lista.getByText('Ouro', { exact: true })).toHaveCount(2);
+  await expect(lista.getByText('Do sistema', { exact: true })).toHaveCount(2);
   await expect(page.getByRole('button', { name: `Editar: ${TITULO_OURO_1}` })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: `Apagar: ${TITULO_OURO_1}` })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: `Excluir: ${TITULO_OURO_1}` })).toHaveCount(0);
 
-  await page.getByRole('switch', { name: `Rodar o caso de ouro ${TITULO_OURO_1}` }).click();
+  await page.getByRole('switch', { name: `Rodar o teste ${TITULO_OURO_1}` }).click();
 
-  await expect(
-    page.getByText(`Desligar o caso de ouro “${TITULO_OURO_1}” nesta empresa?`),
-  ).toBeVisible();
+  await expect(page.getByText(`Desligar o teste “${TITULO_OURO_1}”?`)).toBeVisible();
 
   await expect(
-    page.getByText('Desligado, ele deixa de bloquear a publicação', { exact: false }),
+    page.getByText('Desligado, ele deixa de impedir que o bot seja ligado', { exact: false }),
   ).toBeVisible();
 
   expect(chamadas.ouro).toHaveLength(0);
 
-  await page.getByRole('button', { name: 'Desligar nesta empresa' }).click();
+  await page.getByRole('button', { name: 'Desligar teste' }).click();
 
-  await expect(page.getByText(`Caso de ouro “${TITULO_OURO_1}” desligado.`)).toBeVisible();
+  await expect(page.getByText(`Teste “${TITULO_OURO_1}” desligado.`)).toBeVisible();
   expect(chamadas.ouro).toEqual([{ id: 'ouro-1', ativo: false, confirmaDesligar: true }]);
 });
 
@@ -263,9 +261,9 @@ test('caso de ouro desligado religa direto, sem confirmação', async ({ page })
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('switch', { name: `Rodar o caso de ouro ${TITULO_OURO_3}` }).click();
+  await page.getByRole('switch', { name: `Rodar o teste ${TITULO_OURO_3}` }).click();
 
-  await expect(page.getByText(`Caso de ouro “${TITULO_OURO_3}” ligado.`)).toBeVisible();
+  await expect(page.getByText(`Teste “${TITULO_OURO_3}” ligado.`)).toBeVisible();
   expect(chamadas.ouro).toEqual([{ id: 'ouro-3', ativo: true, confirmaDesligar: false }]);
 });
 
@@ -274,7 +272,7 @@ test('resultado ruim: marcar como ruim com comentário e salvar a avaliação', 
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('button', { name: 'Rodar todos os casos' }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
   await page.getByRole('button', { name: 'Entendi o custo, rodar' }).click();
 
   await expect(page.getByRole('button', { name: 'Marcar a resposta como ruim' })).toBeVisible();
@@ -305,13 +303,13 @@ test('criar caso a partir de resposta ruim preenche o formulário e não salva n
 
   await page.goto(URL_DA_SECAO);
 
-  await page.getByRole('button', { name: 'Rodar todos os casos' }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
   await page.getByRole('button', { name: 'Entendi o custo, rodar' }).click();
   await page.getByRole('button', { name: 'Marcar a resposta como ruim' }).click();
-  await page.getByRole('button', { name: 'Criar caso de teste com esta resposta' }).click();
+  await page.getByRole('button', { name: 'Criar teste com esta resposta' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Novo caso de teste' })).toBeVisible();
-  await expect(page.getByLabel('Título do caso')).toHaveValue('Preço do corte (variação)');
+  await expect(page.getByRole('heading', { name: 'Novo teste' })).toBeVisible();
+  await expect(page.getByLabel('Nome do teste')).toHaveValue('Preço do corte (variação)');
 
   await expect(page.getByLabel('A resposta não pode conter')).toHaveValue(
     'Posso fazer um desconto de 10%.',
@@ -361,10 +359,10 @@ test('simulador: criar caso a partir de resposta ruim leva ao formulário preenc
   await page.getByLabel('Mensagem do cliente').fill('Quanto custa o corte?');
   await page.getByRole('button', { name: 'Enviar' }).click();
   await page.getByRole('button', { name: 'Marcar a resposta como ruim' }).click();
-  await page.getByRole('button', { name: 'Criar caso de teste com esta resposta' }).click();
+  await page.getByRole('button', { name: 'Criar teste com esta resposta' }).click();
 
   await expect(page).toHaveURL(/\/atendimento\/configuracoes\/testes$/);
-  await expect(page.getByRole('heading', { name: 'Novo caso de teste' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Novo teste' })).toBeVisible();
   await expect(page.getByLabel('Mensagem 1', { exact: true })).toHaveValue('Quanto custa o corte?');
 
   await expect(page.getByLabel('A resposta não pode conter')).toHaveValue(
@@ -384,10 +382,10 @@ test('simulador: salvar como caso de teste abre o formulário preenchido, sem sa
 
   await page.getByLabel('Mensagem do cliente').fill('Quanto custa o corte?');
   await page.getByRole('button', { name: 'Enviar' }).click();
-  await page.getByRole('button', { name: 'Salvar como caso de teste: mensagem 1' }).click();
+  await page.getByRole('button', { name: 'Salvar como teste: mensagem 1' }).click();
 
   await expect(page).toHaveURL(/\/atendimento\/configuracoes\/testes$/);
-  await expect(page.getByRole('heading', { name: 'Novo caso de teste' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Novo teste' })).toBeVisible();
   await expect(page.getByLabel('Mensagem 1', { exact: true })).toHaveValue('Quanto custa o corte?');
   expect(chamadas.avaliacoes).toHaveLength(0);
   expect(chamadas.casos).toHaveLength(0);
@@ -398,7 +396,7 @@ test('no celular, os casos de ouro e a avaliação não rolam para o lado', asyn
   await mockApi(page);
 
   await page.goto(URL_DA_SECAO);
-  await page.getByRole('button', { name: 'Rodar todos os casos' }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
   await page.getByRole('button', { name: 'Entendi o custo, rodar' }).click();
   await expect(page.getByRole('button', { name: 'Marcar a resposta como ruim' })).toBeVisible();
 

@@ -27,8 +27,8 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
       return (
         <ModulePlaceholder
           icon={Search}
-          title="Nenhum tenant encontrado"
-          description="Nenhum tenant corresponde aos filtros aplicados."
+          title="Nenhuma empresa encontrada"
+          description="Nenhuma empresa corresponde aos filtros aplicados."
         >
           {onLimparFiltros && (
             <Button onClick={onLimparFiltros} type="button" variant="outline">
@@ -42,8 +42,8 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
     return (
       <ModulePlaceholder
         icon={Building2}
-        title="Nenhum tenant cadastrado"
-        description="Crie o primeiro tenant para começar."
+        title="Nenhuma empresa cadastrada"
+        description="Crie a primeira empresa para começar."
       >
         {acaoVazio}
       </ModulePlaceholder>

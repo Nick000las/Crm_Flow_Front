@@ -23,7 +23,7 @@ export const TEXTOS_MODERACAO = Object.freeze({
   carregandoBloqueio: 'Verificando o bloqueio do contato…',
   marcarOfensiva: 'Marcar como ofensiva',
   desmarcarOfensiva: 'Desmarcar',
-  marcarAjuda: 'Avisa a equipe de que esta mensagem é ofensiva. O texto continua na conversa.',
+  maisAcoes: 'Mais ações da mensagem',
   avisoOfensiva: 'Marcada como ofensiva',
   erroOfensiva: 'Não foi possível alterar a marca da mensagem.',
 });

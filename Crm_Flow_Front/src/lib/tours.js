@@ -44,7 +44,7 @@ const SHELL_STEPS = Object.freeze([
 export const TOURS = Object.freeze({
   dashboard: {
     id: 'dashboard',
-    title: 'Visão geral do Matiz',
+    title: 'Início do Matiz',
     steps: [
       {
         popover: {
@@ -69,7 +69,7 @@ export const TOURS = Object.freeze({
 
   'kanban-gallery': {
     id: 'kanban-gallery',
-    title: 'Galeria de quadros Kanban',
+    title: 'Quadros',
     steps: [
       {
         popover: {
@@ -93,7 +93,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Abrir um quadro',
           description:
-            'Clique em qualquer cartão para entrar no quadro. Quadros nativos organizam tarefas da equipe; funis comerciais acompanham oportunidades do CRM.',
+            'Clique em qualquer cartão para entrar no quadro. Quadros nativos organizam tarefas da equipe; funis comerciais acompanham negócios do CRM.',
           side: 'top',
           align: 'start',
         },
@@ -103,7 +103,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Criar um quadro',
           description:
-            'Crie um quadro a partir de um modelo de colunas. Para editar quadros e escolher quem acessa como editor ou leitor, use Gerenciar quadros no menu lateral.',
+            'Crie um quadro a partir de um modelo de colunas. Para mudar nome e equipe ou excluir, use o menu “⋯” do cartão.',
           side: 'bottom',
           align: 'end',
         },
@@ -127,7 +127,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Ferramentas do quadro',
           description:
-            'Crie cards a partir de modelos, abra o relatório de métricas ou crie colunas. Em “Mais” ficam os cards arquivados e os avisos por e-mail.',
+            'Crie cards a partir de modelos, abra as métricas de fluxo ou crie colunas. Em “Mais” ficam os cards arquivados e os avisos por e-mail.',
           side: 'bottom',
           align: 'end',
         },
@@ -158,40 +158,6 @@ export const TOURS = Object.freeze({
           title: 'Colunas e cards',
           description:
             'Arraste cards entre colunas (ou use os controles do próprio card), clique em um card para abrir detalhes, checklist, comentários e anexos, ou adicione novos cards na base da coluna.',
-          side: 'top',
-          align: 'start',
-        },
-      },
-    ],
-  },
-
-  'kanban-manage': {
-    id: 'kanban-manage',
-    title: 'Gerenciar quadros',
-    steps: [
-      {
-        popover: {
-          title: 'Administração de quadros',
-          description:
-            'Crie quadros nativos, escolha modelos prontos de etapas e controle exatamente quem participa de cada quadro.',
-        },
-      },
-      {
-        element: '[data-tour="kanban-manage-new"]',
-        popover: {
-          title: 'Criar novo quadro',
-          description:
-            'Defina nome, tipo, layout inicial de colunas e participantes. Você entra automaticamente como editor do quadro que criar.',
-          side: 'bottom',
-          align: 'end',
-        },
-      },
-      {
-        element: '[data-tour="kanban-manage-list"]',
-        popover: {
-          title: 'Gerenciar quadros existentes',
-          description:
-            'Abra o quadro diretamente, edite permissões de cada participante (editor ou leitor) ou exclua quadros que não serão mais usados.',
           side: 'top',
           align: 'start',
         },
@@ -245,7 +211,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Lista e ficha lateral',
           description:
-            'Clique em qualquer lead para abrir a ficha lateral com dados, oportunidades, atividades e histórico. Marque várias linhas para editar em massa ou mesclar duplicados.',
+            'Clique em qualquer lead para abrir a ficha lateral com dados, negócios, atividades e histórico. Marque várias linhas para editar em massa ou mesclar duplicados.',
           side: 'top',
           align: 'start',
         },
@@ -261,7 +227,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Quadro do funil comercial',
           description:
-            'Acompanhe cada oportunidade por etapa do funil. Alterações feitas aqui atualizam o CRM em tempo real.',
+            'Acompanhe cada negócio por etapa do funil. Alterações feitas aqui atualizam o CRM em tempo real.',
         },
       },
       {
@@ -407,7 +373,7 @@ export const TOURS = Object.freeze({
 
   'crm-forecast': {
     id: 'crm-forecast',
-    title: 'Forecast comercial',
+    title: 'Previsão de vendas',
     steps: [
       {
         popover: {
@@ -441,7 +407,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Gráfico interativo',
           description:
-            'Clique em qualquer mês do gráfico para abrir logo abaixo a lista exata de oportunidades que compõem aquele número.',
+            'Clique em qualquer mês do gráfico para abrir logo abaixo a lista exata de negócios que compõem aquele número.',
           side: 'top',
           align: 'start',
         },
@@ -451,7 +417,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Alertas fora da previsão mensal',
           description:
-            'Clique em blocos como oportunidades sem data, vencidas ou em atraso para inspecionar e atualizar datas previstas em lote.',
+            'Clique em blocos como negócios sem data ou atrasados para inspecionar e atualizar datas previstas em lote.',
           side: 'top',
           align: 'start',
         },
@@ -529,7 +495,7 @@ export const TOURS = Object.freeze({
 
   'account-settings': {
     id: 'account-settings',
-    title: 'Preferências e segurança da conta',
+    title: 'Minha conta',
     steps: [
       {
         popover: {
@@ -573,19 +539,19 @@ export const TOURS = Object.freeze({
 
   'admin-tenants': {
     id: 'admin-tenants',
-    title: 'Administração de Tenants',
+    title: 'Administração de empresas',
     steps: [
       {
         popover: {
           title: 'Painel Master da Plataforma',
           description:
-            'Gerencie todas as empresas (tenants) provisionadas no Matiz, seus módulos contratados e status operacional.',
+            'Gerencie todas as empresas cadastradas no Matiz, seus módulos contratados e status operacional.',
         },
       },
       {
         element: '[data-tour="admin-tenants-new"]',
         popover: {
-          title: 'Provisionar novo tenant',
+          title: 'Cadastrar nova empresa',
           description:
             'Crie uma nova empresa definindo nome, subdomínio, usuário dono inicial e módulos contratados.',
           side: 'bottom',
@@ -597,7 +563,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Buscar e filtrar empresas',
           description:
-            'Encontre rapidamente um tenant por nome ou subdomínio e filtre por status (Ativos, Suspensos ou Cancelados).',
+            'Encontre rapidamente uma empresa por nome ou subdomínio e filtre por status (ativas, suspensas ou canceladas).',
           side: 'bottom',
           align: 'start',
         },
@@ -605,7 +571,7 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="admin-tenants-table"]',
         popover: {
-          title: 'Abrir detalhes do tenant',
+          title: 'Abrir detalhes da empresa',
           description:
             'Clique em qualquer linha da tabela para editar dados cadastrais, alterar status, ativar módulos e gerenciar feature flags.',
           side: 'top',
@@ -617,11 +583,11 @@ export const TOURS = Object.freeze({
 
   'admin-tenant-detail': {
     id: 'admin-tenant-detail',
-    title: 'Detalhes do Tenant',
+    title: 'Detalhes da empresa',
     steps: [
       {
         popover: {
-          title: 'Gestão individual do tenant',
+          title: 'Gestão da empresa',
           description:
             'Cada bloco abaixo salva suas alterações de forma independente, mantendo o controle granular da empresa.',
         },
@@ -631,7 +597,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Identidade e status',
           description:
-            'Atualize nome/identidade da conta e controle se o tenant está Ativo, Suspenso ou Cancelado.',
+            'Atualize nome/identidade da conta e controle se a empresa está ativa, suspensa ou cancelada.',
           side: 'bottom',
           align: 'start',
         },
@@ -641,7 +607,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Módulos e recursos (feature flags)',
           description:
-            'Habilite ou desabilite módulos contratados e recursos específicos (como Forecast, Formulários, LGPD e Arquivo) para esta empresa.',
+            'Habilite ou desabilite módulos contratados e recursos específicos (como Previsão de vendas, Formulários, LGPD e Arquivo) para esta empresa.',
           side: 'top',
           align: 'start',
         },
@@ -675,7 +641,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Navegação da área master',
           description:
-            'Alterne entre a gestão de Tenants, o monitoramento de Armazenamento e o Uso de IA a qualquer momento.',
+            'Alterne entre a gestão de Empresas, o monitoramento de Armazenamento e o Uso de IA a qualquer momento.',
           side: 'bottom',
           align: 'start',
         },
@@ -695,7 +661,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Consumo por empresa',
           description:
-            'As empresas aparecem ordenadas do maior para o menor consumo. Clique em qualquer linha para abrir os detalhes do tenant.',
+            'As empresas aparecem ordenadas do maior para o menor consumo. Clique em qualquer linha para abrir os detalhes da empresa.',
           side: 'top',
           align: 'start',
         },
@@ -719,7 +685,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Navegação da área master',
           description:
-            'Alterne entre Tenants, Armazenamento e Uso de IA sem sair do painel administrativo.',
+            'Alterne entre Empresas, Armazenamento e Uso de IA sem sair do painel administrativo.',
           side: 'bottom',
           align: 'start',
         },
@@ -749,21 +715,21 @@ export const TOURS = Object.freeze({
 
   'atendimento-canais': {
     id: 'atendimento-canais',
-    title: 'Canais do WhatsApp',
+    title: 'Números de WhatsApp',
     steps: [
       {
         popover: {
-          title: 'Canais do Atendimento',
+          title: 'Números do atendimento',
           description:
-            'Cadastre e gerencie os números do WhatsApp Business conectados à sua empresa e controle quando cada canal está ativo.',
+            'Conecte os números do WhatsApp Business da sua empresa e controle quando cada um está ativo.',
         },
       },
       {
         element: '[data-tour="atendimento-canais-new"]',
         popover: {
-          title: 'Cadastrar novo canal',
+          title: 'Conectar número',
           description:
-            'Informe nome, Phone Number ID, número de exibição, WABA ID e token de acesso da Meta para conectar um novo canal.',
+            'Informe nome, Phone Number ID, número de exibição, WABA ID e token de acesso da Meta.',
           side: 'bottom',
           align: 'end',
         },
@@ -771,9 +737,9 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="atendimento-canais-table"]',
         popover: {
-          title: 'Status e ações por canal',
+          title: 'Estado e ações por número',
           description:
-            'Acompanhe o estado de cada canal (ativo, inativo ou erro), confira se há token configurado e ative, desative ou edite os dados quando precisar.',
+            'Acompanhe o estado de cada número (ativo, inativo ou erro) e ative, desative ou edite quando precisar.',
           side: 'top',
           align: 'start',
         },
@@ -783,7 +749,7 @@ export const TOURS = Object.freeze({
 
   'atendimento-inbox': {
     id: 'atendimento-inbox',
-    title: 'Caixa de entrada do Atendimento',
+    title: 'Conversas do atendimento',
     steps: [
       {
         popover: {
@@ -813,11 +779,11 @@ export const TOURS = Object.freeze({
         },
       },
       {
-        element: '[data-tour="atendimento-inbox-atalhos"]',
+        element: '[data-tour="atendimento-inbox-avisos"]',
         popover: {
-          title: 'Atalhos de teclado',
+          title: 'Avisos e atalhos',
           description:
-            'Veja os atalhos para navegar entre conversas com Ctrl+/ (⌘/ no Mac). O botão aparece em telas médias e grandes.',
+            'Ligue as notificações e o som de mensagem nova. Os atalhos de teclado abrem também com Ctrl+/ (⌘/ no Mac).',
           side: 'bottom',
           align: 'end',
         },
@@ -827,21 +793,21 @@ export const TOURS = Object.freeze({
 
   'atendimento-templates': {
     id: 'atendimento-templates',
-    title: 'Templates do WhatsApp',
+    title: 'Mensagens aprovadas',
     steps: [
       {
         popover: {
           title: 'Mensagens aprovadas pela Meta',
           description:
-            'Templates são modelos que a Meta precisa aprovar. Use-os para falar com o cliente fora da janela de 24 horas do WhatsApp.',
+            'São modelos que a Meta precisa aprovar. Use-os para falar com o cliente fora da janela de 24 horas do WhatsApp.',
         },
       },
       {
         element: '[data-tour="atendimento-templates-new"]',
         popover: {
-          title: 'Criar template',
+          title: 'Criar mensagem',
           description:
-            'Informe canal, nome, categoria e texto, confira a prévia e envie para aprovação da Meta.',
+            'Informe número, nome, categoria e texto, confira a prévia e envie para aprovação da Meta.',
           side: 'bottom',
           align: 'end',
         },
@@ -851,7 +817,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Status e ações',
           description:
-            'Veja o status de cada template e o motivo informado pela Meta, quando houver. No menu da linha, envie para aprovação, edite ou exclua.',
+            'Veja o status de cada mensagem e o motivo informado pela Meta, quando houver. No menu da linha, envie para aprovação, edite ou exclua.',
           side: 'top',
           align: 'start',
         },
@@ -867,7 +833,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Como o bot atende',
           description:
-            'Ajuste o comportamento do bot de atendimento em seções separadas por tema. Cada seção mostra o que o seu perfil pode alterar.',
+            'Ajuste o bot, a equipe e o WhatsApp em um lugar só. Cada tela mostra o que o seu perfil pode alterar.',
         },
       },
       {
@@ -875,7 +841,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Seções',
           description:
-            'Bot, instruções, horário e campos coletados são do proprietário. Persona e simulador também ficam disponíveis para a gestão. Quem não tem permissão vê um aviso na seção.',
+            'São seis grupos: ligar o bot, o que ele sabe, como ele age, testar, equipe e WhatsApp. No celular, escolha a seção no seletor.',
           side: 'right',
           align: 'start',
         },
@@ -885,7 +851,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Painel da seção',
           description:
-            'Edite os parâmetros da seção escolhida. Se houver alterações não salvas, o sistema pede confirmação antes de trocar de seção.',
+            'Chaves salvam na hora. Ao mudar um texto ou número, a barra “Alterações não salvas” aparece no fim da tela com Descartar e Salvar.',
           side: 'left',
           align: 'start',
         },
@@ -903,9 +869,9 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="atendimento-config-promessas"]',
         popover: {
-          title: 'Promessas proibidas',
+          title: 'O que o bot não pode prometer',
           description:
-            'Cadastre o que o bot não pode prometer e salve a lista. As regras padrão e os termos “Não prometa” das instruções aparecem só para consulta.',
+            'Cadastre o que o bot não pode prometer e salve a lista. As regras padrão aparecem só para consulta.',
           side: 'top',
           align: 'start',
         },
@@ -915,11 +881,11 @@ export const TOURS = Object.freeze({
 
   'atendimento-uso-ia': {
     id: 'atendimento-uso-ia',
-    title: 'Uso de IA no Atendimento',
+    title: 'Custos do atendimento',
     steps: [
       {
         popover: {
-          title: 'Acompanhamento de uso de IA',
+          title: 'Quanto custa o atendimento',
           description:
             'Consulte quanto a IA do atendimento consumiu no mês, compare com o limite configurado para a empresa e acompanhe o detalhamento por modelo.',
         },
@@ -947,9 +913,8 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="atendimento-ia-models"]',
         popover: {
-          title: 'Detalhamento por modelo',
-          description:
-            'Confira chamadas, tokens de entrada, saída e cache e o custo consolidado de cada modelo utilizado no mês.',
+          title: 'Detalhes técnicos',
+          description: 'Abra para ver chamadas, tokens e custo de cada modelo de IA no mês.',
           side: 'top',
           align: 'start',
         },
@@ -970,10 +935,6 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/dashboard') {
     return TOURS.dashboard;
-  }
-
-  if (path === '/kanban/quadros') {
-    return TOURS['kanban-manage'];
   }
 
   if (
@@ -1009,7 +970,7 @@ export function resolveTourForRoute(pathname = '', search = '') {
     return TOURS['crm-leads'];
   }
 
-  if (path === '/atendimento/canais' || path === '/atendimento') {
+  if (path === '/atendimento/configuracoes/canais' || path === '/atendimento') {
     return TOURS['atendimento-canais'];
   }
 

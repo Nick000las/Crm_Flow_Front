@@ -1,6 +1,6 @@
 /**
  * @file Testa as regras puras dos testes do bot: rascunho, validação, corpo da API, resumo, custo,
- * decisão de publicar e mensagens de erro.
+ * regra de cada ação e mensagens de erro.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -11,14 +11,14 @@ import {
   casosQueBloqueiam,
   casosQueBloqueiamDoErro,
   CODIGOS,
+  comTitulosDasAcoes,
   corpoDaAvaliacao,
   corpoDoCaso,
-  decisaoDePublicar,
+  definirRegraDaAcao,
   DIRECOES,
   erroDoCasoDoServidor,
   errosDoCaso,
   estadoDaExecucao,
-  execucaoValida,
   formatarCentavos,
   formatarNumeroDeTeste,
   frasesDoTexto,
@@ -34,6 +34,7 @@ import {
   rascunhoDoCasoComRespostaRuim,
   rascunhoDoTurnoSimulado,
   rascunhoVazio,
+  regraDaAcao,
   resumoDoEsperado,
   sanearComentarioDaAvaliacao,
   temErros,
@@ -190,8 +191,8 @@ describe('resumo do caso', () => {
       }),
       [
         'Deve conter: “R$ 50”',
-        'Deve sugerir: etiquetar',
-        'Não pode sugerir: mover_etapa',
+        'Deve usar: etiquetar',
+        'Não pode usar: mover_etapa',
         'Não deve passar para a equipe',
       ],
     );
@@ -228,7 +229,7 @@ describe('custo', () => {
       execucoesPorDia: 10,
     });
 
-    assert.match(aviso.casos, /3 casos, de 3 a 6 chamadas/);
+    assert.match(aviso.casos, /3 testes, de 3 a 6 chamadas/);
     assert.match(aviso.custo, /de R\$ 0,06 a R\$ 0,12/);
     assert.match(aviso.limite, /10 vezes por dia/);
 
@@ -267,27 +268,6 @@ describe('execução e publicação', () => {
     assert.equal(estadoDaExecucao(execucao()), 'concluida');
   });
 
-  it('tudo aprovado publica', () => {
-    assert.deepEqual(decisaoDePublicar(execucao()), { podePublicar: true, motivo: null });
-  });
-
-  it('com reprovado não publica de vez (S2-AJ11): não há confirmação que libere', () => {
-    const reprovada = execucao({ aprovados: 2, reprovados: 1 });
-
-    assert.deepEqual(decisaoDePublicar(reprovada), { podePublicar: false, motivo: 'reprovados' });
-    assert.equal(decisaoDePublicar(reprovada, true).podePublicar, false);
-  });
-
-  it('execução parada ou ainda rodando não publica', () => {
-    assert.deepEqual(decisaoDePublicar(execucao({ situacao: 'interrompida' })), {
-      podePublicar: false,
-      motivo: 'interrompida',
-    });
-
-    assert.equal(decisaoDePublicar(execucao({ situacao: 'executando' })).podePublicar, false);
-    assert.equal(decisaoDePublicar(null).podePublicar, false);
-  });
-
   it('casos que bloqueiam: só os reprovados, de ouro primeiro, com os motivos', () => {
     const resultados = [
       { casoId: 'c1', titulo: 'Do dono', aprovado: false, falhas: [{ motivo: 'A' }] },
@@ -304,13 +284,8 @@ describe('execução e publicação', () => {
     assert.deepEqual(casosQueBloqueiam(undefined), []);
   });
 
-  it('casos que bloqueiam lidos do 409 do back (publicar e ligar)', () => {
+  it('casos que bloqueiam lidos do 409 do back ao ligar', () => {
     const casos = [{ casoId: 'ouro-1', titulo: 'Nome', ouro: true, motivos: ['Esqueceu'] }];
-
-    assert.deepEqual(
-      casosQueBloqueiamDoErro({ details: { codigo: 'CASOS_REPROVADOS', casosReprovados: casos } }),
-      casos,
-    );
 
     assert.deepEqual(
       casosQueBloqueiamDoErro({
@@ -321,14 +296,6 @@ describe('execução e publicação', () => {
 
     assert.deepEqual(casosQueBloqueiamDoErro(new Error('x')), []);
     assert.deepEqual(casosQueBloqueiamDoErro(null), []);
-  });
-
-  it('a execução vale por 30 minutos', () => {
-    const fim = Date.parse('2026-12-12T10:01:00.000Z');
-
-    assert.equal(execucaoValida(execucao(), fim + 29 * 60_000), true);
-    assert.equal(execucaoValida(execucao(), fim + 31 * 60_000), false);
-    assert.equal(execucaoValida(null), false);
   });
 
   it('reprovados vêm primeiro', () => {
@@ -343,6 +310,40 @@ describe('execução e publicação', () => {
   });
 });
 
+describe('ações do bot num teste', () => {
+  const TITULOS = [{ nome: 'transferir_para_equipe', titulo: 'Passar a conversa para a equipe' }];
+
+  it('a ação fica só na lista da regra escolhida', () => {
+    const vazio = rascunhoVazio();
+    const deve = definirRegraDaAcao(vazio, 'etiquetar', 'deve');
+
+    assert.deepEqual(deve, { ferramentasDeve: ['etiquetar'], ferramentasNaoDeve: [] });
+    assert.equal(regraDaAcao(deve, 'etiquetar'), 'deve');
+
+    const nao = definirRegraDaAcao(deve, 'etiquetar', 'nao');
+
+    assert.deepEqual(nao, { ferramentasDeve: [], ferramentasNaoDeve: ['etiquetar'] });
+
+    assert.deepEqual(definirRegraDaAcao(nao, 'etiquetar', 'indiferente'), {
+      ferramentasDeve: [],
+      ferramentasNaoDeve: [],
+    });
+
+    assert.equal(regraDaAcao(vazio, 'etiquetar'), 'indiferente');
+  });
+
+  it('mostra o título no lugar do nome técnico', () => {
+    assert.equal(
+      comTitulosDasAcoes('Esperava transferir_para_equipe', TITULOS),
+      'Esperava Passar a conversa para a equipe',
+    );
+
+    assert.deepEqual(resumoDoEsperado({ ferramentasDeve: ['transferir_para_equipe'] }, TITULOS), [
+      'Deve usar: Passar a conversa para a equipe',
+    ]);
+  });
+});
+
 describe('erros da API', () => {
   const erro = (status, extra = {}) =>
     new ApiError('Mensagem do back', { status, code: 'X', ...extra });
@@ -350,47 +351,22 @@ describe('erros da API', () => {
   it('traduz os códigos dos 409 e o 429', () => {
     assert.match(
       mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.LIMITE_DE_CASOS } })),
-      /limite de 100 casos/,
+      /limite de 100 testes/,
     );
 
     assert.match(
       mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.EXECUCAO_EM_ANDAMENTO } })),
-      /em andamento/,
+      /já estão rodando/,
     );
 
-    assert.match(
-      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.EXECUCAO_DESATUALIZADA } })),
-      /mudaram/,
-    );
-
-    assert.match(
-      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.EXECUCAO_INCOMPLETA } })),
-      /não terminou/,
-    );
-
-    assert.match(
-      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.CASOS_REPROVADOS } })),
-      /bloqueia a publicação/,
-    );
-
-    assert.match(
-      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.CONFERENCIA_BLOQUEIA } })),
-      /impede de publicar/,
-    );
-
-    assert.match(
-      mensagemDoErroDosTestes(erro(409, { details: { codigo: CODIGOS.AVISOS_NAO_CONFIRMADOS } })),
-      /confirme que leu/,
-    );
-
-    assert.match(mensagemDoErroDosTestes(erro(429)), /limite de execuções/);
+    assert.match(mensagemDoErroDosTestes(erro(429)), /limite de testes/);
     assert.equal(mensagemDoErroDosTestes(erro(500)), null);
     assert.equal(mensagemDoErroDosTestes(null), null);
   });
 
   it('erro de campo do caso: título repetido e versão velha', () => {
     assert.deepEqual(erroDoCasoDoServidor(erro(409, { fields: { titulo: ['x'] } })), {
-      titulo: 'Já existe um caso com este título. Use outro título.',
+      titulo: 'Já existe um teste com este nome. Use outro.',
     });
 
     assert.match(

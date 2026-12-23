@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -121,7 +122,9 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
             key={servico.id}
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="min-w-0 truncate text-sm font-medium">{servico.nome}</span>
+              <TextoCortado className="min-w-0 truncate text-sm font-medium">
+                {servico.nome}
+              </TextoCortado>
               {!servico.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
               {servico.recursoIds.length === 0 && servico.ativo && (
                 <Badge variant="warning">{S.atendidoPor(0)}</Badge>
@@ -135,9 +138,9 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
               {servico.recursoIds.length > 0 && ` · ${S.atendidoPor(servico.recursoIds.length)}`}
             </p>
             {servico.descricao && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+              <TextoCortado as="p" className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                 {servico.descricao}
-              </p>
+              </TextoCortado>
             )}
           </LinhaDoCadastro>
         ))}

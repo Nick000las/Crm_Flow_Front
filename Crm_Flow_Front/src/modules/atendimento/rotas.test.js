@@ -1,5 +1,5 @@
 /**
- * @file Garante que as rotas novas do Atendimento (Inbox, Templates e Configurações) estão
+ * @file Garante que as rotas do Atendimento estão
  * registradas nas rotas autenticadas e no menu, com o mesmo critério de papel e flag de Canais.
  */
 import assert from 'node:assert/strict';
@@ -7,11 +7,14 @@ import { after, before, describe, it } from 'node:test';
 
 import { createServer } from 'vite';
 
+import { buildNavigationCommands, filterCommands } from '../../lib/keyboard-shortcuts.js';
 import { ATENDIMENTO_FEATURES, ROTAS_ATENDIMENTO } from './constants.js';
 
 let server;
 let appRoutes;
 let modulosVisiveis;
+const paginasDe = (user) =>
+  modulosVisiveis(user).find((modulo) => modulo.key === 'atendimento')?.pages ?? [];
 
 const DONO = {
   id: 'u-1',
@@ -29,7 +32,9 @@ const OPERADOR = { ...DONO, id: 'u-2', role: 'OPERADOR' };
 function caminhosDoAtendimento(rotas) {
   const raiz = rotas.find((rota) => rota.path === 'atendimento');
 
-  return (raiz?.children ?? []).map((rota) => `/atendimento/${rota.path}`);
+  return (raiz?.children ?? [])
+    .flatMap((rota) => (rota.path || !rota.children ? [rota] : rota.children))
+    .map((rota) => `/atendimento/${rota.path}`);
 }
 
 before(async () => {
@@ -48,31 +53,59 @@ after(async () => {
 });
 
 describe('rotas do Atendimento', () => {
-  it('registra Inbox, Templates e Configurações nas rotas autenticadas', () => {
+  it('registra as páginas e mantém as rotas antigas de Canais, Etiquetas e da guiada', () => {
     const caminhos = caminhosDoAtendimento(appRoutes);
 
-    assert.ok(caminhos.includes(ROTAS_ATENDIMENTO.INBOX));
-    assert.ok(caminhos.includes(ROTAS_ATENDIMENTO.TEMPLATES));
-    assert.ok(caminhos.includes('/atendimento/configuracoes/:secao?'));
+    for (const caminho of [
+      ROTAS_ATENDIMENTO.INBOX,
+      ROTAS_ATENDIMENTO.TEMPLATES,
+      ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS,
+      ROTAS_ATENDIMENTO.METRICAS,
+      ROTAS_ATENDIMENTO.USO_IA,
+      '/atendimento/configuracoes/:secao?',
+      '/atendimento/canais',
+      '/atendimento/etiquetas',
+      '/atendimento/configuracao-guiada',
+    ]) {
+      assert.ok(caminhos.includes(caminho), caminho);
+    }
   });
 
-  it('mostra Inbox a quem tem o módulo e esconde Templates e Configurações do OPERADOR', () => {
-    const paginasDoOperador = modulosVisiveis(OPERADOR)
-      .find((m) => m.key === 'atendimento')
-      .pages.map((p) => p.path);
-    const paginasDoDono = modulosVisiveis(DONO)
-      .find((m) => m.key === 'atendimento')
-      .pages.map((p) => p.path);
+  it('o menu do DONO tem 4 itens; o OPERADOR só vê Conversas', () => {
+    assert.deepEqual(
+      paginasDe(DONO).map((p) => p.label),
+      ['Conversas', 'Resultados', 'Mensagens prontas', 'Configurações'],
+    );
 
-    assert.ok(paginasDoOperador.includes(ROTAS_ATENDIMENTO.INBOX));
-    assert.ok(!paginasDoOperador.includes(ROTAS_ATENDIMENTO.TEMPLATES));
-    assert.ok(!paginasDoOperador.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
+    assert.deepEqual(
+      paginasDe(OPERADOR).map((p) => p.label),
+      ['Conversas'],
+    );
+  });
 
-    assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.INBOX));
-    assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.TEMPLATES));
-    assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
-    assert.ok(paginasDoDono.includes(ROTAS_ATENDIMENTO.METRICAS));
-    assert.ok(!paginasDoOperador.includes(ROTAS_ATENDIMENTO.METRICAS));
+  it('o item com abas abre na primeira que a pessoa enxerga', () => {
+    const caminhoDe = (user, chave) => paginasDe(user).find((p) => p.key === chave)?.path;
+    const master = { ...DONO, role: 'MASTER' };
+    const soIA = { ...DONO, featuresAtivas: [ATENDIMENTO_FEATURES.IA] };
+
+    assert.equal(caminhoDe(DONO, 'mensagens'), ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS);
+    assert.equal(caminhoDe(master, 'mensagens'), ROTAS_ATENDIMENTO.TEMPLATES);
+    assert.equal(caminhoDe(DONO, 'resultados'), ROTAS_ATENDIMENTO.METRICAS);
+    assert.equal(caminhoDe(soIA, 'resultados'), ROTAS_ATENDIMENTO.USO_IA);
+    assert.equal(caminhoDe(soIA, 'mensagens'), undefined);
+  });
+
+  it('a busca acha abas e seções pelo nome novo e pelo antigo, só ao digitar', () => {
+    const comandos = buildNavigationCommands(modulosVisiveis(DONO));
+    const caminhos = (texto) => filterCommands(comandos, texto).map((item) => item.path);
+
+    assert.ok(!caminhos('').includes('/atendimento/configuracoes/persona'));
+    assert.ok(caminhos('persona').includes('/atendimento/configuracoes/persona'));
+    assert.ok(caminhos('canais').includes(ROTAS_ATENDIMENTO.CANAIS));
+    assert.ok(caminhos('templates').includes(ROTAS_ATENDIMENTO.TEMPLATES));
+    assert.ok(caminhos('uso de ia').includes(ROTAS_ATENDIMENTO.USO_IA));
+    assert.ok(caminhos('inbox').includes(ROTAS_ATENDIMENTO.INBOX));
+    assert.ok(caminhos('dashboard').includes('/dashboard'));
   });
 
   it('Inbox some sem a flag `atendimento.inbox`, como as rotas e o socket do back', () => {
@@ -88,13 +121,11 @@ describe('rotas do Atendimento', () => {
     assert.ok(!paginas.includes(ROTAS_ATENDIMENTO.INBOX));
   });
 
-  it('Configurações continua sem a flag `atendimento.ia`: a seção Privacidade vale para todos', () => {
+  it('Configurações continua sem a flag `atendimento.ia`: a Limpeza de conversas vale para todos', () => {
     const semIA = { ...DONO, featuresAtivas: [ATENDIMENTO_FEATURES.CANAL_WHATSAPP] };
-    const paginas = modulosVisiveis(semIA)
-      .find((m) => m.key === 'atendimento')
-      .pages.map((p) => p.path);
+    const paginas = paginasDe(semIA);
 
-    assert.ok(paginas.includes(ROTAS_ATENDIMENTO.TEMPLATES));
-    assert.ok(paginas.includes(ROTAS_ATENDIMENTO.CONFIGURACOES));
+    assert.ok(paginas.some((p) => p.key === 'mensagens'));
+    assert.ok(paginas.some((p) => p.path === ROTAS_ATENDIMENTO.CONFIGURACOES));
   });
 });

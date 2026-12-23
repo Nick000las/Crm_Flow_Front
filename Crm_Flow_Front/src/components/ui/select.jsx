@@ -7,6 +7,7 @@
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
 import { controlVariants } from './control-styles';
@@ -27,6 +28,7 @@ function SelectValue({ className, ...props }) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
+      render={<TextoCortado quebrarNoToque={false} />}
       className={cn('block min-w-0 flex-1 truncate text-left', className)}
       {...props}
     />

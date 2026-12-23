@@ -6,6 +6,7 @@
 import { useRef, useState } from 'react';
 import { ExternalLink, File, FileText, Image, Mic, Video } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -34,7 +35,7 @@ function Cartao({ tipo, nome, detalhe, children }) {
     >
       <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <span className="grid min-w-0 gap-0.5">
-        <span className="truncate text-sm font-medium">{nome}</span>
+        <TextoCortado className="truncate text-sm font-medium">{nome}</TextoCortado>
         {detalhe && <span className="text-2xs text-muted-foreground">{detalhe}</span>}
         {children}
       </span>
@@ -60,7 +61,7 @@ function ImagemAmpliavel({ url, nome }) {
       <Dialog onOpenChange={setAberta} open={aberta}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle className="truncate pr-8">{nome}</DialogTitle>
+            <DialogTitle className="wrap-anywhere pr-8">{nome}</DialogTitle>
           </DialogHeader>
           <img alt={nome} className="max-h-[75dvh] w-full rounded-md object-contain" src={url} />
         </DialogContent>

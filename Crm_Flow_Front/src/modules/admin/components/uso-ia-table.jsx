@@ -39,8 +39,8 @@ export function UsoIaTable({ itens, onEditar }) {
 
   return (
     <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table aria-label={T.ariaTabela}>
-        <TableHeader>
+      <Table aria-label={T.ariaTabela} className="block md:table">
+        <TableHeader className="hidden md:table-header-group">
           <TableRow>
             <TableHead scope="col">{T.colunaEmpresa}</TableHead>
             <TableHead className="text-right" scope="col">
@@ -59,14 +59,17 @@ export function UsoIaTable({ itens, onEditar }) {
           </TableRow>
         </TableHeader>
 
-        <TableBody>
+        <TableBody className="block md:table-row-group">
           {itens.map((item) => {
             const situacao = situacaoDoTenant(item);
             const Icone = situacao.liberada ? CircleCheck : Ban;
 
             return (
-              <TableRow className="hover:bg-muted/40" key={item.tenantId}>
-                <TableCell className="font-medium">
+              <TableRow
+                className="grid grid-cols-1 py-2 hover:bg-muted/40 md:table-row md:py-0"
+                key={item.tenantId}
+              >
+                <TableCell className="block font-medium md:table-cell">
                   <Link
                     className="underline-offset-4 outline-none hover:underline focus-visible:underline"
                     to={`/admin/tenants/${item.tenantId}`}
@@ -74,24 +77,27 @@ export function UsoIaTable({ itens, onEditar }) {
                     {item.nome}
                   </Link>
                 </TableCell>
-                <TableCell className="text-right text-xs tabular-nums">
+                <TableCell className="flex justify-between gap-3 py-1 text-xs tabular-nums md:table-cell md:py-3 md:text-right">
+                  <span className="text-muted-foreground md:hidden">{T.colunaGasto}</span>
                   {textoDeCentavos(item.totalCentavos)}
                 </TableCell>
-                <TableCell className="text-right text-xs tabular-nums">
+                <TableCell className="flex justify-between gap-3 py-1 text-xs tabular-nums md:table-cell md:py-3 md:text-right">
+                  <span className="text-muted-foreground md:hidden">{T.colunaTeto}</span>
                   {item.tetoCentavos === null || item.tetoCentavos === undefined
                     ? T.semTeto
                     : textoDeCentavos(item.tetoCentavos)}
                 </TableCell>
-                <TableCell className="text-right text-xs tabular-nums">
+                <TableCell className="flex justify-between gap-3 py-1 text-xs tabular-nums md:table-cell md:py-3 md:text-right">
+                  <span className="text-muted-foreground md:hidden">{T.colunaPercentual}</span>
                   {textoDoPercentual(item.percentual)}
                 </TableCell>
-                <TableCell>
+                <TableCell className="block py-1 md:table-cell md:py-3">
                   <Badge variant={situacao.liberada ? 'success' : 'destructive'}>
                     <Icone aria-hidden="true" />
                     {situacao.texto}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="block py-1 md:table-cell md:py-3 md:text-right">
                   <Button
                     aria-label={`${T.editarTeto}: ${item.nome}`}
                     className="text-muted-foreground hover:text-foreground"

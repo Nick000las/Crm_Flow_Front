@@ -263,7 +263,7 @@ test('base vazia mostra os dois estados vazios com o botão de criar', async () 
   await esperar(() => /Nenhuma pergunta cadastrada/.test(view.textContent));
 
   assert.match(view.textContent, /Nenhuma pergunta cadastrada/);
-  assert.match(view.textContent, /Nenhum dado fixo cadastrado/);
+  assert.match(view.textContent, /Nenhuma informação cadastrada/);
 });
 
 test('carregando: mostra o esqueleto até a base chegar', async () => {
@@ -353,13 +353,13 @@ test('dados fixos: criar envia rótulo e valor, sem `ativo`', async () => {
   const api = criarApiFalsa();
   const view = await montarSecao(api);
 
-  await esperar(() => botao('Novo dado', view));
-  await clicar(botao('Novo dado', view));
-  await esperar(() => porRotulo('Rótulo'));
+  await esperar(() => botao('Nova informação', view));
+  await clicar(botao('Nova informação', view));
+  await esperar(() => porRotulo('Nome'));
 
   await act(async () => {
-    digitar(campo('Rótulo'), 'Endereço');
-    digitar(campo('Valor'), 'Rua A, 10');
+    digitar(campo('Nome'), 'Endereço');
+    digitar(campo('Informação'), 'Rua A, 10');
   });
 
   await clicar(botao('Salvar', document));

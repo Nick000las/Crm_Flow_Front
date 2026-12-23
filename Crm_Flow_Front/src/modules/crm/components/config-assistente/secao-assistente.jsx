@@ -9,21 +9,20 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { useAcoesDoAssistente, useSalvarAcoesDoAssistente } from '../../hooks/use-assistente';
-import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { useParteDoSalvar } from '../../hooks/use-salvar-junto';
 import {
   acoesQueMudaram,
   errosDasAcoes,
   TEXTOS_ASSISTENTE,
   valoresDasAcoes,
 } from '../../lib/assistente';
-import { BarraSalvarConfig } from '../barra-salvar-config';
+import { SalvarJunto } from '../salvar-junto';
 import { SecaoDestinos } from './secao-destinos';
 import { SecaoEtapaDoAceite } from './secao-etapa-do-aceite';
 
@@ -45,14 +44,12 @@ function Carregando() {
  * recomeça limpo. O 403 de flag no PUT (desligada depois de a tela abrir)
  * sobe por `onSemAcesso`: a tela some, como no GET.
  */
-function FormAssistente({ config, onSalvo, onSemAcesso }) {
+function FormAssistente({ config, onSemAcesso }) {
   const [valores, setValores] = useState(() => valoresDasAcoes(config));
   const [erros, setErros] = useState(SEM_ERROS);
   const salvar = useSalvarAcoesDoAssistente();
   const acoes = acoesQueMudaram(valores, config);
   const mudou = Object.keys(acoes).length > 0;
-
-  useRegistrarRascunhoConfig(mudou);
 
   const comErroMapeado = Object.keys(erros.porAcao).length > 0 || erros.geral.length > 0;
 
@@ -65,29 +62,34 @@ function FormAssistente({ config, onSalvo, onSemAcesso }) {
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  async function enviar() {
+    try {
+      await salvar.mutateAsync(acoes);
 
-    if (!mudou) {
-      return;
-    }
-
-    salvar.mutate(acoes, {
-      onSuccess: () => onSalvo(TEXTOS_ASSISTENTE.SALVO),
-      onError: (erro) => {
-        if (isAccessError(erro)) {
-          onSemAcesso(erro);
-
-          return;
-        }
-
+      return true;
+    } catch (erro) {
+      if (isAccessError(erro)) {
+        onSemAcesso(erro);
+      } else {
         setErros(errosDasAcoes(toApiError(erro).fields, config));
-      },
-    });
+      }
+
+      return false;
+    }
   }
 
+  useParteDoSalvar({
+    mudou,
+    salvar: enviar,
+    descartar: () => {
+      setValores(valoresDasAcoes(config));
+      setErros(SEM_ERROS);
+      salvar.reset();
+    },
+  });
+
   return (
-    <Form aria-busy={salvar.isPending} className="grid gap-6" noValidate onSubmit={handleSubmit}>
+    <div aria-busy={salvar.isPending} className="grid gap-6">
       {erros.geral.length > 0 && (
         <ul
           className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
@@ -171,17 +173,7 @@ function FormAssistente({ config, onSalvo, onSemAcesso }) {
           title={TEXTOS_ASSISTENTE.ERRO_SALVAR}
         />
       )}
-
-      <BarraSalvarConfig
-        mudou={mudou}
-        onDescartar={() => {
-          setValores(valoresDasAcoes(config));
-          setErros(SEM_ERROS);
-          salvar.reset();
-        }}
-        salvando={salvar.isPending}
-      />
-    </Form>
+    </div>
   );
 }
 
@@ -223,16 +215,16 @@ export function SecaoAssistente() {
         {aviso}
       </p>
 
-      <FormAssistente
-        config={config}
-        key={JSON.stringify(config)}
-        onSalvo={setAviso}
-        onSemAcesso={setSemAcesso}
-      />
+      <SalvarJunto
+        ajudaIncompleto={TEXTOS_ASSISTENTE.DESTINO_INCOMPLETO}
+        onSalvo={() => setAviso(TEXTOS_ASSISTENTE.SALVO)}
+      >
+        <FormAssistente config={config} key={JSON.stringify(config)} onSemAcesso={setSemAcesso} />
 
-      <SecaoDestinos onAviso={setAviso} />
+        <SecaoDestinos onAviso={setAviso} />
 
-      <SecaoEtapaDoAceite onAviso={setAviso} />
+        <SecaoEtapaDoAceite />
+      </SalvarJunto>
     </div>
   );
 }

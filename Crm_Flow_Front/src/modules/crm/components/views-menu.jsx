@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Bookmark, Save, Trash2 } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -67,7 +68,7 @@ export function ViewsMenu({ visaoAtual, onAplicar }) {
                   className="min-w-0 flex-1"
                   onClick={() => onAplicar(view.filtros)}
                 >
-                  <span className="truncate">{view.nome}</span>
+                  <TextoCortado className="truncate">{view.nome}</TextoCortado>
                   {view.sistema && (
                     <span className="ml-auto text-3xs tracking-wide text-muted-foreground uppercase">
                       <span className="sr-only">, visão do </span>sistema

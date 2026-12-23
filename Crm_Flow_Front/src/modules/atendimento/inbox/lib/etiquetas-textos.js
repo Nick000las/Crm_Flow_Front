@@ -47,7 +47,7 @@ export const TEXTOS_ETIQUETAS = Object.freeze({
   // Tela de gestão
   titulo: 'Etiquetas de conversa',
   subtitulo:
-    'Organize o inbox com etiquetas como “Reclamação” ou “Aguardando pagamento”. A equipe põe e tira nas conversas; o assistente só usa as que existirem aqui.',
+    'Organize as conversas com etiquetas como “Reclamação” ou “Aguardando pagamento”. A equipe põe e tira; o bot só usa as que existirem aqui.',
   diferencaDaTag:
     'Não é a tag do CRM: a etiqueta vale só para a conversa, e a tag acompanha a pessoa em todo o CRM.',
   nova: 'Nova etiqueta',
@@ -55,7 +55,7 @@ export const TEXTOS_ETIQUETAS = Object.freeze({
   erroCarregar: 'Não foi possível carregar as etiquetas',
   vazioTitulo: 'Nenhuma etiqueta ainda',
   vazioDescricao:
-    'Crie as etiquetas que sua equipe usa para separar as conversas, por exemplo “Dúvida”, “Reclamação” e “Aguardando pagamento”. O assistente também poderá usá-las, se você liberar a ferramenta “etiquetar”.',
+    'Crie as etiquetas que sua equipe usa para separar as conversas, por exemplo “Dúvida”, “Reclamação” e “Aguardando pagamento”. O bot também poderá usá-las, se você liberar “Pôr etiqueta na conversa”.',
   usarExemplo: 'Criar etiquetas de exemplo',
   exemplos: Object.freeze([
     { nome: 'Dúvida', cor: 'azul' },
@@ -87,13 +87,13 @@ export const TEXTOS_ETIQUETAS = Object.freeze({
   mostrarDesativadas: 'Mostrar desativadas',
   semAcessoTitulo: 'Só o proprietário gerencia as etiquetas',
   semAcessoDescricao:
-    'Você pode pôr e tirar etiquetas nas conversas, pelo inbox. Para criar ou mudar etiquetas, peça ao proprietário da conta.',
-  irParaInbox: 'Ir para o inbox',
+    'Você pode pôr e tirar etiquetas nas conversas, nas Conversas. Para criar ou mudar etiquetas, peça ao proprietário da conta.',
+  irParaInbox: 'Ir para Conversas',
 
   // Diálogo
   tituloNovo: 'Nova etiqueta',
   tituloEditar: 'Editar etiqueta',
-  descricaoDialogo: 'O nome aparece na conversa e no filtro do inbox.',
+  descricaoDialogo: 'O nome aparece na conversa e no filtro da lista.',
   campoNome: 'Nome',
   nomeAjuda: (maximo) => `Até ${maximo} caracteres. Não repete outra etiqueta.`,
   campoCor: 'Cor',

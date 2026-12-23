@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 
 import {
+  comTitulosDasAcoes,
   estadoDaExecucao,
   formatarCentavos,
   ordenarResultados,
@@ -17,26 +18,30 @@ import { TEXTOS_TESTES as T } from '../../lib/testes-do-bot-textos';
 import { AvaliacaoDaResposta } from './avaliacao-da-resposta';
 
 /** Uma falha: o critério, o motivo e as duas colunas (esperado e obtido). */
-function Falha({ falha }) {
+function Falha({ falha, titulos }) {
   return (
     <li className="grid min-w-0 gap-1.5 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm">
       <p className="font-medium text-foreground">{T.criterios[falha.criterio] ?? falha.criterio}</p>
-      <p className="text-muted-foreground">{falha.motivo}</p>
+      <p className="text-muted-foreground">{comTitulosDasAcoes(falha.motivo, titulos)}</p>
       <dl className="grid min-w-0 gap-2 text-xs sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="font-medium text-muted-foreground">{T.esperado}</dt>
-          <dd className="break-words text-foreground">{falha.esperado}</dd>
+          <dd className="break-words text-foreground">
+            {comTitulosDasAcoes(falha.esperado, titulos)}
+          </dd>
         </div>
         <div className="min-w-0">
           <dt className="font-medium text-muted-foreground">{T.obtido}</dt>
-          <dd className="break-words text-foreground">{falha.obtido}</dd>
+          <dd className="break-words text-foreground">
+            {comTitulosDasAcoes(falha.obtido, titulos)}
+          </dd>
         </div>
       </dl>
     </li>
   );
 }
 
-function ResultadoDoCaso({ resultado, execucaoId, podeAvaliar, aoCriarCaso }) {
+function ResultadoDoCaso({ resultado, execucaoId, podeAvaliar, aoCriarCaso, titulos }) {
   const Icone = resultado.aprovado ? CircleCheck : CircleX;
 
   return (
@@ -63,7 +68,11 @@ function ResultadoDoCaso({ resultado, execucaoId, podeAvaliar, aoCriarCaso }) {
           {resultado.falhas.length > 0 && (
             <ul aria-label={`${T.reprovado}: ${resultado.titulo}`} className="grid gap-2">
               {resultado.falhas.map((falha) => (
-                <Falha falha={falha} key={`${falha.criterio}-${falha.esperado}`} />
+                <Falha
+                  falha={falha}
+                  key={`${falha.criterio}-${falha.esperado}`}
+                  titulos={titulos}
+                />
               ))}
             </ul>
           )}
@@ -87,9 +96,11 @@ function ResultadoDoCaso({ resultado, execucaoId, podeAvaliar, aoCriarCaso }) {
 }
 
 /**
- * @param {{ execucao: import('../../api/testes-do-bot.api.js').ExecucaoDeTeste | null | undefined }} props
+ * @param {{ execucao: import('../../api/testes-do-bot.api.js').ExecucaoDeTeste | null | undefined,
+ *   podeAvaliar?: boolean, aoCriarCaso?: (resultado: object) => void,
+ *   titulos?: { nome: string, titulo?: string }[] }} props
  */
-export function ResultadoDosTestes({ execucao, podeAvaliar = false, aoCriarCaso }) {
+export function ResultadoDosTestes({ execucao, podeAvaliar = false, aoCriarCaso, titulos }) {
   const estado = estadoDaExecucao(execucao);
 
   if (estado === 'nenhuma') {
@@ -144,6 +155,7 @@ export function ResultadoDosTestes({ execucao, podeAvaliar = false, aoCriarCaso 
             key={resultado.casoId}
             podeAvaliar={podeAvaliar}
             resultado={resultado}
+            titulos={titulos}
           />
         ))}
       </ul>

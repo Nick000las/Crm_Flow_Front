@@ -27,7 +27,7 @@ export function ehGrupo(entry) {
 
 /** Texto do atalho de configuração no fim do grupo. */
 export function rotuloConfigurar(entry) {
-  return `Configurar ${entry.label}`;
+  return `Configurações do ${entry.label}`;
 }
 
 /**

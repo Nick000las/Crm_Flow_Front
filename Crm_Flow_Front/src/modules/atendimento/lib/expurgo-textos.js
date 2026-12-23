@@ -1,4 +1,4 @@
-/** @file Textos do expurgo das conversas antigas (S3-F03, seção Privacidade). */
+/** @file Textos do expurgo das conversas antigas (S3-F03, aba "Limpeza de conversas"). */
 const numero = (valor) => valor.toLocaleString('pt-BR');
 const plural = (total, um, varios) => `${numero(total)} ${total === 1 ? um : varios}`;
 

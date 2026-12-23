@@ -1,49 +1,57 @@
 /**
- * @file Catálogo de textos da seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10):
+ * @file Catálogo de textos da aba "O que o bot pode fazer" das Configurações do Atendimento (S2-A08/S2-A10):
  * linguagem do dono, sem termos técnicos, com mensagens de erro que dizem o que fazer.
  */
 export const TEXTOS_AUTONOMIA = Object.freeze({
-  titulo: 'Autonomia do bot',
   descricao:
-    'Escolha, ação por ação, o que o bot pode fazer sozinho, o que ele só faz depois da sua aprovação, o que passa para a equipe e o que ele nunca faz.',
-  // S3-A07: o que cada nível faz, em uma linha, com a diferença entre "Bloqueado" e "Nunca faz".
-  niveisTitulo: 'O que cada nível faz',
+    'Escolha o que o bot faz em cada situação. Por enquanto, tudo o que ele escreve ou muda passa pela aprovação da equipe.',
+  // S3-A07: o que cada nível faz, em uma linha, com a diferença entre "Passa para a equipe" e "Nunca faz".
+  niveisTitulo: 'O que quer dizer cada opção',
   niveisExplicados: Object.freeze([
     Object.freeze({
       nivel: 'autonomo',
-      texto: 'o bot faz sem perguntar (só nas conversas com o bot no modo automático).',
+      texto:
+        'vale hoje para consultas (como horários livres) e para o preço do catálogo. O resto ainda espera a aprovação da equipe.',
     }),
     Object.freeze({
       nivel: 'sombra',
-      texto: 'o bot prepara e espera alguém da equipe aprovar antes de fazer.',
+      texto: 'o bot prepara e espera alguém da equipe aprovar.',
     }),
     Object.freeze({
       nivel: 'bloqueado',
-      texto:
-        'quando o cliente pede isso, o bot não faz e não responde: passa a conversa para a equipe na hora. O motivo fica registrado na auditoria.',
+      texto: 'quando o cliente pede isso, o bot não responde e passa a conversa para a equipe.',
     }),
     Object.freeze({
       nivel: 'desligado',
       texto: 'o bot não usa essa ação e continua a conversa normalmente.',
     }),
   ]),
-  regraSombra:
-    '"Faz sozinho" só vale em conversas com o bot no modo automático. Enquanto o bot estiver no modo sombra, como no piloto, tudo pede a sua aprovação.',
-  carregando: 'Carregando a autonomia do bot…',
-  soDono: 'Só o proprietário da conta altera a autonomia do bot.',
-  erroCarregarTitulo: 'Não foi possível carregar a autonomia do bot',
+  carregando: 'Carregando o que o bot pode fazer…',
+  soDono: 'Só o proprietário da conta muda o que o bot pode fazer.',
+  erroCarregarTitulo: 'Não foi possível carregar o que o bot pode fazer',
   erroSalvar: 'Não foi possível salvar. A escolha voltou ao que estava antes.',
 
   vazioTitulo: 'Nenhuma ação disponível ainda',
   vazioDescricao:
     'O bot ainda não tem ações disponíveis. Quando o seu plano liberar ações como mover etapa ou criar tarefa, elas aparecem aqui para você escolher o nível.',
 
-  acoesTitulo: 'Ações do bot',
-  nivelRotulo: (titulo) => `Nível de autonomia: ${titulo}`,
+  grupos: Object.freeze({
+    conversa: 'Conversa',
+    agenda: 'Agenda',
+    orcamento: 'Orçamento e preço',
+    crm: 'CRM',
+  }),
+  oQueFaz: 'O que faz',
+  crmFaltaLiberar: 'Falta liberar esta ação no CRM: até lá, o bot não consegue fazer.',
+  crmLiberar: 'Liberar agora',
+  crmLiberando: 'Liberando…',
+  crmLiberada: (titulo) => `${titulo}: liberado no CRM.`,
+  crmIndisponivel: 'O bot não tem acesso ao CRM nesta conta. Fale com o suporte para ativar.',
+  nivelRotulo: (titulo) => titulo,
   niveis: Object.freeze({
     autonomo: 'Faz sozinho',
     sombra: 'Pede minha aprovação',
-    bloqueado: 'Bloqueado',
+    bloqueado: 'Passa para a equipe',
     desligado: 'Nunca faz',
     // S3-A07: no histórico, o assunto que ainda não tinha sido escolhido.
     padrao: 'Padrão',
@@ -57,33 +65,24 @@ export const TEXTOS_AUTONOMIA = Object.freeze({
   semTetoAviso: 'Defina um teto de desconto para liberar esta ação.',
   semTetoAssunto: 'Defina um teto de desconto para o bot dar desconto sozinho.',
 
-  assuntosTitulo: 'Preço e desconto',
-  assuntosDescricao:
-    'O que o bot faz quando o assunto é preço ou desconto, na conversa e no orçamento. Enquanto você não escolher, vale o que já acontece hoje.',
-  assuntoPadrao: 'Você ainda não escolheu: vale o que já acontece hoje.',
-  irParaTeto: 'Ir para o teto de desconto',
-  desfazivel: 'Pode ser desfeita',
-  naoDesfazivel: 'Não pode ser desfeita',
-  naoHaTeto: 'Sem teto definido',
+  assuntoPadrao: 'Você ainda não escolheu: vale o padrão que aparece aqui.',
+  irParaTeto: 'Definir o teto',
 
   observacaoTitulo: 'Modo observação',
   observacaoAjuda:
-    'Ligado: o bot não responde e não faz nada nas conversas; só registra na auditoria o que faria. Nenhuma mensagem é enviada ao cliente. A IA continua sendo usada para pensar a resposta, então consome créditos de IA.',
+    'Ligado: o bot não escreve nem faz nada nas conversas, só anota o que faria. Ainda assim gasta IA.',
   observacaoSelo: 'Modo observação ligado',
   observacaoSeloDescricao:
-    'O bot não está respondendo nem fazendo nada nas conversas. Ele só registra na auditoria o que faria.',
+    'O bot não está escrevendo respostas nem fazendo nada. Ele só anota o que faria.',
 
   tetoTitulo: 'Teto de desconto',
-  tetoDescricao:
-    'O maior desconto, em porcentagem, que o bot pode oferecer. Sem teto, o bot nunca oferece desconto.',
+  tetoDescricao: 'O maior desconto que o bot pode oferecer.',
   tetoRotulo: 'Desconto máximo (%)',
   tetoAjuda: 'De 0 a 100, com até 2 casas decimais. Em branco, o bot nunca oferece desconto.',
   tetoPorProduto: (total) =>
     total === 1
       ? '1 produto tem um teto próprio, que continua valendo.'
       : `${total} produtos têm um teto próprio, que continua valendo.`,
-  tetoSalvar: 'Salvar teto',
-  tetoSalvando: 'Salvando…',
   tetoSalvo: 'Teto de desconto salvo.',
   tetoErroNumero: 'Informe um número, por exemplo 10 ou 12,5.',
   tetoErroFaixa: 'O teto deve ficar entre 0 e 100.',

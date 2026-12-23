@@ -27,7 +27,7 @@ import { ListaCondicoes } from '../lista-condicoes';
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do
  * último PUT valem até a primeira mudança.
  */
-function FormRegraScore({ regra, campos, errosDoServidor, onConfirmar }) {
+function FormRegraScore({ regra, campos, errosDoServidor, salvando, onSalvar }) {
   const [valores, setValores] = useState(regra);
   const [errosCliente, setErrosCliente] = useState({});
   const [servidor, setServidor] = useState(errosDoServidor ?? {});
@@ -39,7 +39,7 @@ function FormRegraScore({ regra, campos, errosDoServidor, onConfirmar }) {
     setServidor({});
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const erros = validarRegraScore(valores, campos);
@@ -50,7 +50,11 @@ function FormRegraScore({ regra, campos, errosDoServidor, onConfirmar }) {
       return;
     }
 
-    onConfirmar({ ...valores, nome: valores.nome.trim(), pontos: valores.pontos.trim() });
+    // Recusada, a regra continua aberta com o motivo.
+    setServidor(
+      (await onSalvar({ ...valores, nome: valores.nome.trim(), pontos: valores.pontos.trim() })) ??
+        {},
+    );
   }
 
   const erroGeral = erroDe('item');
@@ -115,15 +119,21 @@ function FormRegraScore({ regra, campos, errosDoServidor, onConfirmar }) {
 
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>
-        <Button type="submit">Aplicar no rascunho</Button>
+        <Button
+          disabled={salvando}
+          loading={salvando}
+          loadingText="Salvando e recalculando…"
+          type="submit"
+        >
+          Salvar regra
+        </Button>
       </DialogFooter>
     </Form>
   );
 }
 
 /**
- * Criar ou editar uma regra de pontuação **no rascunho**: nada é salvo aqui
- * — o "Salvar" da seção manda tudo (e recalcula os leads).
+ * Criar ou editar uma regra de pontuação. "Salvar regra" grava na hora e recalcula os leads.
  *
  * @param {{
  *   regra: import('../../lib/score').RegraScoreNoForm | null,
@@ -131,7 +141,8 @@ function FormRegraScore({ regra, campos, errosDoServidor, onConfirmar }) {
  *   campos: import('../../types').Campo[],
  *   errosDoServidor?: Record<string, string>,
  *   onOpenChange: (open: boolean) => void,
- *   onConfirmar: (regra: import('../../lib/score').RegraScoreNoForm) => void,
+ *   onSalvar: (regra: import('../../lib/score').RegraScoreNoForm) => Promise<Record<string, string> | null>,
+ *   salvando: boolean,
  * }} props aberto enquanto houver `regra`
  */
 export function RegraScoreDialog({
@@ -140,7 +151,8 @@ export function RegraScoreDialog({
   campos,
   errosDoServidor,
   onOpenChange,
-  onConfirmar,
+  onSalvar,
+  salvando,
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={Boolean(regra)}>
@@ -148,8 +160,7 @@ export function RegraScoreDialog({
         <DialogHeader>
           <DialogTitle>{nova ? 'Nova regra' : 'Editar regra'}</DialogTitle>
           <DialogDescription>
-            O lead que casa com as condições soma (ou perde) estes pontos. Salve a pontuação para
-            valer.
+            O lead que atende às condições soma (ou perde) estes pontos. Salvar recalcula os leads.
           </DialogDescription>
         </DialogHeader>
         {regra && (
@@ -157,11 +168,9 @@ export function RegraScoreDialog({
             campos={campos}
             errosDoServidor={errosDoServidor}
             key={regra.chaveLocal}
-            onConfirmar={(confirmada) => {
-              onOpenChange(false);
-              onConfirmar(confirmada);
-            }}
+            onSalvar={onSalvar}
             regra={regra}
+            salvando={salvando}
           />
         )}
       </DialogContent>

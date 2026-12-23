@@ -8,16 +8,15 @@ export const TEXTOS_EQUIPES = Object.freeze({
   erroCarregarTitulo: 'Não foi possível carregar as equipes',
   erroSalvar: 'Não foi possível salvar',
   salvo: 'Alterações salvas',
-  soDono: 'Só o dono da conta muda esta configuração.',
+  soDono: 'Só o proprietário da conta muda esta configuração.',
   descricao:
-    'Quando o roteamento está ligado, a conversa que precisa de uma pessoa vai primeiro para o responsável do cliente no CRM. Se ele estiver ausente ou no limite, vai para a pessoa disponível da fila com menos conversas abertas. Sem ninguém disponível, fica na fila sem dono, visível a toda a equipe.',
+    'Com a distribuição ligada, a conversa vai primeiro para o responsável do cliente no CRM. Se ele estiver ausente ou no limite, vai para quem tem menos conversas na fila. Sem ninguém disponível, fica sem responsável e toda a equipe vê.',
 
-  roteamentoTitulo: 'Roteamento automático',
+  roteamentoTitulo: 'Distribuição das conversas',
   roteamentoChave: 'Distribuir conversas automaticamente',
   roteamentoLigado:
     'Ligado: conversas novas e as que o bot passa para a equipe ganham um responsável.',
-  roteamentoDesligado:
-    'Desligado: as conversas chegam sem responsável e quem quiser pega, como hoje.',
+  roteamentoDesligado: 'Desligado: as conversas chegam sem responsável e quem quiser pega.',
   regras: [
     'Conversa que já tem responsável nunca é tirada de ninguém.',
     'Fora do horário de atendimento da empresa, todos contam como ausentes.',
@@ -31,30 +30,28 @@ export const TEXTOS_EQUIPES = Object.freeze({
     `Deixe vazio para não ter limite. De ${min} a ${max}. Vale para quem não tem limite próprio.`,
   limiteInvalido: (min, max) => `Informe um número inteiro de ${min} a ${max}, ou deixe vazio.`,
   semLimite: 'Sem limite',
-  salvarLimitePadrao: 'Salvar limite',
-  salvando: 'Salvando…',
 
   filasTitulo: 'Filas',
   filasDescricao:
     'Quem está numa fila recebe as conversas dela. A fila padrão recebe as conversas dos números sem fila própria.',
   padrao: 'Padrão',
-  semDono: (n) => (n === 1 ? '1 conversa sem dono' : `${n} conversas sem dono`),
+  semDono: (n) => (n === 1 ? '1 conversa sem responsável' : `${n} conversas sem responsável`),
   membros: (n) => (n === 1 ? '1 pessoa' : `${n} pessoas`),
-  semMembros: 'Ninguém nesta fila: as conversas dela ficam sem dono.',
+  semMembros: 'Ninguém nesta fila: as conversas dela ficam sem responsável.',
   novaFila: 'Nova fila',
   editarFila: 'Editar fila',
-  apagarFila: 'Apagar fila',
+  apagarFila: 'Excluir fila',
   nomeDaFila: 'Nome da fila',
   pessoasDaFila: 'Quem recebe as conversas desta fila',
   salvarFila: 'Salvar fila',
   cancelar: 'Cancelar',
   nomeObrigatorio: 'Informe o nome da fila.',
   nomeLongo: (max) => `O nome aceita até ${max} caracteres.`,
-  apagarTitulo: 'Apagar esta fila?',
+  apagarTitulo: 'Excluir esta fila?',
   apagarDescricao:
-    'As conversas dela ficam sem fila e continuam com quem estão. As pessoas não são apagadas.',
-  apagarConfirmar: 'Apagar fila',
-  apagando: 'Apagando…',
+    'As conversas dela ficam sem fila e continuam com quem estão. As pessoas não são excluídas.',
+  apagarConfirmar: 'Excluir fila',
+  apagando: 'Excluindo…',
   limiteDeFilas: (max) => `O limite é de ${max} filas.`,
 
   atendentesTitulo: 'Pessoas do atendimento',
@@ -66,7 +63,7 @@ export const TEXTOS_EQUIPES = Object.freeze({
   colunaLimite: 'Limite próprio',
   limiteProprioRotulo: (nome) => `Limite próprio de ${nome}`,
   limiteProprioPlaceholder: 'Padrão',
-  salvarLimite: 'Salvar',
+  proprietario: 'Proprietário',
   presenca: {
     disponivel: 'Disponível',
     ausente: 'Ausente',

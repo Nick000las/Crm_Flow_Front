@@ -59,10 +59,10 @@ export function ExcluirOpcaoDialog({ tipo, opcao, onOpenChange, onExcluida, pipe
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(opcao)}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Excluir opção</AlertDialogTitle>
+          <AlertDialogTitle>{pipelineId ? 'Excluir etapa' : 'Excluir opção'}</AlertDialogTitle>
           <AlertDialogDescription>
-            {opcao ? `"${opcao.label}" sai da lista de vez. ` : ''}
-            Para só tirar dos seletores e manter o histórico, desative em vez de excluir.
+            {opcao ? `"${opcao.label}" sai ${pipelineId ? 'do funil' : 'da lista'} de vez. ` : ''}
+            Para manter o histórico, desative em vez de excluir.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

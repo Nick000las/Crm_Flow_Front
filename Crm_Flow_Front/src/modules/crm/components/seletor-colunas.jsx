@@ -2,7 +2,8 @@
  * @file Renderiza seletor colunas, na área de CRM, expondo os estados e eventos necessários à
  * interface.
  */
-import { Columns3 } from 'lucide-react';
+import { Columns3, SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -10,19 +11,24 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+
+import { caminhoDaSecao } from '../lib/secoes-configuracoes';
 
 /**
  * @param {{
  *   colunas: import('../lib/colunas').Coluna[],
  *   selecionadas: string[],
  *   onAlternar: (id: string) => void,
- * }} props
+ *   comLayout?: boolean,
+ * }} props `comLayout` (`crm.layout`): atalho para personalizar a ficha
  */
-export function SeletorColunas({ colunas, selecionadas, onAlternar }) {
+export function SeletorColunas({ colunas, selecionadas, onAlternar, comLayout = false }) {
   const ultimaSelecionada = selecionadas.length === 1;
 
   return (
@@ -56,6 +62,15 @@ export function SeletorColunas({ colunas, selecionadas, onAlternar }) {
             );
           })}
         </DropdownMenuGroup>
+        {comLayout && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link to={caminhoDaSecao('layout')} />}>
+              <SlidersHorizontal aria-hidden="true" />
+              Personalizar a ficha…
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

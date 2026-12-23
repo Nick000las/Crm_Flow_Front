@@ -1,11 +1,11 @@
 /**
- * @file Todos os meses sem snapshot: aviso acima do gráfico, que segue mostrando o realizado.
+ * @file Todos os meses sem snapshot: só o aviso, sem gráfico nem tabela vazios.
  */
 import { CalendarClock } from 'lucide-react';
 
 import { TEXTOS_ASSERTIVIDADE } from '../../../lib/assertividade-textos';
 
-/** Todos os meses sem snapshot: aviso acima do gráfico, que segue mostrando o realizado. */
+/** Todos os meses sem snapshot: só o aviso, sem gráfico nem tabela vazios. */
 export function AssertividadeVazia() {
   return (
     <div

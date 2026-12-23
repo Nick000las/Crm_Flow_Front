@@ -25,7 +25,9 @@ import { SelectSimples } from '@/modules/crm/components/select-simples';
 import { useAgendarNaAgenda } from '../hooks/use-quadro';
 import { useRecursosDaAgenda, useServicosDaAgenda } from '../hooks/use-reservas';
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
-import { novaChaveDeAgendamento, recursosDoServico } from '../lib/agendamentos';
+import { formatarHora, novaChaveDeAgendamento, recursosDoServico } from '../lib/agendamentos';
+import { hojeNoFuso, rotuloCurtoDoDia } from '../lib/calendario';
+import { formatarDuracao } from '../lib/duracao';
 import { AvisoDeRecusa } from './aviso-de-recusa';
 import { EscolherPessoa } from './escolher-pessoa';
 import { SeletorDeHorario } from './seletor-de-horario';
@@ -39,7 +41,7 @@ const TEXTOS_APOIO = { carregando: 'Carregando…', tentar: T.tentarDeNovo };
  *   onConcluido: (aviso: string) => void,
  * }} props
  */
-function FormNovo({ sugestao, onConcluido }) {
+function FormNovo({ sugestao, fuso, onConcluido }) {
   const servicos = useServicosDaAgenda();
   const recursos = useRecursosDaAgenda();
   const agendar = useAgendarNaAgenda();
@@ -54,7 +56,10 @@ function FormNovo({ sugestao, onConcluido }) {
   );
   const lista = servicos.data?.itens ?? [];
   const servico = lista.find((item) => item.id === servicoId);
-  const candidatos = recursosDoServico(recursos.data?.itens ?? [], servico);
+  const todos = recursos.data?.itens ?? [];
+  // Antes do serviço, a lista traz todos: o recurso do horário clicado já aparece preenchido.
+  const candidatos = servico ? recursosDoServico(todos, servico) : todos.filter((r) => r.ativo);
+  const sugerido = todos.find((item) => item.id === sugestao?.recursoId);
   const pendente = servicos.isPending || recursos.isPending;
   const erroDeApoio = servicos.error ?? recursos.error;
 
@@ -138,6 +143,16 @@ function FormNovo({ sugestao, onConcluido }) {
 
   return (
     <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
+      {sugerido && sugestao.instante && (
+        <p className="surface-subtle px-3 py-2 text-sm font-medium" data-sugestao="">
+          {N.apartirDe(
+            sugerido.nome,
+            rotuloCurtoDoDia(hojeNoFuso(fuso, new Date(sugestao.instante))),
+            formatarHora(sugestao.instante, fuso),
+          )}
+        </p>
+      )}
+
       <div className="grid gap-1.5">
         <p className="text-sm font-medium">{N.pessoa}</p>
         <EscolherPessoa onChange={setPessoa} pessoa={pessoa} />
@@ -151,7 +166,7 @@ function FormNovo({ sugestao, onConcluido }) {
               onChange={escolherServico}
               opcoes={lista.map((item) => ({
                 valor: item.id,
-                rotulo: `${item.nome} · ${item.duracaoMinutos} min`,
+                rotulo: `${item.nome} · ${formatarDuracao(item.duracaoMinutos)}`,
               }))}
               placeholder="Escolha o serviço"
               value={servicoId}
@@ -169,7 +184,7 @@ function FormNovo({ sugestao, onConcluido }) {
           {(controle) => (
             <SelectSimples
               {...controle}
-              disabled={!servico || candidatos.length === 0}
+              disabled={candidatos.length === 0}
               onChange={(id) => {
                 setRecursoId(id);
                 setInicio('');
@@ -191,6 +206,7 @@ function FormNovo({ sugestao, onConcluido }) {
             setInicio(valor);
             agendar.reset();
           }}
+          preferido={recursoId === sugestao?.recursoId ? sugestao.instante : null}
           recursoId={recursoId}
           servicoId={servicoId}
           valor={inicio}
@@ -230,7 +246,7 @@ function FormNovo({ sugestao, onConcluido }) {
  *   onConcluido: (aviso: string) => void,
  * }} props
  */
-export function NovoAgendamentoDialog({ aberto, sugestao, onAbertoChange, onConcluido }) {
+export function NovoAgendamentoDialog({ aberto, sugestao, fuso, onAbertoChange, onConcluido }) {
   return (
     <Dialog onOpenChange={onAbertoChange} open={aberto}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
@@ -244,6 +260,7 @@ export function NovoAgendamentoDialog({ aberto, sugestao, onAbertoChange, onConc
               onAbertoChange(false);
               onConcluido(aviso);
             }}
+            fuso={fuso}
             sugestao={sugestao}
           />
         )}

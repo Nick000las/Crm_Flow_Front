@@ -1,7 +1,7 @@
 /**
  * @file Lead em modo leitura. Com layout, pelas seções configuradas; sem, por camada. A
  * formatação é a mesma da tabela (`CelulaLead`), para o valor nunca aparecer de dois jeitos.
- * Valor e Responsável ficam em "Negócio", a não ser que o layout já os tenha posto numa seção.
+ * O que já aparece no topo da ficha não se repete, e a venda fica na aba Negócios.
  * Campos sem valor ficam recolhidos sob demanda para manter a leitura direta.
  */
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { textoDaOrigem } from '@/lib/origem-whatsapp';
 import { CAMADA, TIPOS_CAMPO } from '../constants';
 import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
 import { lerValorDaColuna, lerValorDoCampo, TIPO_COLUNA } from '../lib/colunas';
+import { ehCampoComercial } from '../lib/form-lead';
 import { formatarEndereco } from '../lib/formatadores';
 import { colunaDoItem } from '../lib/layout';
 import { CelulaLead } from './celula-lead';
@@ -23,13 +24,11 @@ const GRUPOS = Object.freeze([
   { camada: CAMADA.CAMADA_3, titulo: 'Campos personalizados' },
 ]);
 
-const COLUNA_VALOR = { id: 'valor', label: 'Valor', tipo: TIPO_COLUNA.MOEDA };
 const COLUNA_RESPONSAVEL = {
   id: 'responsavel',
   label: 'Responsável',
   tipo: TIPO_COLUNA.RESPONSAVEL,
 };
-const COLUNAS_NEGOCIO = Object.freeze([COLUNA_VALOR, COLUNA_RESPONSAVEL]);
 
 const TIPOS_CICLO = new Set([
   TIPO_COLUNA.CICLO,
@@ -80,30 +79,38 @@ function Grupo({ titulo, children }) {
 /** Constrói a lista normalizada de seções com seus itens e valores já resolvidos. */
 function montarSecoes({ lead, campos, layout }) {
   const secoes = [];
+  // Os destaques já aparecem no topo da ficha: não se repetem aqui.
+  const noTopo = new Set((layout?.destaques ?? []).map((item) => colunaDoItem(item).id));
 
   if (layout) {
     for (const secao of layout.secoes) {
       secoes.push({
         key: secao.nome,
         titulo: secao.nome,
-        itens: secao.campos.map((item) => {
-          const coluna = colunaDoItem(item);
-          const valor = lerValorDaColuna(lead, coluna);
+        itens: secao.campos
+          .filter((item) => !noTopo.has(colunaDoItem(item).id))
+          .map((item) => {
+            const coluna = colunaDoItem(item);
+            const valor = lerValorDaColuna(lead, coluna);
 
-          return {
-            key: item.ref,
-            label: item.label,
-            coluna,
-            valor,
-            completo: true,
-            preenchido: temValor(coluna, valor),
-          };
-        }),
+            return {
+              key: item.ref,
+              label: item.label,
+              coluna,
+              valor,
+              completo: true,
+              preenchido: temValor(coluna, valor),
+            };
+          }),
       });
     }
   } else {
     for (const { camada, titulo } of GRUPOS) {
-      const doGrupo = campos.filter((campo) => campo.camada === camada);
+      // Os dados da venda ficam em cada negócio (aba Negócios).
+      const doGrupo = campos.filter(
+        (campo) =>
+          campo.camada === camada && (camada === CAMADA.CAMADA_3 || !ehCampoComercial(campo.chave)),
+      );
 
       if (doGrupo.length > 0) {
         secoes.push({
@@ -130,24 +137,23 @@ function montarSecoes({ lead, campos, layout }) {
   const nasSecoes = new Set(
     (layout?.secoes ?? []).flatMap((secao) => secao.campos.map((item) => colunaDoItem(item).id)),
   );
-  const negocio = COLUNAS_NEGOCIO.filter((coluna) => !nasSecoes.has(coluna.id));
 
-  if (negocio.length > 0) {
+  if (!nasSecoes.has(COLUNA_RESPONSAVEL.id) && !noTopo.has(COLUNA_RESPONSAVEL.id)) {
+    const valor = lerValorDaColuna(lead, COLUNA_RESPONSAVEL);
+
     secoes.push({
-      key: '__negocio',
-      titulo: 'Negócio',
-      itens: negocio.map((coluna) => {
-        const valor = lerValorDaColuna(lead, coluna);
-
-        return {
-          key: coluna.id,
-          label: coluna.label,
-          coluna,
+      key: '__equipe',
+      titulo: 'Equipe',
+      itens: [
+        {
+          key: COLUNA_RESPONSAVEL.id,
+          label: COLUNA_RESPONSAVEL.label,
+          coluna: COLUNA_RESPONSAVEL,
           valor,
           completo: false,
-          preenchido: temValor(coluna, valor),
-        };
-      }),
+          preenchido: temValor(COLUNA_RESPONSAVEL, valor),
+        },
+      ],
     });
   }
 
@@ -157,8 +163,7 @@ function montarSecoes({ lead, campos, layout }) {
 /**
  * Lead em modo leitura. Com layout, pelas seções configuradas; sem, por
  * camada. A formatação é a mesma da tabela (`CelulaLead`), para o valor
- * nunca aparecer de dois jeitos. Valor e Responsável ficam em "Negócio",
- * a não ser que o layout já os tenha posto numa seção.
+ * nunca aparecer de dois jeitos.
  *
  * @param {{
  *   lead: import('../types').Lead,

@@ -10,10 +10,10 @@
  */
 export const EXEMPLOS_DE_INSTRUCOES = Object.freeze([
   Object.freeze({
-    id: 'tom',
-    titulo: 'Tom de voz',
+    id: 'empresa',
+    titulo: 'O que a empresa faz',
     texto:
-      'Atenda sempre de forma cordial e objetiva, em português do Brasil. Trate o cliente por você e evite gírias.',
+      'Somos uma empresa de [o que vocês fazem], em [cidade]. Atendemos principalmente [tipo de cliente].',
   }),
   Object.freeze({
     id: 'nao-prometer',
@@ -23,15 +23,9 @@ export const EXEMPLOS_DE_INSTRUCOES = Object.freeze([
   }),
   Object.freeze({
     id: 'passar-para-humano',
-    titulo: 'Quando passar para um atendente',
+    titulo: 'Quando chamar a equipe',
     texto:
       'Passe para um atendente quando o cliente pedir para falar com uma pessoa, reclamar ou tratar de cobrança.',
-  }),
-  Object.freeze({
-    id: 'horario',
-    titulo: 'Horário de atendimento',
-    texto:
-      'Informe o horário de atendimento só quando o cliente perguntar. Fora dele, avise que a equipe responde no próximo dia útil.',
   }),
 ]);
 

@@ -7,16 +7,15 @@ import {
   ArrowLeft,
   ArrowRightLeft,
   ClipboardList,
-  ContactRound,
   MoreHorizontal,
   Paperclip,
   UserPlus,
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { StatusToast } from '@/components/status-toast';
-import { Badge } from '@/components/ui/badge';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -29,7 +28,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
 import { textoDoAvisoDeLimite } from '../../lib/equipes';
-import { PAPEIS_DO_ENVIO, PERTO_DO_FIM_PX, STATUS_DA_CONVERSA } from '../constants';
+import { PAPEIS_DO_ENVIO, PERTO_DO_FIM_PX } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
 import {
   useAtribuirAMim,
@@ -45,12 +44,10 @@ import { motivoParaNaoEnviar } from '../lib/formularios';
 import { TEXTOS_FORMULARIOS } from '../lib/formularios-textos';
 import {
   agruparPorDia,
-  caminhoDaFicha,
   estadoDaJanela,
   linhaDoTempo,
   mensagensEmOrdem,
   nomeDaConversa,
-  podeAbrirFicha,
   podeAtribuirAMim,
   podeTransferir,
 } from '../lib/inbox';
@@ -97,24 +94,22 @@ function useJanela(janelaAbertaAte) {
 }
 
 /**
- * Cabeçalho da conversa: nome, telefone, canal e responsável à esquerda; à direita as ações do
- * dia a dia ("Abrir ficha" e "Atribuir a mim"), o status e o menu "⋯" com as ocasionais
- * ("Transferir" e "Vincular pessoa"). No celular, "Abrir ficha" vai para o menu e "Atribuir a
- * mim" fica só com o ícone. O back confere o papel de novo em cada ação.
+ * Cabeçalho da conversa: nome, telefone, canal e responsável à esquerda; à direita "Atribuir a
+ * mim", "Transferir", a situação ("Aberta ▾"), o painel e o menu "⋯" com as ocasionais. A ficha
+ * e a edição das etiquetas ficam só no painel. No celular, "Atribuir a mim" e "Transferir" ficam
+ * só com o ícone. O back confere o papel de novo em cada ação.
  *
  * @param {{
  *   conversa: import('../api/inbox.api').Conversa,
  *   voltarPara: string,
  *   onVincular: (() => void) | null,
- *   fichaPara: { pathname: string, search: string } | null,
  *   painel?: { aberto: boolean, alternar: () => void } | null,
  * }} props
  *   `onVincular`: abre o "Vincular pessoa" (S1-E06), ou `null` quando não cabe; `painel`: o
  *   botão do painel lateral da conversa (S2-E03), ou `null` sem ele.
  */
-function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null }) {
+function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [transferindo, setTransferindo] = useState(false);
   const atribuir = useAtribuirAMim(conversa.id);
   const mostrarAtribuir = podeAtribuirAMim(conversa, user?.role);
@@ -136,8 +131,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
   const moderador = podeModerar(user?.role);
   const bloqueio = useBloqueioDoContato(conversa.id).data;
   const [bloqueando, setBloqueando] = useState(false);
-  const temAcaoOcasional =
-    mostrarTransferir || Boolean(onVincular) || podeEnviarFormulario || moderador;
+  const temAcaoOcasional = Boolean(onVincular) || podeEnviarFormulario || moderador;
 
   return (
     <header className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border px-3 py-2.5">
@@ -152,30 +146,19 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
         <ArrowLeft aria-hidden="true" />
       </Link>
       <div className="grid min-w-40 flex-1 gap-0.5">
-        <h2 className="truncate text-sm font-semibold">{nome}</h2>
-        <p className="truncate text-xs text-muted-foreground">
+        <TextoCortado as="h2" className="truncate text-sm font-semibold">
+          {nome}
+        </TextoCortado>
+        <TextoCortado as="p" className="truncate text-xs text-muted-foreground">
           {detalhes && `${detalhes} · `}
           <span data-responsavel="">
             {conversa.responsavel
               ? `${T.responsavel}: ${conversa.responsavel.nome ?? ''}`
               : T.semResponsavel}
           </span>
-        </p>
+        </TextoCortado>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-sm:w-full max-sm:justify-end sm:ml-auto sm:justify-end">
-        {fichaPara && (
-          <Link
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'sm' }),
-              'hidden sm:inline-flex',
-            )}
-            to={fichaPara}
-          >
-            <ContactRound aria-hidden="true" data-icon="inline-start" />
-            {T.abrirFicha}
-            <span className="sr-only"> de {nome}</span>
-          </Link>
-        )}
         <StatusToast
           message={textoDoAvisoDeLimite(atribuir.data?.aviso)}
           onDismiss={atribuir.reset}
@@ -194,38 +177,33 @@ function Cabecalho({ conversa, voltarPara, onVincular, fichaPara, painel = null 
             <span className="max-sm:sr-only">{T.atribuirAMim}</span>
           </Button>
         )}
-        <Badge variant={conversa.status === STATUS_DA_CONVERSA.ABERTA ? 'success' : 'outline'}>
-          {T.statusDaConversa[conversa.status] ?? conversa.status}
-        </Badge>
+        {mostrarTransferir && (
+          <Button
+            className="max-sm:w-8 max-sm:px-0"
+            onClick={() => setTransferindo(true)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <ArrowRightLeft aria-hidden="true" className="max-sm:m-0" data-icon="inline-start" />
+            <span className="max-sm:sr-only">{T.transferir}</span>
+          </Button>
+        )}
         <SeloDoBloqueio bloqueio={bloqueio} />
         <SituacaoDaConversa conversa={conversa} />
         {painel && <BotaoDoPainel aberto={painel.aberto} onAlternar={painel.alternar} />}
-        {(temAcaoOcasional || fichaPara) && (
+        {temAcaoOcasional && (
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={T.maisAcoes}
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
                 'pointer-coarse:size-11',
-                // Só "Abrir ficha" no menu: no desktop ela já está à vista.
-                !temAcaoOcasional && 'sm:hidden',
               )}
             >
               <MoreHorizontal aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44 ring-border">
-              {fichaPara && (
-                <DropdownMenuItem className="sm:hidden" onClick={() => navigate(fichaPara)}>
-                  <ContactRound aria-hidden="true" />
-                  {T.abrirFicha}
-                </DropdownMenuItem>
-              )}
-              {mostrarTransferir && (
-                <DropdownMenuItem onClick={() => setTransferindo(true)}>
-                  <ArrowRightLeft aria-hidden="true" />
-                  {T.transferir}
-                </DropdownMenuItem>
-              )}
               {onVincular && (
                 <DropdownMenuItem onClick={onVincular}>
                   <UserPlus aria-hidden="true" />
@@ -468,7 +446,6 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
  */
 export function ConversaAberta({ conversaId, voltarPara, className, painel = null }) {
   const { user } = useAuth();
-  const { search } = useLocation();
   const consulta = useConversa(conversaId);
   const marcarComoLida = useMarcarComoLida();
   const podeEnviar = PAPEIS_DO_ENVIO.includes(user?.role);
@@ -545,10 +522,6 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
 
   const [vinculando, setVinculando] = useState(false);
   const podeVincular = podeVincularPessoa(consulta.data, user?.role);
-  // A ficha abre por cima, com `?conversa=` na URL: fechar volta para esta conversa.
-  const fichaPara = podeAbrirFicha(consulta.data, user)
-    ? { pathname: caminhoDaFicha(consulta.data.pessoa.id), search }
-    : null;
 
   useEffect(() => {
     if (podeEnviar) {
@@ -610,7 +583,6 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
       {conversa ? (
         <Cabecalho
           conversa={conversa}
-          fichaPara={fichaPara}
           onVincular={podeVincular ? () => setVinculando(true) : null}
           painel={painel}
           voltarPara={voltarPara}

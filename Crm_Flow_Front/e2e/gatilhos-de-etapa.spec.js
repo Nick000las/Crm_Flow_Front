@@ -94,17 +94,16 @@ test('DONO marca "Parar o bot" pelo teclado, escolhe a rotina e salva', async ({
 
   await page.goto('/atendimento/configuracoes/etapas');
 
-  await expect(page.getByText(/A etapa do negócio e o bot são coisas separadas/)).toBeVisible();
-  await expect(page.getByText(/nunca troca uma rotina que já está em andamento/)).toBeVisible();
+  await expect(page.getByText(/Escolha em quais etapas o bot para/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Vendas' })).toBeVisible();
   await expect(page.getByText('Ganho', { exact: true })).toBeVisible();
 
-  const salvar = page.getByRole('button', { name: 'Salvar etapas' });
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
 
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   const parar = page.getByRole('switch', {
-    name: 'Parar o bot ao entrar na etapa Proposta do funil Vendas',
+    name: 'Parar o bot na etapa Proposta do funil Vendas',
   });
 
   await parar.focus();
@@ -132,7 +131,7 @@ test('DONO marca "Parar o bot" pelo teclado, escolhe a rotina e salva', async ({
   ]);
 });
 
-test('rotina indisponível avisa, mostra "Nenhuma" e salva null', async ({ page }) => {
+test('rotina indisponível avisa, mostra "Nenhuma" e Limpar grava null', async ({ page }) => {
   const dados = corpoPadrao({
     funis: [
       {
@@ -150,7 +149,7 @@ test('rotina indisponível avisa, mostra "Nenhuma" e salva null', async ({ page 
 
   await expect(
     page.getByText(
-      'A rotina escolhida foi desativada ou apagada. O bot ignora esta preferência até você escolher outra.',
+      'A rotina escolhida foi desativada ou excluída. O bot ignora esta preferência até você escolher outra.',
     ),
   ).toBeVisible();
 
@@ -160,7 +159,7 @@ test('rotina indisponível avisa, mostra "Nenhuma" e salva null', async ({ page 
     page.getByRole('combobox', { name: 'Rotina preferida da etapa Proposta do funil Vendas' }),
   ).toContainText('Nenhuma');
 
-  await page.getByRole('button', { name: 'Salvar etapas' }).click();
+  await page.getByRole('button', { name: 'Limpar' }).click();
 
   await expect(page.getByText('Etapas do funil salvas.')).toBeVisible();
   expect(gravacoes).toEqual([{ etapas: [], versaoAtual: 2 }]);
@@ -179,11 +178,9 @@ test('409 mostra a mensagem de conflito com a ação de recarregar', async ({ pa
 
   await page.goto('/atendimento/configuracoes/etapas');
 
-  await page
-    .getByRole('switch', { name: 'Parar o bot ao entrar na etapa Novo do funil Vendas' })
-    .click();
+  await page.getByRole('switch', { name: 'Parar o bot na etapa Novo do funil Vendas' }).click();
 
-  await page.getByRole('button', { name: 'Salvar etapas' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(
     page.getByText('Outra pessoa salvou enquanto você editava. Recarregue e refaça a mudança.'),
@@ -192,7 +189,7 @@ test('409 mostra a mensagem de conflito com a ação de recarregar', async ({ pa
   await page.getByRole('button', { name: 'Recarregar' }).click();
 
   await expect(
-    page.getByRole('switch', { name: 'Parar o bot ao entrar na etapa Novo do funil Vendas' }),
+    page.getByRole('switch', { name: 'Parar o bot na etapa Novo do funil Vendas' }),
   ).not.toBeChecked();
 });
 
@@ -213,29 +210,25 @@ test('erro de campo aparece junto da linha', async ({ page }) => {
 
   await page.goto('/atendimento/configuracoes/etapas');
 
-  await page
-    .getByRole('switch', { name: 'Parar o bot ao entrar na etapa Novo do funil Vendas' })
-    .click();
+  await page.getByRole('switch', { name: 'Parar o bot na etapa Novo do funil Vendas' }).click();
 
-  await page.getByRole('button', { name: 'Salvar etapas' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(
     page.locator('[data-etapa="novo"]').getByText('Escolha uma rotina ativa desta conta'),
   ).toBeVisible();
 });
 
-test('sem rotinas ativas o seletor fica desabilitado e explica', async ({ page }) => {
+test('sem rotinas ativas a coluna some e a tela explica uma vez', async ({ page }) => {
   await mockApi(page, { dados: corpoPadrao({ rotinas: [] }) });
 
   await page.goto('/atendimento/configuracoes/etapas');
 
-  await expect(
-    page.getByRole('combobox', { name: 'Rotina preferida da etapa Novo do funil Vendas' }),
-  ).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: /Rotina preferida/ })).toHaveCount(0);
 
   await expect(
-    page.getByText('Ative uma rotina em Rotinas para poder escolher').first(),
-  ).toBeVisible();
+    page.getByText('Para sugerir uma rotina por etapa, ative uma em Rotinas.'),
+  ).toHaveCount(1);
 });
 
 test('sem funis ensina a criar um no CRM', async ({ page }) => {
@@ -252,5 +245,5 @@ test('o OPERADOR não chega à tela das etapas', async ({ page }) => {
 
   await expect(page).not.toHaveURL(/\/etapas/);
   await expect(page.getByRole('switch')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Salvar etapas' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toHaveCount(0);
 });

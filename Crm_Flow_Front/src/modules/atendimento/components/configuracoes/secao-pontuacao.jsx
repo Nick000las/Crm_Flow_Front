@@ -1,18 +1,18 @@
 /**
- * @file Seção "O que mais conta" das Configurações do Atendimento (S2-E06): o quanto cada sinal da
- * conversa pesa na pontuação de 0 a 100, as faixas (nome, a partir de quantos pontos, cor), o
- * interruptor "Ligar pontuação", "Restaurar padrão" e a prévia do efeito antes de salvar. O DONO
+ * @file Aba "Pontuação da conversa" das Configurações do Atendimento (S2-E06): ligar a pontuação, as
+ * faixas (nome, a partir de quantos pontos, cor) e, em "Ajuste avançado", o quanto cada sinal pesa e o
+ * "Restaurar padrão", com a prévia do efeito antes de salvar. O DONO
  * edita; o OPERADOR só lê. Salvar pede confirmação (as notas são recalculadas); 409 (outra pessoa
  * salvou) pede recarregar; 400 aparece no campo.
  */
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { RotateCcw, ShieldCheck } from 'lucide-react';
+import { flushSync } from 'react-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -27,6 +27,7 @@ import {
   usePreviaDaPontuacao,
   useSalvarPontuacao,
 } from '../../hooks/use-pontuacao';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import {
   ATRASO_DA_PREVIA_MS,
   corpoDoFormulario,
@@ -67,11 +68,10 @@ function focarPrimeiroErro(erros) {
  * @param {{
  *   config: import('../../api/pontuacao.api').ConfiguracaoDaPontuacao,
  *   podeEditar: boolean,
- *   onSujoChange?: (sujo: boolean) => void,
  *   aoRecarregar: () => Promise<unknown>,
  * }} props
  */
-function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
+function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
   const idLigar = useId();
   const base = useMemo(() => formularioDaRegra(config), [config]);
   const [rascunho, setRascunho] = useState(null);
@@ -79,6 +79,7 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
   const [confirmando, setConfirmando] = useState(false);
   const [recarregando, setRecarregando] = useState(false);
   const [tentou, setTentou] = useState(false);
+  const [avancado, setAvancado] = useState(false);
   const gravar = useSalvarPontuacao();
   const previa = usePreviaDaPontuacao();
   const form = rascunho ?? base;
@@ -91,27 +92,6 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
   const pedirPrevia = useDebouncedCallback((proximo) => {
     previa.mutate(corpoDoFormulario(proximo));
   }, ATRASO_DA_PREVIA_MS);
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  useEffect(() => {
-    if (!sujo) {
-      return undefined;
-    }
-
-    function aoSairDaPagina(event) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-
-    window.addEventListener('beforeunload', aoSairDaPagina);
-
-    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
-  }, [sujo]);
 
   /** Toda mudança passa por aqui: guarda o rascunho e agenda a prévia (sem pedir se inválido). */
   function alterar(proximo) {
@@ -148,6 +128,8 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
     setTentou(true);
 
     if (!valido) {
+      // Peso com erro fica no ajuste avançado: abre antes de focar.
+      flushSync(() => setAvancado(true));
       focarPrimeiroErro(errosDaTela);
 
       return;
@@ -157,6 +139,8 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
       setConfirmando(true);
     }
   }
+
+  useRascunhoDaSecao({ sujo, salvando: gravar.isPending, salvar: pedirConfirmacao, descartar });
 
   async function salvar() {
     try {
@@ -253,20 +237,44 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
           </div>
         </Card>
 
-        <PontuacaoSinais
-          desabilitado={desabilitado}
-          erros={errosVisiveis}
-          onChange={(pesos) => alterar({ ...form, pesos })}
-          pesos={form.pesos}
-          sinais={config.sinais ?? []}
-        />
-
         <PontuacaoFaixas
           desabilitado={desabilitado}
           erros={errosVisiveis}
           faixas={form.faixas}
           onChange={(faixas) => alterar({ ...form, faixas })}
         />
+
+        <details
+          className="rounded-xl border border-border px-5 py-4"
+          onToggle={(event) => setAvancado(event.currentTarget.open)}
+          open={avancado}
+        >
+          <summary className="w-fit cursor-pointer text-sm font-semibold">{T.avancado}</summary>
+          <div className="mt-3 grid gap-4">
+            <p className="text-sm text-muted-foreground">{T.avancadoAjuda}</p>
+            <PontuacaoSinais
+              desabilitado={desabilitado}
+              erros={errosVisiveis}
+              onChange={(pesos) => alterar({ ...form, pesos })}
+              pesos={form.pesos}
+              sinais={config.sinais ?? []}
+            />
+            {podeEditar && (
+              <Button
+                className="w-fit"
+                disabled={gravar.isPending}
+                onClick={restaurar}
+                size="sm"
+                title={T.restaurarAjuda}
+                type="button"
+                variant="outline"
+              >
+                <RotateCcw aria-hidden="true" />
+                {T.restaurar}
+              </Button>
+            )}
+          </div>
+        </details>
 
         {podeEditar && (
           <PontuacaoPrevia
@@ -287,50 +295,6 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
             <p className="text-xs text-muted-foreground">{T.lgpd.texto}</p>
           </div>
         </Card>
-
-        {podeEditar && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                disabled={gravar.isPending}
-                onClick={restaurar}
-                size="sm"
-                title={T.restaurarAjuda}
-                type="button"
-                variant="outline"
-              >
-                <RotateCcw aria-hidden="true" />
-                {T.restaurar}
-              </Button>
-              {sujo && (
-                <Badge className="w-fit" variant="outline">
-                  {T.naoSalvas}
-                </Badge>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                disabled={!sujo || gravar.isPending}
-                onClick={descartar}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {T.descartar}
-              </Button>
-              <Button
-                disabled={!sujo}
-                loading={gravar.isPending}
-                loadingText={T.salvando}
-                onClick={pedirConfirmacao}
-                size="sm"
-                type="button"
-              >
-                {T.salvar}
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       <ModalPresence>
@@ -351,10 +315,7 @@ function EditorDaPontuacao({ config, podeEditar, onSujoChange, aoRecarregar }) {
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa a página quando há alteração não salva.
- */
-export function SecaoPontuacao({ onSujoChange }) {
+export function SecaoPontuacao() {
   const { user } = useAuth();
   const podeLer = PAPEIS_QUE_LEEM_PONTUACAO.includes(user?.role);
   const podeEditar = PAPEIS_QUE_EDITAM_PONTUACAO.includes(user?.role);
@@ -385,12 +346,5 @@ export function SecaoPontuacao({ onSujoChange }) {
     return <PontuacaoSkeleton />;
   }
 
-  return (
-    <EditorDaPontuacao
-      aoRecarregar={() => refetch()}
-      config={data}
-      onSujoChange={onSujoChange}
-      podeEditar={podeEditar}
-    />
-  );
+  return <EditorDaPontuacao aoRecarregar={() => refetch()} config={data} podeEditar={podeEditar} />;
 }

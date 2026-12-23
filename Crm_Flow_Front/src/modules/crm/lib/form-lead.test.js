@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  camposDaCriacao,
   camposDoStatus,
   errosDoServidor,
   lerNumeroDigitado,
@@ -901,5 +902,42 @@ describe('LGPD (crm.lgpd)', () => {
     );
 
     assert.equal(valoresIniciais(comLgpd, lead, { baseLegal: 'consentimento' }).baseLegal, '');
+  });
+});
+
+describe('camposDaCriacao', () => {
+  const campo = (chave, extra = {}) => ({ chave, camada: 1, obrigatorio: false, ...extra });
+  const todos = [
+    campo('nome', { obrigatorio: true }),
+    campo('telefone'),
+    campo('status'),
+    campo('valor'),
+    campo('motivoPerda', { camada: 2 }),
+    campo('ultimaInteracaoEm'),
+    campo('primeiroNome'),
+    campo('valor', { camada: 3 }),
+  ];
+  const chaves = (campos) => campos.map(({ chave, camada }) => `${camada}:${chave}`);
+
+  test('tira a venda, a última interação e o primeiro nome', () => {
+    assert.deepEqual(chaves(camposDaCriacao(todos)), ['1:nome', '1:telefone', '3:valor']);
+  });
+
+  test('obrigatório ou recusado pelo back continua aparecendo', () => {
+    const exigido = todos.map((item) =>
+      item.chave === 'motivoPerda' ? { ...item, obrigatorio: true } : item,
+    );
+
+    assert.ok(chaves(camposDaCriacao(exigido)).includes('2:motivoPerda'));
+    assert.ok(chaves(camposDaCriacao(todos, { erros: { status: 'x' } })).includes('1:status'));
+  });
+
+  test('pelo quadro, o valor do negócio aparece', () => {
+    assert.deepEqual(chaves(camposDaCriacao(todos, { comNegocio: true })), [
+      '1:nome',
+      '1:telefone',
+      '1:valor',
+      '3:valor',
+    ]);
   });
 });

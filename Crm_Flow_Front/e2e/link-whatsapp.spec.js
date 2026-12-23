@@ -150,12 +150,12 @@ test('gera o link do canal com a origem escolhida e copia', async ({ page, conte
   await mockApi(page);
   await page.goto('/atendimento/canais');
 
-  await page.getByRole('button', { name: 'Ações do canal Loja' }).click();
+  await page.getByRole('button', { name: 'Ações do número Loja' }).click();
   await page.getByRole('menuitem', { name: 'Gerar link de WhatsApp' }).click();
 
   const dialog = page.getByRole('dialog');
 
-  await expect(dialog.getByLabel('Número do canal')).toHaveValue('5511999990000');
+  await expect(dialog.getByLabel('Número do WhatsApp')).toHaveValue('5511999990000');
   await expect(dialog.getByLabel('Link gerado')).toHaveValue('');
 
   // Sem origem, copiar mostra o erro e não gera link.
@@ -180,7 +180,7 @@ test('origem livre: normaliza o nome, valida e muda a mensagem', async ({ page }
   await mockApi(page);
   await page.goto('/atendimento/canais');
 
-  await page.getByRole('button', { name: 'Ações do canal Loja' }).click();
+  await page.getByRole('button', { name: 'Ações do número Loja' }).click();
   await page.getByRole('menuitem', { name: 'Gerar link de WhatsApp' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -198,7 +198,7 @@ test('origem livre: normaliza o nome, valida e muda a mensagem', async ({ page }
   expect(url.searchParams.get('text')).toBe('Oi, vim da feira [origem:feira-2026]');
 
   // Número inválido some com o link e mostra o erro.
-  await dialog.getByLabel('Número do canal').fill('123');
+  await dialog.getByLabel('Número do WhatsApp').fill('123');
   await expect(dialog.getByLabel('Link gerado')).toHaveValue('');
   await expect(dialog.getByText('Informe o número com DDD (10 a 15 dígitos).')).toBeVisible();
 });
@@ -210,7 +210,7 @@ test('ficha da pessoa e oportunidade mostram a origem do link', async ({ page })
 
   await expect(page.getByTestId('origem-do-atendimento')).toHaveText('Botão do site');
 
-  await page.getByRole('tab', { name: /Oportunidades/ }).click();
+  await page.getByRole('tab', { name: /Negócios/ }).click();
   await expect(page.getByTestId('origem-da-oportunidade')).toHaveText('Botão do site');
 });
 

@@ -4,6 +4,7 @@
  */
 import { ExternalLink } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -22,8 +23,7 @@ import { ROTAS_CRM } from '../rotas';
 const TEXTO = Object.freeze({
   aviso: {
     titulo: 'Já existe um lead parecido',
-    descricao:
-      'Confira em uma nova aba se não é o mesmo contato — seus dados preenchidos continuam preservados aqui.',
+    descricao: 'Confira em uma nova aba se não é o mesmo lead. O que você preencheu continua aqui.',
   },
   bloqueio: {
     titulo: 'Já existe um lead com esses dados',
@@ -65,7 +65,7 @@ export function DuplicadosDialog({ erro, salvando, onFechar, onSalvarMesmoAssim 
                 key={candidato.id}
               >
                 <div className="grid min-w-0 text-sm">
-                  <span className="truncate font-medium">{candidato.nome}</span>
+                  <TextoCortado className="truncate font-medium">{candidato.nome}</TextoCortado>
                   <span className="text-xs text-muted-foreground">
                     {descreverCandidato(candidato)}
                   </span>

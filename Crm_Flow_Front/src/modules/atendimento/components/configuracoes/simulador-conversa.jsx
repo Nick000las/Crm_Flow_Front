@@ -37,6 +37,7 @@ import { SimuladorTurno } from './simulador-turno';
  *   itens: import('../../../crm/lib/catalogo').ItemDoCatalogo[],
  *   preparando: boolean,
  *   esperando: boolean,
+ *   titulosDasAcoes?: { nome: string, titulo?: string }[],
  *   podeAvaliar?: boolean,
  *   aoCriarCaso?: (rascunho: object) => void,
  *   onLimite: (segundos: number) => void,
@@ -49,7 +50,7 @@ export function SimuladorConversa({
   itens,
   preparando,
   esperando,
-  headerExtra,
+  titulosDasAcoes,
   podeAvaliar = false,
   aoCriarCaso,
   onLimite,
@@ -175,36 +176,33 @@ export function SimuladorConversa({
 
   return (
     <Card className="overflow-hidden p-0" layout="plain">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/60 px-5 py-3">
-        <div>{headerExtra}</div>
-        <Button
-          disabled={visiveis.length === 0 && !roteiro && !texto}
-          onClick={onRecomecar}
-          size="sm"
-          title={T.recomecarAjuda}
-          type="button"
-          variant="outline"
-        >
-          <RotateCcw aria-hidden="true" data-icon="inline-start" />
-          {T.recomecar}
-        </Button>
-      </div>
-
       <SimuladorCenarios
-        aberto={visiveis.length === 0}
+        acoes={
+          <Button
+            disabled={visiveis.length === 0 && !roteiro && !texto}
+            onClick={onRecomecar}
+            size="sm"
+            title={T.recomecarAjuda}
+            type="button"
+            variant="outline"
+          >
+            <RotateCcw aria-hidden="true" data-icon="inline-start" />
+            {T.recomecar}
+          </Button>
+        }
         aoEscolher={escolherCenario}
         desabilitado={bloqueado}
       />
 
       <div
         aria-label={T.conversa}
-        className="max-h-[28rem] min-h-48 overflow-y-auto px-5 py-4"
+        className="max-h-[28rem] min-h-40 overflow-y-auto px-5 py-4"
         ref={listaRef}
         role="log"
         tabIndex={0}
       >
         {visiveis.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">{T.vazio}</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">{T.vazio}</p>
         ) : (
           <ul className="grid gap-4">
             {visiveis.map((turno, indice) => (
@@ -234,6 +232,7 @@ export function SimuladorConversa({
                 aoVoltar={turno.rodada && !bloqueado ? () => voltarA(indice) : undefined}
                 key={turno.id}
                 podeAvaliar={podeAvaliar}
+                titulosDasAcoes={titulosDasAcoes}
                 turno={turno}
               />
             ))}

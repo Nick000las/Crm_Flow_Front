@@ -128,8 +128,8 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
     <Card as="fieldset" layout="plain" className="grid gap-4 p-4">
       <legend className="mb-3 px-1 text-sm font-semibold">Alertas</legend>
       <p className="text-sm text-muted-foreground">
-        Quando a resposta casar com a condição, a pessoa ganha um alerta no topo da ficha e um selo
-        no card, até cada usuário marcar como visto.
+        Quando a resposta atender à condição, o lead ganha um alerta no topo da ficha e um selo no
+        card, até cada usuário marcar como visto.
         {perguntasNovas && ' Pergunta nova só entra num alerta depois de salvar o formulário.'}
       </p>
       {erroGeral && (

@@ -1,10 +1,10 @@
 /**
- * @file Seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10, S3-A07): modo observação, o
- * nível de cada ação do bot (Faz sozinho, Pede minha aprovação, Bloqueado, Nunca faz) com o que cada
- * nível faz, o preço e o desconto como assuntos com nível próprio, o teto de desconto e as últimas
- * mudanças. Só o DONO altera (flag `atendimento.ia`); atualização otimista, com volta se o back recusar.
+ * @file Aba "O que o bot pode fazer" das Configurações do Atendimento (S2-A08/S2-A10, S3-A07): o nível de
+ * cada ação e assunto num lugar só, por grupo (Conversa, Agenda, Orçamento e preço, CRM), com o aviso
+ * de quando falta liberar a ação no CRM, o teto de desconto, o modo observação e as últimas mudanças.
+ * Só o DONO altera (flag `atendimento.ia`); atualização otimista, com volta se o back recusar.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { EyeOff, ListChecks } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -16,6 +16,12 @@ import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { podeVer } from '@/lib/acesso';
+import { CRM_FEATURES } from '@/modules/crm/constants';
+import {
+  useAcoesDoAssistente,
+  useSalvarAcoesDoAssistente,
+} from '@/modules/crm/hooks/use-assistente';
 import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../../constants';
@@ -26,11 +32,11 @@ import {
   useMetricasDeAprovacao,
 } from '../../hooks/use-autonomia';
 import { metricaDaAcao } from '../../lib/aprovacoes';
-import { ehAssunto, rotuloDoNivel } from '../../lib/autonomia';
+import { acessoDaAcaoAoCrm, agruparAcoes, rotuloDoNivel } from '../../lib/autonomia';
 import { TEXTOS_AUTONOMIA as T } from '../../lib/autonomia-textos';
+import { ChaveComAjuda } from './chave-com-ajuda';
 import { HistoricoDeAutonomia } from './historico-de-autonomia';
 import { LinhaDeAcaoAutonomia } from './linha-de-acao-autonomia';
-import { ModoObservacao } from './modo-observacao';
 import { TetoDeDesconto } from './teto-de-desconto';
 
 function AutonomiaSkeleton() {
@@ -44,25 +50,20 @@ function AutonomiaSkeleton() {
   );
 }
 
-export function SecaoAutonomia({ onSujoChange }) {
+export function SecaoAutonomia() {
   const { user } = useAuth();
   const { data, isPending, error } = useAutonomia();
   const nivel = useDefinirAutonomia();
   const observacao = useDefinirObservacao();
   const metricas = useMetricasDeAprovacao();
   const [aviso, setAviso] = useState('');
-  const [tetoSujo, setTetoSujo] = useState(false);
+  const [liberandoAcao, setLiberandoAcao] = useState(null);
+  const acoesDoCrm = useAcoesDoAssistente();
+  const salvarNoCrm = useSalvarAcoesDoAssistente();
   const idTitulo = useId();
-  const idAssuntos = useId();
   const idTeto = useId();
   const podeLer = PAPEIS_PERSONA.includes(user?.role);
   const somenteLeitura = !PAPEIS_GESTAO_BOT.includes(user?.role);
-
-  useEffect(() => {
-    onSujoChange?.(tetoSujo);
-  }, [tetoSujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
 
   if (!podeLer) {
     return (
@@ -101,6 +102,21 @@ export function SecaoAutonomia({ onSujoChange }) {
     );
   }
 
+  /** Só com o clique do dono: a ação passa a valer também na chave do CRM. */
+  function liberarNoCrm(item) {
+    setAviso('');
+    setLiberandoAcao(item.nome);
+
+    salvarNoCrm.mutate(
+      { [item.acaoC2]: true },
+      {
+        onError: (erro) => setAviso(erro?.message || T.erroSalvar),
+        onSuccess: () => setAviso(T.crmLiberada(item.titulo)),
+        onSettled: () => setLiberandoAcao(null),
+      },
+    );
+  }
+
   function irParaOTeto() {
     const campo = document.getElementById(idTeto);
 
@@ -117,27 +133,30 @@ export function SecaoAutonomia({ onSujoChange }) {
       <ApiErrorAlert error={error} title={T.erroCarregarTitulo} />
     );
   } else if (data) {
-    const acoes = data.itens.filter((item) => !ehAssunto(item));
-    const assuntos = data.itens.filter(ehAssunto);
+    const temAcessoAoCrm = podeVer({ moduleKey: 'crm', feature: CRM_FEATURES.ASSISTENTE }, user);
     const linha = (item) => (
       <LinhaDeAcaoAutonomia
-        comMetrica={!ehAssunto(item) && Boolean(metricas.data)}
+        acessoAoCrm={acessoDaAcaoAoCrm(item, {
+          temAcesso: temAcessoAoCrm,
+          acoes: acoesDoCrm.data?.liberaveis,
+        })}
         item={item}
-        metrica={metricaDaAcao(metricas.data, item.nome)}
         key={item.nome}
+        liberando={liberandoAcao === item.nome}
+        metrica={metricaDaAcao(metricas.data, item.nome)}
         onEscolher={escolherNivel}
         onIrParaTeto={irParaOTeto}
+        onLiberarNoCrm={liberarNoCrm}
         somenteLeitura={somenteLeitura}
       />
     );
 
     conteudo = (
       <div className="grid min-w-0 gap-6">
-        {somenteLeitura && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {T.soDono}
-          </p>
-        )}
+        <div className="grid gap-1 text-sm text-muted-foreground">
+          <p>{T.descricao}</p>
+          {somenteLeitura && <p role="note">{T.soDono}</p>}
+        </div>
 
         {data.observacao.ligado && (
           <Alert icon={EyeOff} variant="warning">
@@ -146,61 +165,52 @@ export function SecaoAutonomia({ onSujoChange }) {
           </Alert>
         )}
 
-        <ModoObservacao
-          ligado={data.observacao.ligado}
-          onAlterar={alterarObservacao}
-          somenteLeitura={somenteLeitura}
-        />
+        <details className="surface-subtle px-4 py-3 text-sm">
+          <summary className="w-fit cursor-pointer font-medium">{T.niveisTitulo}</summary>
+          <ul className="mt-2 grid gap-1 text-muted-foreground">
+            {T.niveisExplicados.map(({ nivel: valor, texto }) => (
+              <li key={valor}>
+                <span className="font-medium text-foreground">{rotuloDoNivel(valor)}:</span> {texto}
+              </li>
+            ))}
+          </ul>
+        </details>
 
-        <section aria-labelledby={idTitulo} className="grid gap-3">
-          <div className="grid gap-1">
-            <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
-              {T.acoesTitulo}
+        {data.itens.length === 0 && (
+          <EmptyState description={T.vazioDescricao} icon={ListChecks} title={T.vazioTitulo} />
+        )}
+
+        {agruparAcoes(data.itens).map((grupo) => (
+          <section
+            aria-labelledby={`${idTitulo}-${grupo.chave}`}
+            className="grid gap-3"
+            key={grupo.chave}
+          >
+            <h3 className="text-sm font-semibold tracking-tight" id={`${idTitulo}-${grupo.chave}`}>
+              {T.grupos[grupo.chave]}
             </h3>
-            <p className="text-sm text-muted-foreground">{T.descricao}</p>
-            <p className="text-xs text-muted-foreground">{T.regraSombra}</p>
-            <div className="grid gap-1 pt-1">
-              <p className="text-xs font-medium">{T.niveisTitulo}</p>
-              <ul className="grid gap-0.5 text-xs text-muted-foreground">
-                {T.niveisExplicados.map(({ nivel, texto }) => (
-                  <li key={nivel}>
-                    <span className="font-medium text-foreground">{rotuloDoNivel(nivel)}:</span>{' '}
-                    {texto}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {acoes.length === 0 ? (
-            <EmptyState description={T.vazioDescricao} icon={ListChecks} title={T.vazioTitulo} />
-          ) : (
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">
-              {acoes.map(linha)}
-            </Card>
-          )}
-        </section>
-
-        {assuntos.length > 0 && (
-          <section aria-labelledby={idAssuntos} className="grid gap-3">
-            <div className="grid gap-1">
-              <h3 className="text-sm font-semibold tracking-tight" id={idAssuntos}>
-                {T.assuntosTitulo}
-              </h3>
-              <p className="text-sm text-muted-foreground">{T.assuntosDescricao}</p>
-            </div>
-            <Card as="ul" className="divide-y divide-border p-0" layout="plain">
-              {assuntos.map(linha)}
+              {grupo.itens.map(linha)}
             </Card>
           </section>
-        )}
+        ))}
 
         <TetoDeDesconto
           idDoCampo={idTeto}
-          onSujoChange={setTetoSujo}
           somenteLeitura={somenteLeitura}
           teto={data.tetoDeDesconto}
         />
+
+        <Card className="p-5" layout="plain">
+          <ChaveComAjuda
+            ajuda={T.observacaoAjuda}
+            aoMudar={alterarObservacao}
+            desabilitado={somenteLeitura}
+            id={`${idTitulo}-observacao`}
+            ligado={data.observacao.ligado}
+            rotulo={T.observacaoTitulo}
+          />
+        </Card>
 
         <HistoricoDeAutonomia itens={data.itens} />
       </div>

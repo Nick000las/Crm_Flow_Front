@@ -1,8 +1,8 @@
 /**
- * @file Bloco "Promessas proibidas" da seção Instruções: a lista própria do dono (editável) e, só
+ * @file Bloco "Promessas proibidas" da tela "Sobre a empresa": a lista própria do dono (editável) e, só
  * para leitura, as regras padrão e os termos escritos nas instruções.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -17,16 +17,12 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { usePromessas, useSalvarPromessas } from '../../hooks/use-promessas';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { erroDasPromessas, mesmasPromessas, validarPromessa } from '../../lib/promessas';
 import { TEXTOS_PROMESSAS as T } from '../../lib/promessas-textos';
 
-/**
- * @param {{
- *   config: import('../../api/promessas.api').PromessasProibidas,
- *   onSujoChange?: (sujo: boolean) => void,
- * }} props
- */
-function EditorDasPromessas({ config, onSujoChange }) {
+/** @param {{ config: import('../../api/promessas.api').PromessasProibidas }} props */
+function EditorDasPromessas({ config }) {
   const { limites } = config;
   const prefixo = useId();
   const idCampo = `${prefixo}-nova`;
@@ -42,27 +38,6 @@ function EditorDasPromessas({ config, onSujoChange }) {
   const lista = rascunho ?? config.promessas;
   const sujo = !mesmasPromessas(lista, config.promessas) || nova.trim() !== '';
   const erroDoServidor = erroDasPromessas(gravar.error);
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  useEffect(() => {
-    if (!sujo) {
-      return undefined;
-    }
-
-    function aoSairDaPagina(event) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-
-    window.addEventListener('beforeunload', aoSairDaPagina);
-
-    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
-  }, [sujo]);
 
   function limparAvisos() {
     setErroDoCampo(null);
@@ -132,6 +107,8 @@ function EditorDasPromessas({ config, onSujoChange }) {
       },
     });
   }
+
+  useRascunhoDaSecao({ sujo, salvando: gravar.isPending, salvar, descartar });
 
   return (
     <>
@@ -205,33 +182,6 @@ function EditorDasPromessas({ config, onSujoChange }) {
             <FieldError id={`${prefixo}-erro-lista`} message={erroDoServidor} />
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface/60 px-5 py-3">
-          {sujo && (
-            <p className="mr-auto text-xs font-medium text-muted-foreground" role="status">
-              {T.naoSalva}
-            </p>
-          )}
-          <Button
-            disabled={!sujo || gravar.isPending}
-            onClick={descartar}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {T.descartar}
-          </Button>
-          <Button
-            disabled={!sujo}
-            loading={gravar.isPending}
-            loadingText={T.salvando}
-            onClick={salvar}
-            size="sm"
-            type="button"
-          >
-            {T.salvar}
-          </Button>
-        </div>
       </Card>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
@@ -287,10 +237,7 @@ function SomenteLeitura({ padrao, dasInstrucoes }) {
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa quando há lista não salva.
- */
-export function PromessasProibidas({ onSujoChange }) {
+export function PromessasProibidas() {
   const { data, isPending, error } = usePromessas();
   const idTitulo = useId();
 
@@ -317,7 +264,7 @@ export function PromessasProibidas({ onSujoChange }) {
       {/* `limites` ausente é resposta fora do contrato: não monta o editor. */}
       {data?.limites && (
         <>
-          <EditorDasPromessas config={data} onSujoChange={onSujoChange} />
+          <EditorDasPromessas config={data} />
           <SomenteLeitura dasInstrucoes={data.dasInstrucoes} padrao={data.padrao} />
         </>
       )}

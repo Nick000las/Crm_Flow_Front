@@ -1,0 +1,13 @@
+.agents
+.claude
+.env
+.env.*
+.pnpm-store
+node_modules
+dist
+dist-*
+docs
+e2e
+playwright*
+test-results
+*.log

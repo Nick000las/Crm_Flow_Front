@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -190,7 +191,7 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
               <li
                 aria-selected={selecionada}
                 className={cn(
-                  'flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm',
+                  'min-w-0 flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm',
                   ativa && 'bg-accent text-accent-foreground',
                   selecionada && 'ring-1 ring-primary',
                 )}
@@ -201,9 +202,13 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
                 role="option"
               >
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="truncate font-medium">{rotuloDaPessoa(pessoa)}</span>
+                  <TextoCortado className="truncate font-medium">
+                    {rotuloDaPessoa(pessoa)}
+                  </TextoCortado>
                   {detalhes && (
-                    <span className="truncate text-xs text-muted-foreground">{detalhes}</span>
+                    <TextoCortado className="truncate text-xs text-muted-foreground">
+                      {detalhes}
+                    </TextoCortado>
                   )}
                 </span>
                 {pessoa.situacao === 'arquivada' && (

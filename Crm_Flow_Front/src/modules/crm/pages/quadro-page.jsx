@@ -434,7 +434,7 @@ export default function QuadroPage({ quadroRef }) {
       <ApiErrorAlert
         error={erroAoMover}
         id="quadro-mover-erro"
-        title="Não foi possível mover o card"
+        title="Não foi possível mover o negócio"
       />
 
       {conteudo}

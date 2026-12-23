@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { cn } from '@/lib/utils';
 
 import { textoDaPurga } from '../lib/arquivo';
@@ -32,6 +33,15 @@ import { SeloAnonimizado } from './selo-anonimizado';
 import { SeloEsfriando } from './selo-esfriando';
 
 const LINHAS_SKELETON = 8;
+/** Nome à esquerda e menu à direita não saem da tela quando a tabela rola. */
+const FIXA = 'sticky z-10 bg-card group-hover/linha:bg-muted';
+const FIXA_ESQUERDA = `${FIXA} left-0 max-w-64 whitespace-normal`;
+const FIXA_DIREITA = `${FIXA} right-0`;
+/** A linha de títulos tem fundo próprio no tema claro. */
+const FUNDO_DO_TITULO = 'bg-surface dark:bg-card';
+/** No cartão do celular, o resumo que decide se vale abrir o lead. */
+const COLUNAS_DO_CARTAO = ['telefone', 'status', 'valor'];
+const MAXIMO_NO_CARTAO = 3;
 
 /** Marca ou desmarca a página inteira (edição em massa). */
 function SelecionarPagina({ selecao, leads }) {
@@ -62,15 +72,25 @@ function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, 
             )}
           </TableHead>
         )}
-        {identificador && <TableHead scope="col">{identificador.label}</TableHead>}
-        {colunas.map((coluna) => (
-          <TableHead key={coluna.id} scope="col">
+        {identificador && (
+          <TableHead className={`${FIXA_ESQUERDA} ${FUNDO_DO_TITULO}`} scope="col">
+            {identificador.label}
+          </TableHead>
+        )}
+        {colunas.map((coluna, indice) => (
+          <TableHead
+            className={
+              !identificador && indice === 0 ? `${FIXA_ESQUERDA} ${FUNDO_DO_TITULO}` : undefined
+            }
+            key={coluna.id}
+            scope="col"
+          >
             {coluna.label}
           </TableHead>
         ))}
         {lixeira && <TableHead scope="col">Exclusão</TableHead>}
         {comAcoes && (
-          <TableHead className="w-10" scope="col">
+          <TableHead className={`${FIXA_DIREITA} ${FUNDO_DO_TITULO} w-10`} scope="col">
             <span className="sr-only">Ações</span>
           </TableHead>
         )}
@@ -191,6 +211,80 @@ function Restaurar({ lead, titulo, restaurando, onRestaurar }) {
   );
 }
 
+/** O lead no celular: nome, menu e o resumo; a ficha tem o resto. */
+function CartaoDoLead({
+  acoes,
+  colunas,
+  identificador,
+  lead,
+  lixeira,
+  nomePorId,
+  onAbrir,
+  selecao,
+}) {
+  const titulo = tituloDoLead(lead, identificador);
+  const resumo = COLUNAS_DO_CARTAO.map((id) => colunas.find((coluna) => coluna.id === id)).filter(
+    Boolean,
+  );
+  const visiveis = (resumo.length > 0 ? resumo : colunas.slice(1)).slice(0, MAXIMO_NO_CARTAO);
+
+  return (
+    <Card
+      as="li"
+      className="grid gap-2 p-3"
+      data-interactive={lixeira ? undefined : 'true'}
+      data-selected={selecao?.ids.has(lead.id) || undefined}
+      layout="plain"
+      onClick={lixeira ? undefined : (event) => !cliqueEmControle(event) && onAbrir(lead.id)}
+    >
+      <div className="flex items-center gap-2">
+        {selecao && (
+          <span data-selecao>
+            <Checkbox
+              aria-label={`Selecionar ${titulo}`}
+              checked={selecao.ids.has(lead.id)}
+              disabled={selecao.cheia && !selecao.ids.has(lead.id)}
+              onCheckedChange={() => selecao.alternar(lead)}
+            />
+          </span>
+        )}
+        <div className="min-w-0 flex-1 text-sm font-medium break-words">
+          {lixeira ? (
+            titulo
+          ) : (
+            <ComSelo lead={lead}>
+              <LinkDoLead lead={lead} titulo={titulo}>
+                {titulo}
+              </LinkDoLead>
+            </ComSelo>
+          )}
+        </div>
+        {acoes}
+      </div>
+      {lixeira ? (
+        <p className="text-xs text-muted-foreground">
+          {lead.mesclado_em_id ? <MescladoEm lead={lead} /> : textoDaPurga(lead.purga_em)}
+        </p>
+      ) : (
+        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {visiveis.map((coluna) => (
+            <div key={coluna.id}>
+              <dt className="sr-only">{coluna.label}</dt>
+              <dd>
+                <CelulaLead
+                  coluna={coluna}
+                  nomePorId={nomePorId}
+                  valor={lerValorDaColuna(lead, coluna)}
+                />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </Card>
+  );
+}
+
 /**
  * O link que abre o lead fica na 1ª coluna — o alvo do Enter e do foco de
  * volta; o clique no resto da linha é só atalho de mouse. Com layout
@@ -236,6 +330,72 @@ export function LeadsTable({
   onAnonimizar,
   selecao = null,
 }) {
+  const telaEstreita = useTelaEstreita();
+
+  /** O menu da linha; na lixeira, restaurar e anonimizar. */
+  function acoesDoLead(lead, titulo) {
+    if (!lixeira) {
+      return (
+        <AcoesLead
+          lead={lead}
+          onArquivar={onArquivar && (() => onArquivar(lead))}
+          onDesarquivar={onDesarquivar && (() => onDesarquivar(lead))}
+          onEditar={() => onEditar(lead.id)}
+          onExcluir={() => onExcluir(lead)}
+          onAnonimizar={onAnonimizar && (() => onAnonimizar(lead))}
+          onMesclar={onMesclar && (() => onMesclar(lead))}
+        />
+      );
+    }
+
+    if (lead.mesclado_em_id) {
+      return null;
+    }
+
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Restaurar
+          lead={lead}
+          onRestaurar={onRestaurar}
+          restaurando={restaurandoId === lead.id}
+          titulo={titulo}
+        />
+        {/* O lead da lixeira não abre: a linha é o único caminho para anonimizar. */}
+        {onAnonimizar && !lead.anonimizado_em && (
+          <BotaoIcone
+            icone={ShieldOff}
+            onClick={() => onAnonimizar(lead)}
+            rotulo={`Anonimizar ${titulo}`}
+          />
+        )}
+      </span>
+    );
+  }
+
+  if (telaEstreita) {
+    return (
+      <ul
+        aria-busy={atualizando}
+        aria-label="Leads"
+        className={cn('grid gap-2', atualizando && 'opacity-60')}
+      >
+        {leads.map((lead) => (
+          <CartaoDoLead
+            acoes={acoesDoLead(lead, tituloDoLead(lead, identificador))}
+            colunas={colunas}
+            identificador={identificador}
+            key={lead.id}
+            lead={lead}
+            lixeira={lixeira}
+            nomePorId={nomePorId}
+            onAbrir={onAbrir}
+            selecao={selecao}
+          />
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -260,7 +420,7 @@ export function LeadsTable({
             return (
               <TableRow
                 data-selected={selecao?.ids.has(lead.id) || undefined}
-                className={lixeira ? undefined : 'hover:bg-muted/40'}
+                className={cn('group/linha', !lixeira && 'hover:bg-muted/40')}
                 data-interactive={lixeira ? undefined : 'true'}
                 key={lead.id}
                 onClick={
@@ -278,7 +438,7 @@ export function LeadsTable({
                   </TableCell>
                 )}
                 {identificador && (
-                  <TableCell className="font-medium">
+                  <TableCell className={`${FIXA_ESQUERDA} font-medium`}>
                     {lixeira ? (
                       titulo
                     ) : (
@@ -303,7 +463,13 @@ export function LeadsTable({
                   );
 
                   return (
-                    <TableCell className={comLink ? 'font-medium' : undefined} key={coluna.id}>
+                    <TableCell
+                      className={cn(
+                        comLink && 'font-medium',
+                        !identificador && indice === 0 && FIXA_ESQUERDA,
+                      )}
+                      key={coluna.id}
+                    >
                       {comLink ? (
                         <ComSelo lead={lead}>
                           <LinkDoLead lead={lead}>{celula}</LinkDoLead>
@@ -319,35 +485,8 @@ export function LeadsTable({
                     {lead.mesclado_em_id ? <MescladoEm lead={lead} /> : textoDaPurga(lead.purga_em)}
                   </TableCell>
                 )}
-                <TableCell className="py-1 text-right">
-                  {lixeira && lead.mesclado_em_id ? null : lixeira ? (
-                    <span className="inline-flex items-center gap-1">
-                      <Restaurar
-                        lead={lead}
-                        onRestaurar={onRestaurar}
-                        restaurando={restaurandoId === lead.id}
-                        titulo={titulo}
-                      />
-                      {/* O lead da lixeira não abre: a linha é o único caminho para anonimizar. */}
-                      {onAnonimizar && !lead.anonimizado_em && (
-                        <BotaoIcone
-                          icone={ShieldOff}
-                          onClick={() => onAnonimizar(lead)}
-                          rotulo={`Anonimizar ${titulo}`}
-                        />
-                      )}
-                    </span>
-                  ) : (
-                    <AcoesLead
-                      lead={lead}
-                      onArquivar={onArquivar && (() => onArquivar(lead))}
-                      onDesarquivar={onDesarquivar && (() => onDesarquivar(lead))}
-                      onEditar={() => onEditar(lead.id)}
-                      onExcluir={() => onExcluir(lead)}
-                      onAnonimizar={onAnonimizar && (() => onAnonimizar(lead))}
-                      onMesclar={onMesclar && (() => onMesclar(lead))}
-                    />
-                  )}
+                <TableCell className={`${FIXA_DIREITA} py-1 text-right`}>
+                  {acoesDoLead(lead, titulo)}
                 </TableCell>
               </TableRow>
             );

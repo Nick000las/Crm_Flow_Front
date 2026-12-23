@@ -231,7 +231,7 @@ export function textoDeLeitura(mes) {
 
   const taxa = porcentagem(mes.assertividade) ?? TRACO;
 
-  return `Em ${nome}, na primeira semana, o forecast previa ${moeda(mes.previsto)}; ${realizou} (${taxa}).`;
+  return `Em ${nome}, na primeira semana, a previsão era de ${moeda(mes.previsto)}; ${realizou} (${taxa}).`;
 }
 
 /**

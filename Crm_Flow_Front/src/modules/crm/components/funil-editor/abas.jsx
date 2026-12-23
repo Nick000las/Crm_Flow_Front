@@ -2,8 +2,10 @@
  * @file Conteúdo das abas do editor de funil: Cartão, Automações (pós-venda e gatilhos por etapa,
  * S2-F01) e Acesso (a aba Etapas fica em `aba-etapas.jsx`).
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { StatusToast } from '@/components/status-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { ROLES } from '@/lib/roles';
 
@@ -13,6 +15,7 @@ import { useUsuarios } from '../../hooks/use-usuarios';
 import { automacoesDoFunil } from '../../lib/funil-editor';
 import { resumoDaAutomacao } from '../../lib/pipelines';
 import { ROTAS_CRM } from '../../rotas';
+import { AutomacaoForm } from '../config-pipelines/automacao-form';
 import { AutomacaoNaOrigem } from './automacao-na-origem';
 import { GatilhosDoFunil } from './gatilhos-do-funil';
 import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
@@ -36,8 +39,7 @@ export function AbaCartao() {
 
 /**
  * Automação de pós-venda do funil: o que ele recebe e para onde envia. Num funil de Vendas, a
- * gestão configura aqui "Ao ganhar, criar card em [Pós-venda]"; nos demais casos é só leitura (o
- * Pós-venda se configura em Configurações → Funis).
+ * gestão configura "Ao ganhar, criar negócio em [Pós-venda]"; num de Pós-venda, de onde ele recebe.
  *
  * @param {{
  *   pipeline: import('../../api/pipelines.api').Pipeline,
@@ -68,12 +70,15 @@ export function AbaAutomacoes({ pipeline, pipelines, podeEditar = false }) {
  */
 function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
   const { nomePorId } = useUsuarios();
+  const [aviso, setAviso] = useState(null);
   const { recebe, destinos } = automacoesDoFunil(pipeline, pipelines);
   const origem = recebe ? pipelines.find((item) => item.id === pipeline.automacao.origemId) : null;
 
   const configura = podeEditar && pipeline.tipo === TIPOS_PIPELINE.VENDAS;
 
-  if (!recebe && destinos.length === 0 && !configura) {
+  const configuraDestino = podeEditar && pipeline.tipo === TIPOS_PIPELINE.ATENDIMENTO;
+
+  if (!recebe && destinos.length === 0 && !configura && !configuraDestino) {
     return (
       <p className="text-sm text-muted-foreground">
         Nenhuma automação de pós-venda liga este funil a outro.
@@ -109,6 +114,19 @@ function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {configuraDestino && (
+        <section className="grid gap-3">
+          <h3 className="meta-label text-muted-foreground">Criar negócios automaticamente</h3>
+          <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+          <AutomacaoForm
+            key={JSON.stringify(pipeline.automacao)}
+            onAviso={setAviso}
+            pipeline={pipeline}
+            pipelines={pipelines}
+            podeEditar
+          />
         </section>
       )}
       {configura && <AutomacaoNaOrigem pipeline={pipeline} pipelines={pipelines} />}

@@ -40,7 +40,7 @@ import { RESPONSAVEL_NENHUM } from './filtro.js';
 export const MENSAGENS_MASSA = Object.freeze({
   NENHUMA: 'Escolha ao menos uma alteração.',
   SEM_VALOR: 'Escolha um valor.',
-  SEM_TAGS: 'Informe ao menos uma tag para somar ou tirar.',
+  SEM_TAGS: 'Informe ao menos uma etiqueta para somar ou tirar.',
 });
 
 /** @type {FormMassa} */

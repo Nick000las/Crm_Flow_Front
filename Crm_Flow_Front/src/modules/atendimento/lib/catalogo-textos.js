@@ -4,11 +4,10 @@
  * dizem o que fazer a seguir; o bot só cita preço e composição que estão aqui.
  */
 export const TEXTOS_CATALOGO = Object.freeze({
-  titulo: 'Catálogo de produtos e serviços',
+  titulo: 'Produtos e serviços',
   descricao:
     'O bot só cita preço, o que está incluso e o prazo que estão cadastrados aqui. O que não estiver no catálogo ele não inventa: encaminha para a equipe.',
-  somenteLeitura:
-    'Você pode consultar o catálogo. Só o dono da empresa e quem administra a conta o alteram.',
+  somenteLeitura: 'Você pode consultar o catálogo. Só o proprietário e a gestão da conta alteram.',
   carregando: 'Carregando o catálogo…',
   erroCarregarTitulo: 'Não foi possível carregar o catálogo',
   contador: (total, limite) => `${total} de ${limite} itens`,
@@ -37,8 +36,8 @@ export const TEXTOS_CATALOGO = Object.freeze({
   filtroTipo: 'Tipo',
   filtroCategoria: 'Categoria',
   filtroEstado: 'Situação',
-  todosOsTipos: 'Todos os tipos',
-  todasAsCategorias: 'Todas as categorias',
+  todosOsTipos: 'Todos',
+  todasAsCategorias: 'Todas',
   estados: Object.freeze({
     atuais: 'Atuais',
     ativos: 'Ativos',
@@ -78,13 +77,14 @@ export const TEXTOS_CATALOGO = Object.freeze({
   dialog: Object.freeze({
     tituloNovo: 'Novo item do catálogo',
     tituloEditar: 'Editar item do catálogo',
-    descricaoNovo: 'Preencha o essencial; o resto pode ficar para depois.',
+    descricaoNovo: 'Nome, tipo e preço bastam; o resto pode ficar para depois.',
+    maisDetalhes: 'Mais detalhes',
     descricaoEditar: 'As mudanças valem para o bot e para novos orçamentos assim que você salvar.',
     nome: 'Nome',
     nomeAjuda: 'Como o cliente conhece. Não pode repetir outro item.',
     tipo: 'Tipo',
     codigo: 'Código (SKU)',
-    codigoAjuda: 'Opcional. Não pode repetir, maiúscula e minúscula contam igual.',
+    codigoAjuda: 'Opcional. Não pode repetir.',
     categoria: 'Categoria',
     categoriaAjuda: 'Opcional. Agrupa itens parecidos na lista.',
     descricaoCurta: 'Descrição curta',

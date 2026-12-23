@@ -118,9 +118,10 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
  *   totalCentavos: number,
  *   acimaDoTeto: { tetoPercentual: number | null } | null,
  *   desabilitado: boolean,
+ *   semDesconto?: boolean,
  *   onMudar: (parcial: Partial<import('../../lib/orcamento.js').LinhaDoFormulario>) => void,
  *   onRemover: () => void,
- * }} props
+ * }} props `semDesconto`: sem teto definido; um desconto já digitado ainda pode ser apagado
  */
 export function LinhaDoItem({
   linha,
@@ -129,6 +130,7 @@ export function LinhaDoItem({
   totalCentavos,
   acimaDoTeto,
   desabilitado,
+  semDesconto = false,
   onMudar,
   onRemover,
 }) {
@@ -207,7 +209,7 @@ export function LinhaDoItem({
             <Input
               {...controle}
               className="tabular-nums"
-              disabled={desabilitado}
+              disabled={desabilitado || (semDesconto && !linha.desconto)}
               inputMode="decimal"
               onChange={(event) => onMudar({ desconto: event.target.value })}
               placeholder="0"

@@ -29,14 +29,14 @@ export default function TenantDetailPage() {
   const { tenant, carregando, atualizando, erro, recarregar } = useTenant(authApi, tenantId);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const trilha = [{ label: 'Tenants', to: '/admin/tenants' }];
+  const trilha = [{ label: 'Empresas', to: '/admin/tenants' }];
 
   if (carregando) {
     return (
       <>
-        <PageHeader trail={trilha} title="Tenant" />
+        <PageHeader trail={trilha} title="Empresa" />
         <div className="grid gap-6">
-          <FormSkeleton fields={4} label="Carregando dados do tenant…" />
+          <FormSkeleton fields={4} label="Carregando dados da empresa…" />
           <FormSkeleton fields={2} label="Carregando módulos e recursos…" />
         </div>
       </>
@@ -46,7 +46,7 @@ export default function TenantDetailPage() {
   if (erro && !tenant) {
     return (
       <>
-        <PageHeader trail={trilha} title="Tenant" />
+        <PageHeader trail={trilha} title="Empresa" />
         <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
       </>
     );
@@ -58,7 +58,7 @@ export default function TenantDetailPage() {
 
       <div className="grid gap-6" aria-busy={atualizando}>
         {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}
-        {atualizando && <LoadingState inline label="Atualizando dados do tenant…" />}
+        {atualizando && <LoadingState inline label="Atualizando dados da empresa…" />}
         {/* Sem `key` de remontagem: depois de um salvamento bem-sucedido o
             estado local de cada seção já é igual ao que foi gravado — é o que
             faz os botões voltarem a ficar desabilitados. Remontar aqui só
@@ -76,14 +76,14 @@ export default function TenantDetailPage() {
 
         <Card data-tour="admin-tenant-danger" className="border-destructive/30">
           <CardHeader>
-            <CardTitle>Excluir tenant</CardTitle>
+            <CardTitle>Excluir empresa</CardTitle>
             <CardDescription>
-              Remove a conta e os dados associados. A ação não pode ser desfeita.
+              Remove a empresa e os dados dela. A ação não pode ser desfeita.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => setIsDeleteOpen(true)} variant="destructive">
-              Excluir tenant
+              Excluir empresa
             </Button>
           </CardContent>
         </Card>

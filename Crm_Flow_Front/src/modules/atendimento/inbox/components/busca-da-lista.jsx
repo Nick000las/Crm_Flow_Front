@@ -42,7 +42,7 @@ export function BuscaDaLista() {
           </Button>
         )}
       </div>
-      <p aria-live="polite" className="min-h-4 text-2xs text-muted-foreground" role="status">
+      <p aria-live="polite" className="text-2xs text-muted-foreground" role="status">
         {curta && T.curta(BUSCA_DA_LISTA.MINIMO)}
         {!curta && aguardando && T.buscando}
       </p>

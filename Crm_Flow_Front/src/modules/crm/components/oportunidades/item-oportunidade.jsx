@@ -109,12 +109,12 @@ export function ItemOportunidade({
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid min-w-0 flex-1 gap-1">
+        <div className="grid min-w-0 grow basis-full gap-1 sm:basis-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <p className="text-sm font-medium break-words">{titulo}</p>
             {destacada && (
               <span className="inline-flex items-center rounded-md border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-3xs font-semibold text-primary">
-                Card aberto
+                Negócio aberto
               </span>
             )}
           </div>
@@ -124,7 +124,7 @@ export function ItemOportunidade({
               <span className="text-xs text-muted-foreground">{pipelineNome}</span>
             )}
             {oportunidade.arquivadaEm && (
-              <span className="text-xs text-muted-foreground">· Arquivada</span>
+              <span className="text-xs text-muted-foreground">· Arquivado</span>
             )}
           </div>
         </div>
@@ -212,12 +212,12 @@ export function ItemOportunidade({
           </Detalhe>
         )}
         {ganhaEm && (
-          <Detalhe rotulo="Ganha em">
+          <Detalhe rotulo="Ganho em">
             <span className={DADO}>{ganhaEm}</span>
           </Detalhe>
         )}
         {perdidaEm && (
-          <Detalhe rotulo="Perdida em">
+          <Detalhe rotulo="Perdido em">
             <span className={DADO}>{perdidaEm}</span>
           </Detalhe>
         )}

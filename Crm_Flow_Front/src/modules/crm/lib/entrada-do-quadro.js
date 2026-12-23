@@ -13,7 +13,7 @@ import { CATEGORIAS_STATUS } from '../constants.js';
 export const TEXTOS_DA_ENTRADA = Object.freeze({
   ROTULO_DO_TOGGLE: 'Etapa Entrada',
   AJUDA:
-    'Negócios do bot, do WhatsApp e da API chegam numa primeira etapa de triagem. O time aceita (vai para a próxima etapa) ou descarta (arquiva) cada um.',
+    'Negócios do assistente, do WhatsApp e da API chegam numa primeira etapa de triagem. O time aceita (vai para a próxima etapa) ou descarta (arquiva) cada um.',
   AJUDA_AO_DESLIGAR:
     'Ao desligar, os negócios que estiverem na Entrada vão para a próxima etapa aberta e a etapa fica desativada.',
   ACEITAR: 'Aceitar',
@@ -97,4 +97,4 @@ export const avisoDeDescarte = (titulo) => `"${titulo}" descartado e arquivado.`
 export const tituloDoDescarte = (titulo) => `Descartar “${titulo}”?`;
 
 export const DESCRICAO_DO_DESCARTE =
-  'O negócio é arquivado: sai do quadro, não conta como perdido e pode ser desarquivado depois na ficha da pessoa.';
+  'O negócio é arquivado: sai do quadro, não conta como perdido e pode ser desarquivado depois na ficha do lead.';

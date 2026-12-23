@@ -277,6 +277,8 @@ async function mockApi(page, backend) {
       data = eu;
     } else if (path === '/auth/settings') {
       data = { email: eu.email, mfaEnabled: false, mfa: { enabled: false } };
+    } else if (path === `/crm/leads/${PESSOA_ANA}/resumo-para-conversa`) {
+      data = { pessoaId: PESSOA_ANA, total: 0, comOrcamentos: false, oportunidades: [] };
     } else if (daFicha && backend.leads[daFicha[1]] && metodo === 'GET') {
       data = backend.leads[daFicha[1]];
     } else if (path === '/notificacoes') {
@@ -681,7 +683,7 @@ test('fora da janela de 24 h o texto livre fica bloqueado, com o caminho para te
   await expect(conversa.getByText('Janela de 24 horas fechada')).toBeVisible();
   await expect(conversa.getByLabel('Resposta')).toBeDisabled();
   await expect(conversa.getByRole('button', { name: 'Enviar', exact: true })).toBeDisabled();
-  await expect(conversa.getByRole('button', { name: 'Enviar template' })).toBeEnabled();
+  await expect(conversa.getByRole('button', { name: 'Enviar mensagem aprovada' })).toBeEnabled();
   expect(backend.envios).toHaveLength(0);
 
   // A janela fechou no back depois que a tela abriu: o 422 trava o campo na hora.
@@ -731,9 +733,11 @@ test('os filtros mostram a contagem, trocam a lista pela URL e atualizam pelo so
 
   await expect(lista.getByRole('link')).toHaveCount(2);
   await expect(chip('Minhas')).toContainText('0');
-  await expect(chip('Sem dono')).toContainText('2');
+  await expect(chip('Sem responsável')).toContainText('2');
+  await expect(chip('Esperando a equipe')).toContainText('1');
+  // Os demais filtros ficam no botão "Filtros".
+  await page.getByRole('button', { name: /^Filtros/ }).click();
   await expect(chip('Com bot')).toContainText('1');
-  await expect(chip('Aguardando humano')).toContainText('1');
   await expect(chip('Encerradas')).toContainText('0');
 
   // Com bot: a URL leva o filtro, o chip fica marcado e a lista é só a do bot.
@@ -755,12 +759,14 @@ test('os filtros mostram a contagem, trocam a lista pela URL e atualizam pelo so
   await expect(page).not.toHaveURL(/filtro=/);
   await expect(chip('Com bot')).toHaveAttribute('aria-pressed', 'false');
 
-  // Sem dono: a lista muda pelo filtro, a conversa aberta fica no link.
-  await chip('Sem dono').click();
+  // Sem responsável: a lista muda pelo filtro, a conversa aberta fica no link.
+  await page.keyboard.press('Escape');
+  await chip('Sem responsável').click();
   await expect(page).toHaveURL(/filtro=sem_dono/);
   await expect(lista.getByRole('link')).toHaveCount(2);
 
   // Encerradas: nenhuma hoje, a lista vazia aparece.
+  await page.getByRole('button', { name: /^Filtros/ }).click();
   await chip('Encerradas').click();
   await expect(page).toHaveURL(/filtro=encerradas/);
   await expect(page.getByText('Nenhuma conversa ainda')).toBeVisible();
@@ -823,8 +829,7 @@ test('transfere a conversa com nota e vê o evento na linha do tempo', async ({ 
   const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
 
   await expect(conversa.getByRole('button', { name: 'Atribuir a mim' })).toHaveCount(0);
-  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
-  await page.getByRole('menuitem', { name: 'Transferir' }).click();
+  await conversa.getByRole('button', { name: 'Transferir' }).click();
 
   const dialogo = page.getByRole('dialog', { name: 'Transferir conversa' });
 
@@ -1090,7 +1095,9 @@ test('com pessoa ligada e CRM, "Abrir ficha" abre a ficha por cima e fechar volt
   const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
 
   await expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible();
-  await conversa.getByRole('link', { name: 'Abrir ficha de Ana Souza' }).click();
+  // A ficha fica no painel da pessoa.
+  await page.getByRole('button', { name: 'Abrir painel da pessoa' }).click();
+  await page.getByRole('link', { name: 'Abrir ficha de Ana Souza' }).click();
 
   await expect(page).toHaveURL(
     new RegExp(`/atendimento/inbox/leads/${PESSOA_ANA}\\?conversa=${ANA}`),
@@ -1101,11 +1108,18 @@ test('com pessoa ligada e CRM, "Abrir ficha" abre a ficha por cima e fechar volt
   await expect(ficha.getByText('Ana Souza').first()).toBeVisible();
   // A conversa continua montada atrás da ficha: nada se perde.
   await expect(conversa.getByText('Olá, tudo bem?')).toBeAttached();
+  // A gaveta da pessoa sai de cena: dois painéis modais juntos engoliam o clique em "Fechar".
+  await expect(page.locator('[data-painel-lateral="gaveta"]')).toHaveCount(0);
 
   await ficha.getByRole('button', { name: 'Fechar' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/atendimento/inbox\\?conversa=${ANA}$`));
   await expect(conversa.getByText('Olá, tudo bem?')).toBeVisible();
+  // Nada fica preso por cima: a tela responde e a gaveta abre de novo.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Abrir painel da pessoa' })).toBeFocused();
+  await page.getByRole('button', { name: 'Abrir painel da pessoa' }).click();
+  await expect(page.locator('[data-painel-lateral="gaveta"]')).toBeVisible();
 });
 
 test('sem pessoa ligada, o atalho "Abrir ficha" não aparece', async ({ page }) => {
@@ -1267,8 +1281,7 @@ test('com o diálogo de transferência aberto, J, ⌘E e ⌘/ não disparam', as
 
   const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
 
-  await conversa.getByRole('button', { name: 'Mais ações da conversa' }).click();
-  await page.getByRole('menuitem', { name: 'Transferir' }).click();
+  await conversa.getByRole('button', { name: 'Transferir' }).click();
 
   const dialogo = page.getByRole('dialog', { name: 'Transferir conversa' });
 
@@ -1290,6 +1303,7 @@ test('com o diálogo de transferência aberto, J, ⌘E e ⌘/ não disparam', as
 test('o botão Atalhos abre a mesma lista', async ({ page }) => {
   await abrirInbox(page);
 
+  await page.getByRole('button', { name: 'Avisos' }).click();
   await page.getByRole('button', { name: 'Atalhos' }).click();
   await expect(page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' })).toBeVisible();
 });
@@ -1351,17 +1365,22 @@ const aviso = (page, texto) => page.getByRole('status').filter({ hasText: texto 
 test('rascunho aprovado pelo inbox sai para o cliente', async ({ page }) => {
   const { backend, socket, conversa, painel, rascunho } = await abrirRascunho(page);
   const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+  const abrirFiltros = () => page.getByRole('button', { name: /^Filtros/ }).click();
 
   await socket.conectado();
   await expect(painel.getByText(TEXTO_DO_BOT)).toBeVisible();
+  await abrirFiltros();
   await expect(fila).toContainText('1');
+  await page.keyboard.press('Escape');
   expect(backend.decisoes).toHaveLength(0);
 
   await painel.getByRole('button', { name: 'Aprovar' }).click();
 
   await expect(painel).toHaveCount(0);
   await expect(aviso(page, 'Rascunho aprovado e enviado.')).toBeVisible();
+  await abrirFiltros();
   await expect(fila).toContainText('0');
+  await page.keyboard.press('Escape');
 
   expect(backend.decisoes).toEqual([
     { id: ANA, rascunhoId: rascunho.id, acao: 'aprovar', corpo: {} },
@@ -1549,8 +1568,10 @@ test('a fila "Aguardando aprovação" filtra a lista e o contador segue o socket
   const { backend, socket } = await abrirInbox(page);
   const lista = page.getByRole('list', { name: 'Conversas' });
   const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+  const abrirFiltros = () => page.getByRole('button', { name: /^Filtros/ }).click();
 
   await socket.conectado();
+  await abrirFiltros();
   await expect(fila).toContainText('0');
   await expect(lista.getByRole('link')).toHaveCount(2);
 
@@ -1572,15 +1593,19 @@ test('rascunho vencido (prazo estourado) continua na fila e ainda pode ser aprov
     backend.rascunhos[ANA].estado = 'vencido';
   });
   const fila = page.getByRole('button', { name: /Aguardando aprovação/ });
+  const abrirFiltros = () => page.getByRole('button', { name: /^Filtros/ }).click();
 
   await expect(painel.getByText(TEXTO_DO_BOT)).toBeVisible();
+  await abrirFiltros();
   await expect(fila).toContainText('1');
+  await page.keyboard.press('Escape');
   await expect(painel.getByRole('button', { name: 'Editar' })).toBeEnabled();
   await expect(painel.getByRole('button', { name: 'Assumir' })).toBeEnabled();
 
   await painel.getByRole('button', { name: 'Aprovar' }).click();
 
   await expect(painel).toHaveCount(0);
+  await abrirFiltros();
   await expect(fila).toContainText('0');
 
   expect(backend.decisoes).toEqual([
@@ -1668,4 +1693,36 @@ test('S3-F08: o autor edita a própria nota, com 409 e versões', async ({ page 
   expect(pedidos[1]).toEqual({ texto: 'texto novo', mencoes: [], editadaEm: null });
   await page.getByRole('button', { name: 'Ver versões' }).click();
   await expect(dialog.getByText('texto antigo')).toBeVisible();
+});
+
+test('texto cortado mostra a dica no mouse e no foco; texto que cabe, não', async ({ page }) => {
+  const nomeLongo = 'Ana Maria de Souza Albuquerque Cavalcanti e Figueiredo Vasconcelos';
+
+  await abrirInbox(page, (backend) => {
+    backend.conversas[ANA].contato.nomePerfil = nomeLongo;
+  });
+
+  const lista = page.getByRole('list', { name: 'Conversas' });
+  const longo = lista.getByText(nomeLongo, { exact: true });
+  const curto = lista.getByText('Bruno Lima', { exact: true });
+  const dica = page.locator('[data-slot="tooltip-content"]');
+
+  await expect(longo).toHaveAttribute('data-cortado', 'true');
+  await expect(curto).not.toHaveAttribute('data-cortado');
+
+  await curto.hover();
+  // Espera passar o atraso da dica antes de afirmar que ela não abriu.
+  await page.waitForTimeout(800);
+  await expect(dica).toHaveCount(0);
+
+  await longo.hover();
+  await expect(dica).toHaveText(nomeLongo);
+  await page.mouse.move(0, 0);
+  await expect(dica).toHaveCount(0);
+
+  // O foco vai para o link que envolve o nome, e a dica abre junto.
+  await lista.getByRole('link').first().focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(dica).toHaveText(nomeLongo);
 });

@@ -7,20 +7,17 @@ import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import AgendaCadastroRoute from '@/modules/agenda/pages/agenda-cadastro-route';
 import AgendaRoute from '@/modules/agenda/pages/agenda-route';
 import ListaDeEsperaRoute from '@/modules/agenda/pages/lista-de-espera-route';
+import { AbasDaPagina } from '@/modules/atendimento/components/abas-da-pagina';
 import {
   ATENDIMENTO_FEATURES,
   PAPEIS_CANAIS,
   PAPEIS_GESTAO_BOT,
+  ROTAS_ATENDIMENTO,
 } from '@/modules/atendimento/constants';
-import {
-  PAPEIS_DO_INBOX,
-  PAPEIS_QUE_GERENCIAM_ETIQUETAS,
-} from '@/modules/atendimento/inbox/constants';
+import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
+import { ABAS_DE_MENSAGENS, ABAS_DE_RESULTADOS } from '@/modules/atendimento/lib/abas-do-menu';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
-import CanaisPage from '@/modules/atendimento/pages/canais-page';
-import ConfiguracaoGuiadaPage from '@/modules/atendimento/pages/configuracao-guiada-page';
-import EtiquetasPage from '@/modules/atendimento/pages/etiquetas-page';
 import RespostasRapidasPage from '@/modules/atendimento/pages/respostas-rapidas-page';
 import {
   ConfiguracoesAtendimentoRoute,
@@ -50,6 +47,7 @@ import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-rout
 import KanbanEntryPage from '@/modules/kanban/pages/kanban-entry-page';
 import KanbanLayout from '@/modules/kanban/pages/kanban-layout';
 
+import { Redirecionar } from '../redirecionar';
 import { RequireRole } from '../require-role';
 
 /** Rotas autenticadas. O portão de acesso mora na rota-pai (AppLayout). */
@@ -174,18 +172,6 @@ export const appRoutes = [
         children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
       },
       {
-        path: 'templates',
-        element: (
-          <RequireRole
-            roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
-            fallback="/dashboard"
-          >
-            <TemplatesRoute />
-          </RequireRole>
-        ),
-      },
-      {
         // Sem `:secao` (ou com um inexistente), a página leva à primeira seção.
         // Sem flag na rota: a página filtra as seções (Privacidade vale sem a IA).
         path: 'configuracoes/:secao?',
@@ -208,80 +194,71 @@ export const appRoutes = [
           </RequireRole>
         ),
       },
+      // Rotas antigas: viraram abas das Configurações (a página confere papel e flag).
       {
-        // Configuração guiada do bot (S2-G10): só o DONO liga, com a flag da IA.
         path: 'configuracao-guiada',
-        element: (
-          <RequireRole
-            roles={PAPEIS_GESTAO_BOT}
-            feature={ATENDIMENTO_FEATURES.IA}
-            fallback="/dashboard"
-          >
-            <ConfiguracaoGuiadaPage />
-          </RequireRole>
-        ),
+        element: <Redirecionar para={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA} />,
+      },
+      { path: 'canais', element: <Redirecionar para={ROTAS_ATENDIMENTO.CANAIS} /> },
+      { path: 'etiquetas', element: <Redirecionar para={ROTAS_ATENDIMENTO.ETIQUETAS} /> },
+      {
+        element: <AbasDaPagina abas={ABAS_DE_MENSAGENS} rotulo="Mensagens prontas" />,
+        children: [
+          {
+            // Respostas rápidas do "/" (S2-G03): só o DONO cadastra; a equipe usa no inbox.
+            path: 'respostas-rapidas',
+            element: (
+              <RequireRole
+                roles={PAPEIS_QUE_GERENCIAM_RESPOSTAS}
+                feature={ATENDIMENTO_FEATURES.INBOX}
+                fallback="/dashboard"
+              >
+                <RespostasRapidasPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: 'templates',
+            element: (
+              <RequireRole
+                roles={PAPEIS_CANAIS}
+                feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
+                fallback="/dashboard"
+              >
+                <TemplatesRoute />
+              </RequireRole>
+            ),
+          },
+        ],
       },
       {
-        path: 'canais',
-        element: (
-          <RequireRole
-            roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
-            fallback="/dashboard"
-          >
-            <CanaisPage />
-          </RequireRole>
-        ),
-      },
-      {
-        // Catálogo de etiquetas de conversa (S2-A07): só o DONO gerencia; a equipe etiqueta no inbox.
-        path: 'etiquetas',
-        element: (
-          <RequireRole
-            roles={PAPEIS_QUE_GERENCIAM_ETIQUETAS}
-            feature={ATENDIMENTO_FEATURES.INBOX}
-            fallback="/dashboard"
-          >
-            <EtiquetasPage />
-          </RequireRole>
-        ),
-      },
-      {
-        // Respostas rápidas do "/" (S2-G03): só o DONO cadastra; a equipe usa no inbox.
-        path: 'respostas-rapidas',
-        element: (
-          <RequireRole
-            roles={PAPEIS_QUE_GERENCIAM_RESPOSTAS}
-            feature={ATENDIMENTO_FEATURES.INBOX}
-            fallback="/dashboard"
-          >
-            <RespostasRapidasPage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'metricas',
-        element: (
-          <RequireRole
-            roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.INBOX}
-            fallback="/dashboard"
-          >
-            <MetricasRoute />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'uso-ia',
-        element: (
-          <RequireRole
-            roles={PAPEIS_CANAIS}
-            feature={ATENDIMENTO_FEATURES.IA}
-            fallback="/dashboard"
-          >
-            <UsoIaPage />
-          </RequireRole>
-        ),
+        element: <AbasDaPagina abas={ABAS_DE_RESULTADOS} rotulo="Resultados" />,
+        children: [
+          {
+            path: 'metricas',
+            element: (
+              <RequireRole
+                roles={PAPEIS_CANAIS}
+                feature={ATENDIMENTO_FEATURES.INBOX}
+                fallback="/dashboard"
+              >
+                <MetricasRoute />
+              </RequireRole>
+            ),
+          },
+          {
+            path: 'uso-ia',
+            element: (
+              <RequireRole
+                roles={PAPEIS_CANAIS}
+                feature={ATENDIMENTO_FEATURES.IA}
+                fallback="/dashboard"
+              >
+                <UsoIaPage />
+              </RequireRole>
+            ),
+          },
+        ],
       },
     ],
   },

@@ -1,6 +1,5 @@
 /**
- * @file Criar ou editar uma regra de distribuição **no rascunho**: nada é salvo aqui — o
- * "Salvar" da seção manda a configuração inteira.
+ * @file Criar ou editar uma regra de distribuição. "Salvar regra" grava na hora.
  */
 import { useState } from 'react';
 
@@ -28,7 +27,14 @@ import { SelectSimples } from '../select-simples';
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do
  * último PUT valem até a primeira mudança.
  */
-function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, onConfirmar }) {
+function FormRegraDistribuicao({
+  regra,
+  campos,
+  opcoesDestino,
+  errosDoServidor,
+  salvando,
+  onSalvar,
+}) {
   const [valores, setValores] = useState(regra);
   const [errosCliente, setErrosCliente] = useState({});
   const [servidor, setServidor] = useState(errosDoServidor ?? {});
@@ -40,7 +46,7 @@ function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, 
     setServidor({});
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const erros = validarRegraDistribuicao(valores, campos);
@@ -51,7 +57,8 @@ function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, 
       return;
     }
 
-    onConfirmar({ ...valores, nome: valores.nome.trim() });
+    // Recusada, a regra continua aberta com o motivo.
+    setServidor((await onSalvar({ ...valores, nome: valores.nome.trim() })) ?? {});
   }
 
   const erroGeral = erroDe('regra') ?? erroDe('id');
@@ -119,15 +126,16 @@ function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, 
 
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>
-        <Button type="submit">Aplicar no rascunho</Button>
+        <Button disabled={salvando} loading={salvando} loadingText="Salvando…" type="submit">
+          Salvar regra
+        </Button>
       </DialogFooter>
     </Form>
   );
 }
 
 /**
- * Criar ou editar uma regra de distribuição **no rascunho**: nada é salvo
- * aqui — o "Salvar" da seção manda a configuração inteira.
+ * Criar ou editar uma regra de distribuição. "Salvar regra" grava na hora.
  *
  * @param {{
  *   regra: import('../../lib/distribuicao').RegraNoForm | null,
@@ -136,8 +144,9 @@ function FormRegraDistribuicao({ regra, campos, opcoesDestino, errosDoServidor, 
  *   opcoesDestino: { valor: string, rotulo: string }[],
  *   errosDoServidor?: Record<string, string>,
  *   onOpenChange: (open: boolean) => void,
- *   onConfirmar: (regra: import('../../lib/distribuicao').RegraNoForm) => void,
- * }} props aberto enquanto houver `regra`
+ *   onSalvar: (regra: import('../../lib/distribuicao').RegraNoForm) => Promise<Record<string, string> | null>,
+ *   salvando: boolean,
+ * }} props aberto enquanto houver `regra`; `onSalvar` grava na hora e devolve os erros da regra, ou `null`
  */
 export function RegraDistribuicaoDialog({
   regra,
@@ -146,7 +155,8 @@ export function RegraDistribuicaoDialog({
   opcoesDestino,
   errosDoServidor,
   onOpenChange,
-  onConfirmar,
+  onSalvar,
+  salvando,
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={Boolean(regra)}>
@@ -154,7 +164,7 @@ export function RegraDistribuicaoDialog({
         <DialogHeader>
           <DialogTitle>{nova ? 'Nova regra' : 'Editar regra'}</DialogTitle>
           <DialogDescription>
-            Quem recebe os leads novos que casam com as condições. Salve a distribuição para valer.
+            Quem recebe os leads novos que atendem às condições.
           </DialogDescription>
         </DialogHeader>
         {regra && (
@@ -162,12 +172,10 @@ export function RegraDistribuicaoDialog({
             campos={campos}
             errosDoServidor={errosDoServidor}
             key={regra.chaveLocal}
-            onConfirmar={(confirmada) => {
-              onOpenChange(false);
-              onConfirmar(confirmada);
-            }}
+            onSalvar={onSalvar}
             opcoesDestino={opcoesDestino}
             regra={regra}
+            salvando={salvando}
           />
         )}
       </DialogContent>

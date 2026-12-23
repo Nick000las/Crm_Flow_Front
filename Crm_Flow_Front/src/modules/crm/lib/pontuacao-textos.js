@@ -11,11 +11,11 @@ export const TEXTOS_PONTUACAO = Object.freeze({
   semExplicacao: 'Ainda não há detalhes desta nota.',
   explicacaoIntro: 'O que mais pesou na conversa:',
   carregando: 'Carregando a pontuação…',
-  erro: 'Não foi possível carregar a pontuação desta pessoa.',
+  erro: 'Não foi possível carregar a pontuação deste lead.',
   tentarDeNovo: 'Tentar de novo',
   vazioTitulo: 'Ainda sem pontuação',
   vazioAjuda:
-    'A nota aparece depois que a pessoa conversar com a empresa. Se a pontuação estiver desligada, ela também não aparece.',
+    'A nota aparece depois que o lead conversar com a empresa. Se a pontuação estiver desligada, ela também não aparece.',
   semPontuacao: 'Sem pontuação',
   filtroRotulo: 'Filtrar por pontuação',
   filtroTodas: 'Todas as pontuações',

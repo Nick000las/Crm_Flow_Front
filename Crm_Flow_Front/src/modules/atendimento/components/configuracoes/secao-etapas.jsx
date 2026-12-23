@@ -1,10 +1,11 @@
 /**
  * @file Seção "Etapas do funil" das Configurações do Atendimento (S2-A09): por etapa de cada funil,
- * "Parar o bot ao entrar" e a "Rotina preferida". Só o DONO altera (flag `atendimento.ia`); salva a
+ * "Parar o bot" e a "Rotina preferida". Só o DONO altera (flag `atendimento.ia`); salva a
  * lista inteira com a versão lida e avisa se outra pessoa salvou antes (409).
  */
-import { useEffect, useId, useState } from 'react';
+import { useState } from 'react';
 import { GitBranch } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -14,31 +15,29 @@ import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { ApiError, isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../../constants';
-import {
-  useGatilhosDeEtapa,
-  useSalvarGatilhosDeEtapa,
-  useSalvarRascunhoDosGatilhos,
-} from '../../hooks/use-gatilhos-de-etapa';
-import { lerErroDoFluxo } from '../../lib/fluxo-da-rotina';
+import { useGatilhosDeEtapa, useSalvarGatilhosDeEtapa } from '../../hooks/use-gatilhos-de-etapa';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import {
   chaveDaLinha,
+  COLUNAS_COM_ROTINA,
+  COLUNAS_SEM_ROTINA,
   corpoDosGatilhos,
   ehConflito,
   errosPorLinha,
-  etapasParaGravar,
   houveMudanca,
   opcoesDeRotina,
   temResiduo,
   valoresDosGatilhos,
 } from '../../lib/gatilhos-de-etapa';
 import { TEXTOS_GATILHOS as T } from '../../lib/gatilhos-de-etapa-textos';
+import { caminhoDaSecaoAtendimento } from '../../lib/secoes-configuracoes';
 import { LinhaDeEtapa } from './linha-de-etapa';
 import { RascunhoDasEtapas } from './rascunho-das-etapas';
 
@@ -58,36 +57,21 @@ function EtapasSkeleton() {
  * @param {{
  *   dados: import('../../api/gatilhos-de-etapa.api').GatilhosDeEtapa,
  *   somenteLeitura: boolean,
- *   onSujoChange?: (sujo: boolean) => void,
  *   onSalvo: (mensagem: string) => void,
  *   onRecarregar: () => void,
  *   onPublicado: () => void,
  * }} props
  */
-function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar, onPublicado }) {
-  const idIntro = useId();
+function FormEtapas({ dados, somenteLeitura, onSalvo, onRecarregar, onPublicado }) {
   const [valores, setValores] = useState(() => valoresDosGatilhos(dados));
   const [enviados, setEnviados] = useState([]);
   const gravar = useSalvarGatilhosDeEtapa();
-  const guardar = useSalvarRascunhoDosGatilhos();
-  const [erroDoRascunho, setErroDoRascunho] = useState(null);
-  const [revisao, setRevisao] = useState(0);
-  // O que já foi guardado no rascunho não se perde ao sair da seção.
-  const [guardado, setGuardado] = useState(null);
   const opcoes = opcoesDeRotina(dados.rotinas);
   const mudou = houveMudanca(dados, valores);
-  const semGuardar = mudou && JSON.stringify(valores) !== guardado;
-  const podeSalvar = !somenteLeitura && (mudou || temResiduo(dados));
   const conflito = ehConflito(gravar.error);
   const erroDeCampos = gravar.error instanceof ApiError ? gravar.error.fields : undefined;
   const { porLinha, geral } = errosPorLinha(erroDeCampos, enviados);
   const erroGeral = gravar.error && !conflito && Object.keys(porLinha).length === 0;
-
-  useEffect(() => {
-    onSujoChange?.(semGuardar);
-  }, [semGuardar, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
 
   function alterar(chave, campo, valor) {
     setValores((atuais) => ({ ...atuais, [chave]: { ...atuais[chave], [campo]: valor } }));
@@ -97,35 +81,25 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
     }
   }
 
-  function salvar(event) {
-    event.preventDefault();
-
+  function salvar() {
     const corpo = corpoDosGatilhos(dados, valores);
 
     setEnviados(corpo.etapas);
     gravar.mutate(corpo, { onSuccess: () => onSalvo(T.salvo) });
   }
 
-  function salvarRascunho() {
-    setErroDoRascunho(null);
-
-    guardar.mutate(
-      { etapas: etapasParaGravar(dados, valores), revisao, versaoLida: dados.versao },
-      {
-        onSuccess: ({ rascunho }) => {
-          setRevisao(rascunho.revisao);
-          setGuardado(JSON.stringify(valores));
-          onSalvo(TEXTOS_FLUXO.salvo);
-        },
-        onError: (error) => setErroDoRascunho(lerErroDoFluxo(error)),
-      },
-    );
-  }
+  useRascunhoDaSecao({
+    sujo: mudou && !somenteLeitura,
+    salvando: gravar.isPending,
+    salvar,
+    descartar: () => {
+      setValores(valoresDosGatilhos(dados));
+      gravar.reset();
+    },
+  });
 
   /** Preenche o formulário com o rascunho salvo. */
   function carregarRascunho(rascunho) {
-    setErroDoRascunho(null);
-
     const etapas = new Map(rascunho.etapas.map((e) => [chaveDaLinha(e.pipelineId, e.etapa), e]));
 
     setValores((atuais) =>
@@ -142,42 +116,45 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
   }
 
   return (
-    <Form className="grid min-w-0 gap-5" noValidate onSubmit={salvar}>
-      <div className="grid max-w-prose gap-2 text-sm text-muted-foreground" id={idIntro}>
+    <div className="grid min-w-0 gap-5">
+      <div className="grid max-w-prose gap-2 text-sm text-muted-foreground">
         <p>{T.intro}</p>
-        <p>{T.introRotina}</p>
+        {opcoes.length === 0 && (
+          <p>
+            {T.semRotinas}{' '}
+            <Link
+              className="font-medium text-primary underline underline-offset-4"
+              to={caminhoDaSecaoAtendimento('rotinas')}
+            >
+              {T.abrirRotinas}
+            </Link>
+          </p>
+        )}
       </div>
 
-      {dados.ignorados > 0 && (
+      {temResiduo(dados) && !mudou && (
         <Alert variant="warning">
-          <p className="text-sm">{T.ignorados(dados.ignorados)}</p>
-        </Alert>
-      )}
-
-      {!somenteLeitura && (
-        <RascunhoDasEtapas
-          onCarregar={carregarRascunho}
-          onPublicado={onPublicado}
-          onRevisao={setRevisao}
-        />
-      )}
-      {erroDoRascunho && (
-        <Alert variant="destructive">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <p>
-              {erroDoRascunho.codigo === 'RASCUNHO_DESATUALIZADO'
-                ? TEXTOS_FLUXO.gatilhosConflito
-                : [erroDoRascunho.mensagem, ...erroDoRascunho.campos].join(' ')}
-            </p>
-            {erroDoRascunho.codigo === 'versao_desatualizada' && (
-              <Button onClick={onRecarregar} size="sm" type="button" variant="outline">
-                {T.recarregar}
+            <p>{dados.ignorados > 0 ? T.ignorados(dados.ignorados) : T.rotinasInativas}</p>
+            {!somenteLeitura && (
+              <Button
+                loading={gravar.isPending}
+                loadingText={T.limpando}
+                onClick={salvar}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {T.limpar}
               </Button>
             )}
           </div>
         </Alert>
       )}
 
+      {!somenteLeitura && (
+        <RascunhoDasEtapas onCarregar={carregarRascunho} onPublicado={onPublicado} />
+      )}
       {conflito && (
         <Alert variant="warning">
           <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -201,58 +178,45 @@ function FormEtapas({ dados, somenteLeitura, onSujoChange, onSalvo, onRecarregar
         dados.funis.map((funil) => (
           <section aria-label={`Funil ${funil.nome}`} className="grid gap-2" key={funil.id}>
             <h3 className="text-sm font-semibold tracking-tight">{funil.nome}</h3>
-            <Card as="ul" className="divide-y divide-border p-0" layout="plain">
-              {funil.etapas.map((etapa) => {
-                const chave = chaveDaLinha(funil.id, etapa.chave);
+            <Card className="overflow-hidden p-0" layout="plain">
+              <div
+                aria-hidden="true"
+                className={cn(
+                  'hidden gap-3 border-b border-border bg-surface/60 px-5 py-2 text-xs font-medium text-muted-foreground md:grid',
+                  opcoes.length > 0 ? COLUNAS_COM_ROTINA : COLUNAS_SEM_ROTINA,
+                )}
+              >
+                <span>{T.etapa}</span>
+                <span>{T.pararBot}</span>
+                {opcoes.length > 0 && <span>{T.rotinaPreferida}</span>}
+              </div>
+              <ul className="divide-y divide-border">
+                {funil.etapas.map((etapa) => {
+                  const chave = chaveDaLinha(funil.id, etapa.chave);
 
-                return (
-                  <LinhaDeEtapa
-                    erro={porLinha[chave]}
-                    etapa={etapa}
-                    funil={funil}
-                    key={chave}
-                    onAlterar={(campo, valor) => alterar(chave, campo, valor)}
-                    opcoes={opcoes}
-                    somenteLeitura={somenteLeitura}
-                    valor={valores[chave]}
-                  />
-                );
-              })}
+                  return (
+                    <LinhaDeEtapa
+                      erro={porLinha[chave]}
+                      etapa={etapa}
+                      funil={funil}
+                      key={chave}
+                      onAlterar={(campo, valor) => alterar(chave, campo, valor)}
+                      opcoes={opcoes}
+                      somenteLeitura={somenteLeitura}
+                      valor={valores[chave]}
+                    />
+                  );
+                })}
+              </ul>
             </Card>
           </section>
         ))
       )}
-
-      {!somenteLeitura && dados.funis.length > 0 && (
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            disabled={!mudou}
-            loading={guardar.isPending}
-            loadingText={T.salvando}
-            onClick={salvarRascunho}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {TEXTOS_FLUXO.salvarComoRascunho}
-          </Button>
-          <Button
-            disabled={!podeSalvar}
-            loading={gravar.isPending}
-            loadingText={T.salvando}
-            size="sm"
-            type="submit"
-          >
-            {T.salvar}
-          </Button>
-        </div>
-      )}
-    </Form>
+    </div>
   );
 }
 
-/** @param {{ onSujoChange?: (sujo: boolean) => void }} props */
-export function SecaoEtapas({ onSujoChange }) {
+export function SecaoEtapas() {
   const { user } = useAuth();
   const { data, isPending, error, refetch } = useGatilhosDeEtapa();
   const [aviso, setAviso] = useState('');
@@ -309,7 +273,6 @@ export function SecaoEtapas({ onSujoChange }) {
           }}
           onRecarregar={recarregar}
           onSalvo={setAviso}
-          onSujoChange={onSujoChange}
           somenteLeitura={somenteLeitura}
         />
       </>

@@ -2,14 +2,14 @@
  * @file Textos do envio de template pelo inbox (S1-F04).
  */
 export const TEXTOS_TEMPLATE_INBOX = Object.freeze({
-  abrir: 'Enviar template',
-  titulo: 'Enviar template',
+  abrir: 'Enviar mensagem aprovada',
+  titulo: 'Enviar mensagem aprovada',
   descricao: 'Mensagem aprovada pela Meta, a única que sai fora da janela de 24 horas.',
-  campo: 'Template',
-  escolha: 'Escolha o template',
-  carregando: 'Carregando templates…',
+  campo: 'Mensagem aprovada',
+  escolha: 'Escolha a mensagem',
+  carregando: 'Carregando mensagens…',
   semTemplates:
-    'Nenhum template aprovado neste número. O dono cadastra em Atendimento > Templates.',
+    'Nenhuma mensagem aprovada neste número. O dono cadastra em Atendimento > Mensagens aprovadas.',
   conferindo: 'Preenchendo as variáveis…',
   preenchidoPeloCrm: 'Preenchido pelo CRM',
   variavel: (posicao) => `Variável {{${posicao}}}`,
@@ -17,8 +17,8 @@ export const TEXTOS_TEMPLATE_INBOX = Object.freeze({
   enviar: 'Enviar ao cliente',
   enviando: 'Enviando…',
   cancelar: 'Cancelar',
-  erroLista: 'Não foi possível carregar os templates',
-  erroPrevia: 'Este template não pode ser enviado nesta conversa',
-  erroEnvio: 'O template não foi enviado',
+  erroLista: 'Não foi possível carregar as mensagens',
+  erroPrevia: 'Esta mensagem não pode ser enviada nesta conversa',
+  erroEnvio: 'A mensagem não foi enviada',
   naoSaiu: 'O envio falhou. Tente de novo.',
 });

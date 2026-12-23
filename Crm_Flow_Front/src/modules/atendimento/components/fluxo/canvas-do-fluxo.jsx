@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Background, Controls, Handle, Position, ReactFlow } from '@xyflow/react';
 import { TriangleAlert } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
 import { paraXyflow } from '../../lib/fluxo-da-rotina';
@@ -34,13 +35,24 @@ function NoDoPasso({ data, selected }) {
             </span>
           )}
         </p>
-        <p className="line-clamp-2 text-xs text-muted-foreground">{data.resumo}</p>
+        <TextoCortado
+          as="p"
+          quebrarNoToque={false}
+          className="line-clamp-2 text-xs text-muted-foreground"
+        >
+          {data.resumo}
+        </TextoCortado>
       </div>
       {data.saidas.length > 0 && (
         <div className="flex border-t border-border">
           {data.saidas.map((saida) => (
             <div className="relative min-w-0 flex-1 px-1 pt-1 pb-2 text-center" key={saida.id}>
-              <span className="block truncate text-3xs text-muted-foreground">{saida.rotulo}</span>
+              <TextoCortado
+                quebrarNoToque={false}
+                className="block truncate text-3xs text-muted-foreground"
+              >
+                {saida.rotulo}
+              </TextoCortado>
               <Handle id={saida.id} position={Position.Bottom} type="source" />
             </div>
           ))}

@@ -18,6 +18,7 @@ import {
   UserRound,
 } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -77,6 +78,9 @@ export function KanbanCard({
   const priority = PRIORITIES.find((item) => item.value === details.prioridade);
   const hasPriority = Boolean(priority && priority.value !== 'sem_prioridade');
   const commentsCount = card.commentsCount ?? 0;
+
+  // O texto cortado fica acima do link esticado do título (para mostrar a dica): abre igual.
+  const abrirDetalhes = () => !busy && onOpen('details');
 
   return (
     <Card
@@ -139,7 +143,7 @@ export function KanbanCard({
       <button
         type="button"
         disabled={busy}
-        onClick={() => onOpen('details')}
+        onClick={abrirDetalhes}
         className="block w-full cursor-pointer rounded-sm text-left text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         {card.titulo}
@@ -147,9 +151,13 @@ export function KanbanCard({
 
       {/* Preview da descrição */}
       {details.descricao && (
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+        <TextoCortado
+          as="p"
+          onClick={abrirDetalhes}
+          className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+        >
           {details.descricao}
-        </p>
+        </TextoCortado>
       )}
 
       {details.proximaAcao && !details.proximaAcao.concluida && (
@@ -170,11 +178,11 @@ export function KanbanCard({
       {details.bloqueio && (
         <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/25 bg-destructive/10 px-2 py-1.5 text-2xs font-medium text-destructive">
           <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="line-clamp-2">
+          <TextoCortado className="line-clamp-2" onClick={abrirDetalhes}>
             {details.bloqueio}
             {details.bloqueioResponsavelId &&
               ` · ${members.find((item) => item.id === details.bloqueioResponsavelId)?.nome ?? 'Responsável indisponível'}`}
-          </span>
+          </TextoCortado>
         </div>
       )}
 

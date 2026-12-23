@@ -1,7 +1,7 @@
 /**
  * @file E2E da Sprint 2 (S2-C04, S2-C05, S2-E04) com a API mockada: validade, arquivamento e
  * categoria dos documentos da base; "Ver fonte" numa resposta do bot, com o diálogo que se fecha
- * com Esc; e o atalho "Ver histórico completo" no painel da conversa.
+ * com Esc.
  */
 import { expect, test } from '@playwright/test';
 
@@ -231,9 +231,8 @@ test('base de conhecimento: validade vencida, arquivar, reativar e categoria', a
 
   await page.goto('/atendimento/configuracoes/base');
 
-  const bloco = page.getByRole('region', { name: 'Validade e categoria' });
+  const bloco = page.getByRole('region', { name: 'Documentos', exact: true });
 
-  await expect(bloco.getByText(/Preço e composição vêm do catálogo, não daqui/)).toHaveCount(2);
   await expect(bloco.getByText('Vencido', { exact: true })).toBeVisible();
   await expect(bloco.getByText(/Venceu em 01\/02\/2026/)).toBeVisible();
 
@@ -252,7 +251,13 @@ test('base de conhecimento: validade vencida, arquivar, reativar e categoria', a
   ]);
 
   // Mudar a categoria do documento vencido.
-  await bloco.getByLabel('Categoria').first().selectOption('faq');
+  await bloco
+    .getByRole('button', { name: /^Editar validade e categoria/ })
+    .first()
+    .click();
+
+  await expect(bloco.getByText('Preço vem sempre do catálogo, não daqui.').first()).toBeVisible();
+  await bloco.getByLabel('Categoria', { exact: true }).first().selectOption('faq');
   await expect(page.getByText('Configuração salva.')).toBeVisible();
 
   expect(chamadas.at(-1)).toEqual([
@@ -297,10 +302,6 @@ test('inbox: "Ver fonte" numa resposta do bot abre o diálogo e fecha com Esc', 
   await page.keyboard.press('Escape');
   await expect(dialogo).toHaveCount(0);
   await expect(botao).toBeFocused();
-
-  // O painel da conversa (tecla P) leva ao histórico completo da pessoa.
-  await page.locator('body').press('p');
-  await expect(page.getByRole('link', { name: /Ver histórico completo/ })).toBeVisible();
 });
 
 test('inbox: consulta à base mostra a fonte e só insere no campo', async ({ page }) => {

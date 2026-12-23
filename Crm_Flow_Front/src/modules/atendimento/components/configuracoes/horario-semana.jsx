@@ -27,9 +27,11 @@ import {
   validarSemana,
 } from '../../lib/horario';
 import { TEXTOS_HORARIO as T } from '../../lib/horario-textos';
-import { RodapeDoHorario } from './horario-rodape';
+import { ErroDeGravacao } from './erro-de-gravacao';
 
 /** Primeiro intervalo de um dia nasce preenchido; os seguintes, em branco. */
+const HORARIO_COMERCIAL = Object.freeze({ inicio: '09:00', fim: '18:00' });
+const DIAS_UTEIS = Object.freeze([1, 2, 3, 4, 5]);
 const PRIMEIRO_INTERVALO = Object.freeze({ inicio: '08:00', fim: '18:00' });
 
 function Intervalo({ linha, numero, dia, erro, disabled, idPrefixo, onAlterar, onRemover }) {
@@ -118,11 +120,10 @@ function Intervalo({ linha, numero, dia, erro, disabled, idPrefixo, onAlterar, o
  * @param {{
  *   inicial: import('../../api/horario.api').DiaDoHorario[],
  *   limitePorDia: number,
- *   onSujoChange: (sujo: boolean) => void,
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) {
+export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
   const idPrefixo = useId();
   const mutacao = useSalvarSemana();
   const rascunho = useRascunhoEmLista({
@@ -131,12 +132,13 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
     paraGravar: semanaParaGravar,
     mutacao,
     parte: 'semana',
-    onSujoChange,
+    conferir,
     onSalvo: () => onSalvo(T.semanaSalva),
   });
   const dias = rascunho.valor;
   const erros = rascunho.mostrarErros ? validarSemana(dias) : {};
   const salvando = mutacao.isPending;
+  const vazia = dias.every((linhas) => linhas.length === 0);
   const idAdicionar = (dia) => `${idPrefixo}-adicionar-${dia}`;
 
   function trocarDia(dia, linhas, idParaFocar) {
@@ -154,19 +156,30 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
     trocarDia(dia, [...dias[dia], linha], `${idPrefixo}-inicio-${linha.id}`);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  /** Segunda a sexta, das 9h às 18h: preenche o rascunho, o dono confere e salva. */
+  function usarComercial() {
+    onSalvo('');
 
-    const encontrados = validarSemana(dias);
-    const primeiro = ORDEM_DOS_DIAS.flatMap((dia) => dias[dia]).find(({ id }) => encontrados[id]);
+    rascunho.alterar(
+      dias.map((linhas, dia) =>
+        DIAS_UTEIS.includes(dia) ? [novaLinha(HORARIO_COMERCIAL)] : linhas,
+      ),
+    );
+  }
+
+  function conferir(valor) {
+    const encontrados = validarSemana(valor);
+    const primeiro = ORDEM_DOS_DIAS.flatMap((dia) => valor[dia]).find(({ id }) => encontrados[id]);
 
     if (primeiro) {
-      rascunho.setMostrarErros(true);
       document.getElementById(`${idPrefixo}-inicio-${primeiro.id}`)?.focus();
-
-      return;
     }
 
+    return !primeiro;
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
     rascunho.gravar();
   }
 
@@ -177,10 +190,25 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
           {T.semanaTitulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.semanaDescricao}</p>
-        {dias.every((linhas) => linhas.length === 0) && (
-          <p className="text-sm text-muted-foreground">{T.semHorario}</p>
-        )}
       </div>
+
+      {vazia && (
+        <div
+          className="surface-subtle flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+          data-sem-horario=""
+        >
+          <p className="max-w-prose text-sm text-muted-foreground">{T.semHorario}</p>
+          <Button
+            disabled={salvando}
+            onClick={usarComercial}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {T.usarComercial}
+          </Button>
+        </div>
+      )}
 
       <Card className="overflow-hidden p-0" layout="plain">
         <Form className="grid" noValidate onSubmit={handleSubmit}>
@@ -202,7 +230,9 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
                   </h4>
                   {linhas.length === 0 ? (
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm text-muted-foreground">{T.fechado}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {vazia ? T.semHorarioNoDia : T.fechado}
+                      </p>
                       <Button
                         disabled={salvando || noLimite}
                         id={idAdicionar(dia)}
@@ -270,14 +300,7 @@ export function HorarioSemana({ inicial, limitePorDia, onSujoChange, onSalvo }) 
             })}
           </div>
 
-          <RodapeDoHorario
-            erro={mutacao.error}
-            onDescartar={rascunho.descartar}
-            rotuloDescartar={T.descartarSemana}
-            rotuloSalvar={T.salvarSemana}
-            salvando={salvando}
-            sujo={rascunho.sujo}
-          />
+          <ErroDeGravacao erro={mutacao.error} />
         </Form>
       </Card>
     </section>

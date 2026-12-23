@@ -1,18 +1,16 @@
 /**
- * @file Seção "Testes do bot" das Configurações do Atendimento (S2-A16): lista de casos com criar,
- * editar, ativar e apagar; rodar todos no simulador (com o aviso de custo antes); resultado por
- * caso; e o botão Publicar, que roda os casos antes e pede a confirmação explícita se algum
- * reprovou. Só o DONO, com a flag `atendimento.ia`.
+ * @file Aba "Testes salvos" das Configurações do Atendimento (S2-A16): os testes do dono (criar, editar,
+ * ligar e excluir), rodar todos (com o aviso de custo antes), o resultado por teste, os testes prontos
+ * do sistema e a conferência da configuração. Só o DONO, com a flag `atendimento.ia`.
  */
 import { useEffect, useState } from 'react';
-import { FlaskConical, Pencil, Play, Plus, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { FlaskConical, Pencil, Play, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { SectionIntro } from '@/components/section-intro';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -37,14 +35,13 @@ import {
   useExecutarCasos,
   useSituacaoDosTestes,
 } from '../../hooks/use-testes-do-bot';
-import { confirmouAvisos, TEXTOS_CONFERENCIA as TC } from '../../lib/conferencia-da-configuracao';
+import { TEXTOS_CONFERENCIA as TC } from '../../lib/conferencia-da-configuracao';
 import {
   avisoDeCusto,
   erroDoCasoDoServidor,
   LIMITES_DOS_TESTES,
   mensagemDoErroDosTestes,
   perguntaDoCaso,
-  quandoTexto,
   rascunhoDoCasoComRespostaRuim,
   resumoDoEsperado,
   textoDoResumoDeAvaliacoes,
@@ -52,7 +49,6 @@ import {
 import { TEXTOS_TESTES as T } from '../../lib/testes-do-bot-textos';
 import { ConferenciaDaConfiguracao } from './conferencia-da-configuracao';
 import { FormularioDoCaso } from './formulario-do-caso';
-import { PublicarBot } from './publicar-bot';
 import { ResultadoDosTestes } from './resultado-dos-testes';
 import { TestarNoWhatsapp } from './testar-no-whatsapp';
 
@@ -67,8 +63,8 @@ function TestesSkeleton() {
 }
 
 /** Uma linha da lista: pergunta, o que se espera e as ações, com o interruptor "roda ou não". */
-function LinhaDoCaso({ caso, ocupado, onApagar, onAtivo, onEditar }) {
-  const linhas = resumoDoEsperado(caso.esperado);
+function LinhaDoCaso({ caso, titulos, ocupado, onApagar, onAtivo, onEditar }) {
+  const linhas = resumoDoEsperado(caso.esperado, titulos);
 
   return (
     <li className="surface-subtle grid min-w-0 gap-2.5 p-3.5">
@@ -120,7 +116,7 @@ function LinhaDoCaso({ caso, ocupado, onApagar, onAtivo, onEditar }) {
   );
 }
 
-function ListaDeCasos({ casos, limite, aoCriar, aoEditar, aoApagar, aoAtivo, ocupado }) {
+function ListaDeCasos({ casos, titulos, limite, aoCriar, aoEditar, aoApagar, aoAtivo, ocupado }) {
   if (casos.length === 0) {
     return (
       <EmptyState
@@ -147,6 +143,7 @@ function ListaDeCasos({ casos, limite, aoCriar, aoEditar, aoApagar, aoAtivo, ocu
           onApagar={aoApagar}
           onAtivo={aoAtivo}
           onEditar={aoEditar}
+          titulos={titulos}
         />
       ))}
       <li aria-hidden="true" className="sr-only">
@@ -156,45 +153,11 @@ function ListaDeCasos({ casos, limite, aoCriar, aoEditar, aoApagar, aoAtivo, ocu
   );
 }
 
-function HistoricoDePublicacoes({ publicacoes }) {
-  return (
-    <Card className="grid min-w-0 gap-3 p-5" layout="plain">
-      <h3 className="text-sm font-semibold tracking-tight">{T.publicacoesTitulo}</h3>
-      {publicacoes.length === 0 ? (
-        <p className="text-sm text-muted-foreground" role="note">
-          {T.publicacoesVazias}
-        </p>
-      ) : (
-        <ul className="grid gap-2">
-          {publicacoes.map((item) => (
-            <li className="surface-subtle grid min-w-0 gap-0.5 p-3 text-sm" key={item.id}>
-              <p className="break-words font-medium text-foreground">
-                {T.publicacaoLinha(item.publicadaPorNome, quandoTexto(item.publicadaEm))}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {T.publicacaoResultado(item.aprovados, item.reprovados, item.total)}
-              </p>
-              {item.conferencia?.confirmouAvisos && (
-                <p className="text-xs text-muted-foreground">
-                  {T.publicacaoAvisos(item.conferencia.avisos)}
-                </p>
-              )}
-              {item.observacao && (
-                <p className="break-words text-xs text-muted-foreground">{item.observacao}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 /**
  * A pergunta do custo antes de rodar: só aparece com a estimativa pronta. Rodar gasta IA, então
  * o dono vê quanto e confirma.
  */
-function PerguntaDoCusto({ tipo, estimativa, onConfirmar, onFechar }) {
+function PerguntaDoCusto({ estimativa, onConfirmar, onFechar }) {
   const aviso = avisoDeCusto(estimativa.data);
 
   if (estimativa.isPending) {
@@ -209,11 +172,7 @@ function PerguntaDoCusto({ tipo, estimativa, onConfirmar, onFechar }) {
     return <ApiErrorAlert error={estimativa.error} />;
   }
 
-  const descricao = aviso
-    ? `${aviso.casos} ${aviso.custo} ${aviso.limite}`
-    : T.semCasosParaPublicar;
-
-  if (!aviso && tipo === 'manual') {
+  if (!aviso) {
     return (
       <Alert variant="info">
         <p>{T.semCasosAtivos}</p>
@@ -224,8 +183,8 @@ function PerguntaDoCusto({ tipo, estimativa, onConfirmar, onFechar }) {
   return (
     <ConfirmationDialog
       cancelLabel={T.cancelarRodar}
-      confirmLabel={tipo === 'publicacao' ? T.publicar : T.confirmarRodar}
-      description={descricao}
+      confirmLabel={T.confirmarRodar}
+      description={`${aviso.casos} ${aviso.custo} ${aviso.limite}`}
       onClose={onFechar}
       onConfirm={onConfirmar}
       pendingLabel={T.rodando}
@@ -235,7 +194,7 @@ function PerguntaDoCusto({ tipo, estimativa, onConfirmar, onFechar }) {
 }
 
 /**
- * Os casos de ouro: pré-cadastrados, com selo, sem editar nem apagar. O dono pode desligar um para
+ * Os testes prontos do sistema: com selo, sem editar nem excluir. O dono pode desligar um para
  * esta empresa (com confirmação, feita pela seção); religar é direto.
  */
 function CasosDeOuro({ casos, ocupado, aoAlternar }) {
@@ -316,13 +275,10 @@ function Testes() {
   });
   const [desligando, setDesligando] = useState(null);
   const [apagando, setApagando] = useState(null);
-  const [perguntando, setPerguntando] = useState(null);
-  const [publicandoId, setPublicandoId] = useState(null);
-  // S2-AJ10: a conferência vem antes dos casos (`publicar`) ou avulsa (`verificar`).
-  const [conferindo, setConferindo] = useState(null);
-  const [avisosLidos, setAvisosLidos] = useState(false);
+  const [perguntando, setPerguntando] = useState(false);
+  const [conferindo, setConferindo] = useState(false);
   const [aviso, setAviso] = useState('');
-  const estimativa = useEstimativaDosTestes(perguntando !== null);
+  const estimativa = useEstimativaDosTestes(perguntando);
   const ultima = situacao.data?.ultimaExecucao;
   const rodando = Boolean(situacao.data?.emAndamento) || executar.isPending;
   const itens = casos.data?.itens ?? [];
@@ -331,7 +287,9 @@ function Testes() {
   const salvando = criar.isPending || editar.isPending;
   const erroDoServidor = erroDoCasoDoServidor(criar.error ?? editar.error);
   const erroDeExecucao = mensagemDoErroDosTestes(executar.error);
-  const execucaoDaPublicacao = publicandoId && ultima?.id === publicandoId ? ultima : null;
+  const titulos = ferramentas.data?.itens ?? [];
+  // Os testes do sistema rodam junto: dá para rodar sem nenhum teste próprio.
+  const temOQueRodar = [...itens, ...(ouro.data ?? [])].some((caso) => caso.ativo);
 
   useEffect(() => {
     // Limpa o rascunho da rota: recarregar a página não reabre o formulário.
@@ -397,39 +355,20 @@ function Testes() {
   }
 
   function confirmarRodar() {
-    const tipo = perguntando;
-
-    setPerguntando(null);
-
-    executar.mutate(
-      { tipo },
-      { onSuccess: (execucao) => setPublicandoId(tipo === 'publicacao' ? execucao.id : null) },
-    );
-  }
-
-  function seguirDaConferencia(resumo, liOsAvisos) {
-    setAvisosLidos(confirmouAvisos(resumo, liOsAvisos));
-    setConferindo(null);
-    setPerguntando('publicacao');
+    setPerguntando(false);
+    executar.mutate({ tipo: 'manual' });
   }
 
   return (
     <div className="grid gap-4">
-      <SectionIntro description={T.descricao} heading="h3" icon={FlaskConical} title={T.titulo} />
-
-      <Alert variant="info">
-        <div className="grid gap-1 text-foreground">
-          <p className="font-medium">{T.semEfeito}</p>
-          <p className="text-xs text-muted-foreground">{T.semEfeitoDetalhe}</p>
-        </div>
-      </Alert>
+      <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
 
       {formulario ? (
         <FormularioDoCaso
           caso={formulario.caso}
           erroDoServidor={erroDoServidor}
           rascunhoInicial={formulario.rascunho ?? null}
-          ferramentas={ferramentas.data?.itens ?? []}
+          ferramentas={titulos}
           key={formulario.caso?.id ?? 'novo'}
           onCancelar={() => setFormulario(null)}
           onSalvar={salvarCaso}
@@ -467,15 +406,61 @@ function Testes() {
             casos={itens}
             limite={limite}
             ocupado={alternar.isPending}
+            titulos={titulos}
           />
         </Card>
       )}
 
       <Card className="grid min-w-0 gap-4 p-5" layout="plain">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold tracking-tight">{T.resultadoTitulo}</h3>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setConferindo(true)} size="sm" variant="outline">
+              <ShieldCheck aria-hidden="true" />
+              {TC.verificarAgora}
+            </Button>
+            <Button
+              disabled={rodando || !temOQueRodar}
+              onClick={() => setPerguntando(true)}
+              size="sm"
+            >
+              <Play aria-hidden="true" />
+              {rodando ? T.rodando : T.rodar}
+            </Button>
+          </div>
+        </div>
+        {erroDeExecucao && (
+          <Alert variant="destructive">
+            <p>{erroDeExecucao}</p>
+          </Alert>
+        )}
+        {executar.error && !erroDeExecucao && <ApiErrorAlert error={executar.error} />}
+        {ouro.data && !temOQueRodar && (
+          <p className="text-sm text-muted-foreground" role="note">
+            {T.semCasosAtivos}
+          </p>
+        )}
+        {perguntando && (
+          <PerguntaDoCusto
+            estimativa={estimativa}
+            onConfirmar={confirmarRodar}
+            onFechar={() => setPerguntando(false)}
+          />
+        )}
+        <ResultadoDosTestes
+          aoCriarCaso={criarCasoDoResultado}
+          execucao={ultima}
+          podeAvaliar
+          titulos={titulos}
+        />
+      </Card>
+
+      {conferindo && <ConferenciaDaConfiguracao onFechar={() => setConferindo(false)} />}
+
+      <Card className="grid min-w-0 gap-4 p-5" layout="plain">
         <div className="grid gap-0.5">
           <h3 className="text-sm font-semibold tracking-tight">{T.ouroTitulo}</h3>
           <p className="text-xs text-muted-foreground">{T.ouroDescricao}</p>
-          <p className="text-xs text-muted-foreground">{T.ouroSomenteLeitura}</p>
         </div>
         {ouro.error && <ApiErrorAlert error={ouro.error} />}
         {definirOuro.error && <ApiErrorAlert error={definirOuro.error} title={T.ouroFalhou} />}
@@ -493,87 +478,9 @@ function Testes() {
         )}
       </Card>
 
-      <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold tracking-tight">{T.resultadoTitulo}</h3>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={rodando || itens.length === 0}
-              onClick={() => setPerguntando('manual')}
-              size="sm"
-            >
-              <Play aria-hidden="true" />
-              {rodando ? T.rodando : T.rodar}
-            </Button>
-          </div>
-        </div>
-        {erroDeExecucao && (
-          <Alert variant="destructive">
-            <p>{erroDeExecucao}</p>
-          </Alert>
-        )}
-        {executar.error && !erroDeExecucao && <ApiErrorAlert error={executar.error} />}
-        {itens.length === 0 && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {T.semCasosAtivos}
-          </p>
-        )}
-        {perguntando && (
-          <PerguntaDoCusto
-            estimativa={estimativa}
-            onConfirmar={confirmarRodar}
-            onFechar={() => setPerguntando(null)}
-            tipo={perguntando}
-          />
-        )}
-        <ResultadoDosTestes aoCriarCaso={criarCasoDoResultado} execucao={ultima} podeAvaliar />
-      </Card>
-
-      {conferindo ? (
-        <ConferenciaDaConfiguracao
-          modo={conferindo}
-          onContinuar={seguirDaConferencia}
-          onFechar={() => setConferindo(null)}
-        />
-      ) : execucaoDaPublicacao ? (
-        <PublicarBot
-          confirmarAvisos={avisosLidos}
-          execucao={execucaoDaPublicacao}
-          onFechar={() => {
-            setPublicandoId(null);
-            setAvisosLidos(false);
-          }}
-          onPublicada={() => {
-            setPublicandoId(null);
-            setAvisosLidos(false);
-            setAviso(T.publicadaEm);
-          }}
-          onRodarDeNovo={() => setConferindo('publicar')}
-        />
-      ) : (
-        <Card className="grid min-w-0 gap-3 p-5" layout="plain">
-          <h3 className="text-sm font-semibold tracking-tight">{T.publicarTitulo}</h3>
-          <p className="text-sm text-muted-foreground">{T.publicarDescricao}</p>
-          <p className="text-xs text-muted-foreground">{T.publicarLimite}</p>
-          <p className="text-xs text-muted-foreground">{TC.verificarAjuda}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={rodando} onClick={() => setConferindo('publicar')} size="sm">
-              <Upload aria-hidden="true" />
-              {T.publicar}
-            </Button>
-            <Button onClick={() => setConferindo('verificar')} size="sm" variant="outline">
-              <ShieldCheck aria-hidden="true" />
-              {TC.verificarAgora}
-            </Button>
-          </div>
-        </Card>
-      )}
-
       <TestarNoWhatsapp />
 
       <ResumoDasAvaliacoes dados={avaliacoes.data} />
-
-      <HistoricoDePublicacoes publicacoes={situacao.data.publicacoes} />
 
       <ModalPresence>
         {apagando && (
@@ -630,7 +537,7 @@ function Testes() {
   );
 }
 
-/** A seção salva por caso e por publicação: não há texto solto para descartar ao trocar de seção. */
+/** Salva teste a teste: não há texto solto para descartar ao trocar de seção. */
 export function SecaoTestesDoBot() {
   const { user } = useAuth();
 

@@ -233,7 +233,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        Campo vazio de um lado fica com o valor do outro. Tags são unidas. As oportunidades dos dois
+        Campo vazio de um lado fica com o valor do outro. Etiquetas são unidas. Os negócios dos dois
         continuam existindo e o lead mostra a principal. Atividades e histórico vão para o lead que
         fica; o outro vai para a lixeira e não pode ser restaurado.
       </p>
@@ -300,7 +300,7 @@ export function MesclarDialog({ leads, campos, nomePorId, onOpenChange, onMescla
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Mesclar leads</DialogTitle>
-          <DialogDescription>Junta dois leads do mesmo contato em um só.</DialogDescription>
+          <DialogDescription>Junta dois leads repetidos em um só.</DialogDescription>
         </DialogHeader>
         {primeiro &&
           (segundo ? (

@@ -3,7 +3,7 @@
  * campos liberados ao Assistente no CRM, o que o bot coleta, obrigatório ou opcional. Só DONO com
  * a flag `atendimento.ia`.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { ListChecks } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -12,9 +12,10 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
@@ -28,6 +29,7 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useCamposDoBot, useSalvarCamposDoBot } from '../../hooks/use-campos';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { aplicarAlteracoes, haAlteracoes, paraGravar } from '../../lib/campos';
 import { TEXTOS_CAMPOS as T } from '../../lib/campos-textos';
 
@@ -58,9 +60,9 @@ function LinhaDoCampo({ campo, disabled, onChange }) {
           onCheckedChange={(coletar) => onChange({ coletar, obrigatorio: campo.obrigatorio })}
         />
         <div className="grid min-w-0 gap-0.5">
-          <Label className="truncate" htmlFor={id}>
+          <TextoCortado as={Label} className="truncate" htmlFor={id}>
             {campo.rotulo}
-          </Label>
+          </TextoCortado>
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
             {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
@@ -112,7 +114,7 @@ function SemCampos({ motivo, temCrm }) {
  * `alteracoes` guarda só o que o dono mexeu: a lista em si é sempre a que o back devolveu, então
  * campo revogado no CRM some sozinho.
  */
-function FormularioCampos({ dados, temCrm, onSujoChange }) {
+function FormularioCampos({ dados, temCrm }) {
   const idTitulo = useId();
   const [alteracoes, setAlteracoes] = useState({});
   const [aviso, setAviso] = useState('');
@@ -122,27 +124,6 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
   const marcados = paraGravar(rascunho);
   const obrigatorios = marcados.filter((campo) => campo.obrigatorio).length;
   const estourou = marcados.length > dados.limite;
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  useEffect(() => {
-    if (!sujo) {
-      return undefined;
-    }
-
-    function aoSairDaPagina(event) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-
-    window.addEventListener('beforeunload', aoSairDaPagina);
-
-    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
-  }, [sujo]);
 
   function alterar(chave, valor) {
     setAlteracoes((atuais) => ({ ...atuais, [chave]: valor }));
@@ -159,15 +140,26 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
     mutacao.reset();
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     mutacao.mutate(marcados, {
       onSuccess: () => {
         setAlteracoes({});
         setAviso(T.salvo);
       },
     });
+  }
+
+  useRascunhoDaSecao({
+    sujo,
+    salvando: mutacao.isPending,
+    podeSalvar: !estourou,
+    salvar,
+    descartar,
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
   }
 
   return (
@@ -229,49 +221,6 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
                 />
               ))}
             </ul>
-
-            <div
-              className={cn(
-                'flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 transition-colors',
-                sujo ? 'border-warning/40 bg-warning/5' : 'border-border bg-surface/60',
-              )}
-            >
-              <p
-                className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
-                role="status"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-2 rounded-full',
-                    sujo ? 'bg-warning' : 'bg-muted-foreground/40',
-                  )}
-                />
-                {sujo ? T.alteracoesNaoSalvas : T.semAlteracoes}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  disabled={!sujo || mutacao.isPending}
-                  onClick={descartar}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  {T.descartar}
-                </Button>
-                <Button
-                  aria-busy={mutacao.isPending}
-                  disabled={!sujo || mutacao.isPending || estourou}
-                  loading={mutacao.isPending}
-                  loadingText={T.salvando}
-                  size="sm"
-                  type="submit"
-                >
-                  {T.salvar}
-                </Button>
-              </div>
-            </div>
           </Form>
         )}
       </Card>
@@ -279,10 +228,7 @@ function FormularioCampos({ dados, temCrm, onSujoChange }) {
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa a página quando há algo não salvo.
- */
-export function SecaoCampos({ onSujoChange }) {
+export function SecaoCampos() {
   const { user } = useAuth();
   const { data, isPending, error } = useCamposDoBot();
 
@@ -304,11 +250,7 @@ export function SecaoCampos({ onSujoChange }) {
     );
   } else if (data) {
     conteudo = (
-      <FormularioCampos
-        dados={data}
-        onSujoChange={onSujoChange}
-        temCrm={Boolean(user?.modulosAtivos?.includes('crm'))}
-      />
+      <FormularioCampos dados={data} temCrm={Boolean(user?.modulosAtivos?.includes('crm'))} />
     );
   }
 

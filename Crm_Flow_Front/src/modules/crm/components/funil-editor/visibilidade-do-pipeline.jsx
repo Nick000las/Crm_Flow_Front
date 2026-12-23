@@ -49,7 +49,7 @@ export function VisibilidadeDoPipeline({ pipeline }) {
       {confirmando && (
         <ConfirmationDialog
           confirmLabel="Ocultar"
-          description="O que os operadores criarem neste funil deixa de aparecer para eles, se a pessoa não tiver outra oportunidade visível."
+          description="O que os operadores criarem neste funil deixa de aparecer para eles, se o lead não tiver outro negócio visível."
           onClose={() => setConfirmando(false)}
           onConfirm={() => salvar(false)}
           pendingLabel="Ocultando…"

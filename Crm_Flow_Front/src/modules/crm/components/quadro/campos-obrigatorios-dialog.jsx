@@ -214,7 +214,7 @@ function FormObrigatorios({
         id={ERRO_ID}
         mostrar={Boolean(erroGeral)}
         outros={outros}
-        titulo="Não foi possível mover o card"
+        titulo="Não foi possível mover o negócio"
       />
 
       <DialogFooter>
@@ -249,7 +249,7 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   if (oportunidadesQuery.isPending || leadQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando dados do card…" />
+        <LoadingState label="Carregando dados do negócio…" />
         <Skeleton className="h-9" />
         <Skeleton className="h-9" />
       </div>
@@ -259,7 +259,7 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   const oportunidade = oportunidadesQuery.data.find((item) => item.id === card.entidadeId);
 
   if (!oportunidade) {
-    return <p className="text-sm">Esta oportunidade não está mais disponível.</p>;
+    return <p className="text-sm">Este negócio não está mais disponível.</p>;
   }
 
   return (

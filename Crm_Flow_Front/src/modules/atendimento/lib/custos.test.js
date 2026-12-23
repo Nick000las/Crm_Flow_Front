@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { linhaDoMes, textoDoValor, valorDeReais, valoresDosCampos } from './custos.js';
+import { linhaDoMes, mesComUso, textoDoValor, valorDeReais, valoresDosCampos } from './custos.js';
 
 const semNbsp = (texto) => texto.replace(/\u00a0/g, ' ');
 
@@ -71,4 +71,15 @@ test('linhaDoMes: com valor informado mostra o custo estimado e o total', () => 
   assert.equal(semNbsp(linha.meta), 'R$ 1,10');
   assert.equal(semNbsp(linha.total), 'R$ 1,25');
   assert.equal(linha.parcial, false);
+});
+
+test('mês sem gasto e sem mensagem da Meta não vira linha', () => {
+  const zerado = mes({
+    ia: { totalCentavos: 0 },
+    meta: { ...mes().meta, mensagens: { ...mes().meta.mensagens, total: 0 } },
+    totalCentavos: 0,
+  });
+
+  assert.equal(mesComUso(zerado), false);
+  assert.equal(mesComUso(mes()), true);
 });

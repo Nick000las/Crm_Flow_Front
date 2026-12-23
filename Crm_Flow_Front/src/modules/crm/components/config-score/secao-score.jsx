@@ -110,7 +110,7 @@ export function SecaoScore() {
   return (
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
-        <p>Regras que somam ou subtraem pontos para calcular o Lead score automaticamente.</p>
+        <p>Regras que somam ou subtraem pontos para calcular a pontuação do lead.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 

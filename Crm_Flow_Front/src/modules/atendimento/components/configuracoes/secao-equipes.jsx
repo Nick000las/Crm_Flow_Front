@@ -29,6 +29,7 @@ import {
   useDefinirRoteamento,
   usePainelDoRoteamento,
 } from '../../hooks/use-equipes';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import {
   estadoDoAtendente,
   ESTADOS_DA_PRESENCA,
@@ -46,7 +47,7 @@ const VARIANTE_DA_PRESENCA = Object.freeze({
   [ESTADOS_DA_PRESENCA.FORA_DO_HORARIO]: 'outline',
 });
 
-/** O campo de limite (vazio = sem limite / padrão) com o botão de salvar próprio. */
+/** O campo de limite (vazio = sem limite / padrão); salva pela barra da tela. */
 function CampoDeLimite({
   rotulo,
   ajuda,
@@ -56,44 +57,38 @@ function CampoDeLimite({
   desabilitado,
   onSalvar,
   salvando,
-  rotuloDoBotao,
 }) {
   const id = useId();
   const [texto, setTexto] = useState(null);
   const atual = texto ?? textoDoLimite(valor);
   const lido = limiteDoTexto(atual, limites);
   const invalido = lido === undefined;
-  const mudou = !invalido && lido !== valor;
+  const limpar = () => setTexto(null);
+
+  useRascunhoDaSecao({
+    sujo: !desabilitado && texto !== null && lido !== valor,
+    salvando,
+    podeSalvar: !invalido,
+    salvar: () => onSalvar(lido, limpar),
+    descartar: limpar,
+  });
 
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={`${id}-limite`}>{rotulo}</Label>
-      <div className="flex items-center gap-2">
-        <Input
-          aria-describedby={
-            `${ajuda ? `${id}-ajuda` : ''}${invalido ? ` ${id}-erro` : ''}`.trim() || undefined
-          }
-          aria-invalid={invalido ? true : undefined}
-          className="w-28"
-          disabled={desabilitado}
-          id={`${id}-limite`}
-          inputMode="numeric"
-          onChange={(evento) => setTexto(evento.target.value)}
-          placeholder={placeholder}
-          value={atual}
-        />
-        <Button
-          disabled={desabilitado || !mudou || salvando}
-          loading={salvando}
-          loadingText={T.salvando}
-          onClick={() => onSalvar(lido, () => setTexto(null))}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {rotuloDoBotao}
-        </Button>
-      </div>
+      <Input
+        aria-describedby={
+          `${ajuda ? `${id}-ajuda` : ''}${invalido ? ` ${id}-erro` : ''}`.trim() || undefined
+        }
+        aria-invalid={invalido ? true : undefined}
+        className="w-28"
+        disabled={desabilitado}
+        id={`${id}-limite`}
+        inputMode="numeric"
+        onChange={(evento) => setTexto(evento.target.value)}
+        placeholder={placeholder}
+        value={atual}
+      />
       {ajuda && (
         <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
           {ajuda}
@@ -163,7 +158,6 @@ function Roteamento({ painel, podeMudar, onAviso }) {
         }
         placeholder={T.semLimite}
         rotulo={T.limitePadraoRotulo}
-        rotuloDoBotao={T.salvarLimitePadrao}
         salvando={gravar.isPending}
         valor={painel.limitePadrao}
       />
@@ -314,7 +308,9 @@ function Atendentes({ painel, podeMudar, onAviso }) {
                   <p className="text-sm font-medium">
                     {atendente.nome}
                     {atendente.papel === ROLES.DONO && (
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">DONO</span>
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        {T.proprietario}
+                      </span>
                     )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -344,7 +340,6 @@ function Atendentes({ painel, podeMudar, onAviso }) {
                   }}
                   placeholder={T.limiteProprioPlaceholder}
                   rotulo={T.limiteProprioRotulo(atendente.nome)}
-                  rotuloDoBotao={T.salvarLimite}
                   salvando={gravar.isPending && salvandoId === atendente.usuarioId}
                   valor={atendente.limite}
                 />

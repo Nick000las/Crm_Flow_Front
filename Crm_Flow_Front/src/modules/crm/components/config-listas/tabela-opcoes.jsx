@@ -7,10 +7,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
-import { temCategoria } from '../../lib/listas';
 import { moverPara } from '../../lib/ordem';
-import { LinkEditarNoFunil } from '../link-editar-no-funil';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaOpcao } from './linha-opcao';
 
@@ -25,9 +22,7 @@ import { LinhaOpcao } from './linha-opcao';
  *   onEditar: (opcao: import('../../lib/listas').OpcaoConfigurada) => void,
  *   onExcluir: (opcao: import('../../lib/listas').OpcaoConfigurada) => void,
  *   acaoVazio: import('react').ReactNode,
- *   pipelineId?: string,
- * }} props `pipelineId`: etapas de um funil, contadas em oportunidades. Probabilidade e dias
- *   para esfriar não aparecem aqui: editam-se só no editor do funil (S2-010)
+ * }} props
  */
 export function TabelaOpcoes({
   tipo,
@@ -38,7 +33,6 @@ export function TabelaOpcoes({
   onExcluir,
   onSalvo,
   acaoVazio,
-  pipelineId,
 }) {
   if (opcoes.length === 0) {
     return (
@@ -65,12 +59,6 @@ export function TabelaOpcoes({
 
   return (
     <ListaOrdenavel ids={ids} onMover={mover} rotuloDe={rotuloDe}>
-      {pipelineId && (
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">{TEXTOS_INATIVIDADE.ondeEditar}</p>
-          <LinkEditarNoFunil pipelineId={pipelineId} size="xs" />
-        </div>
-      )}
       <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -79,9 +67,8 @@ export function TabelaOpcoes({
                 <span className="sr-only">Ordem</span>
               </TableHead>
               <TableHead scope="col">Opção</TableHead>
-              {temCategoria(tipo) && <TableHead scope="col">Categoria</TableHead>}
               <TableHead className="text-right" scope="col">
-                {pipelineId ? 'Oportunidades' : 'Leads'}
+                Leads
               </TableHead>
               <TableHead className="text-center" scope="col">
                 Ativa
@@ -103,7 +90,6 @@ export function TabelaOpcoes({
                 onSalvo={onSalvo}
                 opcao={opcao}
                 ordemOcupada={ordemOcupada}
-                pipelineId={pipelineId}
                 tipo={tipo}
                 total={opcoes.length}
               />

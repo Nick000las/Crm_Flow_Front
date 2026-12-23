@@ -5,9 +5,9 @@
 export const TEXTOS_PESQUISA = Object.freeze({
   carregando: 'Carregando a pesquisa de satisfação…',
   erroCarregarTitulo: 'Não foi possível carregar a pesquisa de satisfação',
-  soDono: 'Só o dono da conta configura a pesquisa de satisfação.',
+  soDono: 'Só o proprietário da conta configura a pesquisa de satisfação.',
   descricao:
-    'Quando uma conversa é encerrada, o cliente recebe uma pergunta curta para dar uma nota de 1 a 5 ao atendimento. A resposta com o número não chega ao bot e não cria pessoa nem negócio.',
+    'Quando uma conversa é encerrada, o cliente recebe uma pergunta curta para dar uma nota de 1 a 5 ao atendimento. O bot não responde à nota.',
   chave: 'Enviar a pesquisa ao encerrar a conversa',
   ligada: 'Ligada: cada conversa encerrada recebe a pergunta uma vez.',
   desligada: 'Desligada: nenhuma pergunta é enviada.',
@@ -18,13 +18,10 @@ export const TEXTOS_PESQUISA = Object.freeze({
   textoLongo: (maximo) => `Use no máximo ${maximo} caracteres.`,
   contador: (usados, maximo) => `${usados} de ${maximo}`,
   regras: [
-    'Só sai dentro da janela de 24 horas do WhatsApp. Conversa encerrada fora dela não recebe a pergunta.',
+    'Não vai para quem não escreve há mais de 24 horas (regra do WhatsApp).',
     'Vale a resposta que for só o número (ou "nota 4") em até 24 horas. Qualquer outra mensagem segue para o atendimento normal.',
     'Só a nota é guardada, nunca o texto do cliente.',
   ],
-  salvar: 'Salvar',
-  salvando: 'Salvando…',
-  descartar: 'Descartar',
   salvo: 'Pesquisa de satisfação salva.',
   conflito: 'Alguém salvou antes de você. Recarregue a página para ver a versão atual.',
   resumoTitulo: 'Resultado',

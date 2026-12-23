@@ -61,7 +61,7 @@ describe('separarPaginas e ehGrupo', () => {
   it('só módulo com mais de uma página vira grupo', () => {
     assert.equal(ehGrupo(crm), true);
     assert.equal(ehGrupo(dashboard), false);
-    assert.equal(rotuloConfigurar(crm), 'Configurar CRM');
+    assert.equal(rotuloConfigurar(crm), 'Configurações do CRM');
   });
 });
 

@@ -137,7 +137,7 @@ test('validarPeriodoFechado: só meses fechados, até 24, na ordem', () => {
 test('textoDeLeitura: normal, sem dados e previsto zero', () => {
   assert.equal(
     normal(textoDeLeitura(MES_NORMAL)),
-    'Em outubro, na primeira semana, o forecast previa R$ 12.000,50; realizou R$ 11.000,00 (92%).',
+    'Em outubro, na primeira semana, a previsão era de R$ 12.000,50; realizou R$ 11.000,00 (92%).',
   );
 
   assert.equal(
@@ -147,7 +147,7 @@ test('textoDeLeitura: normal, sem dados e previsto zero', () => {
 
   assert.equal(
     normal(textoDeLeitura(MES_PREVISTO_ZERO)),
-    'Em agosto, na primeira semana, o forecast previa R$ 0,00; realizou R$ 500,00 (—).',
+    'Em agosto, na primeira semana, a previsão era de R$ 0,00; realizou R$ 500,00 (—).',
   );
 });
 

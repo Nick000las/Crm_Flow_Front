@@ -7,16 +7,16 @@
 export const MIME_A_CONVERTER = 'audio/webm;codecs=opus';
 
 /**
- * `MediaRecorder` na ordem de preferência. Primeiro os formatos que o WhatsApp oficial aceita
- * (`LIMITES_DO_WHATSAPP.mimesSaida.audio`): OGG/Opus (Firefox) e MP4/AAC (Safari e Chrome 126+).
- * WebM/Opus (Chrome antigo) é o último recurso: a Meta recusa, então a gravação é convertida para
- * OGG antes de virar anexo (`lib/webm-para-ogg.js`, S3-F09).
+ * `MediaRecorder` na ordem de preferência: OGG/Opus (Firefox) e MP4 com AAC declarado (Safari e
+ * Chrome com AAC). Depois WebM/Opus, convertido para OGG antes de virar anexo
+ * (`lib/webm-para-ogg.js`, S3-F09). O `audio/mp4` sem codec fica por último: no Chromium sem AAC
+ * ele grava Opus dentro do MP4, que a Meta recusa.
  */
 export const MIMES_DE_GRAVACAO = Object.freeze([
   'audio/ogg;codecs=opus',
   'audio/mp4;codecs=mp4a.40.2',
-  'audio/mp4',
   MIME_A_CONVERTER,
+  'audio/mp4',
 ]);
 
 /** Extensão do arquivo gravado por MIME normalizado (o back confere a extensão com o tipo). */

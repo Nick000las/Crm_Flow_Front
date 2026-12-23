@@ -9,18 +9,13 @@ import {
   ClipboardList,
   Construction,
   ContactRound,
-  Cpu,
-  FileText,
   Inbox,
   KanbanSquare,
   LayoutDashboard,
   LayoutGrid,
-  MessageCircle,
   MessagesSquare,
   Settings,
   Settings2,
-  SlidersHorizontal,
-  Tags,
   TrendingUp,
   Users,
   Zap,
@@ -38,17 +33,17 @@ import {
   PAPEIS_CANAIS,
   ROTAS_ATENDIMENTO,
 } from '@/modules/atendimento/constants';
+import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
+import { ABAS_DE_MENSAGENS, ABAS_DE_RESULTADOS } from '@/modules/atendimento/lib/abas-do-menu';
 import {
-  PAPEIS_DO_INBOX,
-  PAPEIS_QUE_GERENCIAM_ETIQUETAS,
-} from '@/modules/atendimento/inbox/constants';
-import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
-import { SECOES_CONFIGURACOES_ATENDIMENTO } from '@/modules/atendimento/lib/secoes-configuracoes';
+  caminhoDaSecaoAtendimento,
+  SECOES_CONFIGURACOES_ATENDIMENTO,
+} from '@/modules/atendimento/lib/secoes-configuracoes';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
-import { moduloVisivel, paginaVisivel } from './acesso';
+import { moduloVisivel, paginaVisivel, podeVer } from './acesso';
 
 /**
  * Fonte única de verdade da navegação. O Rail (nível 1) e a Sidebar
@@ -62,8 +57,14 @@ import { moduloVisivel, paginaVisivel } from './acesso';
  * @property {readonly string[]} [roles] papéis que veem a página; omitido = todos
  * @property {string | readonly string[]} [feature] feature flag(s) que liberam a
  *   página (todas); omitido = sempre. Ver `podeVer`.
- * @property {readonly { pronta?: boolean }[]} [secoes] subseções com papel/flag
- *   próprios; a página só aparece se alguma for visível (`paginaVisivel`)
+ * @property {string} [termos] outras palavras que acham a página na busca (nomes antigos)
+ * @property {readonly { pronta?: boolean, path?: string }[]} [secoes] subseções com papel/flag
+ *   próprios; a página só aparece se alguma for visível (`paginaVisivel`). Com `path` na seção, são
+ *   abas de rotas próprias: a página abre na primeira visível
+ * @property {(key: string) => string} [caminhoDaSecao] endereço de cada seção sem `path`: com ele, as
+ *   seções também aparecem na busca
+ * @property {{ key: string, label: string, path: string, termos?: string }[]} [destinos] as seções
+ *   visíveis com endereço, calculadas por `modulosVisiveis`
  * @property {boolean} [configuracao] página de configuração do módulo: no menu lateral vira o
  *   "Configurar <módulo>" no fim do grupo, em vez de uma seção comum
  * @property {readonly string[]} [ativoEm] prefixos extras em que a página
@@ -74,6 +75,7 @@ import { moduloVisivel, paginaVisivel } from './acesso';
  * @property {string} [moduleKey] chave do módulo contratável no back (`tenant_modules`)
  * @property {string} label
  * @property {string} [subtitle]
+ * @property {string} [termos] outras palavras que acham o módulo na busca
  * @property {import('lucide-react').LucideIcon} icon
  * @property {string} path
  * @property {ModulePage[]} pages
@@ -83,7 +85,8 @@ import { moduloVisivel, paginaVisivel } from './acesso';
 const MODULES = [
   {
     key: 'dashboard',
-    label: 'Dashboard',
+    label: 'Início',
+    termos: 'dashboard painel',
     subtitle: 'Visão executiva',
     icon: LayoutDashboard,
     path: '/dashboard',
@@ -103,13 +106,6 @@ const MODULES = [
         label: 'Quadros disponíveis',
         path: '/kanban',
         icon: LayoutGrid,
-      },
-      {
-        key: 'boards',
-        label: 'Gerenciar quadros',
-        path: '/kanban/quadros',
-        icon: SlidersHorizontal,
-        roles: ['DONO', 'MASTER'],
       },
     ],
   },
@@ -138,7 +134,8 @@ const MODULES = [
       },
       {
         key: 'forecast',
-        label: 'Forecast',
+        label: 'Previsão de vendas',
+        termos: 'forecast',
         path: ROTAS_CRM.FORECAST,
         icon: TrendingUp,
         // Todos os papéis; o que cada um vê muda pela permissão de campo.
@@ -178,62 +175,30 @@ const MODULES = [
       {
         // Caixa de entrada: a equipe (MASTER, DONO, OPERADOR) com a flag do inbox, como o back.
         key: 'inbox',
-        label: 'Inbox',
+        label: 'Conversas',
+        termos: 'inbox caixa de entrada',
         path: ROTAS_ATENDIMENTO.INBOX,
         icon: Inbox,
         roles: PAPEIS_DO_INBOX,
         feature: ATENDIMENTO_FEATURES.INBOX,
       },
       {
-        // Catálogo de etiquetas de conversa (S2-A07): só o DONO gerencia.
-        key: 'etiquetas',
-        label: 'Etiquetas',
-        path: ROTAS_ATENDIMENTO.ETIQUETAS,
-        icon: Tags,
-        roles: PAPEIS_QUE_GERENCIAM_ETIQUETAS,
-        feature: ATENDIMENTO_FEATURES.INBOX,
-      },
-      {
-        // Respostas rápidas do "/" no inbox (S2-G03): só o DONO cadastra; a equipe usa.
-        key: 'respostas-rapidas',
-        label: 'Respostas rápidas',
-        path: ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS,
-        icon: Zap,
-        roles: PAPEIS_QUE_GERENCIAM_RESPOSTAS,
-        feature: ATENDIMENTO_FEATURES.INBOX,
-      },
-      {
-        key: 'canais',
-        label: 'Canais do WhatsApp',
-        path: ROTAS_ATENDIMENTO.CANAIS,
-        icon: MessageCircle,
-        roles: PAPEIS_CANAIS,
-        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
-      },
-      {
-        // Números do atendimento (S2-H01/H02): DONO/MASTER, com a flag do inbox, como o back.
-        key: 'metricas',
-        label: 'Números',
+        // Números e Custos: papel e flag por aba, como o back.
+        key: 'resultados',
+        label: 'Resultados',
         path: ROTAS_ATENDIMENTO.METRICAS,
         icon: Activity,
-        roles: PAPEIS_CANAIS,
-        feature: ATENDIMENTO_FEATURES.INBOX,
+        secoes: ABAS_DE_RESULTADOS,
+        ativoEm: ABAS_DE_RESULTADOS.map((aba) => aba.path),
       },
       {
-        key: 'uso-ia',
-        label: 'Uso de IA',
-        path: ROTAS_ATENDIMENTO.USO_IA,
-        icon: Cpu,
-        roles: PAPEIS_CANAIS,
-        feature: ATENDIMENTO_FEATURES.IA,
-      },
-      {
-        key: 'templates',
-        label: 'Templates',
-        path: ROTAS_ATENDIMENTO.TEMPLATES,
-        icon: FileText,
-        roles: PAPEIS_CANAIS,
-        feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP,
+        // Respostas rápidas do "/" (só o DONO) e Mensagens aprovadas pela Meta (gestão).
+        key: 'mensagens',
+        label: 'Mensagens prontas',
+        path: ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS,
+        icon: Zap,
+        secoes: ABAS_DE_MENSAGENS,
+        ativoEm: ABAS_DE_MENSAGENS.map((aba) => aba.path),
       },
       {
         key: 'configuracoes-atendimento',
@@ -243,8 +208,9 @@ const MODULES = [
         icon: Settings2,
         configuracao: true,
         roles: PAPEIS_CANAIS,
-        // Cada seção tem a própria flag; Privacidade só pede o módulo.
+        // Cada seção tem a própria flag; Limpeza de conversas só pede o módulo.
         secoes: SECOES_CONFIGURACOES_ATENDIMENTO,
+        caminhoDaSecao: caminhoDaSecaoAtendimento,
         ativoEm: [ROTAS_ATENDIMENTO.CONFIGURACOES],
       },
     ],
@@ -272,7 +238,7 @@ const MODULES = [
 
 /**
  * Itens fixos do rodapé da barra lateral. Configurações não é um módulo de trabalho:
- * não tem hierarquia de páginas e não compete com Dashboard/CRM pela
+ * não tem hierarquia de páginas e não compete com Início/CRM pela
  * atenção — fica ancorada embaixo, separada.
  *
  * @type {Omit<ModuleEntry, 'pages'>[]}
@@ -289,6 +255,20 @@ export const UTILITY_ITEMS = [
 /** Ícone dos módulos ainda sem feature. */
 export const PLACEHOLDER_ICON = Construction;
 
+/** A página com os destinos das seções visíveis; com abas, abre na primeira que a pessoa enxerga. */
+function comDestinos(page, user) {
+  const destinos = (page.secoes ?? [])
+    .filter((secao) => secao.pronta !== false && podeVer(secao, user))
+    .map((secao) => ({ ...secao, path: secao.path ?? page.caminhoDaSecao?.(secao.key) }))
+    .filter((secao) => secao.path);
+
+  if (destinos.length === 0) {
+    return page;
+  }
+
+  return { ...page, destinos, path: page.caminhoDaSecao ? page.path : destinos[0].path };
+}
+
 /**
  * Módulos e páginas que o usuário pode ver, já filtrados por `podeVer`.
  *
@@ -299,7 +279,9 @@ export function modulosVisiveis(user) {
   // Módulo sem página visível some: nada de ícone que leva a lugar nenhum.
   return MODULES.filter((entry) => moduloVisivel(entry, user)).map((entry) => ({
     ...entry,
-    pages: entry.pages.filter((page) => paginaVisivel(page, user)),
+    pages: entry.pages
+      .filter((page) => paginaVisivel(page, user))
+      .map((page) => comDestinos(page, user)),
   }));
 }
 

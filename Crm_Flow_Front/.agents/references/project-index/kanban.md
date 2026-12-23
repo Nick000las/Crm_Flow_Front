@@ -1,11 +1,11 @@
 # Índice do Projeto — Módulo Kanban Nativo
 
-> Gerado automaticamente por `pnpm index:update` (40 arquivos).
+> Gerado automaticamente por `pnpm index:update` (39 arquivos).
 > Galeria, quadro nativo, gestão de quadros/equipe, editor de cards, ações em lote, relatório e tempo real em `src/modules/kanban/`.
 
 ## Componentes (`components/`)
 
-- `src/modules/kanban/components/available-board-card.jsx` — `AvailableBoardCard`
+- `src/modules/kanban/components/available-board-card.jsx` — `AvailableBoardCard` · Cartão de um quadro. O cartão inteiro abre o quadro; para a gestão, o menu "⋯" configura e exclui (só qu…
 - `src/modules/kanban/components/board-archives.jsx` — `BoardArchives`
 - `src/modules/kanban/components/board-filters.jsx` — `BoardFilters`
 - `src/modules/kanban/components/board-report.jsx` — `BoardReport`
@@ -47,9 +47,8 @@
 
 ## Páginas e CSS (`pages/`)
 
-- `src/modules/kanban/pages/boards-gallery-page.jsx` — `BoardsGalleryPage`
-- `src/modules/kanban/pages/boards-management-page.jsx` — `BoardsManagementPage` · Gerencia criação e edição de quadros nativos e a seleção de participantes com acesso automático do autor.
-- `src/modules/kanban/pages/boards-management-route.jsx` — `BoardsManagementRoute`
+- `src/modules/kanban/pages/boards-gallery-page.jsx` — `BoardsGalleryPage` · Quadros: a única tela de quadros. Todos abrem os seus; a gestão também cria, configura e exclui (menu "⋯…
+- `src/modules/kanban/pages/boards-management-route.jsx` — `BoardsManagementRoute` · Rota antiga de "Gerenciar quadros": a gestão ficou na própria tela de Quadros, no menu de cada cartão. L…
 - `src/modules/kanban/pages/kanban-entry-page.jsx` — `KanbanEntryPage`
 - `src/modules/kanban/pages/kanban-layout.jsx` — `KanbanLayout` · O socket vai pelo 'Outlet': o quadro comercial é do CRM, que não importa o Kanban.
 - `src/modules/kanban/pages/kanban-page.jsx` — `KanbanPage` · Coordena a interação com um quadro nativo: consultas, editor, filtros, movimentação e ações em lote.

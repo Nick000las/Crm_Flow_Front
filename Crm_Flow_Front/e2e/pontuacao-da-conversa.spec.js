@@ -544,7 +544,13 @@ async function mockConfig(page, { role = 'DONO', conflito = false, erroDeCampo =
 
 const campoPeso = (page, rotulo) => page.getByLabel(rotulo, { exact: true });
 
-test.describe('seção "O que mais conta"', () => {
+/** Os pesos ficam recolhidos em "Ajuste avançado". */
+async function abrirAvancado(page) {
+  await page.goto('/atendimento/configuracoes/pontuacao');
+  await page.getByText('Ajuste avançado').click();
+}
+
+test.describe('aba "Pontuação da conversa"', () => {
   test('o dono vê os sinais em linguagem comum, a prévia e o aviso de privacidade', async ({
     page,
   }) => {
@@ -552,7 +558,8 @@ test.describe('seção "O que mais conta"', () => {
 
     await page.goto('/atendimento/configuracoes/pontuacao');
 
-    await expect(page.getByRole('heading', { name: 'O que mais conta' })).toBeVisible();
+    await expect(campoPeso(page, 'Pediu orçamento')).toBeHidden();
+    await page.getByText('Ajuste avançado').click();
     await expect(page.getByRole('switch', { name: 'Ligar pontuação' })).toBeChecked();
     await expect(campoPeso(page, 'Pediu orçamento')).toHaveValue('25');
     await expect(page.getByRole('heading', { name: 'Tempo sem resposta' })).toBeVisible();
@@ -567,7 +574,7 @@ test.describe('seção "O que mais conta"', () => {
   }) => {
     const estado = await mockConfig(page);
 
-    await page.goto('/atendimento/configuracoes/pontuacao');
+    await abrirAvancado(page);
     await campoPeso(page, 'Pediu orçamento').fill('30');
 
     await expect(
@@ -599,7 +606,7 @@ test.describe('seção "O que mais conta"', () => {
   }) => {
     const estado = await mockConfig(page);
 
-    await page.goto('/atendimento/configuracoes/pontuacao');
+    await abrirAvancado(page);
     await campoPeso(page, 'Pediu orçamento').fill('80');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
@@ -612,7 +619,7 @@ test.describe('seção "O que mais conta"', () => {
   test('409: avisa que outra pessoa salvou e carrega a versão atual', async ({ page }) => {
     await mockConfig(page, { conflito: true });
 
-    await page.goto('/atendimento/configuracoes/pontuacao');
+    await abrirAvancado(page);
     await campoPeso(page, 'Pediu orçamento').fill('30');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     await page.getByRole('button', { name: 'Salvar e recalcular' }).click();
@@ -628,7 +635,7 @@ test.describe('seção "O que mais conta"', () => {
   test('400 do back aparece no campo certo', async ({ page }) => {
     await mockConfig(page, { erroDeCampo: true });
 
-    await page.goto('/atendimento/configuracoes/pontuacao');
+    await abrirAvancado(page);
     await campoPeso(page, 'Pediu orçamento').fill('30');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     await page.getByRole('button', { name: 'Salvar e recalcular' }).click();
@@ -640,7 +647,7 @@ test.describe('seção "O que mais conta"', () => {
   test('Restaurar padrão volta os pesos do padrão e exige salvar', async ({ page }) => {
     const estado = await mockConfig(page);
 
-    await page.goto('/atendimento/configuracoes/pontuacao');
+    await abrirAvancado(page);
     await page.getByRole('button', { name: 'Restaurar padrão' }).click();
 
     await expect(campoPeso(page, 'Pediu orçamento')).toHaveValue('30');
@@ -673,6 +680,6 @@ test.describe('seção "O que mais conta"', () => {
     await page.goto('/atendimento/configuracoes/pontuacao');
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole('heading', { name: 'O que mais conta' })).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Ligar pontuação' })).toHaveCount(0);
   });
 });

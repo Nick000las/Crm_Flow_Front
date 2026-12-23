@@ -1,18 +1,15 @@
 /**
- * @file Catálogo de textos da seção Simulador das Configurações do Atendimento (S1-G06, TST-01).
+ * @file Catálogo de textos da aba "Conversa de teste" das Configurações do Atendimento (S1-G06, TST-01).
  */
 export const TEXTOS_SIMULADOR = Object.freeze({
-  soGestao: 'Só o proprietário e a gestão da conta usam o simulador.',
-  titulo: 'Conversa de teste',
-  descricao: 'Escreva como se fosse o cliente e veja o que o bot faria.',
-  semEfeito: 'Nada é enviado ao WhatsApp nem gravado no CRM.',
-  semEfeitoDetalhe:
-    'A base de conhecimento e a IA são as reais: cada mensagem de teste gasta IA e conta no uso do mês. Limite de 10 testes por minuto e 200 por dia.',
+  soGestao: 'Só o proprietário e a gestão da conta usam a conversa de teste.',
+  descricao:
+    'Escreva como se fosse o cliente e veja o que o bot faria. Nada vai ao WhatsApp nem ao CRM, mas cada mensagem gasta IA (até 10 por minuto e 200 por dia).',
   conversa: 'Mensagens do teste',
   vazio: 'Nenhuma mensagem ainda. Comece com o que um cliente perguntaria.',
   cliente: 'Cliente (você)',
   bot: 'Bot',
-  rascunho: 'Rascunho do bot (aguardaria aprovação)',
+  rascunho: 'Bot (esperaria a aprovação da equipe)',
   avisoAoCliente: 'Bot (aviso que o cliente receberia)',
   respondendo: 'O bot está respondendo…',
   campo: 'Mensagem do cliente',
@@ -26,18 +23,14 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   porQue: 'Por que o bot respondeu isso',
   porQueAjuda: 'Mostra de onde veio esta resposta simulada. Nada disto foi gravado.',
   usou: (fontes) => `Usou: ${fontes}.`,
-  salvarComoCaso: 'Salvar como caso de teste',
-  salvarComoCasoAjuda: 'Abre o formulário de caso já preenchido. Você confere e salva.',
+  salvarComoCaso: 'Salvar como teste',
+  salvarComoCasoAjuda: 'Abre o formulário já preenchido. Você confere e salva.',
   tentarDeNovo: 'Tentar de novo',
-  modo: 'Modo do bot',
-  modoAutopilot: 'Piloto automático',
-  modoSombra: 'Sombra',
-  modoSombraAjuda: 'No teste, o rascunho conta como aprovado nas mensagens seguintes.',
   falha: 'O teste não rodou',
-  transbordo: 'Transbordo: o bot passaria a conversa para uma pessoa',
+  transbordo: 'O bot passaria a conversa para a equipe',
   transbordoDepois:
-    'Depois do transbordo o bot real fica calado. Use "Voltar a este turno" para tentar outro caminho ou "Reiniciar" para um novo teste.',
-  textoRetido: 'Texto que o modelo escreveu e o cliente não receberia',
+    'A partir daqui o bot para e a equipe responde. Use "Voltar a este turno" para tentar outro caminho ou "Reiniciar" para um novo teste.',
+  textoRetido: 'Texto que o bot escreveu e o cliente não receberia',
   // Comportamento do bot (S2-G09)
   citando: 'Responderia citando',
   parte: (posicao, total) => `Bot (mensagem ${posicao} de ${total})`,
@@ -47,11 +40,10 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   leadQuente: 'O bot marcaria um lead quente e avisaria a equipe (nada foi feito no teste).',
   anotariaDados: 'O bot anotaria dados do cliente (nada foi gravado no teste).',
   aplicariaTags: (tags) =>
-    `O bot aplicaria as tags: ${tags.join(', ')} (nada foi gravado no teste).`,
-  espera: (tempo) =>
-    `Muitos testes seguidos no simulador. Tente de novo em ${tempo}. O limite é por empresa.`,
+    `O bot poria as etiquetas: ${tags.join(', ')} (nada foi gravado no teste).`,
+  espera: (tempo) => `Muitos testes seguidos. Tente de novo em ${tempo}. O limite é por empresa.`,
   motivos: Object.freeze({
-    decisao_do_modelo: 'O assistente decidiu chamar uma pessoa.',
+    decisao_do_modelo: 'O bot decidiu chamar uma pessoa.',
     resposta_invalida: 'A IA devolveu uma resposta inválida.',
     sem_ia: 'A IA não está disponível.',
     ia_falhou: 'A IA falhou ao responder.',
@@ -60,9 +52,9 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     preco_fora_do_catalogo: 'A resposta citava um preço fora do catálogo e da base.',
     pedido_do_cliente: 'O cliente pediu para falar com uma pessoa.',
     palavra_de_risco: 'A mensagem tem uma palavra de risco.',
-    assunto_do_dono: 'O assunto está na sua lista de transbordo.',
+    assunto_do_dono: 'O assunto está na sua lista de assuntos para a equipe.',
     acao_bloqueada:
-      'O cliente pediu (ou a resposta tocaria) algo que está em "Bloqueado" na Autonomia: o bot passa a conversa para a equipe.',
+      'O cliente pediu (ou a resposta tocaria) algo que está em "Passa para a equipe".',
     afirmacao_sem_fonte: 'A resposta citava valor, prazo ou item sem fonte.',
     divergencia_de_fontes: 'As fontes divergem; a equipe decide.',
     pagamento_confirmado:
@@ -92,17 +84,13 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     return `O bot pediria: ${nome}${quando ? ` (${quando})` : ''}. Nada foi executado no teste.`;
   },
   cenarios: Object.freeze({
-    titulo: 'Começar de um cenário',
-    ajuda:
-      'Escolha uma situação comum. A primeira mensagem do cliente vai para o campo; você envia e o bot responde. Depois vem a próxima, um turno de cada vez.',
-    segmento: 'Segmento',
-    usar: 'Usar este cenário',
-    trocaAviso: 'Escolher um cenário troca a conversa de teste atual.',
-    andamento: (posicao, total) => `Cenário: mensagem ${posicao} de ${total}`,
-    proxima:
-      'A próxima mensagem do cenário já está no campo. Mude se quiser seguir por outro caminho.',
-    fim: 'Fim do cenário. Escreva mais mensagens ou volte a um turno para tentar outro caminho.',
-    sair: 'Parar o cenário',
+    titulo: 'Exemplos de conversa',
+    experimente: 'Experimente:',
+    segmento: 'Tipo de negócio',
+    usar: 'Usar o exemplo',
+    andamento: (posicao, total) => `Exemplo: mensagem ${posicao} de ${total}`,
+    proxima: 'A próxima mensagem já está no campo. Mude se quiser seguir por outro caminho.',
+    fim: 'Fim do exemplo. Escreva mais mensagens ou volte a um turno para tentar outro caminho.',
   }),
   ferramentas: 'Ferramentas',
   motivoDesconhecido: 'O bot não deve responder este caso sozinho.',
@@ -120,10 +108,10 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     titulo: 'Custo estimado de IA',
     carregando: 'Carregando o uso do mês…',
     mes: 'Gasto no mês',
-    teto: 'Teto do mês',
+    teto: 'Limite do mês',
     ajuda:
-      'Valor da empresa no mês, com o bot e os testes. O simulador não informa o custo de cada resposta.',
+      'Valor da empresa no mês, com o bot e os testes. Não mostramos o custo de cada resposta.',
     erro: 'Não foi possível carregar o uso do mês.',
-    detalhes: 'Ver uso de IA',
+    detalhes: 'Ver custos',
   }),
 });

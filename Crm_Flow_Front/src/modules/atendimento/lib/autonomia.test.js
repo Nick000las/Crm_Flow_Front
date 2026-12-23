@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  ACESSO_AO_CRM,
+  acessoDaAcaoAoCrm,
+  agruparAcoes,
   aplicarAutonomia,
   aplicarObservacao,
   corpoDoTeto,
@@ -37,7 +40,7 @@ describe('rotuloDoNivel', () => {
   it('traduz os quatro níveis e o padrão do histórico', () => {
     assert.equal(rotuloDoNivel('autonomo'), 'Faz sozinho');
     assert.equal(rotuloDoNivel('sombra'), 'Pede minha aprovação');
-    assert.equal(rotuloDoNivel('bloqueado'), 'Bloqueado');
+    assert.equal(rotuloDoNivel('bloqueado'), 'Passa para a equipe');
     assert.equal(rotuloDoNivel('desligado'), 'Nunca faz');
     assert.equal(rotuloDoNivel('padrao'), 'Padrão');
   });
@@ -61,7 +64,13 @@ describe('opcoesDaAcao', () => {
     assert.equal(autonomo.habilitada, false);
     assert.match(autonomo.motivo, /sempre pede sua aprovação porque mexe em algo importante/);
     assert.equal(sombra.habilitada, true);
-    assert.equal(bloqueado.habilitada, true, '"Bloqueado" vale mesmo com teto em aprovação');
+
+    assert.equal(
+      bloqueado.habilitada,
+      true,
+      '"Passa para a equipe" vale mesmo com teto em aprovação',
+    );
+
     assert.equal(desligado.habilitada, true);
   });
 
@@ -69,7 +78,7 @@ describe('opcoesDaAcao', () => {
     assert.match(opcoesDaAcao(IRREVERSIVEL)[0].motivo, /não pode ser desfeita/);
   });
 
-  it('sem teto de desconto só "Bloqueado" e "Nunca faz" ficam habilitados (não executam)', () => {
+  it('sem teto de desconto só "Passa para a equipe" e "Nunca faz" ficam habilitados (não executam)', () => {
     const opcoes = opcoesDaAcao(SEM_TETO);
 
     assert.deepEqual(
@@ -80,7 +89,7 @@ describe('opcoesDaAcao', () => {
     assert.match(opcoes[0].motivo, /Defina um teto de desconto/);
   });
 
-  it('S3-A07: o assunto mostra só os níveis que aceita (preço: Faz sozinho e Bloqueado)', () => {
+  it('S3-A07: o assunto mostra só os níveis que aceita (preço: Faz sozinho e Passa para a equipe)', () => {
     const preco = { ...LIVRE, tipo: 'assunto', niveis: ['autonomo', 'bloqueado'] };
 
     assert.deepEqual(
@@ -104,6 +113,38 @@ describe('opcoesDaAcao', () => {
     );
 
     assert.match(opcoes[0].motivo, /teto de desconto para o bot dar desconto sozinho/);
+  });
+});
+
+describe('grupos e chave do CRM', () => {
+  it('agrupa na ordem da tela; ação desconhecida cai em Conversa e grupo vazio some', () => {
+    const itens = ['mover_etapa', 'nova', 'informar_preco', 'etiquetar'].map((nome) => ({ nome }));
+
+    assert.deepEqual(
+      agruparAcoes(itens).map(({ chave, itens: doGrupo }) => [chave, doGrupo.map((i) => i.nome)]),
+      [
+        ['conversa', ['etiquetar', 'nova']],
+        ['orcamento', ['informar_preco']],
+        ['crm', ['mover_etapa']],
+      ],
+    );
+  });
+
+  it('avisa só quando o dono quer a ação e a chave do CRM está desligada', () => {
+    const item = { acaoC2: 'oportunidade.mover', autonomia: 'sombra' };
+    const acoes = [{ acao: 'oportunidade.mover', permitido: false }];
+    const crm = { temAcesso: true, acoes };
+
+    assert.equal(acessoDaAcaoAoCrm(item, crm), ACESSO_AO_CRM.FALTA_LIBERAR);
+    assert.equal(acessoDaAcaoAoCrm({ ...item, autonomia: 'desligado' }, crm), ACESSO_AO_CRM.OK);
+    assert.equal(acessoDaAcaoAoCrm({ ...item, acaoC2: null }, crm), ACESSO_AO_CRM.OK);
+    assert.equal(acessoDaAcaoAoCrm(item, { temAcesso: true }), ACESSO_AO_CRM.OK);
+    assert.equal(acessoDaAcaoAoCrm(item, { temAcesso: false }), ACESSO_AO_CRM.INDISPONIVEL);
+
+    assert.equal(
+      acessoDaAcaoAoCrm(item, { temAcesso: true, acoes: [{ ...acoes[0], permitido: true }] }),
+      ACESSO_AO_CRM.OK,
+    );
   });
 });
 
@@ -210,13 +251,13 @@ describe('histórico', () => {
     );
   });
 
-  it('S3-A07: a primeira escolha de um assunto sai "de Padrão" e "Bloqueado" com o rótulo', () => {
+  it('S3-A07: a primeira escolha de um assunto sai "de Padrão" e "Passa para a equipe" com o rótulo', () => {
     const frase = descreverMudanca(
       { ferramenta: 'aplicar_desconto', de: 'padrao', para: 'bloqueado', por: null, em: '' },
       [{ nome: 'aplicar_desconto', titulo: 'Dar desconto' }],
     );
 
-    assert.equal(frase, 'Alguém mudou Dar desconto de Padrão para Bloqueado');
+    assert.equal(frase, 'Alguém mudou Dar desconto de Padrão para Passa para a equipe');
   });
 
   it('usa "Alguém" quando não há autor', () => {

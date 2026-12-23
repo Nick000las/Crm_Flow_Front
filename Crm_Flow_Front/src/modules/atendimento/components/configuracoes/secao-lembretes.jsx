@@ -3,16 +3,12 @@
  * (24 h, 2 h, os dois ou nenhum), a confirmação, os templates da Meta para fora da janela de 24 horas e a
  * anamnese antes da consulta. Uma gravação só, com aviso de alterações não salvas. Só o DONO.
  */
-import { useEffect, useId, useState } from 'react';
-import { BellRing } from 'lucide-react';
+import { useId, useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent } from '@/components/loading-skeletons';
-import { SectionIntro } from '@/components/section-intro';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,6 +21,7 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useLembretes, useSalvarLembretes } from '../../hooks/use-lembretes';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import {
   alternarAntecedencia,
   antecedenciaMarcada,
@@ -70,10 +67,9 @@ function Bloco({ titulo, descricao, children }) {
  *
  * @param {{
  *   dados: import('../../api/lembretes.api').LembretesDoTenant,
- *   onSujoChange?: (sujo: boolean) => void,
  * }} props
  */
-function EditorDosLembretes({ dados, onSujoChange }) {
+function EditorDosLembretes({ dados }) {
   const prefixo = useId();
   const [valores, setValores] = useState(() => valoresDosLembretes(dados.configuracao));
   const [mostrarErros, setMostrarErros] = useState(false);
@@ -85,27 +81,6 @@ function EditorDosLembretes({ dados, onSujoChange }) {
   const sujo = mudou(valores, salvos);
   const todosOsErros = validarLembretes(valores, dados.opcoes);
   const erros = mostrarErros ? todosOsErros : {};
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  useEffect(() => {
-    if (!sujo) {
-      return undefined;
-    }
-
-    function aoSairDaPagina(event) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-
-    window.addEventListener('beforeunload', aoSairDaPagina);
-
-    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
-  }, [sujo]);
 
   function alterar(parte) {
     setValores((atuais) => ({ ...atuais, ...parte }));
@@ -119,9 +94,7 @@ function EditorDosLembretes({ dados, onSujoChange }) {
     alterar({ templates: { ...valores.templates, [tipo]: proximo } });
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     if (Object.keys(todosOsErros).length > 0) {
       setMostrarErros(true);
 
@@ -135,6 +108,22 @@ function EditorDosLembretes({ dados, onSujoChange }) {
         setAviso(T.salvo);
       },
     });
+  }
+
+  useRascunhoDaSecao({
+    sujo,
+    salvando: gravar.isPending,
+    salvar,
+    descartar: () => {
+      setValores(salvos);
+      setMostrarErros(false);
+      gravar.reset();
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
   }
 
   const listaDeServicos = servicos.data?.itens ?? [];
@@ -242,32 +231,16 @@ function EditorDosLembretes({ dados, onSujoChange }) {
           />
         </Bloco>
 
-        <Card className="overflow-hidden p-0" layout="plain">
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-surface/60 px-5 py-3">
-            <p className="max-w-prose text-xs text-muted-foreground">
-              {mostrarErros && Object.keys(todosOsErros).length > 0 ? T.erroNoCampo : T.quemEnvia}
-            </p>
-            <Button
-              disabled={!sujo}
-              loading={gravar.isPending}
-              loadingText={T.salvando}
-              size="sm"
-              type="submit"
-            >
-              {T.salvar}
-            </Button>
-          </div>
-        </Card>
+        <p className="max-w-prose text-xs text-muted-foreground">
+          {mostrarErros && Object.keys(todosOsErros).length > 0 ? T.erroNoCampo : T.quemEnvia}
+        </p>
       </Form>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa a página quando há rascunho.
- */
-export function SecaoLembretes({ onSujoChange }) {
+export function SecaoLembretes() {
   const { user } = useAuth();
   const { data, isPending, error } = useLembretes();
 
@@ -282,7 +255,7 @@ export function SecaoLembretes({ onSujoChange }) {
   let conteudo = null;
 
   if (data) {
-    conteudo = <EditorDosLembretes dados={data} onSujoChange={onSujoChange} />;
+    conteudo = <EditorDosLembretes dados={data} />;
   } else if (error) {
     conteudo = isAccessError(error) ? (
       <AcessoIndisponivel error={error} />
@@ -293,7 +266,7 @@ export function SecaoLembretes({ onSujoChange }) {
 
   return (
     <div className="grid gap-5">
-      <SectionIntro description={T.descricao} heading="h3" icon={BellRing} title={T.titulo} />
+      <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
       <AsyncContent loading={isPending && !error} skeleton={<LembretesSkeleton />}>
         {conteudo}
       </AsyncContent>

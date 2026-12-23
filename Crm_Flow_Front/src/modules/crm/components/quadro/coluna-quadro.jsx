@@ -7,6 +7,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
@@ -73,9 +74,12 @@ export function ColunaQuadro({
     >
       <header className="mb-3 shrink-0 space-y-2 border-b border-border/60 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
+          <TextoCortado
+            as="h2"
+            className="truncate text-sm font-semibold tracking-tight text-foreground"
+          >
             {titulo}
-          </h2>
+          </TextoCortado>
           {total !== undefined && (
             <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground tabular-nums">
               {total}
@@ -93,7 +97,7 @@ export function ColunaQuadro({
         {cardsQuery.isPending ? (
           <div className="grid gap-2.5" aria-busy="true">
             <span className="sr-only" role="status">
-              Carregando cards de {coluna.nome}…
+              Carregando negócios de {coluna.nome}…
             </span>
             <Skeleton className="h-24 rounded-xl" />
             <Skeleton className="h-24 rounded-xl" />
@@ -110,10 +114,10 @@ export function ColunaQuadro({
             )}
           >
             {isOver
-              ? 'Solte o card aqui'
+              ? 'Solte o negócio aqui'
               : consulta?.filtros
-                ? 'Nenhum card neste filtro.'
-                : 'Nenhum card nesta etapa.'}
+                ? 'Nenhum negócio neste filtro.'
+                : 'Nenhum negócio nesta etapa.'}
           </div>
         ) : (
           <ul className="flex flex-col gap-2.5">

@@ -3,6 +3,7 @@
  */
 import { Ban, CircleCheck, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -46,9 +47,12 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
       <TableCell className="min-w-48 whitespace-normal">
         <p className="text-sm font-medium">{item.nome}</p>
         {item.descricao && (
-          <p className="mt-0.5 line-clamp-2 max-w-md text-xs text-muted-foreground">
+          <TextoCortado
+            as="p"
+            className="mt-0.5 line-clamp-2 max-w-md text-xs text-muted-foreground"
+          >
             {item.descricao}
-          </p>
+          </TextoCortado>
         )}
         {atualizar.error && (
           <p className="mt-1 text-xs text-destructive" role="alert">

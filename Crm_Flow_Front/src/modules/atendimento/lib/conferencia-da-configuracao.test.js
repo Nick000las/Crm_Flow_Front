@@ -1,16 +1,14 @@
 /**
- * @file Testa as regras puras da conferência da configuração ao publicar (S2-AJ10): estado,
- * bloqueio e aviso, "li os avisos", destino de cada item e os textos.
+ * @file Testa as regras puras da conferência da configuração (S2-AJ10): estado, bloqueio e
+ * aviso, destino de cada item e os textos.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  confirmouAvisos,
   destinoDoItem,
   ESTADOS_DA_CONFERENCIA as E,
   fraseDoEstado,
-  podeContinuar,
   resumoDaConferencia,
   SEVERIDADES,
   TEXTOS_CONFERENCIA as T,
@@ -55,38 +53,12 @@ describe('resumoDaConferencia', () => {
   });
 });
 
-describe('podeContinuar e confirmouAvisos', () => {
-  const resumo = (...severidades) =>
-    resumoDaConferencia({ inconsistencias: severidades.map((s) => item(s)) });
-
-  it('tudo certo continua sem confirmar', () => {
-    assert.equal(podeContinuar(resumo(), false), true);
-  });
-
-  it('aviso só continua com "li os avisos"', () => {
-    assert.equal(podeContinuar(resumo('avisa'), false), false);
-    assert.equal(podeContinuar(resumo('avisa'), true), true);
-  });
-
-  it('bloqueio nunca continua, nem confirmando', () => {
-    assert.equal(podeContinuar(resumo('bloqueia'), true), false);
-    assert.equal(podeContinuar(resumo('bloqueia', 'avisa'), true), false);
-  });
-
-  it('o corpo da publicação só leva confirmarAvisos quando havia aviso e foi lido', () => {
-    assert.equal(confirmouAvisos(resumo('avisa'), true), true);
-    assert.equal(confirmouAvisos(resumo('avisa'), false), false);
-    assert.equal(confirmouAvisos(resumo(), true), false);
-    assert.equal(confirmouAvisos(null, true), false);
-  });
-});
-
 describe('destinoDoItem', () => {
   for (const [tela, secao, rotulo] of [
     ['rotinas', 'rotinas', 'Rotinas'],
-    ['autonomia', 'autonomia', 'Autonomia'],
+    ['autonomia', 'autonomia', 'O que o bot pode fazer'],
     ['etapas', 'etapas', 'Etapas do funil'],
-    ['politicas', 'politicas', 'Políticas'],
+    ['politicas', 'instrucoes', 'Sobre a empresa'],
   ]) {
     it(`a tela ${tela} abre a subseção ${secao}`, () => {
       const destino = destinoDoItem(item('avisa', tela, 'Item'));

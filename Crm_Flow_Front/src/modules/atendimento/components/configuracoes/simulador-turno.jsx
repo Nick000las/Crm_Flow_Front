@@ -61,6 +61,7 @@ function autorDoBot(situacao) {
  *   aoCriarCaso?: () => void,
  *   aoSalvarComoCaso?: () => void,
  *   aoVoltar?: () => void,
+ *   titulosDasAcoes?: { nome: string, titulo?: string }[],
  * }} props  `aoVoltar`: volta a conversa para antes deste turno (sem gravar nada)
  */
 export function SimuladorTurno({
@@ -69,6 +70,7 @@ export function SimuladorTurno({
   aoCriarCaso,
   aoSalvarComoCaso,
   aoVoltar,
+  titulosDasAcoes,
 }) {
   const { rodada } = turno;
   const [porQueAberto, setPorQueAberto] = useState(false);
@@ -179,7 +181,7 @@ export function SimuladorTurno({
       )}
       {rodada?.leadQuente && <p className="text-xs text-muted-foreground">{T.leadQuente}</p>}
       {rodada?.anotariaDados && <p className="text-xs text-muted-foreground">{T.anotariaDados}</p>}
-      {linhasDasFerramentas(rodada?.ferramentas).map((linha) => (
+      {linhasDasFerramentas(rodada?.ferramentas, titulosDasAcoes).map((linha) => (
         <p className="text-xs break-words text-muted-foreground" key={linha}>
           {linha}
         </p>

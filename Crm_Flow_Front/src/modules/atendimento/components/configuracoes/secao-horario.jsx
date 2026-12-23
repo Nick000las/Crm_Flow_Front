@@ -1,10 +1,8 @@
 /**
- * @file Seção "Horário" das Configurações do Atendimento (EQP-01): fuso da empresa (só leitura),
- * grade semanal e feriados, cada bloco com a própria gravação e aviso de alterações não salvas.
- * Só DONO com a flag `atendimento.ia`.
+ * @file Aba "Horário" das Configurações do Atendimento (EQP-01): grade semanal, feriados e a mensagem de
+ * fora do horário. Só DONO com a flag `atendimento.ia`.
  */
-import { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
+import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -16,9 +14,14 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useHorario } from '../../hooks/use-horario';
+import { nomeDoFuso } from '../../lib/horario';
 import { TEXTOS_HORARIO as T } from '../../lib/horario-textos';
+import { TEXTOS_MENSAGENS_AUTOMATICAS } from '../../lib/mensagens-automaticas-textos';
 import { HorarioFeriados } from './horario-feriados';
 import { HorarioSemana } from './horario-semana';
+import { MensagensAutomaticas } from './mensagens-automaticas';
+
+const CAMPOS_FORA_DO_HORARIO = Object.freeze(['foraDoHorario']);
 
 function HorarioSkeleton() {
   return (
@@ -30,73 +33,34 @@ function HorarioSkeleton() {
   );
 }
 
-/**
- * @param {{
- *   horario: import('../../api/horario.api').HorarioDeAtendimento,
- *   onSujoChange?: (sujo: boolean) => void,
- * }} props
- */
-function EditorDoHorario({ horario, onSujoChange }) {
+/** @param {{ horario: import('../../api/horario.api').HorarioDeAtendimento }} props */
+function EditorDoHorario({ horario }) {
   const { fuso, limites } = horario;
-  const [semanaSuja, setSemanaSuja] = useState(false);
-  const [feriadosSujos, setFeriadosSujos] = useState(false);
   const [aviso, setAviso] = useState('');
-  const sujo = semanaSuja || feriadosSujos;
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
-
-  useEffect(() => {
-    if (!sujo) {
-      return undefined;
-    }
-
-    function aoSairDaPagina(event) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-
-    window.addEventListener('beforeunload', aoSairDaPagina);
-
-    return () => window.removeEventListener('beforeunload', aoSairDaPagina);
-  }, [sujo]);
 
   return (
     <>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 
       <div className="grid gap-8">
-        <div className="surface-subtle flex items-center gap-2.5 px-4 py-2.5 text-sm text-muted-foreground">
-          <Clock aria-hidden="true" className="size-4 shrink-0" />
-          <p>
-            {T.fuso} <span className="font-medium text-foreground">{fuso}</span>. {T.fusoAjuda}
-          </p>
-        </div>
+        <p className="text-sm text-muted-foreground">{T.fuso(nomeDoFuso(fuso))}</p>
         <HorarioSemana
           inicial={horario.semana}
           limitePorDia={limites.intervalosPorDia}
           onSalvo={setAviso}
-          onSujoChange={setSemanaSuja}
         />
         <HorarioFeriados
           inicial={horario.feriados}
           limite={limites.feriados}
           limiteDoNome={limites.nomeDoFeriado}
           onSalvo={setAviso}
-          onSujoChange={setFeriadosSujos}
         />
       </div>
     </>
   );
 }
 
-/**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa a página quando há rascunho.
- */
-export function SecaoHorario({ onSujoChange }) {
+export function SecaoHorario() {
   const { user } = useAuth();
   const { data, isPending, error } = useHorario();
 
@@ -111,8 +75,8 @@ export function SecaoHorario({ onSujoChange }) {
   let conteudo = null;
 
   // Uma releitura que falha não desmonta o editor (e o rascunho) já carregado.
-  if (data) {
-    conteudo = <EditorDoHorario horario={data} onSujoChange={onSujoChange} />;
+  if (data?.limites) {
+    conteudo = <EditorDoHorario horario={data} />;
   } else if (error) {
     conteudo = isAccessError(error) ? (
       <AcessoIndisponivel error={error} />
@@ -122,8 +86,15 @@ export function SecaoHorario({ onSujoChange }) {
   }
 
   return (
-    <AsyncContent loading={isPending && !error} skeleton={<HorarioSkeleton />}>
-      {conteudo}
-    </AsyncContent>
+    <div className="grid gap-8">
+      <AsyncContent loading={isPending && !error} skeleton={<HorarioSkeleton />}>
+        {conteudo}
+      </AsyncContent>
+      <MensagensAutomaticas
+        campos={CAMPOS_FORA_DO_HORARIO}
+        descricao={TEXTOS_MENSAGENS_AUTOMATICAS.foraDoHorarioDescricao}
+        titulo={TEXTOS_MENSAGENS_AUTOMATICAS.foraDoHorarioTitulo}
+      />
+    </div>
   );
 }

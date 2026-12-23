@@ -172,19 +172,6 @@ export function obterConferenciaDaConfiguracao(authApi, options) {
 }
 
 /**
- * `confirmarAvisos` é o "li os avisos" da conferência (S2-AJ10); o back recalcula a conferência e
- * recusa (409) se houver bloqueio ou aviso sem confirmação. Caso reprovado recusa de vez (409
- * `CASOS_REPROVADOS`, S2-AJ11): não há "publicar mesmo assim".
- *
- * @param {import('@/hooks/create-auth-session').AuthApi} authApi
- * @param {{ execucaoId: string, confirmarAvisos?: boolean, observacao?: string | null }} corpo
- * @returns {Promise<PublicacaoDoBot>}
- */
-export function publicarBot(authApi, corpo) {
-  return authApi.post(`${BASE}/publicacoes`, corpo);
-}
-
-/**
  * Os casos de ouro (do código) com o estado do tenant: ligado ou desligado.
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi

@@ -1,8 +1,9 @@
 /**
- * @file Mensagens automáticas na seção Bot das Configurações do Atendimento (S1-C09): boas-vindas,
- * fora do horário e encerramento por inatividade. Quem monta já conferiu que é o DONO.
+ * @file Mensagens automáticas do bot (S1-C09): boas-vindas e encerramento por inatividade em "Jeito de
+ * conversar", fora do horário em "Horário". Cada tela edita só os campos dela; os outros vão no corpo
+ * como estão gravados. Quem monta já conferiu que é o DONO.
  */
-import { useEffect, useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -22,17 +23,17 @@ import {
   useMensagensAutomaticas,
   useSalvarMensagensAutomaticas,
 } from '../../hooks/use-mensagens-automaticas';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import {
-  CAMPOS_DE_TEXTO,
   corpoDasMensagens,
   validarMensagens,
   valoresDasMensagens,
 } from '../../lib/mensagens-automaticas';
 import { TEXTOS_MENSAGENS_AUTOMATICAS as T } from '../../lib/mensagens-automaticas-textos';
-import { RodapeDoHorario } from './horario-rodape';
 
 /** Montado com os dados carregados: o rascunho nasce deles. */
-function Formulario({ inicial, onSujoChange }) {
+function Formulario({ inicial, campos, comHoras }) {
+  const formRef = useRef(null);
   const { limites } = inicial;
   const id = useId();
   const [salvo, setSalvo] = useState(() => valoresDasMensagens(inicial));
@@ -42,12 +43,6 @@ function Formulario({ inicial, onSujoChange }) {
   const mutacao = useSalvarMensagensAutomaticas();
   const sujo = JSON.stringify(valores) !== JSON.stringify(salvo);
   const erros = mostrarErros ? validarMensagens(valores, limites) : {};
-
-  useEffect(() => {
-    onSujoChange?.(sujo);
-  }, [sujo, onSujoChange]);
-
-  useEffect(() => () => onSujoChange?.(false), [onSujoChange]);
 
   function alterar(campo, valor) {
     setValores((atuais) => ({ ...atuais, [campo]: valor }));
@@ -64,14 +59,12 @@ function Formulario({ inicial, onSujoChange }) {
     mutacao.reset();
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     const invalidos = Object.keys(validarMensagens(valores, limites));
 
     if (invalidos.length > 0) {
       setMostrarErros(true);
-      focusFirstInvalidField(event.currentTarget, invalidos);
+      focusFirstInvalidField(formRef.current, invalidos);
 
       return;
     }
@@ -88,13 +81,21 @@ function Formulario({ inicial, onSujoChange }) {
     });
   }
 
+  useRascunhoDaSecao({ sujo, salvando: mutacao.isPending, salvar, descartar });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
+  }
+
   return (
     <Card className="overflow-hidden p-0" layout="plain">
-      <Form className="grid" noValidate onSubmit={handleSubmit}>
+      <Form className="grid" noValidate onSubmit={handleSubmit} ref={formRef}>
         <div className="grid gap-5 p-5">
           <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+          {mutacao.error && <ApiErrorAlert error={mutacao.error} />}
 
-          {CAMPOS_DE_TEXTO.map((campo) => (
+          {campos.map((campo) => (
             <div className="grid gap-1.5" key={campo}>
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor={`${id}-${campo}`}>{T.campos[campo].rotulo}</Label>
@@ -118,42 +119,40 @@ function Formulario({ inicial, onSujoChange }) {
             </div>
           ))}
 
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-horas`}>{T.horas}</Label>
-            <Input
-              aria-describedby={`${id}-horas-ajuda ${id}-horas-erro`}
-              aria-invalid={erros.inatividadeHoras ? true : undefined}
-              className="w-40 tabular-nums"
-              id={`${id}-horas`}
-              inputMode="numeric"
-              name="inatividadeHoras"
-              onChange={(evento) => alterar('inatividadeHoras', evento.target.value)}
-              value={valores.inatividadeHoras}
-            />
-            <p className="text-xs text-muted-foreground" id={`${id}-horas-ajuda`}>
-              {T.ajudaHoras(limites.horasMinimo, limites.horasMaximo)}
-            </p>
-            <FieldError id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
-          </div>
+          {comHoras && (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-horas`}>{T.horas}</Label>
+              <Input
+                aria-describedby={`${id}-horas-ajuda ${id}-horas-erro`}
+                aria-invalid={erros.inatividadeHoras ? true : undefined}
+                className="w-40 tabular-nums"
+                id={`${id}-horas`}
+                inputMode="numeric"
+                name="inatividadeHoras"
+                onChange={(evento) => alterar('inatividadeHoras', evento.target.value)}
+                value={valores.inatividadeHoras}
+              />
+              <p className="text-xs text-muted-foreground" id={`${id}-horas-ajuda`}>
+                {T.ajudaHoras(limites.horasMinimo, limites.horasMaximo)}
+              </p>
+              <FieldError id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
+            </div>
+          )}
         </div>
-
-        <RodapeDoHorario
-          erro={mutacao.error}
-          onDescartar={descartar}
-          rotuloDescartar={T.descartar}
-          rotuloSalvar={T.salvar}
-          salvando={mutacao.isPending}
-          sujo={sujo}
-        />
       </Form>
     </Card>
   );
 }
 
 /**
- * @param {{ onSujoChange?: (sujo: boolean) => void }} props  avisa a página quando há texto não salvo.
+ * @param {{
+ *   campos: ('boasVindas' | 'foraDoHorario' | 'inatividade')[],
+ *   titulo: string,
+ *   descricao: string,
+ *   comHoras?: boolean,
+ * }} props `comHoras`: mostra o prazo do encerramento por inatividade.
  */
-export function MensagensAutomaticas({ onSujoChange }) {
+export function MensagensAutomaticas({ campos, titulo, descricao, comHoras = false }) {
   const { data, isPending, error } = useMensagensAutomaticas();
   const idTitulo = useId();
   let conteudo = null;
@@ -165,16 +164,16 @@ export function MensagensAutomaticas({ onSujoChange }) {
       <ApiErrorAlert error={error} />
     );
   } else if (data?.limites) {
-    conteudo = <Formulario inicial={data} onSujoChange={onSujoChange} />;
+    conteudo = <Formulario campos={campos} comHoras={comHoras} inicial={data} />;
   }
 
   return (
-    <section aria-labelledby={idTitulo} className="mt-8 grid gap-3">
+    <section aria-labelledby={idTitulo} className="grid gap-3">
       <div className="grid gap-1">
         <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
-          {T.titulo}
+          {titulo}
         </h3>
-        <p className="text-sm text-muted-foreground">{T.descricao}</p>
+        <p className="text-sm text-muted-foreground">{descricao}</p>
       </div>
       <AsyncContent
         loading={isPending && !error}

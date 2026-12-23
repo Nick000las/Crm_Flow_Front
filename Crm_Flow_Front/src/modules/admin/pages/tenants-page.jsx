@@ -56,31 +56,35 @@ export default function TenantsPage() {
   const botaoNovo = (
     <Button data-tour="admin-tenants-new" onClick={() => setIsCreateOpen(true)}>
       <Plus aria-hidden="true" />
-      Novo tenant
+      Nova empresa
     </Button>
   );
 
   return (
     <>
-      <PageHeader actions={botaoNovo} title="Tenants" />
+      <PageHeader actions={botaoNovo} title="Empresas" />
 
       <AsyncContent
         loading={carregando}
-        skeleton={<TableSkeleton rows={6} columns={4} label="Carregando tenants…" />}
+        skeleton={<TableSkeleton rows={6} columns={4} label="Carregando empresas…" />}
       >
         {erro && !tenants ? (
           <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />
         ) : (
-          <section aria-label="Lista de tenants" aria-busy={atualizando} className="grid gap-3">
+          <section
+            aria-label="Lista de empresas"
+            aria-busy={atualizando}
+            className="grid grid-cols-1 gap-3"
+          >
             {erro && <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />}
-            {atualizando && <LoadingState inline label="Atualizando tenants…" />}
+            {atualizando && <LoadingState inline label="Atualizando empresas…" />}
             {tenants && tenants.length > 0 && (
               <div
                 data-tour="admin-tenants-filters"
                 className="flex flex-col gap-2 sm:flex-row sm:items-center"
               >
                 <Input
-                  aria-label="Buscar tenants"
+                  aria-label="Buscar empresas"
                   onChange={(event) => setBusca(event.target.value)}
                   placeholder="Buscar por nome ou subdomínio…"
                   startIcon={Search}

@@ -234,7 +234,7 @@ async function mockApi(page, { eu = usuario('DONO'), ativo = false } = {}) {
   return gravacoes;
 }
 
-test('o dono liga o roteamento, define o limite padrão, cria uma fila e o limite de alguém', async ({
+test('o dono liga a distribuição, define o limite padrão, cria uma fila e o limite de alguém', async ({
   page,
 }) => {
   const gravacoes = await mockApi(page);
@@ -254,7 +254,7 @@ test('o dono liga o roteamento, define o limite padrão, cria uma fila e o limit
   await secao.getByLabel('Limite de conversas abertas por pessoa').fill('0');
   await expect(secao).toContainText('Informe um número inteiro de 1 a 200');
   await secao.getByLabel('Limite de conversas abertas por pessoa').fill('4');
-  await secao.getByRole('button', { name: 'Salvar limite' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect
     .poll(() => gravacoes.filter((g) => g.path === '/atendimento/roteamento').map((g) => g.corpo))
@@ -285,7 +285,7 @@ test('o dono liga o roteamento, define o limite padrão, cria uma fila e o limit
 
   await expect(bia).toContainText('Ausente');
   await bia.getByLabel('Limite próprio de Bia Souza').fill('2');
-  await bia.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect
     .poll(() => gravacoes.find((g) => g.path.startsWith('/atendimento/atendentes/'))?.corpo)
@@ -311,7 +311,7 @@ test('inbox: "Disponível/Ausente" só com o roteamento ligado; transferir avisa
   // Desligado: nada muda no inbox.
   await mockApi(page, { ativo: false });
   await page.goto('/atendimento/inbox');
-  await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Conversas' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Disponível para novas conversas' })).toHaveCount(0);
 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
@@ -335,8 +335,7 @@ test('inbox: "Disponível/Ausente" só com o roteamento ligado; transferir avisa
     'Atribuída automaticamente a Maria Silva: Responsável pelo cliente',
   );
 
-  await page.getByRole('button', { name: 'Mais ações da conversa' }).click();
-  await page.getByRole('menuitem', { name: 'Transferir' }).click();
+  await page.getByRole('button', { name: 'Transferir' }).click();
 
   const dialogo = page.getByRole('dialog');
   const seletor = dialogo.getByRole('combobox');
@@ -403,9 +402,11 @@ test('canais: o DONO liga o número a uma fila e vê o estado do bot (S3-C06)', 
 
   await page.goto('/atendimento/canais');
 
-  await expect(page.locator('[data-bot-do-canal="canal-1"]')).toContainText('Desligado no canal');
+  await expect(page.locator('[data-bot-do-canal="canal-1"]')).toContainText(
+    'Desligado neste número',
+  );
 
-  const seletor = page.getByRole('combobox', { name: 'Fila do canal WhatsApp Vendas' });
+  const seletor = page.getByRole('combobox', { name: 'Fila do número WhatsApp Vendas' });
 
   await seletor.selectOption(FILA_DE_VENDAS.id);
   await expect(seletor).toHaveValue(FILA_DE_VENDAS.id);
@@ -425,7 +426,12 @@ test('inbox: filtro por fila e aviso de limite ao atribuir a mim (S3-C06)', asyn
   await mockApi(page, { ativo: true });
 
   await page.route('**/api/atendimento/filas', (route) =>
-    route.fulfill({ json: { statusCode: 200, data: { itens: [FILA_DE_VENDAS] } } }),
+    route.fulfill({
+      json: {
+        statusCode: 200,
+        data: { itens: [FILA_DE_VENDAS, { ...FILA_DE_VENDAS, id: 'f-suporte', nome: 'Suporte' }] },
+      },
+    }),
   );
 
   await page.route(/\/api\/atendimento\/conversas\?/, async (route) => {
@@ -448,12 +454,15 @@ test('inbox: filtro por fila e aviso de limite ao atribuir a mim (S3-C06)', asyn
 
   await page.goto(`/atendimento/inbox?conversa=${CONVERSA}`);
 
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+
   const filtro = page.locator('[data-filtro-fila]').getByRole('combobox');
 
   await filtro.selectOption(FILA_DE_VENDAS.id);
   await expect(page).toHaveURL(new RegExp(`fila=${FILA_DE_VENDAS.id}`));
   await expect.poll(() => consultas.at(-1)).toBe(FILA_DE_VENDAS.id);
 
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Atribuir a mim' }).click();
 
   await expect(
@@ -478,7 +487,7 @@ test('prazo de resposta: o dono define o prazo e o reencaminhamento; o inbox mos
     .getByRole('switch', { name: 'Reencaminhar quando ninguém responder no prazo' })
     .click();
 
-  await secao.getByRole('button', { name: 'Salvar prazo' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect
     .poll(() => gravacoes.find((g) => g.path === '/atendimento/sla')?.corpo)

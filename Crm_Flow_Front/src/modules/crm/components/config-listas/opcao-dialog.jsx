@@ -1,6 +1,5 @@
 /**
- * @file Criar ou editar uma opção de lista. Em etapa de funil, probabilidade e dias para esfriar
- * não aparecem: editam-se só no editor do funil (S2-010); a etapa nasce com a sugestão do sistema.
+ * @file Criar ou editar uma opção de lista. As etapas de funil se editam só no editor do funil.
  */
 import { useState } from 'react';
 
@@ -20,18 +19,11 @@ import { Input } from '@/components/ui/input';
 import { semChave } from '@/lib/objetos';
 import { getFieldError } from '@/services/api';
 
-import { CATEGORIAS_STATUS, ROTULOS_CATEGORIA } from '../../constants';
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
-import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
-import { payloadDaOpcao, temCategoria, validarOpcao, valoresDaOpcao } from '../../lib/listas';
+import { payloadDaOpcao, validarOpcao, valoresDaOpcao } from '../../lib/listas';
 import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
 
-const CAMPOS_DO_SERVIDOR = ['label', 'color', 'category'];
-const OPCOES_CATEGORIA = Object.values(CATEGORIAS_STATUS).map((valor) => ({
-  valor,
-  rotulo: ROTULOS_CATEGORIA[valor],
-}));
+const CAMPOS_DO_SERVIDOR = ['label', 'color'];
 // Valor do seletor de cor quando a opção não tem cor (ele não aceita vazio).
 const COR_INICIAL_DO_SELETOR = '#6b7280';
 
@@ -61,12 +53,12 @@ export function CampoCor({ value, onChange, controle }) {
 }
 
 /** Montado só com o dialog aberto: cada abertura parte da opção atual. */
-function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
+function FormOpcao({ tipo, opcao, onSalvo }) {
   const editando = Boolean(opcao);
   const [valores, setValores] = useState(() => valoresDaOpcao(tipo, opcao));
   const [errosCliente, setErrosCliente] = useState({});
-  const criar = useCriarOpcao(pipelineId);
-  const atualizar = useAtualizarOpcao(pipelineId);
+  const criar = useCriarOpcao();
+  const atualizar = useAtualizarOpcao();
   const mutacao = editando ? atualizar : criar;
 
   const erroDe = (campo) =>
@@ -86,9 +78,7 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
   function handleSubmit(event) {
     event.preventDefault();
 
-    // Probabilidade e dias são do editor do funil (S2-010): daqui nunca vão.
-    const enviados = { ...valores, probabilidadePadrao: '' };
-    const erros = validarOpcao(tipo, enviados);
+    const erros = validarOpcao(tipo, valores);
 
     if (Object.keys(erros).length > 0) {
       setErrosCliente(erros);
@@ -96,7 +86,7 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
       return;
     }
 
-    const corpo = payloadDaOpcao(tipo, enviados, opcao);
+    const corpo = payloadDaOpcao(tipo, valores, opcao);
 
     if (!corpo) {
       onSalvo(null);
@@ -104,7 +94,6 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
       return;
     }
 
-    // Etapa que deixa de ser aberta perde os dias no próprio back (S2-010): nada a mandar aqui.
     if (editando) {
       atualizar.mutate({ tipo, id: opcao.id, parcial: corpo }, { onSuccess: onSalvo });
     } else {
@@ -128,8 +117,7 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
 
       {editando && (
         <p className="-mt-2 text-xs text-muted-foreground">
-          Chave <span className="text-foreground select-all">{opcao.key}</span> — é o que fica
-          gravado nos leads; não muda ao renomear.
+          Renomear não altera os leads que já usam esta opção.
         </p>
       )}
 
@@ -142,23 +130,6 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
           />
         )}
       </CampoForm>
-
-      {temCategoria(tipo) && (
-        <CampoForm erro={erroDe('category')} id="opcao-categoria" label="Categoria" obrigatorio>
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(categoria) => alterar('category', categoria)}
-              opcoes={OPCOES_CATEGORIA}
-              value={valores.category}
-            />
-          )}
-        </CampoForm>
-      )}
-
-      {pipelineId && temCategoria(tipo) && (
-        <p className="text-xs text-muted-foreground">{TEXTOS_INATIVIDADE.ondeEditar}</p>
-      )}
 
       {erroSemCampo && (
         <ApiErrorAlert error={mutacao.error} id="opcao-erro" title="Não foi possível salvar" />
@@ -194,18 +165,9 @@ function FormOpcao({ tipo, opcao, pipelineId, onSalvo }) {
  *   onOpenChange: (open: boolean) => void,
  *   opcao?: import('../../lib/listas').OpcaoConfigurada | null,
  *   onSalvo: (salva: import('../../lib/listas').OpcaoConfigurada | null) => void,
- *   pipelineId?: string,
  * }} props `onSalvo(null)` = nada mudou
  */
-export function OpcaoDialog({
-  tipo,
-  rotuloDaLista,
-  open,
-  onOpenChange,
-  opcao,
-  onSalvo,
-  pipelineId,
-}) {
+export function OpcaoDialog({ tipo, rotuloDaLista, open, onOpenChange, opcao, onSalvo }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
@@ -223,7 +185,6 @@ export function OpcaoDialog({
               onSalvo(salva);
             }}
             opcao={opcao}
-            pipelineId={pipelineId}
             tipo={tipo}
           />
         )}

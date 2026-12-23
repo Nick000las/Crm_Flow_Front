@@ -1,12 +1,14 @@
 /**
- * @file Textos da seção "O que mais conta" (S2-E06), a configuração da Pontuação da conversa.
+ * @file Textos da aba "Pontuação da conversa" (S2-E06).
  * Linguagem comum, sem jargão: "pontos", "faixas", "Funil" e "Etapa". O texto dos sinais vem do back
  * (`sinais[].rotulo` e `descricao`); aqui ficam só os grupos, as intenções (chaves fixas) e as mensagens.
  */
 export const TEXTOS_PONTUACAO_CONFIG = Object.freeze({
-  titulo: 'O que mais conta',
   intro:
-    'A pontuação de 0 a 100 mostra quem está mais perto de comprar, a partir da conversa. Escolha o quanto cada sinal pesa. Ela só ajuda a equipe a priorizar: não move o negócio de etapa nem responde ao cliente.',
+    'A pontuação de 0 a 100 mostra quem está mais perto de comprar, a partir da conversa no WhatsApp. Ela só ajuda a equipe a priorizar: não move o negócio de etapa nem responde ao cliente. É diferente da pontuação do cadastro, que fica no CRM.',
+  avancado: 'Ajuste avançado',
+  avancadoAjuda:
+    'Quanto cada sinal soma ou tira da nota. O padrão serve para a maioria das empresas.',
   carregando: 'Carregando a pontuação…',
   erroCarregar: 'Não foi possível carregar a pontuação.',
   semAcessoTitulo: 'Sem acesso a esta seção',
@@ -18,7 +20,6 @@ export const TEXTOS_PONTUACAO_CONFIG = Object.freeze({
   ligarAjuda:
     'Desligada, as pessoas deixam de receber nota e a coluna Pontuação some da lista de negócios.',
   padraoDoSegmento: 'Você ainda não mudou nada: vale o padrão recomendado.',
-  naoSalvas: 'Alterações não salvas',
   pontosAjuda: 'De −50 a 50. Positivo soma, negativo tira.',
   pontoCampo: (rotulo) => `Pontos: ${rotulo}`,
   grupos: Object.freeze({
@@ -80,9 +81,6 @@ export const TEXTOS_PONTUACAO_CONFIG = Object.freeze({
   restaurar: 'Restaurar padrão',
   restaurarAjuda: 'Volta os pesos e as faixas ao padrão recomendado. Você ainda precisa salvar.',
   restauradoAviso: 'Padrão recomendado carregado. Salve para valer.',
-  descartar: 'Descartar alterações',
-  salvar: 'Salvar',
-  salvando: 'Salvando…',
   salvo: 'Pontuação salva. As notas das pessoas estão sendo recalculadas.',
   confirmarTitulo: 'Salvar e recalcular as notas?',
   confirmarDescricao:

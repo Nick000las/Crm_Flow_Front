@@ -239,7 +239,7 @@ test('executável é recusado na hora, sem chamar o back', async ({ page }) => {
   expect(chamadas).toEqual([]);
 });
 
-test('editar, arquivar, filtrar e remover com confirmação', async ({ page }) => {
+test('editar, arquivar, filtrar e excluir com confirmação', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 
   const chamadas = await mockApi(page, { itens: [item({})] });
@@ -270,8 +270,8 @@ test('editar, arquivar, filtrar e remover com confirmação', async ({ page }) =
   await page.getByRole('button', { name: 'Todos' }).click();
 
   await page.getByRole('button', { name: 'Ações do arquivo Cardápio' }).click();
-  await page.getByRole('menuitem', { name: 'Remover' }).click();
-  await page.getByRole('button', { name: 'Remover arquivo' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
+  await page.getByRole('button', { name: 'Excluir arquivo' }).click();
   await expect(page.getByText('Nenhum arquivo ainda')).toBeVisible();
 
   expect(chamadas.map(([metodo]) => metodo)).toEqual(['PATCH', 'PATCH', 'DELETE']);

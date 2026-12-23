@@ -18,7 +18,6 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  RefreshCw,
   Trash2,
   X,
 } from 'lucide-react';
@@ -29,6 +28,7 @@ import { BoardSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,7 +36,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Form } from '@/components/ui/form';
@@ -903,7 +902,7 @@ export default function KanbanPage({ boardId }) {
             current={board?.nome ?? 'Quadro'}
           />
           <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h1 className="wrap-anywhere text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {board?.nome ?? 'Quadro Kanban'}
             </h1>
             {board && !canEdit && (
@@ -954,7 +953,7 @@ export default function KanbanPage({ boardId }) {
           {board && (
             <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-              Relatório
+              Métricas de fluxo
             </Button>
           )}
           {/* Ações ocasionais ficam no menu para o cabeçalho destacar o que é diário. */}
@@ -963,11 +962,7 @@ export default function KanbanPage({ boardId }) {
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
               disabled={loading}
             >
-              {pendingOperation === 'board.refresh' ? (
-                <RefreshCw className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
-              ) : (
-                <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
+              <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               Mais
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -980,11 +975,6 @@ export default function KanbanPage({ boardId }) {
               <DropdownMenuItem onClick={() => setEmailOpen(true)}>
                 <Mail aria-hidden="true" />
                 Avisos por e-mail
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem disabled={busy} onClick={() => run(reload)}>
-                <RefreshCw aria-hidden="true" />
-                Recarregar quadro
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -1180,7 +1170,7 @@ export default function KanbanPage({ boardId }) {
                 >
                   <header className="mb-3 flex items-center justify-between gap-2">
                     <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
-                      <span className="truncate">{column.nome}</span>
+                      <TextoCortado className="truncate">{column.nome}</TextoCortado>
                       <span
                         className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-medium tabular-nums ${
                           wipExceeded
@@ -1618,7 +1608,7 @@ export default function KanbanPage({ boardId }) {
                     id="kb-editor-title"
                     className="text-base font-semibold tracking-tight text-foreground"
                   >
-                    {editor.id ? 'Editar coluna' : 'Criar coluna'}
+                    {editor.id ? 'Editar coluna' : 'Nova coluna'}
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Defina o nome, limite de trabalho e regras de entrada desta etapa.
@@ -1706,7 +1696,7 @@ export default function KanbanPage({ boardId }) {
                   loading={pendingOperation === 'column.save'}
                   loadingText="Salvando coluna…"
                 >
-                  Salvar coluna
+                  {editor.id ? 'Salvar coluna' : 'Criar coluna'}
                 </Button>
               </footer>
             </Form>

@@ -390,7 +390,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/configuracoes` | `src/modules/configuracoes/pages/configuracoes-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/kanban` | `src/modules/kanban/pages/boards-gallery-page.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban?quadro=:id` | `src/modules/kanban/pages/kanban-page.jsx` | [kanban.md](kanban.md) |',
-    '| `/kanban/quadros` | `src/modules/kanban/pages/boards-management-page.jsx` | [kanban.md](kanban.md) |',
+    '| `/kanban/quadros` | `src/modules/kanban/pages/boards-management-route.jsx` | [kanban.md](kanban.md) |',
     '| `/kanban/pipeline/:quadroRef` | `src/modules/crm/pages/quadro-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm` e `/crm/leads/:leadId` | `src/modules/crm/pages/leads-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',
     '| `/crm/forecast` | `src/modules/crm/pages/forecast-page.jsx` | [crm-core.md](crm-core.md) · [crm-components.md](crm-components.md) |',

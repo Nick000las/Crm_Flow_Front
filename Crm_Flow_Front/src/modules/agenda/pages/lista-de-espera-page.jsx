@@ -3,8 +3,7 @@
  * entrou, os avisos e quando expira) e remove entradas; o DONO configura os avisos.
  */
 import { useState } from 'react';
-import { ArrowLeft, Hourglass } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Hourglass } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -12,7 +11,7 @@ import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
@@ -120,18 +119,11 @@ export default function ListaDeEsperaPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-4" data-lista-de-espera-page="">
+    <div className="min-w-0 space-y-6" data-lista-de-espera-page="">
       <PageHeader
-        actions={
-          <Link className={buttonVariants({ variant: 'outline' })} to={ROTAS_AGENDA.RAIZ}>
-            <ArrowLeft aria-hidden="true" />
-            {T.voltar}
-          </Link>
-        }
-        className="mb-0"
         description={T.descricao}
-        eyebrow={T.eyebrow}
         title={T.titulo}
+        trail={[{ label: T.voltar, to: ROTAS_AGENDA.RAIZ }]}
       />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />

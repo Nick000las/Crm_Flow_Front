@@ -16,7 +16,7 @@ import { erroComercial, MENSAGENS, paraValorDeApi } from './form-lead.js';
 export const CODIGO_PROBABILIDADE_REDEFINIDA = 'PROBABILIDADE_REDEFINIDA';
 
 export const AJUDA_PROBABILIDADE_PADRAO =
-  'Usada no forecast quando a oportunidade não tem probabilidade própria.';
+  'Usada na previsão de vendas quando o negócio não tem probabilidade própria.';
 
 /** Ganho e perdido não mudam: outro valor dá 400. */
 const PROBABILIDADE_FIXA = Object.freeze({

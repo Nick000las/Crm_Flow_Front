@@ -16,6 +16,7 @@ export const LIMITES_DO_SIMULADOR = Object.freeze({
   DESCRICAO_DO_ITEM: 500,
 });
 
+/** A tela só usa `shadow`, o modo em que o bot trabalha; o contrato do back aceita os dois. */
 export const MODOS_DO_SIMULADOR = Object.freeze({ AUTOPILOT: 'autopilot', SHADOW: 'shadow' });
 
 export const SITUACOES_DA_RODADA = Object.freeze({
@@ -193,11 +194,16 @@ export function linhaDaFonte(fonte) {
  * O que as ferramentas pedidas na rodada diriam ao dono: nada é executado no teste.
  *
  * @param {{ nome: string, situacao?: string, codigo?: string | null }[] | null | undefined} ferramentas
+ * @param {{ nome: string, titulo?: string }[]} [titulos] o catálogo de ações, para não mostrar o código
  * @returns {string[]}
  */
-export function linhasDasFerramentas(ferramentas) {
+export function linhasDasFerramentas(ferramentas, titulos = []) {
   return (ferramentas ?? []).map((ferramenta) =>
-    T.ferramentaPedida(ferramenta.nome, ferramenta.situacao, ferramenta.codigo),
+    T.ferramentaPedida(
+      titulos.find((item) => item.nome === ferramenta.nome)?.titulo ?? ferramenta.nome,
+      ferramenta.situacao,
+      ferramenta.codigo,
+    ),
   );
 }
 

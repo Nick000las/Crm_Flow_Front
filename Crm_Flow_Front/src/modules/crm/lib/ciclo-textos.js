@@ -34,7 +34,7 @@ export const ROTULOS_COLUNA_CICLO = Object.freeze({
   cicloDeVida: 'Ciclo de vida',
   clienteDesde: 'Cliente desde',
   ultimaCompra: 'Última compra',
-  oportunidadesAbertas: 'Oportunidades abertas',
+  oportunidadesAbertas: 'Negócios abertos',
 });
 
 /** Legendas dos filtros de ciclo de vida e prefixo do chip. */
@@ -42,7 +42,7 @@ export const TEXTOS_FILTRO_CICLO = Object.freeze({
   cicloDeVida: 'Ciclo de vida',
   clienteDesde: 'Cliente desde',
   ultimaCompra: 'Última compra',
-  oportunidadesAbertas: 'Oportunidades abertas',
+  oportunidadesAbertas: 'Negócios abertos',
   prefixoChip: 'Ciclo',
 });
 

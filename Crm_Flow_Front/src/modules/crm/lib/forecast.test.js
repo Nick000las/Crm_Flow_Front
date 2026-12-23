@@ -323,12 +323,12 @@ test('resumoDaAcao: texto do motivo, nunca o código; nome com fallback', () => 
   );
 
   assert.equal(resumo.atualizadas, 1);
-  assert.equal(resumo.texto, '1 atualizada');
+  assert.equal(resumo.texto, '1 atualizado');
 
   assert.deepEqual(resumo.ignoradas, [
-    { id: 'o2', nome: 'Bruno', motivo: 'Já foi encerrada.' },
-    { id: 'o3', nome: 'Oportunidade', motivo: 'Não foi possível atualizar.' },
-    { id: 'o9', nome: 'Oportunidade', motivo: 'Oportunidade não encontrada.' },
+    { id: 'o2', nome: 'Bruno', motivo: 'Já foi encerrado.' },
+    { id: 'o3', nome: 'Negócio', motivo: 'Não foi possível atualizar.' },
+    { id: 'o9', nome: 'Negócio', motivo: 'Negócio não encontrado.' },
   ]);
 
   assert.deepEqual(resumoDaAcao({ atualizadas: 2, ignoradas: [] }, selecionados).ignoradas, []);

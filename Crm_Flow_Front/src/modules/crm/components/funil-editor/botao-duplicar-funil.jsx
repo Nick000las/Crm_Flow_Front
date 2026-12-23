@@ -17,9 +17,11 @@ import { ControleTravado } from '../controle-travado';
  *   pipeline: import('../../api/pipelines.api').Pipeline,
  *   onDuplicado: (copia: import('../../api/pipelines.api').Pipeline) => void,
  *   className?: string,
- * }} props `onDuplicado` recebe o funil criado (sem `status`): abra o editor dele
+ *   comNome?: boolean,
+ * }} props `onDuplicado` recebe o funil criado (sem `status`): abra o editor dele; `comNome`: na lista,
+ *   o nome do funil completa o rótulo para o leitor de tela
  */
-export function BotaoDuplicarFunil({ pipeline, onDuplicado, className }) {
+export function BotaoDuplicarFunil({ pipeline, onDuplicado, className, comNome = false }) {
   const modelosQuery = useModelosDeFunil();
   const duplicar = useDuplicarPipeline();
   const limite = estadoDoLimite(modelosQuery.data);
@@ -44,7 +46,13 @@ export function BotaoDuplicarFunil({ pipeline, onDuplicado, className }) {
           variant="outline"
         >
           <Copy aria-hidden="true" />
-          Duplicar funil
+          {comNome ? (
+            <>
+              Duplicar<span className="sr-only"> funil {pipeline.nome}</span>
+            </>
+          ) : (
+            'Duplicar funil'
+          )}
         </Button>
       </ControleTravado>
       <ApiErrorAlert

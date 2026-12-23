@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -105,8 +106,10 @@ function Conteudo({ resumo, resumir }) {
 
 /** @param {{ conversaId: string, desde: string, comRascunho: boolean }} props */
 function Painel({ conversaId, desde, comRascunho }) {
-  // Com rascunho a decidir, começa recolhido: os dois abertos não cabem na coluna.
-  const [aberto, setAberto] = useState(!comRascunho);
+  // Começa recolhido no celular (digitar e ler já disputam a tela) e com rascunho a decidir.
+  const [aberto, setAberto] = useState(
+    () => !comRascunho && window.matchMedia('(min-width: 768px)').matches,
+  );
   const corpoId = useId();
   const tituloId = useId();
   const consulta = useResumoDoTransbordo(conversaId, desde);
@@ -159,9 +162,10 @@ function Painel({ conversaId, desde, comRascunho }) {
     >
       <div className="surface-subtle flex min-h-0 flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-2 px-3 py-1.5">
-          <h3 className="text-xs font-semibold" id={tituloId}>
+          <TextoCortado as="h3" className="min-w-0 truncate text-xs font-semibold" id={tituloId}>
             {T.titulo}
-          </h3>
+            {!aberto && resumo && `: ${textoDoMotivo(resumo.transbordo)}`}
+          </TextoCortado>
           <Button
             aria-controls={corpoId}
             aria-expanded={aberto}

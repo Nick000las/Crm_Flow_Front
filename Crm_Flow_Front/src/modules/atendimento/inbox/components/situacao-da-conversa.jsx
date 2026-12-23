@@ -1,9 +1,10 @@
 /**
- * @file Situação da conversa no cabeçalho (S2-G05, INB-15): marcar como pendente, adiar (1 hora,
+ * @file Situação da conversa no cabeçalho (S2-G05, INB-15), num botão só ("Aberta ▾"): marcar como pendente, adiar (1 hora,
  * amanhã às 9h ou a próxima semana), tirar a marca e resolver. Resolver pede confirmação: a conversa
  * resolvida não volta, e quem escrever depois abre outra.
  */
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 import { StatusToast } from '@/components/status-toast';
 import {
@@ -28,6 +29,7 @@ import {
 
 import { STATUS_DA_CONVERSA } from '../constants';
 import { useAlterarSituacao } from '../hooks/use-situacao-da-conversa';
+import { TEXTOS_INBOX as INBOX } from '../lib/inbox-textos';
 
 const SITUACAO = Object.freeze({ NENHUMA: 'nenhuma', PENDENTE: 'pendente', ADIADA: 'adiada' });
 
@@ -65,8 +67,11 @@ export function SituacaoDaConversa({ conversa }) {
   const [aviso, setAviso] = useState('');
   const situacao = conversa.situacao ?? SITUACAO.NENHUMA;
 
+  const status = INBOX.statusDaConversa[conversa.status] ?? conversa.status;
+
+  // Encerrada não muda mais: só o selo.
   if (conversa.status === STATUS_DA_CONVERSA.RESOLVIDA) {
-    return null;
+    return <Badge variant="outline">{status}</Badge>;
   }
 
   function mudar(corpo) {
@@ -82,13 +87,14 @@ export function SituacaoDaConversa({ conversa }) {
 
   return (
     <>
-      {rotuloDaMarca && <Badge variant="outline">{rotuloDaMarca}</Badge>}
       <DropdownMenu>
         <DropdownMenuTrigger
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
           disabled={alterar.isPending}
         >
-          {TEXTOS.rotulo}
+          <span className="sr-only">{TEXTOS.rotulo}: </span>
+          {rotuloDaMarca ?? status}
+          <ChevronDown aria-hidden="true" data-icon="inline-end" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64 ring-border">
           {situacao !== SITUACAO.PENDENTE && (

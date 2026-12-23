@@ -13,7 +13,8 @@ export const TEXTOS_ASSISTENTE = Object.freeze({
   NUNCA_PODE_AJUDA: 'Estas ações ficam sempre com a equipe, sem opção de liberar.',
   NUNCA_PERMITIDO: 'Nunca permitido',
   SEM_LIBERAVEIS: 'Nenhuma ação disponível para o Assistente.',
-  SALVO: 'Ações do Assistente salvas.',
+  SALVO: 'Configurações do Assistente salvas.',
+  DESTINO_INCOMPLETO: 'Escolha o funil e a etapa do destino para salvar.',
   ERRO_SALVAR: 'Não foi possível salvar',
   CARREGANDO: 'Carregando ações do Assistente…',
 });

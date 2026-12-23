@@ -92,25 +92,6 @@ export function detalhesDaLacuna(item, agora = new Date()) {
   ].filter(Boolean);
 }
 
-/**
- * As ações de uma pergunta, na ordem da tela. Aberta: adicionar, já respondido e ignorar. Já
- * decidida (respondida ou ignorada): só voltar para a lista.
- *
- * @param {{ situacao: string }} item
- * @returns {{ chave: 'adicionar' | 'resolver' | 'ignorar' | 'reabrir', acao: string | null }[]}
- */
-export function acoesDaLacuna(item) {
-  if (item.situacao === 'aberta') {
-    return [
-      { chave: 'adicionar', acao: null },
-      { chave: 'resolver', acao: ACOES_DA_LACUNA.RESOLVER },
-      { chave: 'ignorar', acao: ACOES_DA_LACUNA.IGNORAR },
-    ];
-  }
-
-  return [{ chave: 'reabrir', acao: ACOES_DA_LACUNA.REABRIR }];
-}
-
 /** O aviso depois de ignorar, resolver ou reabrir. @param {string} acao */
 export function avisoDaAcao(acao) {
   if (acao === ACOES_DA_LACUNA.IGNORAR) {

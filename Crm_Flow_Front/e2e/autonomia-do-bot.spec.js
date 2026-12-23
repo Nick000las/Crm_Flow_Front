@@ -1,5 +1,5 @@
 /**
- * @file E2E da seção Autonomia das Configurações do Atendimento (S2-A08/S2-A10), com a API mockada:
+ * @file E2E da aba "O que o bot pode fazer" das Configurações do Atendimento (S2-A08/S2-A10), com a API mockada:
  * muda o nível de uma ação, mostra o teto, liga o modo observação, valida o teto de desconto,
  * volta o nível se o back recusar e esconde os controles do OPERADOR. S3-A07: o nível "Bloqueado",
  * a explicação de cada nível e o preço e o desconto como assuntos com nível próprio.
@@ -14,6 +14,12 @@ const usuario = (role) => ({
   tenantId: 't1',
   modulosAtivos: ['atendimento'],
   featuresAtivas: ['atendimento.ia'],
+});
+
+const comAcessoAoCrm = (user) => ({
+  ...user,
+  modulosAtivos: [...user.modulosAtivos, 'crm'],
+  featuresAtivas: [...user.featuresAtivas, 'crm.assistente'],
 });
 
 const ITENS = [
@@ -76,8 +82,12 @@ const ITENS = [
 ];
 
 /** API em memória, no contrato do back (`/atendimento/configuracao/ferramentas` e vizinhos). */
-async function mockApi(page, { role = 'DONO', itens = ITENS, recusarNivel = false } = {}) {
-  const user = usuario(role);
+async function mockApi(
+  page,
+  { role = 'DONO', itens = ITENS, recusarNivel = false, comCrm = false } = {},
+) {
+  const user = comCrm ? comAcessoAoCrm(usuario(role)) : usuario(role);
+  const noCrm = { acao: 'oportunidade.mover', label: 'Mover oportunidades', permitido: false };
   const estado = {
     itens: structuredClone(itens),
     observacao: { ligado: false, atualizadoEm: null, atualizadoPor: null },
@@ -88,7 +98,7 @@ async function mockApi(page, { role = 'DONO', itens = ITENS, recusarNivel = fals
       atualizadoPor: null,
     },
   };
-  const gravacoes = { nivel: [], observacao: [], teto: [] };
+  const gravacoes = { nivel: [], observacao: [], teto: [], crm: [] };
   const corpo = () => ({
     ...estado,
     itens: estado.itens.map((item) => ({
@@ -114,6 +124,13 @@ async function mockApi(page, { role = 'DONO', itens = ITENS, recusarNivel = fals
       data = { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 };
     } else if (path === '/notificacoes/nao-lidas') {
       data = { total: 0 };
+    } else if (path === '/crm/configuracoes/assistente/acoes') {
+      if (escrita) {
+        gravacoes.crm.push(request.postDataJSON());
+        noCrm.permitido = true;
+      }
+
+      data = { liberaveis: [{ ...noCrm }], proibidas: [] };
     } else if (path === '/atendimento/configuracao/bot') {
       data = { ligado: true, canais: [] };
     } else if (path === '/atendimento/configuracao/ferramentas/historico') {
@@ -179,21 +196,24 @@ async function mockApi(page, { role = 'DONO', itens = ITENS, recusarNivel = fals
   return gravacoes;
 }
 
-const grupo = (page, titulo) => page.getByRole('radiogroup', { name: titulo });
+const nivel = (page, titulo) => page.getByRole('combobox', { name: titulo });
+const opcao = (seletor, nome) => seletor.getByRole('option', { name: nome });
+const abrir = (page, nome) => page.locator(`[data-acao="${nome}"] summary`).click();
 
 test('muda o nível de uma ação e a tela reflete', async ({ page }) => {
   const gravacoes = await mockApi(page);
 
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  const mover = grupo(page, 'Mover o negócio de etapa');
+  const mover = nivel(page, 'Mover o negócio de etapa');
 
-  await expect(mover.getByRole('radio', { name: 'Nunca faz' })).toBeChecked();
+  await expect(mover).toHaveValue('desligado');
+  await abrir(page, 'mover_etapa');
   await expect(page.getByText('Marcar Ganho ou Perdido sempre pede sua aprovação.')).toBeVisible();
 
-  await mover.getByRole('radio', { name: 'Pede minha aprovação' }).click();
+  await mover.selectOption('sombra');
 
-  await expect(mover.getByRole('radio', { name: 'Pede minha aprovação' })).toBeChecked();
+  await expect(mover).toHaveValue('sombra');
   expect(gravacoes.nivel).toEqual([{ nome: 'mover_etapa', autonomia: 'sombra' }]);
 
   await page.getByText('Últimas mudanças').click();
@@ -205,28 +225,37 @@ test('muda o nível de uma ação e a tela reflete', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('as setas do teclado trocam o nível dentro do grupo', async ({ page }) => {
-  const gravacoes = await mockApi(page);
+test('avisa na linha quando falta liberar a ação no CRM, e só libera com o clique', async ({
+  page,
+}) => {
+  const itens = [{ ...ITENS[0], autonomia: 'sombra', acaoC2: 'oportunidade.mover' }];
+  const gravacoes = await mockApi(page, { itens, comCrm: true });
 
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  const mover = grupo(page, 'Mover o negócio de etapa');
+  const linha = page.locator('[data-acao="mover_etapa"]');
 
-  await mover.getByRole('radio', { name: 'Nunca faz' }).focus();
-  await page.keyboard.press('ArrowUp');
+  await expect(linha).toContainText('Falta liberar esta ação no CRM');
+  await nivel(page, 'Mover o negócio de etapa').selectOption('bloqueado');
+  await expect(linha).not.toContainText('Falta liberar');
+  await nivel(page, 'Mover o negócio de etapa').selectOption('sombra');
+  expect(gravacoes.crm).toEqual([]);
 
-  await expect(mover.getByRole('radio', { name: 'Bloqueado' })).toBeChecked();
-  expect(gravacoes.nivel).toEqual([{ nome: 'mover_etapa', autonomia: 'bloqueado' }]);
+  await linha.getByRole('button', { name: 'Liberar agora' }).click();
+  await expect(linha).not.toContainText('Falta liberar');
+  expect(gravacoes.crm).toEqual([{ acoes: { 'oportunidade.mover': true } }]);
 });
 
 test('ação com teto não deixa escolher "Faz sozinho" e explica o motivo', async ({ page }) => {
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  const ganho = grupo(page, 'Marcar o negócio como ganho');
+  const ganho = nivel(page, 'Marcar o negócio como ganho');
 
-  await expect(ganho.getByRole('radio', { name: 'Faz sozinho' })).toBeDisabled();
-  await expect(ganho.getByRole('radio', { name: 'Pede minha aprovação' })).toBeEnabled();
+  await expect(opcao(ganho, 'Faz sozinho')).toBeDisabled();
+  await expect(opcao(ganho, 'Pede minha aprovação')).toBeEnabled();
+
+  await abrir(page, 'marcar_ganho');
 
   await expect(
     page.getByText(/não pode ser desfeita, então sempre pede sua aprovação/),
@@ -239,7 +268,7 @@ test('liga o modo observação e mostra o aviso', async ({ page }) => {
   await page.goto('/atendimento/configuracoes/autonomia');
 
   await expect(page.getByText('Modo observação ligado', { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/consome créditos de IA/)).toBeVisible();
+  await expect(page.getByText(/Ainda assim gasta IA/)).toBeVisible();
 
   await page.getByRole('switch', { name: 'Modo observação' }).click();
 
@@ -253,10 +282,10 @@ test('valida e grava o teto de desconto, e libera a ação de desconto', async (
   await page.goto('/atendimento/configuracoes/autonomia');
 
   const campo = page.getByLabel('Desconto máximo (%)');
-  const salvar = page.getByRole('button', { name: 'Salvar teto' });
-  const desconto = grupo(page, 'Oferecer desconto');
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true });
+  const desconto = nivel(page, 'Oferecer desconto');
 
-  await expect(salvar).toBeDisabled();
+  await expect(salvar).toHaveCount(0);
 
   await campo.fill('150');
   await expect(page.getByText('O teto deve ficar entre 0 e 100.')).toBeVisible();
@@ -271,51 +300,53 @@ test('valida e grava o teto de desconto, e libera a ação de desconto', async (
 
   await expect(page.getByText('Teto de desconto salvo.')).toBeVisible();
   expect(gravacoes.teto).toEqual([{ percentualMaximo: 12.5 }]);
-  await expect(desconto.getByRole('radio', { name: 'Faz sozinho' })).toBeEnabled();
+  await expect(opcao(desconto, 'Faz sozinho')).toBeEnabled();
 });
 
-test('ação de desconto sem teto só aceita "Bloqueado" e "Nunca faz" e leva ao campo do teto', async ({
+test('ação de desconto sem teto só aceita "Passa para a equipe" e "Nunca faz" e leva ao campo do teto', async ({
   page,
 }) => {
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  const desconto = grupo(page, 'Oferecer desconto');
+  const desconto = nivel(page, 'Oferecer desconto');
 
-  await expect(desconto.getByRole('radio', { name: 'Faz sozinho' })).toBeDisabled();
-  await expect(desconto.getByRole('radio', { name: 'Pede minha aprovação' })).toBeDisabled();
-  await expect(desconto.getByRole('radio', { name: 'Bloqueado' })).toBeEnabled();
-  await expect(desconto.getByRole('radio', { name: 'Nunca faz' })).toBeEnabled();
+  await expect(opcao(desconto, 'Faz sozinho')).toBeDisabled();
+  await expect(opcao(desconto, 'Pede minha aprovação')).toBeDisabled();
+  await expect(opcao(desconto, 'Passa para a equipe')).toBeEnabled();
+  await expect(opcao(desconto, 'Nunca faz')).toBeEnabled();
 
-  await page.getByRole('button', { name: 'Ir para o teto de desconto' }).click();
+  await page.getByRole('button', { name: 'Definir o teto' }).click();
   await expect(page.getByLabel('Desconto máximo (%)')).toBeFocused();
 });
 
-test('S3-A07: explica cada nível e o preço vira assunto com "Faz sozinho" e "Bloqueado"', async ({
+test('S3-A07: explica cada nível e o preço vira assunto com "Faz sozinho" e "Passa para a equipe"', async ({
   page,
 }) => {
   const gravacoes = await mockApi(page);
 
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  await expect(page.getByText('O que cada nível faz')).toBeVisible();
-  await expect(page.getByText(/passa a conversa para a equipe na hora/)).toBeVisible();
+  await page.getByText('O que quer dizer cada opção').click();
+  await expect(page.getByText(/não responde e passa a conversa para a equipe/)).toBeVisible();
   await expect(page.getByText(/continua a conversa normalmente/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Preço e desconto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Orçamento e preço' })).toBeVisible();
 
-  const preco = grupo(page, 'Informar preço');
+  const preco = nivel(page, 'Informar preço');
 
-  await expect(preco.getByRole('radio')).toHaveCount(2);
-  await expect(preco.getByRole('radio', { name: 'Faz sozinho' })).toBeChecked();
+  await expect(preco.getByRole('option')).toHaveCount(2);
+  await expect(preco).toHaveValue('autonomo');
+
+  await abrir(page, 'informar_preco');
 
   await expect(
-    page.getByText('Você ainda não escolheu: vale o que já acontece hoje.'),
+    page.getByText('Você ainda não escolheu: vale o padrão que aparece aqui.'),
   ).toBeVisible();
 
-  await preco.getByRole('radio', { name: 'Bloqueado' }).click();
+  await preco.selectOption('bloqueado');
 
-  await expect(preco.getByRole('radio', { name: 'Bloqueado' })).toBeChecked();
-  await expect(page.getByText('Informar preço: Bloqueado.')).toBeVisible();
+  await expect(preco).toHaveValue('bloqueado');
+  await expect(page.getByText('Informar preço: Passa para a equipe.')).toBeVisible();
   expect(gravacoes.nivel).toEqual([{ nome: 'informar_preco', autonomia: 'bloqueado' }]);
 });
 
@@ -323,12 +354,12 @@ test('quando o back recusa, o nível volta e a mensagem aparece', async ({ page 
   await mockApi(page, { recusarNivel: true });
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  const mover = grupo(page, 'Mover o negócio de etapa');
+  const mover = nivel(page, 'Mover o negócio de etapa');
 
-  await mover.getByRole('radio', { name: 'Faz sozinho' }).click();
+  await mover.selectOption('autonomo');
 
   await expect(page.getByText(/Esta ferramenta sempre pede aprovação/)).toBeVisible();
-  await expect(mover.getByRole('radio', { name: 'Nunca faz' })).toBeChecked();
+  await expect(mover).toHaveValue('desligado');
 });
 
 test('sem ações disponíveis, ensina o que acontece', async ({ page }) => {
@@ -346,16 +377,14 @@ test('o MASTER só lê: vê a nota e os controles ficam desabilitados', async ({
   await page.goto('/atendimento/configuracoes/autonomia');
 
   await expect(
-    page.getByText('Só o proprietário da conta altera a autonomia do bot.'),
+    page.getByText('Só o proprietário da conta muda o que o bot pode fazer.'),
   ).toBeVisible();
 
   await expect(page.getByRole('switch', { name: 'Modo observação' })).toBeDisabled();
 
-  await expect(
-    grupo(page, 'Mover o negócio de etapa').getByRole('radio', { name: 'Pede minha aprovação' }),
-  ).toBeDisabled();
+  await expect(nivel(page, 'Mover o negócio de etapa')).toBeDisabled();
 
-  await expect(page.getByRole('button', { name: 'Salvar teto' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toHaveCount(0);
   expect(gravacoes.nivel).toEqual([]);
 });
 
@@ -364,7 +393,6 @@ test('o OPERADOR não chega à tela de autonomia', async ({ page }) => {
   await page.goto('/atendimento/configuracoes/autonomia');
 
   await expect(page).not.toHaveURL(/\/autonomia/);
-  await expect(page.getByRole('radio')).toHaveCount(0);
   await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
@@ -373,7 +401,7 @@ test('no celular não há rolagem horizontal', async ({ page }) => {
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/autonomia');
 
-  await expect(page.getByRole('radiogroup', { name: 'Mover o negócio de etapa' })).toBeVisible();
+  await expect(nivel(page, 'Mover o negócio de etapa')).toBeVisible();
 
   const semRolagem = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

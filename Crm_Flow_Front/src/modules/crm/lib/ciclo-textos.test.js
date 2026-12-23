@@ -34,7 +34,7 @@ test('cabeçalhos, legendas e mensagens do ciclo de vida', () => {
     cicloDeVida: 'Ciclo de vida',
     clienteDesde: 'Cliente desde',
     ultimaCompra: 'Última compra',
-    oportunidadesAbertas: 'Oportunidades abertas',
+    oportunidadesAbertas: 'Negócios abertos',
   });
 
   assert.equal(TEXTOS_FILTRO_CICLO.prefixoChip, 'Ciclo');

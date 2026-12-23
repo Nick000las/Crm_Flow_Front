@@ -112,7 +112,7 @@ export function AdminShell({ children }) {
         {confirmLogout && (
           <ConfirmationDialog
             title="Sair da área administrativa?"
-            description="Sua sessão master será encerrada neste navegador. A sessão do app de tenant, se existir, permanece separada."
+            description="Sua sessão master será encerrada neste navegador. A sessão do app da empresa, se existir, continua aberta."
             confirmLabel="Sair da conta"
             pendingLabel="Saindo…"
             onConfirm={() => logout()}

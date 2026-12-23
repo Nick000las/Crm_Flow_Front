@@ -1,13 +1,13 @@
 /**
- * @file Faixa do rascunho dos gatilhos de etapa: carregar, publicar (com avisos) e descartar.
+ * @file Faixa de um rascunho antigo das etapas (a tela já não cria rascunho): carregar, publicar (com
+ * avisos) e descartar. Some quando não há rascunho.
  */
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 
 import {
   useDescartarRascunhoDosGatilhos,
@@ -16,23 +16,15 @@ import {
 } from '../../hooks/use-gatilhos-de-etapa';
 import { lerErroDoFluxo } from '../../lib/fluxo-da-rotina';
 import { TEXTOS_FLUXO as T } from '../../lib/fluxo-da-rotina-textos';
-import { caminhoDaSecaoAtendimento } from '../../lib/secoes-configuracoes';
 
-/**
- * @param {{ onCarregar: (rascunho: object) => void, onPublicado: () => void,
- *   onRevisao: (revisao: number) => void }} props
- */
-export function RascunhoDasEtapas({ onCarregar, onPublicado, onRevisao }) {
+/** @param {{ onCarregar: (rascunho: object) => void, onPublicado: () => void }} props */
+export function RascunhoDasEtapas({ onCarregar, onPublicado }) {
   const { data: rascunho } = useRascunhoDosGatilhos();
   const publicar = usePublicarGatilhos();
   const descartar = useDescartarRascunhoDosGatilhos();
   const [confirmacao, setConfirmacao] = useState(null);
   const [erro, setErro] = useState(null);
   const revisao = rascunho?.revisao ?? 0;
-
-  useEffect(() => {
-    onRevisao(revisao);
-  }, [revisao, onRevisao]);
 
   if (!rascunho) {
     return null;
@@ -94,12 +86,6 @@ export function RascunhoDasEtapas({ onCarregar, onPublicado, onRevisao }) {
           >
             {T.descartar}
           </Button>
-          <Link
-            className={buttonVariants({ size: 'sm', variant: 'ghost' })}
-            to={caminhoDaSecaoAtendimento('testes')}
-          >
-            {T.irParaTestes}
-          </Link>
         </div>
       </div>
       <ModalPresence>

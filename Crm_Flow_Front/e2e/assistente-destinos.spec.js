@@ -181,10 +181,10 @@ test('DONO escolhe pipeline e etapa aberta, salva e depois remove o destino', as
   await expect(page.getByRole('option', { name: 'Ganho' })).toHaveCount(0);
   await page.getByRole('option', { name: 'Proposta' }).click();
 
-  await lead.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(lead.getByText('Válido')).toBeVisible();
-  await expect(page.getByText('Destino da oportunidade salvo.')).toBeVisible();
+  await expect(page.getByText('Configurações do Assistente salvas.')).toBeVisible();
 
   expect(chamadas[0]).toEqual({
     metodo: 'PUT',

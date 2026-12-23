@@ -160,12 +160,13 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
     }
   }
 
-  async function executarConversao(modo) {
+  /** Com IA quando houver; o back cai no modo simples sozinho. */
+  async function executarConversao() {
     setErro(null);
     setAviso(null);
 
     try {
-      const resposta = await converter.mutateAsync(modo);
+      const resposta = await converter.mutateAsync('ia');
       const texto = [
         T.convertido(resposta.origem),
         T.motivos[resposta.motivo],
@@ -182,11 +183,11 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
     }
   }
 
-  function pedirConversao(modo) {
+  function pedirConversao() {
     if (grafo) {
-      setConfirmacao({ tipo: 'converter', modo });
+      setConfirmacao({ tipo: 'converter' });
     } else {
-      executarConversao(modo);
+      executarConversao();
     }
   }
 
@@ -277,7 +278,7 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
       description: T.converterDescricao,
       confirmLabel: T.converterConfirmar,
       pendingLabel: T.convertendo,
-      onConfirm: () => executarConversao(confirmacao.modo),
+      onConfirm: executarConversao,
     },
     descartar: {
       title: T.descartarTitulo,
@@ -323,21 +324,14 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button
           disabled={ocupado}
-          onClick={() => pedirConversao('simples')}
+          loading={converter.isPending}
+          loadingText={T.convertendo}
+          onClick={pedirConversao}
           size="sm"
           type="button"
-          variant="outline"
+          variant={grafo ? 'outline' : 'default'}
         >
-          {T.converterSimples}
-        </Button>
-        <Button
-          disabled={ocupado}
-          onClick={() => pedirConversao('ia')}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {T.converterIa}
+          {grafo ? T.converterDeNovo : T.converter}
         </Button>
         <span className="grow" />
         {rascunho && (

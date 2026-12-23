@@ -93,26 +93,22 @@ test('liga e desliga o bot geral e um canal', async ({ page }) => {
   await mockApi(page, backend);
   await page.goto('/atendimento/configuracoes/bot');
 
-  const geral = page.getByRole('switch', { name: 'Bot geral' });
+  const geral = page.getByRole('switch', { name: 'Bot ligado' });
   const vendas = page.getByRole('switch', { name: 'WhatsApp Vendas' });
   const suporte = page.getByRole('switch', { name: 'WhatsApp Suporte' });
 
   await expect(geral).toHaveAttribute('aria-checked', 'false');
   await expect(vendas).toHaveAttribute('aria-checked', 'true');
 
-  await expect(
-    page.getByText('Cada canal só responde se o bot geral estiver ligado.'),
-  ).toBeVisible();
-
   // Canal ligado com o geral desligado: aparece o aviso de que não responde.
   await expect(
-    page.getByText('Ligado, mas não responde enquanto o bot geral estiver desligado.').first(),
+    page.getByText('Só responde depois que você ligar o bot acima.').first(),
   ).toBeVisible();
 
   await geral.click();
   await expect(geral).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => backend.dados.ligado).toBe(true);
-  await expect(page.getByText('Respondendo agora.').first()).toBeVisible();
+  await expect(page.getByText('Escrevendo respostas para aprovação.').first()).toBeVisible();
 
   await suporte.click();
   await expect(suporte).toHaveAttribute('aria-checked', 'true');
@@ -133,7 +129,7 @@ test('volta o switch ao estado anterior quando o back recusa', async ({ page }) 
   await mockApi(page, backend);
   await page.goto('/atendimento/configuracoes/bot');
 
-  const geral = page.getByRole('switch', { name: 'Bot geral' });
+  const geral = page.getByRole('switch', { name: 'Bot ligado' });
 
   await expect(geral).toHaveAttribute('aria-checked', 'false');
 

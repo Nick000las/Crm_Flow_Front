@@ -1,6 +1,7 @@
 /**
- * @file Seção Persona das Configurações do Atendimento (S1-G04, RESP-01/02): nome e tom do
- * assistente, com a prévia de uma mensagem. Gestão (DONO e MASTER) com a flag `atendimento.ia`.
+ * @file Aba "Jeito de conversar" das Configurações do Atendimento: nome e tom do bot com a prévia de uma
+ * mensagem (S1-G04, gestão) e, só para o DONO, como ele se comporta na conversa, as mensagens
+ * automáticas, a espera para juntar mensagens e a leitura de fotos e PDFs.
  */
 import { useId, useState } from 'react';
 
@@ -9,7 +10,6 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -21,30 +21,34 @@ import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
 import { ApiError, isAccessError } from '@/services/api-error';
 
-import { PAPEIS_PERSONA } from '../../constants';
+import { PAPEIS_GESTAO_BOT, PAPEIS_PERSONA } from '../../constants';
 import { useDefinirPersona, usePersona } from '../../hooks/use-persona';
+import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
+import { TEXTOS_MENSAGENS_AUTOMATICAS } from '../../lib/mensagens-automaticas-textos';
 import {
   LIMITE_PADRAO_DO_NOME,
   OPCOES_DE_TOM,
   previaDaPersona,
   validarPersona,
 } from '../../lib/persona';
+import { ComportamentoDoBot } from './comportamento-do-bot';
+import { EntenderDocumentos } from './entender-documentos';
+import { EntenderImagens } from './entender-imagens';
+import { EsperaParaAgrupar } from './espera-para-agrupar';
+import { MensagensAutomaticas } from './mensagens-automaticas';
 
 const T = Object.freeze({
-  carregando: 'Carregando o tom e o nome do assistente…',
-  titulo: 'Nome e tom',
-  nome: 'Nome do assistente',
+  carregando: 'Carregando o nome e o tom do bot…',
+  titulo: 'Nome e tom de voz',
+  nome: 'Nome do bot',
   nomeAjuda: 'É o nome que aparece nas mensagens do bot para o cliente.',
   tom: 'Tom',
-  tomAjuda: 'Define a forma de falar do bot. O exemplo mostra como cada tom soa.',
   previa: 'Prévia',
-  previaAjuda: 'Como fica uma mensagem do bot com o nome e o tom escolhidos.',
-  salvar: 'Salvar',
-  salvando: 'Salvando…',
   salvo: 'Nome e tom salvos.',
-  semMudanca: 'Nada para salvar.',
-  soGestao: 'Só o proprietário e a gestão da conta alteram o nome e o tom do assistente.',
+  soGestao: 'Só o proprietário e a gestão da conta alteram o nome e o tom do bot.',
 });
+
+const CAMPOS_DA_CONVERSA = Object.freeze(['boasVindas', 'inatividade']);
 
 function PersonaSkeleton() {
   return (
@@ -104,9 +108,7 @@ function FormPersona({ persona }) {
     }
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
+  function salvar() {
     const erros = validarPersona(valores, limite);
 
     if (Object.keys(erros).length > 0) {
@@ -119,6 +121,22 @@ function FormPersona({ persona }) {
       { nomeAssistente: valores.nomeAssistente.trim(), tom: valores.tom },
       { onSuccess: () => setAviso(T.salvo) },
     );
+  }
+
+  useRascunhoDaSecao({
+    sujo: mudou,
+    salvando: gravar.isPending,
+    salvar,
+    descartar: () => {
+      setValores({ nomeAssistente: persona.nomeAssistente, tom: persona.tom });
+      setErrosCliente({});
+      gravar.reset();
+    },
+  });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    salvar();
   }
 
   const nomeDescrito = [
@@ -159,14 +177,10 @@ function FormPersona({ persona }) {
               </div>
 
               <fieldset
-                aria-describedby={id('tom-ajuda')}
                 className="grid gap-2"
                 aria-invalid={mensagemDoCampo('tom') ? true : undefined}
               >
                 <legend className="mb-1 text-sm leading-none font-medium">{T.tom}</legend>
-                <p className="text-xs text-muted-foreground" id={id('tom-ajuda')}>
-                  {T.tomAjuda}
-                </p>
                 {OPCOES_DE_TOM.map((opcao) => {
                   const idOpcao = id(`tom-${opcao.valor}`);
                   const marcada = valores.tom === opcao.valor;
@@ -208,29 +222,11 @@ function FormPersona({ persona }) {
               aria-labelledby={id('previa-titulo')}
               className="grid content-start gap-3 border-t border-border bg-surface/60 p-5 lg:border-t-0 lg:border-l"
             >
-              <div className="grid gap-1">
-                <h3 className="eyebrow" id={id('previa-titulo')}>
-                  {T.previa}
-                </h3>
-                <p className="text-xs text-muted-foreground">{T.previaAjuda}</p>
-              </div>
+              <h4 className="eyebrow" id={id('previa-titulo')}>
+                {T.previa}
+              </h4>
               <PreviaDaMensagem valores={valores} />
             </aside>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface/60 px-5 py-3">
-            {!mudou && !gravar.isPending && (
-              <p className="text-xs text-muted-foreground">{T.semMudanca}</p>
-            )}
-            <Button
-              disabled={!mudou}
-              loading={gravar.isPending}
-              loadingText={T.salvando}
-              size="sm"
-              type="submit"
-            >
-              {T.salvar}
-            </Button>
           </div>
         </Form>
       </Card>
@@ -259,13 +255,36 @@ export function SecaoPersona() {
     ) : (
       <ApiErrorAlert error={error} />
     );
-  } else if (data) {
+  } else if (data?.tom) {
+    // Resposta fora do contrato não derruba os outros blocos da tela.
     conteudo = <FormPersona persona={data} />;
   }
 
   return (
-    <AsyncContent loading={isPending && !error} skeleton={<PersonaSkeleton />}>
-      {conteudo}
-    </AsyncContent>
+    <div className="grid gap-8">
+      <section aria-labelledby="persona-titulo" className="grid gap-3">
+        <h3 className="text-sm font-semibold tracking-tight" id="persona-titulo">
+          {T.titulo}
+        </h3>
+        <AsyncContent loading={isPending && !error} skeleton={<PersonaSkeleton />}>
+          {conteudo}
+        </AsyncContent>
+      </section>
+
+      {PAPEIS_GESTAO_BOT.includes(user?.role) && (
+        <>
+          <ComportamentoDoBot />
+          <MensagensAutomaticas
+            campos={CAMPOS_DA_CONVERSA}
+            comHoras
+            descricao={TEXTOS_MENSAGENS_AUTOMATICAS.descricao}
+            titulo={TEXTOS_MENSAGENS_AUTOMATICAS.titulo}
+          />
+          <EsperaParaAgrupar />
+          <EntenderImagens />
+          <EntenderDocumentos />
+        </>
+      )}
+    </div>
   );
 }

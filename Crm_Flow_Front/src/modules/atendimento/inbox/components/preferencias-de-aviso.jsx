@@ -1,11 +1,12 @@
 /**
- * @file Controles dos avisos do inbox: "Ativar notificações" (a permissão do navegador só é
- * pedida no clique) e o som, desligado por padrão e guardado só neste navegador.
+ * @file Sino "Avisos" do inbox: "Ativar notificações" (a permissão do navegador só é pedida no
+ * clique), o som (desligado por padrão, guardado só neste navegador) e o que a página puser junto.
  */
 import { useState } from 'react';
 import { Bell, BellRing } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
 
@@ -14,7 +15,8 @@ import { permissaoDoNavegador } from '../hooks/use-avisos-do-inbox';
 import { TEXTOS_AVISOS as T } from '../lib/avisos-textos';
 import { tocarSomDeAviso } from '../lib/som-de-aviso';
 
-export function PreferenciasDeAviso() {
+/** @param {{ children?: import('react').ReactNode }} props */
+export function PreferenciasDeAviso({ children = null }) {
   const [permissao, setPermissao] = useState(permissaoDoNavegador);
   const [som, setSom] = useState(() => lerPreferencia(CHAVE_DO_SOM) === true);
 
@@ -53,11 +55,7 @@ export function PreferenciasDeAviso() {
     }[permissao];
 
     notificacoes = (
-      // No celular o estado (sem ação) sai do cabeçalho: sobra a tela para a conversa.
-      <p
-        className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex"
-        data-permissao={permissao}
-      >
+      <p className="flex items-center gap-1.5 text-muted-foreground" data-permissao={permissao}>
         <BellRing aria-hidden="true" className="size-4 shrink-0" />
         {texto}
       </p>
@@ -65,12 +63,24 @@ export function PreferenciasDeAviso() {
   }
 
   return (
-    <div aria-label={T.grupo} className="flex flex-wrap items-center gap-x-4 gap-y-2" role="group">
-      {notificacoes}
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
-        <Switch aria-label={T.som} checked={som} onCheckedChange={alternarSom} size="sm" />
-        {T.som}
-      </label>
-    </div>
+    <Popover>
+      <PopoverTrigger
+        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        data-tour="atendimento-inbox-avisos"
+      >
+        <Bell aria-hidden="true" data-icon="inline-start" />
+        {T.avisos}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 max-w-[calc(100vw-1.5rem)]">
+        <div aria-label={T.grupo} className="grid justify-items-start gap-3 text-xs" role="group">
+          {notificacoes}
+          <label className="flex cursor-pointer items-center gap-2 text-foreground">
+            <Switch aria-label={T.som} checked={som} onCheckedChange={alternarSom} size="sm" />
+            {T.som}
+          </label>
+          {children}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -52,7 +52,7 @@ function TrechosDoSubtitulo({ texto }) {
 }
 
 const DESCRICAO = Object.freeze({
-  CRIANDO: 'Preencha os dados do contato.',
+  CRIANDO: 'Preencha os dados do lead.',
   EDITANDO: 'Editando o lead.',
   VENDO: 'Dados do lead.',
 });
@@ -91,8 +91,8 @@ function Destaques({ lead, itens, nomePorId }) {
             className="flex min-w-0 flex-col justify-between gap-1 rounded-lg border border-border/80 bg-background/80 px-3 py-2"
             key={item.ref}
           >
-            <dt className="meta-label truncate text-muted-foreground">{item.label}</dt>
-            <dd className="min-w-0 truncate text-sm font-medium text-foreground tabular-nums">
+            <dt className="meta-label wrap-anywhere text-muted-foreground">{item.label}</dt>
+            <dd className="min-w-0 wrap-anywhere text-sm font-medium text-foreground tabular-nums">
               <CelulaLead
                 coluna={coluna}
                 nomePorId={nomePorId}

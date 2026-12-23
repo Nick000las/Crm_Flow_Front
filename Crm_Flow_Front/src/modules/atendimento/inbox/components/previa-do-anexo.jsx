@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileText, Mic, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -103,9 +104,9 @@ export function PreviaDoAnexo({
           <FileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         )}
         <div className="grid min-w-0 flex-1 gap-1">
-          <p className="truncate text-sm font-medium" data-previa-nome="">
+          <TextoCortado as="p" className="truncate text-sm font-medium" data-previa-nome="">
             {arquivo.name}
-          </p>
+          </TextoCortado>
           <p className="text-2xs text-muted-foreground tabular-nums">
             {T.tipos[midia]} · {formatarTamanho(arquivo.size)}
           </p>

@@ -2,9 +2,8 @@
  * @file Textos do fluxo (canvas) das rotinas e dos rascunhos, em linguagem do dono.
  */
 export const TEXTOS_FLUXO = Object.freeze({
-  abrirFluxo: 'Abrir fluxo',
-  titulo: (nome) => `Fluxo de ${nome}`,
-  tituloGenerico: 'Fluxo da rotina',
+  titulo: (nome) => `Desenho de ${nome}`,
+  tituloGenerico: 'Desenho da rotina',
   trilhaConfiguracoes: 'Rotinas',
   descricao: 'Desenhe o caminho da conversa. Nada muda no bot até você publicar.',
   carregando: 'Carregando o fluxo…',
@@ -12,11 +11,11 @@ export const TEXTOS_FLUXO = Object.freeze({
   tentarDeNovo: 'Tentar de novo',
   avisoAtiva:
     'Esta rotina está ativa: ao publicar, o bot passa a seguir o novo texto na hora, inclusive nas conversas em andamento.',
-  semFluxoTitulo: 'Esta rotina ainda não tem um fluxo',
+  semFluxoTitulo: 'Esta rotina ainda não tem um desenho',
   semFluxoDescricao:
-    'Converta o texto atual em passos para ajustar no desenho. Nada é publicado agora.',
+    'Montamos os passos a partir do texto da rotina e você ajusta. O bot só muda quando você publicar.',
   rascunhoDeTexto:
-    'Há um rascunho em texto, salvo no assistente. Você pode publicá-lo como está ou convertê-lo em fluxo (salvar o fluxo substitui o rascunho em texto).',
+    'Há um rascunho em texto. Você pode publicá-lo como está ou montar o desenho a partir dele.',
   textoDoRascunho: 'Texto do rascunho',
   textoTitulo: 'Título',
   textoPassos: 'Passo a passo',
@@ -27,23 +26,23 @@ export const TEXTOS_FLUXO = Object.freeze({
   semRascunho: 'Sem rascunho.',
   semAlteracoes: 'Sem rascunho: o desenho é o que está publicado.',
   naoSalvo: 'Há alterações não salvas.',
-  converterSimples: 'Converter (simples)',
-  converterIa: 'Converter com IA',
+  converter: 'Montar o desenho a partir do texto',
+  converterDeNovo: 'Refazer a partir do texto',
   converterTitulo: 'Substituir o desenho atual?',
   converterDescricao:
-    'A conversão recria os passos a partir do texto do rascunho salvo ou, sem rascunho, do publicado. O desenho que está na tela será perdido.',
-  converterConfirmar: 'Converter',
-  convertendo: 'Convertendo…',
+    'Os passos são refeitos a partir do texto. O desenho que está na tela será perdido.',
+  converterConfirmar: 'Refazer',
+  convertendo: 'Montando o desenho…',
   convertido: (origem) =>
     origem === 'ia'
-      ? 'Fluxo montado pela IA. Confira os passos e salve o rascunho.'
-      : 'Fluxo montado pelo modo simples. Confira os passos e salve o rascunho.',
+      ? 'Desenho montado pela IA. Confira os passos e salve o rascunho.'
+      : 'Desenho montado no modo simples, sem IA. Confira os passos e salve o rascunho.',
   motivos: Object.freeze({
     sem_ia: 'A IA está desligada ou atingiu o limite do mês.',
     falha_da_ia: 'A IA não respondeu a tempo.',
-    resposta_invalida: 'A IA respondeu, mas não com um fluxo que desse para usar.',
+    resposta_invalida: 'A IA respondeu, mas não com um desenho que desse para usar.',
   }),
-  custo: (centavos) => `Custo da conversão: R$ ${(centavos / 100).toFixed(2).replace('.', ',')}.`,
+  custo: (centavos) => `Custo: R$ ${(centavos / 100).toFixed(2).replace('.', ',')}.`,
   salvar: 'Salvar rascunho',
   salvando: 'Salvando…',
   salvo: 'Rascunho salvo.',
@@ -60,8 +59,8 @@ export const TEXTOS_FLUXO = Object.freeze({
   publicarConfirmar: 'Publicar agora',
   publicarMesmoAssim: 'Publicar com avisos',
   publicando: 'Publicando…',
-  publicado: 'Rotina publicada. Rode os testes do bot para conferir o comportamento.',
-  irParaTestes: 'Ir para Testes do bot',
+  publicado: 'Rotina publicada. Rode os testes para conferir.',
+  irParaTestes: 'Ir para Testes salvos',
   conflitoRascunho: 'Outra pessoa salvou este rascunho. Recarregue para ver a versão atual.',
   conflitoVersao:
     'O que está publicado mudou. Recarregue para ver a versão atual; se já havia um rascunho, descarte-o e refaça a mudança.',
@@ -135,19 +134,16 @@ export const TEXTOS_FLUXO = Object.freeze({
   instrucaoDaPessoa: 'Instrução para quem assumir',
 
   // Assistente de rotina e gatilhos de etapa.
-  salvarComoRascunho: 'Salvar como rascunho',
-  rascunhoSalvoDaRotina: (titulo) =>
-    `Rascunho de "${titulo}" salvo. Publique pelo fluxo da rotina quando quiser.`,
   haRascunho: (tipo) =>
-    `Esta rotina já tem um rascunho ${tipo === 'fluxo' ? 'em fluxo' : 'em texto'}. "Salvar como rascunho" substitui o que está nele.`,
+    `Esta rotina tem um rascunho ${tipo === 'fluxo' ? 'no desenho' : 'em texto'} que ainda não foi publicado.`,
   haRascunhoVelho:
-    'Esta rotina tem um rascunho que não pode mais ser publicado, porque a rotina mudou depois. Descarte-o em "Abrir fluxo" para salvar outro.',
+    'Esta rotina tem um rascunho que não pode mais ser publicado, porque a rotina mudou depois. Descarte-o em "Ver como desenho".',
   haFluxoPublicado:
-    'Esta rotina tem um fluxo publicado. Salvar pelo texto apaga o desenho; para mantê-lo, edite em "Abrir fluxo".',
+    'Esta rotina usa um desenho. Salvar pelo texto apaga o desenho; para mantê-lo, edite em "Ver como desenho".',
   carregarRascunho: 'Carregar o rascunho',
   gatilhosRascunho: 'Há um rascunho das etapas que ainda não foi publicado.',
   gatilhosDesatualizado:
-    'As etapas publicadas mudaram depois que ele começou, então ele não pode mais ser publicado. Carregue-o no formulário para aproveitar e use "Salvar etapas", ou descarte.',
+    'As etapas publicadas mudaram depois que ele começou, então ele não pode mais ser publicado. Carregue-o no formulário para aproveitar e salve, ou descarte.',
   gatilhosConflito:
     'Outra pessoa salvou este rascunho. Carregue-o no formulário para ver a versão atual antes de salvar de novo.',
   gatilhosCarregar: 'Carregar no formulário',
@@ -155,6 +151,6 @@ export const TEXTOS_FLUXO = Object.freeze({
   gatilhosPublicarTitulo: 'Publicar o rascunho das etapas?',
   gatilhosPublicarDescricao:
     'O que está salvo no rascunho passa a valer na hora para o bot, nas próximas mudanças de etapa.',
-  gatilhosPublicado: 'Etapas publicadas. Rode os testes do bot.',
+  gatilhosPublicado: 'Etapas publicadas.',
   gatilhosDescartarDescricao: 'O rascunho das etapas será apagado. O publicado continua valendo.',
 });

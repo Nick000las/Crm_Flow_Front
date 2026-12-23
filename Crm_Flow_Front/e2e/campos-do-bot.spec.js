@@ -64,7 +64,7 @@ test('mostra só os campos liberados, marca obrigatório e salva', async ({ page
 
   await page.goto('/atendimento/configuracoes/campos');
 
-  const lista = page.getByRole('region', { name: 'O que o bot coleta' });
+  const lista = page.getByRole('region', { name: 'Dados que o bot pergunta' });
 
   await expect(lista.getByRole('checkbox')).toHaveCount(LIBERADOS.length);
   await expect(lista.getByRole('checkbox', { name: 'Nome' })).not.toBeChecked();
@@ -80,7 +80,8 @@ test('mostra só os campos liberados, marca obrigatório e salva', async ({ page
 
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
-  await expect(page.getByText('Nenhuma alteração pendente')).toBeVisible();
+  await expect(page.getByText('Campos salvos.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Alterações não salvas')).toHaveCount(0);
   expect(gravacoes).toEqual([{ campos: [{ chave: 'empresa', obrigatorio: true }] }]);
 });
 
@@ -89,7 +90,7 @@ test('sem campo liberado, aponta para as permissões do CRM', async ({ page }) =
 
   await page.goto('/atendimento/configuracoes/campos');
 
-  await expect(page.getByText('Nenhum campo liberado ao Assistente')).toBeVisible();
+  await expect(page.getByText('Nenhum campo liberado para o bot')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Abrir permissões por campo' })).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
 });

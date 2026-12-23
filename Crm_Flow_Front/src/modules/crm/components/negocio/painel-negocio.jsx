@@ -46,7 +46,7 @@ import {
   temCardNoQuadro,
 } from '../../lib/card-no-quadro';
 import { formatarMoeda } from '../../lib/formatadores';
-import { podeMudarStatus } from '../../lib/oportunidades';
+import { negocioSemDados, podeMudarStatus } from '../../lib/oportunidades';
 import { destinoDaFichaCompleta, textoDaProbabilidade } from '../../lib/painel-negocio';
 import { pipelinePrincipal } from '../../lib/pipelines';
 import { funisDeDestino } from '../../lib/quadro';
@@ -158,6 +158,8 @@ function SheetDoNegocio({ oportunidadeId }) {
   // Segunda venda: outra oportunidade para a mesma pessoa (pessoa anonimizada não ganha nenhuma).
   const podeCriarOutra =
     Boolean(painel?.pessoa) && !painel.pessoa.anonimizado_em && Boolean(camposQuery.data);
+  // Este ainda está vazio: completa ele antes de abrir outro.
+  const semDados = Boolean(oportunidade) && negocioSemDados(oportunidade);
   // "Ver no quadro" só quando o quadro atrás não mostra este card: fechar já leva até ele.
   const verNoQuadro =
     podeVer({ moduleKey: 'kanban_universal' }, user) &&
@@ -245,7 +247,7 @@ function SheetDoNegocio({ oportunidadeId }) {
           {podeCriarOutra && (
             <Button onClick={() => setCriandoOutra(true)} type="button" variant="outline">
               <Plus aria-hidden="true" />
-              Nova oportunidade
+              {semDados ? 'Preencher negócio' : 'Novo negócio'}
             </Button>
           )}
           {verNoQuadro && (
@@ -276,6 +278,7 @@ function SheetDoNegocio({ oportunidadeId }) {
           }}
           onSujo={setSujo}
           pessoa={painel.pessoa}
+          responsavelDoNegocio={oportunidade.responsavelId ?? null}
           usuarios={usuarios}
         />
         <ProximaTarefa tarefa={painel.proximaTarefa} />
@@ -311,10 +314,10 @@ function SheetDoNegocio({ oportunidadeId }) {
           <SheetTitle>{oportunidade?.titulo || oportunidade?.pessoaNome || 'Negócio'}</SheetTitle>
           <SheetDescription>
             {oportunidade
-              ? `${oportunidade.pessoaNome} · ${oportunidade.funilNome}${
-                  oportunidade.etapaNome ? ` › ${oportunidade.etapaNome}` : ''
-                }`
-              : 'Resumo do negócio e da pessoa.'}
+              ? oportunidade.titulo
+                ? oportunidade.pessoaNome
+                : 'Resumo do negócio e do lead.'
+              : 'Resumo do negócio e do lead.'}
           </SheetDescription>
         </SheetHeader>
         <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
@@ -339,6 +342,7 @@ function SheetDoNegocio({ oportunidadeId }) {
               onOpenChange={setCriandoOutra}
               onSalvo={(texto) => texto && setAviso(texto)}
               open={criandoOutra}
+              oportunidade={semDados ? oportunidade : null}
               pipelineInicial={oportunidade.pipelineId}
               pipelines={pipelines}
             />
@@ -365,7 +369,7 @@ function SheetDoNegocio({ oportunidadeId }) {
         <ConfirmationDialog
           cancelLabel="Continuar editando"
           confirmLabel="Descartar alterações"
-          description="As alterações não salvas desta pessoa serão perdidas."
+          description="As alterações não salvas deste lead serão perdidas."
           onClose={() => setDescartando(false)}
           onConfirm={() => {
             setDescartando(false);

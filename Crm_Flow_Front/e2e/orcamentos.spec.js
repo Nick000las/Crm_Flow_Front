@@ -466,7 +466,7 @@ test('sem a flag crm.orcamentos a seção não aparece', async ({ page }) => {
   await mockApi(page, { comFlag: false });
   await page.goto(ABRIR);
 
-  await expect(painel(page).getByText('Vendas › Novo')).toBeVisible();
+  await expect(painel(page).getByText('Vendas', { exact: true })).toBeVisible();
   await expect(painel(page).getByRole('heading', { name: 'Orçamentos' })).toHaveCount(0);
 });
 
@@ -479,7 +479,7 @@ test('lista vazia ensina; cria com item do catálogo e item avulso e mostra o to
 
   const secao = painel(page).getByTestId('orcamentos');
 
-  await expect(secao.getByText(/Nenhum orçamento ainda\. Monte o primeiro/)).toBeVisible();
+  await expect(secao.getByText(/^Monte o primeiro com itens/)).toBeVisible();
   await secao.getByRole('button', { name: 'Novo orçamento' }).click();
 
   const dialogo = editor(page);
@@ -627,7 +627,7 @@ test('DONO salva com exceção explícita e a exceção fica registrada no orça
   await expect(cartao.getByText('R$ 85,00', { exact: true }).first()).toBeVisible();
 });
 
-test('sem teto definido, qualquer desconto avisa e a tela explica onde o dono define o teto', async ({
+test('sem teto definido, a equipe não digita desconto e a tela explica onde o dono define o teto', async ({
   page,
 }) => {
   await mockApi(page, {
@@ -645,11 +645,11 @@ test('sem teto definido, qualquer desconto avisa e a tela explica onde o dono de
 
   await painel(page).getByRole('button', { name: 'Novo orçamento' }).click();
 
-  const dialogo = await montarItemAvulso(page, '1');
+  const dialogo = editor(page);
 
-  await expect(
-    dialogo.getByRole('status').filter({ hasText: 'Desconto acima do teto' }),
-  ).toContainText('Não há teto de desconto definido');
+  await dialogo.getByRole('button', { name: 'Adicionar item avulso' }).click();
+  await expect(dialogo.getByLabel('Desconto (%)', { exact: true })).toBeDisabled();
+  await expect(dialogo.getByLabel('Desconto geral (%)')).toBeDisabled();
 });
 
 test('rascunho: editar com versão, marcar enviado, aceitar e criar nova versão', async ({
@@ -735,7 +735,7 @@ test('excluir rascunho pede confirmação e cancelar não exclui', async ({ page
   await secao.getByRole('button', { name: 'Excluir Orçamento 1' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir orçamento' }).click();
 
-  await expect(secao.getByText(/Nenhum orçamento ainda\. Monte o primeiro/)).toBeVisible();
+  await expect(secao.getByText(/^Monte o primeiro com itens/)).toBeVisible();
   expect(estado.exclusoes).toEqual(['orc-1']);
 });
 

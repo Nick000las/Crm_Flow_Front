@@ -266,15 +266,16 @@ function ConteudoDoMes({ uso }) {
         )}
       </Card>
 
+      {/* Modelo e tokens não ajudam no dia a dia: ficam recolhidos. */}
       <Card
-        as="section"
+        as="details"
         className="overflow-hidden p-0"
         data-tour="atendimento-ia-models"
         layout="plain"
       >
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-tight">{T.tituloPorModelo}</h2>
-        </div>
+        <summary className="cursor-pointer px-5 py-4 text-sm font-semibold tracking-tight">
+          {T.detalhesTecnicos}
+        </summary>
         {linhas.length === 0 ? (
           <EmptyState
             className="rounded-none border-0 bg-transparent px-5 py-10"
@@ -283,7 +284,7 @@ function ConteudoDoMes({ uso }) {
             title={T.vazioTitulo}
           />
         ) : (
-          <div className="theme-data-table overflow-x-auto">
+          <div className="theme-data-table overflow-x-auto border-t border-border">
             <Table aria-label={T.tituloPorModelo}>
               <TableHeader>
                 <TableRow>

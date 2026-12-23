@@ -81,12 +81,6 @@ export default function EmailLogin() {
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
         Sem acesso? <span className="font-medium text-foreground">Fale com o administrador.</span>
       </p>
-    ) : step !== LOGIN_STEP.SUCCESS && step !== LOGIN_STEP.RECOVERY ? (
-      <div className="flex justify-center">
-        <Button type="button" variant="ghost" size="sm" onClick={restartLogin}>
-          Usar outro e-mail
-        </Button>
-      </div>
     ) : null;
 
   return (

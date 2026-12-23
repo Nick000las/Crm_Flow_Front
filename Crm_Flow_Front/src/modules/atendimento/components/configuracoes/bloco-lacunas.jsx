@@ -1,8 +1,8 @@
 /**
  * @file Bloco "Perguntas sem resposta" da Base de conhecimento (S2-C06): o que os clientes
- * perguntam e o bot não sabe, ordenado do que mais se repete para o que menos. "Adicionar
- * conteúdo" abre o formulário da pergunta frequente com a pergunta já escrita (nunca salva
- * sozinho); "Já respondido" e "Ignorar" tiram da lista. Só DONO com a flag `atendimento.ia`.
+ * perguntam e o bot não sabe, ordenado do que mais se repete para o que menos. "Responder"
+ * abre o formulário da pergunta frequente com a pergunta já escrita (nunca salva
+ * sozinho); "Já respondida" e "Ignorar" tiram da lista. Só DONO com a flag `atendimento.ia`.
  */
 import { useState } from 'react';
 import { MessageCircleQuestion } from 'lucide-react';
@@ -77,7 +77,6 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
       <div className="grid gap-3 border-b border-border px-5 py-4">
         <div className="grid min-w-0 gap-0.5">
           <h3 className="text-sm font-semibold text-foreground">{T.titulo}</h3>
-          <p className="text-sm text-foreground">{T.subtitulo}</p>
           <p className="max-w-3xl text-xs text-muted-foreground">{T.descricao}</p>
         </div>
 

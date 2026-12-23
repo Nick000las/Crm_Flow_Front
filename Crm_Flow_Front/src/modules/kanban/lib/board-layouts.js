@@ -18,7 +18,7 @@ export const BOARD_LAYOUTS = [
   {
     id: 'comercial',
     nome: 'Comercial',
-    descricao: 'Acompanhe oportunidades até o fechamento.',
+    descricao: 'Acompanhe negócios até o fechamento.',
     colunas: ['Novos contatos', 'Qualificação', 'Proposta', 'Negociação', 'Fechado'],
   },
   {

@@ -1,6 +1,6 @@
 /**
  * @file Lista das rotinas do bot com contagem e limites, exemplos prontos (vindos do back), ativar e
- * desativar com desfazer e apagar com confirmação.
+ * desativar com desfazer e excluir com confirmação.
  */
 import { useState } from 'react';
 import { ListChecks, Plus } from 'lucide-react';
@@ -215,7 +215,7 @@ export function ListaDeRotinas({
     <Card as="section" aria-label={T.titulo} className="overflow-hidden p-0" layout="plain">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="grid min-w-0 gap-0.5">
-          <h3 className="text-sm font-semibold text-foreground">{T.titulo}</h3>
+          <h3 className="sr-only">{T.titulo}</h3>
           <p className="text-xs text-muted-foreground tabular-nums">
             {T.contagem(rotinas.length, l.rotinas, contarAtivas(rotinas), l.ativas)}
           </p>

@@ -85,7 +85,7 @@ test('a legenda do histórico diz se é do negócio ou da pessoa', () => {
   assert.equal(legendaDoHistorico(null), 'Nada registrado ainda.');
   assert.equal(legendaDoHistorico({ vinculado: true, itens: [] }), 'Nada registrado ainda.');
   assert.equal(legendaDoHistorico({ vinculado: true, itens: [{}] }), 'Deste negócio');
-  assert.equal(legendaDoHistorico({ vinculado: false, itens: [{}] }), 'Da pessoa');
+  assert.equal(legendaDoHistorico({ vinculado: false, itens: [{}] }), 'Do lead');
 });
 
 test('o histórico mostra no máximo cinco entradas', () => {

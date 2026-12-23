@@ -1,5 +1,5 @@
 /**
- * @file Entradas lazy das telas novas do Atendimento (Inbox, Templates e Configurações). Cada
+ * @file Entradas lazy das telas novas do Atendimento (Conversas, Mensagens aprovadas e Configurações). Cada
  * uma carrega a própria tela sob demanda, com esqueleto enquanto isso.
  */
 import { lazy, Suspense } from 'react';
@@ -14,7 +14,7 @@ const ConfiguracoesAtendimentoPage = lazy(() => import('./configuracoes-atendime
 
 export function InboxRoute() {
   return (
-    <Suspense fallback={<TableSkeleton columns={3} label="Carregando inbox…" rows={3} />}>
+    <Suspense fallback={<TableSkeleton columns={3} label="Carregando conversas…" rows={3} />}>
       <InboxPage />
     </Suspense>
   );
@@ -22,7 +22,7 @@ export function InboxRoute() {
 
 export function TemplatesRoute() {
   return (
-    <Suspense fallback={<TableSkeleton columns={3} label="Carregando templates…" rows={3} />}>
+    <Suspense fallback={<TableSkeleton columns={3} label="Carregando mensagens…" rows={3} />}>
       <TemplatesPage />
     </Suspense>
   );

@@ -1,11 +1,9 @@
 /**
- * @file Painel "Conferência da configuração" (S2-AJ10): ao clicar em Publicar, antes de rodar os
- * casos, lista as contradições entre autonomia, rotinas, etapas do funil e políticas, com a
- * gravidade, o que está em conflito, por quê, como corrigir e um atalho "Ir para" a tela do item.
- * Bloqueio impede de seguir; aviso pede "li os avisos". Também abre em "Verificar agora", sem
- * publicar. Teclado: tudo é link, botão ou caixa de seleção; sem rolagem horizontal.
+ * @file Painel "Conferência da configuração" (S2-AJ10): lista as contradições entre o que o bot pode
+ * fazer, rotinas, etapas do funil e cidades, com a gravidade, o que está em conflito, por quê, como
+ * corrigir e um atalho "Ir para" a tela do item. Aparece em Testes salvos e antes de ligar o bot.
  */
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { ArrowRight, CircleAlert, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -14,8 +12,6 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useConferenciaDaConfiguracao } from '../../hooks/use-testes-do-bot';
@@ -23,7 +19,6 @@ import {
   destinoDoItem,
   ESTADOS_DA_CONFERENCIA as E,
   fraseDoEstado,
-  podeContinuar,
   resumoDaConferencia,
   SEVERIDADES,
   TEXTOS_CONFERENCIA as T,
@@ -80,25 +75,11 @@ function ItemDaConferencia({ inconsistencia }) {
   );
 }
 
-/**
- * @param {{
- *   modo: 'publicar' | 'verificar',
- *   onContinuar?: (resumo: { estado: string }, liOsAvisos: boolean) => void,
- *   onFechar: () => void,
- * }} props
- */
-export function ConferenciaDaConfiguracao({ modo, onContinuar, onFechar }) {
+/** @param {{ onFechar?: () => void }} props sem `onFechar`, o painel fica sempre aberto. */
+export function ConferenciaDaConfiguracao({ onFechar }) {
   const prefixo = useId();
   const conferencia = useConferenciaDaConfiguracao(true);
-  const [liOsAvisos, setLiOsAvisos] = useState(false);
-  const publicando = modo === 'publicar';
   const resumo = conferencia.data ? resumoDaConferencia(conferencia.data) : null;
-  const carregando = conferencia.isPending || conferencia.isFetching;
-
-  function conferirDeNovo() {
-    setLiOsAvisos(false);
-    conferencia.refetch();
-  }
 
   return (
     <Card
@@ -111,9 +92,7 @@ export function ConferenciaDaConfiguracao({ modo, onContinuar, onFechar }) {
         <h3 className="text-sm font-semibold tracking-tight" id={`${prefixo}-titulo`}>
           {T.titulo}
         </h3>
-        <p className="text-xs text-muted-foreground">
-          {publicando ? T.descricaoPublicar : T.descricaoVerificar}
-        </p>
+        <p className="text-xs text-muted-foreground">{T.descricao}</p>
       </div>
 
       {conferencia.isPending && (
@@ -129,12 +108,7 @@ export function ConferenciaDaConfiguracao({ modo, onContinuar, onFechar }) {
       {resumo && !conferencia.isPending && (
         <>
           <Alert variant={VARIANTE_DO_ALERTA[resumo.estado]}>
-            <div className="grid gap-0.5">
-              <p className="font-medium">{fraseDoEstado(resumo)}</p>
-              {resumo.estado === E.OK && publicando && (
-                <p className="text-xs">{T.tudoCertoDetalhe}</p>
-              )}
-            </div>
+            <p className="font-medium">{fraseDoEstado(resumo)}</p>
           </Alert>
 
           {resumo.inconsistencias.length > 0 && (
@@ -147,46 +121,26 @@ export function ConferenciaDaConfiguracao({ modo, onContinuar, onFechar }) {
               ))}
             </ul>
           )}
-
-          {publicando && resumo.estado === E.AVISA && (
-            <div className="flex items-start gap-2.5">
-              <Checkbox
-                checked={liOsAvisos}
-                id={`${prefixo}-li`}
-                onCheckedChange={(marcado) => setLiOsAvisos(Boolean(marcado))}
-              />
-              <Label className="leading-snug" htmlFor={`${prefixo}-li`}>
-                {T.liOsAvisos}
-              </Label>
-            </div>
-          )}
         </>
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button onClick={onFechar} size="sm" variant="outline">
-          {publicando ? T.voltar : T.fechar}
-        </Button>
+        {onFechar && (
+          <Button onClick={onFechar} size="sm" variant="outline">
+            {T.fechar}
+          </Button>
+        )}
         <Button
           disabled={conferencia.isFetching}
           loading={conferencia.isFetching && !conferencia.isPending}
           loadingText={T.conferindoDeNovo}
-          onClick={conferirDeNovo}
+          onClick={() => conferencia.refetch()}
           size="sm"
           variant="outline"
         >
           <ShieldCheck aria-hidden="true" />
           {T.conferirDeNovo}
         </Button>
-        {publicando && (
-          <Button
-            disabled={carregando || !resumo || !podeContinuar(resumo, liOsAvisos)}
-            onClick={() => onContinuar?.(resumo, liOsAvisos)}
-            size="sm"
-          >
-            {T.continuar}
-          </Button>
-        )}
       </div>
     </Card>
   );

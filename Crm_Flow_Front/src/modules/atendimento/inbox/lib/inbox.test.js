@@ -399,7 +399,7 @@ describe('ficha da pessoa a partir da conversa (S1-E07)', () => {
 describe('nomeDoAutor', () => {
   it('bot: o nome do assistente na conversa (S1-G04); sem nome, o rótulo genérico', () => {
     assert.equal(nomeDoAutor({ tipo: 'bot', usuarioId: null, nome: 'Luna' }, 'eu'), 'Luna');
-    assert.equal(nomeDoAutor({ tipo: 'bot', usuarioId: null, nome: null }, 'eu'), 'Assistente');
+    assert.equal(nomeDoAutor({ tipo: 'bot', usuarioId: null, nome: null }, 'eu'), 'Bot');
   });
 
   it('atendente, sistema e cliente seguem como antes', () => {

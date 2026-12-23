@@ -7,7 +7,7 @@ export const TEXTOS_LINK_WHATSAPP = Object.freeze({
   titulo: 'Link de WhatsApp com origem',
   descricao:
     'Use este link no site, na bio, em QR Code e nas campanhas. Quem chamar por ele entra no CRM com a origem registrada.',
-  campoNumero: 'Número do canal',
+  campoNumero: 'Número do WhatsApp',
   ajudaNumero: 'Com código do país e DDD. Sem o código do país, usamos +55.',
   campoOrigem: 'Origem',
   ajudaOrigem: 'De onde vem este link. Aparece na pessoa e na oportunidade.',
@@ -26,7 +26,7 @@ export const TEXTOS_LINK_WHATSAPP = Object.freeze({
   abrirAvisoAbaNova: ' (abre em nova aba)',
   fechar: 'Fechar',
   preencher: 'Escolha a origem para gerar o link.',
-  semNumero: 'Informe o número do canal para gerar o link.',
+  semNumero: 'Informe o número do WhatsApp para gerar o link.',
   erroNumero: 'Informe o número com DDD (10 a 15 dígitos).',
   erroMensagemVazia: 'Escreva a mensagem inicial.',
   erroMensagemLonga: (limite) => `Use até ${limite} caracteres.`,

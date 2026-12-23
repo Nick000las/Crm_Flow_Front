@@ -1,5 +1,5 @@
 /**
- * @file Bloco recolhido "Últimas mudanças" da seção Autonomia (S2-A08): quem mudou o nível de uma
+ * @file Bloco recolhido "Últimas mudanças" da aba "O que o bot pode fazer" (S2-A08): quem mudou o nível de uma
  * ação e quando. Só busca ao abrir; se falhar, avisa ali mesmo e o resto da tela segue normal.
  */
 import { useState } from 'react';

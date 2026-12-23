@@ -83,8 +83,8 @@ test('monta a semana com dois intervalos, virada de dia e 24:00 e salva', async 
 
   await page.goto(URL_DA_TELA);
 
-  await expect(page.getByText('America/Manaus')).toBeVisible();
-  await expect(page.getByText(/sempre há alguém disponível/)).toBeVisible();
+  await expect(page.getByText(/seguem o fuso America\/Manaus/)).toBeVisible();
+  await expect(page.getByText(/sempre há alguém da equipe/)).toBeVisible();
 
   const segunda = dia(page, 'Segunda-feira');
 
@@ -113,7 +113,7 @@ test('monta a semana com dois intervalos, virada de dia e 24:00 e salva', async 
 
   await page.getByRole('button', { name: 'Adicionar intervalo em Domingo' }).click();
   await domingo.getByLabel('Início do intervalo 1 de Domingo').fill('01:00');
-  await page.getByRole('button', { name: 'Salvar horário' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(
     domingo.getByText('Sobrepõe o turno de Sábado que passa da meia-noite.'),
@@ -123,10 +123,10 @@ test('monta a semana com dois intervalos, virada de dia e 24:00 e salva', async 
 
   await page.getByRole('button', { name: 'Remover intervalo 1 de Domingo' }).click();
   await expect(domingo.getByText('Fechado')).toBeVisible();
-  await page.getByRole('button', { name: 'Salvar horário' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Horário salvo.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Salvar horário' })).toBeDisabled();
+  await expect(page.getByText('Alterações não salvas')).toHaveCount(0);
 
   expect(gravacoes).toEqual([
     {
@@ -158,7 +158,7 @@ test('cadastra e remove feriados', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Adicionar feriado' }).click();
   await expect(page.getByLabel('Data do feriado 2')).toBeFocused();
-  await page.getByRole('button', { name: 'Salvar feriados' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByText('Informe uma data válida.')).toBeVisible();
   await expect(page.getByText('Informe o nome do feriado.')).toBeVisible();
   expect(gravacoes).toEqual([]);
@@ -167,7 +167,7 @@ test('cadastra e remove feriados', async ({ page }) => {
   await page.getByLabel('Nome do feriado 2').fill('Natal');
   await page.getByRole('checkbox', { name: 'Repetir todo ano do feriado 2' }).click();
   await page.getByRole('button', { name: 'Remover feriado 1' }).click();
-  await page.getByRole('button', { name: 'Salvar feriados' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
   await expect(page.getByText('Feriados salvos.')).toBeVisible();
 
@@ -196,22 +196,22 @@ test('mostra a recusa do servidor, mantém o rascunho e avisa ao trocar de seç�
   const fim = page.getByLabel('Fim do intervalo 1 de Terça-feira');
 
   await fim.fill('17:00');
-  await page.getByRole('button', { name: 'Salvar horário' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: recusa })).toBeVisible();
   await expect(fim).toHaveValue('17:00');
 
-  await page.getByRole('link', { name: 'Persona' }).click();
+  await page.getByRole('link', { name: 'Como o bot age' }).click();
 
   const dialog = page.getByRole('alertdialog');
 
-  await expect(dialog.getByText(/no horário de atendimento/)).toBeVisible();
+  await expect(dialog.getByText('Descartar alterações não salvas?')).toBeVisible();
   await dialog.getByRole('button', { name: 'Continuar editando' }).click();
   await expect(page).toHaveURL(/\/atendimento\/configuracoes\/horario$/);
 
-  await page.getByRole('button', { name: 'Descartar horário' }).click();
+  await page.getByRole('button', { name: 'Descartar', exact: true }).click();
   await expect(fim).toHaveValue('18:00');
-  await page.getByRole('link', { name: 'Persona' }).click();
-  await expect(page).toHaveURL(/\/atendimento\/configuracoes\/persona$/);
+  await page.getByRole('link', { name: 'Como o bot age' }).click();
+  await expect(page).toHaveURL(/\/atendimento\/configuracoes\/autonomia$/);
 });
 
 test('no celular a grade cabe na largura da tela', async ({ page }) => {

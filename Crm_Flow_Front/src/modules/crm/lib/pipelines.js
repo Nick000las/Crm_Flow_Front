@@ -142,7 +142,7 @@ export function resumoDaAutomacao({ id, automacao }, pipelines, nomePorId) {
       ? (nomePorId.get(automacao.donoId) ?? ROTULO_USUARIO_REMOVIDO)
       : ROTULOS_REGRA_DONO[automacao.regraDoDono];
 
-  return `Venda ganha em ${origem} cria um card em ${status}. Responsável: ${dono}.`;
+  return `Venda ganha em ${origem} cria um negócio em ${status}. Responsável: ${dono}.`;
 }
 
 /**
@@ -164,7 +164,7 @@ export function motivoNaoExclui(pipeline, pipelines) {
   }
 
   if (pipeline.oportunidades > 0) {
-    return 'Tem oportunidades. Desative em vez de excluir.';
+    return 'Tem negócios. Desative em vez de excluir.';
   }
 
   const ehOrigem = pipelines.some(

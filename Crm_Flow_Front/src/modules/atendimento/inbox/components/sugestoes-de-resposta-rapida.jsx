@@ -6,6 +6,7 @@
 import { Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
@@ -84,14 +85,16 @@ export function SugestoesDeRespostaRapida({ sugestoes }) {
               }}
               role="option"
             >
-              <span className="flex items-center gap-2">
+              <span className="flex min-w-0 items-center gap-2">
                 <Zap aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="font-medium">/{resposta.atalho}</span>
-                <span className="truncate text-muted-foreground">{resposta.titulo}</span>
+                <TextoCortado className="truncate text-muted-foreground">
+                  {resposta.titulo}
+                </TextoCortado>
               </span>
-              <span className="line-clamp-1 pl-5.5 text-xs text-muted-foreground">
+              <TextoCortado className="line-clamp-1 pl-5.5 text-xs text-muted-foreground">
                 {resposta.texto}
-              </span>
+              </TextoCortado>
             </li>
           ))}
         </ul>

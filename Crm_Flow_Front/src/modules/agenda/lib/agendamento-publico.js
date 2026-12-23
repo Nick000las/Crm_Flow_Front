@@ -6,6 +6,8 @@
  * de enviar.
  */
 
+import { formatarDuracao } from './duracao.js';
+
 const STATUS_VALIDACAO = 400;
 const STATUS_INDISPONIVEL = 404;
 const STATUS_CONFLITO = 409;
@@ -19,6 +21,7 @@ const NOME_MAXIMO = 120;
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/u;
 
 /** Dias por consulta (o máximo do back) e quantas semanas o visitante pode avançar. */
+
 export const DIAS_POR_SEMANA_PUBLICA = 7;
 export const SEMANAS_PUBLICAS = 8;
 
@@ -41,12 +44,12 @@ export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   aceite: 'Li e aceito o aviso de privacidade',
   agendar: 'Agendar',
   agendando: 'Agendando…',
-  sucessoTitulo: 'Pedido de agendamento recebido',
+  sucessoTitulo: 'Horário agendado!',
   sucessoTexto:
     'Obrigado! Se o seu WhatsApp já fala com a gente, a confirmação chega por lá. Para mudar ou cancelar, responda a mensagem.',
   indisponivelTitulo: 'Não foi possível abrir',
   com: (nome) => `com ${nome}`,
-  duracao: (minutos) => `${minutos} min`,
+  duracao: formatarDuracao,
   resumo: (servico, dia, hora) => `${servico}, ${dia} às ${hora}`,
   erros: Object.freeze({
     INDISPONIVEL: 'Este link de agendamento não está disponível.',

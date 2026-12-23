@@ -328,7 +328,7 @@ describe('lerErroDaRotina', () => {
       erro(409, 'RESOURCE_CONFLICT', { details: { codigo: 'limite_de_ativas' } }),
     );
 
-    assert.match(rotinas.geral, /chegou a 12 rotinas\. Apague uma/);
+    assert.match(rotinas.geral, /chegou a 12 rotinas\. Exclua uma/);
     assert.match(ativas.geral, /Já há 10 rotinas ativas\. Desative uma/);
     assert.equal(rotinas.codigo, 'limite_de_rotinas');
     assert.equal(rotinas.passo, null);

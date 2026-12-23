@@ -21,7 +21,7 @@ import { focusFirstInvalidField } from '@/lib/form-validation';
 import { getFieldError } from '@/services/api';
 
 import { useCriarFormulario } from '../../hooks/use-formularios';
-import { MENSAGENS_FORMULARIO, VALIDADE, validarNoCliente } from '../../lib/formularios';
+import { VALIDADE, validarNoCliente } from '../../lib/formularios';
 import { CampoForm } from '../campo-form';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'descricao', 'validadeDias'];
@@ -166,9 +166,7 @@ export function FormularioDialog({ open, onOpenChange, onCriado }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Novo formulário</DialogTitle>
-          <DialogDescription>
-            {MENSAGENS_FORMULARIO.LIMITE} Os campos entram no passo seguinte.
-          </DialogDescription>
+          <DialogDescription>Depois de criar, você adiciona as perguntas.</DialogDescription>
         </DialogHeader>
         {open && (
           <FormNovo

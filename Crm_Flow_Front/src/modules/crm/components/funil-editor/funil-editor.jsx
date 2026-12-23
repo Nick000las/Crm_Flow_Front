@@ -4,11 +4,12 @@
  * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
  */
 import { useState } from 'react';
-import { CircleHelp, KanbanSquare } from 'lucide-react';
+import { CircleHelp, KanbanSquare, Pencil } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -24,6 +25,7 @@ import { useTour } from '@/hooks/use-tour';
 import { usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
+import { PipelineDialog } from '../config-pipelines/pipeline-dialog';
 import { AbaEtapas } from './aba-etapas';
 import { AbaAcesso, AbaAutomacoes, AbaCartao } from './abas';
 import { BotaoDuplicarFunil } from './botao-duplicar-funil';
@@ -97,6 +99,8 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
   const pipelinesQuery = usePipelines({ enabled: open });
   const pipelines = pipelinesQuery.data;
   const pipeline = pipelines?.find((item) => item.id === pipelineId);
+  const [renomeando, setRenomeando] = useState(false);
+  const [aviso, setAviso] = useState(null);
 
   let conteudo;
 
@@ -145,12 +149,35 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
               <CircleHelp aria-hidden="true" />
               Ver tutorial do editor
             </Button>
+            {podeEditar && pipeline && (
+              <Button
+                onClick={() => {
+                  setAviso(null);
+                  setRenomeando(true);
+                }}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <Pencil aria-hidden="true" />
+                Renomear funil
+              </Button>
+            )}
             {podeEditar && onDuplicado && pipeline && (
               <BotaoDuplicarFunil onDuplicado={onDuplicado} pipeline={pipeline} />
             )}
           </div>
+          <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
           {conteudo}
         </div>
+        {podeEditar && pipeline && (
+          <PipelineDialog
+            onOpenChange={setRenomeando}
+            onSalvo={(nome) => setAviso(`Funil renomeado para "${nome}".`)}
+            open={renomeando}
+            pipeline={pipeline}
+          />
+        )}
       </SheetContent>
     </Sheet>
   );

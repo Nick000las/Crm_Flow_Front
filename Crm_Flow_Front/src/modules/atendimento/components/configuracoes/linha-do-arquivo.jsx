@@ -80,7 +80,7 @@ export function LinhaDoArquivo({ item, onAbrir, onEditar, onAlternarEstado, onRe
             {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
             {arquivado ? T.reativar : T.arquivar}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onRemover(item)}>
+          <DropdownMenuItem onClick={() => onRemover(item)} variant="destructive">
             <Trash2 aria-hidden="true" />
             {T.remover}
           </DropdownMenuItem>

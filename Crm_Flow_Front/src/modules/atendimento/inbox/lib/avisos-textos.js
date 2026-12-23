@@ -3,6 +3,7 @@
  */
 export const TEXTOS_AVISOS = Object.freeze({
   grupo: 'Avisos de mensagem nova',
+  avisos: 'Avisos',
   ativar: 'Ativar notificações',
   ativas: 'Notificações ativas',
   bloqueadas: 'Notificações bloqueadas no navegador. Libere nas configurações do site.',

@@ -75,7 +75,16 @@ const falha = (status, codigo, extra = {}) => ({
 });
 
 /** API em memória; `falhas[chave]` troca a próxima resposta daquela chamada. */
-async function mockApi(page, { rascunho = null, publicado = null, falhas = {} } = {}) {
+async function mockApi(
+  page,
+  {
+    rascunho = null,
+    publicado = null,
+    falhas = {},
+    temFluxo = false,
+    rascunhoDosGatilhos = false,
+  } = {},
+) {
   const estado = { rascunho, publicado };
   const chamadas = [];
   const gatilhos = {
@@ -100,7 +109,9 @@ async function mockApi(page, { rascunho = null, publicado = null, falhas = {} } 
     ignorados: 0,
     versao: 2,
   };
-  let rascunhoDosGatilhos = null;
+  let gatilhosEmRascunho = rascunhoDosGatilhos
+    ? { etapas: [], versaoBase: 2, revisao: 1, desatualizado: false }
+    : null;
 
   await page.route('**/api/**', async (route) => {
     const request = route.request();
@@ -133,7 +144,7 @@ async function mockApi(page, { rascunho = null, publicado = null, falhas = {} } 
     } else if (path === '/notificacoes/nao-lidas') {
       data = { total: 0 };
     } else if (curto === '/rotinas') {
-      data = { itens: [ROTINA], limites: {} };
+      data = { itens: [{ ...ROTINA, temFluxo }], limites: {} };
     } else if (curto === '/rotinas/catalogo-do-fluxo') {
       data = CATALOGO;
     } else if (curto === '/rotinas/fluxo/previa') {
@@ -184,14 +195,9 @@ async function mockApi(page, { rascunho = null, publicado = null, falhas = {} } 
     } else if (curto === '/gatilhos-de-etapa') {
       data = gatilhos;
     } else if (curto === '/gatilhos-de-etapa/rascunho') {
-      if (metodo === 'PUT') {
-        rascunhoDosGatilhos = { ...corpo, versaoBase: 2, revisao: 1, desatualizado: false };
-        data = { rascunho: rascunhoDosGatilhos };
-      } else {
-        data = { rascunho: rascunhoDosGatilhos };
-      }
+      data = { rascunho: gatilhosEmRascunho };
     } else if (curto === '/gatilhos-de-etapa/publicar') {
-      rascunhoDosGatilhos = null;
+      gatilhosEmRascunho = null;
       data = { gatilhos, conferencia: {}, precisaRodarTestes: true };
     }
 
@@ -203,18 +209,19 @@ async function mockApi(page, { rascunho = null, publicado = null, falhas = {} } 
 
 const passo = (page, id) => page.locator(`[data-passo="${id}"]`);
 
-test('abre pela lista, converte, salva e descarta o rascunho', async ({ page }) => {
+test('abre pela lista, monta o desenho, salva e descarta o rascunho', async ({ page }) => {
   const { chamadas } = await mockApi(page);
 
   await page.goto('/atendimento/configuracoes/rotinas');
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
-  await page.getByRole('menuitem', { name: 'Abrir fluxo' }).click();
+  await page.getByRole('menuitem', { name: 'Editar' }).click();
+  await page.getByRole('button', { name: 'Ver como desenho' }).click();
 
   await expect(page).toHaveURL(new RegExp(`${URL_DO_FLUXO}$`));
-  await expect(page.getByText('Esta rotina ainda não tem um fluxo')).toBeVisible();
+  await expect(page.getByText('Esta rotina ainda não tem um desenho')).toBeVisible();
   await expect(page.getByText(/ao publicar, o bot passa a seguir/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Converter (simples)' }).click();
+  await page.getByRole('button', { name: 'Montar o desenho a partir do texto' }).click();
   await expect(page.locator('.react-flow__node')).toHaveCount(2);
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
 
@@ -229,7 +236,7 @@ test('abre pela lista, converte, salva e descarta o rascunho', async ({ page }) 
 
   await page.getByRole('button', { name: 'Descartar rascunho' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar rascunho' }).click();
-  await expect(page.getByText('Esta rotina ainda não tem um fluxo')).toBeVisible();
+  await expect(page.getByText('Esta rotina ainda não tem um desenho')).toBeVisible();
   expect(chamadas.at(-1).slice(0, 2)).toEqual(['DELETE', '/rotinas/r1/rascunho']);
 });
 
@@ -272,7 +279,7 @@ test('edita, mostra o erro no nó e publica confirmando os avisos', async ({ pag
 
   await expect(page.getByText(/Rotina publicada/)).toBeVisible();
 
-  await expect(page.getByRole('link', { name: 'Ir para Testes do bot' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Ir para Testes salvos' })).toHaveAttribute(
     'href',
     '/atendimento/configuracoes/testes',
   );
@@ -353,37 +360,28 @@ test('390 px: desenho só leitura, lista editável e sem rolagem lateral', async
   expect(sobra).toBeLessThanOrEqual(0);
 });
 
-test('assistente em edição salva como rascunho', async ({ page }) => {
-  const { chamadas } = await mockApi(page);
+test('rotina que usa desenho: "Editar" abre o desenho, não o texto', async ({ page }) => {
+  await mockApi(page, { temFluxo: true });
 
-  await page.goto('/atendimento/configuracoes/rotinas?editar=r1');
-  await page.getByRole('button', { name: 'Salvar como rascunho' }).click();
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
+  await page.getByRole('menuitem', { name: 'Editar' }).click();
 
-  await expect(page.getByText(/Rascunho de "Agendar avaliação" salvo/)).toBeVisible();
-  expect(chamadas.at(-1)[1]).toBe('/rotinas/r1/rascunho');
-
-  expect(chamadas.at(-1)[2]).toMatchObject({
-    revisao: 0,
-    conteudo: { titulo: ROTINA.titulo, passos: ROTINA.passos },
-  });
+  await expect(page).toHaveURL(new RegExp(`${URL_DO_FLUXO}$`));
 });
 
-test('gatilhos de etapa: salva rascunho e publica', async ({ page }) => {
-  const { chamadas } = await mockApi(page);
+test('gatilhos de etapa: publica um rascunho antigo; a tela não cria outro', async ({ page }) => {
+  const { chamadas } = await mockApi(page, { rascunhoDosGatilhos: true });
 
   await page.goto('/atendimento/configuracoes/etapas');
-  await page.getByRole('switch', { name: /Parar o bot ao entrar/ }).click();
-  await page.getByRole('button', { name: 'Salvar como rascunho' }).click();
   await expect(page.getByText('Há um rascunho das etapas', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Salvar como rascunho' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Publicar rascunho' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Publicar agora' }).click();
   await expect(page.getByText(/Etapas publicadas/)).toBeVisible();
 
-  expect(chamadas.map((c) => c.slice(0, 2))).toEqual([
-    ['PUT', '/gatilhos-de-etapa/rascunho'],
-    ['POST', '/gatilhos-de-etapa/publicar'],
+  expect(chamadas).toEqual([
+    ['POST', '/gatilhos-de-etapa/publicar', { revisao: 1, confirmarAvisos: false }],
   ]);
-
-  expect(chamadas[1][2]).toEqual({ revisao: 1, confirmarAvisos: false });
 });

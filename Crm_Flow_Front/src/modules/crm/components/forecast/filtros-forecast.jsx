@@ -46,7 +46,7 @@ function presetsDePeriodo() {
 
 function Campo({ rotulo, erro, children, id }) {
   return (
-    <div className="grid min-w-36 flex-1 gap-1.5 sm:max-w-56">
+    <div className="grid min-w-36 flex-1 basis-full gap-1.5 min-[420px]:basis-0 sm:max-w-56">
       <label className={ROTULO} htmlFor={id}>
         {rotulo}
       </label>

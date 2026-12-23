@@ -158,8 +158,7 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await mockApi(page, 'DONO');
   await page.goto('/crm/configuracoes/pipelines?pipeline=p2');
 
-  await expect(page.getByRole('tab', { name: 'Pós-venda', selected: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Editar funil' }).click();
+  await page.getByRole('button', { name: 'Editar funil Pós-venda' }).click();
 
   const painel = editor(page, 'Funil Pós-venda');
 
@@ -167,7 +166,8 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await expect(page).toHaveURL(/\/crm\/configuracoes\/pipelines\?pipeline=p2&editar=funil$/);
 
   await painel.getByRole('tab', { name: 'Automações' }).click();
-  await expect(painel.getByText(/Venda ganha em Vendas cria um card em Entrada/)).toBeVisible();
+  await expect(painel.getByText(/Venda ganha em Vendas cria um negócio em Entrada/)).toBeVisible();
+  await expect(painel.getByRole('button', { name: 'Salvar automação' })).toBeVisible();
 
   await painel.getByRole('tab', { name: 'Acesso' }).click();
   await expect(painel.getByRole('switch', { name: 'Visível para operadores' })).toBeVisible();
@@ -175,7 +175,7 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await page.keyboard.press('Escape');
   await expect(painel).toBeHidden();
   await expect(page).toHaveURL(/\/crm\/configuracoes\/pipelines\?pipeline=p2$/);
-  await expect(page.getByRole('button', { name: 'Editar funil' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Editar funil Pós-venda' })).toBeFocused();
 });
 
 test('em Configurações, o OPERADOR abre o editor só para leitura', async ({ page }) => {

@@ -90,6 +90,25 @@ describe('keyboard-shortcuts', () => {
     assert.equal(findChordDestination(commands, 'k'), null);
   });
 
+  it('seções de uma página só aparecem na busca, também pelo nome antigo', () => {
+    const [crm] = MOCK_MODULES.slice(1);
+    const comSecoes = {
+      ...crm,
+      pages: [
+        {
+          ...crm.pages[0],
+          destinos: [
+            { key: 'tom', label: 'Jeito de conversar', path: '/x/tom', termos: 'persona' },
+          ],
+        },
+      ],
+    };
+    const commands = buildNavigationCommands([comSecoes]);
+
+    assert.ok(!filterCommands(commands, '').some((item) => item.path === '/x/tom'));
+    assert.equal(filterCommands(commands, 'persona')[0].path, '/x/tom');
+  });
+
   it('filtra comandos sem distinção de acentos ou caixa', () => {
     const commands = buildNavigationCommands(MOCK_MODULES, MOCK_UTILITY);
     const result = filterCommands(commands, 'configuracoes');

@@ -8,7 +8,7 @@
 export const TEXTOS_PENDENCIAS_ANONIMIZACAO = Object.freeze({
   titulo: 'Pendências de anonimização',
   descricao:
-    'Os dados destas pessoas anonimizadas ainda não foram apagados de todos os módulos. O sistema tenta de novo sozinho.',
+    'Os dados destes leads anonimizados ainda não foram apagados de todos os módulos. O sistema tenta de novo sozinho.',
   ajudaSuporte: 'Se a pendência persistir, fale com o suporte.',
   colunaModulo: 'Módulo',
   colunaDesde: 'Desde',

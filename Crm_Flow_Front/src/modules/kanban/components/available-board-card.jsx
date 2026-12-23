@@ -1,29 +1,81 @@
 /**
- * @file Renderiza available board card, na área de Kanban, expondo os estados e eventos
- * necessários à interface.
+ * @file Cartão de um quadro. O cartão inteiro abre o quadro; para a gestão, o menu "⋯" configura e
+ * exclui (só quadros nativos: a estrutura do funil é do CRM).
  */
-import { ArrowRight, Eye, KanbanSquare, Settings2, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  Eye,
+  KanbanSquare,
+  MoreHorizontal,
+  Pencil,
+  Settings2,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { InteractiveCard } from '@/components/motion/interactive-card';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 import { ehQuadroDeEntidade, rotaDoQuadro } from '../lib/board-modo';
 import { getBoardTypeLabel } from '../lib/board-types';
 
 const ROTULO_PADRAO = getBoardTypeLabel(null);
 
-export function AvailableBoardCard({ board }) {
+function BoardMenu({ board, busy, onConfigure, onDelete }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Ações do quadro ${board.nome}`}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+          'absolute top-6 right-4 z-10 text-muted-foreground hover:text-foreground',
+        )}
+        disabled={busy}
+      >
+        <MoreHorizontal aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={onConfigure}>
+          <Pencil aria-hidden="true" />
+          Configurar quadro
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onDelete} variant="destructive">
+          <Trash2 aria-hidden="true" />
+          Excluir quadro
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * @param {{
+ *   board: object,
+ *   busy?: boolean,
+ *   onConfigure?: () => void,
+ *   onDelete?: () => void,
+ * }} props sem `onConfigure`, o cartão não tem menu
+ */
+export function AvailableBoardCard({ board, busy = false, onConfigure, onDelete }) {
   const isEntity = ehQuadroDeEntidade(board);
   const isReadOnly = !isEntity && board.canEdit === false;
 
-  return (
+  const link = (
     <Link
       to={rotaDoQuadro(board)}
       className="group block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <InteractiveCard data-module="kanban" className="theme-module-card flex h-full flex-col p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
+        <div className={cn('mb-4 flex items-center justify-between gap-2', onConfigure && 'pr-9')}>
           <span
             className="theme-module-icon grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary"
             aria-hidden="true"
@@ -67,5 +119,16 @@ export function AvailableBoardCard({ board }) {
         )}
       </InteractiveCard>
     </Link>
+  );
+
+  if (!onConfigure) {
+    return link;
+  }
+
+  return (
+    <div className="relative h-full">
+      {link}
+      <BoardMenu board={board} busy={busy} onConfigure={onConfigure} onDelete={onDelete} />
+    </div>
   );
 }

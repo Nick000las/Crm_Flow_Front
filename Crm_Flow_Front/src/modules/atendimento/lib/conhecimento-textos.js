@@ -1,8 +1,8 @@
 /**
- * @file Catálogo de textos de UI da seção Base de conhecimento (FAQ e dados fixos).
+ * @file Catálogo de textos de UI da seção Base de conhecimento (perguntas e informações da empresa).
  */
 export const TEXTOS_BASE = Object.freeze({
-  carregando: 'Carregando a base de conhecimento…',
+  carregando: 'Carregando perguntas e documentos…',
   salvar: 'Salvar',
   salvando: 'Salvando…',
   cancelar: 'Cancelar',
@@ -28,23 +28,23 @@ export const TEXTOS_BASE = Object.freeze({
     acoes: (pergunta) => `Ações da pergunta ${pergunta}`,
     confirmarTitulo: 'Excluir pergunta?',
     confirmarDescricao: (pergunta) =>
-      `A pergunta "${pergunta}" e a resposta serão apagadas e o bot deixa de usá-las. Para só pausar, desative a pergunta.`,
+      `A pergunta "${pergunta}" e a resposta serão excluídas e o bot deixa de usá-las. Para só pausar, desative a pergunta.`,
     confirmarAcao: 'Excluir pergunta',
   }),
   dadosFixos: Object.freeze({
-    titulo: 'Dados fixos',
-    descricao: 'Informações da empresa que o bot pode citar, como endereço e formas de pagamento.',
-    novo: 'Novo dado',
-    tituloNovo: 'Novo dado fixo',
-    tituloEditar: 'Editar dado fixo',
-    campo1: 'Rótulo',
-    campo2: 'Valor',
-    vazioTitulo: 'Nenhum dado fixo cadastrado',
+    titulo: 'Informações da empresa',
+    descricao: 'O que o bot pode citar, como endereço e formas de pagamento.',
+    novo: 'Nova informação',
+    tituloNovo: 'Nova informação',
+    tituloEditar: 'Editar informação',
+    campo1: 'Nome',
+    campo2: 'Informação',
+    vazioTitulo: 'Nenhuma informação cadastrada',
     vazioDescricao: 'Cadastre endereço, horário de funcionamento, formas de pagamento e similares.',
-    acoes: (rotulo) => `Ações do dado ${rotulo}`,
-    confirmarTitulo: 'Excluir dado fixo?',
-    confirmarDescricao: (rotulo) => `O dado "${rotulo}" será apagado e o bot deixa de citá-lo.`,
-    confirmarAcao: 'Excluir dado',
+    acoes: (rotulo) => `Ações da informação ${rotulo}`,
+    confirmarTitulo: 'Excluir informação?',
+    confirmarDescricao: (rotulo) => `"${rotulo}" será excluída e o bot deixa de citá-la.`,
+    confirmarAcao: 'Excluir informação',
   }),
   erroObrigatorio: (campo) => `Informe ${campo.toLowerCase()}.`,
   erroLimite: (campo, maximo) => `${campo} aceita até ${maximo} caracteres.`,

@@ -79,6 +79,7 @@ export function FiltrosDoQuadro({
           comValor={comValor}
           filtro={estado.filtro}
           onAplicar={(filtro) => atualizar({ filtro })}
+          titulo="Filtrar negócios"
           usuarios={usuarios}
         />
         <ViewsMenu

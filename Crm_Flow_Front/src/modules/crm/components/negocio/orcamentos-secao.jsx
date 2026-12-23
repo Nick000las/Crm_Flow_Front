@@ -23,7 +23,7 @@ import {
   useNovaVersaoDoOrcamento,
   useOrcamentos,
 } from '../../hooks/use-orcamentos';
-import { interpretarErro, MENSAGENS_ORCAMENTO, TEXTO_SEM_TETO } from '../../lib/orcamento';
+import { interpretarErro, MENSAGENS_ORCAMENTO, textoSemTeto } from '../../lib/orcamento';
 import { CartaoDoOrcamento } from './orcamento-cartao';
 import { OrcamentoEditor } from './orcamento-editor';
 
@@ -124,7 +124,9 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
   } else {
     corpo = (
       <>
-        {!dados.teto.definido && <p className="text-xs text-muted-foreground">{TEXTO_SEM_TETO}</p>}
+        {!dados.teto.definido && (
+          <p className="text-xs text-muted-foreground">{textoSemTeto(dados.podeExcederTeto)}</p>
+        )}
         {conflito && (
           <Alert role="alert" variant="warning">
             <p className="font-medium">{MENSAGENS_ORCAMENTO.CONFLITO}</p>
@@ -141,7 +143,7 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
               )
             }
             className="py-8"
-            description="Nenhum orçamento ainda. Monte o primeiro com os itens do catálogo, defina a validade e aplique descontos dentro do teto."
+            description="Monte o primeiro com itens do catálogo e defina a validade."
             icon={FileText}
             title="Nenhum orçamento ainda"
           />

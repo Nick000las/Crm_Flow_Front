@@ -1,9 +1,9 @@
 /**
- * @file Uma linha da "Validade e categoria" da Base de conhecimento (S2-C05): data de validade,
- * arquivar ou reativar e categoria. Cada mudança grava na hora e refaz a lista pelo back.
+ * @file Um documento da base (S2-C05): situação, arquivar ou reativar e, em "Editar", até quando vale e a
+ * categoria. Cada mudança grava na hora e refaz a lista pelo back.
  */
 import { useId, useState } from 'react';
-import { Archive, ArchiveRestore, ListTree, RefreshCw } from 'lucide-react';
+import { Archive, ArchiveRestore, ListTree, Pencil, RefreshCw } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,8 @@ const VARIANTE_DA_SITUACAO = Object.freeze({
   vigente: 'success',
   vencido: 'destructive',
   arquivado: 'secondary',
+  comErro: 'destructive',
+  processando: 'outline',
 });
 
 /**
@@ -49,7 +51,18 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
   const arquivado = situacao === 'arquivado';
   const reprocessar = useReprocessarDocumento();
   const [verTrechos, setVerTrechos] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const idEdicao = `${prefixo}-edicao`;
   const processando = documento.estado === 'enviado' || documento.estado === 'processando';
+
+  // Um documento que falhou ou ainda processa não está "em uso", mesmo dentro da validade.
+  let selo = situacao;
+
+  if (situacao === 'vigente' && documento.estado === 'erro') {
+    selo = 'comErro';
+  } else if (situacao === 'vigente' && processando) {
+    selo = 'processando';
+  }
 
   async function salvar(mudanca) {
     try {
@@ -70,7 +83,7 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
         <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
             <span className="min-w-0 break-words">{documento.nome}</span>
-            <Badge variant={VARIANTE_DA_SITUACAO[situacao]}>{T[situacao] ?? T.vigente}</Badge>
+            <Badge variant={VARIANTE_DA_SITUACAO[selo]}>{T[selo]}</Badge>
           </p>
           {situacao === 'vencido' && (
             <p className="text-xs font-medium text-destructive">
@@ -87,24 +100,38 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
           )}
         </div>
 
-        <Button
-          aria-label={arquivado ? T.reativarDe(documento.nome) : T.arquivarDe(documento.nome)}
-          disabled={gravar.isPending}
-          onClick={() => salvar({ arquivado: !arquivado })}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {arquivado ? (
-            <ArchiveRestore aria-hidden="true" data-icon="inline-start" />
-          ) : (
-            <Archive aria-hidden="true" data-icon="inline-start" />
-          )}
-          {arquivado ? T.reativar : T.arquivar}
-        </Button>
+        <div className="flex flex-wrap gap-1.5">
+          <Button
+            aria-controls={idEdicao}
+            aria-expanded={editando}
+            aria-label={T.editarDe(documento.nome)}
+            onClick={() => setEditando((aberto) => !aberto)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <Pencil aria-hidden="true" data-icon="inline-start" />
+            {editando ? T.fecharEdicao : T.editar}
+          </Button>
+          <Button
+            aria-label={arquivado ? T.reativarDe(documento.nome) : T.arquivarDe(documento.nome)}
+            disabled={gravar.isPending}
+            onClick={() => salvar({ arquivado: !arquivado })}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {arquivado ? (
+              <ArchiveRestore aria-hidden="true" data-icon="inline-start" />
+            ) : (
+              <Archive aria-hidden="true" data-icon="inline-start" />
+            )}
+            {arquivado ? T.reativar : T.arquivar}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2" hidden={!editando} id={idEdicao}>
         <div className="grid gap-1.5">
           <Label htmlFor={`${prefixo}-validade`}>{T.validoAte}</Label>
           <div className="flex items-center gap-2">

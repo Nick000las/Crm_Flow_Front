@@ -3,13 +3,14 @@
  * ou dia na semana) vira uma seção com o expediente, os bloqueios e, em ordem de horário, os
  * agendamentos e os horários livres. Sem rolagem horizontal.
  */
-import { Ban, Clock } from 'lucide-react';
+import { Ban, Clock, Plus } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
-import { horaDosMinutos, rotuloLongoDoDia } from '../lib/calendario';
+import { horaDosMinutos, rotuloDoDiaSemAno } from '../lib/calendario';
 import {
   bloqueiosDoDia,
   expedienteDoDia,
@@ -84,8 +85,11 @@ export function ListaDaAgenda({
             key={coluna.chave}
           >
             <header className="grid gap-0.5">
-              <h3 className="text-sm font-semibold capitalize" id={`lista-${coluna.chave}`}>
-                {visao === 'semana' ? rotuloLongoDoDia(coluna.dia.data) : coluna.recurso.nome}
+              <h3
+                className="text-sm font-semibold first-letter:uppercase"
+                id={`lista-${coluna.chave}`}
+              >
+                {visao === 'semana' ? rotuloDoDiaSemAno(coluna.dia.data) : coluna.recurso.nome}
               </h3>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Clock aria-hidden="true" className="size-3" />
@@ -128,19 +132,19 @@ export function ListaDaAgenda({
                         type="button"
                       >
                         <span className="flex w-full items-center justify-between gap-2">
-                          <span className="truncate font-semibold">
+                          <TextoCortado className="truncate font-semibold">
                             {item.reserva.pessoaNome || T.semNome}
-                          </span>
+                          </TextoCortado>
                           <span className="shrink-0 text-xs tabular-nums">
                             {faixaDeHoras(item.reserva, fuso)}
                           </span>
                         </span>
                         <span className="flex w-full items-center justify-between gap-2 text-xs opacity-80">
-                          <span className="truncate">
+                          <TextoCortado className="truncate">
                             {[item.reserva.servicoNome, item.reserva.recursoNome]
                               .filter(Boolean)
                               .join(' · ')}
-                          </span>
+                          </TextoCortado>
                           <Badge variant="outline">{textoDoEstado(item.reserva)}</Badge>
                         </span>
                       </button>
@@ -163,7 +167,12 @@ export function ListaDaAgenda({
                           {T.livre} · {horaDosMinutos(item.livre.inicio)} às{' '}
                           {horaDosMinutos(item.livre.fim)}
                         </span>
-                        {podeEditar && <span>{T.novo}</span>}
+                        {podeEditar && (
+                          <>
+                            <Plus aria-hidden="true" className="size-4 shrink-0" />
+                            <span className="sr-only">{T.novo}</span>
+                          </>
+                        )}
                       </button>
                     </li>
                   ),

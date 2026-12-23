@@ -28,6 +28,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { ROLES } from '@/lib/roles';
+import { cn } from '@/lib/utils';
 
 import { ATENDIMENTO_FEATURES, ESTADOS_CANAL } from '../constants';
 import { useConfiguracaoBot } from '../hooks/use-bot';
@@ -44,6 +45,9 @@ import { qualidadePorCanal, TEXTOS_QUALIDADE as TQ } from '../lib/qualidade-do-n
 import { caminhoDaSecaoAtendimento } from '../lib/secoes-configuracoes';
 import { QualidadeDoCanal } from './qualidade-do-canal';
 import { SeloEstadoCanal } from './selo-estado-canal';
+
+/** No celular a linha vira um cartão: as células quebram de linha e nada rola de lado. */
+const CELULA_NO_CELULAR = 'max-md:p-0 max-md:whitespace-normal';
 
 /** S3-C06: a fila do número. O DONO escolhe; os demais só leem. */
 function FilaDoCanal({ canal, filas, podeVincular, onAviso }) {
@@ -69,10 +73,10 @@ function FilaDoCanal({ canal, filas, podeVincular, onAviso }) {
       <NativeSelect
         aria-describedby={definir.error ? erroId : undefined}
         aria-label={TV.filaDoCanal(canal.nome)}
-        className="min-w-36"
         disabled={definir.isPending}
         onChange={mudar}
         value={(definir.isPending ? definir.variables.filaId : canal.filaId) ?? ''}
+        wrapperClassName="min-w-36"
       >
         <option value="">{TV.filaPadrao}</option>
         {filas.map((fila) => (
@@ -150,8 +154,8 @@ function LinhaCanal({
   }
 
   return (
-    <TableRow>
-      <TableCell className="font-medium">
+    <TableRow className="max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3">
+      <TableCell className="font-medium max-md:w-full">
         <button
           type="button"
           onClick={() => onEditar(canal)}
@@ -160,15 +164,15 @@ function LinhaCanal({
           {canal.nome}
         </button>
       </TableCell>
-      <TableCell className="tabular-nums">{canal.numeroExibicao || '—'}</TableCell>
-      <TableCell className="hidden font-mono text-xs text-muted-foreground tabular-nums md:table-cell">
-        {canal.phoneNumberId}
+      <TableCell className={cn('tabular-nums', CELULA_NO_CELULAR)}>
+        {canal.numeroExibicao || '—'}
       </TableCell>
-      <TableCell>
+      <TableCell className={CELULA_NO_CELULAR}>
         <SeloEstadoCanal estado={canal.estado} />
+        {!canal.tokenConfigurado && <p className="mt-1 text-xs text-destructive">{T.faltaToken}</p>}
       </TableCell>
       {qualidade && (
-        <TableCell>
+        <TableCell className={CELULA_NO_CELULAR}>
           <QualidadeDoCanal
             canal={canal}
             estado={qualidade.get(canal.id)}
@@ -177,26 +181,21 @@ function LinhaCanal({
           />
         </TableCell>
       )}
-      <TableCell className="hidden md:table-cell">
-        <Badge variant={canal.tokenConfigurado ? 'secondary' : 'outline'}>
-          {canal.tokenConfigurado ? T.sim : T.nao}
-        </Badge>
-      </TableCell>
       {filas && (
-        <TableCell>
+        <TableCell className={CELULA_NO_CELULAR}>
           <FilaDoCanal canal={canal} filas={filas} onAviso={onAviso} podeVincular={podeVincular} />
         </TableCell>
       )}
       {bot && (
-        <TableCell>
+        <TableCell className={CELULA_NO_CELULAR}>
           <BotDoCanal canal={canal} configuracao={bot} />
         </TableCell>
       )}
-      <TableCell className="text-right">
+      <TableCell className="text-right max-md:absolute max-md:top-2 max-md:right-2 max-md:p-0">
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-describedby={descricao}
-            aria-label={`Ações do canal ${canal.nome}`}
+            aria-label={`Ações do número ${canal.nome}`}
             disabled={atualizar.isPending}
             className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
           >
@@ -260,19 +259,13 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
         id="qualidade-dos-canais-erro"
         title={TQ.erro}
       />
-      <Table>
-        <TableHeader>
+      <Table className="max-md:block">
+        <TableHeader className="max-md:sr-only">
           <TableRow>
             <TableHead scope="col">{T.colunaNome}</TableHead>
             <TableHead scope="col">{T.colunaNumero}</TableHead>
-            <TableHead className="hidden md:table-cell" scope="col">
-              {T.colunaPhoneNumberId}
-            </TableHead>
             <TableHead scope="col">{T.colunaEstado}</TableHead>
             {qualidade && <TableHead scope="col">{TQ.colunaQualidade}</TableHead>}
-            <TableHead className="hidden md:table-cell" scope="col">
-              {T.colunaToken}
-            </TableHead>
             {filas && <TableHead scope="col">{TV.colunaFila}</TableHead>}
             {bot && <TableHead scope="col">{TV.colunaBot}</TableHead>}
             <TableHead className="w-12 text-right" scope="col">
@@ -280,7 +273,7 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="max-md:block">
           {canais.map((canal) => (
             <LinhaCanal
               bot={bot}

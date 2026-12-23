@@ -116,5 +116,5 @@ test('quando a leitura da qualidade falha, a tela avisa e mantém os canais', as
     timeout: 15000,
   });
 
-  await expect(page.getByRole('button', { name: 'Ações do canal Loja' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ações do número Loja' })).toBeVisible();
 });

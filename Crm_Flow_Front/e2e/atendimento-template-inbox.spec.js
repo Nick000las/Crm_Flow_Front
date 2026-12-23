@@ -162,7 +162,7 @@ async function abrirDialogo(page) {
   const conversa = page.locator(`[data-conversa-aberta="${BRUNO}"]`);
 
   await expect(conversa.getByLabel('Resposta')).toBeDisabled();
-  await conversa.getByRole('button', { name: 'Enviar template' }).click();
+  await conversa.getByRole('button', { name: 'Enviar mensagem aprovada' }).click();
 
   return { estado, conversa, dialog: page.getByRole('dialog') };
 }
@@ -170,7 +170,7 @@ async function abrirDialogo(page) {
 test('fora da janela: escolhe o template, preenche e envia', async ({ page }) => {
   const { estado, conversa, dialog } = await abrirDialogo(page);
 
-  await dialog.getByLabel('Template', { exact: true }).selectOption(RETORNO);
+  await dialog.getByLabel('Mensagem aprovada', { exact: true }).selectOption(RETORNO);
 
   await expect(dialog.getByText('Categoria: Utilidade')).toBeVisible();
   await expect(dialog.getByText(/9 vezes a utilidade/)).toBeVisible();
@@ -197,7 +197,7 @@ test('marketing no opt-out: mostra a categoria, o custo e a recusa, sem enviar',
 }) => {
   const { estado, dialog } = await abrirDialogo(page);
 
-  await dialog.getByLabel('Template', { exact: true }).selectOption(OFERTA);
+  await dialog.getByLabel('Mensagem aprovada', { exact: true }).selectOption(OFERTA);
 
   await expect(dialog.getByText('Categoria: Marketing')).toBeVisible();
   await expect(dialog.getByText(/9 vezes uma de utilidade/)).toBeVisible();

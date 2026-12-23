@@ -1,13 +1,11 @@
 /**
- * @file Linha de uma rotina na lista: título, selo Ativa/Desativada, versão, ferramentas, chave de
- * ativar e desativar, menu de ações e histórico recolhido.
+ * @file Linha de uma rotina na lista: título, quando usar, ações, chave de ativar e desativar e o menu
+ * com Editar (texto ou desenho, o que a rotina usa), Histórico e Excluir.
  */
-import { useId, useState } from 'react';
-import { MoreHorizontal, Pencil, Trash2, Workflow } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { History, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,8 +14,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 
-import { ROTAS_ATENDIMENTO } from '../../constants';
-import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { HistoricoDaRotina } from './historico-da-rotina';
 
@@ -39,8 +35,6 @@ export function LinhaDaRotina({
   onEditar,
   onApagar,
 }) {
-  const idHistorico = useId();
-  const navigate = useNavigate();
   const [historicoAberto, setHistoricoAberto] = useState(false);
   const ferramentas = rotina.ferramentas.map((item) => nomeDasFerramentas(item.nome)).join(', ');
 
@@ -48,15 +42,7 @@ export function LinhaDaRotina({
     <li className="grid gap-2 px-5 py-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-            <span className="min-w-0 break-words">{rotina.titulo}</span>
-            <Badge variant={rotina.ativa ? 'success' : 'outline'}>
-              {rotina.ativa ? T.ativa : T.desativada}
-            </Badge>
-            <span className="text-xs font-normal text-muted-foreground tabular-nums">
-              {T.versao(rotina.versao)}
-            </span>
-          </p>
+          <p className="text-sm font-medium break-words text-foreground">{rotina.titulo}</p>
           <p className="mt-1 text-sm break-words text-muted-foreground">
             <span className="font-medium">{T.quandoUsarRotulo}</span> {rotina.quandoUsar}
           </p>
@@ -80,21 +66,15 @@ export function LinhaDaRotina({
             <MoreHorizontal aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40 ring-border">
-            <DropdownMenuItem
-              onClick={() =>
-                navigate(
-                  `${ROTAS_ATENDIMENTO.CONFIGURACOES}/rotinas/${encodeURIComponent(rotina.id)}/fluxo`,
-                )
-              }
-            >
-              <Workflow aria-hidden="true" />
-              {TEXTOS_FLUXO.abrirFluxo}
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onEditar(rotina)}>
               <Pencil aria-hidden="true" />
               {T.editar}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onApagar(rotina)}>
+            <DropdownMenuItem onClick={() => setHistoricoAberto((aberto) => !aberto)}>
+              <History aria-hidden="true" />
+              {historicoAberto ? T.fecharHistorico : T.historico}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onApagar(rotina)} variant="destructive">
               <Trash2 aria-hidden="true" />
               {T.apagar}
             </DropdownMenuItem>
@@ -102,23 +82,7 @@ export function LinhaDaRotina({
         </DropdownMenu>
       </div>
 
-      <div className="grid gap-2">
-        <Button
-          aria-controls={idHistorico}
-          aria-expanded={historicoAberto}
-          aria-label={T.historicoDaRotina(historicoAberto, rotina.titulo)}
-          className="w-fit"
-          onClick={() => setHistoricoAberto((aberto) => !aberto)}
-          size="xs"
-          type="button"
-          variant="ghost"
-        >
-          {T.historico}
-        </Button>
-        <div hidden={!historicoAberto} id={idHistorico}>
-          {historicoAberto && <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />}
-        </div>
-      </div>
+      {historicoAberto && <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />}
     </li>
   );
 }

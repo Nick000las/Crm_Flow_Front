@@ -1,21 +1,38 @@
 /**
- * @file Configurações do Atendimento (`/atendimento/configuracoes/:secao`). Navegação interna por
- * seções, no padrão das Configurações do CRM; cada seção é uma tela própria (`components/configuracoes/`)
- * com os próprios estados de carregamento, erro e acesso por papel.
+ * @file Configurações do Atendimento (`/atendimento/configuracoes/:secao`). 6 grupos com abas no
+ * padrão das Configurações do CRM; no celular, um seletor só. Cada seção é uma tela própria
+ * (`components/configuracoes/`, ou uma página embutida) com os próprios estados de carregamento, erro
+ * e acesso por papel. A barra de salvar é uma por tela (`TelaComRascunhos`).
  */
 import { useState } from 'react';
-import { Settings2 } from 'lucide-react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  BookOpen,
+  Bot,
+  FlaskConical,
+  MessageCircle,
+  Power,
+  UsersRound,
+} from 'lucide-react';
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
-import { buttonVariants } from '@/components/ui/button';
+import { PageHeaderEmbutido } from '@/components/page-header-contexto';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
-import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 
-import { AtendimentoEmBreve } from '../components/atendimento-em-breve';
+import { TelaComRascunhos } from '../components/configuracoes/barra-de-salvar';
 import { SecaoArquivos } from '../components/configuracoes/secao-arquivos';
 import { SecaoAssinatura } from '../components/configuracoes/secao-assinatura';
 import { SecaoAutonomia } from '../components/configuracoes/secao-autonomia';
@@ -30,152 +47,275 @@ import { SecaoInstrucoes } from '../components/configuracoes/secao-instrucoes';
 import { SecaoLembretes } from '../components/configuracoes/secao-lembretes';
 import { SecaoPersona } from '../components/configuracoes/secao-persona';
 import { SecaoPesquisa } from '../components/configuracoes/secao-pesquisa';
-import { SecaoPoliticas } from '../components/configuracoes/secao-politicas';
 import { SecaoPontuacao } from '../components/configuracoes/secao-pontuacao';
 import { SecaoPrivacidade } from '../components/configuracoes/secao-privacidade';
 import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
 import { SecaoTestesDoBot } from '../components/configuracoes/secao-testes-do-bot';
-import { SecaoVisaoDoBot } from '../components/configuracoes/secao-visao-do-bot';
-import { ATENDIMENTO_FEATURES, ROTAS_ATENDIMENTO } from '../constants';
+import { ROTAS_ATENDIMENTO } from '../constants';
+import { LISTA_DE_PASSOS, passoValido } from '../lib/configuracao-guiada';
 import { TEXTOS_GUIADA } from '../lib/configuracao-guiada-textos';
-import { TEXTOS_HORARIO } from '../lib/horario-textos';
-import { TEXTOS_INSTRUCOES as T } from '../lib/instrucoes-textos';
-import { TEXTOS_LEMBRETES } from '../lib/lembretes-textos';
 import {
   caminhoDaSecaoAtendimento,
-  secoesVisiveisDoAtendimento,
+  gruposVisiveisDoAtendimento,
+  SECOES_ANTIGAS,
 } from '../lib/secoes-configuracoes';
+import CanaisPage from './canais-page';
+import ConfiguracaoGuiadaPage from './configuracao-guiada-page';
+import EtiquetasPage from './etiquetas-page';
 
-/** Uma tela por seção; o aviso "em breve" fica só como reserva para chave sem tela. */
+const T = Object.freeze({
+  navegacao: 'Seções de configuração do atendimento',
+  seletor: 'Seção',
+  abas: (grupo) => `Seções de ${grupo}`,
+  descartarTitulo: 'Descartar alterações não salvas?',
+  descartarDescricao: 'O que você mudou nesta tela e não salvou será perdido.',
+  descartarConfirmar: 'Descartar alterações',
+  continuarEditando: 'Continuar editando',
+});
+
+/** Uma tela por seção. */
 const TELA_DA_SECAO = Object.freeze({
   bot: SecaoBot,
-  persona: SecaoPersona,
+  guiada: ConfiguracaoGuiadaPage,
   instrucoes: SecaoInstrucoes,
-  visao: SecaoVisaoDoBot,
-  rotinas: SecaoRotinas,
-  autonomia: SecaoAutonomia,
-  politicas: SecaoPoliticas,
-  etapas: SecaoEtapas,
   base: SecaoBase,
   catalogo: SecaoCatalogo,
   arquivos: SecaoArquivos,
-  horario: SecaoHorario,
-  lembretes: SecaoLembretes,
+  autonomia: SecaoAutonomia,
+  rotinas: SecaoRotinas,
+  persona: SecaoPersona,
   campos: SecaoCampos,
+  etapas: SecaoEtapas,
   simulador: SecaoSimulador,
   testes: SecaoTestesDoBot,
-  pontuacao: SecaoPontuacao,
-  pesquisa: SecaoPesquisa,
-  assinatura: SecaoAssinatura,
+  horario: SecaoHorario,
   equipes: SecaoEquipes,
+  etiquetas: EtiquetasPage,
+  assinatura: SecaoAssinatura,
+  pontuacao: SecaoPontuacao,
+  canais: CanaisPage,
+  lembretes: SecaoLembretes,
+  pesquisa: SecaoPesquisa,
   privacidade: SecaoPrivacidade,
 });
 
-/** Texto do aviso de descarte; sem entrada própria vale o genérico ("nesta seção"). */
-const DESCARTE_DA_SECAO = Object.freeze({
-  horario: TEXTOS_HORARIO.descartarDescricao,
-  lembretes: TEXTOS_LEMBRETES.descartarDescricao,
+const ICONE_DO_GRUPO = Object.freeze({
+  ligar: Power,
+  saber: BookOpen,
+  agir: Bot,
+  testar: FlaskConical,
+  equipe: UsersRound,
+  whatsapp: MessageCircle,
 });
+
+/** Clique que abre em outra aba ou janela segue o navegador. */
+const cliqueSimples = (event) =>
+  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
+
+/** Celular: um seletor com todos os grupos. Tela grande: a lista dos grupos ao lado. */
+function NavegacaoDosGrupos({ grupos, grupoAtual, atual, irPara }) {
+  return (
+    <nav
+      aria-label={T.navegacao}
+      className="min-w-0 xl:sticky xl:top-5 xl:max-h-[calc(100dvh-2.5rem)] xl:self-start xl:overflow-y-auto"
+      data-tour="atendimento-config-nav"
+    >
+      <div className="xl:hidden">
+        <NativeSelect
+          aria-label={T.seletor}
+          onChange={(event) => irPara(event.target.value)}
+          value={atual.key}
+        >
+          {grupos.map((grupo) => (
+            <optgroup key={grupo.key} label={grupo.label}>
+              {grupo.secoes.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {item.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </NativeSelect>
+      </div>
+
+      <ul className="hidden gap-1.5 xl:grid">
+        {grupos.map((grupo) => {
+          const Icone = ICONE_DO_GRUPO[grupo.key];
+          const ativo = grupo.key === grupoAtual.key;
+          const destino = grupo.secoes[0].key;
+
+          return (
+            <li key={grupo.key}>
+              <Link
+                aria-current={ativo ? 'page' : undefined}
+                className={cn(
+                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
+                  ativo
+                    ? 'border-primary/30 bg-primary/[0.07] text-foreground shadow-xs'
+                    : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-accent/40 hover:text-foreground',
+                )}
+                onClick={(event) => {
+                  if (cliqueSimples(event)) {
+                    event.preventDefault();
+
+                    if (!ativo) {
+                      irPara(destino);
+                    }
+                  }
+                }}
+                to={caminhoDaSecaoAtendimento(destino)}
+              >
+                <Icone
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 size-4 shrink-0',
+                    ativo ? 'text-primary' : 'text-muted-foreground',
+                  )}
+                />
+                <span className="grid min-w-0 gap-0.5">
+                  <span className="text-sm font-medium">{grupo.label}</span>
+                  <span className="text-xs leading-snug text-muted-foreground">
+                    {grupo.descricao}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** Quem veio da configuração guiada (`?guia=<passo>`) vê em que passo está e como voltar. */
+function FaixaDaGuiada({ irPara }) {
+  const [params] = useSearchParams();
+  const passo = passoValido(params.get('guia'));
+
+  if (!passo) {
+    return null;
+  }
+
+  const numero = LISTA_DE_PASSOS.findIndex((item) => item.chave === passo) + 1;
+  const busca = `?passo=${passo}`;
+
+  return (
+    <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-sm">
+      <span className="font-medium">{TEXTOS_GUIADA.passoDe(numero, LISTA_DE_PASSOS.length)}</span>
+      <Link
+        className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
+        onClick={(event) => {
+          if (cliqueSimples(event)) {
+            event.preventDefault();
+            irPara('guiada', busca);
+          }
+        }}
+        to={`${ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}${busca}`}
+      >
+        <ArrowLeft aria-hidden="true" className="size-3.5" />
+        {TEXTOS_GUIADA.voltarParaGuiada}
+      </Link>
+    </p>
+  );
+}
 
 export default function ConfiguracoesAtendimentoPage() {
   const { secao } = useParams();
+  const { search, state } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const secoes = secoesVisiveisDoAtendimento(user);
+  const grupos = gruposVisiveisDoAtendimento(user);
+  const secoes = grupos.flatMap((grupo) => grupo.secoes);
   const atual = secoes.find((item) => item.key === secao);
-  const TelaDaSecao = atual ? TELA_DA_SECAO[atual.key] : null;
-  const [sujo, setSujo] = useState(false);
+  // A barra única cobre os formulários; o assistente de rotina e a limpeza avisam por fora dela.
+  const [barraSuja, setBarraSuja] = useState(false);
+  const [telaSuja, setTelaSuja] = useState(false);
   const [destino, setDestino] = useState(null);
 
   if (!atual) {
-    const destinoPadrao = secoes[0] ? caminhoDaSecaoAtendimento(secoes[0].key) : '/dashboard';
+    const substituta = secoes.find((item) => item.key === SECOES_ANTIGAS[secao]);
 
-    return <Navigate to={destinoPadrao} replace />;
+    if (substituta) {
+      const pathname = caminhoDaSecaoAtendimento(substituta.key);
+
+      return <Navigate replace state={state} to={{ pathname, search }} />;
+    }
+
+    const padrao = secoes[0] ? caminhoDaSecaoAtendimento(secoes[0].key) : '/dashboard';
+
+    return <Navigate replace to={padrao} />;
   }
 
-  /** Trocar de seção com texto não salvo pede confirmação antes. */
-  function aoTrocarDeSecao(event, key) {
-    if (!sujo || key === atual.key) {
+  const grupoAtual = grupos.find((grupo) => grupo.secoes.includes(atual));
+  const Tela = TELA_DA_SECAO[atual.key];
+  const comAbas = grupoAtual.secoes.length > 1;
+
+  /** Trocar de seção com mudança não salva pede confirmação antes. */
+  function irPara(key, busca = '') {
+    if (key === atual.key) {
       return;
     }
 
-    event.preventDefault();
-    setDestino(key);
+    const endereco = `${caminhoDaSecaoAtendimento(key)}${busca}`;
+
+    if (barraSuja || telaSuja) {
+      setDestino(endereco);
+    } else {
+      navigate(endereco);
+    }
   }
 
   function confirmarTroca() {
-    const proxima = destino;
-
-    setSujo(false);
+    setBarraSuja(false);
+    setTelaSuja(false);
     setDestino(null);
-    navigate(caminhoDaSecaoAtendimento(proxima));
+    navigate(destino);
   }
 
   return (
     <>
-      <PageHeader
-        actions={
-          temFeature(user, ATENDIMENTO_FEATURES.IA) && (
-            <Link
-              className={buttonVariants({ size: 'sm', variant: 'outline' })}
-              to={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}
-            >
-              {TEXTOS_GUIADA.linkConfiguracoes}
-            </Link>
-          )
-        }
-        eyebrow="Atendimento"
-        title="Configurações do atendimento"
-      />
+      <PageHeader eyebrow="Atendimento" title="Configurações do atendimento" />
 
-      <div className="grid gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav
-          aria-label="Seções de configuração do atendimento"
-          className="min-w-0 xl:sticky xl:top-5 xl:max-h-[calc(100dvh-2.5rem)] xl:self-start xl:overflow-y-auto"
-          data-tour="atendimento-config-nav"
-        >
-          <ul className="flex flex-wrap gap-1.5 xl:grid">
-            {secoes.map((item) => {
-              const ativa = item.key === atual.key;
-
-              return (
-                <li key={item.key}>
-                  <Link
-                    aria-current={ativa ? 'page' : undefined}
-                    className={cn(
-                      'flex items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',
-                      ativa
-                        ? 'bg-surface-elevated font-medium text-foreground'
-                        : 'text-muted-foreground hover:bg-surface-elevated hover:text-foreground',
-                    )}
-                    onClick={(event) => aoTrocarDeSecao(event, item.key)}
-                    to={caminhoDaSecaoAtendimento(item.key)}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <div className="grid gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+        <NavegacaoDosGrupos atual={atual} grupoAtual={grupoAtual} grupos={grupos} irPara={irPara} />
 
         <section
           aria-labelledby="titulo-secao-atendimento"
           className="min-w-0"
           data-tour="atendimento-config-conteudo"
         >
-          <h2
-            className="mb-4 text-base font-semibold text-foreground"
-            id="titulo-secao-atendimento"
-          >
+          <h2 className="sr-only" id="titulo-secao-atendimento">
             {atual.label}
           </h2>
-          {TelaDaSecao ? (
-            <TelaDaSecao onSujoChange={setSujo} />
-          ) : (
-            <AtendimentoEmBreve icon={Settings2} />
+
+          {comAbas && (
+            <Tabs
+              className="mb-5 hidden xl:flex"
+              onValueChange={(key) => irPara(key)}
+              value={atual.key}
+            >
+              <TabsList
+                aria-label={T.abas(grupoAtual.label)}
+                className="flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                variant="line"
+              >
+                {grupoAtual.secoes.map((item) => (
+                  <TabsTrigger key={item.key} value={item.key}>
+                    {item.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           )}
+
+          <FaixaDaGuiada irPara={irPara} />
+
+          <PageHeaderEmbutido.Provider value={true}>
+            <TelaComRascunhos key={atual.key} onSujoChange={setBarraSuja}>
+              <Tela onSujoChange={setTelaSuja} />
+            </TelaComRascunhos>
+          </PageHeaderEmbutido.Provider>
         </section>
       </div>
 
@@ -184,7 +324,7 @@ export default function ConfiguracoesAtendimentoPage() {
           <ConfirmationDialog
             cancelLabel={T.continuarEditando}
             confirmLabel={T.descartarConfirmar}
-            description={DESCARTE_DA_SECAO[atual.key] ?? T.descartarDescricao}
+            description={T.descartarDescricao}
             onClose={() => setDestino(null)}
             onConfirm={confirmarTroca}
             pendingLabel="Descartando…"

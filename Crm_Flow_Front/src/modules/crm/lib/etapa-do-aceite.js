@@ -17,13 +17,11 @@ export const TEXTOS_ETAPA_DO_ACEITE = Object.freeze({
   INTRO:
     'Quando o cliente diz na conversa que aceita o orçamento enviado e uma pessoa da equipe aprova, o orçamento fica como aceito e o negócio vai para a etapa escolhida aqui. Sem etapa, só o aceite é registrado.',
   AJUDA:
-    'O Assistente só faz isso com a ação "Registrar o aceite do orçamento pelo cliente" liberada acima e com "Mover oportunidades entre etapas" (e "Marcar oportunidade como ganha", para Ganho).',
-  NAO_MOVER: 'Não mover o card',
+    'O Assistente só faz isso com a ação "Registrar o aceite do orçamento pelo cliente" liberada acima e com "Mover negócios entre etapas" (e "Marcar negócio como ganho", para Ganho).',
+  NAO_MOVER: 'Não mover o negócio',
   INDISPONIVEL: '(indisponível)',
   SEM_FUNIL: 'Nenhum funil ativo.',
   SO_DONO: 'Só o dono da conta altera esta configuração.',
-  SALVAR: 'Salvar etapas do aceite',
-  SALVO: 'Etapas do aceite do orçamento salvas.',
   ERRO_SALVAR: 'Não foi possível salvar as etapas do aceite',
   CONFLITO: 'Outra pessoa salvou esta configuração antes. Recarregue para ver a versão atual.',
   RECARREGAR: 'Recarregar',
@@ -45,7 +43,7 @@ export function funisDoAceite(pipelines, valores = {}) {
 }
 
 /**
- * Opções do seletor de um funil: "Não mover o card", as etapas abertas e as de ganho ativas e, se a
+ * Opções do seletor de um funil: "Não mover o negócio", as etapas abertas e as de ganho ativas e, se a
  * gravada não estiver entre elas, ela marcada como indisponível (o back não move para ela).
  *
  * @param {Pipeline | undefined} pipeline

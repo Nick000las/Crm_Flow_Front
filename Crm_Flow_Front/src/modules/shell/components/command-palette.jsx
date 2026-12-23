@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -393,9 +394,9 @@ export function CommandPalette({
                             </span>
                           )}
                           <span className="flex min-w-0 items-baseline gap-2">
-                            <span className="truncate font-medium text-foreground">
+                            <TextoCortado className="truncate font-medium text-foreground">
                               {item.label}
-                            </span>
+                            </TextoCortado>
                             {item.subtitle && item.subtitle !== item.label && (
                               <span className="shrink-0 rounded-md bg-muted/70 px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
                                 {item.subtitle}

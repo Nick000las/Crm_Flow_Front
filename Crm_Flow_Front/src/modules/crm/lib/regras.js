@@ -2,7 +2,13 @@
  * @file Regras de campo (`crm.regras`): "Status = Perdido exige Motivo" e "se A = X, B fica
  * obrigatório e/ou só aparece então".
  */
-import { CAMADA, ROTULOS_CATEGORIA, TIPOS_CAMPO, TIPOS_REGRA } from '../constants.js';
+import {
+  CAMADA,
+  CATEGORIAS_STATUS,
+  ROTULOS_CATEGORIA,
+  TIPOS_CAMPO,
+  TIPOS_REGRA,
+} from '../constants.js';
 import { lerValorDoCampo } from './colunas.js';
 import {
   descreverItem,
@@ -345,6 +351,12 @@ export function camposComRegras(campos, { obrigatorios, ocultos }) {
 const juntarComOu = (partes) =>
   partes.length <= 1 ? (partes[0] ?? '') : `${partes.slice(0, -1).join(', ')} ou ${partes.at(-1)}`;
 
+/** A regra mais comum, de uma categoria só, dita pelo que a pessoa faz. */
+const FRASE_DA_CATEGORIA = Object.freeze({
+  [CATEGORIAS_STATUS.GANHO]: 'Obrigatório ao marcar o negócio como ganho',
+  [CATEGORIAS_STATUS.PERDIDO]: 'Obrigatório ao marcar o negócio como perdido',
+});
+
 /**
  * Frase da regra para a lista: "Obrigatório quando o status é Proposta ou
  * um status perdido", "Só aparece quando Origem é Evento".
@@ -355,12 +367,17 @@ const juntarComOu = (partes) =>
 export function descreverRegra(regra, campos) {
   if (regra.kind === TIPOS_REGRA.POR_STATUS) {
     const { status = [], categorias = [] } = regra.condicao;
+
+    if (status.length === 0 && categorias.length === 1 && FRASE_DA_CATEGORIA[categorias[0]]) {
+      return FRASE_DA_CATEGORIA[categorias[0]];
+    }
+
     const doStatus = campoDoStatus(campos);
     const partes = [
       ...status.map((key) => rotuloOpcao(key, doStatus)),
       ...categorias.map(
         (categoria) =>
-          `uma etapa da categoria ${(ROTULOS_CATEGORIA[categoria] ?? categoria).toLowerCase()}`,
+          `qualquer etapa de ${(ROTULOS_CATEGORIA[categoria] ?? categoria).toLowerCase()}`,
       ),
     ];
 

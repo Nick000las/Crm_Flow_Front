@@ -175,16 +175,16 @@ test('não quebra enquanto a lista de canais ainda está carregando', async () =
     get: () => pendente,
   });
 
-  assert.match(view.textContent, /Canais do WhatsApp/);
+  assert.match(view.textContent, /Números de WhatsApp/);
 
   await act(async () => {
     resolver([]);
     await pendente;
   });
 
-  await esperar(() => /Nenhum canal cadastrado/.test(view.textContent));
+  await esperar(() => /Nenhum número conectado/.test(view.textContent));
 
-  assert.match(view.textContent, /Nenhum canal cadastrado/);
+  assert.match(view.textContent, /Nenhum número conectado/);
 });
 
 test('exibe a tabela quando há canais cadastrados', async () => {
@@ -220,7 +220,9 @@ test('exibe a tabela quando há canais cadastrados', async () => {
   await esperar(() => /Comercial Principal/.test(view.textContent));
 
   assert.match(view.textContent, /Comercial Principal/);
-  assert.match(view.textContent, /123456789/);
+  // O ID da Meta fica na edição; na tabela só o aviso de quem está sem token.
+  assert.doesNotMatch(view.textContent, /123456789/);
+  assert.match(view.textContent, /Falta o token/);
   assert.match(view.textContent, /Ativo/);
   assert.match(view.textContent, /Suporte/);
   assert.match(view.textContent, /Erro/);

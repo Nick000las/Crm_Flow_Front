@@ -23,9 +23,11 @@ import {
   acaoAoDesativar,
   corpoDoRenomear,
   ordemAposMover,
+  podeDesativarEtapa,
   separarZonas,
 } from '../../lib/etapas-funil';
 import { BotaoIcone } from '../botao-icone';
+import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { CartaoEtapa } from './cartao-etapa';
@@ -89,6 +91,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
   const [depoisDe, setDepoisDe] = useState(undefined);
   const [editandoId, setEditandoId] = useState(null);
   const [emUsoId, setEmUsoId] = useState(null);
+  const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
   const { moveis, finais } = separarZonas(pipeline.status);
   const ocupado = reordenar.isPending || atualizar.isPending;
@@ -230,6 +233,14 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
           comDias={comDias}
           etapa={editando}
           key={`${editando.id}-${editando.label}-${editando.color}-${editando.probabilidadePadrao}-${editando.staleDays}`}
+          onExcluir={
+            podeDesativarEtapa(editando) && editando.usos === 0
+              ? () => {
+                  limpar();
+                  setAExcluir(editando);
+                }
+              : undefined
+          }
           onFechar={() => setEditandoId(null)}
           onSalva={(etapa) => {
             setEditandoId(null);
@@ -254,6 +265,16 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
         onCriada={(nome) => setAviso(`Etapa "${nome}" criada.`)}
         onOpenChange={(aberto) => !aberto && setDepoisDe(undefined)}
         pipeline={pipeline}
+      />
+      <ExcluirOpcaoDialog
+        onExcluida={(nome) => {
+          setEditandoId(null);
+          setAviso(`Etapa "${nome}" excluída.`);
+        }}
+        onOpenChange={(aberto) => !aberto && setAExcluir(null)}
+        opcao={aExcluir}
+        pipelineId={pipeline.id}
+        tipo={TIPOS_LISTA.STATUS}
       />
       <EtapaEmUsoDialog
         etapaId={emUsoId}

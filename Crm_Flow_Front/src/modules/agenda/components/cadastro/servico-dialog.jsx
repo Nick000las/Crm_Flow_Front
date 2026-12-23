@@ -7,6 +7,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -220,7 +221,7 @@ function FormDoServico({ servico, recursos, onConcluido }) {
         label={D.quemAtende}
       >
         {() => (
-          <ul className="grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-border p-1.5">
+          <ul className="grid-cols-1 grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-border p-1.5">
             {recursos.map((recurso) => (
               <li key={recurso.id}>
                 <Label
@@ -234,14 +235,14 @@ function FormDoServico({ servico, recursos, onConcluido }) {
                       setRecursoIds((atuais) => alternarId(atuais, recurso.id, marcado))
                     }
                   />
-                  <span className="min-w-0 truncate">
+                  <TextoCortado className="min-w-0 truncate">
                     {recurso.nome}
                     <span className="text-muted-foreground">
                       {' '}
                       · {TEXTOS_CADASTRO.recursos.tipos[recurso.tipo]}
                       {recurso.ativo ? '' : ` · ${TEXTOS_CADASTRO.inativo}`}
                     </span>
-                  </span>
+                  </TextoCortado>
                 </Label>
               </li>
             ))}

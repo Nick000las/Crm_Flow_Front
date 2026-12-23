@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -126,7 +127,9 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
                   key={recurso.id}
                 >
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 truncate text-sm font-medium">{recurso.nome}</span>
+                    <TextoCortado className="min-w-0 truncate text-sm font-medium">
+                      {recurso.nome}
+                    </TextoCortado>
                     {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
                     {recurso.usuarioId && <Badge variant="outline">{R.ligadoAoUsuario}</Badge>}
                   </div>
@@ -136,9 +139,12 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
                     </p>
                   )}
                   {recurso.descricao && (
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    <TextoCortado
+                      as="p"
+                      className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                    >
                       {recurso.descricao}
-                    </p>
+                    </TextoCortado>
                   )}
                 </LinhaDoCadastro>
               ))}

@@ -111,7 +111,7 @@ test('lista ordenada, números, privacidade e as ações do dono', async ({ page
 
   const bloco = page.getByRole('region', { name: 'Perguntas sem resposta' });
 
-  await expect(bloco.getByText('O que os clientes perguntam e o bot não sabe')).toBeVisible();
+  await expect(bloco.getByText(/O que os clientes perguntaram e o bot não soube/)).toBeVisible();
 
   await expect(
     bloco.getByText(/guardamos só o texto da pergunta, sem nome, telefone/),
@@ -138,21 +138,23 @@ test('lista ordenada, números, privacidade e as ações do dono', async ({ page
     'true',
   );
 
-  // Ignorar pelo teclado: foca o botão e aperta Enter.
-  const ignorar = bloco.getByRole('button', {
-    name: 'Ignorar a pergunta: Tem estacionamento no local?',
-  });
+  // Ignorar pelo teclado: abre o menu e escolhe.
+  await bloco
+    .getByRole('button', { name: 'Mais ações da pergunta: Tem estacionamento no local?' })
+    .focus();
 
-  await ignorar.focus();
-  await expect(ignorar).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Ignorar' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText(/Pergunta ignorada\. Não voltaremos a mostrar/)).toBeVisible();
   await expect(linhas).toHaveCount(2);
 
-  // Já respondido.
+  // Já respondida.
   await bloco
-    .getByRole('button', { name: 'Marcar como já respondida a pergunta: Fazem bolo sem lactose?' })
+    .getByRole('button', { name: 'Mais ações da pergunta: Fazem bolo sem lactose?' })
     .click();
+
+  await page.getByRole('menuitem', { name: 'Já respondida' }).click();
 
   await expect(linhas).toHaveCount(1);
 
@@ -175,7 +177,7 @@ test('lista ordenada, números, privacidade e as ações do dono', async ({ page
   await expect(linhas).toHaveCount(2);
 });
 
-test('"Adicionar conteúdo" abre o formulário com a pergunta pronta e só salva quando o dono salva', async ({
+test('"Responder" abre o formulário com a pergunta pronta e só salva quando o dono salva', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -188,7 +190,7 @@ test('"Adicionar conteúdo" abre o formulário com a pergunta pronta e só salva
 
   await bloco
     .getByRole('button', {
-      name: 'Adicionar conteúdo para a pergunta: Vocês aceitam Pix parcelado?',
+      name: 'Responder a pergunta: Vocês aceitam Pix parcelado?',
     })
     .click();
 
@@ -211,7 +213,7 @@ test('"Adicionar conteúdo" abre o formulário com a pergunta pronta e só salva
   // Escrever a resposta e salvar: grava a FAQ e marca a pergunta como respondida.
   await bloco
     .getByRole('button', {
-      name: 'Adicionar conteúdo para a pergunta: Vocês aceitam Pix parcelado?',
+      name: 'Responder a pergunta: Vocês aceitam Pix parcelado?',
     })
     .click();
 
@@ -238,7 +240,7 @@ test('estado vazio ensina como a lista se forma; erro de carga avisa', async ({ 
   const bloco = page.getByRole('region', { name: 'Perguntas sem resposta' });
 
   await expect(bloco.getByText('Nenhuma pergunta sem resposta')).toBeVisible();
-  await expect(bloco.getByText(/agrupada com as parecidas e com o número de vezes/)).toBeVisible();
+  await expect(bloco.getByText(/É só escrever a resposta e salvar/)).toBeVisible();
 
   await bloco.getByRole('button', { name: /Já respondidas/ }).click();
   await expect(bloco.getByText('Nenhuma pergunta marcada como respondida')).toBeVisible();
@@ -269,7 +271,7 @@ test('no celular: sem rolagem horizontal e ações ao alcance', async ({ page })
 
   const bloco = page.getByRole('region', { name: 'Perguntas sem resposta' });
 
-  await expect(bloco.getByRole('button', { name: /Adicionar conteúdo/ })).toBeVisible();
+  await expect(bloco.getByRole('button', { name: /^Responder a pergunta/ })).toBeVisible();
 
   const larguras = await page.evaluate(() => [
     document.documentElement.scrollWidth,

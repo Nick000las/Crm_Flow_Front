@@ -43,7 +43,9 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
               <TableHead scope="col">
                 <span className="sr-only">Ordem</span>
               </TableHead>
-              <TableHead scope="col">Campo</TableHead>
+              <TableHead className="sticky left-0 z-10 bg-surface dark:bg-card" scope="col">
+                Campo
+              </TableHead>
               <TableHead scope="col">Tipo</TableHead>
               {CONTEXTOS.map((contexto) => (
                 <TableHead className="text-center" key={contexto} scope="col">
@@ -56,7 +58,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
               <TableHead className="text-center" scope="col">
                 Sensível
               </TableHead>
-              <TableHead scope="col">
+              <TableHead className="sticky right-0 z-10 bg-surface dark:bg-card" scope="col">
                 <span className="sr-only">Ações</span>
               </TableHead>
             </TableRow>

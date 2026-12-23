@@ -123,7 +123,7 @@ test('resumoDaAutomacao descreve o que acontece', () => {
 
   assert.equal(
     resumoDaAutomacao(ATENDIMENTO, PIPELINES, nomes),
-    'Venda ganha em Vendas cria um card em Na fila. Responsável: Ana.',
+    'Venda ganha em Vendas cria um negócio em Na fila. Responsável: Ana.',
   );
 
   assert.match(resumoDaAutomacao(ATENDIMENTO, PIPELINES, new Map()), /Usuário removido/);
@@ -136,7 +136,7 @@ test('o padrão não desativa nem exclui', () => {
 });
 
 test('não exclui com oportunidades nem se outro pipeline nasce dele', () => {
-  assert.match(motivoNaoExclui({ ...INATIVO, oportunidades: 1 }, PIPELINES), /oportunidades/);
+  assert.match(motivoNaoExclui({ ...INATIVO, oportunidades: 1 }, PIPELINES), /negócios/);
   assert.equal(motivoNaoExclui(ATENDIMENTO, PIPELINES), null);
 
   const origem = { ...INATIVO, id: 'v2' };
