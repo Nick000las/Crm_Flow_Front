@@ -116,6 +116,16 @@ FEATURE_NOT_ENABLED` no PUT recarrega a matriz. Filtros com campo oculto caem em
   template que não serve → `400` em `templateId`/`variaveis` (`TEMPLATE_NAO_SERVE`). O histórico
   usa `staleTime: 0` (o `enviado` pode virar `falhou` em até 1 h). O WhatsApp só respeita o opt-out
   de **marketing**; o de e-mail só bloqueia e-mail — os textos dos dois campos dizem isso.
+- **E-mail do lead (Negócio M6.4, `crm.email`):** `lib/emails.js`, `api/emails.api.js`,
+  `hooks/use-emails.js`, `components/emails/`. Aba E-mails na ficha, triagem em
+  `/crm/emails/triagem` (só DONO, `foraDoSuporte`) e Configurações › E-mail (`config-email/`).
+  O conteúdo vem de fora: sempre texto puro, sem virar link. O `POST` responde `201` também quando
+  o envio falha: leia o `estado`. A `chave` nasce com a janela; sem resposta do back, repita com a
+  mesma chave **e o mesmo conteúdo** (os campos travam, pois o back devolveria o e-mail antigo);
+  depois de `falhou`, use outra. A resposta vai sempre para o e-mail do lead, mesmo com
+  `outroRemetente`. O link do anexo é pedido no clique e não se guarda. A lista relê sozinha
+  enquanto há `enviando` ou anexo sem `motivo`. `403 FORBIDDEN` = o papel não vê o campo e-mail. O
+  sino abre `/crm/leads/:id?email=` (`PARAM_EMAIL`, descartado como o `?atividade=`).
 - **Assistente de configuração (Negócio M8.2):** campo "Descreva o que você quer" nos Lembretes
   (`assistente-card.jsx`, `use-assistente-configuracao.js`, `lib/assistente-configuracao.js`; não
   confundir com `config-assistente/`, o bot). Só DONO fora do suporte e com o alvo em

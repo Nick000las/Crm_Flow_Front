@@ -1,11 +1,12 @@
 /**
- * @file O ciclo da assinatura (M9.2 e M9.4): situações, datas, cobranças e histórico em português, e o
+ * @file O ciclo da assinatura (M9.2, M9.4 e M9.6): situações, datas, cobranças e histórico em português, e o
  * que dá para fazer em cada situação. As datas são dias (`AAAA-MM-DD`), e o fim de um período vem como o
  * primeiro dia do seguinte. Puro.
  */
 import { textoDeCentavos } from '../../../lib/dinheiro.js';
 import { formatarDia } from '../../financeiro/lib/financeiro.js';
 import { lerPaginaDaUrl } from './assinaturas.js';
+import { rotuloDaForma } from './catalogo.js';
 
 export const TRIAL = 'trial';
 export const ATIVA = 'ativa';
@@ -139,7 +140,7 @@ export function acoesDaAssinatura(assinatura, podeEditar) {
     // A pausa agendada também: com a empresa suspensa, a API recusa.
     desfazerPausa: viva && situacao !== SUSPENSA,
     // Também na cancelada: a dívida fica.
-    pagar: podeEditar,
+    operarCobranca: podeEditar,
   };
 }
 
@@ -154,16 +155,20 @@ const TIPOS_DE_COBRANCA = Object.freeze({
 export const tipoDaCobranca = (tipo) => TIPOS_DE_COBRANCA[tipo] ?? tipo;
 
 export const COBRANCA_ABERTA = 'aberta';
+export const COBRANCA_PAGA = 'paga';
 
-/** `quitada` é "nada a pagar" (gratuita ou coberta por crédito), e não "paga". */
+/** `quitada` é "nada a pagar" (gratuita, coberta por crédito ou por desconto), e não "paga". */
 const ESTADOS_DA_COBRANCA = Object.freeze({
   [COBRANCA_ABERTA]: { rotulo: 'Em aberto', variante: 'outline' },
-  paga: { rotulo: 'Paga', variante: 'success' },
+  [COBRANCA_PAGA]: { rotulo: 'Paga', variante: 'success' },
   quitada: { rotulo: 'Sem valor a cobrar', variante: 'secondary' },
 });
 
-export const estadoDaCobranca = (estado) =>
-  ESTADOS_DA_COBRANCA[estado] ?? { rotulo: estado, variante: 'outline' };
+/** @param {{ estado: string, descontoCentavos?: number }} cobranca */
+export const estadoDaCobranca = ({ estado, descontoCentavos }) =>
+  estado === 'quitada' && descontoCentavos > 0
+    ? { rotulo: 'Quitada com desconto', variante: 'secondary' }
+    : (ESTADOS_DA_COBRANCA[estado] ?? { rotulo: estado, variante: 'outline' });
 
 // ─── Histórico ──────────────────────────────────────────────────────────────
 
@@ -187,8 +192,13 @@ const EVENTOS = Object.freeze({
   aviso_enviado: 'Aviso de cobrança enviado',
   inadimplente: 'Ficou inadimplente',
   suspensa: 'Suspensa',
-  regularizada: 'Tudo o que tinha vencido foi pago',
+  regularizada: 'Não há mais nada vencido',
   reativada: 'Reativada',
+  pagamento_desfeito: 'Pagamento desfeito',
+  reembolsada: 'Reembolso registrado',
+  desconto_dado: 'Desconto dado',
+  desconto_desfeito: 'Desconto desfeito',
+  vencimento_adiado: 'Vencimento adiado',
 });
 
 const comData = (rotulo, dia) => dia && `${rotulo} ${formatarDia(dia)}`;
@@ -212,10 +222,39 @@ function textoDoAtraso(atraso) {
   return atraso === 0 ? 'No dia do vencimento' : `${contar(atraso, 'dia', 'dias')} de atraso`;
 }
 
+/** "R$ 50,00 (10%), no lugar de R$ 20,00". */
+function textoDoDescontoDado({ descontoCentavos, percentual, antesCentavos }) {
+  if (!descontoCentavos) {
+    return null;
+  }
+
+  const emPercentual =
+    typeof percentual === 'number' ? ` (${percentual.toLocaleString('pt-BR')}%)` : '';
+
+  return [
+    `${textoDeCentavos(descontoCentavos)}${emPercentual}`,
+    antesCentavos > 0 && `no lugar de ${textoDeCentavos(antesCentavos)}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** O cancelamento e a pausa mandam `null` quando o dia não está marcado. */
+function textoSemDia(tipo, { em, voltaEm }) {
+  if (tipo === 'cancelamento_agendado' && em === null) {
+    return 'Vale no fim do teste';
+  }
+
+  return ['pausa_agendada', 'pausada'].includes(tipo) && voltaEm === null
+    ? 'Sem data de volta'
+    : null;
+}
+
 /** Cada tipo guarda os seus `dados`: mostra os que vierem. @param {{ tipo: string, dados?: any }} evento */
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
-  const { valorCentavos, pagoEm, atraso, destinatarios } = dados ?? {};
+  const { valorCentavos, vencimento, pagoEm, devolvidoEm, forma, de, para } = dados ?? {};
+  const { atraso, destinatarios } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -228,11 +267,17 @@ export function descreverEvento({ tipo, dados }) {
     comData('Período a partir de', periodoInicio),
     comData('Vale em', em),
     comData('Volta em', voltaEm),
-    motivo && `Motivo: ${motivo}`,
-    pagoEm && valorCentavos && textoDeCentavos(valorCentavos),
+    textoSemDia(tipo, dados ?? {}),
+    valorCentavos > 0 && textoDeCentavos(valorCentavos),
+    textoDoDescontoDado(dados ?? {}),
+    comData('Vencimento', vencimento),
     comData('Pago em', pagoEm),
+    comData('Devolvido em', devolvidoEm),
+    forma && rotuloDaForma(forma),
+    de && para && `De ${formatarDia(de)} para ${formatarDia(para)}`,
     textoDoAtraso(atraso),
     typeof destinatarios === 'number' && contar(destinatarios, 'destinatário', 'destinatários'),
+    motivo && `Motivo: ${motivo}`,
   ];
 
   return { titulo: EVENTOS[tipo] ?? tipo, detalhe: detalhes.filter(Boolean).join(' · ') };

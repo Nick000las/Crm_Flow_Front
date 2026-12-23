@@ -4,8 +4,8 @@ Uso interno da Matiz: como ela cobra as empresas da plataforma. Contrato: handof
 repositório do back. Código em `src/modules/assinaturas/`.
 
 - **Acesso:** `PORTAO_ASSINATURAS` (módulo contratado, DONO ou OPERADOR). Botões seguem `permissoes` de
-  `GET /assinaturas/opcoes`, por `useOpcoes().permissoes`, que também trava a sessão de suporte (o back
-  responde com o papel do DONO, mas ela só lê). Não compare o papel na tela.
+  `GET /assinaturas/opcoes`, por `useOpcoes().permissoes`; na sessão de suporte, o back manda tudo `false`.
+  Não compare o papel na tela.
 - **MASTER:** `modulosDaEmpresa` (`src/modules/admin/lib/modulos.js`) só oferece o módulo à empresa
   `plataforma-interna`.
 - **Clientes:** nascem das empresas; não há "novo cliente" e o nome não se edita. `faltando` usa o mesmo
@@ -22,7 +22,9 @@ repositório do back. Código em `src/modules/assinaturas/`.
   `acoesDaAssinatura` (`lib/ciclo.js`).
 - **Resposta:** toda ação passa por `useAcaoDaAssinatura`: a resposta vira o detalhe da tela; no erro
   (409), tudo é relido e o diálogo mostra a mensagem.
-- **Prévia:** contratar e trocar usam `FormularioComPrevia`, que confirma com o mesmo corpo da prévia.
+- **Prévia:** contratar e trocar usam `FormularioComPrevia`, que confirma com o mesmo corpo e o `previaHash`
+  dela (a rota da prévia não aceita o campo). No 409 em `previaHash`, calcula de novo e pede outra
+  confirmação.
 - **Troca:** `lerTroca` manda só o que mudou. `planoId` adota a versão atual, então "manter o plano" não o
   envia; `addons` é a lista inteira.
 - **Datas:** `renovaEm` e `periodoFim` são o primeiro dia do período seguinte; `textoDoPeriodo` mostra a
@@ -37,10 +39,26 @@ repositório do back. Código em `src/modules/assinaturas/`.
 
 - **Selo:** `situacao` é um só, e `inadimplente` e `suspensa` escondem a pausa e o cancelamento agendados.
   Para decidir, use os campos: `estaPausada` e `temCancelamentoAgendado` (`lib/ciclo.js`).
-- **Pagar:** `PagamentoDialog`, sem campo de valor e sem volta. As formas são `formasDoPagamento` das opções,
+- **Pagar:** `PagamentoDialog`, sem campo de valor. As formas são `formasDoPagamento` das opções,
   e não `formasPagamento` (as do plano). Vale também na cancelada: a dívida fica.
-- **Depois de pagar:** `avisoDoPagamento`. A API não diz quem suspendeu; o texto cobre os dois casos.
+- **Depois de pagar:** `avisoComReativacao`, por `suspensaPor`: `regua` volta sem nada vencido, `master` só o
+  MASTER desfaz (não prometa a volta), `null` a empresa já voltou.
 - **Regra `assinaturas.regua`:** sem regra ativa, a régua está desligada. `suspensaoDias` é `null` sem
   `suspender`. As duas regras usam `RegraUnica` e `RegraEmDialogo`.
 - **MASTER:** ao lançar pagamento, o 409 `RESOURCE_CONFLICT` com `details.cobrancas` mostra
   `CobrancasEmAberto`; escolher só preenche o formulário.
+
+## Operações na cobrança (M9.6)
+
+- **Valor:** `valorCentavos` é o original; o que se deve ou foi pago é `aPagarDe(cobranca)`
+  (`lib/operacoes.js`). Use-o em botões, confirmações e somas.
+- **Quando cabe:** `operacoesDaCobranca`. Os formulários saem de `OperacaoNaCobranca`, que fica sempre
+  montado, e usam `useOperacaoDaCobranca` com `FormularioEmDialogo`.
+- **Sem volta:** o reembolso e o desconto de 100% passam pela segunda pergunta (`conferir`).
+- **Chave do reembolso:** uma por cobrança, até gravar ou até o 409 em `chave`. Sobrevive ao fechar o
+  formulário: um envio sem resposta pode ter sido gravado, e chave nova devolveria duas vezes.
+- **Desconto em %:** a tela mostra o resultado com o arredondamento do back (ao centavo, o meio sobe).
+- **Histórico:** os `dados` de cada tipo estão no fim do handoff; `descreverEvento` mostra os que vierem.
+- **MASTER:** só o pagamento manual se desfaz no painel (`podeDesfazerPagamento`): o de assinatura vem sem a
+  chave `estornadaEm`.
+- **Conta da empresa:** `PagamentosDaContaSection`, em Minha conta, só para o DONO.

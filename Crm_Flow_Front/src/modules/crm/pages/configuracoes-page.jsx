@@ -20,6 +20,7 @@ import { SecaoCatalogo } from '../components/config-catalogo/secao-catalogo';
 import { SecaoCnpj } from '../components/config-cnpj/secao-cnpj';
 import { SecaoDistribuicao } from '../components/config-distribuicao/secao-distribuicao';
 import { SecaoDuplicidade } from '../components/config-duplicidade/secao-duplicidade';
+import { SecaoEmail } from '../components/config-email/secao-email';
 import { SecaoInatividade } from '../components/config-inatividade/secao-inatividade';
 import { SecaoLayout } from '../components/config-layout/secao-layout';
 import { SecaoLembretes } from '../components/config-lembretes/secao-lembretes';
@@ -46,6 +47,7 @@ const TELA_DA_SECAO = Object.freeze({
   distribuicao: SecaoDistribuicao,
   inatividade: SecaoInatividade,
   lembretes: SecaoLembretes,
+  email: SecaoEmail,
   pontuacao: SecaoScore,
   enriquecimento: SecaoCnpj,
   privacidade: SecaoLgpd,
@@ -75,9 +77,9 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'automacao',
     label: 'Automação comercial',
-    description: 'Distribuição, score, inatividade e lembretes.',
+    description: 'Distribuição, score, inatividade, lembretes e e-mail.',
     icon: Zap,
-    keys: ['distribuicao', 'pontuacao', 'inatividade', 'lembretes'],
+    keys: ['distribuicao', 'pontuacao', 'inatividade', 'lembretes', 'email'],
   },
   {
     key: 'dados',

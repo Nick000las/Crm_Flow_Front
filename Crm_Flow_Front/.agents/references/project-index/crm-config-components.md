@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (67 arquivos).
+> Gerado automaticamente por `pnpm index:update` (68 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -41,6 +41,10 @@
 ## `config-duplicidade/`
 
 - `src/modules/crm/components/config-duplicidade/secao-duplicidade.jsx` — `SecaoDuplicidade` · Configurações › Duplicidade ('crm.duplicidade'): por campo, se checa e o que fazer com o repetido — avis…
+
+## `config-email/`
+
+- `src/modules/crm/components/config-email/secao-email.jsx` — `SecaoEmail` · Configurações › E-mail (Negócio M6.4, 'crm.email'): o endereço da empresa, onde os leads escrevem, e o u…
 
 ## `config-formularios/`
 

@@ -20,6 +20,7 @@ import {
   Flame,
   Gauge,
   Headphones,
+  Mail,
   MessageSquare,
   OctagonAlert,
   RefreshCw,
@@ -112,6 +113,10 @@ const VISUAL_DA_APARENCIA = Object.freeze({
   revisao: {
     icone: ClipboardList,
     caixa: 'border-warning/30 bg-warning/10 text-warning',
+  },
+  email: {
+    icone: Mail,
+    caixa: 'border-info/30 bg-info/10 text-info',
   },
   alerta: {
     icone: BellRing,

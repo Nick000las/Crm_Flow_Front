@@ -13,6 +13,8 @@ import {
 import {
   destinoCrm,
   TIPO_CRM_ATENDIMENTO_CRIADO,
+  TIPO_CRM_EMAIL_RECEBIDO,
+  TIPO_CRM_EMAIL_TRIAGEM,
   TIPO_CRM_LEMBRETE_FALHOU,
   TIPO_CRM_OPORTUNIDADE_ATRIBUIDA,
   TIPO_CRM_OPORTUNIDADE_MOVIDA,
@@ -35,6 +37,7 @@ import {
   TIPO_ANONIMIZACAO_PENDENTE,
   TIPO_EVENTO_FALHO,
   TIPO_IMPERSONACAO_PEDIDA,
+  TIPO_PAGAMENTO_DESFEITO_COM_BAIXA,
 } from './notificacoes-textos.js';
 
 /**
@@ -67,12 +70,15 @@ export const INTERVALO_NOTIFICACOES_MS = 60_000;
 const MODULO_ALERTAS = 'alertas';
 const PREFIXO_ALERTA = 'alerta.';
 
+const ROTA_LANCAMENTOS = '/financeiro/lancamentos';
+
 /** @type {Readonly<Record<string, (dados: Notificacao['dados'], tipo: string) => string | null>>} */
 const DESTINO_POR_MODULO = Object.freeze({
   crm: destinoCrm,
   atendimento: destinoAtendimento,
   kanban: destinoKanban,
   core: destinoCore,
+  financeiro: destinoFinanceiro,
 });
 
 /**
@@ -93,6 +99,25 @@ function destinoCore(_dados, tipo) {
 }
 
 /**
+ * Financeiro: o pagamento desfeito que deixou uma baixa à mão (M9.6) abre o lançamento; o aviso antigo,
+ * sem `dados.lancamentoId`, abre a lista.
+ *
+ * @param {Notificacao['dados']} dados
+ * @param {string} tipo
+ */
+function destinoFinanceiro(dados, tipo) {
+  if (tipo !== TIPO_PAGAMENTO_DESFEITO_COM_BAIXA) {
+    return null;
+  }
+
+  const lancamentoId = dados?.lancamentoId;
+
+  return typeof lancamentoId === 'string' && lancamentoId
+    ? `${ROTA_LANCAMENTOS}?lancamento=${encodeURIComponent(lancamentoId)}`
+    : ROTA_LANCAMENTOS;
+}
+
+/**
  * @typedef {(
  *   | 'aviso'
  *   | 'uso'
@@ -107,6 +132,7 @@ function destinoCore(_dados, tipo) {
  *   | 'atendimento'
  *   | 'lead'
  *   | 'revisao'
+ *   | 'email'
  *   | 'alerta'
  *   | 'alertaUrgente'
  * )} AparenciaDaNotificacao
@@ -133,6 +159,9 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`crm/${TIPO_CRM_OPORTUNIDADE_ATRIBUIDA}`]: 'atribuicao',
   [`crm/${TIPO_CRM_OPORTUNIDADE_MOVIDA}`]: 'movimento',
   [`crm/${TIPO_CRM_LEMBRETE_FALHOU}`]: 'aviso',
+  [`crm/${TIPO_CRM_EMAIL_RECEBIDO}`]: 'email',
+  [`crm/${TIPO_CRM_EMAIL_TRIAGEM}`]: 'revisao',
+  [`financeiro/${TIPO_PAGAMENTO_DESFEITO_COM_BAIXA}`]: 'aviso',
 });
 
 /**
@@ -213,6 +242,7 @@ const ROTULO_POR_MODULO = Object.freeze({
   kanban: 'Kanban',
   core: 'Sistema',
   alertas: 'Alertas',
+  financeiro: 'Financeiro',
 });
 
 /** Rótulo legível do módulo de origem para a etiqueta discreta no item do sino. */

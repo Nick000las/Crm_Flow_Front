@@ -35,6 +35,7 @@ export const CRM_FEATURES = Object.freeze({
   FORECAST: 'crm.forecast',
   ASSISTENTE: 'crm.assistente',
   CATALOGO: 'crm.catalogo',
+  EMAIL: 'crm.email',
 });
 
 /** Listas do tenant (Configurações › Listas); `:tipo` das rotas e `campo.lista`. */
@@ -392,6 +393,9 @@ export const TIPOS_EVENTO = Object.freeze({
   OPORTUNIDADE_RESTAURADA: 'oportunidade_restaurada',
   // FM4: a pessoa respondeu um formulário (autor nulo).
   FORMULARIO_RESPONDIDO: 'formulario_respondido',
+  // Negócio M6.4: `detalhes.emailId`, sem o assunto (nem todo papel vê e-mail).
+  EMAIL_RECEBIDO: 'email_recebido',
+  EMAIL_ENVIADO: 'email_enviado',
 });
 
 /** `detalhes.origem` do `atualizado` gravado pela resposta de um formulário. */

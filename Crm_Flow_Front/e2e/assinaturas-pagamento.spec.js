@@ -6,7 +6,13 @@ const COBRANCA = {
   periodoInicio: '2026-04-10',
   periodoFim: '2026-05-10',
   vencimento: '2026-04-10',
+  vencimentoOriginal: null,
+  adiavelAte: '2099-06-09',
   valorCentavos: 15000,
+  descontoCentavos: 0,
+  aPagarCentavos: 15000,
+  reembolsadoCentavos: 0,
+  reembolsos: [],
   estado: 'aberta',
   pagamento: null,
   criadaEm: '2026-04-10T12:00:00.000Z',
@@ -16,6 +22,7 @@ const PAGA = {
   ...COBRANCA,
   id: 'b2',
   estado: 'paga',
+  adiavelAte: null,
   pagamento: {
     pagoEm: '2026-03-11',
     forma: 'transferencia',
@@ -38,6 +45,7 @@ const ASSINATURA = {
   emAbertoCentavos: 15000,
   inadimplenteDesde: '2026-04-14',
   suspensaEm: null,
+  suspensaPor: null,
   cupom: null,
   troca: null,
   pausa: null,
@@ -50,6 +58,7 @@ const SUSPENSA = {
   ...ASSINATURA,
   situacao: 'suspensa',
   suspensaEm: '2026-04-27T11:00:00.000Z',
+  suspensaPor: 'regua',
 };
 const EM_DIA = {
   ...ASSINATURA,
@@ -203,7 +212,6 @@ test('pagar: mostra o total, confere a tela, manda sem valor e usa a resposta', 
   const dialog = page.getByRole('dialog');
 
   await expect(dialog.getByText(/^R\$\s150,00$/)).toBeVisible();
-  await expect(dialog.getByText(/não dá para desfazer/)).toBeVisible();
   await expect(dialog.getByLabel(/valor/i)).toHaveCount(0);
 
   await dialog.getByLabel('Pago em').fill('2099-01-01');
@@ -261,18 +269,21 @@ for (const [caso, resposta, texto] of [
   });
 }
 
-test('suspensa: esconde trocar, pausar e retomar; pagar avisa da reativação', async ({ page }) => {
+test('suspensa pelo MASTER: pagar não promete a volta', async ({ page }) => {
   await mockApi(page, {
     assinatura: {
       ...SUSPENSA,
       pausa: { em: null, voltaEm: null },
       cancelamento: { em: '2026-05-10', motivo: 'Fechou' },
     },
-    respostas: { [`POST ${PAGAR}`]: { json: { ...SUSPENSA, inadimplenteDesde: null } } },
+    respostas: {
+      [`POST ${PAGAR}`]: { json: { ...SUSPENSA, inadimplenteDesde: null, suspensaPor: 'master' } },
+    },
   });
 
   await page.goto(DETALHE);
   await expect(page.getByText(/^Suspensa desde/)).toBeVisible();
+  await expect(page.getByText('Volta quando não houver mais nada vencido.')).toBeVisible();
   await expect(page.getByText('Próximo período')).toHaveCount(0);
   await expect(botao(page, /^(Trocar plano|Pausar|Retomar|Desfazer pausa)/)).toHaveCount(0);
   // O selo é "suspensa", mas o cancelamento está agendado.
@@ -284,10 +295,10 @@ test('suspensa: esconde trocar, pausar e retomar; pagar avisa da reativação', 
   await botao(page, 'Confirmar pagamento').click();
 
   await expect(
-    page.getByText('Pagamento registrado. A empresa será reativada em instantes.', {
-      exact: false,
-    }),
-  ).toContainText('MASTER');
+    page.getByText(
+      'Pagamento registrado. A empresa foi suspensa pela Matiz e só volta pelo painel do MASTER.',
+    ),
+  ).toBeVisible();
 });
 
 test('cancelar a suspensa vale na hora, e avisa do acesso e dos 30 dias', async ({ page }) => {

@@ -9,10 +9,11 @@ import { formatarMomento } from '@/lib/status-plataforma';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
 import { SUSPENSA } from '../lib/ciclo';
+import { textoDaSuspensao } from '../lib/pagamento';
 
 /** @param {{ assinatura: any }} props */
 export function AvisoDeAtraso({ assinatura }) {
-  const { situacao, emAbertoCentavos, inadimplenteDesde, suspensaEm } = assinatura;
+  const { situacao, emAbertoCentavos, inadimplenteDesde, suspensaEm, suspensaPor } = assinatura;
   const suspensa = situacao === SUSPENSA;
 
   if (!suspensa && !inadimplenteDesde) {
@@ -31,10 +32,13 @@ export function AvisoDeAtraso({ assinatura }) {
         )}
         {suspensa && (
           <p className="font-medium">
-            Suspensa desde {formatarMomento(suspensaEm)}. A empresa está sem acesso e nada novo é
-            cobrado.
+            Suspensa desde {formatarMomento(suspensaEm)}.{' '}
+            {suspensaPor === null
+              ? 'A empresa já voltou a ter acesso, e a assinatura a acompanha em instantes.'
+              : 'A empresa está sem acesso e nada novo é cobrado.'}
           </p>
         )}
+        {suspensa && textoDaSuspensao(assinatura) && <p>{textoDaSuspensao(assinatura)}</p>}
         {emAbertoCentavos > 0 && (
           <p>
             <span className="font-medium tabular-nums">{textoDeCentavos(emAbertoCentavos)}</span> em

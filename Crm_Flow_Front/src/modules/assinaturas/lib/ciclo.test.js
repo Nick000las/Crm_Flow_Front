@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   acoesDaAssinatura,
   descreverEvento,
+  estadoDaCobranca,
   lerFiltroDeAssinaturas,
   somarDias,
   textoDoAjuste,
@@ -49,7 +50,7 @@ test('próximo passo de cada situação', () => {
   }
 });
 
-const DESFAZER = ['desfazer', 'desfazerPausa', 'pagar'];
+const DESFAZER = ['desfazer', 'desfazerPausa', 'operarCobranca'];
 
 test('ações: o que cada situação permite, e nada sem permissão', () => {
   const permitidas = (assinatura, pode = true) =>
@@ -98,12 +99,12 @@ test('ações: o que cada situação permite, e nada sem permissão', () => {
     'cupom',
     'cancelar',
     'desfazer',
-    'pagar',
+    'operarCobranca',
   ]);
 
   assert.deepEqual(
     permitidas({ situacao: 'cancelada', cupom: {}, cancelamento, canceladaEm: '2027-05-10' }),
-    ['pagar'],
+    ['operarCobranca'],
   );
 
   assert.deepEqual(permitidas({ situacao: 'ativa' }, false), []);
@@ -150,11 +151,83 @@ test('histórico: junta o que cada evento traz; tipo novo aparece como veio', ()
     'No dia do vencimento · 2 destinatários',
   );
 
-  for (const tipo of ['paga', 'inadimplente', 'suspensa', 'regularizada', 'reativada']) {
+  for (const tipo of [
+    'paga',
+    'inadimplente',
+    'suspensa',
+    'regularizada',
+    'reativada',
+    'pagamento_desfeito',
+    'reembolsada',
+    'desconto_dado',
+    'desconto_desfeito',
+    'vencimento_adiado',
+  ]) {
     assert.notEqual(descreverEvento({ tipo }).titulo, tipo);
   }
 
   assert.deepEqual(descreverEvento({ tipo: 'outro' }), { titulo: 'outro', detalhe: '' });
+});
+
+test('evento das operações na cobrança (M9.6): valores, dias e motivo', () => {
+  const detalhe = (tipo, dados) =>
+    comEspaco(
+      descreverEvento({ tipo, dados: { motivo: 'Erro', cobrancaId: 'b1', ...dados } }).detalhe,
+    );
+  const forma = 'pix';
+
+  assert.equal(
+    detalhe('paga', { valorCentavos: 100, vencimento: '2027-04-01', pagoEm: '2027-04-02', forma }),
+    'R$ 1,00 · Vencimento 01/04/2027 · Pago em 02/04/2027 · Pix · Motivo: Erro',
+  );
+
+  assert.equal(
+    detalhe('pagamento_desfeito', { valorCentavos: 100, pagoEm: '2027-04-02', forma }),
+    'R$ 1,00 · Pago em 02/04/2027 · Pix · Motivo: Erro',
+  );
+
+  assert.equal(
+    detalhe('reembolsada', { valorCentavos: 100, devolvidoEm: '2027-04-03', forma }),
+    'R$ 1,00 · Devolvido em 03/04/2027 · Pix · Motivo: Erro',
+  );
+
+  assert.equal(
+    detalhe('desconto_dado', { descontoCentavos: 500, antesCentavos: 200, percentual: 12.5 }),
+    'R$ 5,00 (12,5%), no lugar de R$ 2,00 · Motivo: Erro',
+  );
+
+  assert.equal(
+    detalhe('desconto_dado', { descontoCentavos: 500, antesCentavos: 0 }),
+    'R$ 5,00 · Motivo: Erro',
+  );
+
+  assert.equal(detalhe('desconto_desfeito', { descontoCentavos: 500 }), 'R$ 5,00 · Motivo: Erro');
+
+  assert.equal(
+    detalhe('vencimento_adiado', { de: '2027-04-01', para: '2027-04-20' }),
+    'De 01/04/2027 para 20/04/2027 · Motivo: Erro',
+  );
+
+  assert.equal(
+    detalhe('cancelamento_agendado', { em: null }),
+    'Vale no fim do teste · Motivo: Erro',
+  );
+
+  assert.match(detalhe('pausada', { voltaEm: null }), /^Sem data de volta/);
+});
+
+test('cobrança: quitada com desconto não é "sem valor a cobrar"', () => {
+  assert.equal(
+    estadoDaCobranca({ estado: 'quitada', descontoCentavos: 0 }).rotulo,
+    'Sem valor a cobrar',
+  );
+
+  assert.equal(
+    estadoDaCobranca({ estado: 'quitada', descontoCentavos: 1 }).rotulo,
+    'Quitada com desconto',
+  );
+
+  assert.equal(estadoDaCobranca({ estado: 'nova' }).rotulo, 'nova');
 });
 
 test('filtro da URL: situação desconhecida cai fora', () => {

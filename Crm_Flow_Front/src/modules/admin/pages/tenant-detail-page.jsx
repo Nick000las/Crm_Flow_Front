@@ -22,6 +22,7 @@ import { TenantFeaturesSection } from '../components/tenant-features-section';
 import { TenantGuiaTab } from '../components/tenant-guia-tab';
 import { TenantHistoricoTab } from '../components/tenant-historico-tab';
 import { TenantIdentitySection } from '../components/tenant-identity-section';
+import { TenantLimiteEmailsSection } from '../components/tenant-limite-emails-section';
 import { TenantModulesSection } from '../components/tenant-modules-section';
 import { TenantOrigemCobrancaSection } from '../components/tenant-origem-cobranca-section';
 import { TenantPagamentosTab } from '../components/tenant-pagamentos-tab';
@@ -131,6 +132,14 @@ export default function TenantDetailPage() {
             <div data-tour="admin-tenant-modules" className="grid gap-6">
               <TenantModulesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
               <TenantFeaturesSection adminApi={authApi} onSaved={recarregar} tenant={tenant} />
+              {Number.isInteger(tenant.limiteEmailsDia) && (
+                <TenantLimiteEmailsSection
+                  adminApi={authApi}
+                  key={tenant.limiteEmailsDia}
+                  onSaved={recarregar}
+                  tenant={tenant}
+                />
+              )}
             </div>
 
             <Card data-tour="admin-tenant-danger" className="border-destructive/30">

@@ -1,8 +1,8 @@
 /**
  * @file Corpo do drawer no modo de ver: Dados e Oportunidades sempre (M2.5, sem flag);
  * Atividades e Histórico com `crm.atividades`; Formulários com `crm.formularios` (qualquer
- * papel), com os alertas não vistos (FM5) acima das abas; "Projetos" só com cards ligados ao
- * lead.
+ * papel), com os alertas não vistos (FM5) acima das abas; E-mails com `crm.email`; "Projetos" só
+ * com cards ligados ao lead.
  */
 import { useState } from 'react';
 
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useProjetosDoLead } from '../hooks/use-projetos-do-lead';
 import { ABAS_LEAD as ABA } from '../rotas';
 import { AbaAtividades } from './atividades/aba-atividades';
+import { AbaEmails } from './emails/aba-emails';
 import { AbaFormularios } from './formularios-da-pessoa/aba-formularios';
 import { AlertasDaPessoa } from './formularios-da-pessoa/alertas-da-pessoa';
 import { AbaHistorico } from './historico/aba-historico';
@@ -36,7 +37,10 @@ const PAINEL_CLASS = 'min-h-0 flex-1 overflow-y-auto px-6 py-5';
  *   nomePorId: Map<string, string>,
  *   oportunidadeDestacada?: string,
  *   atividadeDestacada?: string,
- * }} props `atividadeDestacada`: tarefa aberta com os lembretes à vista (sino, Negócio M6.2)
+ *   comEmails?: boolean,
+ *   emailDestacado?: string,
+ * }} props `atividadeDestacada`: tarefa aberta com os lembretes à vista (sino, Negócio M6.2);
+ *   `emailDestacado`: o e-mail do aviso do sino (Negócio M6.4)
  */
 export function LeadAbas({
   abaInicial = ABA.DADOS,
@@ -48,6 +52,8 @@ export function LeadAbas({
   nomePorId,
   oportunidadeDestacada,
   atividadeDestacada,
+  comEmails = false,
+  emailDestacado,
 }) {
   const [aba, setAba] = useState(abaInicial);
   // Resposta de formulário aberta: a aba Formulários e o histórico abrem uma.
@@ -81,6 +87,7 @@ export function LeadAbas({
             {comAtividades && <TabsTrigger value={ABA.ATIVIDADES}>Atividades</TabsTrigger>}
             {comAtividades && <TabsTrigger value={ABA.HISTORICO}>Histórico</TabsTrigger>}
             {comFormularios && <TabsTrigger value={ABA.FORMULARIOS}>Formulários</TabsTrigger>}
+            {comEmails && <TabsTrigger value={ABA.EMAILS}>E-mails</TabsTrigger>}
             {comProjetos && <TabsTrigger value={ABA.PROJETOS}>Projetos</TabsTrigger>}
           </TabsList>
         </div>
@@ -104,6 +111,7 @@ export function LeadAbas({
             <AbaHistorico
               leadId={lead.id}
               nomePorId={nomePorId}
+              onAbrirEmails={comEmails ? () => setAba(ABA.EMAILS) : undefined}
               onAbrirResposta={comFormularios ? abrirResposta : undefined}
             />
           </TabsContent>
@@ -116,6 +124,11 @@ export function LeadAbas({
               onAbrirResposta={abrirResposta}
               respostaAberta={respostaAberta}
             />
+          </TabsContent>
+        )}
+        {comEmails && (
+          <TabsContent className={PAINEL_CLASS} value={ABA.EMAILS}>
+            <AbaEmails emailDestacado={emailDestacado} leadId={lead.id} />
           </TabsContent>
         )}
         {comProjetos && (

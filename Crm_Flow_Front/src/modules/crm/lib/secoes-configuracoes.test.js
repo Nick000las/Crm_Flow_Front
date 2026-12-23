@@ -179,3 +179,13 @@ test('Catálogo aparece só com crm.catalogo, para todos os papéis (só gestão
   assert.equal(chaves(comFlag).includes('catalogo'), true);
   assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), true);
 });
+
+test('E-mail aparece com crm.email, também para o OPERADOR (só lê)', () => {
+  assert.equal(chaves(dono).includes('email'), false);
+  assert.equal(chaves({ ...dono, featuresAtivas: ['crm.email'] }).includes('email'), true);
+
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.email'] }), [
+    'pipelines',
+    'email',
+  ]);
+});

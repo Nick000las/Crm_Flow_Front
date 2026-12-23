@@ -260,11 +260,20 @@ export function opcoesDeCancelamento(assinatura) {
   ];
 }
 
+/** O mesmo limite em toda ação com motivo. @param {string} motivo @returns {string | null} */
+export function erroDoMotivo(motivo) {
+  const { length } = motivo.trim();
+
+  return length < MOTIVO_MIN || length > MOTIVO_MAX
+    ? `Escreva o motivo, com ${MOTIVO_MIN} a ${MOTIVO_MAX} caracteres.`
+    : null;
+}
+
 /** Sem `quando`, vale a regra. @param {{ motivo: string, quando: string }} valores */
 export function lerCancelamento({ motivo, quando }) {
-  const limpo = motivo.trim();
+  const erro = erroDoMotivo(motivo);
 
-  return limpo.length < MOTIVO_MIN || limpo.length > MOTIVO_MAX
-    ? { erros: { motivo: `Escreva o motivo, com ${MOTIVO_MIN} a ${MOTIVO_MAX} caracteres.` } }
-    : { corpo: { motivo: limpo, ...(quando && { quando }) } };
+  return erro
+    ? { erros: { motivo: erro } }
+    : { corpo: { motivo: motivo.trim(), ...(quando && { quando }) } };
 }

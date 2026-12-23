@@ -51,6 +51,18 @@ function evento(extra) {
 
 const titulo = (extra) => tituloDoEvento(evento(extra)).titulo;
 
+test('e-mail recebido não vira "por Sistema"; o enviado mostra quem escreveu', () => {
+  assert.deepEqual(tituloDoEvento(evento({ tipo: 'email_recebido' })), {
+    titulo: 'E-mail recebido',
+    comAutor: true,
+  });
+
+  assert.deepEqual(tituloDoEvento(evento({ tipo: 'email_enviado', autor: ANA })), {
+    titulo: 'E-mail enviado',
+    comAutor: false,
+  });
+});
+
 test('autor nulo é o sistema', () => {
   assert.equal(autorDoEvento(evento({ autor: ANA })), 'Ana');
   assert.equal(autorDoEvento(evento()), 'Sistema');

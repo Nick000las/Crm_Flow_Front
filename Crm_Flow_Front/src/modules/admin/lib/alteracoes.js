@@ -2,6 +2,7 @@
  * @file Histórico de alterações do tenant (`GET /admin/tenants/:id/alteracoes`): rótulos do
  * campo e dos valores de/para. Puro.
  */
+import { descreverLimiteDeEmails } from './limite-emails.js';
 import { getOrigemCobrancaLabel } from './origem-cobranca.js';
 import { getTenantStatusLabel } from './tenant-status.js';
 import { formatarDiaNoFuso } from './trial.js';
@@ -11,6 +12,8 @@ const CAMPOS = {
   origem_cobranca: { label: 'Origem da cobrança', valor: getOrigemCobrancaLabel },
   // M6: `de`/`para` são instantes ISO (fim do dia no fuso do tenant); `de` pode ser `null`.
   trial_ate: { label: 'Fim do trial', valor: (iso, fuso) => formatarDiaNoFuso(iso, fuso) },
+  // Negócio M6.4: `de`/`para` chegam como texto.
+  limite_emails_dia: { label: 'Limite de e-mails por dia', valor: descreverLimiteDeEmails },
 };
 
 /**

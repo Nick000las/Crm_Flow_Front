@@ -10,15 +10,14 @@ import {
   soOQueMudou,
 } from './assinaturas.js';
 
-test('permissões vêm do back; suporte só lê, mesmo com o papel do DONO', () => {
+test('permissões vêm do back; sem resposta, nada', () => {
   const tudo = { editarCliente: true, editarCatalogo: true, editarAssinatura: true };
   const nada = { editarCliente: false, editarCatalogo: false, editarAssinatura: false };
   const opcoes = { permissoes: tudo };
 
-  assert.deepEqual(permissoesDe(opcoes, {}), tudo);
-
-  assert.deepEqual(permissoesDe(opcoes, { impersonacao: { id: 'i' } }), nada);
-  assert.deepEqual(permissoesDe(undefined, {}), nada);
+  assert.deepEqual(permissoesDe(opcoes), tudo);
+  assert.deepEqual(permissoesDe({ permissoes: nada }), nada);
+  assert.deepEqual(permissoesDe(undefined), nada);
 });
 
 test('inteiro: vazio é null; fora da faixa ou com vírgula é erro', () => {

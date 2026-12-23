@@ -113,6 +113,10 @@ export const crmKeys = {
   tiposDeAtividade: () => ['crm', 'atividades-tipos'],
   // Lembretes de tarefa (Negócio M6.2).
   lembretes: () => ['crm', 'configuracoes', 'lembretes'],
+  // E-mail do lead (Negócio M6.4). Sem `paginacao`, o prefixo: alcança todas as páginas.
+  configEmail: () => ['crm', 'configuracoes', 'email'],
+  emails: (leadId, paginacao) => ['crm', 'emails', leadId, ...(paginacao ? [paginacao] : [])],
+  emailsNaTriagem: (paginacao) => ['crm', 'emails-na-triagem', ...(paginacao ? [paginacao] : [])],
   // Assistente de configuração (Negócio M8.2).
   alvosDoAssistente: () => ['crm', 'assistente-configuracao', 'alvos'],
   // Dentro do prefixo `atividades(leadId)`: remarcar ou concluir a tarefa recarrega os envios.

@@ -56,7 +56,8 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   `handleLoginResponse` (preservando MFA); se esse login falhar, informa que a senha foi salva e
   oferece voltar ao login sem reenviar o reset.
 - **Configurações da conta (`/configuracoes`):** `AppearanceSection`, `InstallAppSection`,
-  `AccountSection` e `MfaSection`. Ligar MFA (`PUT /auth/mfa`) não exige senha; desligar
+  `AccountSection`, `MfaSection` e `PagamentosDaContaSection` (`GET /conta/pagamentos`, só o DONO e fora
+  da sessão de suporte). Ligar MFA (`PUT /auth/mfa`) não exige senha; desligar
   (`DELETE /auth/mfa`) exige senha via `DisableMfaDialog` e sincroniza `syncMfaEnabled` na sessão.
 
 ## Aceite legal (M2)
@@ -133,7 +134,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **Fim do trial:** `TenantTrialSection` no detalhe (`PUT /admin/tenants/:id/trial` com motivo via
   `MotivoDialog`). `trialAte` é o fim do dia no fuso do tenant: mostre sempre com
   `lib/trial.js` (`diaNoFuso`, `formatarDiaNoFuso`), nunca no fuso do navegador. O histórico
-  recebe `fuso` para as linhas `trial_ate`.
+  recebe `fuso` para as linhas `trial_ate`. Limite de e-mails: `TenantLimiteEmailsSection`.
 
 ## Área Master (`/admin`) e armadilhas conhecidas
 

@@ -24,7 +24,7 @@ import { getFieldError, isAbortError, toApiError } from '@/services/api-error';
 import { MOTIVO_MAX, MOTIVO_MIN, validarMotivo } from '../lib/motivo';
 
 /** Montado só com o diálogo aberto: sempre reabre com o campo vazio. */
-function FormMotivo({ confirmLabel, destructive, onConfirm, onSalvandoChange }) {
+function FormMotivo({ confirmLabel, destructive, destino, onConfirm, onSalvandoChange }) {
   const prefixo = useId();
   const [texto, setTexto] = useState('');
   const [erroCliente, setErroCliente] = useState(null);
@@ -92,7 +92,7 @@ function FormMotivo({ confirmLabel, destructive, onConfirm, onSalvandoChange }) 
         />
         <div className="flex justify-between gap-3 text-xs text-muted-foreground" id={ajudaId}>
           <span>
-            De {MOTIVO_MIN} a {MOTIVO_MAX} caracteres. Fica no histórico do tenant.
+            De {MOTIVO_MIN} a {MOTIVO_MAX} caracteres. {destino}
           </span>
           <span className={tamanho > MOTIVO_MAX ? 'text-destructive tabular-nums' : 'tabular-nums'}>
             {tamanho}/{MOTIVO_MAX}
@@ -131,8 +131,9 @@ function FormMotivo({ confirmLabel, destructive, onConfirm, onSalvandoChange }) 
  *   description?: string,
  *   confirmLabel: string,
  *   destructive?: boolean,
+ *   destino?: string,
  *   onConfirm: (motivo: string) => Promise<unknown>,
- * }} props
+ * }} props `destino`: onde o motivo fica
  */
 export function MotivoDialog({
   open,
@@ -141,6 +142,7 @@ export function MotivoDialog({
   description,
   confirmLabel,
   destructive = false,
+  destino = 'Fica no histórico do tenant.',
   onConfirm,
 }) {
   const [salvando, setSalvando] = useState(false);
@@ -162,6 +164,7 @@ export function MotivoDialog({
         {open && (
           <FormMotivo
             confirmLabel={confirmLabel}
+            destino={destino}
             destructive={destructive}
             onConfirm={onConfirm}
             onSalvandoChange={setSalvando}

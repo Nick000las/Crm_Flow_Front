@@ -41,19 +41,15 @@ export const DESCRICAO_MAX = 1000;
 export const QUANTIDADE_MAX = 1_000_000;
 
 /**
- * O que a pessoa faz no módulo. O back responde pelo papel; a sessão de suporte usa o do DONO, mas só
- * lê.
+ * O que a pessoa faz no módulo. O back já responde tudo `false` na sessão de suporte, que só lê.
  *
  * @param {{ permissoes?: Record<string, boolean> } | undefined} opcoes
- * @param {{ impersonacao?: unknown } | null | undefined} user
  */
-export function permissoesDe(opcoes, user) {
-  const escreve = !user?.impersonacao;
-
+export function permissoesDe(opcoes) {
   return {
-    editarCliente: escreve && opcoes?.permissoes?.editarCliente === true,
-    editarCatalogo: escreve && opcoes?.permissoes?.editarCatalogo === true,
-    editarAssinatura: escreve && opcoes?.permissoes?.editarAssinatura === true,
+    editarCliente: opcoes?.permissoes?.editarCliente === true,
+    editarCatalogo: opcoes?.permissoes?.editarCatalogo === true,
+    editarAssinatura: opcoes?.permissoes?.editarAssinatura === true,
   };
 }
 

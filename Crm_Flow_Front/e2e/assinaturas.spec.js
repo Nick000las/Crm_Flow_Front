@@ -115,7 +115,10 @@ async function mockApi(
       case 'GET /assinaturas/opcoes':
         return ok({
           ...OPCOES,
-          permissoes: { editarCliente: true, editarCatalogo: role === 'DONO' },
+          permissoes: {
+            editarCliente: !impersonacao,
+            editarCatalogo: role === 'DONO' && !impersonacao,
+          },
         });
       case 'GET /assinaturas/clientes':
         return ok(pagina([cliente]));

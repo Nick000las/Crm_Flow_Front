@@ -319,3 +319,42 @@ test('CRM: lembrete que falhou abre a ficha com a tarefa à vista, com ícone de
   assert.equal(destinoDaNotificacao(notificacao), '/crm/leads/l-1?atividade=a-1');
   assert.equal(aparenciaDaNotificacao(notificacao), 'aviso');
 });
+
+test('e-mail do lead (M6.4): o recebido abre a aba E-mails; a triagem, a página dela', () => {
+  const recebido = {
+    modulo: 'crm',
+    tipo: 'crm.email_recebido',
+    dados: { rota: '/crm/leads/l-1', leadId: 'l-1', emailId: 'e-1' },
+  };
+  const triagem = {
+    modulo: 'crm',
+    tipo: 'crm.email_triagem',
+    dados: { rota: '/crm/emails/triagem', emailId: 'e-2' },
+  };
+
+  assert.equal(destinoDaNotificacao(recebido), '/crm/leads/l-1?email=e-1');
+  assert.equal(aparenciaDaNotificacao(recebido), 'email');
+  assert.equal(destinoDaNotificacao(triagem), '/crm/emails/triagem');
+  assert.equal(aparenciaDaNotificacao(triagem), 'revisao');
+});
+
+test('pagamento desfeito com baixa à mão (M9.6): abre o lançamento; aviso antigo, a lista', () => {
+  const aviso = (dados) => ({
+    modulo: 'financeiro',
+    tipo: 'financeiro.pagamento_desfeito_com_baixa',
+    dados,
+  });
+
+  assert.equal(
+    destinoDaNotificacao(aviso({ lancamentoId: 'l/1' })),
+    '/financeiro/lancamentos?lancamento=l%2F1',
+  );
+
+  for (const dados of [null, {}, { lancamentoId: 7 }]) {
+    assert.equal(destinoDaNotificacao(aviso(dados)), '/financeiro/lancamentos');
+  }
+
+  assert.equal(aparenciaDaNotificacao(aviso(null)), 'aviso');
+  assert.equal(rotuloDoModuloNotificacao('financeiro'), 'Financeiro');
+  assert.equal(destinoDaNotificacao({ modulo: 'financeiro', tipo: 'outro', dados: null }), null);
+});

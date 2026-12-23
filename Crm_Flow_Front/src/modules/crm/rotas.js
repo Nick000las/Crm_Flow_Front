@@ -17,6 +17,7 @@ export const ABAS_LEAD = Object.freeze({
   HISTORICO: 'historico',
   PROJETOS: 'projetos',
   FORMULARIOS: 'formularios',
+  EMAILS: 'emails',
 });
 
 /**
@@ -25,15 +26,20 @@ export const ABAS_LEAD = Object.freeze({
  */
 export const PARAM_ATIVIDADE = 'atividade';
 
-/** A query string sem `?atividade=`. @param {string} search */
-export function semParamAtividade(search) {
+/** `?email=<id>` na ficha: abre a aba E-mails com esse e-mail à vista (sino, Negócio M6.4). */
+export const PARAM_EMAIL = 'email';
+
+const PARAMS_DO_SINO = [PARAM_ATIVIDADE, PARAM_EMAIL];
+
+/** A query string sem o que o link do sino põe na ficha. @param {string} search */
+export function semParamsDoSino(search) {
   const params = new URLSearchParams(search);
 
-  if (!params.has(PARAM_ATIVIDADE)) {
+  if (!PARAMS_DO_SINO.some((param) => params.has(param))) {
     return search;
   }
 
-  params.delete(PARAM_ATIVIDADE);
+  PARAMS_DO_SINO.forEach((param) => params.delete(param));
 
   const resto = params.toString();
 
@@ -44,6 +50,7 @@ export const ROTAS_CRM = Object.freeze({
   LISTA: '/crm',
   IMPORTAR: '/crm/importar',
   FORMULARIOS: '/crm/formularios',
+  TRIAGEM_DE_EMAILS: '/crm/emails/triagem',
   CONFIGURACOES: '/crm/configuracoes',
   FORECAST: '/crm/forecast',
   EXPORTAR: '/exportar',

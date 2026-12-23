@@ -21,6 +21,7 @@ import { suporteSemModulo } from './impersonacao.js';
  * - `feature`: uma flag ou uma lista (todas precisam estar ligadas).
  * - `algumaFeature`: lista em que basta uma ligada (tela que existe por
  *   mais de uma flag, como Permissões por campo).
+ * - `foraDoSuporte`: o back barra a tela inteira na sessão de suporte (triagem de e-mails).
  *
  * @param {{
  *   moduleKey?: string,
@@ -28,6 +29,7 @@ import { suporteSemModulo } from './impersonacao.js';
  *   roles?: readonly string[],
  *   feature?: string | readonly string[],
  *   algumaFeature?: readonly string[],
+ *   foraDoSuporte?: boolean,
  * }} entry
  * @param {{ role?: string, modulosAtivos?: string[], featuresAtivas?: string[] } | null | undefined} user
  */
@@ -46,6 +48,10 @@ export function podeVer(entry, user) {
 
   // Sessão de suporte só entra num módulo sensível concedido pelo DONO (M4, 20/12).
   if (entry.moduloSensivel && suporteSemModulo(user, entry.moduloSensivel)) {
+    return false;
+  }
+
+  if (entry.foraDoSuporte && user.impersonacao) {
     return false;
   }
 

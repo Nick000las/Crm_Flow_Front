@@ -1,5 +1,5 @@
 /**
- * @file Consultas e gravações do módulo Assinaturas (M9.1 e M9.2). Toda gravação relê o
+ * @file Consultas e gravações do módulo Assinaturas (M9.1 a M9.6). Toda gravação relê o
  * módulo inteiro; a ação sobre uma assinatura troca o detalhe pela resposta.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,10 +23,9 @@ function useConsulta(chave, buscar, opcoes) {
 
 /** Listas fixas dos formulários e o que a pessoa pode fazer. */
 export function useOpcoes() {
-  const { user } = useAuth();
   const consulta = useConsulta(['opcoes'], api.buscarOpcoes);
 
-  return { ...consulta, permissoes: permissoesDe(consulta.data, user) };
+  return { ...consulta, permissoes: permissoesDe(consulta.data) };
 }
 
 /** @param {string} query de `queryDaLista` */

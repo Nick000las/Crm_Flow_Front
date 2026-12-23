@@ -1,17 +1,24 @@
 /**
- * @file Abas de cobranças e histórico de uma assinatura (M9.2 e M9.4), paginadas, da mais nova para
+ * @file Abas de cobranças e histórico de uma assinatura (M9.2, M9.4 e M9.6), paginadas, da mais nova para
  * a mais antiga.
  */
 import { useState } from 'react';
-import { History, Receipt } from 'lucide-react';
+import { ChevronDown, History, Receipt } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { textoDeCentavos } from '@/lib/dinheiro';
 import { formatarMomento } from '@/lib/status-plataforma';
+import { hojeEmSaoPaulo } from '@/modules/admin/lib/pagamentos';
 import { Paginacao } from '@/modules/crm/components/paginacao';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
@@ -25,6 +32,7 @@ import {
   textoDoPeriodo,
   tipoDaCobranca,
 } from '../lib/ciclo';
+import { aPagarDe, operacoesDaCobranca } from '../lib/operacoes';
 import { ContaDaCobranca } from './conta-da-cobranca';
 
 function Lista({ assinaturaId, lista, carregando, erro, porPagina, vazio, children }) {
@@ -76,10 +84,81 @@ function Pagamento({ pagamento }) {
   );
 }
 
-function Cobranca({ cobranca, onPagar }) {
-  const { tipo, periodoInicio, periodoFim, vencimento, valorCentavos, estado, pagamento } =
-    cobranca;
-  const { rotulo, variante } = estadoDaCobranca(estado);
+function Reembolsos({ reembolsos }) {
+  return (
+    <div className="mt-3 grid gap-2 border-t border-border pt-3 text-sm">
+      <p className="font-medium">Reembolsos</p>
+      <ul className="grid gap-2">
+        {reembolsos.map(({ id, valorCentavos, devolvidoEm, forma, motivo }) => (
+          <li className="grid gap-0.5" key={id}>
+            <span>
+              <span className="font-medium tabular-nums">{textoDeCentavos(valorCentavos)}</span> em{' '}
+              {formatarDia(devolvidoEm)} · {rotuloDaForma(forma)}
+            </span>
+            <span className="break-words whitespace-pre-line text-muted-foreground">
+              Motivo: {motivo}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const ROTULO_DA_OPERACAO = Object.freeze({
+  reembolso: 'Reembolsar',
+  desfazerPagamento: 'Desfazer pagamento',
+  desconto: 'Dar desconto',
+  desfazerDesconto: 'Desfazer desconto',
+  adiamento: 'Adiar vencimento',
+});
+
+/** O que dá para fazer com a cobrança agora. O nome acessível diz qual é ela. */
+function AcoesDaCobranca({ cobranca, hoje, onOperar }) {
+  const operacoes = operacoesDaCobranca(cobranca, hoje);
+  const qual = `${textoDeCentavos(aPagarDe(cobranca))}, vencimento ${formatarDia(cobranca.vencimento)}`;
+
+  if (operacoes.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-2">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button size="sm" type="button" variant="ghost" />}>
+          Mais ações
+          <span className="sr-only"> da cobrança de {qual}</span>
+          <ChevronDown aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52 ring-border">
+          {operacoes.map((operacao) => (
+            <DropdownMenuItem key={operacao} onClick={() => onOperar(operacao, cobranca)}>
+              {operacao === 'desconto' && cobranca.descontoCentavos > 0
+                ? 'Trocar desconto'
+                : ROTULO_DA_OPERACAO[operacao]}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {cobranca.estado === COBRANCA_ABERTA && (
+        <Button
+          onClick={() => onOperar('pagamento', cobranca)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          Registrar pagamento
+          <span className="sr-only"> de {qual}</span>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function Cobranca({ cobranca, hoje, onOperar }) {
+  const { tipo, periodoInicio, periodoFim, vencimento, vencimentoOriginal, pagamento } = cobranca;
+  const { valorCentavos, descontoCentavos, reembolsadoCentavos, reembolsos } = cobranca;
+  const { rotulo, variante } = estadoDaCobranca(cobranca);
 
   return (
     <li className="rounded-xl border border-border">
@@ -90,34 +169,47 @@ function Cobranca({ cobranca, onPagar }) {
             <span className="block text-muted-foreground">
               {textoDoPeriodo(periodoInicio, periodoFim)} · vence em {formatarDia(vencimento)}
             </span>
+            {vencimentoOriginal && (
+              <span className="block text-muted-foreground">
+                Adiada de {formatarDia(vencimentoOriginal)}
+              </span>
+            )}
+            {reembolsadoCentavos > 0 && (
+              <span className="block text-muted-foreground">
+                Reembolsado: {textoDeCentavos(reembolsadoCentavos)}
+              </span>
+            )}
           </span>
           <span className="flex items-center gap-3">
             <Badge variant={variante}>{rotulo}</Badge>
-            <span className="font-medium tabular-nums">{textoDeCentavos(valorCentavos)}</span>
+            {descontoCentavos > 0 && (
+              <s className="text-muted-foreground tabular-nums">
+                <span className="sr-only">Valor original: </span>
+                {textoDeCentavos(valorCentavos)}
+              </s>
+            )}
+            <span className="font-medium tabular-nums">{textoDeCentavos(aPagarDe(cobranca))}</span>
           </span>
         </summary>
         <div className="border-t border-border px-4 py-3">
           <ContaDaCobranca cobranca={cobranca} />
           {pagamento && <Pagamento pagamento={pagamento} />}
+          {reembolsos?.length > 0 && <Reembolsos reembolsos={reembolsos} />}
         </div>
       </details>
-      {onPagar && estado === COBRANCA_ABERTA && (
-        <div className="flex justify-end border-t border-border px-4 py-2">
-          <Button onClick={() => onPagar(cobranca)} size="sm" type="button" variant="outline">
-            Registrar pagamento
-            <span className="sr-only">
-              {' '}
-              de {textoDeCentavos(valorCentavos)}, vencimento {formatarDia(vencimento)}
-            </span>
-          </Button>
-        </div>
-      )}
+      {onOperar && <AcoesDaCobranca cobranca={cobranca} hoje={hoje} onOperar={onOperar} />}
     </li>
   );
 }
 
-/** @param {{ assinaturaId: string, onPagar: ((cobranca: any) => void) | null }} props `onPagar`: só para quem pode */
-export function CobrancasDaAssinatura({ assinaturaId, onPagar }) {
+/**
+ * @param {{ assinaturaId: string,
+ *   onOperar: ((operacao: 'pagamento' | import('../lib/operacoes').Operacao, cobranca: any) => void) | null }} props
+ *   `onOperar`: só para quem pode
+ */
+export function CobrancasDaAssinatura({ assinaturaId, onOperar }) {
+  const hoje = hojeEmSaoPaulo();
+
   return (
     <Lista
       assinaturaId={assinaturaId}
@@ -127,7 +219,9 @@ export function CobrancasDaAssinatura({ assinaturaId, onPagar }) {
       porPagina="Cobranças por página"
       vazio={<EmptyState icon={Receipt} title="Nenhuma cobrança ainda" />}
     >
-      {(cobranca) => <Cobranca cobranca={cobranca} key={cobranca.id} onPagar={onPagar} />}
+      {(cobranca) => (
+        <Cobranca cobranca={cobranca} hoje={hoje} key={cobranca.id} onOperar={onOperar} />
+      )}
     </Lista>
   );
 }

@@ -126,3 +126,10 @@ test('módulo sensível: sessão de suporte só entra com a concessão do DONO',
     true,
   );
 });
+
+test('foraDoSuporte: some só na sessão de suporte', () => {
+  const triagem = { roles: ['DONO'], foraDoSuporte: true };
+
+  assert.equal(podeVer(triagem, { role: 'DONO' }), true);
+  assert.equal(podeVer(triagem, { role: 'DONO', impersonacao: { id: 'i' } }), false);
+});

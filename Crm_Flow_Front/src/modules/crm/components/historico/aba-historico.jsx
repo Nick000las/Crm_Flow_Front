@@ -21,6 +21,8 @@ import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';
 import { MarcaAssistente } from '../marca-assistente';
 
+const EVENTOS_DE_EMAIL = [TIPOS_EVENTO.EMAIL_RECEBIDO, TIPOS_EVENTO.EMAIL_ENVIADO];
+
 const CHIP_CLASS =
   'rounded-md border px-2.5 py-1 text-xs outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50';
 
@@ -101,7 +103,7 @@ function Lado({ texto }) {
  * Um evento da timeline: título ("Criado por Ana", "Arquivado"), data e
  * autor, a distribuição (no `criado`) e o diff ("Status: Novo → Ganho").
  */
-function Evento({ evento, nomePorId, onAbrirResposta }) {
+function Evento({ evento, nomePorId, onAbrirResposta, onAbrirEmails }) {
   const { titulo, comAutor } = tituloDoEvento(evento);
   const detalhe = detalheDoEvento(evento);
   const itens = itensDoEvento(evento, nomePorId);
@@ -142,6 +144,18 @@ function Evento({ evento, nomePorId, onAbrirResposta }) {
             </Button>
           </div>
         )}
+      {onAbrirEmails && EVENTOS_DE_EMAIL.includes(evento.tipo) && (
+        <div>
+          <Button
+            className="h-auto px-0 text-sm"
+            onClick={onAbrirEmails}
+            type="button"
+            variant="link"
+          >
+            Ver e-mails
+          </Button>
+        </div>
+      )}
       {itens.length > 0 && (
         <ul className="grid gap-0.5 text-sm">
           {itens.map((item, indice) => (
@@ -166,9 +180,11 @@ function Evento({ evento, nomePorId, onAbrirResposta }) {
  *   leadId: string,
  *   nomePorId: Map<string, string>,
  *   onAbrirResposta?: (respostaId: string) => void,
- * }} props `onAbrirResposta` (com `crm.formularios`): o evento da resposta abre ela
+ *   onAbrirEmails?: () => void,
+ * }} props `onAbrirResposta` (com `crm.formularios`): o evento da resposta abre ela;
+ *   `onAbrirEmails` (com `crm.email`): os eventos de e-mail levam à aba
  */
-export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
+export function AbaHistorico({ leadId, nomePorId, onAbrirResposta, onAbrirEmails }) {
   const [selecionadas, setSelecionadas] = useState(() => new Set());
   const categoriasQuery = useCategoriasHistorico();
   const categorias = categoriasQuery.data ?? [];
@@ -241,6 +257,7 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
               evento={evento}
               key={evento.id}
               nomePorId={nomePorId}
+              onAbrirEmails={onAbrirEmails}
               onAbrirResposta={onAbrirResposta}
             />
           ))}

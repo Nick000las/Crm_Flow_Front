@@ -8,6 +8,7 @@ import {
   formatarData,
   hojeEmSaoPaulo,
   pagamentoParaEnvio,
+  podeDesfazerPagamento,
 } from './pagamentos.js';
 
 const HOJE = '2026-12-10';
@@ -74,4 +75,10 @@ test('ehAvisoDeDuplicidade e duplicadosDoErro leem o 409', () => {
   assert.equal(ehAvisoDeDuplicidade({ code: 'RESOURCE_CONFLICT' }), false);
   assert.deepEqual(duplicadosDoErro(erro), [{ id: 'a', valorCentavos: 19900 }]);
   assert.deepEqual(duplicadosDoErro({ details: null }), []);
+});
+
+test('desfazer: só o manual pago; o de assinatura vem sem `estornadaEm`', () => {
+  assert.equal(podeDesfazerPagamento({ status: 'paga', estornadaEm: null }), true);
+  assert.equal(podeDesfazerPagamento({ status: 'paga' }), false);
+  assert.equal(podeDesfazerPagamento({ status: 'estornada', estornadaEm: '2027-01-01' }), false);
 });

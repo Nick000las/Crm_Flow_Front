@@ -35,6 +35,7 @@ import FunilEntradaPage from '@/modules/crm/pages/funil-entrada-page';
 import ImportarPage from '@/modules/crm/pages/importar-page';
 import LeadsPage from '@/modules/crm/pages/leads-page';
 import QuadroPage from '@/modules/crm/pages/quadro-page';
+import TriagemEmailsPage from '@/modules/crm/pages/triagem-emails-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
 import CategoriasPage from '@/modules/financeiro/pages/categorias-page';
@@ -101,6 +102,19 @@ export const appRoutes = [
             fallback={ROTAS_CRM.LISTA}
           >
             <FormulariosPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'emails/triagem',
+        element: (
+          <RequireRole
+            roles={['DONO']}
+            feature={CRM_FEATURES.EMAIL}
+            foraDoSuporte
+            fallback={ROTAS_CRM.LISTA}
+          >
+            <TriagemEmailsPage />
           </RequireRole>
         ),
       },

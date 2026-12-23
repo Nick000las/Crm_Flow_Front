@@ -6,10 +6,12 @@ import { textoDeCentavos } from '@/lib/dinheiro';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
 import { textoDoPeriodo } from '../lib/ciclo';
+import { aPagarDe } from '../lib/operacoes';
 
-/** @param {{ cobranca: { periodoInicio: string, periodoFim: string, vencimento: string, valorCentavos: number, itens: any[] } }} props */
+/** @param {{ cobranca: { periodoInicio: string, periodoFim: string, vencimento: string, valorCentavos: number, itens: any[], descontoCentavos?: number, aPagarCentavos?: number } }} props */
 export function ContaDaCobranca({ cobranca }) {
   const { periodoInicio, periodoFim, vencimento, valorCentavos, itens } = cobranca;
+  const { descontoCentavos } = cobranca;
 
   return (
     <div className="grid gap-2 text-sm">
@@ -32,6 +34,18 @@ export function ContaDaCobranca({ cobranca }) {
         <span>Total</span>
         <span className="tabular-nums">{textoDeCentavos(valorCentavos)}</span>
       </p>
+      {descontoCentavos > 0 && (
+        <>
+          <p className="flex justify-between gap-3">
+            <span>Desconto dado</span>
+            <span className="tabular-nums">{textoDeCentavos(-descontoCentavos)}</span>
+          </p>
+          <p className="flex justify-between gap-3 font-semibold">
+            <span>Com o desconto</span>
+            <span className="tabular-nums">{textoDeCentavos(aPagarDe(cobranca))}</span>
+          </p>
+        </>
+      )}
     </div>
   );
 }

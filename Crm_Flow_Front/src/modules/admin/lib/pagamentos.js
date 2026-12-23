@@ -59,6 +59,15 @@ export function formatarData(data) {
   return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '—';
 }
 
+export const STATUS_ESTORNADA = 'estornada';
+
+/**
+ * Só o pagamento manual se desfaz no painel. O de assinatura, que se desfaz na cobrança dela, vem sem
+ * a chave `estornadaEm`.
+ */
+export const podeDesfazerPagamento = (pagamento) =>
+  pagamento.status === 'paga' && Object.hasOwn(pagamento, 'estornadaEm');
+
 /** Valores iniciais do formulário de lançamento. @param {string} hoje */
 export function valoresIniciaisDoPagamento(hoje) {
   return { reais: '', pagoEm: hoje, vencimento: '', forma: 'pix', observacao: '' };

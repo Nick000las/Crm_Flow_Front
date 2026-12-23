@@ -94,6 +94,7 @@ const CLIENTE = {
   empresa: { id: 'e1', status: 'trial', trialAte: '2027-01-05T02:59:59.999Z' },
 };
 const PREVIA = {
+  previaHash: 'hash-1',
   plano: { id: 'p2', versaoId: 'p2-v1', numero: 1, nome: 'Profissional' },
   ciclo: 'mensal',
   addons: [],
@@ -109,7 +110,7 @@ const erro = (status, code, message, fields) => ({
 });
 const pagina = (itens) => ({ itens, total: itens.length, page: 1, perPage: 25 });
 
-/** API em memória. `respostas`: por `MÉTODO caminho`, no lugar da padrão. */
+/** API em memória. `respostas`: por `MÉTODO caminho`, no lugar da padrão; função recebe a vez (1, 2…). */
 async function mockApi(
   page,
   { role = 'DONO', assinatura: inicial = ASSINATURA, lista, respostas = {}, impersonacao } = {},
@@ -140,8 +141,12 @@ async function mockApi(
 
     chamadas.push({ metodo, path, corpo, busca: decodeURIComponent(url.search) });
 
-    if (respostas[`${metodo} ${path}`]) {
-      return route.fulfill(respostas[`${metodo} ${path}`]);
+    const propria = respostas[`${metodo} ${path}`];
+    const vez = chamadas.filter((c) => c.metodo === metodo && c.path === path).length;
+    const resposta = typeof propria === 'function' ? propria(vez) : propria;
+
+    if (resposta) {
+      return route.fulfill(resposta);
     }
 
     switch (`${metodo} ${path}`) {
@@ -172,9 +177,9 @@ async function mockApi(
             'cancelamento_agendado',
           ],
           permissoes: {
-            editarCliente: true,
-            editarCatalogo: role === 'DONO',
-            editarAssinatura: role === 'DONO',
+            editarCliente: !impersonacao,
+            editarCatalogo: role === 'DONO' && !impersonacao,
+            editarAssinatura: role === 'DONO' && !impersonacao,
           },
         });
       case 'GET /assinaturas/clientes':
@@ -186,7 +191,13 @@ async function mockApi(
       case 'GET /assinaturas/addons':
         return ok(ADDONS);
       case 'GET /assinaturas/cupons':
-        return ok(pagina([CUPOM, { ...CUPOM, id: 'k2', codigo: 'GASTO', situacao: 'esgotado' }]));
+        return ok(
+          pagina(
+            [CUPOM, { ...CUPOM, id: 'k2', codigo: 'GASTO', situacao: 'esgotado' }].filter(
+              ({ situacao }) => situacao === (url.searchParams.get('situacao') ?? situacao),
+            ),
+          ),
+        );
       case 'GET /assinaturas/assinaturas':
         return ok(pagina(lista ?? [assinatura]));
       case 'POST /assinaturas/assinaturas/previa':
@@ -341,7 +352,15 @@ test('nova: a prévia vem antes, e a confirmação manda o mesmo corpo', async (
   await page.getByRole('button', { name: 'Contratar' }).click();
   await expect(page).toHaveURL(/\/assinaturas\/assinaturas\/s1$/);
   expect(corpos(chamadas, 'POST', '/assinaturas/assinaturas/previa')).toEqual([corpo]);
-  expect(corpos(chamadas, 'POST', '/assinaturas/assinaturas')).toEqual([corpo]);
+
+  // O hash só vai na confirmação: a rota da prévia não o aceita.
+  expect(corpos(chamadas, 'POST', '/assinaturas/assinaturas')).toEqual([
+    { ...corpo, previaHash: 'hash-1' },
+  ]);
+
+  expect(chamadas.find(({ path }) => path === '/assinaturas/cupons').busca).toContain(
+    'situacao=ativo',
+  );
 });
 
 test('nova: o 409 ao confirmar volta ao formulário, com a mensagem e o que foi preenchido', async ({
@@ -362,6 +381,43 @@ test('nova: o 409 ao confirmar volta ao formulário, com a mensagem e o que foi 
   await page.getByRole('button', { name: 'Contratar' }).click();
   await expect(page.getByRole('alert').getByText('Já tem uma assinatura').first()).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Plano' })).toContainText('Profissional');
+});
+
+test('nova: se o resultado mudou, calcula de novo e só grava com outra confirmação', async ({
+  page,
+}) => {
+  const mensagem = 'Os valores mudaram depois da prévia';
+  const nova = '/assinaturas/assinaturas';
+  const chamadas = await mockApi(page, {
+    respostas: {
+      [`POST ${nova}/previa`]: (vez) => ({
+        json: { ...PREVIA, valorCentavos: vez === 1 ? 24900 : 27900, previaHash: `hash-${vez}` },
+      }),
+      [`POST ${nova}`]: (vez) =>
+        vez === 1 && erro(409, 'RESOURCE_CONFLICT', mensagem, { previaHash: [mensagem] }),
+    },
+  });
+
+  await page.goto('/assinaturas/assinaturas/nova?clienteId=c1');
+  await page.getByRole('combobox', { name: 'Plano' }).click();
+  await page.getByRole('option', { name: /Profissional/ }).click();
+  await page.getByRole('button', { name: 'Ver prévia' }).click();
+  await expect(page.getByText(/^R\$\s249,00 por mês$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Contratar' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('nada foi gravado');
+  await expect(page.getByText(/^R\$\s279,00 por mês$/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Confira antes de confirmar' })).toBeFocused();
+  expect(corpos(chamadas, 'POST', nova)).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Contratar' }).click();
+  await expect(page).toHaveURL(/\/assinaturas\/assinaturas\/s1$/);
+  expect(corpos(chamadas, 'POST', nova).map((c) => c.previaHash)).toEqual(['hash-1', 'hash-2']);
+
+  const [primeira, segunda] = corpos(chamadas, 'POST', `${nova}/previa`);
+
+  expect(segunda).toEqual(primeira);
+  expect(primeira).not.toHaveProperty('previaHash');
 });
 
 test('detalhe: período até a véspera, conta aberta e o que não foi pago não aparece como pago', async ({
@@ -414,7 +470,10 @@ test('troca: manda só o que mudou, mostra a prévia, usa a resposta e desfaz', 
   const corpo = { addons: [{ addonId: 'a1', quantidade: 4 }] };
 
   expect(corpos(chamadas, 'POST', `${DETALHE}/troca/previa`)).toEqual([corpo]);
-  expect(corpos(chamadas, 'POST', `${DETALHE}/troca`)).toEqual([corpo]);
+
+  expect(corpos(chamadas, 'POST', `${DETALHE}/troca`)).toEqual([
+    { ...corpo, previaHash: 'hash-1' },
+  ]);
 
   await page.getByRole('button', { name: 'Desfazer troca' }).click();
   await expect(page.getByText('Troca desfeita.')).toBeVisible();

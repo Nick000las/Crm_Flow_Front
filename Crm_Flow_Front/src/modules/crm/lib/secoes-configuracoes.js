@@ -64,6 +64,8 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   // Lembretes de tarefa (Negócio M6.2): o back não tem flag própria, mas sem tarefas não há
   // lembrete. Leitura para todos; alterar, só gestão (decidido na tela).
   secao('lembretes', 'Lembretes de tarefa', CRM_FEATURES.ATIVIDADES, { pronta: true, roles: null }),
+  // E-mail do lead (Negócio M6.4). Leitura para todos; trocar o endereço, só o DONO (na tela).
+  secao('email', 'E-mail', CRM_FEATURES.EMAIL, { pronta: true, roles: null }),
   // Leitura para todos; alterar, só gestão (decidido na tela, como Duplicidade).
   secao('enriquecimento', 'Enriquecimento por CNPJ', CRM_FEATURES.CNPJ, {
     pronta: true,

@@ -39,6 +39,16 @@ const MESES_MAX = 120;
 const CODIGO = /^[A-Z0-9_-]{3,30}$/;
 const PERCENTUAL = /^\d{1,3}([.,]\d{1,2})?$/;
 
+/** "12,5" → 12.5. @returns {{ valor: number } | { erro: string }} */
+export function lerPercentual(digitado) {
+  const texto = digitado.trim();
+  const valor = PERCENTUAL.test(texto) ? Number(texto.replace(',', '.')) : 0;
+
+  return valor > 0 && valor <= 100
+    ? { valor }
+    : { erro: 'Use um percentual maior que zero e até 100, com até duas casas.' };
+}
+
 /** "12,5%" ou "R$ 50,00". */
 export const textoDoDesconto = ({ tipo, percentual, valorCentavos }) =>
   tipo === 'percentual'
@@ -131,12 +141,12 @@ export function lerCupomNovo(valores) {
   }
 
   if (valores.tipo === 'percentual') {
-    const texto = valores.percentual.trim();
+    const lido = lerPercentual(valores.percentual);
 
-    corpo.percentual = PERCENTUAL.test(texto) ? Number(texto.replace(',', '.')) : 0;
-
-    if (corpo.percentual <= 0 || corpo.percentual > 100) {
-      erros.percentual = 'Use um percentual maior que zero e até 100, com até duas casas.';
+    if ('erro' in lido) {
+      erros.percentual = lido.erro;
+    } else {
+      corpo.percentual = lido.valor;
     }
   } else {
     const lido = centavosDeReais(valores.valorCentavos);

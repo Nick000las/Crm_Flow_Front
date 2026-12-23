@@ -14,14 +14,15 @@ import { podeVer } from '@/lib/acesso';
  * @param {{
  *   roles?: readonly string[],
  *   feature?: string | readonly string[],
+ *   foraDoSuporte?: boolean,
  *   fallback: string,
  *   children: import('react').ReactNode,
  * }} props
  */
-export function RequireRole({ roles, feature, fallback, children }) {
+export function RequireRole({ roles, feature, foraDoSuporte, fallback, children }) {
   const { user } = useAuth();
 
-  if (!podeVer({ roles, feature }, user)) {
+  if (!podeVer({ roles, feature, foraDoSuporte }, user)) {
     return <Navigate to={fallback} replace />;
   }
 

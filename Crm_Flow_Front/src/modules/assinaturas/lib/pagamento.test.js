@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { avisoDoPagamento, lerPagamento, opcoesDeForma } from './pagamento.js';
+import { avisoComReativacao, lerPagamento, opcoesDeForma, textoDaSuspensao } from './pagamento.js';
 
 const HOJE = '2027-04-12';
 const VALORES = { pagoEm: HOJE, forma: 'pix', observacao: '  ' };
@@ -33,16 +33,29 @@ test('forma nova da API aparece como veio', () => {
   ]);
 });
 
-test('aviso: só promete a volta de quem não deve mais nada vencido', () => {
-  assert.equal(avisoDoPagamento({ situacao: 'ativa' }), 'Pagamento registrado.');
+test('aviso: só promete a volta de quem não deve mais nada vencido e não foi suspensa pelo MASTER', () => {
+  const aviso = (assinatura) => avisoComReativacao('Feito.', assinatura);
+  const suspensa = { situacao: 'suspensa', inadimplenteDesde: null };
+
+  assert.equal(aviso({ situacao: 'ativa', suspensaPor: null }), 'Feito.');
+
+  for (const suspensaPor of ['regua', null]) {
+    assert.equal(
+      aviso({ ...suspensa, suspensaPor }),
+      'Feito. A empresa será reativada em instantes.',
+    );
+  }
+
+  assert.match(aviso({ ...suspensa, suspensaPor: 'master' }), /só volta pelo painel do MASTER/);
 
   assert.match(
-    avisoDoPagamento({ situacao: 'suspensa', inadimplenteDesde: null }),
-    /^Pagamento registrado\. A empresa será reativada em instantes\..*MASTER/,
-  );
-
-  assert.match(
-    avisoDoPagamento({ situacao: 'suspensa', inadimplenteDesde: '2027-04-01' }),
+    aviso({ ...suspensa, suspensaPor: 'regua', inadimplenteDesde: '2027-04-01' }),
     /segue suspensa/,
   );
+});
+
+test('suspensão: diz quem traz a empresa de volta', () => {
+  assert.match(textoDaSuspensao({ suspensaPor: 'master' }), /MASTER/);
+  assert.match(textoDaSuspensao({ suspensaPor: 'regua' }), /nada vencido|mais nada/);
+  assert.equal(textoDaSuspensao({ suspensaPor: null }), null);
 });

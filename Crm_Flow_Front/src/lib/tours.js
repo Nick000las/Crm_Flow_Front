@@ -297,6 +297,30 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  'crm-triagem-emails': {
+    id: 'crm-triagem-emails',
+    title: 'Triagem de e-mails',
+    steps: [
+      {
+        popover: {
+          title: 'E-mails sem lead',
+          description:
+            'Aqui ficam os e-mails que chegaram no endereço da empresa e não foram ligados a um lead sozinhos.',
+        },
+      },
+      {
+        element: '[data-tour="crm-triagem-lista"]',
+        popover: {
+          title: 'Ligar ou descartar',
+          description:
+            'Ligue o e-mail ao lead certo para ele aparecer na ficha, ou descarte. O que ficar parado é apagado em 30 dias.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
   'crm-forecast': {
     id: 'crm-forecast',
     title: 'Forecast comercial',
@@ -586,7 +610,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Cobranças e histórico',
           description:
-            'Veja o que já foi gerado e quem fez cada mudança. Quando o cliente pagar, registre o pagamento na cobrança.',
+            'Veja o que já foi gerado e quem fez cada mudança. Na cobrança, registre o pagamento quando o cliente pagar; em "Mais ações", dê desconto, adie, reembolse ou desfaça.',
           side: 'bottom',
           align: 'start',
         },
@@ -1178,6 +1202,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/crm/forecast' || path.startsWith('/crm/forecast/')) {
     return TOURS['crm-forecast'];
+  }
+
+  if (path === '/crm/emails/triagem') {
+    return TOURS['crm-triagem-emails'];
   }
 
   if (path === '/crm/importar') {

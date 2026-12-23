@@ -14,6 +14,9 @@ export const TIPO_ANONIMIZACAO_PENDENTE = 'anonimizacao_pendente';
 /** `tipo` do pedido de acesso do suporte (M4): leva à tela do DONO. */
 export const TIPO_IMPERSONACAO_PEDIDA = 'impersonacao_pedida';
 
+/** `tipo` do pagamento desfeito cujo lançamento tem baixa à mão (M9.6): leva ao lançamento. */
+export const TIPO_PAGAMENTO_DESFEITO_COM_BAIXA = 'financeiro.pagamento_desfeito_com_baixa';
+
 /** Textos só para leitor de tela (não aparecem na tela). */
 export const TEXTOS_NOTIFICACAO = Object.freeze({
   prefixoAviso: 'Aviso: ',

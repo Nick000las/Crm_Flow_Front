@@ -6,7 +6,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 
-import { ROTAS_CRM, semParamAtividade } from '../rotas';
+import { ROTAS_CRM, semParamsDoSino } from '../rotas';
 
 /**
  * Navegação entre a lista e o Sheet preservando a query string: abrir um lead
@@ -15,8 +15,8 @@ import { ROTAS_CRM, semParamAtividade } from '../rotas';
  */
 export function useNavegacaoLeads() {
   const navigate = useNavigate();
-  // `?atividade=` (link do sino) vale só para a ficha aberta por ele.
-  const search = semParamAtividade(useLocation().search);
+  // `?atividade=` e `?email=` (link do sino) valem só para a ficha aberta por ele.
+  const search = semParamsDoSino(useLocation().search);
 
   const baseDoLead = useOutletContext()?.baseDoLead;
 

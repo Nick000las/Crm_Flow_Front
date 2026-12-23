@@ -57,22 +57,19 @@ export const editarCupom = (api, cupomId, corpo) =>
 
 const POR_PAGINA_MAX = 100;
 
-/** Todos os que ainda valem, de todas as páginas: a API não filtra por situação. @param {AuthApi} api */
+/** Todos os que ainda valem; quase sempre cabem numa página. @param {AuthApi} api */
 export async function listarCuponsAtivos(api, options) {
   const ativos = [];
-  let lidos = 0;
 
   for (let pagina = 1; ; pagina += 1) {
-    const { itens, total } = await listarCupons(
-      api,
-      { incluirArquivados: false, pagina, tamanho: POR_PAGINA_MAX },
+    const { itens, total } = await api.get(
+      `${BASE}/cupons?page=${pagina}&perPage=${POR_PAGINA_MAX}&situacao=${SITUACAO_ATIVO}`,
       options,
     );
 
-    lidos += itens.length;
-    ativos.push(...itens.filter(({ situacao }) => situacao === SITUACAO_ATIVO));
+    ativos.push(...itens);
 
-    if (itens.length === 0 || lidos >= total) {
+    if (itens.length === 0 || ativos.length >= total) {
       return ativos;
     }
   }
@@ -120,13 +117,33 @@ export const cancelar = (api, assinaturaId, corpo) =>
   api.post(daAssinatura(assinaturaId, '/cancelamento'), corpo);
 
 /**
- * Sempre o total da cobrança; não dá para desfazer.
+ * Sempre o total da cobrança.
  *
  * @param {AuthApi} api
  * @param {{ cobrancaId: string, corpo: { pagoEm: string, forma: string, observacao?: string } }} pagamento
  */
 export const registrarPagamento = (api, assinaturaId, { cobrancaId, corpo }) =>
   api.post(daAssinatura(assinaturaId, `/cobrancas/${id(cobrancaId)}/pagamento`), corpo);
+
+const CAMINHO_DA_OPERACAO = Object.freeze({
+  desfazerPagamento: 'pagamento/desfazer',
+  reembolso: 'reembolsos',
+  desconto: 'desconto',
+  desfazerDesconto: 'desconto/desfazer',
+  adiamento: 'adiamento',
+});
+
+/**
+ * Todas pedem motivo (M9.6).
+ *
+ * @param {AuthApi} api
+ * @param {{ cobrancaId: string, operacao: import('../lib/operacoes').Operacao, corpo: any }} pedido
+ */
+export const operarCobranca = (api, assinaturaId, { cobrancaId, operacao, corpo }) =>
+  api.post(
+    daAssinatura(assinaturaId, `/cobrancas/${id(cobrancaId)}/${CAMINHO_DA_OPERACAO[operacao]}`),
+    corpo,
+  );
 
 /** Desfaz o agendado; em `pausa`, também retoma. @param {AuthApi} api @param {'troca' | 'cupom' | 'pausa' | 'cancelamento'} acao */
 export const desfazer = (api, assinaturaId, acao) =>

@@ -1,7 +1,7 @@
 /**
- * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2 e M9.4): atraso,
- * plano, período, próxima cobrança, cobranças com o registro do pagamento, histórico e as ações. Só o
- * DONO altera.
+ * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2, M9.4 e M9.6):
+ * atraso, plano, período, próxima cobrança, cobranças com as operações, histórico e as ações. Só o DONO
+ * altera.
  */
 import { useState } from 'react';
 import { ArrowLeftRight, Ban, Pause, SearchX, TicketPercent } from 'lucide-react';
@@ -25,7 +25,7 @@ import { CancelamentoDialog } from '../components/cancelamento-dialog';
 import { CupomDaAssinaturaDialog } from '../components/cupom-da-assinatura-dialog';
 import { ErroAoSalvar } from '../components/erro-ao-salvar';
 import { CobrancasDaAssinatura, HistoricoDaAssinatura } from '../components/listas-da-assinatura';
-import { PagamentoDialog } from '../components/pagamento-dialog';
+import { OperacaoNaCobranca } from '../components/operacao-na-cobranca';
 import { PausaDialog } from '../components/pausa-dialog';
 import { ResumoDaAssinatura } from '../components/resumo-da-assinatura';
 import { SeloDaAssinatura } from '../components/selo-da-assinatura';
@@ -33,7 +33,6 @@ import { TrocaDialog } from '../components/troca-dialog';
 import { useAcaoDaAssinatura, useAssinatura, useOpcoes } from '../hooks/use-assinaturas';
 import { rotaDoCliente, ROTAS_ASSINATURAS } from '../lib/assinaturas';
 import { acoesDaAssinatura, estaPausada, temCancelamentoAgendado } from '../lib/ciclo';
-import { avisoDoPagamento } from '../lib/pagamento';
 
 const TRILHA = [{ label: 'Assinaturas', to: ROTAS_ASSINATURAS.ASSINATURAS }];
 const NAO_ENCONTRADA = 404;
@@ -110,7 +109,8 @@ function Detalhe({ assinatura, onAviso }) {
   const opcoes = useOpcoes();
   // O diálogo aberto: `troca`, `cupom`, `pausa`, `cancelamento`, `retomar` ou `tirarCupom`.
   const [aberto, setAberto] = useState(null);
-  const [pagando, setPagando] = useState(null);
+  // A ação pedida numa cobrança: `{ operacao, cobranca }`.
+  const [naCobranca, setNaCobranca] = useState(null);
   const desfazendo = useAcaoDaAssinatura(assinatura.id, desfazer);
   const acoes = acoesDaAssinatura(assinatura, opcoes.permissoes.editarAssinatura);
   const confirmacao = CONFIRMACOES[aberto];
@@ -164,7 +164,11 @@ function Detalhe({ assinatura, onAviso }) {
         <TabsContent value="cobrancas">
           <CobrancasDaAssinatura
             assinaturaId={assinatura.id}
-            onPagar={acoes.pagar ? setPagando : null}
+            onOperar={
+              acoes.operarCobranca
+                ? (operacao, cobranca) => setNaCobranca({ operacao, cobranca })
+                : null
+            }
           />
         </TabsContent>
         <TabsContent value="historico">
@@ -172,18 +176,21 @@ function Detalhe({ assinatura, onAviso }) {
         </TabsContent>
       </Tabs>
 
-      {pagando && (
-        <PagamentoDialog
-          assinaturaId={assinatura.id}
-          cobranca={pagando}
-          formas={opcoes.data.formasDoPagamento}
-          onClose={() => setPagando(null)}
-          onFeito={(atualizada) => {
-            setPagando(null);
-            onAviso(avisoDoPagamento(atualizada));
-          }}
-        />
-      )}
+      <OperacaoNaCobranca
+        assinatura={assinatura}
+        formas={opcoes.data?.formasDoPagamento}
+        onAviso={onAviso}
+        onCancelarAssinatura={
+          acoes.cancelar
+            ? () => {
+                setNaCobranca(null);
+                abrir('cancelamento');
+              }
+            : null
+        }
+        onClose={() => setNaCobranca(null)}
+        pedido={naCobranca}
+      />
       {aberto === 'troca' && (
         <TrocaDialog
           {...comum}

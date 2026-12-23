@@ -1,7 +1,8 @@
 /**
  * @file Diálogo com formulário das ações da assinatura (M9.2): título, campos, erro e os dois botões.
+ * O que não tem volta passa por uma segunda pergunta.
  */
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,37 @@ import { Form } from '@/components/ui/form';
 import { focarPrimeiroErro } from '../lib/foco';
 import { ErroAoSalvar } from './erro-ao-salvar';
 
+/** A segunda pergunta, com o foco: a tela trocou debaixo do botão que a pessoa apertou. */
+function Conferencia({ conferencia, gravacao, confirmando, perigo, onVoltar, onConfirmar }) {
+  const { titulo, texto, confirmar } = conferencia;
+  const pergunta = useRef(null);
+
+  useEffect(() => pergunta.current?.focus(), []);
+
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-1 outline-none" ref={pergunta} role="group" tabIndex={-1}>
+        <p className="font-semibold">{titulo}</p>
+        <p className="text-sm">{texto}</p>
+      </div>
+      <DialogFooter>
+        <Button disabled={gravacao.isPending} onClick={onVoltar} type="button" variant="outline">
+          Voltar e mudar
+        </Button>
+        <Button
+          loading={gravacao.isPending}
+          loadingText={confirmando}
+          onClick={onConfirmar}
+          type="button"
+          variant={perigo ? 'destructive' : 'default'}
+        >
+          {confirmar}
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
 /**
  * Monte ao abrir: o estado do formulário nasce e morre com o diálogo.
  *
@@ -26,8 +58,9 @@ import { ErroAoSalvar } from './erro-ao-salvar';
  *   gravacao: import('@tanstack/react-query').UseMutationResult<any, any, any>,
  *   ler: () => { corpo?: any, erros?: Record<string, string> },
  *   onErros: (erros: Record<string, string>) => void, onClose: () => void,
- *   onFeito: (assinatura: any) => void, children: import('react').ReactNode }} props
- *   `ler`: o corpo a enviar, ou os erros da tela
+ *   onFeito: (assinatura: any, corpo: any) => void, children: import('react').ReactNode,
+ *   conferir?: (corpo: any) => { titulo: string, texto: string, confirmar: string } | false }} props
+ *   `ler`: o corpo a enviar, ou os erros da tela; `conferir`: a pergunta antes de enviar, se houver
  */
 export function FormularioEmDialogo({
   titulo,
@@ -39,12 +72,26 @@ export function FormularioEmDialogo({
   campos,
   gravacao,
   ler,
+  conferir,
   onErros,
   onClose,
   onFeito,
   children,
 }) {
   const form = useRef(null);
+  // O corpo que espera a segunda confirmação.
+  const [conferido, setConferido] = useState(null);
+  const conferencia = conferido && conferir?.(conferido);
+
+  function gravar(corpo) {
+    gravacao.mutate(corpo, {
+      onSuccess: onFeito,
+      onError: () => {
+        setConferido(null);
+        focarPrimeiroErro(form);
+      },
+    });
+  }
 
   function enviar(event) {
     event.preventDefault();
@@ -62,7 +109,11 @@ export function FormularioEmDialogo({
       return;
     }
 
-    gravacao.mutate(corpo, { onSuccess: onFeito, onError: () => focarPrimeiroErro(form) });
+    if (conferir?.(corpo)) {
+      setConferido(corpo);
+    } else {
+      gravar(corpo);
+    }
   }
 
   return (
@@ -72,7 +123,22 @@ export function FormularioEmDialogo({
           <DialogTitle>{titulo}</DialogTitle>
           <DialogDescription>{descricao}</DialogDescription>
         </DialogHeader>
-        <Form className="grid gap-4" noValidate onSubmit={enviar} ref={form}>
+        {conferencia && (
+          <Conferencia
+            conferencia={conferencia}
+            confirmando={confirmando}
+            gravacao={gravacao}
+            onConfirmar={() => gravar(conferido)}
+            onVoltar={() => setConferido(null)}
+            perigo={perigo}
+          />
+        )}
+        <Form
+          className={conferencia ? 'hidden' : 'grid gap-4'}
+          noValidate
+          onSubmit={enviar}
+          ref={form}
+        >
           {children}
           <ErroAoSalvar campos={campos} error={gravacao.error} title="Não foi possível concluir" />
           <DialogFooter>

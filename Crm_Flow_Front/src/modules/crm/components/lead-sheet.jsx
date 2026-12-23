@@ -43,6 +43,7 @@ import {
   ID_NOVO_LEAD,
   idLinkDoLead,
   PARAM_ATIVIDADE,
+  PARAM_EMAIL,
 } from '../rotas';
 import { AnonimizarLeadDialog } from './anonimizar-lead-dialog';
 import { ConfirmarArquivarDialog } from './confirmar-arquivar-dialog';
@@ -69,11 +70,13 @@ function SheetDoLead({ leadId }) {
   // Link do sino (lembrete que falhou): abre em Atividades com a tarefa à vista.
   const [searchParams] = useSearchParams();
   const atividadeDoLink = searchParams.get(PARAM_ATIVIDADE) || undefined;
+  const emailDoLink = searchParams.get(PARAM_EMAIL) || undefined;
   const criando = leadId === ID_NOVO_LEAD;
   const { user } = useAuth();
   const comArquivo = temFeature(user, CRM_FEATURES.ARQUIVO);
   const comAtividades = temFeature(user, CRM_FEATURES.ATIVIDADES);
   const comFormularios = temFeature(user, CRM_FEATURES.FORMULARIOS);
+  const comEmails = temFeature(user, CRM_FEATURES.EMAIL);
   const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
 
   const [aberto, setAberto] = useState(true);
@@ -101,6 +104,11 @@ function SheetDoLead({ leadId }) {
   const atualizar = useAtualizarLead(leadId);
   const arquivar = useArquivarLead();
   const desarquivar = useDesarquivarLead();
+
+  const abaDoLink =
+    (atividadeDoLink && comAtividades && ABAS_LEAD.ATIVIDADES) ||
+    (emailDoLink && comEmails && ABAS_LEAD.EMAILS) ||
+    undefined;
 
   // Lead anonimizado (LGPD): não edita nem mescla (o back daria 409).
   const anonimizado = Boolean(lead?.anonimizado_em);
@@ -289,15 +297,15 @@ function SheetDoLead({ leadId }) {
             />
           ) : (
             <LeadAbas
-              // Outro link do sino com a ficha aberta: as abas recomeçam na tarefa nova.
-              key={atividadeDoLink ?? ''}
-              abaInicial={
-                atividadeDoLink && comAtividades ? ABAS_LEAD.ATIVIDADES : location.state?.aba
-              }
+              // Outro link do sino com a ficha aberta: as abas recomeçam no item novo.
+              key={atividadeDoLink ?? emailDoLink ?? ''}
+              abaInicial={abaDoLink ?? location.state?.aba}
               atividadeDestacada={atividadeDoLink}
               campos={campos}
               comAtividades={comAtividades}
+              comEmails={comEmails}
               comFormularios={comFormularios}
+              emailDestacado={emailDoLink}
               layout={layout}
               lead={lead}
               nomePorId={nomePorId}

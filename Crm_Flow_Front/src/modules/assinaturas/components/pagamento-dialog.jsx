@@ -4,21 +4,20 @@
  */
 import { useState } from 'react';
 
-import { textoDeCentavos } from '@/lib/dinheiro';
 import { hojeEmSaoPaulo } from '@/modules/admin/lib/pagamentos';
 import {
   CampoDeData,
   CampoDeSelect,
   CampoDeTextoLongo,
 } from '@/modules/financeiro/components/campos';
-import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
 import { registrarPagamento } from '../api/assinaturas.api';
 import { useAcaoDaAssinatura } from '../hooks/use-assinaturas';
 import { erroPorCampo } from '../lib/assinaturas';
-import { tipoDaCobranca } from '../lib/ciclo';
+import { aPagarDe } from '../lib/operacoes';
 import { lerPagamento, OBSERVACAO_MAX, opcoesDeForma, valoresDoPagamento } from '../lib/pagamento';
 import { FormularioEmDialogo } from './formulario-em-dialogo';
+import { ValorDaCobranca } from './partes-da-operacao';
 
 /**
  * @param {{ assinaturaId: string, cobranca: any, formas: string[], onClose: () => void,
@@ -42,7 +41,7 @@ export function PagamentoDialog({ assinaturaId, cobranca, formas, onClose, onFei
       campos={['pagoEm', 'forma', 'observacao']}
       confirmando="Registrando…"
       confirmar="Confirmar pagamento"
-      descricao="Confira o valor antes de confirmar: não dá para desfazer."
+      descricao="Confira o valor e o dia antes de confirmar."
       gravacao={gravacao}
       ler={() => {
         const { corpo, erros: daTela } = lerPagamento(valores, hoje);
@@ -54,15 +53,11 @@ export function PagamentoDialog({ assinaturaId, cobranca, formas, onClose, onFei
       onFeito={onFeito}
       titulo="Registrar pagamento"
     >
-      <div className="rounded-xl border border-border bg-surface/60 px-4 py-3">
-        <p className="text-xs text-muted-foreground">Valor pago, sempre o total</p>
-        <p className="text-2xl font-semibold tabular-nums">
-          {textoDeCentavos(cobranca.valorCentavos)}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {tipoDaCobranca(cobranca.tipo)} · vence em {formatarDia(cobranca.vencimento)}
-        </p>
-      </div>
+      <ValorDaCobranca
+        centavos={aPagarDe(cobranca)}
+        cobranca={cobranca}
+        rotulo="Valor pago, sempre o total"
+      />
       <CampoDeData
         erro={erro('pagoEm')}
         id="pagamento-dia"

@@ -22,71 +22,29 @@ import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 
-import { CHAVE_SCORE, CONTEXTO, CRM_FEATURES, SITUACOES_LEAD } from '../../constants';
+import { CHAVE_SCORE, CONTEXTO, CRM_FEATURES } from '../../constants';
 import { useMesclarLeads } from '../../hooks/use-duplicidade';
 import { useLead } from '../../hooks/use-lead';
-import { useLeadsSearch } from '../../hooks/use-leads-search';
 import { camposDoContexto } from '../../lib/contextos';
-import { FILTRO_VAZIO } from '../../lib/filtro';
 import { tituloDoLead } from '../../lib/layout';
 import { escolhasParaEnvio, LADO, ladoQueFica, linhasDaMesclagem } from '../../lib/mesclagem';
-import { BuscaLeads } from '../busca-leads';
+import { EscolherLead } from '../escolher-lead';
 
-const RESULTADOS = 10;
 const RADIO_CLASS = 'size-4 shrink-0 accent-primary';
 
 /** Passo 1 (pelo menu "⋯"): achar o outro lead pela busca. */
 function EscolherOutro({ lead, onEscolher }) {
-  const [busca, setBusca] = useState('');
-  const resultados = useLeadsSearch({
-    busca,
-    pagina: 1,
-    tamanho: RESULTADOS,
-    filtro: FILTRO_VAZIO,
-    situacao: SITUACOES_LEAD.ATIVOS,
-  });
-  // Lead anonimizado não mescla (o back daria 409): fica fora da escolha.
-  const outros = (resultados.data?.itens ?? []).filter(
-    (item) => item.id !== lead.id && !item.anonimizado_em,
-  );
-
   return (
     <div className="grid gap-3">
       <p className="text-sm">
         Com qual lead mesclar <span className="font-medium">{tituloDoLead(lead)}</span>?
       </p>
-      <BuscaLeads
-        busca={busca}
-        onBuscaChange={setBusca}
-        placeholder="Buscar por nome, e-mail ou telefone"
+      <EscolherLead
+        idErro="mesclar-busca-erro"
+        ignorarId={lead.id}
+        onEscolher={onEscolher}
+        vazio="Nenhum outro lead encontrado."
       />
-      <ApiErrorAlert error={resultados.error} id="mesclar-busca-erro" />
-
-      {resultados.isPending ? (
-        <Skeleton className="h-24" />
-      ) : outros.length === 0 ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Nenhum outro lead encontrado.
-        </p>
-      ) : (
-        <ul className="max-h-64 overflow-y-auto border border-border">
-          {outros.map((item) => (
-            <li className="border-b border-border last:border-b-0" key={item.id}>
-              <button
-                className="grid w-full gap-0.5 px-3 py-2 text-left text-sm outline-none hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/50"
-                onClick={() => onEscolher(item)}
-                type="button"
-              >
-                <span className="font-medium">{tituloDoLead(item)}</span>
-                <span className="text-xs text-muted-foreground">
-                  {[item.email, item.telefone].filter(Boolean).join(' · ') ||
-                    'Sem e-mail e telefone'}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

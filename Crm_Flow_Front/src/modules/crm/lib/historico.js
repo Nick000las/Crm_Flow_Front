@@ -36,6 +36,7 @@ const TITULO_DO_TIPO = Object.freeze({
   [TIPOS_EVENTO.OPORTUNIDADE_DESARQUIVADA]: 'Oportunidade desarquivada',
   [TIPOS_EVENTO.OPORTUNIDADE_EXCLUIDA]: 'Oportunidade enviada para a lixeira',
   [TIPOS_EVENTO.OPORTUNIDADE_RESTAURADA]: 'Oportunidade restaurada da lixeira',
+  [TIPOS_EVENTO.EMAIL_ENVIADO]: 'E-mail enviado',
 });
 
 /** `autor: null` = sistema (import, job) ou usuário removido. */
@@ -61,6 +62,9 @@ export function tituloDoEvento(evento) {
       return evento.detalhes?.origem === ORIGEM_FORMULARIO
         ? { titulo: 'Atualizado pelo formulário', comAutor: true }
         : { titulo: `${autor} alterou`, comAutor: true };
+    // Negócio M6.4: quem escreveu foi o lead (autor nulo), não o sistema.
+    case TIPOS_EVENTO.EMAIL_RECEBIDO:
+      return { titulo: 'E-mail recebido', comAutor: true };
     case TIPOS_EVENTO.FORMULARIO_RESPONDIDO:
       return {
         titulo: `Respondeu o formulário ${evento.detalhes?.formularioNome ?? ''}`.trim(),
