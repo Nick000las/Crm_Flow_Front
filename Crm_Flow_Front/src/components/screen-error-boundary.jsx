@@ -7,6 +7,7 @@ import { RefreshCw, TriangleAlert } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
+import { relatarErro } from '@/lib/monitoramento';
 
 export class ScreenErrorBoundary extends Component {
   state = { error: null, resetKey: this.props.resetKey };
@@ -25,6 +26,7 @@ export class ScreenErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    relatarErro(error);
     console.error('Erro ao renderizar a tela', error, info?.componentStack);
   }
 

@@ -8,10 +8,16 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
-# O tempo real monta `new URL(VITE_API_URL)`: caminho relativo como "/api" o desliga.
+# Opcionais: sem o DSN, o monitoramento de erros nem entra no build.
+ARG VITE_SENTRY_DSN
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ARG VITE_VERSAO
+ENV VITE_VERSAO=$VITE_VERSAO
+# URL https ou caminho na mesma origem (ex.: "/api", que o Caddyfile atende).
 RUN case "$VITE_API_URL" in \
-    https://*) ;; \
-    *) echo 'VITE_API_URL tem de ser absoluta e https' >&2; exit 1 ;; \
+    //*) echo 'VITE_API_URL sem esquema' >&2; exit 1 ;; \
+    https://*|/?*) ;; \
+    *) echo 'VITE_API_URL tem de ser https ou um caminho como /api' >&2; exit 1 ;; \
   esac \
   && pnpm build
 

@@ -7,12 +7,10 @@ import { Navigate } from 'react-router-dom';
 
 import { AppSplashLoader } from '@/components/app-splash-loader';
 import { SessionRecovery } from '@/components/session-recovery';
+import { Tela } from '@/components/tela';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { TELAS } from '@/lib/telas';
 import AdminLoginPage from '@/modules/admin/pages/admin-login-page';
-import ArmazenamentoPage from '@/modules/admin/pages/armazenamento-page';
-import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
-import TenantsPage from '@/modules/admin/pages/tenants-page';
-import UsoIaAdminPage from '@/modules/admin/pages/uso-ia-page';
 
 import AdminLayout from './admin-layout';
 
@@ -55,10 +53,10 @@ export function useAdminRoutes() {
       ),
       children: [
         { index: true, element: <Navigate to="tenants" replace /> },
-        { path: 'tenants', element: <TenantsPage /> },
-        { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
-        { path: 'armazenamento', element: <ArmazenamentoPage /> },
-        { path: 'uso-ia', element: <UsoIaAdminPage /> },
+        { path: 'tenants', element: <Tela de={TELAS.empresas} /> },
+        { path: 'tenants/:tenantId', element: <Tela de={TELAS.empresa} /> },
+        { path: 'armazenamento', element: <Tela de={TELAS.armazenamento} /> },
+        { path: 'uso-ia', element: <Tela de={TELAS.usoDeIaDoAdmin} /> },
         { path: '*', element: <Navigate to="/admin" replace /> },
       ],
     },

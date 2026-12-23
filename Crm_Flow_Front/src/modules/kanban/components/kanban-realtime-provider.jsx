@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
 import { API_BASE_URL } from '@/services/api';
+import { enderecoDoSocket } from '@/services/endereco-do-socket';
 
 import { KanbanRealtimeContext } from '../lib/kanban-realtime-context';
 
@@ -51,10 +52,10 @@ export function KanbanRealtimeProvider({ children }) {
           return;
         }
 
-        const url = new URL(API_BASE_URL);
+        const { url, path } = enderecoDoSocket(API_BASE_URL, '/kanban');
 
-        connection = io(`${url.origin}/kanban`, {
-          path: `${url.pathname.replace(/\/$/, '')}/socket.io`,
+        connection = io(url, {
+          path,
           auth: { accessToken },
           transports: ['websocket'],
           autoConnect: false,

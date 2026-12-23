@@ -3,10 +3,10 @@
  */
 import { Navigate } from 'react-router-dom';
 
+import { Tela } from '@/components/tela';
+import { TELAS } from '@/lib/telas';
+import { PortaoDaAgenda } from '@/modules/agenda/components/portao-da-agenda';
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
-import AgendaCadastroRoute from '@/modules/agenda/pages/agenda-cadastro-route';
-import AgendaRoute from '@/modules/agenda/pages/agenda-route';
-import ListaDeEsperaRoute from '@/modules/agenda/pages/lista-de-espera-route';
 import { AbasDaPagina } from '@/modules/atendimento/components/abas-da-pagina';
 import {
   ATENDIMENTO_FEATURES,
@@ -18,29 +18,11 @@ import { PAPEIS_DO_INBOX } from '@/modules/atendimento/inbox/constants';
 import { PAPEIS_QUE_GERENCIAM_RESPOSTAS } from '@/modules/atendimento/inbox/respostas-rapidas-constants';
 import { ABAS_DE_MENSAGENS, ABAS_DE_RESULTADOS } from '@/modules/atendimento/lib/abas-do-menu';
 import AtendimentoEntrada from '@/modules/atendimento/pages/atendimento-entrada';
-import RespostasRapidasPage from '@/modules/atendimento/pages/respostas-rapidas-page';
 import {
-  ConfiguracoesAtendimentoRoute,
-  FluxoDaRotinaRoute,
-  InboxRoute,
-  MetricasRoute,
-  TemplatesRoute,
-} from '@/modules/atendimento/pages/rotas-lazy';
-import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
-import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
-import { LeadSheet } from '@/modules/crm/components/lead-sheet';
-import {
-  PainelNegocio,
+  RedirecionarParaNegocios,
   RedirecionarParaPainel,
-} from '@/modules/crm/components/negocio/painel-negocio';
-import { RedirecionarParaNegocios } from '@/modules/crm/components/redirecionar-para-negocios';
+} from '@/modules/crm/components/redirecionar-para-negocios';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
-import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
-import ForecastPage from '@/modules/crm/pages/forecast-page';
-import FormulariosPage from '@/modules/crm/pages/formularios-page';
-import ImportarPage from '@/modules/crm/pages/importar-page';
-import LeadsPage from '@/modules/crm/pages/leads-page';
-import NegociosPage from '@/modules/crm/pages/negocios-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
 import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-route';
@@ -76,10 +58,10 @@ export const appRoutes = [
     children: [
       {
         // A lista é layout: o Sheet do lead abre por cima, sem desmontá-la.
-        element: <LeadsPage />,
+        element: <Tela de={TELAS.leads} />,
         children: [
           { index: true, element: null },
-          { path: 'leads/:leadId', element: <LeadSheet /> },
+          { path: 'leads/:leadId', element: <Tela de={TELAS.ficha} /> },
         ],
       },
       {
@@ -89,11 +71,11 @@ export const appRoutes = [
         children: [
           {
             path: 'negocios',
-            element: <NegociosPage />,
+            element: <Tela de={TELAS.negocios} />,
             children: [
-              { path: 'leads/:leadId', element: <LeadSheet /> },
+              { path: 'leads/:leadId', element: <Tela de={TELAS.ficha} /> },
               // S2-013: o painel do negócio, por cima do quadro e da lista.
-              { path: 'oportunidades/:oportunidadeId', element: <PainelNegocio /> },
+              { path: 'oportunidades/:oportunidadeId', element: <Tela de={TELAS.painel} /> },
             ],
           },
         ],
@@ -105,8 +87,8 @@ export const appRoutes = [
       {
         // FC2: atrás de `crm.forecast` no menu; o 403 vira estado da página.
         path: 'forecast',
-        element: <ForecastPage />,
-        children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+        element: <Tela de={TELAS.previsao} />,
+        children: [{ path: 'leads/:leadId', element: <Tela de={TELAS.ficha} /> }],
       },
       {
         path: 'formularios',
@@ -116,7 +98,7 @@ export const appRoutes = [
             feature={CRM_FEATURES.FORMULARIOS}
             fallback={ROTAS_CRM.LISTA}
           >
-            <FormulariosPage />
+            <Tela de={TELAS.formularios} />
           </RequireRole>
         ),
       },
@@ -124,7 +106,7 @@ export const appRoutes = [
         path: 'importar',
         element: (
           <RequireRole roles={PAPEIS_GESTAO} fallback={ROTAS_CRM.LISTA}>
-            <ImportarPage />
+            <Tela de={TELAS.importar} />
           </RequireRole>
         ),
       },
@@ -134,24 +116,36 @@ export const appRoutes = [
         // Sem `:secao` (ou com uma oculta), a página leva à primeira visível.
         path: 'configuracoes/:secao?',
         // Papel por subseção (o OPERADOR edita o próprio layout): a página decide.
-        element: <ConfiguracoesCrmPage />,
+        element: <Tela de={TELAS.configuracoesDoCrm} />,
       },
     ],
   },
   {
     // S2-B03: a agenda da equipe (módulo `agenda` + flag `agenda.base`; o 403 do back vira estado da página).
     path: ROTAS_AGENDA.RAIZ.slice(1),
-    element: <AgendaRoute />,
+    element: (
+      <PortaoDaAgenda>
+        <Tela de={TELAS.agenda} />
+      </PortaoDaAgenda>
+    ),
   },
   {
     // S3-A01: o cadastro da agenda (recursos, serviços, expediente, bloqueios e regras).
     path: ROTAS_AGENDA.CADASTRO.slice(1),
-    element: <AgendaCadastroRoute />,
+    element: (
+      <PortaoDaAgenda>
+        <Tela de={TELAS.cadastroDaAgenda} />
+      </PortaoDaAgenda>
+    ),
   },
   {
     // S3-B02: a lista de espera (a equipe vê e remove; o DONO configura os avisos).
     path: ROTAS_AGENDA.LISTA_DE_ESPERA.slice(1),
-    element: <ListaDeEsperaRoute />,
+    element: (
+      <PortaoDaAgenda>
+        <Tela de={TELAS.listaDeEspera} />
+      </PortaoDaAgenda>
+    ),
   },
   {
     path: 'atendimento',
@@ -165,11 +159,11 @@ export const appRoutes = [
             feature={ATENDIMENTO_FEATURES.INBOX}
             fallback="/dashboard"
           >
-            <InboxRoute />
+            <Tela de={TELAS.conversas} />
           </RequireRole>
         ),
         // Ficha do lead por cima da caixa (`?conversa=` segue na URL): fechar volta à conversa.
-        children: [{ path: 'leads/:leadId', element: <LeadSheet /> }],
+        children: [{ path: 'leads/:leadId', element: <Tela de={TELAS.ficha} /> }],
       },
       {
         // Sem `:secao` (ou com um inexistente), a página leva à primeira seção.
@@ -177,7 +171,7 @@ export const appRoutes = [
         path: 'configuracoes/:secao?',
         element: (
           <RequireRole roles={PAPEIS_CANAIS} fallback="/dashboard">
-            <ConfiguracoesAtendimentoRoute />
+            <Tela de={TELAS.configuracoesDoAtendimento} />
           </RequireRole>
         ),
       },
@@ -190,7 +184,7 @@ export const appRoutes = [
             feature={ATENDIMENTO_FEATURES.IA}
             fallback="/dashboard"
           >
-            <FluxoDaRotinaRoute />
+            <Tela de={TELAS.fluxoDaRotina} />
           </RequireRole>
         ),
       },
@@ -213,7 +207,7 @@ export const appRoutes = [
                 feature={ATENDIMENTO_FEATURES.INBOX}
                 fallback="/dashboard"
               >
-                <RespostasRapidasPage />
+                <Tela de={TELAS.respostasRapidas} />
               </RequireRole>
             ),
           },
@@ -225,7 +219,7 @@ export const appRoutes = [
                 feature={ATENDIMENTO_FEATURES.CANAL_WHATSAPP}
                 fallback="/dashboard"
               >
-                <TemplatesRoute />
+                <Tela de={TELAS.templates} />
               </RequireRole>
             ),
           },
@@ -242,7 +236,7 @@ export const appRoutes = [
                 feature={ATENDIMENTO_FEATURES.INBOX}
                 fallback="/dashboard"
               >
-                <MetricasRoute />
+                <Tela de={TELAS.metricas} />
               </RequireRole>
             ),
           },
@@ -254,7 +248,7 @@ export const appRoutes = [
                 feature={ATENDIMENTO_FEATURES.IA}
                 fallback="/dashboard"
               >
-                <UsoIaPage />
+                <Tela de={TELAS.usoDeIa} />
               </RequireRole>
             ),
           },
@@ -262,6 +256,6 @@ export const appRoutes = [
       },
     ],
   },
-  { path: 'configuracoes', element: <ConfiguracoesPage /> },
+  { path: 'configuracoes', element: <Tela de={TELAS.conta} /> },
   { path: '*', element: <Navigate to="dashboard" replace /> },
 ];

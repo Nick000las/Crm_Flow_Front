@@ -4,10 +4,11 @@
  */
 import { useState } from 'react';
 import { ChevronsUpDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { MatizLogo } from '@/components/matiz-brand';
 import { TextoCortado } from '@/components/texto-cortado';
+import { useDestino } from '@/hooks/use-destino';
 import { useAuth } from '@/hooks/useAuth';
 import { ATALHO_MENU, isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { isPageActive } from '@/lib/modules-registry';
@@ -55,7 +56,7 @@ export function AppSidebar({
   layoutScope = 'desktop',
   className,
 }) {
-  const { pathname } = useLocation();
+  const { pathname } = useDestino();
   const { user } = useAuth();
   const isDesktop = layoutScope === 'desktop';
   const [largura, setLargura] = useState(lerLargura);

@@ -72,7 +72,6 @@
 }
 .kb-column h2 span {
   flex-shrink: 0;
-  opacity: 0.6;
   margin-left: 0.4rem;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;

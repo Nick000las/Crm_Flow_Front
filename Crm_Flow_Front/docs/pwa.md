@@ -22,7 +22,8 @@ recuperação permite tentar novamente quando a conexão voltar.
 ## Publicação
 
 1. Defina `VITE_API_URL` antes de gerar o build, com a URL pública HTTPS do backend
-   (ou um caminho como `/api`, atendido por proxy na mesma origem).
+   (ou um caminho como `/api`, atendido por proxy na mesma origem; o proxy também precisa
+   passar o WebSocket de `/api/socket.io`).
 2. Execute `pnpm build` e publique o conteúdo de `dist/` na raiz do domínio.
 3. Sirva por **HTTPS**. `localhost` é aceito para testes; um IP da rede local em
    HTTP não oferece os mesmos recursos de instalação e service worker.
@@ -37,7 +38,8 @@ recuperação permite tentar novamente quando a conexão voltar.
 
 O navegador mantém o site funcionando se o registro do service worker falhar.
 Uma atualização exibe aviso; a pessoa confirma antes de recarregar. Não há
-recarga automática que descarte rascunhos. O cache mantém uma versão anterior
+recarga automática que descarte rascunhos. Exceção: se a tela que a pessoa abriu depende de um
+arquivo que a publicação nova removeu, a página recarrega uma vez para buscá-la. O cache mantém uma versão anterior
 para atender arquivos estáticos de abas que ainda estão abertas.
 
 ## Responsividade

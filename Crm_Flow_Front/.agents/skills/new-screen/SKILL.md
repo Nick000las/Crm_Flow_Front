@@ -24,7 +24,7 @@ templates canônicos em `examples/`.
    - Mantenha regras puras em `lib/` e transporte puro em `api/*.api.js` (sem imports de UI).
 2. **Registrar rota e visibilidade**
    - Adicione a rota em `src/routes/(app)/app.routes.jsx` (ou `(admin)/admin.routes.jsx`), usando
-     `RequireRole` quando restrita a gestão.
+     `RequireRole` quando restrita a gestão, e a tela em `src/lib/telas.jsx` (`<Tela de={TELAS.x} />`).
    - Registre a página em `src/lib/modules-registry.js` (com `roles`, `feature` e `ativoEm` se
      houver subrotas) — nunca hardcode links na `AppSidebar`.
    - Consulte [navigation-and-access.md](../../patterns/navigation-and-access.md) e

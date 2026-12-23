@@ -3,7 +3,6 @@
  * respeitando elementos visíveis, acessibilidade e preferência por movimento reduzido.
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { driver } from 'driver.js';
 import { useLocation } from 'react-router-dom';
 
 import { createDriverOptions, resolveTourForRoute, resolveVisibleTourSteps } from '@/lib/tours';
@@ -23,10 +22,13 @@ function prefersReducedMotion() {
 export function useTour() {
   const { pathname, search } = useLocation();
   const instanceRef = useRef(null);
+  const pedidoRef = useRef(null);
 
   const tour = useMemo(() => resolveTourForRoute(pathname, search), [pathname, search]);
 
   const stopTour = useCallback(() => {
+    pedidoRef.current = null;
+
     if (instanceRef.current) {
       instanceRef.current.destroy();
       instanceRef.current = null;
@@ -39,8 +41,13 @@ export function useTour() {
     };
   }, [pathname, search, stopTour]);
 
-  const startTour = useCallback(() => {
+  const startTour = useCallback(async () => {
     stopTour();
+
+    // Só quem abre o tutorial baixa a biblioteca dele.
+    const pedido = {};
+
+    pedidoRef.current = pedido;
 
     const steps = resolveVisibleTourSteps(tour);
 
@@ -48,7 +55,14 @@ export function useTour() {
       return;
     }
 
-    const driverInstance = driver({
+    const biblioteca = await import('driver.js').catch(() => null);
+
+    // A pessoa saiu da tela (ou pediu de novo) enquanto a biblioteca chegava.
+    if (!biblioteca || pedidoRef.current !== pedido) {
+      return;
+    }
+
+    const driverInstance = biblioteca.driver({
       ...createDriverOptions(steps, { reducedMotion: prefersReducedMotion() }),
       onDestroyed: () => {
         if (instanceRef.current === driverInstance) {

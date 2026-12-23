@@ -4,16 +4,17 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleHelp, Menu } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 
+import { ConteudoDaRota } from '@/components/conteudo-da-rota';
 import { PageTransition } from '@/components/page-transition';
-import { ScreenErrorBoundary } from '@/components/screen-error-boundary';
 import { SkipLink } from '@/components/skip-link';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useDestino } from '@/hooks/use-destino';
 import { useGlobalShortcuts } from '@/hooks/use-global-shortcuts';
+import { useIntencaoDeAbrir, usePrecargaOciosa } from '@/hooks/use-precarga';
 import { useTour } from '@/hooks/use-tour';
 import { useAuth } from '@/hooks/useAuth';
 import { buildNavigationCommands } from '@/lib/keyboard-shortcuts';
@@ -28,7 +29,8 @@ import { AppSidebar } from './app-sidebar';
 import { CommandPalette, ShortcutsHelpDialog } from './command-palette';
 
 export function AppShell({ children }) {
-  const { pathname } = useLocation();
+  // O destino, não a rota montada: menu e título respondem no clique.
+  const { pathname } = useDestino();
   const { user } = useAuth();
   const { startTour, hasTour } = useTour();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -41,6 +43,10 @@ export function AppShell({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const modules = useMemo(() => modulosVisiveis(user), [user]);
+
+  useIntencaoDeAbrir();
+  usePrecargaOciosa(modules);
+
   const activeModule = findActiveModule(pathname, modules);
   // Minha conta não é módulo, mas a barra do celular mostra o nome dela como nas outras telas.
   const tituloDaBarra =
@@ -178,7 +184,7 @@ export function AppShell({ children }) {
               className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain"
             >
               <PageTransition className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-5">
-                <ScreenErrorBoundary resetKey={pathname}>{children}</ScreenErrorBoundary>
+                <ConteudoDaRota>{children}</ConteudoDaRota>
               </PageTransition>
             </main>
           </div>

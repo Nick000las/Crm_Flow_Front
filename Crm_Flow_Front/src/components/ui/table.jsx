@@ -2,11 +2,42 @@
  * @file Renderiza table, na área de interface compartilhada, expondo os estados e eventos
  * necessários à interface.
  */
+import { useEffect, useRef, useState } from 'react';
+
 import { cn } from '@/lib/utils';
 
+/** Só quando a tabela passa da largura: aí o teclado precisa alcançar a caixa para rolar. */
+function useRolagemHorizontal() {
+  const ref = useRef(null);
+  const [rola, setRola] = useState(false);
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+
+    const caixa = ref.current;
+    const observador = new ResizeObserver(() => setRola(caixa.scrollWidth > caixa.clientWidth + 1));
+
+    observador.observe(caixa);
+    observador.observe(caixa.firstElementChild);
+
+    return () => observador.disconnect();
+  }, []);
+
+  return { ref, rola };
+}
+
 function Table({ className, ...props }) {
+  const { ref, rola } = useRolagemHorizontal();
+
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      ref={ref}
+      data-slot="table-container"
+      tabIndex={rola ? 0 : undefined}
+      className="relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
+    >
       <table
         data-slot="table"
         className={cn('w-full caption-bottom text-sm', className)}

@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
 import { API_BASE_URL } from '@/services/api';
+import { enderecoDoSocket } from '@/services/endereco-do-socket';
 
 import {
   AVISOS_LEMBRADOS,
@@ -131,10 +132,10 @@ export function useInboxTempoReal({ ativo, onAviso, onConversa, onAcessoRevogado
           return;
         }
 
-        const url = new URL(API_BASE_URL);
+        const { url, path } = enderecoDoSocket(API_BASE_URL, SOCKET_DO_ATENDIMENTO.NAMESPACE);
 
-        conexao = io(`${url.origin}${SOCKET_DO_ATENDIMENTO.NAMESPACE}`, {
-          path: `${url.pathname.replace(/\/$/, '')}/socket.io`,
+        conexao = io(url, {
+          path,
           auth: { accessToken },
           transports: ['websocket'],
           autoConnect: false,

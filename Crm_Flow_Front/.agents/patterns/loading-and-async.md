@@ -19,6 +19,10 @@ requisições independentes.
   `AsyncContent` + skeletons de `src/components/loading-skeletons.jsx` (`BoardSkeleton`,
   `TableSkeleton`, `CardGridSkeleton`, `FormSkeleton`, `MetricsSkeleton`), que usam
   `useDelayedLoading` para evitar flashes em respostas rápidas.
+- **Telas sob demanda:** toda tela nova entra em `src/lib/telas.jsx` (endereço, esqueleto e `import()`) e
+  a rota usa `<Tela de={TELAS.chave} />`, sem `React.lazy`: o `Suspense` segura a troca por até 300 ms
+  mesmo com o código já baixado. O menu e o esqueleto respondem pelo `useDestino` (muda no clique); a
+  tela usa o `useLocation` (muda quando ela monta). Confira com `pnpm medir:navegacao` (≤ 100 ms).
 - **Abertura inicial da sessão:** use `AppSplashLoader` (`src/components/app-splash-loader.jsx`) nos
   portões de restauração de sessão (`app-routes.jsx` e `admin.routes.jsx`).
 - **Spinner e estado inline:** use `Spinner` (`src/components/ui/spinner.jsx`) e `LoadingState`

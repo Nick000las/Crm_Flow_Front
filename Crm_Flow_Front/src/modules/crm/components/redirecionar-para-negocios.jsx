@@ -7,10 +7,24 @@
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 
 import { destinoDaRotaAntiga } from '../lib/negocios-url';
+import { ROTAS_CRM } from '../rotas';
 
 export function RedirecionarParaNegocios() {
   const { quadroRef, leadId } = useParams();
   const { search, state } = useLocation();
 
   return <Navigate replace state={state} to={destinoDaRotaAntiga({ quadroRef, leadId, search })} />;
+}
+
+/** `/crm/oportunidades/:id` (a `rotaFicha` do card no back) abre o painel dentro de Negócios. */
+export function RedirecionarParaPainel() {
+  const { oportunidadeId } = useParams();
+  const { search } = useLocation();
+
+  return (
+    <Navigate
+      replace
+      to={`${ROTAS_CRM.NEGOCIOS}/oportunidades/${encodeURIComponent(oportunidadeId)}${search}`}
+    />
+  );
 }

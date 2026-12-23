@@ -10,7 +10,7 @@
  */
 import { useState } from 'react';
 import { ArrowRightLeft, ExternalLink, KanbanSquare, Plus, Shuffle } from 'lucide-react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -388,17 +388,4 @@ export function PainelNegocio() {
   const { oportunidadeId } = useParams();
 
   return <SheetDoNegocio key={oportunidadeId} oportunidadeId={oportunidadeId} />;
-}
-
-/** `/crm/oportunidades/:id` (a `rotaFicha` do card no back) abre o painel dentro de Negócios. */
-export function RedirecionarParaPainel() {
-  const { oportunidadeId } = useParams();
-  const { search } = useLocation();
-
-  return (
-    <Navigate
-      replace
-      to={`${ROTAS_CRM.NEGOCIOS}/oportunidades/${encodeURIComponent(oportunidadeId)}${search}`}
-    />
-  );
 }

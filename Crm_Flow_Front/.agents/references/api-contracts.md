@@ -119,7 +119,7 @@ informação: nunca move etapa, atribui, silencia o bot nem vai ao cliente. Leit
 
 ### Tela da Agenda da equipe (S2-B03)
 
-Rota `/agenda` (`agenda/pages/agenda-route.jsx`, lazy; sem o módulo `agenda` **e** a flag `agenda.base`
+Rota `/agenda` (`PortaoDaAgenda` + `TELAS.agenda`; sem o módulo `agenda` **e** a flag `agenda.base`
 a rota redireciona e o item some do menu, entrada `agenda` em `modules-registry.js`). Código em
 `src/modules/agenda/` (`api/quadro.api.js`, `hooks/use-quadro.js`, `lib/calendario.js`, `lib/grade.js`,
 `lib/recusas.js`, `components/grade-da-agenda.jsx`, `lista-da-agenda.jsx`, diálogos `*-na-agenda-dialog.jsx`).

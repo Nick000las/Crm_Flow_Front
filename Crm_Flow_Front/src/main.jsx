@@ -11,12 +11,17 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './app.jsx';
+import { NavegacaoImediata } from './components/navegacao-imediata.jsx';
+import { ScreenErrorBoundary } from './components/screen-error-boundary.jsx';
+import { Tela } from './components/tela.jsx';
 import { ThemeProvider } from './components/theme-provider.jsx';
-import FormularioPublicoApp from './formulario-publico-app.jsx';
 import { AdminAuthProvider } from './hooks/use-admin-auth.js';
 import { AuthProvider } from './hooks/useAuth.js';
+import { criarCarregador } from './lib/carregador.js';
+import { iniciarMonitoramento } from './lib/monitoramento.js';
 import { ehPaginaPublica, prepararCabecalhoPublico } from './lib/pagina-publica.js';
 import { queryClient } from './lib/query-client.js';
+import { precarregarEndereco } from './lib/telas.jsx';
 import { pwaStore } from './pwa/pwa-store.js';
 
 // Os dois providers ficam na raiz, lado a lado. A sessão master não pode ser
@@ -30,8 +35,18 @@ const publica = ehPaginaPublica(window.location.pathname);
 
 if (publica) {
   prepararCabecalhoPublico();
+} else {
+  // Enquanto a sessão é conferida, a tela do endereço já vem vindo.
+  precarregarEndereco(window.location);
 }
 
+// Quem abre um formulário não baixa o app; quem usa o app não baixa as páginas públicas.
+const PAGINA_PUBLICA = {
+  chave: 'publica',
+  carregador: criarCarregador(() => import('./formulario-publico-app.jsx')),
+};
+
+iniciarMonitoramento();
 pwaStore.start();
 
 createRoot(document.getElementById('root')).render(
@@ -39,16 +54,20 @@ createRoot(document.getElementById('root')).render(
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            {publica ? (
-              <FormularioPublicoApp />
-            ) : (
-              <AuthProvider>
-                <AdminAuthProvider>
-                  <App />
-                </AdminAuthProvider>
-              </AuthProvider>
-            )}
+          <BrowserRouter useTransitions={false}>
+            <NavegacaoImediata>
+              {publica ? (
+                <ScreenErrorBoundary>
+                  <Tela de={PAGINA_PUBLICA} />
+                </ScreenErrorBoundary>
+              ) : (
+                <AuthProvider>
+                  <AdminAuthProvider>
+                    <App />
+                  </AdminAuthProvider>
+                </AuthProvider>
+              )}
+            </NavegacaoImediata>
           </BrowserRouter>
         </QueryClientProvider>
       </ThemeProvider>

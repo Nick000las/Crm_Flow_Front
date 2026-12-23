@@ -5,9 +5,10 @@
  */
 import { useState } from 'react';
 import { CircleHelp, LogOut } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ConteudoDaRota } from '@/components/conteudo-da-rota';
 import { MatizLogo } from '@/components/matiz-brand';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageTransition } from '@/components/page-transition';
@@ -16,6 +17,8 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { useDestino } from '@/hooks/use-destino';
+import { useIntencaoDeAbrir } from '@/hooks/use-precarga';
 import { useTour } from '@/hooks/use-tour';
 import { cn } from '@/lib/utils';
 import { PwaStatus } from '@/pwa/pwa-status';
@@ -23,7 +26,7 @@ import { PwaStatus } from '@/pwa/pwa-status';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
 import { TEXTOS_USO_IA_ADMIN } from '../lib/uso-ia-textos';
 
-const NAV_CLASS = ({ isActive }) =>
+const navClass = (isActive) =>
   cn(
     'inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium outline-none transition-colors duration-(--motion-duration-fast)',
     'focus-visible:ring-2 focus-visible:ring-sidebar-ring',
@@ -31,6 +34,18 @@ const NAV_CLASS = ({ isActive }) =>
       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
       : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
   );
+
+/** Marca o item pelo destino, já no clique. */
+function ItemDoMenu({ to, children }) {
+  const { pathname } = useDestino();
+  const ativo = pathname === to || pathname.startsWith(`${to}/`);
+
+  return (
+    <Link aria-current={ativo ? 'page' : undefined} className={navClass(ativo)} to={to}>
+      {children}
+    </Link>
+  );
+}
 
 /**
  * Casca da área master. Não reusa o `AppShell` do tenant de propósito: aquele
@@ -40,6 +55,9 @@ const NAV_CLASS = ({ isActive }) =>
 export function AdminShell({ children }) {
   const { user, logout } = useAdminAuth();
   const { startTour, hasTour } = useTour();
+
+  useIntencaoDeAbrir();
+
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
@@ -62,15 +80,9 @@ export function AdminShell({ children }) {
           data-tour="admin-nav"
           className="order-last flex w-full items-center gap-1 border-t border-sidebar-border/70 pt-2 sm:order-none sm:w-auto sm:flex-1 sm:border-t-0 sm:pt-0"
         >
-          <NavLink className={NAV_CLASS} to="/admin/tenants">
-            {T.navTenants}
-          </NavLink>
-          <NavLink className={NAV_CLASS} to="/admin/armazenamento">
-            {T.navArmazenamento}
-          </NavLink>
-          <NavLink className={NAV_CLASS} to="/admin/uso-ia">
-            {TEXTOS_USO_IA_ADMIN.navUsoIa}
-          </NavLink>
+          <ItemDoMenu to="/admin/tenants">{T.navTenants}</ItemDoMenu>
+          <ItemDoMenu to="/admin/armazenamento">{T.navArmazenamento}</ItemDoMenu>
+          <ItemDoMenu to="/admin/uso-ia">{TEXTOS_USO_IA_ADMIN.navUsoIa}</ItemDoMenu>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -104,7 +116,7 @@ export function AdminShell({ children }) {
 
       <main id="conteudo-principal" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
         <PageTransition className="flex min-w-0 flex-1 flex-col px-4 py-5 sm:px-6">
-          {children}
+          <ConteudoDaRota>{children}</ConteudoDaRota>
         </PageTransition>
       </main>
 

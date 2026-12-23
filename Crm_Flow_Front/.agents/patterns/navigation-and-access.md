@@ -16,6 +16,8 @@ teclado.
   `AppShell` calcula `modulosVisiveis(user)` uma vez e entrega a mesma lista à `AppSidebar`
   (barra única com todos os módulos e páginas; recolhível no desktop e em `Sheet` no mobile) e à
   `CommandPalette`.
+- **Item ativo do menu:** use `useDestino` (`src/hooks/use-destino.js`), não `useLocation`: ele muda no
+  clique, antes de a tela montar.
 - **Visibilidade centralizada:** use `modulosVisiveis`, `paginaVisivel`, `podeVer` e `temFeature`
   (`src/lib/acesso.js`). Use `ativoEm` para rotas filhas (ex.: `/crm/leads/:id` mantém “Leads”
   ativa sem acender `/crm` em `/crm/configuracoes`).

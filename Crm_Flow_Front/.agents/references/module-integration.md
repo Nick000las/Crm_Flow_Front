@@ -271,7 +271,7 @@ o backend real. Build e testes locais não comprovam essa integração externa.
 ## Agenda (S2-B03)
 
 O módulo `agenda` tem entrada própria no `modules-registry` (rota `/agenda`, flag `agenda.base`) e
-uma página lazy atrás de `agenda-route.jsx`. A grade é CSS grid (sem biblioteca de calendário); a
+uma página sob demanda (`TELAS.agenda`) atrás do `PortaoDaAgenda`. A grade é CSS grid (sem biblioteca de calendário); a
 conta de posição e colisão fica em `agenda/lib/grade.js` e a de datas no fuso do tenant em
 `lib/calendario.js`, ambas testadas com `node --test` (imports relativos, sem `@/`). A tela não mexe
 no kanban. Para uma página nova do módulo (ex.: configuração de recursos), acrescente em `pages`

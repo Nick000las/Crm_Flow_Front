@@ -96,7 +96,7 @@ before(async () => {
 
   server = await createServer({
     logLevel: 'silent',
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, watch: { ignored: ['**'] } },
     appType: 'custom',
   });
 

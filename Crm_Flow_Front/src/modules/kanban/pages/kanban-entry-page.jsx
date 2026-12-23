@@ -1,25 +1,19 @@
 /**
- * @file Organiza a tela de kanban entry page, na área de Kanban, e coordena navegação,
- * consultas e ações do usuário.
+ * @file Entrada de `/kanban`: a galeria ou, com `?quadro=` na URL, o quadro. As duas carregam sob
+ * demanda; abrir a galeria já adianta o quadro.
  */
-import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { BoardSkeleton } from '@/components/loading-skeletons';
-
-import BoardsGalleryPage from './boards-gallery-page';
-
-const KanbanPage = lazy(() => import('./kanban-page'));
+import { Tela } from '@/components/tela';
+import { TELAS } from '@/lib/telas';
 
 export default function KanbanEntryPage() {
   const [searchParams] = useSearchParams();
   const boardId = searchParams.get('quadro');
 
   return boardId ? (
-    <Suspense fallback={<BoardSkeleton label="Carregando quadro…" />}>
-      <KanbanPage key={boardId} boardId={boardId} />
-    </Suspense>
+    <Tela boardId={boardId} de={TELAS.quadro} key={boardId} />
   ) : (
-    <BoardsGalleryPage />
+    <Tela de={TELAS.galeria} />
   );
 }
