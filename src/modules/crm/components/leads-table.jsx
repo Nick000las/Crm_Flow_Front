@@ -5,22 +5,13 @@
 import { RotateCcw, ShieldOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { TableSkeleton } from '@/components/loading-skeletons';
-import { LoadingState } from '@/components/loading-state';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 import { useTabelaEmCartoes } from '../hooks/use-tabela-em-cartoes';
@@ -35,13 +26,10 @@ import { LinkDoLead } from './link-do-lead';
 import { SeloAnonimizado } from './selo-anonimizado';
 import { SeloEsfriando } from './selo-esfriando';
 
-const LINHAS_SKELETON = 8;
 /** Nome à esquerda e menu à direita não saem da tela quando a tabela rola. */
 const FIXA = 'sticky z-10 bg-card group-hover/linha:bg-muted';
-const FIXA_ESQUERDA = `${FIXA} left-0 min-w-52 max-w-64 whitespace-normal`;
+const FIXA_ESQUERDA = `${FIXA} left-0`;
 const FIXA_DIREITA = `${FIXA} right-0`;
-/** A linha de títulos tem fundo próprio no tema claro. */
-const FUNDO_DO_TITULO = 'bg-surface dark:bg-card';
 /** No cartão, o resumo que decide se vale abrir o lead. */
 const COLUNAS_DO_CARTAO = ['telefone', 'status', 'valor'];
 const MAXIMO_NO_CARTAO = 3;
@@ -72,85 +60,15 @@ function SelecionarPagina({ selecao, leads, comTexto = false }) {
   );
 }
 
-function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, leads = [] }) {
+/** @param {{ modelo: import('@/lib/colunas-da-tabela').ModeloDaTabela }} props */
+function Cabecalho({ modelo, selecao, leads }) {
   return (
-    <TableHeader>
-      <TableRow>
-        {selecao && (
-          <TableHead className="w-10" scope="col">
-            {selecao.emMassa ? (
-              <SelecionarPagina leads={leads} selecao={selecao} />
-            ) : (
-              <span className="sr-only">Selecionar</span>
-            )}
-          </TableHead>
-        )}
-        {identificador && (
-          <TableHead className={`${FIXA_ESQUERDA} ${FUNDO_DO_TITULO}`} scope="col">
-            {identificador.label}
-          </TableHead>
-        )}
-        {colunas.map((coluna, indice) => (
-          <TableHead
-            className={
-              !identificador && indice === 0 ? `${FIXA_ESQUERDA} ${FUNDO_DO_TITULO}` : undefined
-            }
-            key={coluna.id}
-            scope="col"
-          >
-            {coluna.label}
-          </TableHead>
-        ))}
-        {lixeira && <TableHead scope="col">Exclusão</TableHead>}
-        {comAcoes && (
-          <TableHead className={`${FIXA_DIREITA} ${FUNDO_DO_TITULO} w-10`} scope="col">
-            <span className="sr-only">Ações</span>
-          </TableHead>
-        )}
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-/**
- * Espera da lista: cartões abaixo de `lg`, tabela no resto. Sem os campos (`colunas` ainda por chegar),
- * não desenha uma tabela de uma coluna só.
- *
- * @param {{
- *   colunas: import('../lib/colunas').Coluna[],
- *   identificador?: import('../lib/layout').ItemLayout | null,
- * }} props
- */
-export function LeadsTableSkeleton({ colunas, identificador }) {
-  const emCartoes = useTabelaEmCartoes();
-
-  if (emCartoes || colunas.length < 2) {
-    return <TableSkeleton label="Carregando leads…" rows={LINHAS_SKELETON} />;
-  }
-
-  return (
-    <Card layout="plain" className="theme-data-table overflow-x-auto" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando leads…" />
-      <Table>
-        <Cabecalho colunas={colunas} identificador={identificador} />
-        <TableBody>
-          {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
-            <TableRow key={linha}>
-              {identificador && (
-                <TableCell>
-                  <Skeleton className="h-5 w-32" />
-                </TableCell>
-              )}
-              {colunas.map((coluna) => (
-                <TableCell key={coluna.id}>
-                  <Skeleton className="h-5 w-24" />
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+    <TableColumnsHeader
+      modelo={modelo}
+      titulo={({ id }) =>
+        id === ':selecao' && selecao.emMassa && <SelecionarPagina leads={leads} selecao={selecao} />
+      }
+    />
   );
 }
 
@@ -200,13 +118,13 @@ function MescladoEm({ lead }) {
  * Título do lead com os selos "Esfriando" e "Anonimizado" ao lado — fora do
  * link, para o nome acessível do link continuar sendo só o título.
  */
-function ComSelo({ lead, children }) {
+function ComSelo({ lead, umaLinha = false, children }) {
   if (!lead.esfriando_desde && !lead.anonimizado_em) {
     return children;
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span className={cn('flex items-center gap-x-2 gap-y-1', !umaLinha && 'flex-wrap')}>
       {children}
       <SeloEsfriando esfriandoDesde={lead.esfriando_desde} />
       <SeloAnonimizado anonimizadoEm={lead.anonimizado_em} />
@@ -318,6 +236,7 @@ function CartaoDoLead({
  *
  * @param {{
  *   colunas: import('../lib/colunas').Coluna[],
+ *   modelo: import('@/lib/colunas-da-tabela').ModeloDaTabela,
  *   identificador?: import('../lib/layout').ItemLayout | null,
  *   leads: import('../types').Lead[],
  *   nomePorId: Map<string, string>,
@@ -337,6 +256,7 @@ function CartaoDoLead({
  */
 export function LeadsTable({
   colunas,
+  modelo,
   identificador,
   leads,
   nomePorId,
@@ -436,15 +356,8 @@ export function LeadsTable({
       )}
       aria-busy={atualizando}
     >
-      <Table>
-        <Cabecalho
-          colunas={colunas}
-          comAcoes
-          leads={leads}
-          selecao={selecao}
-          identificador={identificador}
-          lixeira={lixeira}
-        />
+      <Table modelo={modelo}>
+        <Cabecalho leads={leads} modelo={modelo} selecao={selecao} />
         <ListaAnimada
           as="tbody"
           className="[&_tr:last-child]:border-0"
@@ -478,11 +391,11 @@ export function LeadsTable({
                 {identificador && (
                   <TableCell className={`${FIXA_ESQUERDA} font-medium`}>
                     {lixeira ? (
-                      titulo
+                      <TextoCortado className="block truncate">{titulo}</TextoCortado>
                     ) : (
-                      <ComSelo lead={lead}>
-                        <LinkDoLead lead={lead} titulo={titulo}>
-                          {titulo}
+                      <ComSelo lead={lead} umaLinha>
+                        <LinkDoLead className="block min-w-0" lead={lead} titulo={titulo}>
+                          <TextoCortado className="block truncate">{titulo}</TextoCortado>
                         </LinkDoLead>
                       </ComSelo>
                     )}
@@ -510,8 +423,10 @@ export function LeadsTable({
                       key={coluna.id}
                     >
                       {comLink ? (
-                        <ComSelo lead={lead}>
-                          <LinkDoLead lead={lead}>{celula}</LinkDoLead>
+                        <ComSelo lead={lead} umaLinha>
+                          <LinkDoLead className="block min-w-0" lead={lead}>
+                            {celula}
+                          </LinkDoLead>
                         </ComSelo>
                       ) : (
                         celula

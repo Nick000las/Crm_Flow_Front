@@ -7,17 +7,11 @@
 import { useId } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
 import { textoDoNumero } from '../../lib/metricas';
 import { TEXTOS_METRICAS as T } from '../../lib/metricas-textos';
+import { modeloDoVolume } from '../../lib/modelos-de-tabela';
 
 const COR_CONVERSAS = 'var(--info)';
 const COR_MENSAGENS = 'var(--success)';
@@ -57,6 +51,7 @@ function Dica({ active, payload }) {
  */
 export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
   const idTitulo = useId();
+  const modelo = modeloDoVolume(colunaRotulo);
   const totalConversas = pontos.reduce((soma, p) => soma + p.conversas, 0);
   const totalMensagens = pontos.reduce((soma, p) => soma + p.mensagensRecebidas, 0);
   const pico = pontos.reduce(
@@ -135,18 +130,8 @@ export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
           {T.verEmTabela}
         </summary>
         <div className="theme-data-table mt-2 max-h-72 overflow-auto">
-          <Table aria-label={`${titulo}: tabela`}>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{colunaRotulo}</TableHead>
-                <TableHead className="text-right" scope="col">
-                  {T.serieConversas}
-                </TableHead>
-                <TableHead className="text-right" scope="col">
-                  {T.serieMensagens}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+          <Table aria-label={`${titulo}: tabela`} modelo={modelo}>
+            <TableColumnsHeader modelo={modelo} />
             <TableBody>
               {pontos.map((p) => (
                 <TableRow key={p.chave}>

@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { PageHeader } from '@/components/page-header';
@@ -215,7 +215,14 @@ export default function EtiquetasPage() {
 
       <AsyncContent
         loading={isPending && !error}
-        skeleton={<TableSkeleton columns={3} label={T.carregando} rows={4} />}
+        skeleton={
+          <LinhasSkeleton
+            controles={['h-3.5 w-28', 'h-5 w-20', 'h-8 w-16']}
+            label={T.carregando}
+            separadas
+            textos={['h-5 w-24 rounded-full']}
+          />
+        }
       >
         {conteudo}
       </AsyncContent>

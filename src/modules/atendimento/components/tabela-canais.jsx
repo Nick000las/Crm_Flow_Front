@@ -19,14 +19,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { NativeSelect } from '@/components/ui/native-select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 import { ROLES } from '@/lib/roles';
@@ -78,7 +72,7 @@ function FilaDoCanal({ canal, filas, podeVincular, onAviso }) {
         disabled={definir.isPending}
         onChange={mudar}
         value={(definir.isPending ? definir.variables.filaId : canal.filaId) ?? ''}
-        wrapperClassName="min-w-36"
+        wrapperClassName="min-w-36 md:min-w-0"
       >
         <option value="">{TV.filaPadrao}</option>
         {filas.map((fila) => (
@@ -126,8 +120,19 @@ function BotDoCanal({ canal, configuracao }) {
   );
 }
 
+/** Qualidade, fila e bot chegam em consultas próprias: a coluna já está lá, esperando. */
+function AindaSemResposta({ falhou }) {
+  return falhou ? (
+    <span className="text-muted-foreground">—</span>
+  ) : (
+    <Skeleton className="h-5 w-20 max-w-full rounded-full" />
+  );
+}
+
 function LinhaCanal({
   canal,
+  colunas,
+  falhas,
   filas,
   podeVincular,
   bot,
@@ -163,7 +168,7 @@ function LinhaCanal({
       {/* No celular o `pr-12` guarda o lugar do "⋯", que fica no canto do cartão. */}
       <TableCell
         className={cn(
-          'max-w-64 min-w-40 font-medium whitespace-normal max-md:w-full max-md:max-w-none max-md:pr-12',
+          'font-medium whitespace-normal max-md:w-full max-md:pr-12',
           'max-md:py-0 max-md:pl-0',
         )}
       >
@@ -172,7 +177,9 @@ function LinhaCanal({
           onClick={() => onEditar(canal)}
           className="max-w-full cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <TextoCortado className="line-clamp-2 wrap-anywhere">{canal.nome}</TextoCortado>
+          <TextoCortado className="line-clamp-2 whitespace-normal wrap-anywhere">
+            {canal.nome}
+          </TextoCortado>
         </button>
       </TableCell>
       <TableCell className={cn('tabular-nums', CELULA_NO_CELULAR)}>
@@ -182,24 +189,41 @@ function LinhaCanal({
         <SeloEstadoCanal estado={canal.estado} />
         {!canal.tokenConfigurado && <p className="mt-1 text-xs text-destructive">{T.faltaToken}</p>}
       </TableCell>
-      {qualidade && (
+      {colunas.has('qualidade') && (
         <TableCell className={CELULA_NO_CELULAR}>
-          <QualidadeDoCanal
-            canal={canal}
-            estado={qualidade.get(canal.id)}
-            onAviso={onAviso}
-            podeRetomar={podeRetomar}
-          />
+          {qualidade ? (
+            <QualidadeDoCanal
+              canal={canal}
+              estado={qualidade.get(canal.id)}
+              onAviso={onAviso}
+              podeRetomar={podeRetomar}
+            />
+          ) : (
+            <AindaSemResposta falhou={falhas.qualidade} />
+          )}
         </TableCell>
       )}
-      {filas && (
+      {colunas.has('fila') && (
         <TableCell className={CELULA_NO_CELULAR}>
-          <FilaDoCanal canal={canal} filas={filas} onAviso={onAviso} podeVincular={podeVincular} />
+          {filas ? (
+            <FilaDoCanal
+              canal={canal}
+              filas={filas}
+              onAviso={onAviso}
+              podeVincular={podeVincular}
+            />
+          ) : (
+            <AindaSemResposta falhou={falhas.fila} />
+          )}
         </TableCell>
       )}
-      {bot && (
+      {colunas.has('bot') && (
         <TableCell className={CELULA_NO_CELULAR}>
-          <BotDoCanal canal={canal} configuracao={bot} />
+          {bot ? (
+            <BotDoCanal canal={canal} configuracao={bot} />
+          ) : (
+            <AindaSemResposta falhou={falhas.bot} />
+          )}
         </TableCell>
       )}
       <TableCell className="text-right max-md:absolute max-md:top-2 max-md:right-2 max-md:p-0">
@@ -246,21 +270,24 @@ function LinhaCanal({
 /**
  * @param {{
  *   canais: import('../api/canais.api').Canal[],
+ *   modelo: import('@/lib/colunas-da-tabela').ModeloDaTabela,
  *   onEditar: (canal: import('../api/canais.api').Canal) => void,
  *   onGerarLink: (canal: import('../api/canais.api').Canal) => void,
  *   onAviso: (texto: string) => void,
  * }} props
  */
-export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
+export function TabelaCanais({ canais, modelo, onEditar, onGerarLink, onAviso }) {
   const { user } = useAuth();
   // S3-C06: sem a flag do inbox não há filas; sem a da IA (ou sem ser o DONO), não há bot.
-  const { data: filas } = useFilas();
-  const { data: bot } = useConfiguracaoBot();
+  const { data: filas, isError: filasFalharam } = useFilas();
+  const { data: bot, isError: botFalhou } = useConfiguracaoBot();
   const podeVincular = podeVer({ roles: [ROLES.DONO], feature: ATENDIMENTO_FEATURES.INBOX }, user);
   // S3-D04: a qualidade aparece quando o back responde; retomar é só do DONO.
   const { data: listaDaQualidade, error: erroDaQualidade } = useQualidadeDosCanais();
   const qualidade = listaDaQualidade ? qualidadePorCanal(listaDaQualidade) : null;
   const podeRetomar = user?.role === ROLES.DONO;
+  const colunas = new Set(modelo.colunas.map(({ id }) => id));
+  const falhas = { qualidade: Boolean(erroDaQualidade), fila: filasFalharam, bot: botFalhou };
 
   return (
     <Card className="theme-data-table overflow-x-auto" layout="plain">
@@ -270,20 +297,8 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
         id="qualidade-dos-canais-erro"
         title={TQ.erro}
       />
-      <Table className="max-md:block">
-        <TableHeader className="max-md:sr-only">
-          <TableRow>
-            <TableHead scope="col">{T.colunaNome}</TableHead>
-            <TableHead scope="col">{T.colunaNumero}</TableHead>
-            <TableHead scope="col">{T.colunaEstado}</TableHead>
-            {qualidade && <TableHead scope="col">{TQ.colunaQualidade}</TableHead>}
-            {filas && <TableHead scope="col">{TV.colunaFila}</TableHead>}
-            {bot && <TableHead scope="col">{TV.colunaBot}</TableHead>}
-            <TableHead className="w-12 text-right" scope="col">
-              <span className="sr-only">{T.colunaAcoes}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
+      <Table className="max-md:block" modelo={modelo}>
+        <TableColumnsHeader className="max-md:sr-only" modelo={modelo} />
         <ListaAnimada
           as={TableBody}
           className="max-md:block"
@@ -293,6 +308,8 @@ export function TabelaCanais({ canais, onEditar, onGerarLink, onAviso }) {
             <LinhaCanal
               bot={bot}
               canal={canal}
+              colunas={colunas}
+              falhas={falhas}
               filas={filas}
               key={canal.id}
               podeRetomar={podeRetomar}

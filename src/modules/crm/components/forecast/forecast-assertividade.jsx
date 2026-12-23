@@ -29,6 +29,7 @@ import {
   serieDaAssertividade,
 } from '../../lib/assertividade-vista';
 import { rotuloDoMes } from '../../lib/forecast-textos';
+import { MODELO_ASSERTIVIDADE } from '../../lib/modelos-de-tabela';
 import { AssertividadeVazia } from './assertividade/assertividade-vazia';
 import { FiltroAssertividade } from './assertividade/filtro-assertividade';
 import { GraficoAssertividade } from './assertividade/grafico-assertividade';
@@ -125,7 +126,12 @@ export function ForecastAssertividade({ onOculta }) {
         <ApiErrorAlert error={query.error} title="Não foi possível carregar a assertividade" />
       )}
       {!resposta && query.isPending && (
-        <MetricsSkeleton stats={3} rows={4} label="Carregando a assertividade…" />
+        <MetricsSkeleton
+          label="Carregando a assertividade…"
+          modelo={MODELO_ASSERTIVIDADE}
+          rows={4}
+          stats={3}
+        />
       )}
 
       {resposta && todosSemDados(meses) && <AssertividadeVazia />}

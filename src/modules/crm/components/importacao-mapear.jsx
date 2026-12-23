@@ -10,20 +10,16 @@ import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Radio } from '@/components/ui/radio';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
 import { getFieldError } from '@/services/api';
 
 import { CAMPOS_LGPD, ESTRATEGIAS_DUPLICATA, ROTULOS_ESTRATEGIA } from '../constants';
 import { useConfigLgpd } from '../hooks/use-lgpd';
 import { problemasDoMapeamento } from '../lib/importacao';
 import { exigeLote, problemaDoLote } from '../lib/lgpd';
+import { MODELO_MAPEAMENTO } from '../lib/modelos-de-tabela';
 import { SelectSimples } from './select-simples';
 
 const AMOSTRAS = 3;
@@ -38,12 +34,21 @@ function textoDaAmostra(valor) {
 }
 
 function Avisos({ problemas }) {
+  // O aviso que já nasce com o passo entra junto com ele.
+  const estavaSemAviso = useEsperou(problemas.length === 0);
+
   if (problemas.length === 0) {
     return null;
   }
 
   return (
-    <div className="flex gap-2 border border-border p-3 text-sm" role="status">
+    <div
+      className={cn(
+        'flex gap-2 border border-border p-3 text-sm',
+        estavaSemAviso && 'flow-aparece',
+      )}
+      role="status"
+    >
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <ul className="grid gap-0.5">
         {problemas.map((problema) => (
@@ -177,19 +182,15 @@ export function ImportacaoMapear({
       </p>
 
       <Card layout="plain" className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Coluna da planilha</TableHead>
-              <TableHead scope="col">Campo do CRM</TableHead>
-              <TableHead scope="col">Amostras</TableHead>
-            </TableRow>
-          </TableHeader>
+        <Table modelo={MODELO_MAPEAMENTO}>
+          <TableColumnsHeader modelo={MODELO_MAPEAMENTO} />
           <TableBody>
             {preview.colunas.map((coluna) => (
               <TableRow key={coluna}>
-                <TableCell className="font-medium">{coluna}</TableCell>
-                <TableCell className="min-w-48">
+                <TableCell className="font-medium">
+                  <TextoCortado className="block truncate">{coluna}</TextoCortado>
+                </TableCell>
+                <TableCell>
                   <SelectSimples
                     aria-label={`Campo do CRM para a coluna ${coluna}`}
                     onChange={(chave) => onMapear(coluna, chave)}
@@ -200,7 +201,7 @@ export function ImportacaoMapear({
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">
                   {preview.linhas.slice(0, AMOSTRAS).map((linha, indice) => (
-                    <TextoCortado className="block max-w-56 truncate" key={indice}>
+                    <TextoCortado className="block truncate" key={indice}>
                       {textoDaAmostra(linha[coluna])}
                     </TextoCortado>
                   ))}

@@ -7,24 +7,20 @@ import { useState } from 'react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { LoadingState } from '@/components/loading-state';
+import { TableSkeleton } from '@/components/loading-skeletons';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 import { ACCESS_ERROR_CODES, isAccessError, toApiError } from '@/services/api';
 
-import { CAMADA, ROTULOS_ACESSO } from '../../constants';
+import { CAMADA, CRM_FEATURES, PAPEIS_PERMISSAO, ROTULOS_ACESSO } from '../../constants';
 import { usePermissoes, useSalvarPermissoes } from '../../hooks/use-permissoes';
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { modeloDasPermissoes } from '../../lib/modelos-de-tabela';
 import {
   avisosDaMatriz,
   campoTravado,
@@ -45,16 +41,14 @@ import { SeloSensivel } from '../selo-sensivel';
 const OPCOES_ACESSO = Object.entries(ROTULOS_ACESSO).map(([valor, rotulo]) => ({ valor, rotulo }));
 const SEM_ERROS = Object.freeze({ porCampo: {}, porPapel: {}, outros: [] });
 
-function Carregando() {
-  return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando permissões…" />
-      {Array.from({ length: 6 }, (_, indice) => (
-        <Skeleton className="h-10" key={indice} />
-      ))}
-    </div>
-  );
-}
+const modeloDaMatriz = (papeis) =>
+  modeloDasPermissoes(papeis.map((papel) => ({ id: papel, rotulo: rotuloDoPapel(papel) })));
+
+/** Cada flag é uma coluna: dá para saber quais virão antes da resposta. */
+const papeisEsperados = (user) => [
+  ...(temFeature(user, CRM_FEATURES.PERMISSOES) ? [PAPEIS_PERMISSAO.OPERADOR] : []),
+  ...(temFeature(user, CRM_FEATURES.ASSISTENTE) ? [PAPEIS_PERMISSAO.BOT] : []),
+];
 
 /**
  * O rascunho da matriz. Montado com `key` pela resposta: depois de salvar,
@@ -64,6 +58,7 @@ function FormPermissoes({ config, onSalvo }) {
   const [valores, setValores] = useState(() => valoresDasPermissoes(config));
   const [erros, setErros] = useState(SEM_ERROS);
   const salvar = useSalvarPermissoes();
+  const modelo = modeloDaMatriz(config.papeis);
   const mudou = permissoesMudaram(valores, config);
 
   useRegistrarRascunhoConfig(mudou);
@@ -128,32 +123,19 @@ function FormPermissoes({ config, onSalvo }) {
       )}
 
       <Card layout="plain" aria-busy={salvar.isPending} className="overflow-x-auto">
-        <Table className={EM_CARTOES.tabela}>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Campo</TableHead>
-              {config.papeis.map((papel) => (
-                <TableHead className="sm:w-44" key={papel} scope="col">
-                  {rotuloDoPapel(papel)}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+        <Table className={EM_CARTOES.tabela} modelo={modelo}>
+          <TableColumnsHeader modelo={modelo} />
           <TableBody>
             {config.campos.map((campo) => (
               <TableRow className={EM_CARTOES.linha} key={campo.id}>
-                <TableCell
-                  className={cn(
-                    'whitespace-normal sm:min-w-48',
-                    EM_CARTOES.celula,
-                    'max-md:w-full',
-                  )}
-                >
-                  <span className="text-sm">{campo.label}</span>
-                  {campo.sensivel && <SeloSensivel className="ml-2" />}
-                  {campo.camada === CAMADA.CAMADA_3 && (
-                    <span className="ml-2 text-2xs text-muted-foreground">personalizado</span>
-                  )}
+                <TableCell className={cn('whitespace-normal', EM_CARTOES.celula, 'max-md:w-full')}>
+                  <span className="flex items-center gap-2">
+                    <TextoCortado className="text-sm md:truncate">{campo.label}</TextoCortado>
+                    {campo.sensivel && <SeloSensivel className="shrink-0" />}
+                    {campo.camada === CAMADA.CAMADA_3 && (
+                      <span className="shrink-0 text-2xs text-muted-foreground">personalizado</span>
+                    )}
+                  </span>
                 </TableCell>
                 {config.papeis.map((papel) => {
                   const id = `permissao-${papel}-${campo.id}`;
@@ -220,6 +202,7 @@ function FormPermissoes({ config, onSalvo }) {
  * só uma). DONO e MASTER sempre veem e editam tudo.
  */
 export function SecaoPermissoes() {
+  const { user } = useAuth();
   const permissoesQuery = usePermissoes();
   const [aviso, setAviso] = useState(null);
   const erro = permissoesQuery.error;
@@ -234,14 +217,11 @@ export function SecaoPermissoes() {
     return <ApiErrorAlert error={erro} id="permissoes-carregar-erro" />;
   }
 
-  if (permissoesQuery.isPending) {
-    return <Carregando />;
-  }
-
   const config = permissoesQuery.data;
+  const papeis = config?.papeis ?? papeisEsperados(user);
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Defina por papel se cada campo pode ser{' '}
@@ -249,7 +229,7 @@ export function SecaoPermissoes() {
           <strong className="font-medium text-foreground">visto</strong> ou fica{' '}
           <strong className="font-medium text-foreground">oculto</strong>.
         </p>
-        {avisosDaMatriz(config.papeis).map((textoAviso) => (
+        {avisosDaMatriz(papeis).map((textoAviso) => (
           <p key={textoAviso}>{textoAviso}</p>
         ))}
       </div>
@@ -265,7 +245,13 @@ export function SecaoPermissoes() {
         {aviso}
       </p>
 
-      <FormPermissoes config={config} key={JSON.stringify(config)} onSalvo={setAviso} />
+      {config ? (
+        <div className={esperou ? 'flow-aparece' : undefined}>
+          <FormPermissoes config={config} key={JSON.stringify(config)} onSalvo={setAviso} />
+        </div>
+      ) : (
+        <TableSkeleton label="Carregando permissões…" modelo={modeloDaMatriz(papeis)} />
+      )}
     </div>
   );
 }

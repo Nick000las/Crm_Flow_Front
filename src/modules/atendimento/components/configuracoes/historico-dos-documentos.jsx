@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { History } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,7 +29,14 @@ function Trilha() {
   return (
     <AsyncContent
       loading={consulta.isPending}
-      skeleton={<TableSkeleton columns={1} label={T.carregandoHistorico} rows={3} />}
+      skeleton={
+        <LinhasSkeleton
+          label={T.carregandoHistorico}
+          linha="py-2.5"
+          linhas={3}
+          textos={['h-3.5 w-1/2', 'h-3.5 w-2/3', 'h-3 w-2/5']}
+        />
+      }
     >
       {itens.length === 0 ? (
         <p className="text-sm text-muted-foreground">{T.historicoVazio}</p>

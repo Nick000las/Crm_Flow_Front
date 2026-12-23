@@ -2,17 +2,12 @@
  * @file Assertividade por responsável do mês aberto. "Sem responsável" e "Responsável removido"
  * são linhas comuns, sem link.
  */
+import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
-import { COLUNAS_RESPONSAVEL, TEXTOS_ASSERTIVIDADE } from '../../../lib/assertividade-textos';
+import { TEXTOS_ASSERTIVIDADE } from '../../../lib/assertividade-textos';
+import { MODELO_ASSERTIVIDADE } from '../../../lib/modelos-de-tabela';
 
 /**
  * Assertividade por responsável do mês aberto. "Sem responsável" e
@@ -28,54 +23,40 @@ export function TabelaPorResponsavel({ titulo, linhas }) {
 
   return (
     <Card layout="plain" className="overflow-x-auto">
-      <Table>
+      <Table modelo={MODELO_ASSERTIVIDADE}>
         <caption className="border-b border-border p-3 text-left text-sm font-medium">
           {titulo}
         </caption>
+        <TableColumnsHeader modelo={MODELO_ASSERTIVIDADE} />
         {vazia ? (
           <TableBody>
             <TableRow>
-              <TableCell className="p-4 text-sm text-muted-foreground">
+              <TableCell
+                className="p-4 text-sm text-muted-foreground"
+                colSpan={MODELO_ASSERTIVIDADE.colunas.length}
+              >
                 {TEXTOS_ASSERTIVIDADE.semResponsaveis}
               </TableCell>
             </TableRow>
           </TableBody>
         ) : (
-          <>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{COLUNAS_RESPONSAVEL.responsavel}</TableHead>
-                <TableHead className="text-right" scope="col">
-                  {COLUNAS_RESPONSAVEL.previsto}
-                </TableHead>
-                <TableHead className="text-right" scope="col">
-                  {COLUNAS_RESPONSAVEL.realizado}
-                </TableHead>
-                <TableHead className="text-right" scope="col">
-                  {COLUNAS_RESPONSAVEL.assertividade}
-                </TableHead>
+          <TableBody>
+            {linhas.map((linha) => (
+              <TableRow key={linha.chave}>
+                <TableCell className="font-medium" scope="row">
+                  <TextoCortado className="block truncate">{linha.rotulo}</TextoCortado>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{linha.previsto}</TableCell>
+                <TableCell className="text-right tabular-nums">{linha.realizado}</TableCell>
+                <TableCell className="text-right">
+                  <span className="tabular-nums">{linha.pct}</span>
+                  {linha.rotuloFaixa && (
+                    <span className="ml-2 text-xs text-muted-foreground">{linha.rotuloFaixa}</span>
+                  )}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {linhas.map((linha) => (
-                <TableRow key={linha.chave}>
-                  <TableCell className="font-medium" scope="row">
-                    {linha.rotulo}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{linha.previsto}</TableCell>
-                  <TableCell className="text-right tabular-nums">{linha.realizado}</TableCell>
-                  <TableCell className="text-right">
-                    <span className="tabular-nums">{linha.pct}</span>
-                    {linha.rotuloFaixa && (
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {linha.rotuloFaixa}
-                      </span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </>
+            ))}
+          </TableBody>
         )}
       </Table>
     </Card>

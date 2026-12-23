@@ -12,7 +12,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
@@ -234,7 +234,14 @@ export default function RespostasRapidasPage() {
 
       <AsyncContent
         loading={isPending && !error}
-        skeleton={<TableSkeleton columns={3} label={T.carregandoTela} rows={4} />}
+        skeleton={
+          <LinhasSkeleton
+            controles={['h-5 w-20', 'h-8 w-32']}
+            label={T.carregandoTela}
+            linha="min-h-14.5"
+            separadas
+          />
+        }
       >
         {conteudo}
       </AsyncContent>

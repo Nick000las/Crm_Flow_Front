@@ -9,7 +9,8 @@ import { RefreshCw } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
+import { TableSkeleton } from '@/components/loading-skeletons';
+import { Linha } from '@/components/loading-skeletons-telas';
 import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,18 +23,34 @@ import { CHAVE_SCORE, MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../consta
 import { useCampos } from '../../hooks/use-campos';
 import { useConfigScore, useRecalcularScore, useSalvarScore } from '../../hooks/use-score';
 import { useUsuarios } from '../../hooks/use-usuarios';
+import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { chaveDaConfig, textoDoRecalculo } from '../../lib/score';
 import { FormScore } from './form-score';
 
 const PORCENTAGEM = 100;
 
-function Carregando() {
+function Carregando({ podeEditar }) {
   return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando o perfil…" />
-      {Array.from({ length: 4 }, (_, indice) => (
-        <Skeleton className="h-14" key={indice} />
-      ))}
+    <div className="grid gap-4">
+      <div className="grid gap-1">
+        <Linha altura="h-5" className="w-96 max-w-full" />
+      </div>
+      {podeEditar && <Skeleton className="h-8 w-40 rounded-lg" />}
+      <div className="grid gap-8">
+        <div className="grid gap-2">
+          <Linha altura="h-5" className="w-16" />
+          <Skeleton className="h-20 rounded-xl" />
+        </div>
+        <div className="grid gap-2">
+          <Linha altura="h-5" className="w-16" />
+          <Linha altura="h-4" className="w-96 max-w-full" />
+          <TableSkeleton
+            label="Carregando o perfil…"
+            modelo={modeloDasFaixas(podeEditar)}
+            rows={3}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -103,7 +120,7 @@ export function SecaoScore() {
   }
 
   if (scoreQuery.isPending || camposQuery.isPending) {
-    return <Carregando />;
+    return <Carregando podeEditar={podeEditar} />;
   }
 
   const config = scoreQuery.data;

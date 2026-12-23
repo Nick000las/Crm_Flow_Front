@@ -13,11 +13,13 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 
 import { CreateTenantDialog } from '../components/create-tenant-dialog';
 import { TenantsTable } from '../components/tenants-table';
 import { useTenants } from '../hooks/use-tenants';
+import { MODELO_EMPRESAS } from '../lib/modelos-de-tabela';
 import { getTenantStatusLabel, TENANT_STATUS_OPTIONS } from '../lib/tenant-status';
 
 const TENANTS_ERROR_ID = 'admin-tenants-error';
@@ -66,7 +68,16 @@ export default function TenantsPage() {
 
       <AsyncContent
         loading={carregando}
-        skeleton={<TableSkeleton rows={6} columns={4} label="Carregando empresas…" />}
+        skeleton={
+          <div className="grid gap-3">
+            {/* A busca e o filtro, que só aparecem com as empresas. */}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Skeleton className="h-8 rounded-lg sm:w-72" />
+              <Skeleton className="h-8 rounded-lg sm:w-44" />
+            </div>
+            <TableSkeleton label="Carregando empresas…" modelo={MODELO_EMPRESAS} />
+          </div>
+        }
       >
         {erro && !tenants ? (
           <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />

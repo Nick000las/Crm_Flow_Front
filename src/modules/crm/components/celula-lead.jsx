@@ -4,6 +4,7 @@
  * célula já está no link do lead.
  */
 import { TextoCortado } from '@/components/texto-cortado';
+import { cn } from '@/lib/utils';
 
 import { CHAVE_PROBABILIDADE, CHAVE_SCORE, TIPOS_CAMPO } from '../constants';
 import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
@@ -49,14 +50,19 @@ function Vazio() {
   );
 }
 
-function Opcoes({ valores, campo }) {
+function Opcoes({ valores, campo, cortar }) {
   const visiveis = valores.slice(0, MAX_BADGES);
   const restantes = valores.length - visiveis.length;
 
   return (
-    <span className="flex flex-wrap items-center gap-1">
+    <span className={cn('flex items-center gap-1', !cortar && 'flex-wrap')}>
       {visiveis.map((valor) => (
-        <OpcaoBadge key={valor} opcao={opcaoDoCampo(campo, valor)} />
+        <OpcaoBadge
+          className={cortar ? 'min-w-0 shrink' : undefined}
+          cortar={cortar}
+          key={valor}
+          opcao={opcaoDoCampo(campo, valor)}
+        />
       ))}
       {restantes > 0 && (
         <span
@@ -88,6 +94,11 @@ function Responsavel({ id, nomePorId }) {
   );
 }
 
+/** Na coluna da tabela, uma linha só, com o texto inteiro na dica. */
+function Texto({ cortar, children }) {
+  return cortar ? <TextoCortado className="block truncate">{children}</TextoCortado> : children;
+}
+
 /** Só http/https vira link; o resto aparece como texto (nunca num `href`). */
 function Url({ valor }) {
   const href = urlSegura(valor);
@@ -115,6 +126,7 @@ function Url({ valor }) {
  *   nomePorId: Map<string, string>,
  *   completo?: boolean,
  *   semLink?: boolean,
+ *   cortar?: boolean,
  * }} props
  */
 export function CelulaLead({
@@ -168,7 +180,11 @@ export function CelulaLead({
     // Item de layout (`lead.responsavel`) chega com tipo `usuario`.
     case TIPO_COLUNA.RESPONSAVEL:
     case TIPOS_CAMPO.USUARIO:
-      return <Responsavel id={String(valor)} nomePorId={nomePorId} />;
+      return (
+        <Texto cortar={cortar}>
+          <Responsavel id={String(valor)} nomePorId={nomePorId} />
+        </Texto>
+      );
     case TIPOS_CAMPO.NUMERO:
       return <span className={DADO}>{formatarNumero(valor) ?? '—'}</span>;
     case TIPOS_CAMPO.DATA:
@@ -193,9 +209,7 @@ export function CelulaLead({
 
     case TIPOS_CAMPO.EMAIL: {
       const texto = cortar ? (
-        <TextoCortado className="block min-w-40 max-w-52 truncate 2xl:max-w-96">
-          {String(valor)}
-        </TextoCortado>
+        <TextoCortado className="block truncate">{String(valor)}</TextoCortado>
       ) : (
         String(valor)
       );
@@ -213,7 +227,7 @@ export function CelulaLead({
     }
 
     case TIPOS_CAMPO.URL:
-      return semLink ? String(valor) : <Url valor={valor} />;
+      return <Texto cortar={cortar}>{semLink ? String(valor) : <Url valor={valor} />}</Texto>;
     case TIPOS_CAMPO.TEXTO_LONGO:
       return completo ? (
         <span className="whitespace-pre-wrap">{String(valor)}</span>
@@ -221,14 +235,14 @@ export function CelulaLead({
         <TextoCortado className="line-clamp-1">{String(valor)}</TextoCortado>
       );
     case TIPOS_CAMPO.SELECAO:
-      return <OpcaoBadge opcao={opcaoDoCampo(coluna.campo, valor)} />;
+      return <OpcaoBadge cortar={cortar} opcao={opcaoDoCampo(coluna.campo, valor)} />;
     case TIPOS_CAMPO.SELECAO_MULTIPLA:
       return Array.isArray(valor) && valor.length > 0 ? (
-        <Opcoes campo={coluna.campo} valores={valor} />
+        <Opcoes campo={coluna.campo} cortar={cortar} valores={valor} />
       ) : (
         <Vazio />
       );
     default:
-      return String(valor);
+      return <Texto cortar={cortar}>{String(valor)}</Texto>;
   }
 }

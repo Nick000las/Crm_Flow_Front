@@ -1,8 +1,15 @@
 /**
  * @file Regras puras de validação, payloads de criação/edição, ações de estado e erros dos canais WhatsApp.
  */
+import { podeVer } from '../../../lib/acesso.js';
+import { ROLES } from '../../../lib/roles.js';
 import { ApiError } from '../../../services/api-error.js';
-import { ESTADOS_CANAL } from '../constants.js';
+import {
+  ATENDIMENTO_FEATURES,
+  ESTADOS_CANAL,
+  PAPEIS_CANAIS,
+  PAPEIS_GESTAO_BOT,
+} from '../constants.js';
 import { TEXTOS_CANAIS } from './canais-textos.js';
 
 /**
@@ -33,6 +40,21 @@ const CAMPOS_DO_CANAL = Object.freeze([
   'token',
   'estado',
 ]);
+
+/**
+ * As colunas que esta pessoa vai ver, pelas mesmas permissões das consultas (`useQualidadeDosCanais`,
+ * `useFilas`, `useConfiguracaoBot`): a tabela já nasce com elas.
+ *
+ * @param {Parameters<typeof podeVer>[1]} user
+ */
+export const colunasDosCanais = (user) => ({
+  qualidade: podeVer({ roles: PAPEIS_CANAIS, feature: ATENDIMENTO_FEATURES.CANAL_WHATSAPP }, user),
+  fila: podeVer(
+    { roles: [ROLES.MASTER, ROLES.DONO, ROLES.OPERADOR], feature: ATENDIMENTO_FEATURES.INBOX },
+    user,
+  ),
+  bot: podeVer({ roles: PAPEIS_GESTAO_BOT, feature: ATENDIMENTO_FEATURES.IA }, user),
+});
 
 const SO_DIGITOS = /^\d+$/;
 

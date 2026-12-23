@@ -230,6 +230,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Onde a página inteira rola (área do master), a barra de rolagem tem lugar próprio: aparecer
+     junto com os dados não estreita a tela. No app, quem rola é o <main>, com a mesma regra. */
+  html:has([data-rolagem='pagina']) {
+    scrollbar-gutter: stable;
+  }
+
   body,
   button,
   input,

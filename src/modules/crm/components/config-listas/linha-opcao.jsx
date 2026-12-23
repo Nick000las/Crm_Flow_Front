@@ -58,16 +58,12 @@ export function LinhaOpcao({
 
   return (
     <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
-      <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
+      <TableCell className={cn('pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>
 
-      <TableCell
-        className={cn('whitespace-normal sm:min-w-48', EM_CARTOES.celula, 'max-md:flex-1')}
-      >
-        <span title={`Chave: ${opcao.key}`}>
-          <OpcaoBadge opcao={{ ...opcao, ativo }} />
-        </span>
+      <TableCell className={cn('whitespace-normal', EM_CARTOES.celula, 'max-md:flex-1')}>
+        <OpcaoBadge cortar opcao={{ ...opcao, ativo }} />
         {atualizar.error && (
           <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
         )}

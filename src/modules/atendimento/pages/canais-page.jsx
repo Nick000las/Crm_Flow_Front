@@ -8,23 +8,28 @@ import { MessageCircle, Plus } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
+import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
 import { CanalDialog } from '../components/canal-dialog';
 import { LinkWhatsappDialog } from '../components/link-whatsapp-dialog';
 import { TabelaCanais } from '../components/tabela-canais';
 import { useCanais } from '../hooks/use-canais';
+import { colunasDosCanais } from '../lib/canais';
 import { TEXTOS_CANAIS as T } from '../lib/canais-textos';
+import { modeloDosCanais } from '../lib/modelos-de-tabela';
 
 export default function CanaisPage() {
   useRecarregarSessaoAoAbrir();
 
+  const { user } = useAuth();
+  const modelo = modeloDosCanais(colunasDosCanais(user));
   const { data: canais, isPending, error } = useCanais();
   const [dialog, setDialog] = useState({ aberto: false, canal: null, abertura: 0 });
   const [linkDoCanal, setLinkDoCanal] = useState({ aberto: false, canal: null, abertura: 0 });
@@ -62,13 +67,16 @@ export default function CanaisPage() {
   } else if (canais) {
     conteudo =
       canais.length === 0 ? (
-        <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
-          {botaoNovo}
-        </EmptyState>
+        <TabelaVazia modelo={modelo}>
+          <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
+            {botaoNovo}
+          </EmptyState>
+        </TabelaVazia>
       ) : (
         <div data-tour="atendimento-canais-table">
           <TabelaCanais
             canais={canais}
+            modelo={modelo}
             onAviso={setAviso}
             onEditar={abrir}
             onGerarLink={abrirLink}
@@ -90,7 +98,7 @@ export default function CanaisPage() {
 
       <AsyncContent
         loading={isPending && !error}
-        skeleton={<TableSkeleton columns={6} label={T.carregando} rows={4} />}
+        skeleton={<TableSkeleton label={T.carregando} modelo={modelo} rows={4} />}
       >
         {conteudo}
       </AsyncContent>

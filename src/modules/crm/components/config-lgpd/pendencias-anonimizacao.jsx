@@ -5,18 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 import { usePendenciasAnonimizacao } from '../../hooks/use-pendencias-anonimizacao';
+import { MODELO_PENDENCIAS } from '../../lib/modelos-de-tabela';
 import {
   ANCORA_PENDENCIAS,
   linhasDasPendencias,
@@ -80,18 +75,8 @@ export function PendenciasAnonimizacao() {
       </div>
 
       <div className="theme-data-table overflow-x-auto rounded-lg border border-border">
-        <Table aria-label={T.ariaTabela}>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{T.colunaModulo}</TableHead>
-              <TableHead scope="col">{T.colunaDesde}</TableHead>
-              <TableHead className="text-right" scope="col">
-                {T.colunaTentativas}
-              </TableHead>
-              <TableHead scope="col">{T.colunaProximaTentativa}</TableHead>
-              <TableHead scope="col">{T.colunaUltimoErro}</TableHead>
-            </TableRow>
-          </TableHeader>
+        <Table aria-label={T.ariaTabela} modelo={MODELO_PENDENCIAS}>
+          <TableColumnsHeader modelo={MODELO_PENDENCIAS} />
           <TableBody>
             {linhasDasPendencias(data).map((linha) => (
               <TableRow key={linha.key}>
@@ -106,7 +91,7 @@ export function PendenciasAnonimizacao() {
                   {linha.proximaTentativa}
                 </TableCell>
                 <TableCell className="font-mono text-xs text-muted-foreground">
-                  {linha.erro}
+                  <TextoCortado className="block truncate">{linha.erro}</TextoCortado>
                 </TableCell>
               </TableRow>
             ))}

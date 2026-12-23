@@ -5,18 +5,14 @@
 import { HardDrive } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { TextoCortado } from '@/components/texto-cortado';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
 import { formatarBytes, textoDosArquivos } from '../lib/armazenamento';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
+import { MODELO_ARMAZENAMENTO } from '../lib/modelos-de-tabela';
 
 /** Uso por empresa, na ordem da resposta (maior uso primeiro, do back). */
 export function ArmazenamentoTable({ porTenant }) {
@@ -24,24 +20,16 @@ export function ArmazenamentoTable({ porTenant }) {
 
   if (porTenant.length === 0) {
     return (
-      <ModulePlaceholder description={T.vazioDescricao} icon={HardDrive} title={T.vazioTitulo} />
+      <TabelaVazia modelo={MODELO_ARMAZENAMENTO}>
+        <ModulePlaceholder description={T.vazioDescricao} icon={HardDrive} title={T.vazioTitulo} />
+      </TabelaVazia>
     );
   }
 
   return (
     <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table aria-label={T.ariaTabela}>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{T.colunaEmpresa}</TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaTamanho}
-            </TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaArquivos}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
+      <Table aria-label={T.ariaTabela} modelo={MODELO_ARMAZENAMENTO}>
+        <TableColumnsHeader modelo={MODELO_ARMAZENAMENTO} />
 
         <TableBody>
           {porTenant.map((item) => (
@@ -57,12 +45,12 @@ export function ArmazenamentoTable({ porTenant }) {
                 navigate(`/admin/tenants/${item.tenantId}`);
               }}
             >
-              <TableCell className="font-medium whitespace-normal wrap-anywhere">
+              <TableCell className="font-medium">
                 <Link
-                  className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+                  className="block underline-offset-4 outline-none hover:underline focus-visible:underline"
                   to={`/admin/tenants/${item.tenantId}`}
                 >
-                  {item.nome}
+                  <TextoCortado className="block truncate">{item.nome}</TextoCortado>
                 </Link>
               </TableCell>
               <TableCell className="text-right text-xs tabular-nums">

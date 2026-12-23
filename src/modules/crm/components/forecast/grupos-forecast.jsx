@@ -2,18 +2,13 @@
  * @file Resumo por grupo (responsável ou status), uma linha por grupo. Sem valor, as células
  * mostram contagens e não há coluna de previsto.
  */
+import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
 import { AGRUPAR_FORECAST } from '../../constants';
 import { rotuloCurtoDoMes } from '../../lib/forecast-textos';
+import { modeloDosGrupos } from '../../lib/modelos-de-tabela';
 
 /**
  * Resumo por grupo (responsável ou status), uma linha por grupo. Sem valor, as
@@ -33,29 +28,18 @@ export function GruposForecast({ linhas, meses, agrupar }) {
   const legenda = agrupar === AGRUPAR_FORECAST.STATUS ? 'Por etapa' : 'Por responsável';
   const comPrevisto = linhas.some((linha) => linha.previsto !== null);
 
+  const modelo = modeloDosGrupos(agrupar === AGRUPAR_FORECAST.STATUS ? 'Etapa' : 'Responsável', [
+    ...(comPrevisto ? [{ id: 'previsto', rotulo: 'Previsto' }] : []),
+    ...meses.map((m) => ({ id: m.mes, rotulo: rotuloCurtoDoMes(m.mes) })),
+  ]);
+
   return (
     <Card layout="plain" className="overflow-x-auto">
-      <Table>
+      <Table modelo={modelo}>
         <caption className="border-b border-border p-3 text-left text-sm font-medium">
           {legenda}
         </caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">
-              {agrupar === AGRUPAR_FORECAST.STATUS ? 'Etapa' : 'Responsável'}
-            </TableHead>
-            {comPrevisto && (
-              <TableHead className="text-right" scope="col">
-                Previsto
-              </TableHead>
-            )}
-            {meses.map((m) => (
-              <TableHead className="text-right" key={m.mes} scope="col">
-                {rotuloCurtoDoMes(m.mes)}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
+        <TableColumnsHeader modelo={modelo} />
         <TableBody>
           {linhas.map((linha) => {
             const textoPorMes = new Map(linha.meses.map((m) => [m.mes, m.texto]));
@@ -63,7 +47,7 @@ export function GruposForecast({ linhas, meses, agrupar }) {
             return (
               <TableRow key={linha.chave ?? 'sem-responsavel'}>
                 <TableCell className="font-medium" scope="row">
-                  {linha.rotulo}
+                  <TextoCortado className="block truncate">{linha.rotulo}</TextoCortado>
                 </TableCell>
                 {comPrevisto && (
                   <TableCell className="text-right tabular-nums">{linha.previsto ?? '—'}</TableCell>

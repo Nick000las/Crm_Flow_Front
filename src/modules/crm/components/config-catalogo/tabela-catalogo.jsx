@@ -4,9 +4,11 @@
 import { PackageOpen } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
+import { TabelaVazia } from '@/components/loading-skeletons';
 import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableColumnsHeader } from '@/components/ui/table';
 
+import { modeloDoCatalogo } from '../../lib/modelos-de-tabela';
 import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { LinhaItem } from './linha-item';
 
@@ -23,43 +25,31 @@ import { LinhaItem } from './linha-item';
  * }} props
  */
 export function TabelaCatalogo({ itens, podeEditar, onEditar, onExcluir, onSalvo, acaoVazio }) {
+  const modelo = modeloDoCatalogo(podeEditar);
   const chegouDepois = useChegouDepois(itens.map((item) => item.id));
 
   if (itens.length === 0) {
     return (
-      <EmptyState
-        description={
-          podeEditar
-            ? 'Cadastre os produtos e serviços com o preço que o Assistente pode informar.'
-            : 'Ainda não há produtos nem serviços cadastrados.'
-        }
-        icon={PackageOpen}
-        title="Nenhum item no catálogo"
-      >
-        {acaoVazio}
-      </EmptyState>
+      <TabelaVazia modelo={modelo}>
+        <EmptyState
+          description={
+            podeEditar
+              ? 'Cadastre os produtos e serviços com o preço que o Assistente pode informar.'
+              : 'Ainda não há produtos nem serviços cadastrados.'
+          }
+          icon={PackageOpen}
+          title="Nenhum item no catálogo"
+        >
+          {acaoVazio}
+        </EmptyState>
+      </TabelaVazia>
     );
   }
 
   return (
     <Card layout="plain" className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Item</TableHead>
-            <TableHead className="text-right" scope="col">
-              Preço
-            </TableHead>
-            <TableHead className="text-center" scope="col">
-              {podeEditar ? 'Ativo' : 'Situação'}
-            </TableHead>
-            {podeEditar && (
-              <TableHead scope="col">
-                <span className="sr-only">Ações</span>
-              </TableHead>
-            )}
-          </TableRow>
-        </TableHeader>
+      <Table modelo={modelo}>
+        <TableColumnsHeader modelo={modelo} />
 
         <TableBody>
           {itens.map((item) => (

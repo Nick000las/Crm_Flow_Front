@@ -7,18 +7,48 @@ import { BarChart3, RefreshCw, X } from 'lucide-react';
 
 import { AsyncContent, MetricsSkeleton } from '@/components/loading-skeletons';
 import { StatCard } from '@/components/stat-card';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
 import { EditorDialog } from './editor-dialog';
+
+const metrica = (id, rotulo, largura, ajuda) => ({
+  id,
+  rotulo,
+  largura,
+  ajuda,
+  alinhar: 'direita',
+});
+
+/** @type {import('@/lib/colunas-da-tabela').ModeloDaTabela} */
+const MODELO_DO_FLUXO = {
+  linha: 'sm:[&>tbody>tr]:h-11',
+  cartoes: { ate: 'sm', juntos: true, altura: 'h-34' },
+  colunas: [
+    { id: 'coluna', rotulo: 'Coluna', largura: 11 },
+    metrica(
+      'total',
+      'Total que passou',
+      8.75,
+      'Total de cards que já passaram por esta coluna desde o início do quadro',
+    ),
+    metrica(
+      'media',
+      'Tempo médio na coluna (h)',
+      12.4,
+      'Tempo médio que um card leva antes de sair desta coluna',
+    ),
+    metrica('abertos', 'Em aberto agora', 8.65),
+    metrica(
+      'parado',
+      'Tempo parado atual (h)',
+      11.1,
+      'Há quantas horas, em média, os cards abertos estão parados nesta coluna',
+    ),
+  ],
+};
 
 const CELULA_DA_METRICA = 'text-right tabular-nums max-sm:text-left max-sm:whitespace-normal';
 
@@ -108,6 +138,7 @@ export function BoardReport({ board, authApi, onClose }) {
               type="button"
               variant="outline"
               size="sm"
+              className="flow-aparece"
               onClick={() => {
                 setRefreshing(true);
                 setRetry((value) => value + 1);
@@ -121,7 +152,7 @@ export function BoardReport({ board, authApi, onClose }) {
 
         <AsyncContent
           loading={!rows && !error}
-          skeleton={<MetricsSkeleton label="Calculando relatório…" />}
+          skeleton={<MetricsSkeleton label="Calculando relatório…" modelo={MODELO_DO_FLUXO} />}
         >
           {rows && (
             <div className="space-y-5">
@@ -147,31 +178,14 @@ export function BoardReport({ board, authApi, onClose }) {
 
               {rows.stages.length > 0 ? (
                 <div className="overflow-hidden rounded-xl border border-border bg-card">
-                  <Table className="max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:hidden">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Coluna</TableHead>
-                        <TableHead
-                          className="text-right"
-                          title="Total de cards que já passaram por esta coluna desde o início do quadro"
-                        >
-                          Total que passou
-                        </TableHead>
-                        <TableHead
-                          className="text-right"
-                          title="Tempo médio que um card leva antes de sair desta coluna"
-                        >
-                          Tempo médio na coluna (h)
-                        </TableHead>
-                        <TableHead className="text-right">Em aberto agora</TableHead>
-                        <TableHead
-                          className="text-right"
-                          title="Há quantas horas, em média, os cards abertos estão parados nesta coluna"
-                        >
-                          Tempo parado atual (h)
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
+                  <Table
+                    className="max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:hidden"
+                    modelo={MODELO_DO_FLUXO}
+                  >
+                    <TableColumnsHeader
+                      modelo={MODELO_DO_FLUXO}
+                      propsDoTitulo={({ ajuda }) => ({ title: ajuda })}
+                    />
                     <TableBody>
                       {rows.stages.map((row) => {
                         const stage = rows.metrics.etapas?.find((item) => item.id === row.id);
@@ -182,7 +196,7 @@ export function BoardReport({ board, authApi, onClose }) {
                             key={row.id}
                           >
                             <TableCell className="font-medium text-foreground max-sm:col-span-2 max-sm:whitespace-normal">
-                              {row.nome}
+                              <TextoCortado className="block sm:truncate">{row.nome}</TextoCortado>
                             </TableCell>
                             <TableCell className={CELULA_DA_METRICA}>
                               <Rotulo>Total que passou</Rotulo>

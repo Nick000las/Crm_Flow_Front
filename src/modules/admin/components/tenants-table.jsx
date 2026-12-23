@@ -5,17 +5,13 @@
 import { Building2, Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
+import { MODELO_EMPRESAS } from '../lib/modelos-de-tabela';
 import { rotuloDoModulo } from '../lib/modulos';
 import { TenantStatusBadge } from './tenant-status-badge';
 
@@ -25,42 +21,39 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
   if (tenants.length === 0) {
     if (filtrado) {
       return (
-        <ModulePlaceholder
-          icon={Search}
-          title="Nenhuma empresa encontrada"
-          description="Nenhuma empresa corresponde aos filtros aplicados."
-        >
-          {onLimparFiltros && (
-            <Button onClick={onLimparFiltros} type="button" variant="outline">
-              Limpar filtros
-            </Button>
-          )}
-        </ModulePlaceholder>
+        <TabelaVazia modelo={MODELO_EMPRESAS}>
+          <ModulePlaceholder
+            icon={Search}
+            title="Nenhuma empresa encontrada"
+            description="Nenhuma empresa corresponde aos filtros aplicados."
+          >
+            {onLimparFiltros && (
+              <Button onClick={onLimparFiltros} type="button" variant="outline">
+                Limpar filtros
+              </Button>
+            )}
+          </ModulePlaceholder>
+        </TabelaVazia>
       );
     }
 
     return (
-      <ModulePlaceholder
-        icon={Building2}
-        title="Nenhuma empresa cadastrada"
-        description="Crie a primeira empresa para começar."
-      >
-        {acaoVazio}
-      </ModulePlaceholder>
+      <TabelaVazia modelo={MODELO_EMPRESAS}>
+        <ModulePlaceholder
+          icon={Building2}
+          title="Nenhuma empresa cadastrada"
+          description="Crie a primeira empresa para começar."
+        >
+          {acaoVazio}
+        </ModulePlaceholder>
+      </TabelaVazia>
     );
   }
 
   return (
     <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table className="block md:table">
-        <TableHeader className="hidden md:table-header-group">
-          <TableRow>
-            <TableHead scope="col">Nome</TableHead>
-            <TableHead scope="col">Subdomínio</TableHead>
-            <TableHead scope="col">Módulos</TableHead>
-            <TableHead scope="col">Status</TableHead>
-          </TableRow>
-        </TableHeader>
+      <Table className="block md:table" modelo={MODELO_EMPRESAS}>
+        <TableColumnsHeader className="hidden md:table-header-group" modelo={MODELO_EMPRESAS} />
 
         <TableBody className="block md:table-row-group">
           {tenants.map((tenant) => (
@@ -78,17 +71,19 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
             >
               <TableCell className="block font-medium whitespace-normal wrap-anywhere md:table-cell">
                 <Link
-                  className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+                  className="block underline-offset-4 outline-none hover:underline focus-visible:underline"
                   to={`/admin/tenants/${tenant.id}`}
                 >
-                  {tenant.nome}
+                  <TextoCortado className="block md:truncate">{tenant.nome}</TextoCortado>
                 </Link>
               </TableCell>
               <TableCell className="block py-1 whitespace-normal wrap-anywhere text-muted-foreground md:table-cell md:py-3">
-                {tenant.subdomain}
+                <TextoCortado className="block md:truncate">{tenant.subdomain}</TextoCortado>
               </TableCell>
               <TableCell className="block py-1 whitespace-normal text-muted-foreground md:table-cell md:py-3">
-                {formatarModulos(tenant.modulosContratados)}
+                <TextoCortado className="block md:truncate">
+                  {formatarModulos(tenant.modulosContratados)}
+                </TextoCortado>
               </TableCell>
               <TableCell className="block py-1 md:table-cell md:py-3">
                 <TenantStatusBadge status={tenant.status} />

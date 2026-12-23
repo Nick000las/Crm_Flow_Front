@@ -9,17 +9,11 @@ import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 import { SCORE } from '../../constants';
+import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
 import { useChegouDepois } from '../ordenavel/use-chegou-depois';
@@ -66,26 +60,15 @@ export function TabelaFaixas({
   onRemover,
   onAdicionar,
 }) {
+  const modelo = modeloDasFaixas(podeEditar);
   const travado = ocupado || !podeEditar;
   const chegouDepois = useChegouDepois(faixas.map((faixa) => faixa.chaveLocal));
 
   return (
     <div className="grid gap-2">
       <Card layout="plain" className="@container overflow-x-auto">
-        <Table className={EM_CARTOES.tabela}>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Faixa</TableHead>
-              <TableHead scope="col">De</TableHead>
-              <TableHead scope="col">Até</TableHead>
-              <TableHead scope="col">Cor</TableHead>
-              {podeEditar && (
-                <TableHead scope="col">
-                  <span className="sr-only">Ações</span>
-                </TableHead>
-              )}
-            </TableRow>
-          </TableHeader>
+        <Table className={EM_CARTOES.tabela} modelo={modelo}>
+          <TableColumnsHeader modelo={modelo} />
           <TableBody>
             {faixas.map((faixa, indice) => {
               const id = `score-faixa-${faixa.chaveLocal}`;
@@ -103,9 +86,7 @@ export function TabelaFaixas({
                   className={cn(EM_CARTOES.linha, chegouDepois(faixa.chaveLocal) && 'flow-aparece')}
                   key={faixa.chaveLocal}
                 >
-                  <TableCell
-                    className={cn('min-w-40 align-top', EM_CARTOES.celula, '@max-3xl:w-full')}
-                  >
+                  <TableCell className={cn('align-top', EM_CARTOES.celula, '@max-3xl:w-full')}>
                     <Input
                       {...comum('rotulo')}
                       aria-label={`Nome da faixa ${indice + 1}`}

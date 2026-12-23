@@ -10,7 +10,7 @@ import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { cn } from '@/lib/utils';
 
@@ -36,22 +36,18 @@ const CONTROLES = 'a, button, input, label';
 
 const TOM_DO_STATUS = Object.freeze({ ganho: 'text-success', perdido: 'text-destructive' });
 
-function TituloDaColuna({ coluna, ordem, onOrdenar }) {
-  if (!coluna.ordem) {
-    return coluna.rotulo;
-  }
-
+function TituloOrdenavel({ coluna, ordem, onOrdenar }) {
   const ativa = coluna.ordem === ordem.campo;
   const Icone = !ativa ? ChevronsUpDown : ordem.direcao === 'asc' ? ArrowUp : ArrowDown;
 
   return (
     <button
-      className="-ml-1 inline-flex items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="-ml-1 inline-flex max-w-full items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       onClick={() => onOrdenar(coluna.ordem)}
       type="button"
     >
-      {coluna.rotulo}
-      <Icone className="size-3" aria-hidden="true" />
+      <span className="truncate">{coluna.rotulo}</span>
+      <Icone className="size-3 shrink-0" aria-hidden="true" />
       <span className="sr-only">
         {ativa ? `ordenado ${ordem.direcao === 'asc' ? 'crescente' : 'decrescente'}` : 'ordenar'}
       </span>
@@ -72,27 +68,31 @@ function Celula({ coluna, negocio, nomePorId }) {
         <>
           <Link
             aria-label={`Abrir ${titulo}`}
-            className="font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
+            className="block max-w-full font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
             id={idNegocioDaLista(id)}
             state={{ focoAoFechar: idNegocioDaLista(id) }}
             to={caminhoDoPainel(id, search)}
           >
-            {titulo}
+            <TextoCortado className="block sm:truncate">{titulo}</TextoCortado>
           </Link>
-          {pessoa && <div className="text-xs text-muted-foreground">{pessoa}</div>}
+          {pessoa && (
+            <TextoCortado className="block text-xs text-muted-foreground sm:truncate">
+              {pessoa}
+            </TextoCortado>
+          )}
         </>
       );
     }
 
     case 'funil':
-      return funilNome ?? '—';
+      return <TextoCortado className="block truncate">{funilNome ?? '—'}</TextoCortado>;
     case 'etapa':
-      return etapaNome ?? '—';
+      return <TextoCortado className="block truncate">{etapaNome ?? '—'}</TextoCortado>;
     case 'valor':
       return valorDoNegocio(negocio);
     case 'responsavel':
       return (
-        <TextoCortado className="block max-w-44 truncate">
+        <TextoCortado className="block truncate">
           {responsavelId ? (nomePorId.get(responsavelId) ?? 'Usuário removido') : 'Sem responsável'}
         </TextoCortado>
       );
@@ -205,7 +205,7 @@ function CartaoDoNegocio({ colunas, negocio, nomePorId, onAbrir }) {
 /**
  * @param {{
  *   negocios: import('../../api/negocios.api').Negocio[],
- *   colunas: typeof import('../../lib/negocios-lista').COLUNAS_DA_LISTA,
+ *   modelo: import('@/lib/colunas-da-tabela').ModeloDaTabela,
  *   ordem: { campo: string, direcao: 'asc' | 'desc' },
  *   nomePorId: Map<string, string>,
  *   atualizando: boolean,
@@ -215,7 +215,7 @@ function CartaoDoNegocio({ colunas, negocio, nomePorId, onAbrir }) {
  */
 export function TabelaDeNegocios({
   negocios,
-  colunas,
+  modelo,
   ordem,
   nomePorId,
   atualizando,
@@ -223,6 +223,7 @@ export function TabelaDeNegocios({
   onAbrir,
 }) {
   const telaEstreita = useTelaEstreita();
+  const { colunas } = modelo;
 
   if (telaEstreita) {
     return (
@@ -260,23 +261,14 @@ export function TabelaDeNegocios({
       )}
       data-tour="crm-negocios-tabela"
     >
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {colunas.map((coluna) => (
-              <TableHead
-                aria-sort={ariaSortDaColuna(coluna, ordem)}
-                className={
-                  coluna.id === 'titulo' ? 'sticky left-0 z-10 bg-surface dark:bg-card' : undefined
-                }
-                key={coluna.id}
-                scope="col"
-              >
-                <TituloDaColuna coluna={coluna} onOrdenar={onOrdenar} ordem={ordem} />
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
+      <Table modelo={modelo}>
+        <TableColumnsHeader
+          modelo={modelo}
+          propsDoTitulo={(coluna) => ({ 'aria-sort': ariaSortDaColuna(coluna, ordem) })}
+          titulo={(coluna) =>
+            coluna.ordem && <TituloOrdenavel coluna={coluna} onOrdenar={onOrdenar} ordem={ordem} />
+          }
+        />
         <ListaAnimada
           as="tbody"
           className="[&_tr:last-child]:border-0"
@@ -298,7 +290,7 @@ export function TabelaDeNegocios({
                 <TableCell
                   className={
                     coluna.id === 'titulo'
-                      ? 'sticky left-0 z-10 min-w-52 max-w-80 bg-card whitespace-normal group-hover/linha:bg-muted'
+                      ? 'sticky left-0 z-10 bg-card py-1 group-hover/linha:bg-muted'
                       : undefined
                   }
                   key={coluna.id}

@@ -4,18 +4,13 @@
  */
 import { Download } from 'lucide-react';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { salvarCsv } from '@/lib/download';
 
 import { relatorioCsv } from '../lib/importacao';
+import { MODELO_ERROS_DA_PLANILHA } from '../lib/modelos-de-tabela';
 
 // A tela mostra as primeiras; o CSV leva todas.
 const MAX_LINHAS_NA_TELA = 100;
@@ -54,19 +49,15 @@ export function ImportacaoErros({ erros, nomeRelatorio, titulo }) {
       </div>
 
       <div className="max-h-80 overflow-auto border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Linha</TableHead>
-              <TableHead scope="col">Coluna</TableHead>
-              <TableHead scope="col">Motivo</TableHead>
-            </TableRow>
-          </TableHeader>
+        <Table modelo={MODELO_ERROS_DA_PLANILHA}>
+          <TableColumnsHeader modelo={MODELO_ERROS_DA_PLANILHA} />
           <TableBody>
             {visiveis.map((erro, indice) => (
               <TableRow key={`${erro.linha}-${erro.coluna ?? ''}-${indice}`}>
                 <TableCell className="text-xs tabular-nums">{erro.linha}</TableCell>
-                <TableCell className="text-muted-foreground">{erro.coluna ?? '—'}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  <TextoCortado className="block truncate">{erro.coluna ?? '—'}</TextoCortado>
+                </TableCell>
                 <TableCell className="whitespace-normal">{erro.motivo}</TableCell>
               </TableRow>
             ))}

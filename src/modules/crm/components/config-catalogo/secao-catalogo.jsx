@@ -8,33 +8,22 @@ import { Plus } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
+import { TableSkeleton } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
-import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useCatalogo } from '../../hooks/use-catalogo';
+import { modeloDoCatalogo } from '../../lib/modelos-de-tabela';
 import { ExcluirItemDialog } from './excluir-item-dialog';
 import { ItemDialog } from './item-dialog';
 import { TabelaCatalogo } from './tabela-catalogo';
 
 const LINHAS_SKELETON = 5;
-
-function Carregando() {
-  return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando catálogo…" />
-      {Array.from({ length: LINHAS_SKELETON }, (_, indice) => (
-        <Skeleton className="h-11" key={indice} />
-      ))}
-    </div>
-  );
-}
+const SEM_ITENS = Object.freeze({ itens: [], truncado: false });
 
 /**
  * Configurações › Catálogo. `emEdicao`: `undefined` = fechado, `null` = criando, objeto =
@@ -58,11 +47,8 @@ export function SecaoCatalogo() {
     return <ApiErrorAlert error={catalogoQuery.error} id="config-catalogo-carregar-erro" />;
   }
 
-  if (catalogoQuery.isPending) {
-    return <Carregando />;
-  }
-
-  const { itens, truncado } = catalogoQuery.data;
+  const carregando = catalogoQuery.isPending;
+  const { itens, truncado } = catalogoQuery.data ?? SEM_ITENS;
 
   function abrir(acao) {
     setAviso(null);
@@ -70,14 +56,14 @@ export function SecaoCatalogo() {
   }
 
   const botaoNovo = podeEditar ? (
-    <Button onClick={() => abrir(() => setEmEdicao(null))}>
+    <Button disabled={carregando} onClick={() => abrir(() => setEmEdicao(null))}>
       <Plus aria-hidden="true" />
       Novo item
     </Button>
   ) : null;
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>
@@ -86,7 +72,7 @@ export function SecaoCatalogo() {
           </p>
           {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
         </div>
-        {itens.length > 0 && botaoNovo}
+        {(carregando || itens.length > 0) && botaoNovo}
       </div>
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
@@ -97,14 +83,24 @@ export function SecaoCatalogo() {
         </p>
       )}
 
-      <TabelaCatalogo
-        acaoVazio={botaoNovo}
-        itens={itens}
-        onEditar={(item) => abrir(() => setEmEdicao(item))}
-        onExcluir={(item) => abrir(() => setAExcluir(item))}
-        onSalvo={setAviso}
-        podeEditar={podeEditar}
-      />
+      {carregando ? (
+        <TableSkeleton
+          label="Carregando catálogo…"
+          modelo={modeloDoCatalogo(podeEditar)}
+          rows={LINHAS_SKELETON}
+        />
+      ) : (
+        <div className={esperou ? 'flow-aparece' : undefined}>
+          <TabelaCatalogo
+            acaoVazio={botaoNovo}
+            itens={itens}
+            onEditar={(item) => abrir(() => setEmEdicao(item))}
+            onExcluir={(item) => abrir(() => setAExcluir(item))}
+            onSalvo={setAviso}
+            podeEditar={podeEditar}
+          />
+        </div>
+      )}
 
       <ItemDialog
         item={emEdicao}

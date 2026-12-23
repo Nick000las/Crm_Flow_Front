@@ -5,7 +5,7 @@
 import { useId } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -82,7 +82,14 @@ export function TrechosDoDocumento({ documentoId, onAviso }) {
       ) : (
         <AsyncContent
           loading={isPending}
-          skeleton={<TableSkeleton columns={1} label={T.carregandoTrechos} rows={2} />}
+          skeleton={
+            <LinhasSkeleton
+              label={T.carregandoTrechos}
+              linha="py-3"
+              linhas={2}
+              textos={['h-3 w-20', 'h-15 w-full', 'h-8 w-48']}
+            />
+          }
         >
           <ul className="max-h-96 divide-y divide-border overflow-y-auto">
             {(data ?? []).map((trecho) => (

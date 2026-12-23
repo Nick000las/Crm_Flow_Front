@@ -10,7 +10,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
@@ -21,6 +21,7 @@ import { isAccessError } from '@/services/api-error';
 import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { ROTAS_ATENDIMENTO } from '../constants';
 import { useCanais } from '../hooks/use-canais';
+import { MODELO_TEMPLATES } from '../lib/modelos-de-tabela';
 import { TabelaTemplates } from '../templates/components/tabela-templates';
 import { TemplateDialog } from '../templates/components/template-dialog';
 import {
@@ -111,9 +112,11 @@ export default function TemplatesPage() {
       );
     } else if (templates.data.length === 0) {
       conteudo = (
-        <EmptyState description={T.vazioDescricao} icon={FileText} title={T.vazioTitulo}>
-          {botaoNovo}
-        </EmptyState>
+        <TabelaVazia modelo={MODELO_TEMPLATES}>
+          <EmptyState description={T.vazioDescricao} icon={FileText} title={T.vazioTitulo}>
+            {botaoNovo}
+          </EmptyState>
+        </TabelaVazia>
       );
     } else {
       conteudo = (
@@ -132,7 +135,7 @@ export default function TemplatesPage() {
   return (
     <>
       <PageHeader
-        actions={!error && temCanal ? botaoNovo : null}
+        actions={!error && (carregando || temCanal) ? botaoNovo : null}
         description={T.subtitulo}
         eyebrow="Atendimento"
         title={T.titulo}
@@ -144,7 +147,7 @@ export default function TemplatesPage() {
 
       <AsyncContent
         loading={carregando}
-        skeleton={<TableSkeleton columns={5} label={T.carregando} rows={4} />}
+        skeleton={<TableSkeleton label={T.carregando} modelo={MODELO_TEMPLATES} rows={4} />}
       >
         {conteudo}
       </AsyncContent>

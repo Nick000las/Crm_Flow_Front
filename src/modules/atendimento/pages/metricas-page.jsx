@@ -14,19 +14,13 @@ import { AsyncContent } from '@/components/loading-skeletons';
 import { NumerosSkeleton } from '@/components/loading-skeletons-telas';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api-error';
@@ -53,6 +47,7 @@ import {
   ultimosDias,
 } from '../lib/metricas';
 import { TEXTOS_METRICAS as T } from '../lib/metricas-textos';
+import { MODELO_MOTIVOS, MODELO_POR_CANAL } from '../lib/modelos-de-tabela';
 
 /** No celular a linha vira cartão: cada célula mostra o nome da coluna ao lado do valor. */
 const CELULA_NO_CELULAR =
@@ -319,22 +314,20 @@ function Conteudo({ dados }) {
           <p className="px-5 py-6 text-sm text-muted-foreground">{T.motivosVazio}</p>
         ) : (
           <div className="theme-data-table overflow-x-auto">
-            <Table aria-label={T.tituloMotivos}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{T.colunaMotivo}</TableHead>
-                  <TableHead scope="col">{T.colunaGatilho}</TableHead>
-                  <TableHead className="text-right" scope="col">
-                    {T.colunaConversas}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
+            <Table aria-label={T.tituloMotivos} modelo={MODELO_MOTIVOS}>
+              <TableColumnsHeader modelo={MODELO_MOTIVOS} />
               <TableBody>
                 {motivosDoTransbordo.map((m) => (
                   <TableRow key={`${m.gatilho}:${m.motivo}`}>
-                    <TableCell className="text-sm">{rotuloDoMotivo(m.motivo)}</TableCell>
+                    <TableCell className="text-sm">
+                      <TextoCortado className="block truncate">
+                        {rotuloDoMotivo(m.motivo)}
+                      </TextoCortado>
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {rotuloDoGatilho(m.gatilho)}
+                      <TextoCortado className="block truncate">
+                        {rotuloDoGatilho(m.gatilho)}
+                      </TextoCortado>
                     </TableCell>
                     <TableCell className="text-right text-sm tabular-nums">{m.conversas}</TableCell>
                   </TableRow>
@@ -361,17 +354,8 @@ function Conteudo({ dados }) {
           <h2 className="text-sm font-semibold">{T.tituloPorCanal}</h2>
         </div>
         <div className="theme-data-table overflow-x-auto">
-          <Table aria-label={T.tituloPorCanal} className="max-md:block">
-            <TableHeader className="max-md:sr-only">
-              <TableRow>
-                <TableHead scope="col">{T.colunaCanal}</TableHead>
-                {[T.colunaConversas, T.colunaResolvidas, T.colunaTransbordo].map((titulo) => (
-                  <TableHead className="text-right" key={titulo} scope="col">
-                    {titulo}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
+          <Table aria-label={T.tituloPorCanal} className="max-md:block" modelo={MODELO_POR_CANAL}>
+            <TableColumnsHeader className="max-md:sr-only" modelo={MODELO_POR_CANAL} />
             <TableBody className="max-md:block">
               {porCanal.map((c) => (
                 <TableRow
@@ -379,7 +363,7 @@ function Conteudo({ dados }) {
                   key={c.canalId}
                 >
                   <TableCell className="text-sm max-md:p-0 max-md:font-medium max-md:whitespace-normal">
-                    {c.nome}
+                    <TextoCortado className="block md:truncate">{c.nome}</TextoCortado>
                   </TableCell>
                   <TableCell
                     className={cn('text-right text-sm tabular-nums', CELULA_NO_CELULAR)}

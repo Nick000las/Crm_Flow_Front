@@ -9,7 +9,8 @@ import { FileText } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Card } from '@/components/ui/card';
 
@@ -63,7 +64,14 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
       ) : (
         <AsyncContent
           loading={isPending}
-          skeleton={<TableSkeleton columns={2} label={T.carregando} rows={2} />}
+          skeleton={
+            <LinhasSkeleton
+              controles={['size-8']}
+              label={T.carregando}
+              linha="px-5 py-3.5"
+              linhas={2}
+            />
+          }
         >
           {documentos.length === 0 ? (
             <EmptyState
@@ -73,7 +81,10 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
               title={T.vazioTitulo}
             />
           ) : (
-            <ul className="divide-y divide-border">
+            <ListaAnimada
+              className="divide-y divide-border"
+              ordem={documentos.map((documento) => documento.id)}
+            >
               {documentos.map((documento) => (
                 <LinhaConfiguracaoDocumento
                   documento={documento}
@@ -82,7 +93,7 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
                   onExcluir={setExcluindo}
                 />
               ))}
-            </ul>
+            </ListaAnimada>
           )}
         </AsyncContent>
       )}

@@ -220,6 +220,22 @@ export function colunasDaLista(itens) {
 }
 
 /**
+ * As colunas que a lista vai ter, antes de ela chegar: pelo que a previsão já disse que o papel vê.
+ * @param {{ veValor: boolean, veProbabilidade: boolean, ganhas?: boolean }} resposta
+ * @returns {ColunaForecast[]}
+ */
+export function colunasEsperadas({ veValor, veProbabilidade, ganhas = false }) {
+  const some = {
+    valor: !veValor,
+    probabilidade: !veProbabilidade,
+    ponderado: !veValor || !veProbabilidade,
+    ganhaEm: !ganhas,
+  };
+
+  return COLUNAS_FORECAST.filter((coluna) => !some[coluna.id]);
+}
+
+/**
  * Texto de uma célula, ou `null` (o componente mostra "—").
  * @param {object} item
  * @param {ColunaForecast | string} coluna

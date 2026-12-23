@@ -4,19 +4,14 @@
  */
 import { Link } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 import { celulaDaLista } from '../../lib/forecast-vista';
+import { modeloDaPrevisao } from '../../lib/modelos-de-tabela';
 
 /**
  * @typedef {{
@@ -55,27 +50,17 @@ function SelecionarPagina({ selecao, itens }) {
  * }} props
  */
 export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao = null }) {
+  const modelo = modeloDaPrevisao(colunas, { comSelecao: Boolean(selecao) });
+
   return (
     <Card layout="plain" className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {selecao && (
-              <TableHead className="w-10" scope="col">
-                <SelecionarPagina itens={itens} selecao={selecao} />
-              </TableHead>
-            )}
-            {colunas.map((coluna) => (
-              <TableHead
-                className={cn(coluna.numerica && 'text-right')}
-                key={coluna.id}
-                scope="col"
-              >
-                {coluna.rotulo}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
+      <Table modelo={modelo}>
+        <TableColumnsHeader
+          modelo={modelo}
+          titulo={({ id }) =>
+            id === 'selecao' && <SelecionarPagina itens={itens} selecao={selecao} />
+          }
+        />
         <TableBody>
           {itens.map((item) => {
             const marcado = selecao?.ids.has(item.id) ?? false;
@@ -102,13 +87,13 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
                     >
                       {coluna.id === 'pessoa' ? (
                         <Link
-                          className="underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="block underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
                           to={linkDoLead(item)}
                         >
-                          {texto ?? '—'}
+                          <TextoCortado className="block truncate">{texto ?? '—'}</TextoCortado>
                         </Link>
                       ) : (
-                        (texto ?? '—')
+                        <TextoCortado className="block truncate">{texto ?? '—'}</TextoCortado>
                       )}
                     </TableCell>
                   );

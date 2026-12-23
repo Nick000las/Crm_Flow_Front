@@ -117,7 +117,7 @@ export default function LeadsPage() {
   // Chips e export usam todos: um filtro antigo por campo fora de "Filtros"
   // ainda precisa do rótulo (o back o recusa com 400, destacado no chip).
   const campos = camposQuery.data ?? CAMPOS_VAZIOS;
-  const { identificador, colunas, ids, visiveis, alternar } = useColunasDaLista(
+  const { identificador, colunas, ids, visiveis, alternar, carregandoLayout } = useColunasDaLista(
     campos,
     user?.tenantId,
   );
@@ -274,8 +274,9 @@ export default function LeadsPage() {
           selecao={emMassa || podeMesclar ? selecao.tabela : null}
           atualizar={atualizar}
           botaoNovo={botaoNovo(false)}
-          carregando={camposQuery.isPending || leadsQuery.isPending}
+          carregando={camposQuery.isPending || carregandoLayout || leadsQuery.isPending}
           colunas={visiveis}
+          colunasProntas={!camposQuery.isPending && !carregandoLayout}
           erro={erro}
           estado={estado}
           identificador={identificador}

@@ -10,7 +10,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { TableSkeleton } from '@/components/loading-skeletons';
+import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,7 @@ import { CATEGORIAS_STATUS } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { useEstadoLista } from '../../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../../hooks/use-filtro-permitido';
+import { useModeloDosNegocios } from '../../hooks/use-modelo-dos-negocios';
 import { useNegocios } from '../../hooks/use-negocios';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import {
@@ -30,7 +31,6 @@ import {
   filtroSemChaves,
 } from '../../lib/filtro';
 import {
-  colunasDaLista,
   consultaDaLista,
   proximaOrdem,
   TAMANHO_MAXIMO_DA_LISTA,
@@ -79,10 +79,11 @@ export function ListaNegocios({ funilId, entrar = false }) {
     () => (comPontuacao ? opcoesDeFaixa(pontuacaoConfig.data?.faixas) : []),
     [comPontuacao, pontuacaoConfig.data],
   );
-  const colunas = useMemo(
-    () => colunasDaLista(campos, { pontuacao: comPontuacao, status: fechados }),
-    [campos, comPontuacao, fechados],
-  );
+  const modelo = useModeloDosNegocios({
+    campos: pontuacaoConfig.isLoading ? null : camposQuery.data,
+    pontuacao: comPontuacao,
+    fechados,
+  });
   // A busca vai à parte: a da lista também procura no título do negócio.
   const { filtros: doFiltro = {} } = montarConsulta({ ...estado, busca: '' }, ORDEM_PADRAO);
   // Sem `/fields`, não se sabe o que o papel pode ordenar: a lista espera, em vez de levar 400.
@@ -140,10 +141,10 @@ export function ListaNegocios({ funilId, entrar = false }) {
     );
   } else if (erro) {
     conteudo = <ApiErrorAlert error={erro} id="negocios-erro" />;
-  } else if (!pagina) {
-    conteudo = <TableSkeleton columns={colunas.length} label="Carregando negócios…" />;
+  } else if (!pagina || pontuacaoConfig.isLoading) {
+    conteudo = <TableSkeleton label="Carregando negócios…" modelo={modelo} paginacao rows={8} />;
   } else if (pagina.total === 0) {
-    conteudo = comFiltro ? (
+    const aviso = comFiltro ? (
       <EmptyState
         description="Nenhum negócio deste funil corresponde à busca e aos filtros atuais."
         icon={SearchX}
@@ -164,17 +165,21 @@ export function ListaNegocios({ funilId, entrar = false }) {
         title={fechados ? 'Nenhum negócio ganho ou perdido' : 'Nenhum negócio em andamento'}
       />
     );
+
+    conteudo = <TabelaVazia modelo={modelo}>{aviso}</TabelaVazia>;
   } else if (pagina.itens.length === 0) {
     conteudo = (
-      <EmptyState
-        description="A lista ficou menor do que a página pedida."
-        icon={SearchX}
-        title="Esta página não tem negócios"
-      >
-        <Button onClick={() => atualizar({ pagina: 1 })} variant="outline">
-          Ir para a primeira página
-        </Button>
-      </EmptyState>
+      <TabelaVazia modelo={modelo}>
+        <EmptyState
+          description="A lista ficou menor do que a página pedida."
+          icon={SearchX}
+          title="Esta página não tem negócios"
+        >
+          <Button onClick={() => atualizar({ pagina: 1 })} variant="outline">
+            Ir para a primeira página
+          </Button>
+        </EmptyState>
+      </TabelaVazia>
     );
   } else {
     // Só a entrada da tabela: página, ordem e filtro são com a `ListaAnimada` dela.
@@ -182,7 +187,7 @@ export function ListaNegocios({ funilId, entrar = false }) {
       <div className={cn('flex min-w-0 flex-col gap-4', (entrar || esperou) && 'flow-aparece')}>
         <TabelaDeNegocios
           atualizando={query.isPlaceholderData}
-          colunas={colunas}
+          modelo={modelo}
           negocios={pagina.itens}
           nomePorId={nomePorId}
           onAbrir={abrir}

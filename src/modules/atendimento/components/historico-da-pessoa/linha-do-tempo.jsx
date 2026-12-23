@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -57,7 +57,9 @@ export function LinhaDoTempoDaPessoa({ pessoaId }) {
       ) : (
         <AsyncContent
           loading={consulta.isPending}
-          skeleton={<TableSkeleton columns={2} label={T.carregando} rows={4} />}
+          skeleton={
+            <LinhasSkeleton label={T.carregando} separadas textos={['h-5 w-40', 'h-3.5 w-3/5']} />
+          }
         >
           {paginaSemItens ? (
             <EmptyState

@@ -52,7 +52,7 @@ const campo = (chave, label, tipo, ordem, extra = {}) => ({
   ...extra,
 });
 
-const CAMPOS = [
+export const CAMPOS = [
   campo('nome', 'Nome', 'texto', 1),
   campo('email', 'E-mail', 'email', 2),
   campo('telefone', 'Telefone', 'telefone', 3),

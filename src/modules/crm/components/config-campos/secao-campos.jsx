@@ -8,16 +8,15 @@ import { Plus, RotateCcw } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
+import { TableSkeleton } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { CAMADA, ERRO_SALVAR_ORDEM } from '../../constants';
 import { useCamposConfigurados, useReordenarCampos } from '../../hooks/use-configuracoes-campos';
 import { proximaOrdem } from '../../lib/campos-config';
+import { MODELO_CAMPOS } from '../../lib/modelos-de-tabela';
 import { DefinicaoDialog } from '../definicao-dialog';
 import { ExcluirDefinicaoDialog } from '../excluir-definicao-dialog';
 import { ListaCampos } from './lista-campos';
@@ -25,17 +24,7 @@ import { RenomearCampoDialog } from './renomear-campo-dialog';
 import { RestaurarOrdemDialog } from './restaurar-ordem-dialog';
 
 const LINHAS_SKELETON = 8;
-
-function Carregando() {
-  return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando campos…" />
-      {Array.from({ length: LINHAS_SKELETON }, (_, indice) => (
-        <Skeleton className="h-11" key={indice} />
-      ))}
-    </div>
-  );
-}
+const SEM_CAMPOS = [];
 
 /**
  * Configurações › Campos: em que telas cada campo aparece, obrigatoriedade,
@@ -62,11 +51,8 @@ export function SecaoCampos() {
     return <ApiErrorAlert error={camposQuery.error} id="config-campos-carregar-erro" />;
   }
 
-  if (camposQuery.isPending) {
-    return <Carregando />;
-  }
-
-  const campos = camposQuery.data;
+  const carregando = camposQuery.isPending;
+  const campos = camposQuery.data ?? SEM_CAMPOS;
 
   function abrir(acao) {
     setAviso(null);
@@ -81,17 +67,21 @@ export function SecaoCampos() {
   }
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Defina visibilidade, obrigatoriedade e ordem dos campos. Alterações salvam na hora.
         </p>
         <div className="flex gap-2">
-          <Button onClick={() => abrir(() => setRestaurando(true))} variant="outline">
+          <Button
+            disabled={carregando}
+            onClick={() => abrir(() => setRestaurando(true))}
+            variant="outline"
+          >
             <RotateCcw aria-hidden="true" />
             Voltar ao padrão
           </Button>
-          <Button onClick={() => abrir(() => setPersonalizadoEmEdicao(null))}>
+          <Button disabled={carregando} onClick={() => abrir(() => setPersonalizadoEmEdicao(null))}>
             <Plus aria-hidden="true" />
             Novo campo
           </Button>
@@ -105,14 +95,22 @@ export function SecaoCampos() {
         title={ERRO_SALVAR_ORDEM}
       />
 
-      <ListaCampos
-        campos={campos}
-        onEditar={editar}
-        onExcluir={(campo) => abrir(() => setAExcluir(campo))}
-        onReordenar={(ids) => reordenar.mutate(ids, { onSuccess: () => setAviso('Ordem salva.') })}
-        onSalvo={setAviso}
-        ordemOcupada={reordenar.isPending}
-      />
+      {carregando ? (
+        <TableSkeleton label="Carregando campos…" modelo={MODELO_CAMPOS} rows={LINHAS_SKELETON} />
+      ) : (
+        <div className={esperou ? 'flow-aparece' : undefined}>
+          <ListaCampos
+            campos={campos}
+            onEditar={editar}
+            onExcluir={(campo) => abrir(() => setAExcluir(campo))}
+            onReordenar={(ids) =>
+              reordenar.mutate(ids, { onSuccess: () => setAviso('Ordem salva.') })
+            }
+            onSalvo={setAviso}
+            ordemOcupada={reordenar.isPending}
+          />
+        </div>
+      )}
 
       <DefinicaoDialog
         definicao={personalizadoEmEdicao}

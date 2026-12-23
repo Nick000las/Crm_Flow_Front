@@ -7,6 +7,7 @@ import { RefreshCw } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { BarraDeUso } from '@/components/barra-de-uso';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { Linha } from '@/components/loading-skeletons-telas';
 import { LoadingState } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,7 @@ import { ArmazenamentoTable } from '../components/armazenamento-table';
 import { useArmazenamento } from '../hooks/use-armazenamento';
 import { nivelDoUso, textoDoPercentual, textoDoUso } from '../lib/armazenamento';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
+import { MODELO_ARMAZENAMENTO } from '../lib/modelos-de-tabela';
 
 const ERRO_ID = 'admin-armazenamento-error';
 
@@ -42,9 +44,9 @@ function ArmazenamentoSkeleton() {
           <Skeleton className="h-5 w-24 rounded-full" />
         </div>
         <Skeleton className="h-2.5 w-full rounded-full" />
-        <Skeleton className="h-3.5 w-80 max-w-full" />
+        <Linha altura="h-7.5 sm:h-3.5" className="w-80 max-w-full" />
       </Card>
-      <TableSkeleton columns={3} label={T.carregando} rows={5} />
+      <TableSkeleton label={T.carregando} modelo={MODELO_ARMAZENAMENTO} rows={5} />
     </div>
   );
 }

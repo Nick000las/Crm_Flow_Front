@@ -9,16 +9,16 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
+import { TableSkeleton } from '@/components/loading-skeletons';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { isAccessError } from '@/services/api';
 
 import { ERRO_SALVAR_ORDEM, ROTULOS_LISTA, TIPOS_LISTA } from '../../constants';
 import { useListas, useReordenarOpcoes } from '../../hooks/use-listas';
+import { MODELO_OPCOES } from '../../lib/modelos-de-tabela';
 import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
 import { ExcluirOpcaoDialog } from './excluir-opcao-dialog';
 import { OpcaoDialog } from './opcao-dialog';
@@ -29,17 +29,6 @@ const PARAM_LISTA = 'lista';
 const TIPOS = Object.values(TIPOS_LISTA).filter((tipo) => tipo !== TIPOS_LISTA.STATUS);
 const [LISTA_PADRAO] = TIPOS;
 const LINHAS_SKELETON = 6;
-
-function Carregando() {
-  return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando listas…" />
-      {Array.from({ length: LINHAS_SKELETON }, (_, indice) => (
-        <Skeleton className="h-11" key={indice} />
-      ))}
-    </div>
-  );
-}
 
 /**
  * Configurações › Listas: origem, motivos de perda, tipos de
@@ -72,11 +61,8 @@ export function SecaoListas() {
     return <ApiErrorAlert error={listasQuery.error} id="config-listas-carregar-erro" />;
   }
 
-  if (listasQuery.isPending) {
-    return <Carregando />;
-  }
-
-  const opcoes = listasQuery.data[tipo] ?? [];
+  const carregando = listasQuery.isPending;
+  const opcoes = listasQuery.data?.[tipo] ?? [];
   const rotuloDaLista = ROTULOS_LISTA[tipo];
 
   function trocarLista(proximo) {
@@ -95,7 +81,7 @@ export function SecaoListas() {
   }
 
   const botaoNovo = (
-    <Button onClick={() => abrir(() => setEmEdicao(null))}>
+    <Button disabled={carregando} onClick={() => abrir(() => setEmEdicao(null))}>
       <Plus aria-hidden="true" />
       Nova opção
     </Button>
@@ -118,7 +104,7 @@ export function SecaoListas() {
             <p className="max-w-2xl text-sm text-muted-foreground">
               Ordem e opções exibidas nos seletores.
             </p>
-            {opcoes.length > 0 && botaoNovo}
+            {(carregando || opcoes.length > 0) && botaoNovo}
           </div>
 
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
@@ -128,19 +114,27 @@ export function SecaoListas() {
             title={ERRO_SALVAR_ORDEM}
           />
 
-          <TabelaOpcoes
-            key={tipo}
-            acaoVazio={botaoNovo}
-            onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
-            onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-            onReordenar={(ids) =>
-              reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
-            }
-            onSalvo={setAviso}
-            opcoes={opcoes}
-            ordemOcupada={reordenar.isPending}
-            tipo={tipo}
-          />
+          {carregando ? (
+            <TableSkeleton
+              label="Carregando listas…"
+              modelo={MODELO_OPCOES}
+              rows={LINHAS_SKELETON}
+            />
+          ) : (
+            <TabelaOpcoes
+              key={tipo}
+              acaoVazio={botaoNovo}
+              onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
+              onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
+              onReordenar={(ids) =>
+                reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
+              }
+              onSalvo={setAviso}
+              opcoes={opcoes}
+              ordemOcupada={reordenar.isPending}
+              tipo={tipo}
+            />
+          )}
 
           <OpcaoDialog
             onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}

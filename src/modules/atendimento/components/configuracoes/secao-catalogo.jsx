@@ -11,7 +11,8 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { SectionIntro } from '@/components/section-intro';
 import { StatusToast } from '@/components/status-toast';
@@ -257,7 +258,11 @@ export function SecaoCatalogo() {
                 )}
               </EmptyState>
             ) : (
-              <ul aria-label={T.listaRotulo} className="grid min-w-0 gap-2.5">
+              <ListaAnimada
+                aria-label={T.listaRotulo}
+                className="grid min-w-0 gap-2.5"
+                ordem={visiveis.map((item) => item.id)}
+              >
                 {visiveis.map((item) => (
                   <CatalogoLinhaDoItem
                     item={item}
@@ -268,7 +273,7 @@ export function SecaoCatalogo() {
                     podeEditar={podeEditar}
                   />
                 ))}
-              </ul>
+              </ListaAnimada>
             )}
           </>
         )}
@@ -281,7 +286,14 @@ export function SecaoCatalogo() {
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
       <AsyncContent
         loading={lista.isPending && !lista.error}
-        skeleton={<TableSkeleton columns={2} label={T.carregando} rows={4} />}
+        skeleton={
+          <LinhasSkeleton
+            controles={['h-8 w-24']}
+            label={T.carregando}
+            linha="px-5 py-4"
+            separadas
+          />
+        }
       >
         {conteudo}
       </AsyncContent>

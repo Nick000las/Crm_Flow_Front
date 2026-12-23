@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   ariaSortDaColuna,
   colunasDaLista,
+  colunasLembradas,
   consultaDaLista,
   OPCOES_DE_STATUS,
   pessoaDoNegocio,
@@ -163,4 +164,21 @@ test('valor e probabilidade ausentes viram travessão', () => {
   assert.equal(probabilidadeDoNegocio({}), '—');
   assert.equal(probabilidadeDoNegocio({ probabilidadeEfetiva: 40 }), '40%');
   assert.equal(probabilidadeDoNegocio({ probabilidadeEfetiva: 0 }), '0%');
+});
+
+test('colunasLembradas: as da última visita; na primeira, sem a probabilidade', () => {
+  const ids = (...args) => colunasLembradas(...args).map((coluna) => coluna.id);
+
+  assert.equal(ids(null).includes('probabilidade'), false);
+  assert.equal(ids(null).includes('valor'), true);
+  assert.equal(ids(null, { status: false }).includes('status'), false);
+
+  assert.deepEqual(ids(['titulo', 'probabilidade'], { status: false }), [
+    'titulo',
+    'funil',
+    'etapa',
+    'responsavel',
+    'probabilidade',
+    'ultimaInteracao',
+  ]);
 });

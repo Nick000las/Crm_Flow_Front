@@ -117,7 +117,12 @@ export function AdminShell({ children }) {
         </div>
       </header>
 
-      <main id="conteudo-principal" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
+      <main
+        id="conteudo-principal"
+        className="flex min-w-0 flex-1 flex-col"
+        data-rolagem="pagina"
+        tabIndex={-1}
+      >
         <PageTransition className="flex min-w-0 flex-1 flex-col px-4 py-5 sm:px-6">
           <ConteudoDaRota>{children}</ConteudoDaRota>
         </PageTransition>

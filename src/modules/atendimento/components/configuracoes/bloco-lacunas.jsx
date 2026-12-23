@@ -9,7 +9,8 @@ import { MessageCircleQuestion } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -111,7 +112,14 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
       ) : (
         <AsyncContent
           loading={isPending}
-          skeleton={<TableSkeleton columns={2} label={T.carregando} rows={3} />}
+          skeleton={
+            <LinhasSkeleton
+              label={T.carregando}
+              linha="px-5 py-3.5"
+              linhas={3}
+              textos={['h-3.5 w-3/5', 'h-3 w-2/5', 'h-8 w-40']}
+            />
+          }
         >
           {itens.length === 0 ? (
             <EmptyState
@@ -121,7 +129,11 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
               title={T.vazio[situacao].titulo}
             />
           ) : (
-            <ul aria-label={T.filtros[situacao]} className="divide-y divide-border">
+            <ListaAnimada
+              aria-label={T.filtros[situacao]}
+              className="divide-y divide-border"
+              ordem={itens.map((item) => item.id)}
+            >
               {itens.map((item) => (
                 <LinhaDaLacuna
                   faqCheia={faqCheia}
@@ -133,7 +145,7 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
                   onDocumento={setComDocumento}
                 />
               ))}
-            </ul>
+            </ListaAnimada>
           )}
         </AsyncContent>
       )}

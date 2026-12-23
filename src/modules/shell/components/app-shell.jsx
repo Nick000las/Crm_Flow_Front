@@ -156,7 +156,7 @@ export function AppShell({ children }) {
                     onClick={startTour}
                     aria-label="Iniciar tutorial desta tela"
                     title="Tutorial desta tela"
-                    className="text-muted-foreground hover:text-foreground"
+                    className="flow-aparece text-muted-foreground hover:text-foreground"
                   >
                     <CircleHelp className="size-5" aria-hidden="true" />
                   </Button>
@@ -194,7 +194,7 @@ export function AppShell({ children }) {
             <main
               id="conteudo-principal"
               tabIndex={-1}
-              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pb-16 [@media(max-height:500px)]:scroll-pb-0"
+              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-pb-16 [@media(max-height:500px)]:scroll-pb-0"
             >
               <PageTransition className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-5">
                 <ConteudoDaRota>{children}</ConteudoDaRota>

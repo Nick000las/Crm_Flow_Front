@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TableSkeleton } from '@/components/loading-skeletons';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -19,6 +20,8 @@ import {
 } from '@/components/ui/dialog';
 import { Radio } from '@/components/ui/radio';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Table } from '@/components/ui/table';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
@@ -31,6 +34,7 @@ import { camposDoContexto } from '../../lib/contextos';
 import { FILTRO_VAZIO } from '../../lib/filtro';
 import { tituloDoLead } from '../../lib/layout';
 import { escolhasParaEnvio, LADO, ladoQueFica, linhasDaMesclagem } from '../../lib/mesclagem';
+import { MODELO_MESCLAGEM } from '../../lib/modelos-de-tabela';
 import { BuscaLeads } from '../busca-leads';
 
 const RESULTADOS = 10;
@@ -46,6 +50,7 @@ function EscolherOutro({ lead, onEscolher }) {
     filtro: FILTRO_VAZIO,
     situacao: SITUACOES_LEAD.ATIVOS,
   });
+  const esperou = useEsperou(resultados.isPending);
   // Lead anonimizado não mescla (o back daria 409): fica fora da escolha.
   const outros = (resultados.data?.itens ?? []).filter(
     (item) => item.id !== lead.id && !item.anonimizado_em,
@@ -66,11 +71,13 @@ function EscolherOutro({ lead, onEscolher }) {
       {resultados.isPending ? (
         <Skeleton className="h-24" />
       ) : outros.length === 0 ? (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className={cn('text-sm text-muted-foreground', esperou && 'flow-aparece')} role="status">
           Nenhum outro lead encontrado.
         </p>
       ) : (
-        <ul className="max-h-64 overflow-y-auto border border-border">
+        <ul
+          className={cn('max-h-64 overflow-y-auto border border-border', esperou && 'flow-aparece')}
+        >
           {outros.map((item) => (
             <li className="border-b border-border last:border-b-0" key={item.id}>
               <button
@@ -97,7 +104,11 @@ function CelulaLado({ linha, lado, texto, fica, onEscolher }) {
   const vazio = <span className="text-muted-foreground">—</span>;
 
   if (!linha.escolhivel) {
-    return <td className={cn('px-3 py-2 align-top', fica && 'font-medium')}>{texto ?? vazio}</td>;
+    return (
+      <td className={cn('px-3 py-2 align-top break-words', fica && 'font-medium')}>
+        {texto ?? vazio}
+      </td>
+    );
   }
 
   const id = `mesclar-${linha.chave}-${lado}`;
@@ -112,7 +123,7 @@ function CelulaLado({ linha, lado, texto, fica, onEscolher }) {
           name={`mesclar-${linha.chave}`}
           onChange={() => onEscolher(lado)}
         />
-        <span className="break-words">{texto}</span>
+        <span className="min-w-0 break-words">{texto}</span>
       </label>
     </td>
   );
@@ -128,6 +139,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
 
   const a = leadA.data;
   const b = leadB.data;
+  const esperou = useEsperou(!a || !b);
   const linhas = useMemo(
     () => (a && b ? linhasDaMesclagem(campos, a, b, nomePorId) : []),
     [a, b, campos, nomePorId],
@@ -140,7 +152,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
   }
 
   if (!a || !b) {
-    return <Skeleton className="h-40" />;
+    return <TableSkeleton label="Carregando os dois leads…" modelo={MODELO_MESCLAGEM} rows={4} />;
   }
 
   const porLado = { [LADO.A]: a, [LADO.B]: b };
@@ -158,9 +170,9 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
       <Card layout="plain" className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <Table modelo={MODELO_MESCLAGEM}>
           <caption className="sr-only">Comparação dos dois leads</caption>
           <thead>
             <tr className="border-b border-border">
@@ -177,7 +189,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
                       name="mesclar-principal"
                       onChange={() => setPrincipal(lado)}
                     />
-                    <span className="grid">
+                    <span className="grid min-w-0 break-words">
                       <span className="font-medium">{tituloDoLead(porLado[lado])}</span>
                       <span className="text-xs text-muted-foreground">
                         {principal === lado ? 'Fica' : 'Vai para a lixeira'}
@@ -230,7 +242,7 @@ function Comparar({ idA, idB, campos, nomePorId, onMesclado }) {
               })
             )}
           </tbody>
-        </table>
+        </Table>
       </Card>
 
       <p className="text-xs text-muted-foreground">

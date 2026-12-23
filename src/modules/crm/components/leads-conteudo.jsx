@@ -4,15 +4,18 @@
  * DONO/MASTER; `selecao`, com isso ou `crm.massa`.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { useEsperou } from '@/hooks/use-esperou';
 
 import { SITUACOES_LEAD } from '../constants';
+import { useModeloDosLeads } from '../hooks/use-modelo-dos-leads';
 import { contarFiltros, FILTRO_VAZIO, filtroSemChaves } from '../lib/filtro';
 import { FiltroComCampoOculto } from './filtro-com-campo-oculto';
-import { LeadsTable, LeadsTableSkeleton } from './leads-table';
+import { LeadsTable } from './leads-table';
 import { LeadsNaoEncontrados, LeadsVazio, PaginaSemLeads, SituacaoVazia } from './leads-vazio';
 import { Paginacao } from './paginacao';
 
+const LINHAS_SKELETON = 8;
 const ERRO_ID = 'crm-leads-erro';
 // Sem `situacao`: limpar a busca não troca de aba.
 const SEM_FILTRO = Object.freeze({ busca: '', filtro: FILTRO_VAZIO, pagina: 1 });
@@ -27,6 +30,7 @@ const SEM_FILTRO = Object.freeze({ busca: '', filtro: FILTRO_VAZIO, pagina: 1 })
  *   botaoNovo: import('react').ReactNode,
  *   carregando: boolean,
  *   colunas: import('../lib/colunas').Coluna[],
+ *   colunasProntas: boolean,
  *   erro: unknown,
  *   estado: import('../lib/url-state').EstadoLista,
  *   identificador: import('../lib/layout').ItemLayout | null,
@@ -53,6 +57,7 @@ export function LeadsConteudo({
   botaoNovo,
   carregando,
   colunas,
+  colunasProntas,
   erro,
   estado,
   identificador,
@@ -74,6 +79,16 @@ export function LeadsConteudo({
     Boolean(carregando || erro || !leadsQuery.data?.total || !leadsQuery.data.itens.length),
   );
 
+  const lixeira = situacao === SITUACOES_LEAD.LIXEIRA;
+  const modelo = useModeloDosLeads({
+    prontas: colunasProntas,
+    colunas,
+    identificador,
+    comSelecao: Boolean(selecao),
+    lixeira,
+  });
+  const vazia = (aviso) => <TabelaVazia modelo={modelo}>{aviso}</TabelaVazia>;
+
   if (erro && ocultosNoFiltro.length > 0) {
     return (
       <FiltroComCampoOculto
@@ -89,7 +104,9 @@ export function LeadsConteudo({
   }
 
   if (carregando) {
-    return <LeadsTableSkeleton colunas={colunas} identificador={identificador} />;
+    return (
+      <TableSkeleton label="Carregando leads…" modelo={modelo} paginacao rows={LINHAS_SKELETON} />
+    );
   }
 
   const { itens, total } = leadsQuery.data;
@@ -98,18 +115,18 @@ export function LeadsConteudo({
     const consultaRestrita = estado.busca || contarFiltros(estado.filtro) > 0;
 
     if (consultaRestrita) {
-      return <LeadsNaoEncontrados onLimpar={() => atualizar(SEM_FILTRO)} />;
+      return vazia(<LeadsNaoEncontrados onLimpar={() => atualizar(SEM_FILTRO)} />);
     }
 
     if (situacao !== SITUACOES_LEAD.ATIVOS) {
-      return <SituacaoVazia situacao={situacao} />;
+      return vazia(<SituacaoVazia situacao={situacao} />);
     }
 
-    return <LeadsVazio acaoNovo={botaoNovo} podeImportar={podeImportar} />;
+    return vazia(<LeadsVazio acaoNovo={botaoNovo} podeImportar={podeImportar} />);
   }
 
   if (itens.length === 0) {
-    return <PaginaSemLeads onPrimeiraPagina={() => atualizar({ pagina: 1 })} />;
+    return vazia(<PaginaSemLeads onPrimeiraPagina={() => atualizar({ pagina: 1 })} />);
   }
 
   return (
@@ -119,7 +136,8 @@ export function LeadsConteudo({
         colunas={colunas}
         identificador={identificador}
         leads={itens}
-        lixeira={situacao === SITUACOES_LEAD.LIXEIRA}
+        lixeira={lixeira}
+        modelo={modelo}
         nomePorId={nomePorId}
         onAbrir={onAbrir}
         onEditar={(id) => onAbrir(id, { editar: true })}

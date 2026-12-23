@@ -6,6 +6,7 @@ import {
   BoardSkeleton,
   CardGridSkeleton,
   FormSkeleton,
+  LinhasSkeleton,
   MetricsSkeleton,
   TableSkeleton,
 } from '@/components/loading-skeletons';
@@ -18,15 +19,23 @@ import {
   ContaSkeleton,
   ConversasSkeleton,
   GaleriaSkeleton,
+  LeadsSkeleton,
   ListaSkeleton,
   NegociosSkeleton,
   NumerosSkeleton,
   PrevisaoSkeleton,
 } from '@/components/loading-skeletons-telas';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  MODELO_ARMAZENAMENTO,
+  MODELO_EMPRESAS,
+  MODELO_USO_DE_IA,
+} from '@/modules/admin/lib/modelos-de-tabela';
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
+import { MODELO_TEMPLATES } from '@/modules/atendimento/lib/modelos-de-tabela';
 import { consultaDosFunis } from '@/modules/crm/hooks/use-pipelines';
+import { MODELO_FORMULARIOS } from '@/modules/crm/lib/modelos-de-tabela';
 import LeadsPage from '@/modules/crm/pages/leads-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import BoardsGalleryPage from '@/modules/kanban/pages/boards-gallery-page';
@@ -107,7 +116,7 @@ const DEFINICOES = {
         <CabecalhoSkeleton acoes={1} sobretitulo />
         <AbasSkeleton abas={3} />
         <BarraSkeleton className="mb-4" />
-        <TableSkeleton label="Carregando leads…" />
+        <LeadsSkeleton label="Carregando leads…" />
       </>
     ),
     carregador: jaNoApp(LeadsPage),
@@ -137,7 +146,7 @@ const DEFINICOES = {
     esqueleto: (
       <>
         <CabecalhoSkeleton descricao sobretitulo />
-        <ListaSkeleton label="Carregando formulários…" />
+        <TableSkeleton label="Carregando formulários…" modelo={MODELO_FORMULARIOS} rows={3} />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/formularios-page')),
@@ -215,7 +224,12 @@ const DEFINICOES = {
       <>
         <CabecalhoSkeleton descricao sobretitulo />
         <AbasSkeleton />
-        <TableSkeleton columns={3} label="Carregando respostas…" rows={3} />
+        <LinhasSkeleton
+          controles={['h-5 w-20', 'h-8 w-32']}
+          label="Carregando respostas…"
+          linha="min-h-14.5"
+          separadas
+        />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/respostas-rapidas-page')),
@@ -227,7 +241,7 @@ const DEFINICOES = {
       <>
         <CabecalhoSkeleton descricao sobretitulo />
         <AbasSkeleton />
-        <TableSkeleton columns={5} label="Carregando mensagens…" rows={3} />
+        <TableSkeleton label="Carregando mensagens…" modelo={MODELO_TEMPLATES} />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/templates-page')),
@@ -296,7 +310,7 @@ const DEFINICOES = {
     esqueleto: (
       <>
         <CabecalhoSkeleton acoes={1} />
-        <TableSkeleton columns={4} label="Carregando empresas…" />
+        <TableSkeleton label="Carregando empresas…" modelo={MODELO_EMPRESAS} />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/tenants-page')),
@@ -317,7 +331,11 @@ const DEFINICOES = {
     esqueleto: (
       <>
         <CabecalhoSkeleton acoes={1} descricao />
-        <MetricsSkeleton label="Carregando o armazenamento…" stats={1} />
+        <MetricsSkeleton
+          label="Carregando o armazenamento…"
+          modelo={MODELO_ARMAZENAMENTO}
+          stats={1}
+        />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/armazenamento-page')),
@@ -327,7 +345,7 @@ const DEFINICOES = {
     esqueleto: (
       <>
         <CabecalhoSkeleton acoes={1} descricao />
-        <TableSkeleton columns={6} label="Carregando o uso de IA…" rows={5} />
+        <TableSkeleton label="Carregando o uso de IA…" modelo={MODELO_USO_DE_IA} rows={5} />
       </>
     ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/uso-ia-page')),

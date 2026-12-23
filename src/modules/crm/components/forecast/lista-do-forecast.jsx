@@ -5,11 +5,10 @@
 import { X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { LoadingState } from '@/components/loading-state';
+import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { FORECAST } from '../../constants';
@@ -34,6 +33,7 @@ const LINHAS_SKELETON = 5;
  *   onPagina: (mudancas: { pagina?: number, tamanho?: number }) => void,
  *   onFechar: () => void,
  *   acoes?: import('react').ReactNode,
+ *   modelo: import('@/lib/colunas-da-tabela').ModeloDaTabela,
  *   children?: import('react').ReactNode,
  * }} props
  */
@@ -50,6 +50,7 @@ export function ListaDoForecast({
   onPagina,
   onFechar,
   acoes,
+  modelo,
   children,
 }) {
   const comAbas = Array.isArray(abas) && abas.length === 2;
@@ -87,16 +88,18 @@ export function ListaDoForecast({
           deslocar={false}
         >
           {carregando ? (
-            <div aria-busy="true" className="grid gap-2">
-              <LoadingState somenteLeitor label="Carregando negócios…" />
-              {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
-                <Skeleton className="h-8 w-full" key={linha} />
-              ))}
-            </div>
+            <TableSkeleton
+              label="Carregando negócios…"
+              modelo={modelo}
+              paginacao
+              rows={LINHAS_SKELETON}
+            />
           ) : total === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              Nenhum negócio nesta lista.
-            </p>
+            <TabelaVazia modelo={modelo}>
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                Nenhum negócio nesta lista.
+              </p>
+            </TabelaVazia>
           ) : (
             <>
               {children}

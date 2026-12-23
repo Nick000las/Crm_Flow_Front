@@ -44,10 +44,12 @@ import {
 import {
   cardsDosBlocos,
   colunasDaLista,
+  colunasEsperadas,
   linhasDosGrupos,
   semResultado,
   serieDoGrafico,
 } from '../../lib/forecast-vista';
+import { modeloDaPrevisao } from '../../lib/modelos-de-tabela';
 import { ROTAS_CRM } from '../../rotas';
 import { AtualizarDataDialog } from './atualizar-data-dialog';
 import { AvisoCamposDesligados } from './aviso-campos-desligados';
@@ -199,7 +201,7 @@ export function ForecastPrevisao() {
 
         {erroDeFiltro?.tipo === 'pipeline' && (
           <div
-            className="flex flex-wrap items-center justify-between gap-3 border border-border px-4 py-3 text-sm"
+            className="flow-aparece flex flex-wrap items-center justify-between gap-3 border border-border px-4 py-3 text-sm"
             role="alert"
           >
             <span>{erroDeFiltro.mensagem}</span>
@@ -355,6 +357,10 @@ function ConteudoDoForecast({
               ) : null
             }
             carregando={listaQuery.isPending}
+            modelo={modeloDaPrevisao(
+              colunasEsperadas({ ...resposta, ganhas: lista.tipo === TIPOS_MES.GANHO }),
+              { comSelecao: comAcao },
+            )}
             erro={listaQuery.error}
             onAba={onAba}
             onFechar={onFecharLista}

@@ -7,21 +7,16 @@ import { useId, useState } from 'react';
 import { Receipt } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TableSkeleton } from '@/components/loading-skeletons';
+import { Linha } from '@/components/loading-skeletons-telas';
+import { Presenca } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/hooks/useAuth';
 import { ROLES } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -36,6 +31,7 @@ import {
   valoresDosCampos,
 } from '../lib/custos';
 import { TEXTOS_CUSTOS as T } from '../lib/custos-textos';
+import { MODELO_CUSTOS } from '../lib/modelos-de-tabela';
 import { textoDoMes } from '../lib/uso-ia';
 
 const ROTULOS = Object.freeze({
@@ -122,13 +118,11 @@ function ValoresDaMeta({ valores }) {
           </div>
         ))}
       </div>
-      {(alterado || gravar.isPending) && (
-        <div>
-          <Button disabled={gravar.isPending} type="submit">
-            {gravar.isPending ? T.salvando : T.salvar}
-          </Button>
-        </div>
-      )}
+      <Presenca visivel={alterado || gravar.isPending}>
+        <Button disabled={gravar.isPending} type="submit">
+          {gravar.isPending ? T.salvando : T.salvar}
+        </Button>
+      </Presenca>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </Form>
   );
@@ -149,9 +143,14 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
 
   if (isPending || !data) {
     return (
-      <div aria-busy="true" aria-label={T.carregando} role="status">
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </div>
+      <Card className="overflow-hidden p-0" layout="plain">
+        <div className="grid gap-1 border-b border-border px-5 py-4">
+          <Linha altura="h-5" className="w-40" />
+          <Linha altura="h-10 sm:h-5" className="w-96 max-w-full" />
+          <Linha altura="h-4" className="w-72 max-w-full" />
+        </div>
+        <TableSkeleton label={T.carregando} modelo={MODELO_CUSTOS} rows={3} semMoldura />
+      </Card>
     );
   }
 
@@ -179,24 +178,8 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
       {linhas.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">{T.semUso}</p>}
 
       <div className="theme-data-table overflow-x-auto" hidden={linhas.length === 0}>
-        <Table aria-label={T.ariaTabela} className="max-md:block">
-          <TableHeader className="max-md:sr-only">
-            <TableRow>
-              <TableHead scope="col">{T.colunaMes}</TableHead>
-              {[
-                T.colunaIa,
-                T.colunaMarketing,
-                T.colunaUtilidade,
-                T.colunaAutenticacao,
-                T.colunaMeta,
-                T.colunaTotal,
-              ].map((titulo) => (
-                <TableHead className="text-right" key={titulo} scope="col">
-                  {titulo}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+        <Table aria-label={T.ariaTabela} className="max-md:block" modelo={MODELO_CUSTOS}>
+          <TableColumnsHeader className="max-md:sr-only" modelo={MODELO_CUSTOS} />
           <TableBody className="max-md:block">
             {linhas.map((linha) => {
               const atual = linha.mes === mesSelecionado;

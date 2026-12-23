@@ -6,6 +6,7 @@
 import { Pencil } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { TextoCortado } from '@/components/texto-cortado';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
@@ -93,23 +94,23 @@ export function LinhaCampo({
 
   return (
     <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
-      <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
+      <TableCell className={cn('pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
 
       <TableCell
         className={cn(
-          'sticky left-0 z-10 min-w-36 bg-card whitespace-normal @5xl:min-w-48',
+          'sticky left-0 z-10 bg-card whitespace-normal',
           FUNDO_NO_ARRASTE,
           EM_CARTOES.celula,
           '@max-3xl:flex-1',
         )}
       >
-        <span className="font-medium" title={`Chave: ${campo.chave}`}>
-          {campo.label}
-        </span>
+        <TextoCortado className="block font-medium @3xl:truncate">{campo.label}</TextoCortado>
         {campo.labelPadrao && campo.label !== campo.labelPadrao && (
-          <span className="block text-2xs text-muted-foreground">Padrão: {campo.labelPadrao}</span>
+          <TextoCortado className="block text-2xs text-muted-foreground @3xl:truncate">
+            Padrão: {campo.labelPadrao}
+          </TextoCortado>
         )}
         {atualizar.error && (
           <FieldError className="mt-1" id={erroId} message={mensagemDoErro(atualizar.error)} />

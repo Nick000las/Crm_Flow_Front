@@ -45,13 +45,12 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo, novo
 
   return (
     <TableRow className={novo ? 'flow-aparece' : undefined}>
-      <TableCell className="min-w-48 whitespace-normal">
-        <p className="text-sm font-medium">{item.nome}</p>
+      <TableCell className="whitespace-normal">
+        <TextoCortado as="p" className="truncate text-sm font-medium">
+          {item.nome}
+        </TextoCortado>
         {item.descricao && (
-          <TextoCortado
-            as="p"
-            className="mt-0.5 line-clamp-2 max-w-md text-xs text-muted-foreground"
-          >
+          <TextoCortado as="p" className="mt-0.5 truncate text-xs text-muted-foreground">
             {item.descricao}
           </TextoCortado>
         )}
@@ -61,7 +60,7 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo, novo
       </TableCell>
 
       <TableCell className="text-right text-sm tabular-nums whitespace-nowrap">
-        {textoDoPreco(item.preco)}
+        <TextoCortado className="block truncate">{textoDoPreco(item.preco)}</TextoCortado>
       </TableCell>
 
       <TableCell className="text-center">

@@ -11,7 +11,7 @@ import { montarColunas } from '../lib/colunas';
 import { camposDoContexto } from '../lib/contextos';
 import { idsDasColunas } from '../lib/layout';
 import { useColunasVisiveis } from './use-colunas-visiveis';
-import { useLayoutEfetivo } from './use-layout';
+import { useLayout } from './use-layout';
 
 /**
  * Colunas da lista de leads: as do contexto "Tabela", a escolha salva do
@@ -23,7 +23,8 @@ import { useLayoutEfetivo } from './use-layout';
  * @param {string | undefined} tenantId
  */
 export function useColunasDaLista(campos, tenantId) {
-  const layout = useLayoutEfetivo();
+  const layoutQuery = useLayout();
+  const layout = layoutQuery.data?.efetivo ?? null;
   const identificador = layout?.identificador ?? null;
 
   const colunas = useMemo(
@@ -40,5 +41,5 @@ export function useColunasDaLista(campos, tenantId) {
   );
   const selecao = useColunasVisiveis(tenantId, colunas, colunasPadrao);
 
-  return { identificador, colunas, ...selecao };
+  return { identificador, colunas, carregandoLayout: layoutQuery.isLoading, ...selecao };
 }

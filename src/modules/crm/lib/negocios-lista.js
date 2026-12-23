@@ -64,6 +64,29 @@ export function colunasDaLista(campos, { pontuacao = true, status = true } = {})
 }
 
 /**
+ * Antes de `/fields`: as colunas da última visita. Na primeira, sem a probabilidade, que a empresa
+ * precisa ligar.
+ *
+ * @param {unknown} ids o que ficou salvo
+ * @param {{ status?: boolean }} [opcoes]
+ */
+export function colunasLembradas(ids, { status = true } = {}) {
+  const salvas = new Set(Array.isArray(ids) ? ids : []);
+
+  return COLUNAS_DA_LISTA.filter(({ id, exigeCampo }) => {
+    if (id === 'status') {
+      return status;
+    }
+
+    if (!exigeCampo && id !== 'pontuacao') {
+      return true;
+    }
+
+    return salvas.size > 0 ? salvas.has(id) : id !== 'probabilidade';
+  });
+}
+
+/**
  * Clicar no título da coluna: a primeira vez ordena (valor e datas, do maior para o menor; texto,
  * de A a Z); clicar de novo inverte.
  *

@@ -8,19 +8,12 @@ import { ClipboardList, Plus } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { LoadingState } from '@/components/loading-state';
+import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
@@ -31,19 +24,11 @@ import {
   MENSAGENS_FORMULARIO,
   situacaoDoFormulario,
 } from '../../lib/formularios';
+import { MODELO_FORMULARIOS } from '../../lib/modelos-de-tabela';
 import { ControleTravado } from '../controle-travado';
 import { FormularioDialog } from './formulario-dialog';
 
-function Carregando() {
-  return (
-    <div className="grid gap-2" aria-busy="true">
-      <LoadingState somenteLeitor label="Carregando formulários…" />
-      {Array.from({ length: 3 }, (_, indice) => (
-        <Skeleton className="h-11" key={indice} />
-      ))}
-    </div>
-  );
-}
+const SEM_FORMULARIOS = [];
 
 /**
  * @param {{ onAbrir: (id: string, aviso?: string) => void }} props
@@ -61,18 +46,15 @@ export function ListaFormularios({ onAbrir }) {
     return <ApiErrorAlert error={formulariosQuery.error} id="config-formularios-carregar-erro" />;
   }
 
-  if (formulariosQuery.isPending) {
-    return <Carregando />;
-  }
-
-  const formularios = formulariosQuery.data;
+  const carregando = formulariosQuery.isPending;
+  const formularios = formulariosQuery.data ?? SEM_FORMULARIOS;
   const motivoNovo = formularios.length >= LIMITE_FORMULARIOS ? MENSAGENS_FORMULARIO.LIMITE : null;
   const botaoNovo = (
     <ControleTravado motivo={motivoNovo} motivoId="formulario-novo-motivo">
       <Button
         aria-describedby={motivoNovo ? 'formulario-novo-motivo' : undefined}
         className={motivoNovo ? 'pointer-events-none' : undefined}
-        disabled={Boolean(motivoNovo)}
+        disabled={carregando || Boolean(motivoNovo)}
         onClick={() => setCriando(true)}
         type="button"
       >
@@ -83,39 +65,36 @@ export function ListaFormularios({ onAbrir }) {
   );
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
-      {formularios.length > 0 && (
+    <div className="grid gap-4">
+      {(carregando || formularios.length > 0) && (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {formularios.length} {formularios.length === 1 ? 'formulário' : 'formulários'}
-          </p>
+          {carregando ? (
+            <Skeleton className="h-3.5 w-24" />
+          ) : (
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {formularios.length} {formularios.length === 1 ? 'formulário' : 'formulários'}
+            </p>
+          )}
           {botaoNovo}
         </div>
       )}
 
-      {formularios.length === 0 ? (
-        <EmptyState
-          description="Monte o primeiro com os campos que a pessoa deve responder."
-          icon={ClipboardList}
-          title="Nenhum formulário ainda"
-        >
-          {botaoNovo}
-        </EmptyState>
+      {carregando ? (
+        <TableSkeleton label="Carregando formulários…" modelo={MODELO_FORMULARIOS} rows={3} />
+      ) : formularios.length === 0 ? (
+        <TabelaVazia modelo={MODELO_FORMULARIOS}>
+          <EmptyState
+            description="Monte o primeiro com os campos que a pessoa deve responder."
+            icon={ClipboardList}
+            title="Nenhum formulário ainda"
+          >
+            {botaoNovo}
+          </EmptyState>
+        </TabelaVazia>
       ) : (
-        <Card layout="plain" className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">Formulário</TableHead>
-                <TableHead scope="col">Situação</TableHead>
-                <TableHead className="hidden sm:table-cell" scope="col">
-                  Validade do link
-                </TableHead>
-                <TableHead className="hidden sm:table-cell" scope="col">
-                  Atualizado em
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+        <Card layout="plain" className={cn('overflow-x-auto', esperou && 'flow-aparece')}>
+          <Table modelo={MODELO_FORMULARIOS}>
+            <TableColumnsHeader modelo={MODELO_FORMULARIOS} />
             <TableBody>
               {formularios.map((formulario) => (
                 <TableRow
@@ -133,13 +112,13 @@ export function ListaFormularios({ onAbrir }) {
                     onAbrir(formulario.id);
                   }}
                 >
-                  <TableCell className="whitespace-normal sm:min-w-48">
+                  <TableCell className="py-1">
                     <button
-                      className="text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                      className="block max-w-full text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
                       onClick={() => onAbrir(formulario.id)}
                       type="button"
                     >
-                      {formulario.nome}
+                      <TextoCortado className="block truncate">{formulario.nome}</TextoCortado>
                     </button>
                     {formulario.descricao && (
                       <TextoCortado className="block truncate text-xs text-muted-foreground">
@@ -147,7 +126,11 @@ export function ListaFormularios({ onAbrir }) {
                       </TextoCortado>
                     )}
                   </TableCell>
-                  <TableCell className="text-sm">{situacaoDoFormulario(formulario)}</TableCell>
+                  <TableCell className="text-sm">
+                    <TextoCortado className="block truncate">
+                      {situacaoDoFormulario(formulario)}
+                    </TextoCortado>
+                  </TableCell>
                   <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                     {formulario.validadeDias} {formulario.validadeDias === 1 ? 'dia' : 'dias'}
                   </TableCell>

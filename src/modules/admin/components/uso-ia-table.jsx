@@ -5,20 +5,16 @@
 import { Ban, CircleCheck, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { textoDeCentavos } from '@/lib/dinheiro';
 import { textoDoPercentual } from '@/lib/uso-da-cota';
 
+import { MODELO_USO_DE_IA } from '../lib/modelos-de-tabela';
 import { situacaoDoTenant } from '../lib/uso-ia';
 import { TEXTOS_USO_IA_ADMIN as T } from '../lib/uso-ia-textos';
 
@@ -33,31 +29,16 @@ import { TEXTOS_USO_IA_ADMIN as T } from '../lib/uso-ia-textos';
 export function UsoIaTable({ itens, onEditar }) {
   if (itens.length === 0) {
     return (
-      <ModulePlaceholder description={T.vazioDescricao} icon={Sparkles} title={T.vazioTitulo} />
+      <TabelaVazia modelo={MODELO_USO_DE_IA}>
+        <ModulePlaceholder description={T.vazioDescricao} icon={Sparkles} title={T.vazioTitulo} />
+      </TabelaVazia>
     );
   }
 
   return (
     <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table aria-label={T.ariaTabela} className="block md:table">
-        <TableHeader className="hidden md:table-header-group">
-          <TableRow>
-            <TableHead scope="col">{T.colunaEmpresa}</TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaGasto}
-            </TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaTeto}
-            </TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaPercentual}
-            </TableHead>
-            <TableHead scope="col">{T.colunaSituacao}</TableHead>
-            <TableHead className="text-right" scope="col">
-              {T.colunaAcoes}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
+      <Table aria-label={T.ariaTabela} className="block md:table" modelo={MODELO_USO_DE_IA}>
+        <TableColumnsHeader className="hidden md:table-header-group" modelo={MODELO_USO_DE_IA} />
 
         <TableBody className="block md:table-row-group">
           {itens.map((item) => {
@@ -71,10 +52,10 @@ export function UsoIaTable({ itens, onEditar }) {
               >
                 <TableCell className="block font-medium whitespace-normal wrap-anywhere md:table-cell">
                   <Link
-                    className="underline-offset-4 outline-none hover:underline focus-visible:underline"
+                    className="block underline-offset-4 outline-none hover:underline focus-visible:underline"
                     to={`/admin/tenants/${item.tenantId}`}
                   >
-                    {item.nome}
+                    <TextoCortado className="block md:truncate">{item.nome}</TextoCortado>
                   </Link>
                 </TableCell>
                 <TableCell className="flex justify-between gap-3 py-1 text-xs tabular-nums md:table-cell md:py-3 md:text-right">
@@ -92,9 +73,12 @@ export function UsoIaTable({ itens, onEditar }) {
                   {textoDoPercentual(item.percentual)}
                 </TableCell>
                 <TableCell className="block py-1 md:table-cell md:py-3">
-                  <Badge variant={situacao.liberada ? 'success' : 'destructive'}>
+                  <Badge
+                    className="max-w-full"
+                    variant={situacao.liberada ? 'success' : 'destructive'}
+                  >
                     <Icone aria-hidden="true" />
-                    {situacao.texto}
+                    <TextoCortado className="truncate">{situacao.texto}</TextoCortado>
                   </Badge>
                 </TableCell>
                 <TableCell className="block py-1 md:table-cell md:py-3 md:text-right">

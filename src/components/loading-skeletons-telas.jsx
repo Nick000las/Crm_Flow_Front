@@ -5,7 +5,13 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDestino } from '@/hooks/use-destino';
+import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
+import { CRM_FEATURES } from '@/modules/crm/constants';
+import { useModeloDosLeads } from '@/modules/crm/hooks/use-modelo-dos-leads';
+import { useModeloDosNegocios } from '@/modules/crm/hooks/use-modelo-dos-negocios';
+import { lerFechados, lerVisao, VISOES } from '@/modules/crm/lib/negocios-url';
 
 import { BoardSkeleton, CardGridSkeleton, TableSkeleton } from './loading-skeletons';
 
@@ -24,7 +30,7 @@ function Regiao({ label, className, children }) {
 /** Uma linha de texto: ocupa a altura da linha e desenha a barra um pouco menor. */
 export function Linha({ altura, className }) {
   return (
-    <div className={cn('flex items-center', altura)}>
+    <div className={cn('flex min-w-0 items-center', altura)}>
       <Skeleton className={cn('h-3.5', className)} />
     </div>
   );
@@ -267,29 +273,50 @@ export function NumerosSkeleton({ label = 'Carregando os números…' }) {
   );
 }
 
-/** A barra de Negócios: busca, filtros e, no quadro, a ordem. */
-function CorpoDeNegocios({ lista, label }) {
+const SEM_COLUNAS = [];
+
+/** A tabela de leads, com as larguras da última visita. */
+export function LeadsSkeleton({ label = 'Carregando leads…' }) {
+  const { user } = useAuth();
+  const modelo = useModeloDosLeads({
+    prontas: false,
+    colunas: SEM_COLUNAS,
+    identificador: null,
+    comSelecao: temFeature(user, CRM_FEATURES.MASSA),
+    lixeira: false,
+  });
+
+  return <TableSkeleton label={label} modelo={modelo} paginacao rows={8} />;
+}
+
+/** Com as colunas da última visita: aqui os campos da empresa ainda não chegaram. */
+function ListaDeNegociosSkeleton({ fechados, label }) {
+  const modelo = useModeloDosNegocios({ fechados });
+
+  return <TableSkeleton label={label} modelo={modelo} paginacao rows={8} />;
+}
+
+/** Negócios inteiro, na visão do endereço (quadro ou lista), com os espaços da tela pronta. */
+export function NegociosSkeleton({ label = 'Carregando negócios…' }) {
+  const params = new URLSearchParams(useDestino().search);
+  const lista = lerVisao(params) === VISOES.LISTA;
+
   return (
-    <>
-      <BarraSkeleton className="mb-4" linhasNoCelular={1} />
+    <div
+      className={cn('flex min-h-0 flex-1 flex-col gap-4', lista && 'mx-auto w-full max-w-tabela')}
+    >
+      <CabecalhoSkeleton
+        acoes={2}
+        className="mb-0 gap-3 sm:flex-col sm:items-start sm:gap-3 lg:flex-row lg:items-end lg:justify-between"
+        sobretitulo
+      />
+      <BarraSkeleton className="*:h-8" linhasNoCelular={lista ? 0 : 1} />
       {lista ? (
-        <TableSkeleton columns={5} label={label} rows={3} />
+        <ListaDeNegociosSkeleton fechados={lerFechados(params)} label={label} />
       ) : (
         <BoardSkeleton label={label} />
       )}
-    </>
-  );
-}
-
-/** Negócios inteiro, na visão do endereço (quadro ou lista). */
-export function NegociosSkeleton({ label = 'Carregando negócios…' }) {
-  const lista = new URLSearchParams(useDestino().search).get('visao') === 'lista';
-
-  return (
-    <>
-      <CabecalhoSkeleton acoes={2} className="mb-4" sobretitulo />
-      <CorpoDeNegocios label={label} lista={lista} />
-    </>
+    </div>
   );
 }
 

@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { isAccessError } from '@/services/api-error';
@@ -53,7 +53,14 @@ export function SecaoBase() {
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
       <AsyncContent
         loading={isPending && !error}
-        skeleton={<TableSkeleton columns={2} label={T.carregando} rows={4} />}
+        skeleton={
+          <LinhasSkeleton
+            controles={['h-8 w-24']}
+            label={T.carregando}
+            linha="px-5 py-4"
+            separadas
+          />
+        }
       >
         {conteudo}
       </AsyncContent>

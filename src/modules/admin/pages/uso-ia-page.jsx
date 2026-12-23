@@ -20,6 +20,7 @@ import { ehMes } from '@/lib/mes';
 import { TetoIaDialog } from '../components/teto-ia-dialog';
 import { UsoIaTable } from '../components/uso-ia-table';
 import { useUsoIaAdmin } from '../hooks/use-uso-ia-admin';
+import { MODELO_USO_DE_IA } from '../lib/modelos-de-tabela';
 import { TEXTOS_USO_IA_ADMIN as T } from '../lib/uso-ia-textos';
 
 const ERRO_ID = 'admin-uso-ia-error';
@@ -112,7 +113,7 @@ export default function UsoIaAdminPage() {
 
       <AsyncContent
         loading={carregando}
-        skeleton={<TableSkeleton columns={6} label={T.carregando} rows={5} />}
+        skeleton={<TableSkeleton label={T.carregando} modelo={MODELO_USO_DE_IA} rows={5} />}
       >
         {erro && !itens ? (
           <ApiErrorAlert error={erro} id={ERRO_ID} />

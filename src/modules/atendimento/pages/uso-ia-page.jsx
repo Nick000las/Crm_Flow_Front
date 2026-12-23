@@ -10,22 +10,17 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { BarraDeUso } from '@/components/barra-de-uso';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { Linha } from '@/components/loading-skeletons-telas';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { textoDeCentavos } from '@/lib/dinheiro';
 import { textoDoPercentual } from '@/lib/uso-da-cota';
@@ -35,6 +30,7 @@ import { isAccessError } from '@/services/api-error';
 import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { CustosMensais } from '../components/custos-mensais';
 import { useUsoIa } from '../hooks/use-uso-ia';
+import { MODELO_MODELOS_DE_IA } from '../lib/modelos-de-tabela';
 import {
   alertaDaBarra,
   linhasPorModelo,
@@ -49,21 +45,27 @@ import { TEXTOS_USO_IA as T } from '../lib/uso-ia-textos';
 function UsoIaSkeleton() {
   return (
     <div aria-busy="true" aria-label={T.carregando} className="grid gap-6" role="status">
-      <Card className="grid gap-4 p-5" layout="plain">
-        <Skeleton className="h-3.5 w-28" />
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
-          <div className="grid gap-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-9 w-36" />
+      <Card className="overflow-hidden p-0" layout="plain">
+        <div className="border-b border-border bg-surface/60 px-5 py-3">
+          <Linha altura="h-4" className="w-32" />
+        </div>
+        <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="grid content-start gap-1 p-5">
+            <Linha altura="h-4" className="w-24" />
+            <Linha altura="h-9" className="h-7 w-36" />
+            <Linha altura="h-5" className="w-12" />
           </div>
-          <div className="grid gap-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-7 w-28" />
+          <div className="grid content-start gap-1 p-5">
+            <Linha altura="h-4" className="w-24" />
+            <Linha altura="h-8" className="h-6 w-28" />
           </div>
         </div>
-        <Skeleton className="h-2.5 w-full rounded-full" />
+        <div className="border-t border-border px-5 py-4">
+          <Skeleton className="h-2.5 w-full rounded-full" />
+        </div>
       </Card>
-      <TableSkeleton columns={6} label={T.carregando} rows={3} />
+      {/* Os detalhes por modelo nascem recolhidos: só a linha do título. */}
+      <Skeleton className="h-13.5 rounded-xl" />
     </div>
   );
 }
@@ -290,27 +292,14 @@ function ConteudoDoMes({ uso }) {
           />
         ) : (
           <div className="theme-data-table overflow-x-auto border-t border-border">
-            <Table aria-label={T.tituloPorModelo}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{T.colunaModelo}</TableHead>
-                  {[
-                    T.colunaChamadas,
-                    T.colunaTokensEntrada,
-                    T.colunaTokensSaida,
-                    T.colunaTokensCache,
-                    T.colunaTotal,
-                  ].map((titulo) => (
-                    <TableHead className="text-right" key={titulo} scope="col">
-                      {titulo}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
+            <Table aria-label={T.tituloPorModelo} modelo={MODELO_MODELOS_DE_IA}>
+              <TableColumnsHeader modelo={MODELO_MODELOS_DE_IA} />
               <TableBody>
                 {linhas.map((linha) => (
                   <TableRow key={linha.modelo}>
-                    <TableCell className="font-mono text-xs">{linha.modelo}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      <TextoCortado className="block truncate">{linha.modelo}</TextoCortado>
+                    </TableCell>
                     <TableCell className="text-right text-xs tabular-nums">
                       {linha.chamadas}
                     </TableCell>

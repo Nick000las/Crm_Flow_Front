@@ -5,6 +5,7 @@
 import { MoreHorizontal, Pencil, Send, Trash2 } from 'lucide-react';
 
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { TextoCortado } from '@/components/texto-cortado';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -13,15 +14,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 
+import { MODELO_TEMPLATES } from '../../lib/modelos-de-tabela';
 import { CATEGORIAS_DO_TEMPLATE } from '../constants';
 import { podeEditar, podeExcluir } from '../lib/templates';
 import { TEXTOS_TEMPLATES as T } from '../lib/templates-textos';
@@ -39,22 +34,8 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
       data-tour="atendimento-templates-tabela"
       layout="plain"
     >
-      <Table className="max-md:block">
-        <TableHeader className="max-md:sr-only">
-          <TableRow>
-            <TableHead scope="col">{T.colunaNome}</TableHead>
-            <TableHead className="hidden md:table-cell" scope="col">
-              {T.colunaCanal}
-            </TableHead>
-            <TableHead className="hidden md:table-cell" scope="col">
-              {T.colunaCategoria}
-            </TableHead>
-            <TableHead scope="col">{T.colunaStatus}</TableHead>
-            <TableHead className="w-12 text-right" scope="col">
-              <span className="sr-only">{T.colunaAcoes}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
+      <Table className="max-md:block" modelo={MODELO_TEMPLATES}>
+        <TableColumnsHeader className="max-md:sr-only" modelo={MODELO_TEMPLATES} />
         <ListaAnimada
           as={TableBody}
           className="max-md:block"
@@ -68,15 +49,17 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
             >
               <TableCell className="font-medium wrap-anywhere whitespace-normal max-md:w-full max-md:p-0 max-md:pr-12">
                 <button
-                  className="cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="block max-w-full cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
                   onClick={() => onAbrir(template)}
                   type="button"
                 >
-                  {template.nome}
+                  <TextoCortado className="block md:truncate">{template.nome}</TextoCortado>
                 </button>
               </TableCell>
               <TableCell className="hidden md:table-cell">
-                {nomes.get(template.canalId) ?? '—'}
+                <TextoCortado className="block truncate">
+                  {nomes.get(template.canalId) ?? '—'}
+                </TextoCortado>
               </TableCell>
               <TableCell className="hidden md:table-cell">
                 {rotuloDaCategoria(template.categoria)}
@@ -84,10 +67,13 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
               <TableCell className="max-md:w-full max-md:p-0 max-md:whitespace-normal">
                 <SeloDoTemplate estado={template.estado} />
                 {template.motivoRejeicao && (
-                  <p className="mt-1 max-w-xs text-xs wrap-anywhere whitespace-normal text-muted-foreground">
+                  <TextoCortado
+                    as="p"
+                    className="mt-1 text-xs wrap-anywhere text-muted-foreground md:truncate"
+                  >
                     <span className="sr-only">{T.motivo}: </span>
                     {template.motivoRejeicao}
-                  </p>
+                  </TextoCortado>
                 )}
               </TableCell>
               <TableCell className="text-right max-md:absolute max-md:top-2 max-md:right-2 max-md:p-0">
