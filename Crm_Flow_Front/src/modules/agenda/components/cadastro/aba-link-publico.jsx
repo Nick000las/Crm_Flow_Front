@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -288,19 +289,21 @@ export function AbaLinkPublico({ recursos, podeEditar, onAviso }) {
         {conteudo}
       </AsyncContent>
 
-      {revogando && (
-        <ConfirmationDialog
-          confirmLabel={T.confirmarRevogar.rotulo}
-          description={T.confirmarRevogar.descricao}
-          onClose={() => setRevogando(null)}
-          onConfirm={async () => {
-            await revogar.mutateAsync(revogando.id);
-            onAviso(T.sucessoRevogado);
-          }}
-          pendingLabel={T.confirmarRevogar.pendente}
-          title={T.confirmarRevogar.titulo}
-        />
-      )}
+      <ModalPresence>
+        {revogando && (
+          <ConfirmationDialog
+            confirmLabel={T.confirmarRevogar.rotulo}
+            description={T.confirmarRevogar.descricao}
+            onClose={() => setRevogando(null)}
+            onConfirm={async () => {
+              await revogar.mutateAsync(revogando.id);
+              onAviso(T.sucessoRevogado);
+            }}
+            pendingLabel={T.confirmarRevogar.pendente}
+            title={T.confirmarRevogar.titulo}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

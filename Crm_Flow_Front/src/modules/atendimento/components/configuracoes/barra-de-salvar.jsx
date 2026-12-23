@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 
 import { RascunhosDaTela } from '../../hooks/use-rascunho-da-secao';
@@ -60,39 +61,38 @@ export function TelaComRascunhos({ children, onSujoChange }) {
   return (
     <RascunhosDaTela.Provider value={tela}>
       {children}
-      {sujo && (
-        <div
-          aria-label={T.naoSalvas}
-          className="sticky bottom-3 z-20 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-card px-4 py-3 shadow-md"
-          role="group"
-        >
-          <p className="flex items-center gap-2 text-sm font-medium" role="status">
-            <span aria-hidden="true" className="size-2 rounded-full bg-warning" />
-            {T.naoSalvas}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              disabled={salvando}
-              onClick={executar('descartar')}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {T.descartar}
-            </Button>
-            <Button
-              disabled={sujos.some((rascunho) => !rascunho.podeSalvar)}
-              loading={salvando}
-              loadingText={T.salvando}
-              onClick={executar('salvar')}
-              size="sm"
-              type="button"
-            >
-              {T.salvar}
-            </Button>
-          </div>
+      <Presenca
+        aria-label={T.naoSalvas}
+        className="sticky bottom-3 z-20 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-card px-4 py-3 shadow-md"
+        role="group"
+        visivel={sujo}
+      >
+        <p className="flex items-center gap-2 text-sm font-medium" role="status">
+          <span aria-hidden="true" className="size-2 rounded-full bg-warning" />
+          {T.naoSalvas}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            disabled={salvando}
+            onClick={executar('descartar')}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {T.descartar}
+          </Button>
+          <Button
+            disabled={sujos.some((rascunho) => !rascunho.podeSalvar)}
+            loading={salvando}
+            loadingText={T.salvando}
+            onClick={executar('salvar')}
+            size="sm"
+            type="button"
+          >
+            {T.salvar}
+          </Button>
         </div>
-      )}
+      </Presenca>
     </RascunhosDaTela.Provider>
   );
 }

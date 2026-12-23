@@ -7,6 +7,7 @@ import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -100,11 +101,7 @@ export function BoardFilters({
   const patch = (values) => onChange({ ...value, ...values });
 
   return (
-    <section
-      data-tour="kanban-board-filters"
-      className="space-y-2.5"
-      aria-label="Busca e filtros de cards"
-    >
+    <section data-tour="kanban-board-filters" aria-label="Busca e filtros de cards">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
           <Input
@@ -204,11 +201,8 @@ export function BoardFilters({
         </div>
       </div>
 
-      {showMore && (
-        <div
-          id={morePanelId}
-          className={cn('grid gap-2 sm:max-w-2xl sm:grid-cols-3', !chipsOpen && 'max-sm:hidden')}
-        >
+      <Recolhivel id={morePanelId} aberto={showMore} className={cn(!chipsOpen && 'max-sm:hidden')}>
+        <div className="grid gap-2 pt-2.5 sm:max-w-2xl sm:grid-cols-3">
           <NativeSelect
             size="sm"
             aria-label="Filtrar por prioridade"
@@ -250,93 +244,94 @@ export function BoardFilters({
             <option value="none">Sem prazo</option>
           </NativeSelect>
         </div>
-      )}
+      </Recolhivel>
 
-      {savedOpen && (
-        <div
-          id={savedPanelId}
-          className="space-y-3 rounded-xl border border-border bg-card p-3 shadow-2xs"
-        >
-          <p className="text-xs text-muted-foreground">
-            Salve a combinação de filtros atual para reaplicar com um clique. Fica neste navegador,
-            até 10 por quadro.
-          </p>
-          {active > 0 ? (
-            <Form
-              noValidate
-              className="flex flex-col gap-2 sm:flex-row sm:items-center"
-              onSubmit={(e) => {
-                e.preventDefault();
-
-                if (name.trim() && views.length < MAX_VIEWS) {
-                  persist([
-                    ...views,
-                    { id: crypto.randomUUID(), nome: name.trim(), filters: value },
-                  ]);
-
-                  setName('');
-                }
-              }}
-            >
-              <Input
-                size="sm"
-                aria-label="Nome do filtro"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={40}
-                required
-                placeholder="Nome, ex.: Minhas entregas"
-                className="flex-1 text-xs"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                type="submit"
-                className="shrink-0 px-3"
-                disabled={!name.trim() || views.length >= MAX_VIEWS}
-              >
-                <Save className="size-3.5" aria-hidden="true" />
-                Salvar filtro
-              </Button>
-            </Form>
-          ) : (
-            <p className="text-xs text-muted-foreground">Aplique um filtro para poder salvá-lo.</p>
-          )}
-
-          {views.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {views.map((view) => (
-                <div
-                  key={view.id}
-                  className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onChange({ ...EMPTY, ...view.filters })}
-                    className="cursor-pointer px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-                  >
-                    {view.nome}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remover filtro ${view.nome}`}
-                    onClick={() => setRemovingView(view)}
-                    className="cursor-pointer border-l border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
+      <Recolhivel id={savedPanelId} aberto={savedOpen}>
+        <div className="pt-2.5">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-3 shadow-2xs">
+            <p className="text-xs text-muted-foreground">
+              Salve a combinação de filtros atual para reaplicar com um clique. Fica neste
+              navegador, até 10 por quadro.
             </p>
-          )}
+            {active > 0 ? (
+              <Form
+                noValidate
+                className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                onSubmit={(e) => {
+                  e.preventDefault();
+
+                  if (name.trim() && views.length < MAX_VIEWS) {
+                    persist([
+                      ...views,
+                      { id: crypto.randomUUID(), nome: name.trim(), filters: value },
+                    ]);
+
+                    setName('');
+                  }
+                }}
+              >
+                <Input
+                  size="sm"
+                  aria-label="Nome do filtro"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={40}
+                  required
+                  placeholder="Nome, ex.: Minhas entregas"
+                  className="flex-1 text-xs"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="submit"
+                  className="shrink-0 px-3"
+                  disabled={!name.trim() || views.length >= MAX_VIEWS}
+                >
+                  <Save className="size-3.5" aria-hidden="true" />
+                  Salvar filtro
+                </Button>
+              </Form>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Aplique um filtro para poder salvá-lo.
+              </p>
+            )}
+
+            {views.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {views.map((view) => (
+                  <div
+                    key={view.id}
+                    className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onChange({ ...EMPTY, ...view.filters })}
+                      className="cursor-pointer px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                    >
+                      {view.nome}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remover filtro ${view.nome}`}
+                      onClick={() => setRemovingView(view)}
+                      className="cursor-pointer border-l border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {error && (
+              <p role="alert" className="text-xs text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
-      )}
+      </Recolhivel>
 
       <ModalPresence>
         {removingView && (

@@ -39,3 +39,11 @@ test('muita troca de uma vez, ou lista toda nova, esmaece em bloco', () => {
   assert.equal(planejarLista(['a', ...muitos], ['a']).bloco, true);
   assert.equal(planejarLista(['a'], ['b']).bloco, true);
 });
+
+test('sem entrada, muita troca de uma vez não esmaece nem desliza', () => {
+  const nada = { bloco: false, entram: [], ficam: [] };
+
+  assert.deepEqual(planejarLista(['a'], ['a', ...muitos], { entrar: false }), nada);
+  assert.deepEqual(planejarLista(['a', ...muitos], ['a'], { entrar: false }), nada);
+  assert.deepEqual(planejarLista(['a'], ['b'], { entrar: false }), nada);
+});

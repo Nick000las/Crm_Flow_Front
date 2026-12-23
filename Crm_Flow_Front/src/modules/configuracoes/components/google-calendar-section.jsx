@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -206,20 +207,22 @@ function Corpo({ user }) {
 
       <ApiErrorAlert error={erroDeConexao} title="Não foi possível conectar" />
 
-      {confirmando && (
-        <ConfirmationDialog
-          title="Desconectar o Google Calendar?"
-          description="Revogamos o acesso da Matiz à sua conta Google e desfazemos os vínculos de calendário dos recursos. Os eventos que já foram criados no Google continuam lá; novas reservas deixam de ser sincronizadas."
-          confirmLabel="Desconectar"
-          pendingLabel="Desconectando…"
-          onClose={() => setConfirmando(false)}
-          onConfirm={async () => {
-            await desconectar.mutateAsync();
-            setReautorizar(false);
-            setMensagem('Google Calendar desconectado.');
-          }}
-        />
-      )}
+      <ModalPresence>
+        {confirmando && (
+          <ConfirmationDialog
+            title="Desconectar o Google Calendar?"
+            description="Revogamos o acesso da Matiz à sua conta Google e desfazemos os vínculos de calendário dos recursos. Os eventos que já foram criados no Google continuam lá; novas reservas deixam de ser sincronizadas."
+            confirmLabel="Desconectar"
+            pendingLabel="Desconectando…"
+            onClose={() => setConfirmando(false)}
+            onConfirm={async () => {
+              await desconectar.mutateAsync();
+              setReautorizar(false);
+              setMensagem('Google Calendar desconectado.');
+            }}
+          />
+        )}
+      </ModalPresence>
 
       <StatusToast message={mensagem} onDismiss={() => setMensagem(null)} />
     </div>

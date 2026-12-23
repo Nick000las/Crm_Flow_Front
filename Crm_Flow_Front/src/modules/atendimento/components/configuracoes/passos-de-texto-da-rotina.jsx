@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
@@ -102,39 +103,44 @@ export function PassoPassoAPasso({ valores, alterar, erroDe, idDe, limites }) {
           />
           {T.opcoesAvancadas}
         </Button>
-        <p className="-mt-2 text-xs text-muted-foreground">{T.opcoesAvancadasAjuda}</p>
+        {/* Sem o `gap` da seção entre a ajuda e o painel: o espaço vai dentro dele. */}
+        <div className="-mt-2 min-w-0">
+          <p className="text-xs text-muted-foreground">{T.opcoesAvancadasAjuda}</p>
 
-        <div className="grid gap-5" hidden={!abertas} id={idDe('avancado')}>
-          <CampoDaRotina
-            ajuda={T.quandoTerminaAjuda}
-            erro={erroDe('quandoTermina')}
-            id={idDe('quandoTermina')}
-            limite={limites.quandoTermina}
-            longo
-            nome="quandoTermina"
-            onChange={(valor) => alterar('quandoTermina', valor)}
-            rotulo={T.quandoTerminaRotulo}
-            valor={valores.quandoTermina}
-          />
+          <Recolhivel aberto={abertas} id={idDe('avancado')}>
+            <div className="grid gap-5 pt-3">
+              <CampoDaRotina
+                ajuda={T.quandoTerminaAjuda}
+                erro={erroDe('quandoTermina')}
+                id={idDe('quandoTermina')}
+                limite={limites.quandoTermina}
+                longo
+                nome="quandoTermina"
+                onChange={(valor) => alterar('quandoTermina', valor)}
+                rotulo={T.quandoTerminaRotulo}
+                valor={valores.quandoTermina}
+              />
 
-          <fieldset aria-describedby={`${idDe('aoTerminar')}-erro`} className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">{T.aoTerminarRotulo}</legend>
-            {Object.values(AO_TERMINAR).map((valor) => (
-              <div className="flex items-center gap-2" key={valor}>
-                <Radio
-                  checked={valores.aoTerminar === valor}
-                  id={`${idDe('aoTerminar')}-${valor}`}
-                  name="aoTerminar"
-                  onChange={() => alterar('aoTerminar', valor)}
-                  value={valor}
-                />
-                <Label className="font-normal" htmlFor={`${idDe('aoTerminar')}-${valor}`}>
-                  {T.aoTerminar[valor]}
-                </Label>
-              </div>
-            ))}
-            <FieldError id={`${idDe('aoTerminar')}-erro`} message={erroDe('aoTerminar')} />
-          </fieldset>
+              <fieldset aria-describedby={`${idDe('aoTerminar')}-erro`} className="grid gap-2">
+                <legend className="mb-1 text-sm font-medium">{T.aoTerminarRotulo}</legend>
+                {Object.values(AO_TERMINAR).map((valor) => (
+                  <div className="flex items-center gap-2" key={valor}>
+                    <Radio
+                      checked={valores.aoTerminar === valor}
+                      id={`${idDe('aoTerminar')}-${valor}`}
+                      name="aoTerminar"
+                      onChange={() => alterar('aoTerminar', valor)}
+                      value={valor}
+                    />
+                    <Label className="font-normal" htmlFor={`${idDe('aoTerminar')}-${valor}`}>
+                      {T.aoTerminar[valor]}
+                    </Label>
+                  </div>
+                ))}
+                <FieldError id={`${idDe('aoTerminar')}-erro`} message={erroDe('aoTerminar')} />
+              </fieldset>
+            </div>
+          </Recolhivel>
         </div>
       </section>
     </div>

@@ -257,5 +257,5 @@ export const appRoutes = [
     ],
   },
   { path: 'configuracoes', element: <Tela de={TELAS.conta} /> },
-  { path: '*', element: <Navigate to="dashboard" replace /> },
+  { path: '*', element: <Navigate to="/dashboard" replace /> },
 ];

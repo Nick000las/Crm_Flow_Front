@@ -139,8 +139,14 @@ export function CardActivity({ cardId, authApi, revision, columns = [] }) {
       )}
       {grupos.length > 0 && (
         <ol className="relative grid gap-3 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-border">
-          {visiveis.map(({ row, vezes }) => (
-            <li className="relative grid gap-0.5 pl-5 text-sm leading-snug" key={row.id}>
+          {visiveis.map(({ row, vezes }, indice) => (
+            <li
+              className={cn(
+                'relative grid gap-0.5 pl-5 text-sm leading-snug',
+                indice >= VISIVEIS && 'flow-aparece',
+              )}
+              key={row.id}
+            >
               <span
                 aria-hidden="true"
                 className={cn(

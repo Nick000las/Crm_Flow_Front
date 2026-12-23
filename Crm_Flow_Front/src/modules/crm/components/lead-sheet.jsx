@@ -9,11 +9,13 @@ import { useLocation, useParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FichaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer, temFeature } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { ExportarTitularDialog } from '@/modules/atendimento/components/exportacao-do-titular/exportar-titular-dialog';
 import { podeExportarOTitular } from '@/modules/atendimento/lib/exportacao-do-titular';
 import { toApiError } from '@/services/api';
@@ -175,6 +177,8 @@ function SheetDoLead({ leadId }) {
   const erro = camposQuery.error ?? leadQuery.error;
   const carregando = esperando || (!criando && leadQuery.isPending);
   const mostrarForm = criando || (editando && !anonimizado);
+  // Só entra animado o que chegou depois do esqueleto.
+  const [esperou] = useState(carregando);
   const [formSujo, setFormSujo] = useState(false);
   const [descartando, setDescartando] = useState(null);
 
@@ -260,60 +264,66 @@ function SheetDoLead({ leadId }) {
             <ApiErrorAlert className="mx-6 mt-4" error={erro} id="lead-sheet-erro" />
           ) : carregando ? (
             <Carregando />
-          ) : mostrarForm ? (
-            <LeadForm
-              campos={campos}
-              enviando={criar.isPending || atualizar.isPending}
-              iniciais={iniciais}
-              key={criando ? ID_NOVO_LEAD : `${leadId}:${formAtual}`}
-              avaliarRegras={avaliarRegras}
-              comLgpd={comLgpd}
-              distribuicaoLigada={distribuicaoLigada}
-              leadId={criando ? undefined : leadId}
-              modo={criando ? 'criar' : 'editar'}
-              onAbrirLead={(id) => abrirLead(id)}
-              onCancelar={pedirCancelar}
-              onDirtyChange={setFormSujo}
-              onSalvar={salvar}
-              optOutDesde={lead?.marketing_opt_out_at ?? null}
-              usuarios={usuarios}
-            />
           ) : (
-            <LeadAbas
-              abaInicial={location.state?.aba}
-              campos={campos}
-              comAtividades={comAtividades}
-              comFormularios={comFormularios}
-              layout={layout}
-              lead={lead}
-              nomePorId={nomePorId}
-              oportunidadeDestacada={location.state?.oportunidadeId}
-            />
+            <div className={cn('flex min-h-0 flex-1 flex-col', esperou && 'flow-entra')}>
+              {mostrarForm ? (
+                <LeadForm
+                  campos={campos}
+                  enviando={criar.isPending || atualizar.isPending}
+                  iniciais={iniciais}
+                  key={criando ? ID_NOVO_LEAD : `${leadId}:${formAtual}`}
+                  avaliarRegras={avaliarRegras}
+                  comLgpd={comLgpd}
+                  distribuicaoLigada={distribuicaoLigada}
+                  leadId={criando ? undefined : leadId}
+                  modo={criando ? 'criar' : 'editar'}
+                  onAbrirLead={(id) => abrirLead(id)}
+                  onCancelar={pedirCancelar}
+                  onDirtyChange={setFormSujo}
+                  onSalvar={salvar}
+                  optOutDesde={lead?.marketing_opt_out_at ?? null}
+                  usuarios={usuarios}
+                />
+              ) : (
+                <LeadAbas
+                  abaInicial={location.state?.aba}
+                  campos={campos}
+                  comAtividades={comAtividades}
+                  comFormularios={comFormularios}
+                  layout={layout}
+                  lead={lead}
+                  nomePorId={nomePorId}
+                  oportunidadeDestacada={location.state?.oportunidadeId}
+                />
+              )}
+            </div>
           )}
         </div>
       </SheetContent>
 
-      {confirmandoArquivo && (
-        <ConfirmarArquivarDialog
-          lead={lead ?? {}}
-          onConfirmar={async () => {
-            setAviso(null);
-            desarquivar.reset();
+      <ModalPresence>
+        {confirmandoArquivo && (
+          <ConfirmarArquivarDialog
+            lead={lead ?? {}}
+            onConfirmar={async () => {
+              setAviso(null);
+              desarquivar.reset();
 
-            try {
-              await arquivar.mutateAsync(leadId);
-            } catch (error) {
-              // O erro aparece no dialog, não também no alerta do drawer.
-              arquivar.reset();
+              try {
+                await arquivar.mutateAsync(leadId);
+              } catch (error) {
+                // O erro aparece no dialog, não também no alerta do drawer.
+                arquivar.reset();
 
-              throw new Error(toApiError(error).message, { cause: error });
-            }
+                throw new Error(toApiError(error).message, { cause: error });
+              }
 
-            setAviso(AVISOS_LEAD.ARQUIVADO);
-          }}
-          onFechar={() => setConfirmandoArquivo(false)}
-        />
-      )}
+              setAviso(AVISOS_LEAD.ARQUIVADO);
+            }}
+            onFechar={() => setConfirmandoArquivo(false)}
+          />
+        )}
+      </ModalPresence>
       <ExcluirLeadDialog
         comFormularios={comFormularios}
         comLixeira={comArquivo}
@@ -334,29 +344,31 @@ function SheetDoLead({ leadId }) {
         }}
         onOpenChange={setAnonimizando}
       />
-      {descartando && (
-        <ConfirmationDialog
-          cancelLabel="Continuar editando"
-          confirmLabel="Descartar alterações"
-          pendingLabel="Descartando…"
-          description="As alterações não salvas deste lead serão perdidas."
-          onClose={() => setDescartando(null)}
-          onConfirm={() => {
-            const acao = descartando;
+      <ModalPresence>
+        {descartando && (
+          <ConfirmationDialog
+            cancelLabel="Continuar editando"
+            confirmLabel="Descartar alterações"
+            pendingLabel="Descartando…"
+            description="As alterações não salvas deste lead serão perdidas."
+            onClose={() => setDescartando(null)}
+            onConfirm={() => {
+              const acao = descartando;
 
-            setDescartando(null);
-            setFormSujo(false);
-            setMaisNovo(null);
+              setDescartando(null);
+              setFormSujo(false);
+              setMaisNovo(null);
 
-            if (acao === 'fechar' || criando) {
-              fechar();
-            } else {
-              setEditando(false);
-            }
-          }}
-          title="Descartar alterações?"
-        />
-      )}
+              if (acao === 'fechar' || criando) {
+                fechar();
+              } else {
+                setEditando(false);
+              }
+            }}
+            title="Descartar alterações?"
+          />
+        )}
+      </ModalPresence>
     </Sheet>
   );
 }

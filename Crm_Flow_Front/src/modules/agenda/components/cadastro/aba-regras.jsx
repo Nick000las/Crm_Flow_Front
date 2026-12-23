@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
@@ -176,19 +177,21 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
         />
       )}
 
-      {remocao && (
-        <ConfirmationDialog
-          confirmLabel={R.confirmarRemover.rotulo}
-          description={R.confirmarRemover.descricao}
-          onClose={() => setRemocao(null)}
-          onConfirm={async () => {
-            await remover.mutateAsync(remocao.id);
-            onAviso(R.sucessoRemovida);
-          }}
-          pendingLabel={R.confirmarRemover.pendente}
-          title={R.confirmarRemover.titulo(remocao.nome)}
-        />
-      )}
+      <ModalPresence>
+        {remocao && (
+          <ConfirmationDialog
+            confirmLabel={R.confirmarRemover.rotulo}
+            description={R.confirmarRemover.descricao}
+            onClose={() => setRemocao(null)}
+            onConfirm={async () => {
+              await remover.mutateAsync(remocao.id);
+              onAviso(R.sucessoRemovida);
+            }}
+            pendingLabel={R.confirmarRemover.pendente}
+            title={R.confirmarRemover.titulo(remocao.nome)}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

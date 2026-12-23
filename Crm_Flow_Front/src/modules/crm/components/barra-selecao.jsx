@@ -5,6 +5,7 @@
  */
 import { Combine, PencilLine } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -24,8 +25,11 @@ export function BarraSelecao({
 }) {
   const dicaMesclar = onMesclar && !bloqueioMesclar && total !== PARA_MESCLAR;
 
-  return total > 0 ? (
-    <div className="sticky bottom-4 z-30 mt-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-primary/30 bg-popover/95 px-4 py-2.5 text-sm shadow-lg backdrop-blur-sm">
+  return (
+    <Presenca
+      className="sticky bottom-4 z-30 mt-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-primary/30 bg-popover/95 px-4 py-2.5 text-sm shadow-lg backdrop-blur-sm"
+      visivel={total > 0}
+    >
       <Badge variant="secondary" className="text-xs tabular-nums" role="status">
         {total} {total === 1 ? 'selecionado' : 'selecionados'}
       </Badge>
@@ -65,6 +69,6 @@ export function BarraSelecao({
           Limpar seleção
         </Button>
       </div>
-    </div>
-  ) : null;
+    </Presenca>
+  );
 }

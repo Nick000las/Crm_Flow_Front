@@ -167,7 +167,7 @@ export function BoardArchives({
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="flow-entra space-y-3">
             <Input
               startIcon={Search}
               type="search"

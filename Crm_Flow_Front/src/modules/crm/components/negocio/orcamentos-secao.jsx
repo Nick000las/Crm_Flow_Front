@@ -11,6 +11,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FormSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -201,17 +202,19 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
           orcamento={editor.orcamento}
         />
       )}
-      {excluindo && (
-        <ConfirmationDialog
-          confirmLabel="Excluir orçamento"
-          description={`O rascunho do orçamento ${excluindo.numero} (${excluindo.itens.length} ${
-            excluindo.itens.length === 1 ? 'item' : 'itens'
-          }) será excluído e não poderá ser recuperado. Orçamentos já enviados não são afetados.`}
-          onClose={() => setExcluindo(null)}
-          onConfirm={confirmarExclusao}
-          title={`Excluir o orçamento ${excluindo.numero}?`}
-        />
-      )}
+      <ModalPresence>
+        {excluindo && (
+          <ConfirmationDialog
+            confirmLabel="Excluir orçamento"
+            description={`O rascunho do orçamento ${excluindo.numero} (${excluindo.itens.length} ${
+              excluindo.itens.length === 1 ? 'item' : 'itens'
+            }) será excluído e não poderá ser recuperado. Orçamentos já enviados não são afetados.`}
+            onClose={() => setExcluindo(null)}
+            onConfirm={confirmarExclusao}
+            title={`Excluir o orçamento ${excluindo.numero}?`}
+          />
+        )}
+      </ModalPresence>
     </section>
   );
 }

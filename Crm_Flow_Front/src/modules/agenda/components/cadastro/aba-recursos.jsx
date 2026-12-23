@@ -10,6 +10,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -187,24 +188,26 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
         unidades={unidades}
       />
 
-      {confirmacao && (
-        <ConfirmationDialog
-          confirmLabel={confirmar.rotulo}
-          description={confirmar.descricao}
-          onClose={() => setConfirmacao(null)}
-          onConfirm={async () => {
-            if (confirmacao.acao === 'excluir') {
-              await excluir.mutateAsync(confirmacao.recurso.id);
-              onAviso(R.sucessoExcluido);
-            } else {
-              await editar.mutateAsync({ id: confirmacao.recurso.id, corpo: { ativo: false } });
-              onAviso(R.sucessoDesativado);
-            }
-          }}
-          pendingLabel={confirmar.pendente}
-          title={confirmar.titulo(confirmacao.recurso.nome)}
-        />
-      )}
+      <ModalPresence>
+        {confirmacao && (
+          <ConfirmationDialog
+            confirmLabel={confirmar.rotulo}
+            description={confirmar.descricao}
+            onClose={() => setConfirmacao(null)}
+            onConfirm={async () => {
+              if (confirmacao.acao === 'excluir') {
+                await excluir.mutateAsync(confirmacao.recurso.id);
+                onAviso(R.sucessoExcluido);
+              } else {
+                await editar.mutateAsync({ id: confirmacao.recurso.id, corpo: { ativo: false } });
+                onAviso(R.sucessoDesativado);
+              }
+            }}
+            pendingLabel={confirmar.pendente}
+            title={confirmar.titulo(confirmacao.recurso.nome)}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

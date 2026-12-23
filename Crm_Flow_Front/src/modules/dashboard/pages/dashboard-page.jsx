@@ -201,7 +201,7 @@ export default function DashboardPage() {
               }
             />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flow-entra grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {listaQuadros.map((board) => (
                 <LinhaDeQuadro
                   key={board.id ?? board.quadroRef}

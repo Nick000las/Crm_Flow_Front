@@ -6,6 +6,7 @@
 import { Fragment, useState } from 'react';
 import { Lock } from 'lucide-react';
 
+import { useMontadoAteSair } from '@/components/motion/use-montado-ate-sair';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ import { VersoesDaNota } from './versoes-da-nota';
 /** O botão e o diálogo de edição: só na nota do próprio autor. */
 function EditarNota({ nota }) {
   const [aberto, setAberto] = useState(false);
+  const montado = useMontadoAteSair(aberto);
 
   return (
     <>
@@ -30,7 +32,7 @@ function EditarNota({ nota }) {
       >
         {T.editar}
       </Button>
-      {aberto && (
+      {montado && (
         <NotaInternaDialog
           conversaId={nota.conversaId}
           nota={nota}
@@ -46,9 +48,11 @@ function EditarNota({ nota }) {
  * @param {{
  *   nota: import('../api/notas.api').NotaInterna,
  *   usuarioLogadoId?: string,
- * }} props  Os nomes em `nota.mencionados` ganham destaque no texto.
+ *   itemAnimado?: string,
+ * }} props  Os nomes em `nota.mencionados` ganham destaque no texto. `itemAnimado`: a chave do item
+ *   na `ListaAnimada`.
  */
-export function NotaDaConversa({ nota, usuarioLogadoId }) {
+export function NotaDaConversa({ nota, usuarioLogadoId, itemAnimado }) {
   const autor = nota.autor?.nome ?? T.autorDesconhecido;
   const minha = Boolean(usuarioLogadoId) && nota.autor?.id === usuarioLogadoId;
 
@@ -58,6 +62,7 @@ export function NotaDaConversa({ nota, usuarioLogadoId }) {
         'mx-auto grid w-full max-w-[85%] gap-1 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm',
         minha && 'ml-auto mr-0',
       )}
+      data-item-animado={itemAnimado}
       data-nota-interna={nota.id}
     >
       <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">

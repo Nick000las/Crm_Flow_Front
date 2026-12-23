@@ -221,26 +221,28 @@ export function ForecastPrevisao() {
         {!resposta && forecastQuery.isPending && <PrevisaoSkeleton />}
 
         {resposta && (
-          <ConteudoDoForecast
-            comAcao={comAcao}
-            consulta={consulta}
-            ehGestao={ehGestao}
-            linkDoLead={(item) => ({
-              pathname: `${ROTAS_CRM.FORECAST}/leads/${encodeURIComponent(item.leadId)}`,
-              search,
-            })}
-            listaQuery={listaQuery}
-            nomePorId={nomePorId}
-            onAba={(tipo) => atualizar({ lista: { mes: consulta.lista.mes, tipo } })}
-            onAbrirBloco={abrirBloco}
-            onAbrirMes={abrirMes}
-            onAtualizarData={() => setDialogAberto(true)}
-            onCriar={() => navigate(ROTAS_CRM.NOVO_LEAD)}
-            onFecharLista={() => atualizar({ lista: null })}
-            onPagina={(mudancas) => atualizar(mudancas)}
-            resposta={resposta}
-            selecao={selecao}
-          />
+          <div className="flow-entra grid gap-6">
+            <ConteudoDoForecast
+              comAcao={comAcao}
+              consulta={consulta}
+              ehGestao={ehGestao}
+              linkDoLead={(item) => ({
+                pathname: `${ROTAS_CRM.FORECAST}/leads/${encodeURIComponent(item.leadId)}`,
+                search,
+              })}
+              listaQuery={listaQuery}
+              nomePorId={nomePorId}
+              onAba={(tipo) => atualizar({ lista: { mes: consulta.lista.mes, tipo } })}
+              onAbrirBloco={abrirBloco}
+              onAbrirMes={abrirMes}
+              onAtualizarData={() => setDialogAberto(true)}
+              onCriar={() => navigate(ROTAS_CRM.NOVO_LEAD)}
+              onFecharLista={() => atualizar({ lista: null })}
+              onPagina={(mudancas) => atualizar(mudancas)}
+              resposta={resposta}
+              selecao={selecao}
+            />
+          </div>
         )}
       </div>
 

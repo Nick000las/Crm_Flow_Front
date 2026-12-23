@@ -45,6 +45,7 @@ const HACHURA = 'repeating-linear-gradient(135deg, currentColor 0 1px, transpare
  *   comCanceladas: boolean,
  *   hoje: string,
  *   podeEditar: boolean,
+ *   destacado?: string | null,
  *   onAbrir: (reserva: object) => void,
  *   onRemarcar: (reserva: object) => void,
  *   onCancelar: (reserva: object) => void,
@@ -59,6 +60,7 @@ export function GradeDaAgenda({
   comCanceladas,
   hoje,
   podeEditar,
+  destacado,
   onAbrir,
   onRemarcar,
   onCancelar,
@@ -454,6 +456,23 @@ export function GradeDaAgenda({
                     tabIndex={bloco.reserva.id === focavel ? 0 : -1}
                   />
                 ))}
+                {/* Realce por cima do bloco novo ou remarcado; não recebe clique. */}
+                {coluna.blocos
+                  .filter((bloco) => bloco.reserva.id === destacado)
+                  .map((bloco) => (
+                    <div
+                      aria-hidden="true"
+                      className="flow-destaque pointer-events-none absolute z-20 rounded-md"
+                      data-destaque=""
+                      key={bloco.reserva.id}
+                      style={{
+                        top: `${bloco.topo}%`,
+                        height: `${bloco.altura}%`,
+                        left: `calc(${(bloco.coluna * 100) / bloco.colunas}% + 2px)`,
+                        width: `calc(${100 / bloco.colunas}% - 4px)`,
+                      }}
+                    />
+                  ))}
                 {posicaoDoFantasma && (
                   <div
                     aria-hidden="true"

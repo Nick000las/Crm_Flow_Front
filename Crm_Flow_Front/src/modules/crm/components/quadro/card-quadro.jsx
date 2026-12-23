@@ -231,9 +231,19 @@ function MenuMover({ titulo, destinos, onMover, onOutroFunil }) {
  *   nomePorId: Map<string, string>,
  *   onAbrir: () => void,
  *   onMover: (coluna: import('../../api/quadro.api').ColunaQuadro) => void,
- * }} props
+ *   realcado?: boolean,
+ * }} props `realcado`: acabou de chegar nesta coluna; brilha uma vez
  */
-export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbrir, onMover }) {
+export function CardQuadro({
+  card,
+  colunaRef,
+  destinos,
+  campos,
+  nomePorId,
+  onAbrir,
+  onMover,
+  realcado = false,
+}) {
   const arrastavel = Boolean(card.podeMover) && !card.restrito;
   const { attributes, listeners, setActivatorNodeRef, setNodeRef, isDragging } = useDraggable({
     id: card.entidadeId,
@@ -289,6 +299,7 @@ export function CardQuadro({ card, colunaRef, destinos, campos, nomePorId, onAbr
         onAbrir={onAbrir}
         onMover={onMover}
         onOutroFunil={temOutroFunil ? () => setMoverFunilAberto(true) : undefined}
+        realcado={realcado}
         setNodeRef={setNodeRef}
       />
       {/* Fora do `li`: clique e ponteiro no diálogo não abrem a ficha nem começam um arraste. */}
@@ -321,6 +332,7 @@ function CardArrastavel({
   onAbrir,
   onMover,
   onOutroFunil,
+  realcado,
 }) {
   return (
     <Card
@@ -333,6 +345,7 @@ function CardArrastavel({
         'group',
         arrastavel ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         destacado && 'border-primary/60 ring-2 ring-primary/40',
+        realcado && 'flow-destaque',
         isDragging &&
           'select-none border-dashed border-primary/60 bg-primary/[0.03] opacity-35 shadow-none',
       )}

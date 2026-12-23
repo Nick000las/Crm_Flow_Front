@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { aplicarTema } from '@/components/motion/troca-de-tema';
 import {
   isValidTheme,
   readStoredTheme,
@@ -55,10 +56,7 @@ export function ThemeProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-
-    root.classList.toggle('dark', resolvedTheme === 'dark');
-    root.style.colorScheme = resolvedTheme;
+    aplicarTema(resolvedTheme);
   }, [resolvedTheme]);
 
   const value = useMemo(

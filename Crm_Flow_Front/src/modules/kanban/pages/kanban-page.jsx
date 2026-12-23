@@ -26,7 +26,9 @@ import { useSearchParams } from 'react-router-dom';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { BoardSkeleton } from '@/components/loading-skeletons';
 import { BarraSkeleton } from '@/components/loading-skeletons-telas';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -55,11 +57,14 @@ import { CardEditor } from '../components/card-editor';
 import { ColumnFlowFields } from '../components/column-flow-fields';
 import { EditorDialog } from '../components/editor-dialog';
 import { EmailPreferences } from '../components/email-preferences';
-import { KanbanCard } from '../components/kanban-card';
+import { CardsDoQuadro, KanbanCard, LugarDoCard } from '../components/kanban-card';
 import { useKanbanEvents } from '../hooks/use-kanban-events';
 import { getCardDetails, getDueState } from '../lib/card-details';
 import { columnRulesFromForm } from '../lib/flow';
 import { podeVincular, TIPO_PESSOA } from '../lib/vinculo';
+
+/** Valor de `arraste` enquanto o card está no ponteiro. */
+const ARRASTANDO = 'arrastando';
 
 export default function KanbanPage({ boardId }) {
   const { authApi, user } = useAuth();
@@ -92,6 +97,10 @@ export default function KanbanPage({ boardId }) {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [dropTarget, setDropTarget] = useState(null);
+  // `ARRASTANDO`, ou o id do card solto na mesma coluna: ele já está sob o ponteiro e não desliza.
+  const [arraste, setArraste] = useState(null);
+  // Id definitivo -> provisório: o card criado mantém a mesma `key` ao ser salvo e não anima de novo.
+  const [chavesProvisorias, setChavesProvisorias] = useState({});
   const [quickAddColumnId, setQuickAddColumnId] = useState(null);
   const [quickAddTitle, setQuickAddTitle] = useState('');
   const [query, setQuery] = useState('');
@@ -101,6 +110,7 @@ export default function KanbanPage({ boardId }) {
   const requestVersion = useRef(0);
   const canManage = ['DONO', 'MASTER'].includes(user?.role);
   const canEdit = board?.canEdit !== false;
+  const chaveDoCard = (card) => chavesProvisorias[card.id] ?? card.id;
   const members = board?.participantes?.filter((member) => member.ativo) ?? [];
   const reload = useCallback(
     async ({ clearError = true } = {}) => {
@@ -530,6 +540,8 @@ export default function KanbanPage({ boardId }) {
       });
 
       if (created?.id) {
+        setChavesProvisorias((current) => ({ ...current, [created.id]: tempId }));
+
         setBoard((current) =>
           current
             ? {
@@ -1082,7 +1094,7 @@ export default function KanbanPage({ boardId }) {
         </div>
       ) : (
         <>
-          {board && canEdit && selectionMode && (
+          <Presenca visivel={canEdit && selectionMode}>
             <BulkCardActions
               enabled={selectionMode}
               onToggle={() => {
@@ -1127,309 +1139,334 @@ export default function KanbanPage({ boardId }) {
                 }, 'card.batch')
               }
             />
-          )}
-          <div className="kb-board" data-drag-boundary data-tour="kanban-board-columns">
-            {board.colunas.map((column, index) => {
-              const visibleCards = column.cards.filter(matchesFilters);
-              const wipExceeded = Boolean(column.wipLimit && column.cards.length > column.wipLimit);
+          </Presenca>
+          <CardsDoQuadro
+            chaves={new Set(board.colunas.flatMap((column) => column.cards.map(chaveDoCard)))}
+          >
+            <div
+              className="kb-board flow-aparece"
+              data-drag-boundary
+              data-tour="kanban-board-columns"
+              onDragStart={() => setArraste(ARRASTANDO)}
+              onDragEnd={() => setArraste(null)}
+            >
+              {board.colunas.map((column, index) => {
+                const visibleCards = column.cards.filter(matchesFilters);
+                const wipExceeded = Boolean(
+                  column.wipLimit && column.cards.length > column.wipLimit,
+                );
 
-              return (
-                <section
-                  key={column.id}
-                  className="kb-column group/column"
-                  aria-label={column.nome}
-                  data-wip-exceeded={wipExceeded ? true : undefined}
-                  data-drag-over={dropTarget?.columnId === column.id ? true : undefined}
-                  data-drop-end={dropTarget?.columnId === column.id && !dropTarget.cardId}
-                  onDragOver={(e) => {
-                    if (canEdit && !busy && !selectionMode) {
+                return (
+                  <section
+                    key={column.id}
+                    className="kb-column group/column"
+                    aria-label={column.nome}
+                    data-wip-exceeded={wipExceeded ? true : undefined}
+                    data-drag-over={dropTarget?.columnId === column.id ? true : undefined}
+                    data-drop-end={dropTarget?.columnId === column.id && !dropTarget.cardId}
+                    onDragOver={(e) => {
+                      if (canEdit && !busy && !selectionMode) {
+                        e.preventDefault();
+                        updateDropTarget({ columnId: column.id });
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        setDropTarget((current) =>
+                          current?.columnId === column.id ? null : current,
+                        );
+                      }
+                    }}
+                    onDrop={(e) => {
                       e.preventDefault();
-                      updateDropTarget({ columnId: column.id });
-                    }
-                  }}
-                  onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget)) {
-                      setDropTarget((current) =>
-                        current?.columnId === column.id ? null : current,
-                      );
-                    }
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
+                      setArraste(null);
 
-                    if (!canEdit || busy || selectionMode) {
-                      return;
-                    }
-
-                    const id = e.dataTransfer.getData('text/plain');
-                    const card = board.colunas.flatMap((c) => c.cards).find((c) => c.id === id);
-
-                    if (card) {
-                      if (filtered && card.colunaId === column.id) {
-                        updateDropTarget(null);
-
+                      if (!canEdit || busy || selectionMode) {
                         return;
                       }
 
-                      const targetCards = column.cards.filter((c) => c.id !== id);
-                      const targetIndex =
-                        !filtered && dropTarget?.columnId === column.id && dropTarget.cardId
-                          ? targetCards.findIndex((item) => item.id === dropTarget.cardId)
-                          : -1;
-                      const position =
-                        targetIndex < 0
-                          ? targetCards.length
-                          : targetIndex + (dropTarget.side === 'after' ? 1 : 0);
+                      const id = e.dataTransfer.getData('text/plain');
+                      const card = board.colunas.flatMap((c) => c.cards).find((c) => c.id === id);
 
-                      if (dropTarget?.cardId !== id) {
-                        move(card, column.id, position);
-                      }
+                      if (card) {
+                        if (filtered && card.colunaId === column.id) {
+                          updateDropTarget(null);
 
-                      updateDropTarget(null);
-                    }
-                  }}
-                >
-                  <header className="mb-3 flex items-center justify-between gap-2">
-                    <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
-                      <TextoCortado className="truncate">{column.nome}</TextoCortado>
-                      <span
-                        className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-medium tabular-nums ${
-                          wipExceeded
-                            ? 'bg-destructive/15 text-destructive'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
-                      >
-                        {column.cards.length}
-                        {column.wipLimit ? `/${column.wipLimit}` : ''}
-                      </span>
-                    </h2>
-                    {canManage && (
-                      <div className="flex shrink-0 items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/column:opacity-100 [@media(hover:hover)]:group-focus-within/column:opacity-100">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label="Mover coluna para esquerda"
-                          disabled={busy || index === 0}
-                          onClick={() => reorderColumn(index, -1)}
-                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
-                        >
-                          <ArrowLeft className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label="Mover coluna para direita"
-                          disabled={busy || index === board.colunas.length - 1}
-                          onClick={() => reorderColumn(index, 1)}
-                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
-                        >
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={`Editar ${column.nome}`}
-                          disabled={busy}
-                          onClick={() => setEditor({ kind: 'column', ...column })}
-                          className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={`Excluir ${column.nome}`}
-                          disabled={busy}
-                          onClick={() =>
-                            requestDeletion({
-                              kind: 'column',
-                              id: column.id,
-                              path: `/kanban/colunas/${column.id}`,
-                              name: column.nome,
-                            })
-                          }
-                          className="size-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-6"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    )}
-                  </header>
-
-                  {column.wipLimit && column.cards.length >= column.wipLimit && (
-                    <p className="kb-wip-warning" role="status">
-                      {wipExceeded ? 'Limite de trabalho excedido' : 'Limite de trabalho atingido'}
-                    </p>
-                  )}
-
-                  <div className="flex flex-1 flex-col gap-2.5 pb-3">
-                    {visibleCards.map((card) => (
-                      <div
-                        key={card.id}
-                        className="kb-drop-target"
-                        data-position={
-                          dropTarget?.cardId === card.id && dropTarget?.columnId === column.id
-                            ? dropTarget.side
-                            : undefined
+                          return;
                         }
-                      >
-                        <KanbanCard
-                          key={card.id}
-                          card={card}
-                          now={now}
-                          selectionControl={
-                            selectionMode && canEdit ? (
-                              <label className="relative z-10 mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-                                <Checkbox
-                                  aria-label={`Selecionar ${card.titulo}`}
-                                  checked={selection.has(card.id)}
-                                  disabled={
-                                    busy || (!selection.has(card.id) && selection.size >= 100)
-                                  }
-                                  onCheckedChange={(checked) =>
-                                    setSelection((current) => {
-                                      const next = new Set(current);
 
-                                      if (checked) {
-                                        next.add(card.id);
-                                      } else {
-                                        next.delete(card.id);
-                                      }
+                        const targetCards = column.cards.filter((c) => c.id !== id);
+                        const targetIndex =
+                          !filtered && dropTarget?.columnId === column.id && dropTarget.cardId
+                            ? targetCards.findIndex((item) => item.id === dropTarget.cardId)
+                            : -1;
+                        const position =
+                          targetIndex < 0
+                            ? targetCards.length
+                            : targetIndex + (dropTarget.side === 'after' ? 1 : 0);
 
-                                      return next;
-                                    })
-                                  }
-                                />
-                                Selecionar card
-                              </label>
-                            ) : null
-                          }
-                          column={column}
-                          columns={board.colunas}
-                          member={members.find((member) => member.id === card.responsavelId)}
-                          busy={busy}
-                          draggable={canEdit && !busy && !selectionMode}
-                          readOnly={!canEdit}
-                          onDropTarget={(cardId, side) =>
-                            updateDropTarget({ columnId: column.id, cardId, side })
-                          }
-                          onDragStop={() => updateDropTarget(null)}
-                          onOpen={(tab) =>
-                            openCard(card, typeof tab === 'string' ? tab : 'details')
-                          }
-                          members={members}
-                          onQuickUpdate={(patch) => quickUpdate(card, patch)}
-                          onArchive={() => archiveQuickCard(card)}
-                          onMove={(columnId, position) => move(card, columnId, position)}
-                        />
-                      </div>
-                    ))}
-                    {visibleCards.length === 0 && (
-                      <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
-                        {column.cards.length
-                          ? 'Nenhum card corresponde aos filtros'
-                          : 'Nenhum card nesta coluna'}
-                      </div>
-                    )}
-                  </div>
+                        if (dropTarget?.cardId !== id) {
+                          setArraste(card.colunaId === column.id ? id : null);
+                          move(card, column.id, position);
+                        }
 
-                  {quickAddColumnId === column.id ? (
-                    <Form
-                      noValidate
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        quickCreateCard(column.id);
-                      }}
-                      className="mt-auto space-y-2 rounded-lg border border-primary/35 bg-card p-2.5 shadow-xs"
-                    >
-                      <Input
-                        ref={quickAddInputRef}
-                        autoFocus
-                        size="sm"
-                        maxLength={200}
-                        disabled={busy}
-                        aria-label={`Título do novo card em ${column.nome}`}
-                        placeholder="Digite o título e pressione Enter…"
-                        value={quickAddTitle}
-                        onChange={(event) => setQuickAddTitle(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Escape') {
-                            setQuickAddColumnId(null);
-                            setQuickAddTitle('');
-                          }
-                        }}
-                      />
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <div className="flex items-center gap-1.5">
+                        updateDropTarget(null);
+                      }
+                    }}
+                  >
+                    <header className="mb-3 flex items-center justify-between gap-2">
+                      <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
+                        <TextoCortado className="truncate">{column.nome}</TextoCortado>
+                        <span
+                          className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-medium tabular-nums ${
+                            wipExceeded
+                              ? 'bg-destructive/15 text-destructive'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
+                          {column.cards.length}
+                          {column.wipLimit ? `/${column.wipLimit}` : ''}
+                        </span>
+                      </h2>
+                      {canManage && (
+                        <div className="flex shrink-0 items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/column:opacity-100 [@media(hover:hover)]:group-focus-within/column:opacity-100">
                           <Button
-                            type="submit"
-                            size="xs"
-                            disabled={busy || !quickAddTitle.trim()}
-                            loading={pendingOperation === 'card.quick-create'}
-                            loadingText="Criando…"
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Mover coluna para esquerda"
+                            disabled={busy || index === 0}
+                            onClick={() => reorderColumn(index, -1)}
+                            className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
                           >
-                            Criar
+                            <ArrowLeft className="h-3.5 w-3.5" />
                           </Button>
                           <Button
                             type="button"
-                            size="xs"
                             variant="ghost"
-                            disabled={busy}
-                            onClick={() => {
-                              setQuickAddColumnId(null);
-                              setQuickAddTitle('');
-                            }}
+                            size="icon-xs"
+                            aria-label="Mover coluna para direita"
+                            disabled={busy || index === board.colunas.length - 1}
+                            onClick={() => reorderColumn(index, 1)}
+                            className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
                           >
-                            Cancelar
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Editar ${column.nome}`}
+                            disabled={busy}
+                            onClick={() => setEditor({ kind: 'column', ...column })}
+                            className="size-9 text-muted-foreground hover:text-foreground sm:size-6"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Excluir ${column.nome}`}
+                            disabled={busy}
+                            onClick={() =>
+                              requestDeletion({
+                                kind: 'column',
+                                id: column.id,
+                                path: `/kanban/colunas/${column.id}`,
+                                name: column.nome,
+                              })
+                            }
+                            className="size-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-6"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="link"
-                          className="h-auto px-1 text-2xs"
-                          disabled={busy}
-                          onClick={() => {
-                            const draftTitle = quickAddTitle.trim();
+                      )}
+                    </header>
 
-                            setQuickAddColumnId(null);
-                            setQuickAddTitle('');
+                    {column.wipLimit && column.cards.length >= column.wipLimit && (
+                      <p className="kb-wip-warning" role="status">
+                        {wipExceeded
+                          ? 'Limite de trabalho excedido'
+                          : 'Limite de trabalho atingido'}
+                      </p>
+                    )}
 
-                            setEditor({
-                              kind: 'card',
-                              colunaId: column.id,
-                              ...(draftTitle ? { titulo: draftTitle } : {}),
-                            });
-                          }}
-                        >
-                          Mais detalhes
-                        </Button>
-                      </div>
-                    </Form>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={busy || !canEdit}
-                      onClick={() => {
-                        setQuickAddTitle('');
-                        setQuickAddColumnId(column.id);
-                      }}
-                      className="mt-auto w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+                    <ListaAnimada
+                      as="div"
+                      ordem={visibleCards.map(chaveDoCard)}
+                      entrar={false}
+                      deslizar={arraste !== ARRASTANDO}
+                      className="relative flex flex-1 flex-col gap-2.5 pb-3"
                     >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      Adicionar card
-                    </Button>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+                      <PresencaDeItens>
+                        {visibleCards.map((card) => (
+                          <LugarDoCard
+                            key={chaveDoCard(card)}
+                            chave={chaveDoCard(card)}
+                            className="kb-drop-target"
+                            data-item-animado={arraste === card.id ? undefined : chaveDoCard(card)}
+                            data-position={
+                              dropTarget?.cardId === card.id && dropTarget?.columnId === column.id
+                                ? dropTarget.side
+                                : undefined
+                            }
+                          >
+                            <KanbanCard
+                              card={card}
+                              now={now}
+                              selectionControl={
+                                selectionMode && canEdit ? (
+                                  <label className="flow-aparece relative z-10 mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                                    <Checkbox
+                                      aria-label={`Selecionar ${card.titulo}`}
+                                      checked={selection.has(card.id)}
+                                      disabled={
+                                        busy || (!selection.has(card.id) && selection.size >= 100)
+                                      }
+                                      onCheckedChange={(checked) =>
+                                        setSelection((current) => {
+                                          const next = new Set(current);
+
+                                          if (checked) {
+                                            next.add(card.id);
+                                          } else {
+                                            next.delete(card.id);
+                                          }
+
+                                          return next;
+                                        })
+                                      }
+                                    />
+                                    Selecionar card
+                                  </label>
+                                ) : null
+                              }
+                              column={column}
+                              columns={board.colunas}
+                              member={members.find((member) => member.id === card.responsavelId)}
+                              busy={busy}
+                              draggable={canEdit && !busy && !selectionMode}
+                              readOnly={!canEdit}
+                              onDropTarget={(cardId, side) =>
+                                updateDropTarget({ columnId: column.id, cardId, side })
+                              }
+                              onDragStop={() => updateDropTarget(null)}
+                              onOpen={(tab) =>
+                                openCard(card, typeof tab === 'string' ? tab : 'details')
+                              }
+                              members={members}
+                              onQuickUpdate={(patch) => quickUpdate(card, patch)}
+                              onArchive={() => archiveQuickCard(card)}
+                              onMove={(columnId, position) => move(card, columnId, position)}
+                            />
+                          </LugarDoCard>
+                        ))}
+                      </PresencaDeItens>
+                      {visibleCards.length === 0 && (
+                        <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
+                          {column.cards.length
+                            ? 'Nenhum card corresponde aos filtros'
+                            : 'Nenhum card nesta coluna'}
+                        </div>
+                      )}
+                    </ListaAnimada>
+
+                    {quickAddColumnId === column.id ? (
+                      <Form
+                        noValidate
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          quickCreateCard(column.id);
+                        }}
+                        className="flow-aparece mt-auto space-y-2 rounded-lg border border-primary/35 bg-card p-2.5 shadow-xs"
+                      >
+                        <Input
+                          ref={quickAddInputRef}
+                          autoFocus
+                          size="sm"
+                          maxLength={200}
+                          disabled={busy}
+                          aria-label={`Título do novo card em ${column.nome}`}
+                          placeholder="Digite o título e pressione Enter…"
+                          value={quickAddTitle}
+                          onChange={(event) => setQuickAddTitle(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Escape') {
+                              setQuickAddColumnId(null);
+                              setQuickAddTitle('');
+                            }
+                          }}
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="submit"
+                              size="xs"
+                              disabled={busy || !quickAddTitle.trim()}
+                              loading={pendingOperation === 'card.quick-create'}
+                              loadingText="Criando…"
+                            >
+                              Criar
+                            </Button>
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="ghost"
+                              disabled={busy}
+                              onClick={() => {
+                                setQuickAddColumnId(null);
+                                setQuickAddTitle('');
+                              }}
+                            >
+                              Cancelar
+                            </Button>
+                          </div>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="link"
+                            className="h-auto px-1 text-2xs"
+                            disabled={busy}
+                            onClick={() => {
+                              const draftTitle = quickAddTitle.trim();
+
+                              setQuickAddColumnId(null);
+                              setQuickAddTitle('');
+
+                              setEditor({
+                                kind: 'card',
+                                colunaId: column.id,
+                                ...(draftTitle ? { titulo: draftTitle } : {}),
+                              });
+                            }}
+                          >
+                            Mais detalhes
+                          </Button>
+                        </div>
+                      </Form>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy || !canEdit}
+                        onClick={() => {
+                          setQuickAddTitle('');
+                          setQuickAddColumnId(column.id);
+                        }}
+                        className="mt-auto w-full justify-center border-dashed border-border/90 bg-card/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-foreground"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Adicionar card
+                      </Button>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          </CardsDoQuadro>
           {!board.colunas.length && (
             <div className="rounded-xl border border-dashed border-border bg-card/40 p-10 text-center">
               <p className="text-sm font-medium text-foreground">

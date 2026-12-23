@@ -8,6 +8,7 @@ import { CalendarClock } from 'lucide-react';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Label } from '@/components/ui/label';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
@@ -101,19 +102,21 @@ export function AbaExpediente({ recursos, podeEditar, onAviso }) {
         {conteudo}
       </AsyncContent>
 
-      {pedido && (
-        <ConfirmationDialog
-          confirmLabel={E.descartar.rotulo}
-          description={E.descartar.descricao}
-          onClose={() => setPedido(null)}
-          onConfirm={() => {
-            setSujo(false);
-            setEscolhido(pedido);
-          }}
-          pendingLabel={E.descartar.pendente}
-          title={E.descartar.titulo}
-        />
-      )}
+      <ModalPresence>
+        {pedido && (
+          <ConfirmationDialog
+            confirmLabel={E.descartar.rotulo}
+            description={E.descartar.descricao}
+            onClose={() => setPedido(null)}
+            onConfirm={() => {
+              setSujo(false);
+              setEscolhido(pedido);
+            }}
+            pendingLabel={E.descartar.pendente}
+            title={E.descartar.titulo}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

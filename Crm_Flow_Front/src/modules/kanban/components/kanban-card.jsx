@@ -2,7 +2,7 @@
  * @file Renderiza kanban card, na área de Kanban, expondo os estados e eventos necessários à
  * interface.
  */
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import {
   AlertOctagon,
   Archive,
@@ -17,7 +17,9 @@ import {
   MoreHorizontal,
   UserRound,
 } from 'lucide-react';
+import { useIsPresent } from 'motion/react';
 
+import { ItemPresente } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -41,6 +43,30 @@ import { getStageAge } from '../lib/flow';
 import { MemberAvatar } from './member-avatar';
 
 const ROTULO_SEM_RESPONSAVEL = 'Sem responsável';
+
+const ChavesDoQuadro = createContext(new Set());
+
+/** Informa às colunas quais cards continuam no quadro, para só esmaecer quem saiu dele. */
+export function CardsDoQuadro({ chaves, children }) {
+  return <ChavesDoQuadro value={chaves}>{children}</ChavesDoQuadro>;
+}
+
+/**
+ * Lugar de um card na coluna, dentro de `PresencaDeItens`. O card arquivado ou excluído esmaece; o que
+ * mudou de coluna ou foi filtrado some na hora, sem deixar cópia na origem.
+ *
+ * @param {{ chave: string }} props a mesma `key` do item
+ */
+export function LugarDoCard({ chave, ...props }) {
+  const presente = useIsPresent();
+  const noQuadro = useContext(ChavesDoQuadro).has(chave);
+
+  if (!presente && noQuadro) {
+    return null;
+  }
+
+  return <ItemPresente {...props} deslocar={false} />;
+}
 
 export function KanbanCard({
   card,

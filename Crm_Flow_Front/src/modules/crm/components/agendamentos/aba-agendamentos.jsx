@@ -10,10 +10,12 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import { AgendarDialog } from '@/modules/agenda/components/agendar-dialog';
 import { ItemDeAgendamento } from '@/modules/agenda/components/item-de-agendamento';
 import { RemarcarDialog } from '@/modules/agenda/components/remarcar-dialog';
@@ -54,6 +56,8 @@ function Carregando() {
 export function AbaAgendamentos({ lead }) {
   const { user } = useAuth();
   const consulta = useReservasDaPessoa(lead.id);
+  // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
+  const [esperou] = useState(consulta.isPending);
   const oportunidades = useOportunidades(lead.id);
   const pipelines = usePipelines();
   const mudarStatus = useMudarStatusDaOportunidade(lead.id);
@@ -99,7 +103,7 @@ export function AbaAgendamentos({ lead }) {
     );
   } else {
     corpo = (
-      <div className="grid gap-5">
+      <div className={cn('grid gap-5', esperou && 'flow-entra')}>
         <Secao titulo={T.proximos}>
           {proximas.length === 0 ? (
             <EmptyState
@@ -168,20 +172,22 @@ export function AbaAgendamentos({ lead }) {
             pessoaId={lead.id}
             reserva={remarcando}
           />
-          {cancelando && (
-            <ConfirmationDialog
-              cancelLabel={T.cancelarDialogo.manter}
-              confirmLabel={T.cancelarDialogo.confirmar}
-              description={T.cancelarDialogo.descricao}
-              onClose={() => setCancelando(null)}
-              onConfirm={async () => {
-                await cancelar.mutateAsync(cancelando.id);
-                setAviso(T.cancelarDialogo.sucesso);
-              }}
-              pendingLabel="Cancelando…"
-              title={T.cancelarDialogo.titulo}
-            />
-          )}
+          <ModalPresence>
+            {cancelando && (
+              <ConfirmationDialog
+                cancelLabel={T.cancelarDialogo.manter}
+                confirmLabel={T.cancelarDialogo.confirmar}
+                description={T.cancelarDialogo.descricao}
+                onClose={() => setCancelando(null)}
+                onConfirm={async () => {
+                  await cancelar.mutateAsync(cancelando.id);
+                  setAviso(T.cancelarDialogo.sucesso);
+                }}
+                pendingLabel="Cancelando…"
+                title={T.cancelarDialogo.titulo}
+              />
+            )}
+          </ModalPresence>
         </>
       )}
 

@@ -10,7 +10,7 @@ export function EmptyState({ icon: Icon, title, description, action, children, c
   return (
     <div
       className={cn(
-        'theme-empty-state flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong/70 bg-surface/60 px-6 py-14 text-center',
+        'theme-empty-state flow-aparece flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong/70 bg-surface/60 px-6 py-14 text-center',
         className,
       )}
     >

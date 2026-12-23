@@ -38,7 +38,7 @@ const TEXTOS_APOIO = { carregando: 'Carregando…', tentar: T.tentarDeNovo };
 /**
  * @param {{
  *   sugestao: { recursoId?: string, instante?: string } | null,
- *   onConcluido: (aviso: string) => void,
+ *   onConcluido: (aviso: string, reservaId?: string) => void,
  * }} props
  */
 function FormNovo({ sugestao, fuso, onConcluido }) {
@@ -89,7 +89,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
     }
 
     try {
-      await agendar.mutateAsync({
+      const resposta = await agendar.mutateAsync({
         pessoaId: pessoa.id,
         recursoId,
         servicoId,
@@ -97,7 +97,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
         chaveDeIdempotencia: chave.current,
       });
 
-      onConcluido(N.sucesso);
+      onConcluido(N.sucesso, resposta?.reserva?.id);
     } catch {
       // O aviso do diálogo diz o que houve; o horário recusado sai da lista ao reler.
       setInicio('');
@@ -245,7 +245,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
  *   aberto: boolean,
  *   sugestao: { recursoId?: string, instante?: string } | null,
  *   onAbertoChange: (aberto: boolean) => void,
- *   onConcluido: (aviso: string) => void,
+ *   onConcluido: (aviso: string, reservaId?: string) => void,
  * }} props
  */
 export function NovoAgendamentoDialog({ aberto, sugestao, fuso, onAbertoChange, onConcluido }) {
@@ -258,9 +258,9 @@ export function NovoAgendamentoDialog({ aberto, sugestao, fuso, onAbertoChange, 
         </DialogHeader>
         {aberto && (
           <FormNovo
-            onConcluido={(aviso) => {
+            onConcluido={(aviso, reservaId) => {
               onAbertoChange(false);
-              onConcluido(aviso);
+              onConcluido(aviso, reservaId);
             }}
             fuso={fuso}
             sugestao={sugestao}

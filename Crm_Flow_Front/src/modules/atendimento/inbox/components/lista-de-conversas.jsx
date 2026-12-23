@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,7 @@ import { useConversas } from '../hooks/use-inbox';
 import { ehNaoLida } from '../lib/avisos';
 import { acertoDaConversa } from '../lib/busca';
 import { TEXTOS_BUSCA as TB } from '../lib/busca-textos';
-import { etiquetasDaLinha } from '../lib/etiquetas';
+import { chaveDasEtiquetas, etiquetasDaLinha } from '../lib/etiquetas';
 import { TEXTOS_ETIQUETAS as TE } from '../lib/etiquetas-textos';
 import { linkDaConversa } from '../lib/filtros';
 import {
@@ -147,6 +148,7 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
         'relative min-w-0 rounded-lg transition-colors',
         aberta ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/60',
       )}
+      data-item-animado={conversa.id}
     >
       <Link
         aria-current={aberta ? 'page' : undefined}
@@ -247,6 +249,8 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
     refetch,
   } = consulta;
   const conversas = conversasEmOrdem(data?.pages);
+  // Só a primeira página desliza: com todas, carregar mais esmaeceria a lista inteira.
+  const ordem = conversasEmOrdem(data?.pages.slice(0, 1)).map((conversa) => conversa.id);
 
   // Sem cancelar a releitura em curso: ela traz a ordem e as prévias novas.
   const carregarMais = () => void fetchNextPage({ cancelRefetch: false });
@@ -292,7 +296,14 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   } else {
     conteudo = (
       <>
-        <ul aria-label={T.conversas} className="grid gap-0.5 p-2">
+        <ListaAnimada
+          // Outro filtro é outra lista: entra inteira, sem deslizar.
+          key={JSON.stringify([filtro, chaveDasEtiquetas(etiquetas), termo, fila])}
+          aria-label={T.conversas}
+          as="ul"
+          className="flow-aparece grid gap-0.5 p-2"
+          ordem={ordem}
+        >
           {conversas.map((conversa) => (
             <ItemDaConversa
               key={conversa.id}
@@ -305,7 +316,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               fila={fila}
             />
           ))}
-        </ul>
+        </ListaAnimada>
         {hasNextPage && (
           <div className="px-2 pb-3">
             <Button

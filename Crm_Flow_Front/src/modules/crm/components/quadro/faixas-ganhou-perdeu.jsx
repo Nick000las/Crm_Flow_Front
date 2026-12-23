@@ -3,7 +3,7 @@
  * é arrastado, ficam por cima do quadro (dentro da área do arraste) e são destinos do dnd-kit, então
  * também funcionam pelo teclado (alça do card) e no toque (alça do card).
  */
-import { useDroppable } from '@dnd-kit/core';
+import { useDndContext, useDroppable } from '@dnd-kit/core';
 import { Check, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -57,6 +57,8 @@ function Faixa({ tipo, rotulo, coluna }) {
  *   já tê-las medido quando o arraste começa, inclusive o do teclado
  */
 export function FaixasGanhouPerdeu({ faixas, visivel }) {
+  const { measureDroppableContainers } = useDndContext();
+
   if (faixas.length === 0) {
     return null;
   }
@@ -65,12 +67,25 @@ export function FaixasGanhouPerdeu({ faixas, visivel }) {
     <div
       aria-hidden={!visivel}
       className={cn(
-        'pointer-events-none absolute inset-x-4 bottom-4 z-20 mx-auto max-w-3xl transition-[opacity,transform] duration-(--motion-duration-fast) motion-reduce:transition-none',
+        'pointer-events-none absolute inset-x-4 bottom-4 z-20 mx-auto max-w-3xl transition-[opacity,translate,visibility] duration-(--motion-duration-fast) motion-reduce:transition-none',
         visivel ? 'translate-y-0 opacity-100' : 'invisible translate-y-4 opacity-0',
       )}
       data-testid="faixas-ganhou-perdeu"
+      onTransitionEnd={(event) => {
+        // O dnd-kit mede os destinos no início do arraste, com as faixas ainda deslizando: sem
+        // medir de novo, a área de soltar ficaria alguns pixels abaixo do que se vê.
+        if (visivel && event.target === event.currentTarget && event.propertyName === 'translate') {
+          measureDroppableContainers(faixas.map(({ tipo }) => idDaFaixa(tipo)));
+        }
+      }}
     >
-      <div className="pointer-events-auto flex gap-3 rounded-2xl border border-border bg-card/95 p-2.5 shadow-xl backdrop-blur-md">
+      <div
+        className={cn(
+          'flex gap-3 rounded-2xl border border-border bg-card/95 p-2.5 shadow-xl backdrop-blur-md',
+          // Enquanto some, não segura o clique nos cards de baixo.
+          visivel && 'pointer-events-auto',
+        )}
+      >
         {faixas.map((faixa) => (
           <div className="flex flex-1" key={faixa.tipo}>
             <Faixa {...faixa} />

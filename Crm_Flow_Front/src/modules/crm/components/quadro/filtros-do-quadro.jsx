@@ -71,11 +71,7 @@ export function FiltrosDoQuadro({
   const chips = chipsDoFiltro(estado.filtro, campos, nomePorId, faixasScore);
 
   return (
-    <section
-      aria-label="Busca e filtros dos negócios"
-      data-tour="crm-pipeline-filters"
-      className="space-y-2"
-    >
+    <section aria-label="Busca e filtros dos negócios" data-tour="crm-pipeline-filters">
       <div className="flex flex-wrap items-center gap-2">
         <BuscaLeads
           busca={estado.busca}
@@ -154,16 +150,14 @@ export function FiltrosDoQuadro({
         </div>
       </div>
 
-      {chips.length > 0 && (
-        <div>
-          <ChipsFiltro
-            chavesComErro={chavesComErro}
-            chips={chips}
-            onLimpar={() => atualizar({ filtro: FILTRO_VAZIO })}
-            onRemover={(chip) => atualizar({ filtro: chip.remover() })}
-          />
-        </div>
-      )}
+      <div className={chips.length > 0 ? 'mt-2' : undefined}>
+        <ChipsFiltro
+          chavesComErro={chavesComErro}
+          chips={chips}
+          onLimpar={() => atualizar({ filtro: FILTRO_VAZIO })}
+          onRemover={(chip) => atualizar({ filtro: chip.remover() })}
+        />
+      </div>
     </section>
   );
 }

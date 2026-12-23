@@ -224,6 +224,8 @@ test('desconectar pede confirmação e só então chama o DELETE', async ({ page
 
   await expect(dialogo).toContainText('continuam lá');
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+  // A janela leva um instante para sair e também tem um botão "Desconectar".
+  await expect(dialogo).toHaveCount(0);
   expect(chamadas.filter(([metodo]) => metodo === 'DELETE')).toHaveLength(0);
 
   await page.getByRole('button', { name: 'Desconectar', exact: true }).click();

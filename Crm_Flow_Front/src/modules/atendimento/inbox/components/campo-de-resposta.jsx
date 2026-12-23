@@ -19,6 +19,7 @@ import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
+import { ESTADOS_DA_GRAVACAO } from '../gravacao-constants';
 import { useGravadorDeAudio } from '../hooks/use-gravador-de-audio';
 import { useEnviarAnexo, useEnviarMensagem } from '../hooks/use-inbox';
 import { useRespostasRapidasNoCampo } from '../hooks/use-respostas-rapidas';
@@ -120,6 +121,10 @@ export function CampoDeResposta({
     ativo: podeEnviar && !bloqueada,
   });
 
+  const gravacaoAVista =
+    gravador.estado === ESTADOS_DA_GRAVACAO.PEDINDO ||
+    gravador.estado === ESTADOS_DA_GRAVACAO.GRAVANDO;
+
   if (!podeEnviar) {
     return (
       <div className="shrink-0 border-t border-border px-3 py-3 text-sm text-muted-foreground">
@@ -165,18 +170,23 @@ export function CampoDeResposta({
           {aviso}
         </Alert>
       )}
-      <BarraDeGravacao gravador={gravador} />
+      {/* Sempre montada, para a região falada não remontar; `contents` não abre espaço no `gap`. */}
+      <div className={gravacaoAVista ? 'flow-entra min-w-0' : 'contents'}>
+        <BarraDeGravacao gravador={gravador} />
+      </div>
       {anexo && !bloqueada && (
-        <PreviaDoAnexo
-          arquivo={anexo}
-          enviando={enviandoAnexo}
-          erro={envioDoAnexo.error}
-          etapa={envioDoAnexo.etapa}
-          id={id}
-          onCancelar={cancelarAnexo}
-          onEnviar={enviarAnexo}
-          onTrocar={() => seletorRef.current?.click()}
-        />
+        <div className="flow-entra min-w-0">
+          <PreviaDoAnexo
+            arquivo={anexo}
+            enviando={enviandoAnexo}
+            erro={envioDoAnexo.error}
+            etapa={envioDoAnexo.etapa}
+            id={id}
+            onCancelar={cancelarAnexo}
+            onEnviar={enviarAnexo}
+            onTrocar={() => seletorRef.current?.click()}
+          />
+        </div>
       )}
       {bloqueada && (
         <AvisoDaJanelaFechada conversaId={conversaId} id={avisoId} nuncaAbriu={janela.nuncaAbriu} />
@@ -185,7 +195,7 @@ export function CampoDeResposta({
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}
       {consultando && (
-        <div id={consultaId}>
+        <div className="flow-entra" id={consultaId}>
           <ConsultaABase
             conversaId={conversaId}
             inserirDesabilitado={bloqueada}

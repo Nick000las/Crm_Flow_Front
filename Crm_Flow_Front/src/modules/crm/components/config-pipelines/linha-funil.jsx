@@ -7,6 +7,7 @@ import { Eye, Pencil } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -65,19 +66,21 @@ function AtivoEExcluir({ pipeline, pipelines, onAviso }) {
         title="Não foi possível mudar o funil"
       />
 
-      {desativando && (
-        <ConfirmationDialog
-          confirmLabel="Desativar funil"
-          description="Os negócios existentes são mantidos, mas não será possível criar novos neste funil até reativá-lo."
-          onClose={() => setDesativando(false)}
-          onConfirm={async () => {
-            await atualizar.mutateAsync({ id: pipeline.id, parcial: { ativo: false } });
-            onAviso('Funil desativado.');
-          }}
-          pendingLabel="Desativando…"
-          title={`Desativar “${pipeline.nome}”?`}
-        />
-      )}
+      <ModalPresence>
+        {desativando && (
+          <ConfirmationDialog
+            confirmLabel="Desativar funil"
+            description="Os negócios existentes são mantidos, mas não será possível criar novos neste funil até reativá-lo."
+            onClose={() => setDesativando(false)}
+            onConfirm={async () => {
+              await atualizar.mutateAsync({ id: pipeline.id, parcial: { ativo: false } });
+              onAviso('Funil desativado.');
+            }}
+            pendingLabel="Desativando…"
+            title={`Desativar “${pipeline.nome}”?`}
+          />
+        )}
+      </ModalPresence>
       <ExcluirPipelineDialog
         onExcluido={(nome) => onAviso(`Funil "${nome}" excluído.`)}
         onOpenChange={setExcluindo}

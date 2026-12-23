@@ -4,6 +4,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './styles/motion.css';
+@import './styles/animacoes.css';
 @import './styles/light-theme.css';
 @import './styles/driver-theme.css';
 

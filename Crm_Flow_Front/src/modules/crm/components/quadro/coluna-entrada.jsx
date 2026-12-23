@@ -8,10 +8,12 @@ import { useDroppable } from '@dnd-kit/core';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
+import { cn } from '@/lib/utils';
 
 import { useDescartarDaEntrada } from '../../hooks/use-entrada-do-quadro';
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
@@ -41,7 +43,9 @@ import { CardQuadro } from './card-quadro';
  *     para: import('../../api/quadro.api').ColunaQuadro,
  *   ) => void,
  *   onAviso: (texto: string) => void,
- * }} props `onMover` é o mover do quadro: "Aceitar" passa por ele (campos obrigatórios, avisos)
+ *   ehRealcado: (card: import('../../api/quadro.api').CardQuadro) => boolean,
+ * }} props `onMover` é o mover do quadro: "Aceitar" passa por ele (campos obrigatórios, avisos);
+ *   `ehRealcado` = o card acabou de chegar nesta coluna
  */
 export function ColunaEntrada({
   quadroRef,
@@ -54,6 +58,7 @@ export function ColunaEntrada({
   onAbrir,
   onMover,
   onAviso,
+  ehRealcado,
 }) {
   const { node, setNodeRef } = useDroppable({ id: coluna.ref, data: { coluna }, disabled: true });
   const visivel = useVisivelUmaVez(node);
@@ -106,56 +111,62 @@ export function ColunaEntrada({
           </div>
         ) : cardsQuery.error ? (
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
-        ) : cards.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
-            {consulta?.filtros ? 'Nenhum negócio neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
-          </div>
         ) : (
-          <ul className="flex flex-col gap-2.5">
-            {cards.map((card) => (
-              <li className="grid gap-1.5" key={card.entidadeId}>
-                <ul className="contents">
-                  <CardQuadro
-                    campos={campos}
-                    card={card}
-                    colunaRef={coluna.ref}
-                    destinos={destinos}
-                    nomePorId={nomePorId}
-                    onAbrir={() => onAbrir(card)}
-                    onMover={(para) => onMover(card, coluna.ref, para)}
-                  />
-                </ul>
-                {card.podeMover && !card.restrito && (
-                  <div className="flex gap-2">
-                    <Button
-                      className="flex-1"
-                      aria-label={`${TEXTOS_DA_ENTRADA.ACEITAR} ${card.titulo}`}
-                      disabled={!destinoDoAceite}
-                      onClick={() => onMover(card, coluna.ref, destinoDoAceite)}
-                      size="xs"
-                      title={destinoDoAceite ? undefined : TEXTOS_DA_ENTRADA.SEM_PROXIMA}
-                      type="button"
-                    >
-                      {TEXTOS_DA_ENTRADA.ACEITAR}
-                    </Button>
-                    <Button
-                      aria-label={`${TEXTOS_DA_ENTRADA.DESCARTAR} ${card.titulo}`}
-                      className="flex-1"
-                      onClick={() => {
-                        descartar.reset();
-                        setDescartando(card);
-                      }}
-                      size="xs"
-                      type="button"
-                      variant="outline"
-                    >
-                      {TEXTOS_DA_ENTRADA.DESCARTAR}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          // Um só contêiner para vazio e lista: o primeiro card a chegar não repete a entrada.
+          <div className={cn('flow-aparece flex flex-col', cards.length === 0 && 'flex-1')}>
+            {cards.length === 0 ? (
+              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
+                {consulta?.filtros ? 'Nenhum negócio neste filtro.' : TEXTOS_DA_ENTRADA.VAZIA}
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-2.5">
+                {cards.map((card) => (
+                  <li className="grid gap-1.5" key={card.entidadeId}>
+                    <ul className="contents">
+                      <CardQuadro
+                        campos={campos}
+                        card={card}
+                        colunaRef={coluna.ref}
+                        destinos={destinos}
+                        nomePorId={nomePorId}
+                        onAbrir={() => onAbrir(card)}
+                        onMover={(para) => onMover(card, coluna.ref, para)}
+                        realcado={ehRealcado(card)}
+                      />
+                    </ul>
+                    {card.podeMover && !card.restrito && (
+                      <div className="flex gap-2">
+                        <Button
+                          className="flex-1"
+                          aria-label={`${TEXTOS_DA_ENTRADA.ACEITAR} ${card.titulo}`}
+                          disabled={!destinoDoAceite}
+                          onClick={() => onMover(card, coluna.ref, destinoDoAceite)}
+                          size="xs"
+                          title={destinoDoAceite ? undefined : TEXTOS_DA_ENTRADA.SEM_PROXIMA}
+                          type="button"
+                        >
+                          {TEXTOS_DA_ENTRADA.ACEITAR}
+                        </Button>
+                        <Button
+                          aria-label={`${TEXTOS_DA_ENTRADA.DESCARTAR} ${card.titulo}`}
+                          className="flex-1"
+                          onClick={() => {
+                            descartar.reset();
+                            setDescartando(card);
+                          }}
+                          size="xs"
+                          type="button"
+                          variant="outline"
+                        >
+                          {TEXTOS_DA_ENTRADA.DESCARTAR}
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
 
         {cardsQuery.hasNextPage && (
@@ -175,19 +186,21 @@ export function ColunaEntrada({
         )}
       </div>
 
-      {descartando && (
-        <ConfirmationDialog
-          confirmLabel="Descartar"
-          description={DESCRICAO_DO_DESCARTE}
-          onClose={() => setDescartando(null)}
-          onConfirm={async () => {
-            await descartar.mutateAsync(descartando);
-            onAviso(avisoDeDescarte(descartando.titulo));
-          }}
-          pendingLabel="Descartando…"
-          title={tituloDoDescarte(descartando.titulo)}
-        />
-      )}
+      <ModalPresence>
+        {descartando && (
+          <ConfirmationDialog
+            confirmLabel="Descartar"
+            description={DESCRICAO_DO_DESCARTE}
+            onClose={() => setDescartando(null)}
+            onConfirm={async () => {
+              await descartar.mutateAsync(descartando);
+              onAviso(avisoDeDescarte(descartando.titulo));
+            }}
+            pendingLabel="Descartando…"
+            title={tituloDoDescarte(descartando.titulo)}
+          />
+        )}
+      </ModalPresence>
     </section>
   );
 }

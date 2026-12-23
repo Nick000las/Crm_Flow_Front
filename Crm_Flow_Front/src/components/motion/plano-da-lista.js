@@ -9,7 +9,7 @@ export const MAXIMO_DE_TROCAS = 10;
  * @param {string[]} antes
  * @param {string[]} depois
  * @param {{ entrar?: 'todos' | 'fim' | false }} [opcoes] `fim`: só o que chegou depois do último item
- *   conhecido (mensagens antigas carregadas no topo não animam)
+ *   conhecido (mensagens antigas carregadas no topo não animam); `false`: ninguém entra, nem em bloco
  * @returns {{ bloco: boolean, entram: string[], ficam: string[] }}
  */
 export function planejarLista(antes, depois, { entrar = 'todos' } = {}) {
@@ -30,7 +30,8 @@ export function planejarLista(antes, depois, { entrar = 'todos' } = {}) {
   );
 
   if (ficam.length === 0 || novos.length > MAXIMO_DE_TROCAS || sairam > MAXIMO_DE_TROCAS) {
-    return { ...nada, bloco: true };
+    // Sem entrada própria, os itens já esmaecem sozinhos: o bloco somaria outra por cima.
+    return { ...nada, bloco: entrar !== false };
   }
 
   return { bloco: false, entram: entrar ? novos : [], ficam };

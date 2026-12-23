@@ -29,6 +29,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -159,12 +160,13 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
         onClick={() => onAbrir(notificacao)}
         type="button"
       >
-        {naoLida && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-2.5 left-0 w-0.5 rounded-r-full bg-primary"
-          />
-        )}
+        <Presenca
+          aria-hidden="true"
+          as="span"
+          className="absolute inset-y-2.5 left-0 w-0.5 rounded-r-full bg-primary"
+          deslocar={false}
+          visivel={naoLida}
+        />
 
         <span
           aria-hidden="true"
@@ -192,12 +194,13 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
               {aviso && <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoAviso}</span>}
               {notificacao.titulo}
             </span>
-            {naoLida && (
-              <span
-                aria-hidden="true"
-                className="mt-1.5 size-2 shrink-0 rounded-full bg-primary shadow-2xs"
-              />
-            )}
+            <Presenca
+              aria-hidden="true"
+              as="span"
+              className="mt-1.5 size-2 shrink-0 rounded-full bg-primary shadow-2xs"
+              deslocar={false}
+              visivel={naoLida}
+            />
           </div>
 
           {notificacao.corpo && (
@@ -312,24 +315,32 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
             >
               <span className="relative inline-flex shrink-0">
                 <Bell aria-hidden="true" className={label ? 'size-4' : 'size-4.5'} />
-                {contador && !label && (
-                  <span
+                {!label && (
+                  <Presenca
                     aria-hidden="true"
+                    as="span"
                     className={cn(
                       'absolute -top-2 -right-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-2xs leading-none font-semibold text-primary-foreground ring-2 tabular-nums shadow-xs',
                       noRail ? 'ring-sidebar' : 'ring-surface',
                     )}
+                    deslocar={false}
+                    visivel={Boolean(contador)}
                   >
                     {contador}
-                  </span>
+                  </Presenca>
                 )}
               </span>
               {label && <TextoCortado className="truncate">{label}</TextoCortado>}
-              {label && contador && (
-                <span className="ml-auto inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums">
+              {label && (
+                <Presenca
+                  as="span"
+                  className="ml-auto inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums"
+                  deslocar={false}
+                  visivel={Boolean(contador)}
+                >
                   {contador}
                   <span className="sr-only">{naoLidas === 1 ? ' não lida' : ' não lidas'}</span>
-                </span>
+                </Presenca>
               )}
             </PopoverTrigger>
           }
@@ -421,7 +432,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
             aria-busy={query.isPlaceholderData}
             aria-label="Notificações"
             className={cn(
-              'max-h-[min(25rem,60dvh)] divide-y divide-border/60 overflow-y-auto overscroll-contain transition-opacity duration-(--motion-duration-fast)',
+              'flow-aparece max-h-[min(25rem,60dvh)] divide-y divide-border/60 overflow-y-auto overscroll-contain transition-opacity duration-(--motion-duration-fast)',
               query.isPlaceholderData && 'opacity-60',
             )}
           >

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { FilePlus, Info, Undo2, UserRoundCheck } from 'lucide-react';
 
+import { useMontadoAteSair } from '@/components/motion/use-montado-ate-sair';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -74,6 +75,7 @@ export function SimuladorTurno({
 }) {
   const { rodada } = turno;
   const [porQueAberto, setPorQueAberto] = useState(false);
+  const porQueMontado = useMontadoAteSair(porQueAberto);
 
   return (
     <li className="grid gap-2">
@@ -190,7 +192,7 @@ export function SimuladorTurno({
         <p className="text-xs break-words text-muted-foreground">{T.aplicariaTags(rodada.tags)}</p>
       )}
 
-      {porQueAberto && (
+      {porQueMontado && (
         <PorQueRespondeuDialog
           aberto={porQueAberto}
           fonte={rodada?.fonte ?? null}

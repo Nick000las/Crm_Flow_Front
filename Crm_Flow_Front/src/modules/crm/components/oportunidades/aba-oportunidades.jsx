@@ -2,7 +2,7 @@
  * @file Aba "Negócios" do drawer: uma pessoa pode ter várias, cada uma em um pipeline e
  * com o próprio status.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ChevronDown, Handshake, Plus, Trash2 } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -10,9 +10,12 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
@@ -65,6 +68,9 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
   const [comLixeira, setComLixeira] = useState(false);
   const [aviso, setAviso] = useState(null);
   const acao = useAcaoDaOportunidade(lead.id);
+  const idLixeira = useId();
+  // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
+  const [esperou] = useState(oportunidadesQuery.isPending || pipelinesQuery.isPending);
 
   useEffect(() => {
     if (!oportunidadeDestacada || !oportunidadesQuery.data) {
@@ -151,7 +157,7 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
   };
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-entra')}>
       {oportunidades.length > 0 && <div>{botaoNovo}</div>}
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
@@ -188,14 +194,19 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
                 />
                 Arquivados ({arquivadas.length})
               </Button>
-              {mostrarArquivadas && <ul className="grid gap-2.5">{arquivadas.map(renderItem)}</ul>}
+              {mostrarArquivadas && (
+                <ul className={cn('grid gap-2.5', verArquivadas && 'flow-aparece')}>
+                  {arquivadas.map(renderItem)}
+                </ul>
+              )}
             </section>
           )}
         </div>
       )}
 
-      <div className="grid gap-2 border-t border-border pt-3">
+      <div className="border-t border-border pt-3">
         <Button
+          aria-controls={comLixeira ? idLixeira : undefined}
           aria-expanded={comLixeira}
           className="w-fit"
           onClick={() => setComLixeira((atual) => !atual)}
@@ -206,14 +217,16 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
           <Trash2 aria-hidden="true" />
           {comLixeira ? 'Esconder a lixeira' : 'Ver a lixeira'}
         </Button>
-        {comLixeira && (
-          <LixeiraOportunidades
-            leadId={lead.id}
-            onRestaurada={() => setAviso('Negócio restaurado.')}
-            pipelines={pipelines}
-            podeRestaurar={!anonimizado}
-          />
-        )}
+        <Recolhivel aberto={comLixeira} id={idLixeira}>
+          <div className="pt-2">
+            <LixeiraOportunidades
+              leadId={lead.id}
+              onRestaurada={() => setAviso('Negócio restaurado.')}
+              pipelines={pipelines}
+              podeRestaurar={!anonimizado}
+            />
+          </div>
+        </Recolhivel>
       </div>
 
       <OportunidadeDialog
@@ -233,32 +246,36 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
         oportunidade={mudandoStatus}
         pipelines={pipelines}
       />
-      {aArquivar && (
-        <ConfirmationDialog
-          confirmLabel="Arquivar negócio"
-          description="Ele sai do quadro, mas pode ser desarquivado a qualquer momento nesta aba."
-          onClose={() => setAArquivar(null)}
-          onConfirm={async () => {
-            await acao.mutateAsync({ id: aArquivar.id, acao: 'arquivar' });
-            setAviso(AVISO_DA_ACAO.arquivar);
-          }}
-          pendingLabel="Arquivando…"
-          title="Arquivar este negócio?"
-        />
-      )}
-      {aExcluir && (
-        <ConfirmationDialog
-          confirmLabel="Mover para a lixeira"
-          description="Ele sai da ficha e do quadro. Dá para restaurar pela lixeira desta aba."
-          onClose={() => setAExcluir(null)}
-          onConfirm={async () => {
-            await acao.mutateAsync({ id: aExcluir.id, acao: 'excluir' });
-            setAviso(AVISO_DA_ACAO.excluir);
-          }}
-          pendingLabel="Movendo…"
-          title="Mover este negócio para a lixeira?"
-        />
-      )}
+      <ModalPresence>
+        {aArquivar && (
+          <ConfirmationDialog
+            confirmLabel="Arquivar negócio"
+            description="Ele sai do quadro, mas pode ser desarquivado a qualquer momento nesta aba."
+            onClose={() => setAArquivar(null)}
+            onConfirm={async () => {
+              await acao.mutateAsync({ id: aArquivar.id, acao: 'arquivar' });
+              setAviso(AVISO_DA_ACAO.arquivar);
+            }}
+            pendingLabel="Arquivando…"
+            title="Arquivar este negócio?"
+          />
+        )}
+      </ModalPresence>
+      <ModalPresence>
+        {aExcluir && (
+          <ConfirmationDialog
+            confirmLabel="Mover para a lixeira"
+            description="Ele sai da ficha e do quadro. Dá para restaurar pela lixeira desta aba."
+            onClose={() => setAExcluir(null)}
+            onConfirm={async () => {
+              await acao.mutateAsync({ id: aExcluir.id, acao: 'excluir' });
+              setAviso(AVISO_DA_ACAO.excluir);
+            }}
+            pendingLabel="Movendo…"
+            title="Mover este negócio para a lixeira?"
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

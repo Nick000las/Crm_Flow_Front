@@ -37,7 +37,7 @@ export function BarraSalvarConfig({
       className={cn(
         'grid gap-2 transition-colors',
         mudou
-          ? 'sticky bottom-3 z-10 rounded-xl border border-warning/40 bg-card/95 px-4 py-3 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/85'
+          ? 'flow-entra sticky bottom-3 z-10 rounded-xl border border-warning/40 bg-card/95 px-4 py-3 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/85'
           : 'border-t border-border pt-4',
       )}
     >

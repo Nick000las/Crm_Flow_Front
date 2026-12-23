@@ -27,6 +27,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { BoardSkeleton } from '@/components/loading-skeletons';
+import { useDestaque } from '@/components/motion/use-destaque';
 import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -78,6 +79,9 @@ const CAMPOS_VAZIOS = [];
 const STATUS_NAO_ENCONTRADO = 404;
 // Distância curta para arraste ágil sem capturar cliques no título.
 const DISTANCIA_MINIMA_PX = 5;
+
+/** O realce vale para o card naquela coluna: se o servidor recusar, ele volta à origem sem realce. */
+const chaveDoRealce = (colunaRef, card) => `${colunaRef}:${card.entidadeId}`;
 
 /**
  * Prioriza o destino sob o ponteiro e cai para `closestCorners` ao arrastar perto das bordas. Sem
@@ -170,6 +174,7 @@ export default function QuadroPage({ quadroRef }) {
   const [aviso, setAviso] = useState(null);
   const [erroAoMover, setErroAoMover] = useState(null);
   const [perdendo, setPerdendo] = useState(null);
+  const [realce, realcar] = useDestaque();
 
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DISTANCIA_MINIMA_PX } }),
@@ -222,6 +227,8 @@ export default function QuadroPage({ quadroRef }) {
       },
     );
 
+    realcar(chaveDoRealce(destino.ref, card));
+
     if (devolverFoco) {
       // O card remontou na outra coluna: o foco iria para o `body`.
       requestAnimationFrame(() =>
@@ -262,6 +269,8 @@ export default function QuadroPage({ quadroRef }) {
       );
 
       setPerdendo(null);
+      // Só agora: antes, o card estava atrás da janela.
+      realcar(chaveDoRealce(destino.ref, card));
     } catch (error) {
       const erro = toApiError(error);
 
@@ -375,6 +384,7 @@ export default function QuadroPage({ quadroRef }) {
                   coluna={coluna}
                   colunas={todasAsColunas}
                   consulta={consulta}
+                  ehRealcado={(card) => realce === chaveDoRealce(coluna.ref, card)}
                   key={coluna.ref}
                   nomePorId={nomePorId}
                   onAbrir={abrirCard}
@@ -391,6 +401,7 @@ export default function QuadroPage({ quadroRef }) {
                   coluna={coluna}
                   colunas={todasAsColunas}
                   consulta={consulta}
+                  ehRealcado={(card) => realce === chaveDoRealce(coluna.ref, card)}
                   key={coluna.ref}
                   nomePorId={nomePorId}
                   onAbrir={abrirCard}
@@ -451,6 +462,7 @@ export default function QuadroPage({ quadroRef }) {
         onSalvo={(texto) => {
           setPendencia(null);
           setAviso(texto);
+          realcar(chaveDoRealce(pendencia.destino.ref, pendencia.card));
         }}
         pendencia={pendencia}
       />

@@ -9,6 +9,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
@@ -148,19 +149,21 @@ export default function ListaDeEsperaPage() {
 
       {podeConfigurarAvisos(user) && <ConfigDaListaDeEspera onAviso={setAviso} />}
 
-      {remocao && (
-        <ConfirmationDialog
-          confirmLabel={T.confirmarRemover.rotulo}
-          description={T.confirmarRemover.descricao(remocao.pessoaNome || T.clienteSemNome)}
-          onClose={() => setRemocao(null)}
-          onConfirm={async () => {
-            await remover.mutateAsync(remocao.id);
-            setAviso(T.removida);
-          }}
-          pendingLabel={T.confirmarRemover.pendente}
-          title={T.confirmarRemover.titulo}
-        />
-      )}
+      <ModalPresence>
+        {remocao && (
+          <ConfirmationDialog
+            confirmLabel={T.confirmarRemover.rotulo}
+            description={T.confirmarRemover.descricao(remocao.pessoaNome || T.clienteSemNome)}
+            onClose={() => setRemocao(null)}
+            onConfirm={async () => {
+              await remover.mutateAsync(remocao.id);
+              setAviso(T.removida);
+            }}
+            pendingLabel={T.confirmarRemover.pendente}
+            title={T.confirmarRemover.titulo}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

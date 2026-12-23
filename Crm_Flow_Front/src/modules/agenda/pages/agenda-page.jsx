@@ -12,6 +12,8 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { AgendaSkeleton } from '@/components/loading-skeletons-telas';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { useDestaque } from '@/components/motion/use-destaque';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -67,6 +69,7 @@ export default function AgendaPage() {
   const [movendo, setMovendo] = useState(null);
   const [novo, setNovo] = useState({ aberto: false, sugestao: null });
   const [fusoConhecido, setFusoConhecido] = useState(undefined);
+  const [destacado, destacar] = useDestaque();
 
   const visao = params.get(P.VISAO) === VISOES.SEMANA ? VISOES.SEMANA : VISOES.DIA;
   const hoje = hojeNoFuso(fusoConhecido);
@@ -138,6 +141,18 @@ export default function AgendaPage() {
     semana: () => mudarParametros({ [P.VISAO]: VISOES.SEMANA }),
     novo: podeEditar ? () => setNovo({ aberto: true, sugestao: null }) : undefined,
   });
+
+  /**
+   * Os diálogos só avisam depois de o quadro ser relido: o realce começa com o bloco já no lugar.
+   * Fora do período à vista não há o que realçar.
+   */
+  function concluir(mensagem, reservaId) {
+    setAviso(mensagem);
+
+    if (reservaId) {
+      destacar(reservaId);
+    }
+  }
 
   function abrirRemarcar(reserva) {
     setDetalheId(null);
@@ -221,6 +236,7 @@ export default function AgendaPage() {
           <GradeDaAgenda
             colunas={colunas}
             comCanceladas={comCanceladas}
+            destacado={destacado}
             hoje={hoje}
             onAbrir={(reserva) => setDetalheId(reserva.id)}
             onCancelar={abrirCancelar}
@@ -328,7 +344,10 @@ export default function AgendaPage() {
       </h2>
 
       <AsyncContent loading={carregando} skeleton={<AgendaSkeleton label={T.carregando} />}>
-        {conteudo}
+        {/* A chave vem do que está desenhado: a grade anterior fica à vista até a nova chegar. */}
+        <TrocaDeConteudo chave={`${dados?.dias[0]?.data}|${dados?.dias.length}`} deslocar={false}>
+          {conteudo}
+        </TrocaDeConteudo>
       </AsyncContent>
 
       <DetalheDaReservaDialog
@@ -342,7 +361,7 @@ export default function AgendaPage() {
       <RemarcarNaAgendaDialog
         fuso={fuso}
         onAbertoChange={(aberto) => !aberto && setRemarcandoId(null)}
-        onConcluido={setAviso}
+        onConcluido={(mensagem) => concluir(mensagem, remarcandoId)}
         reserva={reservaDe(remarcandoId)}
       />
       <CancelarNaAgendaDialog
@@ -354,14 +373,14 @@ export default function AgendaPage() {
       <MoverNaAgendaDialog
         fuso={fuso}
         onAbertoChange={(aberto) => !aberto && setMovendo(null)}
-        onConcluido={setAviso}
+        onConcluido={(mensagem) => concluir(mensagem, movendo?.reserva.id)}
         onEscolherOutro={abrirRemarcar}
         pedido={movendo}
       />
       <NovoAgendamentoDialog
         aberto={novo.aberto}
         onAbertoChange={(aberto) => !aberto && setNovo({ aberto: false, sugestao: null })}
-        onConcluido={setAviso}
+        onConcluido={concluir}
         fuso={fuso}
         sugestao={novo.sugestao}
       />

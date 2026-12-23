@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 
 import { ImportacaoArquivo } from '../components/importacao-arquivo';
@@ -115,54 +116,56 @@ export default function ImportarPage() {
       )}
 
       <div data-tour="crm-import-stage">
-        {estado.passo === PASSO.ARQUIVO && (
-          <ImportacaoArquivo
-            onLido={(arquivo, preview) => dispatch({ tipo: 'arquivoLido', arquivo, preview })}
-          />
-        )}
+        <TrocaDeConteudo chave={estado.passo}>
+          {estado.passo === PASSO.ARQUIVO && (
+            <ImportacaoArquivo
+              onLido={(arquivo, preview) => dispatch({ tipo: 'arquivoLido', arquivo, preview })}
+            />
+          )}
 
-        {estado.passo === PASSO.MAPEAR && (
-          <ImportacaoMapear
-            baseLegalLote={estado.baseLegalLote}
-            estrategia={estado.estrategia}
-            mapeamento={estado.mapeamento}
-            nomeArquivo={estado.arquivo.name}
-            onBaseLegalLote={(baseLegalLote) => {
-              validar.reset();
-              dispatch({ tipo: 'baseLegalLote', baseLegalLote });
-            }}
-            onEstrategia={(estrategia) => {
-              validar.reset();
-              dispatch({ tipo: 'estrategia', estrategia });
-            }}
-            onMapear={(coluna, chave) => {
-              validar.reset();
-              dispatch({ tipo: 'mapear', coluna, chave });
-            }}
-            onTrocarArquivo={solicitarTrocarArquivo}
-            onValidar={handleValidar}
-            preview={estado.preview}
-            validacao={validar}
-          />
-        )}
+          {estado.passo === PASSO.MAPEAR && (
+            <ImportacaoMapear
+              baseLegalLote={estado.baseLegalLote}
+              estrategia={estado.estrategia}
+              mapeamento={estado.mapeamento}
+              nomeArquivo={estado.arquivo.name}
+              onBaseLegalLote={(baseLegalLote) => {
+                validar.reset();
+                dispatch({ tipo: 'baseLegalLote', baseLegalLote });
+              }}
+              onEstrategia={(estrategia) => {
+                validar.reset();
+                dispatch({ tipo: 'estrategia', estrategia });
+              }}
+              onMapear={(coluna, chave) => {
+                validar.reset();
+                dispatch({ tipo: 'mapear', coluna, chave });
+              }}
+              onTrocarArquivo={solicitarTrocarArquivo}
+              onValidar={handleValidar}
+              preview={estado.preview}
+              validacao={validar}
+            />
+          )}
 
-        {estado.passo === PASSO.REVISAR && (
-          <ImportacaoRevisar
-            baseLegalLote={estado.baseLegalLote}
-            confirmacao={confirmar}
-            estrategia={estado.estrategia}
-            onConfirmar={handleConfirmar}
-            onVoltar={() => {
-              confirmar.reset();
-              dispatch({ tipo: 'voltar' });
-            }}
-            validacao={estado.validacao}
-          />
-        )}
+          {estado.passo === PASSO.REVISAR && (
+            <ImportacaoRevisar
+              baseLegalLote={estado.baseLegalLote}
+              confirmacao={confirmar}
+              estrategia={estado.estrategia}
+              onConfirmar={handleConfirmar}
+              onVoltar={() => {
+                confirmar.reset();
+                dispatch({ tipo: 'voltar' });
+              }}
+              validacao={estado.validacao}
+            />
+          )}
 
-        {estado.passo === PASSO.PROCESSAR && (
-          <ImportacaoProcessar jobId={estado.jobId} onNovaImportacao={reiniciar} />
-        )}
+          {estado.passo === PASSO.PROCESSAR && (
+            <ImportacaoProcessar jobId={estado.jobId} onNovaImportacao={reiniciar} />
+          )}
+        </TrocaDeConteudo>
       </div>
 
       <ModalPresence>

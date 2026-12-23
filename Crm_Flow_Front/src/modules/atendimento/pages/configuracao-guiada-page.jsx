@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -109,104 +110,106 @@ export default function ConfiguracaoGuiadaPage() {
           </p>
           <StepperDaConfiguracao atual={atual} caminhoDoPasso={caminhoDoPasso} passos={passos} />
 
-          <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-            <div className="grid gap-1">
-              <h2 className="text-base font-semibold text-foreground">
-                {T.passo(passo.indice + 1)}: {textos.titulo}
-              </h2>
-              <p className="text-sm text-muted-foreground">{textos.texto}</p>
-              {passo.situacao === S.CONCLUIDO && (
-                <p className="text-sm font-medium text-success" role="status">
-                  {textos.feito}
-                </p>
-              )}
-            </div>
-
-            {atual === PASSOS.LIGAR ? (
-              <PassoLigar guiada={guiada} />
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {DESTINOS[atual].map((destino, indice) => (
-                  <Link
-                    className={buttonVariants({
-                      size: 'sm',
-                      variant: indice === 0 ? 'default' : 'outline',
-                    })}
-                    key={destino.to}
-                    to={destino.to}
-                  >
-                    {textos[destino.texto]}
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                ))}
-                {atual === PASSOS.TESTE && (
-                  <Button
-                    onClick={() => guiada.marcarTeste(!guiada.local.testeiNoSimulador)}
-                    size="sm"
-                    variant="outline"
-                  >
-                    {guiada.local.testeiNoSimulador ? textos.desmarcar : textos.marcar}
-                  </Button>
+          <Card className="min-w-0 p-5" layout="plain">
+            <TrocaDeConteudo chave={atual} className="grid min-w-0 gap-4">
+              <div className="grid gap-1">
+                <h2 className="text-base font-semibold text-foreground">
+                  {T.passo(passo.indice + 1)}: {textos.titulo}
+                </h2>
+                <p className="text-sm text-muted-foreground">{textos.texto}</p>
+                {passo.situacao === S.CONCLUIDO && (
+                  <p className="text-sm font-medium text-success" role="status">
+                    {textos.feito}
+                  </p>
                 )}
               </div>
-            )}
 
-            {passo.pulavel && passo.situacao === S.PULADO && (
-              <div>
-                <Button onClick={() => guiada.pularPasso(atual, false)} size="sm" variant="ghost">
-                  {T.desfazerPulo}
-                </Button>
-              </div>
-            )}
-
-            {passo.pulavel && passo.situacao === S.PENDENTE && confirmandoPulo && (
-              <Alert variant="warning">
-                <div className="grid gap-2">
-                  <p>{T.avisoDoPulo}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button onClick={pular} size="xs">
-                      {T.confirmarPulo}
+              {atual === PASSOS.LIGAR ? (
+                <PassoLigar guiada={guiada} />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {DESTINOS[atual].map((destino, indice) => (
+                    <Link
+                      className={buttonVariants({
+                        size: 'sm',
+                        variant: indice === 0 ? 'default' : 'outline',
+                      })}
+                      key={destino.to}
+                      to={destino.to}
+                    >
+                      {textos[destino.texto]}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  ))}
+                  {atual === PASSOS.TESTE && (
+                    <Button
+                      onClick={() => guiada.marcarTeste(!guiada.local.testeiNoSimulador)}
+                      size="sm"
+                      variant="outline"
+                    >
+                      {guiada.local.testeiNoSimulador ? textos.desmarcar : textos.marcar}
                     </Button>
-                    <Button onClick={() => setConfirmandoPulo(false)} size="xs" variant="outline">
-                      {T.cancelarPulo}
-                    </Button>
-                  </div>
+                  )}
                 </div>
-              </Alert>
-            )}
+              )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-              <div>
-                {anterior && (
-                  <Link
-                    className={cn(
-                      buttonVariants({ size: 'sm', variant: 'outline' }),
-                      'pointer-coarse:min-h-11',
-                    )}
-                    to={caminhoDoPasso(anterior)}
-                  >
-                    <ArrowLeft aria-hidden="true" />
-                    {T.voltar}
-                  </Link>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {passo.pulavel && passo.situacao === S.PENDENTE && !confirmandoPulo && (
-                  <Button onClick={() => setConfirmandoPulo(true)} size="sm" variant="ghost">
-                    {T.pular}
+              {passo.pulavel && passo.situacao === S.PULADO && (
+                <div>
+                  <Button onClick={() => guiada.pularPasso(atual, false)} size="sm" variant="ghost">
+                    {T.desfazerPulo}
                   </Button>
-                )}
-                {proximo && (
-                  <Link
-                    className={cn(buttonVariants({ size: 'sm' }), 'pointer-coarse:min-h-11')}
-                    to={caminhoDoPasso(proximo)}
-                  >
-                    {T.proximo}
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                )}
+                </div>
+              )}
+
+              {passo.pulavel && passo.situacao === S.PENDENTE && confirmandoPulo && (
+                <Alert variant="warning">
+                  <div className="grid gap-2">
+                    <p>{T.avisoDoPulo}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button onClick={pular} size="xs">
+                        {T.confirmarPulo}
+                      </Button>
+                      <Button onClick={() => setConfirmandoPulo(false)} size="xs" variant="outline">
+                        {T.cancelarPulo}
+                      </Button>
+                    </div>
+                  </div>
+                </Alert>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+                <div>
+                  {anterior && (
+                    <Link
+                      className={cn(
+                        buttonVariants({ size: 'sm', variant: 'outline' }),
+                        'pointer-coarse:min-h-11',
+                      )}
+                      to={caminhoDoPasso(anterior)}
+                    >
+                      <ArrowLeft aria-hidden="true" />
+                      {T.voltar}
+                    </Link>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {passo.pulavel && passo.situacao === S.PENDENTE && !confirmandoPulo && (
+                    <Button onClick={() => setConfirmandoPulo(true)} size="sm" variant="ghost">
+                      {T.pular}
+                    </Button>
+                  )}
+                  {proximo && (
+                    <Link
+                      className={cn(buttonVariants({ size: 'sm' }), 'pointer-coarse:min-h-11')}
+                      to={caminhoDoPasso(proximo)}
+                    >
+                      {T.proximo}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
+            </TrocaDeConteudo>
           </Card>
         </>
       )}

@@ -10,6 +10,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -188,24 +189,26 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
         servico={formulario.servico}
       />
 
-      {confirmacao && (
-        <ConfirmationDialog
-          confirmLabel={confirmar.rotulo}
-          description={confirmar.descricao}
-          onClose={() => setConfirmacao(null)}
-          onConfirm={async () => {
-            if (confirmacao.acao === 'excluir') {
-              await excluir.mutateAsync(confirmacao.servico.id);
-              onAviso(S.sucessoExcluido);
-            } else {
-              await editar.mutateAsync({ id: confirmacao.servico.id, corpo: { ativo: false } });
-              onAviso(S.sucessoDesativado);
-            }
-          }}
-          pendingLabel={confirmar.pendente}
-          title={confirmar.titulo(confirmacao.servico.nome)}
-        />
-      )}
+      <ModalPresence>
+        {confirmacao && (
+          <ConfirmationDialog
+            confirmLabel={confirmar.rotulo}
+            description={confirmar.descricao}
+            onClose={() => setConfirmacao(null)}
+            onConfirm={async () => {
+              if (confirmacao.acao === 'excluir') {
+                await excluir.mutateAsync(confirmacao.servico.id);
+                onAviso(S.sucessoExcluido);
+              } else {
+                await editar.mutateAsync({ id: confirmacao.servico.id, corpo: { ativo: false } });
+                onAviso(S.sucessoDesativado);
+              }
+            }}
+            pendingLabel={confirmar.pendente}
+            title={confirmar.titulo(confirmacao.servico.nome)}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

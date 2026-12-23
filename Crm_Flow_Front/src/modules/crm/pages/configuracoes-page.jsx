@@ -7,6 +7,7 @@
 import { ImageIcon, KanbanSquare, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -286,7 +287,9 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
           )}
         </div>
 
-        <Tela />
+        <TrocaDeConteudo chave={atual.key}>
+          <Tela />
+        </TrocaDeConteudo>
 
         {/* A nota vai abaixo da seção: enquanto ela carrega, apareceria e depois desceria. */}
         <div className="empty:hidden [section:has([aria-busy=true])_&]:invisible">

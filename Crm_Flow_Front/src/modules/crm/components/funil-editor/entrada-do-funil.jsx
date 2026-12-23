@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 
@@ -77,16 +78,18 @@ export function EntradaDoFunil({ pipeline, podeEditar }) {
         </ul>
       )}
 
-      {confirmando && (
-        <ConfirmationDialog
-          confirmLabel="Desligar Entrada"
-          description={`${contagem(negocios)} na Entrada. ${TEXTOS_DA_ENTRADA.AJUDA_AO_DESLIGAR}`}
-          onClose={() => setConfirmando(false)}
-          onConfirm={() => salvar(false)}
-          pendingLabel="Desligando…"
-          title="Desligar a etapa Entrada?"
-        />
-      )}
+      <ModalPresence>
+        {confirmando && (
+          <ConfirmationDialog
+            confirmLabel="Desligar Entrada"
+            description={`${contagem(negocios)} na Entrada. ${TEXTOS_DA_ENTRADA.AJUDA_AO_DESLIGAR}`}
+            onClose={() => setConfirmando(false)}
+            onConfirm={() => salvar(false)}
+            pendingLabel="Desligando…"
+            title="Desligar a etapa Entrada?"
+          />
+        )}
+      </ModalPresence>
     </section>
   );
 }

@@ -258,7 +258,11 @@ export function ListaDeRotinas({
               >
                 {verExemplos ? T.esconderExemplos : T.verExemplos}
               </Button>
-              {verExemplos && <ExemplosProntos modelos={modelos} onUsar={onUsarExemplo} />}
+              {verExemplos && (
+                <div className="flow-aparece">
+                  <ExemplosProntos modelos={modelos} onUsar={onUsarExemplo} />
+                </div>
+              )}
             </div>
           )}
         </>

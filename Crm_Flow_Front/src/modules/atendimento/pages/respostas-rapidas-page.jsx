@@ -13,6 +13,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -234,13 +235,15 @@ export default function RespostasRapidasPage() {
         resposta={dialog.resposta}
       />
 
-      {apagando && (
-        <ConfirmarApagar
-          onAviso={setAviso}
-          onFechar={() => setApagando(null)}
-          resposta={apagando}
-        />
-      )}
+      <ModalPresence>
+        {apagando && (
+          <ConfirmarApagar
+            onAviso={setAviso}
+            onFechar={() => setApagando(null)}
+            resposta={apagando}
+          />
+        )}
+      </ModalPresence>
     </>
   );
 }

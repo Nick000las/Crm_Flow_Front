@@ -9,6 +9,7 @@ import { ChevronDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { textoDaOrigem } from '@/lib/origem-whatsapp';
+import { cn } from '@/lib/utils';
 
 import { CAMADA, TIPOS_CAMPO } from '../constants';
 import { textoDaCelulaCiclo } from '../lib/celula-ciclo';
@@ -58,9 +59,14 @@ function temValor(coluna, valor) {
   return true;
 }
 
-function Item({ label, children }) {
+function Item({ label, className, children }) {
   return (
-    <div className="grid grid-cols-1 gap-0.5 py-2.5 sm:grid-cols-[minmax(8.5rem,11rem)_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+    <div
+      className={cn(
+        'grid grid-cols-1 gap-0.5 py-2.5 sm:grid-cols-[minmax(8.5rem,11rem)_minmax(0,1fr)] sm:items-baseline sm:gap-4',
+        className,
+      )}
+    >
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="min-w-0 text-sm text-foreground break-words">{children}</dd>
     </div>
@@ -200,7 +206,12 @@ export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
         return (
           <Grupo key={secao.key} titulo={secao.titulo}>
             {visiveis.map((item) => (
-              <Item key={item.key} label={item.label}>
+              <Item
+                // Os vazios se intercalam com os preenchidos: só esmaecem, sem `Recolhivel`.
+                className={mostrarVazios && !item.preenchido ? 'flow-aparece' : undefined}
+                key={item.key}
+                label={item.label}
+              >
                 <CelulaLead
                   completo={item.completo}
                   coluna={item.coluna}

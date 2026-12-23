@@ -2,6 +2,7 @@
  * @file Renderiza dialog, na área de interface compartilhada, expondo os estados e eventos
  * necessários à interface.
  */
+import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
 
@@ -11,13 +12,26 @@ import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
 import { ROLA_POR_INTEIRO } from '@/lib/tela-baixa';
 import { cn } from '@/lib/utils';
 
+/** Quem tinha o foco antes de abrir. Com `autoFocus` no conteúdo, o Base UI só veria o campo. */
+const OrigemDoFocoContext = createContext(null);
+
 function Dialog({ open, onOpenChangeComplete, ...props }) {
   const transition = useDialogOpenTransition(open, onOpenChangeComplete);
+  const origemDoFoco = useRef(null);
+
+  // Roda antes de o conteúdo montar no portal, então antes do `autoFocus`.
+  useLayoutEffect(() => {
+    if (open) {
+      origemDoFoco.current = document.activeElement;
+    }
+  }, [open]);
 
   return (
-    <ModalFechandoContext.Provider value={open === false}>
-      <DialogPrimitive.Root data-slot="dialog" {...props} {...transition} />
-    </ModalFechandoContext.Provider>
+    <OrigemDoFocoContext.Provider value={origemDoFoco}>
+      <ModalFechandoContext.Provider value={open === false}>
+        <DialogPrimitive.Root data-slot="dialog" {...props} {...transition} />
+      </ModalFechandoContext.Provider>
+    </OrigemDoFocoContext.Provider>
   );
 }
 
@@ -44,11 +58,21 @@ function DialogOverlay({ className, ...props }) {
 }
 
 function DialogContent({ className, children, showCloseButton = true, ...props }) {
+  const origemDoFoco = useContext(OrigemDoFocoContext);
+
+  // `true` deixa o Base UI decidir: item de menu que já saiu da tela, por exemplo.
+  function devolverFoco() {
+    const origem = origemDoFoco?.current;
+
+    return origem?.isConnected && origem !== document.body ? origem : true;
+  }
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        finalFocus={devolverFoco}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
           ROLA_POR_INTEIRO,

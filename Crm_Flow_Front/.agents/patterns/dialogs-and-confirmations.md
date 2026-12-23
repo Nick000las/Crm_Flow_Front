@@ -27,6 +27,8 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
     o contexto para nova tentativa.
 - **Envio não vaza:** o portal ainda propaga eventos pela árvore React, então o
   `ConfirmationDialog` usa `stopPropagation` no envio; um `Form` pai não é salvo ao confirmar.
+- **Saída da confirmação:** toda `ConfirmationDialog` fica dentro de `ModalPresence`, que permanece
+  montado: `<ModalPresence>{confirmando && <ConfirmationDialog … />}</ModalPresence>`.
 - **Top layer para modais aninhados:** `ConfirmationDialog` usa `<dialog>` nativo por portal na top
   layer, funcionando sobre o `CardEditor` (que também usa `<dialog>`). Não troque por portal comum
   que fique atrás do editor.
@@ -39,6 +41,8 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
     misturar com `animate-in`/`animate-out`).
   - Rotas que montam `Sheet`/`Dialog` já com `open=true` usam `useDialogOpenTransition` (ignorando
     o fechamento inicial técnico e navegando só após a saída pedida pelo usuário).
+  - Janela do Base UI montada só quando aberta usa `useMontadoAteSair`
+    (`src/components/motion/use-montado-ate-sair.js`), para não sumir antes de terminar a saída.
   - Diálogos nativos usam `NativeDialog` envolvidos por `ModalPresence`; `Escape` fecha apenas o
     diálogo do topo (`cancel` não propaga). Bloqueie novos envios durante a saída.
 - **Altura baixa (até 500 px):** `DialogContent` e `SheetContent` rolam por inteiro, sem cabeçalho e

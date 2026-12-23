@@ -21,22 +21,26 @@ export function PwaStatus() {
       {!online && (
         <div
           role="status"
-          className="flex shrink-0 items-start justify-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-foreground"
+          className="shrink-0 border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-foreground"
         >
-          <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
-          <p>Você está offline. Conecte-se para carregar dados e salvar alterações.</p>
+          <div className="flow-entra flex items-start justify-center gap-2">
+            <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+            <p>Você está offline. Conecte-se para carregar dados e salvar alterações.</p>
+          </div>
         </div>
       )}
       {online && updateAvailable && (
         <div
           role="status"
-          className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-b border-info/25 bg-info/10 px-4 py-2 text-xs text-foreground"
+          className="shrink-0 border-b border-info/25 bg-info/10 px-4 py-2 text-xs text-foreground"
         >
-          <RefreshCw aria-hidden="true" className="size-4 text-info" />
-          <p>Uma nova versão do Matiz está disponível.</p>
-          <Button size="sm" variant="outline" onClick={() => setConfirmUpdate(true)}>
-            Atualizar aplicativo
-          </Button>
+          <div className="flow-entra flex flex-wrap items-center justify-center gap-2">
+            <RefreshCw aria-hidden="true" className="size-4 text-info" />
+            <p>Uma nova versão do Matiz está disponível.</p>
+            <Button size="sm" variant="outline" onClick={() => setConfirmUpdate(true)}>
+              Atualizar aplicativo
+            </Button>
+          </div>
         </div>
       )}
       <ModalPresence>

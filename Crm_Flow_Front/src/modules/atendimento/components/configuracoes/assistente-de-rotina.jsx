@@ -439,16 +439,18 @@ export function AssistenteDeRotina({
                 {previaAberta ? T.previaAoVivoEsconder : T.previaAoVivoBotao}
               </Button>
               {previaAberta && (
-                <PassoRevisao
-                  compacta
-                  desatualizada={previaDe !== null && previaDe !== JSON.stringify(valores)}
-                  interativas={valores.interativas}
-                  nova={!editando}
-                  onAtualizar={gerarPreviaAoVivo}
-                  previa={previa}
-                  titulos={catalogo.data?.itens}
-                  valores={valores}
-                />
+                <div className="flow-aparece">
+                  <PassoRevisao
+                    compacta
+                    desatualizada={previaDe !== null && previaDe !== JSON.stringify(valores)}
+                    interativas={valores.interativas}
+                    nova={!editando}
+                    onAtualizar={gerarPreviaAoVivo}
+                    previa={previa}
+                    titulos={catalogo.data?.itens}
+                    valores={valores}
+                  />
+                </div>
               )}
             </section>
           )}

@@ -182,7 +182,9 @@ function Painel({ conversaId, desde, comRascunho }) {
           </Button>
         </div>
         <div
-          className="relative grid max-h-[30dvh] min-h-0 gap-3 overflow-y-auto overscroll-contain px-3 pb-3 text-xs"
+          className="flow-aparece relative grid max-h-[30dvh] min-h-0 gap-3 overflow-y-auto overscroll-contain px-3 pb-3 text-xs"
+          // Ao deixar de estar `hidden`, a entrada roda de novo. Sem animar altura: o corpo divide a
+          // coluna com a conversa.
           hidden={!aberto}
           id={corpoId}
           // Rolável: precisa receber o foco para rolar pelo teclado.

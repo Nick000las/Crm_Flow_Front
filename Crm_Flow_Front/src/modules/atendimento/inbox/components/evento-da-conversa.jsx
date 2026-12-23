@@ -33,13 +33,17 @@ function IconeDoEvento({ evento }) {
   );
 }
 
-/** @param {{ evento: import('../api/inbox.api').EventoDaConversa }} props */
-export function EventoDaConversa({ evento }) {
+/**
+ * @param {{ evento: import('../api/inbox.api').EventoDaConversa, itemAnimado?: string }} props
+ *   `itemAnimado`: a chave do item na `ListaAnimada`.
+ */
+export function EventoDaConversa({ evento, itemAnimado }) {
   const detalhe = detalheDoEvento(evento);
 
   return (
     <li
       className="mx-auto grid max-w-[90%] justify-items-center gap-0.5 text-center text-xs text-muted-foreground"
+      data-item-animado={itemAnimado}
       data-evento={evento.tipo}
     >
       <span className="inline-flex items-center gap-1.5">

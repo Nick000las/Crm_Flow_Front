@@ -342,7 +342,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
             </>
           )}
           {temPainel && (
-            <div className="surface-subtle grid gap-2 p-3">
+            <div className="surface-subtle flow-entra grid gap-2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold">
                   <Bot aria-hidden="true" className="size-4 text-primary" />

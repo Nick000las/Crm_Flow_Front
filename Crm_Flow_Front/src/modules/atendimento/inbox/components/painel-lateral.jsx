@@ -87,7 +87,9 @@ export function PainelLateral({ conversaId, abertura }) {
         data-painel-lateral="fixo"
         id={ID_DO_PAINEL}
       >
-        <ConteudoDoPainel conversaId={conversaId} />
+        <div className="flow-entra">
+          <ConteudoDoPainel conversaId={conversaId} />
+        </div>
       </aside>
     ) : null;
   }

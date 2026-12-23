@@ -10,6 +10,7 @@ import { TriangleAlert } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -373,35 +374,39 @@ function EditorAberto({
         </Form>
       </DialogContent>
 
-      {confirmandoExcecao && (
-        <ConfirmationDialog
-          cancelLabel="Voltar e reduzir o desconto"
-          confirmLabel="Salvar mesmo assim (exceção do dono)"
-          description="O desconto passa do teto que você definiu. A exceção fica registrada no histórico do orçamento, com o seu nome."
-          onClose={() => setConfirmandoExcecao(false)}
-          onConfirm={async () => {
-            await salvar(true);
+      <ModalPresence>
+        {confirmandoExcecao && (
+          <ConfirmationDialog
+            cancelLabel="Voltar e reduzir o desconto"
+            confirmLabel="Salvar mesmo assim (exceção do dono)"
+            description="O desconto passa do teto que você definiu. A exceção fica registrada no histórico do orçamento, com o seu nome."
+            onClose={() => setConfirmandoExcecao(false)}
+            onConfirm={async () => {
+              await salvar(true);
 
-            return true;
-          }}
-          pendingLabel="Salvando…"
-          title="Salvar com exceção do teto?"
-        />
-      )}
-      {descartando && (
-        <ConfirmationDialog
-          cancelLabel="Continuar editando"
-          confirmLabel="Descartar alterações"
-          pendingLabel="Descartando…"
-          description="Os itens e valores digitados neste orçamento serão perdidos."
-          onClose={() => setDescartando(false)}
-          onConfirm={() => {
-            setDescartando(false);
-            setAberto(false);
-          }}
-          title="Descartar alterações?"
-        />
-      )}
+              return true;
+            }}
+            pendingLabel="Salvando…"
+            title="Salvar com exceção do teto?"
+          />
+        )}
+      </ModalPresence>
+      <ModalPresence>
+        {descartando && (
+          <ConfirmationDialog
+            cancelLabel="Continuar editando"
+            confirmLabel="Descartar alterações"
+            pendingLabel="Descartando…"
+            description="Os itens e valores digitados neste orçamento serão perdidos."
+            onClose={() => setDescartando(false)}
+            onConfirm={() => {
+              setDescartando(false);
+              setAberto(false);
+            }}
+            title="Descartar alterações?"
+          />
+        )}
+      </ModalPresence>
     </Dialog>
   );
 }

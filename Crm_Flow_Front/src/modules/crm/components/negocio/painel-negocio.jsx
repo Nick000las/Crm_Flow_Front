@@ -23,6 +23,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FormSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -408,21 +409,23 @@ function SheetDoNegocio({ oportunidadeId }) {
         </>
       )}
 
-      {descartando && (
-        <ConfirmationDialog
-          cancelLabel="Continuar editando"
-          confirmLabel="Descartar alterações"
-          pendingLabel="Descartando…"
-          description="As alterações não salvas deste lead serão perdidas."
-          onClose={() => setDescartando(false)}
-          onConfirm={() => {
-            setDescartando(false);
-            setSujo(false);
-            setAberto(false);
-          }}
-          title="Descartar alterações?"
-        />
-      )}
+      <ModalPresence>
+        {descartando && (
+          <ConfirmationDialog
+            cancelLabel="Continuar editando"
+            confirmLabel="Descartar alterações"
+            pendingLabel="Descartando…"
+            description="As alterações não salvas deste lead serão perdidas."
+            onClose={() => setDescartando(false)}
+            onConfirm={() => {
+              setDescartando(false);
+              setSujo(false);
+              setAberto(false);
+            }}
+            title="Descartar alterações?"
+          />
+        )}
+      </ModalPresence>
     </Sheet>
   );
 }

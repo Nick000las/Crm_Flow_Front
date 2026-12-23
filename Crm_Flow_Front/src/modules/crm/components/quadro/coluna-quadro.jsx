@@ -36,7 +36,9 @@ import { CardQuadro } from './card-quadro';
  *     para: import('../../api/quadro.api').ColunaQuadro,
  *   ) => void,
  *   onAdicionar?: () => void,
- * }} props `onAdicionar` ausente = sem o botão; `consulta: null` = ainda não dá para buscar
+ *   ehRealcado: (card: import('../../api/quadro.api').CardQuadro) => boolean,
+ * }} props `onAdicionar` ausente = sem o botão; `consulta: null` = ainda não dá para buscar;
+ *   `ehRealcado` = o card acabou de chegar nesta coluna
  */
 export function ColunaQuadro({
   quadroRef,
@@ -48,6 +50,7 @@ export function ColunaQuadro({
   onAbrir,
   onMover,
   onAdicionar,
+  ehRealcado,
 }) {
   const { isOver, node, setNodeRef } = useDroppable({
     id: coluna.ref,
@@ -104,36 +107,42 @@ export function ColunaQuadro({
           </div>
         ) : cardsQuery.error ? (
           <ApiErrorAlert error={cardsQuery.error} id={`quadro-coluna-${coluna.ref}-erro`} />
-        ) : cards.length === 0 ? (
-          <div
-            className={cn(
-              'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-8 text-center text-xs transition-colors duration-(--motion-duration-fast)',
-              isOver
-                ? 'border-primary/50 bg-primary/[0.06] font-medium text-primary'
-                : 'border-border/50 bg-transparent text-muted-foreground',
-            )}
-          >
-            {isOver
-              ? 'Solte o negócio aqui'
-              : consulta?.filtros
-                ? 'Nenhum negócio neste filtro.'
-                : 'Nenhum negócio nesta etapa.'}
-          </div>
         ) : (
-          <ul className="flex flex-col gap-2.5">
-            {cards.map((card) => (
-              <CardQuadro
-                campos={campos}
-                card={card}
-                colunaRef={coluna.ref}
-                destinos={destinos}
-                key={card.entidadeId}
-                nomePorId={nomePorId}
-                onAbrir={() => onAbrir(card)}
-                onMover={(para) => onMover(card, coluna.ref, para)}
-              />
-            ))}
-          </ul>
+          // Um só contêiner para vazio e lista: o primeiro card a chegar não repete a entrada.
+          <div className={cn('flow-aparece flex flex-col', cards.length === 0 && 'flex-1')}>
+            {cards.length === 0 ? (
+              <div
+                className={cn(
+                  'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-8 text-center text-xs transition-colors duration-(--motion-duration-fast)',
+                  isOver
+                    ? 'border-primary/50 bg-primary/[0.06] font-medium text-primary'
+                    : 'border-border/50 bg-transparent text-muted-foreground',
+                )}
+              >
+                {isOver
+                  ? 'Solte o negócio aqui'
+                  : consulta?.filtros
+                    ? 'Nenhum negócio neste filtro.'
+                    : 'Nenhum negócio nesta etapa.'}
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-2.5">
+                {cards.map((card) => (
+                  <CardQuadro
+                    campos={campos}
+                    card={card}
+                    colunaRef={coluna.ref}
+                    destinos={destinos}
+                    key={card.entidadeId}
+                    nomePorId={nomePorId}
+                    onAbrir={() => onAbrir(card)}
+                    onMover={(para) => onMover(card, coluna.ref, para)}
+                    realcado={ehRealcado(card)}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
         )}
 
         {cardsQuery.hasNextPage && (

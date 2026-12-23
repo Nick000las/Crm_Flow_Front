@@ -9,6 +9,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -192,23 +193,25 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
         recursos={recursos.filter((recurso) => recurso.ativo)}
       />
 
-      {remocao && (
-        <ConfirmationDialog
-          confirmLabel={B.confirmarExcluir.rotulo}
-          description={B.confirmarExcluir.descricao(
-            `${B.tipos[remocao.tipo] ?? remocao.tipo} de ${periodoDoBloqueio(remocao, fuso)} (${
-              remocao.recursoId ? (nomeDe.get(remocao.recursoId) ?? 'recurso') : B.empresaToda
-            })`,
-          )}
-          onClose={() => setRemocao(null)}
-          onConfirm={async () => {
-            await excluir.mutateAsync(remocao.id);
-            onAviso(B.sucessoRemovido);
-          }}
-          pendingLabel={B.confirmarExcluir.pendente}
-          title={B.confirmarExcluir.titulo}
-        />
-      )}
+      <ModalPresence>
+        {remocao && (
+          <ConfirmationDialog
+            confirmLabel={B.confirmarExcluir.rotulo}
+            description={B.confirmarExcluir.descricao(
+              `${B.tipos[remocao.tipo] ?? remocao.tipo} de ${periodoDoBloqueio(remocao, fuso)} (${
+                remocao.recursoId ? (nomeDe.get(remocao.recursoId) ?? 'recurso') : B.empresaToda
+              })`,
+            )}
+            onClose={() => setRemocao(null)}
+            onConfirm={async () => {
+              await excluir.mutateAsync(remocao.id);
+              onAviso(B.sucessoRemovido);
+            }}
+            pendingLabel={B.confirmarExcluir.pendente}
+            title={B.confirmarExcluir.titulo}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

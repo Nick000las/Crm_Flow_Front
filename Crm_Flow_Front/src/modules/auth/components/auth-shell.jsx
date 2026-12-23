@@ -5,7 +5,7 @@
 import { ArrowLeft } from 'lucide-react';
 
 import { MatizLogo } from '@/components/matiz-brand';
-import { ContentTransition } from '@/components/motion/content-transition';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { PwaStatus } from '@/pwa/pwa-status';
@@ -142,7 +142,7 @@ export function AuthShell({
 
           <div className="w-full max-w-[24rem]">
             <div>
-              <ContentTransition transitionKey={stepKey}>
+              <TrocaDeConteudo chave={stepKey}>
                 <header className="mb-8">
                   <h1
                     id="login-title"
@@ -176,7 +176,7 @@ export function AuthShell({
                 {children}
 
                 {footer && <div className="mt-8 border-t border-border/70 pt-6">{footer}</div>}
-              </ContentTransition>
+              </TrocaDeConteudo>
             </div>
           </div>
 

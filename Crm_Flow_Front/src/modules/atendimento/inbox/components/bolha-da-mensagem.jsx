@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { CircleAlert, FileText, LayoutTemplate, Quote } from 'lucide-react';
 
+import { useMontadoAteSair } from '@/components/motion/use-montado-ate-sair';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -73,9 +74,10 @@ function Conteudo({ conversaId, mensagem }) {
  *   mensagem: import('../api/inbox.api').Mensagem,
  *   conversaId: string,
  *   usuarioLogadoId?: string,
- * }} props
+ *   itemAnimado?: string,
+ * }} props  `itemAnimado`: a chave do item na `ListaAnimada`.
  */
-export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
+export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId, itemAnimado }) {
   const saida = mensagem.direcao === DIRECOES.SAIDA;
   const tique = tiqueDaMensagem(mensagem);
   const falhou = tique === TIQUES.FALHOU;
@@ -84,11 +86,13 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
   // `temFonte` vem do back: sem registro, o botão não aparece.
   const comFonte = saida && mensagem.autor?.tipo === AUTORES.BOT && mensagem.temFonte !== false;
   const [fonteAberta, setFonteAberta] = useState(false);
+  const fonteMontada = useMontadoAteSair(fonteAberta);
   const ofensiva = useMarcaOfensiva({ conversaId, mensagem });
 
   return (
     <li
       className={cn('group flex flex-col gap-1', saida ? 'items-end' : 'items-start')}
+      data-item-animado={itemAnimado}
       data-mensagem-id={mensagem.id}
       data-tique={tique ?? undefined}
     >
@@ -123,7 +127,7 @@ export function BolhaDaMensagem({ mensagem, conversaId, usuarioLogadoId }) {
           <TiqueDeEntrega tique={tique} />
         </p>
       </div>
-      {comFonte && fonteAberta && (
+      {comFonte && fonteMontada && (
         <FonteDaRespostaDialog
           aberto={fonteAberta}
           conversaId={conversaId}

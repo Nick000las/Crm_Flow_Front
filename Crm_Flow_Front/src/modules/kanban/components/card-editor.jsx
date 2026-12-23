@@ -25,6 +25,7 @@ import {
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 import { semChave } from '@/lib/objetos';
+import { cn } from '@/lib/utils';
 
 import {
   formatDueDate,
@@ -691,10 +693,22 @@ export function CardEditor({
                   </span>
                 </div>
 
-                {details.etiquetas.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
+                {/* Fica montado mesmo vazio (e sem margem), para a última etiqueta sair animada. */}
+                <div
+                  className={cn(
+                    'relative flex flex-wrap items-center gap-1.5',
+                    details.etiquetas.length === 0 && 'mb-0',
+                  )}
+                >
+                  <PresencaDeItens>
                     {details.etiquetas.map((label) => (
-                      <span key={label.id} className="kb-label" data-color={label.cor}>
+                      <ItemPresente
+                        as="span"
+                        className="kb-label"
+                        data-color={label.cor}
+                        deslocar={false}
+                        key={label.id}
+                      >
                         {label.nome}
                         <button
                           type="button"
@@ -708,10 +722,10 @@ export function CardEditor({
                         >
                           <X className="h-3 w-3" />
                         </button>
-                      </span>
+                      </ItemPresente>
                     ))}
-                  </div>
-                )}
+                  </PresencaDeItens>
+                </div>
 
                 {details.etiquetas.length < 12 && (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -807,10 +821,11 @@ export function CardEditor({
                   </div>
                 )}
 
-                {details.checklist.length > 0 && (
-                  <div className="space-y-1.5">
+                {/* Fica montado mesmo vazio, para o último item sair animado. */}
+                <div className="relative space-y-1.5 empty:hidden">
+                  <PresencaDeItens>
                     {details.checklist.map((item, index) => (
-                      <div
+                      <ItemPresente
                         key={item.id}
                         className="group flex items-center gap-2.5 rounded-lg border border-border/70 bg-card/60 px-2.5 py-1.5 transition-colors focus-within:border-primary/50"
                       >
@@ -856,10 +871,10 @@ export function CardEditor({
                         >
                           <X className="h-3.5 w-3.5" />
                         </Button>
-                      </div>
+                      </ItemPresente>
                     ))}
-                  </div>
-                )}
+                  </PresencaDeItens>
+                </div>
 
                 {details.checklist.length < 100 && (
                   <div className="flex items-center gap-2">
@@ -916,7 +931,7 @@ export function CardEditor({
                 </div>
 
                 {showExtensions && (
-                  <div className="space-y-4">
+                  <div className="flow-aparece space-y-4">
                     <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
                       <Checkbox
                         checked={details.modelo === true}

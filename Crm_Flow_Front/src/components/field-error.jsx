@@ -16,7 +16,7 @@ export function FieldError({ message, id, className }) {
       id={id}
       role="alert"
       className={cn(
-        'flex min-w-0 items-start gap-1.5 text-xs leading-snug text-destructive',
+        'flow-aparece flex min-w-0 items-start gap-1.5 text-xs leading-snug text-destructive',
         className,
       )}
     >

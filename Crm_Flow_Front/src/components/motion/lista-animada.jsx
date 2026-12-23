@@ -23,7 +23,8 @@ const naJanela = (caixa) => caixa.bottom > 0 && caixa.top < window.innerHeight;
  *   deslizar?: boolean,
  *   entrar?: 'todos' | 'fim' | false,
  *   subir?: boolean,
- * }>} `subir={false}`: a entrada é só opacidade (itens arrastáveis)
+ * }>} `subir={false}`: a entrada é só opacidade (itens arrastáveis). `entrar={false}`: os itens já têm
+ *   a sua entrada (`ItemPresente`)
  */
 export class ListaAnimada extends Component {
   raiz = createRef();

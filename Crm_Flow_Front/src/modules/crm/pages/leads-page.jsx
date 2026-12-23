@@ -8,6 +8,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
@@ -351,13 +352,15 @@ export default function LeadsPage() {
         />
       )}
 
-      {arquivo.aConfirmar && (
-        <ConfirmarArquivarDialog
-          lead={arquivo.aConfirmar}
-          onConfirmar={arquivo.confirmarArquivo}
-          onFechar={arquivo.cancelarArquivo}
-        />
-      )}
+      <ModalPresence>
+        {arquivo.aConfirmar && (
+          <ConfirmarArquivarDialog
+            lead={arquivo.aConfirmar}
+            onConfirmar={arquivo.confirmarArquivo}
+            onFechar={arquivo.cancelarArquivo}
+          />
+        )}
+      </ModalPresence>
 
       <ExcluirLeadDialog
         comFormularios={comFormularios}

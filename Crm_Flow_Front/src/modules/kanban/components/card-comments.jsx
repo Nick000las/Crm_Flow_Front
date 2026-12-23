@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { MessageSquare, Send, Trash2 } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -69,6 +70,13 @@ export function CardComments({
   const [editText, setEditText] = useState('');
   const [content, setContent] = useState('');
   const [mentioned, setMentioned] = useState([]);
+  // A lista animada só monta depois da primeira carga, que assim não entra item a item. As
+  // recargas seguintes a mantêm montada.
+  const [primeiraCargaFeita, setPrimeiraCargaFeita] = useState(!loading);
+
+  if (!loading && !primeiraCargaFeita) {
+    setPrimeiraCargaFeita(true);
+  }
 
   function notifyDraft(nextContent, nextEditing, nextEditText, nextEditOriginal) {
     const hasNewDraft = Boolean(nextContent.trim());
@@ -78,7 +86,7 @@ export function CardComments({
   }
 
   return (
-    <section className="kb-card-comments" aria-labelledby="kb-comments-title">
+    <section className="kb-card-comments relative" aria-labelledby="kb-comments-title">
       <h3 id="kb-comments-title">
         <MessageSquare className="size-4" aria-hidden="true" /> Comentários{' '}
         <span>{comments.length}</span>
@@ -193,114 +201,120 @@ export function CardComments({
       {!loading && !error && comments.length === 0 && (
         <p className="kb-hint">As conversas da equipe sobre este card aparecerão aqui.</p>
       )}
-      {comments.map((comment) => (
-        <article className="kb-comment" key={comment.id}>
-          <div className="kb-comment-heading">
-            <strong>{comment.autor || 'Usuário'}</strong>
-            <time dateTime={comment.createdAt}>
-              {new Date(comment.createdAt).toLocaleString('pt-BR', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
-            </time>
-          </div>
-          {editing === comment.id ? (
-            <Form
-              noValidate
-              onSubmit={async (event) => {
-                event.preventDefault();
+      {primeiraCargaFeita && (
+        <PresencaDeItens>
+          {comments.map((comment) => (
+            <ItemPresente key={comment.id}>
+              <article className="kb-comment">
+                <div className="kb-comment-heading">
+                  <strong>{comment.autor || 'Usuário'}</strong>
+                  <time dateTime={comment.createdAt}>
+                    {new Date(comment.createdAt).toLocaleString('pt-BR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
+                  </time>
+                </div>
+                {editing === comment.id ? (
+                  <Form
+                    noValidate
+                    onSubmit={async (event) => {
+                      event.preventDefault();
 
-                const payload = restoreMentions(editText.trim(), editMentions);
+                      const payload = restoreMentions(editText.trim(), editMentions);
 
-                if (payload && (await onEdit(comment.id, payload))) {
-                  setEditing(null);
-                  setEditOriginal('');
-                  setEditMentions([]);
-                  notifyDraft(content, null, '', '');
-                }
-              }}
-            >
-              <label>
-                Editar comentário
-                <Textarea
-                  id="kb-comment-edit"
-                  value={editText}
-                  maxLength={10000}
-                  disabled={busy}
-                  onChange={(event) => {
-                    const next = event.target.value;
+                      if (payload && (await onEdit(comment.id, payload))) {
+                        setEditing(null);
+                        setEditOriginal('');
+                        setEditMentions([]);
+                        notifyDraft(content, null, '', '');
+                      }
+                    }}
+                  >
+                    <label>
+                      Editar comentário
+                      <Textarea
+                        id="kb-comment-edit"
+                        value={editText}
+                        maxLength={10000}
+                        disabled={busy}
+                        onChange={(event) => {
+                          const next = event.target.value;
 
-                    setEditText(next);
-                    notifyDraft(content, editing, next, editOriginal);
-                  }}
-                />
-              </label>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button type="submit" disabled={busy || !editText.trim()}>
-                  Salvar comentário
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => {
-                    setEditing(null);
-                    setEditOriginal('');
-                    setEditMentions([]);
-                    notifyDraft(content, null, '', '');
-                  }}
-                >
-                  Cancelar edição
-                </Button>
-              </div>
-            </Form>
-          ) : (
-            <p>{formatMentions(comment.conteudo, members)}</p>
-          )}
-          {comment.editedAt && (
-            <small>
-              Editado em{' '}
-              {new Date(comment.editedAt).toLocaleString('pt-BR', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
-            </small>
-          )}
-          {!readOnly && (comment.usuarioId === userId || canManage) && (
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              {comment.usuarioId === userId && !editing && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => {
-                    const formatted = formatMentions(comment.conteudo, members);
+                          setEditText(next);
+                          notifyDraft(content, editing, next, editOriginal);
+                        }}
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button type="submit" disabled={busy || !editText.trim()}>
+                        Salvar comentário
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditing(null);
+                          setEditOriginal('');
+                          setEditMentions([]);
+                          notifyDraft(content, null, '', '');
+                        }}
+                      >
+                        Cancelar edição
+                      </Button>
+                    </div>
+                  </Form>
+                ) : (
+                  <p>{formatMentions(comment.conteudo, members)}</p>
+                )}
+                {comment.editedAt && (
+                  <small>
+                    Editado em{' '}
+                    {new Date(comment.editedAt).toLocaleString('pt-BR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
+                  </small>
+                )}
+                {!readOnly && (comment.usuarioId === userId || canManage) && (
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    {comment.usuarioId === userId && !editing && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => {
+                          const formatted = formatMentions(comment.conteudo, members);
 
-                    setEditing(comment.id);
-                    setEditOriginal(formatted);
-                    setEditMentions(collectMentionTokens(comment.conteudo, members));
-                    setEditText(formatted);
-                    notifyDraft(content, comment.id, formatted, formatted);
-                  }}
-                >
-                  Editar comentário
-                </Button>
-              )}
-              <Button
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                variant="ghost"
-                size="sm"
-                type="button"
-                disabled={busy}
-                onClick={() => onDelete(comment.id)}
-              >
-                <Trash2 className="size-3.5" aria-hidden="true" /> Excluir comentário
-              </Button>
-            </div>
-          )}
-        </article>
-      ))}
+                          setEditing(comment.id);
+                          setEditOriginal(formatted);
+                          setEditMentions(collectMentionTokens(comment.conteudo, members));
+                          setEditText(formatted);
+                          notifyDraft(content, comment.id, formatted, formatted);
+                        }}
+                      >
+                        Editar comentário
+                      </Button>
+                    )}
+                    <Button
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onDelete(comment.id)}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" /> Excluir comentário
+                    </Button>
+                  </div>
+                )}
+              </article>
+            </ItemPresente>
+          ))}
+        </PresencaDeItens>
+      )}
     </section>
   );
 }

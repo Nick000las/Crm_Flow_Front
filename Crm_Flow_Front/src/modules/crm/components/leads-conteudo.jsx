@@ -3,6 +3,8 @@
  * `acoesDeArquivo` só vem com `crm.arquivo`; `onMesclar`, com `crm.duplicidade` para
  * DONO/MASTER; `selecao`, com isso ou `crm.massa`.
  */
+import { useState } from 'react';
+
 import { ApiErrorAlert } from '@/components/api-error-alert';
 
 import { SITUACOES_LEAD } from '../constants';
@@ -67,6 +69,13 @@ export function LeadsConteudo({
   selecao,
   ocultosNoFiltro = [],
 }) {
+  // Só entra animado o que chegou depois do esqueleto.
+  const [esperou, setEsperou] = useState(carregando);
+
+  if (carregando && !esperou) {
+    setEsperou(true);
+  }
+
   if (erro && ocultosNoFiltro.length > 0) {
     return (
       <FiltroComCampoOculto
@@ -106,7 +115,7 @@ export function LeadsConteudo({
   }
 
   return (
-    <>
+    <div className={esperou ? 'flow-entra' : undefined}>
       <LeadsTable
         atualizando={leadsQuery.isPlaceholderData}
         colunas={colunas}
@@ -128,6 +137,6 @@ export function LeadsConteudo({
         tamanho={estado.tamanho}
         total={total}
       />
-    </>
+    </div>
   );
 }

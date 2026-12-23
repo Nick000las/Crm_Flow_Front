@@ -14,6 +14,7 @@ import {
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -275,6 +276,9 @@ function EsqueletoDasMensagens() {
   );
 }
 
+/** Mensagem, evento e nota podem ter o mesmo id. @param {{ tipoDoItem: string, id: string }} item */
+const chaveDoItem = (item) => `${item.tipoDoItem}-${item.id}`;
+
 /**
  * Mensagens da conversa. Mantém a posição ao carregar as antigas (no topo) e desce sozinha
  * quando chega mensagem nova com o usuário perto do fim.
@@ -297,10 +301,17 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
     fetchNextPage,
     refetch,
   } = consulta;
+  // Com as mensagens já em cache, abrir a conversa não anima.
+  const [veioDoEsqueleto] = useState(isPending);
   const historico = useHistorico(conversaId);
   const notas = useNotas(conversaId);
   const mensagens = mensagensEmOrdem(data?.pages);
   const grupos = agruparPorDia(linhaDoTempo(mensagens, historico.data?.itens, notas.data));
+  // Vazia até tudo carregar: evento e nota que chegam depois das mensagens não são novidade.
+  const ordem =
+    isPending || historico.isPending || notas.isPending
+      ? []
+      : grupos.flatMap((grupo) => grupo.mensagens.map(chaveDoItem));
   const primeiraId = mensagens[0]?.id ?? null;
   const ultimaId = mensagens[mensagens.length - 1]?.id ?? null;
 
@@ -324,8 +335,11 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
     if (!antes.ultimaId) {
       caixa.scrollTop = caixa.scrollHeight;
     } else if (primeiraId !== antes.primeiraId && ultimaId === antes.ultimaId) {
-      // Chegaram as antigas no topo: o que estava na tela fica no lugar.
+      // Chegaram as antigas no topo: o que estava na tela fica no lugar. Alguns navegadores já
+      // compensam sozinhos: sem desligar isso neste quadro, a conversa pularia para o fim.
+      caixa.style.overflowAnchor = 'none';
       caixa.scrollTop += caixa.scrollHeight - antes.altura;
+      window.requestAnimationFrame(() => caixa.style.removeProperty('overflow-anchor'));
     } else if (ultimaId !== antes.ultimaId && pertoDoFim.current) {
       caixa.scrollTop = caixa.scrollHeight;
     }
@@ -379,7 +393,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
     conteudo = <p className="p-6 text-center text-sm text-muted-foreground">{T.semMensagens}</p>;
   } else {
     conteudo = (
-      <>
+      <div className={cn(veioDoEsqueleto && 'flow-aparece')}>
         <div className="flex justify-center py-2">
           {hasNextPage ? (
             <Button
@@ -398,7 +412,13 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
           )}
         </div>
         <div aria-label={T.mensagens} role="log">
-          <ol className="mx-auto grid w-full max-w-formulario gap-4 px-3 pb-4 sm:px-4">
+          <ListaAnimada
+            as="ol"
+            className="mx-auto grid w-full max-w-formulario gap-4 px-3 pb-4 sm:px-4"
+            deslizar={false}
+            entrar="fim"
+            ordem={ordem}
+          >
             {grupos.map((grupo) => (
               <li key={grupo.chave} className="grid gap-2">
                 <p className="sticky top-0 z-10 flex justify-center py-1">
@@ -407,30 +427,34 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
                   </span>
                 </p>
                 <ol className="grid gap-2">
-                  {grupo.mensagens.map((item) =>
-                    item.tipoDoItem === 'evento' ? (
-                      <EventoDaConversa key={`evento-${item.id}`} evento={item} />
+                  {grupo.mensagens.map((item) => {
+                    const chave = chaveDoItem(item);
+
+                    return item.tipoDoItem === 'evento' ? (
+                      <EventoDaConversa key={chave} evento={item} itemAnimado={chave} />
                     ) : item.tipoDoItem === 'nota' ? (
                       <NotaDaConversa
-                        key={`nota-${item.id}`}
+                        key={chave}
+                        itemAnimado={chave}
                         nota={item}
                         usuarioLogadoId={usuarioLogadoId}
                       />
                     ) : (
                       <BolhaDaMensagem
-                        key={item.id}
+                        key={chave}
+                        itemAnimado={chave}
                         conversaId={conversaId}
                         mensagem={item}
                         usuarioLogadoId={usuarioLogadoId}
                       />
-                    ),
-                  )}
+                    );
+                  })}
                 </ol>
               </li>
             ))}
-          </ol>
+          </ListaAnimada>
         </div>
-      </>
+      </div>
     );
   }
 

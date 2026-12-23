@@ -16,6 +16,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { TIPOS_LISTA } from '../../constants';
@@ -57,6 +58,8 @@ function Grupo({ titulo, children }) {
 export function AbaAtividades({ leadId, comAgenda = false }) {
   const atividadesQuery = useAtividades(leadId);
   const listasQuery = useListas();
+  // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
+  const [esperou] = useState(atividadesQuery.isPending);
   const criarRapida = useCriarAtividade(leadId);
   const alternar = useEditarAtividade(leadId);
   // `undefined` = fechado; `null` = registrando; objeto = editando.
@@ -148,7 +151,7 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className={cn('grid gap-4', esperou && 'flow-entra')}>
       {opcoesTipo.length > 0 ? (
         <Form noValidate onSubmit={enviarRapida} className="surface-subtle grid gap-2 p-3">
           <div className="flex flex-wrap gap-2">
@@ -255,7 +258,12 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
                 Concluídas ({concluidas.length})
               </Button>
               {(verConcluidas || abertas.length === 0) && (
-                <ul className="surface-subtle divide-y divide-border/60 px-3.5">
+                <ul
+                  className={cn(
+                    'surface-subtle divide-y divide-border/60 px-3.5',
+                    verConcluidas && 'flow-aparece',
+                  )}
+                >
                   {concluidas.map(item)}
                 </ul>
               )}

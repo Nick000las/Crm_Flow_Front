@@ -5,6 +5,7 @@ import { useId, useRef, useState } from 'react';
 import { Copy, Download, MessageCircle, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { salvarBlob } from '@/lib/download';
@@ -87,70 +88,74 @@ export function EnvioDoLink({ obtido, telefone, primeiroNome }) {
         value={url}
       />
 
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={copiar} size="sm" type="button">
-          <Copy aria-hidden="true" />
-          Copiar
-        </Button>
-        <ControleTravado motivo={motivoWhatsapp} motivoId={`${id}-whatsapp-motivo`}>
-          {whatsapp ? (
-            <a
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              href={whatsapp}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <MessageCircle aria-hidden="true" />
-              Abrir no WhatsApp
-              <span className="sr-only"> (abre em nova aba)</span>
-            </a>
-          ) : (
-            <Button
-              aria-describedby={`${id}-whatsapp-motivo`}
-              className="pointer-events-none"
-              disabled
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              <MessageCircle aria-hidden="true" />
-              Abrir no WhatsApp
-            </Button>
-          )}
-        </ControleTravado>
-        <Button
-          aria-expanded={comQr}
-          onClick={() => setComQr((atual) => !atual)}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          <QrCode aria-hidden="true" />
-          {comQr ? 'Esconder QR Code' : 'QR Code'}
-        </Button>
-      </div>
-
-      <p className={aviso ? 'text-xs' : 'sr-only'} role="status">
-        {aviso}
-      </p>
-
-      {comQr && (
-        <div className="grid justify-items-start gap-2">
-          <div className="rounded-lg border border-border bg-white p-3" ref={qr}>
-            <QRCodeSVG
-              aria-label={`QR Code do link de ${obtido.formulario}`}
-              role="img"
-              size={TAMANHO_QR}
-              title={`QR Code do link de ${obtido.formulario}`}
-              value={url}
-            />
-          </div>
-          <Button onClick={baixarQr} size="sm" type="button" variant="ghost">
-            <Download aria-hidden="true" />
-            Baixar QR Code
+      {/* Sem `gap`: o espaço do QR Code vai dentro do painel, para abrir junto. */}
+      <div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={copiar} size="sm" type="button">
+            <Copy aria-hidden="true" />
+            Copiar
+          </Button>
+          <ControleTravado motivo={motivoWhatsapp} motivoId={`${id}-whatsapp-motivo`}>
+            {whatsapp ? (
+              <a
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                href={whatsapp}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <MessageCircle aria-hidden="true" />
+                Abrir no WhatsApp
+                <span className="sr-only"> (abre em nova aba)</span>
+              </a>
+            ) : (
+              <Button
+                aria-describedby={`${id}-whatsapp-motivo`}
+                className="pointer-events-none"
+                disabled
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <MessageCircle aria-hidden="true" />
+                Abrir no WhatsApp
+              </Button>
+            )}
+          </ControleTravado>
+          <Button
+            aria-controls={comQr ? `${id}-qr` : undefined}
+            aria-expanded={comQr}
+            onClick={() => setComQr((atual) => !atual)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <QrCode aria-hidden="true" />
+            {comQr ? 'Esconder QR Code' : 'QR Code'}
           </Button>
         </div>
-      )}
+
+        <p className={aviso ? 'mt-3 text-xs' : 'sr-only'} role="status">
+          {aviso}
+        </p>
+
+        <Recolhivel aberto={comQr} id={`${id}-qr`}>
+          <div className="grid justify-items-start gap-2 pt-3">
+            <div className="rounded-lg border border-border bg-white p-3" ref={qr}>
+              <QRCodeSVG
+                aria-label={`QR Code do link de ${obtido.formulario}`}
+                role="img"
+                size={TAMANHO_QR}
+                title={`QR Code do link de ${obtido.formulario}`}
+                value={url}
+              />
+            </div>
+            <Button onClick={baixarQr} size="sm" type="button" variant="ghost">
+              <Download aria-hidden="true" />
+              Baixar QR Code
+            </Button>
+          </div>
+        </Recolhivel>
+      </div>
     </div>
   );
 }

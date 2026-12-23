@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Check, Copy, FileDown, History, LoaderCircle, Pencil, Send, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -169,129 +170,134 @@ export function CartaoDoOrcamento({
         </Alert>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {podeAgir && acoes.editar && (
-          <Button
-            aria-label={`Editar ${titulo}`}
-            disabled={ocupado}
-            onClick={onEditar}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Pencil aria-hidden="true" />
-            Editar
-          </Button>
-        )}
-        {podeAgir && acoes.enviar && (
-          <Button
-            aria-label={`Marcar ${titulo} como enviado`}
-            disabled={ocupado}
-            onClick={() => onSituacao('enviado')}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Send aria-hidden="true" />
-            Marcar como enviado
-          </Button>
-        )}
-        {podeAgir && acoes.aceitar && (
-          <Button
-            aria-label={`Marcar ${titulo} como aceito`}
-            disabled={ocupado}
-            onClick={() => onSituacao('aceito')}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Check aria-hidden="true" />
-            Marcar aceito
-          </Button>
-        )}
-        {podeAgir && acoes.recusar && (
-          <Button
-            aria-label={`Marcar ${titulo} como recusado`}
-            disabled={ocupado}
-            onClick={() => onSituacao('recusado')}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <X aria-hidden="true" />
-            Marcar recusado
-          </Button>
-        )}
-        {podeAgir && acoes.novaVersao && (
-          <Button
-            aria-label={`Criar nova versão do ${titulo}`}
-            disabled={ocupado}
-            onClick={onNovaVersao}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Copy aria-hidden="true" />
-            Nova versão
-          </Button>
-        )}
-        <Button
-          aria-busy={pdf.isPending}
-          aria-label={`${pdf.isPending ? 'Gerando' : 'Baixar'} PDF do ${titulo}`}
-          disabled={pdf.isPending}
-          onClick={() => pdf.mutate()}
-          size="sm"
-          title={TEXTOS_DO_PDF.DICA}
-          type="button"
-          variant="outline"
-        >
-          {pdf.isPending ? (
-            <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
-          ) : (
-            <FileDown aria-hidden="true" />
-          )}
-          {pdf.isPending ? TEXTOS_DO_PDF.GERANDO : TEXTOS_DO_PDF.BOTAO}
-        </Button>
-        <Button
-          aria-expanded={historico}
-          aria-label={`${historico ? 'Ocultar' : 'Ver'} histórico do ${titulo}`}
-          onClick={() => setHistorico((atual) => !atual)}
-          size="sm"
-          type="button"
-          variant="ghost"
-        >
-          <History aria-hidden="true" />
-          Histórico
-        </Button>
-        {podeAgir && acoes.excluir && (
-          <MenuExcluir disabled={ocupado} nome={titulo} onExcluir={onExcluir} />
-        )}
-      </div>
-
-      {erroDoPdf && (
-        <Alert role="alert" variant="destructive">
-          <p className="font-medium">{erroDoPdf.mensagem}</p>
-          {erroDoPdf.tentarDeNovo && (
+      {/* Sem `gap`: o espaço do histórico vai dentro do painel, para abrir junto. */}
+      <div>
+        <div className="flex flex-wrap gap-2">
+          {podeAgir && acoes.editar && (
             <Button
-              className="mt-2"
-              disabled={pdf.isPending}
-              onClick={() => pdf.mutate()}
+              aria-label={`Editar ${titulo}`}
+              disabled={ocupado}
+              onClick={onEditar}
               size="sm"
               type="button"
               variant="outline"
             >
-              Tentar de novo
+              <Pencil aria-hidden="true" />
+              Editar
             </Button>
           )}
-        </Alert>
-      )}
-      <p aria-live="polite" className="sr-only">
-        {pdf.isSuccess ? TEXTOS_DO_PDF.PRONTO : ''}
-      </p>
+          {podeAgir && acoes.enviar && (
+            <Button
+              aria-label={`Marcar ${titulo} como enviado`}
+              disabled={ocupado}
+              onClick={() => onSituacao('enviado')}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Send aria-hidden="true" />
+              Marcar como enviado
+            </Button>
+          )}
+          {podeAgir && acoes.aceitar && (
+            <Button
+              aria-label={`Marcar ${titulo} como aceito`}
+              disabled={ocupado}
+              onClick={() => onSituacao('aceito')}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Check aria-hidden="true" />
+              Marcar aceito
+            </Button>
+          )}
+          {podeAgir && acoes.recusar && (
+            <Button
+              aria-label={`Marcar ${titulo} como recusado`}
+              disabled={ocupado}
+              onClick={() => onSituacao('recusado')}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <X aria-hidden="true" />
+              Marcar recusado
+            </Button>
+          )}
+          {podeAgir && acoes.novaVersao && (
+            <Button
+              aria-label={`Criar nova versão do ${titulo}`}
+              disabled={ocupado}
+              onClick={onNovaVersao}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Copy aria-hidden="true" />
+              Nova versão
+            </Button>
+          )}
+          <Button
+            aria-busy={pdf.isPending}
+            aria-label={`${pdf.isPending ? 'Gerando' : 'Baixar'} PDF do ${titulo}`}
+            disabled={pdf.isPending}
+            onClick={() => pdf.mutate()}
+            size="sm"
+            title={TEXTOS_DO_PDF.DICA}
+            type="button"
+            variant="outline"
+          >
+            {pdf.isPending ? (
+              <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+            ) : (
+              <FileDown aria-hidden="true" />
+            )}
+            {pdf.isPending ? TEXTOS_DO_PDF.GERANDO : TEXTOS_DO_PDF.BOTAO}
+          </Button>
+          <Button
+            aria-expanded={historico}
+            aria-label={`${historico ? 'Ocultar' : 'Ver'} histórico do ${titulo}`}
+            onClick={() => setHistorico((atual) => !atual)}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <History aria-hidden="true" />
+            Histórico
+          </Button>
+          {podeAgir && acoes.excluir && (
+            <MenuExcluir disabled={ocupado} nome={titulo} onExcluir={onExcluir} />
+          )}
+        </div>
 
-      {historico && (
-        <HistoricoDoOrcamento oportunidadeId={oportunidadeId} orcamentoId={orcamento.id} />
-      )}
+        {erroDoPdf && (
+          <Alert className="mt-3" role="alert" variant="destructive">
+            <p className="font-medium">{erroDoPdf.mensagem}</p>
+            {erroDoPdf.tentarDeNovo && (
+              <Button
+                className="mt-2"
+                disabled={pdf.isPending}
+                onClick={() => pdf.mutate()}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                Tentar de novo
+              </Button>
+            )}
+          </Alert>
+        )}
+        <p aria-live="polite" className="sr-only">
+          {pdf.isSuccess ? TEXTOS_DO_PDF.PRONTO : ''}
+        </p>
+
+        <Recolhivel aberto={historico}>
+          <div className="pt-3">
+            <HistoricoDoOrcamento oportunidadeId={oportunidadeId} orcamentoId={orcamento.id} />
+          </div>
+        </Recolhivel>
+      </div>
     </li>
   );
 }

@@ -38,6 +38,43 @@ quadros Kanban/CRM.
 - **Movimento reduzido:** respeite com `useReducedMotion` no JS e media query global no CSS,
   desligando animações contínuas ou decorativas. Animações nunca atrasam cliques, foco ou envio.
 
+## Peças de animação (`src/components/motion/`)
+
+Antes de criar uma animação, use uma peça pronta. Todas já tratam "reduzir movimento".
+
+- **Classes (`src/styles/animacoes.css`):** `flow-entra` (conteúdo entra: 180 ms, sobe 6 px),
+  `flow-aparece` (só opacidade, 120 ms: erros, quadros, colunas, abas) e `flow-destaque` (realce de
+  900 ms, uma vez).
+- **Entrar e sair:** `Presenca` (um bloco) e `PresencaDeItens` + `ItemPresente` (lista curta), em
+  `presenca.jsx`; `ModalPresence` (saída de `ConfirmationDialog` e outros `NativeDialog`).
+- **Layout:** `Recolhivel` (painel pequeno), `ListaAnimada` (desliza quem mudou de lugar e dá entrada
+  a quem chegou) e `TrocaDeConteudo` (passo, seção ou período, sem remontar os filhos).
+- **Hooks e tema:** `useDestaque` (qual item leva `flow-destaque`), `useMontadoAteSair` (janela do
+  Base UI montada só quando aberta) e `aplicarTema` (`troca-de-tema.js`).
+
+### Cuidados
+
+- `Presenca` e `ModalPresence` ficam sempre montados: `return null` ou `{x && …}` por fora corta a
+  saída. Durante a saída o bloco fica `inert` (sem clique, foco nem leitor de tela).
+- `PresencaDeItens` exige `relative` no pai e `key` estável, nunca o índice. Pai que fica montado vazio
+  não pode ter margem, senão a tela pula de novo quando o último item termina de sair.
+- `Recolhivel`: espaçamento vai dentro do painel (o `gap` do pai aparece de uma vez) e o que passa da
+  borda é recortado; confira listas suspensas sem portal. Margem negativa não anula o `gap` de um
+  `grid`: agrupe o botão e o painel num `div` sem `gap`.
+- Item arrastável: só opacidade (`flow-aparece` ou `subir={false}`), nunca `flow-entra`.
+- `ListaAnimada` não serve para listas do `@dnd-kit`, que já movem os itens.
+- `ListaAnimada entrar={false}` com `PresencaDeItens` dentro: a lista só desliza, e cada item cuida da
+  própria entrada e saída. Troca grande (mais de 10) não esmaece nem desliza a lista.
+- **Colunas do Kanban (`kanban-card.jsx`):** `CardsDoQuadro` informa as chaves de todos os cards do
+  quadro e `LugarDoCard` (no lugar de `ItemPresente`) só esmaece quem saiu dele (arquivado, excluído).
+  Quem mudou de coluna ou foi filtrado some na hora, sem cópia na origem. `chave`, `key`, `ordem` e
+  `data-item-animado` usam o mesmo valor, que não muda quando o id provisório vira definitivo.
+- **Abas (`ui/tabs.jsx`):** na variante `line`, o traço é um `Tabs.Indicator` só, que desliza com
+  `translate` e `scale`. Não desenhe traço no `TabsTrigger`; a cor muda em `TracoDaAbaAtiva`.
+- Não some duas entradas no mesmo conteúdo; telas com `AsyncContent` já têm a sua.
+- **Propriedades:** anime só `transform` e `opacity`. Exceções: altura no `Recolhivel` e cor (fundo e
+  borda) na troca de tema.
+
 ## Invariantes de Arraste
 
 - **Contenção obrigatória (`src/lib/drag-bounds.js`):** todo arraste (prévia e ponto de soltura)
@@ -46,7 +83,8 @@ quadros Kanban/CRM.
   - Editor de formulários: permite cruzar seções, contido no editor inteiro.
   - Quadros (CRM e Kanban): permite cruzar colunas, contido em `[data-drag-boundary]`.
 - **`@dnd-kit`:** use o modifier compartilhado (`dragBoundsModifier`), `useLinhaOrdenavel` e
-  `canScrollDragArea` no `autoScroll`. Não some animações de entrada nos cards arrastáveis.
+  `canScrollDragArea` no `autoScroll`. Cartão arrastável pode entrar só com opacidade, sem deslocar, e
+  nunca durante o arraste.
 - **Kanban HTML5 nativo:** use `useBoundedNativeDrag` para prévia contida (sem IDs duplicados,
   limpa ao soltar/cancelar/desmontar). Mantenha restauração otimista e bloqueio com filtros ativos.
 - **Acessibilidade:** todo arraste tem alternativa por teclado ou botões explícitos (“Mover para…”,
@@ -62,5 +100,6 @@ quadros Kanban/CRM.
 
 - Usar `transition-all`, molas elásticas, zoom em controles (inclusive `hover:scale-*` e
   `scale-110` em seleção) ou cascatas em listas de trabalho.
-- Animar genericamente `[role="status"]` (erros e contadores entram/saem instantaneamente).
+- Animar genericamente `[role="status"]`: erros entram só com opacidade (120 ms) e saem na hora;
+  contadores esmaecem só ao surgir ou sumir, e o número troca direto.
 - Limitar apenas o drop deixando a prévia arrastada vazar pela tela inteira.

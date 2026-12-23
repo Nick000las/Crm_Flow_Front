@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Switch } from '@/components/ui/switch';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
@@ -46,16 +47,18 @@ export function VisibilidadeDoPipeline({ pipeline }) {
         id={`${id}-erro`}
         title="Não foi possível mudar a visibilidade"
       />
-      {confirmando && (
-        <ConfirmationDialog
-          confirmLabel="Ocultar"
-          description="O que os operadores criarem neste funil deixa de aparecer para eles, se o lead não tiver outro negócio visível."
-          onClose={() => setConfirmando(false)}
-          onConfirm={() => salvar(false)}
-          pendingLabel="Ocultando…"
-          title="Ocultar o funil padrão dos operadores?"
-        />
-      )}
+      <ModalPresence>
+        {confirmando && (
+          <ConfirmationDialog
+            confirmLabel="Ocultar"
+            description="O que os operadores criarem neste funil deixa de aparecer para eles, se o lead não tiver outro negócio visível."
+            onClose={() => setConfirmando(false)}
+            onConfirm={() => salvar(false)}
+            pendingLabel="Ocultando…"
+            title="Ocultar o funil padrão dos operadores?"
+          />
+        )}
+      </ModalPresence>
     </>
   );
 }

@@ -11,11 +11,13 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { isAccessError, toApiError } from '@/services/api';
 
 import { PAPEIS_GESTAO, ROTULO_USUARIO_REMOVIDO } from '../../constants';
@@ -96,6 +98,8 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
   const gestao = podeVer({ roles: PAPEIS_GESTAO }, user);
   const disponiveisQuery = useFormulariosDisponiveis();
   const linksQuery = useLinksDaPessoa(lead.id);
+  // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
+  const [esperou] = useState(disponiveisQuery.isPending || linksQuery.isPending);
   const respostasQuery = useRespostasDeFormulario(lead.id);
   const obter = useObterLink(lead.id);
   const revogar = useRevogarLink(lead.id);
@@ -157,7 +161,7 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
   }
 
   return (
-    <div className="grid gap-5">
+    <div className={cn('grid gap-5', esperou && 'flow-entra')}>
       <StatusToast message={avisoCopiado} onDismiss={() => setAvisoCopiado('')} />
       <section aria-labelledby="formularios-enviar-titulo" className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -379,20 +383,22 @@ export function AbaFormularios({ lead, nomePorId, respostaAberta, onAbrirRespost
         resposta={aberta}
       />
 
-      {aRevogar && (
-        <ConfirmationDialog
-          busy={revogar.isPending}
-          confirmLabel="Revogar"
-          description={`O link de "${aRevogar.formulario.nome}" deixa de abrir na hora. Para enviar de novo, gere outro.`}
-          onClose={() => setARevogar(null)}
-          onConfirm={async () => {
-            await revogar.mutateAsync(aRevogar.id);
-            setObtido(null);
-          }}
-          pendingLabel="Revogando…"
-          title="Revogar o link?"
-        />
-      )}
+      <ModalPresence>
+        {aRevogar && (
+          <ConfirmationDialog
+            busy={revogar.isPending}
+            confirmLabel="Revogar"
+            description={`O link de "${aRevogar.formulario.nome}" deixa de abrir na hora. Para enviar de novo, gere outro.`}
+            onClose={() => setARevogar(null)}
+            onConfirm={async () => {
+              await revogar.mutateAsync(aRevogar.id);
+              setObtido(null);
+            }}
+            pendingLabel="Revogando…"
+            title="Revogar o link?"
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

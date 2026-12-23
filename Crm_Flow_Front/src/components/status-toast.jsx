@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Info, X } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -33,12 +34,9 @@ export function StatusToast({ message, onDismiss, duration = 5000 }) {
     return () => window.clearTimeout(timer);
   }, [visible, message, duration, onDismiss]);
 
-  if (!visible) {
-    return null;
-  }
-
   return (
-    <div
+    <Presenca
+      visivel={visible}
       role="status"
       aria-live="polite"
       className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 mx-auto flex w-fit max-w-md items-start gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-xs font-medium text-popover-foreground shadow-lg lg:top-auto lg:right-5 lg:bottom-5 lg:left-auto lg:mx-0"
@@ -58,6 +56,6 @@ export function StatusToast({ message, onDismiss, duration = 5000 }) {
       >
         <X className="size-3.5" aria-hidden="true" />
       </Button>
-    </div>
+    </Presenca>
   );
 }

@@ -20,7 +20,7 @@
 - `src/modules/kanban/components/column-flow-fields.jsx` — `ColumnFlowFields` · Campos nativos nomeados: o formulário mantém uma única fonte de envio.
 - `src/modules/kanban/components/editor-dialog.jsx` — `EditorDialog`
 - `src/modules/kanban/components/email-preferences.jsx` — `EmailPreferences`
-- `src/modules/kanban/components/kanban-card.jsx` — `KanbanCard`
+- `src/modules/kanban/components/kanban-card.jsx` — `CardsDoQuadro, LugarDoCard, KanbanCard`
 - `src/modules/kanban/components/kanban-connection-status.jsx` — `KanbanConnectionStatus` · Renderiza o aviso discreto de indisponibilidade do tempo real no Kanban. Estados transitórios ('connecti…
 - `src/modules/kanban/components/kanban-realtime-provider.jsx` — `KanbanRealtimeProvider`
 - `src/modules/kanban/components/member-avatar.jsx` — `MemberAvatar`
