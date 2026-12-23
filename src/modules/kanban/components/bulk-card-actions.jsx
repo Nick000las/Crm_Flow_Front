@@ -13,8 +13,8 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { LABEL_COLORS } from '../lib/card-details';
 

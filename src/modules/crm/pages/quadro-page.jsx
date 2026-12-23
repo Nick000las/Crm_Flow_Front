@@ -30,6 +30,7 @@ import { BoardSkeleton } from '@/components/loading-skeletons';
 import { useDestaque } from '@/components/motion/use-destaque';
 import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
 import { cn } from '@/lib/utils';
@@ -51,7 +52,6 @@ import {
   INSTRUCOES_DO_ARRASTE,
 } from '../components/quadro/teclado-do-quadro';
 import { useCampos } from '../hooks/use-campos';
-import { useEsperou } from '../hooks/use-esperou';
 import { useEstadoLista } from '../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../hooks/use-filtro-permitido';
 import { useOrdemDoQuadro } from '../hooks/use-ordem-do-quadro';

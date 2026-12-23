@@ -18,11 +18,11 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { semChave } from '@/lib/objetos';
 import { toApiError } from '@/services/api';
 
-import { useEsperou } from '../../hooks/use-esperou';
 import { useLead } from '../../hooks/use-lead';
 import { useAtualizarLead } from '../../hooks/use-lead-mutations';
 import { useEditarOportunidade, useOportunidades } from '../../hooks/use-oportunidades';

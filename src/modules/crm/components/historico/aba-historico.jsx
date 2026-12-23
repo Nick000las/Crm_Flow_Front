@@ -13,11 +13,11 @@ import { LoadingState } from '@/components/loading-state';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { TIPOS_EVENTO } from '../../constants';
-import { useEsperou } from '../../hooks/use-esperou';
 import { useCategoriasHistorico, useHistorico } from '../../hooks/use-historico';
 import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';

@@ -12,13 +12,13 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Button } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { usePontuacaoConfig } from '@/modules/atendimento/hooks/use-pontuacao';
 import { isAccessError } from '@/services/api';
 
 import { CATEGORIAS_STATUS } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
-import { useEsperou } from '../../hooks/use-esperou';
 import { useEstadoLista } from '../../hooks/use-estado-lista';
 import { useFiltroPermitido } from '../../hooks/use-filtro-permitido';
 import { useNegocios } from '../../hooks/use-negocios';

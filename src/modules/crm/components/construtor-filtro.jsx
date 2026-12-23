@@ -9,10 +9,10 @@ import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
 import { BUSCA_LEADS } from '../constants';
-import { useEsperou } from '../hooks/use-esperou';
 import {
   contarFiltros,
   filtroDoRascunho,

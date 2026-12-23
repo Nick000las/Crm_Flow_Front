@@ -11,10 +11,10 @@ import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
 import { cn } from '@/lib/utils';
 
-import { useEsperou } from '../../hooks/use-esperou';
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import { cardsDasPaginas, colunasDeDestino, somaDoResumo } from '../../lib/quadro';
 import { CardQuadro } from './card-quadro';

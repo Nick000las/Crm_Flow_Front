@@ -5,7 +5,7 @@ O que o código não mostra e quebra sem erro no lint.
 ## Entre módulos
 
 - Importe de outro módulo só API, hook, chave de cache, rota, constante ou peça feita para isso (ex.: `SeloPontuacao`).
-- O CRM não importa o Kanban: conversa por URL e pelo socket do `Outlet`, porque cada módulo é contratado à parte. O Kanban ainda importa `useEsperou` e `ROTAS_CRM` do CRM; não aumente isso.
+- O CRM não importa o Kanban: conversa por URL e pelo socket do `Outlet`, porque cada módulo é contratado à parte. O Kanban ainda importa `ROTAS_CRM` do CRM; não aumente isso.
 - Ação que muda dado de outro módulo invalida as chaves dele.
 - A ficha do lead abre por cima da tela de quem chama (`baseDoLead`), sem desmontá-la.
 - Recurso de módulo não contratado some sem erro.

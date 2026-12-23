@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 const MAX_FILE_BYTES = 200000;

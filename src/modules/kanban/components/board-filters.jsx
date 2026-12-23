@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { PRIORITIES } from '../lib/card-details';
 

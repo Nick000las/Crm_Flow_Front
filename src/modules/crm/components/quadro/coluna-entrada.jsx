@@ -13,11 +13,11 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
 import { cn } from '@/lib/utils';
 
 import { useDescartarDaEntrada } from '../../hooks/use-entrada-do-quadro';
-import { useEsperou } from '../../hooks/use-esperou';
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import {
   avisoDeDescarte,

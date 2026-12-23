@@ -17,11 +17,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
-import { useEsperou } from '../../hooks/use-esperou';
 import { useAtualizarLead } from '../../hooks/use-lead-mutations';
 import { useRespostaDeFormulario } from '../../hooks/use-links-formulario';
 import { lerValorDoCampo } from '../../lib/colunas';

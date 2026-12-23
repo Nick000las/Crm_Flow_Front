@@ -13,13 +13,13 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { NegociosSkeleton } from '@/components/loading-skeletons-telas';
 import { buttonVariants } from '@/components/ui/button';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { recordRecentDestination } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 
 import { CabecalhoNegocios } from '../components/negocios/cabecalho-negocios';
 import { ListaNegocios } from '../components/negocios/lista-negocios';
-import { useEsperou } from '../hooks/use-esperou';
 import { usePipelines } from '../hooks/use-pipelines';
 import { lerFunil, lerVisao, VISOES } from '../lib/negocios-url';
 import { pipelinePrincipal } from '../lib/pipelines';

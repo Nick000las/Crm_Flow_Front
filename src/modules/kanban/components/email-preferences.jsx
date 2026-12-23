@@ -9,8 +9,8 @@ import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { useEsperou } from '@/modules/crm/hooks/use-esperou';
 
 import { EditorDialog } from './editor-dialog';
 

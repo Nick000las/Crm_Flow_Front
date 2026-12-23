@@ -4,9 +4,9 @@
  * DONO/MASTER; `selecao`, com isso ou `crm.massa`.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { useEsperou } from '@/hooks/use-esperou';
 
 import { SITUACOES_LEAD } from '../constants';
-import { useEsperou } from '../hooks/use-esperou';
 import { contarFiltros, FILTRO_VAZIO, filtroSemChaves } from '../lib/filtro';
 import { FiltroComCampoOculto } from './filtro-com-campo-oculto';
 import { LeadsTable, LeadsTableSkeleton } from './leads-table';

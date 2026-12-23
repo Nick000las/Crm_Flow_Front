@@ -8,10 +8,10 @@ import { useSearchParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { MetricsSkeleton } from '@/components/loading-skeletons';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
 import { useAssertividade } from '../../hooks/use-assertividade';
-import { useEsperou } from '../../hooks/use-esperou';
 import {
   erroDaAssertividade,
   escreverConsultaAssertividade,

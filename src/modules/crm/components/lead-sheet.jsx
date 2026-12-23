@@ -13,6 +13,7 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer, temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,6 @@ import { toApiError } from '@/services/api';
 
 import { AVISOS_LEAD, CRM_FEATURES, PAPEIS_GESTAO } from '../constants';
 import { useContextoDoForm } from '../hooks/use-contexto-do-form';
-import { useEsperou } from '../hooks/use-esperou';
 import { useLayoutEfetivo } from '../hooks/use-layout';
 import { useLead } from '../hooks/use-lead';
 import {
