@@ -97,6 +97,7 @@ test('CRUD da base de conhecimento pela tela de Configurações do Atendimento',
   await page.getByRole('menuitem', { name: 'Editar' }).click();
   await dialog.getByLabel('Resposta', { exact: true }).fill('Sim, e cartão.');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).not.toBeVisible();
   await expect(page.getByText('Sim, e cartão.')).toBeVisible();
 
   // Informação da empresa
@@ -104,6 +105,7 @@ test('CRUD da base de conhecimento pela tela de Configurações do Atendimento',
   await dialog.getByLabel('Nome', { exact: true }).fill('Endereço');
   await dialog.getByLabel('Informação', { exact: true }).fill('Rua A, 10');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).not.toBeVisible();
   await expect(page.getByText('Rua A, 10')).toBeVisible();
 
   // Excluir, com confirmação

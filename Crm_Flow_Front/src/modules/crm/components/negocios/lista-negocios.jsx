@@ -1,7 +1,7 @@
 /**
- * @file Visão Lista de Negócios: tabela paginada de oportunidades com busca, filtro por etapa,
- * status e responsável, e ordenação. Tudo mora na URL e o servidor filtra, ordena e pagina. Clicar
- * num negócio abre a ficha da pessoa por cima, como no quadro.
+ * @file Visão Lista de Negócios: tabela paginada de oportunidades, com a mesma barra do quadro
+ * (busca, filtro, visões e Ganhos / Perdidos) e ordem pelo título da coluna. Tudo mora na URL e o
+ * servidor filtra, ordena e pagina. Clicar num negócio abre a ficha da pessoa por cima.
  */
 import { useCallback, useMemo } from 'react';
 import { SearchX, Table2 } from 'lucide-react';
@@ -15,10 +15,18 @@ import { Button } from '@/components/ui/button';
 import { usePontuacaoConfig } from '@/modules/atendimento/hooks/use-pontuacao';
 import { isAccessError } from '@/services/api';
 
+import { CATEGORIAS_STATUS } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { useEstadoLista } from '../../hooks/use-estado-lista';
+import { useFiltroPermitido } from '../../hooks/use-filtro-permitido';
 import { useNegocios } from '../../hooks/use-negocios';
 import { useUsuarios } from '../../hooks/use-usuarios';
+import {
+  chavesComErro,
+  chavesForaDosCampos,
+  FILTRO_VAZIO,
+  filtroSemChaves,
+} from '../../lib/filtro';
 import {
   colunasDaLista,
   consultaDaLista,
@@ -26,28 +34,41 @@ import {
   TAMANHO_MAXIMO_DA_LISTA,
   TAMANHOS_DA_LISTA,
 } from '../../lib/negocios-lista';
-import { escreverNegocios, lerFiltrosDaLista } from '../../lib/negocios-url';
+import { escreverNegocios, lerFechados, lerFiltrosDaLista } from '../../lib/negocios-url';
 import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { opcoesDeFaixa } from '../../lib/pontuacao';
+import { TEXTOS_PONTUACAO } from '../../lib/pontuacao-textos';
+import { montarConsulta, ORDEM_PADRAO } from '../../lib/quadro-consulta';
+import { escreverEstadoLista } from '../../lib/url-state';
 import { idNegocioDaLista } from '../../rotas';
+import { FiltroComCampoOculto } from '../filtro-com-campo-oculto';
 import { Paginacao } from '../paginacao';
-import { FiltrosDaLista } from './filtros-da-lista';
+import { FiltrosDoQuadro } from '../quadro/filtros-do-quadro';
+import { SelectSimples } from '../select-simples';
 import { TabelaDeNegocios } from './tabela-de-negocios';
 
 const CAMPOS_VAZIOS = [];
+const EM_ANDAMENTO = [CATEGORIAS_STATUS.ABERTO];
+const FECHADOS = [CATEGORIAS_STATUS.GANHO, CATEGORIAS_STATUS.PERDIDO];
 
 /**
- * @param {{ funilId: string, pipeline: import('../../lib/pipelines').Pipeline | undefined }} props
+ * @param {{ funilId: string }} props
  */
-export function ListaNegocios({ funilId, pipeline }) {
+export function ListaNegocios({ funilId }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { estado, atualizar } = useEstadoLista();
+  const { estado: estadoDaUrl, atualizar } = useEstadoLista();
+  const fechados = lerFechados(searchParams);
   const filtros = useMemo(() => lerFiltrosDaLista(searchParams), [searchParams]);
   const camposQuery = useCampos();
   const { usuarios, nomePorId } = useUsuarios();
   const campos = camposQuery.data ?? CAMPOS_VAZIOS;
+  const { filtro, comValor, camposDoFiltro } = useFiltroPermitido(
+    estadoDaUrl.filtro,
+    camposQuery.data,
+  );
+  const estado = useMemo(() => ({ ...estadoDaUrl, filtro }), [estadoDaUrl, filtro]);
   // As faixas do filtro vêm da configuração (S2-E06). Quem não pode lê-la (403) fica só com
   // "todas"; com a pontuação desligada, a coluna e o filtro somem.
   const pontuacaoConfig = usePontuacaoConfig();
@@ -57,9 +78,11 @@ export function ListaNegocios({ funilId, pipeline }) {
     [comPontuacao, pontuacaoConfig.data],
   );
   const colunas = useMemo(
-    () => colunasDaLista(campos, { pontuacao: comPontuacao }),
-    [campos, comPontuacao],
+    () => colunasDaLista(campos, { pontuacao: comPontuacao, status: fechados }),
+    [campos, comPontuacao, fechados],
   );
+  // A busca vai à parte: a da lista também procura no título do negócio.
+  const { filtros: doFiltro = {} } = montarConsulta({ ...estado, busca: '' }, ORDEM_PADRAO);
   // Sem `/fields`, não se sabe o que o papel pode ordenar: a lista espera, em vez de levar 400.
   const consulta = camposQuery.data
     ? consultaDaLista({
@@ -67,28 +90,15 @@ export function ListaNegocios({ funilId, pipeline }) {
         busca: estado.busca,
         pagina: estado.pagina,
         tamanho: estado.tamanho,
-        etapa: filtros.etapa,
-        categoria: filtros.categoria,
-        responsavel: filtros.responsavel,
+        filtros: { ...doFiltro, categoriaDaEtapa: fechados ? FECHADOS : EM_ANDAMENTO },
         faixaPontuacao: filtros.faixaPontuacao,
         ordem: filtros.ordem,
         direcao: filtros.direcao,
       })
     : null;
   const query = useNegocios(consulta);
-  const etapas = useMemo(
-    () =>
-      (pipeline?.status ?? [])
-        .filter((status) => status.ativo)
-        .map((status) => ({ valor: status.key, rotulo: status.label })),
-    [pipeline],
-  );
   const comFiltro = Boolean(
-    estado.busca ||
-    filtros.etapa ||
-    filtros.categoria ||
-    filtros.responsavel ||
-    filtros.faixaPontuacao,
+    estado.busca || Object.keys(doFiltro).length > 0 || filtros.faixaPontuacao,
   );
 
   const mudarFiltros = useCallback(
@@ -96,18 +106,13 @@ export function ListaNegocios({ funilId, pipeline }) {
     [setSearchParams],
   );
   const limpar = () =>
-    setSearchParams((atuais) => {
-      const proximos = escreverNegocios(atuais, {
-        etapa: '',
-        categoria: '',
-        responsavel: '',
-        faixaPontuacao: '',
-      });
-
-      proximos.delete('q');
-
-      return proximos;
-    });
+    setSearchParams((atuais) =>
+      escreverEstadoLista(escreverNegocios(atuais, { faixaPontuacao: '' }), {
+        busca: '',
+        filtro: FILTRO_VAZIO,
+        pagina: 1,
+      }),
+    );
 
   function abrir(negocio) {
     navigate(caminhoDoPainel(negocio.id, search), {
@@ -117,10 +122,19 @@ export function ListaNegocios({ funilId, pipeline }) {
 
   const erro = camposQuery.error ?? query.error;
   const pagina = query.data;
+  const ocultosNoFiltro = chavesForaDosCampos(query.error?.fields, campos);
   let conteudo;
 
   if (isAccessError(erro)) {
     conteudo = <AcessoIndisponivel error={erro} />;
+  } else if (ocultosNoFiltro.length > 0) {
+    conteudo = (
+      <FiltroComCampoOculto
+        onTirar={() =>
+          atualizar({ filtro: filtroSemChaves(estado.filtro, ocultosNoFiltro), pagina: 1 })
+        }
+      />
+    );
   } else if (erro) {
     conteudo = <ApiErrorAlert error={erro} id="negocios-erro" />;
   } else if (!pagina) {
@@ -138,9 +152,13 @@ export function ListaNegocios({ funilId, pipeline }) {
       </EmptyState>
     ) : (
       <EmptyState
-        description="Os negócios deste funil aparecem aqui assim que forem criados."
+        description={
+          fechados
+            ? 'Os negócios ganhos ou perdidos deste funil aparecem aqui.'
+            : 'Os negócios em andamento deste funil aparecem aqui.'
+        }
         icon={Table2}
-        title="Nenhum negócio neste funil"
+        title={fechados ? 'Nenhum negócio ganho ou perdido' : 'Nenhum negócio em andamento'}
       />
     );
   } else if (pagina.itens.length === 0) {
@@ -185,20 +203,31 @@ export function ListaNegocios({ funilId, pipeline }) {
 
   return (
     <>
-      <FiltrosDaLista
-        busca={estado.busca}
-        categoria={filtros.categoria}
-        comFiltro={comFiltro}
-        etapa={filtros.etapa}
-        etapas={etapas}
-        faixaPontuacao={filtros.faixaPontuacao}
-        faixas={faixas}
-        onBusca={(busca) => atualizar({ busca, pagina: 1 })}
-        onFiltro={mudarFiltros}
-        onLimpar={limpar}
-        responsavel={filtros.responsavel}
+      <FiltrosDoQuadro
+        atualizar={(mudancas) => atualizar({ ...mudancas, pagina: 1 })}
+        campos={campos}
+        camposDoFiltro={camposDoFiltro}
+        chavesComErro={chavesComErro(query.error?.fields)}
+        comValor={comValor}
+        estado={estado}
+        fechados={fechados}
+        nomePorId={nomePorId}
+        onFechados={() => mudarFiltros({ fechados: !fechados })}
+        placeholder="Buscar por negócio ou lead…"
         usuarios={usuarios}
-      />
+      >
+        {faixas.length > 0 && (
+          <SelectSimples
+            aria-label={TEXTOS_PONTUACAO.filtroRotulo}
+            className="w-44 text-sm"
+            onChange={(faixaPontuacao) => mudarFiltros({ faixaPontuacao })}
+            opcoes={faixas}
+            size="sm"
+            value={filtros.faixaPontuacao}
+            vazio={TEXTOS_PONTUACAO.filtroTodas}
+          />
+        )}
+      </FiltrosDoQuadro>
       {conteudo}
     </>
   );

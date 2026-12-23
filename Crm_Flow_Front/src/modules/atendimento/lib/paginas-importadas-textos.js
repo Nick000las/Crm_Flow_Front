@@ -30,11 +30,8 @@ export const TEXTOS_PAGINAS = Object.freeze({
   abrirPagina: 'Abrir a página',
   reimportar: 'Reimportar',
   reimportando: 'Reimportando…',
-  reimportarDe: (titulo) => `Reimportar a página ${titulo}`,
-  reimportarAjuda: 'Lê a página de novo e troca o texto antigo pelo novo, sem duplicar.',
   excluir: 'Excluir',
   excluindo: 'Excluindo…',
-  excluirDe: (titulo) => `Excluir a página ${titulo}`,
   confirmarExclusaoTitulo: 'Excluir página?',
   confirmarExclusaoDescricao: (titulo) =>
     `O texto de "${titulo}" sai da base e o bot deixa de usá-lo. Você pode importar a página de novo depois.`,

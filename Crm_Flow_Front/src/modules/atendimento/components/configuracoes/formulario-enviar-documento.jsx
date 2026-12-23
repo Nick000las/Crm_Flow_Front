@@ -54,7 +54,7 @@ export function FormularioEnviarDocumento({ maximoBytes, onAviso }) {
   return (
     <Form className="grid gap-3 border-b border-border px-5 py-4" noValidate onSubmit={aoEnviar}>
       {enviar.error && <ApiErrorAlert error={enviar.error} title={T.erroEnviar} />}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <div className="grid min-w-0 flex-1 basis-56 gap-1.5">
           <Label htmlFor={`${prefixo}-arquivo`}>{T.arquivo}</Label>
           <Input
@@ -70,6 +70,7 @@ export function FormularioEnviarDocumento({ maximoBytes, onAviso }) {
             ref={campoArquivo}
             type="file"
           />
+          <FieldError id={`${prefixo}-erro`} message={problema} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${prefixo}-validade`}>{T.validade}</Label>
@@ -80,12 +81,16 @@ export function FormularioEnviarDocumento({ maximoBytes, onAviso }) {
             value={validoAte}
           />
         </div>
-        <Button loading={enviar.isPending} loadingText={T.enviando} type="submit">
+        <Button
+          className="sm:mt-5"
+          loading={enviar.isPending}
+          loadingText={T.enviando}
+          type="submit"
+        >
           <Upload aria-hidden="true" data-icon="inline-start" />
           {T.enviar}
         </Button>
       </div>
-      <FieldError id={`${prefixo}-erro`} message={problema} />
     </Form>
   );
 }

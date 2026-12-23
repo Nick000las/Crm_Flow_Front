@@ -149,6 +149,31 @@ export function negocioSemDados(negocio) {
   );
 }
 
+/**
+ * O negócio que o "Adicionar" preenche em vez de criar outro. Depois da primeira tentativa vale
+ * sempre o mesmo (`iniciado`), mesmo já com dados: a gravação pode ter falhado só na etapa. Entre
+ * a versão da lista e a da última gravação, vale a mais recente.
+ *
+ * @param {Oportunidade[] | undefined} negocios os do lead
+ * @param {string} pipelineId
+ * @param {{ original: Oportunidade, atual: Oportunidade } | null} iniciado
+ * @returns {Oportunidade | undefined}
+ */
+export function negocioParaPreencher(negocios, pipelineId, iniciado) {
+  if (!iniciado) {
+    return negocios?.find?.(
+      (negocio) => negocio.pipelineId === pipelineId && negocioSemDados(negocio),
+    );
+  }
+
+  const { atual } = iniciado;
+  const daLista = negocios?.find?.((negocio) => negocio.id === atual.id);
+
+  return daLista && Date.parse(daLista.atualizadaEm) >= Date.parse(atual.atualizadaEm)
+    ? daLista
+    : atual;
+}
+
 /** @param {Campo[]} campos */
 const dadosEditaveis = (campos) => DADOS.filter((dado) => acessoAoDado(campos, dado).editavel);
 

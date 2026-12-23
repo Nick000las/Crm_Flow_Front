@@ -297,7 +297,7 @@ export function OportunidadeDialog({
           <DialogTitle>{oportunidade ? 'Editar negócio' : 'Novo negócio'}</DialogTitle>
           <DialogDescription>
             {oportunidade
-              ? 'Para ganhar ou perder, use "Mudar etapa".'
+              ? 'Ganhar ou perder é feito ao mudar a etapa.'
               : 'Fica na ficha deste lead, com etapa própria.'}
           </DialogDescription>
         </DialogHeader>

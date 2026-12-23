@@ -84,7 +84,7 @@ export function TetoDeDesconto({ teto, idDoCampo, somenteLeitura = false }) {
         <Form className="grid" noValidate onSubmit={handleSubmit}>
           <div className="grid gap-4 p-5">
             <div className="grid gap-1">
-              <h3 className="text-sm font-semibold tracking-tight">{T.tetoTitulo}</h3>
+              <h3 className="text-sm font-semibold">{T.tetoTitulo}</h3>
               <p className="text-sm text-muted-foreground">{T.tetoDescricao}</p>
             </div>
 

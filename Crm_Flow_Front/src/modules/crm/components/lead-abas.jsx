@@ -113,7 +113,7 @@ export function LeadAbas({
             <div className="grid gap-6">
               {/* Quem veio por um agendamento (conversa, painel) encontra ele primeiro. */}
               {comAgenda && porAgendamentos && <AbaAgendamentos lead={lead} />}
-              <AbaAtividades leadId={lead.id} />
+              <AbaAtividades comAgenda={comAgenda} leadId={lead.id} />
               {comAgenda && !porAgendamentos && (
                 <div className="border-t border-border pt-5">
                   <AbaAgendamentos lead={lead} />

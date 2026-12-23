@@ -63,7 +63,7 @@ export function PesquisaDoPainel({ conversa }) {
               ))}
             </span>
           )}
-          <p className="text-sm break-words">{linha.texto}</p>
+          <p className="text-sm wrap-anywhere">{linha.texto}</p>
         </div>
       )}
     </section>

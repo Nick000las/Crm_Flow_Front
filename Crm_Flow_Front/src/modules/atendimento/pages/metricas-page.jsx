@@ -10,7 +10,8 @@ import { useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, MetricsSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { NumerosSkeleton } from '@/components/loading-skeletons-telas';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -26,8 +27,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
+import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api-error';
 
+import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { FunilDaConversa } from '../components/metricas/funil-da-conversa';
 import { GraficoDeVolume } from '../components/metricas/grafico-de-volume';
 import { ReceitaInfluenciada } from '../components/metricas/receita-influenciada';
@@ -48,6 +51,10 @@ import {
   ultimosDias,
 } from '../lib/metricas';
 import { TEXTOS_METRICAS as T } from '../lib/metricas-textos';
+
+/** No celular a linha vira cartão: cada célula mostra o nome da coluna ao lado do valor. */
+const CELULA_NO_CELULAR =
+  'max-md:flex max-md:w-full max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-sans max-md:before:text-muted-foreground max-md:before:content-[attr(data-rotulo)]';
 
 /** Cartão de um número: o rótulo, o valor grande e uma linha de apoio. */
 function Indicador({ rotulo, valor, apoio, ajuda }) {
@@ -79,7 +86,7 @@ function Tempo({ rotulo, ajuda, tempo }) {
 }
 
 function MetricasSkeleton() {
-  return <MetricsSkeleton label={T.carregando} rows={3} stats={4} />;
+  return <NumerosSkeleton label={T.carregando} />;
 }
 
 export default function MetricasPage() {
@@ -187,6 +194,7 @@ export default function MetricasPage() {
   return (
     <>
       <PageHeader description={T.subtitulo} eyebrow="Atendimento" title={T.titulo} />
+      <AbasDoTitulo />
 
       {filtrosDaTela && <div className="mb-6">{filtrosDaTela}</div>}
 
@@ -278,7 +286,7 @@ function Conteudo({ dados }) {
 
       <Card as="section" aria-label={T.tituloTempos} className="overflow-hidden p-0" layout="plain">
         <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-tight">
+          <h2 className="text-sm font-semibold">
             {T.tituloTempos}{' '}
             <span className="font-normal text-muted-foreground">({T.mediana})</span>
           </h2>
@@ -300,7 +308,7 @@ function Conteudo({ dados }) {
 
       <Card as="section" className="overflow-hidden p-0" layout="plain">
         <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-tight">{T.tituloMotivos}</h2>
+          <h2 className="text-sm font-semibold">{T.tituloMotivos}</h2>
         </div>
         {motivosDoTransbordo.length === 0 ? (
           <p className="px-5 py-6 text-sm text-muted-foreground">{T.motivosVazio}</p>
@@ -345,11 +353,11 @@ function Conteudo({ dados }) {
 
       <Card as="section" className="overflow-hidden p-0" layout="plain">
         <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-tight">{T.tituloPorCanal}</h2>
+          <h2 className="text-sm font-semibold">{T.tituloPorCanal}</h2>
         </div>
         <div className="theme-data-table overflow-x-auto">
-          <Table aria-label={T.tituloPorCanal}>
-            <TableHeader>
+          <Table aria-label={T.tituloPorCanal} className="max-md:block">
+            <TableHeader className="max-md:sr-only">
               <TableRow>
                 <TableHead scope="col">{T.colunaCanal}</TableHead>
                 {[T.colunaConversas, T.colunaResolvidas, T.colunaTransbordo].map((titulo) => (
@@ -359,15 +367,31 @@ function Conteudo({ dados }) {
                 ))}
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="max-md:block">
               {porCanal.map((c) => (
-                <TableRow key={c.canalId}>
-                  <TableCell className="text-sm">{c.nome}</TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">{c.conversas}</TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">
+                <TableRow
+                  className="max-md:flex max-md:flex-col max-md:gap-1 max-md:p-3"
+                  key={c.canalId}
+                >
+                  <TableCell className="text-sm max-md:p-0 max-md:font-medium max-md:whitespace-normal">
+                    {c.nome}
+                  </TableCell>
+                  <TableCell
+                    className={cn('text-right text-sm tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaConversas}
+                  >
+                    {c.conversas}
+                  </TableCell>
+                  <TableCell
+                    className={cn('text-right text-sm tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaResolvidas}
+                  >
                     {c.resolvidasPeloBot}
                   </TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">
+                  <TableCell
+                    className={cn('text-right text-sm tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaTransbordo}
+                  >
                     {c.comTransbordo}
                   </TableCell>
                 </TableRow>

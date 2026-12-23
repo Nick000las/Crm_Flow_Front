@@ -433,6 +433,34 @@ export function camposDaCriacao(campos, { comNegocio = false, erros = {} } = {})
   );
 }
 
+/**
+ * Campos que "Editar lead" mostra: sem os dados da venda (ficam em cada negócio) nem a última
+ * interação (automática). Obrigatório ou recusado pelo back continua aparecendo.
+ *
+ * @template {{ chave: string, camada?: number, obrigatorio?: boolean }} T
+ * @param {T[]} campos já com as regras aplicadas
+ * @param {{ erros?: Record<string, unknown> }} [opcoes]
+ * @returns {T[]}
+ */
+export function camposDaEdicao(campos, { erros = {} } = {}) {
+  return campos.filter(
+    (campo) =>
+      campo.camada === CAMADA.CAMADA_3 ||
+      (!CHAVES_COMERCIAIS.has(campo.chave) && campo.chave !== CHAVE_ULTIMA_INTERACAO) ||
+      campo.obrigatorio ||
+      Boolean(erros[idNoForm(campo)]),
+  );
+}
+
+/** Por que "Novo lead" não mostra este campo (matriz de campos); `null` = mostra. */
+export function motivoForaDaCriacao(chave) {
+  if (CHAVES_COMERCIAIS.has(chave)) {
+    return 'Fica no negócio.';
+  }
+
+  return CHAVES_FORA_DA_CRIACAO.has(chave) ? 'Preenchido automaticamente.' : null;
+}
+
 /** Campos que entram no payload. */
 const camposDoPayload = (campos, valores) =>
   camposDoStatus(campos, valores).filter(podeEditarCampo);

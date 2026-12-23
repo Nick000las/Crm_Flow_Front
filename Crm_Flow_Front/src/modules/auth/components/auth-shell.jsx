@@ -16,7 +16,7 @@ const TENANT_PILLARS = [
   {
     accent: 'bg-[#2058f8]',
     title: 'CRM & Leads',
-    description: 'Funil, histórico e forecast.',
+    description: 'Funil, histórico e previsão.',
   },
   {
     accent: 'bg-[#f1f5fb]',

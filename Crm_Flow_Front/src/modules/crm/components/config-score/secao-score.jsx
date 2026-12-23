@@ -28,7 +28,7 @@ const PORCENTAGEM = 100;
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando pontuação…" />
+      <LoadingState somenteLeitor label="Carregando pontuação…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-14" key={indice} />
       ))}

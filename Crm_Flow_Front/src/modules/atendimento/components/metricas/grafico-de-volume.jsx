@@ -67,13 +67,11 @@ export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
     T.graficoTotal(textoDoNumero(totalConversas), textoDoNumero(totalMensagens)),
     pico ? T.graficoPico(pico.legivel, textoDoNumero(pico.mensagensRecebidas)) : '',
   );
-  // Poucos pontos mostram todos os rótulos; muitos, de tantos em tantos (sem sobrepor).
-  const passo = Math.max(1, Math.ceil(pontos.length / 12));
 
   return (
     <section aria-labelledby={idTitulo} className="grid gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h2 className="text-sm font-semibold" id={idTitulo}>
           {titulo}
         </h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -107,7 +105,9 @@ export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
             <XAxis
               axisLine={false}
               dataKey="rotulo"
-              interval={passo - 1}
+              // Mostra só as datas que cabem na largura, sem sobrepor.
+              interval="preserveStartEnd"
+              minTickGap={12}
               tick={TICK}
               tickLine={false}
             />

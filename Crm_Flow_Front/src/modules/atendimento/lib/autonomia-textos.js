@@ -4,7 +4,7 @@
  */
 export const TEXTOS_AUTONOMIA = Object.freeze({
   descricao:
-    'Escolha o que o bot faz em cada situação. Por enquanto, tudo o que ele escreve ou muda passa pela aprovação da equipe.',
+    'Escolha o que o bot faz em cada situação. Por enquanto, o que ele escreve ao cliente ou muda no sistema passa pela aprovação da equipe; consultar horários e usar o preço do catálogo ele faz sozinho.',
   // S3-A07: o que cada nível faz, em uma linha, com a diferença entre "Passa para a equipe" e "Nunca faz".
   niveisTitulo: 'O que quer dizer cada opção',
   niveisExplicados: Object.freeze([

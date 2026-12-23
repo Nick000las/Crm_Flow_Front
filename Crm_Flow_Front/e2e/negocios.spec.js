@@ -91,14 +91,10 @@ function listaDoServidor(consulta) {
     );
   }
 
-  for (const [parametro, chave] of [
-    ['etapa', 'status'],
-    ['categoria', 'categoria'],
-    ['responsavelId', 'responsavelId'],
-  ]) {
-    if (consulta.get(parametro)) {
-      itens = itens.filter((item) => item[chave] === consulta.get(parametro));
-    }
+  const categorias = JSON.parse(consulta.get('filtros') ?? '{}').categoriaDaEtapa;
+
+  if (categorias) {
+    itens = itens.filter((item) => categorias.includes(item.categoria));
   }
 
   const chave = ORDENS[consulta.get('ordem')] ?? ORDENS.atualizadoEm;
@@ -268,7 +264,7 @@ test('a lista mostra pessoa, funil, etapa, valor, responsável, probabilidade e 
 
   await page.goto('/crm/negocios?visao=lista');
 
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(linhas(page)).toHaveCount(2);
 
   for (const titulo of [
     'Negócio',
@@ -278,7 +274,6 @@ test('a lista mostra pessoa, funil, etapa, valor, responsável, probabilidade e 
     'Responsável',
     'Probabilidade',
     'Última interação',
-    'Status',
   ]) {
     await expect(page.getByRole('columnheader', { name: new RegExp(titulo) })).toBeVisible();
   }
@@ -293,7 +288,7 @@ test('a lista mostra pessoa, funil, etapa, valor, responsável, probabilidade e 
   await expect(proposta).toContainText('40%');
   // "Ativo" é o normal: só ganho e perdido têm selo.
   await expect(proposta).not.toContainText('Ativo');
-  await expect(page.getByRole('row').filter({ hasText: 'Carla Dias' })).toContainText('Ganho');
+  await expect(page.getByRole('columnheader', { name: /Status/ })).toHaveCount(0);
 
   expect(Object.fromEntries(pedidos[0])).toMatchObject({
     pipelineId: 'p1',
@@ -303,53 +298,37 @@ test('a lista mostra pessoa, funil, etapa, valor, responsável, probabilidade e 
   });
 });
 
-test('busca, etapa, status e ordem vão ao servidor e à URL; limpar volta tudo', async ({
+test('a Lista tem a barra do Quadro: busca e Ganhos / Perdidos vão ao servidor e à URL', async ({
   page,
 }) => {
   const { pedidos } = await mockApi(page);
+  const filtros = () => JSON.parse(pedidos.at(-1)?.get('filtros') ?? '{}');
 
   await page.goto('/crm/negocios?visao=lista');
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Visões' })).toBeVisible();
+  await expect.poll(() => filtros().categoriaDaEtapa).toEqual(['aberto']);
 
-  await page.getByRole('combobox', { name: 'Filtrar por etapa' }).click();
-  await page.getByRole('option', { name: 'Proposta' }).click();
-  await expect(page).toHaveURL(/etapa=proposta/);
-  await expect(linhas(page)).toHaveCount(1);
-  await expect.poll(() => pedidos.at(-1).get('etapa')).toBe('proposta');
-
-  await page.getByRole('button', { name: 'Limpar filtros' }).click();
-  await expect(page).not.toHaveURL(/etapa=/);
-  await expect(linhas(page)).toHaveCount(3);
-
-  await page.getByRole('combobox', { name: 'Filtrar por status' }).click();
-  await page.getByRole('option', { name: 'Ganho' }).click();
-  await expect(page).toHaveURL(/status=ganho/);
-  await expect(linhas(page)).toHaveCount(1);
-  await expect.poll(() => pedidos.at(-1).get('categoria')).toBe('ganho');
-
-  await page.getByRole('combobox', { name: 'Filtrar por responsável' }).click();
-  await page.getByRole('option', { name: 'Dora Dona' }).click();
-  await expect(page).toHaveURL(/responsavel=u1/);
-  await expect.poll(() => pedidos.at(-1).get('responsavelId')).toBe('u1');
-
-  await page.getByRole('button', { name: 'Limpar filtros' }).click();
-  await expect(linhas(page)).toHaveCount(3);
+  await page.getByRole('button', { name: 'Ganhos / Perdidos' }).click();
+  await expect(page).toHaveURL(/fechados=1/);
+  await expect.poll(() => filtros().categoriaDaEtapa).toEqual(['ganho', 'perdido']);
 
   await page.getByRole('searchbox', { name: 'Buscar leads' }).fill('bruno');
   await expect(page).toHaveURL(/q=bruno/);
-  await expect(linhas(page)).toHaveCount(1);
-  await expect.poll(() => pedidos.at(-1).get('busca')).toBe('bruno');
+  await expect.poll(() => pedidos.at(-1)?.get('busca')).toBe('bruno');
 
   // Busca e filtros seguem ao voltar para o quadro.
   await visao(page, 'Quadro').click();
-  await expect(page).toHaveURL(/\/crm\/negocios\?q=bruno$/);
+
+  await expect(page).toHaveURL(
+    /\/crm\/negocios\?q=bruno&fechados=1$|\/crm\/negocios\?fechados=1&q=bruno$/,
+  );
 });
 
 test('clicar no título da coluna ordena, e clicar de novo inverte', async ({ page }) => {
   const { pedidos } = await mockApi(page);
 
   await page.goto('/crm/negocios?visao=lista');
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(linhas(page)).toHaveCount(2);
 
   await page.getByRole('button', { name: /^Valor/ }).click();
   await expect(page).toHaveURL(/ordem=valor/);
@@ -359,7 +338,7 @@ test('clicar no título da coluna ordena, e clicar de novo inverte', async ({ pa
     'descending',
   );
 
-  await expect(linhas(page).first()).toContainText('Carla Dias');
+  await expect(linhas(page).first()).toContainText('Contrato anual');
   await expect.poll(() => pedidos.at(-1).get('direcao')).toBe('desc');
 
   await page.getByRole('button', { name: /^Valor/ }).click();
@@ -377,7 +356,7 @@ test('a paginação pede a página ao servidor e preserva o resto da URL', async
 
   await page.goto('/crm/negocios?visao=lista&tamanho=25');
   expect(pedidos).toHaveLength(0);
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(linhas(page)).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Próxima página' })).toBeDisabled();
 
   await page.getByRole('combobox', { name: 'Negócios por página' }).click();
@@ -393,7 +372,7 @@ test('estados da lista: vazio com filtro, vazio do funil e erro do servidor', as
 
   await expect(page.getByText('Nenhum negócio encontrado')).toBeVisible();
   await page.getByRole('button', { name: 'Limpar busca e filtros' }).click();
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(linhas(page)).toHaveCount(2);
 
   await page.getByRole('combobox', { name: 'Selecionar funil' }).selectOption('p2');
   await expect(page).toHaveURL(/pipeline=p2/);
@@ -442,7 +421,7 @@ test('o OPERADOR não vê o lápis na lista nem no quadro', async ({ page }) => 
   await mockApi(page, { role: 'OPERADOR' });
   await page.goto('/crm/negocios?visao=lista');
 
-  await expect(linhas(page)).toHaveCount(3);
+  await expect(linhas(page)).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Editar funil' })).toHaveCount(0);
 
   await visao(page, 'Quadro').click();

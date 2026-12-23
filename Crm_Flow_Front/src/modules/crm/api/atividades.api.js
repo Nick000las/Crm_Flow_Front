@@ -14,6 +14,7 @@
  *   tipo: string,
  *   titulo: string,
  *   notas: string | null,
+ *   origem?: 'agenda' | null,
  *   agendadaPara: string | null,
  *   concluidaEm: string | null,
  *   autor: Autor | null,

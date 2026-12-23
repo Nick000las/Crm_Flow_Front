@@ -25,6 +25,20 @@ const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/u;
 export const DIAS_POR_SEMANA_PUBLICA = 7;
 export const SEMANAS_PUBLICAS = 8;
 
+/**
+ * "com Marina" para pessoa; sala e unidade são lugar: "na Sala 2", "em Centro".
+ *
+ * @param {string} nome
+ * @param {string} [tipo] `profissional`, `sala` ou `unidade`
+ */
+function comQuem(nome, tipo) {
+  if (tipo !== 'sala' && tipo !== 'unidade') {
+    return `com ${nome}`;
+  }
+
+  return /^(sala|unidade|cl[ií]nica|loja)(\s|$)/iu.test(nome) ? `na ${nome}` : `em ${nome}`;
+}
+
 export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   titulo: 'Agendar horário',
   carregando: 'Carregando horários…',
@@ -32,6 +46,7 @@ export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   escolhaServico: 'Escolha o serviço',
   semServicos: 'Não há serviços disponíveis para agendar por aqui agora.',
   horario: 'Dia e horário',
+  dia: 'Dia',
   semanaAnterior: 'Semana anterior',
   proximaSemana: 'Próxima semana',
   semHorarios: 'Nenhum horário livre nesta semana. Veja a próxima.',
@@ -40,17 +55,18 @@ export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   seusDados: 'Seus dados',
   nome: 'Nome',
   telefone: 'WhatsApp com DDD',
-  telefoneAjuda: 'A confirmação e o lembrete chegam por aqui.',
+  telefoneAjuda: 'Se já conversamos pelo WhatsApp, a confirmação e o lembrete chegam por lá.',
   aceite: 'Li e aceito o aviso de privacidade',
   agendar: 'Agendar',
   agendando: 'Agendando…',
   sucessoTitulo: 'Horário agendado!',
   sucessoTexto:
-    'Obrigado! Se o seu WhatsApp já fala com a gente, a confirmação chega por lá. Para mudar ou cancelar, responda a mensagem.',
+    'Se já conversamos pelo WhatsApp, a confirmação chega por lá. Para mudar ou cancelar, fale com a gente.',
   indisponivelTitulo: 'Não foi possível abrir',
-  com: (nome) => `com ${nome}`,
+  trocarHorario: 'Trocar',
+  com: comQuem,
   duracao: formatarDuracao,
-  resumo: (servico, dia, hora) => `${servico}, ${dia} às ${hora}`,
+  anote: (servico, dia, hora, quem) => `Anote: ${servico}, ${dia}, ${hora}, ${quem}.`,
   erros: Object.freeze({
     INDISPONIVEL: 'Este link de agendamento não está disponível.',
     MUITAS_TENTATIVAS: 'Muitas tentativas. Aguarde um pouco e tente de novo.',

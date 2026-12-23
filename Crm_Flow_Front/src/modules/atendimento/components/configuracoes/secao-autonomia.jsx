@@ -186,7 +186,7 @@ export function SecaoAutonomia() {
             className="grid gap-3"
             key={grupo.chave}
           >
-            <h3 className="text-sm font-semibold tracking-tight" id={`${idTitulo}-${grupo.chave}`}>
+            <h3 className="text-sm font-semibold" id={`${idTitulo}-${grupo.chave}`}>
               {T.grupos[grupo.chave]}
             </h3>
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">

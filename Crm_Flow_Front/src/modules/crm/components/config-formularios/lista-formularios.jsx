@@ -36,22 +36,11 @@ import { FormularioDialog } from './formulario-dialog';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando formulários…" />
+      <LoadingState somenteLeitor label="Carregando formulários…" />
       {Array.from({ length: 3 }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}
     </div>
-  );
-}
-
-function Situacao({ formulario }) {
-  const { rotulo, versao } = situacaoDoFormulario(formulario);
-
-  return (
-    <span className="text-sm whitespace-nowrap">
-      {rotulo}
-      {versao !== null && <span className="ml-1.5 text-xs text-muted-foreground">v{versao}</span>}
-    </span>
   );
 }
 
@@ -117,7 +106,6 @@ export function ListaFormularios({ onAbrir }) {
               <TableRow>
                 <TableHead scope="col">Formulário</TableHead>
                 <TableHead scope="col">Situação</TableHead>
-                <TableHead scope="col">Ativo</TableHead>
                 <TableHead className="hidden sm:table-cell" scope="col">
                   Validade do link
                 </TableHead>
@@ -157,12 +145,7 @@ export function ListaFormularios({ onAbrir }) {
                       </TextoCortado>
                     )}
                   </TableCell>
-                  <TableCell>
-                    <Situacao formulario={formulario} />
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    {formulario.ativo ? 'Ativo' : 'Inativo'}
-                  </TableCell>
+                  <TableCell className="text-sm">{situacaoDoFormulario(formulario)}</TableCell>
                   <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                     {formulario.validadeDias} {formulario.validadeDias === 1 ? 'dia' : 'dias'}
                   </TableCell>

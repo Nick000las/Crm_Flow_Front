@@ -76,8 +76,8 @@ export function ConsultaABase({ conversaId, onInserir, inserirDesabilitado = fal
         )}
         {resultado?.disponivel && (
           <div className="grid gap-1.5 rounded-lg border border-border bg-surface/60 px-3 py-2">
-            <p className="text-sm break-words whitespace-pre-wrap">{resultado.resposta}</p>
-            <p className="text-xs break-words text-muted-foreground">
+            <p className="text-sm wrap-anywhere whitespace-pre-wrap">{resultado.resposta}</p>
+            <p className="text-xs wrap-anywhere text-muted-foreground">
               {T.fontes} {resultado.fonte.documentos.map((doc) => doc.titulo).join(', ')}
             </p>
             <div className="flex flex-wrap gap-1.5">

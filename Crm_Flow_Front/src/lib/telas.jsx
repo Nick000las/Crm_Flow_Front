@@ -9,6 +9,21 @@ import {
   MetricsSkeleton,
   TableSkeleton,
 } from '@/components/loading-skeletons';
+import {
+  AbasSkeleton,
+  AgendaSkeleton,
+  BarraSkeleton,
+  CabecalhoSkeleton,
+  ConfiguracoesSkeleton,
+  ContaSkeleton,
+  ConversasSkeleton,
+  GaleriaSkeleton,
+  ListaSkeleton,
+  NegociosSkeleton,
+  NumerosSkeleton,
+  PrevisaoSkeleton,
+} from '@/components/loading-skeletons-telas';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
 import LeadsPage from '@/modules/crm/pages/leads-page';
@@ -52,128 +67,261 @@ const temQuadro = (search) => Boolean(new URLSearchParams(search).get('quadro'))
 const DEFINICOES = {
   inicio: {
     ehDaqui: exato('/dashboard'),
-    esqueleto: <CardGridSkeleton cards={3} label="Carregando o início…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={2} sobretitulo />
+        <CardGridSkeleton cards={3} label="Carregando o início…" />
+      </>
+    ),
   },
   galeria: {
     ehDaqui: ({ pathname, search }) => pathname === '/kanban' && !temQuadro(search),
-    esqueleto: <CardGridSkeleton label="Carregando quadros…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} />
+        <BarraSkeleton className="mb-9" filtros={1} />
+        <GaleriaSkeleton />
+      </>
+    ),
     carregador: jaNoApp(BoardsGalleryPage),
     depois: ['quadro'],
   },
   quadro: {
     ehDaqui: ({ pathname, search }) => pathname === '/kanban' && temQuadro(search),
-    esqueleto: <BoardSkeleton label="Carregando quadro…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={2} sobretitulo />
+        <BarraSkeleton className="mb-4" linhasNoCelular={4} />
+        <BoardSkeleton label="Carregando quadro…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/kanban/pages/kanban-page')),
   },
   leads: {
     ehDaqui: ({ pathname }) => pathname === ROTAS_CRM.LISTA || pathname.startsWith('/crm/leads/'),
-    esqueleto: <TableSkeleton label="Carregando leads…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} sobretitulo />
+        <AbasSkeleton abas={3} />
+        <BarraSkeleton className="mb-4" />
+        <TableSkeleton label="Carregando leads…" />
+      </>
+    ),
     carregador: jaNoApp(LeadsPage),
     depois: ['ficha'],
   },
   negocios: {
     ehDaqui: dentroDe(ROTAS_CRM.NEGOCIOS),
-    esqueleto: <BoardSkeleton label="Carregando negócios…" />,
+    esqueleto: <NegociosSkeleton />,
     carregador: criarCarregador(() => import('@/modules/crm/pages/negocios-page')),
     depois: ['painel', 'ficha'],
   },
   previsao: {
     ehDaqui: dentroDe(ROTAS_CRM.FORECAST),
-    esqueleto: <MetricsSkeleton label="Carregando a previsão…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton />
+        <BarraSkeleton className="mb-4" />
+        <PrevisaoSkeleton />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/forecast-page')),
   },
   formularios: {
     ehDaqui: dentroDe(ROTAS_CRM.FORMULARIOS),
-    esqueleto: <TableSkeleton columns={3} label="Carregando formulários…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <ListaSkeleton label="Carregando formulários…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/formularios-page')),
   },
   importar: {
     ehDaqui: dentroDe(ROTAS_CRM.IMPORTAR),
-    esqueleto: <FormSkeleton fields={2} label="Carregando a importação…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <Skeleton className="mb-4 h-6 max-w-xl" />
+        <div aria-busy="true" role="status">
+          <span className="sr-only">Carregando a importação…</span>
+          <Skeleton className="h-40 rounded-xl" />
+        </div>
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/importar-page')),
   },
   configuracoesDoCrm: {
     ehDaqui: dentroDe(ROTAS_CRM.CONFIGURACOES),
-    esqueleto: <FormSkeleton label="Carregando configurações…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton />
+        <ConfiguracoesSkeleton abas={5} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/crm/pages/configuracoes-page')),
   },
   agenda: {
     ehDaqui: exato(ROTAS_AGENDA.RAIZ),
-    esqueleto: <BoardSkeleton label="Carregando a agenda…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={2} descricao />
+        <BarraSkeleton className="mb-12" />
+        <AgendaSkeleton />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/agenda/pages/agenda-page')),
   },
   cadastroDaAgenda: {
     ehDaqui: dentroDe(ROTAS_AGENDA.CADASTRO),
-    esqueleto: <FormSkeleton label="Carregando o cadastro da agenda…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton abas={6} />
+        <ListaSkeleton label="Carregando o cadastro da agenda…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/agenda/pages/agenda-cadastro-page')),
   },
   listaDeEspera: {
     ehDaqui: dentroDe(ROTAS_AGENDA.LISTA_DE_ESPERA),
-    esqueleto: <TableSkeleton columns={2} label="Carregando a lista de espera…" rows={4} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <Skeleton className="mb-4 h-10 w-44" />
+        <ListaSkeleton label="Carregando a lista de espera…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/agenda/pages/lista-de-espera-page')),
   },
   conversas: {
     ehDaqui: dentroDe(ROTAS_ATENDIMENTO.INBOX),
-    esqueleto: <TableSkeleton columns={3} label="Carregando conversas…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} sobretitulo />
+        <ConversasSkeleton />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/inbox-page')),
   },
   respostasRapidas: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.RESPOSTAS_RAPIDAS),
-    esqueleto: <TableSkeleton columns={3} label="Carregando respostas…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton />
+        <TableSkeleton columns={3} label="Carregando respostas…" rows={3} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/respostas-rapidas-page')),
   },
   templates: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.TEMPLATES),
-    esqueleto: <TableSkeleton columns={3} label="Carregando mensagens…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton />
+        <TableSkeleton columns={5} label="Carregando mensagens…" rows={3} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/templates-page')),
   },
   metricas: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.METRICAS),
-    esqueleto: <MetricsSkeleton label="Carregando os números…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton />
+        <BarraSkeleton className="mb-4" />
+        <NumerosSkeleton />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/metricas-page')),
   },
   usoDeIa: {
     ehDaqui: exato(ROTAS_ATENDIMENTO.USO_IA),
-    esqueleto: <MetricsSkeleton label="Carregando os custos…" rows={3} />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton descricao sobretitulo />
+        <AbasSkeleton />
+        <MetricsSkeleton label="Carregando os custos…" rows={3} stats={2} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/uso-ia-page')),
   },
   fluxoDaRotina: {
     ehDaqui: ({ pathname }) =>
       /^\/atendimento\/configuracoes\/rotinas\/[^/]+\/fluxo$/.test(pathname),
-    esqueleto: <FormSkeleton fields={3} label="Carregando o fluxo…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton sobretitulo />
+        <FormSkeleton fields={3} label="Carregando o fluxo…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/atendimento/pages/fluxo-da-rotina-page')),
   },
   configuracoesDoAtendimento: {
     ehDaqui: dentroDe(ROTAS_ATENDIMENTO.CONFIGURACOES),
-    esqueleto: <FormSkeleton fields={3} label="Carregando configurações…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton sobretitulo />
+        <ConfiguracoesSkeleton />
+      </>
+    ),
     carregador: criarCarregador(
       () => import('@/modules/atendimento/pages/configuracoes-atendimento-page'),
     ),
   },
   conta: {
     ehDaqui: exato('/configuracoes'),
-    esqueleto: <FormSkeleton label="Carregando a conta…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton />
+        <ContaSkeleton />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/configuracoes/pages/configuracoes-page')),
   },
   empresas: {
     ehDaqui: exato('/admin/tenants'),
-    esqueleto: <TableSkeleton label="Carregando empresas…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} />
+        <TableSkeleton columns={4} label="Carregando empresas…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/tenants-page')),
     depois: ['empresa'],
   },
   empresa: {
     ehDaqui: dentroDe('/admin/tenants'),
-    esqueleto: <FormSkeleton label="Carregando a empresa…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton sobretitulo />
+        <FormSkeleton label="Carregando a empresa…" />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/tenant-detail-page')),
   },
   armazenamento: {
     ehDaqui: exato('/admin/armazenamento'),
-    esqueleto: <MetricsSkeleton label="Carregando o armazenamento…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} descricao />
+        <MetricsSkeleton label="Carregando o armazenamento…" stats={1} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/armazenamento-page')),
   },
   usoDeIaDoAdmin: {
     ehDaqui: exato('/admin/uso-ia'),
-    esqueleto: <MetricsSkeleton label="Carregando o uso de IA…" />,
+    esqueleto: (
+      <>
+        <CabecalhoSkeleton acoes={1} descricao />
+        <TableSkeleton columns={6} label="Carregando o uso de IA…" rows={5} />
+      </>
+    ),
     carregador: criarCarregador(() => import('@/modules/admin/pages/uso-ia-page')),
   },
   ficha: {

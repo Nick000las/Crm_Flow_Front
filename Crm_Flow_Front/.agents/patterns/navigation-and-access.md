@@ -34,11 +34,17 @@ teclado.
   some: vira `RedirecionarParaNegocios` (`<Navigate replace>` com `search` e `state`), porque
   notificações e destinos recentes já gravados guardam o caminho antigo. Ao mover a página, tire o
   prefixo antigo de `ativoEm` só depois de o redirecionamento existir.
+- **Configuração só para quem altera:** seção de configurações do CRM só aparece para o papel que
+  pode gravá-la (`secoes-configuracoes.js`; o OPERADOR vê apenas o Layout). Tela só de leitura com
+  tudo desabilitado não entra no menu, mesmo que a API permita ler.
+- **Um destino por ação no shell:** o tutorial abre por "Ajuda e tutorial" (menu lateral; no celular,
+  também o botão do cabeçalho) e a aparência fica em Minha conta e na paleta, não no menu da conta.
 - **Sem abas duplicando a sidebar:** páginas registradas em `modules-registry.js` são acessadas pelo
   shell; não replique os mesmos destinos em abas dentro da página.
 - **Páginas que dividem um item do menu:** declare `secoes` com `path`, papel e flag próprios na página do
   registry (ex.: `ABAS_DE_RESULTADOS`); `modulosVisiveis` abre na primeira visível e a rota usa
-  `AbasDaPagina` como pai. Cada aba mantém a própria rota.
+  `AbasDaPagina` como pai. Cada aba mantém a própria rota. As abas ficam abaixo do título: cada
+  página desenha `<AbasDoTitulo />` logo depois do `PageHeader`.
 - **Configurações em grupos:** `secoes-configuracoes.js` do Atendimento declara 6 grupos com abas; seção que
   sai do menu entra em `SECOES_ANTIGAS`, e rota que vira aba usa `Redirecionar` (`src/routes`). Página embutida
   numa aba recebe `PageHeaderEmbutido`.

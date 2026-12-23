@@ -355,7 +355,7 @@ function CardArrastavel({
         titulo={
           <div className="flex items-start justify-between gap-1">
             <button
-              className="min-w-0 cursor-pointer text-left text-sm font-semibold leading-snug break-words text-foreground outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="min-w-0 flex-1 cursor-pointer text-left text-sm font-semibold leading-snug break-words text-foreground outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
               id={idCardDoQuadro(card.entidadeId)}
               onClick={onAbrir}
               type="button"

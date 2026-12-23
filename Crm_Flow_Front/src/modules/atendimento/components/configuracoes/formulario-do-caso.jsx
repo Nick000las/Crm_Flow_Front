@@ -154,7 +154,7 @@ export function FormularioDoCaso({
         noValidate
         onSubmit={enviar}
       >
-        <h3 className="text-sm font-semibold tracking-tight" id={`${prefixo}-titulo-form`}>
+        <h3 className="text-sm font-semibold" id={`${prefixo}-titulo-form`}>
           {caso ? T.formTituloEditar : T.formTituloNovo}
         </h3>
 

@@ -17,7 +17,6 @@ import { TEXTOS_BASE as T } from '../../lib/conhecimento-textos';
 import { BlocoBase } from './bloco-base';
 import { BlocoConfiguracaoDocumentos } from './bloco-configuracao-documentos';
 import { BlocoLacunas } from './bloco-lacunas';
-import { BlocoPaginasImportadas } from './bloco-paginas-importadas';
 
 export function SecaoBase() {
   const { data: base, isPending, error } = useBaseDeConhecimento();
@@ -45,7 +44,6 @@ export function SecaoBase() {
           tipoFaq={tipos.faq}
         />
         <BlocoConfiguracaoDocumentos onAviso={setAviso} />
-        <BlocoPaginasImportadas onAviso={setAviso} />
       </div>
     );
   }

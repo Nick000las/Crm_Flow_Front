@@ -168,7 +168,7 @@ export function LinhaDoItem({
         </div>
         <Button
           aria-label={`Remover ${rotulo}${linha.nome ? `: ${linha.nome}` : ''}`}
-          className="mt-6"
+          className="mt-5"
           disabled={desabilitado}
           onClick={onRemover}
           size="icon"

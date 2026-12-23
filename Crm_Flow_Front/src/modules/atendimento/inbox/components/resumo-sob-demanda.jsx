@@ -61,7 +61,7 @@ export function ResumoSobDemanda({ conversa }) {
         {resposta?.disponivel && (
           <div className="surface-subtle grid min-w-0 gap-1 p-3" data-resumo-da-conversa="">
             {linhas.map((linha, indice) => (
-              <p key={indice} className="text-sm break-words">
+              <p key={indice} className="text-sm wrap-anywhere">
                 {linha}
               </p>
             ))}

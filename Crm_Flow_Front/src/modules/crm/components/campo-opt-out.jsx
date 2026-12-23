@@ -2,6 +2,7 @@
  * @file Opt-out de marketing (LGPD, `crm.lgpd`) — não é campo de `/fields`: vai no payload como
  * `optOutMarketing` (sim/não) e o back carimba a data. Religar mantém a data da primeira vez.
  */
+import { FieldError } from '@/components/field-error';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatarInstante } from '../lib/formatadores';
@@ -43,11 +44,7 @@ export function CampoOptOut({ id, value, onChange, desde, erro }) {
           Pediu para sair em {data}.
         </p>
       )}
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </div>
   );
 }

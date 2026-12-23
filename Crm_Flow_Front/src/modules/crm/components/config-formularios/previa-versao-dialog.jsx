@@ -68,7 +68,7 @@ function Conteudo({ formularioId, versaoId }) {
   if (versaoQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando versão…" />
+        <LoadingState somenteLeitor label="Carregando versão…" />
         <Skeleton className="h-24" />
         <Skeleton className="h-24" />
       </div>

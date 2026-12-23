@@ -22,6 +22,8 @@ export function BuscaDaLista() {
         <Input
           aria-label={T.rotulo}
           autoComplete="off"
+          // Um "x" só: o do botão ao lado (o do navegador fica escondido).
+          className="[&::-webkit-search-cancel-button]:hidden"
           maxLength={BUSCA_DA_LISTA.MAXIMO}
           onChange={(evento) => mudar(evento.target.value)}
           placeholder={T.placeholder}

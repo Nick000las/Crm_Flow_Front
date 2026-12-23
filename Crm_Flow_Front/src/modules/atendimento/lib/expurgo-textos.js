@@ -14,6 +14,8 @@ const contagens = (c) =>
 export const TEXTOS_EXPURGO = Object.freeze({
   carregando: 'Carregando a limpeza de conversas antigas…',
   semAcesso: 'Só o proprietário da conta vê a limpeza de conversas antigas.',
+  lgpd: 'Para apagar ou exportar os dados de uma pessoa específica (LGPD):',
+  lgpdLink: 'CRM › Privacidade',
   titulo: 'Limpeza de conversas antigas',
   descricao:
     'Uma vez por dia, remove o conteúdo das conversas paradas há mais tempo que o prazo. O prazo conta da última mensagem: conversa em uso não é tocada.',

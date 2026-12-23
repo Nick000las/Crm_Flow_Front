@@ -77,21 +77,23 @@ export function deveNotificar({ aviso, conversa, usuarioId, abaEmFoco, conversaA
  * @param {Record<string, string>} vistas
  */
 export function contarNaoLidas(conversas, vistas) {
-  let total = 0;
+  return conversas.filter((conversa) => ehNaoLida(conversa, vistas)).length;
+}
 
-  for (const conversa of conversas) {
-    const ultima = conversa.ultimaMensagem;
+/**
+ * A mesma regra do contador, para a linha da lista.
+ *
+ * @param {import('../api/inbox.api').Conversa} conversa
+ * @param {Record<string, string>} vistas
+ */
+export function ehNaoLida(conversa, vistas) {
+  const ultima = conversa.ultimaMensagem;
 
-    if (
-      ultima?.direcao === DIRECOES.ENTRADA &&
-      conversa.status !== STATUS_DA_CONVERSA.RESOLVIDA &&
-      vistas[conversa.id] !== ultima.id
-    ) {
-      total += 1;
-    }
-  }
-
-  return total;
+  return (
+    ultima?.direcao === DIRECOES.ENTRADA &&
+    conversa.status !== STATUS_DA_CONVERSA.RESOLVIDA &&
+    vistas[conversa.id] !== ultima.id
+  );
 }
 
 /**

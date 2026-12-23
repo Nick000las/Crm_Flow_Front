@@ -2,6 +2,7 @@
  * @file Filtros que não dependem de `/fields`: responsável, valor, data de criação e, com
  * `crm.score`, a faixa de score (as faixas vêm da configuração).
  */
+import { FieldError } from '@/components/field-error';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -46,11 +47,7 @@ function Faixa({ legenda, nome, de, ate, tipo, erros, onChange }) {
           value={ate}
         />
       </div>
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </fieldset>
   );
 }
@@ -90,7 +87,7 @@ export function FiltrosFixos({
   return (
     <div className={cn('grid gap-3 sm:grid-cols-3', className)}>
       <div className="grid content-start gap-1.5">
-        <label className="mb-1.5 text-sm font-medium" htmlFor="filtro-responsavel">
+        <label className="text-sm font-medium" htmlFor="filtro-responsavel">
           Responsável
         </label>
         <SelectSimples
@@ -135,9 +132,7 @@ export function FiltrosFixos({
             value={fixos.cicloDeVida ?? []}
           />
           {erros.cicloDeVida && (
-            <p className="text-xs text-destructive" id="filtro-cicloDeVida-erro">
-              {erros.cicloDeVida}
-            </p>
+            <FieldError id="filtro-cicloDeVida-erro" message={erros.cicloDeVida} />
           )}
         </fieldset>
       )}

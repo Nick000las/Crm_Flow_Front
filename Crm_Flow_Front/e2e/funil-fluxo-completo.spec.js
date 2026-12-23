@@ -248,41 +248,7 @@ test('o tutorial do editor abre dentro do painel e percorre os passos', async ({
   await expect(popover.getByText('1 de 6')).toBeVisible();
 
   await popover.getByRole('button', { name: 'Próximo' }).click();
-  await expect(popover.getByText('Quatro abas')).toBeVisible();
-});
-
-test('o OPERADOR vê o editor só leitura em todas as abas', async ({ page }) => {
-  const { chamadas } = mockApi(page, 'OPERADOR');
-
-  await page.goto('/crm/configuracoes/pipelines?pipeline=p2&editar=funil');
-
-  const painel = editor(page, 'Funil Pós-venda');
-
-  await expect(painel).toBeVisible();
-  await expect(painel.getByText('Etapas na ordem do funil, somente leitura.')).toBeVisible();
-  await expect(painel.getByRole('button', { name: /^Inserir etapa/ })).toHaveCount(0);
-  await expect(painel.getByRole('button', { name: /^Desativar etapa/ })).toHaveCount(0);
-
-  await painel.getByRole('tab', { name: 'Cartão' }).click();
-
-  await expect(
-    painel.getByRole('link', { name: 'Configurações → Layout do lead' }),
-  ).toHaveAttribute('href', '/crm/configuracoes/layout');
-
-  await painel.getByRole('tab', { name: 'Automações' }).click();
-  await expect(painel.getByText(/Venda ganha em Vendas cria um negócio em Entrada/)).toBeVisible();
-
-  await expect(painel.getByRole('link', { name: 'Vendas' })).toHaveAttribute(
-    'href',
-    '/crm/negocios?pipeline=p1',
-  );
-
-  await expect(painel.getByText(/próximo passo/i)).toHaveCount(0);
-
-  await painel.getByRole('tab', { name: 'Acesso' }).click();
-  await expect(painel.getByText('Este funil é visível para operadores.')).toBeVisible();
-  await expect(painel.getByRole('switch')).toHaveCount(0);
-  expect(chamadas).toHaveLength(0);
+  await expect(popover.getByText('Três abas')).toBeVisible();
 });
 
 test('o DONO altera a visibilidade na aba Acesso', async ({ page }) => {

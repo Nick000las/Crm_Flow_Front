@@ -156,9 +156,9 @@ test('importar uma página, acompanhar o processamento, reimportar e excluir', a
 
   await page.goto('/atendimento/configuracoes/base');
 
-  const bloco = page.getByRole('region', { name: 'Páginas do site' });
+  const bloco = page.getByRole('region', { name: 'Documentos e páginas' });
 
-  await expect(bloco.getByText('Nenhuma página importada')).toBeVisible();
+  await expect(bloco.getByText('Nenhum documento na base')).toBeVisible();
   await expect(bloco.getByText('Só conteúdo público')).toBeVisible();
   await expect(bloco.getByText(/O texto da página vira conhecimento do bot/)).toBeVisible();
 
@@ -184,12 +184,12 @@ test('importar uma página, acompanhar o processamento, reimportar e excluir', a
     bloco.getByRole('link', { name: /clinica\.exemplo\.com\.br\/servicos/ }),
   ).toHaveAttribute('rel', 'noopener noreferrer');
 
-  // O estado muda para "Pronta" sozinho (nova leitura enquanto processa).
-  await expect(bloco.getByText('Pronta')).toBeVisible({ timeout: 15000 });
-  await expect(bloco.getByText('3 trechos')).toBeVisible();
+  // O estado muda para "Em uso" sozinho (nova leitura enquanto processa).
+  await expect(bloco.getByText('Em uso')).toBeVisible({ timeout: 15000 });
 
   // Reimportar.
-  await bloco.getByRole('button', { name: 'Reimportar a página Serviços da clínica' }).click();
+  await bloco.getByRole('button', { name: 'Mais ações de Serviços da clínica' }).click();
+  await page.getByRole('menuitem', { name: 'Reimportar' }).click();
   await expect(page.getByText(/A página não mudou desde a última importação/)).toBeVisible();
 
   // Sem rolagem horizontal.
@@ -201,9 +201,10 @@ test('importar uma página, acompanhar o processamento, reimportar e excluir', a
   expect(larguras[0]).toBeLessThanOrEqual(larguras[1]);
 
   // Excluir, com confirmação.
-  await bloco.getByRole('button', { name: 'Excluir a página Serviços da clínica' }).click();
+  await bloco.getByRole('button', { name: 'Mais ações de Serviços da clínica' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
   await page.getByRole('button', { name: 'Excluir página' }).click();
-  await expect(bloco.getByText('Nenhuma página importada')).toBeVisible();
+  await expect(bloco.getByText('Nenhum documento na base')).toBeVisible();
 
   expect(chamadas).toEqual([
     ['importar', 'https://clinica.exemplo.com.br/servicos'],
@@ -219,7 +220,7 @@ test('erros do servidor ensinam o que fazer (URL privada, tipo errado, limite po
   await mockApi(page);
   await page.goto('/atendimento/configuracoes/base');
 
-  const bloco = page.getByRole('region', { name: 'Páginas do site' });
+  const bloco = page.getByRole('region', { name: 'Documentos e páginas' });
   const campo = bloco.getByLabel('Endereço da página');
   const casos = [
     ['https://pdf.exemplo.com.br/tabela', 'Não foi possível ler a página'],
@@ -268,7 +269,7 @@ test('é acessível por teclado e não rola na horizontal no celular', async ({ 
 
   await page.goto('/atendimento/configuracoes/base');
 
-  const bloco = page.getByRole('region', { name: 'Páginas do site' });
+  const bloco = page.getByRole('region', { name: 'Documentos e páginas' });
 
   await expect(bloco.getByText('Com erro')).toBeVisible();
   await expect(bloco.getByText(/Clique em Reimportar/).first()).toBeVisible();
@@ -289,7 +290,8 @@ test('é acessível por teclado e não rola na horizontal no celular', async ({ 
   await page.keyboard.press('Enter');
   await expect(bloco.getByRole('alert')).toContainText('não é uma página de texto');
 
-  // Tab chega ao botão Reimportar da página.
-  await bloco.getByRole('button', { name: /^Reimportar a página/ }).focus();
-  await expect(bloco.getByRole('button', { name: /^Reimportar a página/ })).toBeFocused();
+  // O menu da página (onde fica o Reimportar) abre pelo teclado.
+  await bloco.getByRole('button', { name: /^Mais ações de/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Reimportar' })).toBeVisible();
 });

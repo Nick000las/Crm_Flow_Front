@@ -419,6 +419,7 @@ export function AssistenteDeRotina({
               onAtualizar={gerarPrevia}
               previa={previa}
               titulos={catalogo.data?.itens}
+              valores={valores}
             />
           )}
 
@@ -446,6 +447,7 @@ export function AssistenteDeRotina({
                   onAtualizar={gerarPreviaAoVivo}
                   previa={previa}
                   titulos={catalogo.data?.itens}
+                  valores={valores}
                 />
               )}
             </section>

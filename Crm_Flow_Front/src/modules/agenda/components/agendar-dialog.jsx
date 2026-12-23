@@ -52,7 +52,7 @@ function EscolhaDeEtapa({ mover, valor, onChange }) {
   const atual = opcoes.find((item) => item.oportunidade.id === valor.oportunidadeId) ?? opcoes[0];
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid items-start gap-2 sm:grid-cols-2">
       <CampoForm id="agendar-oportunidade" label={D.moverOportunidade}>
         {(controle) => (
           <SelectSimples
@@ -197,7 +197,7 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
 
   return (
     <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <CampoForm id="agendar-servico" label={D.servico} obrigatorio>
           {(controle) => (
             <SelectSimples

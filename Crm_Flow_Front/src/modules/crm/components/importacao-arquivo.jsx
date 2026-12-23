@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Download, FileUp } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { salvarBlob } from '@/lib/download';
@@ -78,7 +79,10 @@ export function ImportacaoArquivo({ onLido }) {
         }}
       >
         <FileUp className="size-6 text-muted-foreground" aria-hidden="true" />
-        <p className="font-medium">Arraste a planilha aqui</p>
+        <p className="font-medium">
+          <span className="pointer-coarse:hidden">Arraste a planilha aqui</span>
+          <span className="hidden pointer-coarse:inline">Escolha a planilha</span>
+        </p>
         <p className="max-w-sm text-sm text-muted-foreground">{LIMITE_TEXTO}</p>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
           <Button
@@ -114,11 +118,7 @@ export function ImportacaoArquivo({ onLido }) {
         />
       </div>
 
-      {erroLocal && (
-        <p className="text-sm text-destructive" role="alert">
-          {erroLocal}
-        </p>
-      )}
+      {erroLocal && <FieldError className="text-sm" message={erroLocal} />}
       <ApiErrorAlert
         error={preview.error}
         id="importacao-arquivo-erro"

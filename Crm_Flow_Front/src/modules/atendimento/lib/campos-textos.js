@@ -3,8 +3,7 @@
  */
 export const TEXTOS_CAMPOS = Object.freeze({
   titulo: 'Dados que o bot pergunta',
-  descricao:
-    'Marque os dados que o bot deve pedir na conversa e gravar no CRM. Só aparecem os campos liberados para o bot.',
+  descricao: 'Marque os dados que o bot deve pedir na conversa e gravar no CRM.',
   obrigatoriedade: (rotulo) => `Obrigatoriedade de ${rotulo}`,
   obrigatorio: 'Obrigatório',
   opcional: 'Opcional',
@@ -16,7 +15,11 @@ export const TEXTOS_CAMPOS = Object.freeze({
   carregando: 'Carregando os campos…',
   semAcaoDeEditar:
     'O bot ainda não pode "Editar pessoas" no CRM. Enquanto essa ação não for liberada, ele não grava nenhum dado.',
-  liberarAcao: 'Liberar no CRM',
+  liberarAcao: 'Liberar agora',
+  liberando: 'Liberando…',
+  outrosTitulo: 'Outros dados do CRM',
+  outrosAjuda: 'O bot ainda não pode gravar estes. Marcar um já libera no CRM.',
+  liberado: (campo) => `${campo} liberado para o bot. Salve para ele começar a perguntar.`,
   vazios: Object.freeze({
     assistente_desligado: Object.freeze({
       titulo: 'O bot não tem acesso ao CRM',

@@ -8,7 +8,7 @@ import { useLocation, useParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { FormSkeleton } from '@/components/loading-skeletons';
+import { FichaSkeleton } from '@/components/loading-skeletons-telas';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -48,11 +48,7 @@ import { LeadCabecalho } from './lead-cabecalho';
 import { LeadForm } from './lead-form';
 
 function Carregando() {
-  return (
-    <div className="px-6 py-5">
-      <FormSkeleton fields={6} label="Carregando lead…" />
-    </div>
-  );
+  return <FichaSkeleton />;
 }
 
 /**
@@ -342,6 +338,7 @@ function SheetDoLead({ leadId }) {
         <ConfirmationDialog
           cancelLabel="Continuar editando"
           confirmLabel="Descartar alterações"
+          pendingLabel="Descartando…"
           description="As alterações não salvas deste lead serão perdidas."
           onClose={() => setDescartando(null)}
           onConfirm={() => {

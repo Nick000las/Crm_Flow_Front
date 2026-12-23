@@ -253,7 +253,6 @@ export function AppSidebar({
               align={collapsed ? 'end' : 'start'}
               onNavigate={onNavigate}
               onOpenShortcuts={onOpenShortcuts}
-              onStartTour={onStartTour}
               trigger={
                 <button
                   type="button"

@@ -72,7 +72,7 @@ export function TestarNoWhatsapp() {
   return (
     <Card className="grid min-w-0 gap-4 p-5" layout="plain">
       <div className="grid gap-0.5">
-        <h3 className="text-sm font-semibold tracking-tight">{T.whatsappTitulo}</h3>
+        <h3 className="text-sm font-semibold">{T.whatsappTitulo}</h3>
         <p className="text-xs text-muted-foreground">{T.whatsappDescricao}</p>
       </div>
       <Alert variant="info">

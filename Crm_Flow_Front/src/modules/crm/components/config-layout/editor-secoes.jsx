@@ -5,6 +5,7 @@
  */
 import { Plus, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -111,11 +112,7 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
         </Button>
       </div>
 
-      {erro && (
-        <p className="text-xs text-destructive" role="alert">
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError message={erro} />}
 
       {automatica && automatica.campos.length > 0 && (
         <p className="border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">

@@ -7,7 +7,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Bot, Check, Hand, Pencil, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -142,10 +141,10 @@ function Editor({ texto, mudou, bloqueado, enviando, onTexto, onEnviar, onCancel
 }
 
 /**
- * @param {{ conversaId: string, janelaFechada: boolean }} props
+ * @param {{ conversaId: string, janelaFechada: boolean, onAviso: (aviso: string) => void }} props
  *   Monte dentro da conversa aberta (`[data-conversa-aberta]`), remontando a cada conversa.
  */
-export function PainelDoRascunho({ conversaId, janelaFechada }) {
+export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
   const { user } = useAuth();
   const consulta = useRascunho(conversaId);
   const decisao = useDecidirRascunho(conversaId);
@@ -153,7 +152,6 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
   // Trava síncrona: duas teclas seguidas, antes de o botão desligar, mandam um pedido só.
   const ocupado = useRef(false);
   const [edicao, setEdicao] = useState(null);
-  const [aviso, setAviso] = useState('');
   const rascunho = consulta.data ?? null;
   const pendente = decisao.isPending;
   const acaoPendente = pendente ? decisao.variables?.acao : null;
@@ -185,14 +183,14 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
     }
 
     ocupado.current = true;
-    setAviso('');
+    onAviso('');
 
     decisao.mutate(
       { acao, rascunhoId, texto },
       {
         onSuccess: (resposta) => {
           setEdicao(null);
-          setAviso(avisoDaDecisao(acao, resposta?.envio, resposta?.aviso));
+          onAviso(avisoDaDecisao(acao, resposta?.envio, resposta?.aviso));
 
           if (acao === ASSUMIR) {
             focarResposta();
@@ -202,7 +200,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
           const conflito = conflitoDoRascunho(falha);
 
           if (conflito) {
-            setAviso(T.conflitos[conflito]);
+            onAviso(T.conflitos[conflito]);
           }
 
           if (conflito === CONFLITOS_DO_RASCUNHO.SEM_TEXTO) {
@@ -253,7 +251,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
       <>
         {rascunho.texto ? (
           <p
-            className="relative max-h-24 overflow-y-auto rounded-lg text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="relative max-h-24 overflow-y-auto rounded-lg text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
             data-texto-do-rascunho=""
             tabIndex={0}
           >
@@ -359,7 +357,6 @@ export function PainelDoRascunho({ conversaId, janelaFechada }) {
           )}
         </section>
       )}
-      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </div>
   );
 }

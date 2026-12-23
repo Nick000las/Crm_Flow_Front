@@ -17,10 +17,10 @@ export function getStageAge(card, now, staleDays = 7) {
     stale: staleDays !== null && !card.dadosExtras?.prazoConcluido && days >= staleDays,
     label:
       days > 0
-        ? `${days} ${days === 1 ? 'dia' : 'dias'} nesta etapa`
+        ? `${days} ${days === 1 ? 'dia' : 'dias'} nesta coluna`
         : hours > 0
-          ? `${hours} h nesta etapa`
-          : 'Entrou agora nesta etapa',
+          ? `${hours} h nesta coluna`
+          : 'Entrou agora nesta coluna',
   };
 }
 

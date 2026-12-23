@@ -196,7 +196,7 @@ export function BoardSettingsForm({
                 <div>
                   <p className="text-sm font-medium text-foreground">Comece com um modelo</p>
                   <p id="board-layout-help" className="mt-0.5 text-xs text-muted-foreground">
-                    Escolha as colunas iniciais. Você pode renomear e adicionar etapas depois.
+                    Escolha as colunas iniciais. Você pode renomear e adicionar outras depois.
                   </p>
                 </div>
 
@@ -240,7 +240,7 @@ export function BoardSettingsForm({
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <span className="font-medium text-muted-foreground">Etapas iniciais:</span>
+                  <span className="font-medium text-muted-foreground">Colunas iniciais:</span>
                   {selectedLayout.colunas.length ? (
                     selectedLayout.colunas.map((column) => (
                       <Badge key={column} variant="secondary" className="font-normal">

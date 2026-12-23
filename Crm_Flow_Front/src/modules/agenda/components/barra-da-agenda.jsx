@@ -47,7 +47,7 @@ export function BarraDaAgenda({
 }) {
   return (
     <div className="grid gap-3" data-barra-da-agenda="">
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-1" role="group" aria-label="Navegar no tempo">
           <Button
             aria-label={T.anterior}
@@ -72,8 +72,8 @@ export function BarraDaAgenda({
           </Button>
         </div>
 
-        <div className="grid gap-1">
-          <Label className="text-xs text-muted-foreground" htmlFor="agenda-ir-para-data">
+        <div>
+          <Label className="sr-only" htmlFor="agenda-ir-para-data">
             {T.irParaData}
           </Label>
           <Input
@@ -114,8 +114,8 @@ export function BarraDaAgenda({
           ))}
         </div>
 
-        <div className="grid min-w-44 gap-1">
-          <Label className="text-xs text-muted-foreground" htmlFor="agenda-recurso">
+        <div className="min-w-44">
+          <Label className="sr-only" htmlFor="agenda-recurso">
             {T.recurso}
           </Label>
           <SelectSimples
@@ -128,7 +128,7 @@ export function BarraDaAgenda({
           />
         </div>
 
-        <div className="flex items-center gap-2 pb-1.5">
+        <div className="flex items-center gap-2">
           <Checkbox
             checked={comCanceladas}
             id="agenda-canceladas"

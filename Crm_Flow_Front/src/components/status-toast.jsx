@@ -8,11 +8,17 @@ import { Button } from '@/components/ui/button';
 
 /**
  * Aviso discreto flutuante (`role="status"`): comunica confirmações breves
- * sem deslocar colunas, tabelas ou formulários no fluxo da página.
+ * sem deslocar colunas, tabelas ou formulários no fluxo da página. Abaixo de `lg` fica no topo:
+ * embaixo, cobria a barra de salvar e os botões do rodapé.
  */
 export function StatusToast({ message, onDismiss, duration = 5000 }) {
   const [dismissed, setDismissed] = useState(null);
   const visible = Boolean(message) && message !== dismissed;
+
+  // Aviso limpo por quem chama: o mesmo texto volta a aparecer na próxima vez.
+  if (!message && dismissed !== null) {
+    setDismissed(null);
+  }
 
   useEffect(() => {
     if (!visible || !duration) {
@@ -35,10 +41,10 @@ export function StatusToast({ message, onDismiss, duration = 5000 }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-5 bottom-5 z-40 flex max-w-md items-start gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-xs font-medium text-popover-foreground shadow-lg"
+      className="fixed inset-x-3 top-3 z-40 mx-auto flex w-fit max-w-md lg:top-auto lg:right-5 lg:bottom-5 lg:left-auto lg:mx-0 items-start gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-xs font-medium text-popover-foreground shadow-lg"
     >
       <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-      <p className="leading-relaxed">{message}</p>
+      <p className="min-w-0 leading-relaxed wrap-anywhere">{message}</p>
       <Button
         type="button"
         variant="ghost"

@@ -58,7 +58,7 @@ function Descricao({ row, vezes, nomeDaColuna }) {
         moveu o card para <strong>{coluna}</strong>
       </>
     ) : (
-      'moveu o card de etapa'
+      'moveu o card de coluna'
     );
   }
 

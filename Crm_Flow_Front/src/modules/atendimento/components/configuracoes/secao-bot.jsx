@@ -23,7 +23,8 @@ import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT, ROTAS_ATENDIMENTO } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
-import { canalResponde } from '../../lib/bot';
+import { useCanais } from '../../hooks/use-canais';
+import { canalResponde, problemaDoNumero } from '../../lib/bot';
 import { PASSOS, recusaDeLigar } from '../../lib/configuracao-guiada';
 import { PrazoDeAprovacao } from './prazo-de-aprovacao';
 
@@ -35,6 +36,12 @@ const T = Object.freeze({
   titulosCanais: 'Onde o bot responde',
   ligadoParado: 'Só responde depois que você ligar o bot acima.',
   respondendo: 'Escrevendo respostas para aprovação.',
+  problema: Object.freeze({
+    sem_token: 'Com erro: falta o token.',
+    erro: 'Com erro: o WhatsApp não está respondendo.',
+    inativo: 'Inativo: este número não recebe mensagens.',
+  }),
+  corrigir: 'Corrigir',
   vazioTitulo: 'Nenhum número conectado',
   vazioDescricao: 'Conecte um número de WhatsApp para ligar o bot nele.',
   conectar: 'Conectar número',
@@ -58,6 +65,7 @@ export function SecaoBot() {
   const { data, isPending, error } = useConfiguracaoBot();
   const geral = useDefinirBotGeral();
   const canal = useDefinirBotDoCanal();
+  const { data: numeros } = useCanais();
   const [aviso, setAviso] = useState('');
   const idGeral = useId();
   const idTitulo = useId();
@@ -115,7 +123,7 @@ export function SecaoBot() {
         </Card>
 
         <section aria-labelledby={idTitulo} className="grid gap-3">
-          <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+          <h3 className="text-sm font-semibold" id={idTitulo}>
             {T.titulosCanais}
           </h3>
 
@@ -132,14 +140,28 @@ export function SecaoBot() {
             <Card as="ul" className="divide-y divide-border p-0" layout="plain">
               {data.canais.map((item) => {
                 const idCanal = `${idGeral}-canal-${item.id}`;
-                const parado = item.ligado && !data.ligado;
+                const problema = problemaDoNumero(
+                  Array.isArray(numeros) ? numeros.find((numero) => numero.id === item.id) : null,
+                );
+                const parado = !problema && item.ligado && !data.ligado;
 
                 return (
                   <li className="flex items-center justify-between gap-4 px-5 py-4" key={item.id}>
                     <div className="grid gap-0.5">
                       <Label htmlFor={idCanal}>{item.nome}</Label>
+                      {problema && (
+                        <p className="text-xs text-destructive">
+                          {T.problema[problema]}{' '}
+                          <Link
+                            className="font-medium underline underline-offset-4"
+                            to={ROTAS_ATENDIMENTO.CANAIS}
+                          >
+                            {T.corrigir}
+                          </Link>
+                        </p>
+                      )}
                       {parado && <p className="text-xs text-muted-foreground">{T.ligadoParado}</p>}
-                      {canalResponde(data, item) && (
+                      {!problema && canalResponde(data, item) && (
                         <p className="text-xs text-muted-foreground">{T.respondendo}</p>
                       )}
                     </div>

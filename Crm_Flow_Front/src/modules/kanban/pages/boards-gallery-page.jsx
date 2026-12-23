@@ -10,7 +10,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, CardGridSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { GaleriaSkeleton } from '@/components/loading-skeletons-telas';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { StaggerItem, StaggerList } from '@/components/motion/stagger-list';
 import { PageHeader } from '@/components/page-header';
@@ -225,13 +226,7 @@ export default function BoardsGalleryPage() {
 
       <AsyncContent
         loading={loading}
-        skeleton={
-          <CardGridSkeleton
-            cards={6}
-            columnsClass="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]"
-            label="Carregando seus quadros…"
-          />
-        }
+        skeleton={<GaleriaSkeleton label="Carregando seus quadros…" />}
       >
         {error && boards.length === 0 ? (
           <EmptyState

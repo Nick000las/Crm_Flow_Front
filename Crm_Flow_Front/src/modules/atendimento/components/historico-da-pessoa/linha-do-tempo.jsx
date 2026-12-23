@@ -76,7 +76,7 @@ export function LinhaDoTempoDaPessoa({ pessoaId }) {
                     <Badge variant="secondary">{rotuloDoTipo(evento.tipo)}</Badge>
                     <time dateTime={evento.data}>{dataDoEvento(evento.data)}</time>
                   </p>
-                  <p className="text-sm break-words text-foreground">{evento.titulo}</p>
+                  <p className="text-sm wrap-anywhere text-foreground">{evento.titulo}</p>
                 </li>
               ))}
             </ol>

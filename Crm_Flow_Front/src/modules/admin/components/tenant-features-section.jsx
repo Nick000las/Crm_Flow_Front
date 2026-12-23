@@ -118,7 +118,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
                         type="button"
                         variant="ghost"
                       >
-                        {todasLigadas ? 'Desativar todas' : 'Ativar todas'}
+                        {todasLigadas ? 'Desativar todos' : 'Ativar todos'}
                       </Button>
                     )}
                   </div>

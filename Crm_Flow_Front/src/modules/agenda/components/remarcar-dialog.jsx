@@ -51,7 +51,7 @@ function FormRemarcar({ reserva, fuso, pessoaId, onConcluido }) {
 
   return (
     <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm wrap-anywhere text-muted-foreground">
         Agora:{' '}
         <span className="font-medium text-foreground">
           {formatarDataHora(reserva.inicio, fuso)}

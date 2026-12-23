@@ -3,7 +3,9 @@
  * da seção manda tudo (e recalcula os leads).
  */
 import { useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -57,7 +59,7 @@ function FormRegraScore({ regra, campos, errosDoServidor, salvando, onSalvar }) 
     );
   }
 
-  const erroGeral = erroDe('item');
+  const erroGeral = erroDe('regra') ?? erroDe('item');
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
@@ -112,9 +114,9 @@ function FormRegraScore({ regra, campos, errosDoServidor, salvando, onSalvar }) 
       </label>
 
       {erroGeral && (
-        <p className="border border-destructive px-3 py-2 text-sm text-destructive" role="alert">
+        <Alert icon={CircleAlert} variant="destructive">
           {erroGeral}
-        </p>
+        </Alert>
       )}
 
       <DialogFooter>

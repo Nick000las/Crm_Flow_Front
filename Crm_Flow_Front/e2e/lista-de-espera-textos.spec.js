@@ -57,9 +57,9 @@ test('o modelo sugerido preenche o template sem abrir o Avançado', async ({ pag
   await page.goto('/agenda/lista-de-espera');
 
   await expect(page.getByRole('navigation', { name: 'Trilha' })).toContainText('Agenda');
-  await expect(page.getByLabel('Nome do template')).toBeHidden();
+  await expect(page.getByLabel('Nome da mensagem aprovada')).toBeHidden();
   await page.getByRole('button', { name: 'Usar o modelo sugerido' }).click();
   await expect(page.getByText('Modelo escolhido: vaga_aberta. Salve para valer.')).toBeVisible();
   await page.getByText('Avançado: usar outro modelo').click();
-  await expect(page.getByLabel('Nome do template')).toHaveValue('vaga_aberta');
+  await expect(page.getByLabel('Nome da mensagem aprovada')).toHaveValue('vaga_aberta');
 });

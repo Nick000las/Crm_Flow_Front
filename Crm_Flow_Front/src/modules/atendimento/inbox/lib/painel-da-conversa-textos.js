@@ -36,11 +36,11 @@ export const TEXTOS_PAINEL = Object.freeze({
     ajuda: 'Toque na nota para ver por que ela é essa. Serve só para priorizar quem atender.',
   }),
   oportunidades: Object.freeze({
-    titulo: 'Oportunidades abertas',
-    carregando: 'Carregando oportunidades…',
-    erro: 'Não foi possível carregar as oportunidades.',
-    vazio: 'Nenhuma oportunidade aberta.',
-    vazioAjuda: 'Crie uma na ficha da pessoa, na aba Oportunidades.',
+    titulo: 'Negócios abertos',
+    carregando: 'Carregando negócios…',
+    erro: 'Não foi possível carregar os negócios.',
+    vazio: 'Nenhum negócio aberto.',
+    vazioAjuda: 'Crie um na ficha da pessoa, na aba Oportunidades.',
     abrirNegocio: 'Abrir negócio',
     funil: 'Funil',
     etapa: 'Etapa',
@@ -48,7 +48,7 @@ export const TEXTOS_PAINEL = Object.freeze({
     orcamento: 'Orçamento',
     semOrcamento: 'Sem orçamento',
     maisNaFicha: (extras) =>
-      extras === 1 ? '+1 oportunidade na ficha.' : `+${extras} oportunidades na ficha.`,
+      extras === 1 ? '+1 negócio na ficha.' : `+${extras} negócios na ficha.`,
   }),
   agendamentos: Object.freeze({
     titulo: 'Próximos agendamentos',

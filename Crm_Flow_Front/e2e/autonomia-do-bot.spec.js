@@ -198,7 +198,11 @@ async function mockApi(
 
 const nivel = (page, titulo) => page.getByRole('combobox', { name: titulo });
 const opcao = (seletor, nome) => seletor.getByRole('option', { name: nome });
-const abrir = (page, nome) => page.locator(`[data-acao="${nome}"] summary`).click();
+const abrir = (page, nome) =>
+  page
+    .locator(`[data-acao="${nome}"]`)
+    .getByRole('button', { name: /^O que faz/ })
+    .click();
 
 test('muda o nível de uma ação e a tela reflete', async ({ page }) => {
   const gravacoes = await mockApi(page);

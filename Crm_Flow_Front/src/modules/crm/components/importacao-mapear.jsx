@@ -5,6 +5,7 @@
 import { TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -122,11 +123,7 @@ function BaseDoLote({ config, valor, obrigatoria, erro, onChange }) {
           ? 'A base legal é obrigatória e nenhuma coluna foi mapeada para ela: escolha a base destes leads.'
           : 'Preenche as linhas que não trazem base legal.'}
       </p>
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </div>
   );
 }

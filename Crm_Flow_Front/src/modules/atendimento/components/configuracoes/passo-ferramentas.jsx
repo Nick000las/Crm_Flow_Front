@@ -160,7 +160,7 @@ export function PassoFerramentas({ ferramentas, catalogo, erro, limite, idDe, on
   return (
     <div className="grid gap-4" id={idDe('ferramentas')} tabIndex={-1}>
       <div className="grid gap-1">
-        <h4 className="text-sm font-semibold tracking-tight">{T.ferramentasTitulo}</h4>
+        <h4 className="text-sm font-semibold">{T.ferramentasTitulo}</h4>
         <p className="text-sm text-muted-foreground">{T.ferramentasIntro}</p>
         <p className="text-xs text-muted-foreground">{T.ferramentasPiloto}</p>
         <p className="text-xs text-muted-foreground">{T.limiteFerramentas(limite)}</p>

@@ -260,6 +260,7 @@ test('editar, arquivar, filtrar e excluir com confirmação', async ({ page }) =
 
   await dialog.getByLabel('Quando enviar').fill('Só quando pedirem o cardápio');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).not.toBeVisible();
   await expect(page.getByText('Só quando pedirem o cardápio')).toBeVisible();
 
   await page.getByRole('button', { name: 'Ações do arquivo Cardápio' }).click();

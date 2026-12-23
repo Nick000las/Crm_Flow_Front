@@ -33,7 +33,7 @@ export function LixeiraOportunidades({ leadId, pipelines, podeRestaurar, onResta
   if (lixeiraQuery.isPending) {
     return (
       <div aria-busy="true">
-        <LoadingState label="Carregando lixeira…" />
+        <LoadingState somenteLeitor label="Carregando lixeira…" />
         <Skeleton className="h-10" />
       </div>
     );

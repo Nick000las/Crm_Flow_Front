@@ -39,7 +39,7 @@ function DadosColetados({ dados }) {
       {dados.itens.map((dado) => (
         <div key={dado.chave} className="flex min-w-0 gap-1.5">
           <dt className="shrink-0 text-muted-foreground">{dado.rotulo}:</dt>
-          <dd className="min-w-0 break-words tabular-nums">{dado.valor}</dd>
+          <dd className="min-w-0 wrap-anywhere tabular-nums">{dado.valor}</dd>
         </div>
       ))}
     </dl>
@@ -69,7 +69,7 @@ function Conteudo({ resumo, resumir }) {
         {texto.linhas.length === 0 ? (
           <p className="text-muted-foreground">{T.semFalas}</p>
         ) : (
-          <ul className="grid gap-0.5 break-words">
+          <ul className="grid gap-0.5 wrap-anywhere">
             {texto.linhas.map((linha, indice) => (
               <li key={`${indice}-${linha}`}>{daIa ? linha : `“${linha}”`}</li>
             ))}

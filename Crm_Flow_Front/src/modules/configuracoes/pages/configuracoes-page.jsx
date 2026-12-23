@@ -3,7 +3,8 @@
  * consultas e ações do usuário.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { ContaSkeleton } from '@/components/loading-skeletons-telas';
 import { PageHeader } from '@/components/page-header';
 import { useAuth } from '@/hooks/useAuth';
 import { InstallAppSection } from '@/pwa/install-app-section';
@@ -24,15 +25,7 @@ export default function ConfiguracoesPage() {
     <div className="space-y-6">
       <PageHeader title="Minha conta" />
 
-      <AsyncContent
-        loading={carregando}
-        skeleton={
-          <div className="grid gap-6">
-            <FormSkeleton fields={3} label="Carregando dados da conta…" />
-            <FormSkeleton fields={2} label="Carregando configurações de segurança…" />
-          </div>
-        }
-      >
+      <AsyncContent loading={carregando} skeleton={<ContaSkeleton />}>
         {erro ? (
           <ApiErrorAlert error={erro} id={SETTINGS_ERROR_ID} />
         ) : settings ? (
@@ -47,9 +40,10 @@ export default function ConfiguracoesPage() {
         ) : null}
       </AsyncContent>
 
-      <GoogleCalendarSection />
       <AppearanceSection />
       <InstallAppSection />
+      {/* Por último: só aparece depois de consultar a integração, e não pode empurrar o resto. */}
+      <GoogleCalendarSection />
     </div>
   );
 }

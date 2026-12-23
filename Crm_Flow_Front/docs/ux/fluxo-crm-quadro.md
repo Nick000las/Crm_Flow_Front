@@ -91,7 +91,7 @@ origem (`AutomacaoNaOrigem`), dias para esfriar num lugar só (`EtapaPainel`).
 | Campo obrigatório no arraste   | Sim (propriedades por estágio) | Sim (campos obrigatórios por etapa) | Sim                     | Sim (por regra de campo; por funil ainda não, pendência de back) |
 | Ganho/perdido em 1 gesto       | Arraste para a coluna          | Faixas Ganhou/Perdeu no rodapé      | Zona de soltar          | Faixas no rodapé + botões no painel; motivo em lista             |
 | Do contato ao deal no quadro   | Card do deal na ficha, link    | Deal na ficha, link para o pipeline | Lead abre no funil      | "Ver no quadro" na aba Oportunidades e no painel (S2-006)        |
-| Segunda venda, mesma pessoa    | "+ Deal" na ficha              | "+ Deal" na pessoa                  | "+ Lead" no contato     | "Nova oportunidade" no painel (3 cliques) e na ficha             |
+| Segunda venda, mesma pessoa    | "+ Deal" na ficha              | "+ Deal" na pessoa                  | "+ Lead" no contato     | "Nova oportunidade" no painel (no "⋯", 4 cliques) e na ficha     |
 | Busca entre funis              | Busca global                   | Busca global                        | Busca global            | Só por funil (F3)                                                |
 
 ## 3. Fricções restantes, por gravidade
@@ -121,7 +121,7 @@ Nenhuma fricção "bloqueia" ficou aberta.
   `OportunidadeDialog` com a nova prop `pipelineInicial` (`funilDaNovaOportunidade` em
   `lib/oportunidades.js`: o preferido se ativo, senão o padrão, senão o primeiro ativo).
 - **Testes:** `lib/card-no-quadro.test.js`, `lib/oportunidades.test.js` e `e2e/fluxo-crm-quadro.spec.js`
-  (ficha → card, ganho → visão de fechados, painel → quadro, segunda venda em 3 cliques sem
+  (ficha → card, ganho → visão de fechados, painel → quadro, segunda venda em 4 cliques sem
   `POST /crm/leads`, celular 390 px com toque).
 
 ## 5. Risco com o kanban-universal

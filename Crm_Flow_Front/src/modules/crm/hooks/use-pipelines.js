@@ -124,11 +124,7 @@ export function useCriarEtapa(pipelineId) {
 
       return nova;
     },
-    onSettled: () =>
-      Promise.all([
-        invalidarStatus(queryClient),
-        queryClient.invalidateQueries({ queryKey: crmKeys.inatividades() }),
-      ]),
+    onSettled: () => invalidarStatus(queryClient),
   });
 }
 

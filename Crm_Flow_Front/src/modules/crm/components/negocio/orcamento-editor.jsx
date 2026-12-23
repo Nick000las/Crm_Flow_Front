@@ -9,6 +9,7 @@ import { TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FieldError } from '@/components/field-error';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -249,11 +250,7 @@ function EditorAberto({
               </p>
             )}
 
-            {errosLocais.geral && (
-              <p className="text-sm text-destructive" role="alert">
-                {errosLocais.geral}
-              </p>
-            )}
+            {errosLocais.geral && <FieldError className="text-sm" message={errosLocais.geral} />}
             {form.itens.length === 0 && !errosLocais.geral && (
               <p className="rounded-lg border border-dashed border-border-strong/70 px-4 py-6 text-center text-sm text-muted-foreground">
                 Nenhum item ainda. Busque no catálogo ou adicione um item avulso.
@@ -395,6 +392,7 @@ function EditorAberto({
         <ConfirmationDialog
           cancelLabel="Continuar editando"
           confirmLabel="Descartar alterações"
+          pendingLabel="Descartando…"
           description="Os itens e valores digitados neste orçamento serão perdidos."
           onClose={() => setDescartando(false)}
           onConfirm={() => {

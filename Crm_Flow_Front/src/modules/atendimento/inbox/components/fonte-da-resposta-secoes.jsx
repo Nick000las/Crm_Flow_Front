@@ -19,10 +19,10 @@ export function FonteDaRespostaSecoes({ secoes }) {
             className="grid gap-0.5 rounded-lg border border-border bg-surface/60 px-3 py-2"
             key={item.id ?? `${secao.chave}-${indice}`}
           >
-            <p className="text-sm font-medium break-words text-foreground">{item.titulo}</p>
+            <p className="text-sm font-medium wrap-anywhere text-foreground">{item.titulo}</p>
             {item.detalhe && <p className="text-xs text-muted-foreground">{item.detalhe}</p>}
             {item.trecho && (
-              <blockquote className="mt-1 border-l-2 border-border pl-2 text-xs leading-relaxed break-words text-muted-foreground">
+              <blockquote className="mt-1 border-l-2 border-border pl-2 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
                 {item.trecho}
               </blockquote>
             )}

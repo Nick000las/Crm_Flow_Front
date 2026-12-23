@@ -187,7 +187,7 @@ const COLUNAS_FORECAST = Object.freeze([
   { id: 'status', rotulo: 'Etapa', chave: 'statusLabel', numerica: false },
   { id: 'valor', rotulo: 'Valor', chave: 'valor', numerica: true },
   { id: 'probabilidade', rotulo: 'Probabilidade', chave: 'probabilidadeEfetiva', numerica: true },
-  { id: 'ponderado', rotulo: 'Ponderado', chave: 'ponderado', numerica: true },
+  { id: 'ponderado', rotulo: 'Valor provável', chave: 'ponderado', numerica: true },
   { id: 'dataPrevista', rotulo: 'Data prevista', chave: 'dataPrevistaFechamento', numerica: true },
   { id: 'ganhaEm', rotulo: 'Ganha em', chave: 'ganhaEm', numerica: true },
   { id: 'responsavel', rotulo: 'Responsável', chave: null, numerica: false },

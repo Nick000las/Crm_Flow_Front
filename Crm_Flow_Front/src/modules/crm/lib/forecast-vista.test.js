@@ -69,7 +69,7 @@ test('serieDoGrafico com valor: soma da API, mês atual pelo hoje e tooltip', ()
 
   assert.deepEqual(
     pontos[0].tooltip.map((t) => t.rotulo),
-    ['Realizado', 'Ponderado', 'Melhor caso', 'Previsto'],
+    ['Realizado', 'Valor provável', 'Se tudo fechar', 'Previsto'],
   );
 
   assert.equal(pontos[0].avisoSemValor, '2 vendas sem valor não entram na soma');

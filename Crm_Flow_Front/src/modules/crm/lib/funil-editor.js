@@ -10,7 +10,6 @@ export const VALOR_EDITAR_FUNIL = 'funil';
 
 export const ABAS_DO_EDITOR = Object.freeze({
   ETAPAS: 'etapas',
-  CARTAO: 'cartao',
   AUTOMACOES: 'automacoes',
   ACESSO: 'acesso',
 });
@@ -18,7 +17,6 @@ export const ABAS_DO_EDITOR = Object.freeze({
 /** Ordem e rótulo das abas do editor. */
 export const ROTULOS_ABAS_DO_EDITOR = Object.freeze([
   { valor: ABAS_DO_EDITOR.ETAPAS, rotulo: 'Etapas' },
-  { valor: ABAS_DO_EDITOR.CARTAO, rotulo: 'Cartão' },
   { valor: ABAS_DO_EDITOR.AUTOMACOES, rotulo: 'Automações' },
   { valor: ABAS_DO_EDITOR.ACESSO, rotulo: 'Acesso' },
 ]);

@@ -1,7 +1,7 @@
 /**
- * @file E2E de "Duplicar funil" (S2-018): a ação na lista de funis e no editor abre a cópia no
- * editor, o limite do plano trava o botão, o 400 do limite no back mostra a mensagem pronta e o
- * OPERADOR não vê a ação. Back falso com estado, sem servidor real.
+ * @file E2E de "Duplicar funil" (S2-018): a ação na lista de funis e no editor pede confirmação e
+ * abre a cópia no editor, o limite do plano trava o botão, o 400 do limite no back mostra a mensagem pronta e o
+ * OPERADOR não vê a ação nem as configurações de funis. Back falso com estado, sem servidor real.
  */
 import { expect, test } from '@playwright/test';
 
@@ -96,13 +96,22 @@ function mockApi(page, { role = 'DONO', limite = 5, usados = 1, erro400 = null }
 
 const editor = (page, nome) => page.getByRole('dialog', { name: nome });
 
-test('na lista de funis, "Duplicar funil" cria a cópia e abre o editor dela em 1 clique', async ({
+const confirmar = (page) =>
+  page.getByRole('alertdialog').getByRole('button', { name: 'Criar cópia' }).click();
+
+test('na lista de funis, "Duplicar funil" cria a cópia e abre o editor dela depois de confirmar', async ({
   page,
 }) => {
   const { chamadas } = mockApi(page);
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1');
   await page.getByRole('button', { name: 'Duplicar funil' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  expect(chamadas).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Duplicar funil' }).click();
+  await confirmar(page);
 
   await expect(page).toHaveURL(/\?pipeline=p9&editar=funil$/);
   await expect(editor(page, 'Funil Vendas (cópia)')).toBeVisible();
@@ -124,6 +133,7 @@ test('no editor do quadro, "Duplicar funil" leva ao quadro da cópia com o edito
 
   await page.goto('/kanban/pipeline/p1?editar=funil');
   await editor(page, 'Funil Vendas').getByRole('button', { name: 'Duplicar funil' }).click();
+  await confirmar(page);
 
   await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p9&editar=funil$/);
   await expect(editor(page, 'Funil Vendas (cópia)')).toBeVisible();
@@ -145,6 +155,7 @@ test('limite recusado pelo back (400) mostra a mensagem pronta e não abre o edi
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1');
   await page.getByRole('button', { name: 'Duplicar funil' }).click();
+  await confirmar(page);
 
   await expect(
     page.getByText('O limite desta empresa é de 5 funis, contando os desativados.').first(),
@@ -153,10 +164,10 @@ test('limite recusado pelo back (400) mostra a mensagem pronta e não abre o edi
   await expect(page).not.toHaveURL(/editar=funil/);
 });
 
-test('o OPERADOR não vê "Duplicar funil", nem na lista nem no editor', async ({ page }) => {
+test('o OPERADOR não entra nas configurações de funis', async ({ page }) => {
   mockApi(page, { role: 'OPERADOR' });
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
-  await expect(editor(page, 'Funil Vendas')).toBeVisible();
+  await expect(page).toHaveURL(/\/crm\/configuracoes\/layout$/);
   await expect(page.getByRole('button', { name: 'Duplicar funil' })).toHaveCount(0);
 });

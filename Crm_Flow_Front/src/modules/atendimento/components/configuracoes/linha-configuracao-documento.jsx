@@ -1,19 +1,37 @@
 /**
- * @file Um documento da base (S2-C05): situação, arquivar ou reativar e, em "Editar", até quando vale e a
- * categoria. Cada mudança grava na hora e refaz a lista pelo back.
+ * @file Um item da base (arquivo ou página do site): tipo, situação, "Editar" (até quando vale,
+ * categoria e validade por parte do texto) e o menu "⋯" (arquivar, reimportar, excluir). Cada
+ * mudança grava na hora e refaz a lista pelo back.
  */
 import { useId, useState } from 'react';
-import { Archive, ArchiveRestore, ListTree, Pencil, RefreshCw } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  CircleAlert,
+  Ellipsis,
+  ListTree,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 
 import { useAtualizarConfiguracaoDocumento } from '../../hooks/use-configuracao-documentos';
 import { useReprocessarDocumento } from '../../hooks/use-documentos';
+import { useReimportarPagina } from '../../hooks/use-paginas-importadas';
 import {
   avisoDeVencido,
   avisoDeVencimento,
@@ -24,6 +42,13 @@ import {
   valoresIniciaisDaConfiguracao,
 } from '../../lib/configuracao-documentos';
 import { TEXTOS_DOCUMENTOS as TD } from '../../lib/documentos-da-base';
+import {
+  avisoDaImportacao,
+  erroDaImportacao,
+  estadoDaPagina,
+  formatarDataDaImportacao,
+} from '../../lib/paginas-importadas';
+import { TEXTOS_PAGINAS as TP } from '../../lib/paginas-importadas-textos';
 import { TrechosDoDocumento } from './trechos-do-documento';
 
 const VARIANTE_DA_SITUACAO = Object.freeze({
@@ -41,15 +66,20 @@ const VARIANTE_DA_SITUACAO = Object.freeze({
  *     situacao?: string,
  *   },
  *   onAviso: (texto: string) => void,
+ *   onExcluir: (pagina: object) => void,
  * }} props
  */
-export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
+export function LinhaConfiguracaoDocumento({ documento, onAviso, onExcluir }) {
   const prefixo = useId();
   const gravar = useAtualizarConfiguracaoDocumento();
   const valores = valoresIniciaisDaConfiguracao(documento);
   const situacao = situacaoDoDocumento(documento);
   const arquivado = situacao === 'arquivado';
   const reprocessar = useReprocessarDocumento();
+  const reimportar = useReimportarPagina();
+  const ehPagina = documento.origem === 'url';
+  const erroDaPagina = erroDaImportacao(reimportar.error);
+  const importadaEm = ehPagina && formatarDataDaImportacao(documento.importadoEm);
   const [verTrechos, setVerTrechos] = useState(false);
   const [editando, setEditando] = useState(false);
   const idEdicao = `${prefixo}-edicao`;
@@ -62,6 +92,14 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
     selo = 'comErro';
   } else if (situacao === 'vigente' && processando) {
     selo = 'processando';
+  }
+
+  async function reimportarAgora() {
+    try {
+      onAviso(avisoDaImportacao(await reimportar.mutateAsync(documento.id)));
+    } catch {
+      // O erro aparece no alerta da linha (`reimportar.error`).
+    }
   }
 
   async function salvar(mudanca) {
@@ -83,8 +121,23 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
         <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
             <span className="min-w-0 break-words">{documento.nome}</span>
+            <Badge variant="outline">{ehPagina ? T.tipoPagina : T.tipoArquivo}</Badge>
             <Badge variant={VARIANTE_DA_SITUACAO[selo]}>{T[selo]}</Badge>
           </p>
+          {ehPagina && (
+            <a
+              className="w-fit max-w-full text-xs break-all text-primary underline-offset-4 hover:underline focus-visible:underline"
+              href={documento.url}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {documento.url}
+              <span className="sr-only"> ({TP.abrirPagina})</span>
+            </a>
+          )}
+          {importadaEm && (
+            <p className="text-xs text-muted-foreground">{TP.importadaEm(importadaEm)}</p>
+          )}
           {situacao === 'vencido' && (
             <p className="text-xs font-medium text-destructive">
               {avisoDeVencido(valores.validoAte)}
@@ -96,11 +149,18 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
           {arquivado && <p className="text-xs text-muted-foreground">{T.arquivadoAjuda}</p>}
           {processando && <p className="text-xs text-muted-foreground">{TD.processando}</p>}
           {documento.estado === 'erro' && (
-            <p className="text-xs font-medium text-destructive">{TD.falhou}</p>
+            <p className="text-xs font-medium text-destructive">
+              {ehPagina ? estadoDaPagina(documento).ajuda : TD.falhou}
+            </p>
+          )}
+          {reimportar.isPending && (
+            <p className="text-xs text-muted-foreground" role="status">
+              {TP.reimportando}
+            </p>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <Button
             aria-controls={idEdicao}
             aria-expanded={editando}
@@ -110,24 +170,42 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
             type="button"
             variant="outline"
           >
-            <Pencil aria-hidden="true" data-icon="inline-start" />
+            {!editando && <Pencil aria-hidden="true" data-icon="inline-start" />}
             {editando ? T.fecharEdicao : T.editar}
           </Button>
-          <Button
-            aria-label={arquivado ? T.reativarDe(documento.nome) : T.arquivarDe(documento.nome)}
-            disabled={gravar.isPending}
-            onClick={() => salvar({ arquivado: !arquivado })}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {arquivado ? (
-              <ArchiveRestore aria-hidden="true" data-icon="inline-start" />
-            ) : (
-              <Archive aria-hidden="true" data-icon="inline-start" />
-            )}
-            {arquivado ? T.reativar : T.arquivar}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={T.maisDe(documento.nome)}
+              className={buttonVariants({ size: 'icon-sm', variant: 'ghost' })}
+              disabled={gravar.isPending || reimportar.isPending || reprocessar.isPending}
+            >
+              <Ellipsis aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {ehPagina && (
+                <DropdownMenuItem onClick={reimportarAgora}>
+                  <RefreshCw aria-hidden="true" />
+                  {TP.reimportar}
+                </DropdownMenuItem>
+              )}
+              {documento.estado === 'erro' && !ehPagina && (
+                <DropdownMenuItem onClick={() => reprocessar.mutate(documento.id)}>
+                  <RefreshCw aria-hidden="true" />
+                  {TD.reprocessar}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => salvar({ arquivado: !arquivado })}>
+                {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
+                {arquivado ? T.reativar : T.arquivar}
+              </DropdownMenuItem>
+              {ehPagina && (
+                <DropdownMenuItem onClick={() => onExcluir(documento)} variant="destructive">
+                  <Trash2 aria-hidden="true" />
+                  {TP.excluir}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -178,38 +256,34 @@ export function LinhaConfiguracaoDocumento({ documento, onAviso }) {
         </div>
       </div>
 
-      {gravar.error && <ApiErrorAlert error={gravar.error} title={T.erroValidade} />}
+      {editando && documento.totalTrechos > 0 && (
+        <Button
+          aria-expanded={verTrechos}
+          aria-label={TD.trechosDe(documento.nome)}
+          className="w-fit"
+          onClick={() => setVerTrechos((aberto) => !aberto)}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          <ListTree aria-hidden="true" data-icon="inline-start" />
+          {TD.trechos}
+        </Button>
+      )}
+      {editando && verTrechos && (
+        <TrechosDoDocumento documentoId={documento.id} onAviso={onAviso} />
+      )}
 
-      <div className="flex flex-wrap gap-1.5">
-        {documento.totalTrechos > 0 && (
-          <Button
-            aria-expanded={verTrechos}
-            aria-label={TD.trechosDe(documento.nome)}
-            onClick={() => setVerTrechos((aberto) => !aberto)}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            <ListTree aria-hidden="true" data-icon="inline-start" />
-            {TD.trechos}
-          </Button>
-        )}
-        {documento.estado === 'erro' && documento.origem !== 'url' && (
-          <Button
-            aria-label={TD.reprocessarDe(documento.nome)}
-            loading={reprocessar.isPending}
-            onClick={() => reprocessar.mutate(documento.id)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <RefreshCw aria-hidden="true" data-icon="inline-start" />
-            {TD.reprocessar}
-          </Button>
-        )}
-      </div>
+      {gravar.error && <ApiErrorAlert error={gravar.error} title={T.erroValidade} />}
+      {erroDaPagina && (
+        <Alert icon={CircleAlert} variant="destructive">
+          <p className="text-sm font-medium">{erroDaPagina.titulo}</p>
+          <p className="mt-0.5 text-sm leading-relaxed break-words opacity-90">
+            {erroDaPagina.texto}
+          </p>
+        </Alert>
+      )}
       {reprocessar.error && <ApiErrorAlert error={reprocessar.error} title={TD.erroReprocessar} />}
-      {verTrechos && <TrechosDoDocumento documentoId={documento.id} onAviso={onAviso} />}
     </li>
   );
 }

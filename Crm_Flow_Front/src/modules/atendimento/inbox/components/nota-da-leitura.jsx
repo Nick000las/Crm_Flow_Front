@@ -27,7 +27,7 @@ export function NotaDaLeitura({ leitura }) {
         <span>{nota.selo}</span>
         <span className="sr-only">: {nota.rotulo}</span>
       </p>
-      <p className="text-sm leading-relaxed break-words">{nota.texto}</p>
+      <p className="text-sm leading-relaxed wrap-anywhere">{nota.texto}</p>
     </div>
   );
 }

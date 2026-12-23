@@ -10,7 +10,6 @@ import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -29,6 +28,7 @@ import {
   valeComAOpcao,
 } from '../../lib/assinatura';
 import { TEXTOS_ASSINATURA as T } from '../../lib/assinatura-textos';
+import { AssinaturaEsqueleto } from './esqueletos-das-secoes';
 
 /** A mensagem de exemplo como o cliente a leria. */
 function Previa({ ativa, nome }) {
@@ -133,12 +133,7 @@ export function SecaoAssinatura() {
   }
 
   if (isPending || typeof data?.ativaParaVoce !== 'boolean') {
-    return (
-      <div aria-busy="true" role="status">
-        <span className="sr-only">{T.carregando}</span>
-        <Skeleton className="h-40 w-full rounded-xl" />
-      </div>
-    );
+    return <AssinaturaEsqueleto label={T.carregando} />;
   }
 
   return (
@@ -146,7 +141,7 @@ export function SecaoAssinatura() {
       <p className="text-sm text-muted-foreground">{T.descricao}</p>
 
       <section aria-labelledby="assinatura-padrao" className="grid gap-3">
-        <h3 className="text-sm font-semibold tracking-tight" id="assinatura-padrao">
+        <h3 className="text-sm font-semibold" id="assinatura-padrao">
           {T.padraoTitulo}
         </h3>
         <PadraoDaEmpresa
@@ -157,7 +152,7 @@ export function SecaoAssinatura() {
       </section>
 
       <section aria-labelledby="assinatura-minha" className="grid gap-3">
-        <h3 className="text-sm font-semibold tracking-tight" id="assinatura-minha">
+        <h3 className="text-sm font-semibold" id="assinatura-minha">
           {T.minhaTitulo}
         </h3>
         {podeTerPreferencia(user?.role) ? (

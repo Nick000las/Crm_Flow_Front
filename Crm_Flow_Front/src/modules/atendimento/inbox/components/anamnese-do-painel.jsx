@@ -62,7 +62,7 @@ export function AnamneseDoPainel({ conversa }) {
 
             return (
               <li key={envio.id} className="min-w-0 text-xs">
-                <span className="block break-words text-muted-foreground">
+                <span className="block wrap-anywhere text-muted-foreground">
                   {envio.formulario?.nome ?? F.acao}
                 </span>
                 <Badge

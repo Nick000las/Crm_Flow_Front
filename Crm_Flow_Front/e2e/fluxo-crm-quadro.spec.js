@@ -393,7 +393,7 @@ test.describe('do painel ao quadro', () => {
   });
 });
 
-test('segunda venda para a mesma pessoa em 3 cliques a partir do card, sem duplicar a pessoa', async ({
+test('segunda venda para a mesma pessoa em 4 cliques a partir do card, sem duplicar a pessoa', async ({
   page,
 }) => {
   const estado = await mockApi(page);
@@ -406,7 +406,8 @@ test('segunda venda para a mesma pessoa em 3 cliques a partir do card, sem dupli
 
   const painel = page.getByRole('dialog', { name: 'Contrato anual' });
 
-  await medida.clicar(painel.getByRole('button', { name: 'Novo negócio' }));
+  await medida.clicar(painel.getByRole('button', { name: 'Mais ações do negócio' }));
+  await medida.clicar(page.getByRole('menuitem', { name: 'Novo negócio' }));
 
   const dialogo = page.getByRole('dialog', { name: 'Novo negócio' });
 
@@ -417,7 +418,7 @@ test('segunda venda para a mesma pessoa em 3 cliques a partir do card, sem dupli
 
   await expect(dialogo).toBeHidden();
   await expect(painel.getByText('Negócio criado.')).toBeVisible();
-  expect(medida.cliques).toBeLessThanOrEqual(3);
+  expect(medida.cliques).toBeLessThanOrEqual(4);
   expect(estado.criadas).toHaveLength(1);
   expect(estado.criadas[0]).toMatchObject({ pipelineId: 'p1' });
   expect(estado.leadsCriados).toBe(0);
@@ -469,7 +470,7 @@ test.describe('no celular', () => {
       })
       .toBe(true);
 
-    for (const nome of ['Mover para…', 'Ganhou', 'Perdeu', 'Editar lead', 'Novo negócio']) {
+    for (const nome of ['Mover para…', 'Ganhou', 'Perdeu', 'Editar lead', 'Editar negócio']) {
       const botao = painel.getByRole('button', { name: nome });
 
       await botao.scrollIntoViewIfNeeded();

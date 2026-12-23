@@ -1,6 +1,6 @@
 # Índice do Projeto — CRM (Componentes de Configurações)
 
-> Gerado automaticamente por `pnpm index:update` (61 arquivos).
+> Gerado automaticamente por `pnpm index:update` (60 arquivos).
 > Todas as 14 subseções de `/crm/configuracoes/:secao` (`components/config-*`).
 
 ## `config-assistente/`
@@ -23,7 +23,7 @@
 - `src/modules/crm/components/config-catalogo/excluir-item-dialog.jsx` — `ExcluirItemDialog` · Excluir um item do catálogo, com confirmação. Apaga de vez; para só tirar do Assistente, desative.
 - `src/modules/crm/components/config-catalogo/item-dialog.jsx` — `ItemDialog` · Criar ou editar um item do catálogo: nome, descrição, preço em reais e "a partir de".
 - `src/modules/crm/components/config-catalogo/linha-item.jsx` — `LinhaItem` · Um item do catálogo. "Ativo" salva na hora; o menu "⋯" edita, desativa/reativa e exclui.
-- `src/modules/crm/components/config-catalogo/secao-catalogo.jsx` — `SecaoCatalogo` · Configurações › Catálogo. Quem abre o catálogo do atendimento (mesmos itens, com importação, tipo e cate…
+- `src/modules/crm/components/config-catalogo/secao-catalogo.jsx` — `SecaoCatalogo` · Configurações › Catálogo, para quem não tem o catálogo do atendimento (quem tem é levado para lá): produ…
 - `src/modules/crm/components/config-catalogo/tabela-catalogo.jsx` — `TabelaCatalogo` · Itens do catálogo, por nome. Sem gestão, só leitura (sem ações nem troca de "Ativo").
 
 ## `config-cnpj/`
@@ -56,10 +56,6 @@
 - `src/modules/crm/components/config-formularios/secao-formularios.jsx` — `SecaoFormularios` · Configurações › Formulários (FM1, só gestão): a lista ou, com '?formulario=', o editor de um deles, para…
 - `src/modules/crm/components/config-formularios/secoes-do-formulario.jsx` — `SecoesDoFormulario` · Seções e itens do formulário: campos do CRM e perguntas próprias. Um 'DndContext' só, com um 'SortableCo…
 - `src/modules/crm/components/config-formularios/versoes-do-formulario.jsx` — `VersoesDoFormulario` · Versões publicadas, da mais nova para a mais antiga. Cada uma é imutável: a prévia mostra o formulário c…
-
-## `config-inatividade/`
-
-- `src/modules/crm/components/config-inatividade/secao-inatividade.jsx` — `SecaoInatividade` · Configurações › Inatividade ('crm.inatividade'): resumo somente leitura dos dias sem interação por etapa…
 
 ## `config-layout/`
 

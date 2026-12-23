@@ -9,7 +9,6 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import { usePoliticas, useSalvarPoliticas } from '../../hooks/use-politicas';
 import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
@@ -21,6 +20,7 @@ import {
 } from '../../lib/politicas';
 import { TEXTOS_POLITICAS as T } from '../../lib/politicas-textos';
 import { ChaveComAjuda } from './chave-com-ajuda';
+import { CidadesEsqueleto } from './esqueletos-das-secoes';
 import { PoliticasCidades } from './politicas-cidades';
 
 /**
@@ -136,16 +136,11 @@ export function CidadesAtendidas() {
 
   return (
     <section aria-labelledby={id} className="grid gap-3" data-cidades-atendidas="">
-      <h3 className="text-sm font-semibold tracking-tight" id={id}>
+      <h3 className="text-sm font-semibold" id={id}>
         {T.geografiaTitulo}
       </h3>
       {error && <ApiErrorAlert error={error} title={T.erroCarregarTitulo} />}
-      {isPending && !error && (
-        <div aria-busy="true" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-24 w-full rounded-xl" />
-        </div>
-      )}
+      {isPending && !error && <CidadesEsqueleto label={T.carregando} />}
       {data?.politicas && <EditorDasCidades config={data} />}
     </section>
   );

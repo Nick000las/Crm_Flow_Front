@@ -117,7 +117,14 @@ function Url({ valor }) {
  *   semLink?: boolean,
  * }} props
  */
-export function CelulaLead({ coluna, valor, nomePorId, completo = false, semLink = false }) {
+export function CelulaLead({
+  coluna,
+  valor,
+  nomePorId,
+  completo = false,
+  semLink = false,
+  cortar = false,
+}) {
   if (valor === null || valor === undefined || valor === '') {
     return <Vazio />;
   }
@@ -184,14 +191,25 @@ export function CelulaLead({ coluna, valor, nomePorId, completo = false, semLink
       return completo ? texto : <TextoCortado className="line-clamp-1">{texto}</TextoCortado>;
     }
 
-    case TIPOS_CAMPO.EMAIL:
-      return semLink ? (
-        String(valor)
+    case TIPOS_CAMPO.EMAIL: {
+      const texto = cortar ? (
+        <TextoCortado className="block max-w-52 truncate">{String(valor)}</TextoCortado>
       ) : (
-        <a className={`${LINK} break-all`} href={`mailto:${String(valor)}`}>
-          {String(valor)}
+        String(valor)
+      );
+
+      return semLink ? (
+        texto
+      ) : (
+        <a
+          className={cortar ? `${LINK} block` : `${LINK} break-all`}
+          href={`mailto:${String(valor)}`}
+        >
+          {texto}
         </a>
       );
+    }
+
     case TIPOS_CAMPO.URL:
       return semLink ? String(valor) : <Url valor={valor} />;
     case TIPOS_CAMPO.TEXTO_LONGO:

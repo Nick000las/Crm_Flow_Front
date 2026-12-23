@@ -112,7 +112,7 @@ export function SecaoSla({ podeMudar, roteamentoAtivo, onSalvo }) {
 
   return (
     <section aria-labelledby={id} className="grid gap-3">
-      <h3 className="text-sm font-semibold tracking-tight" id={id}>
+      <h3 className="text-sm font-semibold" id={id}>
         {T.titulo}
       </h3>
       <ApiErrorAlert error={error} title={T.erroCarregar} />

@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 
 import {
   camposDaCriacao,
+  camposDaEdicao,
   camposDoStatus,
   errosDoServidor,
   lerNumeroDigitado,
@@ -11,6 +12,7 @@ import {
   MENSAGENS,
   montarPayloadCriacao,
   montarPayloadEdicao,
+  motivoForaDaCriacao,
   payloadDeUmCampo,
   payloadVazio,
   podeEditarCampo,
@@ -939,5 +941,20 @@ describe('camposDaCriacao', () => {
       '1:valor',
       '3:valor',
     ]);
+  });
+
+  test('na edição, a venda e a última interação também saem', () => {
+    assert.deepEqual(chaves(camposDaEdicao(todos)), [
+      '1:nome',
+      '1:telefone',
+      '1:primeiroNome',
+      '3:valor',
+    ]);
+  });
+
+  test('a matriz de campos diz por que "Novo lead" não mostra o campo', () => {
+    assert.equal(motivoForaDaCriacao('valor'), 'Fica no negócio.');
+    assert.equal(motivoForaDaCriacao('ultimaInteracaoEm'), 'Preenchido automaticamente.');
+    assert.equal(motivoForaDaCriacao('telefone'), null);
   });
 });

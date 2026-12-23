@@ -4,12 +4,20 @@
  * `?pipeline=` e a visão na URL): link direto funciona, Esc e o voltar do navegador fecham e o
  * foco volta ao card. Mostra o negócio, a etapa (com "Mover para…" e "Mover para outro funil…"),
  * o resumo da pessoa com edição rápida, a próxima tarefa e o histórico recente; a ficha completa
- * continua a um clique. S2-006: "Nova oportunidade" (a segunda venda para a mesma pessoa, sem
- * duplicá-la) e "Ver no quadro" quando o quadro atrás não é o do negócio (veio da lista, de um
+ * continua a um clique. "Editar negócio" abre o dialog sobre o painel; "Novo negócio" (S2-006, a
+ * segunda venda para a mesma pessoa, sem duplicá-la) fica no "⋯", e "Ver no quadro" quando o quadro atrás não é o do negócio (veio da lista, de um
  * link ou ele mudou de funil).
  */
 import { useState } from 'react';
-import { ArrowRightLeft, ExternalLink, KanbanSquare, Plus, Shuffle } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  ExternalLink,
+  KanbanSquare,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Shuffle,
+} from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -46,7 +54,8 @@ import {
   temCardNoQuadro,
 } from '../../lib/card-no-quadro';
 import { formatarMoeda } from '../../lib/formatadores';
-import { negocioSemDados, podeMudarStatus } from '../../lib/oportunidades';
+import { colunasDoFunil, etapasFinais } from '../../lib/ganhou-perdeu';
+import { negocioSemDados, podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
 import { destinoDaFichaCompleta, textoDaProbabilidade } from '../../lib/painel-negocio';
 import { pipelinePrincipal } from '../../lib/pipelines';
 import { funisDeDestino } from '../../lib/quadro';
@@ -70,9 +79,15 @@ function Dado({ rotulo, children }) {
   );
 }
 
-/** Etapas para onde o negócio pode ir: as ativas do funil, menos a atual. */
+/**
+ * Etapas para onde o negócio pode ir: as ativas do funil, menos a atual e as que os botões
+ * "Ganhou" e "Perdeu" já cobrem.
+ */
 function etapasDeDestino(pipeline, atual) {
-  return (pipeline?.status ?? []).filter((status) => status.ativo && status.key !== atual);
+  const { ganho, perdido } = etapasFinais(colunasDoFunil(pipeline));
+  const fora = new Set([atual, ganho?.ref, perdido?.ref]);
+
+  return (pipeline?.status ?? []).filter((status) => status.ativo && !fora.has(status.key));
 }
 
 /**
@@ -138,7 +153,8 @@ function SheetDoNegocio({ oportunidadeId }) {
   const [aviso, setAviso] = useState(null);
   const [mudandoEtapa, setMudandoEtapa] = useState(null);
   const [movendoFunil, setMovendoFunil] = useState(false);
-  const [criandoOutra, setCriandoOutra] = useState(false);
+  // `undefined` = fechado; `null` = criando outro; objeto = editando.
+  const [noDialog, setNoDialog] = useState(undefined);
   const query = usePainelDoNegocio(oportunidadeId);
   const camposQuery = useCampos();
   const pipelinesQuery = usePipelines();
@@ -160,6 +176,10 @@ function SheetDoNegocio({ oportunidadeId }) {
     Boolean(painel?.pessoa) && !painel.pessoa.anonimizado_em && Boolean(camposQuery.data);
   // Este ainda está vazio: completa ele antes de abrir outro.
   const semDados = Boolean(oportunidade) && negocioSemDados(oportunidade);
+  const podeEditar =
+    Boolean(painel?.pessoa) &&
+    Boolean(camposQuery.data) &&
+    podeAlterar(oportunidade, painel.pessoa);
   // "Ver no quadro" só quando o quadro atrás não mostra este card: fechar já leva até ele.
   const verNoQuadro =
     podeVer({ moduleKey: 'kanban_universal' }, user) &&
@@ -219,6 +239,12 @@ function SheetDoNegocio({ oportunidadeId }) {
         {oportunidade.arquivadaEm && <Badge variant="outline">Arquivado</Badge>}
         <DadosDoNegocio nomePorId={nomePorId} oportunidade={oportunidade} pipeline={pipeline} />
         <div className="flex flex-wrap gap-2">
+          {podeEditar && (
+            <Button onClick={() => setNoDialog(oportunidade)} type="button">
+              <Pencil aria-hidden="true" />
+              {semDados ? 'Preencher negócio' : 'Editar negócio'}
+            </Button>
+          )}
           {(etapas.length > 0 || temOutroFunil) && (
             <MenuMoverDoPainel
               etapas={etapas}
@@ -244,12 +270,6 @@ function SheetDoNegocio({ oportunidadeId }) {
               quadroRef={oportunidade.pipelineId}
             />
           )}
-          {podeCriarOutra && (
-            <Button onClick={() => setCriandoOutra(true)} type="button" variant="outline">
-              <Plus aria-hidden="true" />
-              {semDados ? 'Preencher negócio' : 'Novo negócio'}
-            </Button>
-          )}
           {verNoQuadro && (
             <Button onClick={irParaOQuadro} type="button" variant="outline">
               <KanbanSquare aria-hidden="true" />
@@ -260,6 +280,22 @@ function SheetDoNegocio({ oportunidadeId }) {
             <ExternalLink aria-hidden="true" />
             Abrir ficha completa
           </Button>
+          {podeCriarOutra && !semDados && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Mais ações do negócio"
+                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+              >
+                <MoreHorizontal aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onClick={() => setNoDialog(null)}>
+                  <Plus aria-hidden="true" />
+                  Novo negócio
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
         <ResumoDaPessoa
           editando={editando}
@@ -311,8 +347,10 @@ function SheetDoNegocio({ oportunidadeId }) {
         size="lg"
       >
         <SheetHeader className="border-b border-border pr-14">
-          <SheetTitle>{oportunidade?.titulo || oportunidade?.pessoaNome || 'Negócio'}</SheetTitle>
-          <SheetDescription>
+          <SheetTitle className="wrap-anywhere">
+            {oportunidade?.titulo || oportunidade?.pessoaNome || 'Negócio'}
+          </SheetTitle>
+          <SheetDescription className="wrap-anywhere">
             {oportunidade
               ? oportunidade.titulo
                 ? oportunidade.pessoaNome
@@ -335,14 +373,19 @@ function SheetDoNegocio({ oportunidadeId }) {
             pipelines={pipelines}
             statusInicial={mudandoEtapa ?? undefined}
           />
-          {podeCriarOutra && (
+          {(podeEditar || podeCriarOutra) && (
             <OportunidadeDialog
               campos={campos}
               lead={painel.pessoa}
-              onOpenChange={setCriandoOutra}
-              onSalvo={(texto) => texto && setAviso(texto)}
-              open={criandoOutra}
-              oportunidade={semDados ? oportunidade : null}
+              onOpenChange={(open) => !open && setNoDialog(undefined)}
+              onSalvo={(texto) => {
+                if (texto) {
+                  setAviso(texto);
+                  query.refetch();
+                }
+              }}
+              open={noDialog !== undefined}
+              oportunidade={noDialog}
               pipelineInicial={oportunidade.pipelineId}
               pipelines={pipelines}
             />
@@ -369,6 +412,7 @@ function SheetDoNegocio({ oportunidadeId }) {
         <ConfirmationDialog
           cancelLabel="Continuar editando"
           confirmLabel="Descartar alterações"
+          pendingLabel="Descartando…"
           description="As alterações não salvas deste lead serão perdidas."
           onClose={() => setDescartando(false)}
           onConfirm={() => {

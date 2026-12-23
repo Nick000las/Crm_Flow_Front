@@ -145,7 +145,7 @@ function EditorDaMensagem({ item, indice, prefixo, limites, tentou, onChange, on
     >
       <div className="grid content-start gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h5 className="text-sm font-semibold tracking-tight">{T.numero(numero)}</h5>
+          <h5 className="text-sm font-semibold">{T.numero(numero)}</h5>
           <Button onClick={onRemover} size="sm" type="button" variant="ghost">
             <Trash2 aria-hidden="true" data-icon="inline-start" />
             {T.remover(numero)}
@@ -295,7 +295,7 @@ export function BlocoBotoesOuLista({ valores, onChange, limites, erro, id }) {
       tabIndex={-1}
     >
       <div className="grid gap-1">
-        <h4 className="text-sm font-semibold tracking-tight" id={`${id}-titulo`}>
+        <h4 className="text-sm font-semibold" id={`${id}-titulo`}>
           {T.titulo}
         </h4>
         <p className="text-xs text-muted-foreground">{T.ajuda}</p>

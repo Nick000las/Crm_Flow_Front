@@ -6,7 +6,7 @@ import { LoadingState } from '@/components/loading-state';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
-import { rotuloDoModulo } from '../lib/modulos';
+import { modulosParaEscolher, rotuloDoModulo } from '../lib/modulos';
 
 /**
  * Seleção de módulos contratados, compartilhada pela criação e pela edição.
@@ -40,7 +40,7 @@ export function ModulesCheckboxGroup({
 
   return (
     <div className="grid gap-2.5 sm:grid-cols-2">
-      {modulos.map((moduleKey) => {
+      {modulosParaEscolher(modulos, selecionados).map((moduleKey) => {
         const id = `${idPrefix}-${moduleKey}`;
 
         return (

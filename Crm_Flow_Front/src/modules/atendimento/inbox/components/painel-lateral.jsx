@@ -38,6 +38,7 @@ export function BotaoDoPainel({ aberto, onAlternar }) {
       aria-expanded={aberto}
       aria-keyshortcuts="P"
       aria-label={aberto ? T.fechar : T.abrir}
+      className="pointer-coarse:size-11"
       data-botao-painel=""
       onClick={onAlternar}
       size="icon-sm"

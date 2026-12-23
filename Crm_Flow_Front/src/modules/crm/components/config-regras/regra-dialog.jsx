@@ -41,6 +41,7 @@ const CAMPOS_DO_SERVIDOR = [
   'efeito',
 ];
 const CATEGORIAS = Object.values(CATEGORIAS_STATUS);
+const FINAIS = [CATEGORIAS_STATUS.GANHO, CATEGORIAS_STATUS.PERDIDO];
 
 /** Grupo de checkboxes `{ valor, rotulo }` que edita uma lista de valores. */
 function Marcaveis({ id, itens, marcados, onChange }) {
@@ -144,7 +145,8 @@ function Efeitos({ valores, erro, onChange }) {
 /** Montado só com o dialog aberto: cada abertura parte da regra atual. */
 function FormRegra({ regra, campos, onSalvo }) {
   const editando = Boolean(regra);
-  const [valores, setValores] = useState(() => valoresDaRegra(regra, campos));
+  const [iniciais] = useState(() => valoresDaRegra(regra, campos));
+  const [valores, setValores] = useState(iniciais);
   const [errosCliente, setErrosCliente] = useState({});
   const criar = useCriarRegra();
   const editar = useEditarRegra();
@@ -152,10 +154,11 @@ function FormRegra({ regra, campos, onSalvo }) {
 
   const comId = campos.filter((campo) => campo.id);
   const doStatus = comId.find((campo) => campo.chave === 'status');
-  const statusDoTenant = (doStatus?.opcoesLista ?? []).map((opcao) => ({
-    valor: opcao.key,
-    rotulo: opcao.label,
-  }));
+  // Ganho e Perdido já se escolhem pela categoria: a etapa final só aparece se a regra a guardava
+  // ao abrir, e continua na lista ao ser desmarcada.
+  const statusDoTenant = (doStatus?.opcoesLista ?? [])
+    .filter((opcao) => !FINAIS.includes(opcao.category) || iniciais.status.includes(opcao.key))
+    .map((opcao) => ({ valor: opcao.key, rotulo: opcao.label }));
   const opcoesAlvo = comId
     .filter((campo) => valores.kind !== TIPOS_REGRA.POR_STATUS || campo !== doStatus)
     .map((campo) => ({ valor: campo.id, rotulo: campo.label }));

@@ -99,8 +99,12 @@ export default function DashboardPage() {
     temLeads && { to: ROTAS_CRM.NOVO_LEAD, label: 'Novo lead', icon: Plus, primaria: true },
     temLeads && gestao && { to: ROTAS_CRM.IMPORTAR, label: 'Importar leads', icon: FileUp },
   ].filter(Boolean);
-  const listaQuadros = (quadros.data ?? []).slice(0, LIMITE_QUADROS);
+  // Quem já está em "Continue de onde parou" não se repete em "Seus quadros".
+  const retomados = new Set(recentes.map((item) => item.path));
+  const outrosQuadros = (quadros.data ?? []).filter((board) => !retomados.has(rotaDoQuadro(board)));
+  const listaQuadros = outrosQuadros.slice(0, LIMITE_QUADROS);
   const totalQuadros = quadros.data?.length ?? 0;
+  const todosRetomados = totalQuadros > 0 && outrosQuadros.length === 0;
 
   return (
     <div className="space-y-8">
@@ -147,12 +151,12 @@ export default function DashboardPage() {
         </Secao>
       )}
 
-      {temKanban && (
+      {temKanban && !todosRetomados && (
         <Secao
           id="dashboard-quadros"
-          titulo="Seus quadros"
+          titulo={outrosQuadros.length < totalQuadros ? 'Outros quadros' : 'Seus quadros'}
           acao={
-            totalQuadros > LIMITE_QUADROS && (
+            outrosQuadros.length > LIMITE_QUADROS && (
               <Link
                 to="/kanban"
                 className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'gap-1')}

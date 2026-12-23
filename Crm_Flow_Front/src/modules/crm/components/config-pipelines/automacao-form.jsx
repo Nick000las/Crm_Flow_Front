@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { getFieldError } from '@/services/api';
@@ -44,7 +45,10 @@ const CAMPOS_DO_SERVIDOR = ['automacao.origemId', 'automacao.statusInicial', 'au
  *   rotuloAtiva?: string,
  *   substitui?: string | null,
  *   bloqueio?: string | null,
- * }} props  vista da origem (S2-011): `origemFixa` esconde o seletor de origem e a trava, e
+ *   seletorDoDestino?: import('react').ReactNode,
+ *   desligadaNaoMuda?: boolean,
+ * }} props  Desligada, mostra só a chave. `seletorDoDestino`: o funil escolhido na vista da origem;
+ *   `desligadaNaoMuda`: esta origem ainda não está ligada, então desligado não há o que salvar  vista da origem (S2-011): `origemFixa` esconde o seletor de origem e a trava, e
  *   `valoresIniciais` começa o rascunho ligado nela; `bloqueio` (outro funil já cria o card para a
  *   mesma origem) impede ligar, e `substitui` avisa que a origem anterior deixa de valer
  */
@@ -58,6 +62,8 @@ export function AutomacaoForm({
   rotuloAtiva = 'Criar negócio aqui quando uma venda for ganha',
   substitui = null,
   bloqueio = null,
+  seletorDoDestino = null,
+  desligadaNaoMuda = false,
 }) {
   const { usuarios, nomePorId } = useUsuarios();
   const salvar = useAtualizarPipeline();
@@ -66,6 +72,7 @@ export function AutomacaoForm({
   );
   const mudou =
     podeEditar &&
+    !(desligadaNaoMuda && !valores.ativa) &&
     JSON.stringify(payloadDaAutomacao(valores)) !==
       JSON.stringify(payloadDaAutomacao(valoresDaAutomacao(pipeline.automacao)));
 
@@ -110,73 +117,74 @@ export function AutomacaoForm({
         {rotuloAtiva}
       </label>
 
-      {origemFixa ? (
-        erroDe('automacao.origemId') && (
-          <p className="text-sm text-destructive" role="alert">
-            {erroDe('automacao.origemId')}
-          </p>
-        )
-      ) : (
-        <CampoForm
-          erro={erroDe('automacao.origemId')}
-          id={`${idBase}-origem`}
-          label="Funil de origem"
-        >
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => alterar('origemId', valor)}
-              opcoes={origensDaAutomacao(pipelines)}
-              value={valores.origemId}
-            />
+      {valores.ativa && (
+        <>
+          {seletorDoDestino}
+          {origemFixa ? (
+            erroDe('automacao.origemId') && (
+              <FieldError className="text-sm" message={erroDe('automacao.origemId')} />
+            )
+          ) : (
+            <CampoForm
+              erro={erroDe('automacao.origemId')}
+              id={`${idBase}-origem`}
+              label="Funil de origem"
+            >
+              {(controle) => (
+                <SelectSimples
+                  {...controle}
+                  onChange={(valor) => alterar('origemId', valor)}
+                  opcoes={origensDaAutomacao(pipelines)}
+                  value={valores.origemId}
+                />
+              )}
+            </CampoForm>
           )}
-        </CampoForm>
-      )}
 
-      {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
-      {bloqueio && (
-        <p className="text-sm text-destructive" id={`${idBase}-bloqueio`} role="alert">
-          {bloqueio}
-        </p>
-      )}
-
-      <CampoForm
-        erro={erroDe('automacao.statusInicial')}
-        id={`${idBase}-status`}
-        label="Etapa inicial"
-      >
-        {(controle) => (
-          <SelectSimples
-            {...controle}
-            onChange={(valor) => alterar('statusInicial', valor)}
-            opcoes={statusAbertos(pipeline)}
-            value={valores.statusInicial}
-          />
-        )}
-      </CampoForm>
-
-      <CampoForm id={`${idBase}-regra`} label="Responsável pelo negócio">
-        {(controle) => (
-          <SelectSimples
-            {...controle}
-            onChange={(valor) => alterar('regraDoDono', valor)}
-            opcoes={OPCOES_REGRA}
-            value={valores.regraDoDono}
-          />
-        )}
-      </CampoForm>
-
-      {valores.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO && (
-        <CampoForm erro={erroDe('automacao.donoId')} id={`${idBase}-dono`} label="Usuário">
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => alterar('donoId', valor)}
-              opcoes={opcoesDono}
-              value={valores.donoId}
-            />
+          {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
+          {bloqueio && (
+            <FieldError className="text-sm" id={`${idBase}-bloqueio`} message={bloqueio} />
           )}
-        </CampoForm>
+
+          <CampoForm
+            erro={erroDe('automacao.statusInicial')}
+            id={`${idBase}-status`}
+            label="Etapa inicial"
+          >
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(valor) => alterar('statusInicial', valor)}
+                opcoes={statusAbertos(pipeline)}
+                value={valores.statusInicial}
+              />
+            )}
+          </CampoForm>
+
+          <CampoForm id={`${idBase}-regra`} label="Responsável pelo negócio">
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(valor) => alterar('regraDoDono', valor)}
+                opcoes={OPCOES_REGRA}
+                value={valores.regraDoDono}
+              />
+            )}
+          </CampoForm>
+
+          {valores.regraDoDono === REGRAS_DONO_ATENDIMENTO.USUARIO && (
+            <CampoForm erro={erroDe('automacao.donoId')} id={`${idBase}-dono`} label="Usuário">
+              {(controle) => (
+                <SelectSimples
+                  {...controle}
+                  onChange={(valor) => alterar('donoId', valor)}
+                  opcoes={opcoesDono}
+                  value={valores.donoId}
+                />
+              )}
+            </CampoForm>
+          )}
+        </>
       )}
 
       {erroSemCampo && (

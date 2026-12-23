@@ -22,12 +22,12 @@ test('mudança: datas em pt-BR, trecho identificado ou recriado', () => {
 
   assert.equal(
     descricaoDaMudanca({ ...base, trechoId: 't', posicaoDoTrecho: 1 }),
-    'Validade do trecho 2: sem data → 31/12/2026',
+    'Validade da parte 2: sem data → 31/12/2026',
   );
 
   assert.match(
     descricaoDaMudanca({ ...base, trechoId: 't', posicaoDoTrecho: null }),
-    /trecho já recriado/,
+    /parte que não existe mais/,
   );
 
   assert.equal(

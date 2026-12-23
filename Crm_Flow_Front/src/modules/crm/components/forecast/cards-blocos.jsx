@@ -57,7 +57,7 @@ export function CardsBlocos({ cards, blocoAberto, onAbrirBloco }) {
               )}
               {card.ponderado !== null && (
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  Ponderado {card.ponderado}
+                  Valor provável {card.ponderado}
                 </span>
               )}
               {card.ajuda && (

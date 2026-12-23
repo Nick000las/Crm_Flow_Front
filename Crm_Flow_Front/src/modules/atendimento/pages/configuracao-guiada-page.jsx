@@ -14,6 +14,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 import { PassoLigar } from '../components/configuracao-guiada/passo-ligar';
 import { StepperDaConfiguracao } from '../components/configuracao-guiada/stepper-da-configuracao';
@@ -178,7 +179,10 @@ export default function ConfiguracaoGuiadaPage() {
               <div>
                 {anterior && (
                   <Link
-                    className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                    className={cn(
+                      buttonVariants({ size: 'sm', variant: 'outline' }),
+                      'pointer-coarse:min-h-11',
+                    )}
                     to={caminhoDoPasso(anterior)}
                   >
                     <ArrowLeft aria-hidden="true" />
@@ -193,7 +197,10 @@ export default function ConfiguracaoGuiadaPage() {
                   </Button>
                 )}
                 {proximo && (
-                  <Link className={buttonVariants({ size: 'sm' })} to={caminhoDoPasso(proximo)}>
+                  <Link
+                    className={cn(buttonVariants({ size: 'sm' }), 'pointer-coarse:min-h-11')}
+                    to={caminhoDoPasso(proximo)}
+                  >
                     {T.proximo}
                     <ArrowRight aria-hidden="true" />
                   </Link>

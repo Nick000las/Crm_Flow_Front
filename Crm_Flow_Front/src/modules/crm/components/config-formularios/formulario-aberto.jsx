@@ -29,7 +29,7 @@ const STATUS_NAO_ENCONTRADO = 404;
 function Carregando() {
   return (
     <div className="grid gap-3" aria-busy="true">
-      <LoadingState label="Carregando formulário…" />
+      <LoadingState somenteLeitor label="Carregando formulário…" />
       <Skeleton className="h-9 w-64" />
       <Skeleton className="h-40" />
       <Skeleton className="h-64" />

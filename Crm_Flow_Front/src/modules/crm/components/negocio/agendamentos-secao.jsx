@@ -21,7 +21,7 @@ function Lista({ oportunidadeId }) {
   if (consulta.isPending) {
     return (
       <div aria-busy="true" className="grid gap-2">
-        <LoadingState label={T.carregando} />
+        <LoadingState somenteLeitor label={T.carregando} />
         <Skeleton className="h-16" />
       </div>
     );

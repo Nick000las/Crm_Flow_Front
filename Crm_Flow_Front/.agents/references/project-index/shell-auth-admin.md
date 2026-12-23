@@ -27,7 +27,7 @@
 - `src/modules/admin/lib/armazenamento-textos.js` — `TEXTOS_ARMAZENAMENTO` · Textos da tela de armazenamento do painel master (B5).
 - `src/modules/admin/lib/armazenamento.js` — `textoDoUso, textoDosArquivos, normalizarResumo, larguraDaBarra, LIMITE_AVISO, LIMITE_CHEIO +3` · Funções puras de formatação, classificação de nível de uso e normalização de armazenamento de arquivos n…
 - `src/modules/admin/lib/features.js` — `agruparFeaturesPorModulo, mesmoConjunto` · Mesmo conjunto, em qualquer ordem — decide se "Salvar flags" tem o que salvar.
-- `src/modules/admin/lib/modulos.js` — `rotuloDoRecurso, rotuloDoModulo` · Nome legível dos módulos contratáveis. A chave enviada à API não muda; só a exibição.
+- `src/modules/admin/lib/modulos.js` — `rotuloDoRecurso, modulosParaEscolher, rotuloDoModulo` · Nome legível dos módulos contratáveis. A chave enviada à API não muda; só a exibição.
 - `src/modules/admin/lib/tenant-exclusao.js` — `MENSAGEM_ARQUIVOS_NAO_APAGADOS, erroDaExclusao` · Tratamento de erro de 'DELETE /admin/tenants/:id', preservando a mensagem de contrato para 503 de armaze…
 - `src/modules/admin/lib/tenant-status.js` — `TENANT_STATUS_OPTIONS, getTenantStatusLabel, getTenantStatusTone` · Cor de texto base do selo, preservada no tema escuro. O tema claro aplica as superfícies semânticas de s…
 - `src/modules/admin/lib/uso-ia-textos.js` — `TEXTOS_USO_IA_ADMIN` · Catálogo de textos de UI do painel master para uso de IA por empresa e edição de teto mensal.
@@ -82,7 +82,7 @@
 ## Shell e navegação (`src/modules/shell/`)
 
 - `src/modules/shell/api/preferencias.api.js` — `buscarPreferencias, salvarPreferencias` · Cliente HTTP das preferências do usuário logado ('/auth/preferencias'): hoje, só o menu.
-- `src/modules/shell/components/account-menu.jsx` — `AccountMenu` · Menu centralizado da conta do usuário (preferências, tema, atalhos e logout).
+- `src/modules/shell/components/account-menu.jsx` — `AccountMenu` · Menu da conta do usuário (Minha conta, atalhos e saída). Aparência fica em Minha conta e na paleta; o tu…
 - `src/modules/shell/components/app-shell.jsx` — `AppShell`
 - `src/modules/shell/components/app-sidebar.jsx` — `AppSidebar` · Barra lateral única do app: todos os módulos e suas páginas visíveis de uma vez, busca rápida, ajuda, no…
 - `src/modules/shell/components/command-palette.jsx` — `CommandPalette, ShortcutsHelpDialog` · Modal de referência com todos os atalhos disponíveis para o perfil do usuário.

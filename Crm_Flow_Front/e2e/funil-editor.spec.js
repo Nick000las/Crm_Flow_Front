@@ -102,24 +102,22 @@ test('o lápis aparece para o DONO, abre por ?editar=funil e fecha mantendo quad
   await expect(painel).toBeVisible();
   await expect(page).toHaveURL(/\/crm\/negocios\?busca=ana&pipeline=p1&editar=funil$/);
 
-  for (const aba of ['Etapas', 'Cartão', 'Automações', 'Acesso']) {
+  for (const aba of ['Etapas', 'Automações', 'Acesso']) {
     await expect(painel.getByRole('tab', { name: aba })).toBeVisible();
   }
 
   await expect(painel.getByText('Esfria após 7 dias')).toBeVisible();
 
-  await painel.getByRole('tab', { name: 'Cartão' }).click();
-
-  await expect(
-    painel.getByRole('link', { name: 'Configurações → Layout do lead' }),
-  ).toHaveAttribute('href', '/crm/configuracoes/layout');
+  await expect(painel.getByRole('link', { name: 'Layout do lead' })).toHaveAttribute(
+    'href',
+    '/crm/configuracoes/layout',
+  );
 
   await painel.getByRole('tab', { name: 'Automações' }).click();
 
-  await expect(painel.getByRole('link', { name: 'Pós-venda' })).toHaveAttribute(
-    'href',
-    '/crm/negocios?pipeline=p2',
-  );
+  await expect(
+    painel.getByRole('switch', { name: 'Ao ganhar, criar negócio no pós-venda' }),
+  ).toBeVisible();
 
   await painel.getByRole('tab', { name: 'Acesso' }).click();
   await expect(painel.getByRole('switch', { name: 'Visível para operadores' })).toBeChecked();
@@ -166,7 +164,6 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await expect(page).toHaveURL(/\/crm\/configuracoes\/pipelines\?pipeline=p2&editar=funil$/);
 
   await painel.getByRole('tab', { name: 'Automações' }).click();
-  await expect(painel.getByText(/Venda ganha em Vendas cria um negócio em Entrada/)).toBeVisible();
   await expect(painel.getByRole('button', { name: 'Salvar automação' })).toBeVisible();
 
   await painel.getByRole('tab', { name: 'Acesso' }).click();
@@ -178,16 +175,13 @@ test('Configurações → Funis abre o mesmo editor e mantém ?pipeline=', async
   await expect(page.getByRole('button', { name: 'Editar funil Pós-venda' })).toBeFocused();
 });
 
-test('em Configurações, o OPERADOR abre o editor só para leitura', async ({ page }) => {
+test('o OPERADOR não abre o editor por Configurações', async ({ page }) => {
   await mockApi(page, 'OPERADOR');
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
 
-  const painel = editor(page, 'Funil Vendas');
-
-  await expect(painel).toBeVisible();
-  await painel.getByRole('tab', { name: 'Acesso' }).click();
-  await expect(painel.getByText('Este funil é visível para operadores.')).toBeVisible();
-  await expect(painel.getByRole('switch')).toHaveCount(0);
+  // A área leva à única seção dele (o próprio Layout).
+  await expect(page).toHaveURL(/\/crm\/configuracoes\/layout$/);
+  await expect(page.getByRole('dialog', { name: 'Funil Vendas' })).toHaveCount(0);
 });
 
 // ---------------------------------------------------------------------------

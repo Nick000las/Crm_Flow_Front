@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -172,11 +173,7 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
               </Opcao>
             ))}
           </div>
-          {porCampo.status && (
-            <p className="text-sm text-destructive" role="alert">
-              {porCampo.status}
-            </p>
-          )}
+          {porCampo.status && <FieldError className="text-sm" message={porCampo.status} />}
         </div>
       )}
 
@@ -199,11 +196,7 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
         </CampoForm>
       )}
 
-      {porCampo.pipelineId && (
-        <p className="text-sm text-destructive" role="alert">
-          {porCampo.pipelineId}
-        </p>
-      )}
+      {porCampo.pipelineId && <FieldError className="text-sm" message={porCampo.pipelineId} />}
 
       <ErrosDoDialog
         erro={mover.error}

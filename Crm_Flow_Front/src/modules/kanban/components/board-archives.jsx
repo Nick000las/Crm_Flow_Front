@@ -123,7 +123,7 @@ export function BoardArchives({
               )}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Conteúdo e comentários são preservados. Restaurar devolve o card ao final da etapa
+              Conteúdo e comentários são preservados. Restaurar devolve o card ao final da coluna
               original.
             </p>
           </div>
@@ -172,7 +172,7 @@ export function BoardArchives({
               startIcon={Search}
               type="search"
               aria-label="Buscar cards arquivados"
-              placeholder="Buscar por título, código, etapa ou responsável…"
+              placeholder="Buscar por título, código, coluna ou responsável…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

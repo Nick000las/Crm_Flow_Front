@@ -20,6 +20,13 @@ import {
 
 import { EditorDialog } from './editor-dialog';
 
+const CELULA_DA_METRICA = 'text-right tabular-nums max-sm:text-left max-sm:whitespace-normal';
+
+/** No celular o cabeçalho some: cada número diz o que é. */
+function Rotulo({ children }) {
+  return <span className="block text-xs text-muted-foreground sm:hidden">{children}</span>;
+}
+
 export function BoardReport({ board, authApi, onClose }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -80,8 +87,8 @@ export function BoardReport({ board, authApi, onClose }) {
               )}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Média de permanência por passagem desde o início do histórico. A etapa atual conta até
-              agora.
+              Média de permanência por passagem desde o início do histórico. A coluna atual conta
+              até agora.
             </p>
           </div>
         </div>
@@ -140,26 +147,26 @@ export function BoardReport({ board, authApi, onClose }) {
 
               {rows.stages.length > 0 ? (
                 <div className="overflow-hidden rounded-xl border border-border bg-card">
-                  <Table>
+                  <Table className="max-sm:block [&>tbody]:max-sm:block [&>thead]:max-sm:hidden">
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Etapa</TableHead>
+                        <TableHead>Coluna</TableHead>
                         <TableHead
                           className="text-right"
-                          title="Total de cards que já passaram por esta etapa desde o início do quadro"
+                          title="Total de cards que já passaram por esta coluna desde o início do quadro"
                         >
                           Total que passou
                         </TableHead>
                         <TableHead
                           className="text-right"
-                          title="Tempo médio que um card leva antes de sair desta etapa"
+                          title="Tempo médio que um card leva antes de sair desta coluna"
                         >
-                          Tempo médio na etapa (h)
+                          Tempo médio na coluna (h)
                         </TableHead>
                         <TableHead className="text-right">Em aberto agora</TableHead>
                         <TableHead
                           className="text-right"
-                          title="Há quantas horas, em média, os cards abertos estão parados nesta etapa"
+                          title="Há quantas horas, em média, os cards abertos estão parados nesta coluna"
                         >
                           Tempo parado atual (h)
                         </TableHead>
@@ -170,21 +177,30 @@ export function BoardReport({ board, authApi, onClose }) {
                         const stage = rows.metrics.etapas?.find((item) => item.id === row.id);
 
                         return (
-                          <TableRow key={row.id}>
-                            <TableCell className="font-medium text-foreground">
+                          <TableRow
+                            className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-1 max-sm:py-2"
+                            key={row.id}
+                          >
+                            <TableCell className="font-medium text-foreground max-sm:col-span-2 max-sm:whitespace-normal">
                               {row.nome}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">{row.cards}</TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className={CELULA_DA_METRICA}>
+                              <Rotulo>Total que passou</Rotulo>
+                              {row.cards}
+                            </TableCell>
+                            <TableCell className={CELULA_DA_METRICA}>
+                              <Rotulo>Tempo médio na coluna (h)</Rotulo>
                               {Number(row.horas).toLocaleString('pt-BR', {
                                 maximumFractionDigits: 1,
                               })}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className={CELULA_DA_METRICA}>
+                              <Rotulo>Em aberto agora</Rotulo>
                               {stage?.abertos ?? 0}
                               {stage?.wipLimit ? ` / ${stage.wipLimit}` : ''}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className={CELULA_DA_METRICA}>
+                              <Rotulo>Tempo parado atual (h)</Rotulo>
                               {Number(stage?.idadeMediaHoras ?? 0).toLocaleString('pt-BR', {
                                 maximumFractionDigits: 1,
                               })}
@@ -197,7 +213,7 @@ export function BoardReport({ board, authApi, onClose }) {
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-border bg-muted/20 px-6 py-8 text-center text-xs text-muted-foreground">
-                  Ainda não há etapas para analisar neste quadro.
+                  Ainda não há colunas para analisar neste quadro.
                 </div>
               )}
             </div>

@@ -109,8 +109,10 @@ function SeletorDeMidias({ escolhidas, onChange, prefixo }) {
               onCheckedChange={(valor) => alternar(arquivo.id, Boolean(valor))}
             />
             <Label htmlFor={id}>
-              {arquivo.nome}
-              <span className="ml-1.5 text-xs text-muted-foreground">({arquivo.tipo})</span>
+              <span className="min-w-0 leading-snug wrap-anywhere">
+                {arquivo.nome}
+                <span className="ml-1.5 text-xs text-muted-foreground">({arquivo.tipo})</span>
+              </span>
             </Label>
           </li>
         );

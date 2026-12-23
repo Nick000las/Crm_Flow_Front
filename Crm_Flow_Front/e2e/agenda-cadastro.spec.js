@@ -247,16 +247,16 @@ test.describe('Cadastro da agenda', () => {
     await expect(page.getByText('Unidade: Unidade Centro')).toBeVisible();
     await expect(page.getByText('Inativo')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Novo recurso' }).click();
+    await page.getByRole('button', { name: 'Novo profissional ou sala' }).click();
 
-    const dialogo = page.getByRole('dialog', { name: 'Novo recurso' });
+    const dialogo = page.getByRole('dialog', { name: 'Novo profissional ou sala' });
 
-    await dialogo.getByRole('button', { name: 'Criar recurso' }).click();
+    await dialogo.getByRole('button', { name: 'Cadastrar' }).click();
     await expect(dialogo.getByText('Informe o nome.')).toBeVisible();
     expect(chamadas(estado, 'POST', '/agenda/recursos')).toHaveLength(0);
 
     await dialogo.getByLabel(/^Nome/).fill('Dr. Caio');
-    await dialogo.getByRole('button', { name: 'Criar recurso' }).click();
+    await dialogo.getByRole('button', { name: 'Cadastrar' }).click();
 
     await expect.poll(() => chamadas(estado, 'POST', '/agenda/recursos').length).toBe(1);
 
@@ -280,14 +280,18 @@ test.describe('Cadastro da agenda', () => {
     expect(chamadas(estado, 'DELETE', '/agenda/recursos/rec1')).toHaveLength(0);
 
     await linha.getByRole('button', { name: 'Desativar' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar recurso' }).click();
+
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Desativar', exact: true })
+      .click();
 
     await expect
       .poll(() => chamadas(estado, 'PATCH', '/agenda/recursos/rec1')[0]?.corpo)
       .toEqual({ ativo: false });
 
     await linha.getByRole('button', { name: 'Excluir' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir recurso' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir cadastro' }).click();
     await expect.poll(() => chamadas(estado, 'DELETE', '/agenda/recursos/rec1').length).toBe(1);
   });
 
@@ -371,7 +375,7 @@ test.describe('Cadastro da agenda', () => {
       page.locator('[data-dia="5"]').getByText('Pausa das 12:00 às 14:00'),
     ).toBeVisible();
 
-    await expect(page.getByText('Há alterações não salvas.')).toBeVisible();
+    await expect(page.getByText('Você tem alterações não salvas')).toBeVisible();
     expect(estado.chamadas.filter((item) => item.metodo === 'PUT')).toHaveLength(0);
   });
 
@@ -433,11 +437,30 @@ test.describe('Cadastro da agenda', () => {
       });
   });
 
+  test('a regra padrão do sistema salva sem alteração; editar mostra Descartar', async ({
+    page,
+  }) => {
+    const estado = await abrir(page);
+
+    await page.getByRole('tab', { name: 'Regras' }).click();
+
+    const minima = page.getByRole('textbox', { name: 'Antecedência mínima' });
+    const original = await minima.inputValue();
+
+    await expect(page.getByRole('button', { name: 'Descartar' })).toHaveCount(0);
+    await minima.fill('7');
+    await page.getByRole('button', { name: 'Descartar' }).click();
+    await expect(minima).toHaveValue(original);
+
+    await page.getByRole('button', { name: 'Salvar regra' }).click();
+    await expect.poll(() => chamadas(estado, 'PUT', '/agenda/regras').length).toBe(1);
+  });
+
   test('o OPERADOR só consulta: sem botões de escrita', async ({ page }) => {
     await abrir(page, { role: 'OPERADOR' });
 
     await expect(page.getByText(/Seu papel só consulta o cadastro/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Novo recurso' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Novo profissional ou sala' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
     await expect(page.getByText('Dra. Bia')).toBeVisible();
   });
@@ -445,10 +468,10 @@ test.describe('Cadastro da agenda', () => {
   test('sem recursos, a agenda leva ao cadastro pelo estado vazio', async ({ page }) => {
     await abrir(page, { url: '/agenda', vazio: true });
 
-    await expect(page.getByText('Nenhum recurso na agenda')).toBeVisible();
+    await expect(page.getByText('Nenhum profissional ou sala na agenda')).toBeVisible();
     await page.getByRole('link', { name: 'Cadastrar a agenda' }).click();
     await expect(page).toHaveURL(/\/agenda\/cadastro/);
-    await expect(page.getByText('Nenhum recurso cadastrado')).toBeVisible();
+    await expect(page.getByText('Nenhum profissional ou sala cadastrado')).toBeVisible();
     await expect(page.getByText(/Para o bot oferecer horários, falta cadastrar/)).toBeVisible();
   });
 
@@ -456,7 +479,7 @@ test.describe('Cadastro da agenda', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await abrir(page);
 
-    for (const aba of ['Recursos', 'Serviços', 'Expediente', 'Bloqueios', 'Regras']) {
+    for (const aba of ['Equipe e salas', 'Serviços', 'Expediente', 'Bloqueios', 'Regras']) {
       await page.getByRole('tab', { name: aba }).click();
       await expect(page.getByRole('tab', { name: aba })).toHaveAttribute('aria-selected', 'true');
       await page.waitForTimeout(250);

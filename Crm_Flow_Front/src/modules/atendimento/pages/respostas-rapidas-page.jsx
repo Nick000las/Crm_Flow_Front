@@ -10,27 +10,19 @@ import { Link } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
+import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { RespostaRapidaDialog } from '../components/resposta-rapida-dialog';
 import { ROTAS_ATENDIMENTO } from '../constants';
 import {
@@ -114,40 +106,20 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
 function ConfirmarApagar({ resposta, onFechar, onAviso }) {
   const apagar = useApagarRespostaRapida();
 
-  function confirmar() {
-    apagar.mutate(resposta.id, {
-      onSuccess: () => {
-        onAviso(T.apagadaAviso(resposta.atalho));
-        onFechar();
-      },
-      onError: (erro) => {
-        onAviso(erro?.message || T.erroAoMudar);
-        onFechar();
-      },
-    });
-  }
-
   return (
-    <AlertDialog onOpenChange={(aberto) => !aberto && !apagar.isPending && onFechar()} open>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{T.apagarTitulo}</AlertDialogTitle>
-          <AlertDialogDescription>{T.apagarDescricao(resposta.atalho)}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={apagar.isPending}>{T.cancelar}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={apagar.isPending}
-            onClick={(evento) => {
-              evento.preventDefault();
-              confirmar();
-            }}
-          >
-            {apagar.isPending ? T.apagando : T.apagar}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmationDialog
+      cancelLabel={T.cancelar}
+      confirmLabel={T.apagar}
+      description={T.apagarDescricao(resposta.atalho)}
+      error={apagar.error ? apagar.error.message || T.erroAoMudar : ''}
+      onClose={onFechar}
+      onConfirm={async () => {
+        await apagar.mutateAsync(resposta.id);
+        onAviso(T.apagadaAviso(resposta.atalho));
+      }}
+      pendingLabel={T.apagando}
+      title={T.apagarTitulo}
+    />
   );
 }
 
@@ -243,6 +215,7 @@ export default function RespostasRapidasPage() {
         eyebrow="Atendimento"
         title={T.titulo}
       />
+      <AbasDoTitulo />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
 

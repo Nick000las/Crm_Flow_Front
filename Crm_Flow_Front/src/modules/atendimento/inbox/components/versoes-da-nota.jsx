@@ -35,7 +35,9 @@ function Lista({ nota }) {
     <ol className="grid max-h-[60dvh] gap-3 overflow-y-auto">
       {data.map((versao) => (
         <li className="grid gap-1 rounded-lg border border-border p-3" key={versao.id}>
-          <p className="text-sm break-words whitespace-pre-wrap text-foreground">{versao.texto}</p>
+          <p className="text-sm wrap-anywhere whitespace-pre-wrap text-foreground">
+            {versao.texto}
+          </p>
           <p className="text-xs text-muted-foreground">
             {T.substituidaEm(new Date(versao.substituidaEm).toLocaleString('pt-BR'))}
           </p>

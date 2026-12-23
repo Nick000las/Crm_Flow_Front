@@ -41,6 +41,7 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   `lead(id)`. Concluir/reabrir atividade recarrega o lead (`ultima_interacao_em`); editar/arquivar
   recarrega o histórico. Tipos de atividade vêm de `tipo_atividade` (`useListas`); timeline usa
   `lib/historico.js` e chips de categoria (`GET /crm/historico/categorias`).
+  O back não marca a atividade que veio da agenda: não a esconda pelo título, que é texto livre.
 - **Duplicidade e mesclagem (`crm.duplicidade`):** checagem ao sair de e-mail/telefone/CNPJ/CPF
   (`POST /crm/leads/duplicados`) e tratamento de `409 DUPLICATE_WARNING`/`DUPLICATE_BLOCKED` em
   `DuplicadosDialog` (`ignorarDuplicados` no reenvio). Mesclar (DONO/MASTER): via menu “⋯” ou 2
@@ -59,12 +60,10 @@ Referência detalhada dos subdomínios de cadastro, configuração e governança
   ocultar campo não limpa o valor. O `400` do backend é a autoridade final.
 - **Lead esfriando (`crm.inatividade`):** backend envia `esfriando_desde`; front apenas exibe
   `SeloEsfriando` (`lib/inatividade.js`). Filtro `esfriando: true`; view do sistema “Esfriando”
-  (`sistema: true`) não pode ser excluída. Em Configurações › Inatividade, os dias são **por
-  pipeline** (`?pipeline=` na URL, `?pipelineId=` na API; `pipelineDaConsulta`, `erroDoPipeline`,
-  query keys `inatividade(pipelineId)` sob `inatividades()`). No editor de status do pipeline, com
-  a flag, a coluna “Esfria após” grava `staleDays` no blur via `PUT …/status/:id` (vazio = `null`,
-  invalidando `inatividades()`); fechar categoria (aberto → ganho/perdido) envia `staleDays: null`
-  apenas quando a flag está ativa (`comStaleDaysDaCategoria`).
+  (`sistema: true`) não pode ser excluída e some do menu Visões de Leads, onde o chip já existe
+  (`ViewsMenu semSistema`). Os dias são por funil e etapa e se editam só no editor do funil
+  (`EtapaPainel`, “Esfria após”); fechar categoria (aberto → ganho/perdido) envia `staleDays: null`
+  apenas quando a flag está ativa (`comStaleDaysDaCategoria`). Não há tela própria de Inatividade.
 - **Enriquecimento CNPJ (`crm.cnpj`):** com `config.ativo`, `LupaCnpj` aparece sob campos `cnpj`
   editáveis e apenas preenche o formulário (usuário decide salvar). Dados extras da Receita ficam em
   somente leitura (`dadosParaLeitura`). Modo automático aparece no histórico (`enriquecido`, autor

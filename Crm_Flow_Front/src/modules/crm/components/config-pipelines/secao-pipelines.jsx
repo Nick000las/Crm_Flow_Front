@@ -32,7 +32,7 @@ const PARAM_PIPELINE = 'pipeline';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando funis…" />
+      <LoadingState somenteLeitor label="Carregando funis…" />
       {Array.from({ length: 5 }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}

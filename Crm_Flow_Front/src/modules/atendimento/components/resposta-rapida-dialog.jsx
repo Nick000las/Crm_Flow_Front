@@ -171,7 +171,7 @@ function FormResposta({ resposta, onSalvo, onSalvandoChange }) {
           data-previa=""
         >
           <p className="text-xs font-medium text-muted-foreground">{T.previa}</p>
-          <p className="whitespace-pre-wrap break-words">
+          <p className="whitespace-pre-wrap wrap-anywhere">
             {preencherVariaveis(texto, T.contatoDeExemplo)}
           </p>
         </div>

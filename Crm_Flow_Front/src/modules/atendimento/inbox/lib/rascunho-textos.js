@@ -4,11 +4,19 @@
 export const TEXTOS_RASCUNHO = Object.freeze({
   titulo: 'Rascunho do bot',
   pendente: 'Aguardando aprovação',
+  /** Bloco que junta o que espera decisão, no celular. */
+  paraAprovar: (acoes, respostas) =>
+    `${[
+      acoes > 0 && `${acoes} ${acoes === 1 ? 'ação' : 'ações'}`,
+      respostas > 0 && `${respostas} resposta`,
+    ]
+      .filter(Boolean)
+      .join(' e ')} para aprovar`,
   explicacao:
     'Revise antes de enviar. Se houver prazo de aprovação configurado, ele continua valendo.',
   somenteLeitura: 'A equipe da plataforma lê o rascunho, mas não decide por ele.',
   janelaFechada:
-    'Janela de 24 horas fechada: este rascunho não pode ser enviado. Você ainda pode assumir.',
+    'O cliente não escreve há mais de 24 horas: este rascunho não pode ser enviado. Você ainda pode assumir.',
   semTexto: 'O texto deste rascunho não existe mais. Edite antes de enviar.',
   aprovar: 'Aprovar',
   aprovando: 'Aprovando…',

@@ -25,6 +25,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { BoardSkeleton } from '@/components/loading-skeletons';
+import { BarraSkeleton } from '@/components/loading-skeletons-telas';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
@@ -41,8 +42,10 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { recordRecentDestination } from '@/lib/recent-destinations';
+import { cn } from '@/lib/utils';
 
 import { BoardArchives } from '../components/board-archives';
 import { BoardFilters } from '../components/board-filters';
@@ -914,7 +917,10 @@ export default function KanbanPage({ boardId }) {
           </div>
         </div>
 
-        <div data-tour="kanban-board-actions" className="flex flex-wrap items-center gap-2">
+        <div
+          data-tour="kanban-board-actions"
+          className="flex flex-wrap items-center gap-2 lg:shrink-0"
+        >
           {board && canEdit && (board.modelos ?? []).length > 0 && (
             <div className="relative">
               <FileText
@@ -956,28 +962,40 @@ export default function KanbanPage({ boardId }) {
               Métricas de fluxo
             </Button>
           )}
-          {/* Ações ocasionais ficam no menu para o cabeçalho destacar o que é diário. */}
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              disabled={loading}
-            >
-              <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              Mais
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              {board && (
-                <DropdownMenuItem disabled={busy} onClick={() => setArchiveOpen(true)}>
-                  <Archive aria-hidden="true" />
-                  Cards arquivados
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={() => setEmailOpen(true)}>
-                <Mail aria-hidden="true" />
-                Avisos por e-mail
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {loading && !board ? (
+            // Os lugares das três ações, para o "Mais" não mudar de posição.
+            ['w-36', 'w-20', 'w-28'].map((largura) => (
+              <Skeleton
+                key={largura}
+                className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), largura)}
+              />
+            ))
+          ) : (
+            <>
+              {/* Ações ocasionais ficam no menu para o cabeçalho destacar o que é diário. */}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  disabled={loading}
+                >
+                  <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                  Mais
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  {board && (
+                    <DropdownMenuItem disabled={busy} onClick={() => setArchiveOpen(true)}>
+                      <Archive aria-hidden="true" />
+                      Cards arquivados
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => setEmailOpen(true)}>
+                    <Mail aria-hidden="true" />
+                    Avisos por e-mail
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
           {board && canManage && (
             <Button size="sm" disabled={busy} onClick={() => setEditor({ kind: 'column' })}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -1053,7 +1071,10 @@ export default function KanbanPage({ boardId }) {
       )}
       <StatusToast message={notice} onDismiss={() => setNotice('')} />
       {loading ? (
-        <BoardSkeleton label="Carregando quadro…" />
+        <>
+          <BarraSkeleton linhasNoCelular={4} />
+          <BoardSkeleton label="Carregando quadro…" />
+        </>
       ) : !board ? (
         <div className="kb-empty">
           <h2>Quadro indisponível</h2>
@@ -1311,7 +1332,7 @@ export default function KanbanPage({ boardId }) {
                       <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-border/70 bg-background/30 px-3 py-8 text-center text-xs text-muted-foreground">
                         {column.cards.length
                           ? 'Nenhum card corresponde aos filtros'
-                          : 'Nenhum card nesta etapa'}
+                          : 'Nenhum card nesta coluna'}
                       </div>
                     )}
                   </div>
@@ -1416,8 +1437,8 @@ export default function KanbanPage({ boardId }) {
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {canManage
-                  ? 'Crie sua primeira etapa para começar a organizar seus cards.'
-                  : 'Peça a um gestor para criar as etapas deste quadro.'}
+                  ? 'Crie sua primeira coluna para começar a organizar seus cards.'
+                  : 'Peça a um gestor para criar as colunas deste quadro.'}
               </p>
               {canManage && (
                 <Button
@@ -1611,7 +1632,7 @@ export default function KanbanPage({ boardId }) {
                     {editor.id ? 'Editar coluna' : 'Nova coluna'}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    Defina o nome, limite de trabalho e regras de entrada desta etapa.
+                    Defina o nome, limite de trabalho e regras de entrada desta coluna.
                   </p>
                 </div>
               </div>

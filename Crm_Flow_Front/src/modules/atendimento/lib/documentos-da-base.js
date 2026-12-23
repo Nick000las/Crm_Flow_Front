@@ -25,21 +25,20 @@ export const TEXTOS_DOCUMENTOS = Object.freeze({
   processando: 'Processando…',
   falhou: 'Não foi possível processar este documento.',
   reprocessar: 'Reprocessar',
-  reprocessarDe: (nome) => `Reprocessar ${nome}`,
   erroReprocessar: 'Não foi possível reprocessar',
-  trechos: 'Validade por trecho',
-  trechosDe: (nome) => `Validade por trecho de ${nome}`,
-  carregandoTrechos: 'Carregando os trechos…',
-  erroTrechos: 'Não foi possível carregar os trechos',
+  trechos: 'Validade por parte do texto',
+  trechosDe: (nome) => `Validade por parte do texto de ${nome}`,
+  carregandoTrechos: 'Carregando as partes do texto…',
+  erroTrechos: 'Não foi possível carregar as partes do texto',
   avisoReprocessar:
-    'Se o documento for reprocessado (ou a página reimportada), os trechos são recriados e a validade de cada um se perde.',
-  trecho: (posicao, pagina) => `Trecho ${posicao + 1}${pagina ? ` · página ${pagina}` : ''}`,
-  validadeDoTrecho: (posicao) => `Válido até (trecho ${posicao + 1})`,
+    'Se o documento for reprocessado (ou a página reimportada), o texto é dividido de novo e a validade de cada parte se perde.',
+  trecho: (posicao, pagina) => `Parte ${posicao + 1}${pagina ? ` · página ${pagina}` : ''}`,
+  validadeDoTrecho: (posicao) => `Válido até (parte ${posicao + 1})`,
   semValidade: 'Sem data própria: segue a validade do documento.',
-  trechoVencido: 'Vencido: o bot não usa mais este trecho.',
+  trechoVencido: 'Vencido: o bot não usa mais esta parte.',
   limpar: 'Tirar a data',
-  erroTrecho: 'Não foi possível salvar a validade do trecho',
-  salvo: 'Validade do trecho salva.',
+  erroTrecho: 'Não foi possível salvar a validade da parte',
+  salvo: 'Validade salva.',
   historico: 'Histórico de mudanças',
   historicoDescricao: 'Quem mudou a validade, o arquivamento e a categoria dos documentos.',
   historicoVazio: 'Nenhuma mudança registrada.',
@@ -75,7 +74,7 @@ export function problemaNoArquivo(arquivo, maximoBytes = TAMANHO_PADRAO_BYTES) {
     : null;
 }
 
-/** "Validade do trecho 2: sem data → 31/12/2026". */
+/** "Validade da parte 2: sem data → 31/12/2026". */
 export function descricaoDaMudanca(registro) {
   const campo = TEXTOS_DOCUMENTOS.campos[registro.campo] ?? registro.campo;
   const valor = (bruto) =>
@@ -87,8 +86,8 @@ export function descricaoDaMudanca(registro) {
   if (registro.trechoId) {
     alvo =
       registro.posicaoDoTrecho === null
-        ? ' de um trecho já recriado'
-        : ` do trecho ${registro.posicaoDoTrecho + 1}`;
+        ? ' de uma parte que não existe mais'
+        : ` da parte ${registro.posicaoDoTrecho + 1}`;
   }
 
   return `${campo}${alvo}: ${valor(registro.antes)} → ${valor(registro.depois)}`;

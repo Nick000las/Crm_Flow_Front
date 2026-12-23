@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { useConferenciaDaConfiguracao } from '../../hooks/use-testes-do-bot';
 import {
+  agruparPorRotina,
   destinoDoItem,
   ESTADOS_DA_CONFERENCIA as E,
   fraseDoEstado,
@@ -23,6 +24,7 @@ import {
   SEVERIDADES,
   TEXTOS_CONFERENCIA as T,
 } from '../../lib/conferencia-da-configuracao';
+import { caminhoDaSecaoAtendimento } from '../../lib/secoes-configuracoes';
 
 const VARIANTE_DO_ALERTA = Object.freeze({
   [E.OK]: 'success',
@@ -75,6 +77,40 @@ function ItemDaConferencia({ inconsistencia }) {
   );
 }
 
+/** As ações que uma rotina usa e estão fechadas: um bloco, com o conserto em um clique. */
+function LiberarDaRotina({ rotinaId, rotina, acoes }) {
+  return (
+    <li className="surface-subtle grid min-w-0 gap-2.5 p-3.5" data-liberar-rotina={rotinaId}>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <Badge variant="destructive">
+          <CircleAlert aria-hidden="true" className="size-3" />
+          {T.severidade.bloqueia}
+        </Badge>
+        <p className="min-w-0 wrap-anywhere text-sm font-medium text-foreground">
+          {T.liberar(rotina, acoes.length)}
+        </p>
+      </div>
+      <p className="text-sm wrap-anywhere">{acoes.join(' · ')}</p>
+      <p className="text-xs text-muted-foreground">{T.liberarAjuda}</p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          className={buttonVariants({ size: 'sm' })}
+          to={caminhoDaSecaoAtendimento('autonomia')}
+        >
+          {T.abrirAutonomia}
+        </Link>
+        <Link
+          aria-label={T.abrirRotinaLabel(rotina)}
+          className={buttonVariants({ size: 'sm', variant: 'outline' })}
+          to={`${caminhoDaSecaoAtendimento('rotinas')}?editar=${encodeURIComponent(rotinaId)}`}
+        >
+          {T.abrirRotina}
+        </Link>
+      </div>
+    </li>
+  );
+}
+
 /** @param {{ onFechar?: () => void }} props sem `onFechar`, o painel fica sempre aberto. */
 export function ConferenciaDaConfiguracao({ onFechar }) {
   const prefixo = useId();
@@ -89,7 +125,7 @@ export function ConferenciaDaConfiguracao({ onFechar }) {
       role="region"
     >
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={`${prefixo}-titulo`}>
+        <h3 className="text-sm font-semibold" id={`${prefixo}-titulo`}>
           {T.titulo}
         </h3>
         <p className="text-xs text-muted-foreground">{T.descricao}</p>
@@ -113,12 +149,20 @@ export function ConferenciaDaConfiguracao({ onFechar }) {
 
           {resumo.inconsistencias.length > 0 && (
             <ul aria-label={T.listaTitulo} className="grid min-w-0 gap-2">
-              {resumo.inconsistencias.map((inconsistencia) => (
-                <ItemDaConferencia
-                  inconsistencia={inconsistencia}
-                  key={inconsistencia.chave ?? `${inconsistencia.regra}-${inconsistencia.oQue}`}
-                />
-              ))}
+              {agruparPorRotina(resumo.inconsistencias).map((grupo) => {
+                if (grupo.tipo === 'liberar') {
+                  return <LiberarDaRotina key={grupo.rotinaId} {...grupo} />;
+                }
+
+                const { item } = grupo;
+
+                return (
+                  <ItemDaConferencia
+                    inconsistencia={item}
+                    key={item.chave ?? `${item.regra}-${item.oQue}`}
+                  />
+                );
+              })}
             </ul>
           )}
         </>

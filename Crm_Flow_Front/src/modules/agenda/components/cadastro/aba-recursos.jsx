@@ -8,7 +8,8 @@ import { Plus, Users } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -162,8 +163,9 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
       <CabecalhoDaSecao
         acao={
           podeEditar &&
-          itens.length > 0 && (
-            <Button onClick={() => abrir(null)} type="button">
+          (recursos.isPending || itens.length > 0) && (
+            // Já no carregamento: chegando depois, empurraria a lista.
+            <Button disabled={recursos.isPending} onClick={() => abrir(null)} type="button">
               <Plus aria-hidden="true" />
               {R.novo}
             </Button>
@@ -173,7 +175,7 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
         titulo={R.titulo}
       />
       <ApiErrorAlert error={erroAoAtivar} title={R.erro} />
-      <AsyncContent loading={recursos.isPending} skeleton={<TableSkeleton columns={2} rows={4} />}>
+      <AsyncContent loading={recursos.isPending} skeleton={<ListaSkeleton linhas={3} />}>
         {conteudo}
       </AsyncContent>
 

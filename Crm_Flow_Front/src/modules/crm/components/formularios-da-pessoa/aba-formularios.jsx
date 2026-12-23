@@ -48,7 +48,7 @@ const RESPOSTAS_VAZIAS = [];
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando formulários…" />
+      <LoadingState somenteLeitor label="Carregando formulários…" />
       <Skeleton className="h-16" />
       <Skeleton className="h-24" />
     </div>

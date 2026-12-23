@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -42,7 +43,7 @@ const EFEITO_DO_MODO = Object.freeze({
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando configuração…" />
+      <LoadingState somenteLeitor label="Carregando configuração…" />
       {Array.from({ length: 5 }, (_, indice) => (
         <Skeleton className="h-12" key={indice} />
       ))}
@@ -169,11 +170,7 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
                   vazio="Não preencher"
                   value={valores.mapeamento[dado.chave] ?? ''}
                 />
-                {erro && (
-                  <p className="text-xs text-destructive sm:col-span-2" id={erroId}>
-                    {erro}
-                  </p>
-                )}
+                {erro && <FieldError className="sm:col-span-2" id={erroId} message={erro} />}
               </li>
             );
           })}
@@ -230,7 +227,6 @@ export function SecaoCnpj() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Preenche dados públicos da Receita a partir do CNPJ do lead.</p>
-        {!config.configurado && <p>Usando configuração padrão.</p>}
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 

@@ -10,7 +10,7 @@ import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 export function IntroDoExemplo({ modelo }) {
   return (
     <div className="grid gap-4" role="group" aria-labelledby="intro-do-exemplo-titulo">
-      <h4 className="text-sm font-semibold tracking-tight" id="intro-do-exemplo-titulo">
+      <h4 className="text-sm font-semibold" id="intro-do-exemplo-titulo">
         {T.introTitulo(modelo.titulo)}
       </h4>
 

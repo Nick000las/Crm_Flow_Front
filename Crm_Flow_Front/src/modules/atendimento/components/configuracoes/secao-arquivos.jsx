@@ -10,7 +10,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -37,6 +37,7 @@ import {
 import { TEXTOS_ARQUIVOS as T } from '../../lib/arquivos-enviaveis-textos';
 import { AreaDeSoltarArquivo } from './area-de-soltar-arquivo';
 import { DialogArquivoEnviavel } from './dialog-arquivo-enviavel';
+import { ArquivosEsqueleto } from './esqueletos-das-secoes';
 import { LinhaDoArquivo } from './linha-do-arquivo';
 
 /** Uso do espaço: barra e texto, com o aviso quando enche. */
@@ -212,7 +213,7 @@ export function SecaoArquivos() {
         {abrir.error && <Alert variant="destructive">{T.abrirErro}</Alert>}
         <AsyncContent
           loading={isPending && !error}
-          skeleton={<TableSkeleton columns={2} label={T.carregando} rows={4} />}
+          skeleton={<ArquivosEsqueleto label={T.carregando} />}
         >
           {conteudo}
         </AsyncContent>

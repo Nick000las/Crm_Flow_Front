@@ -4,6 +4,7 @@
  */
 import { useId } from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 
+import { ROTAS_ATENDIMENTO } from '../../constants';
 import {
   aplicarModeloSugerido,
   corpoSugeridoLegivel,
@@ -29,11 +31,12 @@ const T = TEXTOS_LEMBRETES.template;
  *   valor: { usar: boolean, nome: string, idioma: string, variaveis: string[], comBotoes: boolean },
  *   aceitas: readonly string[],
  *   sugerido: import('../../api/lembretes.api').TemplateSugerido | undefined,
+ *   aprovados: { nome: string, idioma: string }[],  mensagens já aprovadas pela Meta
  *   erros: Record<string, string>,
  *   onChange: (proximo: object) => void,
  * }} props
  */
-export function LembretesTemplate({ tipo, valor, aceitas, sugerido, erros, onChange }) {
+export function LembretesTemplate({ tipo, valor, aceitas, sugerido, aprovados, erros, onChange }) {
   const prefixo = useId();
   const id = (campo) => `${prefixo}-${campo}`;
   const livres = variaveisLivres(aceitas, valor.variaveis);
@@ -41,6 +44,9 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, erros, onCha
   const erroIdioma = erros[`template.${tipo}.idioma`];
   const erroVariaveis = erros[`template.${tipo}.variaveis`];
   const mudar = (parte) => onChange({ ...valor, ...parte });
+  const chaveDe = (item) => `${item.nome}|${item.idioma}`;
+  const escolhida = valor.nome ? chaveDe(valor) : '';
+  const foraDaLista = escolhida && !aprovados.some((item) => chaveDe(item) === escolhida);
 
   return (
     <div className="surface-subtle grid gap-4 p-4" data-template={tipo}>
@@ -63,37 +69,66 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, erros, onCha
 
       {valor.usar && (
         <div className="grid gap-4">
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+          {aprovados.length > 0 ? (
             <div className="grid gap-1.5">
-              <Label htmlFor={id('nome')}>{T.nome}</Label>
-              <Input
-                aria-describedby={`${id('nome-ajuda')} ${erroNome ? id('nome-erro') : ''}`.trim()}
+              <Label htmlFor={id('nome')}>{T.mensagem}</Label>
+              <NativeSelect
+                aria-describedby={erroNome ? id('nome-erro') : undefined}
                 aria-invalid={erroNome ? true : undefined}
                 id={id('nome')}
-                onChange={(event) => mudar({ nome: event.target.value })}
-                placeholder={sugerido?.nome}
-                value={valor.nome}
-              />
-              <p className="text-xs text-muted-foreground" id={id('nome-ajuda')}>
-                {T.nomeAjuda}
-              </p>
-              <FieldError id={id('nome-erro')} message={erroNome} />
+                onChange={(event) => {
+                  const [nome = '', idioma = valor.idioma] = event.target.value
+                    ? event.target.value.split('|')
+                    : [];
+
+                  mudar({ nome, idioma });
+                }}
+                value={escolhida}
+                wrapperClassName="max-w-md"
+              >
+                <option value="">{T.escolhaMensagem}</option>
+                {foraDaLista && <option value={escolhida}>{T.naoAprovada(valor.nome)}</option>}
+                {aprovados.map((item) => (
+                  <option key={chaveDe(item)} value={chaveDe(item)}>
+                    {`${item.nome} (${item.idioma})`}
+                  </option>
+                ))}
+              </NativeSelect>
+              <FieldError id={id('nome-erro')} message={erroNome ?? erroIdioma} />
             </div>
-            <div className="grid content-start gap-1.5">
-              <Label htmlFor={id('idioma')}>{T.idioma}</Label>
-              <Input
-                aria-describedby={`${id('idioma-ajuda')} ${erroIdioma ? id('idioma-erro') : ''}`.trim()}
-                aria-invalid={erroIdioma ? true : undefined}
-                id={id('idioma')}
-                onChange={(event) => mudar({ idioma: event.target.value })}
-                value={valor.idioma}
-              />
-              <p className="text-xs text-muted-foreground" id={id('idioma-ajuda')}>
-                {T.idiomaAjuda}
-              </p>
-              <FieldError id={id('idioma-erro')} message={erroIdioma} />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+              <div className="grid gap-1.5">
+                <Label htmlFor={id('nome')}>{T.nome}</Label>
+                <Input
+                  aria-describedby={`${id('nome-ajuda')} ${erroNome ? id('nome-erro') : ''}`.trim()}
+                  aria-invalid={erroNome ? true : undefined}
+                  id={id('nome')}
+                  onChange={(event) => mudar({ nome: event.target.value })}
+                  placeholder={sugerido?.nome}
+                  value={valor.nome}
+                />
+                <p className="text-xs text-muted-foreground" id={id('nome-ajuda')}>
+                  {T.nomeAjuda}
+                </p>
+                <FieldError id={id('nome-erro')} message={erroNome} />
+              </div>
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor={id('idioma')}>{T.idioma}</Label>
+                <Input
+                  aria-describedby={`${id('idioma-ajuda')} ${erroIdioma ? id('idioma-erro') : ''}`.trim()}
+                  aria-invalid={erroIdioma ? true : undefined}
+                  id={id('idioma')}
+                  onChange={(event) => mudar({ idioma: event.target.value })}
+                  value={valor.idioma}
+                />
+                <p className="text-xs text-muted-foreground" id={id('idioma-ajuda')}>
+                  {T.idiomaAjuda}
+                </p>
+                <FieldError id={id('idioma-erro')} message={erroIdioma} />
+              </div>
             </div>
-          </div>
+          )}
 
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm leading-none font-medium">{T.variaveis}</legend>
@@ -209,7 +244,15 @@ export function LembretesTemplate({ tipo, valor, aceitas, sugerido, erros, onCha
               {sugerido.botoes.length > 0 ? ` · Botões: ${sugerido.botoes.join(', ')}` : ''}
             </p>
             <p className="text-xs text-muted-foreground">{T.pendencia}</p>
-            <div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                nativeButton={false}
+                render={<Link state={{ sugerido }} to={ROTAS_ATENDIMENTO.TEMPLATES} />}
+                size="sm"
+                variant="outline"
+              >
+                {T.criar}
+              </Button>
               <Button
                 onClick={() => onChange(aplicarModeloSugerido(valor, sugerido))}
                 size="sm"

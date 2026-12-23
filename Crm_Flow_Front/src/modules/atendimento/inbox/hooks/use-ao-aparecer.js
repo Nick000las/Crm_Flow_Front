@@ -11,7 +11,8 @@ const MARGEM = '160px';
  * @param {import('react').RefObject<Element | null>} alvoRef  o elemento observado
  * @param {() => void} aoAparecer
  * @param {{ ativo: boolean, raizRef?: import('react').RefObject<Element | null> }} opcoes
- *   `ativo: false` (sem próxima página ou buscando) desliga a observação.
+ *   `ativo: false` (sem próxima página ou qualquer busca em curso, `isFetching`) desliga a
+ *   observação; ao religar, o elemento ainda visível chama de novo.
  */
 export function useAoAparecer(alvoRef, aoAparecer, { ativo, raizRef }) {
   const callback = useRef(aoAparecer);

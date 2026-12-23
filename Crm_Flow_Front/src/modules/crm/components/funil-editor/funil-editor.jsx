@@ -1,5 +1,5 @@
 /**
- * @file Editor de funil único: painel largo com as abas Etapas, Cartão, Automações e Acesso. É o
+ * @file Editor de funil único: painel largo com as abas Etapas, Automações e Acesso. É o
  * mesmo componente no quadro (`?editar=funil`) e em Configurações → Funis. Fechar com alterações
  * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
  */
@@ -27,13 +27,13 @@ import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
 import { PipelineDialog } from '../config-pipelines/pipeline-dialog';
 import { AbaEtapas } from './aba-etapas';
-import { AbaAcesso, AbaAutomacoes, AbaCartao } from './abas';
+import { AbaAcesso, AbaAutomacoes, NotaDosCartoes } from './abas';
 import { BotaoDuplicarFunil } from './botao-duplicar-funil';
 
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando funil…" />
+      <LoadingState somenteLeitor label="Carregando funil…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}
@@ -67,9 +67,7 @@ function Abas({ pipeline, pipelines, podeEditar }) {
       <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2">
         <TabsContent value={ABAS_DO_EDITOR.ETAPAS}>
           <AbaEtapas pipeline={pipeline} podeEditar={podeEditar} />
-        </TabsContent>
-        <TabsContent value={ABAS_DO_EDITOR.CARTAO}>
-          <AbaCartao />
+          <NotaDosCartoes />
         </TabsContent>
         <TabsContent value={ABAS_DO_EDITOR.AUTOMACOES}>
           <AbaAutomacoes pipeline={pipeline} pipelines={pipelines} podeEditar={podeEditar} />
@@ -133,8 +131,8 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
           <SheetTitle>{pipeline ? `Funil ${pipeline.nome}` : 'Funil'}</SheetTitle>
           <SheetDescription>
             {podeEditar
-              ? 'Etapas, cartão, automações e acesso do funil.'
-              : 'Etapas, cartão, automações e acesso do funil, somente leitura.'}
+              ? 'Etapas, automações e acesso do funil.'
+              : 'Etapas, automações e acesso do funil, somente leitura.'}
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">

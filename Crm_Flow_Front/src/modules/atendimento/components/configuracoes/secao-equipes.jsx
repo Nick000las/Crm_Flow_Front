@@ -180,7 +180,7 @@ function Filas({ painel, podeMudar, onAviso }) {
     <section aria-labelledby="equipes-filas" className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="grid gap-1">
-          <h3 className="text-sm font-semibold tracking-tight" id="equipes-filas">
+          <h3 className="text-sm font-semibold" id="equipes-filas">
             {T.filasTitulo}
           </h3>
           <p className="text-sm text-muted-foreground">{T.filasDescricao}</p>
@@ -288,7 +288,7 @@ function Atendentes({ painel, podeMudar, onAviso }) {
   return (
     <section aria-labelledby="equipes-atendentes" className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id="equipes-atendentes">
+        <h3 className="text-sm font-semibold" id="equipes-atendentes">
           {T.atendentesTitulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.atendentesDescricao}</p>
@@ -300,7 +300,7 @@ function Atendentes({ painel, podeMudar, onAviso }) {
           return (
             <li key={atendente.usuarioId}>
               <Card
-                className="flex flex-wrap items-end justify-between gap-3 p-4"
+                className="flex flex-wrap items-start justify-between gap-3 p-4"
                 data-atendente={atendente.usuarioId}
                 layout="plain"
               >
@@ -339,7 +339,12 @@ function Atendentes({ painel, podeMudar, onAviso }) {
                     );
                   }}
                   placeholder={T.limiteProprioPlaceholder}
-                  rotulo={T.limiteProprioRotulo(atendente.nome)}
+                  rotulo={
+                    <>
+                      {T.limiteCurto}
+                      <span className="sr-only">{T.limiteProprioDe(atendente.nome)}</span>
+                    </>
+                  }
                   salvando={gravar.isPending && salvandoId === atendente.usuarioId}
                   valor={atendente.limite}
                 />
@@ -390,7 +395,7 @@ export function SecaoEquipes() {
       )}
 
       <section aria-labelledby="equipes-roteamento" className="grid gap-3">
-        <h3 className="text-sm font-semibold tracking-tight" id="equipes-roteamento">
+        <h3 className="text-sm font-semibold" id="equipes-roteamento">
           {T.roteamentoTitulo}
         </h3>
         <Roteamento onAviso={setAviso} painel={data} podeMudar={podeMudar} />

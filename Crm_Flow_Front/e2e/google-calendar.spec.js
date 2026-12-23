@@ -106,7 +106,7 @@ test('sem o módulo agenda o cartão não aparece', async ({ page }) => {
   await expect(page.getByText('Google Calendar')).toHaveCount(0);
 });
 
-test('não configurado ensina o que falta, sem botão de conectar', async ({ page }) => {
+test('sem integração configurada, o cartão nem aparece', async ({ page }) => {
   await mockApi(page, {
     estado: {
       configurado: false,
@@ -118,8 +118,8 @@ test('não configurado ensina o que falta, sem botão de conectar', async ({ pag
 
   await page.goto('/configuracoes');
 
-  await expect(page.getByText('Integração não configurada neste ambiente')).toBeVisible();
-  await expect(page.getByText(/administrador da plataforma/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Minha conta' })).toBeVisible();
+  await expect(page.getByText('Google Calendar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Conectar Google Calendar/ })).toHaveCount(0);
 });
 

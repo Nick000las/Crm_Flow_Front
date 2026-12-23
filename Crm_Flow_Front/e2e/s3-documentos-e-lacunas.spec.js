@@ -131,7 +131,7 @@ for (const largura of [360, 1280]) {
 
     await page.goto('/atendimento/configuracoes/base');
 
-    const bloco = page.getByRole('region', { name: 'Documentos', exact: true });
+    const bloco = page.getByRole('region', { name: 'Documentos e páginas', exact: true });
 
     await bloco.getByRole('button', { name: 'Enviar documento' }).click();
     await expect(bloco.getByText('Escolha um arquivo.')).toBeVisible();
@@ -147,17 +147,19 @@ for (const largura of [360, 1280]) {
     await expect(bloco.getByText('promos.txt')).toBeVisible();
     expect(gravacoes[0][2]).toContain('name="validoAte"');
 
-    await bloco.getByRole('button', { name: 'Validade por trecho de promos.txt' }).click();
-    await expect(bloco.getByText(/os trechos são recriados/)).toBeVisible();
-    await bloco.getByLabel('Válido até (trecho 1)').fill('2020-01-01');
-    await expect(bloco.getByText('Vencido: o bot não usa mais este trecho.')).toBeVisible();
+    await bloco.getByRole('button', { name: 'Editar validade e categoria de promos.txt' }).click();
+
+    await bloco.getByRole('button', { name: 'Validade por parte do texto de promos.txt' }).click();
+    await expect(bloco.getByText(/o texto é dividido de novo/)).toBeVisible();
+    await bloco.getByLabel('Válido até (parte 1)').fill('2020-01-01');
+    await expect(bloco.getByText('Vencido: o bot não usa mais esta parte.')).toBeVisible();
     expect(gravacoes[1][2]).toEqual({ validoAte: '2020-01-01' });
 
     await bloco.getByRole('button', { name: 'Histórico de mudanças' }).click();
 
     const dialog = page.getByRole('dialog');
 
-    await expect(dialog.getByText('Validade do trecho 1: sem data → 01/01/2020')).toBeVisible();
+    await expect(dialog.getByText('Validade da parte 1: sem data → 01/01/2020')).toBeVisible();
     await dialog.getByRole('button', { name: 'Carregar mais antigas' }).click();
     await expect(dialog.getByText('antigo.txt')).toBeVisible();
     await page.keyboard.press('Escape');

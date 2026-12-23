@@ -8,7 +8,6 @@ import { useId, useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import {
   useComportamentoDoBot,
@@ -20,6 +19,7 @@ import { TEXTOS_COMPORTAMENTO as T } from '../../lib/comportamento-do-bot-textos
 import { corpoDasPoliticas } from '../../lib/politicas';
 import { TEXTOS_POLITICAS } from '../../lib/politicas-textos';
 import { ChaveComAjuda } from './chave-com-ajuda';
+import { ComportamentoEsqueleto } from './esqueletos-das-secoes';
 
 const HTTP_CONFLITO = 409;
 
@@ -99,15 +99,12 @@ export function ComportamentoDoBot() {
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="grid gap-3" data-comportamento-do-bot="">
-      <h3 className="text-sm font-semibold tracking-tight" id={`${id}-titulo`}>
+      <h3 className="text-sm font-semibold" id={`${id}-titulo`}>
         {T.titulo}
       </h3>
       {erro && <ApiErrorAlert error={erro} />}
       {carregando ? (
-        <div aria-busy="true" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-40 w-full rounded-xl" />
-        </div>
+        <ComportamentoEsqueleto label={T.carregando} />
       ) : (
         (temComportamento || temPoliticas) && (
           <Card className="grid gap-5 p-5" layout="plain">

@@ -177,7 +177,7 @@ export function PrazoDeAprovacao() {
   return (
     <section aria-labelledby={idTitulo} className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h3 className="text-sm font-semibold" id={idTitulo}>
           {T.titulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.descricao}</p>

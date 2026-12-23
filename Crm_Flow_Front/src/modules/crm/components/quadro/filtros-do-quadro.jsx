@@ -1,5 +1,5 @@
 /**
- * @file Busca, filtros, views e ordem do quadro: as mesmas peças da lista de leads, e a mesma
+ * @file A barra de Negócios (Quadro e Lista): busca, filtros, views, Ganhos / Perdidos e ordem: as mesmas peças da lista de leads, e a mesma
  * view vale nas duas telas. O quadro só tem cards ativos, então a `situacao` de uma view não se
  * aplica aqui.
  */
@@ -36,9 +36,12 @@ import { ViewsMenu } from '../views-menu';
  *   nomePorId: Map<string, string>,
  *   fechados: boolean,
  *   onFechados: () => void,
- *   ordem: import('../../lib/quadro-consulta').OrdemDoQuadro,
- *   onOrdem: (ordem: import('../../lib/quadro-consulta').OrdemDoQuadro) => void,
- * }} props `campos`: todos os de `/fields`; `camposDoFiltro`: os do construtor
+ *   ordem?: import('../../lib/quadro-consulta').OrdemDoQuadro,
+ *   onOrdem?: (ordem: import('../../lib/quadro-consulta').OrdemDoQuadro) => void,
+ *   placeholder?: string,
+ *   children?: import('react').ReactNode,
+ * }} props `campos`: todos os de `/fields`; `camposDoFiltro`: os do construtor. A Lista usa a
+ *   mesma barra sem a ordem (ordena pelo título da coluna) e põe os filtros só dela em `children`
  */
 export function FiltrosDoQuadro({
   estado,
@@ -53,17 +56,19 @@ export function FiltrosDoQuadro({
   onFechados,
   ordem,
   onOrdem,
+  placeholder,
+  children,
 }) {
   const layout = useLayoutEfetivo();
   const faixasScore = useFaixasScore();
-  const crescente = ordem.direcao === DIRECAO.ASC;
+  const crescente = ordem?.direcao === DIRECAO.ASC;
   const IconeDaDirecao = crescente ? ArrowUpNarrowWide : ArrowDownWideNarrow;
 
   const chips = chipsDoFiltro(estado.filtro, campos, nomePorId, faixasScore);
 
   return (
     <section
-      aria-label="Busca, filtros e ordenação do funil"
+      aria-label="Busca e filtros dos negócios"
       data-tour="crm-pipeline-filters"
       className="space-y-2"
     >
@@ -71,7 +76,7 @@ export function FiltrosDoQuadro({
         <BuscaLeads
           busca={estado.busca}
           onBuscaChange={(busca) => atualizar({ busca })}
-          placeholder={placeholderDaBusca(layout?.identificador ?? null)}
+          placeholder={placeholder ?? placeholderDaBusca(layout?.identificador ?? null)}
         />
         <ConstrutorFiltro
           campos={camposDoFiltro}
@@ -98,31 +103,34 @@ export function FiltrosDoQuadro({
           <Trophy aria-hidden="true" />
           Ganhos / Perdidos
         </Button>
-        <div className="flex items-center gap-1.5 sm:ml-auto">
-          <SelectSimples
-            aria-label="Ordenar por"
-            className="w-48 text-sm"
-            size="sm"
-            onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
-            opcoes={opcoesDeOrdem(campos)}
-            value={ordem.campo}
-          />
-          <Button
-            aria-label={
-              crescente
-                ? 'Ordem crescente. Mudar para decrescente'
-                : 'Ordem decrescente. Mudar para crescente'
-            }
-            className="size-8"
-            onClick={() => onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })}
-            size="icon"
-            title={crescente ? 'Crescente' : 'Decrescente'}
-            type="button"
-            variant="outline"
-          >
-            <IconeDaDirecao className="size-4" aria-hidden="true" />
-          </Button>
-        </div>
+        {children}
+        {onOrdem && (
+          <div className="flex items-center gap-1.5 sm:ml-auto">
+            <SelectSimples
+              aria-label="Ordenar por"
+              className="w-48 text-sm"
+              size="sm"
+              onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
+              opcoes={opcoesDeOrdem(campos)}
+              value={ordem.campo}
+            />
+            <Button
+              aria-label={
+                crescente
+                  ? 'Ordem crescente. Mudar para decrescente'
+                  : 'Ordem decrescente. Mudar para crescente'
+              }
+              className="size-8"
+              onClick={() => onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })}
+              size="icon"
+              title={crescente ? 'Crescente' : 'Decrescente'}
+              type="button"
+              variant="outline"
+            >
+              <IconeDaDirecao className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
       </div>
 
       {chips.length > 0 && (

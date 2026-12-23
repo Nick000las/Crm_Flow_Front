@@ -5,6 +5,7 @@
 import { RotateCcw, ShieldOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -35,7 +36,7 @@ import { SeloEsfriando } from './selo-esfriando';
 const LINHAS_SKELETON = 8;
 /** Nome à esquerda e menu à direita não saem da tela quando a tabela rola. */
 const FIXA = 'sticky z-10 bg-card group-hover/linha:bg-muted';
-const FIXA_ESQUERDA = `${FIXA} left-0 max-w-64 whitespace-normal`;
+const FIXA_ESQUERDA = `${FIXA} left-0 min-w-52 max-w-64 whitespace-normal`;
 const FIXA_DIREITA = `${FIXA} right-0`;
 /** A linha de títulos tem fundo próprio no tema claro. */
 const FUNDO_DO_TITULO = 'bg-surface dark:bg-card';
@@ -100,15 +101,24 @@ function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, 
 }
 
 /**
+ * Espera da lista: cartões no celular, tabela no resto. Sem os campos (`colunas` ainda por chegar),
+ * não desenha uma tabela de uma coluna só.
+ *
  * @param {{
  *   colunas: import('../lib/colunas').Coluna[],
  *   identificador?: import('../lib/layout').ItemLayout | null,
  * }} props
  */
 export function LeadsTableSkeleton({ colunas, identificador }) {
+  const telaEstreita = useTelaEstreita();
+
+  if (telaEstreita || colunas.length < 2) {
+    return <TableSkeleton label="Carregando leads…" rows={LINHAS_SKELETON} />;
+  }
+
   return (
     <Card layout="plain" className="theme-data-table overflow-x-auto" aria-busy="true">
-      <LoadingState label="Carregando leads…" />
+      <LoadingState somenteLeitor label="Carregando leads…" />
       <Table>
         <Cabecalho colunas={colunas} identificador={identificador} />
         <TableBody>
@@ -116,12 +126,12 @@ export function LeadsTableSkeleton({ colunas, identificador }) {
             <TableRow key={linha}>
               {identificador && (
                 <TableCell>
-                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-5 w-32" />
                 </TableCell>
               )}
               {colunas.map((coluna) => (
                 <TableCell key={coluna.id}>
-                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-5 w-24" />
                 </TableCell>
               ))}
             </TableRow>
@@ -455,6 +465,7 @@ export function LeadsTable({
                   const celula = (
                     <CelulaLead
                       coluna={coluna}
+                      cortar
                       nomePorId={nomePorId}
                       // Célula dentro do link do lead: e-mail/URL nela viram texto.
                       semLink={comLink}

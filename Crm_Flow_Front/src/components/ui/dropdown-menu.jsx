@@ -5,6 +5,7 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
+import { popupCongelado } from '@/components/ui/congela-ao-fechar';
 import { cn } from '@/lib/utils';
 
 function DropdownMenu({ ...props }) {
@@ -37,6 +38,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
       >
         <MenuPrimitive.Popup
+          render={popupCongelado}
           data-slot="dropdown-menu-content"
           className={cn(
             'z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden',

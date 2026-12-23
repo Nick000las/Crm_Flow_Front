@@ -1,6 +1,7 @@
 /**
- * @file Passo 4 do assistente de rotina: prévia do que o bot recebe (lista curta e detalhe, com
- * tokens estimados) e das ferramentas com a autonomia que vale na prática, antes de salvar.
+ * @file Passo 4 do assistente de rotina: resumo simples (nome, quando usar, passos, o que o bot
+ * pode fazer e o que acontece ao terminar) antes de salvar. O texto que o bot recebe, com os tokens
+ * estimados, fica recolhido em "Ver detalhes técnicos".
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
@@ -11,12 +12,22 @@ import { rotuloDaAutonomia } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
 import { PreviaWhatsApp } from './previa-whatsapp';
 
+/** Uma linha do resumo. */
+function Item({ rotulo, children }) {
+  return (
+    <div className="grid gap-0.5 sm:grid-cols-[9rem_1fr] sm:gap-3">
+      <dt className="text-xs font-medium text-muted-foreground sm:pt-0.5">{rotulo}</dt>
+      <dd className="min-w-0 text-sm wrap-anywhere whitespace-pre-wrap">{children}</dd>
+    </div>
+  );
+}
+
 /** Bloco de texto exatamente como o bot o recebe. */
 function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
   return (
     <section aria-label={titulo} className="grid gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="text-sm font-semibold tracking-tight">{titulo}</h4>
+        <h4 className="text-sm font-semibold">{titulo}</h4>
         <span className="text-xs text-muted-foreground tabular-nums">{T.tokens(tokens)}</span>
       </div>
       <p className="text-xs text-muted-foreground">{ajuda}</p>
@@ -36,6 +47,7 @@ function BlocoDaPrevia({ titulo, ajuda, texto, tokens }) {
  *   compacta?: boolean,
  *   desatualizada?: boolean,
  *   titulos?: { nome: string, titulo?: string }[],
+ *   valores: import('../../lib/rotinas').ValoresDaRotina,
  * }} props `titulos`: o catálogo, para mostrar o nome da ação e não o código. `compacta`: a prévia ao vivo dos passos anteriores (S2-A14), sem o texto de revisão final.
  */
 export function PassoRevisao({
@@ -46,6 +58,7 @@ export function PassoRevisao({
   compacta = false,
   desatualizada = false,
   titulos = [],
+  valores,
 }) {
   const { data, isPending, error } = previa;
   const tituloDaAcao = ({ nome }) => titulos.find((item) => item.nome === nome)?.titulo ?? nome;
@@ -65,21 +78,40 @@ export function PassoRevisao({
   } else {
     corpo = (
       <div className="grid gap-5">
-        <BlocoDaPrevia
-          ajuda={T.previaListaAjuda}
-          texto={data.lista}
-          titulo={T.previaListaTitulo}
-          tokens={data.tokensEstimados?.lista ?? 0}
-        />
-        <BlocoDaPrevia
-          ajuda={T.previaDetalheAjuda}
-          texto={data.detalhe}
-          titulo={T.previaDetalheTitulo}
-          tokens={data.tokensEstimados?.detalhe ?? 0}
-        />
+        <dl className="surface-subtle grid gap-3 p-3.5" data-resumo-da-rotina="">
+          <Item rotulo={T.resumo.nome}>{valores.titulo.trim() || T.resumo.semTexto}</Item>
+          <Item rotulo={T.resumo.quandoUsar}>{valores.quandoUsar.trim() || T.resumo.semTexto}</Item>
+          <Item rotulo={T.resumo.passos}>{valores.passos.trim() || T.resumo.semTexto}</Item>
+          <Item rotulo={T.resumo.acoes}>
+            {data.ferramentas?.length > 0 ? (
+              <ul className="grid gap-1 whitespace-normal">
+                {data.ferramentas.map((item) => (
+                  <li key={item.nome}>
+                    {tituloDaAcao(item)}
+                    <span className="text-muted-foreground">
+                      {' '}
+                      · {rotuloDaAutonomia(item.autonomiaEfetiva)}
+                    </span>
+                    {!item.disponivel && (
+                      <span className="block text-xs text-warning">{T.ferramentaIndisponivel}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              T.resumo.soConversa
+            )}
+          </Item>
+          <Item rotulo={T.resumo.aoTerminar}>
+            {T.aoTerminar[valores.aoTerminar]}
+            {valores.quandoTermina.trim() && (
+              <span className="block text-muted-foreground">{valores.quandoTermina.trim()}</span>
+            )}
+          </Item>
+        </dl>
         {interativas.length > 0 && (
           <section aria-label={TI.previaTitulo} className="grid gap-2">
-            <h4 className="text-sm font-semibold tracking-tight">{TI.previaTitulo}</h4>
+            <h4 className="text-sm font-semibold">{TI.previaTitulo}</h4>
             <p className="text-xs text-muted-foreground">{TI.previaAviso}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {interativas.map((item, indice) => (
@@ -88,25 +120,26 @@ export function PassoRevisao({
             </div>
           </section>
         )}
-        {data.ferramentas?.length > 0 && (
-          <section aria-label={T.ferramentasDaPrevia} className="grid gap-1.5">
-            <h4 className="text-sm font-semibold tracking-tight">{T.ferramentasDaPrevia}</h4>
-            <ul className="grid gap-1 text-sm">
-              {data.ferramentas.map((item) => (
-                <li className="grid gap-0.5" key={item.nome}>
-                  <span className="font-medium">{tituloDaAcao(item)}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {T.autonomiaDaRotina}: {rotuloDaAutonomia(item.autonomiaNaRotina)} ·{' '}
-                    {T.autonomiaNaPratica(rotuloDaAutonomia(item.autonomiaEfetiva))}
-                  </span>
-                  {!item.disponivel && (
-                    <span className="text-xs text-warning">{T.ferramentaIndisponivel}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* Na prévia pedida por botão, o texto técnico é o que se quer ver: nasce aberto. */}
+        <details className="grid gap-4" open={compacta}>
+          <summary className="w-fit cursor-pointer text-sm font-medium text-muted-foreground pointer-coarse:min-h-11">
+            {T.detalhesTecnicos}
+          </summary>
+          <div className="grid gap-5 pt-3">
+            <BlocoDaPrevia
+              ajuda={T.previaListaAjuda}
+              texto={data.lista}
+              titulo={T.previaListaTitulo}
+              tokens={data.tokensEstimados?.lista ?? 0}
+            />
+            <BlocoDaPrevia
+              ajuda={T.previaDetalheAjuda}
+              texto={data.detalhe}
+              titulo={T.previaDetalheTitulo}
+              tokens={data.tokensEstimados?.detalhe ?? 0}
+            />
+          </div>
+        </details>
       </div>
     );
   }
@@ -115,7 +148,7 @@ export function PassoRevisao({
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="grid gap-1">
-          <h4 className="text-sm font-semibold tracking-tight">
+          <h4 className="text-sm font-semibold">
             {compacta ? T.previaAoVivoTitulo : T.revisarTitulo}
           </h4>
           <p className="text-sm text-muted-foreground">

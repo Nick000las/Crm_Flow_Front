@@ -1,5 +1,5 @@
 /**
- * @file Conteúdo das abas do editor de funil: Cartão, Automações (pós-venda e gatilhos por etapa,
+ * @file Conteúdo das abas do editor de funil: Automações (pós-venda e gatilhos por etapa,
  * S2-F01) e Acesso (a aba Etapas fica em `aba-etapas.jsx`).
  */
 import { useState } from 'react';
@@ -21,19 +21,16 @@ import { GatilhosDoFunil } from './gatilhos-do-funil';
 import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
 import { VisibilidadeDoPipeline } from './visibilidade-do-pipeline';
 
-/** O layout do cartão é um só por empresa. */
-export function AbaCartao() {
+/** O que aparece nos cartões vem do Layout do lead, um só para todos os funis. */
+export function NotaDosCartoes() {
   return (
-    <div className="grid gap-2 text-sm">
-      <p>O layout do cartão é um só por empresa: vale para todos os funis.</p>
-      <p className="text-muted-foreground">
-        Para mudar o que aparece nos cartões, ajuste em{' '}
-        <LinkDeConfiguracao feature={CRM_FEATURES.LAYOUT} secao="layout">
-          Configurações → Layout do lead
-        </LinkDeConfiguracao>
-        .
-      </p>
-    </div>
+    <p className="pt-4 text-xs text-muted-foreground">
+      O que aparece nos cartões é o mesmo em todos os funis:{' '}
+      <LinkDeConfiguracao feature={CRM_FEATURES.LAYOUT} secao="layout">
+        Layout do lead
+      </LinkDeConfiguracao>
+      .
+    </p>
   );
 }
 
@@ -88,7 +85,7 @@ function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
 
   return (
     <div className="grid gap-4 text-sm">
-      {recebe && (
+      {recebe && !configuraDestino && (
         <section className="grid gap-1">
           <h3 className="meta-label text-muted-foreground">Recebe negócios</h3>
           <p>{resumoDaAutomacao(pipeline, pipelines, nomePorId)}</p>
@@ -99,7 +96,7 @@ function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
           )}
         </section>
       )}
-      {destinos.length > 0 && (
+      {destinos.length > 0 && !configura && (
         <section className="grid gap-2">
           <h3 className="meta-label text-muted-foreground">Envia negócios ganhos para</h3>
           <ul className="grid gap-2">

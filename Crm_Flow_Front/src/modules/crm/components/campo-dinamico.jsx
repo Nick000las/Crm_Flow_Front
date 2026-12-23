@@ -60,7 +60,7 @@ function CampoBooleano({ value, onChange, controle }) {
   return <Switch {...controle} checked={value === true} onCheckedChange={onChange} />;
 }
 
-function CampoSelecao({ campo, value, onChange, controle }) {
+function CampoSelecao({ campo, value, onChange, controle, textoVazio = 'Nenhum' }) {
   // Ativas da lista do tenant, mais a inativa que o lead já tem (se tiver).
   const opcoes = opcoesDoSeletor(campo, value);
   // Toda oportunidade tem status: o back dá 400 em `status: null`.
@@ -71,7 +71,7 @@ function CampoSelecao({ campo, value, onChange, controle }) {
       {...controle}
       onChange={onChange}
       opcoes={opcoes}
-      vazio={aceitaVazio ? 'Nenhum' : undefined}
+      vazio={aceitaVazio ? textoVazio : undefined}
       value={value}
     />
   );
@@ -180,10 +180,11 @@ function motivoTravado(campo) {
  *   erro?: string | null,
  *   onBlur?: () => void,
  *   ajuda?: string | null,
+ *   textoVazio?: string,
  * }} props `onBlur` vai para o input (ex.: checar duplicidade ao sair do campo);
  *   `ajuda` troca a dica padrão da chave (a pergunta do formulário traz a sua)
  */
-export function CampoDinamico({ campo, id, value, onChange, erro, onBlur, ajuda }) {
+export function CampoDinamico({ campo, id, value, onChange, erro, onBlur, ajuda, textoVazio }) {
   const Controle = escolherControle(campo);
 
   return (
@@ -201,6 +202,7 @@ export function CampoDinamico({ campo, id, value, onChange, erro, onBlur, ajuda 
           campo={campo}
           controle={onBlur ? { ...controle, onBlur } : controle}
           onChange={onChange}
+          textoVazio={textoVazio}
           value={value}
         />
       )}

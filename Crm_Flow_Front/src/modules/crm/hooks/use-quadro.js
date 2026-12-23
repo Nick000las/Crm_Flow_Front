@@ -14,8 +14,14 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 
 import { pesquisarLeads } from '../api/leads.api';
-import { moverParaOutroFunil } from '../api/oportunidades.api';
+import {
+  editarOportunidade,
+  moverParaOutroFunil,
+  mudarStatusDaOportunidade,
+} from '../api/oportunidades.api';
 import { buscarCards, criarCard, listarColunas, moverCard, resumirColuna } from '../api/quadro.api';
+import { CATEGORIAS_STATUS } from '../constants';
+import { payloadDaEdicao, payloadDoStatus, valoresDaOportunidade } from '../lib/oportunidades';
 import {
   atualizarCardNasPaginas,
   chavesAposMoverDeFunil,
@@ -311,7 +317,63 @@ export function useCriarCard(quadroRef) {
 
   return useMutation({
     mutationFn: (corpo) => criarCard(authApi, quadroRef, corpo),
-    onSuccess: (_resposta, { colunaRef }) => recarregarColunas(queryClient, quadroRef, [colunaRef]),
+    onSuccess: (_resposta, { colunaRef }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: crmKeys.negociosTodos() }),
+        recarregarColunas(queryClient, quadroRef, [colunaRef]),
+      ]),
+  });
+}
+
+/**
+ * "Adicionar" para um lead que já tem um negócio sem dados neste funil: preenche esse (e o leva
+ * para a etapa pedida), em vez de criar um segundo. Recarrega até no erro: os dados podem ter sido
+ * gravados antes de a mudança de etapa falhar. Para tentar de novo no mesmo negócio, `aoGravar`
+ * recebe a versão gravada, e `original` é o negócio antes da primeira tentativa (campo esvaziado
+ * no form volta ao que era nele).
+ *
+ * @param {string} quadroRef
+ */
+export function usePreencherNegocio(quadroRef) {
+  const { authApi } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ negocio, original = negocio, colunaRef, valores, campos, aoGravar }) => {
+      const preenchidos = Object.fromEntries(
+        Object.entries(valores).filter(([, valor]) => valor !== ''),
+      );
+      const corpo = payloadDaEdicao(
+        negocio,
+        { ...valoresDaOportunidade(original), ...preenchidos },
+        campos,
+      );
+      const atual = corpo ? await editarOportunidade(authApi, negocio.id, corpo) : negocio;
+
+      aoGravar?.(atual);
+
+      if (atual.status !== colunaRef) {
+        await mudarStatusDaOportunidade(
+          authApi,
+          negocio.id,
+          payloadDoStatus(
+            atual,
+            {
+              status: colunaRef,
+              motivoPerda: '',
+              probabilidadeFechamento: valores.probabilidadeFechamento,
+            },
+            CATEGORIAS_STATUS.ABERTO,
+          ),
+        );
+      }
+    },
+    onSettled: (_resposta, _erro, { negocio, colunaRef, leadId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: crmKeys.oportunidades(leadId) }),
+        queryClient.invalidateQueries({ queryKey: crmKeys.negociosTodos() }),
+        recarregarColunas(queryClient, quadroRef, [...new Set([negocio.status, colunaRef])]),
+      ]),
   });
 }
 

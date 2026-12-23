@@ -26,7 +26,7 @@ export function CampoDaRotina({ id, nome, rotulo, ajuda, valor, limite, erro, lo
         <Label htmlFor={id}>{rotulo}</Label>
         <span
           className={cn(
-            'text-xs tabular-nums',
+            'shrink-0 text-xs tabular-nums',
             passou ? 'font-medium text-destructive' : 'text-muted-foreground',
           )}
           id={`${id}-contador`}

@@ -150,7 +150,7 @@ export function SecaoEtapaDoAceite() {
   } else if (configQuery.isPending || pipelinesQuery.isPending) {
     conteudo = (
       <div aria-busy="true" className="grid gap-2">
-        <LoadingState label={T.CARREGANDO} />
+        <LoadingState somenteLeitor label={T.CARREGANDO} />
         <Skeleton className="h-24" />
       </div>
     );

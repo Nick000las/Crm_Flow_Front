@@ -14,12 +14,12 @@ import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import { usePromessas, useSalvarPromessas } from '../../hooks/use-promessas';
 import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { erroDasPromessas, mesmasPromessas, validarPromessa } from '../../lib/promessas';
 import { TEXTOS_PROMESSAS as T } from '../../lib/promessas-textos';
+import { PromessasEsqueleto } from './esqueletos-das-secoes';
 
 /** @param {{ config: import('../../api/promessas.api').PromessasProibidas }} props */
 function EditorDasPromessas({ config }) {
@@ -248,18 +248,13 @@ export function PromessasProibidas() {
       data-tour="atendimento-config-promessas"
     >
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h3 className="text-sm font-semibold" id={idTitulo}>
           {T.titulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.descricao}</p>
       </div>
 
-      {isPending && !error && (
-        <div aria-busy="true" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-48 w-full rounded-xl" />
-        </div>
-      )}
+      {isPending && !error && <PromessasEsqueleto label={T.carregando} />}
       {error && <ApiErrorAlert error={error} />}
       {/* `limites` ausente é resposta fora do contrato: não monta o editor. */}
       {data?.limites && (

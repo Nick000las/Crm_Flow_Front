@@ -104,14 +104,6 @@ export const crmKeys = {
   layout: () => ['crm', 'layout'],
   duplicidade: () => ['crm', 'configuracoes', 'duplicidade'],
   regras: () => ['crm', 'configuracoes', 'regras'],
-  // B3: por pipeline; sem id = o padrão (como antes). `inatividades()` é o prefixo.
-  inatividades: () => ['crm', 'configuracoes', 'inatividade'],
-  inatividade: (pipelineId = null) => [
-    'crm',
-    'configuracoes',
-    'inatividade',
-    pipelineId ?? 'padrao',
-  ],
   configCnpj: () => ['crm', 'configuracoes', 'cnpj'],
   distribuicao: () => ['crm', 'configuracoes', 'distribuicao'],
   permissoes: () => ['crm', 'configuracoes', 'permissoes'],

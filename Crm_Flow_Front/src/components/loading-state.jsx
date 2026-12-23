@@ -5,7 +5,21 @@ import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 
 /** Carregamento limitado à área que consulta dados; nunca cobre a aplicação. */
-export function LoadingState({ label = 'Carregando…', inline = false, className }) {
+export function LoadingState({
+  label = 'Carregando…',
+  inline = false,
+  somenteLeitor = false,
+  className,
+}) {
+  // Junto de um esqueleto: ele já mostra a espera, e um spinner em cima empurraria o conteúdo.
+  if (somenteLeitor) {
+    return (
+      <span role="status" aria-busy="true" className="sr-only">
+        {label}
+      </span>
+    );
+  }
+
   if (inline) {
     return (
       <div

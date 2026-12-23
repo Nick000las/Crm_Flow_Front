@@ -22,6 +22,7 @@ export function useOportunidades(leadId) {
   return useQuery({
     queryKey: crmKeys.oportunidades(leadId),
     queryFn: ({ signal }) => listarOportunidades(authApi, leadId, { signal }),
+    enabled: Boolean(leadId),
   });
 }
 

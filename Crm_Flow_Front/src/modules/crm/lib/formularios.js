@@ -148,20 +148,21 @@ export function rotuloDoItem(item, campoPorId) {
 }
 
 /**
- * "Rascunho", "Publicado" ou "Publicado com alterações".
+ * Uma coluna só: "Desligado", "Rascunho", "Publicado" ou "Publicado com alterações".
  *
  * @param {ResumoDoFormulario} formulario
- * @returns {{ rotulo: string, versao: number | null }}
+ * @returns {string}
  */
-export function situacaoDoFormulario({ versaoAtual, alteracoesNaoPublicadas }) {
-  if (!versaoAtual) {
-    return { rotulo: 'Rascunho', versao: null };
+export function situacaoDoFormulario({ ativo, versaoAtual, alteracoesNaoPublicadas }) {
+  if (ativo === false) {
+    return 'Desligado';
   }
 
-  return {
-    rotulo: alteracoesNaoPublicadas ? 'Publicado com alterações' : 'Publicado',
-    versao: versaoAtual.versao,
-  };
+  if (!versaoAtual) {
+    return 'Rascunho';
+  }
+
+  return alteracoesNaoPublicadas ? 'Publicado com alterações' : 'Publicado';
 }
 
 /** @param {ResumoDoFormulario} formulario @returns {DadosNoForm} */

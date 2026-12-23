@@ -1,0 +1,83 @@
+/* Entradas curtas do conteúdo, realce de item e troca de tema. Os tokens gerais ficam em `motion.css`,
+   que também desliga tudo daqui com "reduzir movimento". */
+:root {
+  --motion-content-offset: 6px;
+  --motion-duration-destaque: 900ms;
+}
+
+/* Só `from`: ao terminar não sobra `transform`, que prenderia filhos `fixed` e `sticky`. */
+@keyframes flow-entra {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-content-offset));
+  }
+}
+
+@keyframes flow-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes flow-destaque {
+  from {
+    opacity: 1;
+  }
+}
+
+/* Em camada: os utilitários do componente (ex.: `absolute`) vencem. */
+@layer components {
+  /* Conteúdo que entra na tela: esmaece e sobe. Não use em item arrastável. */
+  .flow-entra {
+    animation: flow-entra var(--motion-duration-standard) var(--motion-ease-standard) backwards;
+  }
+
+  /* Só opacidade: erros, quadros, colunas e abas. */
+  .flow-aparece {
+    animation: flow-aparece var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+  }
+
+  /* Realce de um item que chegou ou mudou de lugar; roda uma vez e não recebe clique. */
+  .flow-destaque {
+    position: relative;
+  }
+
+  .flow-destaque::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    box-shadow: inset 0 0 0 2px var(--primary);
+    opacity: 0;
+    pointer-events: none;
+    animation: flow-destaque var(--motion-duration-destaque) var(--motion-ease-standard);
+  }
+}
+
+/* Fora de camada para vencer as transições do componente. Só superfícies: animar a cor de todos os
+   elementos trava a tela. Janelas e menus ficam de fora para não perder a própria animação. */
+@media (prefers-reduced-motion: no-preference) {
+  html.tema-trocando
+    :where(
+      body,
+      header,
+      .surface-panel,
+      .surface-subtle,
+      .kb-column,
+      .kb-card,
+      .theme-data-toolbar,
+      .theme-empty-state,
+      [data-slot='card'],
+      [data-slot='table-container'],
+      [data-slot='table-header'],
+      [data-slot='input'],
+      [data-slot='textarea'],
+      [data-slot='select-trigger'],
+      [data-slot='native-select']
+    ) {
+    transition:
+      background-color var(--motion-duration-standard) var(--motion-ease-standard),
+      border-color var(--motion-duration-standard) var(--motion-ease-standard);
+  }
+}

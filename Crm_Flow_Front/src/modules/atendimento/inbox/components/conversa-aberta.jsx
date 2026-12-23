@@ -165,7 +165,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
         />
         {mostrarAtribuir && (
           <Button
-            className="max-sm:w-8 max-sm:px-0"
+            className="max-sm:w-8 max-sm:px-0 pointer-coarse:max-sm:w-11"
             loading={atribuir.isPending}
             loadingText={T.atribuindo}
             onClick={() => atribuir.mutate()}
@@ -179,7 +179,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
         )}
         {mostrarTransferir && (
           <Button
-            className="max-sm:w-8 max-sm:px-0"
+            className="max-sm:w-8 max-sm:px-0 pointer-coarse:max-sm:w-11"
             onClick={() => setTransferindo(true)}
             size="sm"
             type="button"
@@ -287,8 +287,16 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   const antigasRef = useRef(null);
   const pertoDoFim = useRef(true);
   const anterior = useRef({ primeiraId: null, ultimaId: null, altura: 0 });
-  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    consulta;
+  const {
+    data,
+    error,
+    isPending,
+    isFetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = consulta;
   const historico = useHistorico(conversaId);
   const notas = useNotas(conversaId);
   const mensagens = mensagensEmOrdem(data?.pages);
@@ -296,8 +304,11 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   const primeiraId = mensagens[0]?.id ?? null;
   const ultimaId = mensagens[mensagens.length - 1]?.id ?? null;
 
-  useAoAparecer(antigasRef, () => void fetchNextPage(), {
-    ativo: Boolean(hasNextPage) && !isFetchingNextPage,
+  // Sem cancelar a releitura em curso: ela traz a mensagem recém-enviada.
+  const carregarAntigas = () => void fetchNextPage({ cancelRefetch: false });
+
+  useAoAparecer(antigasRef, carregarAntigas, {
+    ativo: Boolean(hasNextPage) && !isFetching,
     raizRef: rolagemRef,
   });
 
@@ -375,7 +386,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
               ref={antigasRef}
               loading={isFetchingNextPage}
               loadingText={T.carregandoMais}
-              onClick={() => void fetchNextPage()}
+              onClick={carregarAntigas}
               size="xs"
               type="button"
               variant="ghost"
@@ -426,7 +437,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   return (
     <div
       ref={rolagemRef}
-      className="relative min-h-[40dvh] flex-1 overflow-y-auto md:min-h-16 overscroll-contain bg-background/60"
+      className="relative min-h-16 flex-1 overflow-y-auto overscroll-contain bg-background/60"
       onScroll={aoRolar}
     >
       {conteudo}
@@ -560,9 +571,12 @@ export function ConversaAberta({ conversaId, voltarPara, className, painel = nul
   return (
     <section
       aria-label={conversa ? nomeDaConversa(conversa) : T.carregandoMensagens}
-      // O resumo cede altura, mas as mensagens guardam um piso (40dvh no celular): sem ele o histórico
-      // some sob cabeçalho, selos e compositor, e a rolagem da coluna é que absorve o excesso.
-      className={cn('relative flex min-h-0 flex-col overflow-y-auto bg-card', className)}
+      // No celular o cabeçalho e o campo ficam fixos: só as mensagens (e os blocos que abrem ao
+      // tocar) rolam. Do tablet para cima a coluna rola quando tudo não cabe.
+      className={cn(
+        'relative flex min-h-0 flex-col overflow-y-auto bg-card wrap-anywhere max-md:overflow-hidden',
+        className,
+      )}
       data-conversa-aberta={conversaId}
       data-tour="atendimento-inbox-conversa"
       onDragEnter={aoArrastar}

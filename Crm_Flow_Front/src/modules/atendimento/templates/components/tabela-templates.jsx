@@ -1,5 +1,6 @@
 /**
  * @file Tabela dos templates: nome, canal, categoria, selo de status com o motivo da Meta e ações.
+ * No celular cada linha vira um cartão, com o "⋯" no canto.
  */
 import { MoreHorizontal, Pencil, Send, Trash2 } from 'lucide-react';
 
@@ -37,8 +38,8 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
       data-tour="atendimento-templates-tabela"
       layout="plain"
     >
-      <Table>
-        <TableHeader>
+      <Table className="max-md:block">
+        <TableHeader className="max-md:sr-only">
           <TableRow>
             <TableHead scope="col">{T.colunaNome}</TableHead>
             <TableHead className="hidden md:table-cell" scope="col">
@@ -53,10 +54,13 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="max-md:block">
           {templates.map((template) => (
-            <TableRow key={template.id}>
-              <TableCell className="font-medium">
+            <TableRow
+              className="max-md:relative max-md:flex max-md:flex-col max-md:items-start max-md:gap-2 max-md:p-3"
+              key={template.id}
+            >
+              <TableCell className="font-medium wrap-anywhere whitespace-normal max-md:w-full max-md:p-0 max-md:pr-12">
                 <button
                   className="cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
                   onClick={() => onAbrir(template)}
@@ -71,16 +75,16 @@ export function TabelaTemplates({ templates, canais, onAbrir, onEnviar, onExclui
               <TableCell className="hidden md:table-cell">
                 {rotuloDaCategoria(template.categoria)}
               </TableCell>
-              <TableCell>
+              <TableCell className="max-md:w-full max-md:p-0 max-md:whitespace-normal">
                 <SeloDoTemplate estado={template.estado} />
                 {template.motivoRejeicao && (
-                  <p className="mt-1 max-w-xs text-xs whitespace-normal text-muted-foreground">
+                  <p className="mt-1 max-w-xs text-xs wrap-anywhere whitespace-normal text-muted-foreground">
                     <span className="sr-only">{T.motivo}: </span>
                     {template.motivoRejeicao}
                   </p>
                 )}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-right max-md:absolute max-md:top-2 max-md:right-2 max-md:p-0">
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     aria-label={`Ações do template ${template.nome}`}

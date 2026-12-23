@@ -46,12 +46,17 @@ export const COLUNAS_DA_LISTA = Object.freeze([
  * (S2-E06) some quando a empresa a desligou.
  *
  * @param {{ chave: string }[]} campos todos os de `/fields`
- * @param {{ pontuacao?: boolean }} [opcoes] `pontuacao: false` esconde a coluna Pontuação
+ * @param {{ pontuacao?: boolean, status?: boolean }} [opcoes] `false` esconde a coluna; `status`
+ *   só interessa nos Ganhos / Perdidos
  */
-export function colunasDaLista(campos, { pontuacao = true } = {}) {
+export function colunasDaLista(campos, { pontuacao = true, status = true } = {}) {
   return COLUNAS_DA_LISTA.filter((coluna) => {
     if (coluna.id === 'pontuacao') {
       return pontuacao;
+    }
+
+    if (coluna.id === 'status') {
+      return status;
     }
 
     return !coluna.exigeCampo || campos.some((campo) => campo.chave === coluna.exigeCampo);
@@ -100,9 +105,7 @@ export function ariaSortDaColuna(coluna, atual) {
  *   busca: string,
  *   pagina: number,
  *   tamanho: number,
- *   etapa: string,
- *   categoria: string,
- *   responsavel: string,
+ *   filtros?: Record<string, unknown>,
  *   faixaPontuacao?: string,
  *   ordem: string,
  *   direcao: string,
@@ -114,9 +117,7 @@ export function consultaDaLista({
   busca,
   pagina,
   tamanho,
-  etapa,
-  categoria,
-  responsavel,
+  filtros,
   faixaPontuacao,
   ordem,
   direcao,
@@ -124,9 +125,7 @@ export function consultaDaLista({
   return {
     pipelineId: funilId,
     ...(busca && { busca }),
-    ...(etapa && { etapa }),
-    ...(categoria && { categoria }),
-    ...(responsavel && { responsavelId: responsavel }),
+    ...(filtros && { filtros: JSON.stringify(filtros) }),
     ...(faixaPontuacao && { faixaPontuacao }),
     ordem,
     direcao,

@@ -5,6 +5,7 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva } from 'class-variance-authority';
 
+import { CongelaNoFechamento } from '@/components/ui/congela-ao-fechar';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 
@@ -51,7 +52,7 @@ function buttonVariants(options) {
   return cn(baseButtonVariants(options));
 }
 
-function Button({
+function BotaoBase({
   className,
   variant = 'default',
   size = 'default',
@@ -72,6 +73,14 @@ function Button({
       {loading && <Spinner />}
       {loading && loadingText ? loadingText : children}
     </ButtonPrimitive>
+  );
+}
+
+function Button(props) {
+  return (
+    <CongelaNoFechamento>
+      <BotaoBase {...props} />
+    </CongelaNoFechamento>
   );
 }
 

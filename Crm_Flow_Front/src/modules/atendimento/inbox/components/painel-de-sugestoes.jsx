@@ -6,7 +6,6 @@
 import { useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 
-import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,16 +23,15 @@ const mensagemDoErro = (erro) =>
   erro?.status === JA_DECIDIDA ? T.jaDecidida : (erro?.message ?? T.erroDecidir);
 
 /**
- * @param {{ conversaId: string }} props
+ * @param {{ conversaId: string, onAviso: (aviso: string) => void }} props
  */
-export function PainelDeSugestoes({ conversaId }) {
+export function PainelDeSugestoes({ conversaId, onAviso }) {
   const { user } = useAuth();
   const consulta = useSugestoes(conversaId);
   const aprovar = useAprovarSugestao(conversaId);
   const rejeitar = useRejeitarSugestao(conversaId);
   const ocupado = useRef(false);
   const [rejeitando, setRejeitando] = useState(null);
-  const [aviso, setAviso] = useState('');
   const [erro, setErro] = useState('');
   const pendentes = sugestoesPendentes(consulta.data ?? []);
   const podeDecidir = PAPEIS_DO_ENVIO.includes(user?.role);
@@ -49,7 +47,7 @@ export function PainelDeSugestoes({ conversaId }) {
     mutacao.mutate(variaveis, {
       onSuccess: (resposta) => {
         setRejeitando(null);
-        setAviso(aoGravar(resposta));
+        onAviso(aoGravar(resposta));
       },
       onError: (falha) => setErro(mensagemDoErro(falha)),
       onSettled: () => {
@@ -73,7 +71,7 @@ export function PainelDeSugestoes({ conversaId }) {
   }
 
   if (pendentes.length === 0) {
-    return <StatusToast message={aviso} onDismiss={() => setAviso('')} />;
+    return null;
   }
 
   return (
@@ -83,7 +81,7 @@ export function PainelDeSugestoes({ conversaId }) {
       data-sugestoes-do-bot
     >
       <div className="grid gap-0.5">
-        <h3 className="text-sm font-semibold tracking-tight">
+        <h3 className="text-sm font-semibold">
           {pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)}
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -107,7 +105,7 @@ export function PainelDeSugestoes({ conversaId }) {
           return (
             <li className="grid min-w-0 gap-2" data-sugestao={item.ferramenta} key={item.id}>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <p className="min-w-0 flex-1 text-sm font-medium break-words">{nome}</p>
+                <p className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{nome}</p>
                 {podeDecidir && !abrindo && (
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
@@ -151,7 +149,6 @@ export function PainelDeSugestoes({ conversaId }) {
           );
         })}
       </ul>
-      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </section>
   );
 }

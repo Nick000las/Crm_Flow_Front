@@ -111,8 +111,8 @@ export function MfaCode({ onSuccess, sessionScope = 'tenant' }) {
           name="verificationCode"
           type="text"
           inputMode="numeric"
+          pattern="[0-9]*"
           autoComplete="one-time-code"
-          maxLength={6}
           placeholder="000000"
           autoFocus
           aria-describedby={mfaCodeError ? MFA_CODE_ERROR_ID : undefined}

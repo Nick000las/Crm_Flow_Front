@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Plus, X } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
@@ -119,11 +120,7 @@ export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
         Adicionar opção
       </Button>
 
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </fieldset>
   );
 }

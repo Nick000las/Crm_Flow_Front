@@ -79,7 +79,7 @@ export default function EmailLogin() {
   const footer =
     step === LOGIN_STEP.EMAIL ? (
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        Sem acesso? <span className="font-medium text-foreground">Fale com o administrador.</span>
+        Sem acesso? Fale com o administrador.
       </p>
     ) : null;
 

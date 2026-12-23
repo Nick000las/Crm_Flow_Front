@@ -74,7 +74,7 @@ function CadastroRapido({ onCriada, onVoltar }) {
           <Input {...controle} autoComplete="off" onChange={trocar('nome')} value={valores.nome} />
         )}
       </CampoForm>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <CampoForm id="agenda-pessoa-telefone" label={N.telefone}>
           {(controle) => (
             <Input

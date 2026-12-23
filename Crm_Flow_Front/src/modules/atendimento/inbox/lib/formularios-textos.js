@@ -26,7 +26,7 @@ export const TEXTOS_FORMULARIOS = Object.freeze({
   motivoSemPapel: 'Só o dono e os operadores podem enviar a anamnese.',
   motivoSemPessoa: 'Vincule a pessoa do CRM a esta conversa para enviar a anamnese.',
   motivoJanelaFechada:
-    'Fora da janela de 24 horas: o cliente precisa escrever antes para receber a anamnese.',
+    'O cliente não escreve há mais de 24 horas: ele precisa escrever antes para receber a anamnese.',
   motivoSemFormularios:
     'Não há formulário ativo no CRM. Crie um em Configurações do CRM, em Formulários.',
   secaoEnvios: 'Anamneses enviadas',

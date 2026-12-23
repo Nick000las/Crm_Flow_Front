@@ -249,14 +249,23 @@ export function PasswordRecovery({
               className="text-center text-base tracking-[0.4em] tabular-nums"
               id="recovery-code"
               name="verificationCode"
+              type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               autoComplete="one-time-code"
-              maxLength={6}
               placeholder="000000"
               autoFocus
               aria-invalid={Boolean(fieldErrors.verificationCode)}
               aria-describedby={fieldErrors.verificationCode ? 'recovery-code-error' : undefined}
-              onChange={() => clearFieldError('verificationCode')}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, '').slice(0, 6);
+
+                if (digits !== event.target.value) {
+                  event.target.value = digits;
+                }
+
+                clearFieldError('verificationCode');
+              }}
               disabled={isSubmitting}
             />
             <FieldError id="recovery-code-error" message={fieldErrors.verificationCode} />

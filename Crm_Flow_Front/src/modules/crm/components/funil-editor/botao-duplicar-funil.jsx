@@ -1,10 +1,14 @@
 /**
  * @file Ação "Duplicar funil" (S2-018), no editor e na lista de funis: cria "X (cópia)" e entrega o
- * funil novo a quem chamou, para abrir no editor. Respeita o limite de funis do plano.
+ * funil novo a quem chamou, para abrir no editor. Pede confirmação antes de criar e respeita o
+ * limite de funis do plano.
  */
+import { useState } from 'react';
 import { Copy } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Button } from '@/components/ui/button';
 
 import { useDuplicarPipeline, useModelosDeFunil } from '../../hooks/use-pipelines';
@@ -26,6 +30,7 @@ export function BotaoDuplicarFunil({ pipeline, onDuplicado, className, comNome =
   const duplicar = useDuplicarPipeline();
   const limite = estadoDoLimite(modelosQuery.data);
   const motivoId = `pipeline-${pipeline.id}-duplicar-motivo`;
+  const [confirmando, setConfirmando] = useState(false);
 
   return (
     <div className={className}>
@@ -38,7 +43,7 @@ export function BotaoDuplicarFunil({ pipeline, onDuplicado, className, comNome =
           loadingText="Duplicando…"
           onClick={() => {
             duplicar.reset();
-            duplicar.mutate(pipeline.id, { onSuccess: onDuplicado });
+            setConfirmando(true);
           }}
           size="sm"
           title={TEXTO_DO_QUE_A_COPIA_LEVA}
@@ -60,6 +65,19 @@ export function BotaoDuplicarFunil({ pipeline, onDuplicado, className, comNome =
         id={`pipeline-${pipeline.id}-duplicar-erro`}
         title="Não foi possível duplicar o funil"
       />
+      <ModalPresence>
+        {confirmando && (
+          <ConfirmationDialog
+            confirmLabel="Criar cópia"
+            confirmVariant="default"
+            description={`Cria um funil novo, "${pipeline.nome} (cópia)". ${TEXTO_DO_QUE_A_COPIA_LEVA}`}
+            onClose={() => setConfirmando(false)}
+            onConfirm={async () => onDuplicado(await duplicar.mutateAsync(pipeline.id))}
+            pendingLabel="Duplicando…"
+            title={`Duplicar o funil "${pipeline.nome}"?`}
+          />
+        )}
+      </ModalPresence>
     </div>
   );
 }

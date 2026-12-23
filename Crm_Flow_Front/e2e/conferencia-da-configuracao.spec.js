@@ -27,6 +27,7 @@ const BLOQUEIO = {
   porQue: 'O bot nunca vai conseguir usar essa ação nessa rotina: o passo não será cumprido.',
   comoCorrigir: 'Em "O que o bot pode fazer", libere a ação ou tire-a da rotina.',
   onde: { tela: 'rotinas', itemId: 'r1', itemNome: 'Agendar visita' },
+  acoes: ['Agendar horário'],
 };
 
 const AVISO = {
@@ -136,19 +137,22 @@ test('mostra o problema e o aviso e leva à tela pelo teclado', async ({ page })
   await expect(itens).toHaveCount(2);
   // Bloqueia vem primeiro, com a gravidade escrita (não só a cor).
   await expect(itens.first()).toContainText('Bloqueia');
-  await expect(itens.first()).toContainText('Rotina permite uma ação que está em "Nunca faz"');
-  await expect(itens.first()).toContainText('A rotina "Agendar visita" permite a ação');
-  await expect(itens.first()).toContainText('Por que importa');
-  await expect(itens.first()).toContainText('Como corrigir');
+  await expect(itens.first()).toContainText('Agendar visita: libere 1 ação');
+  await expect(itens.first()).toContainText('Agendar horário');
+
+  await expect(
+    itens.first().getByRole('link', { name: 'Abrir O que o bot pode fazer' }),
+  ).toBeVisible();
+
   await expect(itens.nth(1)).toContainText('Aviso');
 
-  // O "Ir para" é um link: alcança a tela do item pelo teclado.
-  const irPara = painel(page).getByRole('link', { name: 'Ir para Rotinas: Agendar visita' });
+  // É um link: alcança a rotina pelo teclado.
+  const irPara = painel(page).getByRole('link', { name: 'Abrir a rotina: Agendar visita' });
 
   await irPara.focus();
   await page.keyboard.press('Enter');
 
-  await expect(page).toHaveURL(/\/atendimento\/configuracoes\/rotinas$/);
+  await expect(page).toHaveURL(/\/atendimento\/configuracoes\/rotinas/);
 });
 
 test('"Conferir de novo" lê outra vez e Fechar esconde o painel', async ({ page }) => {

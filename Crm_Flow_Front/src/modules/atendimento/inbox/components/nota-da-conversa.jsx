@@ -66,7 +66,7 @@ export function NotaDaConversa({ nota, usuarioLogadoId }) {
         <span>· {T.soEquipe}</span>
         <span className="sr-only">{T.notaDe(autor)}</span>
       </p>
-      <p className="whitespace-pre-wrap break-words text-foreground">
+      <p className="whitespace-pre-wrap wrap-anywhere text-foreground">
         {pedacosDaNota(
           nota.texto,
           (nota.mencionados ?? []).map((colega) => colega.nome),

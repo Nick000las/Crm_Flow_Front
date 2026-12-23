@@ -69,12 +69,25 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
 - Barras de lista seguem o formato do Kanban: busca `h-8`, atalhos de 1 clique em chips
   `rounded-full` com `aria-pressed`, filtro completo em botão `outline sm`; à direita, contagem e
   ações secundárias (`ghost xs`: Visões, Colunas, Filtros salvos).
-- Ações destrutivas de um registro aberto (Excluir) ficam no menu "⋯", com confirmação.
+- Ações destrutivas de um registro aberto (Excluir) ficam no menu "⋯", com confirmação. No CRM,
+  também nas linhas e cartões (`modules/crm/components/menu-excluir.jsx`; travado, o menu diz o
+  motivo).
+- Abas que não cabem quebram de linha (`flex-wrap`), não rolam cortadas.
+- Tabela de configuração no celular vira um cartão por linha, sem rolar de lado, só com classes
+  `max-md:` (`modules/crm/lib/tabela-em-cartoes.js`) e o rótulo em cada célula.
 - A raiz do `AppShell` é `relative` + `overflow-hidden`: elementos `absolute` sem ancestral
   posicionado (ex.: textos `sr-only` em colunas fora da tela) ficam recortados e não alargam a
   página. Não remova o `relative`.
 - O `AppShell` envolve cada tela em `ScreenErrorBoundary` (`src/components/screen-error-boundary.jsx`):
   um erro de renderização mostra "Esta tela não carregou" sem derrubar o menu; trocar de rota limpa.
+
+## Formulários de tela e listas no celular
+
+- Rodapé de salvar em telas de configuração: `BarraSalvarConfig` ("Descartar" → "Salvar", à direita,
+  desabilitados sem mudança), também fora do CRM (ex.: expediente e regras da agenda).
+- Tabela de gestão vira cartões abaixo de `md` (`block md:table`, como em `uso-ia-table.jsx`).
+- Na agenda o produto fala "Quem atende" (filtro, detalhe) e "Equipe e salas" (cadastro), não
+  "Recurso".
 
 ## Referência real no código
 
@@ -95,3 +108,8 @@ Texto variável com `truncate`/`line-clamp-*` usa `TextoCortado` (`@/components/
 dica só aparece quando há corte de verdade (mouse ou foco); no toque o texto quebra a linha
 (`quebrarNoToque={false}` em caixas de altura fixa). Em títulos e valores, prefira quebrar a linha.
 O pai em `grid`/`flex` precisa de `min-w-0`, senão a linha cresce e nada é cortado.
+
+Texto digitado ou vindo de fora (mensagem, URL, nome de arquivo, erro) usa `wrap-anywhere`, não
+`break-words`: só o primeiro reduz a largura mínima em `grid`/`flex`. Pode ir no contêiner (é
+herdado); `Textarea` com `field-sizing-content` precisa da classe nele mesmo. Campos lado a lado
+com erro inline usam `content-start` em cada célula, para o erro não empurrar os vizinhos.

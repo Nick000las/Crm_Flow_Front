@@ -1,7 +1,7 @@
 /**
- * @file Aba "Link de agendamento" do cadastro da agenda (S3-B01): o dono (e o master) liga o
- * link público da empresa, de uma unidade ou de um profissional, copia, desliga e revoga. Nada é
- * público até alguém ligar. Os demais papéis só veem o aviso.
+ * @file Aba "Link de agendamento" do cadastro da agenda (S3-B01): o dono (e o master) cria o
+ * link público da empresa, de uma unidade ou de um profissional, copia, pausa e exclui. Nada é
+ * público até alguém criar. Os demais papéis só veem o aviso.
  */
 import { useRef, useState } from 'react';
 import { ExternalLink, Link2 } from 'lucide-react';
@@ -10,7 +10,8 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -162,7 +163,7 @@ function LigarNovo({ recursos, links, onAviso }) {
 
   return (
     <div className="grid gap-3 rounded-lg border border-dashed border-border p-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="link-escopo">{T.escopo}</Label>
           <NativeSelect
@@ -283,7 +284,7 @@ export function AbaLinkPublico({ recursos, podeEditar, onAviso }) {
     <div className="grid gap-4">
       {cabecalho}
       {comoFunciona}
-      <AsyncContent loading={links.isPending} skeleton={<TableSkeleton columns={2} rows={2} />}>
+      <AsyncContent loading={links.isPending} skeleton={<ListaSkeleton linhas={2} />}>
         {conteudo}
       </AsyncContent>
 

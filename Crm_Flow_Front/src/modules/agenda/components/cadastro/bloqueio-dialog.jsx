@@ -100,7 +100,7 @@ function FormDoBloqueio({ recursos, fuso, hoje, recursoInicial, onConcluido }) {
 
   return (
     <Form className="grid min-w-0 gap-4" noValidate onSubmit={enviar}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <CampoForm id="bloqueio-tipo" label={D.tipo}>
           {(controle) => (
             <SelectSimples
@@ -157,7 +157,7 @@ function FormDoBloqueio({ recursos, fuso, hoje, recursoInicial, onConcluido }) {
         <p className="text-xs text-muted-foreground">{D.diaInteiroAjuda}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <CampoForm
           erro={erroDe('dataInicio')}
           id="bloqueio-data-inicio"

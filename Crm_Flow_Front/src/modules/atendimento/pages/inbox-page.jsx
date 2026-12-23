@@ -71,7 +71,7 @@ export default function InboxPage() {
 
   const carregarMais = useCallback(() => {
     if (!isFetchingNextPage) {
-      void fetchNextPage();
+      void fetchNextPage({ cancelRefetch: false });
     }
   }, [fetchNextPage, isFetchingNextPage]);
 
@@ -163,7 +163,7 @@ export default function InboxPage() {
       <div
         className={cn(
           conversaId && 'max-md:h-[calc(100dvh-7rem)]',
-          'grid h-[calc(100dvh-12rem)] min-h-[26rem] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]',
+          'grid h-[calc(100dvh-12rem)] min-h-[26rem] md:h-[calc(100dvh-7rem)] overflow-hidden rounded-xl border border-border md:grid-cols-[minmax(16rem,20rem)_1fr]',
           painelFixoAberto &&
             '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',
         )}

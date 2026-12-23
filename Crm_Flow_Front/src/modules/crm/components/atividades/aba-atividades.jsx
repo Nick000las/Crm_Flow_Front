@@ -21,7 +21,7 @@ import { isAccessError } from '@/services/api';
 import { TIPOS_LISTA } from '../../constants';
 import { useAtividades, useCriarAtividade, useEditarAtividade } from '../../hooks/use-atividades';
 import { useListas } from '../../hooks/use-listas';
-import { opcoesDeTipo, separarAtividades } from '../../lib/atividades';
+import { opcoesDeTipo, semAsDaAgenda, separarAtividades } from '../../lib/atividades';
 import { AtividadeDialog } from './atividade-dialog';
 import { ExcluirAtividadeDialog } from './excluir-atividade-dialog';
 import { ItemAtividade } from './item-atividade';
@@ -29,7 +29,7 @@ import { ItemAtividade } from './item-atividade';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando atividades…" />
+      <LoadingState somenteLeitor label="Carregando atividades…" />
       {Array.from({ length: 3 }, (_, indice) => (
         <Skeleton className="h-14" key={indice} />
       ))}
@@ -50,9 +50,11 @@ function Grupo({ titulo, children }) {
  * Aba "Atividades" do drawer (`crm.atividades`): em aberto e concluídas,
  * com registrar, concluir/reabrir, editar e remover.
  *
- * @param {{ leadId: string }} props
+ * Com `comAgenda`, o que veio da agenda (`origem`) fica só na seção Agendamentos.
+ *
+ * @param {{ leadId: string, comAgenda?: boolean }} props
  */
-export function AbaAtividades({ leadId }) {
+export function AbaAtividades({ leadId, comAgenda = false }) {
   const atividadesQuery = useAtividades(leadId);
   const listasQuery = useListas();
   const criarRapida = useCriarAtividade(leadId);
@@ -84,7 +86,9 @@ export function AbaAtividades({ leadId }) {
     return <Carregando />;
   }
 
-  const { abertas, concluidas } = separarAtividades(atividadesQuery.data);
+  const { abertas, concluidas } = separarAtividades(
+    comAgenda ? semAsDaAgenda(atividadesQuery.data) : atividadesQuery.data,
+  );
 
   function abrir(acao) {
     setAviso(null);

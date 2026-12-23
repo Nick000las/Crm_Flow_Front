@@ -5,6 +5,7 @@
 import { useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 
 import { condicaoDoCampo } from '../lib/regras';
@@ -62,7 +63,7 @@ export function ListaCondicoes({
       <p className="-mt-1 text-xs text-muted-foreground">
         Todas as condições precisam valer. Sem condição, a regra vale para todos os leads.
       </p>
-      {erroDe('condicoes') && <p className="text-xs text-destructive">{erroDe('condicoes')}</p>}
+      {erroDe('condicoes') && <FieldError message={erroDe('condicoes')} />}
 
       {condicoes.map((condicao, indice) => {
         const erro = erroDe(`condicoes.${indice}`);

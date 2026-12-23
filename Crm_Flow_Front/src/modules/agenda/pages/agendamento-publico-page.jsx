@@ -1,17 +1,18 @@
 /**
  * @file Página pública do link de autoagendamento (`/agendar/:token`, S3-B01), sem login: o
- * cliente escolhe o serviço, o dia e o horário livre, informa nome e WhatsApp, aceita o aviso de
+ * cliente escolhe o serviço, o dia e depois o horário livre (a lista recolhe ao marcar), informa nome e WhatsApp, aceita o aviso de
  * privacidade e agenda. Sem horário livre na semana, pode entrar na lista de espera (S3-B02) com
  * os dias e a parte do dia, quando a empresa consegue avisar. O token fica só na URL (nada em
  * `localStorage`, nada em log). Pensada para celular (390 px) primeiro, com alvos de toque
  * grandes e erros anunciados.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { CalendarCheck, ChevronLeft, ChevronRight, CircleAlert, ListPlus } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
+import { PaginaPublicaSkeleton } from '@/components/loading-skeletons-telas';
 import { LoadingState } from '@/components/loading-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -103,6 +104,7 @@ function EscolhaDeHorario({
   versao,
 }) {
   const [semana, setSemana] = useState(0);
+  const [diaEscolhido, setDiaEscolhido] = useState(null);
   const hoje = useMemo(() => hojeNoFuso(dados.fuso), [dados.fuso]);
   const de = somarDiasPublico(hoje, semana * DIAS_POR_SEMANA_PUBLICA);
   const horarios = useQuery({
@@ -115,6 +117,30 @@ function EscolhaDeHorario({
   const dias = horariosPorDia(horarios.data?.horarios ?? []);
   const mostrarQuem = dados.escopo.tipo !== 'profissional';
   const ate = somarDiasPublico(de, DIAS_POR_SEMANA_PUBLICA - 1);
+  const diaAberto = dias.find((dia) => dia.data === diaEscolhido) ?? dias[0];
+
+  if (horario) {
+    return (
+      <fieldset className="grid gap-2" id="escolha-horario">
+        <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
+          <p className="min-w-0 text-sm" role="status">
+            <span className="block font-medium first-letter:uppercase">
+              {rotuloDoDiaPublico(horario.data)} às {horario.hora}
+            </span>
+            {mostrarQuem && (
+              <span className="block text-muted-foreground">
+                {T.com(horario.recursoNome, horario.recursoTipo)}
+              </span>
+            )}
+          </p>
+          <Button onClick={() => onEscolher(null)} size="sm" type="button" variant="outline">
+            {T.trocarHorario}
+          </Button>
+        </div>
+      </fieldset>
+    );
+  }
 
   return (
     <fieldset className="grid gap-3" id="escolha-horario">
@@ -147,7 +173,7 @@ function EscolhaDeHorario({
 
       {horarios.isPending && (
         <div aria-busy="true" className="grid gap-2">
-          <LoadingState label={T.carregando} />
+          <LoadingState somenteLeitor label={T.carregando} />
           <Skeleton className="h-11" />
           <Skeleton className="h-11" />
         </div>
@@ -192,27 +218,43 @@ function EscolhaDeHorario({
         </div>
       )}
 
-      {dias.map((dia) => (
-        <div className="grid gap-2" key={dia.data} role="group" aria-label={dia.rotulo}>
-          <p className="text-sm font-medium first-letter:uppercase">{dia.rotulo}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {dia.horarios.map((item) => (
+      {diaAberto && (
+        <>
+          <div aria-label={T.dia} className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group">
+            {dias.map((dia) => (
               <Opcao
-                key={chaveDoHorario(item)}
-                onClick={() => onEscolher(item)}
-                selecionado={Boolean(horario) && chaveDoHorario(horario) === chaveDoHorario(item)}
+                className="justify-center text-center first-letter:uppercase"
+                key={dia.data}
+                onClick={() => setDiaEscolhido(dia.data)}
+                selecionado={dia.data === diaAberto.data}
               >
-                <span className="grid">
-                  <span className="font-medium tabular-nums">{item.hora}</span>
-                  {mostrarQuem && (
-                    <span className="text-xs opacity-80">{T.com(item.recursoNome)}</span>
-                  )}
-                </span>
+                <span className="first-letter:uppercase">{dia.rotulo.replace('-feira', '')}</span>
               </Opcao>
             ))}
           </div>
-        </div>
-      ))}
+          <div aria-label={diaAberto.rotulo} className="grid gap-2" role="group">
+            <p className="text-sm font-medium first-letter:uppercase">{diaAberto.rotulo}</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {diaAberto.horarios.map((item) => (
+                <Opcao
+                  key={chaveDoHorario(item)}
+                  onClick={() => onEscolher(item)}
+                  selecionado={false}
+                >
+                  <span className="grid">
+                    <span className="font-medium tabular-nums">{item.hora}</span>
+                    {mostrarQuem && (
+                      <span className="text-xs opacity-80">
+                        {T.com(item.recursoNome, item.recursoTipo)}
+                      </span>
+                    )}
+                  </span>
+                </Opcao>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
       <FieldError id="escolha-horario-erro" message={erro} />
     </fieldset>
   );
@@ -249,7 +291,7 @@ function CamposDaEspera({ dados, servicoId, espera, onMudar, onVoltar, erros, ho
           )}
         </CampoForm>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <CampoForm erro={erros.dataDe} id="espera-data-de" label={T.espera.dataDe} obrigatorio>
           {(controle) => (
             <Input
@@ -403,6 +445,18 @@ function Agendamento({ token, dados, onAgendado, onNaLista, onFechou }) {
       { onSuccess: () => onNaLista({ servico, espera }), onError: tratarErro },
     );
   }
+
+  // Marcado o horário, a lista recolhe e a tela segue para "Seus dados".
+  useEffect(() => {
+    if (!horario) {
+      return;
+    }
+
+    const campo = document.getElementById('agendar-nome');
+
+    campo?.focus({ preventScroll: true });
+    campo?.closest('fieldset')?.scrollIntoView({ block: 'start' });
+  }, [horario]);
 
   function escolherHorario(item) {
     setHorario(item);
@@ -603,14 +657,16 @@ export default function AgendamentoPublicoPage() {
 
   if (agendado) {
     return (
-      <Aviso icone={CalendarCheck} texto={T.sucessoTexto} titulo={T.sucessoTitulo}>
+      <Aviso icone={CalendarCheck} titulo={T.sucessoTitulo}>
         <p className="text-sm font-medium">
-          {T.resumo(
+          {T.anote(
             agendado.servico.nome,
             rotuloDoDiaPublico(agendado.horario.data),
             agendado.horario.hora,
+            T.com(agendado.horario.recursoNome, agendado.horario.recursoTipo),
           )}
         </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{T.sucessoTexto}</p>
       </Aviso>
     );
   }
@@ -657,11 +713,7 @@ export default function AgendamentoPublicoPage() {
   if (pagina.isPending) {
     return (
       <Moldura>
-        <div aria-busy="true" className="grid gap-3">
-          <LoadingState label={T.carregando} />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-24" />
-        </div>
+        <PaginaPublicaSkeleton opcoes={2} label={T.carregando} />
       </Moldura>
     );
   }

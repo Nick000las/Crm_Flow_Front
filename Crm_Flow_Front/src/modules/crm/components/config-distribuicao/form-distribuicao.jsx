@@ -4,10 +4,12 @@
  * salva (sem os grupos — ver `chaveDaConfig`).
  */
 import { useRef, useState } from 'react';
-import { Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
+import { CircleAlert, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { FieldError } from '@/components/field-error';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
@@ -84,11 +86,7 @@ function LinhaRegra({
           <span className="sr-only">, vai para</span>{' '}
           <span className="text-foreground">{destino}</span>
         </p>
-        {erro && (
-          <p className="text-xs text-destructive" id={idErro}>
-            {erro}
-          </p>
-        )}
+        {erro && <FieldError id={idErro} message={erro} />}
       </div>
 
       <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
@@ -369,19 +367,16 @@ export function FormDistribuicao({
         </section>
 
         {erros.outros.length > 0 && (
-          <ul
-            className="grid gap-1 border border-destructive px-3 py-2 text-sm text-destructive"
-            role="alert"
-          >
-            {erros.outros.map((mensagem) => (
-              <li key={mensagem}>{mensagem}</li>
-            ))}
-          </ul>
+          <Alert icon={CircleAlert} variant="destructive">
+            <ul className="grid gap-1">
+              {erros.outros.map((mensagem) => (
+                <li key={mensagem}>{mensagem}</li>
+              ))}
+            </ul>
+          </Alert>
         )}
         {comErroDeRegra && (
-          <p className="text-sm text-destructive" role="alert">
-            Há regras para revisar (marcadas acima).
-          </p>
+          <FieldError className="text-sm" message="Há regras para revisar (marcadas acima)." />
         )}
         {salvar.error && !comErroDeRegra && erros.outros.length === 0 && (
           <ApiErrorAlert

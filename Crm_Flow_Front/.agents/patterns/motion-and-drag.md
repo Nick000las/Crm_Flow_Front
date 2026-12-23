@@ -15,8 +15,11 @@ quadros Kanban/CRM.
 - **Tokens centrais:** `<MotionConfig reducedMotion="user">` na raiz + tokens de
   `src/styles/motion.css` e `src/components/motion/motion-tokens.js`:
   - Feedback rápido: `120 ms` · Conteúdo: `180 ms` · Saída de menus: `100 ms`.
-  - Modais e painéis: `MODAL_ENTER` (`240 ms`) e `MODAL_EXIT` (`220 ms`, `ease-in-out`, fade +
+  - Modais e painéis: `MODAL_ENTER` (`180 ms`) e `MODAL_EXIT` (`120 ms`, curta porque a janela segura
+    o clique até sair; `ease-in-out`, fade +
     deslocamento máximo de `12 px`, sem zoom, sem blur animado, sem sombra animada).
+- **Transição global de botões:** a regra de `motion.css` fica em `@layer components`, para as
+  classes `transition-*` do componente vencerem. Não a tire da camada.
 - **Duração em classes:** use `duration-(--motion-duration-fast)` (hover, foco, cores) ou
   `duration-(--motion-duration-standard)` (barras de progresso, largura, opacidade de conteúdo),
   nunca `duration-150`/`duration-200` fixos. `transition`/`transition-colors` sem duração já usam o

@@ -5,6 +5,7 @@
  */
 import { Plus, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -132,11 +133,7 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
         card, até cada usuário marcar como visto.
         {perguntasNovas && ' Pergunta nova só entra num alerta depois de salvar o formulário.'}
       </p>
-      {erroGeral && (
-        <p className="text-sm text-destructive" role="alert">
-          {erroGeral}
-        </p>
-      )}
+      {erroGeral && <FieldError className="text-sm" message={erroGeral} />}
 
       {rascunho.alertas.length > 0 && (
         <ol className="grid gap-3">

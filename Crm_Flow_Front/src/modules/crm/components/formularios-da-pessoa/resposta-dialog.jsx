@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,11 +64,7 @@ function UsarValor({ lead, campo, valor, rotulo, onUsado }) {
           <span className="sr-only"> em {rotulo}</span>
         </Button>
       </div>
-      {atualizar.error && (
-        <p className="text-xs text-destructive" role="alert">
-          {toApiError(atualizar.error).message}
-        </p>
-      )}
+      {atualizar.error && <FieldError message={toApiError(atualizar.error).message} />}
     </div>
   );
 }
@@ -159,7 +156,7 @@ function Conteudo({ lead, respostaId, nomePorId }) {
   if (respostaQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando resposta…" />
+        <LoadingState somenteLeitor label="Carregando resposta…" />
         <Skeleton className="h-16" />
         <Skeleton className="h-16" />
       </div>

@@ -4,8 +4,8 @@
   --motion-duration-slow: 220ms;
   --motion-duration-exit: 100ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --motion-modal-enter: 240ms;
-  --motion-modal-exit: 220ms;
+  --motion-modal-enter: 180ms;
+  --motion-modal-exit: 120ms;
   --motion-modal-ease-enter: var(--motion-ease-standard);
   --motion-modal-ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
   --motion-surface-offset: 12px;
@@ -153,12 +153,15 @@
     animation: feedback-exit var(--motion-modal-exit) var(--motion-modal-ease-exit) both;
   }
 
-  :where([data-slot='button'], .kb-editor button, .kb-card-title) {
-    transition:
-      background-color var(--motion-duration-fast) ease-out,
-      color var(--motion-duration-fast) ease-out,
-      border-color var(--motion-duration-fast) ease-out,
-      box-shadow var(--motion-duration-fast) ease-out;
+  /* Em camada: as classes `transition-*` do componente (ex.: `transition-opacity`) vencem. */
+  @layer components {
+    :where([data-slot='button'], .kb-editor button, .kb-card-title) {
+      transition:
+        background-color var(--motion-duration-fast) ease-out,
+        color var(--motion-duration-fast) ease-out,
+        border-color var(--motion-duration-fast) ease-out,
+        box-shadow var(--motion-duration-fast) ease-out;
+    }
   }
 
   :where(.motion-interactive-card, .kb-card) {

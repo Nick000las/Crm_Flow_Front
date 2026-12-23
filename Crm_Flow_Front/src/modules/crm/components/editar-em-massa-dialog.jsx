@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -60,11 +61,7 @@ function Alteracao({ id, rotulo, ativa, onAtivar, erro, desabilitado, children }
           'aria-describedby': erro ? erroId : undefined,
           'aria-invalid': erro ? true : undefined,
         })}
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </fieldset>
   );
 }
@@ -228,7 +225,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
           >
             {(acessivel) => (
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-1.5">
+                <div className="grid min-w-0 content-start gap-1.5">
                   <label className="text-xs text-muted-foreground" htmlFor="massa-tags-adicionar">
                     Adicionar
                   </label>
@@ -241,7 +238,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
                     value={form.tags.adicionar}
                   />
                 </div>
-                <div className="grid gap-1.5">
+                <div className="grid min-w-0 content-start gap-1.5">
                   <label className="text-xs text-muted-foreground" htmlFor="massa-tags-remover">
                     Remover
                   </label>
@@ -260,11 +257,7 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
         )}
       </div>
 
-      {erros.geral && (
-        <p className="text-sm text-destructive" role="alert">
-          {erros.geral}
-        </p>
-      )}
+      {erros.geral && <FieldError className="text-sm" message={erros.geral} />}
       <ApiErrorAlert error={editar.error} id="massa-erro" title="Não foi possível aplicar" />
 
       <DialogFooter>

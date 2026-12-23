@@ -35,10 +35,13 @@ const MENU_CLASS = 'w-56   ring-border';
  * @param {{
  *   visaoAtual: object,
  *   onAplicar: (filtros: object) => void,
- * }} props `visaoAtual` = filtro aplicado + `busca`, o que "Salvar" grava
+ *   semSistema?: boolean,
+ * }} props `visaoAtual` = filtro aplicado + `busca`, o que "Salvar" grava. `semSistema`: a tela já
+ *   tem o atalho (o chip "Esfriando" em Leads)
  */
-export function ViewsMenu({ visaoAtual, onAplicar }) {
-  const { data: views = [], isPending, error } = useViews();
+export function ViewsMenu({ visaoAtual, onAplicar, semSistema = false }) {
+  const { data = [], isPending, error } = useViews();
+  const views = semSistema ? data.filter((view) => !view.sistema) : data;
   const [salvando, setSalvando] = useState(false);
   const [viewAExcluir, setViewAExcluir] = useState(null);
 

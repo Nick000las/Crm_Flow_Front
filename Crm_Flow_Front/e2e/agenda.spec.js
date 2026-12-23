@@ -327,7 +327,7 @@ test.describe('Agenda: dia e semana', () => {
   }) => {
     await abrir(page);
 
-    const grade = page.getByRole('grid', { name: /Grade da agenda por recurso/ });
+    const grade = page.getByRole('grid', { name: /Grade da agenda por profissional ou sala/ });
 
     await expect(grade).toBeVisible();
     await expect(grade.getByRole('columnheader', { name: /Dra\. Bia/ })).toBeVisible();
@@ -419,7 +419,7 @@ test.describe('Agenda: dia e semana', () => {
       recursoId: 'rec1',
     });
 
-    await page.getByRole('combobox', { name: 'Recurso' }).click();
+    await page.getByRole('combobox', { name: 'Quem atende' }).click();
     await page.getByRole('option', { name: 'Sala 1' }).click();
     await expect(page).toHaveURL(/recurso=rec2/);
     await expect(bloco(page, 'r1')).toHaveCount(0);
@@ -428,7 +428,7 @@ test.describe('Agenda: dia e semana', () => {
 
   test('o filtro por recurso no dia deixa uma coluna só', async ({ page }) => {
     await abrir(page);
-    await page.getByRole('combobox', { name: 'Recurso' }).click();
+    await page.getByRole('combobox', { name: 'Quem atende' }).click();
     await page.getByRole('option', { name: 'Sala 1' }).click();
 
     const grade = page.getByRole('grid');
@@ -733,7 +733,7 @@ test.describe('Agenda: papéis, módulo e celular', () => {
     );
 
     await page.goto(`/agenda?data=${DIA}`);
-    await expect(page.getByText('Nenhum recurso na agenda')).toBeVisible();
+    await expect(page.getByText('Nenhum profissional ou sala na agenda')).toBeVisible();
     await expect(page.getByText(/ao menos um profissional ou sala ativo/)).toBeVisible();
   });
 

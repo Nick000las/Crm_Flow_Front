@@ -14,7 +14,6 @@ import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { isAccessError } from '@/services/api-error';
@@ -30,6 +29,7 @@ import {
   valoresDasMensagens,
 } from '../../lib/mensagens-automaticas';
 import { TEXTOS_MENSAGENS_AUTOMATICAS as T } from '../../lib/mensagens-automaticas-textos';
+import { MensagensEsqueleto } from './esqueletos-das-secoes';
 
 /** Montado com os dados carregados: o rascunho nasce deles. */
 function Formulario({ inicial, campos, comHoras }) {
@@ -170,7 +170,7 @@ export function MensagensAutomaticas({ campos, titulo, descricao, comHoras = fal
   return (
     <section aria-labelledby={idTitulo} className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h3 className="text-sm font-semibold" id={idTitulo}>
           {titulo}
         </h3>
         <p className="text-sm text-muted-foreground">{descricao}</p>
@@ -178,10 +178,7 @@ export function MensagensAutomaticas({ campos, titulo, descricao, comHoras = fal
       <AsyncContent
         loading={isPending && !error}
         skeleton={
-          <div aria-busy="true" role="status">
-            <span className="sr-only">{T.carregando}</span>
-            <Skeleton className="h-48 w-full rounded-xl" />
-          </div>
+          <MensagensEsqueleto campos={campos.length} horas={comHoras} label={T.carregando} />
         }
       >
         {conteudo}

@@ -2,9 +2,9 @@
  * @file Templates de mensagem do Atendimento (`/atendimento/templates`): lista com o status da Meta,
  * criação e edição com prévia e envio para aprovação. Gestão com a flag `atendimento.canal_whatsapp`.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FileText, MessageCircle, Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { isAccessError } from '@/services/api-error';
 
+import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { ROTAS_ATENDIMENTO } from '../constants';
 import { useCanais } from '../hooks/use-canais';
 import { TabelaTemplates } from '../templates/components/tabela-templates';
@@ -27,6 +28,7 @@ import {
   useExcluirTemplate,
   useTemplates,
 } from '../templates/hooks/use-templates';
+import { templateDoModelo } from '../templates/lib/templates';
 import { TEXTOS_TEMPLATES as T } from '../templates/lib/templates-textos';
 
 export default function TemplatesPage() {
@@ -36,17 +38,42 @@ export default function TemplatesPage() {
   const canais = useCanais();
   const enviar = useEnviarTemplate();
   const excluir = useExcluirTemplate();
-  const [dialog, setDialog] = useState({ aberto: false, template: null, abertura: 0 });
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Vindo dos Lembretes: abre "Nova mensagem" com o texto sugerido.
+  const [dialog, setDialog] = useState(() => {
+    const sugerido = location.state?.sugerido;
+
+    return {
+      aberto: Boolean(sugerido),
+      template: null,
+      modelo: sugerido ? templateDoModelo(sugerido) : null,
+      abertura: 0,
+    };
+  });
   const [excluindo, setExcluindo] = useState(null);
   const [aviso, setAviso] = useState('');
   const error = templates.error ?? canais.error;
   const carregando = !error && (templates.isPending || canais.isPending);
   const temCanal = Boolean(canais.data?.length);
 
+  // Recarregar a página não reabre a sugestão.
+  useEffect(() => {
+    if (location.state?.sugerido) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
+
   function abrir(template = null) {
     setAviso('');
     enviar.reset();
-    setDialog((atual) => ({ aberto: true, template, abertura: atual.abertura + 1 }));
+
+    setDialog((atual) => ({
+      aberto: true,
+      template,
+      modelo: null,
+      abertura: atual.abertura + 1,
+    }));
   }
 
   function enviarDaLista(template) {
@@ -110,6 +137,7 @@ export default function TemplatesPage() {
         eyebrow="Atendimento"
         title={T.titulo}
       />
+      <AbasDoTitulo />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
       {enviar.error && <ApiErrorAlert error={enviar.error} />}
@@ -126,7 +154,8 @@ export default function TemplatesPage() {
         canais={canais.data ?? []}
         onAviso={setAviso}
         onOpenChange={(aberto) => setDialog((atual) => ({ ...atual, aberto }))}
-        open={dialog.aberto}
+        modelo={dialog.modelo}
+        open={dialog.aberto && Boolean(canais.data)}
         template={dialog.template}
       />
 

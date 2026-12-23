@@ -3,19 +3,30 @@
  * checkbox salva na hora (`PUT` parcial); enquanto salva, a linha mostra o valor pedido e
  * trava.
  */
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { CAMADA, ROTULOS_CONTEXTO, ROTULOS_TIPO } from '../../constants';
 import { useAtualizarCampoConfigurado } from '../../hooks/use-configuracoes-campos';
 import { bloqueios, CONTEXTOS, parcialDeVisibilidade } from '../../lib/configuracoes-campos';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
+import { MenuExcluir } from '../menu-excluir';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { CheckboxDaMatriz } from './checkbox-da-matriz';
+
+const CELULA_DA_MATRIZ = cn(
+  'text-center',
+  EM_CARTOES.celula,
+  EM_CARTOES.comRotulo,
+  'max-md:order-1',
+);
 
 const CAMPOS_DO_ERRO = Object.freeze(['visibilidade', 'obrigatorio', 'label', 'sensivel']);
 
@@ -77,12 +88,18 @@ export function LinhaCampo({
   }
 
   return (
-    <TableRow {...linha}>
-      <TableCell className="w-8 pr-0">
+    <TableRow {...linha} className={EM_CARTOES.linha}>
+      <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
 
-      <TableCell className="sticky left-0 z-10 min-w-36 bg-card whitespace-normal sm:min-w-48">
+      <TableCell
+        className={cn(
+          'sticky left-0 z-10 min-w-36 bg-card whitespace-normal sm:min-w-48',
+          EM_CARTOES.celula,
+          'max-md:flex-1',
+        )}
+      >
         <span className="font-medium" title={`Chave: ${campo.chave}`}>
           {campo.label}
         </span>
@@ -90,21 +107,28 @@ export function LinhaCampo({
           <span className="block text-2xs text-muted-foreground">Padrão: {campo.labelPadrao}</span>
         )}
         {atualizar.error && (
-          <p className="mt-1 text-xs text-destructive" id={erroId} role="alert">
-            {mensagemDoErro(atualizar.error)}
-          </p>
+          <FieldError className="mt-1" id={erroId} message={mensagemDoErro(atualizar.error)} />
         )}
       </TableCell>
 
-      <TableCell className="text-sm whitespace-nowrap">
+      <TableCell
+        className={cn(
+          'text-sm whitespace-nowrap',
+          EM_CARTOES.celula,
+          'max-md:order-1 max-md:w-full',
+        )}
+      >
         {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
-        <span className="meta-label block text-muted-foreground">
+        <span className="meta-label block text-muted-foreground max-md:ml-2 max-md:inline">
           {personalizado ? 'Personalizado' : 'Sistema'}
         </span>
       </TableCell>
 
       {CONTEXTOS.map((contexto) => (
-        <TableCell className="text-center" key={contexto}>
+        <TableCell className={CELULA_DA_MATRIZ} key={contexto}>
+          <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+            {ROTULOS_CONTEXTO[contexto]}
+          </span>
           <CheckboxDaMatriz
             checked={exibido.visibilidade[contexto]}
             id={`${idBase}-${contexto}`}
@@ -116,7 +140,10 @@ export function LinhaCampo({
         </TableCell>
       ))}
 
-      <TableCell className="text-center">
+      <TableCell className={CELULA_DA_MATRIZ}>
+        <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+          Obrigatório
+        </span>
         <CheckboxDaMatriz
           checked={exibido.obrigatorio}
           id={`${idBase}-obrigatorio`}
@@ -127,7 +154,10 @@ export function LinhaCampo({
         />
       </TableCell>
 
-      <TableCell className="text-center">
+      <TableCell className={CELULA_DA_MATRIZ}>
+        <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+          Sensível
+        </span>
         <CheckboxDaMatriz
           checked={Boolean(exibido.sensivel)}
           id={`${idBase}-sensivel`}
@@ -138,7 +168,12 @@ export function LinhaCampo({
         />
       </TableCell>
 
-      <TableCell className="sticky right-0 z-10 bg-card text-right whitespace-nowrap">
+      <TableCell
+        className={cn(
+          'sticky right-0 z-10 bg-card text-right whitespace-nowrap',
+          EM_CARTOES.celula,
+        )}
+      >
         <BotoesOrdem
           desabilitado={ordemOcupada}
           indice={indice}
@@ -154,13 +189,7 @@ export function LinhaCampo({
             travas.renomear ?? (personalizado ? `Editar ${campo.label}` : `Renomear ${campo.label}`)
           }
         />
-        {personalizado && (
-          <BotaoIcone
-            icone={Trash2}
-            onClick={() => onExcluir(campo)}
-            rotulo={`Excluir ${campo.label}`}
-          />
-        )}
+        {personalizado && <MenuExcluir nome={campo.label} onExcluir={() => onExcluir(campo)} />}
       </TableCell>
     </TableRow>
   );

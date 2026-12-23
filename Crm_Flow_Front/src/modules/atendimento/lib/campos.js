@@ -38,3 +38,49 @@ export function paraGravar(rascunho) {
     .filter((campo) => campo.coletar)
     .map(({ chave, obrigatorio }) => ({ chave, obrigatorio }));
 }
+
+/** O CRM nunca deixa o bot gravar estes, mesmo liberados (espelha o back). */
+const FORA_DA_COLETA = Object.freeze([
+  'tags',
+  'status',
+  'funilEstagioId',
+  'optOutMarketing',
+  'usuarioResponsavelId',
+  'leadScore',
+  'primeiroNome',
+]);
+
+/**
+ * Campos do CRM que o bot ainda não pode gravar, para liberar aqui mesmo. Sem a matriz (CRM fora
+ * ou sem a coluna do bot), lista vazia.
+ *
+ * @param {{ papeis?: string[], campos?: { id: string, chave: string, label: string,
+ *   acessos: Record<string, string> }[] } | undefined} permissoes
+ * @param {{ chave: string }[]} liberados
+ */
+export function camposParaLiberar(permissoes, liberados) {
+  if (!permissoes?.papeis?.includes('BOT')) {
+    return [];
+  }
+
+  const jaNaLista = new Set(liberados.map((campo) => campo.chave));
+
+  return permissoes.campos.filter(
+    (campo) =>
+      campo.acessos.BOT !== 'edit' &&
+      !jaNaLista.has(campo.chave) &&
+      !FORA_DA_COLETA.includes(campo.chave),
+  );
+}
+
+/**
+ * O mapa inteiro do bot (o PUT substitui o papel) com mais este campo para editar.
+ *
+ * @param {{ campos: { id: string, acessos: Record<string, string> }[] }} permissoes
+ * @param {string} campoId
+ */
+export function liberacaoDoCampo(permissoes, campoId) {
+  return Object.fromEntries(
+    permissoes.campos.map((campo) => [campo.id, campo.id === campoId ? 'edit' : campo.acessos.BOT]),
+  );
+}

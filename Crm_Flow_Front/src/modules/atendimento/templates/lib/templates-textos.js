@@ -4,7 +4,7 @@
 export const TEXTOS_TEMPLATES = Object.freeze({
   titulo: 'Mensagens aprovadas',
   subtitulo:
-    'Mensagens aprovadas pela Meta para falar com o cliente fora da janela de 24 horas do WhatsApp.',
+    'Mensagens aprovadas pela Meta para falar com o cliente que não escreve há mais de 24 horas.',
   novo: 'Nova mensagem',
   carregando: 'Carregando mensagens…',
   vazioTitulo: 'Nenhuma mensagem ainda',
@@ -44,7 +44,7 @@ export const TEXTOS_TEMPLATES = Object.freeze({
   custoMarketing:
     'Cada mensagem de marketing custa cerca de 9 vezes uma de utilidade. Use só para oferta ou divulgação.',
   custoUtilidade:
-    'Marketing custa cerca de 9 vezes a utilidade. A Meta pode recategorizar texto promocional.',
+    'Marketing custa cerca de 9 vezes a utilidade. A Meta pode cobrar como Marketing se o texto for promoção.',
   campoIdioma: 'Idioma',
   campoCabecalho: 'Cabeçalho (opcional)',
   campoCorpo: 'Mensagem',
@@ -54,8 +54,8 @@ export const TEXTOS_TEMPLATES = Object.freeze({
   inserirCampo: 'Inserir campo do CRM',
   inserirCampoRotulo: (rotulo) => `Inserir campo: ${rotulo}`,
   inserirManual: 'Variável preenchida no envio',
-  semCampos:
-    'Nenhum campo do CRM está liberado para o bot. Libere em CRM > Configurações > Assistente.',
+  semCampos: 'Nenhum dado do CRM está liberado para o bot.',
+  liberarCampos: 'Liberar em Dados que o bot pergunta',
   exemplosTitulo: 'Exemplos das variáveis',
   ajudaExemplos: 'A Meta usa os exemplos na análise. Não use dados de clientes reais.',
   exemploDoCampo: (rotulo) => `Exemplo de ${rotulo}`,

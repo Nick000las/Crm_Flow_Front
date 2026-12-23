@@ -219,7 +219,7 @@ test('o menu "⋯" de Leads tem importar, exportar e o funil; exportar sem filtr
   await expect(dialogo.getByRole('switch')).toBeDisabled();
 });
 
-test('o catálogo do CRM só vira atalho para quem abre o do atendimento', async ({ page }) => {
+test('o catálogo do CRM leva direto ao do atendimento para quem pode abri-lo', async ({ page }) => {
   const url = '/crm/configuracoes/catalogo';
 
   await mockApi(page, {
@@ -229,16 +229,13 @@ test('o catálogo do CRM só vira atalho para quem abre o do atendimento', async
 
   await page.goto(url);
 
-  await expect(page.getByRole('link', { name: 'Abrir catálogo' })).toHaveAttribute(
-    'href',
-    '/atendimento/configuracoes/catalogo',
-  );
+  await expect(page).toHaveURL(/\/atendimento\/configuracoes\/catalogo$/);
 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await mockApi(page, { features: ['crm.catalogo'] });
   await page.goto(url);
   await expect(page.getByText(/Produtos e serviços que a empresa vende/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Abrir catálogo' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/crm\/configuracoes\/catalogo$/);
 });
 
 test.describe('no celular', () => {

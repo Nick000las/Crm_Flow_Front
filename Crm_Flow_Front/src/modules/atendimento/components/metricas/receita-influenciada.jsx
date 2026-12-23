@@ -16,7 +16,7 @@ export function ReceitaInfluenciada({ receita }) {
 
   return (
     <Card aria-labelledby={id} as="section" className="grid gap-1 p-5" layout="plain">
-      <h2 className="text-sm font-semibold tracking-tight" id={id}>
+      <h2 className="text-sm font-semibold" id={id}>
         {T.tituloReceita}
       </h2>
       <p className="text-2xl font-semibold tracking-tight tabular-nums">

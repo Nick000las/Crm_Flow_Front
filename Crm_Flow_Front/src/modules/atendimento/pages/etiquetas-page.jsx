@@ -58,7 +58,7 @@ function LinhaDaEtiqueta({ etiqueta, onEditar, onAviso }) {
         <span className="font-medium text-foreground">
           {numero.format(etiqueta.conversas ?? 0)}
         </span>{' '}
-        {T.colunaConversas.toLowerCase()}
+        {etiqueta.conversas === 1 ? T.conversaAberta : T.colunaConversas.toLowerCase()}
       </p>
       <div className="flex items-center gap-2 text-xs">
         <Switch

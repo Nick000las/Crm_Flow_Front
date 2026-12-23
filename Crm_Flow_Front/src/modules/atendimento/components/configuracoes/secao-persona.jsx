@@ -15,7 +15,6 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
@@ -35,6 +34,7 @@ import { ComportamentoDoBot } from './comportamento-do-bot';
 import { EntenderDocumentos } from './entender-documentos';
 import { EntenderImagens } from './entender-imagens';
 import { EsperaParaAgrupar } from './espera-para-agrupar';
+import { PersonaEsqueleto } from './esqueletos-das-secoes';
 import { MensagensAutomaticas } from './mensagens-automaticas';
 
 const T = Object.freeze({
@@ -49,16 +49,6 @@ const T = Object.freeze({
 });
 
 const CAMPOS_DA_CONVERSA = Object.freeze(['boasVindas', 'inatividade']);
-
-function PersonaSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-4" role="status">
-      <span className="sr-only">{T.carregando}</span>
-      <Skeleton className="h-10 w-full rounded-lg" />
-      <Skeleton className="h-28 w-full rounded-xl" />
-    </div>
-  );
-}
 
 /** Mensagem da prévia: o bot com o nome digitado e a frase do tom escolhido. */
 function PreviaDaMensagem({ valores }) {
@@ -263,10 +253,13 @@ export function SecaoPersona() {
   return (
     <div className="grid gap-8">
       <section aria-labelledby="persona-titulo" className="grid gap-3">
-        <h3 className="text-sm font-semibold tracking-tight" id="persona-titulo">
+        <h3 className="text-sm font-semibold" id="persona-titulo">
           {T.titulo}
         </h3>
-        <AsyncContent loading={isPending && !error} skeleton={<PersonaSkeleton />}>
+        <AsyncContent
+          loading={isPending && !error}
+          skeleton={<PersonaEsqueleto label={T.carregando} />}
+        >
           {conteudo}
         </AsyncContent>
       </section>

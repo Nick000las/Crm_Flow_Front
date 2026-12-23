@@ -1,6 +1,6 @@
 /**
  * @file Pós-venda configurado a partir do funil de origem (S2-011), na aba Automações de um funil
- * de Vendas: "Ao ganhar, criar negócio em [funil de Pós-venda]". A regra continua gravada no destino
+ * de Vendas: a chave primeiro; ligada, mostra funil, etapa inicial e responsável. A regra continua gravada no destino
  * (`PUT …/pipelines/:destinoId`, `automacao.origemId`); aqui só se escolhe o destino e reaproveita o
  * formulário de automação. Um destino tem uma origem só, e dois destinos ligados para a mesma
  * origem criariam dois negócios no ganho: a tela avisa antes e o back recusa.
@@ -27,38 +27,26 @@ import { SelectSimples } from '../select-simples';
  * }} props  `pipeline` é a origem (funil de Vendas)
  */
 export function AutomacaoNaOrigem({ pipeline, pipelines }) {
-  const [destinoId, setDestinoId] = useState(() => destinoInicial(pipelines, pipeline.id));
-  const [aviso, setAviso] = useState(null);
   const candidatos = candidatosDeDestino(pipelines);
+  const ligado = destinoInicial(pipelines, pipeline.id);
+  // `null` = a pessoa ainda não trocou o funil: vale o ligado, senão o primeiro (desligado).
+  const [escolhido, setEscolhido] = useState(null);
+  const destinoId = escolhido ?? (ligado || candidatos[0]?.id);
+  const [aviso, setAviso] = useState(null);
   const destino = candidatos.find((item) => item.id === destinoId);
   const avisos = destino ? avisosDaOrigem(pipelines, pipeline, destino) : null;
+  const vinculado = Boolean(ligado) && destinoId === ligado;
   const idBase = `automacao-origem-${pipeline.id}`;
 
   return (
     <section className="grid max-w-md gap-4" data-tour="funil-editor-pos-venda">
       <h3 className="meta-label text-muted-foreground">Pós-venda deste funil</h3>
 
-      {candidatos.length === 0 ? (
+      {candidatos.length === 0 && (
         <p className="text-sm text-muted-foreground">
           Nenhum funil de Pós-venda ativo. Crie um por modelo em Configurações → Funis para ligar a
           automação.
         </p>
-      ) : (
-        <CampoForm id={`${idBase}-destino`} label={ROTULO_DA_ORIGEM}>
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(valor) => {
-                setAviso(null);
-                setDestinoId(valor);
-              }}
-              opcoes={candidatos.map((item) => ({ valor: item.id, rotulo: item.nome }))}
-              placeholder="Escolha um funil de Pós-venda"
-              value={destinoId}
-              vazio="Nenhum"
-            />
-          )}
-        </CampoForm>
       )}
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
@@ -66,15 +54,35 @@ export function AutomacaoNaOrigem({ pipeline, pipelines }) {
       {destino && (
         <AutomacaoForm
           bloqueio={avisos?.bloqueio}
+          desligadaNaoMuda={!vinculado}
           key={`${destino.id}-${pipeline.id}`}
           onAviso={setAviso}
           origemFixa={pipeline.id}
           pipeline={destino}
           pipelines={pipelines}
           podeEditar
-          rotuloAtiva={`${ROTULO_DA_ORIGEM} ${destino.nome}`}
+          rotuloAtiva="Ao ganhar, criar negócio no pós-venda"
+          seletorDoDestino={
+            <CampoForm id={`${idBase}-destino`} label={ROTULO_DA_ORIGEM}>
+              {(controle) => (
+                <SelectSimples
+                  {...controle}
+                  onChange={(valor) => {
+                    setAviso(null);
+                    setEscolhido(valor);
+                  }}
+                  opcoes={candidatos.map((item) => ({ valor: item.id, rotulo: item.nome }))}
+                  value={destinoId}
+                />
+              )}
+            </CampoForm>
+          }
           substitui={avisos?.substitui}
-          valoresIniciais={valoresNaOrigem(destino, pipeline.id)}
+          valoresIniciais={
+            escolhido === null && !vinculado
+              ? { ...valoresNaOrigem(destino, pipeline.id), ativa: false }
+              : valoresNaOrigem(destino, pipeline.id)
+          }
         />
       )}
     </section>

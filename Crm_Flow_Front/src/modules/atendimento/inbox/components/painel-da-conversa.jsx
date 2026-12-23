@@ -135,7 +135,7 @@ function BlocoDaPessoa({ conversa }) {
         />
       ) : conversa.pessoa ? (
         <div className="surface-subtle grid min-w-0 gap-1.5 p-3">
-          <p className="text-sm font-semibold break-words">{conversa.pessoa.nome ?? nome}</p>
+          <p className="text-sm font-semibold wrap-anywhere">{conversa.pessoa.nome ?? nome}</p>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Phone aria-hidden="true" className="size-3.5 shrink-0" />
             <span className="break-all tabular-nums" data-painel-telefone="">
@@ -218,7 +218,7 @@ function ItemDeOportunidade({ oportunidade }) {
 
   return (
     <li className="surface-subtle grid min-w-0 gap-1 p-3" data-oportunidade={oportunidade.id}>
-      <p className="text-sm font-medium break-words">{oportunidade.funilNome}</p>
+      <p className="text-sm font-medium wrap-anywhere">{oportunidade.funilNome}</p>
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {oportunidade.etapaNome && (
           <Badge className="max-w-full" variant="outline">
@@ -228,7 +228,7 @@ function ItemDeOportunidade({ oportunidade }) {
         <span className="font-medium tabular-nums">{valor ?? T.oportunidades.semValor}</span>
       </div>
       {oportunidade.orcamento && (
-        <p className="text-xs break-words text-muted-foreground" data-orcamento="">
+        <p className="text-xs wrap-anywhere text-muted-foreground" data-orcamento="">
           {T.oportunidades.orcamento} {orcamento}
         </p>
       )}
@@ -382,7 +382,10 @@ export function PainelDaConversa({ conversa }) {
     : null;
 
   return (
-    <div className="grid min-w-0 content-start gap-5 p-4" data-painel-da-conversa={conversa.id}>
+    <div
+      className="grid min-w-0 content-start gap-5 p-4 wrap-anywhere"
+      data-painel-da-conversa={conversa.id}
+    >
       <BlocoDaPessoa conversa={conversa} />
       <BlocoDeEtiquetas conversa={conversa} />
       <ResumoSobDemanda conversa={conversa} />

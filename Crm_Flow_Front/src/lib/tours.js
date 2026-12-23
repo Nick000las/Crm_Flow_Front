@@ -29,7 +29,7 @@ const SHELL_STEPS = Object.freeze([
     popover: {
       title: 'Sua conta e preferências',
       description:
-        'Acesse configurações de segurança, alterne entre tema Claro, Escuro ou Sistema, consulte atalhos de teclado ou encerre sua sessão.',
+        'Abra Minha conta (segurança e aparência), consulte os atalhos de teclado ou encerre sua sessão.',
       side: 'top',
       align: 'start',
     },
@@ -235,7 +235,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Quadro, Lista e editar estrutura',
           description:
-            'Alterne entre Quadro e Lista de negócios, recarregue os dados ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, cartão, automações e acesso.',
+            'Alterne entre Quadro e Lista de negócios, recarregue os dados ou, se for gestor, use o lápis ao lado do seletor de funil para editar etapas, automações e acesso.',
           side: 'bottom',
           align: 'end',
         },
@@ -285,11 +285,11 @@ export const TOURS = Object.freeze({
         },
       },
       {
-        element: '[data-tour="crm-negocios-filtros"]',
+        element: '[data-tour="crm-pipeline-filters"]',
         popover: {
           title: 'Busca e filtros',
           description:
-            'Busque pelo negócio ou pela pessoa e filtre por etapa, status e responsável. O link da tela guarda os filtros.',
+            'A mesma barra do Quadro: busca, filtro, visões e Ganhos / Perdidos. O link da tela guarda os filtros.',
           side: 'bottom',
           align: 'start',
         },
@@ -321,9 +321,8 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="funil-editor-abas"]',
         popover: {
-          title: 'Quatro abas',
-          description:
-            'Etapas, Cartão, Automações e Acesso ficam no mesmo painel. Quem não é gestor vê tudo em somente leitura.',
+          title: 'Três abas',
+          description: 'Etapas, Automações e Acesso ficam no mesmo painel.',
           side: 'bottom',
           align: 'start',
         },
@@ -377,7 +376,7 @@ export const TOURS = Object.freeze({
     steps: [
       {
         popover: {
-          title: 'Previsão e Assertividade',
+          title: 'Previsão e acerto',
           description:
             'Acompanhe a receita esperada por mês, identifique gargalos fora do prazo e avalie a precisão histórica da previsão.',
         },
@@ -385,9 +384,9 @@ export const TOURS = Object.freeze({
       {
         element: '[data-tour="crm-forecast-tabs"]',
         popover: {
-          title: 'Previsão e Assertividade',
+          title: 'Previsão e acerto',
           description:
-            'Na aba Previsão você acompanha o realizado, o ponderado e o melhor caso. Na aba Assertividade (gestão), compara o previsto no início do mês com o que realmente fechou.',
+            'Na aba Previsão você acompanha o realizado, o valor provável e o valor se tudo fechar. Na aba Acerto da previsão (gestão), compara o previsto no início do mês com o que realmente fechou.',
           side: 'bottom',
           align: 'start',
         },

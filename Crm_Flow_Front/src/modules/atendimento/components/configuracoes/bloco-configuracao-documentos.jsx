@@ -1,18 +1,25 @@
 /**
- * @file Bloco "Documentos" da Base de conhecimento (S2-C05 e S3-F07): envio de documento,
- * histórico de mudanças e, para cada documento (arquivo ou página), até quando vale, se está
- * arquivado, em que categoria entra e a validade por trecho. Só DONO com `atendimento.ia`.
+ * @file Bloco "Documentos e páginas" da Base de conhecimento (S2-C02, S2-C05 e S3-F07): envio de
+ * arquivo, importação de página do site, histórico de mudanças e uma lista só, com o tipo de cada
+ * item. Só DONO com `atendimento.ia`.
  */
+import { useState } from 'react';
 import { FileText } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Card } from '@/components/ui/card';
 
 import { useDocumentosDaBase } from '../../hooks/use-configuracao-documentos';
+import { useExcluirPagina } from '../../hooks/use-paginas-importadas';
 import { TEXTOS_CONFIGURACAO_DOCUMENTO as T } from '../../lib/configuracao-documentos';
+import { paginasImportadas, quantidadeDePaginas } from '../../lib/paginas-importadas';
+import { TEXTOS_PAGINAS as TP } from '../../lib/paginas-importadas-textos';
 import { FormularioEnviarDocumento } from './formulario-enviar-documento';
+import { FormularioImportarPagina } from './formulario-importar-pagina';
 import { HistoricoDosDocumentos } from './historico-dos-documentos';
 import { LinhaConfiguracaoDocumento } from './linha-configuracao-documento';
 
@@ -20,6 +27,16 @@ import { LinhaConfiguracaoDocumento } from './linha-configuracao-documento';
 export function BlocoConfiguracaoDocumentos({ onAviso }) {
   const { data, isPending, error } = useDocumentosDaBase();
   const documentos = data?.itens ?? [];
+  const [excluindo, setExcluindo] = useState(null);
+  const excluir = useExcluirPagina();
+  const maximo = data?.limites.paginasImportadas ?? 0;
+  const paginas = quantidadeDePaginas(paginasImportadas(documentos));
+  const noLimite = Boolean(data) && paginas >= maximo;
+
+  async function confirmarExclusao() {
+    await excluir.mutateAsync(excluindo.id);
+    onAviso(TP.excluida);
+  }
 
   return (
     <Card as="section" aria-label={T.titulo} className="overflow-hidden p-0" layout="plain">
@@ -32,6 +49,12 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
       </div>
 
       <FormularioEnviarDocumento maximoBytes={data?.limites.tamanhoMaximoBytes} onAviso={onAviso} />
+      <FormularioImportarPagina noLimite={noLimite} onAviso={onAviso} />
+      {noLimite && (
+        <p className="border-b border-border bg-surface/60 px-5 py-2 text-xs text-muted-foreground">
+          {TP.limiteDePaginas(maximo)}
+        </p>
+      )}
 
       {error ? (
         <div className="px-5 py-4">
@@ -56,12 +79,27 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
                   documento={documento}
                   key={documento.id}
                   onAviso={onAviso}
+                  onExcluir={setExcluindo}
                 />
               ))}
             </ul>
           )}
         </AsyncContent>
       )}
+
+      <ModalPresence>
+        {excluindo && (
+          <ConfirmationDialog
+            cancelLabel={TP.cancelar}
+            confirmLabel={TP.confirmarExclusaoAcao}
+            description={TP.confirmarExclusaoDescricao(excluindo.nome)}
+            onClose={() => setExcluindo(null)}
+            onConfirm={confirmarExclusao}
+            pendingLabel={TP.excluindo}
+            title={TP.confirmarExclusaoTitulo}
+          />
+        )}
+      </ModalPresence>
     </Card>
   );
 }

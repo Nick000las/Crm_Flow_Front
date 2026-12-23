@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -18,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { ACCESS_ERROR_CODES, isAccessError, toApiError } from '@/services/api';
 
 import { CAMADA, ROTULOS_ACESSO } from '../../constants';
@@ -34,6 +36,7 @@ import {
   validarPermissoes,
   valoresDasPermissoes,
 } from '../../lib/permissoes';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { ControleTravado } from '../controle-travado';
 import { SelectSimples } from '../select-simples';
@@ -45,7 +48,7 @@ const SEM_ERROS = Object.freeze({ porCampo: {}, porPapel: {}, outros: [] });
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando permissões…" />
+      <LoadingState somenteLeitor label="Carregando permissões…" />
       {Array.from({ length: 6 }, (_, indice) => (
         <Skeleton className="h-10" key={indice} />
       ))}
@@ -125,7 +128,7 @@ function FormPermissoes({ config, onSalvo }) {
       )}
 
       <Card layout="plain" aria-busy={salvar.isPending} className="overflow-x-auto">
-        <Table>
+        <Table className={EM_CARTOES.tabela}>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Campo</TableHead>
@@ -138,8 +141,14 @@ function FormPermissoes({ config, onSalvo }) {
           </TableHeader>
           <TableBody>
             {config.campos.map((campo) => (
-              <TableRow key={campo.id}>
-                <TableCell className="whitespace-normal sm:min-w-48">
+              <TableRow className={EM_CARTOES.linha} key={campo.id}>
+                <TableCell
+                  className={cn(
+                    'whitespace-normal sm:min-w-48',
+                    EM_CARTOES.celula,
+                    'max-md:w-full',
+                  )}
+                >
                   <span className="text-sm">{campo.label}</span>
                   {campo.sensivel && <SeloSensivel className="ml-2" />}
                   {campo.camada === CAMADA.CAMADA_3 && (
@@ -154,7 +163,10 @@ function FormPermissoes({ config, onSalvo }) {
                   const travado = campoTravado(campo, papel);
 
                   return (
-                    <TableCell key={papel}>
+                    <TableCell className={EM_CARTOES.celula} key={papel}>
+                      <span aria-hidden="true" className={cn('block', EM_CARTOES.rotulo)}>
+                        {rotuloDoPapel(papel)}
+                      </span>
                       <ControleTravado
                         motivo={travado ? MENSAGENS_PERMISSOES.SEMPRE_EDITAVEL : null}
                         motivoId={motivoId}
@@ -174,11 +186,7 @@ function FormPermissoes({ config, onSalvo }) {
                           value={valores[papel]?.[campo.id] ?? ''}
                         />
                       </ControleTravado>
-                      {erro && (
-                        <p className="mt-1 text-xs text-destructive" id={erroId}>
-                          {erro}
-                        </p>
-                      )}
+                      {erro && <FieldError className="mt-1" id={erroId} message={erro} />}
                     </TableCell>
                   );
                 })}

@@ -158,7 +158,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
         <EscolherPessoa onChange={setPessoa} pessoa={pessoa} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <CampoForm id="nova-agenda-servico" label="Serviço" obrigatorio>
           {(controle) => (
             <SelectSimples
@@ -175,7 +175,9 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
         </CampoForm>
         <CampoForm
           erro={
-            servico && candidatos.length === 0 ? 'Nenhum recurso ativo atende esse serviço.' : null
+            servico && candidatos.length === 0
+              ? 'Nenhum profissional ou sala ativo atende esse serviço.'
+              : null
           }
           id="nova-agenda-recurso"
           label="Quem atende"

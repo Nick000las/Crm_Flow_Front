@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
 
 import { useDefinirExpediente } from '../../hooks/use-cadastro';
 import { TEXTOS_CADASTRO } from '../../lib/cadastro-textos';
@@ -196,17 +197,18 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
 
                     return (
                       <div className="grid gap-1" key={turno.chave}>
-                        <div className="flex flex-wrap items-end gap-2">
-                          <div className="grid gap-1">
+                        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:flex">
+                          <div className="grid min-w-0 gap-1">
                             <Label
                               className="text-xs text-muted-foreground"
                               htmlFor={`${base}-inicio`}
                             >
-                              {T.inicio} · {T.turno(indice + 1)}
+                              {T.inicio}
+                              <span className="max-sm:sr-only"> · {T.turno(indice + 1)}</span>
                             </Label>
                             <Input
                               aria-invalid={erro ? true : undefined}
-                              className="w-36"
+                              className="w-full sm:w-36"
                               disabled={!podeEditar}
                               id={`${base}-inicio`}
                               onChange={(e) =>
@@ -217,7 +219,7 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
                               value={turno.inicio}
                             />
                           </div>
-                          <div className="grid gap-1">
+                          <div className="grid min-w-0 gap-1">
                             <Label
                               className="text-xs text-muted-foreground"
                               htmlFor={`${base}-fim`}
@@ -226,7 +228,7 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
                             </Label>
                             <Input
                               aria-invalid={erro ? true : undefined}
-                              className="w-36"
+                              className="w-full sm:w-36"
                               disabled={!podeEditar}
                               id={`${base}-fim`}
                               onChange={(e) =>
@@ -292,23 +294,16 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
       <ApiErrorAlert error={definir.error} title={T.erroSalvar} />
 
       {podeEditar && (
-        <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center gap-2 border-t bg-background/95 px-1 py-3 backdrop-blur">
-          <Button loading={definir.isPending} loadingText={TEXTOS_CADASTRO.salvando} type="submit">
-            {T.salvar}
-          </Button>
-          <Button
-            disabled={!sujo || definir.isPending}
-            onClick={() => {
-              setRascunho(salvo);
-              setTentou(false);
-            }}
-            type="button"
-            variant="outline"
-          >
-            {T.desfazer}
-          </Button>
-          {sujo && <span className="text-xs text-muted-foreground">{T.alteracoesNaoSalvas}</span>}
-        </div>
+        <BarraSalvarConfig
+          mudou={sujo}
+          onDescartar={() => {
+            setRascunho(salvo);
+            setTentou(false);
+          }}
+          rotuloSalvando={TEXTOS_CADASTRO.salvando}
+          rotuloSalvar={T.salvar}
+          salvando={definir.isPending}
+        />
       )}
     </Form>
   );

@@ -7,6 +7,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components
 import { ROTULOS_CONTEXTO } from '../../constants';
 import { CONTEXTOS } from '../../lib/configuracoes-campos';
 import { moverPara } from '../../lib/ordem';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaCampo } from './linha-campo';
 
@@ -37,7 +38,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
   return (
     <ListaOrdenavel ids={ids} onMover={mover} rotuloDe={rotuloDe}>
       <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
-        <Table>
+        <Table className={EM_CARTOES.tabela}>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">

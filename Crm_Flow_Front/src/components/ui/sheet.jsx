@@ -7,6 +7,7 @@ import { cva } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { CongelaAoFechar, ModalFechandoContext } from '@/components/ui/congela-ao-fechar';
 import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
 import { cn } from '@/lib/utils';
 
@@ -43,7 +44,11 @@ const sheetContentVariants = cva(
 function Sheet({ open, onOpenChangeComplete, ...props }) {
   const transition = useDialogOpenTransition(open, onOpenChangeComplete);
 
-  return <SheetPrimitive.Root data-slot="sheet" {...props} {...transition} />;
+  return (
+    <ModalFechandoContext.Provider value={open === false}>
+      <SheetPrimitive.Root data-slot="sheet" {...props} {...transition} />
+    </ModalFechandoContext.Provider>
+  );
 }
 
 function SheetTrigger({ ...props }) {
@@ -88,22 +93,24 @@ function SheetContent({
         className={cn(sheetContentVariants({ side, size }), className)}
         {...props}
       >
-        {children}
-        {showCloseButton && (
-          <SheetPrimitive.Close
-            data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon />
-            <span className="sr-only">Fechar</span>
-          </SheetPrimitive.Close>
-        )}
+        <CongelaAoFechar>
+          {children}
+          {showCloseButton && (
+            <SheetPrimitive.Close
+              data-slot="sheet-close"
+              render={
+                <Button
+                  variant="ghost"
+                  className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground"
+                  size="icon-sm"
+                />
+              }
+            >
+              <XIcon />
+              <span className="sr-only">Fechar</span>
+            </SheetPrimitive.Close>
+          )}
+        </CongelaAoFechar>
       </SheetPrimitive.Popup>
     </SheetPortal>
   );

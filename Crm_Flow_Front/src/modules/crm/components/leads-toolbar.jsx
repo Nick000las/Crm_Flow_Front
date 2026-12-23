@@ -173,6 +173,7 @@ export function LeadsToolbar({
         )}
         {/* A view grava e reabre também a situação (Arquivados, Lixeira). */}
         <ViewsMenu
+          semSistema={comInatividade}
           onAplicar={(filtros) => atualizar(estadoDaVisao(filtros))}
           visaoAtual={visaoDoEstado(estado)}
         />

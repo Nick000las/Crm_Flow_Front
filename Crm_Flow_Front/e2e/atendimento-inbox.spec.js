@@ -680,7 +680,7 @@ test('fora da janela de 24 h o texto livre fica bloqueado, com o caminho para te
 
   const conversa = page.locator(`[data-conversa-aberta="${BRUNO}"]`);
 
-  await expect(conversa.getByText('Janela de 24 horas fechada')).toBeVisible();
+  await expect(conversa.getByText('O cliente não escreve há mais de 24 horas')).toBeVisible();
   await expect(conversa.getByLabel('Resposta')).toBeDisabled();
   await expect(conversa.getByRole('button', { name: 'Enviar', exact: true })).toBeDisabled();
   await expect(conversa.getByRole('button', { name: 'Enviar mensagem aprovada' })).toBeEnabled();
@@ -694,7 +694,7 @@ test('fora da janela de 24 h o texto livre fica bloqueado, com o caminho para te
   backend.janelaFechaNoEnvio = true;
   await ana.getByLabel('Resposta').fill('Ainda dá tempo?');
   await ana.getByRole('button', { name: 'Enviar' }).click();
-  await expect(ana.getByText('Janela de 24 horas fechada')).toBeVisible();
+  await expect(ana.getByText('O cliente não escreve há mais de 24 horas')).toBeVisible();
   await expect(ana.getByLabel('Resposta')).toBeDisabled();
 });
 
@@ -1006,7 +1006,7 @@ test('janela fechada no envio do anexo trava o campo como no texto', async ({ pa
 
   await conversa.getByRole('button', { name: 'Enviar arquivo' }).click();
 
-  await expect(conversa.getByText('Janela de 24 horas fechada')).toBeVisible();
+  await expect(conversa.getByText('O cliente não escreve há mais de 24 horas')).toBeVisible();
   await expect(conversa.getByLabel('Resposta')).toBeDisabled();
   await expect(conversa.getByRole('region', { name: 'Anexo para enviar' })).toBeHidden();
   await expect(conversa.getByRole('button', { name: 'Anexar arquivo' })).toBeDisabled();
@@ -1258,7 +1258,7 @@ test('⌘/ abre a lista de atalhos, que fecha com Escape e não trava o J', asyn
 
   await page.keyboard.press('ControlOrMeta+/');
 
-  const lista = page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' });
+  const lista = page.getByRole('dialog', { name: 'Atalhos de Conversas' });
 
   await expect(lista).toBeVisible();
   await expect(lista.getByText('Próxima conversa')).toBeVisible();
@@ -1293,7 +1293,7 @@ test('com o diálogo de transferência aberto, J, ⌘E e ⌘/ não disparam', as
 
   await expect(page).toHaveURL(new RegExp(`conversa=${ANA}`));
   await expect(conversa.getByLabel('Resposta')).not.toBeFocused();
-  await expect(page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Atalhos de Conversas' })).toHaveCount(0);
   await expect(dialogo).toBeVisible();
 
   await page.keyboard.press('Escape');
@@ -1305,7 +1305,7 @@ test('o botão Atalhos abre a mesma lista', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Avisos' }).click();
   await page.getByRole('button', { name: 'Atalhos' }).click();
-  await expect(page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Atalhos de Conversas' })).toBeVisible();
 });
 
 test('⌘K continua abrindo a paleta de comandos dentro do inbox', async ({ page }) => {
@@ -1412,7 +1412,7 @@ test('A não aprova durante a digitação nem com diálogo aberto; fora disso, a
 
   await page.keyboard.press('ControlOrMeta+/');
 
-  const atalhos = page.getByRole('dialog', { name: 'Atalhos da caixa de entrada' });
+  const atalhos = page.getByRole('dialog', { name: 'Atalhos de Conversas' });
 
   await expect(atalhos.getByText('Aprovar o rascunho')).toBeVisible();
   await page.keyboard.press('a');

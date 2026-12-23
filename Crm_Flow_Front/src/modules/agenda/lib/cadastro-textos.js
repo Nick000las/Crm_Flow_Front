@@ -9,8 +9,7 @@ export const TEXTOS_CADASTRO = Object.freeze({
   voltar: 'Agenda',
   abrir: 'Cadastro da agenda',
   configurar: 'Cadastrar a agenda',
-  semPermissao:
-    'Seu papel só consulta o cadastro: quem cadastra e altera recursos, serviços, expediente, bloqueios e regras é o dono (e o master).',
+  semPermissao: 'Seu papel só consulta o cadastro. Só o proprietário pode alterar.',
   tentarDeNovo: 'Tentar de novo',
   carregando: 'Carregando…',
   salvar: 'Salvar',
@@ -24,7 +23,7 @@ export const TEXTOS_CADASTRO = Object.freeze({
   opcional: 'opcional',
   abasLabel: 'Seções do cadastro da agenda',
   abas: Object.freeze({
-    recursos: 'Recursos',
+    recursos: 'Equipe e salas',
     servicos: 'Serviços',
     expediente: 'Expediente',
     bloqueios: 'Bloqueios',
@@ -34,20 +33,20 @@ export const TEXTOS_CADASTRO = Object.freeze({
   comecar: Object.freeze({
     titulo: 'Para o bot oferecer horários, falta cadastrar:',
     passos: Object.freeze([
-      'um recurso (profissional, sala ou unidade) ativo;',
+      'um profissional, sala ou unidade ativo;',
       'um serviço, com duração, ligado a quem atende;',
-      'o expediente semanal desse recurso.',
+      'o expediente semanal de quem atende.',
     ]),
   }),
 
   recursos: Object.freeze({
-    titulo: 'Recursos',
+    titulo: 'Equipe e salas',
     descricao: 'Profissionais, salas e unidades que recebem agendamentos.',
-    novo: 'Novo recurso',
-    vazioTitulo: 'Nenhum recurso cadastrado',
+    novo: 'Novo profissional ou sala',
+    vazioTitulo: 'Nenhum profissional ou sala cadastrado',
     vazioDescricao:
       'Comece cadastrando quem atende: um profissional, uma sala ou uma unidade. Cada um tem a própria agenda.',
-    erro: 'Não foi possível carregar os recursos.',
+    erro: 'Não foi possível carregar a equipe e as salas.',
     tipos: Object.freeze({ profissional: 'Profissional', sala: 'Sala', unidade: 'Unidade' }),
     tiposPlural: Object.freeze({
       profissional: 'Profissionais',
@@ -58,8 +57,8 @@ export const TEXTOS_CADASTRO = Object.freeze({
     semUnidade: 'Sem unidade',
     ligadoAoUsuario: 'Ligado a um usuário',
     dialogo: Object.freeze({
-      tituloNovo: 'Novo recurso',
-      tituloEditar: 'Editar recurso',
+      tituloNovo: 'Novo profissional ou sala',
+      tituloEditar: 'Editar cadastro',
       descricaoNovo: 'O tipo não muda depois de criado.',
       descricaoEditar: 'Altere o nome, a unidade ou a descrição. O tipo não muda.',
       descricaoEditarSemUnidade: 'Altere o nome ou a descrição. O tipo não muda.',
@@ -75,31 +74,31 @@ export const TEXTOS_CADASTRO = Object.freeze({
       enderecoAjuda: 'Vai na confirmação e no lembrete enviados ao cliente.',
       linkDoMapa: 'Link do mapa',
       linkDoMapaAjuda: 'Cole o link do pin (Google Maps, Waze). Precisa começar com https://.',
-      criar: 'Criar recurso',
+      criar: 'Cadastrar',
       criando: 'Criando…',
-      sucessoCriado: 'Recurso criado.',
-      sucessoEditado: 'Recurso atualizado.',
-      erro: 'Não foi possível salvar o recurso.',
+      sucessoCriado: 'Cadastro criado.',
+      sucessoEditado: 'Cadastro atualizado.',
+      erro: 'Não foi possível salvar o cadastro.',
     }),
     desativar: 'Desativar',
     ativar: 'Ativar',
     confirmarDesativar: Object.freeze({
       titulo: (nome) => `Desativar "${nome}"?`,
       descricao:
-        'O recurso deixa de aparecer na agenda e de receber novos agendamentos. Os agendamentos já marcados continuam. Dá para ativar de novo quando quiser.',
-      rotulo: 'Desativar recurso',
+        'Deixa de aparecer na agenda e de receber novos agendamentos. Os agendamentos já marcados continuam. Dá para ativar de novo quando quiser.',
+      rotulo: 'Desativar',
       pendente: 'Desativando…',
     }),
     confirmarExcluir: Object.freeze({
       titulo: (nome) => `Excluir "${nome}"?`,
       descricao:
-        'Apaga o recurso, o expediente, os bloqueios e a regra dele. Não dá para desfazer. Se ele já tem agendamentos, a exclusão é recusada e o caminho é desativar.',
-      rotulo: 'Excluir recurso',
+        'Apaga o cadastro, o expediente, os bloqueios e a regra. Não dá para desfazer. Se já há agendamentos, a exclusão é recusada e o caminho é desativar.',
+      rotulo: 'Excluir cadastro',
       pendente: 'Excluindo…',
     }),
-    sucessoDesativado: 'Recurso desativado.',
-    sucessoAtivado: 'Recurso ativado.',
-    sucessoExcluido: 'Recurso excluído.',
+    sucessoDesativado: 'Cadastro desativado.',
+    sucessoAtivado: 'Cadastro ativado.',
+    sucessoExcluido: 'Cadastro excluído.',
   }),
 
   servicos: Object.freeze({
@@ -109,19 +108,15 @@ export const TEXTOS_CADASTRO = Object.freeze({
     vazioTitulo: 'Nenhum serviço cadastrado',
     vazioDescricao:
       'Cadastre o que o cliente pode agendar, como consulta, corte ou avaliação, com a duração.',
-    precisaDeRecurso: 'Cadastre um recurso antes: o serviço precisa de alguém que o atenda.',
+    precisaDeRecurso: 'Cadastre um profissional ou sala antes: o serviço precisa de quem o atenda.',
     erro: 'Não foi possível carregar os serviços.',
     duracao: (texto) => `Duração: ${texto}`,
     intervalo: (texto) => `Intervalo depois: ${texto}`,
     semIntervalo: 'Sem intervalo',
     atendidoPor: (quantidade) =>
-      quantidade === 0
-        ? 'Ninguém atende'
-        : quantidade === 1
-          ? '1 recurso atende'
-          : `${quantidade} recursos atendem`,
+      quantidade === 0 ? 'Ninguém atende' : quantidade === 1 ? '1 atende' : `${quantidade} atendem`,
     ninguemAtende:
-      'Sem recurso ligado, o serviço não aparece para agendar. Edite e escolha quem atende.',
+      'Sem ninguém ligado, o serviço não aparece para agendar. Edite e escolha quem atende.',
     dialogo: Object.freeze({
       tituloNovo: 'Novo serviço',
       tituloEditar: 'Editar serviço',
@@ -137,8 +132,8 @@ export const TEXTOS_CADASTRO = Object.freeze({
       preparoAjuda:
         'O que o cliente precisa fazer antes. Vai na confirmação e no lembrete; o template aprovado na Meta não muda.',
       quemAtende: 'Quem atende',
-      quemAtendeAjuda: 'Só os recursos marcados oferecem este serviço.',
-      semRecursos: 'Cadastre um recurso na aba Recursos para poder ligar o serviço a ele.',
+      quemAtendeAjuda: 'Só quem estiver marcado oferece este serviço.',
+      semRecursos: 'Cadastre em “Equipe e salas” para poder ligar o serviço a alguém.',
       criar: 'Criar serviço',
       criando: 'Criando…',
       sucessoCriado: 'Serviço criado.',
@@ -172,10 +167,10 @@ export const TEXTOS_CADASTRO = Object.freeze({
   expediente: Object.freeze({
     titulo: 'Expediente semanal',
     descricao:
-      'Os dias e horários em que cada recurso atende. Para fazer uma pausa (almoço), cadastre dois turnos no mesmo dia.',
-    recurso: 'Recurso',
-    escolher: 'Escolha o recurso',
-    semRecursos: 'Cadastre um recurso na aba Recursos para definir o expediente.',
+      'Os dias e horários de atendimento de cada profissional ou sala. Para fazer uma pausa (almoço), cadastre dois turnos no mesmo dia.',
+    recurso: 'Quem atende',
+    escolher: 'Escolha quem atende',
+    semRecursos: 'Cadastre em “Equipe e salas” para definir o expediente.',
     erro: 'Não foi possível carregar o expediente.',
     fechado: 'Fechado',
     turno: (indice) => `Turno ${indice}`,
@@ -192,7 +187,6 @@ export const TEXTOS_CADASTRO = Object.freeze({
     copiado: 'Horário copiado. Confira e salve.',
     modelo: 'Aplicar modelo',
     modeloComercial: 'Preencher com horário comercial (seg a sex, 8–12 e 14–18)',
-    desfazer: 'Descartar alterações',
     salvar: 'Salvar expediente',
     sucesso: 'Expediente salvo.',
     erroSalvar: 'Não foi possível salvar o expediente.',
@@ -203,12 +197,11 @@ export const TEXTOS_CADASTRO = Object.freeze({
     erroTurnosDemais: (maximo) => `Turnos demais: o máximo é ${maximo} na semana.`,
     corrija: 'Corrija os horários destacados para salvar.',
     semExpedienteAviso:
-      'Sem nenhum turno, este recurso não tem horário livre e não recebe agendamentos.',
-    alteracoesNaoSalvas: 'Há alterações não salvas.',
+      'Sem nenhum turno, não há horário livre nem agendamentos para este cadastro.',
     descartar: Object.freeze({
       titulo: 'Descartar as alterações?',
       descricao:
-        'O expediente deste recurso tem alterações que ainda não foram salvas. Se trocar agora, elas se perdem.',
+        'Este expediente tem alterações que ainda não foram salvas. Se trocar agora, elas se perdem.',
       rotulo: 'Descartar e trocar',
       pendente: 'Trocando…',
     }),
@@ -217,21 +210,22 @@ export const TEXTOS_CADASTRO = Object.freeze({
   bloqueios: Object.freeze({
     titulo: 'Bloqueios',
     descricao:
-      'Férias, feriados e ausências em que ninguém agenda. Vale para um recurso ou para a empresa toda.',
+      'Férias, feriados e ausências em que ninguém agenda. Vale para um profissional, uma sala ou a empresa toda.',
     novo: 'Novo bloqueio',
     vazioTitulo: 'Nenhum bloqueio',
-    vazioDescricao: 'Cadastre férias, feriados ou um horário em que o recurso não atende.',
+    vazioDescricao: 'Cadastre férias, feriados ou um horário sem atendimento.',
     erro: 'Não foi possível carregar os bloqueios.',
     incluirPassados: 'Mostrar bloqueios já encerrados',
-    filtroRecurso: 'Recurso',
-    todosOsRecursos: 'Todos os recursos',
+    filtroRecurso: 'Quem atende',
+    todosOsRecursos: 'Toda a equipe e salas',
     empresaToda: 'Empresa toda',
     verMais: 'Ver mais',
     mostrando: (itens, total) => `Mostrando ${itens} de ${total} bloqueios.`,
     tipos: Object.freeze({ ferias: 'Férias', feriado: 'Feriado', pontual: 'Pontual' }),
     dialogo: Object.freeze({
       titulo: 'Novo bloqueio',
-      descricao: 'Neste período não sobra horário livre para o recurso (ou para a empresa).',
+      descricao:
+        'Neste período não sobra horário livre para quem foi escolhido (ou para a empresa).',
       tipo: 'Tipo',
       recurso: 'Vale para',
       motivo: 'Motivo',
@@ -242,7 +236,10 @@ export const TEXTOS_CADASTRO = Object.freeze({
       dataFim: 'Data de fim',
       horaInicio: 'Hora de início',
       horaFim: 'Hora de fim',
-      fusoAjuda: (fuso) => `Horários no fuso da empresa (${fuso}).`,
+      fusoAjuda: (fuso) =>
+        fuso === 'America/Sao_Paulo'
+          ? 'Horário de Brasília.'
+          : `Horários no fuso da empresa (${fuso}).`,
       criar: 'Criar bloqueio',
       criando: 'Criando…',
       sucesso: 'Bloqueio criado.',
@@ -275,20 +272,20 @@ export const TEXTOS_CADASTRO = Object.freeze({
     padraoDoSistema:
       'A empresa ainda não definiu a regra: vale a padrão do sistema (sem antecedência mínima, até 90 dias à frente, sem limite por dia).',
     padraoTitulo: 'Regra da empresa',
-    excecoesTitulo: 'Exceções por recurso',
+    excecoesTitulo: 'Exceções por profissional ou sala',
     excecoesDescricao:
-      'Um recurso com exceção usa só a regra dele: ela substitui a da empresa inteira.',
-    semExcecoes: 'Nenhum recurso tem exceção: todos seguem a regra da empresa.',
+      'Quem tem exceção usa só a própria regra: ela substitui a da empresa inteira.',
+    semExcecoes: 'Nenhuma exceção: todos seguem a regra da empresa.',
     novaExcecao: 'Nova exceção',
-    escolherRecurso: 'Recurso',
-    faltouRecurso: 'Escolha um recurso.',
-    todosTemExcecao: 'Todos os recursos já têm exceção.',
+    escolherRecurso: 'Quem atende',
+    faltouRecurso: 'Escolha quem atende.',
+    todosTemExcecao: 'Toda a equipe e salas já têm exceção.',
     minima: 'Antecedência mínima',
     minimaAjuda: 'O cliente só agenda com, no mínimo, este tempo de antecedência. 0 = sem mínimo.',
     unidades: Object.freeze({ minutos: 'minutos', horas: 'horas', dias: 'dias' }),
     unidade: 'Unidade',
     maxima: 'Agendar até daqui a (dias)',
-    maximaAjuda: 'Janela máxima futura. De 1 a 730 dias.',
+    maximaAjuda: 'Até quantos dias à frente o cliente pode marcar. De 1 a 730.',
     semMaxima: 'Sem limite de dias à frente',
     limite: 'Máximo de atendimentos por dia',
     limiteAjuda: 'Conta os agendamentos ativos de cada dia. De 1 a 1000.',
@@ -310,13 +307,13 @@ export const TEXTOS_CADASTRO = Object.freeze({
     exececao: Object.freeze({
       tituloNova: 'Nova exceção',
       tituloEditar: (nome) => `Exceção de ${nome}`,
-      descricao: 'Esta regra vale só para o recurso e substitui a da empresa.',
+      descricao: 'Esta regra vale só para quem foi escolhido e substitui a da empresa.',
       criar: 'Salvar exceção',
     }),
     removerExcecao: 'Remover exceção',
     confirmarRemover: Object.freeze({
       titulo: (nome) => `Remover a exceção de "${nome}"?`,
-      descricao: 'O recurso volta a seguir a regra da empresa.',
+      descricao: 'Volta a seguir a regra da empresa.',
       rotulo: 'Remover exceção',
       pendente: 'Removendo…',
     }),

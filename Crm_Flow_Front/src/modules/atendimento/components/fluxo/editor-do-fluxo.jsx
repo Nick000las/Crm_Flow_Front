@@ -333,37 +333,38 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
         >
           {grafo ? T.converterDeNovo : T.converter}
         </Button>
-        <span className="grow" />
-        {rascunho && (
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
+          {rascunho && (
+            <Button
+              disabled={ocupado}
+              onClick={() => setConfirmacao({ tipo: 'descartar' })}
+              size="sm"
+              type="button"
+              variant="destructive"
+            >
+              {T.descartar}
+            </Button>
+          )}
           <Button
-            disabled={ocupado}
-            onClick={() => setConfirmacao({ tipo: 'descartar' })}
+            disabled={!sujo || ocupado}
+            loading={salvar.isPending}
+            loadingText={T.salvando}
+            onClick={aoSalvar}
             size="sm"
             type="button"
-            variant="destructive"
+            variant="outline"
           >
-            {T.descartar}
+            {T.salvar}
           </Button>
-        )}
-        <Button
-          disabled={!sujo || ocupado}
-          loading={salvar.isPending}
-          loadingText={T.salvando}
-          onClick={aoSalvar}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {T.salvar}
-        </Button>
-        <Button
-          disabled={(!sujo && !rascunho) || rascunho?.desatualizado || ocupado}
-          onClick={pedirPublicacao}
-          size="sm"
-          type="button"
-        >
-          {T.publicar}
-        </Button>
+          <Button
+            disabled={(!sujo && !rascunho) || rascunho?.desatualizado || ocupado}
+            onClick={pedirPublicacao}
+            size="sm"
+            type="button"
+          >
+            {T.publicar}
+          </Button>
+        </div>
       </div>
 
       <p className="text-xs text-muted-foreground" role="status">

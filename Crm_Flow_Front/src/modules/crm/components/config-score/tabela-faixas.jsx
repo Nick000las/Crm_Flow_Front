@@ -5,6 +5,7 @@
  */
 import { Plus, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,11 +17,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 import { SCORE } from '../../constants';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
 
 const INPUT_CLASS = 'w-full';
+const CELULA_CURTA = cn('align-top', EM_CARTOES.celula, EM_CARTOES.comRotulo);
 const NUMERO_CLASS = 'w-24 tabular-nums';
 // Valor do seletor de cor quando o hex digitado ainda não é válido (ele não aceita outro formato).
 const COR_DO_SELETOR = '#6b7280';
@@ -34,11 +38,7 @@ function ErrosDaFaixa({ id, erros }) {
     return null;
   }
 
-  return (
-    <p className="mt-1 text-xs text-destructive" id={id}>
-      {mensagens.join(' · ')}
-    </p>
-  );
+  return <FieldError className="mt-1" id={id} message={mensagens.join(' · ')} />;
 }
 
 /**
@@ -70,7 +70,7 @@ export function TabelaFaixas({
   return (
     <div className="grid gap-2">
       <Card layout="plain" className="overflow-x-auto">
-        <Table>
+        <Table className={EM_CARTOES.tabela}>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Faixa</TableHead>
@@ -97,8 +97,10 @@ export function TabelaFaixas({
               });
 
               return (
-                <TableRow key={faixa.chaveLocal}>
-                  <TableCell className="min-w-40 align-top">
+                <TableRow className={EM_CARTOES.linha} key={faixa.chaveLocal}>
+                  <TableCell
+                    className={cn('min-w-40 align-top', EM_CARTOES.celula, 'max-md:w-full')}
+                  >
                     <Input
                       {...comum('rotulo')}
                       aria-label={`Nome da faixa ${indice + 1}`}
@@ -110,7 +112,10 @@ export function TabelaFaixas({
                     />
                     <ErrosDaFaixa erros={daFaixa} id={erroId} />
                   </TableCell>
-                  <TableCell className="align-top">
+                  <TableCell className={CELULA_CURTA}>
+                    <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+                      De
+                    </span>
                     <Input
                       {...comum('minimo')}
                       aria-label={`${nome}: de (vazio = sem limite)`}
@@ -123,7 +128,10 @@ export function TabelaFaixas({
                       value={faixa.minimo}
                     />
                   </TableCell>
-                  <TableCell className="align-top">
+                  <TableCell className={CELULA_CURTA}>
+                    <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+                      Até
+                    </span>
                     <Input
                       {...comum('maximo')}
                       aria-label={`${nome}: até (vazio = sem limite)`}
@@ -136,7 +144,7 @@ export function TabelaFaixas({
                       value={faixa.maximo}
                     />
                   </TableCell>
-                  <TableCell className="align-top">
+                  <TableCell className={cn('align-top', EM_CARTOES.celula)}>
                     <div className="flex items-center gap-2">
                       <Input
                         aria-label={`${nome}: escolher cor`}
@@ -161,7 +169,9 @@ export function TabelaFaixas({
                     </div>
                   </TableCell>
                   {podeEditar && (
-                    <TableCell className="text-right align-top">
+                    <TableCell
+                      className={cn('text-right align-top', EM_CARTOES.celula, 'max-md:ml-auto')}
+                    >
                       <BotaoIcone
                         disabled={travado || faixas.length === 1}
                         icone={Trash2}

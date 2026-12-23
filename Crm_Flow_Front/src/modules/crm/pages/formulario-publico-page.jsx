@@ -7,7 +7,7 @@ import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
-import { LoadingState } from '@/components/loading-state';
+import { PaginaPublicaSkeleton } from '@/components/loading-skeletons-telas';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,7 +15,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Radio } from '@/components/ui/radio';
-import { Skeleton } from '@/components/ui/skeleton';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { PwaStatus } from '@/pwa/pwa-status';
 import { toApiError } from '@/services/api';
@@ -178,6 +177,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
                 id={`resposta-${chave}`}
                 key={chave}
                 onChange={(valor) => mudar(chave, valor)}
+                textoVazio="Escolha"
                 value={valores[chave]}
               />
             );
@@ -337,12 +337,7 @@ export default function FormularioPublicoPage() {
   if (formularioQuery.isPending) {
     return (
       <Moldura>
-        <div className="grid gap-3" aria-busy="true">
-          <LoadingState label="Carregando formulário…" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-        </div>
+        <PaginaPublicaSkeleton campos={3} label="Carregando formulário…" />
       </Moldura>
     );
   }

@@ -2,14 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  contagemDoResumo,
   diasEsfriando,
-  erroDoPipeline,
   errosLocais,
   filtroDaBusca,
-  pipelineDaConsulta,
-  pipelinesDoSeletor,
-  resumoDaInatividade,
   searchDoEditorDoFunil,
   staleDaysParaEnvio,
   statusEsfria,
@@ -84,39 +79,6 @@ test('errosLocais: inteiro de 1 a 365 só nos ligados', () => {
   assert.deepEqual(Object.keys(erros), ['a', 'b', 'c', 'd']);
 });
 
-// --- B3: por pipeline ---
-
-const PIPELINES = [
-  { id: 'p-at', nome: 'Atendimento', padrao: false, ativo: true },
-  { id: 'p-old', nome: 'Antigo', padrao: false, ativo: false },
-  { id: 'p-vendas', nome: 'Vendas', padrao: true, ativo: true },
-];
-
-test('pipelineDaConsulta: o da URL, senão o padrão; sem lista, null', () => {
-  assert.equal(pipelineDaConsulta(PIPELINES, 'p-at').id, 'p-at');
-  assert.equal(pipelineDaConsulta(PIPELINES, 'sumiu').id, 'p-vendas');
-  assert.equal(pipelineDaConsulta(PIPELINES, null).id, 'p-vendas');
-  assert.equal(pipelineDaConsulta([PIPELINES[0]], 'x').id, 'p-at');
-  assert.equal(pipelineDaConsulta([], 'p-at'), null);
-  assert.equal(pipelineDaConsulta(undefined, 'p-at'), null);
-});
-
-test('pipelinesDoSeletor: padrão, ativos, inativos marcados', () => {
-  assert.deepEqual(pipelinesDoSeletor(PIPELINES), [
-    { valor: 'p-vendas', rotulo: 'Vendas' },
-    { valor: 'p-at', rotulo: 'Atendimento' },
-    { valor: 'p-old', rotulo: 'Antigo (inativo)' },
-  ]);
-});
-
-test('erroDoPipeline: 404 e 400 em pipelineId; o resto não', () => {
-  assert.equal(erroDoPipeline({ status: 404 }), true);
-  assert.equal(erroDoPipeline({ status: 400, fields: { pipelineId: ['Id inválido'] } }), true);
-  assert.equal(erroDoPipeline({ status: 400, fields: { 'status.novo': ['x'] } }), false);
-  assert.equal(erroDoPipeline({ status: 403 }), false);
-  assert.equal(erroDoPipeline(null), false);
-});
-
 test('staleDaysParaEnvio: vazio desliga, fora de 1–365 é erro, igual não envia', () => {
   assert.deepEqual(staleDaysParaEnvio('5', null), { valor: 5 });
   assert.deepEqual(staleDaysParaEnvio(' 5 ', 3), { valor: 5 });
@@ -131,26 +93,4 @@ test('staleDaysParaEnvio: vazio desliga, fora de 1–365 é erro, igual não env
 test('searchDoEditorDoFunil: abre o editor do funil em Configurações → Funis', () => {
   assert.equal(searchDoEditorDoFunil('f1'), '?pipeline=f1&editar=funil');
   assert.equal(searchDoEditorDoFunil(null), '?editar=funil');
-});
-
-test('resumoDaInatividade: somente leitura, sem transformar null em zero', () => {
-  const resumo = resumoDaInatividade(lista);
-
-  assert.deepEqual(
-    resumo.map(({ key, esfria, texto }) => ({ key, esfria, texto })),
-    [
-      { key: 'novo', esfria: true, texto: 'Esfria após 1 dia' },
-      { key: 'proposta', esfria: false, texto: 'Não esfria' },
-      { key: 'ganho', esfria: false, texto: 'Etapa final não esfria' },
-    ],
-  );
-
-  assert.deepEqual(contagemDoResumo(resumo), { abertas: 2, esfriam: 1 });
-  assert.deepEqual(resumoDaInatividade(undefined), []);
-});
-
-test('resumoDaInatividade: etapa fechada com dias antigos não esfria', () => {
-  const [ganho] = resumoDaInatividade([{ ...lista[2], dias: 5 }]);
-
-  assert.equal(ganho.esfria, false);
 });

@@ -5,8 +5,12 @@
  */
 
 export const TEXTOS_CONFIGURACAO_DOCUMENTO = Object.freeze({
-  titulo: 'Documentos',
-  descricao: 'Envie arquivos para o bot consultar. Vencido ou arquivado, ele deixa de usar.',
+  titulo: 'Documentos e páginas',
+  descricao:
+    'Envie arquivos ou importe páginas do site para o bot consultar. Vencido ou arquivado, ele deixa de usar.',
+  tipoArquivo: 'Arquivo',
+  tipoPagina: 'Página',
+  maisDe: (nome) => `Mais ações de ${nome}`,
   vazioTitulo: 'Nenhum documento na base',
   vazioDescricao: 'Envie um arquivo acima ou importe uma página do seu site.',
   validoAte: 'Válido até',
@@ -25,8 +29,6 @@ export const TEXTOS_CONFIGURACAO_DOCUMENTO = Object.freeze({
   arquivadoAjuda: 'O bot não usa este documento. Reative para ele voltar às respostas.',
   arquivar: 'Arquivar',
   reativar: 'Reativar',
-  arquivarDe: (nome) => `Arquivar ${nome}`,
-  reativarDe: (nome) => `Reativar ${nome}`,
   categoria: 'Categoria',
   categoriaAjuda: 'Preço vem sempre do catálogo, não daqui.',
   categorias: Object.freeze({ faq: 'Perguntas frequentes', politica: 'Política', geral: 'Geral' }),

@@ -12,11 +12,11 @@ import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import { useEspera, useSalvarEspera } from '../../hooks/use-espera';
 import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
 import { validarEspera } from '../../lib/espera';
+import { EsperaEsqueleto } from './esqueletos-das-secoes';
 
 const T = Object.freeze({
   carregando: 'Carregando a espera para juntar mensagens…',
@@ -152,18 +152,13 @@ export function EsperaParaAgrupar() {
       data-tour="atendimento-config-espera"
     >
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h3 className="text-sm font-semibold" id={idTitulo}>
           {T.titulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.descricao}</p>
       </div>
 
-      {isPending && !error && (
-        <div aria-busy="true" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-40 w-full rounded-xl" />
-        </div>
-      )}
+      {isPending && !error && <EsperaEsqueleto label={T.carregando} />}
       {error && <ApiErrorAlert error={error} />}
       {/* `maximo` ausente é resposta fora do contrato: não monta o formulário. */}
       {data?.maximo && <FormEspera config={data} />}

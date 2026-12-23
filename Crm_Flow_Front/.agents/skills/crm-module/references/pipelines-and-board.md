@@ -36,11 +36,12 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
 - **Campo Valor:** campo do sistema em `/fields` (`monetario`). Sem acesso ao campo,
   `filtroComValor` remove `valorMin`/`valorMax` e oculta a faixa.
 - **Editor de funil único (`components/funil-editor/`, `lib/funil-editor.js`,
-  `hooks/use-editor-de-funil.js`):** Sheet largo com as abas Etapas (editável, ver abaixo), Cartão (o layout é um só por empresa: link para Configurações → Layout do lead),
+  `hooks/use-editor-de-funil.js`):** Sheet largo com as abas Etapas (editável, ver abaixo; no pé, o link para o Layout do lead, que
+  define os cartões de todos os funis),
   Automações (resumo somente leitura via `resumoDaAutomacao`, com link para o funil de destino) e
-  Acesso (`VisibilidadeDoPipeline`; operador lê, gestão altera). Abre por `?editar=funil`: no quadro
+  Acesso (`VisibilidadeDoPipeline`; só gestão altera). Abre por `?editar=funil`: no quadro
   pelo lápis ao lado do seletor (só `podeGerirFunil`: DONO/MASTER) e em Configurações → Funis pelo
-  botão "Editar funil" (todos leem), preservando `?pipeline=`. Abrir empilha uma entrada no
+  botão "Editar funil" (a seção é só de gestão), preservando `?pipeline=`. Abrir empilha uma entrada no
   histórico (voltar fecha); foco volta ao botão (`focoAoFechar`). No quadro o editor roda dentro de
   um `RascunhoConfigProvider` próprio; fechar com rascunho pede descarte via `useRascunhoConfig`.
 - **Aba Etapas editável (`funil-editor/aba-etapas.jsx`, `lib/etapas-funil.js`):** cartões lado a
@@ -65,9 +66,9 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   `-inserir` (só gestão), `-finais`, `-aba-acesso` e `-ajuda`; os passos não dependem de dados. A aba
   Automações também linka o funil de origem. E2E ponta a ponta: `e2e/funil-fluxo-completo.spec.js`
   (fixtures em `e2e/helpers/funil.js`): criar por modelo em 3 cliques (meta 4), adicionar etapa em 2
-  (meta 3), mover negócios, reabrir pelo lápis e OPERADOR só leitura.
+  (meta 3), mover negócios, reabrir pelo lápis e OPERADOR sem edição.
 - **Duplicar funil (S2-018, `funil-editor/botao-duplicar-funil.jsx`, `lib/duplicar-funil.js`):** botão
-  "Duplicar funil" (só gestão) no cabeçalho do editor (prop `onDuplicado` do `FunilEditor`) e na lista
+  "Duplicar funil" (só gestão, com `ConfirmationDialog` antes de criar) no cabeçalho do editor (prop `onDuplicado` do `FunilEditor`) e na lista
   de Configurações → Funis. `POST …/pipelines/:id/duplicar` (`duplicarPipeline`, `useDuplicarPipeline`)
   → `201` com o funil novo ("X (cópia)"); a tela abre a cópia no editor: em Configurações,
   `searchDaCopia` (`?pipeline=<id>&editar=funil`); no quadro, `rotaDaCopiaNoQuadro`. Usa o limite de
@@ -89,8 +90,9 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   `ColunaEntrada` não toca `card-quadro.jsx`, `use-quadro.js` nem `lib/quadro.js`. E2E
   `e2e/funil-entrada.spec.js`.
 - **Pós-venda na origem (S2-011, `funil-editor/automacao-na-origem.jsx`, `lib/automacao-na-origem.js`):**
-  na aba Automações de um funil de **Vendas**, a gestão escolhe "Ao ganhar, criar card em [Pós-venda]"
-  e o `AutomacaoForm` (com `origemFixa`, `valoresIniciais`, `substitui` e `bloqueio`) grava no
+  na aba Automações de um funil de **Vendas**, a gestão vê primeiro a chave; ligada, aparecem Funil
+  de pós-venda, Etapa inicial e Responsável, sem resumo repetido. O `AutomacaoForm` (com
+  `origemFixa`, `seletorDoDestino`, `desligadaNaoMuda`, `substitui` e `bloqueio`) grava no
   **destino** (`PUT …/pipelines/:destinoId`, `automacao.origemId` = o funil de Vendas); o dado
   continua sendo 1 origem por destino. `avisosDaOrigem`: `substitui` quando o destino hoje recebe de
   outra origem; `bloqueio` (e Salvar desabilitado) quando outro Pós-venda ativo já cria card para a
@@ -105,7 +107,9 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   oportunidade o recarrega): `{ oportunidade, pessoa, proximaTarefa, historico: { vinculado, itens } }`.
   `proximaTarefa` é da **pessoa** (atividade não liga a negócio); `historico.vinculado: false` = caiu
   para o da pessoa (a legenda diz "Da pessoa"). Valor, Probabilidade e Etapa só aparecem se vierem no
-  payload (o papel que não os vê não tem a linha nem "Mover para…"). Reaproveita `MudarStatusDialog`
+  payload (o papel que não os vê não tem a linha nem "Mover para…"). No topo, "Editar negócio" (ou
+  "Preencher negócio") abre o `OportunidadeDialog`; "Novo negócio" fica no "⋯"; "Mover para…" não
+  lista Ganho e Perdido (há botões). Reaproveita `MudarStatusDialog`
   (prop `statusInicial` do "Mover para…"), `MoverFunilDialog` (prop `aoMover` recarrega o painel) e,
   na edição rápida, o `LeadForm` + `useContextoDoForm` + `useAtualizarLead` da ficha com só nome,
   telefone e e-mail (`camposDaEdicaoRapida`). "Abrir ficha completa" vai para
@@ -123,7 +127,7 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   outro funil, fechado fora da visão) e navega com `replace`; por link direto, fechar o painel foca
   `idCardDoQuadro(id)` se existir. "Nova oportunidade" no painel (some com pessoa anonimizada) abre o
   `OportunidadeDialog` com `pipelineInicial` = funil do negócio (`funilDaNovaOportunidade`): segunda
-  venda em 3 cliques, sem criar pessoa. Medidas antes × agora × meta em
+  venda em 4 cliques (o "Novo negócio" do painel fica no "⋯"), sem criar pessoa. Medidas antes × agora × meta em
   `docs/ux/fluxo-crm-quadro.md`; e2e `e2e/fluxo-crm-quadro.spec.js` (inclui celular 390 px).
 - **Meta de cliques:** adicionar etapa = 2 cliques ("+" e "Adicionar etapa") + digitar o nome;
   renomear = 1 clique no nome + digitar + Enter. Sem sair do quadro.
@@ -138,18 +142,13 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   edita (ver abaixo).
 - **Dias e probabilidade num lugar só (S2-010):** `EtapaPainel` (`funil-editor/etapa-painel.jsx`) é
   o único lugar que grava `probabilidadePadrao` e `staleDays`, por `PUT …/pipelines/:id/status/:id`
-  (`useAtualizarOpcao(pipelineId)`, que relê funis, listas e `crmKeys.inatividades()`; a resposta
-  não traz `staleDays`). `corpoDaEdicao` manda só o que mudou: **nunca** `staleDays` (nem `null`) de
+  (`useAtualizarOpcao(pipelineId)`, que relê funis, listas e a resposta não traz
+  `staleDays`). `corpoDaEdicao` manda só o que mudou: **nunca** `staleDays` (nem `null`) de
   etapa cujos dias não foram alterados; vazio só desliga quando antes havia dias. No back, as duas
   rotas antigas caem no mesmo service (`etapa-parametros.service.js`), e etapa que vira ganho/perdido
-  perde os dias lá mesmo (o front não manda `staleDays: null` junto). Configurações → Inatividade
-  (`config-inatividade/secao-inatividade.jsx`) é resumo somente leitura por funil
-  (`resumoDaInatividade`, `contagemDoResumo`: "Esfria após N dias", "Não esfria", "Etapa final não
-  esfria") com o link `LinkEditarNoFunil` (`components/link-editar-no-funil.jsx`,
-  `?pipeline=<id>&editar=funil`); o front não usa mais o `PUT /crm/configuracoes/inatividade`.
-  Listas e Funis (`config-listas/tabela-opcoes.jsx`, `opcao-dialog.jsx`) não têm coluna "Esfria após",
-  coluna nem campo de probabilidade: só o aviso e o link; etapa criada por lá nasce com a sugestão do
-  sistema. E2E: `e2e/dias-e-probabilidade.spec.js`.
+  perde os dias lá mesmo (o front não manda `staleDays: null` junto).
+  Listas e Funis não têm campo de dias nem de probabilidade; `/crm/configuracoes/inatividade`
+  redireciona para Funis. E2E: `e2e/dias-e-probabilidade.spec.js`.
 - A oportunidade exibe `probabilidadeEfetiva` com `(padrão do status)` quando a probabilidade própria
   é `null` (`textoDaProbabilidade`).
 - Mudar de status zera a probabilidade própria; a resposta pode trazer `avisos`
@@ -278,3 +277,14 @@ Referência dos contratos de oportunidades, probabilidades e quadro comercial (`
   503/429 fila cheia com "Tentar de novo", 409 valores que não conferem ou PDF grande, rede). Texto
   em `lib/orcamento-pdf.js` (com `orcamento-pdf.test.js`). O PDF (marca do tenant, valores salvos)
   é do back; o front não monta nem recalcula nada. E2E: `e2e/orcamentos.spec.js` (3 testes `Baixar PDF`).
+
+## Negócios: Quadro e Lista com a mesma barra
+
+- `components/quadro/filtros-do-quadro.jsx` serve às duas visões: busca, "Filtrar negócios",
+  Visões e "Ganhos / Perdidos" (`?fechados=1`), com o mesmo estado na URL. A Lista não mostra a
+  ordem (ordena pelo título da coluna), põe a faixa de pontuação da conversa em `children`, manda o
+  filtro em `filtros` (JSON, com `categoriaDaEtapa`) e só tem a coluna Status nos fechados.
+- "Novo negócio" no topo (`cabecalho-negocios.jsx`) abre o `NovoCardDialog` na primeira etapa
+  aberta que não é a Entrada. Lead com negócio sem dados no funil não ganha um segundo: o botão vira
+  "Preencher negócio" (`usePreencherNegocio`). Se a gravação falhar no meio, tentar de novo continua
+  no mesmo negócio (`negocioParaPreencher`), até trocar de lead ou fechar.

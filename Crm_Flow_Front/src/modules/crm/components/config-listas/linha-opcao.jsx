@@ -3,16 +3,19 @@
  * já a tem continua mostrando (com o selo "inativa"). O 409 de "último status da categoria"
  * aparece na própria linha.
  */
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Switch } from '@/components/ui/switch';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { useAtualizarOpcao } from '../../hooks/use-listas';
 import { motivoNaoExclui } from '../../lib/listas';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
-import { ControleTravado } from '../controle-travado';
+import { MenuExcluir } from '../menu-excluir';
 import { OpcaoBadge } from '../opcao-badge';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
@@ -53,27 +56,31 @@ export function LinhaOpcao({
   const motivoExcluir = motivoNaoExclui(opcao);
 
   return (
-    <TableRow {...linha}>
-      <TableCell className="w-8 pr-0">
+    <TableRow {...linha} className={EM_CARTOES.linha}>
+      <TableCell className={cn('w-8 pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>
 
-      <TableCell className="whitespace-normal sm:min-w-48">
+      <TableCell
+        className={cn('whitespace-normal sm:min-w-48', EM_CARTOES.celula, 'max-md:flex-1')}
+      >
         <span title={`Chave: ${opcao.key}`}>
           <OpcaoBadge opcao={{ ...opcao, ativo }} />
         </span>
         {atualizar.error && (
-          <p className="mt-1 text-xs text-destructive" role="alert">
-            {toApiError(atualizar.error).message}
-          </p>
+          <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
         )}
       </TableCell>
 
-      <TableCell className="text-right text-xs tabular-nums">
+      <TableCell className={cn('text-right text-xs tabular-nums', EM_CARTOES.celula)}>
         {opcao.usos.toLocaleString('pt-BR')}
+        <span className={EM_CARTOES.rotulo}> {opcao.usos === 1 ? 'lead' : 'leads'}</span>
       </TableCell>
 
-      <TableCell className="text-center">
+      <TableCell className={cn('text-center', EM_CARTOES.celula, EM_CARTOES.comRotulo)}>
+        <span aria-hidden="true" className={EM_CARTOES.rotulo}>
+          Ativa
+        </span>
         <Switch
           aria-label={`Ativa: ${opcao.label}`}
           checked={ativo}
@@ -91,7 +98,9 @@ export function LinhaOpcao({
         />
       </TableCell>
 
-      <TableCell className="text-right whitespace-nowrap">
+      <TableCell
+        className={cn('text-right whitespace-nowrap', EM_CARTOES.celula, 'max-md:ml-auto')}
+      >
         <BotoesOrdem
           desabilitado={ordemOcupada}
           indice={indice}
@@ -104,16 +113,7 @@ export function LinhaOpcao({
           onClick={() => onEditar(opcao)}
           rotulo={`Editar ${opcao.label}`}
         />
-        <ControleTravado motivo={motivoExcluir} motivoId={`${idBase}-excluir-motivo`}>
-          <BotaoIcone
-            aria-describedby={motivoExcluir ? `${idBase}-excluir-motivo` : undefined}
-            className={motivoExcluir ? 'pointer-events-none' : undefined}
-            disabled={Boolean(motivoExcluir)}
-            icone={Trash2}
-            onClick={() => onExcluir(opcao)}
-            rotulo={`Excluir ${opcao.label}`}
-          />
-        </ControleTravado>
+        <MenuExcluir motivo={motivoExcluir} nome={opcao.label} onExcluir={() => onExcluir(opcao)} />
       </TableCell>
     </TableRow>
   );

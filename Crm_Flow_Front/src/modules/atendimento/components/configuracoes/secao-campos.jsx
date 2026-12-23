@@ -1,9 +1,10 @@
 /**
- * @file Seção "Campos coletados" das Configurações do Atendimento (CFG-05): o dono marca, entre os
- * campos liberados ao Assistente no CRM, o que o bot coleta, obrigatório ou opcional. Só DONO com
- * a flag `atendimento.ia`.
+ * @file Seção "Campos coletados" das Configurações do Atendimento (CFG-05): o dono marca o que o
+ * bot coleta, obrigatório ou opcional. Campo do CRM ainda não liberado ao bot aparece logo abaixo:
+ * marcar libera no CRM (permissão por campo) sem sair da tela. Só DONO com a flag `atendimento.ia`.
  */
 import { useId, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ListChecks } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -15,7 +16,7 @@ import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
@@ -23,18 +24,59 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { ROLES } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { ROTULOS_TIPO } from '@/modules/crm/constants';
+import { useSalvarAcoesDoAssistente } from '@/modules/crm/hooks/use-assistente';
+import { usePermissoes, useSalvarPermissoes } from '@/modules/crm/hooks/use-permissoes';
 import { isAccessError } from '@/services/api-error';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
 import { useCamposDoBot, useSalvarCamposDoBot } from '../../hooks/use-campos';
 import { useRascunhoDaSecao } from '../../hooks/use-rascunho-da-secao';
-import { aplicarAlteracoes, haAlteracoes, paraGravar } from '../../lib/campos';
+import {
+  aplicarAlteracoes,
+  camposParaLiberar,
+  haAlteracoes,
+  liberacaoDoCampo,
+  paraGravar,
+} from '../../lib/campos';
 import { TEXTOS_CAMPOS as T } from '../../lib/campos-textos';
+import { atendimentoKeys } from '../../query-keys';
 
 const ROTA_PERMISSOES = '/crm/configuracoes/permissoes';
-const ROTA_ASSISTENTE = '/crm/configuracoes/assistente';
+const ACAO_DE_EDITAR_PESSOAS = 'pessoa.editar';
+
+/** Campos do CRM que o bot ainda não pode gravar: marcar libera e passa a perguntar. */
+function CamposParaLiberar({ campos, liberando, erro, onLiberar }) {
+  const prefixo = useId();
+
+  return (
+    <div className="grid gap-2 border-t border-border px-5 py-4">
+      <div className="grid gap-0.5">
+        <h4 className="text-sm font-semibold">{T.outrosTitulo}</h4>
+        <p className="text-xs text-muted-foreground">{T.outrosAjuda}</p>
+      </div>
+      {erro && <ApiErrorAlert error={erro} />}
+      <ul className="grid gap-x-4 sm:grid-cols-2">
+        {campos.map((campo) => (
+          <li className="flex min-h-11 min-w-0 items-center gap-3" key={campo.chave}>
+            <Checkbox
+              checked={liberando === campo.chave}
+              disabled={Boolean(liberando)}
+              id={`${prefixo}-${campo.chave}`}
+              onCheckedChange={() => onLiberar(campo)}
+            />
+            <Label className="min-w-0 wrap-anywhere" htmlFor={`${prefixo}-${campo.chave}`}>
+              {campo.label}
+            </Label>
+            {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function CamposSkeleton() {
   return (
@@ -119,6 +161,12 @@ function FormularioCampos({ dados, temCrm }) {
   const [alteracoes, setAlteracoes] = useState({});
   const [aviso, setAviso] = useState('');
   const mutacao = useSalvarCamposDoBot();
+  const permissoes = usePermissoes();
+  const salvarPermissoes = useSalvarPermissoes();
+  const liberarAcao = useSalvarAcoesDoAssistente();
+  const queryClient = useQueryClient();
+  const [liberando, setLiberando] = useState(null);
+  const paraLiberar = dados.motivo ? [] : camposParaLiberar(permissoes.data, dados.campos);
   const rascunho = aplicarAlteracoes(dados.campos, alteracoes);
   const sujo = haAlteracoes(dados.campos, rascunho);
   const marcados = paraGravar(rascunho);
@@ -149,6 +197,32 @@ function FormularioCampos({ dados, temCrm }) {
     });
   }
 
+  /** Libera o campo para o bot no CRM e já o deixa marcado; o "Salvar" passa a perguntá-lo. */
+  function liberar(campo) {
+    setLiberando(campo.chave);
+    setAviso('');
+
+    salvarPermissoes.mutate(
+      { [ROLES.BOT]: liberacaoDoCampo(permissoes.data, campo.id) },
+      {
+        onSuccess: async () => {
+          alterar(campo.chave, { coletar: true, obrigatorio: false });
+          await queryClient.invalidateQueries({ queryKey: atendimentoKeys.campos() });
+          setLiberando(null);
+          setAviso(T.liberado(campo.label));
+        },
+        onError: () => setLiberando(null),
+      },
+    );
+  }
+
+  function liberarEdicao() {
+    liberarAcao.mutate(
+      { [ACAO_DE_EDITAR_PESSOAS]: true },
+      { onSuccess: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.campos() }) },
+    );
+  }
+
   useRascunhoDaSecao({
     sujo,
     salvando: mutacao.isPending,
@@ -169,7 +243,7 @@ function FormularioCampos({ dados, temCrm }) {
       <Card as="section" aria-labelledby={idTitulo} className="overflow-hidden p-0" layout="plain">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="grid min-w-0 gap-0.5">
-            <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+            <h3 className="text-sm font-semibold" id={idTitulo}>
               {T.titulo}
             </h3>
             <p className="text-xs text-muted-foreground">{T.descricao}</p>
@@ -187,7 +261,7 @@ function FormularioCampos({ dados, temCrm }) {
           )}
         </div>
 
-        {dados.campos.length === 0 ? (
+        {dados.campos.length === 0 && paraLiberar.length === 0 ? (
           <SemCampos motivo={dados.motivo} temCrm={temCrm} />
         ) : (
           <Form className="grid" noValidate onSubmit={handleSubmit}>
@@ -197,13 +271,19 @@ function FormularioCampos({ dados, temCrm }) {
                   <Alert variant="warning">
                     <p>{T.semAcaoDeEditar}</p>
                     {temCrm && (
-                      <Link
-                        className="font-medium underline underline-offset-4"
-                        to={ROTA_ASSISTENTE}
+                      <Button
+                        className="mt-2 w-fit"
+                        loading={liberarAcao.isPending}
+                        loadingText={T.liberando}
+                        onClick={liberarEdicao}
+                        size="xs"
+                        type="button"
+                        variant="outline"
                       >
                         {T.liberarAcao}
-                      </Link>
+                      </Button>
                     )}
+                    {liberarAcao.error && <ApiErrorAlert error={liberarAcao.error} />}
                   </Alert>
                 )}
 
@@ -222,6 +302,14 @@ function FormularioCampos({ dados, temCrm }) {
               ))}
             </ul>
           </Form>
+        )}
+        {paraLiberar.length > 0 && (
+          <CamposParaLiberar
+            campos={paraLiberar}
+            erro={salvarPermissoes.error}
+            liberando={liberando}
+            onLiberar={liberar}
+          />
         )}
       </Card>
     </>

@@ -8,7 +8,7 @@ const ROTULOS = Object.freeze({
   automacoes: 'Automações',
   kanban_universal: 'Kanban',
   agenda: 'Agenda',
-  agendamento: 'Agendamento',
+  agendamento: 'Agendamento (sem telas ainda)',
   pagamento_inchat: 'Pagamento na conversa',
   estetica_capilar: 'Estética capilar',
   tatuagem: 'Tatuagem',
@@ -60,6 +60,19 @@ export function rotuloDoRecurso(chave) {
     .replaceAll('_', ' ');
 
   return nome.charAt(0).toUpperCase() + nome.slice(1);
+}
+
+/** Módulos que o back registra mas ainda não têm tela: não são oferecidos. */
+const SEM_TELAS = new Set(['agendamento']);
+
+/**
+ * Os módulos oferecidos na criação e edição de empresa. O já contratado continua visível.
+ *
+ * @param {string[]} modulos
+ * @param {string[]} selecionados
+ */
+export function modulosParaEscolher(modulos, selecionados) {
+  return modulos.filter((chave) => !SEM_TELAS.has(chave) || selecionados.includes(chave));
 }
 
 /**

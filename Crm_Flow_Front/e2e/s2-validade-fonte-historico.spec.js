@@ -231,18 +231,17 @@ test('base de conhecimento: validade vencida, arquivar, reativar e categoria', a
 
   await page.goto('/atendimento/configuracoes/base');
 
-  const bloco = page.getByRole('region', { name: 'Documentos', exact: true });
+  const bloco = page.getByRole('region', { name: 'Documentos e páginas', exact: true });
 
   await expect(bloco.getByText('Vencido', { exact: true })).toBeVisible();
   await expect(bloco.getByText(/Venceu em 01\/02\/2026/)).toBeVisible();
 
   // Arquivar grava na hora, com o arquivado e a validade que já estavam na tela.
-  await bloco.getByRole('button', { name: 'Arquivar Política de cancelamento' }).click();
+  await bloco.getByRole('button', { name: 'Mais ações de Política de cancelamento' }).click();
+  await page.getByRole('menuitem', { name: 'Arquivar' }).click();
   await expect(page.getByText('Configuração salva.')).toBeVisible();
 
-  await expect(
-    bloco.getByRole('button', { name: 'Reativar Política de cancelamento' }),
-  ).toBeVisible();
+  await expect(bloco.getByText('O bot não usa este documento.', { exact: false })).toBeVisible();
 
   expect(chamadas.at(-1)).toEqual([
     'configurar',

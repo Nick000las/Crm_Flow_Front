@@ -10,6 +10,7 @@ import {
   MODAL_HIDDEN,
   MODAL_VISIBLE,
 } from '@/components/motion/motion-tokens';
+import { CongelaAoFechar } from '@/components/ui/congela-ao-fechar';
 
 const focusOrigins = new WeakMap();
 
@@ -101,7 +102,7 @@ export function NativeDialog({ initialFocusRef, children, onCancel, ...props }) 
         }
       }}
     >
-      {children}
+      <CongelaAoFechar fechando={!present}>{children}</CongelaAoFechar>
     </motion.dialog>
   );
 }

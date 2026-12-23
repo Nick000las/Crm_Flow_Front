@@ -640,7 +640,7 @@ test('sem teto definido, a equipe não digita desconto e a tela explica onde o d
   await expect(
     painel(page)
       .getByTestId('orcamentos')
-      .getByText(/Atendimento → Configurações → Autonomia/),
+      .getByText(/Atendimento → Configurações → O que o bot pode fazer/),
   ).toBeVisible();
 
   await painel(page).getByRole('button', { name: 'Novo orçamento' }).click();
@@ -724,7 +724,8 @@ test('excluir rascunho pede confirmação e cancelar não exclui', async ({ page
 
   const secao = painel(page).getByTestId('orcamentos');
 
-  await secao.getByRole('button', { name: 'Excluir Orçamento 1' }).click();
+  await secao.getByRole('button', { name: 'Mais ações de Orçamento 1' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
 
   const confirmacao = page.getByRole('alertdialog');
 
@@ -732,7 +733,8 @@ test('excluir rascunho pede confirmação e cancelar não exclui', async ({ page
   await confirmacao.getByRole('button', { name: 'Cancelar' }).click();
   expect(estado.exclusoes).toHaveLength(0);
 
-  await secao.getByRole('button', { name: 'Excluir Orçamento 1' }).click();
+  await secao.getByRole('button', { name: 'Mais ações de Orçamento 1' }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir orçamento' }).click();
 
   await expect(secao.getByText(/^Monte o primeiro com itens/)).toBeVisible();

@@ -184,6 +184,7 @@ function PerguntaDoCusto({ estimativa, onConfirmar, onFechar }) {
     <ConfirmationDialog
       cancelLabel={T.cancelarRodar}
       confirmLabel={T.confirmarRodar}
+      confirmVariant="default"
       description={`${aviso.casos} ${aviso.custo} ${aviso.limite}`}
       onClose={onFechar}
       onConfirm={onConfirmar}
@@ -239,7 +240,7 @@ function CasosDeOuro({ casos, ocupado, aoAlternar }) {
 function ResumoDasAvaliacoes({ dados }) {
   return (
     <Card className="grid min-w-0 gap-3 p-5" layout="plain">
-      <h3 className="text-sm font-semibold tracking-tight">{T.avaliacoesTitulo}</h3>
+      <h3 className="text-sm font-semibold">{T.avaliacoesTitulo}</h3>
       {!dados?.resumo || dados.resumo.total === 0 ? (
         <p className="text-sm text-muted-foreground" role="note">
           {T.avaliacoesVazias}
@@ -378,7 +379,7 @@ function Testes() {
         <Card className="grid min-w-0 gap-4 p-5" layout="plain">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="grid gap-0.5">
-              <h3 className="text-sm font-semibold tracking-tight">{T.casosTitulo}</h3>
+              <h3 className="text-sm font-semibold">{T.casosTitulo}</h3>
               <p className="text-xs text-muted-foreground">
                 {T.contadorDeCasos(itens.length, limite)}
               </p>
@@ -413,7 +414,7 @@ function Testes() {
 
       <Card className="grid min-w-0 gap-4 p-5" layout="plain">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold tracking-tight">{T.resultadoTitulo}</h3>
+          <h3 className="text-sm font-semibold">{T.resultadoTitulo}</h3>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setConferindo(true)} size="sm" variant="outline">
               <ShieldCheck aria-hidden="true" />
@@ -459,7 +460,7 @@ function Testes() {
 
       <Card className="grid min-w-0 gap-4 p-5" layout="plain">
         <div className="grid gap-0.5">
-          <h3 className="text-sm font-semibold tracking-tight">{T.ouroTitulo}</h3>
+          <h3 className="text-sm font-semibold">{T.ouroTitulo}</h3>
           <p className="text-xs text-muted-foreground">{T.ouroDescricao}</p>
         </div>
         {ouro.error && <ApiErrorAlert error={ouro.error} />}
@@ -509,6 +510,7 @@ function Testes() {
           <ConfirmationDialog
             cancelLabel={T.cancelarRodar}
             confirmLabel={T.ouroDesligarConfirmar}
+            confirmVariant="default"
             description={T.ouroDesligarDescricao(desligando.porQue)}
             onClose={() => setDesligando(null)}
             onConfirm={async () => {

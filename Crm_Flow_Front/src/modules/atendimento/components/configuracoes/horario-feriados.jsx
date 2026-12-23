@@ -150,7 +150,7 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
   return (
     <section aria-labelledby={`${idPrefixo}-titulo`} className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={`${idPrefixo}-titulo`}>
+        <h3 className="text-sm font-semibold" id={`${idPrefixo}-titulo`}>
           {T.feriadosTitulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.feriadosDescricao}</p>

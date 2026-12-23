@@ -6,13 +6,18 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { CongelaAoFechar, ModalFechandoContext } from '@/components/ui/congela-ao-fechar';
 import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
 import { cn } from '@/lib/utils';
 
 function Dialog({ open, onOpenChangeComplete, ...props }) {
   const transition = useDialogOpenTransition(open, onOpenChangeComplete);
 
-  return <DialogPrimitive.Root data-slot="dialog" {...props} {...transition} />;
+  return (
+    <ModalFechandoContext.Provider value={open === false}>
+      <DialogPrimitive.Root data-slot="dialog" {...props} {...transition} />
+    </ModalFechandoContext.Provider>
+  );
 }
 
 function DialogTrigger({ ...props }) {
@@ -44,21 +49,23 @@ function DialogContent({ className, children, showCloseButton = true, ...props }
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
+          'fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
           className,
         )}
         {...props}
       >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
-          >
-            <XIcon />
-            <span className="sr-only">Fechar</span>
-          </DialogPrimitive.Close>
-        )}
+        <CongelaAoFechar>
+          {children}
+          {showCloseButton && (
+            <DialogPrimitive.Close
+              data-slot="dialog-close"
+              render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
+            >
+              <XIcon />
+              <span className="sr-only">Fechar</span>
+            </DialogPrimitive.Close>
+          )}
+        </CongelaAoFechar>
       </DialogPrimitive.Popup>
     </DialogPortal>
   );

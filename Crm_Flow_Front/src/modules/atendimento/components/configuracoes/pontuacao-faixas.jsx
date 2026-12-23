@@ -42,7 +42,7 @@ export function PontuacaoFaixas({ faixas, erros, desabilitado, onChange }) {
   return (
     <Card className="grid gap-4 p-5" layout="plain">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight">{T.faixas.titulo}</h3>
+        <h3 className="text-sm font-semibold">{T.faixas.titulo}</h3>
         <p className="text-sm text-muted-foreground">{T.faixas.ajuda}</p>
       </div>
       <FieldError id="pontuacao-faixas-erro" message={erros.faixas} />
@@ -56,7 +56,7 @@ export function PontuacaoFaixas({ faixas, erros, desabilitado, onChange }) {
 
           return (
             <li
-              className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start"
+              className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-start"
               data-faixa={faixa.chave}
               key={faixa.chave}
             >

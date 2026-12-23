@@ -25,7 +25,7 @@ export const TEXTOS_APROVACOES = Object.freeze({
   motivoAjuda: 'Escolha o motivo mais próximo. O texto é opcional.',
   motivoObrigatorio: 'Escolha um motivo para rejeitar.',
   textoRotulo: 'Quer explicar melhor? (opcional)',
-  textoAjuda: (restantes) => `${restantes} caracteres restantes`,
+  textoAjuda: (restantes) => `${restantes} caracteres restantes.`,
   textoLongo: (limite) => `Escreva até ${limite} caracteres.`,
   textoPlaceholder: 'Em poucas palavras',
   textoSensivel: 'Não escreva dados pessoais do cliente, como CPF ou telefone.',

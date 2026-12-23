@@ -37,6 +37,10 @@ const ROTULOS = Object.freeze({
   authentication: T.rotuloAutenticacao,
 });
 
+/** No celular a linha vira cartão: cada célula mostra o nome da coluna ao lado do valor. */
+const CELULA_NO_CELULAR =
+  'max-md:flex max-md:w-full max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-sans max-md:before:text-muted-foreground max-md:before:content-[attr(data-rotulo)]';
+
 function camposIniciais(valores) {
   return Object.fromEntries(CATEGORIAS.map((c) => [c, textoDoValor(valores?.[c])]));
 }
@@ -47,6 +51,8 @@ function ValoresDaMeta({ valores }) {
   const [campos, setCampos] = useState(() => camposIniciais(valores));
   const [erros, setErros] = useState({});
   const [aviso, setAviso] = useState('');
+
+  const alterado = CATEGORIAS.some((c) => campos[c] !== textoDoValor(valores?.[c]));
 
   function salvar(event) {
     event.preventDefault();
@@ -71,12 +77,12 @@ function ValoresDaMeta({ valores }) {
   return (
     <Form className="grid gap-4 border-t border-border p-5" noValidate onSubmit={salvar}>
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight">{T.tituloValores}</h3>
+        <h3 className="text-sm font-semibold">{T.tituloValores}</h3>
         <p className="text-sm text-muted-foreground">{T.descricaoValores}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {CATEGORIAS.map((categoria) => (
-          <div className="grid gap-1.5" key={categoria}>
+          <div className="grid content-start gap-1.5" key={categoria}>
             <Label htmlFor={`${id}-${categoria}`}>{ROTULOS[categoria]}</Label>
             <Input
               aria-describedby={erros[categoria] ? `${id}-${categoria}-erro` : undefined}
@@ -98,11 +104,13 @@ function ValoresDaMeta({ valores }) {
           </div>
         ))}
       </div>
-      <div>
-        <Button disabled={gravar.isPending} type="submit">
-          {gravar.isPending ? T.salvando : T.salvar}
-        </Button>
-      </div>
+      {(alterado || gravar.isPending) && (
+        <div>
+          <Button disabled={gravar.isPending} type="submit">
+            {gravar.isPending ? T.salvando : T.salvar}
+          </Button>
+        </div>
+      )}
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </Form>
   );
@@ -139,7 +147,7 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
       layout="plain"
     >
       <div className="grid gap-1 border-b border-border px-5 py-4">
-        <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Receipt aria-hidden="true" className="size-4 text-muted-foreground" />
           {T.titulo}
         </h2>
@@ -152,8 +160,8 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
       {linhas.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">{T.semUso}</p>}
 
       <div className="theme-data-table overflow-x-auto" hidden={linhas.length === 0}>
-        <Table aria-label={T.ariaTabela}>
-          <TableHeader>
+        <Table aria-label={T.ariaTabela} className="max-md:block">
+          <TableHeader className="max-md:sr-only">
             <TableRow>
               <TableHead scope="col">{T.colunaMes}</TableHead>
               {[
@@ -170,13 +178,19 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
               ))}
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody className="max-md:block">
             {linhas.map((linha) => {
               const atual = linha.mes === mesSelecionado;
 
               return (
-                <TableRow className={cn(atual && 'bg-muted/50')} key={linha.mes}>
-                  <TableCell>
+                <TableRow
+                  className={cn(
+                    'max-md:flex max-md:flex-col max-md:gap-1 max-md:p-3',
+                    atual && 'bg-muted/50',
+                  )}
+                  key={linha.mes}
+                >
+                  <TableCell className="max-md:p-0">
                     <button
                       aria-current={atual ? 'true' : undefined}
                       className="text-left text-sm font-medium underline-offset-4 hover:underline"
@@ -186,18 +200,40 @@ export function CustosMensais({ mesSelecionado, onEscolherMes }) {
                       {textoDoMes(linha.mes)}
                     </button>
                   </TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">{linha.ia}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">
+                  <TableCell
+                    className={cn('text-right text-xs tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaIa}
+                  >
+                    {linha.ia}
+                  </TableCell>
+                  <TableCell
+                    className={cn('text-right text-xs tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaMarketing}
+                  >
                     {linha.marketing}
                   </TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">
+                  <TableCell
+                    className={cn('text-right text-xs tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaUtilidade}
+                  >
                     {linha.utilidade}
                   </TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">
+                  <TableCell
+                    className={cn('text-right text-xs tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaAutenticacao}
+                  >
                     {linha.autenticacao}
                   </TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">{linha.meta}</TableCell>
-                  <TableCell className="text-right text-xs font-medium tabular-nums">
+                  <TableCell
+                    className={cn('text-right text-xs tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaMeta}
+                  >
+                    {linha.meta}
+                  </TableCell>
+                  <TableCell
+                    className={cn('text-right text-xs font-medium tabular-nums', CELULA_NO_CELULAR)}
+                    data-rotulo={T.colunaTotal}
+                  >
                     {linha.total}
                     {linha.parcial && (
                       <span aria-label={T.parcial} title={T.parcial}>

@@ -104,7 +104,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
   }
 
   return (
-    <Card className="grid gap-5 p-5" layout="plain">
+    <Card className="grid grid-cols-[minmax(0,1fr)] gap-5 p-5 wrap-anywhere" layout="plain">
       <div className="grid gap-1">
         <h2 className="text-base font-semibold">{T.titulo}</h2>
         <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
@@ -130,7 +130,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid items-start gap-4 sm:grid-cols-3 sm:[&>*>label]:min-h-7 sm:[&>*>label]:items-end">
           <Campo
             erro={visiveis.lote}
             id={`${prefixo}-lote`}
@@ -202,7 +202,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
               {T.avancado}
             </summary>
             <div className="mt-3 grid gap-3">
-              <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+              <div className="grid items-start gap-4 sm:grid-cols-[2fr_1fr]">
                 <Campo
                   erro={visiveis.templateNome}
                   id={`${prefixo}-template-nome`}

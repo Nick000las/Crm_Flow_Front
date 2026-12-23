@@ -12,7 +12,7 @@ export const BOARD_LAYOUTS = [
   {
     id: 'projetos',
     nome: 'Projetos',
-    descricao: 'Da ideia à entrega, com uma etapa de revisão.',
+    descricao: 'Da ideia à entrega, com uma coluna de revisão.',
     colunas: ['Backlog', 'A fazer', 'Em andamento', 'Em revisão', 'Concluído'],
   },
   {

@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '@/hooks/useAuth';
 import { lerPreferencia } from '@/lib/preferencia-local';
@@ -30,19 +30,18 @@ const abaEmFoco = () => document.visibilityState === 'visible' && document.hasFo
 
 /**
  * Devolve `aoReceberConversa`, para ligar em `useInboxTempoReal({ onConversa })`. A conversa
- * aberta vem da URL do inbox.
+ * aberta vem da URL do inbox, lida na hora de decidir: o estado do React só muda depois que a tela
+ * redesenha, e uma mensagem nesse intervalo geraria aviso da conversa que acabou de abrir.
  */
 export function useAvisosDoInbox() {
   const { user, authApi } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const conversaAbertaId = params.get(PARAMETRO_DA_CONVERSA);
   const avisadas = useRef(new Set());
   const estado = useRef({});
 
   useEffect(() => {
-    estado.current = { usuarioId: user?.id, conversaAbertaId, navigate };
+    estado.current = { usuarioId: user?.id, navigate };
   });
 
   return useCallback(
@@ -64,7 +63,8 @@ export function useAvisosDoInbox() {
         return;
       }
 
-      const { usuarioId, conversaAbertaId: aberta, navigate: ir } = estado.current;
+      const { usuarioId, navigate: ir } = estado.current;
+      const aberta = new URLSearchParams(window.location.search).get(PARAMETRO_DA_CONVERSA);
 
       if (
         !deveNotificar({
@@ -123,15 +123,21 @@ export function useAvisosDoInbox() {
   );
 }
 
-/** Quantas conversas têm mensagem não lida (entre as já carregadas) e se há mais páginas. */
-export function useContadorDoInbox() {
+/** As mensagens já vistas por quem está logado (muda ao abrir uma conversa). */
+export function useVistas() {
   const { user } = useAuth();
-  const { data, hasNextPage } = useConversas();
-  const vistas = useSyncExternalStore(
+
+  return useSyncExternalStore(
     assinarVistas,
     () => lerVistas(user?.id),
     () => lerVistas(undefined),
   );
+}
+
+/** Quantas conversas têm mensagem não lida (entre as já carregadas) e se há mais páginas. */
+export function useContadorDoInbox() {
+  const { data, hasNextPage } = useConversas();
+  const vistas = useVistas();
   const conversas = data?.pages.flatMap((pagina) => pagina.itens) ?? [];
 
   return { total: contarNaoLidas(conversas, vistas), maisPaginas: Boolean(hasNextPage) };

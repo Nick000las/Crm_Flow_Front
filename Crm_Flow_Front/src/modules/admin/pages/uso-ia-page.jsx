@@ -78,13 +78,13 @@ export default function UsoIaAdminPage() {
   );
 
   const acoesCabecalho = (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1.5" data-tour="admin-ai-usage-filter">
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex w-full items-center gap-1.5 sm:w-auto" data-tour="admin-ai-usage-filter">
         <Label className="sr-only" htmlFor={campoId}>
           {T.rotuloMes}
         </Label>
         <Input
-          className="w-44 tabular-nums"
+          className="w-full tabular-nums sm:w-44"
           id={campoId}
           onChange={(event) => trocarMes(event.target.value)}
           size="sm"

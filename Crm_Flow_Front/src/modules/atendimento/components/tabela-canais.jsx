@@ -7,6 +7,7 @@ import { Link2, MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -155,13 +156,19 @@ function LinhaCanal({
 
   return (
     <TableRow className="max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3">
-      <TableCell className="font-medium max-md:w-full">
+      {/* No celular o `pr-12` guarda o lugar do "⋯", que fica no canto do cartão. */}
+      <TableCell
+        className={cn(
+          'max-w-64 min-w-40 font-medium whitespace-normal max-md:w-full max-md:max-w-none max-md:pr-12',
+          'max-md:py-0 max-md:pl-0',
+        )}
+      >
         <button
           type="button"
           onClick={() => onEditar(canal)}
-          className="cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="max-w-full cursor-pointer rounded-sm text-left outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          {canal.nome}
+          <TextoCortado className="line-clamp-2 wrap-anywhere">{canal.nome}</TextoCortado>
         </button>
       </TableCell>
       <TableCell className={cn('tabular-nums', CELULA_NO_CELULAR)}>

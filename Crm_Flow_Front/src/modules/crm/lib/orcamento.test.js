@@ -139,7 +139,7 @@ test('sem teto definido, qualquer desconto maior que zero passa', () => {
   assert.equal(acima.length, 1);
   assert.equal(acima[0].tetoPercentual, null);
   assert.match(textoDoAvisoDeTeto(acima, semTeto, ['A']), /Não há teto de desconto definido/);
-  assert.match(textoDoAvisoDeTeto(acima, semTeto, ['A']), /Autonomia/);
+  assert.match(textoDoAvisoDeTeto(acima, semTeto, ['A']), /O que o bot pode fazer/);
 });
 
 test('aviso de teto mostra o teto e os itens', () => {

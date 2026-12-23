@@ -254,7 +254,7 @@ export function SecaoDestinos({ onAviso }) {
   if (destinosQuery.isPending || pipelinesQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando destinos do negócio…" />
+        <LoadingState somenteLeitor label="Carregando destinos do negócio…" />
         <Skeleton className="h-40" />
       </div>
     );

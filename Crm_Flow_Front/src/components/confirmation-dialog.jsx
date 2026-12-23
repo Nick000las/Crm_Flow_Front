@@ -17,6 +17,7 @@ import { NativeDialog } from '@/components/ui/native-dialog';
  * quando a ação parte de um editor que já usa <dialog>. O chamador monta o
  * componente ao selecionar o recurso; nenhuma mutação acontece ao abrir.
  * onConfirm pode retornar false para manter o modal aberto com erro externo.
+ * O vermelho (botão e ícone) é só para o que apaga ou bloqueia; o resto usa `confirmVariant="default"`.
  */
 export function ConfirmationDialog({
   title,
@@ -24,6 +25,7 @@ export function ConfirmationDialog({
   confirmLabel = 'Excluir',
   pendingLabel = 'Excluindo…',
   cancelLabel = 'Cancelar',
+  confirmVariant = 'destructive',
   busy = false,
   error,
   onConfirm,
@@ -77,9 +79,11 @@ export function ConfirmationDialog({
       }}
     >
       <div className="confirmation-dialog-content">
-        <div className="confirmation-dialog-icon">
-          <AlertTriangle className="size-5" aria-hidden="true" />
-        </div>
+        {confirmVariant === 'destructive' && (
+          <div className="confirmation-dialog-icon">
+            <AlertTriangle className="size-5" aria-hidden="true" />
+          </div>
+        )}
         <h2 id={`${id}-title`}>{title}</h2>
         <p id={`${id}-description`}>{description}</p>
         {message && (
@@ -101,7 +105,7 @@ export function ConfirmationDialog({
         <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>
           {cancelLabel}
         </Button>
-        <Button type="submit" variant="destructive" loading={pending} disabled={pending}>
+        <Button type="submit" variant={confirmVariant} loading={pending} disabled={pending}>
           {pending ? pendingLabel : confirmLabel}
         </Button>
       </Form>

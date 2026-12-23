@@ -412,7 +412,8 @@ test.describe('pontuação na lista de Negócios', () => {
     await expect(page.getByRole('link', { name: 'Abrir Bruno Lima' })).toHaveCount(0);
     expect(pedidos.at(-1).get('faixaPontuacao')).toBe('quente');
 
-    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await page.getByRole('combobox', { name: 'Filtrar por pontuação' }).click();
+    await page.getByRole('option', { name: 'Todas as pontuações' }).click();
     await expect(page.getByRole('link', { name: 'Abrir Bruno Lima' })).toBeVisible();
     await expect(page).not.toHaveURL(/faixa=/);
   });

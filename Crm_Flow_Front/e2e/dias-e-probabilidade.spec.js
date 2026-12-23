@@ -97,23 +97,10 @@ function mockApi(page) {
 
 const editor = (page) => page.getByRole('dialog', { name: 'Funil Vendas' });
 
-test('Inatividade só mostra os dias e leva ao editor do funil', async ({ page }) => {
+test('o link antigo de Inatividade leva para Funis, sem gravar nada', async ({ page }) => {
   const { chamadas } = mockApi(page);
 
-  await page.goto(`${INATIVIDADE}`);
-
-  const lista = page.getByRole('list', { name: 'Dias sem interação por etapa' });
-
-  await expect(lista.getByText('Esfria após 7 dias')).toBeVisible();
-  await expect(lista.getByText('Não esfria', { exact: true })).toBeVisible();
-  await expect(lista.getByText('Etapa final não esfria')).toHaveCount(2);
-
-  // Nada editável aqui: nem campo de dias, nem liga/desliga por etapa, nem salvar.
-  await expect(lista.getByRole('textbox')).toHaveCount(0);
-  await expect(lista.getByRole('switch')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Salvar/ })).toHaveCount(0);
-
-  await page.getByRole('link', { name: 'Editar no funil Vendas' }).click();
+  await page.goto(`${INATIVIDADE}?pipeline=p1&editar=funil`);
 
   await expect(page).toHaveURL(/\/crm\/configuracoes\/pipelines\?pipeline=p1&editar=funil$/);
   await expect(editor(page)).toBeVisible();
@@ -149,13 +136,6 @@ test('o editor é o único lugar que grava, e só manda o que mudou', async ({ p
 
   await page.keyboard.press('Escape');
   await expect(painel).toBeHidden();
-
-  await page.goto(INATIVIDADE);
-
-  const lista = page.getByRole('list', { name: 'Dias sem interação por etapa' });
-
-  await expect(lista.getByText('Esfria após 5 dias')).toBeVisible();
-  await expect(lista.getByText('Esfria após 7 dias')).toBeVisible();
 });
 
 test('Funis é só a lista: etapas, probabilidade e dias ficam no editor', async ({ page }) => {

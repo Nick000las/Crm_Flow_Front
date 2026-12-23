@@ -24,17 +24,17 @@ export function ColumnFlowFields({ rules = {}, members }) {
   return (
     <details open={hasConfiguredRules} className="surface-subtle group">
       <summary className="eyebrow flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-muted-foreground hover:text-foreground">
-        <span>Regras e automação desta etapa (opcional)</span>
+        <span>Regras e automação desta coluna (opcional)</span>
         <span className="text-2xs font-normal normal-case text-muted-foreground">
           {hasConfiguredRules ? 'Configuradas' : 'Clique para expandir'}
         </span>
       </summary>
       <div className="space-y-4 px-4 pb-4">
         <fieldset className="space-y-3.5 rounded-xl border border-border/80 bg-muted/25 p-4">
-          <legend className="sr-only">Regras para entrar nesta etapa</legend>
+          <legend className="sr-only">Regras para entrar nesta coluna</legend>
           <div className="eyebrow flex items-center gap-2 text-muted-foreground">
             <ShieldCheck className="size-3.5 text-foreground/80" aria-hidden="true" />
-            Regras para entrar nesta etapa
+            Regras para entrar nesta coluna
           </div>
 
           <div className="space-y-2.5">
@@ -71,10 +71,10 @@ export function ColumnFlowFields({ rules = {}, members }) {
         </fieldset>
 
         <fieldset className="space-y-3.5 rounded-xl border border-border/80 bg-muted/25 p-4">
-          <legend className="sr-only">Automação ao entrar nesta etapa</legend>
+          <legend className="sr-only">Automação ao entrar nesta coluna</legend>
           <div className="eyebrow flex items-center gap-2 text-muted-foreground">
             <Zap className="size-3.5 text-primary" aria-hidden="true" />
-            Automação ao entrar nesta etapa
+            Automação ao entrar nesta coluna
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -114,7 +114,7 @@ export function ColumnFlowFields({ rules = {}, members }) {
 
           <div className="space-y-1.5">
             <Label htmlFor="stage-new-task" className="text-xs font-medium text-muted-foreground">
-              Criar tarefa nesta etapa
+              Criar tarefa nesta coluna
             </Label>
             <Input
               id="stage-new-task"
@@ -131,7 +131,7 @@ export function ColumnFlowFields({ rules = {}, members }) {
           </Label>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Executa uma vez por entrada na etapa, após validar suas regras. A nova tarefa recebe
+            Executa uma vez por entrada na coluna, após validar suas regras. A nova tarefa recebe
             responsável e prazo da automação. Regras específicas do card têm prioridade.
           </p>
         </fieldset>

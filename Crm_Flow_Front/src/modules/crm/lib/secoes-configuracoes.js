@@ -15,9 +15,9 @@ import { ROTAS_CRM } from '../rotas.js';
  * Campos vale sempre (DONO/MASTER). As demais nascem atrás da flag própria
  * (rollout); `pronta: false` = ainda sem tela no front: some mesmo com a flag
  * ligada, para o MASTER não abrir uma subseção vazia ao ligar a flag cedo.
- * Papel por subseção: o Layout é de todos (cada um edita o próprio; o
- * padrão da empresa, só gestão — decidido dentro da tela), e a Duplicidade
- * todos leem (só gestão altera).
+ * Papel por subseção: só aparece para quem pode alterar. O OPERADOR vê apenas o
+ * Layout (cada um edita o próprio; o padrão da empresa, só gestão — decidido
+ * dentro da tela). A leitura na API continua aberta para as telas de trabalho.
  *
  * @typedef {Object} SecaoConfiguracoes
  * @property {string} key       segmento de `/crm/configuracoes/:secao`
@@ -47,8 +47,8 @@ export const SECOES_CONFIGURACOES = Object.freeze([
   secao('layout', 'Layout do lead', CRM_FEATURES.LAYOUT, { pronta: true, roles: null }),
   secao('campos', 'Campos', null, { pronta: true }),
   secao('listas', 'Listas', CRM_FEATURES.LISTAS, { pronta: true }),
-  // Sem flag: a aba Oportunidades depende dela. Todos leem; alterar, só gestão.
-  secao('pipelines', 'Funis', null, { pronta: true, roles: null }),
+  // Sem flag: a aba Oportunidades depende dela.
+  secao('pipelines', 'Funis', null, { pronta: true }),
   secao('regras', 'Regras de campo', CRM_FEATURES.REGRAS, { pronta: true }),
   // Uma coluna por flag: OPERADOR (`crm.permissoes`) e Assistente (`crm.assistente`).
   secao('permissoes', 'Permissões por campo', null, {
@@ -56,20 +56,12 @@ export const SECOES_CONFIGURACOES = Object.freeze([
     algumaFeature: [CRM_FEATURES.PERMISSOES, CRM_FEATURES.ASSISTENTE],
   }),
   secao('assistente', 'Assistente', CRM_FEATURES.ASSISTENTE, { pronta: true }),
-  // Leitura para todos; alterar as regras, só gestão (decidido na tela).
-  secao('duplicidade', 'Duplicidade', CRM_FEATURES.DUPLICIDADE, { pronta: true, roles: null }),
-  secao('distribuicao', 'Distribuição', CRM_FEATURES.DISTRIBUICAO, { pronta: true, roles: null }),
-  // Leitura para todos (o selo e a view dependem dela); alterar, só gestão.
-  secao('inatividade', 'Inatividade', CRM_FEATURES.INATIVIDADE, { pronta: true, roles: null }),
-  secao('pontuacao', 'Pontuação', CRM_FEATURES.SCORE, { pronta: true, roles: null }),
-  // Leitura para todos; alterar, só gestão (decidido na tela, como Duplicidade).
-  secao('enriquecimento', 'Enriquecimento por CNPJ', CRM_FEATURES.CNPJ, {
-    pronta: true,
-    roles: null,
-  }),
-  // Leitura para todos; criar, editar e excluir, só gestão (decidido na tela).
-  secao('catalogo', 'Catálogo', CRM_FEATURES.CATALOGO, { pronta: true, roles: null }),
-  secao('privacidade', 'Privacidade (LGPD)', CRM_FEATURES.LGPD, { pronta: true, roles: null }),
+  secao('duplicidade', 'Duplicidade', CRM_FEATURES.DUPLICIDADE, { pronta: true }),
+  secao('distribuicao', 'Distribuição', CRM_FEATURES.DISTRIBUICAO, { pronta: true }),
+  secao('pontuacao', 'Pontuação', CRM_FEATURES.SCORE, { pronta: true }),
+  secao('enriquecimento', 'Enriquecimento por CNPJ', CRM_FEATURES.CNPJ, { pronta: true }),
+  secao('catalogo', 'Catálogo', CRM_FEATURES.CATALOGO, { pronta: true }),
+  secao('privacidade', 'Privacidade (LGPD)', CRM_FEATURES.LGPD, { pronta: true }),
   // Logo do PDF do orçamento (VEN-05): só o DONO vê e altera.
   secao('marca', 'Marca do orçamento', null, { pronta: true, roles: [ROLES.DONO] }),
 ]);

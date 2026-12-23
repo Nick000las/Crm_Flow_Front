@@ -5,6 +5,7 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -96,9 +97,11 @@ function Celula({ coluna, negocio, nomePorId }) {
     case 'valor':
       return valorDoNegocio(negocio);
     case 'responsavel':
-      return responsavelId
-        ? (nomePorId.get(responsavelId) ?? 'Usuário removido')
-        : 'Sem responsável';
+      return (
+        <TextoCortado className="block max-w-44 truncate">
+          {responsavelId ? (nomePorId.get(responsavelId) ?? 'Usuário removido') : 'Sem responsável'}
+        </TextoCortado>
+      );
     case 'probabilidade':
       return probabilidadeDoNegocio(negocio);
     case 'pontuacao':
@@ -290,7 +293,7 @@ export function TabelaDeNegocios({
                 <TableCell
                   className={
                     coluna.id === 'titulo'
-                      ? 'sticky left-0 z-10 max-w-80 bg-card whitespace-normal group-hover/linha:bg-muted'
+                      ? 'sticky left-0 z-10 min-w-52 max-w-80 bg-card whitespace-normal group-hover/linha:bg-muted'
                       : undefined
                   }
                   key={coluna.id}

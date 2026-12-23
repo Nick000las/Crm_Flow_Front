@@ -7,7 +7,8 @@ import { CalendarOff, Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -141,8 +142,9 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
       <CabecalhoDaSecao
         acao={
           podeEditar &&
-          itens.length > 0 && (
-            <Button onClick={() => setCriando(true)} type="button">
+          (bloqueios.isPending || itens.length > 0) && (
+            // Já no carregamento: chegando depois, empurraria a lista.
+            <Button disabled={bloqueios.isPending} onClick={() => setCriando(true)} type="button">
               <Plus aria-hidden="true" />
               {B.novo}
             </Button>
@@ -176,7 +178,7 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
         </Label>
       </div>
 
-      <AsyncContent loading={bloqueios.isPending} skeleton={<TableSkeleton columns={2} rows={4} />}>
+      <AsyncContent loading={bloqueios.isPending} skeleton={<ListaSkeleton linhas={3} />}>
         {conteudo}
       </AsyncContent>
 

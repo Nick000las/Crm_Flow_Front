@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -31,6 +30,7 @@ import {
 } from '../../lib/instrucoes';
 import { TEXTOS_INSTRUCOES as T } from '../../lib/instrucoes-textos';
 import { CidadesAtendidas } from './cidades-atendidas';
+import { InstrucoesEsqueleto } from './esqueletos-das-secoes';
 import { PromessasProibidas } from './promessas-proibidas';
 
 /** Primeira mensagem do campo `instrucoes` que o back devolveu, se houver. */
@@ -38,16 +38,6 @@ function erroDoCampo(error) {
   const valor = error?.fields?.instrucoes;
 
   return Array.isArray(valor) ? (valor[0] ?? null) : (valor ?? null);
-}
-
-function InstrucoesSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-4" role="status">
-      <span className="sr-only">{T.carregando}</span>
-      <Skeleton className="h-48 w-full rounded-xl" />
-      <Skeleton className="h-24 w-full rounded-xl" />
-    </div>
-  );
 }
 
 /**
@@ -143,7 +133,7 @@ function FormularioInstrucoes({ inicial }) {
 
       <section aria-labelledby={`${idPrefixo}-titulo`} className="grid gap-3">
         <div className="grid gap-1">
-          <h3 className="text-sm font-semibold tracking-tight" id={`${idPrefixo}-titulo`}>
+          <h3 className="text-sm font-semibold" id={`${idPrefixo}-titulo`}>
             {T.titulo}
           </h3>
           <p className="text-sm text-muted-foreground">{T.descricao}</p>
@@ -248,7 +238,10 @@ export function SecaoInstrucoes() {
 
   return (
     <div className="grid gap-8">
-      <AsyncContent loading={isPending && !error} skeleton={<InstrucoesSkeleton />}>
+      <AsyncContent
+        loading={isPending && !error}
+        skeleton={<InstrucoesEsqueleto label={T.carregando} />}
+      >
         {conteudo}
       </AsyncContent>
       <PromessasProibidas />

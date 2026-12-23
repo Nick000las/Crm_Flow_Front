@@ -20,8 +20,8 @@ const T = TEXTOS_LEMBRETES.anamnese;
 /** Formulário e horas de uma regra (a do padrão e a de cada serviço usam o mesmo par de campos). */
 function CamposDaRegra({ idBase, formularios, formularioId, horas, limites, erros, onChange }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
-      <div className="grid gap-1.5">
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+      <div className="grid content-start gap-1.5">
         <Label htmlFor={`${idBase}-formulario`}>{T.formulario}</Label>
         <NativeSelect
           aria-invalid={erros.formulario ? true : undefined}
@@ -147,8 +147,8 @@ export function LembretesAnamnese({
                 data-anamnese="servico"
                 key={item.servicoId || `novo-${indice}`}
               >
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="grid min-w-0 flex-1 gap-1.5">
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="grid min-w-0 flex-1 basis-56 gap-1.5">
                     <Label htmlFor={`${idBase}-servico`}>{T.servico}</Label>
                     <NativeSelect
                       aria-invalid={erros[`anamnese.servico.${indice}.servico`] ? true : undefined}
@@ -168,25 +168,27 @@ export function LembretesAnamnese({
                       message={erros[`anamnese.servico.${indice}.servico`]}
                     />
                   </div>
-                  <div className="flex items-center gap-2 pb-1.5">
-                    <Switch
-                      aria-label={`${T.ativoNoServico}: ${nomeDoServico(item.servicoId) || indice + 1}`}
-                      checked={item.ativo}
-                      onCheckedChange={(ativo) => mudarServico(indice, { ativo })}
-                    />
-                    <span aria-hidden="true" className="text-xs text-muted-foreground">
-                      {T.ativoNoServico}
-                    </span>
+                  <div className="flex h-9 items-center gap-3 sm:mt-5">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        aria-label={`${T.ativoNoServico}: ${nomeDoServico(item.servicoId) || indice + 1}`}
+                        checked={item.ativo}
+                        onCheckedChange={(ativo) => mudarServico(indice, { ativo })}
+                      />
+                      <span aria-hidden="true" className="text-xs text-muted-foreground">
+                        {T.ativoNoServico}
+                      </span>
+                    </div>
+                    <Button
+                      aria-label={`${T.removerServico}${nomeDoServico(item.servicoId) ? `: ${nomeDoServico(item.servicoId)}` : ''}`}
+                      onClick={() => onServicos(servicosComRegra.filter((_, i) => i !== indice))}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
                   </div>
-                  <Button
-                    aria-label={`${T.removerServico}${nomeDoServico(item.servicoId) ? `: ${nomeDoServico(item.servicoId)}` : ''}`}
-                    onClick={() => onServicos(servicosComRegra.filter((_, i) => i !== indice))}
-                    size="icon-sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
                 </div>
                 <CamposDaRegra
                   erros={{

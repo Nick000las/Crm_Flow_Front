@@ -42,3 +42,26 @@ export function aplicarChaveDoCanal(configuracao, canalId, ligado) {
     ),
   };
 }
+
+/**
+ * O que impede o número de receber, além da chave do bot; `null` se está tudo certo ou se o
+ * número ainda não chegou.
+ *
+ * @param {{ estado?: string, tokenConfigurado?: boolean } | null | undefined} numero
+ * @returns {'sem_token' | 'erro' | 'inativo' | null}
+ */
+export function problemaDoNumero(numero) {
+  if (!numero) {
+    return null;
+  }
+
+  if (numero.tokenConfigurado === false) {
+    return 'sem_token';
+  }
+
+  if (numero.estado === 'erro') {
+    return 'erro';
+  }
+
+  return numero.estado === 'inativo' ? 'inativo' : null;
+}

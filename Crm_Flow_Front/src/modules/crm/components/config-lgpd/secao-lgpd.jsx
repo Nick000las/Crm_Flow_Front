@@ -24,7 +24,7 @@ import { PendenciasAnonimizacao } from './pendencias-anonimizacao';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando privacidade…" />
+      <LoadingState somenteLeitor label="Carregando privacidade…" />
       {Array.from({ length: 3 }, (_, indice) => (
         <Skeleton className="h-12" key={indice} />
       ))}
@@ -107,8 +107,8 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
           Base legal obrigatória
         </label>
         <p className="text-xs text-muted-foreground" id="lgpd-obrigatoria-ajuda">
-          Sem base (e sem padrão), o lead não é salvo; no import, escolha a base do lote. É o mesmo
-          "obrigatório" do campo Base legal em Configurações › Campos.
+          Sem base (e sem padrão), o lead não é salvo; na importação, escolha a base do lote. É o
+          mesmo "obrigatório" do campo Base legal em Configurações › Campos.
         </p>
       </div>
 

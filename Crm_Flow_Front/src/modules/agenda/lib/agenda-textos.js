@@ -14,18 +14,18 @@ export const TEXTOS_AGENDA = Object.freeze({
   visaoDia: 'Dia',
   visaoSemana: 'Semana',
   visaoLabel: 'Visão da agenda',
-  recurso: 'Recurso',
-  todosRecursos: 'Todos os recursos',
-  semanaPedeRecurso: 'A semana mostra um recurso por vez.',
+  recurso: 'Quem atende',
+  todosRecursos: 'Toda a equipe e salas',
+  semanaPedeRecurso: 'A semana mostra um profissional ou sala por vez.',
   mostrarCanceladas: 'Mostrar cancelados',
   carregando: 'Carregando a agenda…',
   erro: 'Não foi possível carregar a agenda.',
   tentarDeNovo: 'Tentar de novo',
   semPermissao:
-    'Seu papel só consulta a agenda: agendar, remarcar e cancelar ficam com o dono e os operadores.',
+    'Seu papel só consulta a agenda: agendar, remarcar e cancelar ficam com o proprietário e os operadores.',
   truncado:
-    'Há mais agendamentos do que a tela mostra neste período. Use a visão de um dia ou filtre por recurso.',
-  vazioTitulo: 'Nenhum recurso na agenda',
+    'Há mais agendamentos do que a tela mostra neste período. Use a visão de um dia ou filtre em “Quem atende”.',
+  vazioTitulo: 'Nenhum profissional ou sala na agenda',
   vazioDescricao:
     'Para agendar, a empresa precisa de ao menos um profissional ou sala ativo, com serviço e expediente. A equipe de gestão cadastra isso na configuração da agenda.',
   semReservasTitulo: 'Nenhum agendamento neste período',
@@ -38,8 +38,8 @@ export const TEXTOS_AGENDA = Object.freeze({
   semNome: 'Cliente',
   grade: 'Grade da agenda',
   listaDoDia: 'Agendamentos do dia',
-  colunaRecurso: 'Recurso',
-  porRecurso: 'por recurso',
+  colunaRecurso: 'Quem atende',
+  porRecurso: 'por profissional ou sala',
   porDia: 'por dia',
   origens: Object.freeze({
     bot: 'Bot',
@@ -82,7 +82,7 @@ export const TEXTOS_AGENDA = Object.freeze({
     titulo: 'Agendamento',
     cliente: 'Cliente',
     servico: 'Serviço',
-    recurso: 'Recurso',
+    recurso: 'Quem atende',
     quando: 'Quando',
     estado: 'Situação',
     origem: 'Criado por',
@@ -130,7 +130,7 @@ export const TEXTOS_AGENDA = Object.freeze({
   remarcarDialogo: Object.freeze({
     titulo: 'Remarcar agendamento',
     descricao:
-      'Escolha outro horário livre do mesmo recurso. A duração é mantida. Também dá para arrastar o bloco na grade.',
+      'Escolha outro horário livre com quem já atende. A duração é mantida. Também dá para arrastar o bloco na grade.',
     agora: 'Agora',
     confirmar: 'Confirmar novo horário',
     confirmando: 'Remarcando…',

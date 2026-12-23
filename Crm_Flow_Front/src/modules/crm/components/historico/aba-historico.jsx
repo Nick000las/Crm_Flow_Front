@@ -27,7 +27,7 @@ const CHIP_CLASS =
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando histórico…" />
+      <LoadingState somenteLeitor label="Carregando histórico…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-10" key={indice} />
       ))}

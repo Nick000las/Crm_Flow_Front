@@ -2,7 +2,9 @@
  * @file Criar ou editar uma regra de distribuição. "Salvar regra" grava na hora.
  */
 import { useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -119,9 +121,9 @@ function FormRegraDistribuicao({
       </label>
 
       {erroGeral && (
-        <p className="border border-destructive px-3 py-2 text-sm text-destructive" role="alert">
+        <Alert icon={CircleAlert} variant="destructive">
           {erroGeral}
-        </p>
+        </Alert>
       )}
 
       <DialogFooter>

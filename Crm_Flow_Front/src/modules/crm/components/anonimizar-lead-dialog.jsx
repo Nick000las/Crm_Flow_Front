@@ -61,14 +61,17 @@ function FormAnonimizar({ lead, comFormularios, onAnonimizado }) {
         )}
         <p>
           <span className="font-medium">Fica, para as estatísticas:</span> etapa, valor, origem,
-          score, datas, responsável, cidade/UF, tags e o histórico (sem os valores pessoais).
+          pontuação, datas, responsável, cidade/UF, etiquetas e o histórico (sem os valores
+          pessoais).
         </p>
         <p>Os leads que foram mesclados neste também são anonimizados.</p>
       </div>
 
       <div className="grid gap-1.5">
         <Label htmlFor={CONFIRMACAO_ID}>
-          Para confirmar, digite <span className="font-semibold">{esperado}</span>
+          <span className="min-w-0 leading-snug wrap-anywhere">
+            Para confirmar, digite <span className="font-semibold">{esperado}</span>
+          </span>
         </Label>
         <Input
           aria-describedby={AJUDA_ID}

@@ -360,7 +360,7 @@ export function CardEditor({
                   aria-hidden="true"
                 />
                 <NativeSelect
-                  aria-label="Etapa do card"
+                  aria-label="Coluna do card"
                   size="sm"
                   disabled={busy}
                   value={card.colunaId ?? ''}
@@ -382,11 +382,6 @@ export function CardEditor({
               <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 <Columns3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <TextoCortado className="truncate">{columnName || 'Card do quadro'}</TextoCortado>
-              </span>
-            )}
-            {card.id && (
-              <span className="font-mono text-xs text-muted-foreground">
-                #{card.id.slice(0, 6).toUpperCase()}
               </span>
             )}
           </div>
@@ -986,7 +981,9 @@ export function CardEditor({
                 type="submit"
                 loading={saving}
                 loadingText={isNew ? 'Criando card…' : 'Salvando card…'}
-                disabled={busy || readOnly || changedElsewhere || !title.trim()}
+                disabled={
+                  busy || readOnly || changedElsewhere || !title.trim() || (!isNew && !dirty)
+                }
               >
                 {isNew ? (
                   <>

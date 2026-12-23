@@ -17,7 +17,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   enviar: 'Enviar',
   recomecar: 'Reiniciar',
   recomecarAjuda: 'Apaga esta conversa de teste e começa outra. Nada é gravado.',
-  voltar: 'Voltar a este turno',
+  voltar: 'Voltar a esta mensagem',
   voltarAjuda: 'Volta a conversa para antes desta mensagem, com o texto no campo para você mudar.',
   voltouAviso: 'A conversa voltou para antes desta mensagem. Mude o texto ou reenvie.',
   porQue: 'Por que o bot respondeu isso',
@@ -29,7 +29,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
   falha: 'O teste não rodou',
   transbordo: 'O bot passaria a conversa para a equipe',
   transbordoDepois:
-    'A partir daqui o bot para e a equipe responde. Use "Voltar a este turno" para tentar outro caminho ou "Reiniciar" para um novo teste.',
+    'A partir daqui o bot para e a equipe responde. Use "Voltar a esta mensagem" para tentar outro caminho ou "Reiniciar" para um novo teste.',
   textoRetido: 'Texto que o bot escreveu e o cliente não receberia',
   // Comportamento do bot (S2-G09)
   citando: 'Responderia citando',
@@ -90,7 +90,7 @@ export const TEXTOS_SIMULADOR = Object.freeze({
     usar: 'Usar o exemplo',
     andamento: (posicao, total) => `Exemplo: mensagem ${posicao} de ${total}`,
     proxima: 'A próxima mensagem já está no campo. Mude se quiser seguir por outro caminho.',
-    fim: 'Fim do exemplo. Escreva mais mensagens ou volte a um turno para tentar outro caminho.',
+    fim: 'Fim do exemplo. Escreva mais mensagens ou volte a uma mensagem para tentar outro caminho.',
   }),
   ferramentas: 'Ferramentas',
   motivoDesconhecido: 'O bot não deve responder este caso sozinho.',

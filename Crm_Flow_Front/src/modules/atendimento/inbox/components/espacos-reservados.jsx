@@ -2,6 +2,17 @@
  * @file Espaços do inbox: os filtros com contagem no topo da lista (S1-E02, INB-03; inclui a fila
  * de aprovações, S1-D03) e o painel do rascunho do bot (S1-D01-front), acima do campo de resposta.
  */
+import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+import { StatusToast } from '@/components/status-toast';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+import { sugestoesPendentes } from '../../lib/aprovacoes';
+import { useRascunho } from '../hooks/use-rascunho';
+import { useSugestoes } from '../hooks/use-sugestoes';
+import { TEXTOS_RASCUNHO } from '../lib/rascunho-textos';
 import { AnamneseDoPainel } from './anamnese-do-painel';
 import { FiltrosDaLista } from './filtros-da-lista';
 import { PainelDeSugestoes } from './painel-de-sugestoes';
@@ -26,14 +37,53 @@ export function EspacoDosFiltros() {
  * @param {{ conversaId: string, janelaFechada: boolean }} props
  */
 export function EspacoDoRascunho({ conversaId, janelaFechada }) {
+  const sugestoes = useSugestoes(conversaId);
+  const rascunho = useRascunho(conversaId);
+  const [aberto, setAberto] = useState(false);
+  // O aviso mora aqui: dentro do corpo recolhido (`max-md:hidden`) ele sumiria no celular.
+  const [aviso, setAviso] = useState('');
+  const corpoId = useId();
+  const acoes = sugestoesPendentes(sugestoes.data ?? []).length;
+  const respostas = rascunho.data ? 1 : 0;
+  const temPendencia = acoes + respostas > 0;
+
   return (
     <div
-      className="shrink-0 empty:hidden"
+      className={cn(
+        'shrink-0',
+        temPendencia && 'max-md:flex max-md:min-h-11 max-md:shrink max-md:flex-col',
+      )}
       data-conversa-id={conversaId}
       data-inbox-espaco="rascunho"
     >
-      <PainelDeSugestoes conversaId={conversaId} />
-      <PainelDoRascunho conversaId={conversaId} janelaFechada={janelaFechada} />
+      {temPendencia && (
+        <Button
+          aria-controls={corpoId}
+          aria-expanded={aberto}
+          className="h-11 w-full shrink-0 justify-between rounded-none border-x-0 md:hidden"
+          onClick={() => setAberto((atual) => !atual)}
+          type="button"
+          variant="outline"
+        >
+          {TEXTOS_RASCUNHO.paraAprovar(acoes, respostas)}
+          <ChevronDown aria-hidden="true" className={cn(aberto && 'rotate-180')} />
+        </Button>
+      )}
+      <div
+        className={cn(
+          'max-md:max-h-[40dvh] max-md:min-h-0 max-md:overflow-y-auto',
+          temPendencia && !aberto && 'max-md:hidden',
+        )}
+        id={corpoId}
+      >
+        <PainelDeSugestoes conversaId={conversaId} onAviso={setAviso} />
+        <PainelDoRascunho
+          conversaId={conversaId}
+          janelaFechada={janelaFechada}
+          onAviso={setAviso}
+        />
+      </div>
+      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </div>
   );
 }

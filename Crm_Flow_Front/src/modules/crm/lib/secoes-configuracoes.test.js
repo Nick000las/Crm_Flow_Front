@@ -33,25 +33,30 @@ test('Listas aparece só com crm.listas, na ordem da spec', () => {
   );
 });
 
-test('OPERADOR vê Pipelines e, só com crm.layout, o Layout', () => {
+test('OPERADOR só vê o que pode alterar: o próprio Layout', () => {
   const operador = { ...dono, role: 'OPERADOR' };
 
-  assert.deepEqual(chaves(operador), ['pipelines']);
+  assert.deepEqual(chaves(operador), []);
+  assert.deepEqual(chaves({ ...operador, featuresAtivas: ['crm.layout'] }), ['layout']);
 
   assert.deepEqual(
-    secoesVisiveis({ ...operador, featuresAtivas: ['crm.layout', 'crm.listas'] }).map(
-      (secao) => secao.key,
-    ),
-    ['layout', 'pipelines'],
-  );
-
-  // Regras de campo são de gestão: o OPERADOR não vê (o form dele aplica as regras).
-  assert.deepEqual(chaves({ ...operador, featuresAtivas: ['crm.regras'] }), ['pipelines']);
-
-  // Duplicidade: o OPERADOR lê as regras (só gestão altera).
-  assert.deepEqual(
-    secoesVisiveis({ ...operador, featuresAtivas: ['crm.duplicidade'] }).map((secao) => secao.key),
-    ['pipelines', 'duplicidade'],
+    chaves({
+      ...operador,
+      featuresAtivas: [
+        'crm.listas',
+        'crm.regras',
+        'crm.duplicidade',
+        'crm.distribuicao',
+        'crm.inatividade',
+        'crm.score',
+        'crm.cnpj',
+        'crm.lgpd',
+        'crm.catalogo',
+        'crm.permissoes',
+        'crm.assistente',
+      ],
+    }),
+    [],
   );
 });
 
@@ -66,51 +71,29 @@ test('caminho da subseção', () => {
   assert.equal(caminhoDaSecao('campos'), '/crm/configuracoes/campos');
 });
 
-test('Inatividade aparece com crm.inatividade, para gestão e OPERADOR', () => {
-  assert.equal(
-    secoesVisiveis(dono).some((secao) => secao.key === 'inatividade'),
-    false,
-  );
-
+test('Inatividade não é mais uma seção: os dias ficam no editor de funil', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.inatividade'] }).map((secao) => secao.key),
-    ['campos', 'pipelines', 'inatividade', 'marca'],
-  );
-
-  assert.deepEqual(
-    secoesVisiveis({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.inatividade'] }).map(
-      (secao) => secao.key,
-    ),
-    ['pipelines', 'inatividade'],
+    ['campos', 'pipelines', 'marca'],
   );
 });
 
-test('Enriquecimento aparece com crm.cnpj; o OPERADOR também vê (só leitura)', () => {
+test('Enriquecimento aparece com crm.cnpj; não para o OPERADOR', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.cnpj'] }).map((secao) => secao.key),
     ['campos', 'pipelines', 'enriquecimento', 'marca'],
   );
 
-  assert.deepEqual(
-    secoesVisiveis({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.cnpj'] }).map(
-      (secao) => secao.key,
-    ),
-    ['pipelines', 'enriquecimento'],
-  );
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.cnpj'] }), []);
 });
 
-test('Distribuição aparece com crm.distribuicao; o OPERADOR também vê (só leitura)', () => {
+test('Distribuição aparece com crm.distribuicao; não para o OPERADOR', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.distribuicao'] }).map((secao) => secao.key),
     ['campos', 'pipelines', 'distribuicao', 'marca'],
   );
 
-  assert.deepEqual(
-    secoesVisiveis({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.distribuicao'] }).map(
-      (secao) => secao.key,
-    ),
-    ['pipelines', 'distribuicao'],
-  );
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.distribuicao'] }), []);
 });
 
 test('Permissões por campo aparece com crm.permissoes, só para gestão', () => {
@@ -119,37 +102,25 @@ test('Permissões por campo aparece com crm.permissoes, só para gestão', () =>
     ['campos', 'pipelines', 'permissoes', 'marca'],
   );
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.permissoes'] }), [
-    'pipelines',
-  ]);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.permissoes'] }), []);
 });
 
-test('Pontuação aparece com crm.score; o OPERADOR também vê (só leitura)', () => {
+test('Pontuação aparece com crm.score; não para o OPERADOR', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.score'] }).map((secao) => secao.key),
     ['campos', 'pipelines', 'pontuacao', 'marca'],
   );
 
-  assert.deepEqual(
-    secoesVisiveis({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.score'] }).map(
-      (secao) => secao.key,
-    ),
-    ['pipelines', 'pontuacao'],
-  );
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.score'] }), []);
 });
 
-test('Privacidade aparece com crm.lgpd; o OPERADOR também vê (só leitura)', () => {
+test('Privacidade aparece com crm.lgpd; não para o OPERADOR', () => {
   assert.deepEqual(
     secoesVisiveis({ ...dono, featuresAtivas: ['crm.lgpd'] }).map((secao) => secao.key),
     ['campos', 'pipelines', 'privacidade', 'marca'],
   );
 
-  assert.deepEqual(
-    secoesVisiveis({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.lgpd'] }).map(
-      (secao) => secao.key,
-    ),
-    ['pipelines', 'privacidade'],
-  );
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.lgpd'] }), []);
 });
 
 test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente, só para gestão', () => {
@@ -168,18 +139,16 @@ test('Assistente (B2): a seção nova e Permissões aparecem com crm.assistente,
     'marca',
   ]);
 
-  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.assistente'] }), [
-    'pipelines',
-  ]);
+  assert.deepEqual(chaves({ ...dono, role: 'OPERADOR', featuresAtivas: ['crm.assistente'] }), []);
 });
 
-test('Catálogo aparece só com crm.catalogo, para todos os papéis (só gestão edita, na tela)', () => {
+test('Catálogo aparece só com crm.catalogo, só para gestão', () => {
   assert.equal(chaves(dono).includes('catalogo'), false);
 
   const comFlag = { ...dono, featuresAtivas: ['crm.catalogo'] };
 
   assert.equal(chaves(comFlag).includes('catalogo'), true);
-  assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), true);
+  assert.equal(chaves({ ...comFlag, role: 'OPERADOR' }).includes('catalogo'), false);
 });
 
 test('Marca do orçamento (VEN-05) aparece só para o DONO, sem flag', () => {

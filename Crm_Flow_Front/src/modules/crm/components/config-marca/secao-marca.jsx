@@ -7,6 +7,7 @@ import { ImagePlus, Trash2 } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,7 +39,7 @@ function lerComoDataUri(arquivo) {
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando a marca do orçamento…" />
+      <LoadingState somenteLeitor label="Carregando a marca do orçamento…" />
       <Skeleton className="h-24" />
     </div>
   );
@@ -220,9 +221,7 @@ export function SecaoMarca() {
       />
 
       {mensagemDeErro && (
-        <p className="text-sm text-destructive" id="config-marca-erro" role="alert">
-          {mensagemDeErro}
-        </p>
+        <FieldError className="text-sm" id="config-marca-erro" message={mensagemDeErro} />
       )}
       {status && (
         <p className="text-sm text-muted-foreground" role="status">

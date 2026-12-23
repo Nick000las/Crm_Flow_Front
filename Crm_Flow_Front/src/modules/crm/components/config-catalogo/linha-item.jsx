@@ -3,6 +3,7 @@
  */
 import { Ban, CircleCheck, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -55,9 +56,7 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
           </TextoCortado>
         )}
         {atualizar.error && (
-          <p className="mt-1 text-xs text-destructive" role="alert">
-            {toApiError(atualizar.error).message}
-          </p>
+          <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
         )}
       </TableCell>
 

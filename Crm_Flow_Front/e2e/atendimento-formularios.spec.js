@@ -310,7 +310,7 @@ test.describe('anamnese pela conversa (S2-E02)', () => {
     const acao = page.getByRole('menuitem', { name: 'Enviar anamnese' });
 
     await expect(acao).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.getByText(/Fora da janela de 24 horas/)).toBeVisible();
+    await expect(page.getByText(/há mais de 24 horas: ele precisa escrever/)).toBeVisible();
   });
 
   test('um envio repetido em 10 min avisa e não fecha o diálogo', async ({ page }) => {

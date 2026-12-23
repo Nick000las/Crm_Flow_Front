@@ -106,7 +106,12 @@ function FormArquivo({ arquivo, item, limites, onSalvo, onSalvandoChange }) {
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      {mensagemDoBack && <ApiErrorAlert error={mutacao.error} title={mensagemDoBack} />}
+      {mensagemDoBack && (
+        <ApiErrorAlert
+          error={mutacao.error}
+          title={mensagemDoBack === mutacao.error.message ? undefined : mensagemDoBack}
+        />
+      )}
 
       {!editando && (
         <div className="surface-subtle flex items-center gap-3 p-3">

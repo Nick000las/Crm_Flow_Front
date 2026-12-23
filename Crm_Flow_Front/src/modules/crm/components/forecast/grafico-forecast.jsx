@@ -98,12 +98,12 @@ function Legenda({ modo }) {
       </li>
       <li className={item}>
         <span aria-hidden="true" className="size-2.5" style={{ background: COR_EM_ABERTO }} />
-        {modo === 'valor' ? 'Ponderado' : 'Em aberto'}
+        {modo === 'valor' ? 'Valor provável' : 'Em aberto'}
       </li>
       {modo === 'valor' && (
         <li className={item}>
           <span aria-hidden="true" className="h-0.5 w-3.5" style={{ background: COR_REALIZADO }} />
-          Melhor caso
+          Se tudo fechar
         </li>
       )}
       <li className={item}>

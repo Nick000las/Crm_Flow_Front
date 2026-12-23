@@ -12,6 +12,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { focusFirstInvalidField } from '@/lib/form-validation';
+import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
 import { CampoForm } from '@/modules/crm/components/campo-form';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
@@ -30,8 +31,12 @@ const UNIDADES = Object.entries(R.unidades).map(([valor, rotulo]) => ({ valor, r
  *   erro: unknown,
  *   rotuloSalvar?: string,
  *   rodape?: import('react').ReactNode,
+ *   barra?: boolean,
+ *   salvaSemMudar?: boolean,
  *   onSalvar: (corpo: import('../../api/cadastro.api').RegraDeAgendamento) => Promise<void>,
- * }} props  monte com `key` para reiniciar o rascunho
+ * }} props  monte com `key` para reiniciar o rascunho; `barra`: rodapé "Descartar / Salvar" (tela);
+ *   sem ela, só o botão (diálogo). `salvaSemMudar`: enquanto nada muda, fica o botão simples, que
+ *   grava os valores como estão (a regra padrão do sistema)
  */
 export function FormDaRegra({
   regra,
@@ -41,10 +46,15 @@ export function FormDaRegra({
   erro,
   rotuloSalvar = R.salvar,
   rodape,
+  barra = false,
+  salvaSemMudar = false,
   onSalvar,
 }) {
-  const [form, setForm] = useState(() => regraParaOFormulario(regra));
+  const inicial = regraParaOFormulario(regra);
+  const [form, setForm] = useState(inicial);
   const [erros, setErros] = useState({});
+  const mudou = JSON.stringify(form) !== JSON.stringify(inicial);
+  const comBarra = barra && (mudou || !salvaSemMudar);
   const mudar = (campo, valor) => {
     setForm((atual) => ({ ...atual, [campo]: valor }));
     setErros({});
@@ -175,7 +185,20 @@ export function FormDaRegra({
 
       <ApiErrorAlert error={erro} title={R.erroSalvar} />
 
-      {podeEditar && (
+      {podeEditar && comBarra && (
+        <BarraSalvarConfig
+          mudou={mudou}
+          onDescartar={() => {
+            setForm(inicial);
+            setErros({});
+          }}
+          rotuloSalvando={TEXTOS_CADASTRO.salvando}
+          rotuloSalvar={rotuloSalvar}
+          salvando={pendente}
+        />
+      )}
+
+      {podeEditar && !comBarra && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {rodape}
           <Button loading={pendente} loadingText={TEXTOS_CADASTRO.salvando} type="submit">

@@ -23,7 +23,7 @@ function Grupo({ titulo, ajuda, children }) {
   return (
     <Card className="grid gap-4 p-5" layout="plain">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight">{titulo}</h3>
+        <h3 className="text-sm font-semibold">{titulo}</h3>
         <p className="text-sm text-muted-foreground">{ajuda}</p>
       </div>
       <div className="grid gap-4">{children}</div>
@@ -113,7 +113,7 @@ export function PontuacaoSinais({ pesos, sinais, erros, desabilitado, onChange }
         <ul className="grid gap-4">
           {pesos.semResposta.map((passo, indice) => (
             <li
-              className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start"
+              className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-start"
               key={indice}
             >
               <CampoDePontos

@@ -56,12 +56,13 @@ export const TEXTOS_EQUIPES = Object.freeze({
 
   atendentesTitulo: 'Pessoas do atendimento',
   atendentesDescricao:
-    'A presença é marcada por cada pessoa na caixa de entrada. Aqui você vê quem está disponível e define o limite de cada um.',
+    'A presença é marcada por cada pessoa em Conversas. Aqui você vê quem está disponível e define o limite de cada um.',
   colunaPessoa: 'Pessoa',
   colunaPresenca: 'Presença',
   colunaConversas: 'Conversas abertas',
   colunaLimite: 'Limite próprio',
-  limiteProprioRotulo: (nome) => `Limite próprio de ${nome}`,
+  limiteCurto: 'Limite',
+  limiteProprioDe: (nome) => ` próprio de ${nome}`,
   limiteProprioPlaceholder: 'Padrão',
   proprietario: 'Proprietário',
   presenca: {

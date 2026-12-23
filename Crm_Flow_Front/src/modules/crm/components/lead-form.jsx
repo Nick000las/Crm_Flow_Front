@@ -20,6 +20,7 @@ import {
 } from '../lib/duplicidade';
 import {
   camposDaCriacao,
+  camposDaEdicao,
   camposDoStatus,
   CHAVE_OPT_OUT,
   CHAVE_RESPONSAVEL,
@@ -171,7 +172,9 @@ export function LeadForm({
     avaliarRegras?.(valores) ?? SEM_REGRAS,
   );
   const camposVisiveis =
-    modo === 'criar' ? camposDaCriacao(comRegras, { comNegocio, erros }) : comRegras;
+    modo === 'criar'
+      ? camposDaCriacao(comRegras, { comNegocio, erros })
+      : camposDaEdicao(comRegras, { erros });
   const checar = useChecarDuplicados();
   const parecidos = checar.data?.duplicados ?? [];
 

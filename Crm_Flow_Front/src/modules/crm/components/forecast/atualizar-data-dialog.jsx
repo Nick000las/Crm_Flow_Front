@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -155,11 +156,7 @@ function FormData({ selecionados, onConcluido, onFechar }) {
         )}
       </CampoForm>
 
-      {erroDosIds && (
-        <p className="text-sm text-destructive" role="alert">
-          {erroDosIds}
-        </p>
-      )}
+      {erroDosIds && <FieldError className="text-sm" message={erroDosIds} />}
       {erroSemCampo && (
         <ApiErrorAlert
           error={atualizar.error}

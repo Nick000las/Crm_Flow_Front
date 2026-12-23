@@ -59,6 +59,17 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
 
   return (
     <div className="grid gap-2">
+      <Input
+        {...controle}
+
+        id={id}
+        list={disponiveis.length > 0 ? listaId : undefined}
+        onBlur={adicionar}
+        onChange={(event) => setTexto(event.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={controle.disabled ? undefined : 'Digite e tecle Enter'}
+        value={texto}
+      />
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label="Itens adicionados">
           {value.map((tag) => (
@@ -81,17 +92,6 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
           ))}
         </ul>
       )}
-      <Input
-        {...controle}
-
-        id={id}
-        list={disponiveis.length > 0 ? listaId : undefined}
-        onBlur={adicionar}
-        onChange={(event) => setTexto(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={controle.disabled ? undefined : 'Digite e tecle Enter'}
-        value={texto}
-      />
       {disponiveis.length > 0 && (
         <datalist id={listaId}>
           {disponiveis.map((sugestao) => (

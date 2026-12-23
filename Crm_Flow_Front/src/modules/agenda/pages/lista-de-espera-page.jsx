@@ -7,7 +7,8 @@ import { Hourglass } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
@@ -138,7 +139,7 @@ export default function ListaDeEsperaPage() {
         />
       </div>
 
-      <AsyncContent loading={lista.isPending} skeleton={<TableSkeleton columns={2} rows={4} />}>
+      <AsyncContent loading={lista.isPending} skeleton={<ListaSkeleton />}>
         {conteudo}
       </AsyncContent>
 

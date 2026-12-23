@@ -16,7 +16,7 @@ export function FunilDaConversa({ funil }) {
   return (
     <Card aria-labelledby={id} as="section" className="grid gap-4 p-5" layout="plain">
       <div className="grid gap-1">
-        <h2 className="text-sm font-semibold tracking-tight" id={id}>
+        <h2 className="text-sm font-semibold" id={id}>
           {T.tituloFunil}
         </h2>
         <p className="text-xs text-muted-foreground">{T.funilAjuda}</p>

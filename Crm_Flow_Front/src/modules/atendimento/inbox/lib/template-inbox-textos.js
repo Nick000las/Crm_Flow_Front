@@ -4,7 +4,8 @@
 export const TEXTOS_TEMPLATE_INBOX = Object.freeze({
   abrir: 'Enviar mensagem aprovada',
   titulo: 'Enviar mensagem aprovada',
-  descricao: 'Mensagem aprovada pela Meta, a única que sai fora da janela de 24 horas.',
+  descricao:
+    'Mensagem aprovada pela Meta, a única que o WhatsApp entrega depois de 24 horas sem o cliente escrever.',
   campo: 'Mensagem aprovada',
   escolha: 'Escolha a mensagem',
   carregando: 'Carregando mensagens…',

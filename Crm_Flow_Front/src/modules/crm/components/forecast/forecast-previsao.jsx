@@ -6,7 +6,8 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { MetricsSkeleton } from '@/components/loading-skeletons';
+import { FieldError } from '@/components/field-error';
+import { PrevisaoSkeleton } from '@/components/loading-skeletons-telas';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api';
@@ -208,9 +209,7 @@ export function ForecastPrevisao() {
         {erroDeFiltro?.tipo === 'filtro' &&
           erroDeFiltro.campo !== 'de' &&
           erroDeFiltro.campo !== 'ate' && (
-            <p className="text-sm text-destructive" role="alert">
-              {erroDeFiltro.mensagem}
-            </p>
+            <FieldError className="text-sm" message={erroDeFiltro.mensagem} />
           )}
         {forecastQuery.error && !erroDeFiltro && (
           <ApiErrorAlert
@@ -219,9 +218,7 @@ export function ForecastPrevisao() {
           />
         )}
 
-        {!resposta && forecastQuery.isPending && (
-          <MetricsSkeleton label="Carregando a previsão de vendas…" />
-        )}
+        {!resposta && forecastQuery.isPending && <PrevisaoSkeleton />}
 
         {resposta && (
           <ConteudoDoForecast

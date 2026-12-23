@@ -324,6 +324,10 @@ export function dadosDaTela(path, params, corpo) {
     return LEADS.find((lead) => path.endsWith(`/${lead.id}`));
   }
 
+  if (path === '/agenda/oportunidades/o1/reservas') {
+    return { fuso: FUSO, proximas: [], passadas: [] };
+  }
+
   if (path === '/crm/oportunidades/o1') {
     return {
       oportunidade: NEGOCIO,

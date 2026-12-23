@@ -27,6 +27,7 @@ export const MENSAGENS_ATIVIDADE = Object.freeze({
   DATA: 'Informe uma data válida',
 });
 
+const ORIGEM_AGENDA = 'agenda';
 const SUFIXO_INATIVA = ' (inativa)';
 const dois = (numero) => String(numero).padStart(2, '0');
 
@@ -169,6 +170,16 @@ export function separarAtividades(atividades) {
     abertas: atividades.filter((atividade) => !estaConcluida(atividade)),
     concluidas: atividades.filter(estaConcluida),
   };
+}
+
+/**
+ * Sem os registros que a agenda deixou, para quando a seção Agendamentos está na mesma tela. Vale
+ * só a `origem` que o back manda, nunca o título (texto livre): sem origem, a atividade aparece.
+ *
+ * @param {Atividade[]} atividades
+ */
+export function semAsDaAgenda(atividades) {
+  return atividades.filter((atividade) => atividade.origem !== ORIGEM_AGENDA);
 }
 
 /**

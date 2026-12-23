@@ -4,13 +4,14 @@
  * recurso moram na URL (`?data=&visao=&recurso=`). No celular a grade vira lista do dia.
  */
 import { useState } from 'react';
-import { CalendarDays, Ellipsis, Hourglass, Settings2 } from 'lucide-react';
+import { CalendarDays, Ellipsis, Hourglass, Plus, Settings2 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { AsyncContent, BoardSkeleton } from '@/components/loading-skeletons';
+import { AsyncContent } from '@/components/loading-skeletons';
+import { AgendaSkeleton } from '@/components/loading-skeletons-telas';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
@@ -282,12 +283,13 @@ export default function AgendaPage() {
             </DropdownMenu>
             {podeEditar && (
               <Button onClick={() => setNovo({ aberto: true, sugestao: null })} type="button">
+                <Plus aria-hidden="true" />
                 {T.novo}
               </Button>
             )}
           </div>
         }
-        className="mb-0"
+        className="mb-4"
         description={<span className="hidden md:inline">{T.descricao}</span>}
         title={T.titulo}
       />
@@ -325,10 +327,7 @@ export default function AgendaPage() {
         {rotuloDoPeriodo(visao, data)}
       </h2>
 
-      <AsyncContent
-        loading={carregando}
-        skeleton={<BoardSkeleton columns={4} label={T.carregando} />}
-      >
+      <AsyncContent loading={carregando} skeleton={<AgendaSkeleton label={T.carregando} />}>
         {conteudo}
       </AsyncContent>
 

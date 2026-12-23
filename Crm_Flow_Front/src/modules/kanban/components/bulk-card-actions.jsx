@@ -18,7 +18,7 @@ import { LABEL_COLORS } from '../lib/card-details';
 
 const ACTION_HELP = {
   mover:
-    'Move os cards marcados para a etapa escolhida. As regras de entrada dessa etapa continuam valendo.',
+    'Move os cards marcados para a coluna escolhida. As regras de entrada dessa coluna continuam valendo.',
   atribuir:
     'Define o responsável dos cards marcados. Escolha “Sem responsável” para retirar a atribuição.',
   etiquetar: 'Adiciona a mesma etiqueta aos cards marcados, mantendo as demais etiquetas.',
@@ -76,7 +76,7 @@ export function BulkCardActions({
         <SectionIntro
           className="min-w-0 flex-1 [&_p]:hidden sm:[&_p]:block"
           title="Ações em vários cards"
-          description="Selecione tarefas para mover de etapa, trocar o responsável, adicionar etiquetas ou arquivar de uma vez."
+          description="Selecione tarefas para mover de coluna, trocar o responsável, adicionar etiquetas ou arquivar de uma vez."
           icon={ListChecks}
           titleId={titleId}
           descriptionId={descriptionId}
@@ -149,7 +149,7 @@ export function BulkCardActions({
                 });
               }}
             >
-              <div className="grid min-w-0 flex-1 gap-1.5 sm:min-w-40">
+              <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
                 <Label htmlFor="bulk-action">Ação</Label>
                 <NativeSelect
                   id="bulk-action"
@@ -158,15 +158,15 @@ export function BulkCardActions({
                   disabled={busy}
                   onChange={(event) => setAction(event.target.value)}
                 >
-                  <option value="mover">Mover para etapa</option>
+                  <option value="mover">Mover para coluna</option>
                   <option value="atribuir">Definir responsável</option>
                   <option value="etiquetar">Adicionar etiqueta</option>
                   <option value="arquivar">Arquivar</option>
                 </NativeSelect>
               </div>
               {action === 'mover' && (
-                <div className="grid min-w-0 flex-1 gap-1.5 sm:min-w-40">
-                  <Label htmlFor="bulk-column">Etapa de destino</Label>
+                <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
+                  <Label htmlFor="bulk-column">Coluna de destino</Label>
                   <NativeSelect id="bulk-column" name="colunaId" disabled={busy}>
                     {columns.map((column) => (
                       <option key={column.id} value={column.id}>
@@ -177,7 +177,7 @@ export function BulkCardActions({
                 </div>
               )}
               {action === 'atribuir' && (
-                <div className="grid min-w-0 flex-1 gap-1.5 sm:min-w-40">
+                <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
                   <Label htmlFor="bulk-assignee">Responsável dos cards</Label>
                   <NativeSelect id="bulk-assignee" name="responsavelId" disabled={busy}>
                     <option value="">Sem responsável</option>
@@ -191,11 +191,11 @@ export function BulkCardActions({
               )}
               {action === 'etiquetar' && (
                 <>
-                  <div className="grid min-w-0 flex-1 gap-1.5">
+                  <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
                     <Label htmlFor="bulk-label">Nome da etiqueta</Label>
                     <Input id="bulk-label" name="nome" required maxLength={30} disabled={busy} />
                   </div>
-                  <div className="grid min-w-0 flex-1 gap-1.5">
+                  <div className="grid min-w-0 flex-1 basis-full content-start gap-1.5 sm:min-w-40 sm:basis-0">
                     <Label htmlFor="bulk-color">Cor</Label>
                     <NativeSelect id="bulk-color" name="cor" disabled={busy}>
                       {LABEL_COLORS.map((color) => (

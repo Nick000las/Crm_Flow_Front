@@ -3,7 +3,7 @@
  * cruza a meia-noite e "24:00" até o fim do dia.
  */
 import { useId } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,17 @@ const HORARIO_COMERCIAL = Object.freeze({ inicio: '09:00', fim: '18:00' });
 const DIAS_UTEIS = Object.freeze([1, 2, 3, 4, 5]);
 const PRIMEIRO_INTERVALO = Object.freeze({ inicio: '08:00', fim: '18:00' });
 
-function Intervalo({ linha, numero, dia, erro, disabled, idPrefixo, onAlterar, onRemover }) {
+function Intervalo({
+  linha,
+  numero,
+  dia,
+  erro,
+  disabled,
+  ultimo,
+  idPrefixo,
+  onAlterar,
+  onRemover,
+}) {
   const nomeDoDia = NOMES_DOS_DIAS[dia];
   const detalhe = <span className="sr-only">{T.doIntervalo(numero, nomeDoDia)}</span>;
   const id = (campo) => `${idPrefixo}-${campo}-${linha.id}`;
@@ -91,19 +101,21 @@ function Intervalo({ linha, numero, dia, erro, disabled, idPrefixo, onAlterar, o
         </Button>
       </div>
 
-      <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={ateOFim}
-            disabled={disabled}
-            id={id('ate24')}
-            onCheckedChange={(marcado) => onAlterar({ fim: marcado ? FIM_DO_DIA : '' })}
-          />
-          <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('ate24')}>
-            {T.ate24}
-            {detalhe}
-          </Label>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
+        {(ultimo || ateOFim) && (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              checked={ateOFim}
+              disabled={disabled}
+              id={id('ate24')}
+              onCheckedChange={(marcado) => onAlterar({ fim: marcado ? FIM_DO_DIA : '' })}
+            />
+            <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('ate24')}>
+              {T.ate24}
+              {detalhe}
+            </Label>
+          </div>
+        )}
         {cruzaMeiaNoite(linha) && (
           <p className="text-xs text-muted-foreground">
             {T.terminaNoDiaSeguinte(NOMES_DOS_DIAS[proximoDia(dia)])}
@@ -156,6 +168,17 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
     trocarDia(dia, [...dias[dia], linha], `${idPrefixo}-inicio-${linha.id}`);
   }
 
+  /** Repete os intervalos deste dia nos outros seis; o dono confere e salva. */
+  function copiarParaOsOutros(origem) {
+    onSalvo('');
+
+    rascunho.alterar(
+      dias.map((linhas, dia) =>
+        dia === origem ? linhas : dias[origem].map(({ inicio, fim }) => novaLinha({ inicio, fim })),
+      ),
+    );
+  }
+
   /** Segunda a sexta, das 9h às 18h: preenche o rascunho, o dono confere e salva. */
   function usarComercial() {
     onSalvo('');
@@ -186,7 +209,7 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
   return (
     <section aria-labelledby={`${idPrefixo}-titulo`} className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={`${idPrefixo}-titulo`}>
+        <h3 className="text-sm font-semibold" id={`${idPrefixo}-titulo`}>
           {T.semanaTitulo}
         </h3>
         <p className="text-sm text-muted-foreground">{T.semanaDescricao}</p>
@@ -247,7 +270,7 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
                       </Button>
                     </div>
                   ) : (
-                    <div className="grid min-w-0 justify-items-start gap-2.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                       <ul className="grid w-full gap-3">
                         {linhas.map((linha, indice) => (
                           <Intervalo
@@ -258,6 +281,7 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
                             key={linha.id}
                             linha={linha}
                             numero={indice + 1}
+                            ultimo={indice === linhas.length - 1}
                             onAlterar={(mudanca) =>
                               trocarDia(
                                 dia,
@@ -287,6 +311,17 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
                         <Plus aria-hidden="true" data-icon="inline-start" />
                         {T.adicionarIntervalo}
                         <span className="sr-only">{T.em(NOMES_DOS_DIAS[dia])}</span>
+                      </Button>
+                      <Button
+                        disabled={salvando}
+                        onClick={() => copiarParaOsOutros(dia)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <Copy aria-hidden="true" data-icon="inline-start" />
+                        {T.copiar}
+                        <span className="sr-only">{T.de(NOMES_DOS_DIAS[dia])}</span>
                       </Button>
                       {noLimite && (
                         <p className="text-xs text-muted-foreground">

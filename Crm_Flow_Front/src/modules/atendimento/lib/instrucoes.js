@@ -16,10 +16,9 @@ export const EXEMPLOS_DE_INSTRUCOES = Object.freeze([
       'Somos uma empresa de [o que vocês fazem], em [cidade]. Atendemos principalmente [tipo de cliente].',
   }),
   Object.freeze({
-    id: 'nao-prometer',
-    titulo: 'O que não prometer',
-    texto:
-      'Nunca prometa prazo de entrega, desconto ou troca que não esteja na base de conhecimento. Se não souber, diga que vai verificar.',
+    id: 'perguntar-antes',
+    titulo: 'O que perguntar antes',
+    texto: 'Antes de falar em agendar ou orçar, pergunte [o que vocês precisam saber do cliente].',
   }),
   Object.freeze({
     id: 'passar-para-humano',

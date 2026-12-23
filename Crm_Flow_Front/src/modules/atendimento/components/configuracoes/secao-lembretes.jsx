@@ -32,6 +32,7 @@ import {
   valoresDosLembretes,
 } from '../../lib/lembretes';
 import { TEXTOS_LEMBRETES as T } from '../../lib/lembretes-textos';
+import { useTemplates } from '../../templates/hooks/use-templates';
 import { LembretesAnamnese } from './lembretes-anamnese';
 import { LembretesTemplate } from './lembretes-template';
 
@@ -52,7 +53,7 @@ function Bloco({ titulo, descricao, children }) {
   return (
     <section aria-labelledby={idTitulo} className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight" id={idTitulo}>
+        <h3 className="text-sm font-semibold" id={idTitulo}>
           {titulo}
         </h3>
         {descricao && <p className="max-w-prose text-sm text-muted-foreground">{descricao}</p>}
@@ -74,6 +75,14 @@ function EditorDosLembretes({ dados }) {
   const [valores, setValores] = useState(() => valoresDosLembretes(dados.configuracao));
   const [mostrarErros, setMostrarErros] = useState(false);
   const [aviso, setAviso] = useState('');
+  const templates = useTemplates();
+  const aprovados = [
+    ...new Map(
+      (Array.isArray(templates.data) ? templates.data : [])
+        .filter((template) => template.estado === 'aprovado')
+        .map((template) => [`${template.nome}|${template.idioma}`, template]),
+    ).values(),
+  ];
   const gravar = useSalvarLembretes();
   const servicos = useServicosDaAgenda();
   const formularios = useFormulariosDisponiveis();
@@ -204,6 +213,7 @@ function EditorDosLembretes({ dados }) {
             {TIPOS_DE_TEMPLATE.map((tipo) => (
               <LembretesTemplate
                 aceitas={dados.opcoes.variaveisPorTipo[tipo] ?? []}
+                aprovados={aprovados}
                 erros={erros}
                 key={tipo}
                 onChange={(proximo) => alterarTemplate(tipo, proximo)}

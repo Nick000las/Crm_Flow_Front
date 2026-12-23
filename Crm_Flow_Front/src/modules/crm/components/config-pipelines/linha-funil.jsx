@@ -3,7 +3,7 @@
  * etapas, o nome, a automação e o acesso se editam só no editor do funil.
  */
 import { useState } from 'react';
-import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -15,9 +15,9 @@ import { ROTULOS_TIPO_PIPELINE } from '../../constants';
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
 import { motivoNaoDesativa, motivoNaoExclui } from '../../lib/pipelines';
 import { idEditarFunil } from '../../rotas';
-import { BotaoIcone } from '../botao-icone';
 import { ControleTravado } from '../controle-travado';
 import { BotaoDuplicarFunil } from '../funil-editor/botao-duplicar-funil';
+import { MenuExcluir } from '../menu-excluir';
 import { ExcluirPipelineDialog } from './excluir-pipeline-dialog';
 
 const contagem = (total) =>
@@ -52,17 +52,11 @@ function AtivoEExcluir({ pipeline, pipelines, onAviso }) {
           Ativo<span className="sr-only">: {pipeline.nome}</span>
         </label>
       </ControleTravado>
-      <ControleTravado motivo={motivoExcluir} motivoId={`${idBase}-excluir-motivo`}>
-        <BotaoIcone
-          aria-describedby={motivoExcluir ? `${idBase}-excluir-motivo` : undefined}
-          className={motivoExcluir ? 'pointer-events-none' : undefined}
-          disabled={Boolean(motivoExcluir)}
-          icone={Trash2}
-          onClick={() => setExcluindo(true)}
-          rotulo={`Excluir funil ${pipeline.nome}`}
-          variant="destructive"
-        />
-      </ControleTravado>
+      <MenuExcluir
+        motivo={motivoExcluir}
+        nome={`funil ${pipeline.nome}`}
+        onExcluir={() => setExcluindo(true)}
+      />
 
       <ApiErrorAlert
         className="basis-full"

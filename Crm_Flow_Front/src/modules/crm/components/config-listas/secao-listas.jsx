@@ -32,7 +32,7 @@ const LINHAS_SKELETON = 6;
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando listas…" />
+      <LoadingState somenteLeitor label="Carregando listas…" />
       {Array.from({ length: LINHAS_SKELETON }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}

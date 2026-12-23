@@ -81,7 +81,7 @@ export function ListaDoForecast({
         <ApiErrorAlert error={erro} title="Não foi possível carregar a lista" />
       ) : carregando ? (
         <div aria-busy="true" className="grid gap-2">
-          <LoadingState label="Carregando negócios…" />
+          <LoadingState somenteLeitor label="Carregando negócios…" />
           {Array.from({ length: LINHAS_SKELETON }, (_, linha) => (
             <Skeleton className="h-8 w-full" key={linha} />
           ))}

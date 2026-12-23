@@ -78,7 +78,7 @@ export function PontuacaoPrevia({ previa, temMudanca, valido, onTentarDeNovo }) 
   return (
     <Card className="grid gap-3 p-5" layout="plain">
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold tracking-tight">{T.previa.titulo}</h3>
+        <h3 className="text-sm font-semibold">{T.previa.titulo}</h3>
         <p className="text-xs text-muted-foreground">{T.previa.ajuda}</p>
       </div>
       <div aria-live="polite">{corpo}</div>

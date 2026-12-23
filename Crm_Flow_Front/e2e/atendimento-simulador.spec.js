@@ -239,7 +239,7 @@ test('cenário pronto, por que o bot respondeu, voltar a um turno e reiniciar', 
   ).toBeVisible();
 
   // Voltar ao 2º turno: a conversa fica só com o 1º e a mensagem volta ao campo.
-  await page.getByRole('button', { name: 'Voltar a este turno: mensagem 2' }).click();
+  await page.getByRole('button', { name: 'Voltar a esta mensagem: mensagem 2' }).click();
   await expect(campo).toHaveValue('E tem alguma forma de parcelar?');
 
   await expect(conversa.getByText('O bot passaria a conversa para a equipe')).toHaveCount(0);
@@ -259,7 +259,7 @@ test('no celular, cenários e ações do turno não rolam para o lado', async ({
   await page.goto('/atendimento/configuracoes/simulador');
   await page.getByRole('button', { name: 'Usar o exemplo: Saudação' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
-  await expect(page.getByRole('button', { name: /Voltar a este turno/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Voltar a esta mensagem/ })).toBeVisible();
 
   const semRolagem = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

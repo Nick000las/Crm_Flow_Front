@@ -29,7 +29,7 @@ export function Alert({ variant = 'default', icon: Icon, className, role, childr
       {...props}
     >
       {Icon && <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 wrap-anywhere">{children}</div>
     </div>
   );
 }

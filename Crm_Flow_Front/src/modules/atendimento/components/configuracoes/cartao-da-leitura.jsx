@@ -35,10 +35,7 @@ export function CartaoDaLeitura({ config, gravar, icon: Icone, situacao, textos:
   return (
     <section aria-labelledby={`${id}-titulo`} className="grid gap-3" {...resto}>
       <div className="grid gap-1">
-        <h3
-          className="flex items-center gap-2 text-sm font-semibold tracking-tight"
-          id={`${id}-titulo`}
-        >
+        <h3 className="flex items-center gap-2 text-sm font-semibold" id={`${id}-titulo`}>
           <Icone aria-hidden="true" className="size-4 text-muted-foreground" />
           {T.titulo}
         </h3>

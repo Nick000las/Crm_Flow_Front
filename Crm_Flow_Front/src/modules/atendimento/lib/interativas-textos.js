@@ -9,8 +9,7 @@ export const TEXTOS_INTERATIVAS = Object.freeze({
   comoUsar: 'Escreva no passo a passo quando usar cada uma, como "No passo 2, mande a mensagem 1".',
   limiteDoWhatsApp:
     'Limites do WhatsApp: até 3 botões de até 20 letras, ou uma lista de até 10 itens.',
-  pilotoAviso:
-    'No piloto, a mensagem vira rascunho: você vê as opções e aprova antes de o cliente receber.',
+  pilotoAviso: 'A equipe vê as opções e aprova antes de o cliente receber.',
   vazio: 'Nenhuma mensagem com botões ou lista nesta rotina.',
   adicionar: 'Adicionar mensagem',
   adicionarBotoes: 'Adicionar botões',

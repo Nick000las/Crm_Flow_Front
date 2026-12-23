@@ -31,6 +31,7 @@ import { textoDoPercentual } from '@/lib/uso-da-cota';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api-error';
 
+import { AbasDoTitulo } from '../components/abas-da-pagina';
 import { CustosMensais } from '../components/custos-mensais';
 import { useUsoIa } from '../hooks/use-uso-ia';
 import {
@@ -129,7 +130,7 @@ export default function UsoIaPage() {
         {T.rotuloMes}
       </Label>
       <Input
-        className="w-44 tabular-nums"
+        className="w-52 tabular-nums"
         id={campoId}
         onChange={(event) => trocarMes(event.target.value)}
         size="sm"
@@ -176,6 +177,7 @@ export default function UsoIaPage() {
         eyebrow="Atendimento"
         title={T.titulo}
       />
+      <AbasDoTitulo />
 
       <AsyncContent loading={isPending && !error} skeleton={<UsoIaSkeleton />}>
         {error ? (
@@ -273,7 +275,7 @@ function ConteudoDoMes({ uso }) {
         data-tour="atendimento-ia-models"
         layout="plain"
       >
-        <summary className="cursor-pointer px-5 py-4 text-sm font-semibold tracking-tight">
+        <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">
           {T.detalhesTecnicos}
         </summary>
         {linhas.length === 0 ? (

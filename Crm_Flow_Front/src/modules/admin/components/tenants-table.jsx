@@ -52,8 +52,8 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
 
   return (
     <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table>
-        <TableHeader>
+      <Table className="block md:table">
+        <TableHeader className="hidden md:table-header-group">
           <TableRow>
             <TableHead scope="col">Nome</TableHead>
             <TableHead scope="col">Subdomínio</TableHead>
@@ -62,10 +62,10 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
           </TableRow>
         </TableHeader>
 
-        <TableBody>
+        <TableBody className="block md:table-row-group">
           {tenants.map((tenant) => (
             <TableRow
-              className="cursor-pointer hover:bg-muted/40"
+              className="grid grid-cols-1 cursor-pointer py-2 hover:bg-muted/40 md:table-row md:py-0"
               data-interactive="true"
               key={tenant.id}
               onClick={(event) => {
@@ -76,7 +76,7 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
                 navigate(`/admin/tenants/${tenant.id}`);
               }}
             >
-              <TableCell className="font-medium">
+              <TableCell className="block font-medium md:table-cell">
                 <Link
                   className="underline-offset-4 outline-none hover:underline focus-visible:underline"
                   to={`/admin/tenants/${tenant.id}`}
@@ -84,11 +84,13 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
                   {tenant.nome}
                 </Link>
               </TableCell>
-              <TableCell className="text-muted-foreground">{tenant.subdomain}</TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="block py-1 text-muted-foreground md:table-cell md:py-3">
+                {tenant.subdomain}
+              </TableCell>
+              <TableCell className="block py-1 whitespace-normal text-muted-foreground md:table-cell md:py-3">
                 {formatarModulos(tenant.modulosContratados)}
               </TableCell>
-              <TableCell>
+              <TableCell className="block py-1 md:table-cell md:py-3">
                 <TenantStatusBadge status={tenant.status} />
               </TableCell>
             </TableRow>

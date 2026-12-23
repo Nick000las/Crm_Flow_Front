@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { moverPara } from '../../lib/ordem';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaOpcao } from './linha-opcao';
 
@@ -60,7 +61,7 @@ export function TabelaOpcoes({
   return (
     <ListaOrdenavel ids={ids} onMover={mover} rotuloDe={rotuloDe}>
       <Card layout="plain" aria-busy={ordemOcupada} className="overflow-x-auto">
-        <Table>
+        <Table className={EM_CARTOES.tabela}>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">

@@ -42,6 +42,12 @@ export const TEXTOS_CONFERENCIA = Object.freeze({
   comoCorrigir: 'Como corrigir',
   irPara: (tela) => `Ir para ${tela}`,
   irParaLabel: (tela, item) => `Ir para ${tela}${item ? `: ${item}` : ''}`,
+  liberar: (rotina, quantas) => `${rotina}: libere ${quantas} ${quantas === 1 ? 'ação' : 'ações'}`,
+  liberarAjuda:
+    'A rotina usa o que está em "Nunca faz" e trava nesse passo. Libere em "O que o bot pode fazer" ("Pede minha aprovação" é o mais seguro) ou tire da rotina.',
+  abrirAutonomia: 'Abrir O que o bot pode fazer',
+  abrirRotina: 'Abrir a rotina',
+  abrirRotinaLabel: (rotina) => `Abrir a rotina: ${rotina}`,
   conferirDeNovo: 'Conferir de novo',
   conferindoDeNovo: 'Conferindo…',
   fechar: 'Fechar',
@@ -105,4 +111,42 @@ export function destinoDoItem(inconsistencia) {
     rotulo: tela.rotulo,
     item: inconsistencia?.onde?.itemNome ?? null,
   };
+}
+
+/** Regras que se resolvem liberando ações: viram um bloco só por rotina. */
+const REGRAS_DE_LIBERAR = Object.freeze([
+  'rotina_usa_ferramenta_desligada',
+  'orcamento_desligado_com_rotina',
+]);
+
+/**
+ * Junta os itens "libere a ação X" da mesma rotina. Os outros seguem como vieram, na mesma ordem.
+ *
+ * @param {object[]} inconsistencias
+ * @returns {Array<{ tipo: 'item', item: object } | { tipo: 'liberar', rotinaId: string, rotina: string, acoes: string[] }>}
+ */
+export function agruparPorRotina(inconsistencias) {
+  const grupos = new Map();
+  const lista = [];
+
+  for (const item of inconsistencias) {
+    const rotinaId = item.onde?.itemId;
+
+    if (!REGRAS_DE_LIBERAR.includes(item.regra) || !rotinaId || !item.acoes?.length) {
+      lista.push({ tipo: 'item', item });
+      continue;
+    }
+
+    let grupo = grupos.get(rotinaId);
+
+    if (!grupo) {
+      grupo = { tipo: 'liberar', rotinaId, rotina: item.onde.itemNome, acoes: [] };
+      grupos.set(rotinaId, grupo);
+      lista.push(grupo);
+    }
+
+    grupo.acoes = [...new Set([...grupo.acoes, ...item.acoes])];
+  }
+
+  return lista;
 }

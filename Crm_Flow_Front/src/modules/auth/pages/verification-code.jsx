@@ -112,13 +112,13 @@ export function VerificationCode({ email, onSuccess }) {
           name="verificationCode"
           type="text"
           inputMode="numeric"
+          pattern="[0-9]*"
           autoComplete="one-time-code"
           placeholder="000000"
           autoFocus
           aria-describedby={verificationCodeError ? VERIFICATION_CODE_ERROR_ID : undefined}
           aria-invalid={Boolean(verificationCodeError)}
           disabled={isSubmitting}
-          maxLength={6}
           onChange={(event) => {
             const digits = event.target.value.replace(/\D/g, '').slice(0, 6);
 

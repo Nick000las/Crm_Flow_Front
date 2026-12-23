@@ -1,22 +1,14 @@
 /**
  * @file Situação da conversa no cabeçalho (S2-G05, INB-15), num botão só ("Aberta ▾"): marcar como pendente, adiar (1 hora,
- * amanhã às 9h ou a próxima semana), tirar a marca e resolver. Resolver pede confirmação: a conversa
- * resolvida não volta, e quem escrever depois abre outra.
+ * amanhã às 9h ou a próxima semana), tirar a marca e encerrar. Encerrar pede confirmação: a conversa
+ * encerrada não volta, e quem escrever depois abre outra.
  */
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -42,11 +34,12 @@ const TEXTOS = Object.freeze({
   adiarAmanha: 'Adiar até amanhã, 9h',
   adiarProximaSemana: 'Adiar até a próxima semana, segunda 9h',
   tirarDaMarca: 'Voltar à lista normal',
-  resolver: 'Resolver conversa',
-  confirmarTitulo: 'Resolver esta conversa?',
+  resolver: 'Encerrar conversa',
+  confirmarTitulo: 'Encerrar esta conversa?',
   confirmarCorpo:
     'Ela sai das abertas e não volta. Se o cliente escrever depois, abre-se outra conversa.',
-  confirmar: 'Resolver',
+  confirmar: 'Encerrar',
+  encerrando: 'Encerrando…',
   cancelar: 'Cancelar',
   erro: 'Não foi possível alterar a situação da conversa.',
 });
@@ -123,25 +116,20 @@ export function SituacaoDaConversa({ conversa }) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog onOpenChange={setConfirmando} open={confirmando}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{TEXTOS.confirmarTitulo}</AlertDialogTitle>
-            <AlertDialogDescription>{TEXTOS.confirmarCorpo}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{TEXTOS.cancelar}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setConfirmando(false);
-                mudar({ acao: 'resolver' });
-              }}
-            >
-              {TEXTOS.confirmar}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ModalPresence>
+        {confirmando && (
+          <ConfirmationDialog
+            cancelLabel={TEXTOS.cancelar}
+            confirmLabel={TEXTOS.confirmar}
+            pendingLabel={TEXTOS.encerrando}
+            confirmVariant="default"
+            description={TEXTOS.confirmarCorpo}
+            onClose={() => setConfirmando(false)}
+            onConfirm={() => mudar({ acao: 'resolver' })}
+            title={TEXTOS.confirmarTitulo}
+          />
+        )}
+      </ModalPresence>
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>

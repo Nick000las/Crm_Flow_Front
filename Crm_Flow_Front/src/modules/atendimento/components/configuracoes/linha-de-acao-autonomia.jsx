@@ -1,10 +1,10 @@
 /**
- * @file Uma ação do bot em "O que o bot pode fazer" (S2-A08, S3-A07): título, o nível num seletor e, ao
- * abrir "O que faz", a explicação, os casos que sempre pedem aprovação e quanto o bot acertou. Avisos
+ * @file Uma ação do bot em "O que o bot pode fazer" (S2-A08, S3-A07): título, o nível num seletor e, no
+ * "?" ao lado do nome, a explicação, os casos que sempre pedem aprovação e quanto o bot acertou. Avisos
  * que pedem uma atitude do dono (liberar no CRM, definir o teto de desconto) ficam sempre à vista.
  */
-import { useId } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { useId, useState } from 'react';
+import { CircleHelp, TriangleAlert } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -65,6 +65,7 @@ export function LinhaDeAcaoAutonomia({
   metrica = null,
 }) {
   const id = useId();
+  const [explicando, setExplicando] = useState(false);
   const semTeto = estaBloqueadaPorDesconto(item);
   const assuntoSemTeto = semTetoParaFazerSozinho(item);
   const motivoDoTeto = semTeto ? null : textoDoTeto(item);
@@ -72,7 +73,22 @@ export function LinhaDeAcaoAutonomia({
   return (
     <li className="grid min-w-0 gap-2 px-5 py-3.5" data-acao={item.nome}>
       <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-center">
-        <h4 className="min-w-0 text-sm font-medium break-words">{item.titulo}</h4>
+        <div className="flex min-w-0 items-center gap-1">
+          <h4 className="min-w-0 text-sm font-medium break-words">{item.titulo}</h4>
+          <Button
+            aria-controls={`${id}-explicacao`}
+            aria-expanded={explicando}
+            aria-label={`${T.oQueFaz}: ${item.titulo}`}
+            className="shrink-0 text-muted-foreground pointer-coarse:size-11"
+            onClick={() => setExplicando((aberta) => !aberta)}
+            size="icon-xs"
+            title={T.oQueFaz}
+            type="button"
+            variant="ghost"
+          >
+            <CircleHelp aria-hidden="true" />
+          </Button>
+        </div>
         <NativeSelect
           aria-describedby={`${id}-avisos`}
           aria-label={T.nivelRotulo(item.titulo)}
@@ -107,18 +123,16 @@ export function LinhaDeAcaoAutonomia({
         )}
       </div>
 
-      <details className="text-xs text-muted-foreground">
-        <summary className="w-fit cursor-pointer font-medium">
-          {T.oQueFaz}
-          <span className="sr-only">: {item.titulo}</span>
-        </summary>
-        <div className="mt-1.5 grid max-w-prose gap-1.5">
-          <p>{item.explicacao}</p>
-          {motivoDoTeto && <p>{motivoDoTeto}</p>}
-          {item.casosQuePedemAprovacao && <p>{item.casosQuePedemAprovacao}</p>}
-          {ehAssunto(item) && item.padrao && <p>{T.assuntoPadrao}</p>}
-        </div>
-      </details>
+      <div
+        className="grid max-w-prose gap-1.5 text-xs text-muted-foreground"
+        hidden={!explicando}
+        id={`${id}-explicacao`}
+      >
+        <p>{item.explicacao}</p>
+        {motivoDoTeto && <p>{motivoDoTeto}</p>}
+        {item.casosQuePedemAprovacao && <p>{item.casosQuePedemAprovacao}</p>}
+        {ehAssunto(item) && item.padrao && <p>{T.assuntoPadrao}</p>}
+      </div>
 
       {metrica?.sugeridas > 0 && <TaxaDeAprovacao metrica={metrica} />}
     </li>

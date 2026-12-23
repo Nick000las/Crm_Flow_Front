@@ -35,7 +35,7 @@ const AVISO_DA_ACAO = Object.freeze({
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando negócios…" />
+      <LoadingState somenteLeitor label="Carregando negócios…" />
       {Array.from({ length: 2 }, (_, indice) => (
         <Skeleton className="h-20" key={indice} />
       ))}

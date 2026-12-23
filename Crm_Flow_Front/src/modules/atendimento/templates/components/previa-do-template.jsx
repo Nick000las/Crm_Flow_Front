@@ -23,15 +23,15 @@ export function PreviaDoTemplate({ valores, campos }) {
       <h3 className="eyebrow">{T.previa}</h3>
       <div className="grid gap-1.5 rounded-xl border border-border bg-card p-3.5 shadow-xs">
         {valores.cabecalho.trim() && (
-          <p className="text-sm font-semibold wrap-break-word">{valores.cabecalho}</p>
+          <p className="text-sm font-semibold wrap-anywhere">{valores.cabecalho}</p>
         )}
         {texto.trim() ? (
-          <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">{texto}</p>
+          <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{texto}</p>
         ) : (
           <p className="text-sm text-muted-foreground">{T.previaVazia}</p>
         )}
         {valores.rodape.trim() && (
-          <p className="text-xs wrap-break-word text-muted-foreground">{valores.rodape}</p>
+          <p className="text-xs wrap-anywhere text-muted-foreground">{valores.rodape}</p>
         )}
       </div>
       {botoes.length > 0 && (

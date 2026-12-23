@@ -1,22 +1,14 @@
 /**
  * @file Bloqueio do contato no cabeçalho da conversa (S2-G08, INB-09): selo "Contato bloqueado"
- * (com quem e quando no `title`), item do menu "⋯" e o AlertDialog de confirmação. Bloqueado = o
+ * (com quem e quando no `title`), item do menu "⋯" e a confirmação. Bloqueado = o
  * bot, as automações e os lembretes calam; a equipe segue atendendo à mão.
  */
 import { useState } from 'react';
 import { Ban, CircleCheck } from 'lucide-react';
 
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { StatusToast } from '@/components/status-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
@@ -68,7 +60,7 @@ export function ItemDoBloqueio({ bloqueio, onEscolher }) {
 }
 
 /**
- * Confirmação (AlertDialog) de bloquear ou desbloquear, com quem e quando bloqueou.
+ * Confirmação de bloquear ou desbloquear, com quem e quando bloqueou.
  *
  * @param {{
  *   conversaId: string,
@@ -84,31 +76,30 @@ export function BloqueioDialog({ conversaId, bloqueio, open, onOpenChange }) {
   const quando = bloqueado ? linhaDoBloqueio(bloqueio, formatar) : null;
 
   function confirmar() {
-    onOpenChange(false);
     definir.mutate(!bloqueado, { onError: () => setAviso(T.erroBloqueio) });
   }
 
   return (
     <>
-      <AlertDialog onOpenChange={onOpenChange} open={open}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {bloqueado ? T.desbloquearTitulo : T.bloquearTitulo}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {bloqueado ? T.desbloquearCorpo : T.bloquearCorpo}
-              {quando && <span className="mt-2 block">{quando}</span>}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{T.cancelar}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmar}>
-              {bloqueado ? T.confirmarDesbloquear : T.confirmarBloquear}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ModalPresence>
+        {open && (
+          <ConfirmationDialog
+            cancelLabel={T.cancelar}
+            confirmLabel={bloqueado ? T.confirmarDesbloquear : T.confirmarBloquear}
+            pendingLabel={bloqueado ? T.desbloqueando : T.bloqueando}
+            confirmVariant={bloqueado ? 'default' : 'destructive'}
+            description={
+              <>
+                {bloqueado ? T.desbloquearCorpo : T.bloquearCorpo}
+                {quando && <span className="mt-2 block">{quando}</span>}
+              </>
+            }
+            onClose={() => onOpenChange(false)}
+            onConfirm={confirmar}
+            title={bloqueado ? T.desbloquearTitulo : T.bloquearTitulo}
+          />
+        )}
+      </ModalPresence>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>
   );

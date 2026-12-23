@@ -75,7 +75,7 @@ export function VendaDaConversa({ pessoaId, venda, aoFalhar }) {
           data-etapa-chip
         >
           <Badge className="max-w-full gap-1" variant="outline">
-            <TextoCortado className="truncate">{venda.etapaNome}</TextoCortado>
+            <TextoCortado className="truncate">{T.etapaDaLista(venda.etapaNome)}</TextoCortado>
             <ChevronDown aria-hidden="true" className="size-3 shrink-0" />
           </Badge>
         </DropdownMenuTrigger>

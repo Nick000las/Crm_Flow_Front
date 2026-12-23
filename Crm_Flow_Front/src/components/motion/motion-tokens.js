@@ -15,7 +15,7 @@ export const TRANSITION_FAST = Object.freeze({
   ease: MOTION_EASE,
 });
 
-export const MODAL_ENTER = Object.freeze({ duration: 0.24, ease: MOTION_EASE });
-export const MODAL_EXIT = Object.freeze({ duration: 0.22, ease: [0.4, 0, 0.6, 1] });
+export const MODAL_ENTER = Object.freeze({ duration: 0.18, ease: MOTION_EASE });
+export const MODAL_EXIT = Object.freeze({ duration: 0.12, ease: [0.4, 0, 0.6, 1] });
 export const MODAL_HIDDEN = Object.freeze({ opacity: 0, y: 12 });
 export const MODAL_VISIBLE = Object.freeze({ opacity: 1, y: 0 });

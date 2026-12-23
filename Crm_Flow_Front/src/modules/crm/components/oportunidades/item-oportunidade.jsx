@@ -76,7 +76,7 @@ export function ItemOportunidade({
 }) {
   const pipeline = pipelines.find((item) => item.id === oportunidade.pipelineId);
   const pipelineNome = pipeline?.nome ?? 'Funil removido';
-  const titulo = oportunidade.titulo || pipelineNome;
+  const titulo = oportunidade.titulo || 'Negócio sem título';
   const status = oportunidade.status
     ? (statusDoPipeline(pipelines, oportunidade.pipelineId, oportunidade.status) ?? {
         label: humanizar(oportunidade.status),
@@ -120,9 +120,7 @@ export function ItemOportunidade({
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {status && <OpcaoBadge opcao={status} />}
-            {oportunidade.titulo && (
-              <span className="text-xs text-muted-foreground">{pipelineNome}</span>
-            )}
+            <span className="text-xs text-muted-foreground">{pipelineNome}</span>
             {oportunidade.arquivadaEm && (
               <span className="text-xs text-muted-foreground">· Arquivado</span>
             )}

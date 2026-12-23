@@ -15,10 +15,24 @@ requisições independentes.
 - **Carregamento por região (nunca global):** substitua apenas a área que aguarda dados. Em
   revalidações, mantenha os dados atuais visíveis com indicador local/inline (sem desmontar
   formulários nem apagar rascunhos).
-- **Skeletons com atraso anti-flicker:** para carregamentos iniciais de páginas/listas/quadros, use
+- **Skeletons sem vão:** para carregamentos iniciais de páginas/listas/quadros, use
   `AsyncContent` + skeletons de `src/components/loading-skeletons.jsx` (`BoardSkeleton`,
-  `TableSkeleton`, `CardGridSkeleton`, `FormSkeleton`, `MetricsSkeleton`), que usam
-  `useDelayedLoading` para evitar flashes em respostas rápidas.
+  `TableSkeleton`, `CardGridSkeleton`, `FormSkeleton`, `MetricsSkeleton`). O skeleton aparece junto
+  com o clique (sem área vazia antes); `delayMs` do `AsyncContent` só para recargas pequenas dentro
+  de uma tela já aberta.
+- **O esqueleto tem a forma da tela:** o de `telas.jsx` começa pelo `CabecalhoSkeleton` (mesmas
+  alturas do `PageHeader`) e segue com abas, barra e corpo de
+  `src/components/loading-skeletons-telas.jsx`; o que a tela mostra enquanto os dados chegam usa o
+  mesmo corpo. No celular, onde a tabela vira cartões, o esqueleto também (`TableSkeleton` já faz).
+  Compare carregando × carregada a 1440 e 390 px: nada deve mudar de lugar.
+- **Seções de configuração:** o esqueleto repete os cartões que chegam (mesma ordem, alturas
+  próximas nos dois tamanhos); ver `configuracoes/esqueletos-das-secoes.jsx` do atendimento. O
+  `Skeleton` é `relative` (brilho): para cobrir um lugar, posicione uma caixa em volta dele.
+- **O que chega depois não empurra:** aviso, botão ou cartão que depende de outra consulta tem o lugar
+  reservado (botão desativado, esqueleto), vai para o fim da página ou fica invisível até a seção
+  terminar. Não segure a tela inteira por causa dele.
+- **Um indicador por região:** junto de um esqueleto, `<LoadingState somenteLeitor />` (só o anúncio);
+  spinner visível em cima de esqueleto empurra o conteúdo quando some.
 - **Telas sob demanda:** toda tela nova entra em `src/lib/telas.jsx` (endereço, esqueleto e `import()`) e
   a rota usa `<Tela de={TELAS.chave} />`, sem `React.lazy`: o `Suspense` segura a troca por até 300 ms
   mesmo com o código já baixado. O menu e o esqueleto respondem pelo `useDestino` (muda no clique); a
@@ -36,13 +50,20 @@ requisições independentes.
   daquela operação (`saving`, `commentSubmitting`, `membersLoading`). Botões de cancelar não mostram
   spinner por estarem desabilitados.
 - **Feedback flutuante sem layout shift:** confirmações transitórias de sucesso usam `StatusToast`
-  (`src/components/status-toast.jsx`) em vez de banners inline que empurram o layout.
+  (`src/components/status-toast.jsx`) em vez de banners inline que empurram o layout. Não o monte dentro de
+  bloco que pode ser escondido (`hidden`, recolhido): o `position: fixed` não escapa do
+  `display: none`; suba o estado do aviso para fora. Abaixo de `lg` o aviso aparece no topo, para
+  não cobrir a barra de salvar nem os botões do rodapé.
 - **Requisições independentes em paralelo:** dispare chamadas independentes juntas via
   `await Promise.all([a(), b()])` (sem `await` dentro do array). Use `Promise.allSettled` ou
   tratamento por chamada quando resultados parciais forem aceitos. Mantenha sequencial apenas o que
   tem dependência real (ex.: criar antes de usar ID; salvar antes de recarregar).
 - **Concorrência segura:** descarte respostas antigas de requisições sobrepostas (ou use React
   Query), não dispare mutações concorrentes no mesmo recurso nem arrays sem limite de chamadas.
+- **Rolagem infinita não cancela a releitura:** `fetchNextPage()` cancela por padrão o refetch em
+  curso, e o item recém-criado some da tela até a próxima invalidação. No disparo automático use
+  `ativo: hasNextPage && !isFetching` e `fetchNextPage({ cancelRefetch: false })` (ver
+  `inbox/components/conversa-aberta.jsx`).
 
 ## Referência real no código
 

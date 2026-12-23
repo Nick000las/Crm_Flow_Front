@@ -5,6 +5,7 @@
  */
 import { X } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { cn } from '@/lib/utils';
 
 import { moverPara } from '../../lib/ordem';
@@ -127,11 +128,7 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
         value=""
       />
 
-      {erro && (
-        <p className="text-xs text-destructive" id={erroId}>
-          {erro}
-        </p>
-      )}
+      {erro && <FieldError id={erroId} message={erro} />}
     </fieldset>
   );
 }

@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { MessageSquarePlus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -226,16 +227,11 @@ export function SecoesDoFormulario({
                 />
                 <BotaoIcone
                   icone={Trash2}
-                  variant="destructive"
                   onClick={() => onChange(removerSecao(rascunho, secao.chaveLocal))}
                   rotulo={`Remover ${nome} (os itens saem do formulário)`}
                 />
               </div>
-              {erroDaSecao && (
-                <p className="text-xs text-destructive" id={`${idTitulo}-erro`} role="alert">
-                  {erroDaSecao}
-                </p>
-              )}
+              {erroDaSecao && <FieldError id={`${idTitulo}-erro`} message={erroDaSecao} />}
 
               <SortableContext
                 id={secao.chaveLocal}
@@ -327,11 +323,7 @@ export function SecoesDoFormulario({
         })}
       </DndContext>
 
-      {erroDasSecoes && (
-        <p className="text-sm text-destructive" role="alert">
-          {erroDasSecoes}
-        </p>
-      )}
+      {erroDasSecoes && <FieldError className="text-sm" message={erroDasSecoes} />}
       <div>
         <Button onClick={() => onChange(adicionarSecao(rascunho))} type="button" variant="outline">
           <Plus aria-hidden="true" />
@@ -342,7 +334,6 @@ export function SecoesDoFormulario({
       <StatusToast message={avisoCampo} onDismiss={() => setAvisoCampo('')} />
 
       <PerguntaDialog
-        key={perguntaAberta?.chaveLocal ?? perguntaAberta?.secao ?? 'fechado'}
         onConfirmar={confirmarPergunta}
         onOpenChange={(aberto) => !aberto && setPerguntaAberta(null)}
         open={Boolean(perguntaAberta)}

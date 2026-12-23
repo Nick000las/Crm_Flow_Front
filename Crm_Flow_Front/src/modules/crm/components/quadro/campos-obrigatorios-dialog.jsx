@@ -249,7 +249,7 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   if (oportunidadesQuery.isPending || leadQuery.isPending) {
     return (
       <div className="grid gap-2" aria-busy="true">
-        <LoadingState label="Carregando dados do negócio…" />
+        <LoadingState somenteLeitor label="Carregando dados do negócio…" />
         <Skeleton className="h-9" />
         <Skeleton className="h-9" />
       </div>

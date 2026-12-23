@@ -11,7 +11,6 @@ import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
@@ -35,17 +34,9 @@ import {
   PERIODOS_DA_PESQUISA,
 } from '../../lib/pesquisa-de-satisfacao';
 import { TEXTOS_PESQUISA as T } from '../../lib/pesquisa-de-satisfacao-textos';
+import { PesquisaEsqueleto, ResumoDaPesquisaEsqueleto } from './esqueletos-das-secoes';
 
 const HTTP_CONFLITO = 409;
-
-function Carregando({ rotulo, altura = 'h-40' }) {
-  return (
-    <div aria-busy="true" role="status">
-      <span className="sr-only">{rotulo}</span>
-      <Skeleton className={`${altura} w-full rounded-xl`} />
-    </div>
-  );
-}
 
 /** O editor: o rascunho é `null` até o dono mexer; o que vale é o do cache. */
 function EditorDaPesquisa({ config }) {
@@ -187,7 +178,7 @@ function ResumoDaPesquisa() {
   return (
     <section aria-labelledby={`${id}-titulo`} className="grid gap-3" data-pesquisa-resumo="">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h3 className="text-sm font-semibold tracking-tight" id={`${id}-titulo`}>
+        <h3 className="text-sm font-semibold" id={`${id}-titulo`}>
           {T.resumoTitulo}
         </h3>
         <div className="grid gap-1">
@@ -209,7 +200,7 @@ function ResumoDaPesquisa() {
       {error ? (
         <ApiErrorAlert error={error} />
       ) : isPending || !data ? (
-        <Carregando altura="h-28" rotulo={T.carregandoResumo} />
+        <ResumoDaPesquisaEsqueleto label={T.carregandoResumo} />
       ) : (
         <Card className="grid gap-4 p-5" layout="plain">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -270,7 +261,7 @@ export function SecaoPesquisa() {
   }
 
   if (isPending || typeof data?.ativo !== 'boolean') {
-    return <Carregando rotulo={T.carregando} />;
+    return <PesquisaEsqueleto label={T.carregando} />;
   }
 
   return (

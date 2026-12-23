@@ -23,7 +23,7 @@ import { GruposDistribuicao } from './grupos-distribuicao';
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando distribuição…" />
+      <LoadingState somenteLeitor label="Carregando distribuição…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-14" key={indice} />
       ))}
@@ -79,7 +79,6 @@ export function SecaoDistribuicao() {
     <div className="grid gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Define automaticamente o responsável de leads novos sem atribuição manual.</p>
-        {!config.configurado && <p>Distribuição desligada (padrão).</p>}
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 

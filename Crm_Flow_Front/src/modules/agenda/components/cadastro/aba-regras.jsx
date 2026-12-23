@@ -68,6 +68,7 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
             </Alert>
           )}
           <FormDaRegra
+            barra
             erro={definirEmpresa.error}
             key={JSON.stringify(dados.padrao)}
             onSalvar={salvarEmpresa}
@@ -75,6 +76,7 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
             podeEditar={podeEditar}
             prefixo="empresa"
             regra={dados.padrao}
+            salvaSemMudar={dados.padraoDoSistema}
           />
         </section>
 

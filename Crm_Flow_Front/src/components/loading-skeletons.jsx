@@ -13,10 +13,11 @@ const CARD_COUNTS = [3, 2, 3, 1];
 const COL_WIDTHS = ['w-2/5', 'w-1/4', 'w-1/5', 'w-1/6', 'w-16'];
 
 /**
- * Envolve áreas assíncronas com anti-flash (`delayMs`) no skeleton e entrada suave
- * (`opacity` + micro-deslocamento vertical) quando os dados chegam.
+ * Envolve áreas assíncronas: o skeleton aparece junto com o clique e os dados entram com um fade
+ * curto. `delayMs` só para recargas pequenas dentro de uma tela já aberta, onde o skeleton
+ * piscaria.
  */
-export function AsyncContent({ loading, skeleton, children, className, delayMs = 120 }) {
+export function AsyncContent({ loading, skeleton, children, className, delayMs = 0 }) {
   const showSkeleton = useDelayedLoading(loading, delayMs);
   const reduceMotion = useReducedMotion();
 
@@ -91,15 +92,37 @@ export function BoardSkeleton({ columns = 4, label = 'Carregando quadro…' }) {
   );
 }
 
-/** Skeleton de tabela (Leads, Tenants, relatórios tabulares). */
+/** Os cartões que as tabelas viram no celular (nome, menu e uma linha de resumo). */
+export function CartoesSkeleton({ rows = 6, className }) {
+  return (
+    <div className={cn('grid gap-2', className)}>
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="grid gap-2 rounded-xl border border-border bg-card p-3">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className={cn('h-5', index % 2 ? 'w-2/5' : 'w-1/2')} />
+            <Skeleton className="size-5" />
+          </div>
+          <Skeleton className="h-4 w-3/5" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Skeleton de tabela (Leads, Tenants, relatórios tabulares); no celular, de cartões. */
 export function TableSkeleton({ rows = 6, columns = 5, label = 'Carregando registros…' }) {
   return (
-    <div
-      className="overflow-hidden rounded-xl border border-border bg-card"
-      aria-busy="true"
-      role="status"
-    >
+    <div aria-busy="true" role="status">
       <span className="sr-only">{label}</span>
+      <CartoesSkeleton className="sm:hidden" rows={rows} />
+      <LinhasDeTabela columns={columns} rows={rows} />
+    </div>
+  );
+}
+
+function LinhasDeTabela({ rows, columns }) {
+  return (
+    <div className="hidden overflow-hidden rounded-xl border border-border bg-card sm:block">
       <div className="flex items-center gap-4 border-b border-border bg-surface/70 px-4 py-3">
         {Array.from({ length: columns }, (_, index) => (
           <Skeleton key={index} className={cn('h-3', COL_WIDTHS[index % COL_WIDTHS.length])} />

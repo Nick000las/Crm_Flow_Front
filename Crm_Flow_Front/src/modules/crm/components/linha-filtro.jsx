@@ -3,6 +3,7 @@
  */
 import { X } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -76,11 +77,7 @@ export function LinhaFiltro({ linha, campos, erro, erroDoServidor = false, onCha
           rotulo={campo.label}
           value={linha.valor}
         />
-        {erro && (
-          <p className="mt-1 text-xs text-destructive" id={erroId}>
-            {erro}
-          </p>
-        )}
+        {erro && <FieldError className="mt-1" id={erroId} message={erro} />}
       </div>
       <Button
         aria-label={`Remover filtro de ${campo.label}`}

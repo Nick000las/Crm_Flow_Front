@@ -100,7 +100,7 @@ export function FiltrosDaLista() {
         <PopoverTrigger
           className={cn(
             buttonVariants({ variant: 'outline', size: 'sm' }),
-            'h-8 rounded-full px-3 font-normal',
+            'h-8 rounded-full px-3 font-normal pointer-coarse:min-h-11',
             marcadosNoBotao > 0 && ATIVO,
           )}
         >

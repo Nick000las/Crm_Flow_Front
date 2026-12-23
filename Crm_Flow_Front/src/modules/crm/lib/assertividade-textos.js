@@ -5,7 +5,7 @@ import { FAIXAS_ASSERTIVIDADE } from '../constants.js';
 
 /** Textos da aba Assertividade do forecast (FC3). */
 export const TEXTOS_ASSERTIVIDADE = Object.freeze({
-  aba: 'Assertividade',
+  aba: 'Acerto da previsão',
   abaPrevisao: 'Previsão',
   semDados: 'Sem dados ainda',
   todosSemDados:
@@ -23,7 +23,7 @@ export const COLUNAS_RESPONSAVEL = Object.freeze({
   responsavel: 'Responsável',
   previsto: 'Previsto',
   realizado: 'Realizado',
-  assertividade: 'Assertividade',
+  assertividade: 'Acerto da previsão',
 });
 
 /** Rótulos das séries e da tooltip (nomes dos campos de `MesAssertividade`). */
@@ -31,9 +31,9 @@ export const ROTULOS_SERIE_ASSERTIVIDADE = Object.freeze({
   previsto: 'Previsto',
   realizado: 'Realizado',
   realizadoNoSnapshot: 'Realizado no início do mês',
-  ponderadoNoSnapshot: 'Ponderado no início do mês',
+  ponderadoNoSnapshot: 'Valor provável no início do mês',
   semana: 'Semana de referência',
-  assertividade: 'Assertividade',
+  assertividade: 'Acerto da previsão',
 });
 
 /** Rótulo de cada faixa de assertividade. */

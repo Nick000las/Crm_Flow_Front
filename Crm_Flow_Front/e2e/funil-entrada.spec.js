@@ -269,12 +269,3 @@ test('sem Entrada ligada o quadro não tem os botões Aceitar e Descartar', asyn
   await expect(coluna(page, 'Novo')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Aceitar|^Descartar/ })).toHaveCount(0);
 });
-
-test('o OPERADOR vê a Entrada só leitura no editor', async ({ page }) => {
-  const { chamadas } = mockApi(page, { role: 'OPERADOR', comEntrada: true });
-
-  await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
-  await expect(editor(page).getByRole('list', { name: 'Entrada, fixa no início' })).toBeVisible();
-  await expect(editor(page).getByRole('switch', { name: 'Etapa Entrada' })).toHaveCount(0);
-  expect(chamadas).toHaveLength(0);
-});

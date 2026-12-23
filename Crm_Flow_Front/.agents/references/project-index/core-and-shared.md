@@ -1,6 +1,6 @@
 # Índice do Projeto — Core, Rotas e Componentes Compartilhados
 
-> Gerado automaticamente por `pnpm index:update` (131 arquivos).
+> Gerado automaticamente por `pnpm index:update` (143 arquivos).
 > Entrada da aplicação, rotas, controles em `src/components/ui/`, componentes compartilhados, hooks globais, `lib/`, `services/`, PWA e estilos.
 
 ## Entrada (`src/`)
@@ -22,7 +22,8 @@
 - `src/components/empty-state.jsx` — `EmptyState` · Estado vazio padronizado para listas, quadros, tabelas e módulos sem dados.
 - `src/components/envio-bloqueado.jsx` — `BotaoDeEnvio, AnuncioDeBloqueio` · Controles de envio com contagem regressiva e anúncio acessível para bloqueios de limite de tentativas (H…
 - `src/components/field-error.jsx` — `FieldError` · Mensagem de erro inline para campos de formulário. Substitui os balões nativos de validação HTML5 do nav…
-- `src/components/loading-skeletons.jsx` — `AsyncContent, BoardSkeleton, TableSkeleton, CardGridSkeleton, FormSkeleton, MetricsSkeleton` · Kit de skeletons espelhados no layout real e wrapper 'AsyncContent' com crossfade suave entre carregamen…
+- `src/components/loading-skeletons-telas.jsx` — `Linha, CabecalhoSkeleton, AbasSkeleton, BarraSkeleton, ListaSkeleton, AgendaSkeleton +9` · Peças e esqueletos com a forma de cada tela: cabeçalho, abas, barra de filtros e o corpo. Usados no esqu…
+- `src/components/loading-skeletons.jsx` — `AsyncContent, BoardSkeleton, CartoesSkeleton, TableSkeleton, CardGridSkeleton, FormSkeleton +1` · Kit de skeletons espelhados no layout real e wrapper 'AsyncContent' com crossfade suave entre carregamen…
 - `src/components/loading-state.jsx` — `LoadingState` · Carregamento limitado à área que consulta dados; nunca cobre a aplicação.
 - `src/components/matiz-brand.jsx` — `MatizMark, MatizLogo` · Marca oficial Matiz: símbolo vetorial para espaços compactos (Rail/ícones) e lockups horizontal/empilhad…
 - `src/components/module-placeholder.jsx` — `ModulePlaceholder`
@@ -43,12 +44,21 @@
 
 ## Motion (`src/components/motion/`)
 
+- `src/components/motion/animacao-tokens.js` — `DESLOCAMENTO_PX, DURACAO_SAIDA, DURACAO_DESTAQUE_MS, TRANSICAO_ENTRADA, TRANSICAO_SAIDA, SEM_TRANSICAO +2` · Tokens das animações de conteúdo no JavaScript. Espelham 'styles/motion.css' e 'styles/animacoes.css': a…
 - `src/components/motion/content-transition.jsx` — `ContentTransition` · Mantém conteúdo e foco disponíveis durante a troca, sem remontar os filhos.
 - `src/components/motion/fade-in.jsx` — `FadeIn` · Entrada suave para blocos, cabeçalhos e painéis de conteúdo. Mantém o conteúdo legível e desativa a anim…
 - `src/components/motion/interactive-card.jsx` — `InteractiveCard` · Feedback de borda e sombra sem mover o alvo do clique.
+- `src/components/motion/lista-animada.jsx` — `ListaAnimada` · Lista que desliza os itens que mudaram de lugar e dá entrada aos que chegaram, sem biblioteca: mede só q…
 - `src/components/motion/modal-presence.jsx` — `ModalPresence` · Mantém o diálogo montado até terminar a saída, inclusive em confirmações aninhadas.
 - `src/components/motion/motion-tokens.js` — `MOTION_EASE, MOTION_DURATION, TRANSITION_FAST, MODAL_ENTER, MODAL_EXIT, MODAL_HIDDEN +1`
+- `src/components/motion/plano-da-lista.js` — `MAXIMO_DE_TROCAS, planejarLista` · Decide o que anima quando a ordem de uma lista muda. Sem DOM, para ser testável.
+- `src/components/motion/presenca.jsx` — `ItemPresente, PresencaDeItens, Presenca` · Entrada e saída do que surge e some dentro das telas: avisos, barras, contadores e itens de lista. O que…
+- `src/components/motion/recolhivel.jsx` — `Recolhivel` · Abre e fecha painéis pequenos animando a altura. Para lista longa use 'flow-aparece': a altura recalcula…
 - `src/components/motion/stagger-list.jsx` — `StaggerList, StaggerItem`
+- `src/components/motion/troca-de-conteudo.jsx` — `TrocaDeConteudo` · Dá entrada ao conteúdo quando ele troca de passo, seção ou período, sem remontar os filhos: foco e campo…
+- `src/components/motion/troca-de-tema.js` — `aplicarTema` · Aplica o tema no '<html>' com transição curta de fundos e bordas ('tema-trocando', em 'styles/animacoes.…
+- `src/components/motion/use-destaque.js` — `useDestaque` · Realça por um instante o item que acabou de chegar ou mudar de lugar ('flow-destaque').
+- `src/components/motion/use-montado-ate-sair.js` — `useMontadoAteSair` · Mantém um modal do Base UI montado até a saída terminar, quando ele só é montado aberto.
 
 ## Controles UI (`src/components/ui/`)
 
@@ -58,6 +68,7 @@
 - `src/components/ui/button.jsx` — `Button, buttonVariants`
 - `src/components/ui/card.jsx` — `Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader +1`
 - `src/components/ui/checkbox.jsx` — `Checkbox`
+- `src/components/ui/congela-ao-fechar.jsx` — `ModalFechandoContext, CongelaAoFechar, CongelaNoFechamento, popupCongelado` · Mantém o conteúdo de um modal como estava enquanto ele sai da tela. Sem isso, o que depende de 'open' ou…
 - `src/components/ui/control-styles.js` — `controlVariants` · Aparência comum a inputs, textareas e selects nativos ou Base UI.
 - `src/components/ui/dialog.jsx` — `Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader +4`
 - `src/components/ui/dropdown-menu.jsx` — `DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel +9`
@@ -160,6 +171,7 @@
 
 ## Estilos (`src/styles/`)
 
+- `src/styles/animacoes.css` — Entradas curtas do conteúdo, realce de item e troca de tema. Os tokens gerais ficam em 'motion.css', que…
 - `src/styles/driver-theme.css` — Tema do Driver.js alinhado aos tokens semânticos do Flow CRM (Claro e Escuro).
 - `src/styles/light-theme.css` — Identidade do modo claro. O modo escuro continua usando seus próprios tokens.
 - `src/styles/motion.css` — Base UI mantém o foco e controla a montagem durante as transições.

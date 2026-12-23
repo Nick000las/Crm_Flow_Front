@@ -42,6 +42,7 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
   // S3-C03: com o roteamento ligado, a presença e a carga de cada um; no limite, só um aviso.
   const roteamentoAtivo = destinos.data?.roteamentoAtivo === true;
   const escolhido = opcoes.find((item) => item.id === destino);
+  const semDestinos = Boolean(destinos.data) && opcoes.length === 0;
   const avisoDeLimite =
     roteamentoAtivo && destinoNoLimite(escolhido)
       ? TEXTOS_DESTINO.noLimite(escolhido.nome, escolhido.abertas, escolhido.limite)
@@ -65,8 +66,8 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-destino`}>{T.transferirPara}</Label>
         <NativeSelect
-          aria-describedby={`${id}-ajuda`}
-          disabled={destinos.isPending}
+          aria-describedby={semDestinos ? `${id}-ajuda` : undefined}
+          autoFocus
           id={`${id}-destino`}
           onChange={(evento) => setDestino(evento.target.value)}
           required
@@ -79,9 +80,11 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
             </option>
           ))}
         </NativeSelect>
-        <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
-          {destinos.data && opcoes.length === 0 ? T.semDestinos : T.transferirDescricao}
-        </p>
+        {semDestinos && (
+          <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+            {T.semDestinos}
+          </p>
+        )}
       </div>
 
       {avisoDeLimite && (

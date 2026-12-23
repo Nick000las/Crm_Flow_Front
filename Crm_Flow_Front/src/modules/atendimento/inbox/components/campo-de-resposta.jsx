@@ -4,7 +4,7 @@
  * (S1-E04-front): o arquivo chega por escolha, arrasto ou colagem, tratados em `ConversaAberta`.
  */
 import { useId, useRef, useState } from 'react';
-import { BookOpenText, Clock, Paperclip, SendHorizontal } from 'lucide-react';
+import { BookOpenText, Clock, Paperclip, Plus, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Alert } from '@/components/ui/alert';
@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
+import { cn } from '@/lib/utils';
 
 import { ACCEPT_DO_ANEXO } from '../anexo-constants';
 import { useGravadorDeAudio } from '../hooks/use-gravador-de-audio';
@@ -85,6 +86,8 @@ export function CampoDeResposta({
 }) {
   const [texto, setTexto] = useState('');
   const [consultando, setConsultando] = useState(false);
+  // No celular os botões extras ficam atrás do "+", para o campo e o "Enviar" caberem na tela.
+  const [maisOpcoes, setMaisOpcoes] = useState(false);
   const { user } = useAuth();
   const consultaId = useId();
   const envio = useEnviarMensagem(conversaId);
@@ -196,22 +199,44 @@ export function CampoDeResposta({
         </Label>
         <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
           <Button
-            aria-describedby={dicaId}
-            aria-label={T.anexar}
-            disabled={bloqueada || enviandoAnexo}
-            onClick={() => seletorRef.current?.click()}
+            aria-controls={`${id}-extras`}
+            aria-expanded={maisOpcoes}
+            aria-label={maisOpcoes ? T.menosOpcoes : T.maisOpcoes}
+            className="sm:hidden pointer-coarse:size-11"
+            onClick={() => setMaisOpcoes((aberto) => !aberto)}
             size="icon"
             type="button"
-            variant="ghost"
+            variant="outline"
           >
-            <Paperclip aria-hidden="true" />
+            {maisOpcoes ? <X aria-hidden="true" /> : <Plus aria-hidden="true" />}
           </Button>
-          <BotaoDeGravar desabilitado={bloqueada || enviandoAnexo} gravador={gravador} />
-          <BotaoEnviarDaBiblioteca
-            conversaId={conversaId}
-            desabilitado={bloqueada || enviandoAnexo}
-          />
-          <BotaoDeNotaInterna conversaId={conversaId} />
+          <div
+            className={cn(
+              'sm:contents',
+              maisOpcoes
+                ? 'max-sm:order-first max-sm:flex max-sm:basis-full max-sm:flex-wrap max-sm:gap-2'
+                : 'max-sm:hidden',
+            )}
+            id={`${id}-extras`}
+          >
+            <Button
+              aria-describedby={dicaId}
+              aria-label={T.anexar}
+              disabled={bloqueada || enviandoAnexo}
+              onClick={() => seletorRef.current?.click()}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <Paperclip aria-hidden="true" />
+            </Button>
+            <BotaoDeGravar desabilitado={bloqueada || enviandoAnexo} gravador={gravador} />
+            <BotaoEnviarDaBiblioteca
+              conversaId={conversaId}
+              desabilitado={bloqueada || enviandoAnexo}
+            />
+            <BotaoDeNotaInterna conversaId={conversaId} />
+          </div>
           <Input
             accept={ACCEPT_DO_ANEXO}
             aria-hidden="true"
@@ -230,7 +255,7 @@ export function CampoDeResposta({
             {...sugestoes.ariaDoCampo}
             aria-describedby={bloqueada ? avisoId : dicaId}
             aria-keyshortcuts={mac ? 'Meta+Enter' : 'Control+Enter'}
-            className="order-first max-h-40 min-h-10 w-full basis-full resize-none sm:order-none sm:w-auto sm:flex-1 sm:basis-0"
+            className="field-sizing-content h-auto max-h-32 min-h-10 min-w-0 flex-1 basis-0 resize-none wrap-anywhere sm:max-h-40"
             data-campo-de-resposta=""
             disabled={bloqueada}
             id={campoId}
@@ -241,7 +266,7 @@ export function CampoDeResposta({
             value={texto}
           />
           <Tooltip>
-            <TooltipTrigger render={<span className="inline-flex max-sm:ml-auto" />}>
+            <TooltipTrigger render={<span className="inline-flex" />}>
               <Button
                 disabled={bloqueada || vazio}
                 loading={envio.isPending}
@@ -255,26 +280,28 @@ export function CampoDeResposta({
             <TooltipContent>{`${T.enviar} (${modificador} + Enter)`}</TooltipContent>
           </Tooltip>
         </div>
-        <AssistenteDoCompositor
-          conversaId={conversaId}
-          desabilitado={bloqueada || enviandoAnexo || envio.isPending}
-          onTexto={setTexto}
-          texto={texto}
-        >
-          {podeUsarCopiloto(user?.role) && (
-            <Button
-              aria-controls={consultando ? consultaId : undefined}
-              aria-expanded={consultando}
-              onClick={() => setConsultando((aberta) => !aberta)}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              <BookOpenText aria-hidden="true" data-icon="inline-start" />
-              {TEXTOS_COPILOTO.consulta.abrir}
-            </Button>
-          )}
-        </AssistenteDoCompositor>
+        <div className={cn(!maisOpcoes && 'max-sm:hidden')}>
+          <AssistenteDoCompositor
+            conversaId={conversaId}
+            desabilitado={bloqueada || enviandoAnexo || envio.isPending}
+            onTexto={setTexto}
+            texto={texto}
+          >
+            {podeUsarCopiloto(user?.role) && (
+              <Button
+                aria-controls={consultando ? consultaId : undefined}
+                aria-expanded={consultando}
+                onClick={() => setConsultando((aberta) => !aberta)}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                <BookOpenText aria-hidden="true" data-icon="inline-start" />
+                {TEXTOS_COPILOTO.consulta.abrir}
+              </Button>
+            )}
+          </AssistenteDoCompositor>
+        </div>
         <p className="text-2xs text-muted-foreground" id={dicaId}>
           {janela.aberta && janela.ate ? `${rotuloDaJanela(janela.ate)} ` : ''}
           {/* No celular não há atalho de teclado: a dica só ocuparia a conversa. */}

@@ -34,7 +34,7 @@ const CAMPOS_VAZIOS = [];
 function Carregando() {
   return (
     <div className="grid gap-3" aria-busy="true">
-      <LoadingState label="Carregando layout…" />
+      <LoadingState somenteLeitor label="Carregando layout…" />
       {Array.from({ length: 4 }, (_, indice) => (
         <Skeleton className="h-16" key={indice} />
       ))}
@@ -87,7 +87,7 @@ export function SecaoLayout() {
     return <Carregando />;
   }
 
-  const { padrao, padraoConfigurado, meu, efetivo } = layoutQuery.data;
+  const { padrao, meu, efetivo } = layoutQuery.data;
   const base = layoutDoEditor(modo === MODO.PADRAO ? padrao : efetivo);
   const automatica = efetivo.secoes.find((secao) => secao.automatica) ?? null;
 
@@ -107,7 +107,6 @@ export function SecaoLayout() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1 text-sm text-muted-foreground">
           <p>Personalize colunas da tabela, cabeçalho e seções da ficha do lead.</p>
-          {!padraoConfigurado && <p>Usando o layout inicial do CRM.</p>}
         </div>
         {meu && (
           <Button

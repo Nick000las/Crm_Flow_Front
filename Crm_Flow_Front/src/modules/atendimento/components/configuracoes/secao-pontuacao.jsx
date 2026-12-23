@@ -291,7 +291,7 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
             className="mt-0.5 size-4 shrink-0 text-muted-foreground"
           />
           <div className="grid gap-1">
-            <h3 className="text-sm font-semibold tracking-tight">{T.lgpd.titulo}</h3>
+            <h3 className="text-sm font-semibold">{T.lgpd.titulo}</h3>
             <p className="text-xs text-muted-foreground">{T.lgpd.texto}</p>
           </div>
         </Card>

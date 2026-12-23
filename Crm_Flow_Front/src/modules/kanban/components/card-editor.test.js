@@ -241,7 +241,7 @@ test('CardVinculo exibe salvamento automático e exige confirmação antes de re
   });
 
   assert.equal(desvinculado, 0);
-  assert.match(document.body.textContent, /Remover vínculo com esta pessoa\?/);
+  assert.match(document.body.textContent, /Remover vínculo com este lead\?/);
   assert.match(document.body.textContent, /Maria Souza/);
 
   await act(async () => {

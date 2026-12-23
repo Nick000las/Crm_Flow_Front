@@ -4,6 +4,7 @@
  * motivo para o usuário.
  */
 import { CONTEXTO } from '../constants.js';
+import { motivoForaDaCriacao } from './form-lead.js';
 
 /**
  * Regras da subseção Configurações › Campos. O back valida tudo de novo
@@ -48,7 +49,8 @@ export function bloqueios(campo) {
       return MOTIVOS.OBRIGATORIO_NA_CRIACAO;
     }
 
-    return null;
+    // Marcar não mudaria nada: "Novo lead" não mostra este campo.
+    return contexto === CONTEXTO.CRIACAO ? motivoForaDaCriacao(campo.chave) : null;
   };
 
   let motivoObrigatorio = null;

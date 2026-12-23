@@ -248,9 +248,9 @@ export function LeadCabecalho({
         >
           {criando ? <UserPlus className="size-4.5" /> : iniciaisDoTitulo(titulo)}
         </span>
-        <div className="grid min-w-0 flex-1 gap-1">
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle className="min-w-0 break-words">{titulo}</SheetTitle>
+            <SheetTitle className="min-w-0 wrap-anywhere">{titulo}</SheetTitle>
             {arquivado && (
               <Badge variant="outline">
                 <Archive aria-hidden="true" />
@@ -264,7 +264,7 @@ export function LeadCabecalho({
           {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
               Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}
           <SheetDescription
-            className={cn('break-words', !subtitulo && modo === DESCRICAO.VENDO && 'sr-only')}
+            className={cn('wrap-anywhere', !subtitulo && modo === DESCRICAO.VENDO && 'sr-only')}
           >
             {subtitulo ? <TrechosDoSubtitulo texto={subtitulo} /> : modo}
             {subtitulo && <span className="sr-only">. {modo}</span>}

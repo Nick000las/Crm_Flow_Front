@@ -56,7 +56,7 @@ function BuscaDePessoa({ disabled, onLink }) {
   return (
     <div className="grid gap-2">
       <label className="sr-only" htmlFor={id}>
-        Buscar pessoa no CRM
+        Buscar lead no CRM
       </label>
       <div className="relative">
         <Input
@@ -68,16 +68,16 @@ function BuscaDePessoa({ disabled, onLink }) {
             setTexto(event.target.value);
             buscarComAtraso(event.target.value);
           }}
-          placeholder="Buscar pessoa no CRM…"
+          placeholder="Buscar lead no CRM…"
           type="search"
           value={texto}
         />
       </div>
-      {busca.isFetching && <LoadingState inline label="Buscando pessoas…" />}
+      {busca.isFetching && <LoadingState inline label="Buscando leads…" />}
       <ApiErrorAlert error={busca.error} id={`${id}-erro`} />
       {procurou && pessoas.length === 0 && (
         <p className="text-xs text-muted-foreground" role="status">
-          Nenhuma pessoa encontrada.
+          Nenhum lead encontrado.
         </p>
       )}
       {pessoas.length > 0 && (
@@ -131,7 +131,7 @@ export function CardVinculo({ vinculo, canLink, disabled, onLink, onUnlink }) {
     <section className="grid gap-3" aria-labelledby={tituloId}>
       <div className="grid gap-0.5">
         <h3 className="flex items-center gap-2 text-sm font-semibold" id={tituloId}>
-          <UserRound className="size-4" aria-hidden="true" /> Pessoa
+          <UserRound className="size-4" aria-hidden="true" /> Lead
         </h3>
         {canLink && (
           <p className="text-xs text-muted-foreground">
@@ -157,7 +157,7 @@ export function CardVinculo({ vinculo, canLink, disabled, onLink, onUnlink }) {
       <ModalPresence>
         {confirmandoRemocao && vinculo && (
           <ConfirmationDialog
-            title="Remover vínculo com esta pessoa?"
+            title="Remover vínculo com este lead?"
             description={descricaoRemocao}
             confirmLabel="Remover vínculo"
             pendingLabel="Removendo…"

@@ -12,9 +12,6 @@ export const VISOES = Object.freeze({ QUADRO: 'quadro', LISTA: 'lista' });
 export const PARAM_NEGOCIOS = Object.freeze({
   VISAO: 'visao',
   FUNIL: 'pipeline',
-  ETAPA: 'etapa',
-  STATUS: 'status',
-  RESPONSAVEL: 'responsavel',
   FAIXA: 'faixa',
   ORDEM: 'ordem',
   DIRECAO: 'direcao',
@@ -28,13 +25,11 @@ const PARAM_PAGINA = 'pagina';
 export const ORDEM_PADRAO_DA_LISTA = Object.freeze({ campo: 'atualizadoEm', direcao: 'desc' });
 
 const DIRECOES = new Set(['asc', 'desc']);
-const CATEGORIAS = new Set(['aberto', 'ganho', 'perdido']);
 
 /**
+ * O resto do filtro da lista é o mesmo do quadro (`f` e `q`, de `url-state.js`).
+ *
  * @typedef {{
- *   etapa: string,
- *   categoria: string,
- *   responsavel: string,
  *   faixaPontuacao: string,
  *   ordem: string,
  *   direcao: 'asc' | 'desc',
@@ -43,9 +38,6 @@ const CATEGORIAS = new Set(['aberto', 'ganho', 'perdido']);
 
 /** @type {FiltrosDaLista} */
 export const FILTROS_DA_LISTA_VAZIOS = Object.freeze({
-  etapa: '',
-  categoria: '',
-  responsavel: '',
   faixaPontuacao: '',
   ordem: ORDEM_PADRAO_DA_LISTA.campo,
   direcao: /** @type {'desc'} */ (ORDEM_PADRAO_DA_LISTA.direcao),
@@ -80,13 +72,9 @@ export function lerFunil(params) {
  * @returns {FiltrosDaLista}
  */
 export function lerFiltrosDaLista(params) {
-  const categoria = params.get(PARAM_NEGOCIOS.STATUS) ?? '';
   const direcao = params.get(PARAM_NEGOCIOS.DIRECAO) ?? '';
 
   return {
-    etapa: params.get(PARAM_NEGOCIOS.ETAPA)?.trim() ?? '',
-    categoria: CATEGORIAS.has(categoria) ? categoria : '',
-    responsavel: params.get(PARAM_NEGOCIOS.RESPONSAVEL)?.trim() ?? '',
     faixaPontuacao: params.get(PARAM_NEGOCIOS.FAIXA)?.trim() ?? '',
     ordem: params.get(PARAM_NEGOCIOS.ORDEM)?.trim() || FILTROS_DA_LISTA_VAZIOS.ordem,
     direcao: DIRECOES.has(direcao)
@@ -106,8 +94,8 @@ function definirOuRemover(params, nome, valor, padrao) {
 
 /**
  * Escreve visão, funil e filtros da lista omitindo o que é padrão (o link fica limpo) e
- * preservando todo o resto (`q`, `f`, `pagina`, `editar`…). Mudar um filtro ou a ordem volta para
- * a primeira página; trocar de funil leva embora a etapa, que é de um funil só.
+ * preservando todo o resto (`q`, `f`, `pagina`, `editar`…). Mudar um filtro ou a ordem, ou trocar
+ * de funil, volta para a primeira página.
  *
  * @param {URLSearchParams} atuais
  * @param {Partial<FiltrosDaLista> & { visao?: string, funil?: string | null, pagina?: number, fechados?: boolean }} mudancas
@@ -116,14 +104,9 @@ function definirOuRemover(params, nome, valor, padrao) {
 export function escreverNegocios(atuais, mudancas) {
   const proximos = new URLSearchParams(atuais);
   const filtros = { ...lerFiltrosDaLista(atuais), ...mudancas };
-  const mudouFiltro = [
-    'etapa',
-    'categoria',
-    'responsavel',
-    'faixaPontuacao',
-    'ordem',
-    'direcao',
-  ].some((chave) => chave in mudancas);
+  const mudouFiltro = ['faixaPontuacao', 'ordem', 'direcao', 'fechados'].some(
+    (chave) => chave in mudancas,
+  );
 
   if ('visao' in mudancas) {
     definirOuRemover(proximos, PARAM_NEGOCIOS.VISAO, mudancas.visao ?? '', VISOES.QUADRO);
@@ -135,13 +118,8 @@ export function escreverNegocios(atuais, mudancas) {
 
   if ('funil' in mudancas) {
     definirOuRemover(proximos, PARAM_NEGOCIOS.FUNIL, mudancas.funil ?? '', '');
-    proximos.delete(PARAM_NEGOCIOS.ETAPA);
-    filtros.etapa = '';
   }
 
-  definirOuRemover(proximos, PARAM_NEGOCIOS.ETAPA, filtros.etapa, '');
-  definirOuRemover(proximos, PARAM_NEGOCIOS.STATUS, filtros.categoria, '');
-  definirOuRemover(proximos, PARAM_NEGOCIOS.RESPONSAVEL, filtros.responsavel, '');
   definirOuRemover(proximos, PARAM_NEGOCIOS.FAIXA, filtros.faixaPontuacao, '');
   definirOuRemover(proximos, PARAM_NEGOCIOS.ORDEM, filtros.ordem, FILTROS_DA_LISTA_VAZIOS.ordem);
 
@@ -162,7 +140,7 @@ export function escreverNegocios(atuais, mudancas) {
 }
 
 /**
- * Trocar de funil leva só a visão e a busca: o resto (filtro por campo, etapa, página) é do funil
+ * Trocar de funil leva só a visão e a busca: o resto (filtro por campo, página) é do funil
  * que ficou para trás. O editor também fecha.
  *
  * @param {URLSearchParams} atuais

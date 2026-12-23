@@ -8,7 +8,6 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api-error';
 
@@ -17,21 +16,12 @@ import { useHorario } from '../../hooks/use-horario';
 import { nomeDoFuso } from '../../lib/horario';
 import { TEXTOS_HORARIO as T } from '../../lib/horario-textos';
 import { TEXTOS_MENSAGENS_AUTOMATICAS } from '../../lib/mensagens-automaticas-textos';
+import { HorarioEsqueleto } from './esqueletos-das-secoes';
 import { HorarioFeriados } from './horario-feriados';
 import { HorarioSemana } from './horario-semana';
 import { MensagensAutomaticas } from './mensagens-automaticas';
 
 const CAMPOS_FORA_DO_HORARIO = Object.freeze(['foraDoHorario']);
-
-function HorarioSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-4" role="status">
-      <span className="sr-only">{T.carregando}</span>
-      <Skeleton className="h-72 w-full rounded-xl" />
-      <Skeleton className="h-32 w-full rounded-xl" />
-    </div>
-  );
-}
 
 /** @param {{ horario: import('../../api/horario.api').HorarioDeAtendimento }} props */
 function EditorDoHorario({ horario }) {
@@ -87,7 +77,10 @@ export function SecaoHorario() {
 
   return (
     <div className="grid gap-8">
-      <AsyncContent loading={isPending && !error} skeleton={<HorarioSkeleton />}>
+      <AsyncContent
+        loading={isPending && !error}
+        skeleton={<HorarioEsqueleto label={T.carregando} />}
+      >
         {conteudo}
       </AsyncContent>
       <MensagensAutomaticas

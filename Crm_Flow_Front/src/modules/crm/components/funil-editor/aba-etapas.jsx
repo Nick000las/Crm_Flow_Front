@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
@@ -167,11 +168,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
         id="funil-editor-ordem-erro"
         title={ERRO_SALVAR_ORDEM}
       />
-      {erroAtualizar && (
-        <p className="text-sm text-destructive" role="alert">
-          {mensagemCampo}
-        </p>
-      )}
+      {erroAtualizar && <FieldError className="text-sm" message={mensagemCampo} />}
 
       <EntradaDoFunil pipeline={funilCompleto} podeEditar={podeEditar} />
 

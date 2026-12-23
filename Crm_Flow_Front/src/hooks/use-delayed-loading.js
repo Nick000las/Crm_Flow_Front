@@ -13,7 +13,7 @@ export function useDelayedLoading(loading, delayMs = 120) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
+    if (!loading || delayMs <= 0) {
       return undefined;
     }
 
@@ -25,5 +25,5 @@ export function useDelayedLoading(loading, delayMs = 120) {
     };
   }, [loading, delayMs]);
 
-  return loading && visible;
+  return loading && (delayMs <= 0 || visible);
 }

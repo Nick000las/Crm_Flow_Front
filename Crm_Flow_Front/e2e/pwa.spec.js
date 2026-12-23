@@ -700,7 +700,7 @@ test('fluxo Kanban: próxima ação, bloqueio, dependência e recorrência no ce
 }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await mockFlowBoard(page);
-  await expect(page.getByText('10 dias nesta etapa · Sem movimentação')).toBeVisible();
+  await expect(page.getByText('10 dias nesta coluna · Sem movimentação')).toBeVisible();
   await expect(page.locator('[data-wip-exceeded="true"]')).toHaveCount(1);
 
   await page.route('**/api/kanban/cards/card1', (route) =>
@@ -744,14 +744,14 @@ test('fluxo Kanban: regras e automações da coluna preservam prazo imediato', a
   await mockFlowBoard(page);
   await page.route('**/api/kanban/colunas/c0', (route) => route.fulfill({ json: { id: 'c0' } }));
   await page.getByRole('button', { name: 'Editar Backlog', exact: true }).click();
-  await page.getByText('Regras e automação desta etapa (opcional)').click();
+  await page.getByText('Regras e automação desta coluna (opcional)').click();
   await page.getByRole('checkbox', { name: 'Exigir responsável', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Exigir prazo', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Exigir checklist preenchido e concluído' }).check();
   await page.getByLabel('Destacar cards parados após (dias)').fill('3');
   await page.getByLabel('Atribuir responsável', { exact: true }).selectOption('u1');
   await page.getByLabel('Definir prazo em dias', { exact: true }).fill('0');
-  await page.getByLabel('Criar tarefa nesta etapa', { exact: true }).fill('Preparar contrato');
+  await page.getByLabel('Criar tarefa nesta coluna', { exact: true }).fill('Preparar contrato');
   await page.getByRole('checkbox', { name: 'Concluir o card automaticamente' }).check();
   await expectNoPageOverflow(page);
 
@@ -789,7 +789,7 @@ for (const action of ['mover', 'atribuir', 'etiquetar', 'arquivar']) {
     await page.getByLabel('Ação', { exact: true }).selectOption(action);
 
     if (action === 'mover') {
-      await page.getByLabel('Etapa de destino', { exact: true }).selectOption('c1');
+      await page.getByLabel('Coluna de destino', { exact: true }).selectOption('c1');
     }
 
     if (action === 'atribuir') {
@@ -889,7 +889,7 @@ for (const width of [393, 1440]) {
     const bulk = page.getByRole('region', { name: 'Ações em vários cards' });
 
     await expect(bulk).toHaveAccessibleDescription(
-      /mover de etapa, trocar o responsável, adicionar etiquetas ou arquivar/,
+      /mover de coluna, trocar o responsável, adicionar etiquetas ou arquivar/,
     );
 
     await expect(bulk.getByRole('button', { name: 'Encerrar seleção' })).toHaveAttribute(
@@ -1133,7 +1133,7 @@ test('configurações do CRM agrupam abas em 4 hubs e Formulários abre em pági
   await page.route('**/api/crm/configuracoes/formularios', (route) => route.fulfill({ json: [] }));
 
   await page.goto('/crm/configuracoes/campos');
-  await expect(page.getByRole('heading', { name: 'Ficha e Campos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ficha e campos' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Campos', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Listas', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Regras de campo', exact: true })).toBeVisible();

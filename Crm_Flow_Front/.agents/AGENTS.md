@@ -22,6 +22,8 @@ da área que você vai alterar — evitando varrer o repositório inteiro.
 5. **Autorização real vive no backend**: esconder botões, abas ou rotas no frontend é apenas UX.
 6. **`.agents/` acompanha o código**: toda mudança de comportamento, padrão, comando ou deploy
    atualiza o documento na mesma entrega.
+7. **Trabalhe com o máximo de agentes em paralelo** que a tarefa permitir (Haiku, Sonnet e Opus),
+   seguindo [agentes-em-paralelo.md](references/agentes-em-paralelo.md).
 
 O pré-commit (`.githooks/`, ativado por `pnpm install`) roda ESLint e Prettier nos arquivos em stage.
 

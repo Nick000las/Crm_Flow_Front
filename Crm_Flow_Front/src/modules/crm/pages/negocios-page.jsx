@@ -11,7 +11,7 @@ import { Link, Outlet, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
-import { BoardSkeleton } from '@/components/loading-skeletons';
+import { NegociosSkeleton } from '@/components/loading-skeletons-telas';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { recordRecentDestination } from '@/lib/recent-destinations';
@@ -49,7 +49,7 @@ export default function NegociosPage() {
   }, [pipeline?.id, pipeline?.nome, user]);
 
   if (pipelinesQuery.isPending) {
-    return <BoardSkeleton label="Abrindo negócios…" />;
+    return <NegociosSkeleton label="Abrindo negócios…" />;
   }
 
   if (pipelinesQuery.error) {
@@ -79,7 +79,7 @@ export default function NegociosPage() {
         visao={visao}
       />
       {visao === VISOES.LISTA ? (
-        <ListaNegocios funilId={funilId} pipeline={pipeline} />
+        <ListaNegocios funilId={funilId} />
       ) : (
         <QuadroPage quadroRef={funilId} />
       )}

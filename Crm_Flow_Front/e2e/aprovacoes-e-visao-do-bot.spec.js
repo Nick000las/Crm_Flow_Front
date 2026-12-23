@@ -369,6 +369,8 @@ test.describe('celular', () => {
     }
 
     await abrirConversa(page);
+    // No celular as pendências nascem fechadas, para a conversa caber.
+    await page.getByRole('button', { name: /para aprovar$/ }).click();
     await page.getByRole('button', { name: /^Rejeitar a sugestão/ }).click();
 
     const sobra = await page.evaluate(
@@ -377,4 +379,17 @@ test.describe('celular', () => {
 
     expect(sobra).toBeLessThanOrEqual(0);
   });
+});
+
+test('no celular, o espaço do rascunho não deixa faixa vazia sem pendência', async ({ page }) => {
+  const estado = await mockApi(page);
+
+  estado.sugestoes = [];
+  await page.setViewportSize({ width: 375, height: 700 });
+  await abrirConversa(page);
+
+  const espaco = page.locator('[data-inbox-espaco="rascunho"]');
+
+  await expect(espaco).toBeAttached();
+  await expect.poll(async () => (await espaco.boundingBox())?.height ?? 0).toBe(0);
 });

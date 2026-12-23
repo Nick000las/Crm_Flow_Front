@@ -5,6 +5,7 @@
 import { Check } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { toApiError } from '@/services/api';
 
@@ -78,11 +79,7 @@ function ItemDoAlerta({ alerta, onAbrirResposta, marcar }) {
           )}
         </div>
       )}
-      {erroDeste && (
-        <p className="text-xs text-destructive" role="alert">
-          {toApiError(erroDeste).message}
-        </p>
-      )}
+      {erroDeste && <FieldError message={toApiError(erroDeste).message} />}
     </CaixaDoNivel>
   );
 }

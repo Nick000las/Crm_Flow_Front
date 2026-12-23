@@ -176,3 +176,22 @@ export function errosDaApi(error) {
 
   return { porCampo, geral: error ?? null };
 }
+
+/**
+ * O texto que os Lembretes sugerem, no formato de um template, para abrir "Nova mensagem" já
+ * preenchida (variáveis numeradas, com o exemplo da sugestão).
+ *
+ * @param {{ nome: string, idioma: string, corpo: string, botoes?: string[], exemplo?: string[],
+ *   variaveis: string[] }} sugerido
+ */
+export const templateDoModelo = (sugerido) => ({
+  nome: sugerido.nome,
+  idioma: sugerido.idioma,
+  categoria: 'utility',
+  corpo: sugerido.corpo,
+  variaveis: sugerido.variaveis.map((_, indice) => ({
+    posicao: indice + 1,
+    exemplo: sugerido.exemplo?.[indice] ?? '',
+  })),
+  botoes: (sugerido.botoes ?? []).map((texto) => ({ tipo: 'resposta_rapida', texto })),
+});

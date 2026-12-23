@@ -17,7 +17,8 @@ export const TEXTOS_ETIQUETAS = Object.freeze({
   criarEtiquetas: 'Criar etiquetas',
   carregandoFiltro: 'Carregando etiquetas…',
   erroFiltro: 'Não foi possível carregar as etiquetas.',
-  contagemDaEtiqueta: (nome, total) => `${nome}, ${total} conversas abertas`,
+  contagemDaEtiqueta: (nome, total) =>
+    `${nome}, ${total === 1 ? '1 conversa aberta' : `${total} conversas abertas`}`,
 
   // Na conversa
   daConversa: 'Etiquetas da conversa',
@@ -67,6 +68,7 @@ export const TEXTOS_ETIQUETAS = Object.freeze({
     `O catálogo chegou a ${maximo} etiquetas. Desative alguma que não usa mais.`,
   colunaNome: 'Etiqueta',
   colunaConversas: 'Conversas abertas',
+  conversaAberta: 'conversa aberta',
   colunaSituacao: 'Situação',
   colunaAcoes: 'Ações',
   ativa: 'Ativa',

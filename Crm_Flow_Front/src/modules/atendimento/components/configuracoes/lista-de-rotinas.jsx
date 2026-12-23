@@ -81,7 +81,7 @@ function ExemplosPorSegmento({ itens, onUsar }) {
 
   return (
     <section aria-label={T.exemplosTitulo} className="grid gap-2">
-      <h4 className="text-sm font-semibold tracking-tight">{T.exemplosTitulo}</h4>
+      <h4 className="text-sm font-semibold">{T.exemplosTitulo}</h4>
       <p className="text-xs text-muted-foreground">{T.exemplosAjuda}</p>
       {segmentos.length > 1 && (
         <div aria-label={T.segmentoRotulo} className="flex flex-wrap gap-1.5" role="group">

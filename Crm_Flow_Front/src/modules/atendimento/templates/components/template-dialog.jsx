@@ -5,6 +5,7 @@
 import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { flushSync } from 'react-dom';
+import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -24,6 +25,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { semChave } from '@/lib/objetos';
 
+import { ROTAS_ATENDIMENTO } from '../../constants';
 import { CATEGORIAS_DO_TEMPLATE, IDIOMAS_DO_TEMPLATE, LIMITES_DO_TEMPLATE } from '../constants';
 import { useCamposDoTemplate, useEnviarTemplate, useSalvarTemplate } from '../hooks/use-templates';
 import {
@@ -44,6 +46,8 @@ import { AvisoDeCusto } from './aviso-de-custo';
 import { BotoesDoTemplate } from './botoes-do-template';
 import { CampoDoTemplate } from './campo-do-template';
 import { PreviaDoTemplate } from './previa-do-template';
+
+const ROTA_CAMPOS = `${ROTAS_ATENDIMENTO.CONFIGURACOES}/campos`;
 
 /** Inclui o valor atual na lista, para um idioma cadastrado fora das opções da tela. */
 function comValorAtual(opcoes, valor) {
@@ -98,10 +102,18 @@ function Variaveis({ valores, campos, erro, onExemplo }) {
 }
 
 /** Montado só com o diálogo aberto: o rascunho nasce do template escolhido. */
-function FormTemplate({ template, canais, onSujoChange, onFechar, onPedirFechar, onAviso }) {
+function FormTemplate({
+  template,
+  modelo,
+  canais,
+  onSujoChange,
+  onFechar,
+  onPedirFechar,
+  onAviso,
+}) {
   const somenteLeitura = !podeEditar(template);
   const [valores, setValores] = useState(() =>
-    valoresDoTemplate(template, { canalId: canais.length === 1 ? canais[0].id : '' }),
+    valoresDoTemplate(template ?? modelo, { canalId: canais.length === 1 ? canais[0].id : '' }),
   );
   // Depois de criado, salvar de novo edita o mesmo template (inclusive se o envio falhar).
   const [salvoId, setSalvoId] = useState(template?.id ?? null);
@@ -342,7 +354,12 @@ function FormTemplate({ template, canais, onSujoChange, onFechar, onPedirFechar,
                       </Button>
                     </div>
                     {camposCarregados && campos.length === 0 && (
-                      <p className="text-xs text-muted-foreground">{T.semCampos}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {T.semCampos}{' '}
+                        <Link className="font-medium underline underline-offset-4" to={ROTA_CAMPOS}>
+                          {T.liberarCampos}
+                        </Link>
+                      </p>
                     )}
                   </div>
                 )}
@@ -428,12 +445,21 @@ function tituloDo(template) {
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   template: import('../api/templates.api').Template | null,
+ *   modelo?: object | null,  texto inicial de uma mensagem nova (sugestão dos Lembretes)
  *   canais: import('../../api/canais.api').Canal[],
  *   onAviso: (texto: string) => void,
  *   abertura: number,
  * }} props
  */
-export function TemplateDialog({ open, onOpenChange, template, canais, onAviso, abertura }) {
+export function TemplateDialog({
+  open,
+  onOpenChange,
+  template,
+  modelo,
+  canais,
+  onAviso,
+  abertura,
+}) {
   const [sujo, setSujo] = useState(false);
   const [descartando, setDescartando] = useState(false);
 
@@ -463,6 +489,7 @@ export function TemplateDialog({ open, onOpenChange, template, canais, onAviso, 
             <FormTemplate
               canais={canais}
               key={`${template?.id ?? 'novo'}-${abertura}`}
+              modelo={modelo}
               onAviso={onAviso}
               onFechar={fechar}
               onPedirFechar={pedirFechar}

@@ -142,7 +142,7 @@ function FormDoServico({ servico, recursos, onConcluido }) {
         )}
       </CampoForm>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 items-start sm:grid-cols-2 sm:[&>*>label]:min-h-7 sm:[&>*>label]:items-end">
         <CampoForm
           ajuda={D.duracaoAjuda}
           erro={erroDe('duracao') ?? errosDoServidor.duracaoMinutos}

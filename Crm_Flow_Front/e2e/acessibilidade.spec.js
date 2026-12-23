@@ -18,7 +18,7 @@ const TELAS = [
   { nome: 'Ficha do lead', url: '/crm/leads/l1', pronta: 'pessoa1@example.test' },
   { nome: 'Negócios', url: '/crm/negocios', pronta: 'Pessoa 1 da Silva' },
   { nome: 'Painel do negócio', url: '/crm/negocios/oportunidades/o1', pronta: 'Contrato anual' },
-  { nome: 'Previsão de vendas', url: '/crm/forecast', pronta: 'Melhor caso' },
+  { nome: 'Previsão de vendas', url: '/crm/forecast', pronta: 'Se tudo fechar' },
   { nome: 'Configurações do CRM', url: '/crm/configuracoes', pronta: 'Configurações do CRM' },
   { nome: 'Conversas', url: '/atendimento/inbox', pronta: 'Cliente 1' },
   { nome: 'Resultados', url: '/atendimento/metricas', pronta: 'R$ 1.234,50' },

@@ -30,13 +30,13 @@ import { toApiError } from '@/services/api';
 import { useContextoDoForm } from '../../hooks/use-contexto-do-form';
 import { useNavegacaoLeads } from '../../hooks/use-navegacao-leads';
 import { useOportunidades } from '../../hooks/use-oportunidades';
-import { useBuscaDePessoas, useCriarCard } from '../../hooks/use-quadro';
+import { useBuscaDePessoas, useCriarCard, usePreencherNegocio } from '../../hooks/use-quadro';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { montarPayloadCriacao } from '../../lib/form-lead';
 import {
   acessoAosDados,
   errosDoDialog,
-  negocioSemDados,
+  negocioParaPreencher,
   payloadDaCriacao,
   validarOportunidade,
   valoresDaOportunidade,
@@ -59,6 +59,7 @@ const CHAVES_DO_FORM = Object.freeze([
   'responsavelId',
 ]);
 const AVISO_CRIADO = 'Negócio criado.';
+const AVISO_PREENCHIDO = 'Negócio preenchido.';
 
 /** Lista de leads: a escolha fica marcada, com `aria-pressed`. */
 function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
@@ -115,27 +116,23 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
 }
 
 /**
- * O lead já tem um negócio sem dados neste funil (nasce junto com ele): abrir esse evita deixar um
- * cartão vazio ao lado do novo. Se a lista não carregar, nada aparece e criar segue funcionando.
+ * O lead já tem um negócio sem dados neste funil (nasce junto com ele): salvar preenche esse, sem
+ * deixar um cartão vazio ao lado de um novo.
  */
-function AvisoDeNegocioSemDados({ leadId, quadroRef, onAbrir }) {
+function AvisoDeNegocioSemDados({ negocio, continuando, onAbrir }) {
   const { search } = useLocation();
-  const { data } = useOportunidades(leadId);
-  const semDados = data?.find?.(
-    (negocio) => negocio.pipelineId === quadroRef && negocioSemDados(negocio),
-  );
-
-  if (!semDados) {
-    return null;
-  }
 
   return (
     <Alert className="flex flex-wrap items-center justify-between gap-2" role="status">
-      <span>Este lead já tem um negócio sem dados neste funil.</span>
+      <span>
+        {continuando
+          ? 'Ao tentar de novo, continuamos no mesmo negócio.'
+          : 'Este lead já tem um negócio sem dados neste funil. Vamos preencher esse.'}
+      </span>
       <Link
         className={buttonVariants({ size: 'xs', variant: 'outline' })}
         onClick={onAbrir}
-        to={caminhoDoPainel(semDados.id, search)}
+        to={caminhoDoPainel(negocio.id, search)}
       >
         Abrir esse negócio
       </Link>
@@ -152,7 +149,16 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
   const [valores, setValores] = useState(() => valoresDaOportunidade(null));
   const [errosCliente, setErrosCliente] = useState({});
   const acesso = acessoAosDados(campos);
-  const apiError = criar.error ? toApiError(criar.error) : null;
+  const preencher = usePreencherNegocio(quadroRef);
+  const negociosDoLead = useOportunidades(pessoa?.id);
+  // O negócio da primeira tentativa: se ela falhar no meio, a próxima continua nele.
+  const [preenchimento, setPreenchimento] = useState(null);
+  const iniciado = pessoa && preenchimento?.leadId === pessoa.id ? preenchimento : null;
+  // Se a lista não carregar, criar segue funcionando.
+  const aPreencher = negocioParaPreencher(negociosDoLead.data, quadroRef, iniciado);
+  const erroDoEnvio = criar.error ?? preencher.error;
+  const enviando = criar.isPending || preencher.isPending;
+  const apiError = erroDoEnvio ? toApiError(erroDoEnvio) : null;
   const { porCampo, outros } = errosDoDialog(apiError, CHAVES_DO_FORM);
   const semCampo = Boolean(apiError) && (Object.keys(porCampo).length === 0 || outros.length > 0);
 
@@ -160,10 +166,12 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
     setValores((atuais) => ({ ...atuais, [chave]: valor }));
     setErrosCliente((atuais) => semChave(atuais, chave));
     criar.reset();
+    preencher.reset();
   }
 
   function escolher(escolhida) {
     setPessoa(escolhida);
+    setPreenchimento((atual) => (atual?.leadId === escolhida.id ? atual : null));
     setErrosCliente((atuais) => semChave(atuais, 'leadId'));
     // Oportunidade nova herda o dono da pessoa, como na aba da ficha.
     alterar('responsavelId', escolhida.usuario_responsavel_id ?? '');
@@ -191,6 +199,29 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
       focusFirstInvalidField(
         event.currentTarget,
         Object.keys(erros).map((campo) => ids[campo] ?? `oportunidade-${campo}`),
+      );
+
+      return;
+    }
+
+    if (aPreencher) {
+      const original = iniciado?.original ?? aPreencher;
+      const guardar = (atual) => setPreenchimento({ leadId: pessoa.id, original, atual });
+
+      // Antes de enviar: sem resposta, o back pode ter gravado mesmo assim.
+      guardar(aPreencher);
+
+      preencher.mutate(
+        {
+          negocio: aPreencher,
+          original,
+          leadId: pessoa.id,
+          colunaRef: coluna.ref,
+          valores,
+          campos,
+          aoGravar: guardar,
+        },
+        { onSuccess: () => onSalvo(AVISO_PREENCHIDO) },
       );
 
       return;
@@ -253,8 +284,12 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
         />
       )}
 
-      {pessoa && (
-        <AvisoDeNegocioSemDados leadId={pessoa.id} onAbrir={onFechar} quadroRef={quadroRef} />
+      {aPreencher && (
+        <AvisoDeNegocioSemDados
+          continuando={Boolean(iniciado) && !enviando}
+          negocio={aPreencher}
+          onAbrir={onFechar}
+        />
       )}
 
       <CamposOportunidade
@@ -266,7 +301,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
       />
 
       <ErrosDoDialog
-        erro={criar.error}
+        erro={erroDoEnvio}
         id="quadro-novo-card-erro"
         mostrar={semCampo}
         outros={outros}
@@ -274,17 +309,17 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
       />
 
       <DialogFooter>
-        <DialogClose render={<Button disabled={criar.isPending} type="button" variant="outline" />}>
+        <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>
           Cancelar
         </DialogClose>
         <Button
-          aria-busy={criar.isPending}
-          disabled={criar.isPending}
+          aria-busy={enviando}
+          disabled={enviando || (Boolean(pessoa) && negociosDoLead.isLoading)}
           type="submit"
-          loading={criar.isPending}
-          loadingText="Criando…"
+          loading={enviando}
+          loadingText={aPreencher ? 'Salvando…' : 'Criando…'}
         >
-          Criar negócio
+          {aPreencher ? 'Preencher negócio' : 'Criar negócio'}
         </Button>
       </DialogFooter>
     </Form>

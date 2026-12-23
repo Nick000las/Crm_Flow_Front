@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -31,7 +32,7 @@ const SEM_ERROS = Object.freeze({ porAcao: {}, geral: [] });
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label={TEXTOS_ASSISTENTE.CARREGANDO} />
+      <LoadingState somenteLeitor label={TEXTOS_ASSISTENTE.CARREGANDO} />
       {Array.from({ length: 5 }, (_, indice) => (
         <Skeleton className="h-12" key={indice} />
       ))}
@@ -130,11 +131,7 @@ function FormAssistente({ config, onSemAcesso }) {
                         onCheckedChange={(ligado) => alterar(item.acao, ligado)}
                       />
                     </div>
-                    {erro && (
-                      <p className="mt-1 text-xs text-destructive" id={erroId}>
-                        {erro}
-                      </p>
-                    )}
+                    {erro && <FieldError className="mt-1" id={erroId} message={erro} />}
                   </li>
                 );
               })}

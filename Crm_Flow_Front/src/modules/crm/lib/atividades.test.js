@@ -9,6 +9,7 @@ import {
   opcoesDeTipo,
   paraInputLocal,
   payloadDaAtividade,
+  semAsDaAgenda,
   separarAtividades,
   validarAtividade,
   valoresDaAtividade,
@@ -178,4 +179,17 @@ test('opcoesDeTipo: ativas, mais a inativa atual', () => {
 test('opcaoDoTipo usa a lista e cai em texto legível sem ela', () => {
   assert.equal(opcaoDoTipo(LISTA, 'visita').ativo, false);
   assert.equal(opcaoDoTipo(undefined, 'email_enviado').label, 'Email enviado');
+});
+
+test('semAsDaAgenda esconde pela origem, não pelo título', () => {
+  const lista = [
+    atividade({ id: '1', titulo: 'Agendamento: Corte', origem: 'agenda' }),
+    atividade({ id: '2', titulo: 'Agendamento: Corte', origem: null }),
+    atividade({ id: '3', titulo: 'Agendamento cancelado: Corte' }),
+  ];
+
+  assert.deepEqual(
+    semAsDaAgenda(lista).map((item) => item.id),
+    ['2', '3'],
+  );
 });

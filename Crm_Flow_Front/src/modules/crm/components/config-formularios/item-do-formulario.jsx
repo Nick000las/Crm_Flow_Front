@@ -5,6 +5,7 @@
  */
 import { Pencil, Trash2 } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -137,12 +138,7 @@ export function ItemDoFormulario({
             rotulo={`Editar a pergunta ${rotulo}`}
           />
         )}
-        <BotaoIcone
-          icone={Trash2}
-          variant="destructive"
-          onClick={onRemover}
-          rotulo={`Tirar ${rotulo} do formulário`}
-        />
+        <BotaoIcone icone={Trash2} onClick={onRemover} rotulo={`Tirar ${rotulo} do formulário`} />
       </div>
 
       {(campo || pergunta) && (
@@ -196,9 +192,7 @@ export function ItemDoFormulario({
       )}
 
       {mensagens.map((mensagem) => (
-        <p className="pl-9 text-xs text-destructive" key={mensagem} role="alert">
-          {mensagem}
-        </p>
+        <FieldError className="pl-9" key={mensagem} message={mensagem} />
       ))}
     </li>
   );

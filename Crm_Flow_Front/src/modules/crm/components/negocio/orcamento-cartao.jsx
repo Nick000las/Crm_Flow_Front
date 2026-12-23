@@ -3,17 +3,7 @@
  * ("vence hoje"/"expirado"), itens, exceção de teto, histórico e as ações que a situação permite.
  */
 import { useState } from 'react';
-import {
-  Check,
-  Copy,
-  FileDown,
-  History,
-  LoaderCircle,
-  Pencil,
-  Send,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Check, Copy, FileDown, History, LoaderCircle, Pencil, Send, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Alert } from '@/components/ui/alert';
@@ -33,6 +23,7 @@ import {
   tituloDoOrcamento,
 } from '../../lib/orcamento';
 import { mensagemDoErroDoPdf, TEXTOS_DO_PDF } from '../../lib/orcamento-pdf';
+import { MenuExcluir } from '../menu-excluir';
 
 function dataEHora(iso) {
   const data = new Date(iso);
@@ -141,8 +132,8 @@ export function CartaoDoOrcamento({
 
       <ul aria-label={`Itens do ${titulo}`} className="grid gap-1 text-sm">
         {orcamento.itens.map((item) => (
-          <li className="flex flex-wrap justify-between gap-x-3" key={item.id}>
-            <span className="min-w-0 break-words">
+          <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3" key={item.id}>
+            <span className="min-w-0 wrap-anywhere">
               {item.nome}
               <span className="text-xs text-muted-foreground"> · {resumoDoItem(item)}</span>
             </span>
@@ -244,19 +235,6 @@ export function CartaoDoOrcamento({
             Nova versão
           </Button>
         )}
-        {podeAgir && acoes.excluir && (
-          <Button
-            aria-label={`Excluir ${titulo}`}
-            disabled={ocupado}
-            onClick={onExcluir}
-            size="sm"
-            type="button"
-            variant="destructive"
-          >
-            <Trash2 aria-hidden="true" />
-            Excluir
-          </Button>
-        )}
         <Button
           aria-busy={pdf.isPending}
           aria-label={`${pdf.isPending ? 'Gerando' : 'Baixar'} PDF do ${titulo}`}
@@ -285,6 +263,9 @@ export function CartaoDoOrcamento({
           <History aria-hidden="true" />
           Histórico
         </Button>
+        {podeAgir && acoes.excluir && (
+          <MenuExcluir disabled={ocupado} nome={titulo} onExcluir={onExcluir} />
+        )}
       </div>
 
       {erroDoPdf && (

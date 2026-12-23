@@ -58,11 +58,11 @@ function Conteudo({ conversaId, mensagem }) {
       {transcricao && (
         <div className="grid gap-0.5" data-transcricao="">
           <p className="meta-label text-muted-foreground">{T.transcricao}</p>
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">{transcricao}</p>
+          <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{transcricao}</p>
         </div>
       )}
       {conteudo && (
-        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{conteudo}</p>
+        <p className="text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">{conteudo}</p>
       )}
     </div>
   );

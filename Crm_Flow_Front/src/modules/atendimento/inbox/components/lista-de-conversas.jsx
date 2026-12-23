@@ -17,11 +17,13 @@ import { cn } from '@/lib/utils';
 
 import { ORIGENS_DA_BUSCA, STATUS_DA_CONVERSA } from '../constants';
 import { useAoAparecer } from '../hooks/use-ao-aparecer';
+import { useVistas } from '../hooks/use-avisos-do-inbox';
 import { useBuscaDaLista } from '../hooks/use-busca-da-lista';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../hooks/use-filtro-por-etiqueta';
 import { useFiltroPorFila } from '../hooks/use-filtro-por-fila';
 import { useConversas } from '../hooks/use-inbox';
+import { ehNaoLida } from '../lib/avisos';
 import { acertoDaConversa } from '../lib/busca';
 import { TEXTOS_BUSCA as TB } from '../lib/busca-textos';
 import { etiquetasDaLinha } from '../lib/etiquetas';
@@ -126,6 +128,10 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
   const venda = conversa.pessoa && conversa.oportunidade ? conversa.oportunidade : null;
   const linkRef = useRef(null);
   const acerto = acertoDaConversa(conversa);
+  const vistas = useVistas();
+  const naoLida = !aberta && ehNaoLida(conversa, vistas);
+  const esperando = !encerrada && Boolean(conversa.transbordo);
+  const paraAprovar = !encerrada && Boolean(conversa.rascunhoPendenteId);
   const { visiveis, resto } = etiquetasDaLinha(conversa.etiquetas ?? [], ETIQUETAS_NA_LINHA);
 
   // J e K trazem a conversa aberta para a vista da lista.
@@ -157,11 +163,21 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="flex min-w-0 items-baseline justify-between gap-2">
-            <TextoCortado className="truncate text-sm font-medium text-foreground">
+            <TextoCortado
+              className={cn(
+                'truncate text-sm text-foreground',
+                naoLida ? 'font-bold' : 'font-medium',
+              )}
+            >
               {nome}
             </TextoCortado>
-            <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
+            <span className="flex shrink-0 items-center gap-1.5 text-2xs text-muted-foreground tabular-nums">
               {quandoNaLista(ultima?.em ?? conversa.atividadeEm)}
+              {naoLida && (
+                <span className="size-2 rounded-full bg-primary" data-nao-lida="">
+                  <span className="sr-only">{T.naoLida}</span>
+                </span>
+              )}
             </span>
           </span>
           <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
@@ -169,7 +185,9 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
             {acerto ? (
               <TrechoDaBusca acerto={acerto} />
             ) : (
-              <TextoCortado className="truncate">{resumoDaUltima(ultima)}</TextoCortado>
+              <TextoCortado className={cn('truncate', naoLida && 'font-semibold text-foreground')}>
+                {resumoDaUltima(ultima)}
+              </TextoCortado>
             )}
             <SeloDoSla sla={conversa.sla} />
             {encerrada && (
@@ -178,6 +196,12 @@ function ItemDaConversa({ conversa, aberta, filtro, etiquetas, busca, fila, aoFa
               </Badge>
             )}
           </span>
+          {(esperando || paraAprovar) && (
+            <span className="flex flex-wrap gap-1 pt-0.5">
+              {esperando && <Badge variant="warning">{T.seloEsperando}</Badge>}
+              {paraAprovar && <Badge variant="info">{T.seloParaAprovar}</Badge>}
+            </span>
+          )}
         </span>
       </Link>
       {visiveis.length > 0 && (
@@ -212,12 +236,23 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   const rolagemRef = useRef(null);
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
-  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    consulta;
+  const {
+    data,
+    error,
+    isPending,
+    isFetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = consulta;
   const conversas = conversasEmOrdem(data?.pages);
 
-  useAoAparecer(maisRef, () => void fetchNextPage(), {
-    ativo: Boolean(hasNextPage) && !isFetchingNextPage,
+  // Sem cancelar a releitura em curso: ela traz a ordem e as prévias novas.
+  const carregarMais = () => void fetchNextPage({ cancelRefetch: false });
+
+  useAoAparecer(maisRef, carregarMais, {
+    ativo: Boolean(hasNextPage) && !isFetching,
     raizRef: rolagemRef,
   });
 
@@ -278,7 +313,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               className="w-full"
               loading={isFetchingNextPage}
               loadingText={T.carregandoMais}
-              onClick={() => void fetchNextPage()}
+              onClick={carregarMais}
               size="sm"
               type="button"
               variant="ghost"

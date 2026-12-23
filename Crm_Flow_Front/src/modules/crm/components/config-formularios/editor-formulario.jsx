@@ -5,10 +5,11 @@
  * resposta.
  */
 import { useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CircleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TextoCortado } from '@/components/texto-cortado';
+import { Alert } from '@/components/ui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -161,20 +162,15 @@ export function EditorFormulario({
           </Button>
           <TextoCortado as="p" className="truncate text-sm">
             <span className="font-medium">{detalhe.nome}</span>
-            <span className="ml-2 text-muted-foreground">
-              {situacao.rotulo}
-              {situacao.versao !== null && (
-                <span className="ml-1.5 text-xs">v{situacao.versao}</span>
-              )}
-            </span>
+            <span className="ml-2 text-muted-foreground">{situacao}</span>
           </TextoCortado>
         </div>
       </div>
 
       {errosLocais.geral && (
-        <p className="border border-destructive/30 px-3 py-2 text-sm text-destructive" role="alert">
+        <Alert icon={CircleAlert} variant="destructive">
           {errosLocais.geral}
-        </p>
+        </Alert>
       )}
       <ApiErrorAlert
         error={falha?.error}
@@ -182,7 +178,7 @@ export function EditorFormulario({
         title={falha?.publicando ? 'Não foi possível publicar' : 'Não foi possível salvar'}
       />
       {erros?.outros.length > 0 && (
-        <ul className="grid gap-1 text-sm text-destructive">
+        <ul className="grid gap-1 text-sm wrap-anywhere text-destructive">
           {erros.outros.map((mensagem) => (
             <li key={mensagem}>{mensagem}</li>
           ))}

@@ -1,27 +1,23 @@
 /**
- * @file Configurações › Catálogo. Quem abre o catálogo do atendimento (mesmos itens, com importação,
- * tipo e categoria) recebe só o atalho; os demais usam esta tela: produtos e serviços com preço, de
- * onde o Assistente tira o que pode dizer sobre valores. Todos leem; alterar, só gestão.
+ * @file Configurações › Catálogo, para quem não tem o catálogo do atendimento (quem tem é levado
+ * para lá): produtos e serviços com preço, de onde o Assistente tira o que pode dizer sobre
+ * valores. Todos leem; alterar, só gestão.
  */
 import { useState } from 'react';
-import { PackageSearch, Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
-import { caminhoDaSecaoAtendimento } from '@/modules/atendimento/lib/secoes-configuracoes';
 import { isAccessError } from '@/services/api';
 
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useCatalogo } from '../../hooks/use-catalogo';
-import { podeAbrirCatalogoDoAtendimento } from '../../lib/atalho-do-catalogo';
 import { ExcluirItemDialog } from './excluir-item-dialog';
 import { ItemDialog } from './item-dialog';
 import { TabelaCatalogo } from './tabela-catalogo';
@@ -31,26 +27,11 @@ const LINHAS_SKELETON = 5;
 function Carregando() {
   return (
     <div className="grid gap-2" aria-busy="true">
-      <LoadingState label="Carregando catálogo…" />
+      <LoadingState somenteLeitor label="Carregando catálogo…" />
       {Array.from({ length: LINHAS_SKELETON }, (_, indice) => (
         <Skeleton className="h-11" key={indice} />
       ))}
     </div>
-  );
-}
-
-/** O mesmo catálogo tem uma tela completa no atendimento: aqui fica só o caminho. */
-function AtalhoDoCatalogo() {
-  return (
-    <EmptyState
-      description="O catálogo é um só para orçamentos e para o assistente. Itens, preços e importação ficam no Atendimento."
-      icon={PackageSearch}
-      title="O catálogo fica no Atendimento"
-    >
-      <Link className={buttonVariants()} to={caminhoDaSecaoAtendimento('catalogo')}>
-        Abrir catálogo
-      </Link>
-    </EmptyState>
   );
 }
 
@@ -59,12 +40,6 @@ function AtalhoDoCatalogo() {
  * editando.
  */
 export function SecaoCatalogo() {
-  const { user } = useAuth();
-
-  return podeAbrirCatalogoDoAtendimento(user) ? <AtalhoDoCatalogo /> : <CatalogoDoCrm />;
-}
-
-function CatalogoDoCrm() {
   const { user } = useAuth();
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
   const catalogoQuery = useCatalogo();

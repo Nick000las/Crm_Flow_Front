@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ExternalLink, Link2, Paperclip, Plus, Repeat, UserCheck, Workflow, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { FieldError } from '@/components/field-error';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export function CardExtensions({
   const [linkUrl, setLinkUrl] = useState('');
   const [lead, setLead] = useState(details.leadId ?? '');
   const [error, setError] = useState('');
+  const [linkError, setLinkError] = useState('');
   const [loading, setLoading] = useState(false);
   const links = details.links ?? [];
   const files = details.anexos ?? [];
@@ -172,22 +174,28 @@ export function CardExtensions({
           <Input
             id="kb-link-name"
             aria-label="Nome do link"
+            aria-describedby={linkError ? 'kb-link-erro' : undefined}
+            aria-invalid={Boolean(linkError)}
             placeholder="Nome do link"
             maxLength={200}
             value={linkName}
             onChange={(event) => {
               setLinkName(event.target.value);
+              setLinkError('');
               reportDraft(event.target.value);
             }}
           />
           <Input
             id="kb-link-url"
             aria-label="Endereço do link"
+            aria-describedby={linkError ? 'kb-link-erro' : undefined}
+            aria-invalid={Boolean(linkError)}
             placeholder="https://…"
             maxLength={2000}
             value={linkUrl}
             onChange={(event) => {
               setLinkUrl(event.target.value);
+              setLinkError('');
               reportDraft(linkName, event.target.value);
             }}
           />
@@ -215,9 +223,9 @@ export function CardExtensions({
                 setLinkName('');
                 setLinkUrl('');
                 reportDraft('', '');
-                setError('');
+                setLinkError('');
               } catch {
-                setError('Informe nome e endereço HTTP ou HTTPS válidos.');
+                setLinkError('Informe nome e endereço HTTP ou HTTPS válidos.');
               }
             }}
           >
@@ -225,6 +233,7 @@ export function CardExtensions({
             Link
           </Button>
         </div>
+        <FieldError id="kb-link-erro" message={linkError} />
 
         {links.length > 0 && (
           <div className="space-y-1.5">
@@ -331,7 +340,7 @@ export function CardExtensions({
         <section className="space-y-2.5" aria-label="Automações do card">
           <h3 className="eyebrow flex items-center gap-1.5 text-muted-foreground">
             <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
-            Ao entrar em uma etapa
+            Ao entrar em uma coluna
           </h3>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {columns.map((column) => {

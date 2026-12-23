@@ -8,7 +8,7 @@ export const ROTULOS_BLOCO = Object.freeze({
   [BLOCOS_FORECAST.ATRASADAS]: 'Atrasados',
   [BLOCOS_FORECAST.ANTES_DO_PERIODO]: 'Antes do período',
   [BLOCOS_FORECAST.SEM_PREVISAO]: 'Sem previsão',
-  [BLOCOS_FORECAST.ALEM_DO_HORIZONTE]: 'Além do horizonte',
+  [BLOCOS_FORECAST.ALEM_DO_HORIZONTE]: 'Depois deste período',
   [BLOCOS_FORECAST.SEM_VALOR]: 'Sem valor',
 });
 
@@ -38,8 +38,8 @@ export const ROTULOS_TIPO_MES = Object.freeze({
 /** Séries do gráfico e da tooltip (nomes dos números em `meses`). */
 export const ROTULOS_SERIE = Object.freeze({
   realizado: 'Realizado',
-  ponderado: 'Ponderado',
-  melhorCaso: 'Melhor caso',
+  ponderado: 'Valor provável',
+  melhorCaso: 'Se tudo fechar',
   previsto: 'Previsto',
   emAberto: 'Em aberto',
 });

@@ -12,6 +12,7 @@ import { Plus, Trash2, Zap } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { FieldError } from '@/components/field-error';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -436,53 +437,48 @@ function EditorDosGatilhos({ pipelineId, dados }) {
           return (
             <li key={gatilho.id}>
               <Card as="section" className="grid gap-3 p-4" layout="plain">
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="min-w-48 flex-1">
-                    <CampoForm id={`${idBase}-quando`} label="Quando">
-                      {(controle) => (
-                        <SelectSimples
-                          {...controle}
-                          onChange={(quando) =>
-                            mudarGatilho(i, (atual) => trocarQuandoDoGatilho(atual, quando, etapas))
-                          }
-                          opcoes={[...OPCOES_DE_QUANDO]}
-                          value={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
-                        />
-                      )}
-                    </CampoForm>
-                  </div>
-                  <div className="min-w-48 flex-1">
-                    <CampoForm
-                      erro={erroDe(`gatilhos.${i}.etapa`)}
-                      id={`${idBase}-etapa`}
-                      label={ROTULO_DA_ETAPA[gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA]}
-                      obrigatorio={!temEtapaOpcional(gatilho.quando)}
-                    >
-                      {(controle) => (
-                        <SelectSimples
-                          {...controle}
-                          onChange={(valor) =>
-                            mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
-                          }
-                          opcoes={etapasDoTipo(etapas, gatilho.quando).map((etapa) => ({
-                            valor: etapa.chave,
-                            rotulo: etapa.nome,
-                          }))}
-                          placeholder="Escolha a etapa"
-                          value={gatilho.etapa}
-                          vazio={
-                            temEtapaOpcional(gatilho.quando)
-                              ? 'Qualquer (aberto ou ganho)'
-                              : undefined
-                          }
-                        />
-                      )}
-                    </CampoForm>
-                  </div>
-                  <label
-                    className="flex items-center gap-2 pb-2 text-sm"
-                    htmlFor={`${idBase}-ativo`}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <CampoForm id={`${idBase}-quando`} label="Quando">
+                    {(controle) => (
+                      <SelectSimples
+                        {...controle}
+                        onChange={(quando) =>
+                          mudarGatilho(i, (atual) => trocarQuandoDoGatilho(atual, quando, etapas))
+                        }
+                        opcoes={[...OPCOES_DE_QUANDO]}
+                        value={gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA}
+                      />
+                    )}
+                  </CampoForm>
+                  <CampoForm
+                    erro={erroDe(`gatilhos.${i}.etapa`)}
+                    id={`${idBase}-etapa`}
+                    label={ROTULO_DA_ETAPA[gatilho.quando ?? QUANDO.ENTROU_NA_ETAPA]}
+                    obrigatorio={!temEtapaOpcional(gatilho.quando)}
                   >
+                    {(controle) => (
+                      <SelectSimples
+                        {...controle}
+                        onChange={(valor) =>
+                          mudarGatilho(i, (atual) => ({ ...atual, etapa: valor }))
+                        }
+                        opcoes={etapasDoTipo(etapas, gatilho.quando).map((etapa) => ({
+                          valor: etapa.chave,
+                          rotulo: etapa.nome,
+                        }))}
+                        placeholder="Escolha a etapa"
+                        value={gatilho.etapa}
+                        vazio={
+                          temEtapaOpcional(gatilho.quando)
+                            ? 'Qualquer (aberto ou ganho)'
+                            : undefined
+                        }
+                      />
+                    )}
+                  </CampoForm>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="flex items-center gap-2 text-sm" htmlFor={`${idBase}-ativo`}>
                     <Switch
                       checked={gatilho.ativo}
                       id={`${idBase}-ativo`}
@@ -535,9 +531,7 @@ function EditorDosGatilhos({ pipelineId, dados }) {
 
                 <p className="meta-label text-muted-foreground">Faça</p>
                 {erroDe(`gatilhos.${i}.acoes`) && (
-                  <p className="text-sm text-destructive" role="alert">
-                    {erroDe(`gatilhos.${i}.acoes`)}
-                  </p>
+                  <FieldError className="text-sm" message={erroDe(`gatilhos.${i}.acoes`)} />
                 )}
                 <ul className="grid gap-3">
                   {gatilho.acoes.map((acao, j) => (

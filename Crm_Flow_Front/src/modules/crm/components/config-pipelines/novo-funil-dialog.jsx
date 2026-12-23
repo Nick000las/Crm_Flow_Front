@@ -80,7 +80,7 @@ function CartaoDeModelo({ modelo, escolhido, onEscolher }) {
 function Carregando() {
   return (
     <div aria-busy="true" className="grid gap-2">
-      <LoadingState label="Carregando modelos…" />
+      <LoadingState somenteLeitor label="Carregando modelos…" />
       <Skeleton className="h-20" />
       <Skeleton className="h-20" />
     </div>
@@ -186,9 +186,7 @@ function FormNovoFunil({ modelosQuery, onCriado }) {
       )}
 
       {erroDoPlano && (
-        <p className="text-sm text-destructive" id="novo-funil-plano-erro" role="alert">
-          {erroDoPlano}
-        </p>
+        <FieldError className="text-sm" id="novo-funil-plano-erro" message={erroDoPlano} />
       )}
 
       {erroSemCampo && (

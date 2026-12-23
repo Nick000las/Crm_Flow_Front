@@ -165,13 +165,10 @@ test('catálogo vazio mostra o estado vazio com a ação de criar', async ({ pag
   await expect(page.getByRole('button', { name: 'Novo item' })).toBeVisible();
 });
 
-test('OPERADOR só lê: sem criar, editar nem excluir', async ({ page }) => {
+test('OPERADOR não abre o catálogo pelas Configurações', async ({ page }) => {
   await mockApi(page, 'OPERADOR');
   await page.goto('/crm/configuracoes/catalogo');
 
-  await expect(page.getByRole('table').getByText('Consultoria')).toBeVisible();
-  await expect(page.getByText('Somente administradores podem alterar.')).toBeVisible();
+  await expect(page).not.toHaveURL(/catalogo/);
   await expect(page.getByRole('button', { name: 'Novo item' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Ações de/ })).toHaveCount(0);
-  await expect(page.getByRole('switch')).toHaveCount(0);
 });

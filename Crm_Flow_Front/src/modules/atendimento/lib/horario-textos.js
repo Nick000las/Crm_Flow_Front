@@ -20,6 +20,8 @@ export const TEXTOS_HORARIO = Object.freeze({
   doIntervalo: (numero, dia) => ` do intervalo ${numero} de ${dia}`,
   adicionarIntervalo: 'Adicionar intervalo',
   em: (dia) => ` em ${dia}`,
+  copiar: 'Copiar para os outros dias',
+  de: (dia) => ` (de ${dia})`,
   removerIntervalo: (numero, dia) => `Remover intervalo ${numero} de ${dia}`,
   terminaNoDiaSeguinte: (dia) => `Termina no dia seguinte (${dia}).`,
   limiteDeIntervalos: (limite) => `Limite de ${limite} intervalos por dia.`,

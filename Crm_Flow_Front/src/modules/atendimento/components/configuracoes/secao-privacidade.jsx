@@ -4,6 +4,7 @@
  * porque o conteúdo removido não volta. O MASTER só vê; quem muda é o DONO.
  */
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -17,6 +18,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
+import { CRM_FEATURES } from '@/modules/crm/constants';
+import { caminhoDaSecao } from '@/modules/crm/lib/secoes-configuracoes';
 
 import {
   useDefinirExpurgo,
@@ -43,7 +47,7 @@ function CampoDeMeses({ ajuda, disabled, erro, onChange, rotulo, value }) {
   const descricao = [ajuda && `${id}-ajuda`, erro && `${id}-erro`].filter(Boolean).join(' ');
 
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid content-start gap-1.5 sm:row-span-4 sm:grid-rows-subgrid">
       <Label htmlFor={id}>{rotulo}</Label>
       <Input
         aria-describedby={descricao || undefined}
@@ -64,6 +68,8 @@ function CampoDeMeses({ ajuda, disabled, erro, onChange, rotulo, value }) {
     </div>
   );
 }
+
+const ROTA_LGPD = caminhoDaSecao('privacidade');
 
 /** @param {{ resultado: import('../../api/expurgo.api').Simulacao }} props */
 function ResultadoDaSimulacao({ resultado }) {
@@ -90,6 +96,8 @@ function ResultadoDaSimulacao({ resultado }) {
 
 /** @param {{ config: import('../../api/expurgo.api').ConfigDoExpurgo, podeMudar: boolean, onSujoChange?: (sujo: boolean) => void }} props */
 function Limpeza({ config, podeMudar, onSujoChange }) {
+  const { user } = useAuth();
+  const comLgpd = temFeature(user, CRM_FEATURES.LGPD);
   const gravar = useDefinirExpurgo();
   const simular = useSimularExpurgo();
   const [edicao, setEdicao] = useState(null);
@@ -133,13 +141,21 @@ function Limpeza({ config, podeMudar, onSujoChange }) {
     <Card className="grid gap-4 p-5" layout="plain">
       <div className="grid gap-1.5">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold tracking-tight">{T.titulo}</h3>
+          <h3 className="text-sm font-semibold">{T.titulo}</h3>
           <Badge data-estado-expurgo="" variant={config.ligado ? 'default' : 'outline'}>
             {config.ligado ? T.estadoLigado : T.estadoDesligado}
           </Badge>
         </div>
         <p className="text-sm">{config.ligado ? T.resumoLigado(config) : T.resumoDesligado}</p>
         <p className="text-sm text-muted-foreground">{T.descricao}</p>
+        {comLgpd && (
+          <p className="text-sm text-muted-foreground">
+            {T.lgpd}{' '}
+            <Link className="font-medium underline underline-offset-4" to={ROTA_LGPD}>
+              {T.lgpdLink}
+            </Link>
+          </p>
+        )}
       </div>
 
       <ul className="grid gap-2 text-sm text-muted-foreground">
@@ -251,7 +267,7 @@ function UltimasLimpezas() {
 
   return (
     <section aria-labelledby={id} className="grid gap-3">
-      <h3 className="text-sm font-semibold tracking-tight" id={id}>
+      <h3 className="text-sm font-semibold" id={id}>
         {T.historicoTitulo}
       </h3>
       <ApiErrorAlert error={error} title={T.historicoErro} />

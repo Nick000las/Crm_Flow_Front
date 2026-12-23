@@ -177,7 +177,7 @@ function FormEtapas({ dados, somenteLeitura, onSalvo, onRecarregar, onPublicado 
       ) : (
         dados.funis.map((funil) => (
           <section aria-label={`Funil ${funil.nome}`} className="grid gap-2" key={funil.id}>
-            <h3 className="text-sm font-semibold tracking-tight">{funil.nome}</h3>
+            <h3 className="text-sm font-semibold">{funil.nome}</h3>
             <Card className="overflow-hidden p-0" layout="plain">
               <div
                 aria-hidden="true"

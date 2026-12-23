@@ -15,10 +15,13 @@ export function FieldError({ message, id, className }) {
     <p
       id={id}
       role="alert"
-      className={cn('flex items-start gap-1.5 text-xs leading-snug text-destructive', className)}
+      className={cn(
+        'flex min-w-0 items-start gap-1.5 text-xs leading-snug text-destructive',
+        className,
+      )}
     >
       <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-      <span>{message}</span>
+      <span className="min-w-0 wrap-anywhere">{message}</span>
     </p>
   ) : null;
 }

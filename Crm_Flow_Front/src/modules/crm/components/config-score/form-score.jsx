@@ -4,10 +4,12 @@
  * enquanto o PUT roda, mesmo que o progresso recarregue a configuração).
  */
 import { useRef, useState } from 'react';
-import { Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
+import { CircleAlert, Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { FieldError } from '@/components/field-error';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
@@ -70,11 +72,7 @@ function LinhaRegra({
       <div className="grid min-w-0 flex-1 gap-0.5">
         <p className="text-sm font-medium">{nome}</p>
         <p className="text-sm text-muted-foreground">{descricao}</p>
-        {erro && (
-          <p className="text-xs text-destructive" id={idErro}>
-            {erro}
-          </p>
-        )}
+        {erro && <FieldError id={idErro} message={erro} />}
       </div>
 
       <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
@@ -325,14 +323,13 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
         </section>
 
         {erros.geral.length > 0 && (
-          <ul
-            className="grid gap-1 border border-destructive px-3 py-2 text-sm text-destructive"
-            role="alert"
-          >
-            {erros.geral.map((mensagem) => (
-              <li key={mensagem}>{mensagem}</li>
-            ))}
-          </ul>
+          <Alert icon={CircleAlert} variant="destructive">
+            <ul className="grid gap-1">
+              {erros.geral.map((mensagem) => (
+                <li key={mensagem}>{mensagem}</li>
+              ))}
+            </ul>
+          </Alert>
         )}
         {salvar.error && !comErro && (
           <ApiErrorAlert error={salvar.error} id="score-erro" title="Não foi possível salvar" />

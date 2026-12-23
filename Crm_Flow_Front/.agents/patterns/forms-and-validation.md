@@ -20,6 +20,18 @@ Em qualquer tela, modal, filtro ou painel com entrada de dados submetida pelo us
   foco ao primeiro campo inválido via `focusFirstInvalidField` e mostre mensagens com `FieldError`
   (`src/components/field-error.jsx`) ou `CampoForm` (no CRM), ligando `aria-invalid` e
   `aria-describedby`.
+- **O erro não quebra o layout:** cada campo é `relative grid min-w-0 content-start gap-1.5` (já vem
+  no `CampoForm`): lado a lado, o vizinho com ajuda ou erro cresce e o campo sem erro fica parado.
+  Linha com campos que podem ter erro alinha pelo topo (nunca `items-end`); botões e interruptores
+  da linha ficam numa linha própria ou descem com margem fixa.
+- **Mensagem só por componente:** `FieldError` no campo, `Alert`/`ApiErrorAlert` no formulário. Eles
+  quebram texto longo sem espaço; `<p className="text-destructive">` solto não quebra e alarga o modal.
+- **Erro geral sempre visível:** erro do servidor sem campo correspondente aparece em `Alert`; um
+  diálogo que recebe erros do pai mostra também as chaves que não são de um campo dele.
+- **Rótulo com destaque:** o `Label` é flex; frase com `<span>` no meio ("Digite _x_ para confirmar")
+  vai dentro de um único `<span>`, senão cada pedaço vira uma coluna.
+- **Campos lado a lado:** alinhe pelo topo (`items-start`/`content-start`) e deixe o `FieldError`
+  na coluna do campo; não use `items-end` onde possa aparecer erro.
 - **Erros de API:** exiba em `ApiErrorAlert` preservando `fields`, `requestId` e ação de recuperação.
   Mapeie erros por campo (`error.fields`) diretamente para os inputs correspondentes quando houver.
 - **Preservação de rascunhos:** falha de gravação nunca limpa o formulário. Revalidações em segundo
@@ -38,6 +50,7 @@ Em qualquer tela, modal, filtro ou painel com entrada de dados submetida pelo us
 
 ## Anti-padrões
 
+- Entregar formulário sem testar, em 1440 e 390 px, tudo vazio e um erro longo do servidor.
 - Deixar validação HTML5 nativa disparar balões do navegador (esquecer `noValidate`).
 - Usar `updatedAt` vindo de polling/realtime como `key` de formulário em edição (descarta rascunho).
 - Manter erros antigos animados saindo devagar: erros de campo e alertas aparecem/somem na hora.

@@ -13,7 +13,6 @@ import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
 
@@ -110,16 +109,6 @@ function Corpo({ user }) {
     </Button>
   );
 
-  if (estado.isPending) {
-    return (
-      <div className="grid gap-3" role="status" aria-label="Carregando integração com o Google…">
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-9 w-48" />
-      </div>
-    );
-  }
-
   if (estado.isError) {
     return (
       <div className="grid gap-3">
@@ -154,16 +143,6 @@ function Corpo({ user }) {
             </Button>
           </div>
         </Alert>
-      )}
-
-      {tela === ESTADOS_DA_TELA.NAO_CONFIGURADO && (
-        <div className="grid gap-1 rounded-lg border border-dashed border-border px-3.5 py-3 text-sm">
-          <p className="font-medium">Integração não configurada neste ambiente</p>
-          <p className="text-muted-foreground">
-            Um administrador da plataforma precisa cadastrar as credenciais do Google antes de você
-            poder conectar o seu calendário. Enquanto isso, a agenda da Matiz funciona normalmente.
-          </p>
-        </div>
       )}
 
       {tela === ESTADOS_DA_TELA.DESCONECTADO && (
@@ -251,6 +230,20 @@ export function GoogleCalendarSection() {
   const { user } = useAuth();
 
   if (!podeVer({ moduleKey: AGENDA_MODULO, feature: AGENDA_FEATURE }, user)) {
+    return null;
+  }
+
+  return <CartaoDoGoogle user={user} />;
+}
+
+/** Sem a integração configurada no ambiente o cartão não aparece (nem enquanto se descobre). */
+function CartaoDoGoogle({ user }) {
+  const estado = useEstadoGoogle();
+
+  if (
+    estado.isPending ||
+    (estado.data && estadoDaTela(estado.data) === ESTADOS_DA_TELA.NAO_CONFIGURADO)
+  ) {
     return null;
   }
 

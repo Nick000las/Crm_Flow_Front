@@ -12,7 +12,7 @@ import { valoresDaAutomacao } from './pipelines.js';
  * @typedef {import('../api/pipelines.api.js').Pipeline} Pipeline
  */
 
-export const ROTULO_DA_ORIGEM = 'Ao ganhar, criar negócio em';
+export const ROTULO_DA_ORIGEM = 'Funil de pós-venda';
 
 /**
  * Funis que podem receber o card: Pós-venda ativos.

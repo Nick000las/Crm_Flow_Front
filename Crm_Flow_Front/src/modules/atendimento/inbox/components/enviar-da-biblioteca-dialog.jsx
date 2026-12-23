@@ -12,10 +12,8 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -83,8 +81,8 @@ function ListaDaBiblioteca({ conversaId, onEnviado }) {
             <li className="flex items-start gap-3 px-3 py-2.5" key={item.id}>
               <Icone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium break-words text-foreground">{item.nome}</p>
-                <p className="text-xs break-words text-muted-foreground">{item.quandoEnviar}</p>
+                <p className="text-sm font-medium wrap-anywhere text-foreground">{item.nome}</p>
+                <p className="text-xs wrap-anywhere text-muted-foreground">{item.quandoEnviar}</p>
                 <p className="text-2xs text-muted-foreground">
                   {rotuloDoTipo(item.tipo)} · {formatarTamanho(item.tamanhoBytes)}
                 </p>
@@ -133,9 +131,6 @@ export function EnviarDaBibliotecaDialog({ conversaId, open, onOpenChange, onEnv
             }}
           />
         )}
-        <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" />}>{T.fechar}</DialogClose>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

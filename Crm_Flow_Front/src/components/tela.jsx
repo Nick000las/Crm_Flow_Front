@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from 'react';
 
-import { Skeleton } from '@/components/ui/skeleton';
 import { recarregarPorVersaoNova } from '@/lib/carregador';
 import { quandoOcioso } from '@/lib/quando-ocioso';
 import { precarregar, TELAS } from '@/lib/telas';
@@ -16,8 +15,7 @@ export function EsqueletoDaTela({ tela }) {
   }
 
   return (
-    <div className="space-y-6" data-esqueleto={tela.chave}>
-      <Skeleton className="h-8 w-52 max-w-full" />
+    <div className="min-w-0" data-esqueleto={tela.chave}>
       {tela.esqueleto}
     </div>
   );

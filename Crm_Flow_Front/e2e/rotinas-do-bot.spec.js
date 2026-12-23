@@ -277,6 +277,9 @@ test('estado vazio oferece os dois exemplos prontos e o assistente cria a rotina
   await avancar(page);
 
   // Passo 4: prévia do que o bot recebe, sem termos técnicos.
+  await expect(page.locator('[data-resumo-da-rotina]')).toContainText('Recomendar produto');
+  await expect(page.getByText('O que o bot vê em toda mensagem')).toBeHidden();
+  await page.getByText('Ver detalhes técnicos').click();
   await expect(page.getByText('O que o bot vê em toda mensagem')).toBeVisible();
   await expect(page.getByText('Cerca de 12 tokens')).toBeVisible();
   await expect(page.getByText('Cerca de 48 tokens')).toBeVisible();
@@ -387,7 +390,7 @@ test('escolhe ferramentas com a autonomia do dono à vista e a da rotina', async
   await expect(page.getByText('Na prática: Pede minha aprovação')).toBeVisible();
   await avancar(page);
 
-  await expect(page.getByText('O que o bot pode fazer na prática')).toBeVisible();
+  await expect(page.locator('[data-resumo-da-rotina]')).toContainText('O que pode fazer');
   await page.getByRole('button', { name: 'Salvar rotina' }).click();
   await expect(page.getByText(/Rotina "Mudar de etapa" salva/)).toBeVisible();
 
@@ -666,7 +669,7 @@ test('botões: monta a mensagem, vê a prévia do WhatsApp, os contadores e salv
   await irAoPassoAPasso(page);
 
   await expect(page.getByRole('heading', { name: 'Botões ou lista (opcional)' })).toBeVisible();
-  await expect(page.getByText(/No piloto, a mensagem vira rascunho/)).toBeVisible();
+  await expect(page.getByText(/A equipe vê as opções e aprova/)).toBeVisible();
   await expect(page.getByText('Nenhuma mensagem com botões ou lista nesta rotina.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Adicionar botões' }).click();

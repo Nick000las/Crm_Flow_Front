@@ -7,13 +7,18 @@
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 
 import { Button } from '@/components/ui/button';
+import { CongelaAoFechar, ModalFechandoContext } from '@/components/ui/congela-ao-fechar';
 import { useDialogOpenTransition } from '@/hooks/use-dialog-open-transition';
 import { cn } from '@/lib/utils';
 
 function AlertDialog({ open, onOpenChangeComplete, ...props }) {
   const transition = useDialogOpenTransition(open, onOpenChangeComplete);
 
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} {...transition} />;
+  return (
+    <ModalFechandoContext.Provider value={open === false}>
+      <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} {...transition} />
+    </ModalFechandoContext.Provider>
+  );
 }
 
 function AlertDialogTrigger({ ...props }) {
@@ -34,7 +39,7 @@ function AlertDialogOverlay({ className, ...props }) {
   );
 }
 
-function AlertDialogContent({ className, size = 'default', ...props }) {
+function AlertDialogContent({ className, size = 'default', children, ...props }) {
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -46,7 +51,9 @@ function AlertDialogContent({ className, size = 'default', ...props }) {
           className,
         )}
         {...props}
-      />
+      >
+        <CongelaAoFechar>{children}</CongelaAoFechar>
+      </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>
   );
 }

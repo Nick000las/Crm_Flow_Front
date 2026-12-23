@@ -15,6 +15,9 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
   cards, comentários, leads, filtros salvos), sair da conta (`AppShell`/`AdminShell`), bloquear
   tenant (`Suspender`/`Cancelar`) e arquivamento com impacto usam `ConfirmationDialog` — nunca
   `window.confirm`, `alert` ou `prompt` (bloqueados pelo ESLint).
+- **Um só diálogo de confirmação:** o que não apaga nem bloqueia (encerrar conversa, desbloquear,
+  rodar testes) também usa `ConfirmationDialog`, com `confirmVariant="default"`: sem vermelho nem
+  ícone de alerta. No Atendimento, não monte `AlertDialog` direto para confirmar.
 - **Anatomia da confirmação:**
   - Identifique o recurso pelo nome e explique alcance, cascatas e irreversibilidade (ou onde
     recuperar, no caso de arquivamento).
@@ -57,3 +60,16 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
 - Fechar modal/dialog durante `isPending` por `Escape` ou clique no backdrop.
 - Confundir arquivar (reversível) com excluir (permanente) no texto ou variante do botão.
 - Misturar `animate-in`/`animate-out` com `data-starting-style`/`data-ending-style`.
+
+## Fechamento sem "encolher"
+
+- `Dialog`, `Sheet` e `AlertDialog` de `components/ui` retêm o conteúdo durante a saída
+  (`congela-ao-fechar.jsx`). Sempre controle o modal por `open`, para ele poder sair.
+- `Button` dentro desses modais e do `NativeDialog` também fica retido na saída, para não voltar de
+  "Salvando…" ao rótulo inicial. O que mais mudar por estado interno (`isPending`) precisa do mesmo
+  cuidado: use `CongelaNoFechamento`.
+- `DropdownMenuContent` e `PopoverContent` retêm o conteúdo na saída (`popupCongelado`).
+- `ConfirmationDialog` que não exclui passa o próprio `pendingLabel`; o padrão é "Excluindo…".
+- Não condicione o `DialogContent`/`SheetContent` inteiro (`{item && <DialogContent>}`) nem troque
+  o `key` do `Dialog` ao fechar: os dois fazem o modal sumir ou pular.
+- Modal próprio, fora dessas primitivas, segue a mesma regra: o conteúdo só muda depois de sair.

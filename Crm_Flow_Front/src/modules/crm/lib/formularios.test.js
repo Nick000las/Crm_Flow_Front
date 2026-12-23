@@ -81,20 +81,18 @@ const ELEGIVEIS = ['a', 'b', 'c'].map((id) => campo(id));
 const chaves = (rascunho) =>
   rascunho.secoes.map((secao) => secao.itens.map((atual) => atual.chaveLocal));
 
-test('situacaoDoFormulario distingue rascunho, publicado e publicado com alterações', () => {
+test('situacaoDoFormulario: uma palavra só — desligado, rascunho ou publicado', () => {
   const publicado = { versaoAtual: { id: 'v', versao: 2, publicadaEm: '' } };
 
-  assert.deepEqual(situacaoDoFormulario(FORMULARIO), { rotulo: 'Rascunho', versao: null });
-
-  assert.deepEqual(situacaoDoFormulario({ ...publicado, alteracoesNaoPublicadas: false }), {
-    rotulo: 'Publicado',
-    versao: 2,
-  });
+  assert.equal(situacaoDoFormulario(FORMULARIO), 'Rascunho');
+  assert.equal(situacaoDoFormulario(publicado), 'Publicado');
 
   assert.equal(
-    situacaoDoFormulario({ ...publicado, alteracoesNaoPublicadas: true }).rotulo,
+    situacaoDoFormulario({ ...publicado, alteracoesNaoPublicadas: true }),
     'Publicado com alterações',
   );
+
+  assert.equal(situacaoDoFormulario({ ...publicado, ativo: false }), 'Desligado');
 });
 
 test('rascunhoDoForm e rascunhoParaApi vão e voltam, com o id da pergunta', () => {

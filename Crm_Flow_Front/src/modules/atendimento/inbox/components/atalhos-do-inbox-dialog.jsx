@@ -47,7 +47,7 @@ export function AtalhosDoInboxDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Atalhos da caixa de entrada</DialogTitle>
+          <DialogTitle>Atalhos de Conversas</DialogTitle>
           <DialogDescription>
             Atendimento sem o mouse. As teclas de letra única ficam desligadas enquanto você digita
             numa resposta.

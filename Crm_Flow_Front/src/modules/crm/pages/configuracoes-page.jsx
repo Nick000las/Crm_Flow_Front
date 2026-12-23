@@ -12,7 +12,9 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { useAuth } from '@/hooks/useAuth';
+import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
+import { caminhoDaSecaoAtendimento } from '@/modules/atendimento/lib/secoes-configuracoes';
 
 import { SecaoAssistente } from '../components/config-assistente/secao-assistente';
 import { SecaoCampos } from '../components/config-campos/secao-campos';
@@ -20,7 +22,6 @@ import { SecaoCatalogo } from '../components/config-catalogo/secao-catalogo';
 import { SecaoCnpj } from '../components/config-cnpj/secao-cnpj';
 import { SecaoDistribuicao } from '../components/config-distribuicao/secao-distribuicao';
 import { SecaoDuplicidade } from '../components/config-duplicidade/secao-duplicidade';
-import { SecaoInatividade } from '../components/config-inatividade/secao-inatividade';
 import { SecaoLayout } from '../components/config-layout/secao-layout';
 import { SecaoLgpd } from '../components/config-lgpd/secao-lgpd';
 import { SecaoListas } from '../components/config-listas/secao-listas';
@@ -29,8 +30,11 @@ import { SecaoPermissoes } from '../components/config-permissoes/secao-permissoe
 import { SecaoPipelines } from '../components/config-pipelines/secao-pipelines';
 import { SecaoRegras } from '../components/config-regras/secao-regras';
 import { SecaoScore } from '../components/config-score/secao-score';
+import { CLASSE_LINK } from '../components/funil-editor/link-de-configuracao';
 import { RascunhoConfigProvider } from '../components/rascunho-config-provider';
+import { CRM_FEATURES } from '../constants';
 import { useRascunhoConfig } from '../hooks/use-rascunho-config';
+import { podeAbrirCatalogoDoAtendimento } from '../lib/atalho-do-catalogo';
 import { caminhoDaSecao, secoesVisiveis } from '../lib/secoes-configuracoes';
 import { ROTAS_CRM } from '../rotas';
 
@@ -44,7 +48,6 @@ const TELA_DA_SECAO = Object.freeze({
   permissoes: SecaoPermissoes,
   duplicidade: SecaoDuplicidade,
   distribuicao: SecaoDistribuicao,
-  inatividade: SecaoInatividade,
   pontuacao: SecaoScore,
   enriquecimento: SecaoCnpj,
   privacidade: SecaoLgpd,
@@ -60,7 +63,7 @@ const TELA_DA_SECAO = Object.freeze({
 const HUBS_CONFIGURACOES = [
   {
     key: 'ficha',
-    label: 'Ficha e Campos',
+    label: 'Ficha e campos',
     description: 'Campos, listas, regras e layout.',
     icon: SlidersHorizontal,
     keys: ['campos', 'listas', 'regras', 'permissoes', 'layout'],
@@ -75,14 +78,14 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'automacao',
     label: 'Automação comercial',
-    description: 'Distribuição, pontuação e inatividade.',
+    description: 'Distribuição e pontuação.',
     icon: Zap,
-    keys: ['distribuicao', 'pontuacao', 'inatividade'],
+    keys: ['distribuicao', 'pontuacao'],
   },
   {
     key: 'dados',
-    label: 'Dados e Governança',
-    description: 'Duplicidade, CNPJ, LGPD, assistente e catálogo.',
+    label: 'Dados e privacidade',
+    description: 'Duplicidade, CNPJ, LGPD e assistente.',
     icon: ShieldCheck,
     keys: ['duplicidade', 'enriquecimento', 'privacidade', 'assistente', 'catalogo'],
   },
@@ -204,6 +207,37 @@ function NavegacaoHubs({ hubs, hubAtivo, onIrParaSecao }) {
   );
 }
 
+/** O que era uma tela só de atalho vira uma linha no grupo, com o caminho para o lugar certo. */
+function NotaDoHub({ hub }) {
+  const { user } = useAuth();
+
+  if (hub === 'automacao' && temFeature(user, CRM_FEATURES.INATIVIDADE)) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        Os dias para um lead esfriar ficam em cada etapa, no editor do{' '}
+        <Link className={CLASSE_LINK} to={caminhoDaSecao('pipelines')}>
+          funil
+        </Link>
+        .
+      </p>
+    );
+  }
+
+  if (hub === 'dados' && podeAbrirCatalogoDoAtendimento(user)) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        O catálogo de produtos e serviços fica no{' '}
+        <Link className={CLASSE_LINK} to={caminhoDaSecaoAtendimento('catalogo')}>
+          Atendimento
+        </Link>
+        .
+      </p>
+    );
+  }
+
+  return null;
+}
+
 function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
   const navigate = useNavigate();
   const { confirmarDescarte } = useRascunhoConfig();
@@ -239,7 +273,7 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
             <Tabs onValueChange={irParaSecao} value={atual.key}>
               <TabsList
                 aria-label={`Subseções de ${hubAtivo.label}`}
-                className="flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex w-full flex-wrap justify-start"
                 variant="line"
               >
                 {hubAtivo.itens.map((item) => (
@@ -253,6 +287,11 @@ function ConteudoConfiguracoes({ hubs, hubAtivo, atual }) {
         </div>
 
         <Tela />
+
+        {/* A nota vai abaixo da seção: enquanto ela carrega, apareceria e depois desceria. */}
+        <div className="empty:hidden [section:has([aria-busy=true])_&]:invisible">
+          <NotaDoHub hub={hubAtivo.key} />
+        </div>
       </section>
     </div>
   );
@@ -275,7 +314,18 @@ export default function ConfiguracoesCrmPage() {
     return <Navigate replace to={{ pathname: ROTAS_CRM.FORMULARIOS, search }} />;
   }
 
-  const secoes = secoesVisiveis(user);
+  // Links antigos de telas que só apontavam para outra.
+  if (secao === 'inatividade') {
+    return <Navigate replace to={{ pathname: caminhoDaSecao('pipelines'), search }} />;
+  }
+
+  const comAtalho = podeAbrirCatalogoDoAtendimento(user);
+
+  if (secao === 'catalogo' && comAtalho) {
+    return <Navigate replace to={caminhoDaSecaoAtendimento('catalogo')} />;
+  }
+
+  const secoes = secoesVisiveis(user).filter((item) => !(comAtalho && item.key === 'catalogo'));
   const hubs = montarHubs(secoes);
   const atual = secoes.find((item) => item.key === secao);
 
@@ -290,7 +340,7 @@ export default function ConfiguracoesCrmPage() {
 
   return (
     <RascunhoConfigProvider>
-      <PageHeader eyebrow="CRM" title="Configurações do CRM" />
+      <PageHeader title="Configurações do CRM" />
       <ConteudoConfiguracoes atual={atual} hubAtivo={hubAtivo} hubs={hubs} />
     </RascunhoConfigProvider>
   );

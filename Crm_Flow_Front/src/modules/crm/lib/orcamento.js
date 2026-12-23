@@ -77,7 +77,7 @@ export const SITUACOES = Object.freeze({
 });
 
 export const TEXTO_SEM_TETO =
-  'Não há teto de desconto definido: nenhum desconto é aceito. O dono define o teto em Atendimento → Configurações → Autonomia.';
+  'Não há teto de desconto definido: nenhum desconto é aceito. O dono define o teto em Atendimento → Configurações → O que o bot pode fazer.';
 
 /**
  * Sem teto, a equipe não dá desconto; o dono dá, como exceção.
@@ -86,7 +86,7 @@ export const TEXTO_SEM_TETO =
  */
 export const textoSemTeto = (podeExceder) =>
   podeExceder
-    ? 'Não há teto de desconto definido: só você, como dono, pode dar desconto (fica registrado como exceção). Para liberar a equipe, defina o teto em Atendimento → Configurações → Autonomia.'
+    ? 'Não há teto de desconto definido: só você, como dono, pode dar desconto (fica registrado como exceção). Para liberar a equipe, defina o teto em Atendimento → Configurações → O que o bot pode fazer.'
     : TEXTO_SEM_TETO;
 
 /** Rótulos das ações do histórico do orçamento. */
@@ -304,7 +304,7 @@ export function textoDoAvisoDeTeto(acima, teto, nomes = []) {
   const lista = acima.map((item) => nomes[item.indice] || `Item ${item.indice + 1}`).join(', ');
 
   if (semTeto) {
-    return `Não há teto de desconto definido: nenhum desconto é aceito (${lista}). O dono define o teto em Atendimento → Configurações → Autonomia.`;
+    return `Não há teto de desconto definido: nenhum desconto é aceito (${lista}). O dono define o teto em Atendimento → Configurações → O que o bot pode fazer.`;
   }
 
   const limites = [...new Set(acima.map((item) => item.tetoPercentual ?? 0))]

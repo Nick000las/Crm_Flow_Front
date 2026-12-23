@@ -118,13 +118,15 @@ test('o DONO liga "Ao ganhar, criar negócio em Pós-venda" no funil de Vendas e
   await abrirAutomacoes(page);
 
   const painel = editor(page);
+  const chave = painel.getByRole('switch', { name: 'Ao ganhar, criar negócio no pós-venda' });
 
-  await painel.getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
-  await page.getByRole('option', { name: 'Pós-venda' }).click();
+  // Desligada, só a chave.
+  await expect(painel.getByRole('combobox')).toHaveCount(0);
+  await chave.click();
 
-  await expect(
-    painel.getByRole('switch', { name: 'Ao ganhar, criar negócio em Pós-venda' }),
-  ).toBeChecked();
+  await expect(painel.getByRole('combobox', { name: 'Funil de pós-venda' })).toContainText(
+    'Pós-venda',
+  );
 
   await painel.getByRole('combobox', { name: 'Etapa inicial' }).click();
   await page.getByRole('option', { name: 'Aguardando início' }).click();
@@ -158,8 +160,7 @@ test('destino que já recebe de outra origem avisa que passa a receber só desta
   mockApi(page, { funis });
 
   await abrirAutomacoes(page);
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
-  await page.getByRole('option', { name: 'Pós-venda' }).click();
+  await editor(page).getByRole('switch', { name: 'Ao ganhar, criar negócio no pós-venda' }).click();
 
   await expect(
     editor(page).getByText(
@@ -189,11 +190,11 @@ test('dois destinos para a mesma origem: o segundo é bloqueado e a mensagem diz
   await abrirAutomacoes(page);
 
   // O Pós-venda que já recebe de Vendas vem escolhido.
-  await expect(
-    editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }),
-  ).toContainText('Pós-venda');
+  await expect(editor(page).getByRole('combobox', { name: 'Funil de pós-venda' })).toContainText(
+    'Pós-venda',
+  );
 
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
+  await editor(page).getByRole('combobox', { name: 'Funil de pós-venda' }).click();
   await page.getByRole('option', { name: 'Suporte' }).click();
 
   await expect(
@@ -212,11 +213,10 @@ test('o back recusa a automação: a mensagem aparece no formulário', async ({ 
   });
 
   await abrirAutomacoes(page);
-  await editor(page).getByRole('combobox', { name: 'Ao ganhar, criar negócio em' }).click();
-  await page.getByRole('option', { name: 'Pós-venda' }).click();
+  await editor(page).getByRole('switch', { name: 'Ao ganhar, criar negócio no pós-venda' }).click();
 
   await expect(
-    editor(page).getByRole('switch', { name: 'Ao ganhar, criar negócio em Pós-venda' }),
+    editor(page).getByRole('switch', { name: 'Ao ganhar, criar negócio no pós-venda' }),
   ).toBeChecked();
 
   await editor(page).getByRole('combobox', { name: 'Etapa inicial' }).click();
@@ -228,15 +228,11 @@ test('o back recusa a automação: a mensagem aparece no formulário', async ({ 
   ).toBeVisible();
 });
 
-test('o OPERADOR só lê: sem seletor nem formulário de automação', async ({ page }) => {
+test('o OPERADOR não abre a automação pelas Configurações', async ({ page }) => {
   mockApi(page, { funis: base(), role: 'OPERADOR' });
 
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
-  await editor(page).getByRole('tab', { name: 'Automações' }).click();
 
-  await expect(editor(page).getByRole('combobox')).toHaveCount(0);
-
-  await expect(
-    editor(page).getByText('Nenhuma automação de pós-venda liga este funil a outro.'),
-  ).toBeVisible();
+  await expect(page).not.toHaveURL(/pipelines/);
+  await expect(page.getByRole('dialog', { name: 'Funil Vendas' })).toHaveCount(0);
 });

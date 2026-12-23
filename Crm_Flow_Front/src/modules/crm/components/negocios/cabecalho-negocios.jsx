@@ -1,27 +1,33 @@
 /**
  * @file Cabeçalho de Negócios, igual nas duas visões: seletor de funil, lápis do editor de funil
- * (só gestão), alternância Quadro | Lista e Atualizar. O editor mora aqui para abrir sobre o
- * quadro ou sobre a lista, pela mesma URL (`?editar=funil`).
+ * (só gestão), alternância Quadro | Lista, Atualizar e "Novo negócio". O editor mora aqui para
+ * abrir sobre o quadro ou sobre a lista, pela mesma URL (`?editar=funil`).
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Pencil, RefreshCw } from 'lucide-react';
+import { Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { PageTrail } from '@/components/page-header';
+import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useAuth } from '@/hooks/useAuth';
 
+import { CATEGORIAS_STATUS } from '../../constants';
+import { useCampos } from '../../hooks/use-campos';
 import { useEditorDeFunil } from '../../hooks/use-editor-de-funil';
 import { rotaDaCopiaNoQuadro } from '../../lib/duplicar-funil';
+import { ehColunaDeEntrada } from '../../lib/entrada-do-quadro';
 import { podeGerirFunil } from '../../lib/funil-editor';
 import { paramsAoTrocarDeFunil } from '../../lib/negocios-url';
+import { podeMudarStatus } from '../../lib/oportunidades';
 import { pipelinesAtivos } from '../../lib/pipelines';
 import { crmKeys } from '../../query-keys';
 import { ROTAS_CRM } from '../../rotas';
 import { BotaoIcone } from '../botao-icone';
 import { FunilEditor } from '../funil-editor/funil-editor';
+import { NovoCardDialog } from '../quadro/novo-card-dialog';
 import { RascunhoConfigProvider } from '../rascunho-config-provider';
 import { AlternanciaVisao } from './alternancia-visao';
 
@@ -43,6 +49,17 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
   const editor = useEditorDeFunil();
   const gestao = podeGerirFunil(user);
   const opcoes = useMemo(() => pipelinesAtivos(pipelines), [pipelines]);
+  const campos = useCampos().data;
+  const [criandoEm, setCriandoEm] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  // O negócio novo entra na primeira etapa de trabalho (a de Entrada é da triagem).
+  const primeiraEtapa = (pipeline?.status ?? []).find(
+    (etapa) =>
+      etapa.ativo &&
+      etapa.category === CATEGORIAS_STATUS.ABERTO &&
+      !ehColunaDeEntrada(pipeline, etapa.key),
+  );
+  const podeCriar = Boolean(primeiraEtapa) && Boolean(campos) && podeMudarStatus(campos);
 
   function atualizar() {
     queryClient.invalidateQueries({ queryKey: crmKeys.quadro(funilId) });
@@ -95,12 +112,30 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
         </div>
         <div data-tour="crm-pipeline-actions" className="flex flex-wrap items-center gap-2">
           <AlternanciaVisao search={search} visao={visao} />
-          <Button onClick={atualizar} size="sm" type="button" variant="outline">
-            <RefreshCw className="size-3.5" aria-hidden="true" />
-            Atualizar
-          </Button>
+          <BotaoIcone icone={RefreshCw} onClick={atualizar} rotulo="Atualizar" />
+          {podeCriar && (
+            <Button
+              onClick={() => setCriandoEm({ ref: primeiraEtapa.key, nome: primeiraEtapa.label })}
+              type="button"
+            >
+              <Plus aria-hidden="true" />
+              Novo negócio
+            </Button>
+          )}
         </div>
       </header>
+
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+
+      {criandoEm && (
+        <NovoCardDialog
+          campos={campos}
+          coluna={criandoEm}
+          onFechar={() => setCriandoEm(null)}
+          onSalvo={setAviso}
+          quadroRef={funilId}
+        />
+      )}
 
       {gestao && (
         <RascunhoConfigProvider>

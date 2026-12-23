@@ -97,8 +97,11 @@ export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDel
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="delete-tenant-confirm">
-                Digite <span className="font-mono text-foreground">{tenant.subdomain}</span> para
-                confirmar
+                {/* Um só filho: o `Label` é flex e partiria a frase em três colunas. */}
+                <span className="leading-snug wrap-anywhere">
+                  Digite <span className="font-mono text-foreground">{tenant.subdomain}</span> para
+                  confirmar
+                </span>
               </Label>
               <Input
                 size="lg"

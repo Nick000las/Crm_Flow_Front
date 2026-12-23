@@ -14,6 +14,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
  * mesmo texto em `sr-only`, na descrição). Os eventos do controle desligam
  * para o hover chegar ao gatilho.
  *
+ * `content-start`: lado a lado, o vizinho com ajuda ou erro é mais alto; sem isto, a grade estica
+ * o rótulo e o controle deste campo e os dois saem da mesma linha. `relative` prende os textos
+ * `sr-only` ao campo: soltos, eles criam uma segunda rolagem no diálogo com corpo rolável.
+ *
  * @param {{
  *   id: string,
  *   label: string,
@@ -46,18 +50,19 @@ export function CampoForm({
   const descricao =
     [motivoTravado && travadoId, ajuda && ajudaId, erro && erroId].filter(Boolean).join(' ') ||
     undefined;
+  // Num só <span>: o `Label` é flex e separaria o `*` do texto.
   const rotulo = (
-    <>
+    <span>
       {label}
       {obrigatorio && (
         <>
-          <span className="text-destructive" aria-hidden="true">
+          <span className="ml-1 text-destructive" aria-hidden="true">
             *
           </span>
           <span className="sr-only">(obrigatório)</span>
         </>
       )}
-    </>
+    </span>
   );
   const controleLivre = children({
     id,
@@ -94,7 +99,10 @@ export function CampoForm({
   if (comoGrupo) {
     // Grupo de checkboxes: o rótulo nomeia o grupo, não um input.
     return (
-      <fieldset className="grid gap-1.5" aria-describedby={descricao}>
+      <fieldset
+        className="relative grid min-w-0 content-start gap-1.5"
+        aria-describedby={descricao}
+      >
         <legend className="mb-1.5 text-sm font-medium">{rotulo}</legend>
         {controle}
         {mensagemErro}
@@ -103,7 +111,7 @@ export function CampoForm({
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className="relative grid min-w-0 content-start gap-1.5">
       <Label htmlFor={id}>{rotulo}</Label>
       {controle}
       {mensagemErro}
