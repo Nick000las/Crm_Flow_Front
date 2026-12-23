@@ -29,6 +29,10 @@ export function descreverAlteracao(item, { fuso = null } = {}) {
   };
 }
 
+/** @param {{ autorEmail: string | null }} item a troca automática (M9.4) vem de "sistema" */
+export const autorDaAlteracao = ({ autorEmail }) =>
+  autorEmail === 'sistema' ? 'Sistema' : (autorEmail ?? '—');
+
 const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'short',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { descreverAlteracao, formatarDataHora } from './alteracoes.js';
+import { autorDaAlteracao, descreverAlteracao, formatarDataHora } from './alteracoes.js';
 
 test('descreverAlteracao traduz status e origem', () => {
   assert.deepEqual(descreverAlteracao({ campo: 'status', de: 'active', para: 'suspenso' }), {
@@ -33,6 +33,12 @@ test('descreverAlteracao mantém campos novos crus', () => {
     de: '—',
     para: 'pro',
   });
+});
+
+test('autorDaAlteracao mostra a troca automática como Sistema', () => {
+  assert.equal(autorDaAlteracao({ autorEmail: 'sistema' }), 'Sistema');
+  assert.equal(autorDaAlteracao({ autorEmail: 'a@b.test' }), 'a@b.test');
+  assert.equal(autorDaAlteracao({ autorEmail: null }), '—');
 });
 
 test('formatarDataHora usa o horário de São Paulo', () => {

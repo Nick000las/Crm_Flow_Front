@@ -1,7 +1,8 @@
 /**
  * @file Lançamento de pagamento manual (`POST /admin/tenants/:id/pagamentos`): valor em reais
  * convertido para centavos, `pagoEm` sem dias futuros (hoje em São Paulo), vencimento, forma e
- * observação interna. Trata o 409 `DUPLICATE_WARNING` com confirmação e reenvio.
+ * observação interna. Trata o 409 `DUPLICATE_WARNING` com confirmação e reenvio, e o
+ * `RESOURCE_CONFLICT` de empresa com assinatura (M9.4) com a escolha de uma cobrança em aberto.
  */
 import { useId, useRef, useState } from 'react';
 
@@ -28,9 +29,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { reaisDeCentavos } from '@/lib/dinheiro';
 import { getFieldError, toApiError } from '@/services/api-error';
 
 import {
+  cobrancasDoErro,
   ehAvisoDeDuplicidade,
   FORMAS_PAGAMENTO,
   getFormaLabel,
@@ -39,6 +42,7 @@ import {
   pagamentoParaEnvio,
   valoresIniciaisDoPagamento,
 } from '../lib/pagamentos';
+import { CobrancasEmAberto } from './cobrancas-em-aberto';
 import { PagamentoDuplicadoDialog } from './pagamento-duplicado-dialog';
 
 const CAMPOS = ['valorCentavos', 'pagoEm', 'vencimento', 'forma', 'observacao'];
@@ -54,16 +58,25 @@ function FormPagamento({ adminApi, tenantId, onLancado, onSalvandoChange }) {
   const [salvando, setSalvando] = useState(false);
   // O estado só desabilita o botão no próximo render; a ref barra o clique duplo.
   const enviando = useRef(false);
+  const lancar = useRef(null);
 
   const id = (campo) => `${prefixo}-${campo}`;
   const erroDo = (campo) => errosCliente[campo] ?? (erroApi ? getFieldError(erroApi, campo) : null);
   const temErroDeCampo = erroApi && CAMPOS.some((campo) => getFieldError(erroApi, campo));
   const erroGeral = erroApi && !temErroDeCampo && !ehAvisoDeDuplicidade(erroApi) ? erroApi : null;
 
+  const cobrancas = cobrancasDoErro(erroApi);
+
   function alterar(parcial) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
     setErrosCliente({});
     setErroApi(null);
+  }
+
+  /** Só preenche: o MASTER confere e lança. A lista some, e o foco vai para o botão. */
+  function usarCobranca({ valorCentavos, vencimento }) {
+    alterar({ reais: reaisDeCentavos(valorCentavos), vencimento });
+    lancar.current?.focus();
   }
 
   async function enviar(corpo) {
@@ -155,6 +168,7 @@ function FormPagamento({ adminApi, tenantId, onLancado, onSalvandoChange }) {
           </div>
           <FieldError id={`${id('valorCentavos')}-erro`} message={erroDo('valorCentavos')} />
         </div>
+        {cobrancas && <CobrancasEmAberto cobrancas={cobrancas} onEscolher={usarCobranca} />}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
@@ -240,6 +254,7 @@ function FormPagamento({ adminApi, tenantId, onLancado, onSalvandoChange }) {
             disabled={salvando}
             loading={salvando && !aviso}
             loadingText="Lançando…"
+            ref={lancar}
             type="submit"
           >
             Lançar pagamento

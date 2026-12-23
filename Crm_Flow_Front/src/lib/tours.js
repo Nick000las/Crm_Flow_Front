@@ -503,14 +503,15 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Quem assina',
           description:
-            'Cada assinatura tem um plano, um ciclo e, se quiser, add-ons e cupom. As cobranças ainda não são enviadas nem recebidas por aqui.',
+            'Cada assinatura tem um plano, um ciclo e, se quiser, add-ons e cupom. As cobranças ainda não são enviadas por aqui; o pagamento é registrado à mão.',
         },
       },
       {
         element: '[data-tour="assinaturas-filtros"]',
         popover: {
           title: 'Encontre uma assinatura',
-          description: 'Busque pelo cliente ou filtre por situação e plano.',
+          description:
+            'Busque pelo cliente ou filtre por situação e plano. Dois botões mostram só as inadimplentes ou as suspensas.',
           side: 'bottom',
           align: 'start',
         },
@@ -584,7 +585,8 @@ export const TOURS = Object.freeze({
         element: '[data-tour="assinatura-abas"]',
         popover: {
           title: 'Cobranças e histórico',
-          description: 'Veja o que já foi gerado e quem fez cada mudança.',
+          description:
+            'Veja o que já foi gerado e quem fez cada mudança. Quando o cliente pagar, registre o pagamento na cobrança.',
           side: 'bottom',
           align: 'start',
         },
@@ -598,16 +600,17 @@ export const TOURS = Object.freeze({
     steps: [
       {
         popover: {
-          title: 'Troca e cancelamento',
+          title: 'As regras da cobrança',
           description:
-            'Defina quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
+            'Defina o que acontece quando uma cobrança atrasa, e quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
         },
       },
       {
         element: '[data-tour="assinaturas-regras"]',
         popover: {
-          title: 'A regra',
-          description: 'Sem regra ativa, vale o padrão. Só uma fica ativa por vez.',
+          title: 'Ligada ou desligada',
+          description:
+            'Sem regra ativa, a régua de atraso fica desligada, e a troca e o cancelamento seguem o padrão.',
           side: 'bottom',
           align: 'start',
         },

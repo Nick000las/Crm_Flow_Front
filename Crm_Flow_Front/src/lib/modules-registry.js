@@ -38,7 +38,7 @@ import {
 import { PAPEIS_ALERTAS, ROTA_ALERTAS } from '@/modules/alertas/lib/alertas';
 import {
   PORTAO_ASSINATURAS,
-  PORTAO_REGRA_DO_CICLO,
+  PORTAO_REGRAS,
   ROTAS_ASSINATURAS,
 } from '@/modules/assinaturas/lib/assinaturas';
 import {
@@ -300,8 +300,8 @@ const MODULES = [
       { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },
       { key: 'cupons', label: 'Cupons', path: ROTAS_ASSINATURAS.CUPONS, icon: TicketPercent },
       {
-        ...PORTAO_REGRA_DO_CICLO,
-        key: 'regras-do-ciclo',
+        ...PORTAO_REGRAS,
+        key: 'regras-das-assinaturas',
         label: 'Regras',
         path: ROTAS_ASSINATURAS.REGRAS,
         icon: SlidersHorizontal,

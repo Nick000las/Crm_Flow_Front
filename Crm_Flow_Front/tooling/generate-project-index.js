@@ -453,7 +453,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/assinaturas/assinaturas?busca=&situacao=&planoId=&pagina=` | `src/modules/assinaturas/pages/assinaturas-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/assinaturas/nova?clienteId=` | `src/modules/assinaturas/pages/nova-assinatura-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/assinaturas/:assinaturaId` | `src/modules/assinaturas/pages/assinatura-page.jsx` | [assinaturas.md](assinaturas.md) |',
-    '| `/assinaturas/regras` | `src/modules/assinaturas/pages/regra-do-ciclo-page.jsx` | [assinaturas.md](assinaturas.md) |',
+    '| `/assinaturas/regras` | `src/modules/assinaturas/pages/regras-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/clientes?busca=&situacao=&pagina=` | `src/modules/assinaturas/pages/clientes-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/clientes/:clienteId` | `src/modules/assinaturas/pages/cliente-page.jsx` | [assinaturas.md](assinaturas.md) |',
     '| `/assinaturas/planos` | `src/modules/assinaturas/pages/catalogo-page.jsx` | [assinaturas.md](assinaturas.md) |',

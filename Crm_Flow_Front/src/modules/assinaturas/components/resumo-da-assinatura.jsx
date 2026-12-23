@@ -1,12 +1,15 @@
 /**
  * @file O que a assinatura tem hoje (M9.2) e a próxima cobrança, com a conta aberta.
  */
+import { textoDeCentavos } from '@/lib/dinheiro';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
 import {
   CANCELADA,
   rotuloDoCiclo,
   SEM_ENVIO,
+  SUSPENSA,
+  temCancelamentoAgendado,
   textoDoAjuste,
   textoDoPeriodo,
   textoDosAddons,
@@ -15,6 +18,11 @@ import {
 import { textoDaDuracao, textoDoDesconto } from '../lib/cupons';
 import { ContaDaCobranca } from './conta-da-cobranca';
 import { Dados } from './dados';
+
+const SEM_PROXIMA = Object.freeze({
+  [CANCELADA]: 'A assinatura foi cancelada e não gera mais cobrança.',
+  [SUSPENSA]: 'Com a empresa suspensa, nada novo é cobrado.',
+});
 
 function Cartao({ titulo, children }) {
   return (
@@ -36,8 +44,10 @@ export function ResumoDaAssinatura({ assinatura }) {
     diaVencimento,
     cupom,
     ajusteCentavos,
+    emAbertoCentavos,
     proximaCobranca,
   } = assinatura;
+  const vaiRenovar = periodo && situacao !== SUSPENSA && !temCancelamentoAgendado(assinatura);
   const ajuste = textoDoAjuste(ajusteCentavos);
 
   return (
@@ -56,9 +66,10 @@ export function ResumoDaAssinatura({ assinatura }) {
                 : 'Nenhum',
             ],
             periodo && ['Período atual', textoDoPeriodo(periodo.inicio, periodo.renovaEm)],
-            periodo && ['Próximo período', `Começa em ${formatarDia(periodo.renovaEm)}`],
+            vaiRenovar && ['Próximo período', `Começa em ${formatarDia(periodo.renovaEm)}`],
             diaVencimento && ['Vencimento', `Todo dia ${diaVencimento}`],
             ajuste && ['Diferença de troca', ajuste],
+            emAbertoCentavos > 0 && ['Em aberto', textoDeCentavos(emAbertoCentavos)],
           ]}
         />
       </Cartao>
@@ -67,9 +78,7 @@ export function ResumoDaAssinatura({ assinatura }) {
           <ContaDaCobranca cobranca={proximaCobranca} />
         ) : (
           <p className="text-sm text-muted-foreground">
-            {situacao === CANCELADA
-              ? 'A assinatura foi cancelada e não gera mais cobrança.'
-              : 'Nenhuma cobrança prevista.'}
+            {SEM_PROXIMA[situacao] ?? 'Nenhuma cobrança prevista.'}
           </p>
         )}
         <p className="text-xs text-muted-foreground">{SEM_ENVIO}</p>

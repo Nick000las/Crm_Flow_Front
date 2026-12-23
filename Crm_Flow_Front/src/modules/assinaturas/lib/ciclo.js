@@ -1,6 +1,6 @@
 /**
- * @file O ciclo da assinatura (M9.2): situações, datas, cobranças e histórico em português, e o que dá
- * para fazer em cada situação. As datas são dias (`AAAA-MM-DD`), e o fim de um período vem como o
+ * @file O ciclo da assinatura (M9.2 e M9.4): situações, datas, cobranças e histórico em português, e o
+ * que dá para fazer em cada situação. As datas são dias (`AAAA-MM-DD`), e o fim de um período vem como o
  * primeiro dia do seguinte. Puro.
  */
 import { textoDeCentavos } from '../../../lib/dinheiro.js';
@@ -12,15 +12,18 @@ export const ATIVA = 'ativa';
 export const PAUSADA = 'pausada';
 export const CANCELADA = 'cancelada';
 export const CANCELAMENTO_AGENDADO = 'cancelamento_agendado';
+export const INADIMPLENTE = 'inadimplente';
+export const SUSPENSA = 'suspensa';
 
 export const SEM_ENVIO =
-  'As cobranças ainda não são enviadas ao cliente nem recebidas por aqui: elas servem só de registro.';
+  'As cobranças ainda não são enviadas ao cliente por aqui. Quando ele pagar, registre o pagamento na cobrança.';
 
 const SITUACOES = Object.freeze({
   [TRIAL]: { rotulo: 'Em teste', variante: 'info' },
   [ATIVA]: { rotulo: 'Ativa', variante: 'success' },
   [PAUSADA]: { rotulo: 'Pausada', variante: 'warning' },
-  inadimplente: { rotulo: 'Inadimplente', variante: 'destructive' },
+  [INADIMPLENTE]: { rotulo: 'Inadimplente', variante: 'destructive' },
+  [SUSPENSA]: { rotulo: 'Suspensa', variante: 'destructive' },
   [CANCELADA]: { rotulo: 'Cancelada', variante: 'outline' },
   [CANCELAMENTO_AGENDADO]: { rotulo: 'Cancelamento agendado', variante: 'warning' },
 });
@@ -48,6 +51,9 @@ export const textoDoValor = ({ valorCentavos, ciclo }) =>
 export const textoDosAddons = (addons = []) =>
   addons.map(({ nome, quantidade }) => `${nome} (${quantidade})`).join(', ') || 'Nenhum';
 
+/** "1 dia", "3 dias". */
+export const contar = (quantos, um, varios) => `${quantos} ${quantos === 1 ? um : varios}`;
+
 const UM_DIA_MS = 86_400_000;
 
 /** @param {string} dia @param {number} quantos */
@@ -64,22 +70,41 @@ export function textoDoPeriodo(inicio, fim) {
     : formatarDia(inicio);
 }
 
+// O selo é um só: o atraso e a suspensão escondem a pausa e o cancelamento. Estes olham os campos.
+
+/** A pausa já começou; antes disso, `pausa.em` traz o dia. */
+export const estaPausada = ({ pausa }) => Boolean(pausa) && !pausa.em;
+
+export const temCancelamentoAgendado = ({ cancelamento, canceladaEm }) =>
+  Boolean(cancelamento) && !canceladaEm;
+
 /** O próximo acontecimento da assinatura, para a lista. */
-export function textoDoMomento({ situacao, trialAte, periodo, pausa, cancelamento, canceladaEm }) {
-  switch (situacao) {
-    case TRIAL:
-      return `Teste até ${formatarDia(trialAte)}`;
-    case PAUSADA:
-      return pausa?.voltaEm ? `Volta em ${formatarDia(pausa.voltaEm)}` : 'Sem data de volta';
-    case CANCELADA:
-      return `Cancelada em ${formatarDia(canceladaEm)}`;
-    case CANCELAMENTO_AGENDADO:
-      return `Cancela em ${formatarDia(cancelamento?.em)}`;
-    default:
-      return pausa
-        ? `Pausa em ${formatarDia(pausa.em)}`
-        : `Renova em ${formatarDia(periodo?.renovaEm)}`;
+export function textoDoMomento(assinatura) {
+  const { situacao, trialAte, periodo, pausa, cancelamento, canceladaEm } = assinatura;
+
+  if (canceladaEm) {
+    return `Cancelada em ${formatarDia(canceladaEm)}`;
   }
+
+  if (temCancelamentoAgendado(assinatura)) {
+    return `Cancela em ${formatarDia(cancelamento.em)}`;
+  }
+
+  if (situacao === SUSPENSA) {
+    return 'Cobrança parada';
+  }
+
+  if (trialAte) {
+    return `Teste até ${formatarDia(trialAte)}`;
+  }
+
+  if (estaPausada(assinatura)) {
+    return pausa.voltaEm ? `Volta em ${formatarDia(pausa.voltaEm)}` : 'Sem data de volta';
+  }
+
+  return pausa
+    ? `Pausa em ${formatarDia(pausa.em)}`
+    : `Renova em ${formatarDia(periodo?.renovaEm)}`;
 }
 
 /** O acerto que espera a próxima cobrança, ou `null`. @param {number} ajusteCentavos */
@@ -99,17 +124,22 @@ export function textoDoAjuste(ajusteCentavos) {
  * @param {any} assinatura
  * @param {boolean} podeEditar
  */
-export function acoesDaAssinatura({ situacao, troca, pausa, cupom }, podeEditar) {
+export function acoesDaAssinatura(assinatura, podeEditar) {
+  const { situacao, troca, pausa, cupom } = assinatura;
   const viva = podeEditar && situacao !== CANCELADA;
-  const semCancelamento = viva && situacao !== CANCELAMENTO_AGENDADO;
+  const semCancelamento = viva && !temCancelamentoAgendado(assinatura);
 
   return {
-    trocar: semCancelamento && !troca,
+    trocar: semCancelamento && situacao !== SUSPENSA && !troca,
     cupom: semCancelamento,
     tirarCupom: semCancelamento && Boolean(cupom),
     pausar: semCancelamento && situacao === ATIVA && !pausa,
     cancelar: viva,
     desfazer: viva,
+    // A pausa agendada também: com a empresa suspensa, a API recusa.
+    desfazerPausa: viva && situacao !== SUSPENSA,
+    // Também na cancelada: a dívida fica.
+    pagar: podeEditar,
   };
 }
 
@@ -123,9 +153,12 @@ const TIPOS_DE_COBRANCA = Object.freeze({
 
 export const tipoDaCobranca = (tipo) => TIPOS_DE_COBRANCA[tipo] ?? tipo;
 
+export const COBRANCA_ABERTA = 'aberta';
+
 /** `quitada` é "nada a pagar" (gratuita ou coberta por crédito), e não "paga". */
 const ESTADOS_DA_COBRANCA = Object.freeze({
-  aberta: { rotulo: 'Em aberto', variante: 'outline' },
+  [COBRANCA_ABERTA]: { rotulo: 'Em aberto', variante: 'outline' },
+  paga: { rotulo: 'Paga', variante: 'success' },
   quitada: { rotulo: 'Sem valor a cobrar', variante: 'secondary' },
 });
 
@@ -136,7 +169,7 @@ export const estadoDaCobranca = (estado) =>
 
 const EVENTOS = Object.freeze({
   criada: 'Assinatura criada',
-  ativada: 'O teste acabou e a assinatura ficou ativa',
+  ativada: 'A assinatura começou a valer',
   renovada: 'Renovada',
   troca_feita: 'Troca feita',
   troca_agendada: 'Troca agendada',
@@ -150,6 +183,12 @@ const EVENTOS = Object.freeze({
   cancelamento_agendado: 'Cancelamento agendado',
   cancelamento_desfeito: 'Cancelamento agendado desfeito',
   cancelada: 'Cancelada',
+  paga: 'Pagamento registrado',
+  aviso_enviado: 'Aviso de cobrança enviado',
+  inadimplente: 'Ficou inadimplente',
+  suspensa: 'Suspensa',
+  regularizada: 'Tudo o que tinha vencido foi pago',
+  reativada: 'Reativada',
 });
 
 const comData = (rotulo, dia) => dia && `${rotulo} ${formatarDia(dia)}`;
@@ -164,9 +203,19 @@ function acertoDaTroca(rateioCentavos) {
     : `Crédito de ${textoDeCentavos(-rateioCentavos)}`;
 }
 
+/** @param {number} [atraso] dias depois do vencimento */
+function textoDoAtraso(atraso) {
+  if (typeof atraso !== 'number') {
+    return null;
+  }
+
+  return atraso === 0 ? 'No dia do vencimento' : `${contar(atraso, 'dia', 'dias')} de atraso`;
+}
+
 /** Cada tipo guarda os seus `dados`: mostra os que vierem. @param {{ tipo: string, dados?: any }} evento */
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
+  const { valorCentavos, pagoEm, atraso, destinatarios } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -180,6 +229,10 @@ export function descreverEvento({ tipo, dados }) {
     comData('Vale em', em),
     comData('Volta em', voltaEm),
     motivo && `Motivo: ${motivo}`,
+    pagoEm && valorCentavos && textoDeCentavos(valorCentavos),
+    comData('Pago em', pagoEm),
+    textoDoAtraso(atraso),
+    typeof destinatarios === 'number' && contar(destinatarios, 'destinatário', 'destinatários'),
   ];
 
   return { titulo: EVENTOS[tipo] ?? tipo, detalhe: detalhes.filter(Boolean).join(' · ') };

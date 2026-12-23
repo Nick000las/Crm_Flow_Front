@@ -28,7 +28,13 @@ const ROTULOS_DOS_LIMITES = Object.freeze({
   canais: 'Canais',
   contatos: 'Contatos',
 });
-const ROTULOS_DAS_FORMAS = Object.freeze({ pix: 'Pix', boleto: 'Boleto', cartao: 'Cartão' });
+const ROTULOS_DAS_FORMAS = Object.freeze({
+  pix: 'Pix',
+  boleto: 'Boleto',
+  cartao: 'Cartão',
+  transferencia: 'Transferência',
+  outro: 'Outro',
+});
 
 export const rotuloDoLimite = (chave) => ROTULOS_DOS_LIMITES[chave] ?? chave;
 export const rotuloDaForma = (chave) => ROTULOS_DAS_FORMAS[chave] ?? chave;

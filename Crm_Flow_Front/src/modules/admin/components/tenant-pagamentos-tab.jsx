@@ -73,8 +73,8 @@ function TabelaPagamentos({ itens }) {
   );
 }
 
-/** @param {{ adminApi: object, tenant: { id: string, nome: string } }} props */
-export function TenantPagamentosTab({ adminApi, tenant }) {
+/** @param {{ adminApi: object, tenant: { id: string, nome: string }, onLancado: () => void }} props `onLancado`: pagar pode reativar a empresa */
+export function TenantPagamentosTab({ adminApi, tenant, onLancado }) {
   const { itens, carregando, atualizando, erro, recarregar } = usePagamentosAdmin(
     adminApi,
     tenant.id,
@@ -121,7 +121,10 @@ export function TenantPagamentosTab({ adminApi, tenant }) {
 
       <LancarPagamentoDialog
         adminApi={adminApi}
-        onLancado={recarregar}
+        onLancado={() => {
+          recarregar();
+          onLancado();
+        }}
         onOpenChange={setLancando}
         open={lancando}
         tenant={tenant}

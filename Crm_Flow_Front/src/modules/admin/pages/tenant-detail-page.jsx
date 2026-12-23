@@ -154,7 +154,7 @@ export default function TenantDetailPage() {
         </TabsContent>
 
         <TabsContent className="pt-4" value="pagamentos">
-          <TenantPagamentosTab adminApi={authApi} tenant={tenant} />
+          <TenantPagamentosTab adminApi={authApi} onLancado={recarregar} tenant={tenant} />
         </TabsContent>
 
         <TabsContent className="pt-4" value="aceites">

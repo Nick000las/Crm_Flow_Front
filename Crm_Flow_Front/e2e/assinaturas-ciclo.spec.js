@@ -240,7 +240,7 @@ async function mockApi(
       case `DELETE ${S1}/cancelamento`:
         return ok(mudar({ situacao: 'ativa', cancelamento: null }));
       case 'GET /regras':
-        return ok(regra ? [regra] : []);
+        return ok(regra && url.searchParams.get('tipo') === regra.tipo ? [regra] : []);
 
       case 'POST /regras':
         regra = { ...REGRA, rascunho: corpo.dados, versaoAtiva: null };
@@ -364,16 +364,18 @@ test('nova: o 409 ao confirmar volta ao formulário, com a mensagem e o que foi 
   await expect(page.getByRole('combobox', { name: 'Plano' })).toContainText('Profissional');
 });
 
-test('detalhe: período até a véspera, conta aberta, sem falar em pagamento', async ({ page }) => {
+test('detalhe: período até a véspera, conta aberta e o que não foi pago não aparece como pago', async ({
+  page,
+}) => {
   await mockApi(page);
   await page.goto(DETALHE);
 
   await expect(page.getByText('De 10/04/2027 a 09/05/2027')).toBeVisible();
   await expect(page.getByText('Começa em 10/05/2027')).toBeVisible();
-  await expect(page.getByText(/ainda não são enviadas ao cliente nem recebidas/)).toBeVisible();
+  await expect(page.getByText(/ainda não são enviadas ao cliente por aqui/)).toBeVisible();
   await expect(page.getByText('Crédito da troca de plano').first()).toBeVisible();
   await expect(page.getByText('Sem valor a cobrar')).toBeVisible();
-  await expect(page.getByText(/\b(pag[ao]|pagar|quitada)\b/i)).toHaveCount(0);
+  await expect(page.getByText(/\b(paga|pago em|quitada)\b/i)).toHaveCount(0);
 
   await page.getByRole('tab', { name: 'Histórico' }).click();
   await expect(page.getByText('Renovada')).toBeVisible();
@@ -587,6 +589,7 @@ test('regra: parte do padrão, salva o rascunho e ativa com o hash da prévia', 
   const chamadas = await mockApi(page);
 
   await page.goto('/assinaturas/regras');
+  await expect(page.getByText('Régua desligada')).toBeVisible();
   await expect(page.getByText('Valendo agora: o padrão')).toBeVisible();
   await page.getByRole('button', { name: 'Mudar o padrão' }).click();
   await page.getByRole('combobox', { name: 'Trocar para um plano mais caro' }).click();

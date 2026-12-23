@@ -1,4 +1,4 @@
-# Assinaturas (M9.1 e M9.2)
+# Assinaturas (M9.1, M9.2 e M9.4)
 
 Uso interno da Matiz: como ela cobra as empresas da plataforma. Contrato: handoff do front M9, no
 repositório do back. Código em `src/modules/assinaturas/`.
@@ -31,5 +31,16 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **Regra `assinaturas.ciclo`:** em `/assinaturas/regras`, só DONO, sobre `src/modules/regras/`
   ([regras-do-tenant.md](regras-do-tenant.md)). Não há tela geral `/regras`. O padrão sem regra
   (`REGRA_PADRAO`) copia o do back.
-- **Ainda não existe:** envio e recebimento da cobrança (M9.3). Não escreva "pagar" nem "pago"; o estado
-  `quitada` é "Sem valor a cobrar".
+- **Ainda não existe:** envio da cobrança (M9.3). O estado `quitada` é "Sem valor a cobrar", e não "paga".
+
+## Pagamento, atraso e suspensão (M9.4)
+
+- **Selo:** `situacao` é um só, e `inadimplente` e `suspensa` escondem a pausa e o cancelamento agendados.
+  Para decidir, use os campos: `estaPausada` e `temCancelamentoAgendado` (`lib/ciclo.js`).
+- **Pagar:** `PagamentoDialog`, sem campo de valor e sem volta. As formas são `formasDoPagamento` das opções,
+  e não `formasPagamento` (as do plano). Vale também na cancelada: a dívida fica.
+- **Depois de pagar:** `avisoDoPagamento`. A API não diz quem suspendeu; o texto cobre os dois casos.
+- **Regra `assinaturas.regua`:** sem regra ativa, a régua está desligada. `suspensaoDias` é `null` sem
+  `suspender`. As duas regras usam `RegraUnica` e `RegraEmDialogo`.
+- **MASTER:** ao lançar pagamento, o 409 `RESOURCE_CONFLICT` com `details.cobrancas` mostra
+  `CobrancasEmAberto`; escolher só preenche o formulário.

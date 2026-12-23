@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 
 import { useAlteracoes } from '../hooks/use-alteracoes';
-import { descreverAlteracao, formatarDataHora } from '../lib/alteracoes';
+import { autorDaAlteracao, descreverAlteracao, formatarDataHora } from '../lib/alteracoes';
 
 /** @param {{ adminApi: { get: Function }, tenantId: string, fuso?: string | null }} props */
 export function TenantHistoricoTab({ adminApi, tenantId, fuso = null }) {
@@ -68,7 +68,7 @@ export function TenantHistoricoTab({ adminApi, tenantId, fuso = null }) {
                 </TableCell>
                 <TableCell className="min-w-64 whitespace-normal">{item.motivo}</TableCell>
                 <TableCell className="whitespace-nowrap text-muted-foreground">
-                  {item.autorEmail ?? '—'}
+                  {autorDaAlteracao(item)}
                 </TableCell>
               </TableRow>
             );

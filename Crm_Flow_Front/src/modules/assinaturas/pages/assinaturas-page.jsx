@@ -1,14 +1,15 @@
 /**
- * @file Assinaturas da Matiz (`/assinaturas/assinaturas`, M9.2): busca pelo cliente, filtro por situação
- * e plano, e o caminho para o detalhe. Só o DONO contrata.
+ * @file Assinaturas da Matiz (`/assinaturas/assinaturas`, M9.2 e M9.4): busca pelo cliente, filtro por
+ * situação e plano, atalhos para o atraso, e o caminho para o detalhe. Só o DONO contrata.
  */
 import { Plus, Repeat } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { textoDeCentavos } from '@/lib/dinheiro';
 import { Paginacao } from '@/modules/crm/components/paginacao';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
@@ -25,14 +26,20 @@ import {
 } from '../lib/assinaturas';
 import { PLANOS } from '../lib/catalogo';
 import {
+  INADIMPLENTE,
   lerFiltroDeAssinaturas,
   opcoesDeSituacao,
+  SUSPENSA,
   textoDoMomento,
   textoDosAddons,
   textoDoValor,
 } from '../lib/ciclo';
 
-const COLUNAS = ['Cliente', 'Situação', 'Plano', 'Valor, sem cupom', 'Próximo passo'];
+const COLUNAS = ['Cliente', 'Situação', 'Plano', 'Valor, sem cupom', 'Em aberto', 'Próximo passo'];
+const ATALHOS = [
+  [INADIMPLENTE, 'Inadimplentes'],
+  [SUSPENSA, 'Suspensas'],
+];
 
 export default function AssinaturasPage() {
   const [params, mudarFiltro] = useFiltroNaUrl();
@@ -56,7 +63,7 @@ export default function AssinaturasPage() {
             </Link>
           )
         }
-        description="Quem assina, o quê e quando renova. As cobranças ainda não são enviadas nem recebidas por aqui."
+        description="Quem assina, o quê e quando renova. As cobranças ainda não são enviadas por aqui; o pagamento é registrado à mão."
         eyebrow="Assinaturas"
         title="Assinaturas"
       />
@@ -82,6 +89,21 @@ export default function AssinaturasPage() {
           value={filtro.planoId}
           vazio="Todos os planos"
         />
+        {ATALHOS.map(([situacao, rotulo]) => {
+          const ativo = filtro.situacao === situacao;
+
+          return (
+            <Button
+              aria-pressed={ativo}
+              key={situacao}
+              onClick={() => mudarFiltro({ situacao: ativo ? '' : situacao })}
+              type="button"
+              variant={ativo ? 'secondary' : 'outline'}
+            >
+              {rotulo}
+            </Button>
+          );
+        })}
       </div>
       <div data-tour="assinaturas-lista">
         <TabelaDaLista
@@ -126,6 +148,15 @@ export default function AssinaturasPage() {
                 )}
               </TableCell>
               <TableCell className="tabular-nums">{textoDoValor(assinatura)}</TableCell>
+              <TableCell className="tabular-nums">
+                {assinatura.emAbertoCentavos > 0 ? (
+                  <span className="font-medium">
+                    {textoDeCentavos(assinatura.emAbertoCentavos)}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">Nada</span>
+                )}
+              </TableCell>
               <TableCell className="tabular-nums">{textoDoMomento(assinatura)}</TableCell>
             </TableRow>
           ))}

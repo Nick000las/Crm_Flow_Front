@@ -5,7 +5,13 @@
 import { textoDeCentavos } from '../../../lib/dinheiro.js';
 import { dataValida, formatarDia } from '../../financeiro/lib/financeiro.js';
 import { lerInteiro } from './assinaturas.js';
-import { CANCELAMENTO_AGENDADO, PAUSADA, rotuloDoCiclo, textoDoValor, TRIAL } from './ciclo.js';
+import {
+  estaPausada,
+  rotuloDoCiclo,
+  SUSPENSA,
+  temCancelamentoAgendado,
+  textoDoValor,
+} from './ciclo.js';
 
 const QUANTIDADE_MAX = 10_000;
 const ADDONS_MAX = 30;
@@ -230,21 +236,25 @@ export function lerPausa(voltaEm, renovaEm) {
 
 export const IMEDIATO = 'imediato';
 
+/** Pausada ou suspensa, não há período a esperar: a API cancela na hora, com qualquer `quando`. */
+export const cancelaNaHora = (assinatura) =>
+  estaPausada(assinatura) || assinatura.situacao === SUSPENSA;
+
 /**
- * Quando o cancelamento pode valer. Pausada, só agora; já agendado, só dá para antecipar.
+ * Quando o cancelamento pode valer. Já agendado, só dá para antecipar.
  *
- * @param {string} situacao
+ * @param {any} assinatura
  * @returns {{ valor: string, rotulo: string }[]} vazio: não há o que escolher
  */
-export function opcoesDeCancelamento(situacao) {
-  if (situacao === PAUSADA || situacao === CANCELAMENTO_AGENDADO) {
+export function opcoesDeCancelamento(assinatura) {
+  if (cancelaNaHora(assinatura) || temCancelamentoAgendado(assinatura)) {
     return [];
   }
 
   return [
     {
       valor: 'fim_do_periodo',
-      rotulo: situacao === TRIAL ? 'No fim do teste' : 'No fim do período atual',
+      rotulo: assinatura.trialAte ? 'No fim do teste' : 'No fim do período atual',
     },
     { valor: IMEDIATO, rotulo: 'Agora, sem reembolso' },
   ];

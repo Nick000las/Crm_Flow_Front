@@ -137,6 +137,15 @@ test('cancelamento: motivo aparado; sem `quando`, vale a regra', () => {
 
   assert.equal(lerCancelamento({ motivo: 'Fechou', quando: 'imediato' }).corpo.quando, 'imediato');
   assert.ok(lerCancelamento({ motivo: ' a ', quando: '' }).erros.motivo);
-  assert.deepEqual(opcoesDeCancelamento('pausada'), []);
-  assert.equal(opcoesDeCancelamento('trial')[0].rotulo, 'No fim do teste');
+
+  for (const assinatura of [
+    { situacao: 'pausada', pausa: { em: null } },
+    { situacao: 'inadimplente', pausa: { em: null } },
+    { situacao: 'suspensa' },
+    { situacao: 'inadimplente', cancelamento: { em: '2027-05-10' } },
+  ]) {
+    assert.deepEqual(opcoesDeCancelamento(assinatura), []);
+  }
+
+  assert.equal(opcoesDeCancelamento({ trialAte: '2027-04-20' })[0].rotulo, 'No fim do teste');
 });

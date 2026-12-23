@@ -1,5 +1,5 @@
 /**
- * @file Rotas do módulo Assinaturas (Negócio M9.1 e M9.2): opções, clientes, planos e add-ons (as
+ * @file Rotas do módulo Assinaturas (Negócio M9.1, M9.2 e M9.4): opções, clientes, planos e add-ons (as
  * mesmas rotas em caminhos diferentes), cupons e assinaturas. Dinheiro em centavos; o `PATCH` leva só
  * o que mudou. Toda ação sobre uma assinatura responde a assinatura inteira.
  */
@@ -118,6 +118,15 @@ export const pausar = (api, assinaturaId, corpo) =>
 /** @param {AuthApi} api @param {{ motivo: string, quando?: string }} corpo */
 export const cancelar = (api, assinaturaId, corpo) =>
   api.post(daAssinatura(assinaturaId, '/cancelamento'), corpo);
+
+/**
+ * Sempre o total da cobrança; não dá para desfazer.
+ *
+ * @param {AuthApi} api
+ * @param {{ cobrancaId: string, corpo: { pagoEm: string, forma: string, observacao?: string } }} pagamento
+ */
+export const registrarPagamento = (api, assinaturaId, { cobrancaId, corpo }) =>
+  api.post(daAssinatura(assinaturaId, `/cobrancas/${id(cobrancaId)}/pagamento`), corpo);
 
 /** Desfaz o agendado; em `pausa`, também retoma. @param {AuthApi} api @param {'troca' | 'cupom' | 'pausa' | 'cancelamento'} acao */
 export const desfazer = (api, assinaturaId, acao) =>

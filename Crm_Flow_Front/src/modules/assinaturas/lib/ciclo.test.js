@@ -36,11 +36,20 @@ test('próximo passo de cada situação', () => {
       { situacao: 'cancelamento_agendado', periodo, cancelamento: { em: '2027-05-10' } },
       'Cancela em 10/05/2027',
     ],
+    [{ situacao: 'inadimplente', periodo }, 'Renova em 10/05/2027'],
+    [{ situacao: 'inadimplente', pausa: { em: null, voltaEm: null } }, 'Sem data de volta'],
+    [
+      { situacao: 'suspensa', periodo, cancelamento: { em: '2027-05-10' } },
+      'Cancela em 10/05/2027',
+    ],
+    [{ situacao: 'suspensa', periodo }, 'Cobrança parada'],
     [{ situacao: 'cancelada', canceladaEm: '2027-04-12' }, 'Cancelada em 12/04/2027'],
   ]) {
     assert.equal(textoDoMomento(assinatura), texto);
   }
 });
+
+const DESFAZER = ['desfazer', 'desfazerPausa', 'pagar'];
 
 test('ações: o que cada situação permite, e nada sem permissão', () => {
   const permitidas = (assinatura, pode = true) =>
@@ -54,18 +63,49 @@ test('ações: o que cada situação permite, e nada sem permissão', () => {
     'tirarCupom',
     'pausar',
     'cancelar',
-    'desfazer',
+    ...DESFAZER,
   ]);
 
   assert.deepEqual(permitidas({ situacao: 'ativa', troca: {}, pausa: {} }), [
     'cupom',
     'cancelar',
-    'desfazer',
+    ...DESFAZER,
   ]);
 
-  assert.deepEqual(permitidas({ situacao: 'trial' }), ['trocar', 'cupom', 'cancelar', 'desfazer']);
-  assert.deepEqual(permitidas({ situacao: 'cancelamento_agendado' }), ['cancelar', 'desfazer']);
-  assert.deepEqual(permitidas({ situacao: 'cancelada', cupom: {} }), []);
+  const cancelamento = { em: '2027-05-10' };
+
+  assert.deepEqual(permitidas({ situacao: 'trial' }), ['trocar', 'cupom', 'cancelar', ...DESFAZER]);
+
+  assert.deepEqual(permitidas({ situacao: 'cancelamento_agendado', cancelamento }), [
+    'cancelar',
+    ...DESFAZER,
+  ]);
+
+  assert.deepEqual(permitidas({ situacao: 'inadimplente' }), [
+    'trocar',
+    'cupom',
+    'cancelar',
+    ...DESFAZER,
+  ]);
+
+  // O selo esconde o cancelamento agendado, mas não o botão de desfazer.
+  assert.deepEqual(permitidas({ situacao: 'inadimplente', cancelamento }), [
+    'cancelar',
+    ...DESFAZER,
+  ]);
+
+  assert.deepEqual(permitidas({ situacao: 'suspensa', pausa: {} }), [
+    'cupom',
+    'cancelar',
+    'desfazer',
+    'pagar',
+  ]);
+
+  assert.deepEqual(
+    permitidas({ situacao: 'cancelada', cupom: {}, cancelamento, canceladaEm: '2027-05-10' }),
+    ['pagar'],
+  );
+
   assert.deepEqual(permitidas({ situacao: 'ativa' }, false), []);
 });
 
@@ -99,6 +139,20 @@ test('histórico: junta o que cada evento traz; tipo novo aparece como veio', ()
     titulo: 'Cancelada',
     detalhe: 'Motivo: Fechou',
   });
+
+  assert.deepEqual(
+    descreverEvento({ tipo: 'aviso_enviado', dados: { atraso: 3, destinatarios: 1 } }),
+    { titulo: 'Aviso de cobrança enviado', detalhe: '3 dias de atraso · 1 destinatário' },
+  );
+
+  assert.equal(
+    descreverEvento({ tipo: 'aviso_enviado', dados: { atraso: 0, destinatarios: 2 } }).detalhe,
+    'No dia do vencimento · 2 destinatários',
+  );
+
+  for (const tipo of ['paga', 'inadimplente', 'suspensa', 'regularizada', 'reativada']) {
+    assert.notEqual(descreverEvento({ tipo }).titulo, tipo);
+  }
 
   assert.deepEqual(descreverEvento({ tipo: 'outro' }), { titulo: 'outro', detalhe: '' });
 });

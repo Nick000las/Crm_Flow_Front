@@ -1,5 +1,5 @@
 /**
- * @file Base do módulo Assinaturas (Negócio M9.1 e M9.2), de uso interno da Matiz: portão, rotas,
+ * @file Base do módulo Assinaturas (Negócio M9.1, M9.2 e M9.4), de uso interno da Matiz: portão, rotas,
  * permissões, filtro das listas, leitura de números e os erros da API por campo. Puro.
  */
 import { toApiError } from '../../../services/api-error.js';
@@ -15,7 +15,7 @@ export const PORTAO_ASSINATURAS = Object.freeze({
 });
 
 /** A API de regras só atende o DONO. */
-export const PORTAO_REGRA_DO_CICLO = Object.freeze({ ...PORTAO_ASSINATURAS, roles: ['DONO'] });
+export const PORTAO_REGRAS = Object.freeze({ ...PORTAO_ASSINATURAS, roles: ['DONO'] });
 
 export const ROTAS_ASSINATURAS = Object.freeze({
   RAIZ: '/assinaturas',

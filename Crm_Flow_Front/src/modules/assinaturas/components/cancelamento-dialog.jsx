@@ -9,29 +9,32 @@ import { CampoDeSelect, CampoDeTextoLongo } from '@/modules/financeiro/component
 import { cancelar } from '../api/assinaturas.api';
 import { useAcaoDaAssinatura } from '../hooks/use-assinaturas';
 import { erroPorCampo } from '../lib/assinaturas';
-import { CANCELAMENTO_AGENDADO, PAUSADA } from '../lib/ciclo';
-import { IMEDIATO, lerCancelamento, MOTIVO_MAX, opcoesDeCancelamento } from '../lib/contratacao';
+import { temCancelamentoAgendado } from '../lib/ciclo';
+import {
+  cancelaNaHora,
+  IMEDIATO,
+  lerCancelamento,
+  MOTIVO_MAX,
+  opcoesDeCancelamento,
+} from '../lib/contratacao';
 import { FormularioEmDialogo } from './formulario-em-dialogo';
 
 const AGORA =
   'Vale agora, sem reembolso e sem volta. Uma diferença de troca ainda não cobrada sai numa última cobrança.';
 
 /** @param {{ assinatura: any, onClose: () => void, onFeito: (assinatura: any) => void }} props */
-export function CancelamentoDialog({ assinatura, onClose, onFeito }) {
-  // A situação de quando abriu: uma releitura não muda o que está sendo pedido.
-  const [{ situacao, motivoAtual }] = useState({
-    situacao: assinatura.situacao,
-    motivoAtual: assinatura.cancelamento?.motivo ?? '',
-  });
+export function CancelamentoDialog({ assinatura: atual, onClose, onFeito }) {
+  // A de quando abriu: uma releitura não muda o que está sendo pedido.
+  const [assinatura] = useState(atual);
   const [valores, setValores] = useState({
-    motivo: motivoAtual,
-    quando: situacao === CANCELAMENTO_AGENDADO ? IMEDIATO : '',
+    motivo: assinatura.cancelamento?.motivo ?? '',
+    quando: temCancelamentoAgendado(assinatura) ? IMEDIATO : '',
   });
   const [erros, setErros] = useState({});
   const gravacao = useAcaoDaAssinatura(assinatura.id, cancelar);
   const erro = erroPorCampo(erros, gravacao.error);
-  const opcoes = opcoesDeCancelamento(situacao);
-  const agora = situacao === PAUSADA || valores.quando === IMEDIATO;
+  const opcoes = opcoesDeCancelamento(assinatura);
+  const agora = cancelaNaHora(assinatura) || valores.quando === IMEDIATO;
 
   function mudar(parcial) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -57,6 +60,10 @@ export function CancelamentoDialog({ assinatura, onClose, onFeito }) {
       perigo
       titulo={agora ? 'Cancelar agora' : 'Cancelar assinatura'}
     >
+      <p className="rounded-lg border border-warning/25 bg-warning/15 px-3 py-2 text-sm">
+        Quando o cancelamento valer, a empresa perde o acesso. O dono dela tem 30 dias para exportar
+        os dados.
+      </p>
       {opcoes.length > 0 && (
         <CampoDeSelect
           ajuda="Pela regra, é no fim do período, a não ser que você tenha ativado outra em Regras."

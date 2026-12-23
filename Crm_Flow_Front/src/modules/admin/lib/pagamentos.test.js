@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  cobrancasDoErro,
   duplicadosDoErro,
   ehAvisoDeDuplicidade,
   formatarData,
@@ -48,6 +49,19 @@ test('pagamentoParaEnvio recusa valor zero, data futura e campos vazios', () => 
 
   assert.deepEqual(Object.keys(erros).sort(), ['forma', 'pagoEm', 'valorCentavos', 'vencimento']);
   assert.match(erros.pagoEm, /futuro/);
+});
+
+test('cobrancasDoErro só lê o 409 de quem tem assinatura', () => {
+  const cobrancas = [{ id: 'b1', valorCentavos: 15000, vencimento: '2027-05-10' }];
+
+  assert.deepEqual(
+    cobrancasDoErro({ code: 'RESOURCE_CONFLICT', details: { cobrancas } }),
+    cobrancas,
+  );
+
+  assert.equal(cobrancasDoErro({ code: 'RESOURCE_CONFLICT', details: null }), null);
+  assert.equal(cobrancasDoErro({ code: 'DUPLICATE_WARNING', details: { cobrancas } }), null);
+  assert.equal(cobrancasDoErro(null), null);
 });
 
 test('ehAvisoDeDuplicidade e duplicadosDoErro leem o 409', () => {

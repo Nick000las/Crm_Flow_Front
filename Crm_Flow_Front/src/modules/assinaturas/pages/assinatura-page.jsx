@@ -1,7 +1,7 @@
 /**
- * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2): plano, período,
- * próxima cobrança, cobranças, histórico e as ações. Só o DONO altera. As cobranças ainda não são
- * enviadas nem recebidas.
+ * @file Detalhe de uma assinatura (`/assinaturas/assinaturas/:assinaturaId`, M9.2 e M9.4): atraso,
+ * plano, período, próxima cobrança, cobranças com o registro do pagamento, histórico e as ações. Só o
+ * DONO altera.
  */
 import { useState } from 'react';
 import { ArrowLeftRight, Ban, Pause, SearchX, TicketPercent } from 'lucide-react';
@@ -19,18 +19,21 @@ import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 import { toApiError } from '@/services/api-error';
 
 import { desfazer } from '../api/assinaturas.api';
+import { AvisoDeAtraso } from '../components/aviso-de-atraso';
 import { AvisosDaAssinatura } from '../components/avisos-da-assinatura';
 import { CancelamentoDialog } from '../components/cancelamento-dialog';
 import { CupomDaAssinaturaDialog } from '../components/cupom-da-assinatura-dialog';
 import { ErroAoSalvar } from '../components/erro-ao-salvar';
 import { CobrancasDaAssinatura, HistoricoDaAssinatura } from '../components/listas-da-assinatura';
+import { PagamentoDialog } from '../components/pagamento-dialog';
 import { PausaDialog } from '../components/pausa-dialog';
 import { ResumoDaAssinatura } from '../components/resumo-da-assinatura';
 import { SeloDaAssinatura } from '../components/selo-da-assinatura';
 import { TrocaDialog } from '../components/troca-dialog';
 import { useAcaoDaAssinatura, useAssinatura, useOpcoes } from '../hooks/use-assinaturas';
 import { rotaDoCliente, ROTAS_ASSINATURAS } from '../lib/assinaturas';
-import { acoesDaAssinatura, CANCELADA, CANCELAMENTO_AGENDADO, PAUSADA } from '../lib/ciclo';
+import { acoesDaAssinatura, estaPausada, temCancelamentoAgendado } from '../lib/ciclo';
+import { avisoDoPagamento } from '../lib/pagamento';
 
 const TRILHA = [{ label: 'Assinaturas', to: ROTAS_ASSINATURAS.ASSINATURAS }];
 const NAO_ENCONTRADA = 404;
@@ -61,14 +64,14 @@ const CONFIRMACOES = Object.freeze({
   },
 });
 
-function avisoDoCancelamento({ situacao, cancelamento }) {
-  return situacao === CANCELADA
-    ? 'Assinatura cancelada.'
-    : `Cancelamento agendado para ${formatarDia(cancelamento?.em)}.`;
+function avisoDoCancelamento(assinatura) {
+  return temCancelamentoAgendado(assinatura)
+    ? `Cancelamento agendado para ${formatarDia(assinatura.cancelamento.em)}.`
+    : 'Assinatura cancelada.';
 }
 
 function Acoes({ acoes, assinatura, onAbrir }) {
-  const { cupom, situacao } = assinatura;
+  const { cupom } = assinatura;
   const botoes = [
     acoes.trocar && ['troca', ArrowLeftRight, 'Trocar plano'],
     acoes.cupom && ['cupom', TicketPercent, cupom ? 'Trocar cupom' : 'Aplicar cupom'],
@@ -77,7 +80,7 @@ function Acoes({ acoes, assinatura, onAbrir }) {
     acoes.cancelar && [
       'cancelamento',
       Ban,
-      situacao === CANCELAMENTO_AGENDADO ? 'Cancelar agora' : 'Cancelar',
+      temCancelamentoAgendado(assinatura) ? 'Cancelar agora' : 'Cancelar',
     ],
   ].filter(Boolean);
 
@@ -107,6 +110,7 @@ function Detalhe({ assinatura, onAviso }) {
   const opcoes = useOpcoes();
   // O diálogo aberto: `troca`, `cupom`, `pausa`, `cancelamento`, `retomar` ou `tirarCupom`.
   const [aberto, setAberto] = useState(null);
+  const [pagando, setPagando] = useState(null);
   const desfazendo = useAcaoDaAssinatura(assinatura.id, desfazer);
   const acoes = acoesDaAssinatura(assinatura, opcoes.permissoes.editarAssinatura);
   const confirmacao = CONFIRMACOES[aberto];
@@ -140,15 +144,16 @@ function Detalhe({ assinatura, onAviso }) {
       </div>
       <ApiErrorAlert error={opcoes.error} title="Não foi possível conferir a sua permissão" />
       {!confirmacao && <ErroAoSalvar error={desfazendo.error} title="Não foi possível concluir" />}
+      <AvisoDeAtraso assinatura={assinatura} />
       <AvisosDaAssinatura
         assinatura={assinatura}
         desfazendo={desfazendo.isPending && !confirmacao ? desfazendo.variables : null}
         onDesfazer={(acao) =>
-          acao === 'pausa' && assinatura.situacao === PAUSADA
+          acao === 'pausa' && estaPausada(assinatura)
             ? abrir('retomar')
             : desfazendo.mutate(acao, { onSuccess: () => onAviso(DESFEITO[acao]) })
         }
-        podeDesfazer={acoes.desfazer}
+        podeDesfazer={(acao) => (acao === 'pausa' ? acoes.desfazerPausa : acoes.desfazer)}
       />
       <ResumoDaAssinatura assinatura={assinatura} />
       <Tabs className="gap-4" defaultValue="cobrancas">
@@ -157,13 +162,28 @@ function Detalhe({ assinatura, onAviso }) {
           <TabsTrigger value="historico">Histórico</TabsTrigger>
         </TabsList>
         <TabsContent value="cobrancas">
-          <CobrancasDaAssinatura assinaturaId={assinatura.id} />
+          <CobrancasDaAssinatura
+            assinaturaId={assinatura.id}
+            onPagar={acoes.pagar ? setPagando : null}
+          />
         </TabsContent>
         <TabsContent value="historico">
           <HistoricoDaAssinatura assinaturaId={assinatura.id} />
         </TabsContent>
       </Tabs>
 
+      {pagando && (
+        <PagamentoDialog
+          assinaturaId={assinatura.id}
+          cobranca={pagando}
+          formas={opcoes.data.formasDoPagamento}
+          onClose={() => setPagando(null)}
+          onFeito={(atualizada) => {
+            setPagando(null);
+            onAviso(avisoDoPagamento(atualizada));
+          }}
+        />
+      )}
       {aberto === 'troca' && (
         <TrocaDialog
           {...comum}

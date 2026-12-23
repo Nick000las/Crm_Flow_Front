@@ -7,19 +7,29 @@ import { CalendarClock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatarDia } from '@/modules/financeiro/lib/financeiro';
 
-import { CANCELADA, PAUSADA, rotuloDoCiclo, textoDosAddons, textoDoValor } from '../lib/ciclo';
+import {
+  estaPausada,
+  rotuloDoCiclo,
+  SUSPENSA,
+  temCancelamentoAgendado,
+  textoDosAddons,
+  textoDoValor,
+} from '../lib/ciclo';
 
 const volta = (voltaEm) => (voltaEm ? `Volta em ${formatarDia(voltaEm)}.` : 'Sem data de volta.');
 
 /** @returns {{ chave: string, texto: string, detalhe?: string | null, botao?: string }[]} */
-function avisosDe({ situacao, trialAte, troca, pausa, cancelamento, canceladaEm }) {
-  const pausada = situacao === PAUSADA;
+function avisosDe(assinatura) {
+  const { situacao, trialAte, troca, pausa, cancelamento, canceladaEm } = assinatura;
+  const pausada = estaPausada(assinatura);
+  const vaiCancelar = temCancelamentoAgendado(assinatura);
 
   return [
     trialAte && {
       chave: 'trial',
       texto: `Em teste até ${formatarDia(trialAte)}.`,
-      detalhe: cancelamento ? null : 'A primeira cobrança é no dia seguinte.',
+      detalhe:
+        cancelamento || situacao === SUSPENSA ? null : 'A primeira cobrança é no dia seguinte.',
     },
     troca && {
       chave: 'troca',
@@ -36,18 +46,17 @@ function avisosDe({ situacao, trialAte, troca, pausa, cancelamento, canceladaEm 
     },
     cancelamento && {
       chave: 'cancelamento',
-      texto:
-        situacao === CANCELADA
-          ? `Cancelada em ${formatarDia(canceladaEm)}.`
-          : `Cancela em ${formatarDia(cancelamento.em)}.`,
+      texto: vaiCancelar
+        ? `Cancela em ${formatarDia(cancelamento.em)}.`
+        : `Cancelada em ${formatarDia(canceladaEm)}.`,
       detalhe: `Motivo: ${cancelamento.motivo}`,
-      botao: situacao === CANCELADA ? undefined : 'Desfazer cancelamento',
+      botao: vaiCancelar ? 'Desfazer cancelamento' : undefined,
     },
   ].filter(Boolean);
 }
 
 /**
- * @param {{ assinatura: any, podeDesfazer: boolean, desfazendo: string | null,
+ * @param {{ assinatura: any, podeDesfazer: (acao: string) => boolean, desfazendo: string | null,
  *   onDesfazer: (acao: 'troca' | 'pausa' | 'cancelamento') => void }} props `desfazendo`: a ação em curso
  */
 export function AvisosDaAssinatura({ assinatura, podeDesfazer, desfazendo, onDesfazer }) {
@@ -74,7 +83,7 @@ export function AvisosDaAssinatura({ assinatura, podeDesfazer, desfazendo, onDes
               {detalhe && <p className="break-words text-muted-foreground">{detalhe}</p>}
             </div>
           </div>
-          {podeDesfazer && botao && (
+          {botao && podeDesfazer(chave) && (
             <Button
               disabled={Boolean(desfazendo)}
               loading={desfazendo === chave}

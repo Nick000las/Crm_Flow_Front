@@ -6,14 +6,15 @@ import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { buttonVariants } from '@/components/ui/button';
+import { textoDeCentavos } from '@/lib/dinheiro';
 
 import { useAssinaturas } from '../hooks/use-assinaturas';
 import { queryDaLista, rotaDaAssinatura, ROTAS_ASSINATURAS } from '../lib/assinaturas';
 import { CANCELADA, textoDoMomento, textoDoValor } from '../lib/ciclo';
 import { SeloDaAssinatura } from './selo-da-assinatura';
 
-/** A empresa que saiu da plataforma não assina. */
-const podeAssinar = (empresa) => Boolean(empresa) && empresa.status !== 'cancelado';
+/** A suspensa não assina; a cancelada sim, e volta a ter acesso. */
+const podeAssinar = (empresa) => Boolean(empresa) && empresa.status !== 'suspenso';
 
 function Conteudo({ cliente, podeContratar }) {
   // Só há uma viva por cliente, e ela é sempre a mais nova.
@@ -49,6 +50,9 @@ function Conteudo({ cliente, podeContratar }) {
           <p className="text-muted-foreground">
             {textoDoValor(assinatura)}, sem cupom · {textoDoMomento(assinatura)}
           </p>
+          {assinatura.emAbertoCentavos > 0 && (
+            <p className="tabular-nums">{textoDeCentavos(assinatura.emAbertoCentavos)} em aberto</p>
+          )}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">Este cliente não tem assinatura.</p>

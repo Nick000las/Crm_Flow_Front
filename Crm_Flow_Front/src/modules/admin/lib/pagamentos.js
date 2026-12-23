@@ -1,7 +1,7 @@
 /**
  * @file Pagamentos manuais do tenant no painel MASTER (`/admin/tenants/:id/pagamentos`):
- * formas, datas no dia de São Paulo, montagem do corpo do POST e leitura do 409
- * `DUPLICATE_WARNING`. Puro.
+ * formas, datas no dia de São Paulo, montagem do corpo do POST e leitura dos 409
+ * `DUPLICATE_WARNING` e `RESOURCE_CONFLICT` (M9.4). Puro.
  */
 import { centavosDeReais } from '../../../lib/dinheiro.js';
 
@@ -118,6 +118,17 @@ export function pagamentoParaEnvio(valores, hoje) {
 /** 409 de aviso: há pagamento `paga` com o mesmo vencimento e valor. */
 export function ehAvisoDeDuplicidade(erro) {
   return erro?.code === 'DUPLICATE_WARNING';
+}
+
+/**
+ * Com assinatura viva, só se paga uma cobrança em aberto: as que vieram no 409 `RESOURCE_CONFLICT`.
+ *
+ * @returns {{ id: string, valorCentavos: number, vencimento: string }[] | null} `null`: não é este erro
+ */
+export function cobrancasDoErro(erro) {
+  const lista = erro?.code === 'RESOURCE_CONFLICT' ? erro.details?.cobrancas : null;
+
+  return Array.isArray(lista) ? lista : null;
 }
 
 /** Pagamentos existentes que vieram no 409. Forma inesperada vira lista vazia. */
