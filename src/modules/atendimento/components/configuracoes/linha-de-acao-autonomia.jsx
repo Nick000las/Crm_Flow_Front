@@ -26,8 +26,10 @@ import { TaxaDeAprovacao } from './taxa-de-aprovacao';
 function Aviso({ texto, rotulo, carregando = false, aoClicar }) {
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-warning" role="note">
-      <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0" />
-      <span>{texto}</span>
+      <span className="flex min-w-0 items-start gap-2">
+        <TriangleAlert aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+        <span className="min-w-0">{texto}</span>
+      </span>
       {aoClicar && (
         <Button
           loading={carregando}

@@ -38,8 +38,8 @@ export const modeloDosCanais = ({ qualidade, fila, bot }) => ({
     ...(qualidade
       ? [{ id: 'qualidade', rotulo: TQ.colunaQualidade, largura: 9.25, espera: 'selo' }]
       : []),
-    ...(fila ? [{ id: 'fila', rotulo: TV.colunaFila, largura: 9, espera: 'campo' }] : []),
-    ...(bot ? [{ id: 'bot', rotulo: TV.colunaBot, largura: 7.75, espera: 'duas' }] : []),
+    ...(fila ? [{ id: 'fila', rotulo: TV.colunaFila, largura: 9.25, espera: 'campo' }] : []),
+    ...(bot ? [{ id: 'bot', rotulo: TV.colunaBot, largura: 9.75, espera: 'duas' }] : []),
     acoes(TC.colunaAcoes),
   ],
 });

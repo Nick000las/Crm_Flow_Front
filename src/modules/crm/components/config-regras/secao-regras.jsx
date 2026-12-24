@@ -146,7 +146,7 @@ export function SecaoRegras() {
     <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Campos obrigatórios ou condicionais na criação, edição e importação.
+          O que precisa estar preenchido para o negócio avançar, e os campos que dependem de outro.
         </p>
         <Presenca deslocar={false} visivel={regras.length > 0}>
           {botaoNova}
@@ -165,7 +165,7 @@ export function SecaoRegras() {
       <VazioOuLista
         aviso={
           <EmptyState
-            description="Ex.: Motivo da perda obrigatório quando a etapa for Perdido."
+            description="Ex.: para marcar o negócio como perdido, exigir o Motivo da perda."
             icon={ListChecks}
             title="Nenhuma regra ainda"
           >
@@ -174,7 +174,10 @@ export function SecaoRegras() {
         }
         vazio={regras.length === 0}
       >
-        <ListaQueAbre className="border border-border" ordem={regras.map((regra) => regra.id)}>
+        <ListaQueAbre
+          className="rounded-xl border border-border bg-card"
+          ordem={regras.map((regra) => regra.id)}
+        >
           {regras.map((regra) => (
             <LinhaRegra
               alternando={alternar.isPending && alternar.variables?.id === regra.id}

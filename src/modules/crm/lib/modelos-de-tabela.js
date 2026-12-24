@@ -139,7 +139,7 @@ export const modeloDasFaixas = (podeEditar) => ({
   cartoes: { ate: 'conteiner', juntos: true, altura: 'h-48 @xs:h-37 @lg:h-26' },
   colunas: [
     { id: 'faixa', rotulo: 'Faixa', largura: 12, espera: 'campo' },
-    { id: 'de', rotulo: 'De', largura: 8.5, espera: 'campo' },
+    { id: 'de', rotulo: 'A partir de', largura: 8.5, espera: 'campo' },
     { id: 'ate', rotulo: 'Até', largura: 8.5, espera: 'campo' },
     { id: 'cor', rotulo: 'Cor', largura: 10.5, espera: 'campo' },
     ...(podeEditar ? [acoes(4.25)] : []),
@@ -150,8 +150,8 @@ export const modeloDasFaixas = (podeEditar) => ({
 export const modeloDoCatalogo = (podeEditar) => ({
   linha: '[&>tbody>tr]:h-15',
   colunas: [
-    { id: 'item', rotulo: 'Item', largura: 8, espera: 'duas' },
-    numero('preco', 'Preço', 6),
+    { id: 'item', rotulo: 'Item', largura: 7, espera: 'duas' },
+    numero('preco', 'Preço', 7),
     {
       ...marca('ativo', podeEditar ? 'Ativo' : 'Situação', podeEditar ? 4.25 : 6),
       ...(!podeEditar && { espera: 'selo' }),
@@ -178,7 +178,8 @@ const LARGURA_NA_PREVISAO = Object.freeze({
  * @returns {ModeloDaTabela}
  */
 export const modeloDaPrevisao = (colunas, { comSelecao = false } = {}) => ({
-  linha: '[&>tbody>tr]:h-11',
+  linha: 'md:[&>tbody>tr]:h-11',
+  cartoes: { ate: 'md', juntos: true, altura: 'h-44.25' },
   colunas: [
     ...(comSelecao
       ? [
@@ -248,9 +249,9 @@ export const MODELO_ERROS_DA_PLANILHA = Object.freeze({
 /** @type {ModeloDaTabela} */
 export const MODELO_MAPEAMENTO = Object.freeze({
   colunas: [
-    { id: 'coluna', rotulo: 'Coluna da planilha', largura: 11 },
+    { id: 'coluna', rotulo: 'Coluna da planilha', largura: 9 },
     { id: 'campo', rotulo: 'Campo do CRM', largura: 13 },
-    { id: 'amostras', rotulo: 'Amostras', largura: 13 },
+    { id: 'amostras', rotulo: 'Amostras', largura: 13, desde: 'sm' },
   ],
 });
 

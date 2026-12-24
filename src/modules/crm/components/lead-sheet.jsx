@@ -43,7 +43,7 @@ import {
 import { versaoDoConflito } from '../lib/oportunidades';
 import { avisoDeProbabilidade, juntarAvisos } from '../lib/probabilidade';
 import { crmKeys } from '../query-keys';
-import { ID_BOTAO_NOVO_LEAD, ID_NOVO_LEAD, idLinkDoLead } from '../rotas';
+import { ID_BOTAO_NOVO_LEAD, ID_EDITAR_LEAD, ID_NOVO_LEAD, idLinkDoLead } from '../rotas';
 import { AnonimizarLeadDialog } from './anonimizar-lead-dialog';
 import { ConfirmarArquivarDialog } from './confirmar-arquivar-dialog';
 import { ExcluirLeadDialog } from './excluir-lead-dialog';
@@ -217,6 +217,8 @@ function SheetDoLead({ leadId }) {
       <SheetContent
         className="gap-0 p-0"
         size="xl"
+        // Não no telefone do topo: um Enter sem querer abriria o WhatsApp.
+        initialFocus={() => document.querySelector(`#${ID_EDITAR_LEAD}:enabled`) ?? true}
         // Devolve o foco a quem abriu; se a linha sumiu (exclusão), o padrão.
         finalFocus={() =>
           document.getElementById(

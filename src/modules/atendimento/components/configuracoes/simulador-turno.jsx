@@ -110,13 +110,11 @@ export function SimuladorTurno({
       )}
 
       {podeAvaliar && rodada?.textoDoBot && (
-        <div className="flex justify-end">
-          <AvaliacaoDaResposta
-            onCriarCaso={aoCriarCaso}
-            origem="simulador"
-            trechoDaResposta={rodada.textoDoBot}
-          />
-        </div>
+        <AvaliacaoDaResposta
+          onCriarCaso={aoCriarCaso}
+          origem="simulador"
+          trechoDaResposta={rodada.textoDoBot}
+        />
       )}
 
       {rodada?.situacao === SITUACOES_DA_RODADA.TRANSBORDO && (

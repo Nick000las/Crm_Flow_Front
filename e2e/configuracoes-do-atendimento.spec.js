@@ -175,12 +175,22 @@ test('uma barra só salva e descarta tudo o que mudou na tela', async ({ page })
 
 test('quem vem da configuração guiada vê o passo e volta para ele', async ({ page }) => {
   await mockApi(page);
-  await page.goto(`${CONFIG}/guiada?passo=empresa`);
-  await page.getByRole('link', { name: 'Contar sobre a empresa' }).click();
+  await page.goto(`${CONFIG}/guiada?passo=modelo`);
+  await page.getByRole('link', { name: 'Ver exemplos de rotina' }).click();
 
-  await expect(page.getByText('Passo 2 de 5')).toBeVisible();
+  await expect(page.getByText('Passo 3 de 5')).toBeVisible();
   await page.getByRole('link', { name: 'Voltar à configuração guiada' }).click();
-  await expect(page).toHaveURL(/configuracoes\/guiada\?passo=empresa$/);
+  await expect(page).toHaveURL(/configuracoes\/guiada\?passo=modelo$/);
+});
+
+test('com o passo pronto, a faixa leva ao próximo', async ({ page }) => {
+  await mockApi(page);
+  await page.goto(`${CONFIG}/guiada?passo=empresa`);
+  await page.getByRole('link', { name: 'Cidades e promessas proibidas' }).click();
+
+  await expect(page.getByText('Pronto.', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Ir para o passo 3' }).click();
+  await expect(page).toHaveURL(/configuracoes\/guiada\?passo=modelo$/);
 });
 
 test('ligar com pendência leva ao passo que mostra o que corrigir', async ({ page }) => {

@@ -113,6 +113,20 @@ export function CardEditor({
   const [title, setTitle] = useState(card.titulo ?? '');
   const [assignee, setAssignee] = useState(card.responsavelId ?? '');
   const [details, setDetails] = useState(() => cardDetails);
+  // Concluído fora do rascunho (ao mover para a coluna final): entra nele sem apagar o resto.
+  const [prazoSalvo, setPrazoSalvo] = useState(cardDetails.prazoConcluido);
+
+  if (prazoSalvo !== cardDetails.prazoConcluido) {
+    setPrazoSalvo(cardDetails.prazoConcluido);
+
+    // Herda a ordem das chaves do card: a comparação de pendências usa JSON.
+    setDetails((previous) => ({
+      ...cardDetails,
+      ...previous,
+      prazoConcluido: cardDetails.prazoConcluido,
+    }));
+  }
+
   const [labelName, setLabelName] = useState('');
   const [labelColor, setLabelColor] = useState('azul');
   const [itemTitle, setItemTitle] = useState('');

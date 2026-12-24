@@ -43,10 +43,10 @@ import {
 } from '@/components/ui/sheet';
 import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
-import { podeVer } from '@/lib/acesso';
+import { podeVer, temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
 
-import { ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
+import { CRM_FEATURES, ROTULO_SEM_RESPONSAVEL, ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
 import { usePainelDoNegocio } from '../../hooks/use-painel-do-negocio';
 import { usePipelines } from '../../hooks/use-pipelines';
@@ -68,6 +68,7 @@ import { OportunidadeDialog } from '../oportunidades/oportunidade-dialog';
 import { BotoesGanhouPerdeu } from '../quadro/botoes-ganhou-perdeu';
 import { MoverFunilDialog } from '../quadro/mover-funil-dialog';
 import { AgendamentosSecao } from './agendamentos-secao';
+import { CriarTarefa } from './criar-tarefa';
 import { OrcamentosSecao } from './orcamentos-secao';
 import { ResumoDaPessoa } from './resumo-da-pessoa';
 import { HistoricoRecente, ProximaTarefa } from './tarefa-e-historico';
@@ -213,6 +214,10 @@ function SheetDoNegocio({ oportunidadeId }) {
   // Segunda venda: outra oportunidade para a mesma pessoa (pessoa anonimizada não ganha nenhuma).
   const podeCriarOutra =
     Boolean(painel?.pessoa) && !painel.pessoa.anonimizado_em && Boolean(camposQuery.data);
+  const podeCriarTarefa =
+    temFeature(user, CRM_FEATURES.ATIVIDADES) &&
+    Boolean(painel?.pessoa) &&
+    !painel.pessoa.anonimizado_em;
   // Este ainda está vazio: completa ele antes de abrir outro.
   const semDados = Boolean(oportunidade) && negocioSemDados(oportunidade);
   const podeEditar =
@@ -348,7 +353,20 @@ function SheetDoNegocio({ oportunidadeId }) {
             </Button>
           )}
         </div>
-        <ProximaTarefa tarefa={painel.proximaTarefa} />
+        <ProximaTarefa
+          acao={
+            podeCriarTarefa && (
+              <CriarTarefa
+                leadId={oportunidade.leadId}
+                onCriada={(texto) => {
+                  setAviso(texto);
+                  query.refetch();
+                }}
+              />
+            )
+          }
+          tarefa={painel.proximaTarefa}
+        />
         <ResumoDaPessoa
           editando={editando}
           nomePorId={nomePorId}

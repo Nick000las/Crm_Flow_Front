@@ -78,7 +78,7 @@ export function ListaCondicoes({
           return (
             <ItemRecolhivel data-item-animado={chaves[indice]} key={chaves[indice]}>
               <div className="pb-3">
-                <div className="grid gap-3 border border-border p-3">
+                <div className="grid gap-3 rounded-xl border border-border p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
                     <BotaoIcone

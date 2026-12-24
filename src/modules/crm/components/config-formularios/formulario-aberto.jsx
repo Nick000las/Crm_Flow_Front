@@ -167,7 +167,6 @@ export function FormularioAberto({ id, onVoltar, onAviso }) {
         ocupado={salvar.isPending || publicar.isPending}
         onGravar={gravar}
         onMudou={() => setFalha(null)}
-        onVoltar={onVoltar}
       />
     </div>
   );

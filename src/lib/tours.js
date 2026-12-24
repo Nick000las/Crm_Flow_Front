@@ -718,7 +718,7 @@ export const TOURS = Object.freeze({
     steps: [
       {
         popover: {
-          title: 'Números do atendimento',
+          title: 'Números de WhatsApp da empresa',
           description:
             'Conecte os números do WhatsApp Business da sua empresa e controle quando cada um está ativo.',
         },
@@ -728,7 +728,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Conectar número',
           description:
-            'Informe nome, Phone Number ID, número de exibição, WABA ID e token de acesso da Meta.',
+            'Informe o nome e os dados que a Meta fornece. A janela mostra onde encontrar cada um.',
           side: 'bottom',
           align: 'end',
         },
@@ -894,7 +894,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Escolher o mês',
           description:
-            'Troque a competência para consultar meses anteriores ou acompanhar o gasto do mês atual.',
+            'Troque o mês para consultar meses anteriores ou acompanhar o gasto do mês atual.',
           side: 'bottom',
           align: 'start',
         },

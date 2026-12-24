@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 
 import { celulaDaLista } from '../../lib/forecast-vista';
 import { modeloDaPrevisao } from '../../lib/modelos-de-tabela';
+import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 
 /**
  * @typedef {{
@@ -54,7 +55,14 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
 
   return (
     <Card layout="plain" className="overflow-x-auto">
-      <Table modelo={modelo}>
+      {/* No celular não há títulos: marcar a página fica acima dos cartões. */}
+      {selecao && (
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2.5 text-sm md:hidden">
+          <SelecionarPagina itens={itens} selecao={selecao} />
+          <span aria-hidden="true">Selecionar esta página</span>
+        </div>
+      )}
+      <Table className={EM_CARTOES.tabela} modelo={modelo}>
         <TableColumnsHeader
           modelo={modelo}
           titulo={({ id }) =>
@@ -66,9 +74,13 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
             const marcado = selecao?.ids.has(item.id) ?? false;
 
             return (
-              <TableRow data-state={marcado ? 'selected' : undefined} key={item.id}>
+              <TableRow
+                className={cn(EM_CARTOES.linha, 'max-md:items-start')}
+                data-state={marcado ? 'selected' : undefined}
+                key={item.id}
+              >
                 {selecao && (
-                  <TableCell data-selecao>
+                  <TableCell className={cn(EM_CARTOES.celula, 'max-md:pr-0')} data-selecao>
                     <Checkbox
                       aria-label={`Selecionar ${item.pessoa}`}
                       checked={marcado}
@@ -82,18 +94,29 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
 
                   return (
                     <TableCell
-                      className={cn(coluna.numerica && 'text-right tabular-nums')}
+                      className={cn(
+                        coluna.numerica && 'tabular-nums md:text-right',
+                        EM_CARTOES.celula,
+                        coluna.id === 'pessoa'
+                          ? 'font-medium max-md:basis-3/4 max-md:grow md:font-normal'
+                          : 'max-md:basis-[calc(50%-0.5rem)]',
+                      )}
                       key={coluna.id}
                     >
+                      {coluna.id !== 'pessoa' && (
+                        <span aria-hidden="true" className={cn('block', EM_CARTOES.rotulo)}>
+                          {coluna.rotulo}
+                        </span>
+                      )}
                       {coluna.id === 'pessoa' ? (
                         <Link
                           className="block underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring/50"
                           to={linkDoLead(item)}
                         >
-                          <TextoCortado className="block truncate">{texto ?? '—'}</TextoCortado>
+                          <TextoCortado className="block md:truncate">{texto ?? '—'}</TextoCortado>
                         </Link>
                       ) : (
-                        <TextoCortado className="block truncate">{texto ?? '—'}</TextoCortado>
+                        <TextoCortado className="block md:truncate">{texto ?? '—'}</TextoCortado>
                       )}
                     </TableCell>
                   );

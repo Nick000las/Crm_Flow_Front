@@ -163,7 +163,7 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
         titulo={B.titulo}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-2">
         <div className="grid min-w-0 gap-1.5 sm:w-72">
           <Label htmlFor="bloqueios-filtro-recurso">{B.filtroRecurso}</Label>
           <SelectSimples
@@ -175,7 +175,7 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
           />
         </div>
         <Label
-          className="min-h-9 cursor-pointer gap-2.5 font-normal pointer-coarse:min-h-11"
+          className="min-h-9 w-fit cursor-pointer gap-2.5 font-normal pointer-coarse:min-h-11"
           htmlFor="bloqueios-incluir-passados"
         >
           <Checkbox

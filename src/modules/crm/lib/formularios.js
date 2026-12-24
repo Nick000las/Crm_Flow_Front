@@ -118,6 +118,16 @@ export const MENSAGENS_FORMULARIO = Object.freeze({
   OPCAO_REPETIDA: 'Há opções repetidas',
 });
 
+/** Ponto de partida do termo de aceite: a empresa revisa antes de publicar. */
+export const TERMO_SUGERIDO =
+  'Autorizo o uso dos dados que informei neste formulário para o meu atendimento e para contato ' +
+  'sobre ele. Sei que posso pedir a consulta, a correção ou a exclusão desses dados quando quiser.';
+
+const PENDENCIAS = Object.freeze({
+  PERGUNTAS: Object.freeze({ parte: 'perguntas', rotulo: 'Adicionar uma pergunta' }),
+  TERMO: Object.freeze({ parte: 'termo', rotulo: 'Escrever o termo de aceite' }),
+});
+
 const DADOS_DO_PUT = new Set(['nome', 'descricao', 'validadeDias', 'ativo']);
 const CAMINHO_DO_ITEM = /^rascunho\.secoes\.(\d+)\.itens\.(\d+)(?:\.(\w+))?/;
 const CAMINHO_DA_SECAO = /^rascunho\.secoes\.(\d+)(?:\.\w+)?$/;
@@ -604,6 +614,19 @@ export function validarPergunta(pergunta) {
   }
 
   return erros;
+}
+
+/**
+ * O que ainda falta para o back aceitar a publicação.
+ *
+ * @param {RascunhoNoForm} rascunho
+ * @returns {{ parte: 'perguntas' | 'termo', rotulo: string }[]}
+ */
+export function pendenciasParaPublicar(rascunho) {
+  return [
+    ...(rascunho.secoes.some((secao) => secao.itens.length > 0) ? [] : [PENDENCIAS.PERGUNTAS]),
+    ...(rascunho.termo.trim() ? [] : [PENDENCIAS.TERMO]),
+  ];
 }
 
 /**

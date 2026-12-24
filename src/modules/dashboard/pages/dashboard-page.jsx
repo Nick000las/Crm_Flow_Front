@@ -15,6 +15,7 @@ import { readRecentDestinations } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
 import { ROTAS_AGENDA } from '@/modules/agenda/constants';
 import { formatarHora } from '@/modules/agenda/lib/agendamentos';
+import { hojeNoFuso, rotuloDoDiaSemAno } from '@/modules/agenda/lib/calendario';
 import { CartaoConfiguracaoGuiada } from '@/modules/atendimento/components/configuracao-guiada/cartao-de-entrada';
 import { ROTAS_ATENDIMENTO } from '@/modules/atendimento/constants';
 import { FILTROS_DA_LISTA } from '@/modules/atendimento/inbox/constants';
@@ -55,11 +56,6 @@ import {
 const LIMITE_DE_INDICADORES = 4;
 /** Quando os quadros são o único painel, cabem mais deles. */
 const QUADROS_SOZINHOS = 18;
-const DATA_DE_HOJE = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
 
 /** Com número ímpar de painéis, o primeiro ocupa a linha inteira e os outros ficam aos pares. */
 const larguraDoPainel = (indice, quantos) =>
@@ -104,7 +100,7 @@ export default function DashboardPage() {
   const paraEsfriando = `${ROTAS_CRM.LISTA}?${escreverEstadoLista(new URLSearchParams(), { filtro: filtroEsfriando })}`;
 
   const primeiroNome = user?.nome ? String(user.nome).trim().split(/\s+/)[0] : null;
-  const dataPorExtenso = DATA_DE_HOJE.format(agora);
+  const dataPorExtenso = rotuloDoDiaSemAno(hojeNoFuso(agenda.fuso, new Date(agora)));
   const hoje = dataPorExtenso.charAt(0).toLocaleUpperCase('pt-BR') + dataPorExtenso.slice(1);
   const acoes = [
     acessos.leads && { to: ROTAS_CRM.NOVO_LEAD, label: 'Novo lead', icon: Plus, primaria: true },
@@ -175,10 +171,7 @@ export default function DashboardPage() {
     .filter(Boolean)
     .slice(0, LIMITE_DE_INDICADORES);
 
-  const { principal, lateral } = distribuirPaineis({
-    ...acessos,
-    quadros: acessos.quadros || quadros.length > 0,
-  });
+  const { principal, lateral } = distribuirPaineis(acessos);
 
   const paineis = {
     conversas: (props) => <PainelDeConversas {...props} agora={agora} leitura={conversas} />,
@@ -186,6 +179,7 @@ export default function DashboardPage() {
       <PainelDeVencidos
         {...props}
         agora={agora}
+        fuso={agenda.fuso}
         leitura={vencidos}
         soMeus={soMeus}
         to={paraVencidos}
@@ -210,7 +204,7 @@ export default function DashboardPage() {
           erro: consultaDosQuadros.data ? null : consultaDosQuadros.error,
           recarregar: consultaDosQuadros.refetch,
         }}
-        podeCriar={acessos.quadros && gestao}
+        podeCriar={gestao}
         quadros={quadros}
       />
     ),

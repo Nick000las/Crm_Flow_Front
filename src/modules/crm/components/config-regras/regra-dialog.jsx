@@ -30,7 +30,7 @@ import {
   TIPOS_REGRA,
 } from '../../constants';
 import { useCriarRegra, useEditarRegra } from '../../hooks/use-regras';
-import { payloadDaRegra, validarRegra, valoresDaRegra } from '../../lib/regras';
+import { fraseDoForm, payloadDaRegra, validarRegra, valoresDaRegra } from '../../lib/regras';
 import { CondicaoDeCampo } from '../condicao-de-campo';
 
 const CAMPOS_DO_SERVIDOR = [
@@ -74,7 +74,7 @@ function Marcaveis({ id, itens, marcados, onChange }) {
 
 function CondicaoPorStatus({ valores, statusDoTenant, erro, onChange }) {
   return (
-    <CampoForm comoGrupo erro={erro} id="regra-status" label="Quando a etapa for" obrigatorio>
+    <CampoForm comoGrupo erro={erro} id="regra-status" label="Para entrar em" obrigatorio>
       {() => (
         <div className="grid gap-3">
           <Marcaveis
@@ -83,7 +83,7 @@ function CondicaoPorStatus({ valores, statusDoTenant, erro, onChange }) {
             marcados={valores.status}
             onChange={(status) => onChange({ status })}
           />
-          <p className="text-xs text-muted-foreground">Ou qualquer etapa da categoria:</p>
+          <p className="text-xs text-muted-foreground">Ou em qualquer etapa de:</p>
           <Marcaveis
             id="regra-categoria"
             itens={CATEGORIAS.map((valor) => ({ valor, rotulo: ROTULOS_CATEGORIA[valor] }))}
@@ -100,7 +100,7 @@ function CondicaoPorStatus({ valores, statusDoTenant, erro, onChange }) {
 function CondicaoDaRegra({ valores, campos, erroDe, onChange }) {
   return (
     <fieldset className="grid gap-3">
-      <legend className="mb-1.5 text-sm font-medium">Condição</legend>
+      <legend className="sr-only">Condição</legend>
       <CondicaoDeCampo
         campos={campos.filter((atual) => atual.id !== valores.campoId)}
         condicao={valores.condicao}
@@ -118,7 +118,7 @@ function CondicaoDaRegra({ valores, campos, erroDe, onChange }) {
 
 function Efeitos({ valores, erro, onChange }) {
   return (
-    <CampoForm comoGrupo erro={erro} id="regra-efeito" label="Então o campo" obrigatorio>
+    <CampoForm comoGrupo erro={erro} id="regra-efeito" label="O que acontece com ele" obrigatorio>
       {() => (
         <div className="grid gap-2">
           <label className="flex items-center gap-2 text-sm" htmlFor="regra-efeito-obrigatorio">
@@ -153,6 +153,7 @@ function FormRegra({ regra, campos, onSalvo }) {
   const editar = useEditarRegra();
   const mutacao = editando ? editar : criar;
 
+  const porEtapa = valores.kind === TIPOS_REGRA.POR_STATUS;
   const comId = campos.filter((campo) => campo.id);
   const doStatus = comId.find((campo) => campo.chave === 'status');
   // Ganho e Perdido já se escolhem pela categoria: a etapa final só aparece se a regra a guardava
@@ -161,8 +162,10 @@ function FormRegra({ regra, campos, onSalvo }) {
     .filter((opcao) => !FINAIS.includes(opcao.category) || iniciais.status.includes(opcao.key))
     .map((opcao) => ({ valor: opcao.key, rotulo: opcao.label }));
   const opcoesAlvo = comId
-    .filter((campo) => valores.kind !== TIPOS_REGRA.POR_STATUS || campo !== doStatus)
+    .filter((campo) => (porEtapa ? campo !== doStatus : campo.id !== valores.condicao.campoId))
     .map((campo) => ({ valor: campo.id, rotulo: campo.label }));
+
+  const frase = fraseDoForm(valores, comId);
 
   const erroDe = (campo) =>
     errosCliente[campo] ?? (mutacao.error ? getFieldError(mutacao.error, campo) : null);
@@ -209,7 +212,25 @@ function FormRegra({ regra, campos, onSalvo }) {
 
   const corpo = (
     <div className="flex flex-col gap-4">
-      <CampoForm erro={erroDe('campoId')} id="regra-campo" label="Campo afetado" obrigatorio>
+      {/* Um bloco fecha enquanto o outro abre: a altura do diálogo acompanha a troca de tipo. */}
+      <Surge visivel={porEtapa}>
+        <CondicaoPorStatus
+          erro={erroDe('condicao')}
+          onChange={alterar}
+          statusDoTenant={statusDoTenant}
+          valores={valores}
+        />
+      </Surge>
+      <Surge visivel={!porEtapa}>
+        <CondicaoDaRegra campos={comId} erroDe={erroDe} onChange={alterar} valores={valores} />
+      </Surge>
+
+      <CampoForm
+        erro={erroDe('campoId')}
+        id="regra-campo"
+        label={porEtapa ? 'Exigir o campo' : 'Então o campo'}
+        obrigatorio
+      >
         {(controle) => (
           <SelectSimples
             {...controle}
@@ -220,18 +241,13 @@ function FormRegra({ regra, campos, onSalvo }) {
         )}
       </CampoForm>
 
-      {/* Um bloco fecha enquanto o outro abre: a altura do diálogo acompanha a troca de tipo. */}
-      <Surge visivel={valores.kind === TIPOS_REGRA.POR_STATUS}>
-        <CondicaoPorStatus
-          erro={erroDe('condicao')}
-          onChange={alterar}
-          statusDoTenant={statusDoTenant}
-          valores={valores}
-        />
-      </Surge>
-      <Surge className="grid gap-4" visivel={valores.kind !== TIPOS_REGRA.POR_STATUS}>
-        <CondicaoDaRegra campos={comId} erroDe={erroDe} onChange={alterar} valores={valores} />
+      <Surge visivel={!porEtapa}>
         <Efeitos erro={erroDe('efeito')} onChange={alterar} valores={valores} />
+      </Surge>
+      <Surge visivel={Boolean(frase)}>
+        <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm wrap-anywhere">
+          {frase}.
+        </p>
       </Surge>
     </div>
   );

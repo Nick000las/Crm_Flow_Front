@@ -28,15 +28,20 @@ import { cn } from '@/lib/utils';
 import { useAgendarNaAgenda } from '../hooks/use-quadro';
 import { useRecursosDaAgenda, useServicosDaAgenda } from '../hooks/use-reservas';
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
-import { formatarHora, novaChaveDeAgendamento, recursosDoServico } from '../lib/agendamentos';
+import {
+  escolhaOuUnica,
+  formatarHora,
+  novaChaveDeAgendamento,
+  recursosDoServico,
+} from '../lib/agendamentos';
 import { hojeNoFuso, rotuloCurtoDoDia } from '../lib/calendario';
 import { formatarDuracao } from '../lib/duracao';
 import { AvisoDeRecusa } from './aviso-de-recusa';
 import { EscolherPessoa } from './escolher-pessoa';
 import { SeletorDeHorario } from './seletor-de-horario';
+import { SemServicos } from './sem-servicos';
 
 const N = T.novoDialogo;
-const TEXTOS_APOIO = { carregando: 'Carregando…', tentar: T.tentarDeNovo };
 
 /**
  * @param {{
@@ -50,39 +55,34 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
   const agendar = useAgendarNaAgenda();
   const chave = useRef(novaChaveDeAgendamento());
   const [pessoa, setPessoa] = useState(null);
-  const [servicoId, setServicoId] = useState('');
-  const [recursoId, setRecursoId] = useState(sugestao?.recursoId ?? '');
+  const [servicoEscolhido, setServicoEscolhido] = useState('');
+  const [recursoEscolhido, setRecursoEscolhido] = useState(sugestao?.recursoId ?? '');
   const [inicio, setInicio] = useState('');
   // A primeira semana de horários parte do dia que a agenda mostra (ou de agora, se for passado).
   const [comecandoEm] = useState(
     () => new Date(Math.max(Date.now(), Date.parse(sugestao?.instante ?? '') || 0)),
   );
   const lista = servicos.data?.itens ?? [];
+  const servicoId = escolhaOuUnica(lista, servicoEscolhido);
   const servico = lista.find((item) => item.id === servicoId);
   const todos = recursos.data?.itens ?? [];
   // Antes do serviço, a lista traz todos: o recurso do horário clicado já aparece preenchido.
   const candidatos = servico ? recursosDoServico(todos, servico) : todos.filter((r) => r.ativo);
+  const recursoId = escolhaOuUnica(candidatos, recursoEscolhido);
   const sugerido = todos.find((item) => item.id === sugestao?.recursoId);
   const pendente = servicos.isPending || recursos.isPending;
   const [veioDoEsqueleto] = useState(pendente);
   const erroDeApoio = servicos.error ?? recursos.error;
 
   function escolherServico(id) {
-    const novo = lista.find((item) => item.id === id);
-    const atendem = recursosDoServico(recursos.data?.itens ?? [], novo);
+    // O mesmo serviço de novo não desfaz o horário marcado.
+    if (id === servicoId) {
+      return;
+    }
 
-    setServicoId(id);
+    setServicoEscolhido(id);
     setInicio('');
     agendar.reset();
-
-    // Mantém o recurso sugerido (clique num horário livre) se ele atende o serviço; um só: já vem.
-    setRecursoId(
-      atendem.some((item) => item.id === recursoId)
-        ? recursoId
-        : atendem.length === 1
-          ? atendem[0].id
-          : '',
-    );
   }
 
   async function confirmar(evento) {
@@ -111,7 +111,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
   }
 
   if (pendente) {
-    return <LoadingState label={TEXTOS_APOIO.carregando} />;
+    return <LoadingState label={T.carregando} />;
   }
 
   if (erroDeApoio) {
@@ -128,21 +128,14 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
           type="button"
           variant="outline"
         >
-          {TEXTOS_APOIO.tentar}
+          {T.tentarDeNovo}
         </Button>
       </div>
     );
   }
 
   if (lista.length === 0) {
-    return (
-      <div className="grid gap-0.5 rounded-lg border border-dashed border-border-strong/70 px-3 py-6 text-center text-sm">
-        <p className="font-medium">Nenhum serviço ativo na agenda.</p>
-        <p className="text-xs text-muted-foreground">
-          Cadastre os serviços (nome e duração) e quem os atende na configuração da agenda.
-        </p>
-      </div>
-    );
+    return <SemServicos />;
   }
 
   return (
@@ -171,7 +164,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
       </div>
 
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        <CampoForm id="nova-agenda-servico" label="Serviço" obrigatorio>
+        <CampoForm id="nova-agenda-servico" label={N.servico} obrigatorio>
           {(controle) => (
             <SelectSimples
               {...controle}
@@ -180,19 +173,15 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
                 valor: item.id,
                 rotulo: `${item.nome} · ${formatarDuracao(item.duracaoMinutos)}`,
               }))}
-              placeholder="Escolha o serviço"
+              placeholder={N.servicoVazio}
               value={servicoId}
             />
           )}
         </CampoForm>
         <CampoForm
-          erro={
-            servico && candidatos.length === 0
-              ? 'Nenhum profissional ou sala ativo atende esse serviço.'
-              : null
-          }
+          erro={servico && candidatos.length === 0 ? N.semRecursos : null}
           id="nova-agenda-recurso"
-          label="Quem atende"
+          label={N.recurso}
           obrigatorio
         >
           {(controle) => (
@@ -200,12 +189,16 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
               {...controle}
               disabled={candidatos.length === 0}
               onChange={(id) => {
-                setRecursoId(id);
+                if (id === recursoId) {
+                  return;
+                }
+
+                setRecursoEscolhido(id);
                 setInicio('');
                 agendar.reset();
               }}
               opcoes={candidatos.map((item) => ({ valor: item.id, rotulo: item.nome }))}
-              placeholder="Escolha quem atende"
+              placeholder={N.recursoVazio}
               value={recursoId}
             />
           )}
@@ -215,7 +208,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
       <VazioOuLista
         aviso={
           <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-xs text-muted-foreground">
-            Escolha o serviço e quem atende para ver os horários livres.
+            {N.escolhaPrimeiro}
           </p>
         }
         vazio={!(servicoId && recursoId)}
@@ -266,7 +259,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
 export function NovoAgendamentoDialog({ aberto, sugestao, fuso, onAbertoChange, onConcluido }) {
   return (
     <Dialog onOpenChange={onAbertoChange} open={aberto}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{N.titulo}</DialogTitle>
           <DialogDescription>{N.descricao}</DialogDescription>

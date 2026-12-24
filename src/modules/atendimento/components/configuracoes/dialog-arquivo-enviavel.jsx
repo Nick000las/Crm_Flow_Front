@@ -105,7 +105,7 @@ function FormArquivo({ arquivo, item, limites, onSalvo, onSalvandoChange }) {
   };
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {mensagemDoBack && (
         <ApiErrorAlert
           error={mutacao.error}

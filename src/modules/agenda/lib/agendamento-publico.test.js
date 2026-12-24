@@ -10,6 +10,7 @@ import {
   horariosPorDia,
   lerErroPublico,
   profissionaisDoServico,
+  rotuloDaSemanaPublica,
   somarDiasPublico,
   TEXTOS_AGENDAMENTO_PUBLICO as T,
   validarEsperaPublica,
@@ -34,6 +35,10 @@ test('o dia de hoje sai no fuso da empresa, não no do navegador', () => {
 test('somar dias atravessa mês e ano sem fuso', () => {
   assert.equal(somarDiasPublico('2026-12-28', 7), '2027-01-04');
   assert.equal(somarDiasPublico('2026-02-27', 2), '2026-03-01');
+});
+
+test('o período da semana sai curto e atravessa o ano', () => {
+  assert.equal(rotuloDaSemanaPublica('2026-12-28', '2027-01-03'), '28/12 a 03/01');
 });
 
 test('horários agrupados por dia, na ordem, e a chave separa profissionais no mesmo início', () => {

@@ -1,6 +1,7 @@
 /**
  * @file Leituras do painel do dia. Cada painel espera e falha sozinho, e só pede o que a pessoa pode ver.
  */
+import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -15,7 +16,12 @@ import { useListaDoForecast } from '@/modules/crm/hooks/use-forecast';
 import { usePipelines } from '@/modules/crm/hooks/use-pipelines';
 import { pipelinePrincipal } from '@/modules/crm/lib/pipelines';
 
-import { agendaDoDia, conversasPrioritarias, etapasDoFunil } from '../lib/painel-do-dia';
+import {
+  agendaDoDia,
+  conversasPrioritarias,
+  etapasDoFunil,
+  fusoDoInicio,
+} from '../lib/painel-do-dia';
 import { inicioKeys } from '../query-keys';
 
 /** Quantas linhas cada painel mostra; o resto fica na tela do módulo. */
@@ -93,16 +99,27 @@ export function useEsfriandoDoInicio(ligado, filtro) {
   return { ...estadoDa(consulta), total: consulta.data?.total, itens: consulta.data?.itens ?? [] };
 }
 
-/** @param {boolean} ligado @param {number} agora em milissegundos */
+/**
+ * A agenda de hoje e o fuso da empresa, que só ela devolve. A primeira leitura usa o dia do aparelho;
+ * se na empresa já for outro dia, lê de novo o dia certo.
+ *
+ * @param {boolean} ligado @param {number} agora em milissegundos
+ */
 export function useAgendaDoInicio(ligado, agora) {
-  const consulta = useQuadro(
-    { data: hojeNoFuso(undefined, new Date(agora)), dias: 1 },
-    { enabled: ligado },
-  );
+  const [fuso, setFuso] = useState();
+  const hoje = hojeNoFuso(fusoDoInicio(fuso), new Date(agora));
+  const consulta = useQuadro({ data: hoje, dias: 1 }, { enabled: ligado });
+  const fusoLido = consulta.data?.fuso;
+
+  if (fusoLido && fusoLido !== fuso) {
+    setFuso(fusoLido);
+  }
 
   return {
     ...estadoDa(consulta),
-    fuso: consulta.data?.fuso,
+    // O quadro de outro dia fica no cache enquanto o de hoje não chega: não o mostre como hoje.
+    carregando: consulta.isLoading || consulta.isPlaceholderData,
+    fuso: fusoDoInicio(fusoLido ?? fuso),
     ...agendaDoDia(consulta.data?.reservas, agora),
   };
 }

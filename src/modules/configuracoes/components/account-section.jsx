@@ -18,7 +18,7 @@ export function AccountSection({ nome, email, role }) {
       </CardHeader>
 
       <CardContent>
-        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[8rem_1fr]">
+        <dl className="grid gap-x-6 gap-y-0.5 text-sm max-sm:[&>dd:not(:last-child)]:mb-2.5 sm:grid-cols-[8rem_1fr] sm:gap-y-3">
           <dt className="text-muted-foreground">Nome</dt>
           <dd className="min-w-0 break-words font-medium text-foreground">{nome}</dd>
           <dt className="text-muted-foreground">E-mail</dt>

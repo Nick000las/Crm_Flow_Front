@@ -16,7 +16,6 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { isAccessError } from '@/services/api-error';
@@ -37,6 +36,7 @@ import {
   validarArquivoEscolhido,
 } from '../../lib/arquivos-enviaveis';
 import { TEXTOS_ARQUIVOS as T } from '../../lib/arquivos-enviaveis-textos';
+import { ChipDeFiltro } from '../chip-de-filtro';
 import { AreaDeSoltarArquivo } from './area-de-soltar-arquivo';
 import { DialogArquivoEnviavel } from './dialog-arquivo-enviavel';
 import { ArquivosEsqueleto } from './esqueletos-das-secoes';
@@ -134,7 +134,7 @@ export function SecaoArquivos() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="grid min-w-0 gap-0.5">
               <h3 className="text-sm font-semibold text-foreground">{T.titulo}</h3>
-              <p className="max-w-2xl text-xs text-muted-foreground">{T.descricao}</p>
+              <p className="max-w-3xl text-xs text-muted-foreground">{T.descricao}</p>
             </div>
           </div>
           <UsoDaBiblioteca uso={uso} />
@@ -173,16 +173,9 @@ export function SecaoArquivos() {
             role="group"
           >
             {Object.values(FILTROS).map((chave) => (
-              <Button
-                aria-pressed={filtro === chave}
-                key={chave}
-                onClick={() => setFiltro(chave)}
-                size="sm"
-                type="button"
-                variant={filtro === chave ? 'secondary' : 'ghost'}
-              >
+              <ChipDeFiltro ativo={filtro === chave} key={chave} onClick={() => setFiltro(chave)}>
                 {T.filtros[chave]}
-              </Button>
+              </ChipDeFiltro>
             ))}
           </div>
           <TrocaDeConteudo chave={filtro}>

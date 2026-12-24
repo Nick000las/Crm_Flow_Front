@@ -15,6 +15,9 @@ description: Agenda no frontend (grade, lista, reservas, cadastro de equipe e sa
 - Arrastar e "Remarcar" chamam a mesma função.
 - MASTER só consulta nesta tela.
 - Se mover o negócio ao agendar falhar, mantenha o agendamento e avise.
+- Os primeiros passos do cadastro (`lib/passos-do-cadastro.js`) só somem com quem atende, serviço e expediente prontos.
+- Sem serviço ativo, use `SemServicos`; opção única de serviço ou de quem atende já vem escolhida (`escolhaOuUnica`).
+- No link público, só `use-horarios-publicos.js` lê horários: o back aceita 40 leituras por minuto de cada aparelho.
 - Fale "Quem atende" no uso e "Equipe e salas" no cadastro.
 
 ## Exemplar
@@ -30,5 +33,5 @@ description: Agenda no frontend (grade, lista, reservas, cadastro de equipe e sa
 
 ## Validar
 
-- `node --test "src/modules/agenda/**/*.test.js"` e `pnpm test:e2e agenda`.
+- `node --test "src/modules/agenda/**/*.test.js"` e `pnpm test:e2e agenda agendamento-publico`.
 - Teste com o navegador em fuso diferente do da empresa.

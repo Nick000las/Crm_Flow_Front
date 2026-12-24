@@ -19,13 +19,13 @@
 | Itens de lista curta entram e saem    | `PresencaDeItens` com `ItemPresente`           |
 | Lista de cadastro: item abre e fecha  | `ListaQueAbre` com `ItemRecolhivel`            |
 | Estado vazio e lista trocam de lugar  | `VazioOuLista`                                 |
-| Linhas de formulário sem id           | `useChavesDaLista` (chave estável por linha)   |
+| Linhas de formulário sem id           | `useChavesDaLista` (`remover` e `mover`)       |
 | Lista desliza ao mudar de ordem       | `ListaAnimada`                                 |
 | Item ativo de um menu de links        | `RealceAtivo` (o fundo desliza)                |
 | Abrir e fechar painel                 | `Recolhivel`                                   |
 | Erro, aviso ou campo que surge no CRM | `components/motion/surge.jsx` (pai `flex`)     |
 | Linha de tabela entra e sai           | `components/motion/corpo-da-tabela.jsx`        |
-| Lista do CRM que reordena e abre      | `crm/components/ordenavel/itens-da-ordem`      |
+| Item arrastável de `ListaQueAbre`     | `ItemDaOrdem` (`crm/components/ordenavel`)     |
 | Tela do quadro que muda de altura     | `components/motion/altura-na-troca`            |
 | `<details>` nativo                    | nada: `animacoes.css` já anima                 |
 | Trocar passo, seção ou período        | `TrocaDeConteudo`                              |

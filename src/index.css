@@ -197,6 +197,9 @@
   --input: rgb(255 255 255 / 16%);
   --ring: color-mix(in srgb, var(--brand-teal) 55%, transparent);
 
+  /* Linha selecionada: cor sólida, porque a coluna fixa cobre o que rola por baixo. */
+  --primary-soft: color-mix(in srgb, var(--primary) 16%, var(--card));
+
   --sidebar: #09111f;
   --sidebar-foreground: #e4ecf8;
   --sidebar-primary: var(--brand-teal);

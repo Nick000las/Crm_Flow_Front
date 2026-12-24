@@ -181,7 +181,7 @@ export function HorarioSemana({ inicial, limitePorDia, onSalvo }) {
               className="surface-subtle flex flex-wrap items-center justify-between gap-3 px-5 py-3"
               data-sem-horario=""
             >
-              <p className="max-w-prose text-sm text-muted-foreground">{T.semHorario}</p>
+              <p className="max-w-3xl text-sm text-muted-foreground">{T.semHorario}</p>
               <Button
                 disabled={salvando}
                 onClick={usarComercial}

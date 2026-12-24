@@ -11,6 +11,7 @@ import { flushSync } from 'react-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
@@ -218,11 +219,7 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
         {gravar.error && !conflito && !(doServidor.geral && doServidor.geral === T.erroRevise) && (
           <ApiErrorAlert error={gravar.error} title={T.erroSalvar} />
         )}
-        {doServidor.geral === T.erroRevise && (
-          <p className="flow-aparece text-sm text-destructive" role="alert">
-            {T.erroRevise}
-          </p>
-        )}
+        <FieldError message={doServidor.geral === T.erroRevise ? T.erroRevise : null} />
 
         <Card className="p-5" layout="plain">
           <div className="flex items-start justify-between gap-4">
@@ -307,6 +304,7 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
           <ConfirmationDialog
             cancelLabel={T.continuarEditando}
             confirmLabel={T.confirmarSalvar}
+            confirmVariant="default"
             description={T.confirmarDescricao}
             onClose={() => setConfirmando(false)}
             onConfirm={salvar}

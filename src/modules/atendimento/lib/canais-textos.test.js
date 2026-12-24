@@ -4,7 +4,12 @@ import { test } from 'node:test';
 import { TEXTOS_CANAIS } from './canais-textos.js';
 
 test('todo texto é string não vazia e sem espaços nas bordas', () => {
-  for (const [chave, valor] of Object.entries(TEXTOS_CANAIS)) {
+  // Texto com nome é função, e a lista de passos entra item a item.
+  const textos = Object.entries(TEXTOS_CANAIS).flatMap(([chave, valor]) =>
+    [typeof valor === 'function' ? valor('Recepção') : valor].flat().map((item) => [chave, item]),
+  );
+
+  for (const [chave, valor] of textos) {
     assert.equal(typeof valor, 'string', `${chave} deve ser string`);
     assert.notEqual(valor.length, 0, `${chave} não pode ser vazio`);
     assert.equal(valor, valor.trim(), `${chave} não pode ter espaços nas bordas`);

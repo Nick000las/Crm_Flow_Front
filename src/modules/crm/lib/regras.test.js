@@ -8,6 +8,7 @@ import {
   camposComRegras,
   categoriaDoStatus,
   descreverRegra,
+  fraseDoForm,
   leadParaAvaliar,
   MENSAGENS_REGRA,
   payloadDaRegra,
@@ -141,22 +142,38 @@ const CONDICIONAL = {
 test('descreverRegra', () => {
   assert.equal(
     descreverRegra(POR_STATUS, CAMPOS),
-    'Obrigatório quando a etapa é Proposta ou qualquer etapa de perdido',
+    `Para entrar em Proposta ou qualquer etapa de perdido, exigir ${POR_STATUS.alvo.label}`,
   );
 
   assert.equal(
     descreverRegra({ ...POR_STATUS, condicao: { categorias: ['perdido'] } }, CAMPOS),
-    'Obrigatório ao marcar o negócio como perdido',
+    `Para marcar o negócio como perdido, exigir ${POR_STATUS.alvo.label}`,
   );
 
   assert.equal(
     descreverRegra(CONDICIONAL, CAMPOS),
-    'Obrigatório e só aparece quando Origem é Evento',
+    `${CONDICIONAL.alvo.label} só aparece quando Origem é Evento, e é obrigatório`,
   );
 
   assert.equal(
     descreverRegra({ ...CONDICIONAL, efeito: { visivel: true } }, CAMPOS),
-    'Só aparece quando Origem é Evento',
+    `${CONDICIONAL.alvo.label} só aparece quando Origem é Evento`,
+  );
+
+  assert.equal(
+    descreverRegra({ ...CONDICIONAL, efeito: { obrigatorio: true } }, CAMPOS),
+    `Quando Origem é Evento, exigir ${CONDICIONAL.alvo.label}`,
+  );
+});
+
+test('fraseDoForm: só com a regra completa', () => {
+  const nova = { ...valoresDaRegra(null, CAMPOS), campoId: 'f-empresa' };
+
+  assert.equal(fraseDoForm(nova, CAMPOS), null);
+
+  assert.equal(
+    fraseDoForm({ ...nova, status: ['proposta'] }, CAMPOS),
+    'Para entrar em Proposta, exigir Empresa',
   );
 });
 

@@ -1,6 +1,6 @@
 /**
  * @file Editor de funil único: painel largo com as abas Etapas, Automações e Acesso. É o
- * mesmo componente no quadro (`?editar=funil`) e em Configurações → Funis. Fechar com alterações
+ * mesmo componente no quadro (`?editar=funil`) e em Configurações → Funis. Fechar ou trocar de aba com alterações
  * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
  */
 import { useRef, useState } from 'react';
@@ -56,9 +56,12 @@ function Carregando() {
  *   pipelines: import('../../api/pipelines.api').Pipeline[],
  *   podeEditar: boolean,
  *   entrar: boolean,
- * }} props  `entrar`: chegou depois do esqueleto, então esmaece
+ *   descartes: number,
+ * }} props  `entrar`: chegou depois do esqueleto, então esmaece; `descartes`: muda quando o rascunho
+ *   foi descartado com o painel ainda aberto, e o conteúdo recomeça do que está salvo, na mesma aba
  */
-function Abas({ pipeline, pipelines, podeEditar, entrar }) {
+function Abas({ pipeline, pipelines, podeEditar, entrar, descartes }) {
+  const { confirmarDescarte } = useRascunhoConfig();
   const [aba, setAba] = useState(ABAS_DO_EDITOR.ETAPAS);
 
   return (
@@ -67,7 +70,7 @@ function Abas({ pipeline, pipelines, podeEditar, entrar }) {
         'min-h-0 flex-1 [@media(max-height:500px)]:flex-none',
         entrar && 'flow-aparece',
       )}
-      onValueChange={setAba}
+      onValueChange={(proxima) => confirmarDescarte(() => setAba(proxima))}
       value={aba}
     >
       <TabsList className="shrink-0" data-tour="funil-editor-abas" variant="line">
@@ -81,7 +84,11 @@ function Abas({ pipeline, pipelines, podeEditar, entrar }) {
           </TabsTrigger>
         ))}
       </TabsList>
-      <div className="min-h-0 flex-1 overflow-y-auto pt-2 pb-2 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible">
+      {/* `scroll-pb`: o campo em foco não para embaixo da barra de salvar. */}
+      <div
+        key={descartes}
+        className="min-h-0 flex-1 scroll-pb-28 overflow-y-auto pt-2 pb-2 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
+      >
         <TabsContent value={ABAS_DO_EDITOR.ETAPAS}>
           <AbaEtapas pipeline={pipeline} podeEditar={podeEditar} />
           <NotaDosCartoes />
@@ -150,7 +157,7 @@ function MenuDoFunil({ onRenomear, onDuplicar, onTutorial }) {
  *   `onDuplicado`: com ele (e `podeEditar`), o painel oferece "Duplicar funil" e entrega a cópia
  */
 export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFechar, onDuplicado }) {
-  const { confirmarDescarte } = useRascunhoConfig();
+  const { confirmarDescarte, temRascunho } = useRascunhoConfig();
   const { startTour } = useTour();
   const pipelinesQuery = usePipelines({ enabled: open });
   const pipelines = pipelinesQuery.data;
@@ -159,7 +166,19 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
   const painelRef = useRef(null);
   const [renomeando, setRenomeando] = useState(false);
   const [duplicando, setDuplicando] = useState(false);
+  const [descartes, setDescartes] = useState(0);
   const [aviso, setAviso] = useState(null);
+
+  /** A cópia abre no lugar deste funil: o que não foi salvo aqui se perderia. */
+  function pedirCopia() {
+    confirmarDescarte(() => {
+      if (temRascunho) {
+        setDescartes((atual) => atual + 1);
+      }
+
+      setDuplicando(true);
+    });
+  }
 
   let conteudo;
 
@@ -178,6 +197,7 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
   } else {
     conteudo = (
       <Abas
+        descartes={descartes}
         entrar={esperou}
         key={pipeline.id}
         pipeline={pipeline}
@@ -203,7 +223,7 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
               {pipeline ? `Funil ${pipeline.nome}` : 'Funil'}
             </SheetTitle>
             <MenuDoFunil
-              onDuplicar={podeEditar && onDuplicado && pipeline && (() => setDuplicando(true))}
+              onDuplicar={podeEditar && onDuplicado && pipeline && pedirCopia}
               onRenomear={
                 podeEditar &&
                 pipeline &&

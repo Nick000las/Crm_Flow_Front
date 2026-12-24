@@ -10,7 +10,7 @@ export const TEXTOS_LINK_WHATSAPP = Object.freeze({
   campoNumero: 'Número do WhatsApp',
   ajudaNumero: 'Com código do país e DDD. Sem o código do país, usamos +55.',
   campoOrigem: 'Origem',
-  ajudaOrigem: 'De onde vem este link. Aparece na pessoa e na oportunidade.',
+  ajudaOrigem: 'De onde vem este link. Aparece na pessoa e no negócio.',
   origemOutra: 'Outra origem…',
   origemEscolha: 'Escolha a origem',
   campoOrigemLivre: 'Nome da origem',

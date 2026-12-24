@@ -7,8 +7,10 @@ import {
   avisoDaDecisao,
   conflitoDoRascunho,
   envioIncerto,
+  explicacaoDoRascunho,
   tituloDoErroDaAcao,
 } from './rascunho.js';
+import { TEXTOS_RASCUNHO } from './rascunho-textos.js';
 
 describe('conflitoDoRascunho', () => {
   it('lê o código do 409 e ignora o resto', () => {
@@ -19,6 +21,42 @@ describe('conflitoDoRascunho', () => {
     assert.equal(conflitoDoRascunho({ status: 409, details: { codigo: 'outro' } }), null);
     assert.equal(conflitoDoRascunho({ status: 422, details: { codigo: 'fora_da_janela' } }), null);
     assert.equal(conflitoDoRascunho(null), null);
+  });
+});
+
+describe('explicacaoDoRascunho', () => {
+  const rascunho = { criadoEm: '2026-07-10T12:00:00.000Z' };
+  const prazo = (extra = {}) => ({
+    prazoMinutos: 90,
+    acao: 'segurar',
+    atualizadoEm: '2026-07-01T12:00:00.000Z',
+    ...extra,
+  });
+
+  it('sem ler a configuração, não afirma nada', () => {
+    assert.equal(explicacaoDoRascunho(rascunho, null), TEXTOS_RASCUNHO.explicacaoSemPrazoLido);
+    assert.equal(explicacaoDoRascunho(null, prazo()), TEXTOS_RASCUNHO.explicacaoSemPrazoLido);
+  });
+
+  it('sem prazo configurado, diz que ele espera', () => {
+    const semPrazo = prazo({ prazoMinutos: null });
+
+    assert.equal(explicacaoDoRascunho(rascunho, semPrazo), TEXTOS_RASCUNHO.semPrazo);
+  });
+
+  it('com prazo, diz até quando', () => {
+    const limite = new Date('2026-07-10T13:30:00.000Z');
+    const hora = limite.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    for (const acao of Object.keys(TEXTOS_RASCUNHO.comPrazo)) {
+      assert.ok(explicacaoDoRascunho(rascunho, prazo({ acao })).includes(hora));
+    }
+  });
+
+  it('rascunho anterior à última mudança do prazo não vence', () => {
+    const depois = prazo({ atualizadoEm: '2026-07-10T12:00:01.000Z' });
+
+    assert.equal(explicacaoDoRascunho(rascunho, depois), TEXTOS_RASCUNHO.semPrazo);
   });
 });
 

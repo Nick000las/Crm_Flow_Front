@@ -8,7 +8,7 @@ export const TEXTOS_LINK_PUBLICO = Object.freeze({
     'Um endereço público para o cliente escolher o serviço, o dia e o horário livre e agendar sozinho. Só funciona depois que você cria o link; dá para pausar e reativar no mesmo endereço, ou excluir de vez.',
   comoFunciona: Object.freeze([
     'O cliente vê só os serviços e os horários livres, nunca a agenda ocupada nem outros clientes.',
-    'A reserva entra na agenda já confirmada, com a confirmação, o lembrete e a ficha que você configurou.',
+    'O agendamento entra na agenda já confirmado, com a confirmação, o lembrete e a ficha que você configurou.',
     'Agendar pelo link não move o negócio no funil.',
   ]),
   semPermissao: 'Só o proprietário pode criar, pausar e excluir o link de agendamento.',

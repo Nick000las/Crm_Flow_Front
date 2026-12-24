@@ -215,6 +215,7 @@ test('abre pela lista, monta o desenho, salva e descarta o rascunho', async ({ p
   await page.goto('/atendimento/configuracoes/rotinas');
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
   await page.getByRole('menuitem', { name: 'Editar' }).click();
+  await page.locator('summary', { hasText: 'Avançado' }).click();
   await page.getByRole('button', { name: 'Ver como desenho' }).click();
 
   await expect(page).toHaveURL(new RegExp(`${URL_DO_FLUXO}$`));
@@ -360,12 +361,35 @@ test('390 px: desenho só leitura, lista editável e sem rolagem lateral', async
   expect(sobra).toBeLessThanOrEqual(0);
 });
 
-test('rotina que usa desenho: "Editar" abre o desenho, não o texto', async ({ page }) => {
+test('rotina com desenho: "Editar" abre o texto e só o apaga com confirmação', async ({ page }) => {
+  const { chamadas } = await mockApi(page, { publicado: GRAFO, temFluxo: true });
+
+  await page.goto('/atendimento/configuracoes/rotinas');
+  await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
+  await page.getByRole('menuitem', { name: 'Editar', exact: true }).click();
+  await page.getByLabel('Nome da rotina').fill('Agendar visita');
+
+  for (let i = 0; i < 3; i += 1) {
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  }
+
+  await page.getByRole('button', { name: 'Salvar rotina' }).click();
+
+  const confirmacao = page.getByRole('alertdialog');
+
+  await expect(confirmacao).toContainText('Salvar o texto e apagar o desenho?');
+  expect(chamadas.filter(([metodo]) => metodo === 'PUT')).toHaveLength(0);
+
+  await confirmacao.getByRole('button', { name: 'Salvar e apagar o desenho' }).click();
+  await expect.poll(() => chamadas.filter(([metodo]) => metodo === 'PUT').length).toBe(1);
+});
+
+test('o desenho abre pelo menu da rotina, em "Desenho (avançado)"', async ({ page }) => {
   await mockApi(page, { temFluxo: true });
 
   await page.goto('/atendimento/configuracoes/rotinas');
   await page.getByRole('button', { name: 'Ações da rotina Agendar avaliação' }).click();
-  await page.getByRole('menuitem', { name: 'Editar' }).click();
+  await page.getByRole('menuitem', { name: 'Desenho (avançado)' }).click();
 
   await expect(page).toHaveURL(new RegExp(`${URL_DO_FLUXO}$`));
 });

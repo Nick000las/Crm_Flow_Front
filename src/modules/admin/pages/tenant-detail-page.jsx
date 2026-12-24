@@ -48,7 +48,19 @@ export default function TenantDetailPage() {
     return (
       <div className="mx-auto w-full max-w-formulario">
         <PageHeader trail={trilha} title="Empresa" />
-        <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
+        <div className="grid gap-2">
+          <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
+          <Button
+            className="w-fit"
+            loading={atualizando}
+            onClick={recarregar}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            Tentar de novo
+          </Button>
+        </div>
       </div>
     );
   }

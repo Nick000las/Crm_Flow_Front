@@ -256,7 +256,7 @@ test.describe('aba Agendamentos da ficha', () => {
     await expect(painel.locator('[data-agendamento="r0"]')).toContainText('Realizado');
   });
 
-  test('agenda escolhendo serviço, recurso e horário, sem mover a oportunidade por padrão', async ({
+  test('agenda escolhendo serviço, recurso e horário, sem mover o negócio por padrão', async ({
     page,
   }) => {
     const estado = await abrirFicha(page);
@@ -265,7 +265,7 @@ test.describe('aba Agendamentos da ficha', () => {
 
     const dialogo = await escolherHorario(page);
 
-    await expect(dialogo.getByRole('checkbox', { name: /Mover a oportunidade/ })).not.toBeChecked();
+    await expect(dialogo.getByRole('checkbox', { name: /Mover o negócio/ })).not.toBeChecked();
     await dialogo.getByRole('button', { name: 'Confirmar agendamento' }).click();
 
     await expect(dialogo).toBeHidden();
@@ -287,7 +287,7 @@ test.describe('aba Agendamentos da ficha', () => {
 
     const dialogo = await escolherHorario(page);
 
-    await dialogo.getByRole('checkbox', { name: /Mover a oportunidade/ }).click();
+    await dialogo.getByRole('checkbox', { name: /Mover o negócio/ }).click();
     await dialogo.getByRole('combobox', { name: 'Etapa' }).click();
     await page.getByRole('option', { name: 'Agendado' }).click();
     await dialogo.getByRole('button', { name: 'Confirmar agendamento' }).click();

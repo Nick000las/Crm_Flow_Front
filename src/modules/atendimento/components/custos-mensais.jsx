@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { Receipt } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
 import { Recolhivel } from '@/components/motion/recolhivel';
@@ -110,11 +111,7 @@ function ValoresDaMeta({ valores }) {
               placeholder="0,0000"
               value={campos[categoria]}
             />
-            {erros[categoria] && (
-              <p className="flow-aparece text-xs text-destructive" id={`${id}-${categoria}-erro`}>
-                {erros[categoria]}
-              </p>
-            )}
+            <FieldError id={`${id}-${categoria}-erro`} message={erros[categoria]} />
           </div>
         ))}
       </div>

@@ -1,10 +1,9 @@
 /**
- * @file Histórico das automações do funil (S2-F01): as últimas ações dos gatilhos de etapa, com o
+ * @file Histórico das automações do funil (S2-F01): as últimas ações das automações, com o
  * estado ("Feita", "Não feita" e o porquê, "Aguardando sua aprovação") e, para o DONO, aprovar ou
- * descartar a ação pendente. É a auditoria: tudo que o gatilho fez, ou deixou de fazer, aparece.
+ * descartar a ação pendente. É a auditoria: tudo que a automação fez, ou deixou de fazer, aparece.
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
@@ -23,8 +22,9 @@ import {
   textoDaExecucao,
   VARIANTE_DO_ESTADO,
 } from '../../lib/automacoes-do-funil';
+import { TEXTOS_DAS_AUTOMACOES as T } from '../../lib/automacoes-do-funil-textos';
 import { ROTAS_CRM } from '../../rotas';
-import { CLASSE_LINK } from './link-de-configuracao';
+import { LinkDoEditor } from './link-de-configuracao';
 
 const FORMATO_DA_DATA = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
@@ -59,11 +59,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
   } else if (!consulta.data) {
     conteudo = <Skeleton aria-busy="true" className="h-16" />;
   } else if (itens.length === 0) {
-    conteudo = (
-      <p className="text-sm text-muted-foreground">
-        Nenhuma ação ainda. Elas aparecem aqui quando um gatilho dispara.
-      </p>
-    );
+    conteudo = <p className="text-sm text-muted-foreground">{T.historicoVazio}</p>;
   } else {
     conteudo = (
       <ListaQueAbre
@@ -100,9 +96,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
                   {execucao.pessoaId && (
                     <>
                       {' · '}
-                      <Link className={CLASSE_LINK} to={ROTAS_CRM.lead(execucao.pessoaId)}>
-                        Ver lead
-                      </Link>
+                      <LinkDoEditor to={ROTAS_CRM.lead(execucao.pessoaId)}>Ver lead</LinkDoEditor>
                     </>
                   )}
                 </p>
@@ -137,7 +131,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="meta-label text-muted-foreground">Últimas ações dos gatilhos</h3>
+      <h3 className="meta-label text-muted-foreground">{T.historico}</h3>
       <Surge gap={2} visivel={Boolean(decidir.error)}>
         <ApiErrorAlert
           error={decidir.error}

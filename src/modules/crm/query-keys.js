@@ -53,6 +53,7 @@ export const crmKeys = {
   // forecast, embora os snapshots não mudem (o realizado de agora muda).
   forecastAssertividade: (params) => [...crmKeys.forecastTudo(), 'assertividade', params],
   // Fora do prefixo `lead(id)`: recarregar o lead não recarrega as abas.
+  tiposDeAtividade: () => ['crm', 'tipos-de-atividade'],
   atividades: (leadId) => ['crm', 'atividades', leadId],
   historico: (leadId) => ['crm', 'historico', leadId],
   projetos: (leadId) => ['crm', 'projetos', leadId],

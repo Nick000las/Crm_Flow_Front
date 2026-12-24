@@ -18,7 +18,7 @@ export function CardsBlocos({ cards, blocoAberto, onAbrirBloco }) {
   return (
     <ul
       data-tour="crm-forecast-blocks"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]"
     >
       {cards.map((card) => {
         const aberto = blocoAberto === card.chave;

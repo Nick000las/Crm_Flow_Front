@@ -32,8 +32,10 @@ import { getFieldError, isAccessError } from '@/services/api';
 import { LIMITES_ATIVIDADE } from '../../constants';
 import { useCriarAtividade, useEditarAtividade } from '../../hooks/use-atividades';
 import {
+  atalhosDeData,
   opcoesDeTipo,
   payloadDaAtividade,
+  tipoDaTarefa,
   validarAtividade,
   valoresDaAtividade,
 } from '../../lib/atividades';
@@ -42,13 +44,17 @@ const CAMPOS_DO_SERVIDOR = ['tipo', 'titulo', 'notas', 'agendadaPara'];
 const INPUT_CLASS = 'w-full';
 
 /** Montado só com o dialog aberto: cada abertura parte da atividade atual. */
-function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
+function FormAtividade({ leadId, atividade, iniciais, tarefa, tipos, onSalvo }) {
   const editando = Boolean(atividade);
-  const [valores, setValores] = useState(() => valoresDaAtividade(atividade));
+  const [digitados, setDigitados] = useState(() => valoresDaAtividade(atividade, iniciais));
+  const [atalhos] = useState(() => atalhosDeData(new Date()));
   const [errosCliente, setErrosCliente] = useState({});
   const criar = useCriarAtividade(leadId);
   const editar = useEditarAtividade(leadId);
   const mutacao = editando ? editar : criar;
+  // Os tipos podem chegar depois de aberto: até alguém escolher, vale o de tarefa.
+  const valores =
+    tarefa && !digitados.tipo ? { ...digitados, tipo: tipoDaTarefa(tipos) } : digitados;
 
   const erroDe = (campo) =>
     errosCliente[campo] ?? (mutacao.error ? getFieldError(mutacao.error, campo) : null);
@@ -56,7 +62,7 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
     mutacao.error && !CAMPOS_DO_SERVIDOR.some((campo) => getFieldError(mutacao.error, campo));
 
   function alterar(campo, valor) {
-    setValores((atuais) => ({ ...atuais, [campo]: valor }));
+    setDigitados((atuais) => ({ ...atuais, [campo]: valor }));
     setErrosCliente((atuais) => semChave(atuais, campo));
 
     if (mutacao.error) {
@@ -92,9 +98,8 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
       return;
     }
 
-    const aviso = corpo.concluida
-      ? 'Atividade registrada como concluída.'
-      : 'Atividade registrada.';
+    const registrada = tarefa ? 'Tarefa criada.' : 'Atividade registrada.';
+    const aviso = corpo.concluida ? 'Atividade registrada como concluída.' : registrada;
 
     criar.mutate(corpo, { onSuccess: () => onSalvo(aviso) });
   }
@@ -139,7 +144,7 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
       </CampoForm>
 
       <div>
-        {!editando && (
+        {!editando && !tarefa && (
           <div className="flex items-center gap-2">
             <Switch
               checked={valores.jaAconteceu}
@@ -153,7 +158,7 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
         )}
 
         <Recolhivel aberto={!valores.jaAconteceu}>
-          <div className={cn(!editando && 'pt-4')}>
+          <div className={cn('grid gap-2', !editando && !tarefa && 'pt-4')}>
             <CampoForm erro={erroDe('agendadaPara')} id="atividade-agenda" label="Agendada para">
               {(controle) => (
                 <Input
@@ -165,6 +170,26 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
                 />
               )}
             </CampoForm>
+            {!editando && (
+              <div aria-label="Atalhos de data" className="flex flex-wrap gap-1.5" role="group">
+                {atalhos.map(({ rotulo, valor }) => {
+                  const escolhido = valores.agendadaPara === valor;
+
+                  return (
+                    <Button
+                      aria-pressed={escolhido}
+                      key={rotulo}
+                      onClick={() => alterar('agendadaPara', escolhido ? '' : valor)}
+                      size="xs"
+                      type="button"
+                      variant={escolhido ? 'secondary' : 'outline'}
+                    >
+                      {rotulo}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </Recolhivel>
       </div>
@@ -186,7 +211,7 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
           loading={mutacao.isPending}
           loadingText="Salvando…"
         >
-          {editando ? 'Salvar alterações' : 'Registrar'}
+          {editando ? 'Salvar alterações' : tarefa ? 'Criar tarefa' : 'Registrar'}
         </Button>
       </DialogFooter>
     </Form>
@@ -202,27 +227,36 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   atividade?: import('../../api/atividades.api').Atividade | null,
+ *   iniciais?: { tipo?: string, titulo?: string, jaAconteceu?: boolean },
+ *   tarefa?: boolean,
  *   tipos: import('../../lib/opcoes').Opcao[] | undefined,
  *   erroDosTipos: unknown,
  *   onSalvo: (aviso: string | null) => void,
- * }} props `onSalvo(null)` = nada mudou
+ * }} props `onSalvo(null)` = nada mudou; `iniciais`, o que já foi digitado; `tarefa`, algo a fazer,
+ *   com o tipo já escolhido e sem "Já aconteceu"
  */
 export function AtividadeDialog({
   leadId,
   open,
   onOpenChange,
   atividade,
+  iniciais,
+  tarefa = false,
   tipos,
   erroDosTipos,
   onSalvo,
 }) {
+  const tituloDaCriacao = tarefa ? 'Criar tarefa' : 'Registrar atividade';
+
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{atividade ? 'Editar atividade' : 'Registrar atividade'}</DialogTitle>
+          <DialogTitle>{atividade ? 'Editar atividade' : tituloDaCriacao}</DialogTitle>
           <DialogDescription>
-            Ligação, reunião, tarefa: o que foi ou vai ser feito com este lead.
+            {tarefa
+              ? 'O próximo passo com este lead.'
+              : 'Ligação, reunião, tarefa: o que foi ou vai ser feito com este lead.'}
           </DialogDescription>
         </DialogHeader>
         {open &&
@@ -237,12 +271,14 @@ export function AtividadeDialog({
           ) : (
             <FormAtividade
               atividade={atividade}
+              iniciais={iniciais}
               key={atividade?.id ?? 'nova'}
               leadId={leadId}
               onSalvo={(aviso) => {
                 onOpenChange(false);
                 onSalvo(aviso);
               }}
+              tarefa={tarefa}
               tipos={tipos}
             />
           ))}

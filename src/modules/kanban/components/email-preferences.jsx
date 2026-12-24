@@ -92,7 +92,7 @@ export function EmailPreferences({ authApi, onClose }) {
               id="kb-email-title"
               className="text-base font-semibold tracking-tight text-foreground"
             >
-              Notificações por e-mail
+              Avisos por e-mail
             </h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Escolha se deseja receber avisos automáticos do Kanban no seu e-mail.
@@ -160,7 +160,7 @@ export function EmailPreferences({ authApi, onClose }) {
             }}
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            Tentar novamente
+            Tentar de novo
           </Button>
         </Surge>
       </div>

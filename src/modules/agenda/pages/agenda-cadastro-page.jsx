@@ -21,10 +21,12 @@ import { AbaLinkPublico } from '../components/cadastro/aba-link-publico';
 import { AbaRecursos } from '../components/cadastro/aba-recursos';
 import { AbaRegras } from '../components/cadastro/aba-regras';
 import { AbaServicos } from '../components/cadastro/aba-servicos';
+import { PrimeirosPassos } from '../components/cadastro/primeiros-passos';
 import { ABAS_DO_CADASTRO as ABAS, ROTAS_AGENDA } from '../constants';
-import { useRecursosDoCadastro } from '../hooks/use-cadastro';
+import { usePassosDoCadastro, useRecursosDoCadastro } from '../hooks/use-cadastro';
 import { podeConfigurarAAgenda } from '../lib/acesso-do-cadastro';
 import { TEXTOS_CADASTRO as T } from '../lib/cadastro-textos';
+import { proximoPasso } from '../lib/passos-do-cadastro';
 
 const ORDEM_DAS_ABAS = Object.values(ABAS);
 
@@ -37,7 +39,8 @@ export default function AgendaCadastroPage() {
   const abaDaUrl = params.get('aba');
   const aba = ORDEM_DAS_ABAS.includes(abaDaUrl) ? abaDaUrl : ABAS.RECURSOS;
   const lista = recursos.data?.itens ?? [];
-  const semRecursosAtivos = recursos.isSuccess && !lista.some((recurso) => recurso.ativo);
+  const passos = usePassosDoCadastro(recursos, { enabled: podeEditar });
+  const proximo = proximoPasso(passos);
   const cabecalho = (
     <PageHeader
       description={T.descricao}
@@ -45,6 +48,14 @@ export default function AgendaCadastroPage() {
       trail={[{ label: T.voltar, to: ROTAS_AGENDA.RAIZ }]}
     />
   );
+
+  function irParaAba(valor) {
+    const proximos = new URLSearchParams(params);
+
+    proximos.set('aba', valor);
+    setAviso('');
+    setParams(proximos, { replace: true });
+  }
 
   if (isAccessError(recursos.error)) {
     return (
@@ -58,7 +69,12 @@ export default function AgendaCadastroPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-configuracoes space-y-4" data-agenda-cadastro="">
       {cabecalho}
-      <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+      <StatusToast
+        message={
+          aviso && proximo ? T.comecar.depoisDeSalvar(aviso, T.comecar.acoes[proximo.aba]) : aviso
+        }
+        onDismiss={() => setAviso('')}
+      />
 
       {!podeEditar && (
         <Alert variant="info">
@@ -66,29 +82,9 @@ export default function AgendaCadastroPage() {
         </Alert>
       )}
 
-      {semRecursosAtivos && podeEditar && (
-        <Alert variant="info">
-          <div className="grid gap-1 text-foreground">
-            <p className="font-medium">{T.comecar.titulo}</p>
-            <ul className="list-disc pl-5 text-sm">
-              {T.comecar.passos.map((passo) => (
-                <li key={passo}>{passo}</li>
-              ))}
-            </ul>
-          </div>
-        </Alert>
-      )}
+      <PrimeirosPassos abaAtual={aba} onIr={irParaAba} passos={passos} />
 
-      <Tabs
-        onValueChange={(valor) => {
-          const proximos = new URLSearchParams(params);
-
-          proximos.set('aba', valor);
-          setAviso('');
-          setParams(proximos, { replace: true });
-        }}
-        value={aba}
-      >
+      <Tabs onValueChange={irParaAba} value={aba}>
         <TabsList
           aria-label={T.abasLabel}
           className="flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

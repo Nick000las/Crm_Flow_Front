@@ -2,8 +2,11 @@
  * @file Diálogo "Exportar dados do titular" (S2-G11, LGPD, só DONO): explica o que sai, pede o
  * arquivo e mostra o preparo, o download pronto ou a falha. A busca dos pedidos é a do hook.
  */
+import { CircleAlert } from 'lucide-react';
+
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -82,14 +85,12 @@ export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
           )}
 
           {falhaDoPedido ? (
-            <p
-              className="flow-aparece rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive"
-              id="exportacao-titular-erro"
-              role="alert"
-            >
-              <span className="font-medium">{TEXTOS.erroTitulo}. </span>
-              {estado.texto}
-            </p>
+            <Alert icon={CircleAlert} id="exportacao-titular-erro" variant="destructive">
+              <p>
+                <span className="font-medium">{TEXTOS.erroTitulo}. </span>
+                {estado.texto}
+              </p>
+            </Alert>
           ) : null}
 
           <ApiErrorAlert error={erroDaApi} id="exportacao-titular-erro" title={TEXTOS.erroTitulo} />

@@ -5,9 +5,18 @@
 
 export const FIM_DO_DIA = '24:00';
 
-/** O fuso como a pessoa conhece: `America/Sao_Paulo` é o horário de Brasília. */
-export const nomeDoFuso = (fuso) =>
-  fuso === 'America/Sao_Paulo' ? 'horário de Brasília' : `fuso ${fuso}`;
+/** O fuso como a pessoa conhece ("horário de Brasília", "horário do Amazonas"). @param {string} fuso */
+export function nomeDoFuso(fuso) {
+  try {
+    const nome = new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, timeZoneName: 'longGeneric' })
+      .formatToParts(new Date(0))
+      .find((parte) => parte.type === 'timeZoneName').value;
+
+    return nome.replace(/^Horário( Padrão)?/u, 'horário');
+  } catch {
+    return `fuso ${fuso}`;
+  }
+}
 
 const MEIA_NOITE = '00:00';
 const MINUTOS_DO_DIA = 1_440;

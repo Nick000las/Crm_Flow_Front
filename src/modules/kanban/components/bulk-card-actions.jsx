@@ -79,9 +79,9 @@ export function BulkCardActions({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <SectionIntro
-          className="min-w-0 flex-1 [&_p]:hidden sm:[&_p]:block"
+          className="min-w-0 flex-1 basis-60"
           title="Ações em vários cards"
-          description="Selecione tarefas para mover de coluna, trocar o responsável, adicionar etiquetas ou arquivar de uma vez."
+          description="Marque os cards no quadro ou use “Selecionar resultados” para pegar até 100 dos filtros atuais. Depois, escolha se quer mover de coluna, trocar o responsável, adicionar etiquetas ou arquivar."
           icon={ListChecks}
           titleId={titleId}
           descriptionId={descriptionId}
@@ -120,12 +120,8 @@ export function BulkCardActions({
       <div id={panelId} hidden={!enabled} className="grid gap-3">
         {enabled && (
           <>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Marque os cards no quadro ou use “Selecionar resultados” para escolher até 100 cards
-              dos filtros atuais. Depois, defina a ação e clique em Aplicar.
-            </p>
             <Form
-              className="flex flex-wrap items-end gap-3"
+              className="flex flex-wrap items-start gap-3"
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
@@ -232,23 +228,26 @@ export function BulkCardActions({
                   </div>
                 </>
               )}
-              <TrocaDeConteudo
-                chave={action}
-                className="order-last w-full text-xs leading-relaxed text-muted-foreground"
-                deslocar={false}
-                id={actionHelpId}
-                role="status"
-              >
-                {ACTION_HELP[action]}
-              </TrocaDeConteudo>
-              <Button
-                type="submit"
-                disabled={busy || !selected.length}
-                loading={busy}
-                aria-describedby={actionHelpId}
-              >
-                Aplicar em {selected.length} cards
-              </Button>
+              {/* Ajuda e botão numa linha própria: o erro de um campo não desalinha o botão. */}
+              <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <TrocaDeConteudo
+                  chave={action}
+                  className="min-w-0 flex-1 basis-60 text-xs leading-relaxed text-muted-foreground"
+                  deslocar={false}
+                  id={actionHelpId}
+                  role="status"
+                >
+                  {ACTION_HELP[action]}
+                </TrocaDeConteudo>
+                <Button
+                  type="submit"
+                  disabled={busy || !selected.length}
+                  loading={busy}
+                  aria-describedby={actionHelpId}
+                >
+                  Aplicar em {selected.length} {selected.length === 1 ? 'card' : 'cards'}
+                </Button>
+              </div>
             </Form>
           </>
         )}

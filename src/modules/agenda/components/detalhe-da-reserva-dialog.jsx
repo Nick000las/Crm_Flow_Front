@@ -62,7 +62,7 @@ export function DetalheDaReservaDialog({
 
   return (
     <Dialog onOpenChange={onAbertoChange} open={Boolean(reserva)}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{D.titulo}</DialogTitle>
           <DialogDescription>

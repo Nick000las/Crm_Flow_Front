@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FieldError } from '@/components/field-error';
 import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
@@ -354,9 +355,7 @@ export function BoardFilters({
             </Surge>
 
             <Surge gap={3} visivel={Boolean(error)}>
-              <p role="alert" className="text-xs text-destructive">
-                {error}
-              </p>
+              <FieldError message={error} />
             </Surge>
           </div>
         </div>

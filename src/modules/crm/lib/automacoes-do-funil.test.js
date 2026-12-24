@@ -7,20 +7,24 @@ import { test } from 'node:test';
 import {
   acaoNova,
   AUTONOMIAS,
+  cartoesDosGatilhos,
   corpoDosGatilhos,
   etapaInicialDo,
   etapasDoTipo,
   etapaSugerida,
   gatilhoDeExemplo,
   gatilhoNovo,
+  idsDasReguas,
+  opcoesDeNovaAutomacao,
   QUANDO,
   reguaDePosVenda,
+  resumoDaRegua,
   resumoDoGatilho,
   rotuloDoMotivo,
   textoDaExecucao,
   TIPOS_DE_ACAO,
-  trocarQuandoDoGatilho,
   validarGatilhos,
+  validarLimite,
 } from './automacoes-do-funil.js';
 
 const id = () => 'g1';
@@ -64,7 +68,7 @@ test('a validação ensina o que fazer e usa as chaves do back', () => {
   ]);
 
   assert.deepEqual(validarGatilhos([{ ...gatilhoNovo('p1', 'novo', id), acoes: [] }]), {
-    'gatilhos.0.acoes': 'Adicione ao menos uma ação: criar tarefa ou enviar template.',
+    'gatilhos.0.acoes': 'Adicione ao menos uma tarefa ou mensagem.',
   });
 });
 
@@ -100,8 +104,8 @@ test('resumo e histórico na linguagem do dono', () => {
   const gatilho = gatilhoDeExemplo('p1', etapas[1], [{ id: 't1' }], id);
 
   assert.equal(
-    resumoDoGatilho(gatilho, nomeDaEtapa),
-    'Quando entrar em Proposta enviada: criar tarefa, enviar template',
+    resumoDoGatilho(gatilho, { nomeDaEtapa }),
+    'Quando entrar em Proposta enviada: criar tarefa, enviar mensagem',
   );
 
   assert.deepEqual(
@@ -115,7 +119,7 @@ test('resumo e histórico na linguagem do dono', () => {
       { nomeDaEtapa, nomeDoTemplate: new Map([['t1', 'proposta_pronta']]) },
     ),
     {
-      titulo: 'Enviar template proposta_pronta ao entrar em Proposta enviada',
+      titulo: 'Enviar mensagem proposta_pronta ao entrar em Proposta enviada',
       detalhe: 'Motivo: a pessoa pediu para não receber mensagens.',
     },
   );
@@ -157,8 +161,8 @@ test('pós-venda: nasce com mensagem, 7 dias e só aceita etapa de ganho', () =>
   assert.equal('maximoDeFollowUps' in corpo[0], false);
 
   assert.equal(
-    resumoDoGatilho(gatilho, new Map([['ganho', 'Ganho']])),
-    '7 dias depois de ganhar em Ganho: enviar template',
+    resumoDoGatilho(gatilho, { nomeDaEtapa: new Map([['ganho', 'Ganho']]) }),
+    '7 dias depois da venda: enviar mensagem',
   );
 });
 
@@ -193,8 +197,8 @@ test('follow-up: 24 horas, no máximo 2, e a espera e o máximo são validados',
   );
 
   assert.equal(
-    resumoDoGatilho(gatilho, new Map([['proposta', 'Proposta enviada']])),
-    'Sem resposta há 24 horas em Proposta enviada (até 2 follow-ups): enviar template',
+    resumoDoGatilho(gatilho, { nomeDaEtapa: new Map([['proposta', 'Proposta enviada']]) }),
+    'Cliente não responde há 24 horas em Proposta enviada (até 2 vezes): enviar mensagem',
   );
 
   const ganho = gatilhoNovo('p1', 'ganho', id, QUANDO.GANHO);
@@ -204,24 +208,9 @@ test('follow-up: 24 horas, no máximo 2, e a espera e o máximo são validados',
       { ...ganho, acoes: gatilho.acoes, espera: { quantidade: 61, unidade: 'dias' } },
     ]),
     {
-      'gatilhos.0.espera': 'Use de 0 a 60 dias depois do ganho.',
+      'gatilhos.0.espera': 'Use de 0 a 60 dias depois da venda.',
     },
   );
-});
-
-test('trocar o tipo ajusta a espera e a etapa que não serve mais', () => {
-  const entrada = gatilhoNovo('p1', 'proposta', id);
-  const posVenda = trocarQuandoDoGatilho(entrada, QUANDO.GANHO, etapas);
-
-  assert.equal(posVenda.quando, 'ganho');
-  assert.equal(posVenda.etapa, 'ganho');
-  assert.deepEqual(posVenda.espera, { quantidade: 7, unidade: 'dias' });
-
-  const followUp = trocarQuandoDoGatilho(posVenda, QUANDO.SEM_RESPOSTA, etapas);
-
-  assert.equal(followUp.etapa, 'proposta');
-  assert.equal(followUp.espera.unidade, 'horas');
-  assert.equal(trocarQuandoDoGatilho(followUp, QUANDO.ENTROU_NA_ETAPA, etapas).espera, null);
 });
 
 test('o histórico diz de qual gatilho veio e quando a agendada sai', () => {
@@ -232,7 +221,7 @@ test('o histórico diz de qual gatilho veio e quando a agendada sai', () => {
       { acaoTipo: 'enviar_template', acao: {}, etapa: 'ganho', quando: 'ganho' },
       nomes,
     ).titulo,
-    'Enviar template depois de ganhar em Ganho',
+    'Enviar mensagem depois de ganhar em Ganho',
   );
 
   assert.equal(
@@ -294,13 +283,16 @@ test('data do cliente e reativação nascem desligadas, sem etapa, e são valida
   assert.equal(corpoDosGatilhos([reativacao])[0].intervaloMinimoDias, 30);
 
   assert.equal(
-    resumoDoGatilho(data, new Map()),
-    '3 dias antes da data do cliente: enviar template',
+    resumoDoGatilho(data, { nomeDaEtapa: new Map() }),
+    '3 dias antes de uma data do cliente: enviar mensagem',
   );
 
   assert.equal(
-    trocarQuandoDoGatilho(gatilhoNovo('p1', 'proposta', id), QUANDO.SEM_INTERACAO, etapas).ativo,
-    false,
+    resumoDoGatilho(
+      { ...data, campo: 'retorno', espera: { quantidade: 0, unidade: 'dias' } },
+      { nomeDaEtapa: new Map(), nomeDoCampo: new Map([['retorno', 'Retorno']]) },
+    ),
+    'No dia de Retorno: enviar mensagem',
   );
 });
 
@@ -321,4 +313,48 @@ test('impedimento passageiro: mostra a próxima tentativa e quando desistiu', ()
 
   assert.match(detalhe('agendada', 1), /tentar de novo \(tentativa 2 de 3\)\.$/u);
   assert.match(detalhe('pulada', 3), /Desisti depois de 3 tentativas\.$/u);
+});
+
+test('a régua vira um cartão; o que foi mudado à parte fica avulso', () => {
+  let n = 0;
+  const novoId = () => `g${(n += 1)}`;
+  const regua = reguaDePosVenda('p1', etapas, novoId);
+  const lista = [gatilhoNovo('p1', 'novo', () => 'a'), ...regua];
+
+  assert.deepEqual(idsDasReguas(lista), ['g1']);
+
+  assert.deepEqual(cartoesDosGatilhos(lista, ['g1']), [
+    { id: 'a', posicoes: [0] },
+    { id: 'g1', posicoes: [1, 2, 3] },
+  ]);
+
+  assert.equal(resumoDaRegua(regua), '3 mensagens depois da venda: no dia, 3 dias e 7 dias depois');
+
+  assert.deepEqual(idsDasReguas(regua.slice(0, 2)), []);
+  assert.deepEqual(idsDasReguas([regua[0], { ...regua[1], ativo: true }, regua[2]]), []);
+
+  assert.deepEqual(
+    idsDasReguas([regua[0], { ...regua[1], acoes: [...regua[1].acoes, acaoNova('x')] }, regua[2]]),
+    [],
+  );
+});
+
+test('sem etapa de ganho, "Nova automação" não oferece nada de depois da venda', () => {
+  assert.equal(opcoesDeNovaAutomacao(etapas).length, 6);
+
+  assert.deepEqual(
+    opcoesDeNovaAutomacao(etapas.slice(0, 2)).map((opcao) => opcao.valor),
+    ['sem_resposta', 'entrou_na_etapa', 'data_do_campo', 'sem_interacao'],
+  );
+});
+
+test('o limite diário vazio é erro: iria como zero e pararia os envios', () => {
+  assert.deepEqual(validarLimite('2', 5), {});
+  assert.deepEqual(validarLimite('0', 5), {});
+
+  for (const limite of ['', '6', '1.5', '-1']) {
+    assert.deepEqual(validarLimite(limite, 5), {
+      'configuracao.mensagensPorPessoaPorDia': 'Use de 0 a 5 mensagens.',
+    });
+  }
 });

@@ -211,6 +211,21 @@ export function recursosDoServico(recursos, servico) {
 }
 
 /**
+ * O que vale na tela: o que a pessoa escolheu ou, havendo uma opção só, ela.
+ *
+ * @param {{ id: string }[]} opcoes
+ * @param {string} escolhido id, que pode não estar mais entre as opções
+ * @returns {string} vazio = falta escolher
+ */
+export function escolhaOuUnica(opcoes, escolhido) {
+  if (opcoes.some(({ id }) => id === escolhido)) {
+    return escolhido;
+  }
+
+  return opcoes.length === 1 ? opcoes[0].id : '';
+}
+
+/**
  * Uma chave nova por abertura do diálogo: duplo clique ou reenvio devolve a mesma reserva.
  *
  * @returns {string}

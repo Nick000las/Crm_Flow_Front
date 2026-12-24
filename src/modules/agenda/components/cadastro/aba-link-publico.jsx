@@ -107,7 +107,7 @@ function LinhaDoLink({ link, onAviso, onRevogar }) {
           >
             {link.ligado ? T.desligar : T.religar}
           </Button>
-          <Button onClick={() => onRevogar(link)} size="sm" type="button" variant="ghost">
+          <Button onClick={() => onRevogar(link)} size="sm" type="button" variant="destructive">
             {T.revogar}
           </Button>
         </>

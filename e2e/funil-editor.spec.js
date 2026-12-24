@@ -514,3 +514,122 @@ test('mover para Perdido pede o motivo e o envia em campos', async ({ page }) =>
   await expect(dialogo.getByText('2 negócios movidos.')).toBeVisible();
   expect(chamadas[0].corpo).toEqual({ destinoOpcaoId: 's3', campos: { motivoPerda: 'preco' } });
 });
+
+// ---------------------------------------------------------------------------
+// Rascunho da edição de uma etapa: nada digitado some sem perguntar.
+
+const descarte = (page) => page.getByRole('alertdialog', { name: /Descartar alterações/ });
+
+async function editarNovo(page, painel, texto) {
+  await painel.getByRole('button', { name: 'Editar etapa Novo' }).click();
+
+  const nome = painel
+    .getByRole('region', { name: 'Editar etapa Novo' })
+    .getByRole('textbox', { name: 'Nome da etapa' });
+
+  await nome.fill(texto);
+
+  return nome;
+}
+
+test('edição de etapa não salva: trocar de aba, abrir outra etapa, sair por link e fechar pedem confirmação', async ({
+  page,
+}) => {
+  const { chamadas } = mockEtapas(page);
+  const painel = await abrirEtapas(page);
+  const nome = await editarNovo(page, painel, 'Primeiro contato');
+
+  const saidas = [
+    () => painel.getByRole('tab', { name: 'Automações' }).click(),
+    () => painel.getByRole('button', { name: 'Editar etapa Proposta' }).click(),
+    () => painel.getByRole('button', { name: 'Fechar edição' }).click(),
+    () => painel.getByRole('link', { name: 'Configurações → Regras de campo' }).click(),
+    () => page.keyboard.press('Escape'),
+  ];
+
+  for (const sair of saidas) {
+    await sair();
+    await expect(descarte(page)).toBeVisible();
+    await descarte(page).getByRole('button', { name: 'Continuar editando' }).click();
+    await expect(descarte(page)).toBeHidden();
+    await expect(nome).toHaveValue('Primeiro contato');
+  }
+
+  await painel.getByRole('tab', { name: 'Automações' }).click();
+  await descarte(page).getByRole('button', { name: 'Descartar alterações' }).click();
+
+  await expect(painel.getByRole('tab', { name: 'Automações' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+
+  expect(chamadas).toHaveLength(0);
+});
+
+test('edição de etapa sem mudança, ou já salva, fecha sem perguntar', async ({ page }) => {
+  mockEtapas(page);
+
+  const painel = await abrirEtapas(page);
+
+  await editarNovo(page, painel, 'Primeiro contato');
+  await painel.getByRole('button', { name: 'Salvar etapa' }).click();
+  await expect(painel.getByText('Etapa "Novo" atualizada.')).toBeVisible();
+
+  await painel.getByRole('button', { name: 'Editar etapa Proposta' }).click();
+  await expect(painel.getByRole('region', { name: 'Editar etapa Proposta' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(painel).toBeHidden();
+  await expect(descarte(page)).toHaveCount(0);
+});
+
+for (const { tela, abrir, volta } of [
+  {
+    tela: 'no quadro',
+    abrir: async (page) => {
+      await page.goto('/crm/negocios?pipeline=p1');
+      await lapis(page).click();
+    },
+    volta: /\/crm\/negocios\?pipeline=p1$/,
+  },
+  {
+    tela: 'em Configurações',
+    abrir: async (page) => {
+      await page.goto('/crm/configuracoes/pipelines?pipeline=p1');
+      await page.getByRole('button', { name: 'Editar funil Vendas' }).click();
+    },
+    volta: /\/crm\/configuracoes\/pipelines\?pipeline=p1$/,
+  },
+]) {
+  test(`o botão voltar do navegador, ${tela}, pergunta antes de descartar o rascunho`, async ({
+    page,
+  }) => {
+    mockEtapas(page);
+    await abrir(page);
+
+    const painel = editor(page, 'Funil Vendas');
+    const nome = await editarNovo(page, painel, 'Primeiro contato');
+
+    // Duas vezes: a primeira recusa não pode gastar a proteção.
+    for (let vez = 0; vez < 2; vez += 1) {
+      await page.evaluate(() => window.history.back());
+      await expect(descarte(page)).toBeVisible();
+      await expect(page).toHaveURL(/editar=funil$/);
+      await descarte(page).getByRole('button', { name: 'Continuar editando' }).click();
+      await expect(descarte(page)).toBeHidden();
+      await expect(nome).toHaveValue('Primeiro contato');
+    }
+
+    await page.evaluate(() => window.history.back());
+    await descarte(page).getByRole('button', { name: 'Descartar alterações' }).click();
+    await expect(painel).toBeHidden();
+    await expect(page).toHaveURL(volta);
+
+    // O histórico continua certo: avançar reabre o editor, já sem o rascunho.
+    await page.goForward();
+    await expect(painel).toBeVisible();
+    await expect(painel.getByRole('button', { name: 'Renomear etapa Novo' })).toBeVisible();
+    await page.goBack();
+    await expect(painel).toBeHidden();
+    await expect(descarte(page)).toHaveCount(0);
+  });
+}

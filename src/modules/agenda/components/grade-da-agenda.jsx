@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
 import { formatarHora, podeMudarReserva } from '../lib/agendamentos';
+import { TEXTOS_CADASTRO } from '../lib/cadastro-textos';
 import { horaDosMinutos, rotuloCurtoDoDia } from '../lib/calendario';
 import {
   bateEmOutraReserva,
@@ -31,6 +32,8 @@ import {
   reservaAtiva,
 } from '../lib/grade';
 import { BlocoDaReserva } from './bloco-da-reserva';
+
+const TIPOS = TEXTOS_CADASTRO.recursos.tipos;
 
 /** Altura de uma hora na grade (rem): a coluna cresce com a faixa mostrada. */
 const REM_POR_HORA = 3.5;
@@ -304,7 +307,9 @@ export function GradeDaAgenda({
                   quebrarNoToque={false}
                   className="truncate text-xs text-muted-foreground"
                 >
-                  {visao === 'semana' ? coluna.recurso.nome : coluna.recurso.tipo}
+                  {visao === 'semana'
+                    ? coluna.recurso.nome
+                    : (TIPOS[coluna.recurso.tipo] ?? coluna.recurso.tipo)}
                   {ehHoje && visao === 'semana' ? ' · hoje' : ''}
                 </TextoCortado>
               </div>
@@ -321,7 +326,7 @@ export function GradeDaAgenda({
           >
             {horas.map((minuto) => (
               <span
-                className="absolute right-1.5 -translate-y-1/2 text-[0.6875rem] text-muted-foreground tabular-nums first:translate-y-0"
+                className="absolute right-1.5 -translate-y-1/2 text-2xs text-muted-foreground tabular-nums first:translate-y-0"
                 key={minuto}
                 style={{ top: `${((minuto - faixa.inicio) / (faixa.fim - faixa.inicio)) * 100}%` }}
               >
@@ -395,7 +400,7 @@ export function GradeDaAgenda({
                           : `${T.livre} das ${quando}, ${coluna.recurso.nome}`
                       }
                       className={cn(
-                        'absolute inset-x-0 bg-success/10 text-left text-[0.6875rem] text-success outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
+                        'absolute inset-x-0 bg-success/10 text-left text-2xs text-success outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
                         podeEditar ? 'cursor-pointer hover:bg-success/20' : 'cursor-default',
                       )}
                       data-livre={`${livre.inicio}-${livre.fim}`}
@@ -425,7 +430,7 @@ export function GradeDaAgenda({
                   return (
                     <div
                       aria-label={`${nome}${bloqueio.motivo ? `: ${bloqueio.motivo}` : ''}, das ${horaDosMinutos(bloqueio.inicioMin)} às ${horaDosMinutos(bloqueio.fimMin)}`}
-                      className="absolute inset-x-0 z-[5] overflow-hidden border-y border-destructive/30 bg-destructive/10 px-1 py-0.5 text-[0.6875rem] font-medium text-destructive"
+                      className="absolute inset-x-0 z-[5] overflow-hidden border-y border-destructive/30 bg-destructive/10 px-1 py-0.5 text-2xs font-medium text-destructive"
                       data-bloqueio={bloqueio.id}
                       key={bloqueio.id}
                       role="note"

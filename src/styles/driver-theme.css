@@ -44,8 +44,8 @@
   font-size: 1.125rem;
   line-height: 1;
   transition:
-    background-color 120ms ease,
-    color 120ms ease;
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .driver-popover.flow-tour-popover .driver-popover-close-btn:hover {
@@ -98,10 +98,10 @@
   align-items: center;
   justify-content: center;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    opacity 120ms ease;
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .driver-popover.flow-tour-popover .driver-popover-footer-btn:hover {
@@ -155,7 +155,7 @@
 
 .driver-fade .driver-overlay,
 .driver-fade .driver-popover {
-  --driver-animation-duration: 180ms;
+  --driver-animation-duration: var(--motion-duration-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
@@ -68,11 +69,7 @@ function Variaveis({ valores, campos, erro, onExemplo }) {
           <h3 className="text-sm font-semibold">{T.exemplosTitulo}</h3>
           <p className="text-xs text-muted-foreground">{T.ajudaExemplos}</p>
         </div>
-        {erro && (
-          <p className="flow-aparece text-xs text-destructive" role="alert">
-            {erro}
-          </p>
-        )}
+        <FieldError message={erro} />
         <div className="grid gap-2 sm:grid-cols-2">
           {tokens.map((token) => (
             <CampoDoTemplate
@@ -479,7 +476,10 @@ export function TemplateDialog({
   return (
     <>
       <Dialog onOpenChange={(proximo) => !proximo && pedirFechar()} open={open}>
-        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl [@media(max-height:500px)]:overflow-y-auto">
+        <DialogContent
+          rolagemPropria
+          className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl [@media(max-height:500px)]:overflow-y-auto"
+        >
           <DialogHeader className="shrink-0 border-b border-border px-6 py-4 pr-12">
             <DialogTitle>{tituloDo(template)}</DialogTitle>
             <DialogDescription>{T.descricaoDialog}</DialogDescription>

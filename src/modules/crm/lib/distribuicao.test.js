@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  chaveDaConfig,
   descreverCondicoes,
   destinoDoSelect,
-  distribuicaoMudou,
   distribuicaoParaEnvio,
   errosDoPut,
   MENSAGENS_DISTRIBUICAO,
@@ -86,8 +84,6 @@ test('ida e volta: o PUT leva a config inteira, na ordem, com o id das regras ex
       },
     ],
   });
-
-  assert.equal(distribuicaoMudou(valores, CONFIG, CAMPOS), false);
 });
 
 test('regra nova vai sem id; reordenar e remover mudam o corpo', () => {
@@ -107,8 +103,6 @@ test('regra nova vai sem id; reordenar e remover mudam o corpo', () => {
     corpo.regras.map((regra) => regra.id),
     [undefined, 'r-site'],
   );
-
-  assert.equal(distribuicaoMudou(proximos, CONFIG, CAMPOS), true);
 });
 
 test('operador sem valor não manda valor', () => {
@@ -194,9 +188,8 @@ test('frase: condições, "Todos os leads" e o destino', () => {
   assert.equal(nomeDoDestino('', nomePorId, CONFIG.grupos), 'Sem destino');
 });
 
-test('destino do select e chave da config sem os grupos', () => {
+test('destino do select', () => {
   assert.deepEqual(destinoDoSelect('grupo:g-1'), { tipo: 'grupo', id: 'g-1' });
   assert.equal(destinoDoSelect('outro:1'), null);
   assert.equal(destinoDoSelect(''), null);
-  assert.equal(chaveDaConfig(CONFIG), chaveDaConfig({ ...CONFIG, grupos: [] }));
 });

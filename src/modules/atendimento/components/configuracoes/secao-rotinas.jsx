@@ -115,14 +115,8 @@ export function SecaoRotinas({ onSujoChange }) {
     }
   }
 
-  /** Um só "Editar": abre o desenho se a rotina tem um; senão, o texto. */
-  function editar(rotina) {
-    if (rotina.temFluxo) {
-      navigate(caminhoDoFluxo(rotina.id));
-    } else {
-      setAssistente({ rotina, valoresIniciais: null, modelo: null });
-    }
-  }
+  /** O texto é o caminho padrão; o desenho tem o próprio item no menu da rotina. */
+  const editar = (rotina) => setAssistente({ rotina, valoresIniciais: null, modelo: null });
 
   function sair() {
     setAssistente(null);
@@ -130,10 +124,21 @@ export function SecaoRotinas({ onSujoChange }) {
     onSujoChange?.(false);
   }
 
-  function concluir(salva, nova) {
+  function concluir(salva, { nova, erroAoAtivar }) {
     setAssistente(null);
     limparAtalho();
-    setAviso({ texto: nova ? T.salvaNova(salva.titulo) : T.salvaEditada(salva.titulo) });
+
+    if (erroAoAtivar) {
+      setErroDaLista({ geral: T.salvaSemAtivar(salva.titulo, erroAoAtivar) });
+
+      return;
+    }
+
+    setErroDaLista(null);
+
+    const textoDaNova = salva.ativa ? T.salvaEAtiva : T.salvaNova;
+
+    setAviso({ texto: (nova ? textoDaNova : T.salvaEditada)(salva.titulo) });
   }
 
   let conteudo = null;
@@ -173,6 +178,7 @@ export function SecaoRotinas({ onSujoChange }) {
           nomeDasFerramentas={nomeDaFerramenta}
           onAviso={setAviso}
           onEditar={editar}
+          onEditarDesenho={(rotina) => navigate(caminhoDoFluxo(rotina.id))}
           onErro={setErroDaLista}
           onNova={() => setAssistente({ rotina: null, valoresIniciais: null, modelo: null })}
           onUsarExemplo={(modelo) =>

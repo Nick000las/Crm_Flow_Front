@@ -7,8 +7,10 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Bot,
+  Check,
   FlaskConical,
   MessageCircle,
   Power,
@@ -26,6 +28,7 @@ import {
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { RealceAtivo } from '@/components/motion/realce-ativo';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { PageHeaderEmbutido } from '@/components/page-header-contexto';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -54,7 +57,13 @@ import { SecaoRotinas } from '../components/configuracoes/secao-rotinas';
 import { SecaoSimulador } from '../components/configuracoes/secao-simulador';
 import { SecaoTestesDoBot } from '../components/configuracoes/secao-testes-do-bot';
 import { ROTAS_ATENDIMENTO } from '../constants';
-import { LISTA_DE_PASSOS, passoValido } from '../lib/configuracao-guiada';
+import { useConfiguracaoGuiada } from '../hooks/use-configuracao-guiada';
+import {
+  LISTA_DE_PASSOS,
+  passoValido,
+  SITUACAO_DO_PASSO,
+  vizinhos,
+} from '../lib/configuracao-guiada';
 import { TEXTOS_GUIADA } from '../lib/configuracao-guiada-textos';
 import {
   caminhoDaSecaoAtendimento,
@@ -190,35 +199,69 @@ function NavegacaoDosGrupos({ grupos, grupoAtual, atual, irPara }) {
   );
 }
 
-/** Quem veio da configuração guiada (`?guia=<passo>`) vê em que passo está e como voltar. */
-function FaixaDaGuiada({ irPara }) {
-  const [params] = useSearchParams();
-  const passo = passoValido(params.get('guia'));
-
-  if (!passo) {
-    return null;
-  }
-
-  const numero = LISTA_DE_PASSOS.findIndex((item) => item.chave === passo) + 1;
+/** Link da faixa que volta à configuração guiada, num passo. */
+function LinkDaGuiada({ passo, irPara, children }) {
   const busca = `?passo=${passo}`;
 
   return (
-    <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-sm">
-      <span className="font-medium">{TEXTOS_GUIADA.passoDe(numero, LISTA_DE_PASSOS.length)}</span>
-      <Link
-        className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
-        onClick={(event) => {
-          if (cliqueSimples(event)) {
-            event.preventDefault();
-            irPara('guiada', busca);
-          }
-        }}
-        to={`${ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}${busca}`}
+    <Link
+      className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
+      onClick={(event) => {
+        if (cliqueSimples(event)) {
+          event.preventDefault();
+          irPara('guiada', busca);
+        }
+      }}
+      to={`${ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}${busca}`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * Quem veio da configuração guiada (`?guia=<passo>`) vê em que passo está e como voltar. Quando o que
+ * foi salvo conclui o passo, a faixa vira "Pronto. Ir para o passo N".
+ */
+function FaixaDaGuiada({ passo, irPara }) {
+  const { passos } = useConfiguracaoGuiada(passo);
+  const { indice, situacao } = passos.find((item) => item.chave === passo);
+  const { proximo } = vizinhos(passo);
+  const pronto = situacao === SITUACAO_DO_PASSO.CONCLUIDO && Boolean(proximo);
+
+  return (
+    <TrocaDeConteudo chave={String(pronto)} deslocar={false}>
+      <p
+        className={cn(
+          'mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3.5 py-2.5 text-sm',
+          pronto ? 'border-success/30 bg-success/10' : 'border-primary/30 bg-primary/5',
+        )}
+        role="status"
       >
-        <ArrowLeft aria-hidden="true" className="size-3.5" />
-        {TEXTOS_GUIADA.voltarParaGuiada}
-      </Link>
-    </p>
+        {pronto ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Check aria-hidden="true" className="size-4 text-success" />
+              {TEXTOS_GUIADA.pronto}
+            </span>
+            <LinkDaGuiada irPara={irPara} passo={proximo}>
+              {TEXTOS_GUIADA.irParaPasso(indice + 2)}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </LinkDaGuiada>
+          </>
+        ) : (
+          <>
+            <span className="font-medium">
+              {TEXTOS_GUIADA.passoDe(indice + 1, LISTA_DE_PASSOS.length)}
+            </span>
+            <LinkDaGuiada irPara={irPara} passo={passo}>
+              <ArrowLeft aria-hidden="true" className="size-3.5" />
+              {TEXTOS_GUIADA.voltarParaGuiada}
+            </LinkDaGuiada>
+          </>
+        )}
+      </p>
+    </TrocaDeConteudo>
   );
 }
 
@@ -227,6 +270,8 @@ export default function ConfiguracoesAtendimentoPage() {
   const { search, state } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [params] = useSearchParams();
+  const passoDaGuia = passoValido(params.get('guia'));
   const grupos = gruposVisiveisDoAtendimento(user);
   const secoes = grupos.flatMap((grupo) => grupo.secoes);
   const atual = secoes.find((item) => item.key === secao);
@@ -311,7 +356,7 @@ export default function ConfiguracoesAtendimentoPage() {
             </Tabs>
           )}
 
-          <FaixaDaGuiada irPara={irPara} />
+          {passoDaGuia && <FaixaDaGuiada irPara={irPara} passo={passoDaGuia} />}
 
           <PageHeaderEmbutido.Provider value={true}>
             <TelaComRascunhos key={atual.key} onSujoChange={setBarraSuja}>

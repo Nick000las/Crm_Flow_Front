@@ -47,7 +47,7 @@ function ListaDeColunas({ itens, onAlternar, onMover }) {
           Campos sensíveis começam desmarcados. Marque só se a planilha precisar deles.
         </p>
       )}
-      <ol className="max-h-72 divide-y divide-border overflow-y-auto border border-border">
+      <ol className="max-h-72 divide-y divide-border overflow-y-auto rounded-xl border border-border">
         {itens.map((item, indice) => {
           const id = `exportar-${item.chave}`;
 

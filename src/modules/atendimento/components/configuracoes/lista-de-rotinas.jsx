@@ -24,6 +24,7 @@ import {
   ordenarRotinas,
 } from '../../lib/rotinas';
 import { TEXTOS_ROTINAS as T } from '../../lib/rotinas-textos';
+import { ChipDeFiltro } from '../chip-de-filtro';
 import { LinhaDaRotina } from './linha-da-rotina';
 
 /** Um exemplo pronto: o que ele faz em uma frase e o botão que só preenche o formulário. */
@@ -90,16 +91,13 @@ function ExemplosPorSegmento({ itens, onUsar }) {
       {segmentos.length > 1 && (
         <div aria-label={T.segmentoRotulo} className="flex flex-wrap gap-1.5" role="group">
           {segmentos.map((item) => (
-            <Button
-              aria-pressed={segmento === item.chave}
+            <ChipDeFiltro
+              ativo={segmento === item.chave}
               key={item.chave}
               onClick={() => setSegmento(item.chave)}
-              size="sm"
-              type="button"
-              variant={segmento === item.chave ? 'default' : 'outline'}
             >
               {item.rotulo}
-            </Button>
+            </ChipDeFiltro>
           ))}
         </div>
       )}
@@ -146,6 +144,7 @@ function EstadoVazio({ modelos, onUsar, onComecarDoZero }) {
  *   onNova: () => void,
  *   onUsarExemplo: (modelo: import('../../api/rotinas.api').ModeloDeRotina) => void,
  *   onEditar: (rotina: object) => void,
+ *   onEditarDesenho: (rotina: object) => void,
  *   onAviso: (aviso: { texto: string, acao?: { rotulo: string, aoClicar: () => void } } | null) => void,
  *   onErro: (erro: ReturnType<typeof lerErroDaRotina> | null) => void,
  *   exemplosAbertos?: boolean,
@@ -159,6 +158,7 @@ export function ListaDeRotinas({
   onNova,
   onUsarExemplo,
   onEditar,
+  onEditarDesenho,
   onAviso,
   onErro,
   exemplosAbertos = false,
@@ -253,6 +253,7 @@ export function ListaDeRotinas({
               onAlternar={alternar}
               onApagar={setApagando}
               onEditar={onEditar}
+              onEditarDesenho={onEditarDesenho}
               rotina={rotina}
             />
           ))}

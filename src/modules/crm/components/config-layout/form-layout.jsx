@@ -97,24 +97,24 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
   return (
     <Form className="grid gap-8" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-6 md:grid-cols-2">
-        <CampoForm
-          erro={erroDe('identificador')}
-          id="layout-identificador"
-          label="Título principal do lead"
-          obrigatorio
-        >
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(ref) => alterar('identificador', ref)}
-              opcoes={opcoes.identificador}
-              value={layout.identificador}
-            />
-          )}
-        </CampoForm>
-        <p className="self-end text-xs text-muted-foreground md:pb-2">
-          Título do lead e 1ª coluna da tabela. Vazio no lead, aparece o Nome.
-        </p>
+        <div className="md:col-span-2 md:max-w-[calc(50%-0.75rem)]">
+          <CampoForm
+            ajuda="Título do lead e 1ª coluna da tabela. Vazio no lead, aparece o Nome."
+            erro={erroDe('identificador')}
+            id="layout-identificador"
+            label="Título principal do lead"
+            obrigatorio
+          >
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(ref) => alterar('identificador', ref)}
+                opcoes={opcoes.identificador}
+                value={layout.identificador}
+              />
+            )}
+          </CampoForm>
+        </div>
 
         <SeletorOrdenado
           ajuda='Embaixo do título, unidos por " · ".'

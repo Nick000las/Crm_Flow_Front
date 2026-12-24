@@ -12,21 +12,26 @@ const FECHADO = Object.freeze({ height: 0, opacity: 0 });
 const ABERTO = Object.freeze({ height: 'auto', opacity: 1 });
 // A margem do recorte deixa o anel de foco dos campos aparecer.
 const RECORTE = Object.freeze({ overflow: 'clip', overflowClipMargin: '4px' });
+// Item arrastável: o recorte só existe durante a animação, senão cortaria o item arrastado.
+const FECHADO_SOLTO = Object.freeze({ ...FECHADO, overflow: 'clip' });
+const ABERTO_SOLTO = Object.freeze({ ...ABERTO, transitionEnd: { overflow: 'visible' } });
 
-function Painel({ as = 'div', children, style, ...props }) {
+function Painel({ as = 'div', arrastavel = false, children, style, ...props }) {
   const Elemento = as === 'li' ? motion.li : motion.div;
   const presente = useIsPresent();
   const reduzir = useReducedMotion();
+  const fechado = arrastavel ? FECHADO_SOLTO : FECHADO;
+  const transicao = reduzir ? SEM_TRANSICAO : TRANSICAO_ENTRADA;
 
   return (
     <Elemento
       {...props}
-      animate={ABERTO}
-      exit={{ ...FECHADO, transition: reduzir ? SEM_TRANSICAO : TRANSICAO_ENTRADA }}
+      animate={arrastavel ? ABERTO_SOLTO : ABERTO}
+      exit={{ ...fechado, transition: { ...transicao, overflow: SEM_TRANSICAO } }}
       inert={!presente}
-      initial={reduzir ? false : FECHADO}
-      style={{ ...style, ...RECORTE }}
-      transition={reduzir ? SEM_TRANSICAO : TRANSICAO_ENTRADA}
+      initial={reduzir ? false : fechado}
+      style={arrastavel ? style : { ...style, ...RECORTE }}
+      transition={transicao}
     >
       {children}
     </Elemento>
@@ -77,7 +82,10 @@ export function ListaRecolhivel({ ids, children }) {
   );
 }
 
-/** Um item de `ListaRecolhivel`; precisa de `key` estável. */
+/**
+ * Um item de `ListaRecolhivel`; precisa de `key` estável. `arrastavel`: não recorta o conteúdo depois
+ * de aberto.
+ */
 export function ItemRecolhivel(props) {
   return <Painel {...props} />;
 }

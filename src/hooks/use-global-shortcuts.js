@@ -4,8 +4,9 @@
  * busca principal da tela atual - `G` + `D`/`C`/`K`/`S`: navega para Dashboard, CRM,.
  */
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
+import { useNavegarComGuarda } from '@/hooks/use-navegar-com-guarda';
 import {
   findChordDestination,
   hasOpenOverlay,
@@ -34,7 +35,7 @@ export function useGlobalShortcuts({
   onOpenHelp,
   onToggleMenu,
 }) {
-  const navigate = useNavigate();
+  const navigate = useNavegarComGuarda();
   const { pathname } = useLocation();
   const chordPrefixRef = useRef(null);
   const chordTimerRef = useRef(null);

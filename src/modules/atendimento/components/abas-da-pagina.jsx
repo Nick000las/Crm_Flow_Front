@@ -17,13 +17,16 @@ const Abas = createContext(null);
 const CABECALHO_DE_ALTURA_FIXA =
   'contents sm:[&_.theme-page-header]:items-start sm:[&_.theme-page-header>div:first-child]:min-h-[6.375rem]';
 
+/** Com as descrições de todas as abas em uma linha só na tela larga, a reserva vira um vazio. */
+const CABECALHO_CURTO = 'xl:[&_.theme-page-header>div:first-child]:min-h-0';
+
 /** Onde as abas aparecem: logo depois do `PageHeader` de cada página. */
 export function AbasDoTitulo() {
   return useContext(Abas);
 }
 
-/** @param {{ rotulo: string, abas: readonly import('../lib/abas-do-menu').AbaDoMenu[] }} props */
-export function AbasDaPagina({ rotulo, abas }) {
+/** @param {{ rotulo: string, abas: readonly import('../lib/abas-do-menu').AbaDoMenu[], descricoesCurtas?: boolean }} props */
+export function AbasDaPagina({ rotulo, abas, descricoesCurtas = false }) {
   const { user } = useAuth();
   const visiveis = abas.filter((aba) => podeVer(aba, user));
 
@@ -35,7 +38,7 @@ export function AbasDaPagina({ rotulo, abas }) {
             <NavLink
               className={({ isActive }) =>
                 cn(
-                  '-mb-px block border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
+                  '-mb-px block border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap max-[360px]:px-2 max-[360px]:text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
                   isActive
                     ? 'border-primary text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -53,7 +56,11 @@ export function AbasDaPagina({ rotulo, abas }) {
 
   return (
     <Abas.Provider value={navegacao || null}>
-      <div className={navegacao ? CABECALHO_DE_ALTURA_FIXA : 'contents'}>
+      <div
+        className={
+          navegacao ? cn(CABECALHO_DE_ALTURA_FIXA, descricoesCurtas && CABECALHO_CURTO) : 'contents'
+        }
+      >
         <Outlet />
       </div>
     </Abas.Provider>

@@ -61,7 +61,8 @@ export function exigeLote(config, mapeamento, chaveBaseLegal) {
   return !Object.values(mapeamento).includes(chaveBaseLegal);
 }
 
-export const MENSAGEM_LOTE = 'Escolha a base legal do lote (ou mapeie a coluna de base legal)';
+export const MENSAGEM_LOTE =
+  'Escolha a base legal da importação (ou mapeie a coluna de base legal)';
 
 /**
  * O problema do passo de mapeamento quando o lote é exigido e ficou vazio.

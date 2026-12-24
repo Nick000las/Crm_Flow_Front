@@ -4,6 +4,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Presenca } from '@/components/motion/presenca';
 import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
@@ -212,11 +213,13 @@ function CampoDeLista({ erro, id, label, children, ...props }) {
   const erroId = `${id}-error`;
 
   return (
-    <div className="grid content-start gap-2">
+    <div className="relative flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <NativeSelect
         aria-describedby={erro ? erroId : undefined}
         aria-invalid={Boolean(erro)}
+        // Na coluna flex, o `flex-1` do select o esticaria e tiraria a seta do lugar.
+        wrapperClassName="flex-none"
         size="lg"
         id={id}
         {...props}
@@ -224,9 +227,7 @@ function CampoDeLista({ erro, id, label, children, ...props }) {
         {children}
       </NativeSelect>
       <Surge gap={2} visivel={Boolean(erro)}>
-        <p className="text-sm text-destructive" id={erroId} role="alert">
-          {erro}
-        </p>
+        <FieldError id={erroId} message={erro} />
       </Surge>
     </div>
   );
@@ -236,7 +237,7 @@ function Campo({ ajuda, erro, id, label, className, ...props }) {
   const erroId = `${id}-error`;
 
   return (
-    <div className="grid content-start gap-2">
+    <div className="relative flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
         aria-describedby={erro ? erroId : ajuda ? `${id}-ajuda` : undefined}
@@ -252,9 +253,7 @@ function Campo({ ajuda, erro, id, label, className, ...props }) {
         </p>
       )}
       <Surge gap={2} visivel={Boolean(erro)}>
-        <p className="text-sm text-destructive" id={erroId} role="alert">
-          {erro}
-        </p>
+        <FieldError id={erroId} message={erro} />
       </Surge>
     </div>
   );

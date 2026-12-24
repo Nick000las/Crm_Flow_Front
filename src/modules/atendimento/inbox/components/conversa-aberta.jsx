@@ -55,6 +55,7 @@ import {
 } from '../lib/inbox';
 import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { podeModerar } from '../lib/moderacao';
+import { telefoneDoPainel } from '../lib/painel-da-conversa';
 import { podeVincularPessoa } from '../lib/vinculo';
 import { BloqueioDialog, ItemDoBloqueio, SeloDoBloqueio } from './bloqueio-do-contato';
 import { BolhaDaMensagem } from './bolha-da-mensagem';
@@ -117,7 +118,9 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
   const mostrarAtribuir = podeAtribuirAMim(conversa, user?.role);
   const mostrarTransferir = podeTransferir(conversa, user);
   const nome = nomeDaConversa(conversa);
-  const detalhes = [conversa.contato?.telefone, conversa.canal?.nome].filter(Boolean).join(' · ');
+  const detalhes = [telefoneDoPainel(conversa.contato?.telefone), conversa.canal?.nome]
+    .filter(Boolean)
+    .join(' · ');
   // S2-E02: a anamnese sai pelo menu (o painel lateral da conversa ainda não existe).
   const [enviandoFormulario, setEnviandoFormulario] = useState(false);
   const idMotivoFormulario = useId();
@@ -160,7 +163,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
           </span>
         </TextoCortado>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 @max-lg:w-full @max-lg:justify-end @max-lg:gap-0.5 @lg:ml-auto @lg:justify-end">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 @max-lg:w-full @max-lg:justify-end @max-lg:gap-1 @lg:ml-auto @lg:justify-end">
         <StatusToast
           message={textoDoAvisoDeLimite(atribuir.data?.aviso)}
           onDismiss={atribuir.reset}

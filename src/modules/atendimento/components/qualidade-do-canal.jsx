@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { PauseCircle, RefreshCw } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Presenca } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
@@ -124,16 +125,16 @@ export function QualidadeDoCanal({ canal, estado, podeRetomar, onAviso }) {
         )}
       </Recolhivel>
 
-      {verificar.error && (
-        <p className="flow-aparece w-full text-xs text-destructive" role="alert">
-          {verificar.error.message || T.erro}
-        </p>
-      )}
+      <FieldError
+        className="w-full"
+        message={verificar.error ? verificar.error.message || T.erro : null}
+      />
 
       <ModalPresence>
         {confirmando && (
           <ConfirmationDialog
             confirmLabel={T.confirmarRetomarAcao}
+            confirmVariant="default"
             description={T.confirmarRetomarDescricao}
             onClose={() => setConfirmando(false)}
             onConfirm={confirmarRetomada}

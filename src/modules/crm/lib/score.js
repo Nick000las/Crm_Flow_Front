@@ -28,7 +28,8 @@ import { condicaoParaEnvio, condicaoParaForm, validarCondicoes } from './condico
  *   minimo: string,
  *   maximo: string,
  *   cor: string,
- * }} FaixaNoForm  `chave` da faixa salva (nula na nova); limites como digitados ('' = sem limite)
+ * }} FaixaNoForm  `chave` da faixa salva (nula na nova); `minimo` como digitado e `maximo` calculado
+ *   (`comAteCalculado`); '' = sem limite
  * @typedef {{ regras: RegraScoreNoForm[], faixas: FaixaNoForm[] }} ValoresScore
  * @typedef {{
  *   regras: Record<string, Record<string, string>>,
@@ -41,14 +42,14 @@ export const MENSAGENS_SCORE = Object.freeze({
   NOME: 'Dê um nome à regra',
   PONTOS: `Pontos: um número inteiro entre -${SCORE.PONTOS_MAX} e ${SCORE.PONTOS_MAX}`,
   ROTULO: 'Dê um nome à faixa',
-  LIMITE: 'Use um número inteiro (vazio = sem limite)',
-  MINIMO_MAIOR: 'O mínimo passa do máximo',
+  LIMITE: 'Use um número inteiro (vazio = desde o começo)',
   COR: 'Cor no formato #RRGGBB',
   SEM_FAIXA: 'Defina ao menos uma faixa',
   MAX_FAIXAS: `Use no máximo ${SCORE.MAX_FAIXAS} faixas`,
   MAX_REGRAS: `Use no máximo ${SCORE.MAX_REGRAS} regras`,
 });
 
+const PASSO_NOVA_FAIXA = 10;
 const COR_NOVA_FAIXA = '#6B7280';
 const INTEIRO = /^-?\d+$/;
 
@@ -138,9 +139,45 @@ export function novaRegraScore(chaveLocal) {
   return { chaveLocal, nome: '', ativo: true, pontos: '10', condicoes: [] };
 }
 
-/** @returns {FaixaNoForm} */
-export function novaFaixa(chaveLocal) {
-  return { chaveLocal, chave: null, rotulo: '', minimo: '', maximo: '', cor: COR_NOVA_FAIXA };
+const minimosValidos = (faixas) =>
+  faixas.map((faixa) => lerInteiro(faixa.minimo)).filter((numero) => Number.isInteger(numero));
+
+/**
+ * O "até" de cada faixa: um ponto antes de a próxima começar; a última não tem limite. Só depois de
+ * mexer numa faixa, para não alterar o que veio salvo.
+ *
+ * @param {FaixaNoForm[]} faixas
+ * @returns {FaixaNoForm[]}
+ */
+export function comAteCalculado(faixas) {
+  const minimos = minimosValidos(faixas);
+
+  return faixas.map((faixa) => {
+    const minimo = lerInteiro(faixa.minimo) ?? -Infinity;
+    const seguintes = minimos.filter((outro) => outro > minimo);
+
+    return { ...faixa, maximo: seguintes.length > 0 ? String(Math.min(...seguintes) - 1) : '' };
+  });
+}
+
+/**
+ * Faixa nova, começando depois da mais alta.
+ *
+ * @param {string} chaveLocal
+ * @param {FaixaNoForm[]} [faixas] as que já existem
+ * @returns {FaixaNoForm}
+ */
+export function novaFaixa(chaveLocal, faixas = []) {
+  const minimos = minimosValidos(faixas);
+
+  return {
+    chaveLocal,
+    chave: null,
+    rotulo: '',
+    minimo: minimos.length > 0 ? String(Math.max(...minimos) + PASSO_NOVA_FAIXA) : '',
+    maximo: '',
+    cor: COR_NOVA_FAIXA,
+  };
 }
 
 /**
@@ -173,19 +210,8 @@ function validarFaixa(faixa) {
     erros.rotulo = MENSAGENS_SCORE.ROTULO;
   }
 
-  const minimo = lerInteiro(faixa.minimo);
-  const maximo = lerInteiro(faixa.maximo);
-
-  if (Number.isNaN(minimo)) {
+  if (Number.isNaN(lerInteiro(faixa.minimo))) {
     erros.minimo = MENSAGENS_SCORE.LIMITE;
-  }
-
-  if (Number.isNaN(maximo)) {
-    erros.maximo = MENSAGENS_SCORE.LIMITE;
-  }
-
-  if (!erros.minimo && !erros.maximo && minimo !== null && maximo !== null && minimo > maximo) {
-    erros.item = MENSAGENS_SCORE.MINIMO_MAIOR;
   }
 
   if (!corValida(faixa.cor)) {
@@ -195,7 +221,7 @@ function validarFaixa(faixa) {
   return erros;
 }
 
-/** Sobreposição entre faixas válidas (o mesmo critério do back). */
+/** Sobreposição entre faixas válidas (o critério do back): com o "até" calculado, só no mesmo início. */
 function sobreposicao(faixas) {
   const ordenadas = faixas
     .map((faixa) => ({
@@ -210,7 +236,7 @@ function sobreposicao(faixas) {
     const atual = ordenadas[indice];
 
     if ((anterior.maximo ?? Infinity) >= (atual.minimo ?? -Infinity)) {
-      return `As faixas "${anterior.rotulo}" e "${atual.rotulo}" se sobrepõem`;
+      return `As faixas "${anterior.rotulo}" e "${atual.rotulo}" começam com os mesmos pontos`;
     }
   }
 

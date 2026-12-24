@@ -40,7 +40,11 @@ function ResultadoDoMover({ resposta }) {
   const resumo = resumoDoMover(resposta);
 
   return (
-    <div aria-live="polite" className="grid gap-1 border border-border p-3 text-sm" role="status">
+    <div
+      aria-live="polite"
+      className="grid gap-1 rounded-xl border border-border p-3 text-sm"
+      role="status"
+    >
       <p className="font-medium">{resumo.movidos}</p>
       {resumo.ignorados && <p className="text-muted-foreground">{resumo.ignorados}</p>}
       {resumo.falhas.length > 0 && (

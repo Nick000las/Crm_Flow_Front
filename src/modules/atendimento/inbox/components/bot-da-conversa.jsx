@@ -100,7 +100,7 @@ export function BotDaConversa({ conversaId }) {
         )}
       </Recolhivel>
       {podeMudar && (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 empty:hidden @max-md:basis-full @max-md:pl-6">
           <Presenca visivel={bot.podeDevolver} deslocar={false}>
             <Button
               disabled={pausar.isPending}
@@ -144,7 +144,7 @@ export function BotDaConversa({ conversaId }) {
 
   return (
     <>
-      <Recolhivel aberto={visivel} className="shrink-0">
+      <Recolhivel aberto={visivel} className="@container shrink-0">
         {faixa}
       </Recolhivel>
       {/* Fora do painel: o aviso é flutuante e o recorte do painel o cortaria. */}

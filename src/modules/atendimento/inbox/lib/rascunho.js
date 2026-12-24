@@ -98,6 +98,45 @@ export function acoesDoRascunho({ papel, texto, janelaFechada }) {
   };
 }
 
+const MINUTO_MS = 60_000;
+const DIA_E_HORA = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/**
+ * A linha abaixo do rascunho, com o prazo de verdade: até quando a equipe decide e o que acontece
+ * depois. Sem a configuração (só o dono a lê) ou sem a data do rascunho, o texto não afirma nada.
+ *
+ * @param {{ criadoEm?: string } | null | undefined} rascunho
+ * @param {{ prazoMinutos: number | null, acao: string, atualizadoEm?: string | null } | null | undefined} prazo
+ */
+export function explicacaoDoRascunho(rascunho, prazo) {
+  if (!prazo || prazo.prazoMinutos === undefined) {
+    return T.explicacaoSemPrazoLido;
+  }
+
+  if (prazo.prazoMinutos === null) {
+    return T.semPrazo;
+  }
+
+  const criadoEm = Date.parse(rascunho?.criadoEm ?? '');
+  const texto = T.comPrazo[prazo.acao];
+
+  if (Number.isNaN(criadoEm) || !texto) {
+    return T.explicacaoSemPrazoLido;
+  }
+
+  // O back só aplica o prazo ao rascunho criado depois da última mudança da configuração.
+  if (criadoEm < Date.parse(prazo.atualizadoEm ?? '')) {
+    return T.semPrazo;
+  }
+
+  return texto(DIA_E_HORA.format(new Date(criadoEm + prazo.prazoMinutos * MINUTO_MS)));
+}
+
 /**
  * @param {string | undefined} tecla  `event.key`
  * @returns {string | null} um valor de `ACOES_DO_RASCUNHO`

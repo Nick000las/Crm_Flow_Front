@@ -61,7 +61,7 @@ function FormDoDocumento({ item, mutacao, onCriado }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={aoEnviar}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={aoEnviar}>
       {mutacao.error && <ApiErrorAlert error={mutacao.error} title={T.erro} />}
       <div className="grid gap-1.5">
         <Label htmlFor={`${prefixo}-titulo`}>{T.campoTitulo}</Label>

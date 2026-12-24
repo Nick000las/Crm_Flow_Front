@@ -27,7 +27,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
-import { cn } from '@/lib/utils';
 import { ItemDeAgendamento } from '@/modules/agenda/components/item-de-agendamento';
 import { useReservasDaPessoa } from '@/modules/agenda/hooks/use-reservas';
 import { agendaDisponivel } from '@/modules/agenda/lib/agendamentos';
@@ -146,31 +145,31 @@ function BlocoDaPessoa({ conversa }) {
               {telefone ?? T.pessoa.semTelefone}
             </span>
           </p>
-          {edita && (
-            <Button
-              className="mt-1 w-fit"
-              onClick={() => {
-                setAviso('');
-                setEditando(true);
-              }}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              <Pencil aria-hidden="true" data-icon="inline-start" />
-              {T.pessoa.editar}
-              <span className="sr-only"> {nome}</span>
-            </Button>
-          )}
-          {fichaPara && (
-            <Link
-              className={cn(buttonVariants({ variant: 'outline', size: 'xs' }), 'mt-1 w-fit')}
-              to={fichaPara}
-            >
-              <ContactRound aria-hidden="true" data-icon="inline-start" />
-              {T.pessoa.abrirFicha}
-              <span className="sr-only"> de {nome}</span>
-            </Link>
+          {(edita || fichaPara) && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {edita && (
+                <Button
+                  onClick={() => {
+                    setAviso('');
+                    setEditando(true);
+                  }}
+                  size="xs"
+                  type="button"
+                  variant="outline"
+                >
+                  <Pencil aria-hidden="true" data-icon="inline-start" />
+                  {T.pessoa.editar}
+                  <span className="sr-only"> {nome}</span>
+                </Button>
+              )}
+              {fichaPara && (
+                <Link className={buttonVariants({ variant: 'outline', size: 'xs' })} to={fichaPara}>
+                  <ContactRound aria-hidden="true" data-icon="inline-start" />
+                  {T.pessoa.abrirFicha}
+                  <span className="sr-only"> de {nome}</span>
+                </Link>
+              )}
+            </div>
           )}
         </div>
       ) : (

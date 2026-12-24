@@ -82,7 +82,7 @@ export function Password({ email, onSuccess, onForgotPassword, sessionScope = 't
             type="button"
             variant="link"
             size="xs"
-            className="h-auto p-0 text-xs"
+            className="h-auto p-0 text-xs pointer-coarse:-my-3"
             disabled={isSubmitting}
             onClick={onForgotPassword}
           >

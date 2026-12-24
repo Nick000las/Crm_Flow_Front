@@ -16,6 +16,7 @@ import { useRecarregarSessaoAoAbrir } from '@/hooks/use-recarregar-sessao';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 
+import { FaixaConfiguracaoGuiada } from '../components/configuracao-guiada/cartao-de-entrada';
 import { ROTAS_ATENDIMENTO } from '../constants';
 import { AtalhosDoInboxDialog, TeclasDoAtalho } from '../inbox/components/atalhos-do-inbox-dialog';
 import { ConversaAberta } from '../inbox/components/conversa-aberta';
@@ -157,6 +158,10 @@ export default function InboxPage() {
         />
       </div>
 
+      <FaixaConfiguracaoGuiada
+        className={cn('peer', conversaId && 'max-md:hidden [@media(max-height:500px)]:hidden')}
+      />
+
       <AtalhosDoInboxDialog onOpenChange={setAjudaAberta} open={ajudaAberta} />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
@@ -169,7 +174,7 @@ export default function InboxPage() {
 
       <div
         className={cn(
-          'relative grid min-h-[min(26rem,calc(100dvh-7rem))] md:h-[calc(100dvh-7rem)] max-md:flex-1 max-md:basis-0 overflow-hidden rounded-xl border border-border md:grid-cols-[clamp(12rem,35%,20rem)_minmax(0,1fr)]',
+          'relative grid min-h-[min(26rem,calc(100dvh-7rem))] md:h-[calc(100dvh-7rem)] md:peer-data-[convite-da-guiada]:h-[calc(100dvh-11rem)] max-md:flex-1 max-md:basis-0 overflow-hidden rounded-xl border border-border md:grid-cols-[clamp(12rem,35%,20rem)_minmax(0,1fr)]',
           painelFixoAberto &&
             '2xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)_minmax(18rem,22rem)]',
         )}

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -47,7 +48,7 @@ export function VendaDaConversa({ pessoaId, venda, aoFalhar }) {
   if (carregando) {
     corpo = <p className="px-2 py-1.5 text-xs text-muted-foreground">{T.carregandoEtapas}</p>;
   } else if (erro) {
-    corpo = <p className="px-2 py-1.5 text-xs text-destructive">{T.erroEtapas}</p>;
+    corpo = <FieldError className="px-2 py-1.5" message={T.erroEtapas} />;
   } else if (etapas.length === 0) {
     corpo = <p className="px-2 py-1.5 text-xs text-muted-foreground">{T.semEtapas}</p>;
   } else {

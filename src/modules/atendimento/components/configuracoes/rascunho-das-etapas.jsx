@@ -96,6 +96,7 @@ export function RascunhoDasEtapas({ onCarregar, onPublicado }) {
         {confirmacao?.tipo === 'publicar' && (
           <ConfirmationDialog
             confirmLabel={avisos.length ? T.publicarMesmoAssim : T.publicarConfirmar}
+            confirmVariant="default"
             description={[
               T.gatilhosPublicarDescricao,
               avisos.length ? T.publicarAvisos(avisos.map((a) => a.mensagem)) : '',

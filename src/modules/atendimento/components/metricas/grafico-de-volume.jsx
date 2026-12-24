@@ -95,7 +95,7 @@ export function GraficoDeVolume({ titulo, colunaRotulo, pontos }) {
           <BarChart
             accessibilityLayer={false}
             data={pontos}
-            margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
+            margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
           >
             <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
             <XAxis

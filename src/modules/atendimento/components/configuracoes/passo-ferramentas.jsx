@@ -52,11 +52,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
             {rotulo}
           </Label>
           {explicacao && <p className="text-xs text-muted-foreground">{explicacao}</p>}
-          {item.sumiu && (
-            <p className="text-xs text-destructive" role="alert">
-              {T.ferramentaSumiu(item.nome)}
-            </p>
-          )}
+          <FieldError message={item.sumiu ? T.ferramentaSumiu(item.nome) : null} />
           {!item.sumiu && (
             <p className="text-xs text-muted-foreground">
               {T.autonomiaLiberada(rotuloDaAutonomia(doTenant, item.nome))}

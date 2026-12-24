@@ -1,33 +1,29 @@
 /**
- * @file A distribuição: liga/desliga, fallback e as regras na ordem de avaliação. Uma regra se
- * grava no próprio diálogo; o resto espera o "Salvar". Os dois mandam tudo num PUT. Montado com `key` pela configuração
- * salva (sem os grupos — ver `chaveDaConfig`).
+ * @file A distribuição: liga/desliga, fallback e as regras na ordem de avaliação. Cada mudança é
+ * salva na hora, com a configuração inteira num PUT; recusada, a tela volta ao que está salvo.
  */
 import { useRef, useState } from 'react';
-import { CircleAlert, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Shuffle, Trash2, TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
-import { VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ModalPresence } from '@/components/motion/modal-presence';
 import { Presenca } from '@/components/motion/presenca';
 import { Surge } from '@/components/motion/surge';
 import { SelectSimples } from '@/components/select-simples';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
-import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { DISTRIBUICAO, ROTULOS_FALLBACK } from '../../constants';
 import { useSalvarDistribuicao } from '../../hooks/use-distribuicao';
-import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import {
   descreverCondicoes,
-  distribuicaoMudou,
   distribuicaoParaEnvio,
   errosDoPut,
   nomeDoDestino,
@@ -37,8 +33,9 @@ import {
 } from '../../lib/distribuicao';
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
+import { ListaDeErros } from '../lista-de-erros';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
-import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
+import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
@@ -50,7 +47,7 @@ const OPCOES_FALLBACK = Object.entries(ROTULOS_FALLBACK).map(([valor, rotulo]) =
 }));
 const SEM_ERROS = Object.freeze({ porRegra: {}, outros: [] });
 
-/** Uma regra do rascunho: posição, nome, frase, liga/desliga e ações. */
+/** Uma regra da lista: posição, nome, frase, liga/desliga e ações. */
 function LinhaRegra({
   regra,
   indice,
@@ -59,13 +56,12 @@ function LinhaRegra({
   destino,
   erro,
   podeEditar,
-  ocupado,
   onMover,
   onAlternar,
   onEditar,
   onRemover,
 }) {
-  const { linha, puxador } = useLinhaOrdenavel(regra.chaveLocal, !podeEditar || ocupado);
+  const { linha, puxador } = useLinhaOrdenavel(regra.chaveLocal, !podeEditar);
   const nome = regra.nome || 'Regra sem nome';
   const idAtiva = `distribuicao-${regra.chaveLocal}-ativa`;
   const idErro = `distribuicao-${regra.chaveLocal}-erro`;
@@ -103,7 +99,7 @@ function LinhaRegra({
           <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
             <Switch
               checked={regra.ativo}
-              disabled={!podeEditar || ocupado}
+              disabled={!podeEditar}
               id={idAtiva}
               onCheckedChange={onAlternar}
             />
@@ -113,25 +109,9 @@ function LinhaRegra({
 
           {podeEditar && (
             <div className="flex whitespace-nowrap">
-              <BotoesOrdem
-                desabilitado={ocupado}
-                indice={indice}
-                onMover={onMover}
-                rotulo={nome}
-                total={total}
-              />
-              <BotaoIcone
-                disabled={ocupado}
-                icone={Pencil}
-                onClick={onEditar}
-                rotulo={`Editar ${nome}`}
-              />
-              <BotaoIcone
-                disabled={ocupado}
-                icone={Trash2}
-                onClick={onRemover}
-                rotulo={`Remover ${nome}`}
-              />
+              <BotoesOrdem indice={indice} onMover={onMover} rotulo={nome} total={total} />
+              <BotaoIcone icone={Pencil} onClick={onEditar} rotulo={`Editar ${nome}`} />
+              <BotaoIcone icone={Trash2} onClick={onRemover} rotulo={`Remover ${nome}`} />
             </div>
           )}
         </div>
@@ -141,9 +121,8 @@ function LinhaRegra({
 }
 
 /**
- * O rascunho da distribuição: liga/desliga, fallback e as regras na ordem de
- * avaliação. Nada sai daqui até o "Salvar", que manda tudo num PUT. Montado
- * com `key` pela configuração salva (sem os grupos — ver `chaveDaConfig`).
+ * Liga/desliga, fallback e as regras na ordem de avaliação. Cada mudança é salva na hora: a tela
+ * mostra o que foi pedido enquanto o PUT anda e, na recusa, volta ao que está salvo.
  *
  * @param {{
  *   config: import('../../api/distribuicao.api').ConfigDistribuicao,
@@ -162,50 +141,97 @@ export function FormDistribuicao({
   podeEditar,
   onSalvo,
 }) {
-  const [valores, setValores] = useState(() => valoresDaDistribuicao(config, campos));
+  // O que foi pedido e ainda não voltou do servidor; sem pedido no ar, vale o que está salvo.
+  const [pendente, setPendente] = useState(null);
   const [erros, setErros] = useState(SEM_ERROS);
   // `undefined` = fechado; `{ regra, nova }` = editando no dialog.
   const [emEdicao, setEmEdicao] = useState(undefined);
+  const [aRemover, setARemover] = useState(null);
   const novas = useRef(0);
+  const pedidos = useRef(0);
   const salvar = useSalvarDistribuicao();
-  const mudou = distribuicaoMudou(valores, config, campos);
-
-  useRegistrarRascunhoConfig(mudou);
-
-  const ocupado = salvar.isPending || !podeEditar;
+  const valores = pendente ?? valoresDaDistribuicao(config, campos);
   const ids = valores.regras.map((regra) => regra.chaveLocal);
   const comErroDeRegra = Object.keys(erros.porRegra).length > 0;
 
-  function alterar(parcial) {
-    setValores((atuais) => ({ ...atuais, ...parcial }));
+  /** Um PUT com a configuração inteira. Só o último pedido devolve a tela ao que está salvo. */
+  async function enviar(corpo, proximos) {
+    const pedido = ++pedidos.current;
 
-    if (salvar.error) {
-      salvar.reset();
+    setPendente(proximos);
+
+    try {
+      await salvar.mutateAsync(corpo);
+    } finally {
+      if (pedido === pedidos.current) {
+        setPendente(null);
+      }
     }
   }
 
-  function alterarRegras(regras) {
-    alterar({ regras });
+  /** Grava a mudança e avisa. Devolve se salvou; na recusa, o motivo aparece na tela. */
+  async function gravar(parcial, aviso) {
+    const proximos = { ...valores, ...parcial };
+    const resultado = distribuicaoParaEnvio(proximos, campos);
+
+    if ('erros' in resultado) {
+      setErros({ porRegra: resultado.erros, outros: resultado.geral ? [resultado.geral] : [] });
+
+      return false;
+    }
+
+    setErros(SEM_ERROS);
+
+    try {
+      await enviar(resultado.corpo, proximos);
+    } catch (erro) {
+      setErros(
+        errosDoPut(
+          toApiError(erro).fields,
+          proximos.regras.map(({ chaveLocal }) => chaveLocal),
+        ),
+      );
+
+      return false;
+    }
+
+    onSalvo(aviso);
+
+    return true;
+  }
+
+  function ligar(ativo) {
+    return gravar(
+      { ativo },
+      ativo
+        ? 'Distribuição ligada: os leads novos já seguem as regras.'
+        : 'Distribuição desligada: os leads novos não seguem mais as regras.',
+    );
   }
 
   function mover(de, para) {
-    const proximos = moverPara(valores.regras, de, para);
+    const regras = moverPara(valores.regras, de, para);
 
-    if (proximos !== valores.regras) {
-      alterarRegras(proximos);
+    if (regras !== valores.regras) {
+      gravar({ regras }, 'Ordem das regras salva.');
     }
   }
 
-  /**
-   * "Salvar regra": grava a configuração com ela (e com o que mais estiver pendente na tela).
-   * Devolve os erros da regra, ou `null` se salvou.
-   */
+  function alternar(regra, ativo) {
+    gravar(
+      { regras: valores.regras.map((atual) => (atual === regra ? { ...atual, ativo } : atual)) },
+      `Regra "${regra.nome}" ${ativo ? 'ligada' : 'desligada'}.`,
+    );
+  }
+
+  /** "Salvar regra", no diálogo. Devolve os erros da regra, ou `null` se salvou. */
   async function salvarRegra(regra) {
     const existe = valores.regras.some(({ chaveLocal }) => chaveLocal === regra.chaveLocal);
     const regras = existe
       ? valores.regras.map((atual) => (atual.chaveLocal === regra.chaveLocal ? regra : atual))
       : [...valores.regras, regra];
-    const resultado = distribuicaoParaEnvio({ ...valores, regras }, campos);
+    const proximos = { ...valores, regras };
+    const resultado = distribuicaoParaEnvio(proximos, campos);
 
     if ('erros' in resultado) {
       return (
@@ -216,7 +242,7 @@ export function FormDistribuicao({
     }
 
     try {
-      await salvar.mutateAsync(resultado.corpo);
+      await enviar(resultado.corpo, valores);
     } catch (erro) {
       const apiError = toApiError(erro);
       const { porRegra } = errosDoPut(
@@ -229,47 +255,21 @@ export function FormDistribuicao({
       return porRegra[regra.chaveLocal] ?? { regra: apiError.message };
     }
 
+    setErros(SEM_ERROS);
     setEmEdicao(undefined);
-    onSalvo(`Regra "${regra.nome}" salva.`);
+
+    onSalvo(
+      valores.ativo
+        ? `Regra "${regra.nome}" salva.`
+        : `Regra "${regra.nome}" salva. Ela só vale quando a distribuição for ligada.`,
+    );
 
     return null;
   }
 
-  function remover(chaveLocal) {
-    alterarRegras(valores.regras.filter((regra) => regra.chaveLocal !== chaveLocal));
-    setErros(({ porRegra, outros }) => ({ porRegra: semChave(porRegra, chaveLocal), outros }));
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const resultado = distribuicaoParaEnvio(valores, campos);
-
-    if ('erros' in resultado) {
-      setErros({ porRegra: resultado.erros, outros: resultado.geral ? [resultado.geral] : [] });
-
-      return;
-    }
-
-    setErros(SEM_ERROS);
-
-    const enviadas = valores.regras.map((regra) => regra.chaveLocal);
-
-    salvar.mutate(resultado.corpo, {
-      onSuccess: () => onSalvo('Distribuição salva.'),
-      onError: (erro) => setErros(errosDoPut(toApiError(erro).fields, enviadas)),
-    });
-  }
-
-  function descartar() {
-    setValores(valoresDaDistribuicao(config, campos));
-    setErros(SEM_ERROS);
-    salvar.reset();
-  }
-
   const botaoNovaRegra = podeEditar && (
     <Button
-      disabled={ocupado || !podeAdicionarRegra(valores)}
+      disabled={!podeAdicionarRegra(valores)}
       onClick={() => setEmEdicao({ regra: novaRegra(`nova-${++novas.current}`), nova: true })}
       size="sm"
       type="button"
@@ -282,14 +282,14 @@ export function FormDistribuicao({
 
   return (
     <>
-      <Form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
+      <div aria-busy={salvar.isPending} className="flex flex-col gap-5">
         <div className="grid max-w-2xl gap-4">
           <label className="flex items-center gap-2 text-sm" htmlFor="distribuicao-ativo">
             <Switch
               checked={valores.ativo}
-              disabled={ocupado}
+              disabled={!podeEditar}
               id="distribuicao-ativo"
-              onCheckedChange={(ativo) => alterar({ ativo })}
+              onCheckedChange={ligar}
             />
             Distribuir leads novos automaticamente
           </label>
@@ -300,14 +300,32 @@ export function FormDistribuicao({
             </label>
             <SelectSimples
               className="max-w-xs"
-              disabled={ocupado}
+              disabled={!podeEditar}
               id="distribuicao-fallback"
-              onChange={(fallback) => fallback && alterar({ fallback })}
+              onChange={(fallback) =>
+                fallback && fallback !== valores.fallback && gravar({ fallback }, 'Escolha salva.')
+              }
               opcoes={OPCOES_FALLBACK}
               value={valores.fallback}
             />
           </div>
         </div>
+
+        <Surge gap={5} visivel={!valores.ativo && valores.regras.length > 0}>
+          <Alert icon={TriangleAlert} variant="warning">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="grid min-w-0 flex-[1_1_14rem] gap-0.5">
+                <p className="font-medium">A distribuição está desligada</p>
+                <p>As regras abaixo estão salvas, mas nenhum lead é distribuído até você ligar.</p>
+              </div>
+              {podeEditar && (
+                <Button onClick={() => ligar(true)} size="sm" type="button" variant="outline">
+                  Ligar agora
+                </Button>
+              )}
+            </div>
+          </Alert>
+        </Surge>
 
         <section aria-labelledby="distribuicao-regras-titulo" className="grid gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -349,11 +367,7 @@ export function FormDistribuicao({
                 valores.regras.find((regra) => regra.chaveLocal === id)?.nome || 'Regra sem nome'
               }
             >
-              <ItensDaOrdem
-                aria-busy={salvar.isPending}
-                className="rounded-lg border border-border"
-                ordem={ids}
-              >
+              <ListaQueAbre className="rounded-lg border border-border" ordem={ids}>
                 {valores.regras.map((regra, indice) => {
                   const doServidor = erros.porRegra[regra.chaveLocal];
 
@@ -366,36 +380,23 @@ export function FormDistribuicao({
                       }
                       indice={indice}
                       key={regra.chaveLocal}
-                      ocupado={ocupado}
-                      onAlternar={(ativo) =>
-                        alterarRegras(
-                          valores.regras.map((atual) =>
-                            atual === regra ? { ...atual, ativo } : atual,
-                          ),
-                        )
-                      }
+                      onAlternar={(ativo) => alternar(regra, ativo)}
                       onEditar={() => setEmEdicao({ regra, nova: false })}
                       onMover={mover}
-                      onRemover={() => remover(regra.chaveLocal)}
+                      onRemover={() => setARemover(regra)}
                       podeEditar={podeEditar}
                       regra={regra}
                       total={valores.regras.length}
                     />
                   );
                 })}
-              </ItensDaOrdem>
+              </ListaQueAbre>
             </ListaOrdenavel>
           </VazioOuLista>
         </section>
 
         <Surge gap={5} visivel={erros.outros.length > 0}>
-          <Alert icon={CircleAlert} variant="destructive">
-            <ul className="grid gap-1">
-              {erros.outros.map((mensagem) => (
-                <li key={mensagem}>{mensagem}</li>
-              ))}
-            </ul>
-          </Alert>
+          <ListaDeErros mensagens={erros.outros} />
         </Surge>
         <Surge gap={5} visivel={comErroDeRegra}>
           <FieldError className="text-sm" message="Há regras para revisar (marcadas acima)." />
@@ -410,18 +411,8 @@ export function FormDistribuicao({
             title="Não foi possível salvar"
           />
         </Surge>
+      </div>
 
-        {podeEditar && (
-          <BarraSalvarConfig
-            desabilitado={ocupado}
-            mudou={mudou}
-            onDescartar={descartar}
-            salvando={salvar.isPending}
-          />
-        )}
-      </Form>
-
-      {/* Fora do <Form>: o submit do dialog sobe pela árvore do React (portal) e salvaria a seção. */}
       <RegraDistribuicaoDialog
         campos={campos}
         errosDoServidor={emEdicao ? erros.porRegra[emEdicao.regra.chaveLocal] : undefined}
@@ -432,6 +423,28 @@ export function FormDistribuicao({
         opcoesDestino={opcoesDestino}
         regra={emEdicao?.regra ?? null}
       />
+
+      <ModalPresence>
+        {aRemover && (
+          <ConfirmationDialog
+            confirmLabel="Remover"
+            description={`"${aRemover.nome || 'Regra sem nome'}" sai da lista. Os leads já atribuídos continuam com quem estão.`}
+            onClose={() => setARemover(null)}
+            onConfirm={async () => {
+              await gravar(
+                {
+                  regras: valores.regras.filter(
+                    ({ chaveLocal }) => chaveLocal !== aRemover.chaveLocal,
+                  ),
+                },
+                `Regra "${aRemover.nome}" removida.`,
+              );
+            }}
+            pendingLabel="Removendo…"
+            title="Remover a regra?"
+          />
+        )}
+      </ModalPresence>
     </>
   );
 }

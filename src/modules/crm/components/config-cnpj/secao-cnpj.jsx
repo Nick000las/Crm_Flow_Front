@@ -141,7 +141,7 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
 
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Para onde vai cada dado da Receita</legend>
-        <ul className="border border-border">
+        <ul className="rounded-xl border border-border bg-card">
           {config.camposReceita.map((dado) => {
             const id = `cnpj-mapa-${dado.chave}`;
             const erroId = `${id}-erro`;

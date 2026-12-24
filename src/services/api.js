@@ -197,11 +197,14 @@ export async function getBackendHealth(options = {}) {
   const data = await api.get('/health', options);
 
   if (!isBackendHealth(data)) {
-    throw new ApiError('A API respondeu, mas o health check retornou dados inválidos.', {
-      status: 200,
-      code: CLIENT_ERROR_CODES.INVALID_RESPONSE,
-      data,
-    });
+    throw new ApiError(
+      'O sistema respondeu de um jeito inesperado. Tente de novo em alguns minutos.',
+      {
+        status: 200,
+        code: CLIENT_ERROR_CODES.INVALID_RESPONSE,
+        data,
+      },
+    );
   }
 
   return data;

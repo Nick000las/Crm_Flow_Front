@@ -1,7 +1,7 @@
 /**
  * @file Hook da configuração guiada do bot (S2-G10): junta os dados reais já lidos pelos hooks das
  * telas (canais, instruções, rotinas, testes, chave do bot), guarda os pulos em `localStorage` e
- * liga o bot (geral e canais ativos) com a conferência da configuração como trava. O back aplica
+ * liga o bot (geral e números ativos, pela lista que o back devolve ao ligar) com a conferência da configuração como trava. O back aplica
  * a mesma trava ao ligar (409 `BOT_NAO_PODE_LIGAR`): a recusa relê a conferência e os testes para
  * a tela mostrar o que bloqueia.
  */
@@ -19,16 +19,20 @@ import {
   chaveLocalDaConfiguracao,
   estadoDosPassos,
   lerEstadoLocal,
+  numerosParaLigar,
   ouroReprovadoNaUltimaExecucao,
   PASSOS,
   recusaDeLigar,
+  rotinasParaAtivar,
 } from '../lib/configuracao-guiada';
+import { motivoDoBloqueio } from '../lib/uso-ia';
 import { atendimentoKeys } from '../query-keys';
 import { useConfiguracaoBot } from './use-bot';
 import { useCanais } from './use-canais';
 import { useInstrucoes } from './use-instrucoes';
 import { useRotinas } from './use-rotinas';
 import { useConferenciaDaConfiguracao, useSituacaoDosTestes } from './use-testes-do-bot';
+import { useUsoIa } from './use-uso-ia';
 
 /**
  * @param {string | null} passoAtual passo aberto; a conferência só é lida no passo de ligar
@@ -45,6 +49,7 @@ export function useConfiguracaoGuiada(passoAtual) {
   const rotinas = useRotinas();
   const testes = useSituacaoDosTestes();
   const bot = useConfiguracaoBot();
+  const usoIa = useUsoIa(null);
   const conferencia = useConferenciaDaConfiguracao(passoAtual === PASSOS.LIGAR);
 
   const consultas = [canais, instrucoes, rotinas, testes, bot];
@@ -73,13 +78,15 @@ export function useConfiguracaoGuiada(passoAtual) {
 
   const ligar = useMutation({
     mutationFn: async () => {
-      await definirBotGeral(authApi, true);
+      // A lista vem da resposta: a da tela pode ser de antes de conectar o número.
+      const configuracao = await definirBotGeral(authApi, true);
+      let atual = configuracao;
 
-      for (const canal of bot.data?.canais ?? []) {
-        if (canal.estado === 'ativo' && !canal.ligado) {
-          await definirBotDoCanal(authApi, canal.id, true);
-        }
+      for (const numero of numerosParaLigar(configuracao)) {
+        atual = await definirBotDoCanal(authApi, numero.id, true);
       }
+
+      return atual;
     },
     onError: (erro) => {
       if (recusaDeLigar(erro)) {
@@ -98,7 +105,12 @@ export function useConfiguracaoGuiada(passoAtual) {
     conferencia,
     ouroReprovado,
     ligar,
-    carregando: consultas.some((consulta) => consulta.isPending && consulta.fetchStatus !== 'idle'),
+    // Se a leitura do uso falhar, não bloqueia: quem recusa é o back.
+    iaParada: usoIa.data ? motivoDoBloqueio(usoIa.data) : null,
+    paraAtivar: rotinasParaAtivar(rotinas.data),
+    carregando: [...consultas, usoIa].some(
+      (consulta) => consulta.isPending && consulta.fetchStatus !== 'idle',
+    ),
     erro: consultas.find((consulta) => consulta.error)?.error ?? null,
     pularPasso: (passo, pulado) => gravarLocal(alternarPulo(local, passo, pulado)),
     marcarTeste: (testei) => gravarLocal({ ...local, testeiNoSimulador: testei }),

@@ -195,7 +195,7 @@ test('busca a pessoa, escolhe pelo teclado, vincula e mostra o nome no cabeçalh
 
   await expect(opcoes).toHaveCount(2);
   await expect(opcoes.first()).toContainText('Ana Souza');
-  await expect(opcoes.first()).toContainText('+5511988887777 · ana@example.test');
+  await expect(opcoes.first()).toContainText('+55 (11) 98888-7777 · ana@example.test');
   await expect(opcoes.last()).toContainText('Arquivada');
   await expect.poll(() => backend.buscas).toEqual(['An']);
 

@@ -112,55 +112,57 @@ export function FiltrosForecast({
 
   return (
     <MolduraDosFiltros ativos={ativos} comErro={Boolean(erros.de || erros.ate)}>
-      <div className="flex flex-wrap items-start gap-3">
-        <Campo erro={erros.de} id={ids.de} rotulo="De">
-          <Input
-            aria-describedby={erros.de ? `${ids.de}-erro` : undefined}
-            aria-invalid={Boolean(erros.de)}
-            id={ids.de}
-            onChange={(event) => onPeriodo({ de: event.target.value, ate })}
-            type="month"
-            value={de}
-          />
-        </Campo>
-        <Campo erro={erros.ate} id={ids.ate} rotulo="Até">
-          <Input
-            aria-describedby={erros.ate ? `${ids.ate}-erro` : undefined}
-            aria-invalid={Boolean(erros.ate)}
-            id={ids.ate}
-            onChange={(event) => onPeriodo({ de, ate: event.target.value })}
-            type="month"
-            value={ate}
-          />
-        </Campo>
-        <Campo id={ids.pipeline} rotulo="Funil">
-          <SelectSimples
-            id={ids.pipeline}
-            onChange={onPipeline}
-            opcoes={pipelines}
-            value={pipelineId}
-            vazio="Todos os funis"
-          />
-        </Campo>
-        <Campo id={ids.responsavel} rotulo="Responsável">
-          <SelectSimples
-            id={ids.responsavel}
-            onChange={onResponsavel}
-            opcoes={usuarios}
-            value={responsavelId}
-            vazio="Todos"
-          />
-        </Campo>
-        <Campo id={ids.agrupar} rotulo="Agrupar">
-          <SelectSimples
-            id={ids.agrupar}
-            onChange={onAgrupar}
-            opcoes={opcoesAgrupar}
-            value={agrupar}
-          />
-        </Campo>
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-start gap-3">
+          <Campo erro={erros.de} id={ids.de} rotulo="De">
+            <Input
+              aria-describedby={erros.de ? `${ids.de}-erro` : undefined}
+              aria-invalid={Boolean(erros.de)}
+              id={ids.de}
+              onChange={(event) => onPeriodo({ de: event.target.value, ate })}
+              type="month"
+              value={de}
+            />
+          </Campo>
+          <Campo erro={erros.ate} id={ids.ate} rotulo="Até">
+            <Input
+              aria-describedby={erros.ate ? `${ids.ate}-erro` : undefined}
+              aria-invalid={Boolean(erros.ate)}
+              id={ids.ate}
+              onChange={(event) => onPeriodo({ de, ate: event.target.value })}
+              type="month"
+              value={ate}
+            />
+          </Campo>
+          <Campo id={ids.pipeline} rotulo="Funil">
+            <SelectSimples
+              id={ids.pipeline}
+              onChange={onPipeline}
+              opcoes={pipelines}
+              value={pipelineId}
+              vazio="Todos os funis"
+            />
+          </Campo>
+          <Campo id={ids.responsavel} rotulo="Responsável">
+            <SelectSimples
+              id={ids.responsavel}
+              onChange={onResponsavel}
+              opcoes={usuarios}
+              value={responsavelId}
+              vazio="Todos"
+            />
+          </Campo>
+          <Campo id={ids.agrupar} rotulo="Agrupar">
+            <SelectSimples
+              id={ids.agrupar}
+              onChange={onAgrupar}
+              opcoes={opcoesAgrupar}
+              value={agrupar}
+            />
+          </Campo>
+        </div>
         <div
-          className="flex flex-wrap items-center gap-1.5 sm:pt-5.5"
+          className="flex flex-wrap items-center gap-1.5"
           role="group"
           aria-label="Períodos rápidos"
         >

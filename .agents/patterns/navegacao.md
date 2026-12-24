@@ -4,7 +4,7 @@
 
 - Declare módulo e página em `src/lib/modules-registry.js`; menu, busca rápida e atalhos leem de lá.
 - Decida o que aparece com `modulosVisiveis`, `paginaVisivel`, `podeVer` e `temFeature`; nunca com `user.role === …` no JSX.
-- Proteja rota de gestão com `RequireRole`; esconder no front é só conforto, quem autoriza é o back.
+- Proteja rota de gestão e de módulo contratável (`moduleKey`) com `RequireRole`; esconder no front é só conforto, quem autoriza é o back.
 - Use a constante da flag (`constants.js` do módulo), nunca a string; flag ausente conta como desligada.
 - Item ativo usa `useDestino` (muda no clique); a tela usa `useLocation` (muda ao montar).
 - Rota que mudou de lugar vira redirecionamento com `search` e `state`: notificações antigas guardam o caminho.
@@ -14,6 +14,7 @@
 - Filtro, aba e visão ficam na URL, para o voltar do navegador funcionar.
 - Configuração só aparece para quem grava. Exceção: a consulta do OPERADOR no CRM, sem controle de edição.
 - Atalho de tecla simples passa por `podeDispararAtalhoSimples`; com Ctrl ou ⌘, por `temModificadorPrincipal`.
+- Na casca (busca rápida, atalhos, notificações, conta), navegue com `useNavegarComGuarda`, nunca com `useNavigate`: a tela com rascunho pergunta antes.
 - Atalho global novo entra em `src/lib/keyboard-shortcuts.js` e no `ShortcutsHelpDialog`.
 
 ## Exemplar

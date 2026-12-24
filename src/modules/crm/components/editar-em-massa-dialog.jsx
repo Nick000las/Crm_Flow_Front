@@ -84,7 +84,7 @@ function Resultado({ resposta, falhas }) {
       {falhas.length > 0 && (
         <div className="grid gap-1.5">
           <p className="text-sm font-medium">Não alterados</p>
-          <ul className="max-h-60 divide-y divide-border overflow-y-auto border border-border">
+          <ul className="max-h-60 divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {falhas.map((falha) => (
               <li className="grid gap-0.5 px-3 py-2 text-sm" key={falha.id}>
                 <span className="font-medium">{falha.titulo}</span>
@@ -180,14 +180,14 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
   const campoTags = tags && podeEditarCampo(tags) ? tags : null;
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {/* Fica montado nos dois estados: o diálogo passa do formulário ao resultado sem salto. */}
       <AlturaNaTroca chave={resposta ? 'resultado' : 'formulario'}>
         {resposta ? (
           <Resultado falhas={falhas} resposta={resposta} />
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="border border-border">
+            <div className="rounded-xl border border-border">
               {selecao('status')}
               {selecao('fonteLead')}
 

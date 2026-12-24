@@ -188,7 +188,7 @@ export function GraficoAssertividade({ pontos, mesAberto, onAbrirMes }) {
 
   const primeiro = pontos[0]?.rotuloLongo ?? '';
   const ultimo = pontos[pontos.length - 1]?.rotuloLongo ?? '';
-  const resumo = `Gráfico de barras com o previsto e o realizado em reais por mês, de ${primeiro} a ${ultimo}, com a assertividade em porcentagem sobre cada mês. Use os botões abaixo para abrir o mês por responsável.`;
+  const resumo = `Gráfico de barras com o previsto e o realizado em reais por mês, de ${primeiro} a ${ultimo}, com o acerto da previsão em porcentagem sobre cada mês. Use os botões abaixo para abrir o mês por responsável.`;
 
   const abrir = (dado) => {
     const mes = dado?.mes ?? dado?.payload?.mes;

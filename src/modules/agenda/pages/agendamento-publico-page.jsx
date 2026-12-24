@@ -7,8 +7,15 @@
  * grandes e erros anunciados.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
-import { CalendarCheck, ChevronLeft, ChevronRight, CircleAlert, ListPlus } from 'lucide-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  CalendarCheck,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  ListPlus,
+} from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 import { CampoForm } from '@/components/campo-form';
@@ -25,16 +32,17 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { salvarBlob } from '@/lib/download';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import {
   entrarNaEsperaPublica,
-  listarHorariosPublicos,
   obterAgendamentoPublico,
   reservarPublico,
 } from '../api/agendamento-publico.api';
+import { useHorariosPublicos } from '../hooks/use-horarios-publicos';
 import {
   chaveDoHorario,
   corpoDaEsperaPublica,
@@ -45,6 +53,7 @@ import {
   horariosPorDia,
   lerErroPublico,
   profissionaisDoServico,
+  rotuloDaSemanaPublica,
   rotuloDoDiaPublico,
   SEMANAS_PUBLICAS,
   somarDiasPublico,
@@ -52,6 +61,7 @@ import {
   validarEsperaPublica,
   validarPedidoPublico,
 } from '../lib/agendamento-publico';
+import { arquivoDeCalendario } from '../lib/arquivo-de-calendario';
 
 const novaChave = () => globalThis.crypto.randomUUID();
 
@@ -94,7 +104,7 @@ function Opcao({ selecionado, onClick, children, className }) {
   );
 }
 
-/** Os horários livres do serviço, uma semana por vez. */
+/** Os horários livres do serviço, uma semana por vez, a partir da primeira que tem vaga. */
 function EscolhaDeHorario({
   token,
   dados,
@@ -105,27 +115,21 @@ function EscolhaDeHorario({
   erro,
   versao,
 }) {
-  const [semana, setSemana] = useState(0);
   const [diaEscolhido, setDiaEscolhido] = useState(null);
   const hoje = useMemo(() => hojeNoFuso(dados.fuso), [dados.fuso]);
-  const de = somarDiasPublico(hoje, semana * DIAS_POR_SEMANA_PUBLICA);
-  const horarios = useQuery({
-    queryKey: ['agendamento-publico', token, 'horarios', servicoId, de, versao],
-    queryFn: ({ signal }) =>
-      listarHorariosPublicos(token, { servicoId, de, dias: DIAS_POR_SEMANA_PUBLICA }, { signal }),
-    placeholderData: keepPreviousData,
-    refetchOnWindowFocus: false,
-  });
-  const dias = horariosPorDia(horarios.data?.horarios ?? []);
+  const leitura = useHorariosPublicos({ token, servicoId, hoje, versao });
+  const { semana, de, ate, procurando } = leitura;
+  const dias = procurando ? [] : horariosPorDia(leitura.horarios ?? []);
   const mostrarQuem = dados.escopo.tipo !== 'profissional';
-  const ate = somarDiasPublico(de, DIAS_POR_SEMANA_PUBLICA - 1);
   const diaAberto = dias.find((dia) => dia.data === diaEscolhido) ?? dias[0];
 
   // Semana, dia, resposta do servidor e horário escolhido mudam a altura.
   const chaveDaAltura = [
     horario?.hora,
-    horarios.status,
-    horarios.isPlaceholderData,
+    procurando,
+    Boolean(leitura.horarios),
+    Boolean(leitura.erro),
+    leitura.trocando,
     de,
     diaAberto?.data,
   ].join();
@@ -162,8 +166,8 @@ function EscolhaDeHorario({
         <div className="flex items-center justify-between gap-2">
           <Button
             aria-label={T.semanaAnterior}
-            disabled={semana === 0}
-            onClick={() => setSemana((atual) => atual - 1)}
+            disabled={procurando || semana === 0}
+            onClick={() => leitura.irPara(semana - 1)}
             size="icon"
             type="button"
             variant="outline"
@@ -171,12 +175,12 @@ function EscolhaDeHorario({
             <ChevronLeft aria-hidden="true" />
           </Button>
           <p aria-live="polite" className="text-center text-sm text-muted-foreground">
-            {rotuloDoDiaPublico(de)} – {rotuloDoDiaPublico(ate)}
+            {procurando ? T.procurando : rotuloDaSemanaPublica(de, ate)}
           </p>
           <Button
             aria-label={T.proximaSemana}
-            disabled={semana >= SEMANAS_PUBLICAS - 1}
-            onClick={() => setSemana((atual) => atual + 1)}
+            disabled={procurando || semana >= SEMANAS_PUBLICAS - 1}
+            onClick={() => leitura.irPara(semana + 1)}
             size="icon"
             type="button"
             variant="outline"
@@ -185,7 +189,7 @@ function EscolhaDeHorario({
           </Button>
         </div>
 
-        {horarios.isPending && (
+        {!leitura.horarios && !leitura.erro && (
           <div aria-busy="true" className="grid gap-2">
             <LoadingState somenteLeitor label={T.carregando} />
             <Skeleton className="h-11" />
@@ -193,15 +197,15 @@ function EscolhaDeHorario({
           </div>
         )}
 
-        {horarios.error && !horarios.data && (
+        {leitura.erro && (
           <Alert icon={CircleAlert} role="alert" variant="destructive">
             <div className="grid gap-2">
               <p className="text-sm">
-                {lerErroPublico(toApiError(horarios.error))?.texto ?? T.erroHorarios}
+                {lerErroPublico(toApiError(leitura.erro))?.texto ?? T.erroHorarios}
               </p>
               <Button
                 className="w-fit"
-                onClick={() => horarios.refetch()}
+                onClick={leitura.tentarDeNovo}
                 size="sm"
                 type="button"
                 variant="outline"
@@ -212,9 +216,17 @@ function EscolhaDeHorario({
           </Alert>
         )}
 
-        {horarios.data && dias.length === 0 && (
+        {!procurando && leitura.horarios && dias.length === 0 && (
           <div className="flow-aparece grid gap-3" role="status">
-            <p className="text-sm text-muted-foreground">{T.semHorarios}</p>
+            <p className="text-sm text-muted-foreground">
+              {leitura.acabou ? T.semHorariosAdiante : T.semHorarios}
+            </p>
+            {leitura.procurarAdiante && (
+              <Button className="w-full sm:w-fit" onClick={leitura.procurarAdiante} type="button">
+                {T.verProximo}
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            )}
             {onEntrarNaEspera && (
               <div className="grid gap-2 rounded-lg border border-border bg-surface px-3 py-3">
                 <p className="text-sm">{T.espera.oferta}</p>
@@ -234,6 +246,11 @@ function EscolhaDeHorario({
 
         {diaAberto && (
           <div className="flow-aparece grid gap-3">
+            {leitura.pulou && (
+              <p className="text-sm font-medium" role="status">
+                {T.proximoHorario(dias[0].rotulo, dias[0].horarios[0].hora)}
+              </p>
+            )}
             <div aria-label={T.dia} className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group">
               {dias.map((dia) => (
                 <Opcao
@@ -665,6 +682,22 @@ function Agendamento({ token, dados, onAgendado, onNaLista, onFechou }) {
   );
 }
 
+/** @param {{ servico: object, horario: object }} agendado @param {string | null} [empresa] */
+function baixarParaOCalendario({ servico, horario }, empresa) {
+  const arquivo = arquivoDeCalendario({
+    titulo: T.tituloNoCalendario(servico.nome, empresa),
+    descricao: T.descricaoNoCalendario(
+      servico.nome,
+      T.com(horario.recursoNome, horario.recursoTipo),
+    ),
+    inicio: horario.inicio,
+    duracaoMinutos: servico.duracaoMinutos,
+    id: `${horario.recursoId}-${Date.parse(horario.inicio)}@matiz`,
+  });
+
+  salvarBlob(new Blob([arquivo], { type: 'text/calendar;charset=utf-8' }), T.arquivoDoCalendario);
+}
+
 /**
  * Página pública do link de autoagendamento (`/agendar/:token`), sem login.
  */
@@ -692,6 +725,15 @@ export default function AgendamentoPublicoPage() {
             T.com(agendado.horario.recursoNome, agendado.horario.recursoTipo),
           )}
         </p>
+        <Button
+          className="mt-1"
+          onClick={() => baixarParaOCalendario(agendado, pagina.data?.empresa.nome)}
+          type="button"
+          variant="outline"
+        >
+          <CalendarPlus aria-hidden="true" />
+          {T.calendario}
+        </Button>
         <p className="max-w-sm text-sm text-muted-foreground">{T.sucessoTexto}</p>
       </Aviso>
     );

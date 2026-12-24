@@ -25,6 +25,7 @@ import {
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
+import { MODULO_KANBAN } from '@/modules/kanban/constants';
 import BoardsManagementRoute from '@/modules/kanban/pages/boards-management-route';
 import KanbanEntryPage from '@/modules/kanban/pages/kanban-entry-page';
 import KanbanLayout from '@/modules/kanban/pages/kanban-layout';
@@ -40,10 +41,17 @@ export const appRoutes = [
     path: 'kanban',
     element: <KanbanLayout />,
     children: [
-      { index: true, element: <KanbanEntryPage /> },
+      {
+        index: true,
+        element: (
+          <RequireRole fallback="/dashboard" moduleKey={MODULO_KANBAN}>
+            <KanbanEntryPage />
+          </RequireRole>
+        ),
+      },
       { path: 'quadros', element: <BoardsManagementRoute /> },
       {
-        // Rota antiga do quadro comercial (S2-012): vira CRM › Negócios, com search e state.
+        // Sem o portão do Kanban: é do CRM. Rota antiga do quadro comercial (S2-012): vira CRM › Negócios, com search e state.
         path: 'pipeline',
         children: [
           { index: true, element: <RedirecionarParaNegocios /> },
@@ -226,7 +234,7 @@ export const appRoutes = [
         ],
       },
       {
-        element: <AbasDaPagina abas={ABAS_DE_RESULTADOS} rotulo="Resultados" />,
+        element: <AbasDaPagina abas={ABAS_DE_RESULTADOS} descricoesCurtas rotulo="Resultados" />,
         children: [
           {
             path: 'metricas',

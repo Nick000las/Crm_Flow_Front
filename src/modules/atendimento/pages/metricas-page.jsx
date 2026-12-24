@@ -1,5 +1,5 @@
 /**
- * @file Números do atendimento (`/atendimento/metricas`, S2-H01 e S2-H02): resolução pelo bot,
+ * @file Resultados do atendimento, aba Números (`/atendimento/metricas`, S2-H01 e S2-H02): resolução pelo bot,
  * transbordo e motivos, leads e oportunidades gerados, receita influenciada, funil da conversa, tempos de resposta e de resolução, e volume
  * por dia, hora e canal, num período escolhido (padrão: 30 dias) e por canal.
  */

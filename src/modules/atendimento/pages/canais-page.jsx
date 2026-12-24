@@ -20,9 +20,10 @@ import { isAccessError } from '@/services/api-error';
 
 import { CanalDialog } from '../components/canal-dialog';
 import { LinkWhatsappDialog } from '../components/link-whatsapp-dialog';
+import { NumeroInativo } from '../components/numero-inativo';
 import { TabelaCanais } from '../components/tabela-canais';
 import { useCanais } from '../hooks/use-canais';
-import { colunasDosCanais } from '../lib/canais';
+import { colunasDosCanais, pendenciaParaAtivar } from '../lib/canais';
 import { TEXTOS_CANAIS as T } from '../lib/canais-textos';
 import { modeloDosCanais } from '../lib/modelos-de-tabela';
 
@@ -35,6 +36,8 @@ export default function CanaisPage() {
   const [dialog, setDialog] = useState({ aberto: false, canal: null, abertura: 0 });
   const [linkDoCanal, setLinkDoCanal] = useState({ aberto: false, canal: null, abertura: 0 });
   const [aviso, setAviso] = useState('');
+  // Só o número que a pessoa acabou de salvar: quem o deixou inativo de propósito não é cobrado.
+  const [salvoId, setSalvoId] = useState(null);
 
   function abrir(canal = null) {
     setAviso('');
@@ -46,8 +49,12 @@ export default function CanaisPage() {
     setLinkDoCanal((atual) => ({ aberto: true, canal, abertura: atual.abertura + 1 }));
   }
 
-  function aoSalvar(texto) {
+  function aoSalvar(texto, canal) {
     setAviso(texto ?? '');
+
+    if (canal) {
+      setSalvoId(pendenciaParaAtivar(canal) ? canal.id : null);
+    }
   }
 
   const botaoNovo = (
@@ -99,6 +106,13 @@ export default function CanaisPage() {
       />
 
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+
+      <NumeroInativo
+        canal={canais?.find((canal) => canal.id === salvoId)}
+        onAviso={setAviso}
+        onCompletar={abrir}
+        onDispensar={() => setSalvoId(null)}
+      />
 
       <AsyncContent
         loading={isPending && !error}

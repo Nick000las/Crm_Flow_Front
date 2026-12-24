@@ -1,8 +1,8 @@
 /**
- * @file Catálogo de textos de UI da tela de números do atendimento (S2-H01 e S2-H02).
+ * @file Catálogo de textos de UI da tela Resultados (S2-H01 e S2-H02).
  */
 export const TEXTOS_METRICAS = Object.freeze({
-  titulo: 'Números do atendimento',
+  titulo: 'Resultados',
   subtitulo:
     'Quanto o bot resolve sozinho, quando passa para a equipe, quanto demora para responder e quando o cliente escreve.',
   carregando: 'Carregando os números…',
@@ -17,7 +17,7 @@ export const TEXTOS_METRICAS = Object.freeze({
   periodoInvalido: 'Esse período não vale. Mostrando os últimos 30 dias.',
   vazioTitulo: 'Nenhuma conversa neste período',
   vazioDescricao:
-    'Troque o período ou o canal. Quando os clientes escreverem, os números aparecem aqui.',
+    'Troque o período ou o número. Quando os clientes escreverem, os números aparecem aqui.',
   tentarDeNovo: 'Tentar de novo',
   tituloResumo: 'Resumo do período',
   conversas: 'Conversas abertas',
@@ -29,8 +29,8 @@ export const TEXTOS_METRICAS = Object.freeze({
   comTransbordoAjuda: 'Conversas em que o bot passou para uma pessoa.',
   leadsGerados: 'Pessoas novas no CRM',
   leadsGeradosAjuda: 'Cadastradas no período a partir dessas conversas.',
-  oportunidadesGeradas: 'Oportunidades criadas',
-  oportunidadesGanhas: (n) => `${n} ganhas`,
+  oportunidadesGeradas: 'Negócios criados',
+  oportunidadesGanhas: (n) => `${n} ganhos`,
   deTotal: (n) => `de ${n} conversas`,
   tituloReceita: 'Receita influenciada pelo bot',
   receitaAjuda: (dias) =>
@@ -44,7 +44,7 @@ export const TEXTOS_METRICAS = Object.freeze({
   funilTaxa: (taxa) => `${taxa} das iniciadas`,
   etapasDoFunil: Object.freeze({
     iniciada: 'Iniciadas',
-    qualificada: 'Qualificadas (têm oportunidade)',
+    qualificada: 'Qualificadas (têm negócio)',
     agendada_ou_orcada: 'Agendadas ou orçadas pelo bot',
     ganha: 'Ganhas',
   }),

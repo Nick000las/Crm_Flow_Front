@@ -14,7 +14,8 @@ O lint cobre: `<form>`, `<input>`, `<select>` e `<textarea>` nativos fora de `ui
 - Mostre no cabeçalho a ação principal e as diárias; o resto vai no menu "Mais".
 - Item de lista clicável abre pelo elemento inteiro (`after:absolute after:inset-0` no título); ações secundárias ficam no menu "⋯".
 - Linha clicável que não é botão nem link leva `data-interactive="true"`.
-- Barra de lista: busca, atalhos em chips com `aria-pressed`, filtro completo num botão, contagem à direita.
+- Barra de lista: busca, atalhos em chips com `aria-pressed`, filtro completo num botão, contagem à direita. No atendimento, o chip é o `ChipDeFiltro` (`src/modules/atendimento/components/chip-de-filtro.jsx`).
+- Confirmação em vermelho só para o que apaga ou não tem volta; publicar, salvar e retomar usam `confirmVariant="default"`.
 - Painel destacado dentro de card ou diálogo usa `surface-subtle`.
 - Salvar em tela de configuração usa `BarraSalvarConfig`.
 - Números, moedas e datas usam `tabular-nums`; `font-mono` só em código técnico (OTP, `requestId`, chave).

@@ -353,23 +353,25 @@ const juntarComOu = (partes) =>
 
 /** A regra mais comum, de uma categoria só, dita pelo que a pessoa faz. */
 const FRASE_DA_CATEGORIA = Object.freeze({
-  [CATEGORIAS_STATUS.GANHO]: 'Obrigatório ao marcar o negócio como ganho',
-  [CATEGORIAS_STATUS.PERDIDO]: 'Obrigatório ao marcar o negócio como perdido',
+  [CATEGORIAS_STATUS.GANHO]: 'Para marcar o negócio como ganho',
+  [CATEGORIAS_STATUS.PERDIDO]: 'Para marcar o negócio como perdido',
 });
 
 /**
- * Frase da regra para a lista: "Obrigatório quando o status é Proposta ou
- * um status perdido", "Só aparece quando Origem é Evento".
+ * A regra dita como frase: "Para entrar em Proposta, exigir Motivo da perda", "Quando Origem é
+ * Evento, exigir Empresa".
  *
  * @param {Regra} regra
  * @param {import('../types.js').Campo[]} campos os de `/fields` (rótulos atuais)
  */
 export function descreverRegra(regra, campos) {
+  const exigido = campos.find((atual) => atual.id === regra.alvo.id)?.label ?? regra.alvo.label;
+
   if (regra.kind === TIPOS_REGRA.POR_STATUS) {
     const { status = [], categorias = [] } = regra.condicao;
 
     if (status.length === 0 && categorias.length === 1 && FRASE_DA_CATEGORIA[categorias[0]]) {
-      return FRASE_DA_CATEGORIA[categorias[0]];
+      return `${FRASE_DA_CATEGORIA[categorias[0]]}, exigir ${exigido}`;
     }
 
     const doStatus = campoDoStatus(campos);
@@ -381,21 +383,19 @@ export function descreverRegra(regra, campos) {
       ),
     ];
 
-    return `Obrigatório quando a etapa é ${juntarComOu(partes)}`;
+    return `Para entrar em ${juntarComOu(partes)}, exigir ${exigido}`;
   }
 
   const { campo, operador, valor } = regra.condicao;
   const doSchema = campos.find((atual) => atual.id === campo.id) ?? campo;
   const condicao = descreverItem({ chave: campo.chave, operador, valor }, doSchema);
   const { obrigatorio, visivel } = regra.efeito;
-  const efeito =
-    obrigatorio && visivel
-      ? 'Obrigatório e só aparece'
-      : obrigatorio
-        ? 'Obrigatório'
-        : 'Só aparece';
 
-  return `${efeito} quando ${condicao}`;
+  if (!visivel) {
+    return `Quando ${condicao}, exigir ${exigido}`;
+  }
+
+  return `${exigido} só aparece quando ${condicao}${obrigatorio ? ', e é obrigatório' : ''}`;
 }
 
 export const MENSAGENS_REGRA = Object.freeze({
@@ -534,6 +534,40 @@ export function validarRegra(valores, campos) {
   }
 
   return erros;
+}
+
+/**
+ * A frase da regra que está sendo montada, ou `null` enquanto falta alguma parte.
+ *
+ * @param {ValoresRegra} valores
+ * @param {import('../types.js').Campo[]} campos
+ */
+export function fraseDoForm(valores, campos) {
+  const alvo = campos.find((campo) => campo.id === valores.campoId);
+
+  if (!alvo || Object.keys(validarRegra(valores, campos)).length > 0) {
+    return null;
+  }
+
+  const { condicao, status, categorias, obrigatorio, visivel } = valores;
+  const daCondicao =
+    valores.kind === TIPOS_REGRA.POR_STATUS
+      ? { status, categorias }
+      : {
+          campo: campos.find((campo) => campo.id === condicao.campoId),
+          operador: condicao.operador,
+          valor: /** @type {{ valor: unknown }} */ (valorDaCondicao(condicao, campos)).valor,
+        };
+
+  return descreverRegra(
+    /** @type {any} */ ({
+      kind: valores.kind,
+      alvo,
+      condicao: daCondicao,
+      efeito: { obrigatorio, visivel },
+    }),
+    campos,
+  );
 }
 
 function corpoCompleto(valores, campos) {

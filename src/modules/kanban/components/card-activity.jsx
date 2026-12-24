@@ -157,7 +157,7 @@ export function CardActivity({ cardId, authApi, revision, columns = [] }) {
               setRetry((v) => v + 1);
             }}
           >
-            Tentar novamente
+            Tentar de novo
           </Button>
         </div>
       </Recolhivel>

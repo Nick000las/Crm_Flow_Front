@@ -9,8 +9,8 @@ export { descreverCondicoes } from './condicoes.js';
 
 /**
  * Distribuição automática (`crm.distribuicao`): regras "quando o lead casa
- * com as condições, vai para o usuário ou o grupo". A tela edita um
- * rascunho e o PUT leva a configuração inteira — a ordem do array é a ordem
+ * com as condições, vai para o usuário ou o grupo". Cada mudança
+ * da tela é um PUT que leva a configuração inteira — a ordem do array é a ordem
  * de avaliação. Puro.
  *
  * @typedef {import('../api/distribuicao.api.js').ConfigDistribuicao} ConfigDistribuicao
@@ -73,7 +73,7 @@ function regraParaForm(regra, campos) {
   };
 }
 
-/** Regra nova no rascunho (sem `id`: o back cria). @returns {RegraNoForm} */
+/** Regra nova (sem `id`: o back cria). @returns {RegraNoForm} */
 export function novaRegra(chaveLocal) {
   return { chaveLocal, id: null, nome: '', ativo: true, condicoes: [], destino: '' };
 }
@@ -113,7 +113,7 @@ export function validarRegraDistribuicao(regra, campos) {
   return { ...erros, ...validarCondicoes(regra.condicoes, campos, DISTRIBUICAO.MAX_CONDICOES) };
 }
 
-/** Regra do rascunho → item do PUT. Chame depois de `validarRegraDistribuicao`. */
+/** Regra da tela → item do PUT. Chame depois de `validarRegraDistribuicao`. */
 function regraParaEnvio(regra, campos) {
   return {
     ...(regra.id && { id: regra.id }),
@@ -183,43 +183,6 @@ export function errosDoPut(fields, chavesEnviadas) {
 /** Uma regra cabe? (`DISTRIBUICAO.MAX_REGRAS`) */
 export function podeAdicionarRegra(valores) {
   return valores.regras.length < DISTRIBUICAO.MAX_REGRAS;
-}
-
-const semChaveLocal = ({ ativo, fallback, regras }) => ({
-  ativo,
-  fallback,
-  regras: regras.map((regra) => {
-    const resto = { ...regra };
-
-    delete resto.chaveLocal;
-
-    return resto;
-  }),
-});
-
-/**
- * Algo mudou em relação ao salvo?
- *
- * @param {ValoresDistribuicao} valores
- * @param {ConfigDistribuicao} config
- * @param {import('../types.js').Campo[]} campos
- */
-export function distribuicaoMudou(valores, config, campos) {
-  return (
-    JSON.stringify(semChaveLocal(valores)) !==
-    JSON.stringify(semChaveLocal(valoresDaDistribuicao(config, campos)))
-  );
-}
-
-/**
- * Chave que remonta o form quando a configuração salva muda — só regras,
- * `ativo` e `fallback`. Os grupos ficam fora: criar um grupo não pode
- * descartar o rascunho das regras.
- *
- * @param {ConfigDistribuicao} config
- */
-export function chaveDaConfig({ ativo, fallback, regras }) {
-  return JSON.stringify({ ativo, fallback, regras });
 }
 
 /**

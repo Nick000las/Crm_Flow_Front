@@ -55,8 +55,7 @@ export function ExcluirRegraDialog({ regra, descricao, onOpenChange, onExcluida 
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir regra</AlertDialogTitle>
           <AlertDialogDescription>
-            {regra ? `${regra.alvo.label}: ${descricao}. ` : ''}O formulário do lead deixa de
-            aplicá-la.
+            {regra ? `“${descricao}” deixa de valer.` : ''}
           </AlertDialogDescription>
         </AlertDialogHeader>
 

@@ -25,7 +25,6 @@ const PARAM_JOB = 'job';
 const ORIENTACAO_PASSO = {
   [PASSO.MAPEAR]: 'Associe as colunas da planilha aos campos do CRM.',
   [PASSO.REVISAR]: 'Confira o resumo antes de confirmar a importação.',
-  [PASSO.PROCESSAR]: 'Processando em segundo plano. Pode recarregar sem perder o progresso.',
 };
 
 /**

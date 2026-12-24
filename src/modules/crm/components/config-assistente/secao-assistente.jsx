@@ -26,6 +26,7 @@ import {
   valoresDasAcoes,
 } from '../../lib/assistente';
 import { AvisoDaSecao } from '../aviso-da-secao';
+import { ListaDeErros } from '../lista-de-erros';
 import { SalvarJunto } from '../salvar-junto';
 import { SecaoDestinos } from './secao-destinos';
 import { SecaoEtapaDoAceite } from './secao-etapa-do-aceite';
@@ -96,14 +97,7 @@ function FormAssistente({ config, onSemAcesso }) {
     <div aria-busy={salvar.isPending} className="flex flex-col gap-6">
       <div className="min-w-0">
         <Surge className="pb-6" gap={0} visivel={erros.geral.length > 0}>
-          <ul
-            className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            role="alert"
-          >
-            {erros.geral.map((mensagem) => (
-              <li key={mensagem}>{mensagem}</li>
-            ))}
-          </ul>
+          <ListaDeErros mensagens={erros.geral} />
         </Surge>
 
         <section aria-labelledby="assistente-pode" className="grid gap-2">

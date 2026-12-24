@@ -29,7 +29,12 @@ Ações:
 - `DUPLICATE_WARNING` deixa salvar mesmo assim (`ignorarDuplicados`); `DUPLICATE_BLOCKED` não.
 - A busca de CNPJ só preenche o formulário; quem salva é a pessoa.
 - Edição em massa vai até 200 leads e responde por item: mantenha marcados os que falharam.
-- Distribuição grava a lista inteira, e a ordem é a prioridade; criar grupo não descarta o rascunho.
+- Distribuição salva cada mudança na hora, com a lista inteira num PUT; a ordem é a prioridade. Desligada, a tela avisa que as regras não valem.
+- No Perfil, a pessoa só informa onde a faixa começa: o `maximo` sai de `comAteCalculado` (`lib/score.js`).
+- Regra de campo aparece como frase (`descreverRegra`): "Para entrar em Proposta, exigir Empresa".
+- Formulário só publica com uma pergunta e o termo: `pendenciasParaPublicar` diz o que falta.
+- Telefone na ficha e no painel ganha WhatsApp e Ligar por `components/acoes-do-telefone.jsx`; em tabela, não.
+- Recusa sem campo a marcar usa `components/lista-de-erros.jsx`.
 - Lead anonimizado não edita nem mescla; anonimizar pede o nome digitado.
 - Reconheça o assistente por `autor.papel === 'BOT'`, nunca pelo nome.
 

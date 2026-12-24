@@ -1,5 +1,5 @@
 /**
- * @file Grupos de distribuição: salvam na hora (fora do rascunho das regras). O grupo é destino
+ * @file Grupos de distribuição, salvos na hora. O grupo é destino
  * de regra; excluir um em uso dá 409.
  */
 import { useState } from 'react';
@@ -9,7 +9,6 @@ import { EmptyState } from '@/components/empty-state';
 import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { BotaoIcone } from '../botao-icone';
@@ -34,7 +33,7 @@ function textoDosMembros(membros, nomePorId) {
 }
 
 /**
- * Grupos de distribuição: salvam na hora (fora do rascunho das regras). O
+ * Grupos de distribuição, salvos na hora. O
  * grupo é destino de regra; excluir um em uso dá 409.
  *
  * @param {{
@@ -64,12 +63,9 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold" id="distribuicao-grupos-titulo">
-              Grupos
-            </h3>
-            <Badge variant="secondary">Salva na hora</Badge>
-          </div>
+          <h3 className="text-sm font-semibold" id="distribuicao-grupos-titulo">
+            Grupos
+          </h3>
           <p className="text-xs text-muted-foreground">Usuários que recebem leads em rodízio.</p>
         </div>
         <Presenca deslocar={false} visivel={grupos.length > 0}>
@@ -89,7 +85,10 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
         }
         vazio={grupos.length === 0}
       >
-        <ListaQueAbre className="border border-border" ordem={grupos.map((grupo) => grupo.id)}>
+        <ListaQueAbre
+          className="rounded-xl border border-border bg-card"
+          ordem={grupos.map((grupo) => grupo.id)}
+        >
           {grupos.map((grupo) => (
             <ItemRecolhivel
               as="li"

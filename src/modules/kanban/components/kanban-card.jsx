@@ -263,24 +263,7 @@ export function KanbanCard({
           </div>
 
           <div className="relative z-10 flex shrink-0 items-center gap-0.5">
-            {member ? (
-              <span title={`Responsável: ${member.nome}`} className="inline-flex">
-                <MemberAvatar
-                  name={member.nome}
-                  className="size-6! flex-none! bg-primary/12! text-3xs! text-primary!"
-                />
-                <span className="sr-only">Responsável: {member.nome}</span>
-              </span>
-            ) : (
-              <span
-                title={ROTULO_SEM_RESPONSAVEL}
-                className="grid size-6 place-items-center rounded-full border border-dashed border-border-strong text-muted-foreground"
-              >
-                <UserRound className="h-3 w-3" aria-hidden="true" />
-                <span className="sr-only">{ROTULO_SEM_RESPONSAVEL}</span>
-              </span>
-            )}
-
+            {/* As ações ficam antes: escondidas, não afastam o responsável da borda. */}
             {!readOnly && (
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -395,6 +378,24 @@ export function KanbanCard({
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
+            )}
+
+            {member ? (
+              <span title={`Responsável: ${member.nome}`} className="inline-flex">
+                <MemberAvatar
+                  name={member.nome}
+                  className="size-6! flex-none! bg-primary/12! text-3xs! text-primary!"
+                />
+                <span className="sr-only">Responsável: {member.nome}</span>
+              </span>
+            ) : (
+              <span
+                title={ROTULO_SEM_RESPONSAVEL}
+                className="grid size-6 place-items-center rounded-full border border-dashed border-border-strong text-muted-foreground"
+              >
+                <UserRound className="h-3 w-3" aria-hidden="true" />
+                <span className="sr-only">{ROTULO_SEM_RESPONSAVEL}</span>
+              </span>
             )}
           </div>
         </div>

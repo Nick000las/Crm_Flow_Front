@@ -23,6 +23,7 @@ import {
   urlSegura,
 } from '../lib/formatadores';
 import { opcaoDoCampo } from '../lib/opcoes';
+import { AcoesDoTelefone } from './acoes-do-telefone';
 import { OpcaoBadge } from './opcao-badge';
 import { SeloCiclo } from './selo-ciclo';
 import { SeloScore } from './selo-score';
@@ -119,6 +120,7 @@ function Url({ valor }) {
  * Valor de uma célula, renderizado pelo tipo da coluna. `completo` (ficha)
  * mostra o texto longo inteiro; na tabela ele fica em uma linha. `semLink`
  * evita link dentro de link quando a célula já está no link do lead.
+ * `comContato` põe "WhatsApp" e "Ligar" ao lado do telefone.
  *
  * @param {{
  *   coluna: import('../lib/colunas').Coluna,
@@ -127,6 +129,7 @@ function Url({ valor }) {
  *   completo?: boolean,
  *   semLink?: boolean,
  *   cortar?: boolean,
+ *   comContato?: boolean,
  * }} props
  */
 export function CelulaLead({
@@ -136,6 +139,7 @@ export function CelulaLead({
   completo = false,
   semLink = false,
   cortar = false,
+  comContato = false,
 }) {
   if (valor === null || valor === undefined || valor === '') {
     return <Vazio />;
@@ -191,8 +195,19 @@ export function CelulaLead({
       return <span className={DADO}>{formatarData(valor) ?? '—'}</span>;
     case TIPOS_CAMPO.BOOLEANO:
       return valor ? 'Sim' : 'Não';
-    case TIPOS_CAMPO.TELEFONE:
-      return <span className={`${DADO} whitespace-nowrap`}>{formatarTelefone(valor)}</span>;
+    case TIPOS_CAMPO.TELEFONE: {
+      const numero = <span className={`${DADO} whitespace-nowrap`}>{formatarTelefone(valor)}</span>;
+
+      return comContato ? (
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {numero}
+          <AcoesDoTelefone telefone={valor} />
+        </span>
+      ) : (
+        numero
+      );
+    }
+
     case TIPOS_CAMPO.HORA:
       return <span className={DADO}>{String(valor)}</span>;
     case TIPOS_CAMPO.INTERVALO_DATAS:

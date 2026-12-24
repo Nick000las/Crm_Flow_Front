@@ -3,14 +3,15 @@
  * nome renomeia em linha, o lápis abre a edição logo abaixo e o menu insere ou desativa. Ganho e
  * perdido ficam no fim, sem arrastar nem desativar.
  *
- * Cada ação salva na hora (como Listas e o resto do app): não há rascunho nesta aba, e fechar o
- * editor não perde nada.
+ * Cada ação salva na hora (como Listas e o resto do app). A exceção é a edição aberta pelo lápis: o
+ * que foi digitado e não salvo é rascunho, e fechá-la, abrir outra ou sair pede confirmação.
  */
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { Surge } from '@/components/motion/surge';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import { getFieldError, toApiError } from '@/services/api';
 import { CRM_FEATURES, ERRO_SALVAR_ORDEM, TIPOS_LISTA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
 import { useReordenarStatus } from '../../hooks/use-pipelines';
+import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { funilSemEntrada } from '../../lib/entrada-do-quadro';
 import {
   acaoAoDesativar,
@@ -31,7 +33,7 @@ import {
   separarZonas,
 } from '../../lib/etapas-funil';
 import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
-import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
+import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { EntradaDoFunil } from './entrada-do-funil';
@@ -71,6 +73,7 @@ function ItemMovel({ etapa, indice, ocupado, podeEditar, acoes, ...props }) {
  */
 export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
   const { user } = useAuth();
+  const { confirmarDescarte } = useRascunhoConfig();
   // A Entrada (S2-016) fica à parte, fixa no início: aqui só as etapas comuns.
   const pipeline = funilSemEntrada(funilCompleto);
   const comDias = temFeature(user, CRM_FEATURES.INATIVIDADE);
@@ -105,22 +108,35 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
     onRenomear: (etapa, texto) => {
       const parcial = corpoDoRenomear(texto, etapa);
 
-      if (parcial) {
-        gravar(etapa, parcial, `Etapa renomeada para "${parcial.label}".`);
-      }
-    },
-    onEditar: (etapa) => {
-      limpar();
-
-      if (etapa.id === editandoId) {
-        setEditandoId(null);
-
+      if (!parcial) {
         return;
       }
 
-      setEditandoId(etapa.id);
-      setAbertura((atual) => atual + 1);
+      const renomear = () => gravar(etapa, parcial, `Etapa renomeada para "${parcial.label}".`);
+
+      // O nome novo remonta a edição aberta desta etapa: o digitado nela se perderia.
+      if (etapa.id === editandoId) {
+        confirmarDescarte(() => {
+          setEditandoId(null);
+          renomear();
+        });
+      } else {
+        renomear();
+      }
     },
+    onEditar: (etapa) =>
+      confirmarDescarte(() => {
+        limpar();
+
+        if (etapa.id === editandoId) {
+          setEditandoId(null);
+
+          return;
+        }
+
+        setEditandoId(etapa.id);
+        setAbertura((atual) => atual + 1);
+      }),
     onAlternarAtivo: (etapa) => {
       if (!etapa.ativo) {
         gravar(etapa, { ativo: true }, `Etapa "${etapa.label}" reativada.`);
@@ -159,9 +175,10 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
             }
           : undefined
       }
-      onFechar={() => setEditandoId(null)}
+      onFechar={() => confirmarDescarte(() => setEditandoId(null))}
       onSalva={(salva) => {
-        setEditandoId(null);
+        // Enquanto salvava, a pessoa pode ter aberto a edição de outra etapa.
+        setEditandoId((atual) => (atual === salva.id ? null : atual));
         setAviso(`Etapa "${salva.label}" atualizada.`);
       }}
       pipelineId={pipeline.id}
@@ -215,7 +232,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
           onMover={mover}
           rotuloDe={(id) => pipeline.status.find((etapa) => etapa.id === id)?.label ?? ''}
         >
-          <ItensDaOrdem
+          <ListaQueAbre
             aria-busy={ocupado}
             aria-label={`Etapas de ${pipeline.nome}`}
             className="rounded-xl border border-border bg-card"
@@ -234,7 +251,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
                 podeEditar={podeEditar}
               />
             ))}
-          </ItensDaOrdem>
+          </ListaQueAbre>
         </ListaOrdenavel>
       </section>
 

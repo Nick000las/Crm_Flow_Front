@@ -16,6 +16,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
 import {
+  botLigado,
+  PASSOS,
   passosPulados,
   podeLigarOBot,
   recusaDeLigar,
@@ -30,10 +32,19 @@ import { ConferenciaDaConfiguracao } from '../configuracoes/conferencia-da-confi
 export function PassoLigar({ guiada }) {
   const id = useId();
   const [liOsAvisos, setLiOsAvisos] = useState(false);
-  const { passos, conferencia, ligar, ehDono, ouroReprovado } = guiada;
+  const { passos, conferencia, ligar, ehDono, ouroReprovado, iaParada } = guiada;
   const ligado = passos.find((passo) => passo.chave === 'ligar')?.situacao === S.CONCLUIDO;
   const dados = conferencia.isFetching ? undefined : conferencia.data;
-  const decisao = podeLigarOBot({ passos, conferencia: dados, liOsAvisos, ehDono, ouroReprovado });
+  const decisao = podeLigarOBot({
+    passos,
+    conferencia: dados,
+    liOsAvisos,
+    ehDono,
+    ouroReprovado,
+    iaParada: Boolean(iaParada),
+  });
+  // O back aceitou, mas nenhum número ficou respondendo.
+  const nenhumNumero = !ligado && botLigado(ligar.data) === false;
   const recusa = recusaDeLigar(ligar.error);
   // A lista de ouro vem da recusa do back (a verdade) ou, antes de tentar, da última execução.
   const ouroQueBloqueia = recusa?.casosDeOuro.length ? recusa.casosDeOuro : ouroReprovado;
@@ -45,6 +56,21 @@ export function PassoLigar({ guiada }) {
       <Recolhivel aberto={ligado} className="-mt-4">
         <div className="pt-4">
           <Alert variant="success">{T.ligado}</Alert>
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={nenhumNumero} className="-mt-4">
+        <div className="pt-4">
+          <Alert role="alert" variant="warning">
+            <div className="grid justify-items-start gap-2">
+              <p className="text-foreground">{T.nenhumNumeroLigado}</p>
+              <Link
+                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                to={`${caminhoDaSecaoAtendimento('canais')}?guia=${PASSOS.CANAL}`}
+              >
+                {T.verNumeros}
+              </Link>
+            </div>
+          </Alert>
         </div>
       </Recolhivel>
       {pulados.length > 0 && <Alert variant="warning">{T.pulados(pulados.join(', '))}</Alert>}

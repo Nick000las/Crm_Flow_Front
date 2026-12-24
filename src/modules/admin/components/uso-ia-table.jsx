@@ -100,11 +100,10 @@ export function UsoIaTable({ itens, onEditar }) {
                 <TableCell className="block py-1 md:table-cell md:py-3 md:text-right">
                   <Button
                     aria-label={`${T.editarTeto}: ${item.nome}`}
-                    className="text-muted-foreground hover:text-foreground"
                     onClick={() => onEditar(item)}
                     size="sm"
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                   >
                     {T.editarTeto}
                   </Button>

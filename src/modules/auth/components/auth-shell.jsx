@@ -131,7 +131,7 @@ export function AuthShell({
         </aside>
 
         {/* Palco de autenticação com card limpo idêntico aos cards internos */}
-        <main className="relative flex min-h-svh flex-col items-center justify-center bg-background px-5 py-16 sm:px-10">
+        <main className="relative flex min-h-svh flex-col items-center justify-center bg-background px-5 pt-24 pb-16 sm:px-10 sm:py-16">
           <div className="absolute inset-x-5 top-6 flex items-center justify-between sm:inset-x-10">
             <div className="lg:invisible">
               <BrandLockup isAdmin={isAdmin} />

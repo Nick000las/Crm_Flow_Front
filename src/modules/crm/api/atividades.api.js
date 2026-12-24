@@ -66,6 +66,17 @@ export function listarAtividades(authApi, leadId, options) {
 }
 
 /**
+ * Os tipos de atividade, inclusive os desligados. Basta `crm.atividades`: não pede acesso às Listas.
+ *
+ * @param {import('@/hooks/create-auth-session').AuthApi} authApi
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<import('../lib/opcoes.js').Opcao[]>}
+ */
+export function listarTiposDeAtividade(authApi, options) {
+  return authApi.get('/crm/atividades/tipos', options);
+}
+
+/**
  * `concluida: true` registra algo que já aconteceu.
  *
  * @param {import('@/hooks/create-auth-session').AuthApi} authApi

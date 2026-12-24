@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { errosPorItem } from './erros-de-lista.js';
 import {
   chaveDaConfig,
+  comAteCalculado,
   faixaDoScore,
   filtroComScore,
   MENSAGENS_SCORE,
@@ -104,26 +105,28 @@ test('ida e volta: regra sem id, faixa salva mantém a chave, nova vai sem', () 
   assert.equal(scoreMudou(comNova, CONFIG, CAMPOS), true);
 });
 
-test('validação: pontos, mínimo maior que o máximo, cor e sobreposição', () => {
+test('validação: pontos, início da faixa, cor e faixas com o mesmo início', () => {
   const valores = valoresDoScore(CONFIG, CAMPOS);
   const regraRuim = { ...novaRegraScore('n1'), nome: 'X', pontos: '1001' };
-  const faixaRuim = { ...novaFaixa('n2'), rotulo: 'Y', minimo: '50', maximo: '10', cor: 'azul' };
+  const faixaRuim = { ...novaFaixa('n2'), rotulo: 'Y', minimo: 'dez', cor: 'azul' };
   const { erros } = /** @type {any} */ (
     scoreParaEnvio({ regras: [regraRuim], faixas: [faixaRuim] }, CAMPOS)
   );
 
   assert.equal(erros.regras.n1.pontos, MENSAGENS_SCORE.PONTOS);
-  assert.equal(erros.faixas.n2.item, MENSAGENS_SCORE.MINIMO_MAIOR);
+  assert.equal(erros.faixas.n2.minimo, MENSAGENS_SCORE.LIMITE);
   assert.equal(erros.faixas.n2.cor, MENSAGENS_SCORE.COR);
 
-  const sobrepostas = valores.faixas.map((faixa) =>
-    faixa.chave === 'morno' ? { ...faixa, maximo: '75' } : faixa,
+  const sobrepostas = comAteCalculado(
+    valores.faixas.map((faixa) => (faixa.chave === 'morno' ? { ...faixa, minimo: '70' } : faixa)),
   );
   const resultado = /** @type {any} */ (
     scoreParaEnvio({ regras: [], faixas: sobrepostas }, CAMPOS)
   );
 
-  assert.deepEqual(resultado.erros.geral, ['As faixas "Morno" e "Quente" se sobrepõem']);
+  assert.deepEqual(resultado.erros.geral, [
+    'As faixas "Morno" e "Quente" começam com os mesmos pontos',
+  ]);
 
   assert.deepEqual(
     /** @type {any} */ (scoreParaEnvio({ regras: [], faixas: [] }, CAMPOS)).erros.geral,
@@ -177,4 +180,22 @@ test('sem a flag, faixaScore sai do filtro', () => {
 
   assert.deepEqual(filtroComScore(filtro, false), { filtros: [] });
   assert.equal(filtroComScore(filtro, true), filtro);
+});
+
+test('comAteCalculado: cada faixa vai até um ponto antes da próxima, em qualquer ordem', () => {
+  const faixa = (minimo) => ({ ...novaFaixa(`n${minimo}`), minimo });
+  const ate = (...minimos) => comAteCalculado(minimos.map(faixa)).map(({ maximo }) => maximo);
+
+  assert.deepEqual(ate('', '30', '70'), ['29', '69', '']);
+  assert.deepEqual(ate('70', '', '30'), ['', '29', '69']);
+  assert.deepEqual(ate('', '-10'), ['-11', '']);
+  // Número ainda incompleto não mexe no "até" das outras.
+  assert.deepEqual(ate('', '-', '70').at(0), '69');
+});
+
+test('novaFaixa começa depois da mais alta', () => {
+  const { faixas } = valoresDoScore(CONFIG, CAMPOS);
+
+  assert.equal(novaFaixa('n1', faixas).minimo, '80');
+  assert.equal(novaFaixa('n1').minimo, '');
 });

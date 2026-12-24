@@ -21,9 +21,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { EmptyState } from '@/components/empty-state';
 import { BoardSkeleton } from '@/components/loading-skeletons';
 import { BarraSkeleton } from '@/components/loading-skeletons-telas';
 import { ListaAnimada } from '@/components/motion/lista-animada';
@@ -62,7 +63,8 @@ import { EditorDialog } from '../components/editor-dialog';
 import { EmailPreferences } from '../components/email-preferences';
 import { CardsDoQuadro, KanbanCard, LugarDoCard } from '../components/kanban-card';
 import { useKanbanEvents } from '../hooks/use-kanban-events';
-import { getCardDetails, getDueState } from '../lib/card-details';
+import { formatDueDate, getCardDetails, getDueState } from '../lib/card-details';
+import { pedeConclusaoDoPrazo, TEXTOS_DA_CONCLUSAO as C } from '../lib/conclusao-do-prazo';
 import { columnRulesFromForm } from '../lib/flow';
 import { podeVincular, TIPO_PESSOA } from '../lib/vinculo';
 
@@ -96,6 +98,8 @@ export default function KanbanPage({ boardId }) {
   const [commentsError, setCommentsError] = useState('');
   const [editor, setEditor] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  // Card que acabou de chegar à coluna final com o prazo em aberto.
+  const [concluindo, setConcluindo] = useState(null);
   const [comments, setComments] = useState([]);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
@@ -111,6 +115,7 @@ export default function KanbanPage({ boardId }) {
   const [dueFilter, setDueFilter] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('');
   const requestVersion = useRef(0);
+  const [tentativa, setTentativa] = useState(0);
   const canManage = ['DONO', 'MASTER'].includes(user?.role);
   const canEdit = board?.canEdit !== false;
   const chaveDoCard = (card) => chavesProvisorias[card.id] ?? card.id;
@@ -175,7 +180,7 @@ export default function KanbanPage({ boardId }) {
     return () => {
       active = false;
     };
-  }, [authApi, boardId]);
+  }, [authApi, boardId, tentativa]);
 
   const pendingSync = useRef(false);
   const commentsVersion = useRef(0);
@@ -384,9 +389,15 @@ export default function KanbanPage({ boardId }) {
   }
 
   const linkedCardId = searchParams.get('card');
+  // O editor fecha antes de o `?card=` sair da URL: sem isto, o link reabriria o card recém-fechado.
+  const cardFechado = useRef(null);
 
   useEffect(() => {
-    if (!linkedCardId || editor) {
+    if (linkedCardId !== cardFechado.current) {
+      cardFechado.current = null;
+    }
+
+    if (!linkedCardId || editor || cardFechado.current) {
       return;
     }
 
@@ -418,6 +429,7 @@ export default function KanbanPage({ boardId }) {
   }, [linkedCardId, editor, authApi, boardId, loadComments]);
 
   function closeCard() {
+    cardFechado.current = linkedCardId;
     setEditor(null);
 
     setSearchParams(
@@ -634,7 +646,44 @@ export default function KanbanPage({ boardId }) {
 
       setNotice(`Card movido para ${targetCol.nome}.`);
       await reload();
+      oferecerConclusao(refreshed, editor.colunaId, targetCol);
     }, 'card.move');
+  }
+
+  function oferecerConclusao(card, de, coluna) {
+    if (pedeConclusaoDoPrazo(card, { colunas: board.colunas, de, para: coluna.id })) {
+      setConcluindo({ card, coluna: coluna.nome });
+    }
+  }
+
+  /** Conclui só o prazo; o rascunho do editor, se estiver aberto, fica como está. */
+  async function concluirPrazo() {
+    const { id } = concluindo.card;
+    // A releitura depois de mover pode já ter trazido uma versão mais nova.
+    const atual =
+      board?.colunas.flatMap((column) => column.cards).find((card) => card.id === id) ??
+      concluindo.card;
+
+    return run(async () => {
+      const salvo = await authApi.patch(`/kanban/cards/${id}`, {
+        dadosExtras: { prazoConcluido: true },
+        expectedUpdatedAt: atual.updatedAt,
+      });
+
+      setEditor((current) =>
+        current?.kind === 'card' && current.id === id
+          ? {
+              ...current,
+              updatedAt: salvo.updatedAt,
+              dadosExtras: { ...current.dadosExtras, prazoConcluido: true },
+            }
+          : current,
+      );
+
+      setNotice(C.sucesso);
+      // O prazo já foi gravado: uma falha ao reler não pode sugerir tentar de novo.
+      await reload().catch((error) => setError(error.message));
+    }, 'card.complete');
   }
 
   async function quickUpdate(card, patch) {
@@ -728,6 +777,8 @@ export default function KanbanPage({ boardId }) {
       };
     });
 
+    const coluna = board.colunas.find((item) => item.id === columnId);
+
     await runOptimistic(async () => {
       const moved = await authApi.patch(`/kanban/cards/${card.id}/mover`, {
         novaColunaId: columnId,
@@ -758,6 +809,8 @@ export default function KanbanPage({ boardId }) {
           };
         });
       }
+
+      oferecerConclusao({ ...card, ...updatedCard }, card.colunaId, coluna);
     });
   }
 
@@ -1094,7 +1147,8 @@ export default function KanbanPage({ boardId }) {
       <ModalPresence>
         {emailOpen && <EmailPreferences authApi={authApi} onClose={() => setEmailOpen(false)} />}
       </ModalPresence>
-      <Surge visivel={Boolean(error)}>
+      {/* Sem quadro na tela, o motivo já aparece no aviso do lugar dele. */}
+      <Surge visivel={Boolean(error) && Boolean(board || loading)}>
         <Alert variant="destructive" role="alert">
           {error}
         </Alert>
@@ -1106,9 +1160,28 @@ export default function KanbanPage({ boardId }) {
           <BoardSkeleton label="Carregando quadro…" />
         </>
       ) : !board ? (
-        <div className="kb-empty flow-aparece">
-          <h2>Quadro indisponível</h2>
-          <p>Volte à lista de quadros ou tente atualizar esta página.</p>
+        <div role="alert">
+          <EmptyState
+            icon={Columns3}
+            title="Não foi possível abrir o quadro"
+            description={error || 'Ele pode ter sido excluído ou você não participa mais dele.'}
+            action={
+              <Button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setLoading(true);
+                  setTentativa((value) => value + 1);
+                }}
+              >
+                Tentar de novo
+              </Button>
+            }
+          >
+            <Link className={buttonVariants({ variant: 'outline' })} to="/kanban">
+              Ver todos os quadros
+            </Link>
+          </EmptyState>
         </div>
       ) : (
         <>
@@ -1694,6 +1767,26 @@ export default function KanbanPage({ boardId }) {
             error={error}
             onConfirm={remove}
             onClose={() => setDeleting(null)}
+          />
+        )}
+      </ModalPresence>
+      <ModalPresence>
+        {concluindo && (
+          <ConfirmationDialog
+            busy={busy}
+            cancelLabel={C.manter}
+            confirmLabel={C.confirmar}
+            confirmVariant="default"
+            description={C.descricao(
+              concluindo.card.titulo,
+              concluindo.coluna,
+              formatDueDate(getCardDetails(concluindo.card).prazo),
+            )}
+            error={error}
+            onClose={() => setConcluindo(null)}
+            onConfirm={concluirPrazo}
+            pendingLabel={C.confirmando}
+            title={C.titulo}
           />
         )}
       </ModalPresence>

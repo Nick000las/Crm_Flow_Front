@@ -1,5 +1,6 @@
 /**
- * @file Aba "Início" das Configurações do Atendimento: liga o bot, escolhe em quais números ele
+ * @file Aba "Início" das Configurações do Atendimento: convida para a configuração guiada enquanto nenhum
+ * número responde, liga o bot, escolhe em quais números ele
  * responde e o que fazer com a resposta que ninguém aprovou (só DONO, flag `atendimento.ia`).
  * Atualização otimista, com volta se o back recusar. A recusa de ligar (409 `BOT_NAO_PODE_LIGAR`) leva
  * ao passo final da configuração guiada, que lista o que corrigir; desligar sempre passa.
@@ -13,6 +14,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -26,7 +28,8 @@ import { PAPEIS_GESTAO_BOT, ROTAS_ATENDIMENTO } from '../../constants';
 import { useConfiguracaoBot, useDefinirBotDoCanal, useDefinirBotGeral } from '../../hooks/use-bot';
 import { useCanais } from '../../hooks/use-canais';
 import { canalResponde, problemaDoNumero } from '../../lib/bot';
-import { PASSOS, recusaDeLigar } from '../../lib/configuracao-guiada';
+import { botLigado, PASSOS, recusaDeLigar } from '../../lib/configuracao-guiada';
+import { ConviteDaGuiada } from '../configuracao-guiada/cartao-de-entrada';
 import { PrazoDeAprovacao } from './prazo-de-aprovacao';
 
 const T = Object.freeze({
@@ -107,7 +110,12 @@ export function SecaoBot() {
     );
   } else if (data) {
     conteudo = (
-      <div className="grid gap-6">
+      <div className="flex flex-col gap-5">
+        {/* Primeiro no conteúdo: o espaço dele fecha junto quando o bot passa a responder. */}
+        <Surge gap={5} primeiro visivel={botLigado(data) === false}>
+          <ConviteDaGuiada />
+        </Surge>
+
         <Card className="flex items-center justify-between gap-4 p-5" layout="plain">
           <div className="grid gap-1">
             <Label htmlFor={idGeral}>{T.geral}</Label>

@@ -2,7 +2,9 @@
  * @file Assistente em 4 passos para criar ou editar uma rotina do bot (nome e quando usar, passo a
  * passo com botões ou lista opcionais, ferramentas, revisar com prévia e salvar), com um passo extra
  * de explicação quando a rotina vem de um exemplo pronto. Valida por passo, mostra o erro do back no campo
- * certo, leva o foco ao primeiro campo inválido e avisa de alterações não salvas.
+ * certo, leva o foco ao primeiro campo inválido e avisa de alterações não salvas. Rotina nova é salva já
+ * ativa ou desativada. O texto é o caminho padrão; o desenho fica em "Avançado", e salvar o texto por
+ * cima de um desenho publicado pede confirmação.
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, CircleAlert, Workflow } from 'lucide-react';
@@ -20,7 +22,12 @@ import { semChave } from '@/lib/objetos';
 import { cn } from '@/lib/utils';
 
 import { useRascunhoDaRotina } from '../../hooks/use-fluxo-da-rotina';
-import { useCriarRotina, useEditarRotina, usePreviaDaRotina } from '../../hooks/use-rotinas';
+import {
+  useCriarRotina,
+  useDefinirRotinaAtiva,
+  useEditarRotina,
+  usePreviaDaRotina,
+} from '../../hooks/use-rotinas';
 import { TEXTOS_FLUXO } from '../../lib/fluxo-da-rotina-textos';
 import {
   caminhoDoFluxo,
@@ -83,7 +90,10 @@ function IndicadorDePassos({ passo, nomes }) {
  *   modelo?: import('../../api/rotinas.api').ModeloDeRotina | null,
  *   limites?: Record<string, number>,
  *   catalogo: object,
- *   onConcluir: (rotina: import('../../api/rotinas.api').Rotina, nova: boolean) => void,
+ *   onConcluir: (
+ *     rotina: import('../../api/rotinas.api').Rotina,
+ *     resultado: { nova: boolean, erroAoAtivar?: string | null },
+ *   ) => void,
  *   onSair: () => void,
  *   onSujoChange?: (sujo: boolean) => void,
  * }} props `rotina` edita; sem ela cria (com `valoresIniciais` do exemplo, se houver).
@@ -116,13 +126,18 @@ export function AssistenteDeRotina({
   const [previaDe, setPreviaDe] = useState(null);
   const criar = useCriarRotina();
   const editar = useEditarRotina();
+  const definirAtiva = useDefinirRotinaAtiva();
+  const [ativando, setAtivando] = useState(false);
+  const [confirmandoDesenho, setConfirmandoDesenho] = useState(false);
   const previa = usePreviaDaRotina();
-  const salvando = criar.isPending || editar.isPending;
+  const salvando = criar.isPending || editar.isPending || definirAtiva.isPending;
   const l = limitesDasRotinas(limites);
   const editando = Boolean(rotina);
   const rascunho = useRascunhoDaRotina(rotina?.id, editando);
   const rascunhoAtual = rascunho.data?.rascunho ?? null;
-  const fluxoPublicado = Boolean(rascunho.data?.publicado?.grafo);
+  const fluxoPublicado = rascunho.data
+    ? Boolean(rascunho.data.publicado?.grafo)
+    : Boolean(rotina?.temFluxo);
   const comIntro = Boolean(modelo && !editando);
   const nomesDosPassos = comIntro ? [T.introPasso, ...T.nomesDosPassos] : T.nomesDosPassos;
   const posicao = comIntro ? passo + 1 - (emIntro ? 1 : 0) : passo;
@@ -237,7 +252,12 @@ export function AssistenteDeRotina({
     setPasso(anterior);
   }
 
-  function salvar() {
+  /** @param {{ ativar?: boolean, confirmado?: boolean }} [opcoes] `ativar`: só na rotina nova */
+  async function salvar({ ativar = false, confirmado = false } = {}) {
+    if (salvando) {
+      return;
+    }
+
     const erros = validarTudo(valores, limites);
 
     if (Object.keys(erros).length > 0) {
@@ -251,19 +271,42 @@ export function AssistenteDeRotina({
       return;
     }
 
-    const opcoes = {
-      onSuccess: (salva) => onConcluir(salva, !editando),
-      onError: aplicarErroDaApi,
-    };
+    if (editando && fluxoPublicado && !confirmado) {
+      setConfirmandoDesenho(true);
 
-    if (editando) {
-      editar.mutate(
-        { id: rotina.id, corpo: corpoDaRotina(valores, { versao: rotina.versao }) },
-        opcoes,
-      );
-    } else {
-      criar.mutate(corpoDaRotina(valores), opcoes);
+      return;
     }
+
+    setAtivando(ativar);
+
+    let salva;
+
+    try {
+      salva = editando
+        ? await editar.mutateAsync({
+            id: rotina.id,
+            corpo: corpoDaRotina(valores, { versao: rotina.versao }),
+          })
+        : await criar.mutateAsync(corpoDaRotina(valores));
+    } catch (error) {
+      aplicarErroDaApi(error);
+
+      return;
+    }
+
+    let erroAoAtivar = null;
+
+    if (ativar) {
+      try {
+        await definirAtiva.mutateAsync({ id: salva.id, ativa: true });
+        salva = { ...salva, ativa: true };
+      } catch (error) {
+        // A rotina já foi criada: não oferece salvar de novo, só diz o que faltou.
+        erroAoAtivar = lerErroDaRotina(error, limites).geral ?? T.erroEstadoDaRotina;
+      }
+    }
+
+    onConcluir(salva, { nova: !editando, erroAoAtivar });
   }
 
   function handleSubmit(evento) {
@@ -274,7 +317,7 @@ export function AssistenteDeRotina({
     } else if (passo < ULTIMO_PASSO) {
       continuar();
     } else {
-      salvar();
+      salvar({ ativar: !editando });
     }
   }
 
@@ -306,18 +349,6 @@ export function AssistenteDeRotina({
             {editando ? T.assistenteTituloEditar : T.assistenteTituloNova}
           </h3>
           <div className="flex flex-wrap items-center gap-1">
-            {editando && (
-              <Button
-                disabled={salvando}
-                onClick={() => pedirSaida(verDesenho)}
-                size="sm"
-                type="button"
-                variant="ghost"
-              >
-                <Workflow aria-hidden="true" data-icon="inline-start" />
-                {T.verComoDesenho}
-              </Button>
-            )}
             <Button
               disabled={salvando}
               onClick={() => pedirSaida(onSair)}
@@ -455,6 +486,28 @@ export function AssistenteDeRotina({
               </Recolhivel>
             </section>
           </Recolhivel>
+
+          {editando && (
+            <details className="border-t border-border pt-4">
+              <summary className="w-fit cursor-pointer text-sm font-medium text-muted-foreground pointer-coarse:min-h-11">
+                {T.avancado}
+              </summary>
+              <div className="grid gap-3 pt-3">
+                <p className="text-sm text-muted-foreground">{T.avancadoAjuda}</p>
+                <Button
+                  className="w-fit"
+                  disabled={salvando}
+                  onClick={() => pedirSaida(verDesenho)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  <Workflow aria-hidden="true" data-icon="inline-start" />
+                  {T.verComoDesenho}
+                </Button>
+              </div>
+            </details>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3">
@@ -480,16 +533,32 @@ export function AssistenteDeRotina({
                 {T.continuar}
               </Button>
             ) : (
-              <Button
-                disabled={previa.isPending}
-                key="salvar"
-                loading={salvando}
-                loadingText={T.salvando}
-                size="sm"
-                type="submit"
-              >
-                {T.salvar}
-              </Button>
+              <>
+                {!editando && (
+                  <Button
+                    disabled={previa.isPending || salvando}
+                    key="salvar-desativada"
+                    loading={salvando && !ativando}
+                    loadingText={T.salvando}
+                    onClick={() => void salvar()}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {T.salvarDesativada}
+                  </Button>
+                )}
+                <Button
+                  disabled={previa.isPending || salvando}
+                  key="salvar"
+                  loading={salvando && (editando || ativando)}
+                  loadingText={T.salvando}
+                  size="sm"
+                  type="submit"
+                >
+                  {editando ? T.salvar : T.salvarEAtivar}
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -505,6 +574,18 @@ export function AssistenteDeRotina({
             onConfirm={descartando}
             pendingLabel="Descartando…"
             title={T.descartarTitulo}
+          />
+        )}
+      </ModalPresence>
+      <ModalPresence>
+        {confirmandoDesenho && (
+          <ConfirmationDialog
+            confirmLabel={T.apagaDesenhoConfirmar}
+            description={T.apagaDesenhoDescricao(rotina.titulo)}
+            onClose={() => setConfirmandoDesenho(false)}
+            onConfirm={() => salvar({ confirmado: true })}
+            pendingLabel={T.salvando}
+            title={T.apagaDesenhoTitulo}
           />
         )}
       </ModalPresence>

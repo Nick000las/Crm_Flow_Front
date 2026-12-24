@@ -300,6 +300,7 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
         .join(' ')
         .trim(),
       confirmLabel: confirmacao.avisos.length ? T.publicarMesmoAssim : T.publicarConfirmar,
+      confirmVariant: 'default',
       pendingLabel: T.publicando,
       onConfirm: confirmarPublicacao,
     },

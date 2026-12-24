@@ -12,7 +12,12 @@ const usuario = (role) => ({
   role,
   tenantId: 't1',
   modulosAtivos: ['atendimento', 'agenda', 'crm'],
-  featuresAtivas: ['atendimento.ia', 'atendimento.inbox', 'agenda.base'],
+  featuresAtivas: [
+    'atendimento.ia',
+    'atendimento.inbox',
+    'atendimento.canal_whatsapp',
+    'agenda.base',
+  ],
 });
 
 const FORM = '11111111-1111-4111-8111-111111111111';
@@ -72,7 +77,7 @@ const resposta = (configuracao) => ({
 /** API em memória no contrato do back. */
 async function mockApi(
   page,
-  { role = 'DONO', formularios = [{ id: FORM, nome: 'Anamnese geral' }] } = {},
+  { role = 'DONO', formularios = [{ id: FORM, nome: 'Anamnese geral' }], mensagens = [] } = {},
 ) {
   const user = usuario(role);
   const estado = { configuracao: configuracaoInicial() };
@@ -105,6 +110,8 @@ async function mockApi(
       chamadas.gravacoes.push(corpo);
       estado.configuracao = corpo;
       data = resposta(corpo);
+    } else if (path === '/atendimento/templates') {
+      data = mensagens;
     } else if (path === '/agenda/servicos') {
       data = {
         itens: [{ id: SERVICO, nome: 'Consulta', duracaoMinutos: 30, ativo: true, recursoIds: [] }],
@@ -166,15 +173,17 @@ test('template: mostra o texto sugerido, o modelo preenche e a gravação leva a
 
   const bloco = page.locator('[data-template="lembrete"]');
 
-  await bloco.getByText('Texto sugerido para cadastrar na Meta').click();
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
 
   await expect(bloco.locator('[data-corpo-sugerido="lembrete"]')).toContainText(
-    'Olá, {{1}} (Nome do cliente)!',
+    'Olá, [Nome do cliente]!',
   );
 
   await expect(bloco).toContainText('Botões: Confirmo, Quero remarcar');
 
-  await bloco.getByRole('button', { name: 'Usar o modelo sugerido' }).click();
+  await expect(bloco.getByRole('button', { name: 'Criar com o texto sugerido' })).toBeVisible();
+  await bloco.locator('summary', { hasText: 'Avançado' }).click();
+  await bloco.getByRole('button', { name: 'Já aprovei esta mensagem na Meta' }).click();
 
   await expect(bloco.getByLabel('Nome da mensagem aprovada')).toHaveValue(
     'lembrete_de_agendamento',
@@ -199,6 +208,83 @@ test('template: mostra o texto sugerido, o modelo preenche e a gravação leva a
   });
 });
 
+const aprovada = (nome, corpo, extra = {}) => ({
+  id: nome,
+  nome,
+  idioma: 'pt_BR',
+  categoria: 'utility',
+  estado: 'aprovado',
+  corpo,
+  variaveis: [],
+  botoes: [],
+  ...extra,
+});
+
+test('mensagem sugerida já aprovada: ligar basta, as variáveis entram sozinhas', async ({
+  page,
+}) => {
+  const chamadas = await mockApi(page, {
+    mensagens: [
+      aprovada(
+        'lembrete_de_agendamento',
+        'Olá, {{1}}! Lembrete do seu agendamento de {{2}}: {{3}} às {{4}}. Você confirma a sua presença?',
+      ),
+    ],
+  });
+
+  await page.goto(URL_DA_SECAO);
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
+
+  const bloco = page.locator('[data-template="lembrete"]');
+
+  await expect(bloco.getByLabel('Lacuna 1')).toHaveValue('nome');
+  await expect(bloco.getByLabel('Lacuna 4')).toHaveValue('hora');
+  await expect(bloco.getByLabel('Nome da mensagem aprovada')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByText('Lembretes salvos.')).toBeVisible();
+
+  expect(chamadas.gravacoes[0].templates.lembrete).toEqual({
+    nome: 'lembrete_de_agendamento',
+    idioma: 'pt_BR',
+    variaveis: ['nome', 'servico', 'data', 'hora'],
+    comBotoes: true,
+  });
+});
+
+test('outra mensagem aprovada: a pessoa escolhe o que entra em cada lacuna do texto', async ({
+  page,
+}) => {
+  const chamadas = await mockApi(page, {
+    mensagens: [aprovada('aviso_da_loja', 'Oi {{1}}, até {{2}}!')],
+  });
+
+  await page.goto(URL_DA_SECAO);
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
+
+  const bloco = page.locator('[data-template="lembrete"]');
+
+  await bloco.getByRole('combobox', { name: /Mensagem/u }).selectOption({ index: 1 });
+  await bloco.getByLabel('Lacuna 1').selectOption('nome');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByText('Escolha o que entra em cada lacuna da mensagem.')).toBeVisible();
+  expect(chamadas.gravacoes).toHaveLength(0);
+
+  // Escolher a que já está em outra lacuna troca as duas de lugar.
+  await bloco.getByLabel('Lacuna 2').selectOption('data');
+  await bloco.getByLabel('Lacuna 1').selectOption('data');
+  await expect(bloco.getByLabel('Lacuna 2')).toHaveValue('nome');
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByText('Lembretes salvos.')).toBeVisible();
+
+  expect(chamadas.gravacoes[0].templates.lembrete).toMatchObject({
+    nome: 'aviso_da_loja',
+    variaveis: ['data', 'nome'],
+    comBotoes: false,
+  });
+});
+
 test('validação ensina: nome fora do padrão da Meta e anamnese sem o link não gravam', async ({
   page,
 }) => {
@@ -208,12 +294,16 @@ test('validação ensina: nome fora do padrão da Meta e anamnese sem o link nã
 
   await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Lembrete' }).click();
 
+  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Anamnese' }).click();
+
+  for (const tipo of ['lembrete', 'anamnese']) {
+    await page.locator(`[data-template="${tipo}"] summary`, { hasText: 'Avançado' }).click();
+  }
+
   await page
     .locator('[data-template="lembrete"]')
     .getByLabel('Nome da mensagem aprovada')
     .fill('Lembrete 1');
-
-  await page.getByRole('switch', { name: 'Usar uma mensagem aprovada: Anamnese' }).click();
 
   await page
     .locator('[data-template="anamnese"]')
@@ -305,12 +395,12 @@ test('no celular não há rolagem horizontal, com template e anamnese abertos', 
 
   await page
     .locator('[data-template="lembrete"]')
-    .getByText('Texto sugerido para cadastrar na Meta')
+    .locator('summary', { hasText: 'Avançado' })
     .click();
 
   await page
     .locator('[data-template="lembrete"]')
-    .getByRole('button', { name: 'Usar o modelo sugerido' })
+    .getByRole('button', { name: 'Já aprovei esta mensagem na Meta' })
     .click();
 
   await page.getByRole('switch', { name: 'Enviar a anamnese: Para todos os serviços' }).click();

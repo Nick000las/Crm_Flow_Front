@@ -84,16 +84,16 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
                     <li key={item.id}>
                       <Button
                         aria-label={`Adicionar ${item.nome} (${textoDoPreco(item)})`}
-                        className="h-auto w-full justify-between gap-3 py-2 whitespace-normal"
+                        className="h-auto w-full flex-wrap justify-between gap-x-3 gap-y-0.5 py-2 whitespace-normal"
                         disabled={desabilitado}
                         onClick={() => onCatalogo(item)}
                         type="button"
                         variant="ghost"
                       >
-                        <span className="min-w-0 break-words text-left text-foreground">
+                        <span className="min-w-0 text-left wrap-anywhere sm:flex-1 text-foreground">
                           {item.nome}
                         </span>
-                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums max-sm:w-full max-sm:text-left">
                           {textoDoPreco(item)}
                         </span>
                       </Button>

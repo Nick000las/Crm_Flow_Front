@@ -28,10 +28,14 @@ import { SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 
+import { TIPOS_CAMPO } from '../constants';
 import { usePontuacaoDaPessoa } from '../hooks/use-pontuacao';
 import { estaArquivado } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
+import { linksDoTelefone } from '../lib/contato';
 import { colunaDoItem, SEPARADOR_SUBTITULO, subtituloDoLead, tituloDoLead } from '../lib/layout';
+import { ID_EDITAR_LEAD } from '../rotas';
+import { AcoesDoTelefone } from './acoes-do-telefone';
 import { CelulaLead } from './celula-lead';
 import { ControleTravado } from './controle-travado';
 import { SeloAnonimizado } from './selo-anonimizado';
@@ -87,19 +91,30 @@ function Destaques({ lead, itens, nomePorId, entrar }) {
     <dl className={cn('grid grid-cols-2 gap-2 sm:grid-cols-3', entrar && 'flow-aparece')}>
       {itens.map((item) => {
         const coluna = colunaDoItem(item);
+        const valor = lerValorDaColuna(lead, coluna);
+        const ehTelefone = item.tipo === TIPOS_CAMPO.TELEFONE;
 
         return (
           <div
-            className="flex min-w-0 flex-col justify-between gap-1 rounded-lg border border-border/80 bg-background/80 px-3 py-2"
+            className="relative flex min-w-0 flex-col justify-between gap-1 rounded-lg border border-border/80 bg-background/80 px-3 py-2"
             key={item.ref}
           >
-            <dt className="meta-label wrap-anywhere text-muted-foreground">{item.label}</dt>
+            <dt
+              className={cn(
+                'meta-label wrap-anywhere text-muted-foreground',
+                ehTelefone && linksDoTelefone(valor) && 'pr-16',
+              )}
+            >
+              {item.label}
+            </dt>
             <dd className="min-w-0 wrap-anywhere text-sm font-medium text-foreground tabular-nums">
-              <CelulaLead
-                coluna={coluna}
-                nomePorId={nomePorId}
-                valor={lerValorDaColuna(lead, coluna)}
-              />
+              <CelulaLead coluna={coluna} nomePorId={nomePorId} valor={valor} />
+              {/* No canto do cartão, para o valor ficar na mesma linha dos vizinhos. */}
+              {ehTelefone && (
+                <span className="absolute top-1 right-1.5">
+                  <AcoesDoTelefone compacto telefone={valor} />
+                </span>
+              )}
             </dd>
           </div>
         );
@@ -172,6 +187,7 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar, 
         aria-describedby={anonimizado ? 'lead-editar-motivo' : undefined}
         className={anonimizado ? 'pointer-events-none' : undefined}
         disabled={anonimizado}
+        id={ID_EDITAR_LEAD}
         onClick={onEditar}
         size="sm"
         variant="outline"

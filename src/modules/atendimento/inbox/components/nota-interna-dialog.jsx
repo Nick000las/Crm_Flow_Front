@@ -139,7 +139,7 @@ function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
   }
 
   return (
-    <Form className="grid gap-3" noValidate onSubmit={enviar}>
+    <Form className="flex flex-col gap-3" noValidate onSubmit={enviar}>
       {salvar.error && <ApiErrorAlert error={salvar.error} title={T.erroSalvar} />}
 
       <div className="flex flex-col gap-1.5">
@@ -177,11 +177,7 @@ function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
                   {T.carregandoColegas}
                 </p>
               )}
-              {colegas.error && (
-                <p className="px-3 py-2 text-xs text-destructive" role="alert">
-                  {T.erroColegas}
-                </p>
-              )}
+              <FieldError className="px-3 py-2" message={colegas.error ? T.erroColegas : null} />
               {colegas.data && lista.length === 0 && (
                 <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
                   {T.semColegas}

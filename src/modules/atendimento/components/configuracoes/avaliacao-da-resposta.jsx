@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 import { useRegistrarAvaliacao } from '../../hooks/use-testes-do-bot';
 import { corpoDaAvaliacao, LIMITES_DOS_TESTES } from '../../lib/testes-do-bot';
@@ -71,7 +72,11 @@ export function AvaliacaoDaResposta({
 
   return (
     <div className="min-w-0">
-      <div aria-label={T.avaliarGrupo} className="flex flex-wrap items-center gap-2" role="group">
+      <div
+        aria-label={T.avaliarGrupo}
+        className={cn('flex flex-wrap items-center gap-2', origem === 'simulador' && 'justify-end')}
+        role="group"
+      >
         <Button
           aria-label={T.marcarBoa}
           aria-pressed={nota === BOA}

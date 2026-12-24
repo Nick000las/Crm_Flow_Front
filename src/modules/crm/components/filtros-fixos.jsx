@@ -174,7 +174,7 @@ export function FiltrosFixos({
       )}
       {faixas && (
         <div className="flow-aparece grid content-start gap-1.5">
-          <label className="mb-1.5 text-sm font-medium" htmlFor="filtro-faixa-score">
+          <label className="text-sm font-medium" htmlFor="filtro-faixa-score">
             Faixa de perfil
           </label>
           <SelectSimples

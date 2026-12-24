@@ -42,6 +42,7 @@ import {
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import { SECOES_CONFIGURACOES } from '@/modules/crm/lib/secoes-configuracoes';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
+import { MODULO_KANBAN } from '@/modules/kanban/constants';
 
 import { moduloVisivel, paginaVisivel, podeVer } from './acesso';
 
@@ -90,12 +91,19 @@ const MODULES = [
     subtitle: 'Visão executiva',
     icon: LayoutDashboard,
     path: '/dashboard',
-    pages: [{ key: 'overview', label: 'Visão geral', path: '/dashboard', icon: Activity }],
+    pages: [
+      {
+        key: 'overview',
+        label: 'Início',
+        termos: 'visão geral',
+        path: '/dashboard',
+        icon: Activity,
+      },
+    ],
   },
   {
     key: 'kanban',
-    // S3-H01: a chave do módulo no back (`MODULO_KANBAN`), não o nome da entrada do menu.
-    moduleKey: 'kanban_universal',
+    moduleKey: MODULO_KANBAN,
     label: 'Kanban',
     subtitle: 'Quadros e fluxos',
     icon: KanbanSquare,
@@ -103,7 +111,7 @@ const MODULES = [
     pages: [
       {
         key: 'workspace',
-        label: 'Quadros disponíveis',
+        label: 'Quadros',
         path: '/kanban',
         icon: LayoutGrid,
       },
@@ -228,6 +236,7 @@ const MODULES = [
         key: 'agenda',
         label: 'Agenda',
         path: ROTAS_AGENDA.RAIZ,
+        ativoEm: [ROTAS_AGENDA.CADASTRO, ROTAS_AGENDA.LISTA_DE_ESPERA],
         icon: CalendarDays,
         roles: PAPEIS_QUE_VEEM_A_AGENDA,
         feature: AGENDA_FEATURES.BASE,

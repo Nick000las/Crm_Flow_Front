@@ -63,7 +63,7 @@ function FormPergunta({ pergunta, onConfirmar }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erros.rotulo} id="pergunta-rotulo" label="Pergunta" obrigatorio>
         {(controle) => (
           <Input

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
@@ -223,7 +224,7 @@ function Campo({ erro, id, label, className, ...props }) {
   const erroId = `${id}-error`;
 
   return (
-    <div className="grid gap-2">
+    <div className="relative flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
         aria-describedby={erro ? erroId : undefined}
@@ -235,9 +236,7 @@ function Campo({ erro, id, label, className, ...props }) {
         {...props}
       />
       <Surge gap={2} visivel={Boolean(erro)}>
-        <p className="text-sm text-destructive" id={erroId} role="alert">
-          {erro}
-        </p>
+        <FieldError id={erroId} message={erro} />
       </Surge>
     </div>
   );

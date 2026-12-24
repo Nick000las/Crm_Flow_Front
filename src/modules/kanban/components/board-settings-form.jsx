@@ -16,12 +16,11 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Radio } from '@/components/ui/radio';
 import { focusFirstInvalidField, validateRequired } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
 
-import { BOARD_LAYOUTS } from '../lib/board-layouts';
+import { BOARD_LAYOUTS, categoriaDoModelo } from '../lib/board-layouts';
 import { EditorDialog } from './editor-dialog';
 import { TeamMemberPicker } from './team-member-picker';
 
@@ -39,7 +38,6 @@ export function BoardSettingsForm({
   onClose,
 }) {
   const initialName = board.nome ?? '';
-  const initialBoardType = 'projetos';
   const initialLayoutId = 'basico';
   const initialSelectedIds =
     board.participantes
@@ -51,7 +49,6 @@ export function BoardSettingsForm({
   );
 
   const [nome, setNome] = useState(initialName);
-  const [boardType, setBoardType] = useState(initialBoardType);
   const [permissions, setPermissions] = useState(() => ({ ...initialPermissions }));
   const [layoutId, setLayoutId] = useState(initialLayoutId);
   const [nameError, setNameError] = useState(null);
@@ -69,7 +66,7 @@ export function BoardSettingsForm({
   );
   const dirty =
     nome !== initialName ||
-    (!board.id && (boardType !== initialBoardType || layoutId !== initialLayoutId)) ||
+    (!board.id && layoutId !== initialLayoutId) ||
     JSON.stringify(currentSelectedSorted) !== JSON.stringify(initialSelectedIds) ||
     permissionsChanged;
 
@@ -104,7 +101,7 @@ export function BoardSettingsForm({
     onSave({
       nome: nomeTrimmed,
       ...(!board.id && {
-        boardType,
+        boardType: categoriaDoModelo(selectedLayout),
         colunasIniciais: selectedLayout.colunas,
       }),
       participantes: participantIds,
@@ -122,7 +119,7 @@ export function BoardSettingsForm({
       titleId="board-settings-title"
       className="kb-board-settings !w-[min(42rem,calc(100vw-2rem))] !p-0"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-popover px-6 py-4">
         <div className="min-w-0">
           <h2
             id="board-settings-title"
@@ -133,7 +130,7 @@ export function BoardSettingsForm({
           <p className="mt-0.5 text-xs text-muted-foreground">
             {board.id
               ? 'Atualize o nome do quadro e gerencie quem pode editar ou visualizar.'
-              : 'Configure o nome, o modelo inicial de colunas e a equipe do quadro.'}
+              : 'Dê um nome, escolha como começar e quem participa.'}
           </p>
         </div>
         <Button
@@ -151,56 +148,34 @@ export function BoardSettingsForm({
       <Form noValidate onSubmit={submit} className="!m-0 !gap-0">
         <div className="space-y-5 px-6 py-5">
           <fieldset disabled={busy} className="space-y-5">
-            <div className={cn('grid items-start gap-4', !board.id && 'sm:grid-cols-[1fr_11rem]')}>
-              <div className="grid content-start gap-1.5">
-                <Label htmlFor="board-name-input">Nome do quadro</Label>
-                <Input
-                  id="board-name-input"
-                  autoFocus
-                  name="nome"
-                  maxLength={200}
-                  value={nome}
-                  placeholder="Ex.: Operação comercial"
-                  aria-invalid={Boolean(nameError)}
-                  aria-describedby={nameError ? 'board-name-error' : undefined}
-                  onChange={(event) => {
-                    setNome(event.target.value);
-                    setNameError(null);
-                  }}
-                  className="h-9.5"
-                />
-                <Surge gap={1.5} visivel={Boolean(nameError)}>
-                  <FieldError id="board-name-error" message={nameError} />
-                </Surge>
-              </div>
-
-              {!board.id && (
-                <div className="grid content-start gap-1.5">
-                  <Label htmlFor="board-type-select">Categoria</Label>
-                  <NativeSelect
-                    id="board-type-select"
-                    name="boardType"
-                    value={boardType}
-                    onChange={(event) => setBoardType(event.target.value)}
-                    wrapperClassName="w-full"
-                    className="cursor-pointer hover:border-border-strong"
-                  >
-                    <option value="projetos">Projetos</option>
-                    <option value="postagens_agencia">Postagens</option>
-                  </NativeSelect>
-                  <p className="text-2xs text-muted-foreground">
-                    Ajuda a identificar o propósito do quadro na galeria.
-                  </p>
-                </div>
-              )}
+            <div className="relative flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="board-name-input">Nome do quadro</Label>
+              <Input
+                id="board-name-input"
+                autoFocus
+                name="nome"
+                maxLength={200}
+                value={nome}
+                placeholder="Ex.: Operação comercial"
+                aria-invalid={Boolean(nameError)}
+                aria-describedby={nameError ? 'board-name-error' : undefined}
+                onChange={(event) => {
+                  setNome(event.target.value);
+                  setNameError(null);
+                }}
+                className="h-9.5"
+              />
+              <Surge gap={1.5} visivel={Boolean(nameError)}>
+                <FieldError id="board-name-error" message={nameError} />
+              </Surge>
             </div>
 
             {!board.id && (
               <div className="surface-subtle space-y-3 p-4">
                 <div>
-                  <p className="text-sm font-medium text-foreground">Comece com um modelo</p>
+                  <p className="text-sm font-medium text-foreground">Como começar</p>
                   <p id="board-layout-help" className="mt-0.5 text-xs text-muted-foreground">
-                    Escolha as colunas iniciais. Você pode renomear e adicionar outras depois.
+                    Já vem com colunas prontas. Você pode mudar todas elas depois.
                   </p>
                 </div>
 
@@ -344,7 +319,7 @@ export function BoardSettingsForm({
           </Surge>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
+        <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
           <Button type="button" variant="outline" disabled={busy} onClick={requestClose}>
             Cancelar
           </Button>

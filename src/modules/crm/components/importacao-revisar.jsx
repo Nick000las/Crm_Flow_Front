@@ -31,7 +31,7 @@ const LIMITE_LINHAS = 100;
  */
 function LinhasDuplicadas({ duplicados, estrategia, escolhas, onEscolher }) {
   const visiveis = duplicados.slice(0, LIMITE_LINHAS);
-  const seguir = `Seguir a estratégia (${ROTULOS_ESTRATEGIA[estrategia]?.rotulo ?? estrategia})`;
+  const seguir = `Igual às outras (${ROTULOS_ESTRATEGIA[estrategia]?.rotulo ?? estrategia})`;
 
   return (
     <section aria-labelledby="importacao-duplicadas-titulo" className="grid gap-2">
@@ -39,7 +39,7 @@ function LinhasDuplicadas({ duplicados, estrategia, escolhas, onEscolher }) {
         Parecidas com leads existentes{' '}
         <span className="text-xs text-muted-foreground tabular-nums">({duplicados.length})</span>
       </h3>
-      <ul className="border border-border">
+      <ul className="rounded-xl border border-border bg-card">
         {visiveis.map((duplicado) => {
           const bloqueada = duplicado.acao === ACOES_DUPLICIDADE.BLOQUEAR;
           const id = `importacao-acao-${duplicado.linha}`;
@@ -78,7 +78,7 @@ function LinhasDuplicadas({ duplicados, estrategia, escolhas, onEscolher }) {
       </ul>
       {duplicados.length > LIMITE_LINHAS && (
         <p className="text-xs text-muted-foreground">
-          Mostrando as primeiras {LIMITE_LINHAS}; as demais seguem a estratégia escolhida.
+          Mostrando as primeiras {LIMITE_LINHAS}; as demais seguem a escolha do passo anterior.
         </p>
       )}
     </section>
@@ -138,7 +138,7 @@ export function ImportacaoRevisar({
       </p>
 
       {!jobId && (
-        <p className="border border-border p-3 text-sm">
+        <p className="rounded-xl border border-border p-3 text-sm">
           Nenhuma linha pode ser importada. Volte, ajuste o mapeamento ou corrija a planilha e tente
           de novo.
         </p>
@@ -146,8 +146,8 @@ export function ImportacaoRevisar({
 
       {baseLegalLote && (
         <p className="text-sm text-muted-foreground">
-          Base legal do lote: <span className="text-foreground">{rotuloDoLote}</span> (nas linhas
-          sem base).
+          Base legal da importação: <span className="text-foreground">{rotuloDoLote}</span> (nas
+          linhas sem base).
         </p>
       )}
 

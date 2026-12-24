@@ -324,7 +324,7 @@ export function CamposObrigatoriosDialog({
 }) {
   return (
     <Dialog onOpenChange={(aberto) => !aberto && onFechar()} open={Boolean(pendencia)}>
-      <DialogContent className="flex flex-col sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Falta preencher para mover</DialogTitle>
           <DialogDescription>

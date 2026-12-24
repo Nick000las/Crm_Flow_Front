@@ -1,6 +1,6 @@
 /**
  * @file Configurações › Distribuição (`crm.distribuicao`): quem recebe cada lead novo. Regras
- * (rascunho + um PUT com tudo) e grupos (salvam na hora). Todos leem; só DONO/MASTER alteram.
+ * e grupos, tudo salvo na hora. Todos leem; só DONO/MASTER alteram.
  */
 import { useState } from 'react';
 
@@ -17,7 +17,7 @@ import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO, TIPOS_DESTINO } from '../../cons
 import { useCampos } from '../../hooks/use-campos';
 import { useDistribuicao } from '../../hooks/use-distribuicao';
 import { useUsuarios } from '../../hooks/use-usuarios';
-import { chaveDaConfig, destinoParaSelect } from '../../lib/distribuicao';
+import { destinoParaSelect } from '../../lib/distribuicao';
 import { AvisoDaSecao } from '../aviso-da-secao';
 import { FormDistribuicao } from './form-distribuicao';
 import { GruposDistribuicao } from './grupos-distribuicao';
@@ -49,7 +49,7 @@ function opcoesDeDestino(usuarios, grupos) {
 
 /**
  * Configurações › Distribuição (`crm.distribuicao`): quem recebe cada lead
- * novo. Regras (rascunho + um PUT com tudo) e grupos (salvam na hora).
+ * novo. Regras e grupos, tudo salvo na hora.
  * Todos leem; só DONO/MASTER alteram.
  */
 export function SecaoDistribuicao() {
@@ -83,6 +83,7 @@ export function SecaoDistribuicao() {
     <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Define automaticamente o responsável de leads novos sem atribuição manual.</p>
+        {podeEditar && <p>Cada mudança é salva na hora.</p>}
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
@@ -91,7 +92,6 @@ export function SecaoDistribuicao() {
       <FormDistribuicao
         campos={campos}
         config={config}
-        key={chaveDaConfig(config)}
         nomePorId={nomePorId}
         onSalvo={setAviso}
         opcoesDestino={opcoesDeDestino(usuarios, config.grupos)}

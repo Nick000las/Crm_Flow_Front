@@ -4,7 +4,6 @@
  */
 import { useState } from 'react';
 import { Keyboard, LogOut, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
@@ -16,7 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useNavegarComGuarda } from '@/hooks/use-navegar-com-guarda';
 import { useAuth } from '@/hooks/useAuth';
+import { sairComGuarda, temGuardaDeSaida } from '@/lib/guarda-de-saida';
 
 export function AccountMenu({
   trigger,
@@ -25,12 +26,21 @@ export function AccountMenu({
   onNavigate,
   onOpenShortcuts,
 }) {
-  const navigate = useNavigate();
+  const navigate = useNavegarComGuarda();
   const { user, logout } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   if (!user) {
     return null;
+  }
+
+  // Com alteração por salvar, a pergunta da tela já vale pela da saída: uma janela só.
+  function sairDaConta() {
+    if (temGuardaDeSaida()) {
+      sairComGuarda(logout, { confirmLabel: 'Descartar e sair da conta', pendingLabel: 'Saindo…' });
+    } else {
+      setConfirmLogout(true);
+    }
   }
 
   const displayName = user.nome || user.email || 'Conta';
@@ -93,7 +103,7 @@ export function AccountMenu({
           <DropdownMenuItem
             variant="destructive"
             className="gap-2.5 rounded-lg px-2.5 py-2"
-            onClick={() => setConfirmLogout(true)}
+            onClick={sairDaConta}
           >
             <LogOut className="size-4" aria-hidden="true" />
             <span>Sair da conta</span>

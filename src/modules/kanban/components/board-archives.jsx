@@ -296,7 +296,7 @@ export function BoardArchives({
           }}
         >
           <RefreshCw className="size-3.5" aria-hidden="true" />
-          Atualizar arquivo
+          Atualizar lista
         </Button>
         <Button
           type="button"

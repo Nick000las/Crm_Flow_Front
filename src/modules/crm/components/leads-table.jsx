@@ -27,7 +27,8 @@ import { SeloAnonimizado } from './selo-anonimizado';
 import { SeloEsfriando } from './selo-esfriando';
 
 /** Nome à esquerda e menu à direita não saem da tela quando a tabela rola. */
-const FIXA = 'sticky z-10 bg-card group-hover/linha:bg-muted';
+const FIXA =
+  'sticky z-10 bg-card group-hover/linha:bg-muted group-data-selected/linha:bg-[var(--primary-soft)] group-hover/linha:group-data-selected/linha:bg-muted dark:group-hover/linha:group-data-selected/linha:bg-[var(--primary-soft)]';
 const FIXA_ESQUERDA = `${FIXA} left-0`;
 const FIXA_DIREITA = `${FIXA} right-0`;
 /** No cartão, o resumo que decide se vale abrir o lead. */
@@ -171,7 +172,7 @@ function CartaoDoLead({
   return (
     <Card
       as="li"
-      className="grid gap-2 p-3"
+      className="grid gap-2 p-3 data-selected:border-primary/60 data-selected:bg-[var(--primary-soft)]"
       data-item-animado={lead.id}
       data-interactive={lixeira ? undefined : 'true'}
       data-selected={selecao?.ids.has(lead.id) || undefined}
@@ -371,7 +372,10 @@ export function LeadsTable({
               <TableRow
                 data-item-animado={lead.id}
                 data-selected={selecao?.ids.has(lead.id) || undefined}
-                className={cn('group/linha', !lixeira && 'hover:bg-muted/40')}
+                className={cn(
+                  'group/linha data-selected:bg-[var(--primary-soft)]',
+                  !lixeira && 'hover:bg-muted/40',
+                )}
                 data-interactive={lixeira ? undefined : 'true'}
                 key={lead.id}
                 onClick={

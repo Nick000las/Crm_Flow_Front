@@ -29,10 +29,16 @@ import { Label } from '@/components/ui/label';
 import { toApiError } from '@/services/api';
 
 import { useAgendar, useRecursosDaAgenda, useServicosDaAgenda } from '../hooks/use-reservas';
-import { novaChaveDeAgendamento, recursosDoServico, textoDoConflito } from '../lib/agendamentos';
+import {
+  escolhaOuUnica,
+  novaChaveDeAgendamento,
+  recursosDoServico,
+  textoDoConflito,
+} from '../lib/agendamentos';
 import { TEXTOS_AGENDAMENTOS as T } from '../lib/agendamentos-textos';
 import { formatarDuracao } from '../lib/duracao';
 import { SeletorDeHorario } from './seletor-de-horario';
+import { SemServicos } from './sem-servicos';
 
 const D = T.dialogo;
 
@@ -94,13 +100,16 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
   const recursos = useRecursosDaAgenda();
   const agendar = useAgendar(pessoaId);
   const chave = useRef(novaChaveDeAgendamento());
-  const [servicoId, setServicoId] = useState('');
-  const [recursoId, setRecursoId] = useState('');
+  const [servicoEscolhido, setServicoEscolhido] = useState('');
+  const [recursoEscolhido, setRecursoEscolhido] = useState('');
   const [inicio, setInicio] = useState('');
   const [moverLigado, setMoverLigado] = useState(false);
   const [destino, setDestino] = useState({ oportunidadeId: '', etapa: '' });
-  const servico = (servicos.data?.itens ?? []).find((item) => item.id === servicoId);
+  const lista = servicos.data?.itens ?? [];
+  const servicoId = escolhaOuUnica(lista, servicoEscolhido);
+  const servico = lista.find((item) => item.id === servicoId);
   const candidatos = recursosDoServico(recursos.data?.itens ?? [], servico);
+  const recursoId = escolhaOuUnica(candidatos, recursoEscolhido);
   const apoioPendente = servicos.isPending || recursos.isPending;
   const apoioComErro = servicos.error ?? recursos.error;
   const oportunidadeEscolhida =
@@ -111,20 +120,15 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
   const conflito = textoDoConflito(erro);
 
   function escolherServico(id) {
-    setServicoId(id);
-    setRecursoId('');
+    // O mesmo serviço de novo não desfaz o horário marcado.
+    if (id === servicoId) {
+      return;
+    }
+
+    setServicoEscolhido(id);
+    setRecursoEscolhido('');
     setInicio('');
     agendar.reset();
-
-    // Um só recurso atende: já vem escolhido.
-    const unico = recursosDoServico(
-      recursos.data?.itens ?? [],
-      (servicos.data?.itens ?? []).find((item) => item.id === id),
-    );
-
-    if (unico.length === 1) {
-      setRecursoId(unico[0].id);
-    }
   }
 
   async function confirmar(evento) {
@@ -188,24 +192,19 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
     );
   }
 
-  if ((servicos.data?.itens ?? []).length === 0) {
-    return (
-      <div className="grid gap-0.5 rounded-lg border border-dashed border-border-strong/70 px-3 py-6 text-center text-sm">
-        <p className="font-medium">{D.semServicos}</p>
-        <p className="text-xs text-muted-foreground">{D.semServicosAjuda}</p>
-      </div>
-    );
+  if (lista.length === 0) {
+    return <SemServicos />;
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
+    <Form className="flex min-w-0 flex-col gap-4" noValidate onSubmit={confirmar}>
       <div className="grid items-start gap-3 sm:grid-cols-2">
         <CampoForm id="agendar-servico" label={D.servico} obrigatorio>
           {(controle) => (
             <SelectSimples
               {...controle}
               onChange={escolherServico}
-              opcoes={(servicos.data?.itens ?? []).map((item) => ({
+              opcoes={lista.map((item) => ({
                 valor: item.id,
                 rotulo: `${item.nome} · ${formatarDuracao(item.duracaoMinutos)}`,
               }))}
@@ -225,7 +224,11 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
               {...controle}
               disabled={!servico || candidatos.length === 0}
               onChange={(id) => {
-                setRecursoId(id);
+                if (id === recursoId) {
+                  return;
+                }
+
+                setRecursoEscolhido(id);
                 setInicio('');
                 agendar.reset();
               }}
@@ -322,7 +325,7 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
 export function AgendarDialog({ aberto, onAbertoChange, pessoaId, mover = null, onConcluido }) {
   return (
     <Dialog onOpenChange={onAbertoChange} open={aberto}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{D.titulo}</DialogTitle>
           <DialogDescription>{D.descricao}</DialogDescription>

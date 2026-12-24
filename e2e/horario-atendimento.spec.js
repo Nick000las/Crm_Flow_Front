@@ -83,7 +83,7 @@ test('monta a semana com dois intervalos, virada de dia e 24:00 e salva', async 
 
   await page.goto(URL_DA_TELA);
 
-  await expect(page.getByText(/seguem o fuso America\/Manaus/)).toBeVisible();
+  await expect(page.getByText(/seguem o horário do Amazonas/)).toBeVisible();
   await expect(page.getByText(/sempre há alguém da equipe/)).toBeVisible();
 
   const segunda = dia(page, 'Segunda-feira');

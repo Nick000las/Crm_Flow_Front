@@ -94,6 +94,9 @@ const POR_MODO = Object.freeze({
   },
 });
 
+/** Criando pelo quadro, o que nasce é o negócio (com o lead junto). */
+const ROTULO_CRIAR_NEGOCIO = 'Criar negócio';
+
 /** Distribuição ligada (`crm.distribuicao`): sem escolha, o back distribui pelas regras. */
 const RESPONSAVEL_AUTOMATICO = Object.freeze({
   rotulo: 'Automático',
@@ -343,7 +346,7 @@ export function LeadForm({
           loading={enviando}
           loadingText="Salvando…"
         >
-          {rotuloEnviar}
+          {comNegocio && modo === 'criar' ? ROTULO_CRIAR_NEGOCIO : rotuloEnviar}
         </Button>
       </footer>
     </Form>

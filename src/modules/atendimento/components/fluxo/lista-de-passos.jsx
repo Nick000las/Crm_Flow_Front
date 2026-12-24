@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
+import { FieldError } from '@/components/field-error';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
@@ -76,9 +77,7 @@ export function ListaDePassos({
                   </Button>
                 </div>
                 {erros[no.id]?.map((item) => (
-                  <p className="text-xs text-destructive" key={`${item.codigo}-${item.mensagem}`}>
-                    {item.mensagem}
-                  </p>
+                  <FieldError key={`${item.codigo}-${item.mensagem}`} message={item.mensagem} />
                 ))}
                 {saidasDoNo(no).map((saida) => (
                   <div className="flex flex-wrap items-center gap-2" key={saida.id}>

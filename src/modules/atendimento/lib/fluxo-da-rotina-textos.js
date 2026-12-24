@@ -137,9 +137,9 @@ export const TEXTOS_FLUXO = Object.freeze({
   haRascunho: (tipo) =>
     `Esta rotina tem um rascunho ${tipo === 'fluxo' ? 'no desenho' : 'em texto'} que ainda não foi publicado.`,
   haRascunhoVelho:
-    'Esta rotina tem um rascunho que não pode mais ser publicado, porque a rotina mudou depois. Descarte-o em "Ver como desenho".',
+    'Esta rotina tem um rascunho que não pode mais ser publicado, porque a rotina mudou depois. Descarte-o em Avançado, "Ver como desenho".',
   haFluxoPublicado:
-    'Esta rotina usa um desenho. Salvar pelo texto apaga o desenho; para mantê-lo, edite em "Ver como desenho".',
+    'Esta rotina usa um desenho. Salvar pelo texto apaga o desenho; para mantê-lo, abra Avançado e use "Ver como desenho".',
   carregarRascunho: 'Carregar o rascunho',
   gatilhosRascunho: 'Há um rascunho das etapas que ainda não foi publicado.',
   gatilhosDesatualizado:

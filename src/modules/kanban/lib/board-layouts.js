@@ -1,7 +1,12 @@
 /**
- * @file Reúne operações reutilizáveis de board layouts, mantendo cálculos e transformações
- * independentes da interface.
+ * @file Modelos de um quadro novo: as colunas iniciais e a categoria (`boardType`) que o back exige e a
+ * galeria mostra.
  */
+const CATEGORIA_PADRAO = 'projetos';
+
+/** @param {{ boardType?: string }} layout */
+export const categoriaDoModelo = ({ boardType = CATEGORIA_PADRAO }) => boardType;
+
 export const BOARD_LAYOUTS = [
   {
     id: 'basico',
@@ -24,6 +29,7 @@ export const BOARD_LAYOUTS = [
   {
     id: 'conteudo',
     nome: 'Conteúdo',
+    boardType: 'postagens_agencia',
     descricao: 'Organize a produção e aprovação das publicações.',
     colunas: ['Ideias', 'Em produção', 'Em aprovação', 'Agendado', 'Publicado'],
   },

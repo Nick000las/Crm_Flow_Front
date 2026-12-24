@@ -122,9 +122,10 @@ function EditorDosLembretes({ dados }) {
   const [mostrarErros, setMostrarErros] = useState(false);
   const [aviso, setAviso] = useState('');
   const templates = useTemplates();
+  const mensagens = Array.isArray(templates.data) ? templates.data : [];
   const aprovados = [
     ...new Map(
-      (Array.isArray(templates.data) ? templates.data : [])
+      mensagens
         .filter((template) => template.estado === 'aprovado')
         .map((template) => [`${template.nome}|${template.idioma}`, template]),
     ).values(),
@@ -134,7 +135,7 @@ function EditorDosLembretes({ dados }) {
   const formularios = useFormulariosDisponiveis();
   const salvos = valoresDosLembretes(dados.configuracao);
   const sujo = mudou(valores, salvos);
-  const todosOsErros = validarLembretes(valores, dados.opcoes);
+  const todosOsErros = validarLembretes(valores, dados.opcoes, aprovados);
   const erros = mostrarErros ? todosOsErros : {};
 
   function alterar(parte) {
@@ -189,6 +190,7 @@ function EditorDosLembretes({ dados }) {
       aceitas={dados.opcoes.variaveisPorTipo[tipo] ?? []}
       aprovados={aprovados}
       erros={erros}
+      mensagens={mensagens}
       onChange={(proximo) => alterarTemplate(tipo, proximo)}
       sugerido={dados.templatesSugeridos?.[tipo]}
       tipo={tipo}
@@ -304,6 +306,8 @@ function EditorDosLembretes({ dados }) {
 export function SecaoLembretes() {
   const { user } = useAuth();
   const { data, isPending, error } = useLembretes();
+  // O formulário espera as mensagens aprovadas: sem elas, diria que a escolhida não foi aprovada.
+  const { isLoading: lendoMensagens } = useTemplates();
 
   if (!PAPEIS_GESTAO_BOT.includes(user?.role)) {
     return (
@@ -327,8 +331,11 @@ export function SecaoLembretes() {
 
   return (
     <div className="grid gap-5">
-      <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
-      <AsyncContent loading={isPending && !error} skeleton={<LembretesSkeleton />}>
+      <p className="max-w-3xl text-sm text-muted-foreground">{T.descricao}</p>
+      <AsyncContent
+        loading={(isPending || lendoMensagens) && !error}
+        skeleton={<LembretesSkeleton />}
+      >
         {conteudo}
       </AsyncContent>
     </div>

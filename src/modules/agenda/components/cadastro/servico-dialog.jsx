@@ -127,7 +127,7 @@ function FormDoServico({ servico, recursos, onConcluido }) {
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={enviar}>
+    <Form className="flex min-w-0 flex-col gap-4" noValidate onSubmit={enviar}>
       <CampoForm erro={erroDe('nome')} id="servico-nome" label={D.nome} obrigatorio>
         {(controle) => (
           <Input

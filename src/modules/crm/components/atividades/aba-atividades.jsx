@@ -98,6 +98,11 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
     comAgenda ? semAsDaAgenda(atividadesQuery.data) : atividadesQuery.data,
   );
 
+  function limparRapida() {
+    setRapidaTitulo('');
+    setRapidaConcluida(false);
+  }
+
   function abrir(acao) {
     setAviso(null);
     alternar.reset();
@@ -144,8 +149,7 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
       },
       {
         onSuccess: () => {
-          setRapidaTitulo('');
-          setRapidaConcluida(false);
+          limparRapida();
 
           setAviso(
             rapidaConcluida ? 'Atividade registrada como concluída.' : 'Atividade registrada.',
@@ -288,9 +292,19 @@ export function AbaAtividades({ leadId, comAgenda = false }) {
       <AtividadeDialog
         atividade={emEdicao}
         erroDosTipos={listasQuery.error}
+        iniciais={{ tipo: tipoSelecionado, titulo: rapidaTitulo, jaAconteceu: rapidaConcluida }}
         leadId={leadId}
         onOpenChange={(aberto) => !aberto && setEmEdicao(undefined)}
-        onSalvo={(texto) => texto && setAviso(texto)}
+        onSalvo={(texto) => {
+          if (texto) {
+            setAviso(texto);
+          }
+
+          // O que estava na linha rápida virou a atividade registrada.
+          if (emEdicao === null) {
+            limparRapida();
+          }
+        }}
         open={emEdicao !== undefined}
         tipos={tipos}
       />

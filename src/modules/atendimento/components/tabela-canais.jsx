@@ -7,6 +7,7 @@ import { Link2, MoreHorizontal, Pencil, Power, PowerOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -81,11 +82,10 @@ function FilaDoCanal({ canal, filas, podeVincular, onAviso }) {
           </option>
         ))}
       </NativeSelect>
-      {definir.error && (
-        <p className="flow-aparece text-xs text-destructive" id={erroId} role="alert">
-          {definir.error.fields?.filaId?.[0] ?? TV.erroFila}
-        </p>
-      )}
+      <FieldError
+        id={erroId}
+        message={definir.error ? (definir.error.fields?.filaId?.[0] ?? TV.erroFila) : null}
+      />
     </div>
   );
 }
@@ -257,15 +257,7 @@ function LinhaCanal({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        {mensagemErro && (
-          <p
-            className="flow-aparece mt-1.5 text-right text-xs text-destructive"
-            id={erroId}
-            role="alert"
-          >
-            {mensagemErro}
-          </p>
-        )}
+        <FieldError className="mt-1.5 text-left" id={erroId} message={mensagemErro} />
       </TableCell>
     </TableRow>
   );

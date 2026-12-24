@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { isMacPlatform } from '@/lib/keyboard-shortcuts';
 
+import { usePrazoDeAprovacao } from '../../hooks/use-prazo';
 import { useAtalhosDoRascunho } from '../hooks/use-atalhos-do-rascunho';
 import { useDecidirRascunho, useRascunho } from '../hooks/use-rascunho';
 import { janelaDoErro } from '../lib/inbox';
@@ -26,6 +27,7 @@ import {
   acoesDoRascunho,
   avisoDaDecisao,
   conflitoDoRascunho,
+  explicacaoDoRascunho,
   tituloDoErroDaAcao,
 } from '../lib/rascunho';
 import { TEXTOS_RASCUNHO as T } from '../lib/rascunho-textos';
@@ -151,6 +153,7 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
   const { user } = useAuth();
   const consulta = useRascunho(conversaId);
   const decisao = useDecidirRascunho(conversaId);
+  const { data: prazo } = usePrazoDeAprovacao();
   const raizRef = useRef(null);
   // Trava síncrona: duas teclas seguidas, antes de o botão desligar, mandam um pedido só.
   const ocupado = useRef(false);
@@ -361,7 +364,9 @@ export function PainelDoRascunho({ conversaId, janelaFechada, onAviso }) {
               <TrocaDeConteudo chave={edicao ? 'edicao' : 'leitura'} className="grid gap-2">
                 {conteudo()}
               </TrocaDeConteudo>
-              <p className="text-2xs text-muted-foreground">{T.explicacao}</p>
+              <p className="text-2xs text-muted-foreground">
+                {explicacaoDoRascunho(rascunho, prazo)}
+              </p>
             </div>
           )}
         </section>

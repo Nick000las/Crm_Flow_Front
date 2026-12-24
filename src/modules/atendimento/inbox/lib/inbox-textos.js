@@ -31,6 +31,8 @@ export const TEXTOS_INBOX = Object.freeze({
   semConversasTitulo: 'Nenhuma conversa ainda',
   semConversasDescricao:
     'Quando um cliente escrever para um número da empresa, a conversa aparece aqui.',
+  semConversasNoFiltroTitulo: 'Nenhuma conversa neste filtro',
+  semConversasNoFiltroDescricao: 'Troque ou limpe os filtros para ver as outras.',
   nenhumaAbertaTitulo: 'Escolha uma conversa',
   nenhumaAbertaDescricao: 'As mensagens da conversa escolhida aparecem aqui.',
   semMensagens: 'Nenhuma mensagem nesta conversa.',

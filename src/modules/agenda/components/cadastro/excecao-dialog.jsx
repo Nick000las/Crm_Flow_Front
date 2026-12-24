@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 
+import { CampoForm } from '@/components/campo-form';
 import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 
 import { useDefinirRegraDoRecurso } from '../../hooks/use-cadastro';
 import { opcoesDeRecursos } from '../../lib/cadastro';
@@ -51,24 +51,23 @@ function Corpo({ regraInicial, recursoFixo, recursosLivres, onConcluido }) {
   return (
     <div className="grid gap-4">
       {!recursoFixo && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="excecao-recurso">{R.escolherRecurso}</Label>
-          <SelectSimples
-            aria-invalid={faltouRecurso && !recursoId ? true : undefined}
-            id="excecao-recurso"
-            onChange={(valor) => {
-              setRecursoId(valor);
-              setFaltouRecurso(false);
-            }}
-            opcoes={opcoesDeRecursos(recursosLivres)}
-            value={recursoId}
-          />
-          {faltouRecurso && !recursoId && (
-            <p className="flow-aparece text-xs text-destructive" role="alert">
-              {R.faltouRecurso}
-            </p>
+        <CampoForm
+          erro={faltouRecurso && !recursoId ? R.faltouRecurso : null}
+          id="excecao-recurso"
+          label={R.escolherRecurso}
+        >
+          {(controle) => (
+            <SelectSimples
+              {...controle}
+              onChange={(valor) => {
+                setRecursoId(valor);
+                setFaltouRecurso(false);
+              }}
+              opcoes={opcoesDeRecursos(recursosLivres)}
+              value={recursoId}
+            />
           )}
-        </div>
+        </CampoForm>
       )}
       <FormDaRegra
         erro={definir.error}

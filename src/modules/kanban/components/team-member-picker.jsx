@@ -146,7 +146,7 @@ export function TeamMemberPicker({
                         isSelected ? 'bg-primary/[0.04]' : 'hover:bg-accent/50',
                       )}
                     >
-                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+                      <label className="flex min-w-0 flex-1 basis-44 cursor-pointer items-center gap-2.5">
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={(checkedValue) => {
@@ -166,7 +166,11 @@ export function TeamMemberPicker({
 
                       <PresencaDeItens>
                         {onPermissionChange && isSelected && (
-                          <ItemPresente className="relative shrink-0" deslocar={false} key="acesso">
+                          <ItemPresente
+                            className="relative max-sm:w-full sm:shrink-0"
+                            deslocar={false}
+                            key="acesso"
+                          >
                             <NativeSelect
                               size="sm"
                               aria-label={`Acesso de ${member.nome}`}

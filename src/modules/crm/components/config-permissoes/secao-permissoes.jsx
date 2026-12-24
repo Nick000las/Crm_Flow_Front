@@ -38,6 +38,7 @@ import {
 import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { AvisoDaSecao } from '../aviso-da-secao';
 import { ControleTravado } from '../controle-travado';
+import { ListaDeErros } from '../lista-de-erros';
 import { SeloSensivel } from '../selo-sensivel';
 
 const OPCOES_ACESSO = Object.entries(ROTULOS_ACESSO).map(([valor, rotulo]) => ({ valor, rotulo }));
@@ -109,19 +110,12 @@ function FormPermissoes({ config, onSalvo }) {
   return (
     <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <Surge primeiro visivel={errosDePapel.length > 0 || erros.outros.length > 0}>
-        <ul
-          className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          role="alert"
-        >
-          {errosDePapel.map(([papel, mensagem]) => (
-            <li key={papel}>
-              {rotuloDoPapel(papel)}: {mensagem}
-            </li>
-          ))}
-          {erros.outros.map((mensagem) => (
-            <li key={mensagem}>{mensagem}</li>
-          ))}
-        </ul>
+        <ListaDeErros
+          mensagens={[
+            ...errosDePapel.map(([papel, mensagem]) => `${rotuloDoPapel(papel)}: ${mensagem}`),
+            ...erros.outros,
+          ]}
+        />
       </Surge>
 
       <Card layout="plain" aria-busy={salvar.isPending} className="overflow-x-auto">

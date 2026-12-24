@@ -42,6 +42,13 @@ export function useCanais() {
  */
 const SEM_GUARDAR_O_CORPO = 0;
 
+/** A configuração do bot também lista os números: sem relê-la, o bot não liga no número novo. */
+const relerNumeros = (queryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: atendimentoKeys.canais() }),
+    queryClient.invalidateQueries({ queryKey: atendimentoKeys.botConfiguracao() }),
+  ]);
+
 export function useCriarCanal() {
   const { authApi } = useAuth();
   const queryClient = useQueryClient();
@@ -49,7 +56,7 @@ export function useCriarCanal() {
   return useMutation({
     mutationFn: (corpo) => criarCanal(authApi, corpo),
     gcTime: SEM_GUARDAR_O_CORPO,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.canais() }),
+    onSuccess: () => relerNumeros(queryClient),
   });
 }
 
@@ -61,7 +68,7 @@ export function useAtualizarCanal() {
   return useMutation({
     mutationFn: ({ id, parcial }) => atualizarCanal(authApi, id, parcial),
     gcTime: SEM_GUARDAR_O_CORPO,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: atendimentoKeys.canais() }),
+    onSuccess: () => relerNumeros(queryClient),
   });
 }
 

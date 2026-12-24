@@ -70,7 +70,9 @@ export function PageHeader({ eyebrow, trail, title, description, actions, classN
       >
         <div className={cn(BLOCO_DO_TITULO, 'grid grid-cols-1 gap-1')}>
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="max-w-3xl text-sm text-pretty text-muted-foreground">{description}</p>
+          )}
         </div>
         {actions && <div className={BLOCO_DAS_ACOES}>{actions}</div>}
       </header>
@@ -94,7 +96,7 @@ export function PageHeader({ eyebrow, trail, title, description, actions, classN
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-3xl text-sm text-pretty leading-relaxed text-muted-foreground">
             {description}
           </p>
         )}

@@ -4,7 +4,7 @@
  * enquanto o PUT roda, mesmo que o progresso recarregue a configuração).
  */
 import { useRef, useState } from 'react';
-import { CircleAlert, Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { BarraSalvarConfig } from '@/components/barra-salvar-config';
@@ -14,7 +14,6 @@ import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Surge } from '@/components/motion/surge';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
@@ -26,6 +25,7 @@ import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { descreverCondicoes } from '../../lib/condicoes';
 import { errosPorItem } from '../../lib/erros-de-lista';
 import {
+  comAteCalculado,
   novaFaixa,
   novaRegraScore,
   scoreMudou,
@@ -33,7 +33,9 @@ import {
   textoDosPontos,
   valoresDoScore,
 } from '../../lib/score';
+import { regrasDoModelo } from '../../lib/score-modelos';
 import { BotaoIcone } from '../botao-icone';
+import { ListaDeErros } from '../lista-de-erros';
 import { RegraScoreDialog } from './regra-score-dialog';
 import { TabelaFaixas } from './tabela-faixas';
 
@@ -144,6 +146,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
 
   useRegistrarRascunhoConfig(mudou);
 
+  const modelo = regrasDoModelo(campos);
   const travado = ocupado || !podeEditar;
   const comErro =
     erros.geral.length > 0 ||
@@ -204,17 +207,20 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
   }
 
   function alterarFaixa(chaveLocal, parcial) {
-    alterar({
-      faixas: valores.faixas.map((faixa) =>
-        faixa.chaveLocal === chaveLocal ? { ...faixa, ...parcial } : faixa,
-      ),
-    });
+    const faixas = valores.faixas.map((faixa) =>
+      faixa.chaveLocal === chaveLocal ? { ...faixa, ...parcial } : faixa,
+    );
+
+    alterar({ faixas: 'minimo' in parcial ? comAteCalculado(faixas) : faixas });
 
     setErros((atuais) => ({ ...atuais, faixas: semChave(atuais.faixas, chaveLocal), geral: [] }));
   }
 
   function removerFaixa(chaveLocal) {
-    alterar({ faixas: valores.faixas.filter((faixa) => faixa.chaveLocal !== chaveLocal) });
+    alterar({
+      faixas: comAteCalculado(valores.faixas.filter((faixa) => faixa.chaveLocal !== chaveLocal)),
+    });
+
     setErros((atuais) => ({ ...atuais, faixas: semChave(atuais.faixas, chaveLocal), geral: [] }));
   }
 
@@ -278,10 +284,24 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
           <VazioOuLista
             aviso={
               <EmptyState
-                description="Sem regras, todo lead fica com 0 pontos no perfil."
+                description={
+                  podeEditar && modelo.length > 0
+                    ? 'Sem regras, todo lead fica com 0 pontos. O modelo dá pontos a quem deixou telefone, e-mail, empresa e origem; confira e salve.'
+                    : 'Sem regras, todo lead fica com 0 pontos.'
+                }
                 icon={Sigma}
                 title="Nenhuma regra ainda"
               >
+                {podeEditar && modelo.length > 0 && (
+                  <Button
+                    disabled={travado}
+                    onClick={() => alterar({ regras: modelo })}
+                    size="sm"
+                    type="button"
+                  >
+                    Usar um modelo
+                  </Button>
+                )}
                 {botaoNovaRegra}
               </EmptyState>
             }
@@ -289,7 +309,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
           >
             <ListaQueAbre
               aria-busy={ocupado}
-              className="border border-border"
+              className="rounded-xl border border-border bg-card"
               ordem={valores.regras.map((regra) => regra.chaveLocal)}
             >
               {valores.regras.map((regra) => {
@@ -325,7 +345,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
               Faixas
             </h3>
             <p className="text-xs text-muted-foreground">
-              Dão nome e cor ao perfil na tabela e no lead. Limites inclusivos; vazio = sem limite.
+              Dão nome e cor ao perfil na tabela e no lead. Cada faixa vai até a próxima começar.
               {!config.faixasConfiguradas && ' A empresa ainda usa as faixas padrão.'}
             </p>
           </div>
@@ -334,7 +354,12 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
             faixas={valores.faixas}
             ocupado={ocupado}
             onAdicionar={() =>
-              alterar({ faixas: [...valores.faixas, novaFaixa(`nova-faixa-${++novos.current}`)] })
+              alterar({
+                faixas: comAteCalculado([
+                  ...valores.faixas,
+                  novaFaixa(`nova-faixa-${++novos.current}`, valores.faixas),
+                ]),
+              })
             }
             onAlterar={alterarFaixa}
             onRemover={removerFaixa}
@@ -343,13 +368,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
         </section>
 
         <Surge gap={6} visivel={erros.geral.length > 0}>
-          <Alert icon={CircleAlert} variant="destructive">
-            <ul className="grid gap-1">
-              {erros.geral.map((mensagem) => (
-                <li key={mensagem}>{mensagem}</li>
-              ))}
-            </ul>
-          </Alert>
+          <ListaDeErros mensagens={erros.geral} />
         </Surge>
         <Surge gap={6} visivel={Boolean(salvar.error) && !comErro}>
           <ApiErrorAlert error={salvar.error} id="score-erro" title="Não foi possível salvar" />

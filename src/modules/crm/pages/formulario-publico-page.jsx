@@ -164,7 +164,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
 
       {versao.secoes.map((secao, indice) => (
         <fieldset className="grid gap-4" key={indice}>
-          {secao.titulo && <legend className="mb-1 text-base font-semibold">{secao.titulo}</legend>}
+          {secao.titulo && <legend className="mb-3 text-base font-semibold">{secao.titulo}</legend>}
           {secao.itens.map((item) => {
             const chave = chaveDoItem(item);
             const campo = campoDoItem(item);
@@ -185,49 +185,50 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
         </fieldset>
       ))}
 
-      <fieldset className="grid gap-3 border-t border-border pt-5">
-        <legend className="mb-1 text-sm font-semibold">Quem está preenchendo?</legend>
-        <div className="flex flex-wrap gap-4" role="radiogroup">
-          {[
-            { valor: QUEM_PREENCHE.TITULAR, rotulo: 'Eu mesmo' },
-            { valor: QUEM_PREENCHE.RESPONSAVEL, rotulo: 'Responsável' },
-          ].map((opcao) => (
-            <label
-              className="flex items-center gap-2 text-sm pointer-coarse:min-h-11"
-              key={opcao.valor}
+      {/* A linha fica fora do fieldset: nele, a legenda cortaria a borda. */}
+      <div className="border-t border-border pt-5">
+        <fieldset className="grid gap-3">
+          <legend className="mb-2 text-sm font-semibold">Quem está preenchendo?</legend>
+          <div className="flex flex-wrap gap-4" role="radiogroup">
+            {[
+              { valor: QUEM_PREENCHE.TITULAR, rotulo: 'Eu mesmo' },
+              { valor: QUEM_PREENCHE.RESPONSAVEL, rotulo: 'Responsável' },
+            ].map((opcao) => (
+              <label
+                className="flex items-center gap-2 text-sm pointer-coarse:min-h-11"
+                key={opcao.valor}
+              >
+                <Radio
+                  checked={preenchidoPor === opcao.valor}
+                  className="size-4"
+                  name="preenchido-por"
+                  onChange={() => setPreenchidoPor(opcao.valor)}
+                  value={opcao.valor}
+                />
+                {opcao.rotulo}
+              </label>
+            ))}
+          </div>
+          {responsavel && (
+            <CampoForm
+              ajuda="Ex.: responsável legal, procurador ou quem preenche em nome do titular."
+              erro={erros.nomeResponsavel}
+              id="nome-responsavel"
+              label="Nome do responsável"
+              obrigatorio
             >
-              <Radio
-                checked={preenchidoPor === opcao.valor}
-                className="size-4"
-                name="preenchido-por"
-                onChange={() => setPreenchidoPor(opcao.valor)}
-
-                value={opcao.valor}
-              />
-              {opcao.rotulo}
-            </label>
-          ))}
-        </div>
-        {responsavel && (
-          <CampoForm
-            ajuda="Ex.: responsável legal, procurador ou quem preenche em nome do titular."
-            erro={erros.nomeResponsavel}
-            id="nome-responsavel"
-            label="Nome do responsável"
-            obrigatorio
-          >
-            {(controle) => (
-              <Input
-                {...controle}
-                autoComplete="name"
-
-                onChange={(event) => setNomeResponsavel(event.target.value)}
-                value={nomeResponsavel}
-              />
-            )}
-          </CampoForm>
-        )}
-      </fieldset>
+              {(controle) => (
+                <Input
+                  {...controle}
+                  autoComplete="name"
+                  onChange={(event) => setNomeResponsavel(event.target.value)}
+                  value={nomeResponsavel}
+                />
+              )}
+            </CampoForm>
+          )}
+        </fieldset>
+      </div>
 
       <div className="grid gap-2">
         <p className="text-sm font-semibold">Termo de aceite</p>
@@ -254,12 +255,9 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
       )}
 
       {(erros.outros.length > 0 || temErros(erros)) && (
-        <p
-          className="flow-aparece rounded-lg border border-destructive/30 px-3 py-2 text-sm text-destructive"
-          role="alert"
-        >
+        <Alert icon={CircleAlert} variant="destructive">
           {erros.outros[0] ?? 'Revise os campos marcados.'}
-        </p>
+        </Alert>
       )}
 
       <div>
@@ -271,7 +269,7 @@ function FormularioRespondivel({ token, dados, onEnviado, onFechou }) {
           loading={enviar.isPending}
           loadingText="Enviando…"
         >
-          {'Enviar respostas'}
+          Enviar respostas
         </Button>
       </div>
     </Form>

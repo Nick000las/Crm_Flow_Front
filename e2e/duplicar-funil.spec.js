@@ -140,6 +140,46 @@ test('no editor do quadro, "Duplicar funil" leva ao quadro da cópia com o edito
   await expect(editor(page, 'Funil Vendas (cópia)')).toBeVisible();
 });
 
+test('no editor, "Duplicar funil" pergunta antes de descartar a etapa que não foi salva', async ({
+  page,
+}) => {
+  const { chamadas } = mockApi(page);
+  const descarte = page.getByRole('alertdialog', { name: 'Descartar alterações não salvas?' });
+
+  await page.goto('/crm/negocios?pipeline=p1&editar=funil');
+
+  const painel = editor(page, 'Funil Vendas');
+  const nome = painel
+    .getByRole('region', { name: 'Editar etapa Novo' })
+    .getByRole('textbox', { name: 'Nome da etapa' });
+
+  async function duplicar() {
+    await painel.getByRole('button', { name: 'Mais ações do funil' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicar funil' }).click();
+  }
+
+  await painel.getByRole('button', { name: 'Editar etapa Novo' }).click();
+  await nome.fill('Primeiro contato');
+
+  await duplicar();
+  await descarte.getByRole('button', { name: 'Continuar editando' }).click();
+  await expect(descarte).toBeHidden();
+  await expect(nome).toHaveValue('Primeiro contato');
+
+  await duplicar();
+  await descarte.getByRole('button', { name: 'Descartar alterações' }).click();
+  await expect(nome).toHaveCount(0);
+
+  // Desistir da cópia depois disso não deixa rascunho para trás.
+  const copia = page.getByRole('alertdialog', { name: 'Duplicar o funil "Vendas"?' });
+
+  await copia.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(copia).toBeHidden();
+  expect(chamadas).toHaveLength(0);
+  await page.keyboard.press('Escape');
+  await expect(painel).toBeHidden();
+});
+
 test('no limite do plano o botão fica desabilitado e diz por quê', async ({ page }) => {
   const { chamadas } = mockApi(page, { limite: 1, usados: 1 });
 

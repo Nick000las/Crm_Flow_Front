@@ -53,7 +53,7 @@ function Descricao({ total }) {
 /** Depois do pedido: quantas mudaram e, uma por uma, as que ficaram de fora. */
 function Resultado({ resumo, onFechar }) {
   return (
-    <div className="flow-aparece grid gap-4">
+    <div className="flow-aparece flex flex-col gap-4">
       <p
         className="rounded-lg border border-border bg-surface px-3 py-2 text-xs tabular-nums"
         role="status"
@@ -68,7 +68,7 @@ function Resultado({ resumo, onFechar }) {
               ({resumo.ignoradas.length})
             </span>
           </p>
-          <ul className="max-h-60 divide-y divide-border overflow-y-auto border border-border">
+          <ul className="max-h-60 divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {resumo.ignoradas.map((ignorada) => (
               <li className="grid gap-0.5 px-3 py-2 text-sm" key={ignorada.id}>
                 <span className="font-medium">{ignorada.nome}</span>

@@ -293,7 +293,7 @@ export function OportunidadeDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex flex-col sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{oportunidade ? 'Editar negócio' : 'Novo negócio'}</DialogTitle>
           <DialogDescription>

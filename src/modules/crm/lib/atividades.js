@@ -28,6 +28,8 @@ export const MENSAGENS_ATIVIDADE = Object.freeze({
 });
 
 const ORIGEM_AGENDA = 'agenda';
+const TIPO_TAREFA = 'tarefa';
+const HORA_PADRAO = 9;
 const SUFIXO_INATIVA = ' (inativa)';
 const dois = (numero) => String(numero).padStart(2, '0');
 
@@ -64,14 +66,54 @@ export function deInputLocal(texto) {
   return Number.isNaN(data.getTime()) ? null : data.toISOString();
 }
 
-/** @param {Atividade | null | undefined} [atividade] @returns {ValoresAtividade} */
-export function valoresDaAtividade(atividade) {
+/**
+ * O dia de hoje mais `dias`, no formato do `datetime-local`: hoje na próxima hora cheia (sem passar
+ * da meia-noite); nos outros dias, às 9h.
+ *
+ * @param {number} dias
+ * @param {Date} agora
+ */
+export function dataDoAtalho(dias, agora) {
+  const data = new Date(agora);
+
+  if (dias > 0) {
+    data.setDate(data.getDate() + dias);
+    data.setHours(HORA_PADRAO, 0, 0, 0);
+  } else {
+    data.setHours(data.getHours() + 1, 0, 0, 0);
+
+    if (data.getDate() !== agora.getDate()) {
+      data.setTime(agora.getTime());
+      data.setHours(23, 59, 0, 0);
+    }
+  }
+
+  return paraInputLocal(data.toISOString());
+}
+
+/** Atalhos de "Agendada para". @param {Date} agora */
+export function atalhosDeData(agora) {
+  return [
+    { rotulo: 'Hoje', valor: dataDoAtalho(0, agora) },
+    { rotulo: 'Amanhã', valor: dataDoAtalho(1, agora) },
+    { rotulo: 'Em 3 dias', valor: dataDoAtalho(3, agora) },
+  ];
+}
+
+/**
+ * `iniciais`: o que já foi digitado antes de abrir o diálogo (só na criação).
+ *
+ * @param {Atividade | null | undefined} [atividade]
+ * @param {{ tipo?: string, titulo?: string, jaAconteceu?: boolean }} [iniciais]
+ * @returns {ValoresAtividade}
+ */
+export function valoresDaAtividade(atividade, iniciais = {}) {
   return {
-    tipo: atividade?.tipo ?? '',
-    titulo: atividade?.titulo ?? '',
+    tipo: atividade?.tipo ?? iniciais.tipo ?? '',
+    titulo: atividade?.titulo ?? iniciais.titulo ?? '',
     notas: atividade?.notas ?? '',
     agendadaPara: paraInputLocal(atividade?.agendadaPara),
-    jaAconteceu: false,
+    jaAconteceu: !atividade && Boolean(iniciais.jaAconteceu),
   };
 }
 
@@ -213,4 +255,16 @@ export function opcoesDeTipo(lista, atual) {
   const opcao = opcaoDoTipo(lista, atual);
 
   return [...itens, { valor: opcao.key, rotulo: `${opcao.label}${SUFIXO_INATIVA}` }];
+}
+
+/**
+ * O tipo que "Criar tarefa" já traz escolhido: "Tarefa", se estiver ligada; senão, o primeiro da
+ * lista. Vazio enquanto a lista não chegou.
+ *
+ * @param {import('./opcoes.js').Opcao[] | undefined} lista
+ */
+export function tipoDaTarefa(lista) {
+  const itens = opcoesDeTipo(lista);
+
+  return (itens.find((item) => item.valor === TIPO_TAREFA) ?? itens[0])?.valor ?? '';
 }

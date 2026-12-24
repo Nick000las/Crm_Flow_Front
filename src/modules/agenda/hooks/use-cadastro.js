@@ -3,6 +3,7 @@
  * expediente, bloqueios e regras, e as mutações. Toda mutação relê o cadastro e também as listas
  * de apoio do "Agendar", a grade e os horários livres, que dependem do que foi cadastrado.
  */
+import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -29,6 +30,8 @@ import {
 } from '../api/cadastro.api';
 import { obterQuadro } from '../api/quadro.api';
 import { LIMITES_DO_CADASTRO } from '../constants';
+import { hojeNoFuso } from '../lib/calendario';
+import { passosDoCadastro } from '../lib/passos-do-cadastro';
 import { agendaKeys } from '../query-keys';
 
 /** Relê o cadastro e o que a agenda monta a partir dele. */
@@ -94,13 +97,15 @@ export const useExcluirRecurso = () => useMutacaoDoCadastro((api, id) => excluir
 
 /* ---------------------------------------------------------------- serviços */
 
-export function useServicosDoCadastro() {
+/** @param {{ enabled?: boolean }} [opcoes] */
+export function useServicosDoCadastro({ enabled = true } = {}) {
   const { authApi } = useAuth();
 
   return useQuery({
     queryKey: agendaKeys.cadastroServicos(),
     queryFn: ({ signal }) =>
       listarServicosDoCadastro(authApi, { porPagina: LIMITES_DO_CADASTRO.POR_PAGINA }, { signal }),
+    enabled,
   });
 }
 
@@ -113,6 +118,38 @@ export const useExcluirServico = () => useMutacaoDoCadastro((api, id) => excluir
 
 export const useDefinirRecursosDoServico = () =>
   useMutacaoDoCadastro((api, { id, recursoIds }) => definirRecursosDoServico(api, id, recursoIds));
+
+/* ---------------------------------------------------------- primeiros passos */
+
+/**
+ * O que já está pronto no cadastro. O quadro de um dia traz o expediente de todos numa leitura só.
+ *
+ * @param {import('@tanstack/react-query').UseQueryResult<any>} recursos
+ * @param {{ enabled: boolean }} opcoes
+ * @returns {{ aba: string, feito: boolean }[]} vazio enquanto não se sabe
+ */
+export function usePassosDoCadastro(recursos, { enabled }) {
+  const { authApi } = useAuth();
+  const servicos = useServicosDoCadastro({ enabled });
+  const [hoje] = useState(() => hojeNoFuso());
+  const quadro = useQuery({
+    queryKey: agendaKeys.quadro(hoje, 1),
+    queryFn: ({ signal }) => obterQuadro(authApi, { data: hoje, dias: 1 }, { signal }),
+    enabled,
+  });
+
+  if (!enabled || !recursos.data || !servicos.data || !quadro.data) {
+    return [];
+  }
+
+  return passosDoCadastro({
+    recursos: recursos.data.itens,
+    servicos: servicos.data.itens,
+    comExpediente: quadro.data.recursos
+      .filter(({ expediente }) => expediente?.length > 0)
+      .map(({ id }) => id),
+  });
+}
 
 /* -------------------------------------------------------------- expediente */
 

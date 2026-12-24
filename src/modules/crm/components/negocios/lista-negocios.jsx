@@ -159,7 +159,7 @@ export function ListaNegocios({ funilId, entrar = false }) {
         description={
           fechados
             ? 'Os negócios ganhos ou perdidos deste funil aparecem aqui.'
-            : 'Os negócios em andamento deste funil aparecem aqui.'
+            : 'Use “Novo negócio” para começar. Os negócios em andamento deste funil aparecem aqui.'
         }
         icon={Table2}
         title={fechados ? 'Nenhum negócio ganho ou perdido' : 'Nenhum negócio em andamento'}

@@ -40,7 +40,7 @@ function ConteudoDoMover({ reserva, destino, fuso, onEscolherOutro, onConcluido 
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <dl className="grid gap-2 text-sm">
         <div className="grid gap-0.5 sm:grid-cols-[4rem_1fr] sm:gap-3">
           <dt className="text-xs font-medium text-muted-foreground">{M.de}</dt>

@@ -17,12 +17,13 @@ const ICONE = Object.freeze({ [S.CONCLUIDO]: Check, [S.PULADO]: SkipForward });
  *   passos: { chave: string, indice: number, situacao: string }[],
  *   atual: string,
  *   caminhoDoPasso: (chave: string) => string,
+ *   onIrPara?: (event: import('react').MouseEvent) => void,
  * }} props
  */
-export function StepperDaConfiguracao({ passos, atual, caminhoDoPasso }) {
+export function StepperDaConfiguracao({ passos, atual, caminhoDoPasso, onIrPara }) {
   return (
     <nav aria-label={T.navegacao}>
-      <ol className="grid gap-1.5 sm:grid-cols-5">
+      <ol className="grid grid-cols-5 gap-1.5">
         {passos.map((passo) => {
           const aberto = passo.chave === atual;
           const Icone = ICONE[passo.situacao] ?? Circle;
@@ -32,11 +33,12 @@ export function StepperDaConfiguracao({ passos, atual, caminhoDoPasso }) {
               <Link
                 aria-current={aberto ? 'step' : undefined}
                 className={cn(
-                  'flex h-full items-start gap-2 rounded-lg border px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',
+                  'flex h-full items-start gap-2 rounded-lg border px-3 py-2 text-sm max-sm:min-h-11 max-sm:flex-col max-sm:items-center max-sm:gap-1 max-sm:px-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',
                   aberto
                     ? 'border-primary/40 bg-surface-elevated font-medium text-foreground'
                     : 'border-border text-muted-foreground hover:bg-surface-elevated hover:text-foreground',
                 )}
+                onClick={onIrPara}
                 to={caminhoDoPasso(passo.chave)}
               >
                 <Icone
@@ -48,8 +50,8 @@ export function StepperDaConfiguracao({ passos, atual, caminhoDoPasso }) {
                 />
                 <span className="grid min-w-0">
                   <span className="text-xs text-muted-foreground">{T.passo(passo.indice + 1)}</span>
-                  <span className="break-words">{T.passos[passo.chave].titulo}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="break-words max-sm:sr-only">{T.passos[passo.chave].titulo}</span>
+                  <span className="text-xs text-muted-foreground max-sm:sr-only">
                     {T.situacao[passo.situacao]}
                   </span>
                 </span>

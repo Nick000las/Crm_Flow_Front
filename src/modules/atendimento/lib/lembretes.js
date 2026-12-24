@@ -144,6 +144,121 @@ export function corpoDosLembretes(valores) {
 /** @param {unknown} a @param {unknown} b */
 export const mudou = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 
+const LACUNA = /\{\{(\d+)\}\}/gu;
+
+/**
+ * O texto da mensagem em pedaços, para a tela desenhar um seletor em cada lacuna. A segunda vez da
+ * mesma lacuna vem com `repetida`: ela só repete a escolha.
+ *
+ * @param {string} corpo
+ * @returns {({ texto: string } | { lacuna: number, repetida: boolean })[]} `lacuna` a partir de 1
+ */
+export function pedacosDaMensagem(corpo) {
+  const pedacos = [];
+  const vistas = new Set();
+  let fim = 0;
+
+  for (const achado of corpo.matchAll(LACUNA)) {
+    const lacuna = Number(achado[1]);
+
+    if (achado.index > fim) {
+      pedacos.push({ texto: corpo.slice(fim, achado.index) });
+    }
+
+    pedacos.push({ lacuna, repetida: vistas.has(lacuna) });
+    vistas.add(lacuna);
+    fim = achado.index + achado[0].length;
+  }
+
+  if (fim < corpo.length) {
+    pedacos.push({ texto: corpo.slice(fim) });
+  }
+
+  return pedacos;
+}
+
+/** Quantas lacunas a mensagem tem (a maior: a Meta numera de 1 em diante, sem pular). */
+export const totalDeLacunas = (corpo) =>
+  Math.max(0, ...[...corpo.matchAll(LACUNA)].map(([, n]) => Number(n)));
+
+/** As variáveis com um lugar por lacuna; `''` = ainda não escolhida. */
+export const variaveisPorLacuna = (variaveis, total) =>
+  Array.from({ length: total }, (_, indice) => variaveis[indice] ?? '');
+
+/**
+ * Escolhe o que entra numa lacuna. Cada variável vale uma vez: se ela já estava em outra, as duas
+ * trocam de lugar.
+ *
+ * @param {string[]} variaveis uma por lacuna
+ * @param {number} indice
+ * @param {string} nome
+ */
+export function escolherNaLacuna(variaveis, indice, nome) {
+  const anterior = variaveis[indice];
+
+  return variaveis.map((atual, posicao) => {
+    if (posicao === indice) {
+      return nome;
+    }
+
+    return nome && atual === nome ? anterior : atual;
+  });
+}
+
+const mesmaMensagem = (a, b) => a?.nome === b?.nome && a?.idioma === b?.idioma;
+
+/**
+ * O rascunho depois de escolher uma mensagem aprovada. A sugerida pelo sistema já vem com as
+ * variáveis; nas demais, aproveita o campo do CRM quando ele tem o mesmo nome e deixa o resto a
+ * escolher.
+ *
+ * @param {ReturnType<typeof rascunhoDoTemplate>} atual
+ * @param {{ nome: string, idioma: string, corpo?: string, botoes?: { tipo: string }[],
+ *   variaveis?: { posicao: number, campo?: string | null }[] }} mensagem
+ * @param {{ sugerido?: Parameters<typeof aplicarModeloSugerido>[1], aceitas: readonly string[] }} opcoes
+ */
+export function aplicarMensagemAprovada(atual, mensagem, { sugerido, aceitas }) {
+  const { nome, idioma, corpo } = mensagem;
+
+  // O nome pode ser o mesmo com outro texto: só vale se as lacunas batem.
+  if (
+    sugerido &&
+    mesmaMensagem(mensagem, sugerido) &&
+    (corpo === undefined || totalDeLacunas(corpo) === sugerido.variaveis.length)
+  ) {
+    return aplicarModeloSugerido(atual, sugerido);
+  }
+
+  if (typeof corpo !== 'string') {
+    return { ...atual, nome, idioma };
+  }
+
+  const usadas = new Set();
+  const variaveis = variaveisPorLacuna([], totalDeLacunas(corpo)).map((_, indice) => {
+    const campo = mensagem.variaveis?.find((item) => item.posicao === indice + 1)?.campo;
+
+    if (!campo || !aceitas.includes(campo) || usadas.has(campo)) {
+      return '';
+    }
+
+    usadas.add(campo);
+
+    return campo;
+  });
+
+  return {
+    ...atual,
+    nome,
+    idioma,
+    variaveis,
+    comBotoes: (mensagem.botoes ?? []).some((botao) => botao.tipo === 'resposta_rapida'),
+  };
+}
+
+/** A mensagem da lista que o rascunho usa, ou `undefined`. */
+export const mensagemEscolhida = (valor, mensagens) =>
+  valor.nome ? mensagens.find((mensagem) => mesmaMensagem(mensagem, valor)) : undefined;
+
 const horasInvalidas = (texto, { minimo, maximo }) => {
   const horas = horasEmNumero(texto);
 
@@ -157,9 +272,11 @@ const horasInvalidas = (texto, { minimo, maximo }) => {
  *
  * @param {ReturnType<typeof valoresDosLembretes>} valores
  * @param {{ horasDaAnamnese: { minimo: number, maximo: number } }} opcoes
+ * @param {{ nome: string, idioma: string, corpo?: string }[]} [aprovados] com o texto, confere se toda
+ *   lacuna foi preenchida
  * @returns {Record<string, string>}
  */
-export function validarLembretes(valores, opcoes) {
+export function validarLembretes(valores, opcoes, aprovados = []) {
   /** @type {Record<string, string>} */
   const erros = {};
   const limites = opcoes.horasDaAnamnese;
@@ -172,7 +289,8 @@ export function validarLembretes(valores, opcoes) {
     }
 
     if (modelo.nome.trim() === '') {
-      erros[`template.${tipo}.nome`] = 'Informe o nome da mensagem aprovada.';
+      erros[`template.${tipo}.nome`] =
+        'Escolha uma mensagem aprovada ou crie uma com o texto sugerido.';
     } else if (!NOME_DO_TEMPLATE.test(modelo.nome.trim()) || modelo.nome.length > TAMANHO_DO_NOME) {
       erros[`template.${tipo}.nome`] =
         'Use só letras minúsculas, números e _ no nome da mensagem aprovada.';
@@ -182,7 +300,14 @@ export function validarLembretes(valores, opcoes) {
       erros[`template.${tipo}.idioma`] = 'Use o código do idioma, como pt_BR.';
     }
 
-    if (tipo === 'anamnese' && !modelo.variaveis.includes('link')) {
+    const corpo = mensagemEscolhida(modelo, aprovados)?.corpo;
+    const lacunas = corpo
+      ? variaveisPorLacuna(modelo.variaveis, totalDeLacunas(corpo))
+      : modelo.variaveis;
+
+    if (lacunas.includes('')) {
+      erros[`template.${tipo}.variaveis`] = 'Escolha o que entra em cada lacuna da mensagem.';
+    } else if (tipo === 'anamnese' && !modelo.variaveis.includes('link')) {
       erros[`template.${tipo}.variaveis`] =
         'A mensagem da anamnese precisa da variável “Link do formulário”.';
     }
@@ -289,12 +414,12 @@ export const aplicarModeloSugerido = (atual, sugerido) => ({
   comBotoes: sugerido.botoes.length > 0,
 });
 
-/** O corpo sugerido com as variáveis legíveis no lugar de {{n}}, para a pessoa conferir. */
+/** O corpo sugerido com o nome do dado no lugar de cada {{n}}, para a pessoa ler como frase. */
 export const corpoSugeridoLegivel = (sugerido) =>
-  sugerido.corpo.replace(/\{\{(\d+)\}\}/gu, (_, n) => {
+  sugerido.corpo.replace(LACUNA, (marcador, n) => {
     const nome = sugerido.variaveis[Number(n) - 1];
 
-    return `{{${n}}}${nome ? ` (${T.template.variavelRotulo[nome] ?? nome})` : ''}`;
+    return nome ? `[${T.template.variavelRotulo[nome] ?? nome}]` : marcador;
   });
 
 /**

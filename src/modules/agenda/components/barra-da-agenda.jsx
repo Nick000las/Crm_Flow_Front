@@ -164,32 +164,45 @@ export function BarraDaAgenda({
             {T.mostrarCanceladas}
           </Label>
         </div>
-      </div>
 
-      <details
-        className="group hidden text-xs text-muted-foreground md:block"
-        data-atalhos-da-agenda=""
-      >
-        <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Keyboard aria-hidden="true" className="size-3.5" />
-          {T.atalhos.titulo}
-        </summary>
-        <div className="mt-2 grid gap-1.5 rounded-lg border border-border bg-surface/60 p-3">
-          <p>{T.atalhos.ajuda}</p>
-          <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
-            {T.atalhos.lista.map(([tecla, descricao]) => (
-              <div className="flex items-center gap-2" key={tecla}>
-                <dt>
-                  <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[0.6875rem] text-foreground">
-                    {tecla}
-                  </kbd>
-                </dt>
-                <dd>{descricao}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </details>
+        <details
+          className="relative ml-auto hidden text-xs text-muted-foreground md:block"
+          data-atalhos-da-agenda=""
+          onBlur={(evento) => {
+            if (!evento.currentTarget.contains(evento.relatedTarget)) {
+              evento.currentTarget.open = false;
+            }
+          }}
+          onKeyDown={(evento) => {
+            if (evento.key === 'Escape') {
+              evento.currentTarget.open = false;
+            }
+          }}
+        >
+          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            <Keyboard aria-hidden="true" className="size-3.5" />
+            {T.atalhos.titulo}
+          </summary>
+          <div
+            className="flow-aparece absolute top-full right-0 z-40 mt-2 grid w-96 gap-1.5 rounded-lg border border-border bg-popover p-3 shadow-md outline-none"
+            tabIndex={-1}
+          >
+            <p>{T.atalhos.ajuda}</p>
+            <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              {T.atalhos.lista.map(([tecla, descricao]) => (
+                <div className="flex items-center gap-2" key={tecla}>
+                  <dt>
+                    <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-foreground">
+                      {tecla}
+                    </kbd>
+                  </dt>
+                  <dd>{descricao}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

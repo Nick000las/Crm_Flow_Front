@@ -122,7 +122,7 @@ function Sugestoes({ idBase, itens, marcados, onAlternar }) {
   return (
     <ul
       aria-label="Sugestões para o formulário"
-      className="divide-y divide-border border border-border"
+      className="divide-y divide-border rounded-xl border border-border"
     >
       {itens.map((item) => {
         const id = `${idBase}-${item.campoReceita}`;

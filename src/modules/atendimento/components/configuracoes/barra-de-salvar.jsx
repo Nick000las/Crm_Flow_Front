@@ -63,7 +63,7 @@ export function TelaComRascunhos({ children, onSujoChange }) {
       {children}
       <Presenca
         aria-label={T.naoSalvas}
-        className="sticky bottom-3 z-20 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-card px-4 py-3 shadow-md"
+        className="sticky bottom-3 z-20 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-card px-4 py-3 shadow-md max-sm:gap-2 max-sm:px-3 max-sm:py-2"
         role="group"
         visivel={sujo}
       >

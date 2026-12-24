@@ -144,7 +144,7 @@ export function GoogleCalendarVinculos({ user, estado, onAviso, onReautorizar })
   }, [calendariosPedemReautorizar, onReautorizar]);
 
   if (calendarios.isPending || recursos.isPending) {
-    return <LoadingState label="Carregando calendários e recursos…" />;
+    return <LoadingState label="Carregando calendários…" />;
   }
 
   const erroDeLeitura = [calendarios.error, recursos.error].find(
@@ -177,10 +177,10 @@ export function GoogleCalendarVinculos({ user, estado, onAviso, onReautorizar })
   return (
     <div className="flow-entra grid gap-3">
       <div>
-        <h3 className="text-sm font-medium">Calendário de cada recurso</h3>
+        <h3 className="text-sm font-medium">Calendário de cada profissional, sala ou unidade</h3>
         <p className="text-xs text-muted-foreground">
-          Escolha em qual calendário do Google a agenda de cada recurso lê os horários ocupados e
-          escreve as reservas.
+          Escolha o calendário do Google de cada um: é nele que lemos os horários ocupados e criamos
+          os agendamentos.
         </p>
       </div>
 
@@ -188,10 +188,10 @@ export function GoogleCalendarVinculos({ user, estado, onAviso, onReautorizar })
         <p className="rounded-lg border border-dashed border-border px-3.5 py-3 text-sm text-muted-foreground">
           {user?.role === 'OPERADOR'
             ? 'Você ainda não é um profissional da agenda. Peça a quem administra a conta para vincular o seu usuário a um profissional.'
-            : 'Nenhum recurso ativo na agenda. Cadastre um profissional, sala ou unidade para vincular a um calendário.'}
+            : 'Ainda não há ninguém ativo na agenda. Cadastre um profissional, sala ou unidade para ligar a um calendário.'}
         </p>
       ) : (
-        <ul className="grid gap-2" aria-label="Recursos da agenda">
+        <ul className="grid gap-2" aria-label="Profissionais, salas e unidades">
           {linhas.map((linha) => (
             <LinhaDoRecurso
               key={linha.recursoId}
@@ -211,8 +211,8 @@ export function GoogleCalendarVinculos({ user, estado, onAviso, onReautorizar })
         <Alert variant="warning" className="items-center">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p>
-              {textoDeSincronizacao(totais)}. Elas não impedem a reserva: a Matiz tenta de novo
-              sozinha, mas você pode forçar agora.
+              {textoDeSincronizacao(totais)}. Os agendamentos continuam valendo: o Matiz tenta de
+              novo sozinho, ou você pode tentar agora.
             </p>
             <Button
               type="button"

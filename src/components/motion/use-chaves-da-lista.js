@@ -15,10 +15,14 @@ function ajustar({ chaves, proxima }, quantidade) {
 
 /**
  * Linhas a mais ou a menos no fim se ajustam sozinhas; ao remover uma linha, chame `remover` junto da
- * mudança do valor.
+ * mudança do valor; ao trocar a ordem, `mover`.
  *
  * @param {number} quantidade
- * @returns {{ chaves: string[], remover: (indice: number) => void }}
+ * @returns {{
+ *   chaves: string[],
+ *   remover: (indice: number) => void,
+ *   mover: (de: number, para: number) => void,
+ * }}
  */
 export function useChavesDaLista(quantidade) {
   const [guardado, setGuardado] = useState(() => ajustar({ chaves: [], proxima: 0 }, quantidade));
@@ -28,12 +32,16 @@ export function useChavesDaLista(quantidade) {
     setGuardado(estado);
   }
 
+  const trocar = (mudanca) => setGuardado((atual) => ({ ...atual, chaves: mudanca(atual.chaves) }));
+
   return {
     chaves: estado.chaves,
-    remover: (indice) =>
-      setGuardado((atual) => ({
-        ...atual,
-        chaves: atual.chaves.filter((_, posicao) => posicao !== indice),
-      })),
+    remover: (indice) => trocar((chaves) => chaves.filter((_, posicao) => posicao !== indice)),
+    mover: (de, para) =>
+      trocar((chaves) => {
+        const sem = chaves.filter((_, posicao) => posicao !== de);
+
+        return [...sem.slice(0, para), chaves[de], ...sem.slice(para)];
+      }),
   };
 }

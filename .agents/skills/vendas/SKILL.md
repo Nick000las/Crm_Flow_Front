@@ -24,11 +24,15 @@ Funis:
 - Uma pessoa tem vários negócios; os campos comerciais do lead vêm do principal, que o back escolhe.
 - Resolva o rótulo do status pelo funil (`pipelineId`): a chave se repete entre funis.
 - Entrada fica fixa no início; Ganho (100%) e Perdido (0%), no fim, uma de cada, sem arrastar nem desativar.
-- O editor grava etapas a cada ação, sem rascunho; dias e probabilidade só mudam no painel da etapa.
+- O editor grava etapas a cada ação; só o painel da etapa (nome, cor, probabilidade, dias) tem rascunho até salvar.
 - Envie só o que mudou; nunca `staleDays` sem alteração.
 - Reordenar manda todos os ids; etapa nova entra e depois é ordenada.
 - Desativar etapa com negócios exige movê-los antes; a resposta 200 pode trazer `falhas`.
 - O limite de funis vem da API.
+- Trocar de aba, fechar o editor, duplicar o funil ou navegar por código passa por `confirmarDescarte`; o que tem rascunho registra `useRegistrarRascunhoConfig`. Os links da página (menu lateral, trilha), o voltar do navegador e o que a casca abre por código (`src/lib/guarda-de-saida.js`) já são barrados pelo `RascunhoConfigProvider`: não crie outro aviso de saída na tela.
+- Automações do funil: na tela é "automação" e "mensagem", nunca "gatilho", "template" ou "régua"; os textos ficam em `automacoes-do-funil-textos.js`.
+- Automação nova entra por `opcoesDeNovaAutomacao`; o cartão mostra a frase de `resumoDoGatilho` e o que quase ninguém muda vai na `Dobra` ("Mais opções", "Avançado").
+- A régua são três gatilhos na API e um cartão na tela, reconhecidos pelo nome gravado (`idsDasReguas`): não mude esse nome.
 
 Previsão:
 

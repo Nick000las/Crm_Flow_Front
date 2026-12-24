@@ -75,7 +75,7 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
 
   return (
     <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
-      <ul className="border border-border">
+      <ul className="rounded-xl border border-border bg-card">
         {regras.map(({ campo, label }) => {
           const atual = valores[campo];
           const idAtivo = `duplicidade-${campo}-ativo`;

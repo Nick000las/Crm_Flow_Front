@@ -88,7 +88,7 @@ const HUBS_CONFIGURACOES = [
   {
     key: 'dados',
     label: 'Dados e privacidade',
-    description: 'Duplicidade, CNPJ, LGPD e assistente.',
+    description: 'Duplicidade, CNPJ, LGPD, assistente e catálogo.',
     icon: ShieldCheck,
     keys: ['duplicidade', 'enriquecimento', 'privacidade', 'assistente', 'catalogo'],
   },

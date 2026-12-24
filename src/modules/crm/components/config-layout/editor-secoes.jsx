@@ -6,7 +6,9 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { Surge } from '@/components/motion/surge';
+import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -14,8 +16,7 @@ import { LIMITES_LAYOUT } from '../../constants';
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
-import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
-import { useChavesDaOrdem } from '../ordenavel/use-chaves-da-ordem';
+import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { SeletorOrdenado } from './seletor-ordenado';
 
 const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
@@ -35,7 +36,7 @@ const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
  */
 export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
   const cheio = secoes.length >= LIMITES_LAYOUT.SECOES;
-  const chaves = useChavesDaOrdem(secoes.length);
+  const chaves = useChavesDaLista(secoes.length);
 
   function alterar(indice, mudancas) {
     onChange(secoes.map((secao, atual) => (atual === indice ? { ...secao, ...mudancas } : secao)));
@@ -64,7 +65,7 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
         Agrupam os campos na ficha do lead. Sem seções, tudo aparece em "Dados do lead".
       </p>
 
-      <ItensDaOrdem className="-mb-3" ordem={chaves.chaves}>
+      <ListaQueAbre className="-mb-3" ordem={chaves.chaves}>
         {secoes.map((secao, indice) => {
           const usadosEmOutras = new Set(
             secoes.flatMap((outra, atual) => (atual === indice ? [] : outra.campos)),
@@ -112,7 +113,7 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
             </ItemDaOrdem>
           );
         })}
-      </ItensDaOrdem>
+      </ListaQueAbre>
 
       <div>
         <Button

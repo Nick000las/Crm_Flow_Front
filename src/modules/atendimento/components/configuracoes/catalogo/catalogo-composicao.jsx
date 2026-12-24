@@ -105,7 +105,7 @@ export function CatalogoComposicao({ componentes, erros, limite, onChange, prefi
                           value={c.preco}
                         />
                       </Presenca>
-                      <div className="grid w-28 gap-1">
+                      <div className="grid w-36 gap-1">
                         <Input
                           aria-describedby={erroQuantidade ? `${id}-qtd-erro` : undefined}
                           aria-invalid={erroQuantidade ? true : undefined}

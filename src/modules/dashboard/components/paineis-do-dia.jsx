@@ -96,8 +96,8 @@ export function PainelDeConversas({ leitura, agora, ...props }) {
   );
 }
 
-export function PainelDeVencidos({ leitura, agora, soMeus, to, ...props }) {
-  const hoje = hojeNoFuso(undefined, new Date(agora));
+export function PainelDeVencidos({ leitura, agora, fuso, soMeus, to, ...props }) {
+  const hoje = hojeNoFuso(fuso, new Date(agora));
 
   return (
     <Painel

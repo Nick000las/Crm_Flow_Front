@@ -36,11 +36,11 @@ function Progresso({ job }) {
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={percentual}
-        className="h-2 w-full border border-border"
+        className="h-2 w-full overflow-hidden rounded-full bg-muted"
         role="progressbar"
       >
         <div
-          className="h-full bg-foreground transition-[width] duration-(--motion-duration-standard)"
+          className="h-full rounded-full bg-primary transition-[width] duration-(--motion-duration-standard)"
           style={{ width: `${percentual}%` }}
         />
       </div>
@@ -53,9 +53,9 @@ function Progresso({ job }) {
 
 function Contadores({ job }) {
   return (
-    <dl className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
       {CONTADORES.map(({ chave, rotulo }) => (
-        <div className="grid gap-1 p-3" key={chave}>
+        <div className="grid gap-1 bg-card p-3" key={chave}>
           <dt className="meta-label text-muted-foreground">{rotulo}</dt>
           <dd className="text-xl font-semibold tabular-nums">{formatar(job[chave])}</dd>
         </div>

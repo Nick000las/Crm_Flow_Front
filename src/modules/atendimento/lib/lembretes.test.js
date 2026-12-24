@@ -8,19 +8,25 @@ import { describe, it } from 'node:test';
 import {
   alternarAntecedencia,
   antecedenciaMarcada,
+  aplicarMensagemAprovada,
   aplicarModeloSugerido,
   corpoDosLembretes,
   corpoSugeridoLegivel,
   emBlocos,
+  escolherNaLacuna,
   linhasDosLembretes,
+  mensagemEscolhida,
   moverVariavel,
+  pedacosDaMensagem,
   servicosLivres,
   situacaoDaAnamnese,
   situacaoDaPresenca,
   situacaoDoEnvio,
+  totalDeLacunas,
   validarLembretes,
   valoresDosLembretes,
   variaveisLivres,
+  variaveisPorLacuna,
 } from './lembretes.js';
 
 const LIMITES = { horasDaAnamnese: { minimo: 1, maximo: 720 } };
@@ -197,7 +203,107 @@ describe('variáveis do template', () => {
       },
     );
 
-    assert.equal(corpoSugeridoLegivel(sugerido), 'Olá, {{1}} (Nome do cliente)! Às {{2}} (Hora).');
+    assert.equal(corpoSugeridoLegivel(sugerido), 'Olá, [Nome do cliente]! Às [Hora].');
+  });
+});
+
+describe('lacunas da mensagem aprovada', () => {
+  const ACEITAS = ['nome', 'data', 'hora', 'link'];
+  const atual = { usar: true, nome: '', idioma: 'pt_BR', variaveis: ['data'], comBotoes: true };
+  const mensagem = (extra = {}) => ({
+    nome: 'aviso_da_loja',
+    idioma: 'pt_BR',
+    corpo: 'Oi {{1}}, dia {{2}}.',
+    botoes: [],
+    ...extra,
+  });
+
+  it('separa o texto das lacunas e marca a repetida', () => {
+    assert.deepEqual(pedacosDaMensagem('{{1}}, às {{2}}. Até, {{1}}!'), [
+      { lacuna: 1, repetida: false },
+      { texto: ', às ' },
+      { lacuna: 2, repetida: false },
+      { texto: '. Até, ' },
+      { lacuna: 1, repetida: true },
+      { texto: '!' },
+    ]);
+
+    assert.deepEqual(pedacosDaMensagem('Sem lacuna'), [{ texto: 'Sem lacuna' }]);
+  });
+
+  it('conta as lacunas e dá um lugar a cada uma', () => {
+    assert.equal(totalDeLacunas('{{1}} {{2}} {{1}}'), 2);
+    assert.equal(totalDeLacunas('nada'), 0);
+    assert.deepEqual(variaveisPorLacuna(['nome'], 2), ['nome', '']);
+    assert.deepEqual(variaveisPorLacuna(['nome', 'data', 'hora'], 2), ['nome', 'data']);
+  });
+
+  it('escolher a que já está em outra lacuna troca as duas', () => {
+    assert.deepEqual(escolherNaLacuna(['nome', 'data'], 0, 'data'), ['data', 'nome']);
+    assert.deepEqual(escolherNaLacuna(['nome', ''], 1, 'hora'), ['nome', 'hora']);
+    assert.deepEqual(escolherNaLacuna(['', ''], 0, ''), ['', '']);
+  });
+
+  it('a mensagem sugerida já vem com as variáveis', () => {
+    const sugerido = {
+      nome: 'aviso_da_loja',
+      idioma: 'pt_BR',
+      variaveis: ['nome', 'data'],
+      botoes: ['Confirmo'],
+    };
+    const opcoes = { sugerido, aceitas: ACEITAS };
+
+    assert.deepEqual(aplicarMensagemAprovada(atual, mensagem(), opcoes).variaveis, [
+      'nome',
+      'data',
+    ]);
+
+    // Mesmo nome, outro texto: a sugestão não vale.
+    assert.deepEqual(
+      aplicarMensagemAprovada(atual, mensagem({ corpo: 'Oi {{1}}' }), opcoes).variaveis,
+      [''],
+    );
+  });
+
+  it('nas demais, aproveita o campo de mesmo nome e deixa o resto a escolher', () => {
+    const novo = aplicarMensagemAprovada(
+      atual,
+      mensagem({
+        variaveis: [
+          { posicao: 1, campo: 'nome' },
+          { posicao: 2, campo: 'empresa' },
+        ],
+      }),
+      { aceitas: ACEITAS },
+    );
+
+    assert.deepEqual(novo.variaveis, ['nome', '']);
+    assert.equal(novo.comBotoes, false);
+  });
+
+  it('sem o texto na lista, só troca o nome e o idioma', () => {
+    const novo = aplicarMensagemAprovada(atual, mensagem({ corpo: undefined }), {
+      aceitas: ACEITAS,
+    });
+
+    assert.deepEqual(novo, { ...atual, nome: 'aviso_da_loja' });
+  });
+
+  it('não deixa salvar com lacuna sem escolha', () => {
+    const valores = valoresDosLembretes(configuracao());
+    const aprovados = [mensagem()];
+
+    valores.templates.lembrete = { ...atual, nome: 'aviso_da_loja', variaveis: ['nome'] };
+
+    assert.equal(mensagemEscolhida(valores.templates.lembrete, aprovados), aprovados[0]);
+
+    assert.match(
+      validarLembretes(valores, LIMITES, aprovados)['template.lembrete.variaveis'],
+      /cada lacuna/u,
+    );
+
+    valores.templates.lembrete.variaveis = ['nome', 'data'];
+    assert.deepEqual(validarLembretes(valores, LIMITES, aprovados), {});
   });
 });
 

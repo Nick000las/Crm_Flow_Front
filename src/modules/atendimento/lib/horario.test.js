@@ -9,6 +9,7 @@ import {
   diasEditaveis,
   feriadosEditaveis,
   feriadosParaGravar,
+  nomeDoFuso,
   semanaParaGravar,
   validarFeriados,
   validarSemana,
@@ -20,6 +21,14 @@ const dia = (numero, ...intervalos) => ({
 });
 
 const errosDe = (...semana) => Object.values(validarSemana(diasEditaveis(semana)));
+
+describe('nome do fuso', () => {
+  it('diz o fuso como a pessoa fala; o que não conhece, mostra como veio', () => {
+    assert.equal(nomeDoFuso('America/Sao_Paulo'), 'horário de Brasília');
+    assert.equal(nomeDoFuso('America/Manaus'), 'horário do Amazonas');
+    assert.equal(nomeDoFuso('X/Y'), 'fuso X/Y');
+  });
+});
 
 describe('semana', () => {
   it('grava só os dias com intervalo, em ordem de início', () => {

@@ -22,6 +22,7 @@ import { montarPayloadEdicao, payloadVazio, versaoDoLead } from '../../lib/form-
 import { formatarInstante, formatarTelefone } from '../../lib/formatadores';
 import { versaoDoConflito } from '../../lib/oportunidades';
 import { camposDaEdicaoRapida } from '../../lib/painel-negocio';
+import { AcoesDoTelefone } from '../acoes-do-telefone';
 import { LeadForm } from '../lead-form';
 
 const TRACO = '—';
@@ -50,7 +51,12 @@ function LeituraDaPessoa({ pessoa, nomePorId, responsavelDoNegocio }) {
     <dl className="grid gap-2">
       {'nome' in pessoa && <Linha rotulo="Nome">{pessoa.nome || TRACO}</Linha>}
       {'telefone' in pessoa && (
-        <Linha rotulo="Telefone">{formatarTelefone(pessoa.telefone) || TRACO}</Linha>
+        <Linha rotulo="Telefone">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            {formatarTelefone(pessoa.telefone) || TRACO}
+            <AcoesDoTelefone telefone={pessoa.telefone} />
+          </span>
+        </Linha>
       )}
       {'email' in pessoa && <Linha rotulo="E-mail">{pessoa.email || TRACO}</Linha>}
       {!mesmoResponsavel && <Linha rotulo="Responsável">{responsavel}</Linha>}

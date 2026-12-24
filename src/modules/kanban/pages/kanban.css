@@ -33,6 +33,12 @@
   padding-bottom: 1.5rem;
   min-height: min(24rem, calc(100dvh - 7rem));
 }
+/* Sem colunas, o aviso logo abaixo ocupa o lugar do quadro. */
+.kb-board:empty {
+  flex: none;
+  min-height: 0;
+  padding-bottom: 0;
+}
 .kb-column {
   display: flex;
   flex-direction: column;
@@ -107,10 +113,6 @@
 }
 .kb-hint {
   margin: 0.5rem 0 1rem;
-}
-.kb-empty {
-  text-align: center;
-  padding: 5rem 1rem;
 }
 .kb-editor {
   margin: auto;

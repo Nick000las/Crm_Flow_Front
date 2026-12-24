@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 
+import { FieldError } from '@/components/field-error';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useHistoricoDeAutonomia } from '../../hooks/use-autonomia';
@@ -29,9 +30,7 @@ export function HistoricoDeAutonomia({ itens }) {
             <Skeleton className="h-4 w-3/4" />
           </div>
         )}
-        {historico.error && (
-          <p className="flow-aparece text-sm text-destructive">{T.historicoErro}</p>
-        )}
+        <FieldError message={historico.error ? T.historicoErro : null} />
         {historico.data && mudancas.length === 0 && (
           <p className="flow-aparece text-sm text-muted-foreground">{T.historicoVazio}</p>
         )}

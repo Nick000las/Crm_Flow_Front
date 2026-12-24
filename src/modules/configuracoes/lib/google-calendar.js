@@ -63,7 +63,7 @@ export function avisoDoRetorno(params) {
   if (resultado === 'conectado') {
     return {
       tipo: 'sucesso',
-      texto: 'Google Calendar conectado. Agora escolha o calendário de cada recurso abaixo.',
+      texto: 'Google Calendar conectado. Agora escolha abaixo o calendário de cada um.',
     };
   }
 
@@ -155,7 +155,7 @@ export function textoDeSincronizacao({ pendentes, falhas }) {
 
   if (pendentes > 0) {
     partes.push(
-      `${pendentes} ${pendentes === 1 ? 'reserva aguardando' : 'reservas aguardando'} envio ao Google`,
+      `${pendentes} ${pendentes === 1 ? 'agendamento aguardando' : 'agendamentos aguardando'} envio ao Google`,
     );
   }
 

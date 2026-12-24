@@ -43,7 +43,7 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
   return (
     <Card as="section" aria-label={T.titulo} className="overflow-hidden p-0" layout="plain">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
-        <div className="grid min-w-0 gap-0.5">
+        <div className="grid min-w-0 flex-1 basis-64 gap-0.5">
           <h3 className="text-sm font-semibold text-foreground">{T.titulo}</h3>
           <p className="text-xs text-muted-foreground">{T.descricao}</p>
         </div>

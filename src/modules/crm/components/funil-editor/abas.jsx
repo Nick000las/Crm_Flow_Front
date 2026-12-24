@@ -3,7 +3,6 @@
  * S2-F01) e Acesso (a aba Etapas fica em `aba-etapas.jsx`).
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 
 import { StatusToast } from '@/components/status-toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,7 +17,7 @@ import { ROTAS_CRM } from '../../rotas';
 import { AutomacaoForm } from '../config-pipelines/automacao-form';
 import { AutomacaoNaOrigem } from './automacao-na-origem';
 import { GatilhosDoFunil } from './gatilhos-do-funil';
-import { CLASSE_LINK, LinkDeConfiguracao } from './link-de-configuracao';
+import { LinkDeConfiguracao, LinkDoEditor } from './link-de-configuracao';
 import { VisibilidadeDoPipeline } from './visibilidade-do-pipeline';
 
 /** O que aparece nos cartões vem do Layout do lead, um só para todos os funis. */
@@ -89,11 +88,7 @@ function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
         <section className="grid gap-1">
           <h3 className="meta-label text-muted-foreground">Recebe negócios</h3>
           <p>{resumoDaAutomacao(pipeline, pipelines, nomePorId)}</p>
-          {origem && (
-            <Link className={CLASSE_LINK} to={ROTAS_CRM.quadro(origem.id)}>
-              {origem.nome}
-            </Link>
-          )}
+          {origem && <LinkDoEditor to={ROTAS_CRM.quadro(origem.id)}>{origem.nome}</LinkDoEditor>}
         </section>
       )}
       {destinos.length > 0 && !configura && (
@@ -102,9 +97,7 @@ function PosVendaDoFunil({ pipeline, pipelines, podeEditar = false }) {
           <ul className="grid gap-2">
             {destinos.map((destino) => (
               <li className="grid gap-0.5" key={destino.id}>
-                <Link className={CLASSE_LINK} to={ROTAS_CRM.quadro(destino.id)}>
-                  {destino.nome}
-                </Link>
+                <LinkDoEditor to={ROTAS_CRM.quadro(destino.id)}>{destino.nome}</LinkDoEditor>
                 <span className="text-muted-foreground">
                   {resumoDaAutomacao(destino, pipelines, nomePorId)}
                 </span>

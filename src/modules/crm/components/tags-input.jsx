@@ -83,7 +83,7 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
             {value.map((tag) => (
               <ItemPresente
                 as="li"
-                className="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-xs"
+                className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-xs"
                 deslocar={false}
                 key={tag}
               >

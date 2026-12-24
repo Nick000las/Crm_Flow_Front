@@ -412,8 +412,8 @@ export const TIPOS_REGRA = Object.freeze({
 });
 
 export const ROTULOS_TIPO_REGRA = Object.freeze({
-  [TIPOS_REGRA.POR_STATUS]: 'Obrigatório por etapa',
-  [TIPOS_REGRA.CONDICIONAL]: 'Condicional',
+  [TIPOS_REGRA.POR_STATUS]: 'Por etapa',
+  [TIPOS_REGRA.CONDICIONAL]: 'Depende de outro campo',
 });
 
 /** Campos que as regras checam — `chave` no form (`/fields`) e no corpo da checagem. */

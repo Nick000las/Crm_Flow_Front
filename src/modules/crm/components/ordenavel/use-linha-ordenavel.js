@@ -1,18 +1,17 @@
 /**
  * @file Liga uma linha (`<tr>`) ao `ListaOrdenavel`. Devolve as props da linha e as do puxador,
- * já com o motion de 200 ms do design system.
+ * já com o tempo e a curva dos tokens de animação.
  */
 import { useCallback, useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+import { OPCOES_WAAPI } from '@/components/motion/animacao-tokens';
 import { cn } from '@/lib/utils';
-
-const TRANSICAO = Object.freeze({ duration: 200, easing: 'ease' });
 
 /**
  * Liga uma linha (`<tr>`) ao `ListaOrdenavel`. Devolve as props da linha e
- * as do puxador, já com o motion de 200 ms do design system.
+ * as do puxador, já com o tempo e a curva dos tokens de animação.
  *
  * @param {string} id
  * @param {boolean} desabilitado enquanto uma reordenação está salvando
@@ -31,7 +30,7 @@ export function useLinhaOrdenavel(id, desabilitado) {
     id,
     disabled: desabilitado,
     data: { dragBoundary: () => node.current?.parentElement },
-    transition: TRANSICAO,
+    transition: OPCOES_WAAPI,
   });
 
   const attachNode = useCallback(

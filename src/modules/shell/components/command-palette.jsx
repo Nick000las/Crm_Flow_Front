@@ -17,7 +17,6 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -31,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useEsperou } from '@/hooks/use-esperou';
+import { useNavegarComGuarda } from '@/hooks/use-navegar-com-guarda';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
@@ -70,7 +70,7 @@ export function CommandPalette({
 }) {
   const listId = useId();
   const inputRef = useRef(null);
-  const navigate = useNavigate();
+  const navigate = useNavegarComGuarda();
   const { user } = useAuth();
   const { setTheme } = useTheme();
   const [query, setQuery] = useState('');
@@ -126,6 +126,7 @@ export function CommandPalette({
 
     const recents = open
       ? readRecentDestinations(recentScope)
+          .filter(({ kind }) => (kind === 'pipeline' ? hasCrm : hasKanban))
           .slice(0, 4)
           .map((item) => ({
             id: `recent:${item.id}`,
@@ -270,6 +271,7 @@ export function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        rolagemPropria
         data-command-palette=""
         // Presa pelo topo: a lista encolhe ao filtrar, e o campo de busca não pode andar.
         className="top-[max(0.5rem,calc(50dvh-14rem))] flex translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl [@media(max-height:500px)]:overflow-y-hidden [@media(max-height:500px)]:*:flex-initial"
@@ -333,7 +335,7 @@ export function CommandPalette({
         {/* Lista de comandos */}
         <div
           id={listId}
-          className="max-h-[22rem] overflow-y-auto scroll-py-2 p-2"
+          className="max-h-[22rem] min-h-0 overflow-y-auto scroll-py-2 p-2"
           role="listbox"
           aria-label="Comandos"
         >

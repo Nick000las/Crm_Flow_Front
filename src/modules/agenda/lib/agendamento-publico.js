@@ -24,6 +24,8 @@ const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/u;
 
 export const DIAS_POR_SEMANA_PUBLICA = 7;
 export const SEMANAS_PUBLICAS = 8;
+/** Quantas semanas a página procura sozinha por um horário livre antes de esperar um toque. */
+export const SEMANAS_POR_PROCURA = 4;
 
 /**
  * "com Marina" para pessoa; sala e unidade são lugar: "na Sala 2", "em Centro".
@@ -49,7 +51,11 @@ export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   dia: 'Dia',
   semanaAnterior: 'Semana anterior',
   proximaSemana: 'Próxima semana',
-  semHorarios: 'Nenhum horário livre nesta semana. Veja a próxima.',
+  semHorarios: 'Nenhum horário livre nesta semana.',
+  semHorariosAdiante: 'Nenhum horário livre nas próximas semanas.',
+  procurando: 'Procurando o próximo horário livre…',
+  verProximo: 'Ver próximo horário livre',
+  proximoHorario: (dia, hora) => `Próximo horário livre: ${dia}, às ${hora}.`,
   erroHorarios: 'Não foi possível carregar os horários.',
   tentarDeNovo: 'Tentar de novo',
   seusDados: 'Seus dados',
@@ -62,6 +68,11 @@ export const TEXTOS_AGENDAMENTO_PUBLICO = Object.freeze({
   sucessoTitulo: 'Horário agendado!',
   sucessoTexto:
     'Se já conversamos pelo WhatsApp, a confirmação chega por lá. Para mudar ou cancelar, fale com a gente.',
+  calendario: 'Adicionar ao calendário',
+  arquivoDoCalendario: 'agendamento.ics',
+  tituloNoCalendario: (servico, empresa) => (empresa ? `${servico} - ${empresa}` : servico),
+  descricaoNoCalendario: (servico, quem) =>
+    `${servico} ${quem}. Para mudar ou cancelar, fale com a gente.`,
   indisponivelTitulo: 'Não foi possível abrir',
   trocarHorario: 'Trocar',
   com: comQuem,
@@ -148,6 +159,18 @@ export function rotuloDoDiaPublico(data) {
     day: '2-digit',
     month: '2-digit',
   }).format(new Date(`${data}T00:00:00Z`));
+}
+
+/**
+ * "24/12 a 30/12": o período da semana mostrada, curto para caber no celular.
+ *
+ * @param {string} de
+ * @param {string} ate
+ */
+export function rotuloDaSemanaPublica(de, ate) {
+  const curto = (data) => data.slice(5).split('-').reverse().join('/');
+
+  return `${curto(de)} a ${curto(ate)}`;
 }
 
 /**

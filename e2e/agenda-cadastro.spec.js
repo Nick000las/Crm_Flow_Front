@@ -106,7 +106,9 @@ async function mockApi(page, role, estado) {
         resposta({
           fuso: 'America/Sao_Paulo',
           dias: [],
-          recursos: estado.recursos.filter((item) => item.ativo),
+          recursos: estado.recursos
+            .filter((item) => item.ativo)
+            .map((item) => ({ ...item, expediente: estado.expediente[item.id] ?? [] })),
           reservas: [],
           truncado: false,
         }),
@@ -330,6 +332,39 @@ test.describe('Cadastro da agenda', () => {
       .toEqual({ recursoIds: ['rec1'] });
   });
 
+  for (const { tela, width, height } of [
+    { tela: 'no desktop baixo', width: 1440, height: 600 },
+    { tela: 'no celular', width: 390, height: 700 },
+  ]) {
+    test(`janela alta, ${tela}, rola com o título e os botões à vista`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await abrir(page, { url: '/agenda/cadastro?aba=servicos' });
+      await page.getByRole('button', { name: 'Novo serviço' }).click();
+
+      const dialogo = page.getByRole('dialog', { name: 'Novo serviço' });
+      const fixos = [
+        dialogo.getByRole('heading', { name: 'Novo serviço' }),
+        dialogo.getByRole('button', { name: 'Fechar' }),
+        dialogo.getByRole('button', { name: 'Cancelar' }),
+        dialogo.getByRole('button', { name: 'Criar serviço' }),
+      ];
+
+      for (const parte of [0, 0.5, 1]) {
+        const rola = await dialogo.evaluate((el, fracao) => {
+          el.scrollTop = (el.scrollHeight - el.clientHeight) * fracao;
+
+          return el.scrollHeight > el.clientHeight;
+        }, parte);
+
+        expect(rola).toBe(true);
+
+        for (const alvo of fixos) {
+          await expect(alvo).toBeInViewport({ ratio: 1 });
+        }
+      }
+    });
+  }
+
   test('o expediente recusa turnos sobrepostos e salva o corpo certo', async ({ page }) => {
     const estado = await abrir(page);
 
@@ -472,7 +507,83 @@ test.describe('Cadastro da agenda', () => {
     await page.getByRole('link', { name: 'Cadastrar a agenda' }).click();
     await expect(page).toHaveURL(/\/agenda\/cadastro/);
     await expect(page.getByText('Nenhum profissional ou sala cadastrado')).toBeVisible();
-    await expect(page.getByText(/Para o bot oferecer horários, falta cadastrar/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Três passos para a agenda/ })).toBeVisible();
+  });
+
+  test('os primeiros passos só somem com quem atende, serviço e expediente prontos', async ({
+    page,
+  }) => {
+    await abrir(page, { vazio: true });
+
+    const passos = page.getByRole('region', { name: /Três passos para a agenda/ });
+
+    await expect(passos).toContainText('0 de 3 prontos');
+    await page.getByRole('button', { name: 'Novo profissional ou sala' }).click();
+
+    const pessoa = page.getByRole('dialog', { name: 'Novo profissional ou sala' });
+
+    await pessoa.getByLabel(/^Nome/).fill('Dr. Caio');
+    await pessoa.getByRole('button', { name: 'Cadastrar' }).click();
+    await expect(passos).toContainText('1 de 3 prontos');
+
+    await expect(
+      page.getByText('Cadastro criado. Próximo passo: cadastrar um serviço.'),
+    ).toBeVisible();
+
+    await passos.getByRole('button', { name: 'Próximo passo: cadastrar um serviço' }).click();
+    await expect(page).toHaveURL(/aba=servicos/);
+    await page.getByRole('button', { name: 'Novo serviço' }).click();
+
+    const servico = page.getByRole('dialog', { name: 'Novo serviço' });
+
+    await servico.getByLabel(/^Nome/).fill('Corte');
+    await servico.getByLabel(/^Duração/).fill('30');
+
+    const quemAtende = servico.getByRole('checkbox', { name: /Dr\. Caio/ });
+
+    if (!(await quemAtende.isChecked())) {
+      await quemAtende.click();
+    }
+
+    await servico.getByRole('button', { name: 'Criar serviço' }).click();
+    await expect(passos).toContainText('2 de 3 prontos');
+
+    await passos.getByRole('button', { name: 'Próximo passo: definir o expediente' }).click();
+    await page.getByRole('button', { name: /Preencher com horário comercial/ }).click();
+    await page.getByRole('button', { name: 'Salvar expediente' }).click();
+    await expect(page.getByText('Expediente salvo.')).toBeVisible();
+    await expect(passos).toHaveCount(0);
+  });
+
+  test('sem serviço, "Novo agendamento" leva ao cadastro de serviços', async ({ page }) => {
+    const estado = await abrir(page, { url: '/agenda' });
+
+    estado.servicos = [];
+    await page.getByRole('button', { name: 'Novo agendamento' }).first().click();
+    await page.getByRole('link', { name: 'Cadastrar serviço' }).click();
+    await expect(page).toHaveURL(/\/agenda\/cadastro\?aba=servicos/);
+  });
+
+  test('sem serviço, o OPERADOR lê a quem pedir', async ({ page }) => {
+    const estado = await abrir(page, { role: 'OPERADOR', url: '/agenda' });
+
+    estado.servicos = [];
+    await page.getByRole('button', { name: 'Novo agendamento' }).first().click();
+
+    const dialogo = page.getByRole('dialog', { name: 'Novo agendamento' });
+
+    await expect(dialogo.getByText(/Peça ao proprietário/)).toBeVisible();
+    await expect(dialogo.getByRole('link', { name: 'Cadastrar serviço' })).toHaveCount(0);
+  });
+
+  test('serviço único já vem escolhido, com quem o atende', async ({ page }) => {
+    await abrir(page, { url: '/agenda' });
+    await page.getByRole('button', { name: 'Novo agendamento' }).first().click();
+
+    const dialogo = page.getByRole('dialog', { name: 'Novo agendamento' });
+
+    await expect(dialogo.getByLabel('Serviço')).toContainText('Consulta');
+    await expect(dialogo.getByLabel('Quem atende')).toContainText('Dra. Bia');
   });
 
   test('no celular de 390 px nenhuma aba rola na horizontal', async ({ page }) => {

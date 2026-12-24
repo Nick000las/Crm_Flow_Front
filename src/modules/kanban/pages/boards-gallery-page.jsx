@@ -218,9 +218,9 @@ export default function BoardsGalleryPage() {
         </Button>
       </div>
 
-      <Surge gap={6} visivel={Boolean(error || actionError)}>
+      <Surge gap={6} visivel={Boolean((boards.length > 0 && error) || actionError)}>
         <Alert variant="destructive" role="alert">
-          {error || actionError}
+          {(boards.length > 0 && error) || actionError}
         </Alert>
       </Surge>
 
@@ -234,11 +234,11 @@ export default function BoardsGalleryPage() {
           <EmptyState
             icon={KanbanSquare}
             title="Não foi possível carregar os quadros"
-            description="Use Atualizar para tentar novamente."
+            description={error}
             action={
               <Button type="button" variant="outline" onClick={refresh}>
                 <RefreshCw className="size-4" aria-hidden="true" />
-                Tentar novamente
+                Tentar de novo
               </Button>
             }
           />

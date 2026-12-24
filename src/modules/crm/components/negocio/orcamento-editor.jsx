@@ -223,6 +223,7 @@ function EditorAberto({
       open={aberto}
     >
       <DialogContent
+        rolagemPropria
         className="flex max-h-[calc(100dvh-1rem)] flex-col gap-0 p-0 sm:max-w-2xl"
         data-testid="orcamento-editor"
       >

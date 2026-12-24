@@ -79,7 +79,7 @@ function FormTeto({ adminApi, item, onSalvo, onSalvandoChange }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={enviar}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={enviar}>
       <Surge primeiro visivel={Boolean(erroGeral)}>
         <ApiErrorAlert error={erroGeral} />
       </Surge>

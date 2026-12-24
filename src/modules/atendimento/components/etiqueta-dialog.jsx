@@ -102,7 +102,7 @@ function FormEtiqueta({ etiqueta, catalogo, onSalvo, onSalvandoChange }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={aoEnviar}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={aoEnviar}>
       {geral && <ApiErrorAlert error={geral} />}
 
       <div className="grid gap-1.5">

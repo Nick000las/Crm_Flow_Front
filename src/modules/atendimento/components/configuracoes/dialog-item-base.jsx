@@ -84,7 +84,7 @@ function FormItem({ tipo, item, inicial, onSalvo, onSalvandoChange }) {
   ];
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {geral && <ApiErrorAlert error={geral} />}
 
       {campos.map(({ chave, rotulo, limite, longo }, indice) => {

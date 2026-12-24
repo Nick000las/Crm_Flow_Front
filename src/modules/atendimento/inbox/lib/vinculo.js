@@ -2,6 +2,7 @@
  * @file Regras puras do vínculo manual da conversa a uma pessoa do CRM (S1-E06): quando o botão
  * aparece, quando a busca dispara, como a lista anda pelo teclado e como a pessoa se mostra.
  */
+import { formatarTelefone } from '../../../crm/lib/formatadores.js';
 import { BUSCA_DE_PESSOA, PAPEIS_DO_VINCULO } from '../constants.js';
 import { TEXTOS_INBOX as T } from './inbox-textos.js';
 
@@ -63,7 +64,9 @@ export function proximoIndice({ atual, total, tecla }) {
  * @param {{ nome: string | null, telefone: string | null, email: string | null }} pessoa
  */
 export function rotuloDaPessoa(pessoa) {
-  return pessoa.nome?.trim() || pessoa.telefone || pessoa.email || T.pessoaSemNome;
+  return (
+    pessoa.nome?.trim() || formatarTelefone(pessoa.telefone) || pessoa.email || T.pessoaSemNome
+  );
 }
 
 /**
@@ -72,5 +75,5 @@ export function rotuloDaPessoa(pessoa) {
  * @param {{ telefone: string | null, email: string | null }} pessoa
  */
 export function detalhesDaPessoa(pessoa) {
-  return [pessoa.telefone, pessoa.email].filter(Boolean).join(' · ');
+  return [formatarTelefone(pessoa.telefone), pessoa.email].filter(Boolean).join(' · ');
 }

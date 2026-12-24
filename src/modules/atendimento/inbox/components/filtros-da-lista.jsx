@@ -5,10 +5,11 @@
  */
 import { SlidersHorizontal } from 'lucide-react';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
+import { CHIP_ATIVO, ChipDeFiltro } from '../../components/chip-de-filtro';
 import { FILTROS_DA_LISTA } from '../constants';
 import { useFiltroDaLista } from '../hooks/use-filtro-da-lista';
 import { useFiltroPorEtiqueta } from '../hooks/use-filtro-por-etiqueta';
@@ -18,7 +19,6 @@ import { TEXTOS_INBOX as T } from '../lib/inbox-textos';
 import { FiltroPorEtiqueta } from './filtro-por-etiqueta';
 import { FiltroPorFila } from './filtro-por-fila';
 
-const ATIVO = 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15';
 const numero = new Intl.NumberFormat('pt-BR');
 
 /** Chip, o texto e a chave da contagem em `GET /atendimento/conversas/contagens`. */
@@ -59,15 +59,12 @@ function Chips({ chips }) {
     const valor = contagem ? contagens?.[contagem] : undefined;
 
     return (
-      <Button
+      <ChipDeFiltro
         key={rotulo}
-        aria-pressed={ativo}
-        className={cn('h-8 rounded-full px-3 font-normal', ativo && ATIVO)}
+        ativo={ativo}
+        className="gap-1 px-2.5"
         // "Todas" desmarca o que estiver marcado (clicar no marcado devolve `null`).
         onClick={() => (chave ?? filtro) && mudar(chave ?? filtro)}
-        size="sm"
-        type="button"
-        variant="outline"
       >
         {rotulo}
         {contagem && (
@@ -75,7 +72,7 @@ function Chips({ chips }) {
             {typeof valor === 'number' ? numero.format(valor) : SEM_CONTAGEM}
           </span>
         )}
-      </Button>
+      </ChipDeFiltro>
     );
   });
 }
@@ -92,7 +89,7 @@ export function FiltrosDaLista() {
   return (
     <div
       aria-label={T.filtros.titulo}
-      className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2"
+      className="flex flex-wrap gap-1 border-b border-border px-3 py-2"
       role="group"
     >
       <Chips chips={CHIPS_A_VISTA} />
@@ -100,8 +97,8 @@ export function FiltrosDaLista() {
         <PopoverTrigger
           className={cn(
             buttonVariants({ variant: 'outline', size: 'sm' }),
-            'h-8 rounded-full px-3 font-normal pointer-coarse:min-h-11',
-            marcadosNoBotao > 0 && ATIVO,
+            'h-8 gap-1 rounded-full px-2.5 font-normal pointer-coarse:min-h-11',
+            marcadosNoBotao > 0 && CHIP_ATIVO,
           )}
         >
           <SlidersHorizontal aria-hidden="true" data-icon="inline-start" />

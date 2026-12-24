@@ -12,8 +12,19 @@ export const TEXTOS_RASCUNHO = Object.freeze({
     ]
       .filter(Boolean)
       .join(' e ')} para aprovar`,
-  explicacao:
-    'Revise antes de enviar. Se houver prazo de aprovação configurado, ele continua valendo.',
+  /** Quem não é o dono não lê o prazo: o texto diz só o que é certo. */
+  explicacaoSemPrazoLido:
+    'Revise antes de enviar. Se o dono da conta definiu um prazo, ele continua valendo.',
+  semPrazo: 'Revise antes de enviar. Não há prazo: a resposta espera até alguém decidir.',
+  /** Por ação do prazo; `quando` é o dia e a hora. */
+  comPrazo: Object.freeze({
+    segurar: (quando) =>
+      `Revise antes de enviar. O prazo é ${quando}; depois disso, nada sai sozinho.`,
+    avisar: (quando) =>
+      `Revise antes de enviar. O prazo é ${quando}; depois disso, o cliente recebe um aviso de que a equipe vai responder.`,
+    enviar: (quando) =>
+      `Revise antes de enviar. O prazo é ${quando}; depois disso, a resposta sai sem aprovação.`,
+  }),
   somenteLeitura: 'A equipe da plataforma lê o rascunho, mas não decide por ele.',
   janelaFechada:
     'O cliente não escreve há mais de 24 horas: este rascunho não pode ser enviado. Você ainda pode assumir.',

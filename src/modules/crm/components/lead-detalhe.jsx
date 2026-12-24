@@ -214,6 +214,7 @@ export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
                   label={item.label}
                 >
                   <CelulaLead
+                    comContato
                     completo={item.completo}
                     coluna={item.coluna}
                     nomePorId={nomePorId}

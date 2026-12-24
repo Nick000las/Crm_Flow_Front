@@ -61,7 +61,7 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
     <ItemRecolhivel as="li" data-item-animado={resposta.id} data-resposta-id={resposta.id}>
       <div className="pb-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5">
-          <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
+          <div className="grid min-w-0 flex-1 basis-56 gap-0.5 max-sm:basis-full">
             <p className="flex min-w-0 items-center gap-2 text-sm">
               <span className="font-semibold">/{resposta.atalho}</span>
               <TextoCortado className="truncate text-muted-foreground">
@@ -72,7 +72,7 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
               {resposta.texto}
             </TextoCortado>
           </div>
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-xs max-sm:mr-auto">
             <Switch
               aria-label={ativa ? T.desativarAria(resposta.atalho) : T.ativarAria(resposta.atalho)}
               checked={ativa}

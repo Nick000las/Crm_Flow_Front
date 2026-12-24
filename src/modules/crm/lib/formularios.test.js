@@ -16,6 +16,7 @@ import {
   MENSAGENS_FORMULARIO,
   moverItem,
   moverSecao,
+  pendenciasParaPublicar,
   perguntaVazia,
   POLITICAS,
   rascunhoDoForm,
@@ -23,6 +24,7 @@ import {
   removerItem,
   removerSecao,
   situacaoDoFormulario,
+  TERMO_SUGERIDO,
   TIPOS_PERGUNTA,
   validarNoCliente,
   validarPergunta,
@@ -335,4 +337,17 @@ test('errosDoFormulario leva cada erro ao seu lugar, pelos índices do que foi e
   assert.equal(erros.termo, 'Escreva o termo de aceite para publicar');
   assert.deepEqual(erros.dados, { nome: 'Já existe um formulário chamado "Anamnese"' });
   assert.deepEqual(erros.outros, ['Algo']);
+});
+
+test('pendenciasParaPublicar: pede uma pergunta e o termo, e o texto sugerido resolve o termo', () => {
+  const partes = (rascunho) => pendenciasParaPublicar(rascunho).map(({ parte }) => parte);
+  const vazio = rascunhoDoForm({ secoes: [], introducao: null, termo: '  ' });
+
+  assert.deepEqual(partes(vazio), ['perguntas', 'termo']);
+  assert.deepEqual(partes({ ...vazio, termo: TERMO_SUGERIDO }), ['perguntas']);
+
+  assert.deepEqual(
+    partes(adicionarItem({ ...vazio, termo: 'Aceito' }, vazio.secoes[0].chaveLocal, campo('c1'))),
+    [],
+  );
 });

@@ -48,7 +48,7 @@ export function ImportacaoErros({ erros, nomeRelatorio, titulo }) {
         </Button>
       </div>
 
-      <div className="max-h-80 overflow-auto border border-border">
+      <div className="max-h-80 overflow-auto rounded-xl border border-border bg-card">
         <Table modelo={MODELO_ERROS_DA_PLANILHA}>
           <TableColumnsHeader modelo={MODELO_ERROS_DA_PLANILHA} />
           <TableBody>

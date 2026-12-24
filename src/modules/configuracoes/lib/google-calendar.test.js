@@ -137,7 +137,7 @@ describe('sincronização', () => {
 
     assert.match(
       textoDeSincronizacao({ pendentes: 1, falhas: 1 }),
-      /1 reserva aguardando.*1 falha /,
+      /1 agendamento aguardando.*1 falha /,
     );
   });
 });

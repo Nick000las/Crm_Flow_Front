@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileText, Mic, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ function Progresso({ etapa }) {
         role="progressbar"
       >
         <div
-          className="h-full rounded-full bg-primary transition-[width] duration-500"
+          className="h-full rounded-full bg-primary transition-[width] duration-(--motion-duration-slow)"
           style={{ width: `${valor}%` }}
         />
       </div>
@@ -133,17 +134,17 @@ export function PreviaDoAnexo({
             {T.anexo.legenda}
           </Label>
           <Input
+            aria-describedby={longa ? `${legendaId}-erro` : undefined}
             aria-invalid={longa || undefined}
             disabled={enviando}
             id={legendaId}
             onChange={(evento) => setLegenda(evento.target.value)}
             value={legenda}
           />
-          {longa && (
-            <p className="flow-aparece text-xs text-destructive" role="alert">
-              {T.anexo.legendaLonga(LEGENDA_MAXIMA)}
-            </p>
-          )}
+          <FieldError
+            id={`${legendaId}-erro`}
+            message={longa ? T.anexo.legendaLonga(LEGENDA_MAXIMA) : null}
+          />
         </div>
       ) : (
         <p className="text-2xs text-muted-foreground">{T.anexo.semLegendaNoAudio}</p>

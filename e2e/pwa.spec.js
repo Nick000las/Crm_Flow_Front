@@ -6,7 +6,7 @@ const user = {
   email: 'maria@example.test',
   role: 'DONO',
   tenantId: 't1',
-  modulosAtivos: ['crm', 'kanban'],
+  modulosAtivos: ['crm', 'kanban_universal'],
   featuresAtivas: ['crm.forecast', 'crm.listas', 'crm.importacao', 'crm.exportacao'],
 };
 const fields = [
@@ -1261,7 +1261,7 @@ test('módulos do tenant usam uma lista só e pedem confirmação ao remover', a
 test('card do quadro comercial muda de etapa pelo menu "Mover para"', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  const crmUser = { ...user, modulosAtivos: ['crm', 'kanban'] };
+  const crmUser = { ...user, modulosAtivos: ['crm', 'kanban_universal'] };
   const status = [
     ['novo', 'Novo', 'aberto'],
     ['proposta', 'Proposta', 'aberto'],

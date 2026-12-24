@@ -100,7 +100,7 @@ function FormGrupo({ grupo, usuarios, onSalvo }) {
             aviso={<p className="text-sm text-muted-foreground">Nenhum usuário ativo.</p>}
             vazio={usuarios.length === 0}
           >
-            <div className="grid max-h-64 gap-2 overflow-y-auto border border-border p-2 sm:grid-cols-2">
+            <div className="grid max-h-64 gap-2 overflow-y-auto rounded-xl border border-border p-2 sm:grid-cols-2">
               {usuarios.map((usuario) => {
                 const id = `grupo-membro-${usuario.id}`;
 

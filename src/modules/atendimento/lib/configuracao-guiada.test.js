@@ -10,6 +10,7 @@ import {
   estadoDosPassos,
   lerEstadoLocal,
   modeloAplicado,
+  numerosParaLigar,
   ouroReprovadoNaUltimaExecucao,
   passoParaRetomar,
   PASSOS,
@@ -17,6 +18,7 @@ import {
   podeLigarOBot,
   progresso,
   recusaDeLigar,
+  rotinasParaAtivar,
   testeRodado,
   vizinhos,
 } from './configuracao-guiada.js';
@@ -44,11 +46,35 @@ describe('sinais dos dados reais', () => {
     assert.equal(empresaPreenchida({ instrucoes: 'Clínica X' }), true);
     assert.equal(empresaPreenchida(null), undefined);
     assert.equal(modeloAplicado({ itens: [] }), false);
-    assert.equal(modeloAplicado({ itens: [{}] }), true);
+    assert.equal(modeloAplicado({ itens: [{ ativa: false }] }), false);
+    assert.equal(modeloAplicado({ itens: [{ ativa: false }, { ativa: true }] }), true);
     assert.equal(testeRodado({ ultimaExecucao: null }), false);
     assert.equal(testeRodado({ ultimaExecucao: { situacao: 'interrompida' } }), false);
     assert.equal(testeRodado({ ultimaExecucao: { situacao: 'concluida' } }), true);
     assert.equal(testeRodado({ ultimaExecucao: null }, true), true);
+  });
+
+  test('rotinas para ativar: só quando nenhuma está ativa', () => {
+    const parada = { id: 'r1', ativa: false };
+
+    assert.deepEqual(rotinasParaAtivar(undefined), []);
+    assert.deepEqual(rotinasParaAtivar({ itens: [parada] }), [parada]);
+    assert.deepEqual(rotinasParaAtivar({ itens: [parada, { id: 'r2', ativa: true }] }), []);
+  });
+
+  test('números para ligar: ativos com o bot desligado', () => {
+    const canais = [
+      { id: 'a', estado: 'ativo', ligado: false },
+      { id: 'b', estado: 'ativo', ligado: true },
+      { id: 'c', estado: 'inativo', ligado: false },
+    ];
+
+    assert.deepEqual(
+      numerosParaLigar({ canais }).map((canal) => canal.id),
+      ['a'],
+    );
+
+    assert.deepEqual(numerosParaLigar(undefined), []);
   });
 
   test('bot só conta ligado se o geral e um canal estão ligados', () => {
@@ -118,7 +144,7 @@ describe('estado dos passos e retomada', () => {
     const passos = estadoDosPassos({
       canais: CANAL_OK,
       instrucoes: { instrucoes: 'x' },
-      rotinas: { itens: [{}] },
+      rotinas: { itens: [{ ativa: true }] },
       situacaoDosTestes: { ultimaExecucao: { situacao: 'concluida' } },
       bot: BOT_NO_AR,
     });
@@ -149,6 +175,13 @@ describe('ligar o bot', () => {
     );
 
     assert.equal(podeLigarOBot({ ...base, conferencia: undefined }).motivo, 'sem_conferencia');
+  });
+
+  test('IA parada barra ligar, mesmo com o resto certo', () => {
+    assert.deepEqual(podeLigarOBot({ ...base, conferencia: limpa, iaParada: true }), {
+      pode: false,
+      motivo: 'ia_parada',
+    });
   });
 
   test('aviso pede confirmação; conferência limpa liga', () => {

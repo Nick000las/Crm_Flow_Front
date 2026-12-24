@@ -44,6 +44,9 @@ export const ROTAS_CRM = Object.freeze({
 /** Para onde o foco volta quando o Sheet de criação fecha. */
 export const ID_BOTAO_NOVO_LEAD = 'crm-novo-lead';
 
+/** "Editar" da ficha: recebe o foco ao abrir. */
+export const ID_EDITAR_LEAD = 'lead-editar';
+
 /** Título do card no quadro — destino do foco quando a ficha fecha. */
 export const idCardDoQuadro = (entidadeId) => `crm-card-${entidadeId}`;
 

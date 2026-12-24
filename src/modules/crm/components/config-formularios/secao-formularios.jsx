@@ -55,7 +55,10 @@ export function SecaoFormularios() {
               eyebrow="CRM"
               title="Formulários"
             />
-            <ListaFormularios onAbrir={abrir} />
+            <ListaFormularios
+              acaoVazio={<BotaoNovoFormulario onNovo={() => setCriando(true)} />}
+              onAbrir={abrir}
+            />
           </>
         )}
       </TrocaDeConteudo>

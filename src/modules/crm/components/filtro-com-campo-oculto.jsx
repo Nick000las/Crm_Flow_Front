@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 export function FiltroComCampoOculto({ onTirar }) {
   return (
     <div
-      className="flex flex-wrap items-center gap-3 border border-border px-4 py-3 text-sm"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm"
       role="alert"
     >
       <EyeOff aria-hidden="true" className="size-4 text-muted-foreground" />

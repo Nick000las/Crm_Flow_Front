@@ -3,7 +3,7 @@
  */
 import { FAIXAS_ASSERTIVIDADE } from '../constants.js';
 
-/** Textos da aba Assertividade do forecast (FC3). */
+/** Textos da aba "Acerto da previsão" do forecast (FC3). */
 export const TEXTOS_ASSERTIVIDADE = Object.freeze({
   aba: 'Acerto da previsão',
   abaPrevisao: 'Previsão',
@@ -12,7 +12,7 @@ export const TEXTOS_ASSERTIVIDADE = Object.freeze({
     'Ainda não há previsões para comparar. A primeira é salva na próxima segunda-feira; volte depois de um mês completo.',
   ajudaSnapshot:
     'O previsto é a previsão salva na primeira segunda-feira do mês e não muda depois.',
-  ajudaLeitura: 'A assertividade é o realizado dividido pelo previsto.',
+  ajudaLeitura: 'O acerto da previsão é o realizado dividido pelo previsto.',
   semResponsaveis: 'Nenhum responsável neste mês.',
   escolhaUmMes: 'Clique em um mês para ver por responsável.',
   soMesesFechados: 'Só meses fechados: escolha um mês anterior ao atual',

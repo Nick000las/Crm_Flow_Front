@@ -168,7 +168,7 @@ function FormImportar({ onConcluido, onOcupado }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="grid gap-1.5">
         <Label htmlFor={`${prefixo}-texto`}>{I.textoRotulo}</Label>
         <Textarea
@@ -198,7 +198,7 @@ function FormImportar({ onConcluido, onOcupado }) {
         <p className="mt-2">{I.modeloAjuda}</p>
         <pre
           aria-label={I.modeloTitulo}
-          className="mt-2 max-w-full overflow-x-auto rounded-md bg-muted p-2 font-mono text-[11px] whitespace-pre-wrap break-all"
+          className="mt-2 max-w-full overflow-x-auto rounded-md bg-muted p-2 font-mono text-2xs whitespace-pre-wrap break-all"
         >
           {MODELO_DA_IMPORTACAO}
         </pre>

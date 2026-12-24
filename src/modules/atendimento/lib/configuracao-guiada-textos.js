@@ -18,6 +18,13 @@ export const TEXTOS_GUIADA = Object.freeze({
   }),
   passo: (n) => `Passo ${n}`,
   passoDe: (n, total) => `Passo ${n} de ${total}`,
+  pronto: 'Pronto.',
+  irParaPasso: (n) => `Ir para o passo ${n}`,
+  descartarTitulo: 'Descartar o texto não salvo?',
+  descartarDescricao: 'O que você escreveu sobre a empresa e não salvou será perdido.',
+  descartarConfirmar: 'Descartar texto',
+  continuarEditando: 'Continuar editando',
+  descartando: 'Descartando…',
   voltarParaGuiada: 'Voltar à configuração guiada',
   voltar: 'Voltar',
   proximo: 'Próximo',
@@ -38,17 +45,21 @@ export const TEXTOS_GUIADA = Object.freeze({
     empresa: {
       titulo: 'Dados da empresa',
       texto:
-        'Conte o que a empresa faz e quando chamar alguém da equipe. Depois, se quiser, escolha o nome e o tom do bot.',
-      acao: 'Contar sobre a empresa',
-      acaoExtra: 'Escolher nome e tom',
+        'Conte o que a empresa faz e quando chamar alguém da equipe. Se quiser, escolha também o nome e o tom do bot.',
+      acao: 'Escolher nome e tom',
+      acaoExtra: 'Cidades e promessas proibidas',
       feito: 'O texto sobre a empresa está preenchido.',
     },
     modelo: {
       titulo: 'Escolher um exemplo de rotina',
       texto:
-        'Comece por um exemplo pronto para o seu tipo de negócio. Você confere e ajusta antes de salvar.',
+        'Comece por um exemplo pronto para o seu tipo de negócio. Você confere, ajusta e ativa: o bot só usa rotina ativa.',
       acao: 'Ver exemplos de rotina',
-      feito: 'Há ao menos uma rotina cadastrada.',
+      feito: 'Há ao menos uma rotina ativa.',
+      paraAtivar: 'Você já tem rotina salva, mas ela está desativada e o bot não a usa.',
+      ativar: 'Ativar agora',
+      ativarRotina: (titulo) => `Ativar agora: ${titulo}`,
+      ativando: 'Ativando…',
     },
     teste: {
       titulo: 'Testar a conversa',
@@ -71,8 +82,12 @@ export const TEXTOS_GUIADA = Object.freeze({
   liOsAvisos: 'Li os avisos e quero ligar assim mesmo',
   ligar: 'Ligar o bot',
   ligando: 'Ligando…',
+  nenhumNumeroLigado:
+    'O bot foi ligado, mas nenhum número está ativo para ele responder. Ative um número e volte aqui.',
+  verNumeros: 'Ver números',
+  iaParada: 'O bot ainda não pode responder',
   ligado: 'Bot ligado. Ele escreve as respostas e a sua equipe aprova antes de enviar.',
-  erroLigar: 'Não foi possível ligar o bot. Nada foi alterado.',
+  erroLigar: 'Não foi possível terminar de ligar o bot. Tente de novo.',
   recusado: 'Conferimos de novo e o bot não foi ligado. Nada foi alterado.',
   recusadoOuroResumo: 'Um teste do sistema falhou (lista acima).',
   recusadoBloqueios: (n) =>
@@ -82,6 +97,7 @@ export const TEXTOS_GUIADA = Object.freeze({
   abrirTestes: 'Abrir testes salvos',
   motivo: Object.freeze({
     papel: 'Só o proprietário da conta liga o bot.',
+    ia_parada: 'A inteligência artificial está parada. Veja o motivo no alto desta tela.',
     sem_canal: 'Conecte um número de WhatsApp (passo 1) antes de ligar.',
     sem_conferencia: 'Aguarde a conferência da configuração.',
     bloqueio: 'Há problema que bloqueia. Corrija os itens acima e confira de novo.',
@@ -93,5 +109,7 @@ export const TEXTOS_GUIADA = Object.freeze({
     titulo: 'Ligue o seu bot de atendimento',
     texto: 'Conecte o WhatsApp, escolha um exemplo para o seu negócio, teste e ligue.',
     acao: 'Começar a configuração guiada',
+    acaoCurta: 'Começar',
+    dispensar: 'Agora não: esconder este convite',
   }),
 });

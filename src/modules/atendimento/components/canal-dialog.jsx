@@ -4,7 +4,7 @@
  * token via confirmação explícita.
  */
 import { useEffect, useId, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
@@ -33,6 +33,7 @@ import {
   motivoSemRemover,
   payloadDeCriacao,
   payloadDeEdicao,
+  pendenciaParaAtivar,
   podeRemoverToken,
   vaiConferirNaMeta,
   validarCanal,
@@ -66,6 +67,42 @@ function Campo({ id, label, ajuda, erro, children, acao }) {
       )}
       <FieldError id={erroId} message={erro} />
     </div>
+  );
+}
+
+const LINKS_DA_META = Object.freeze([
+  { texto: T.ajudaMetaPainel, href: 'https://developers.facebook.com/apps/' },
+  { texto: T.ajudaMetaToken, href: 'https://business.facebook.com/latest/settings/system_users' },
+]);
+
+/** @param {{ aberta: boolean }} props aberta para quem conecta o primeiro número; na edição, recolhida */
+function AjudaDaMeta({ aberta }) {
+  return (
+    <details className="surface-subtle px-3 py-2 text-xs text-muted-foreground" open={aberta}>
+      <summary className="cursor-pointer font-medium text-foreground">{T.ajudaMetaTitulo}</summary>
+      <div className="grid gap-2 pt-2">
+        <ol className="list-decimal space-y-1 pl-4 leading-relaxed">
+          {T.ajudaMetaPassos.map((texto) => (
+            <li key={texto}>{texto}</li>
+          ))}
+        </ol>
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          {LINKS_DA_META.map(({ texto, href }) => (
+            <a
+              className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
+              href={href}
+              key={href}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {texto}
+              <ExternalLink aria-hidden="true" className="size-3" />
+              <span className="sr-only">{T.novaAba}</span>
+            </a>
+          ))}
+        </p>
+      </div>
+    </details>
   );
 }
 
@@ -124,9 +161,15 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
         return;
       }
 
-      atualizar.mutate({ id: canal.id, parcial }, { onSuccess: () => onSalvo(T.atualizado) });
+      atualizar.mutate(
+        { id: canal.id, parcial },
+        { onSuccess: (salvo) => onSalvo(T.atualizado, salvo) },
+      );
     } else {
-      criar.mutate(payloadDeCriacao(valores), { onSuccess: () => onSalvo(T.criado) });
+      criar.mutate(payloadDeCriacao(valores), {
+        onSuccess: (salvo) =>
+          onSalvo(pendenciaParaAtivar(salvo) ? T.salvoInativo : T.criado, salvo),
+      });
     }
   }
 
@@ -156,28 +199,10 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
   );
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {geral && <ApiErrorAlert error={geral} />}
 
-      <details className="rounded-lg border border-border bg-surface/60 px-3 py-2 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium text-foreground">
-          Onde encontro esses dados na Meta?
-        </summary>
-        <ol className="mt-2 list-decimal space-y-1 pl-4 leading-relaxed">
-          <li>
-            Acesse o <strong>Meta for Developers</strong> → seu aplicativo →{' '}
-            <strong>WhatsApp › Configuração da API</strong>.
-          </li>
-          <li>
-            Copie o <strong>ID do número de telefone</strong> (Phone Number ID) e o{' '}
-            <strong>ID da conta do WhatsApp Business</strong> (WABA ID).
-          </li>
-          <li>
-            Gere um <strong>Token permanente</strong> em Configurações do Negócio › Usuários do
-            sistema.
-          </li>
-        </ol>
-      </details>
+      <AjudaDaMeta aberta={!editando} />
 
       <Campo erro={erroDe('nome')} id={id('nome')} label={T.campoNome}>
         {(props) => (
@@ -191,52 +216,38 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
         )}
       </Campo>
 
-      <Campo
-        ajuda={T.ajudaIdsMeta}
-        erro={erroDe('phoneNumberId')}
-        id={id('phone')}
-        label={T.campoPhoneNumberId}
-      >
-        {(props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            className="font-mono tabular-nums"
-            inputMode="numeric"
-            onChange={(e) => alterar('phoneNumberId', e.target.value)}
-            value={valores.phoneNumberId}
-          />
-        )}
-      </Campo>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <Campo
+          ajuda={T.ajudaIdsMeta}
+          erro={erroDe('phoneNumberId')}
+          id={id('phone')}
+          label={T.campoPhoneNumberId}
+        >
+          {(props) => (
+            <Input
+              {...props}
+              autoComplete="off"
+              className="font-mono tabular-nums"
+              inputMode="numeric"
+              onChange={(e) => alterar('phoneNumberId', e.target.value)}
+              value={valores.phoneNumberId}
+            />
+          )}
+        </Campo>
 
-      <Campo
-        ajuda={T.ajudaNumeroExibicao}
-        erro={erroDe('numeroExibicao')}
-        id={id('exibicao')}
-        label={T.campoNumeroExibicao}
-      >
-        {(props) => (
-          <Input
-            {...props}
-            className="tabular-nums"
-            onChange={(e) => alterar('numeroExibicao', e.target.value)}
-            value={valores.numeroExibicao}
-          />
-        )}
-      </Campo>
-
-      <Campo ajuda={T.ajudaIdsMeta} erro={erroDe('wabaId')} id={id('waba')} label={T.campoWabaId}>
-        {(props) => (
-          <Input
-            {...props}
-            autoComplete="off"
-            className="font-mono tabular-nums"
-            inputMode="numeric"
-            onChange={(e) => alterar('wabaId', e.target.value)}
-            value={valores.wabaId}
-          />
-        )}
-      </Campo>
+        <Campo ajuda={T.ajudaIdsMeta} erro={erroDe('wabaId')} id={id('waba')} label={T.campoWabaId}>
+          {(props) => (
+            <Input
+              {...props}
+              autoComplete="off"
+              className="font-mono tabular-nums"
+              inputMode="numeric"
+              onChange={(e) => alterar('wabaId', e.target.value)}
+              value={valores.wabaId}
+            />
+          )}
+        </Campo>
+      </div>
 
       <div className="grid gap-1.5">
         <Campo
@@ -277,6 +288,22 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
           </p>
         </Recolhivel>
       </div>
+
+      <Campo
+        ajuda={T.ajudaNumeroExibicao}
+        erro={erroDe('numeroExibicao')}
+        id={id('exibicao')}
+        label={T.campoNumeroExibicao}
+      >
+        {(props) => (
+          <Input
+            {...props}
+            className="tabular-nums"
+            onChange={(e) => alterar('numeroExibicao', e.target.value)}
+            value={valores.numeroExibicao}
+          />
+        )}
+      </Campo>
 
       {!editando && (
         <div className="grid gap-1.5">
@@ -340,7 +367,7 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
  *   open: boolean,
  *   onOpenChange: (open: boolean) => void,
  *   canal?: import('../api/canais.api').Canal | null,
- *   onSalvo: (aviso: string | null) => void,
+ *   onSalvo: (aviso: string | null, canal?: import('../api/canais.api').Canal) => void,
  *   abertura: number,
  * }} props `onSalvo(null)` = nada mudou
  */
@@ -356,7 +383,7 @@ export function CanalDialog({ open, onOpenChange, canal, onSalvo, abertura }) {
       }}
       open={open}
     >
-      <DialogContent className="sm:max-w-md" showCloseButton={!salvando}>
+      <DialogContent className="sm:max-w-xl" showCloseButton={!salvando}>
         <DialogHeader>
           <DialogTitle>{canal ? T.tituloEditar : T.tituloNovo}</DialogTitle>
           <DialogDescription>{T.subtitulo}</DialogDescription>
@@ -366,9 +393,9 @@ export function CanalDialog({ open, onOpenChange, canal, onSalvo, abertura }) {
             canal={canal}
             key={`${canal?.id ?? 'novo'}-${abertura}`}
             onSalvandoChange={setSalvando}
-            onSalvo={(aviso) => {
+            onSalvo={(aviso, salvo) => {
               onOpenChange(false);
-              onSalvo(aviso);
+              onSalvo(aviso, salvo);
             }}
           />
         )}

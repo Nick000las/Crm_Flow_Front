@@ -40,7 +40,7 @@ export function CampoCor({ value, onChange, controle }) {
       />
       <Input
         {...controle}
-        className="uppercase"
+        className="uppercase placeholder:normal-case"
         maxLength={7}
         onChange={(event) => onChange(event.target.value.trim())}
         placeholder="Sem cor"

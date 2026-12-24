@@ -196,7 +196,7 @@ function Testes() {
 
   return (
     <div className="flow-entra grid">
-      <p className="max-w-prose pb-4 text-sm text-muted-foreground">{T.descricao}</p>
+      <p className="max-w-3xl pb-4 text-sm text-muted-foreground">{T.descricao}</p>
 
       <Card className="grid min-w-0 p-5" layout="plain">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4">

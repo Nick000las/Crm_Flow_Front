@@ -39,7 +39,10 @@ function Previa({ ativa, nome }) {
     <div className="surface-subtle grid gap-1.5 p-3" data-previa-assinatura="">
       <p className="meta-label text-muted-foreground">{T.previaTitulo}</p>
       <p className="text-sm whitespace-pre-wrap">
-        {previa.assinada && <strong className="font-semibold">{previa.assinatura} </strong>}
+        {/* Os asteriscos são o negrito do WhatsApp: o cliente não os vê. */}
+        {previa.assinada && (
+          <strong className="font-semibold">{previa.assinatura.replaceAll('*', '')} </strong>
+        )}
         {previa.texto}
       </p>
       <Recolhivel aberto={!previa.assinada}>

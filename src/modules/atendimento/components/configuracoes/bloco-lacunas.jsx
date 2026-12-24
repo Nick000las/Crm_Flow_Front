@@ -13,7 +13,6 @@ import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
 import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 import { useDecidirLacuna, useLacunas } from '../../hooks/use-lacunas';
@@ -24,6 +23,7 @@ import {
   SITUACOES_DAS_LACUNAS,
 } from '../../lib/lacunas';
 import { TEXTOS_LACUNAS as T } from '../../lib/lacunas-textos';
+import { ChipDeFiltro } from '../chip-de-filtro';
 import { DialogDocumentoDaLacuna } from './dialog-documento-da-lacuna';
 import { DialogItemBase } from './dialog-item-base';
 import { LinhaDaLacuna } from './linha-da-lacuna';
@@ -84,19 +84,12 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
 
         <div aria-label={T.filtrosRotulo} className="flex flex-wrap gap-1.5" role="group">
           {SITUACOES_DAS_LACUNAS.map((chave) => (
-            <Button
-              aria-pressed={situacao === chave}
-              key={chave}
-              onClick={() => setSituacao(chave)}
-              size="sm"
-              type="button"
-              variant={situacao === chave ? 'default' : 'outline'}
-            >
+            <ChipDeFiltro ativo={situacao === chave} key={chave} onClick={() => setSituacao(chave)}>
               {T.filtros[chave]}
               {data && (
                 <span className="tabular-nums">{quantasNaSituacao(data.resumo, chave)}</span>
               )}
-            </Button>
+            </ChipDeFiltro>
           ))}
         </div>
 

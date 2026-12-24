@@ -3,7 +3,7 @@
  * formulário publicado e mostra o histórico.
  */
 import { useState } from 'react';
-import { ClipboardList, Copy, Link2, RotateCcw, XCircle } from 'lucide-react';
+import { CircleAlert, ClipboardList, Copy, Link2, RotateCcw, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
@@ -18,6 +18,7 @@ import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Surge } from '@/components/motion/surge';
 import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
@@ -72,12 +73,9 @@ function ErroDoLink({ error }) {
 
   if (toApiError(error).status === STATUS_NAO_ENCONTRADO) {
     return (
-      <p
-        className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-        role="alert"
-      >
+      <Alert icon={CircleAlert} variant="destructive">
         {MENSAGEM_INDISPONIVEL}
-      </p>
+      </Alert>
     );
   }
 

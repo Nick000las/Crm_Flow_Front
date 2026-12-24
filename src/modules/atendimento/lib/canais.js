@@ -72,7 +72,8 @@ export function valoresDoCanal(canal) {
     wabaId: canal?.wabaId ?? '',
     // Nunca vem da resposta: o campo de senha abre sempre vazio.
     token: '',
-    ativarAgora: false,
+    // Número novo já entra em uso; quem não quer, desmarca.
+    ativarAgora: !canal,
   };
 }
 
@@ -106,6 +107,10 @@ export function validarCanal(valores) {
   // O back só ativa depois de conferir o número no WABA (R-30).
   if (valores.ativarAgora && !wabaId) {
     erros.wabaId = TEXTOS_CANAIS.erroWabaParaAtivar;
+  }
+
+  if (valores.ativarAgora && !token) {
+    erros.token = TEXTOS_CANAIS.erroTokenParaAtivar;
   }
 
   if (token && (token.length < 20 || token.length > 1000)) {
@@ -216,6 +221,20 @@ export function acoesDeEstado(canal) {
     default:
       return [ESTADOS_CANAL.ATIVO, ESTADOS_CANAL.INATIVO];
   }
+}
+
+/**
+ * O que falta para ativar um número que não está em uso: `null` se ele já está ativo, `'ativar'` se
+ * basta um clique, `'completar'` se faltam o token ou o WABA ID.
+ *
+ * @param {Partial<Canal> | null | undefined} canal
+ */
+export function pendenciaParaAtivar(canal) {
+  if (!canal || canal.estado !== ESTADOS_CANAL.INATIVO) {
+    return null;
+  }
+
+  return canal.tokenConfigurado && canal.wabaId ? 'ativar' : 'completar';
 }
 
 /** @param {Pick<Canal, 'estado' | 'tokenConfigurado'>} canal */

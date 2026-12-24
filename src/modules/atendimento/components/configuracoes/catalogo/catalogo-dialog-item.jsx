@@ -62,7 +62,7 @@ function semErrosDe(erros, chaves) {
 function Bloco({ titulo, children }) {
   return (
     <fieldset className="grid min-w-0 gap-3 border-0 p-0">
-      <legend className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <legend className="mb-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {titulo}
       </legend>
       {children}
@@ -87,7 +87,7 @@ function SeletorDeMidias({ escolhidas, onChange, prefixo }) {
   }
 
   if (biblioteca.isError) {
-    return <p className="text-xs text-destructive">{D.midiasErro}</p>;
+    return <FieldError message={D.midiasErro} />;
   }
 
   if (ativos.length === 0 && fora.length === 0) {
@@ -228,7 +228,7 @@ function FormItem({ item, limites, onRecarregar, onSalvando, onSalvo }) {
   );
 
   return (
-    <Form className="grid gap-5" noValidate onSubmit={aoEnviar}>
+    <Form className="flex flex-col gap-5" noValidate onSubmit={aoEnviar}>
       {erroDoBack.versaoDesatualizada && (
         <Alert variant="warning">
           <div className="grid gap-2">

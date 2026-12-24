@@ -4,7 +4,7 @@
 export const TEXTOS_LISTA_DE_ESPERA = Object.freeze({
   titulo: 'Lista de espera',
   descricao:
-    'Quem pediu um horário que não havia. Quando uma reserva compatível é cancelada ou remarcada, o sistema avisa pela conversa, na ordem da lista. Nada é reservado sozinho: o cliente responde e o agendamento segue normal.',
+    'Quem pediu um horário que não havia. Quando abre um horário que serve, o sistema avisa pela conversa, na ordem da lista. Nada é agendado sozinho: o cliente ainda precisa responder.',
   abrir: 'Lista de espera',
   voltar: 'Agenda',
   filtro: 'Mostrar',
@@ -53,7 +53,7 @@ export const TEXTOS_LISTA_DE_ESPERA = Object.freeze({
     descricao:
       'Quantas pessoas são avisadas por vez quando abre um horário, quanto tempo elas têm para responder antes de a vez passar e quanto tempo a pessoa fica na lista. Os avisos saem só no horário de atendimento.',
     ativos: 'Avisar quem está na lista quando abrir um horário',
-    ativosAjuda: 'Desligado, ninguém é avisado (as entradas continuam na lista).',
+    ativosAjuda: 'Desligado, ninguém é avisado (as pessoas continuam na lista).',
     lote: 'Pessoas avisadas por vez',
     janela: 'Minutos para responder antes de avisar o próximo',
     validade: 'Dias na lista (no máximo)',
@@ -66,7 +66,8 @@ export const TEXTOS_LISTA_DE_ESPERA = Object.freeze({
     usarSugerido: 'Usar o modelo sugerido',
     sugerido: 'Texto sugerido para pedir a aprovação',
     avancado: 'Avançado: usar outro modelo',
-    emUso: (nome) => `Modelo escolhido: ${nome}. Salve para valer.`,
+    nomeSugerido: (nome, idioma) => `Nome: ${nome} · Idioma: ${idioma}`,
+    emUso: (nome, falta) => `Modelo escolhido: ${nome}.${falta ? ' Salve para valer.' : ''}`,
     semTemplate: 'Deixe o nome em branco para não usar mensagem aprovada.',
     salvar: 'Salvar',
     salvando: 'Salvando…',

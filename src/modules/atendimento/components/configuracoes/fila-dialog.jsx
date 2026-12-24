@@ -70,7 +70,7 @@ function FormDaFila({ fila, atendentes, limiteDoNome, onSalva }) {
   }
 
   return (
-    <Form className="grid gap-4" onSubmit={enviar}>
+    <Form className="flex flex-col gap-4" onSubmit={enviar}>
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-nome`}>{T.nomeDaFila}</Label>
         <Input

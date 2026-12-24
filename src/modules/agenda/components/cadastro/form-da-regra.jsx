@@ -12,6 +12,7 @@ import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,8 +90,17 @@ export function FormDaRegra({
     await onSalvar(corpo);
   }
 
+  const botoes = (
+    <DialogFooter>
+      {rodape}
+      <Button loading={pendente} loadingText={TEXTOS_CADASTRO.salvando} type="submit">
+        {rotuloSalvar}
+      </Button>
+    </DialogFooter>
+  );
+
   return (
-    <Form className="@container grid min-w-0 gap-4" noValidate onSubmit={enviar}>
+    <Form className="@container flex min-w-0 flex-col gap-4" noValidate onSubmit={enviar}>
       <div className="grid gap-4 @2xl:grid-cols-3 @2xl:gap-6">
         <CampoForm
           ajuda={R.minimaAjuda}
@@ -190,7 +200,9 @@ export function FormDaRegra({
 
       <ApiErrorAlert error={erro} title={R.erroSalvar} />
 
-      {podeEditar && (
+      {/* Na janela, fora do recorte: dentro dele o rodapé não ficaria preso à borda. */}
+      {podeEditar && !barra && botoes}
+      {podeEditar && barra && (
         <AlturaNaTroca chave={String(comBarra)}>
           {comBarra && (
             <BarraSalvarConfig
@@ -205,14 +217,7 @@ export function FormDaRegra({
             />
           )}
 
-          {!comBarra && (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {rodape}
-              <Button loading={pendente} loadingText={TEXTOS_CADASTRO.salvando} type="submit">
-                {rotuloSalvar}
-              </Button>
-            </div>
-          )}
+          {!comBarra && botoes}
         </AlturaNaTroca>
       )}
     </Form>

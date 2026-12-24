@@ -6,12 +6,13 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 
@@ -25,6 +26,7 @@ import {
   valoresDaConfiguracao,
 } from '../lib/lista-de-espera';
 import { TEXTOS_LISTA_DE_ESPERA } from '../lib/lista-de-espera-textos';
+import { ErroDaSecao } from './cadastro/secao-do-cadastro';
 
 const T = TEXTOS_LISTA_DE_ESPERA.config;
 
@@ -34,22 +36,16 @@ const T = TEXTOS_LISTA_DE_ESPERA.config;
  */
 function Campo({ id, rotulo, valor, erro, onChange, inputMode }) {
   return (
-    <div className="grid min-w-0 gap-1.5">
-      <Label htmlFor={id}>{rotulo}</Label>
-      <Input
-        aria-describedby={erro ? `${id}-erro` : undefined}
-        aria-invalid={Boolean(erro)}
-        id={id}
-        inputMode={inputMode}
-        onChange={(evento) => onChange(evento.target.value)}
-        value={valor}
-      />
-      {erro && (
-        <p className="flow-aparece text-xs text-destructive" id={`${id}-erro`}>
-          {erro}
-        </p>
+    <CampoForm erro={erro} id={id} label={rotulo}>
+      {(controle) => (
+        <Input
+          {...controle}
+          inputMode={inputMode}
+          onChange={(evento) => onChange(evento.target.value)}
+          value={valor}
+        />
       )}
-    </div>
+    </CampoForm>
   );
 }
 
@@ -58,7 +54,7 @@ export function ConfigDaListaDeEspera({ onAviso }) {
   const lida = useConfiguracaoDaListaDeEspera({ enabled: true });
 
   if (lida.error && !lida.data) {
-    return <ApiErrorAlert error={lida.error} title={T.erro} />;
+    return <ErroDaSecao erro={lida.error} onTentar={() => void lida.refetch()} titulo={T.erro} />;
   }
 
   if (!lida.data) {
@@ -80,6 +76,8 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
   const prefixo = useId();
   const gravar = useSalvarConfiguracaoDaListaDeEspera();
   const [valores, setValores] = useState(() => valoresDaConfiguracao(dados.configuracao));
+  const salvos = valoresDaConfiguracao(dados.configuracao);
+  const mudou = Object.keys(salvos).some((campo) => salvos[campo] !== valores[campo]);
   const [mostrarErros, setMostrarErros] = useState(false);
   const { opcoes, templateSugerido } = dados;
   const erros = validarConfiguracao(valores, opcoes);
@@ -125,7 +123,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
             onCheckedChange={(avisosAtivos) => alterar({ avisosAtivos })}
           />
           <div className="grid gap-0.5">
-            <span aria-hidden="true" className="text-sm leading-none font-medium">
+            <span aria-hidden="true" className="text-sm leading-snug font-medium">
               {T.ativos}
             </span>
             <span className="text-xs text-muted-foreground" id={`${prefixo}-ativos-ajuda`}>
@@ -134,7 +132,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           </div>
         </div>
 
-        <div className="grid items-start gap-4 sm:grid-cols-3 sm:[&>*>label]:min-h-7 sm:[&>*>label]:items-end">
+        <div className="grid items-start gap-4 sm:grid-cols-3 [&>*>label]:leading-snug sm:[&>*>label]:items-end sm:max-lg:[&>*>label]:min-h-10">
           <Campo
             erro={visiveis.lote}
             id={`${prefixo}-lote`}
@@ -169,7 +167,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           <div className="surface-subtle grid gap-1 px-4 py-3 text-xs">
             <p className="font-medium">{T.sugerido}</p>
             <p className="text-muted-foreground">
-              <code>{templateSugerido.nome}</code> · {templateSugerido.idioma}
+              {T.nomeSugerido(templateSugerido.nome, templateSugerido.idioma)}
             </p>
             <p className="text-muted-foreground">{templateSugerido.corpo}</p>
             <div>
@@ -192,7 +190,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           <Recolhivel aberto={Boolean(valores.templateNome)} className="-mt-3">
             <div className="pt-3">
               <p className="text-xs font-medium" role="status">
-                {T.emUso(valores.templateNome)}
+                {T.emUso(valores.templateNome, valores.templateNome !== salvos.templateNome)}
               </p>
             </div>
           </Recolhivel>
@@ -236,11 +234,16 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           </details>
         </div>
 
-        <div className="flex justify-end">
-          <Button loading={gravar.isPending} loadingText={T.salvando} size="sm" type="submit">
-            {T.salvar}
-          </Button>
-        </div>
+        <BarraSalvarConfig
+          mudou={mudou}
+          onDescartar={() => {
+            setValores(salvos);
+            setMostrarErros(false);
+          }}
+          rotuloSalvando={T.salvando}
+          rotuloSalvar={T.salvar}
+          salvando={gravar.isPending}
+        />
       </Form>
     </Card>
   );

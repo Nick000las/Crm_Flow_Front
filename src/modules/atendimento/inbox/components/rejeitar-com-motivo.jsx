@@ -5,6 +5,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -117,15 +118,7 @@ export function RejeitarComMotivo({ nome, enviando, erro, onConfirmar, onCancela
             </label>
           ))}
         </div>
-        {erros.motivo && (
-          <p
-            className="flow-aparece text-xs text-destructive"
-            id={`${id}-erro-motivo`}
-            role="alert"
-          >
-            {erros.motivo}
-          </p>
-        )}
+        <FieldError id={`${id}-erro-motivo`} message={erros.motivo} />
       </fieldset>
 
       <div className="grid gap-1.5">
@@ -149,11 +142,7 @@ export function RejeitarComMotivo({ nome, enviando, erro, onConfirmar, onCancela
         </p>
       </div>
 
-      {erro && (
-        <p className="flow-aparece text-xs text-destructive" role="alert">
-          {erro}
-        </p>
-      )}
+      <FieldError message={erro} />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button disabled={enviando} onClick={onCancelar} size="sm" type="button" variant="outline">

@@ -1,7 +1,8 @@
 /**
- * @file Regras puras da tela de gatilhos de etapa (S2-F01): rótulos na linguagem do dono, o
- * gatilho novo e o de exemplo, a validação na hora (erro que ensina), o corpo do PUT, o resumo de
- * um gatilho e o texto de cada execução do histórico.
+ * @file Regras puras da tela de automações do funil (S2-F01): rótulos na linguagem do dono, a
+ * automação nova e a de exemplo, a sequência de pós-venda (régua), a validação na hora (erro que
+ * ensina), o corpo do PUT, o resumo em uma frase e o texto de cada execução do histórico. No código
+ * e na API o nome é "gatilho"; na tela, "automação".
  */
 
 export const MODULO_AUTOMACOES = 'automacoes';
@@ -25,30 +26,65 @@ export function temEtapaOpcional(quando) {
   return quando === QUANDO.DATA_DO_CAMPO || quando === QUANDO.SEM_INTERACAO;
 }
 
-export const OPCOES_DE_QUANDO = Object.freeze([
-  { valor: QUANDO.ENTROU_NA_ETAPA, rotulo: 'Quando o negócio entrar na etapa' },
-  { valor: QUANDO.GANHO, rotulo: 'Depois que o negócio for ganho (pós-venda)' },
-  { valor: QUANDO.SEM_RESPOSTA, rotulo: 'Quando o lead parar de responder (follow-up)' },
-  { valor: QUANDO.DATA_DO_CAMPO, rotulo: 'Numa data do cliente (retorno, vencimento, renovação)' },
-  { valor: QUANDO.SEM_INTERACAO, rotulo: 'Depois de muitos dias sem conversa (reativação)' },
+/** A escolha do menu que cria as três mensagens de pós-venda de uma vez. */
+export const NOVA_SEQUENCIA = 'sequencia';
+
+const OPCOES_DE_NOVA_AUTOMACAO = Object.freeze([
+  {
+    valor: QUANDO.SEM_RESPOSTA,
+    rotulo: 'Cobrar quem não respondeu',
+    descricao: 'Envia uma mensagem quando o cliente para de responder.',
+  },
+  {
+    valor: QUANDO.ENTROU_NA_ETAPA,
+    rotulo: 'Quando o negócio muda de etapa',
+    descricao: 'Cria uma tarefa ou envia uma mensagem.',
+  },
+  {
+    valor: QUANDO.GANHO,
+    rotulo: 'Mensagem depois da venda',
+    descricao: 'Envia uma mensagem dias depois de o negócio ser ganho.',
+  },
+  {
+    valor: NOVA_SEQUENCIA,
+    rotulo: '3 mensagens depois da venda',
+    descricao: 'No dia da venda, 3 dias e 7 dias depois.',
+  },
+  {
+    valor: QUANDO.DATA_DO_CAMPO,
+    rotulo: 'Lembrar de uma data do cliente',
+    descricao: 'Antes ou depois de um retorno, vencimento ou renovação.',
+  },
+  {
+    valor: QUANDO.SEM_INTERACAO,
+    rotulo: 'Chamar de volta quem sumiu',
+    descricao: 'Para clientes há muitos dias sem conversar.',
+  },
 ]);
+
+/**
+ * O que o botão "Nova automação" oferece: sem etapa de ganho, nada de depois da venda.
+ *
+ * @param {{ categoria: string }[]} etapas
+ */
+export function opcoesDeNovaAutomacao(etapas) {
+  const temGanho = etapas.some((etapa) => etapa.categoria === 'ganho');
+
+  return OPCOES_DE_NOVA_AUTOMACAO.filter(
+    ({ valor }) => temGanho || (valor !== QUANDO.GANHO && valor !== NOVA_SEQUENCIA),
+  );
+}
 
 export const OPCOES_DE_DIRECAO = Object.freeze([
   { valor: 'antes', rotulo: 'antes da data' },
   { valor: 'depois', rotulo: 'depois da data' },
 ]);
 
-/** Texto do botão que cria cada tipo de gatilho. */
-export const ROTULO_DO_NOVO_GATILHO = Object.freeze({
-  [QUANDO.ENTROU_NA_ETAPA]: 'Novo gatilho por etapa',
-  [QUANDO.GANHO]: 'Novo pós-venda',
-  [QUANDO.SEM_RESPOSTA]: 'Novo follow-up',
-  [QUANDO.DATA_DO_CAMPO]: 'Novo gatilho por data',
-  [QUANDO.SEM_INTERACAO]: 'Nova reativação',
-});
-
 /** Os dias da régua de pós-venda (D+0, D+3, D+7). */
 const DIAS_DA_REGUA = Object.freeze([0, 3, 7]);
+
+/** O nome gravado em cada mensagem da régua: é por ele que a tela a reconhece depois. */
+const nomeNaRegua = (dias) => `Régua D+${dias}`;
 
 export const UNIDADES_DE_ESPERA = Object.freeze([
   { valor: 'horas', rotulo: 'horas' },
@@ -61,16 +97,11 @@ export const AUTONOMIAS = Object.freeze({
   DESLIGADO: 'desligado',
 });
 
-/** "Faz sozinho", "Pede minha aprovação", "Nunca faz" (seção 9 do plano). */
+/** Respostas de "Quem envia?" e "Quem cria a tarefa?". */
 export const OPCOES_DE_AUTONOMIA = Object.freeze([
-  { valor: AUTONOMIAS.AUTONOMO, rotulo: 'Faz sozinho' },
-  { valor: AUTONOMIAS.APROVACAO, rotulo: 'Pede minha aprovação' },
-  { valor: AUTONOMIAS.DESLIGADO, rotulo: 'Nunca faz' },
-]);
-
-export const OPCOES_DE_ACAO = Object.freeze([
-  { valor: TIPOS_DE_ACAO.CRIAR_TAREFA, rotulo: 'Criar tarefa' },
-  { valor: TIPOS_DE_ACAO.ENVIAR_TEMPLATE, rotulo: 'Enviar template do WhatsApp' },
+  { valor: AUTONOMIAS.AUTONOMO, rotulo: 'O CRM, sozinho' },
+  { valor: AUTONOMIAS.APROVACAO, rotulo: 'O CRM, depois que eu aprovar' },
+  { valor: AUTONOMIAS.DESLIGADO, rotulo: 'Ninguém (pausado)' },
 ]);
 
 export const LIMITES_DO_GATILHO = Object.freeze({
@@ -125,7 +156,7 @@ export const VARIANTE_DO_ESTADO = Object.freeze({
 });
 
 const ROTULOS_DO_MOTIVO = Object.freeze({
-  laco: 'o mesmo gatilho já rodou neste negócio há pouco',
+  laco: 'a mesma automação já rodou neste negócio há pouco',
   cascata: 'ações demais neste negócio na última hora',
   limite_diario: 'a pessoa já recebeu o limite de mensagens automáticas do dia',
   opt_out: 'a pessoa pediu para não receber mensagens',
@@ -133,17 +164,17 @@ const ROTULOS_DO_MOTIVO = Object.freeze({
   contato_bloqueado: 'o contato foi bloqueado pela equipe: as automações ficam em silêncio',
   arquivada: 'a pessoa está arquivada',
   sem_pessoa: 'o negócio não tem pessoa',
-  sem_responsavel: 'quem configurou não é mais proprietário ativo; salve os gatilhos de novo',
+  sem_responsavel: 'quem configurou não é mais proprietário ativo; salve as automações de novo',
   modulo_desligado: 'o módulo necessário não está ligado',
   sem_permissao: 'sem permissão para esta ação',
-  sem_conversa: 'a pessoa não tem conversa no WhatsApp deste template',
-  template_nao_aprovado: 'o template não está mais aprovado pela Meta',
-  variavel_sem_valor: 'falta um dado da pessoa para preencher o template',
+  sem_conversa: 'a pessoa não tem conversa no WhatsApp desta mensagem',
+  template_nao_aprovado: 'a mensagem não está mais aprovada pelo WhatsApp',
+  variavel_sem_valor: 'falta um dado da pessoa para preencher a mensagem',
   envio_falhou: 'o WhatsApp não aceitou o envio',
   aprovacao_vencida: 'o prazo para aprovar acabou',
   descartada_pelo_dono: 'você descartou',
   reaberta: 'o negócio foi reaberto antes da hora',
-  gatilho_desligado: 'o gatilho foi desligado ou removido',
+  gatilho_desligado: 'a automação foi desligada ou removida',
   cliente_respondeu: 'o cliente respondeu',
   conversa_andou: 'alguém da equipe já falou com o cliente',
   saiu_da_etapa: 'o negócio saiu da etapa',
@@ -265,7 +296,7 @@ export function reguaDePosVenda(pipelineId, etapas, novoId) {
   return DIAS_DA_REGUA.map((quantidade) => ({
     ...gatilhoNovo(pipelineId, etapaInicialDo(etapas, QUANDO.GANHO), novoId, QUANDO.GANHO),
     espera: { quantidade, unidade: 'dias' },
-    nome: `Régua D+${quantidade}`,
+    nome: nomeNaRegua(quantidade),
     ativo: false,
   }));
 }
@@ -309,34 +340,63 @@ export function etapasDoTipo(etapas, quando) {
 }
 
 /**
- * Troca o tipo do gatilho: ajusta a espera, a etapa (se a atual não serve ao novo tipo) e a
- * primeira ação (mensagem para o pós-venda e o follow-up).
+ * As réguas de uma lista de gatilhos: três seguidos com os nomes da régua e tudo mais em comum
+ * (etapa, ligado, dias, uma mensagem só e quem envia). O que foi mudado à parte fica avulso, para o
+ * cartão único não esconder diferença nenhuma.
  *
- * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
- * @param {string} quando
- * @param {{ chave: string, nome: string, categoria: string }[]} etapas
- * @returns {import('../api/automacoes.api').GatilhoDeEtapa}
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa[]} gatilhos
+ * @returns {string[]} o id do primeiro gatilho de cada régua
  */
-export function trocarQuandoDoGatilho(gatilho, quando, etapas) {
-  const novo = gatilhoNovo(gatilho.pipelineId, gatilho.etapa, () => gatilho.id, quando);
-  const opcional = temEtapaOpcional(quando);
-  const serve =
-    !opcional && etapasDoTipo(etapas, quando).some((etapa) => etapa.chave === gatilho.etapa);
+export function idsDasReguas(gatilhos) {
+  const emComum = ({ quando, etapa, ativo, espera, acoes }) =>
+    JSON.stringify([quando, etapa, ativo, espera?.unidade, acoes[0].tipo, acoes[0].autonomia]);
 
-  return {
-    ...gatilho,
-    ...(quando === QUANDO.DATA_DO_CAMPO ? { campo: novo.campo, direcao: novo.direcao } : {}),
-    ...(quando === QUANDO.SEM_INTERACAO ? { intervaloMinimoDias: novo.intervaloMinimoDias } : {}),
-    quando,
-    espera: novo.espera,
-    maximoDeFollowUps: gatilho.maximoDeFollowUps ?? novo.maximoDeFollowUps,
-    etapa: serve ? gatilho.etapa : etapaInicialDo(etapas, quando),
-    ativo: opcional ? false : gatilho.ativo,
-  };
+  return gatilhos
+    .filter((primeiro, i) => {
+      const trio = gatilhos.slice(i, i + DIAS_DA_REGUA.length);
+
+      return (
+        trio.length === DIAS_DA_REGUA.length &&
+        trio.every(
+          (gatilho, passo) =>
+            gatilho.nome === nomeNaRegua(DIAS_DA_REGUA[passo]) &&
+            gatilho.acoes.length === 1 &&
+            emComum(gatilho) === emComum(primeiro),
+        ) &&
+        primeiro.quando === QUANDO.GANHO &&
+        primeiro.espera?.unidade === 'dias' &&
+        primeiro.acoes[0].tipo === TIPOS_DE_ACAO.ENVIAR_TEMPLATE
+      );
+    })
+    .map((gatilho) => gatilho.id);
 }
 
 /**
- * O exemplo pronto do estado vazio: "Ao entrar na etapa, criar tarefa e enviar template".
+ * Os cartões da tela, com a posição de cada gatilho na lista (as chaves de erro usam a posição).
+ *
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa[]} gatilhos
+ * @param {string[]} reguas de `idsDasReguas`
+ * @returns {{ id: string, posicoes: number[] }[]}
+ */
+export function cartoesDosGatilhos(gatilhos, reguas) {
+  const cartoes = [];
+
+  for (let i = 0; i < gatilhos.length;) {
+    const tamanho = reguas.includes(gatilhos[i].id) ? DIAS_DA_REGUA.length : 1;
+
+    cartoes.push({
+      id: gatilhos[i].id,
+      posicoes: Array.from({ length: tamanho }, (_, passo) => i + passo),
+    });
+
+    i += tamanho;
+  }
+
+  return cartoes;
+}
+
+/**
+ * O exemplo pronto do estado vazio: "Ao entrar na etapa, criar tarefa e enviar mensagem".
  *
  * @param {string} pipelineId
  * @param {{ chave: string, nome: string }} etapa
@@ -397,7 +457,7 @@ function erroDaEsperaDe(gatilho) {
 
   if (gatilho.quando === QUANDO.GANHO) {
     return horas > LIMITES_DO_GATILHO.ESPERA_DO_GANHO_MAXIMA_HORAS
-      ? `Use de 0 a ${LIMITES_DO_GATILHO.PRAZO_MAXIMO_DIAS} dias depois do ganho.`
+      ? `Use de 0 a ${LIMITES_DO_GATILHO.PRAZO_MAXIMO_DIAS} dias depois da venda.`
       : null;
   }
 
@@ -435,10 +495,10 @@ export function validarGatilhos(gatilhos) {
     porEtapa.set(gatilho.etapa, (porEtapa.get(gatilho.etapa) ?? 0) + 1);
 
     if (!gatilho.etapa && !temEtapaOpcional(gatilho.quando)) {
-      erros[`gatilhos.${i}.etapa`] = 'Escolha a etapa que dispara o gatilho.';
+      erros[`gatilhos.${i}.etapa`] = 'Escolha a etapa.';
     } else if (porEtapa.get(gatilho.etapa) > LIMITES_DO_GATILHO.POR_ETAPA) {
       erros[`gatilhos.${i}.etapa`] =
-        `Cada etapa aceita até ${LIMITES_DO_GATILHO.POR_ETAPA} gatilhos.`;
+        `Cada etapa aceita até ${LIMITES_DO_GATILHO.POR_ETAPA} automações.`;
     }
 
     const erroDaEspera = erroDaEsperaDe(gatilho);
@@ -470,11 +530,11 @@ export function validarGatilhos(gatilhos) {
         Number(gatilho.maximoDeFollowUps) > LIMITES_DO_GATILHO.FOLLOW_UPS_TETO)
     ) {
       erros[`gatilhos.${i}.maximoDeFollowUps`] =
-        `Use de 1 a ${LIMITES_DO_GATILHO.FOLLOW_UPS_TETO} follow-ups.`;
+        `Use de 1 a ${LIMITES_DO_GATILHO.FOLLOW_UPS_TETO} vezes.`;
     }
 
     if (gatilho.acoes.length === 0) {
-      erros[`gatilhos.${i}.acoes`] = 'Adicione ao menos uma ação: criar tarefa ou enviar template.';
+      erros[`gatilhos.${i}.acoes`] = 'Adicione ao menos uma tarefa ou mensagem.';
     }
 
     gatilho.acoes.forEach((acao, j) => {
@@ -492,12 +552,30 @@ export function validarGatilhos(gatilhos) {
             `Use um prazo de 0 a ${LIMITES_DO_GATILHO.PRAZO_MAXIMO_DIAS} dias.`;
         }
       } else if (!acao.templateId) {
-        erros[`${base}.templateId`] = 'Escolha um template aprovado pela Meta.';
+        erros[`${base}.templateId`] = 'Escolha a mensagem.';
       }
     });
   });
 
   return erros;
+}
+
+/** A chave de erro do limite diário, igual à do back. */
+export const CAMPO_DO_LIMITE = 'configuracao.mensagensPorPessoaPorDia';
+
+/**
+ * O limite de mensagens por pessoa por dia. Vazio é erro: iria como zero e pararia os envios.
+ *
+ * @param {string} limite
+ * @param {number} teto
+ * @returns {Record<string, string>}
+ */
+export function validarLimite(limite, teto) {
+  const numero = Number(limite);
+
+  return limite.trim() && Number.isInteger(numero) && numero >= 0 && numero <= teto
+    ? {}
+    : { [CAMPO_DO_LIMITE]: `Use de 0 a ${teto} mensagens.` };
 }
 
 /**
@@ -544,48 +622,65 @@ export function corpoDosGatilhos(gatilhos) {
 }
 
 /**
- * "Quando entrar em Proposta: criar tarefa, enviar template", "7 dias depois de ganhar...",
- * "Sem resposta há 24 horas...".
+ * "Quando entrar em Proposta: criar tarefa, enviar mensagem", "7 dias depois da venda: …",
+ * "Cliente não responde há 24 horas em …".
  *
  * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
- * @param {Map<string, string>} nomeDaEtapa
+ * @param {{ nomeDaEtapa: Map<string, string>, nomeDoCampo?: Map<string, string> }} nomes
  */
-export function resumoDoGatilho(gatilho, nomeDaEtapa) {
+export function resumoDoGatilho(gatilho, { nomeDaEtapa, nomeDoCampo = new Map() }) {
   const acoes = gatilho.acoes
     .filter((acao) => acao.autonomia !== AUTONOMIAS.DESLIGADO)
-    .map((acao) => (acao.tipo === TIPOS_DE_ACAO.CRIAR_TAREFA ? 'criar tarefa' : 'enviar template'));
+    .map((acao) => (acao.tipo === TIPOS_DE_ACAO.CRIAR_TAREFA ? 'criar tarefa' : 'enviar mensagem'));
   const etapa = nomeDaEtapa.get(gatilho.etapa) ?? gatilho.etapa;
-  const feito = acoes.length > 0 ? acoes.join(', ') : 'nenhuma ação ligada';
+  const feito = acoes.length > 0 ? acoes.join(', ') : 'nada ligado';
 
-  return `${rotuloDoQuando(gatilho, etapa)}: ${feito}`;
+  return `${rotuloDoQuando(gatilho, etapa, nomeDoCampo.get(gatilho.campo))}: ${feito}`;
 }
 
 /**
- * "Quando entrar em X", "7 dias depois de ganhar em X", "Sem resposta há 24 horas em X (até 2
- * follow-ups)".
+ * "3 mensagens depois da venda: no dia, 3 dias e 7 dias depois".
  *
+ * @param {import('../api/automacoes.api').GatilhoDeEtapa[]} passos
+ */
+export function resumoDaRegua(passos) {
+  const dias = passos.map(({ espera }) =>
+    Number(espera.quantidade) === 0 ? 'no dia' : textoDaEspera(espera),
+  );
+  const pausada = passos[0].acoes[0].autonomia === AUTONOMIAS.DESLIGADO ? ' (pausadas)' : '';
+
+  return `${passos.length} mensagens depois da venda${pausada}: ${dias.slice(0, -1).join(', ')} e ${dias.at(-1)} depois`;
+}
+
+/**
  * @param {import('../api/automacoes.api').GatilhoDeEtapa} gatilho
  * @param {string} etapa
+ * @param {string} [campo] o nome do campo de data
  */
-export function rotuloDoQuando(gatilho, etapa) {
+function rotuloDoQuando(gatilho, etapa, campo = 'uma data do cliente') {
   const espera = gatilho.espera ? textoDaEspera(gatilho.espera) : '';
+  const imediato = Number(gatilho.espera?.quantidade) === 0;
 
   if (gatilho.quando === QUANDO.GANHO) {
-    return `${espera} depois de ganhar em ${etapa}`;
+    return imediato ? 'No dia da venda' : `${espera} depois da venda`;
   }
 
   if (gatilho.quando === QUANDO.SEM_RESPOSTA) {
-    return `Sem resposta há ${espera} em ${etapa} (até ${gatilho.maximoDeFollowUps ?? LIMITES_DO_GATILHO.FOLLOW_UPS_PADRAO} follow-ups)`;
+    const vezes = Number(gatilho.maximoDeFollowUps ?? LIMITES_DO_GATILHO.FOLLOW_UPS_PADRAO);
+
+    return `Cliente não responde há ${espera} em ${etapa} (até ${vezes} ${vezes === 1 ? 'vez' : 'vezes'})`;
   }
 
   const onde = gatilho.etapa ? ` em ${etapa}` : '';
 
   if (gatilho.quando === QUANDO.DATA_DO_CAMPO) {
-    return `${espera} ${gatilho.direcao === 'depois' ? 'depois' : 'antes'} da data do cliente${onde}`;
+    return imediato
+      ? `No dia de ${campo}${onde}`
+      : `${espera} ${gatilho.direcao === 'depois' ? 'depois' : 'antes'} de ${campo}${onde}`;
   }
 
   if (gatilho.quando === QUANDO.SEM_INTERACAO) {
-    return `Sem conversa há ${espera}${onde}`;
+    return `Cliente sem conversar há ${espera}${onde}`;
   }
 
   return `Quando entrar em ${etapa}`;
@@ -614,7 +709,7 @@ export function textoDaExecucao(execucao, { nomeDaEtapa, nomeDoTemplate }) {
   const oQue =
     execucao.acaoTipo === TIPOS_DE_ACAO.CRIAR_TAREFA
       ? `Criar tarefa "${acao.titulo ?? ''}"`
-      : `Enviar template ${nomeDoTemplate.get(acao.templateId) ?? ''}`.trim();
+      : `Enviar mensagem ${nomeDoTemplate.get(acao.templateId) ?? ''}`.trim();
   const etapa = nomeDaEtapa.get(execucao.etapa) ?? execucao.etapa;
   const porque = rotuloDoMotivo(execucao.motivo);
 
@@ -623,7 +718,7 @@ export function textoDaExecucao(execucao, { nomeDaEtapa, nomeDoTemplate }) {
       [QUANDO.GANHO]: 'depois de ganhar em',
       [QUANDO.SEM_RESPOSTA]: 'por falta de resposta em',
       [QUANDO.DATA_DO_CAMPO]: 'pela data do cliente',
-      [QUANDO.SEM_INTERACAO]: 'por reativação',
+      [QUANDO.SEM_INTERACAO]: 'para chamar de volta quem sumiu',
     }[execucao.quando] ?? 'ao entrar em';
   const onde = temEtapaOpcional(execucao.quando) && !execucao.etapa ? '' : ` ${etapa}`;
 

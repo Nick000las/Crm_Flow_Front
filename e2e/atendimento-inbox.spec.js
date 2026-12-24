@@ -769,7 +769,7 @@ test('os filtros mostram a contagem, trocam a lista pela URL e atualizam pelo so
   await page.getByRole('button', { name: /^Filtros/ }).click();
   await chip('Encerradas').click();
   await expect(page).toHaveURL(/filtro=encerradas/);
-  await expect(page.getByText('Nenhuma conversa ainda')).toBeVisible();
+  await expect(page.getByText('Nenhuma conversa neste filtro')).toBeVisible();
 });
 
 test('pega a conversa sem dono com "Atribuir a mim" e o evento aparece na conversa', async ({

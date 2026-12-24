@@ -48,8 +48,8 @@ import { CatalogoLinhaDoItem } from './catalogo/catalogo-linha-do-item';
 /** Busca e filtros (tipo, categoria, situação). */
 function FiltrosDoCatalogo({ filtros, categorias, onChange }) {
   return (
-    <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-      <div className="grid min-w-0 gap-1.5 sm:col-span-2 lg:col-span-1">
+    <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+      <div className="grid min-w-0 gap-1.5 col-span-2 lg:col-span-1">
         <Label htmlFor="catalogo-busca">{T.buscaRotulo}</Label>
         <Input
           autoComplete="off"
@@ -88,7 +88,7 @@ function FiltrosDoCatalogo({ filtros, categorias, onChange }) {
           ))}
         </NativeSelect>
       </div>
-      <div className="grid min-w-0 gap-1.5">
+      <div className="grid min-w-0 gap-1.5 max-sm:col-span-2">
         <Label htmlFor="catalogo-estado">{T.filtroEstado}</Label>
         <NativeSelect
           id="catalogo-estado"
@@ -169,12 +169,12 @@ export function SecaoCatalogo() {
   } else if (dados) {
     conteudo = (
       <Card as="section" aria-label={T.titulo} className="grid gap-4 p-5" layout="plain">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-3">
           <SectionIntro description={T.descricao} icon={PackageSearch} title={T.titulo} />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2">
             <span
               aria-live="polite"
-              className={`text-xs tabular-nums ${cheio ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
+              className={`mr-auto text-xs max-sm:basis-full tabular-nums ${cheio ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
               data-contador-do-catalogo
             >
               {contadorDeItens(total, limites)}

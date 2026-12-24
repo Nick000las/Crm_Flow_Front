@@ -17,7 +17,7 @@ export const TEXTOS_ROTINAS = Object.freeze({
 
   vazioTitulo: 'Você ainda não tem rotinas',
   vazioDescricao:
-    'Ensine o bot a conduzir um assunto, como indicar um produto ou responder a uma objeção. Comece por um exemplo pronto e ajuste do seu jeito. A rotina nasce desativada: você só liga quando estiver satisfeito.',
+    'Ensine o bot a conduzir um assunto, como indicar um produto ou responder a uma objeção. Comece por um exemplo pronto e ajuste do seu jeito. No fim, você escolhe se ela já começa ativa.',
   exemploRotulo: 'Exemplo pronto',
   usarExemplo: 'Usar este exemplo',
   usarExemploDe: (titulo) => `Usar este exemplo: ${titulo}`,
@@ -78,6 +78,14 @@ export const TEXTOS_ROTINAS = Object.freeze({
   assistenteTituloEditar: 'Editar rotina',
   voltarParaLista: 'Voltar para a lista',
   verComoDesenho: 'Ver como desenho',
+  editarDesenho: 'Desenho (avançado)',
+  avancado: 'Avançado',
+  avancadoAjuda:
+    'A mesma rotina também pode ser montada como um desenho, passo por passo. Para a maioria dos casos, o texto basta.',
+  apagaDesenhoTitulo: 'Salvar o texto e apagar o desenho?',
+  apagaDesenhoDescricao: (titulo) =>
+    `A rotina "${titulo}" usa um desenho publicado. Ao salvar por aqui, o bot passa a seguir só este texto e o desenho é apagado. Isso não tem como desfazer.`,
+  apagaDesenhoConfirmar: 'Salvar e apagar o desenho',
   passosRotulo: 'Passos do assistente',
   passoAtual: (numero, total) => `Passo ${numero} de ${total}`,
   nomesDosPassos: Object.freeze([
@@ -89,13 +97,18 @@ export const TEXTOS_ROTINAS = Object.freeze({
   voltar: 'Voltar',
   continuar: 'Continuar',
   salvar: 'Salvar rotina',
+  salvarEAtivar: 'Salvar e ativar',
+  salvarDesativada: 'Salvar desativada',
   salvando: 'Salvando…',
   descartarTitulo: 'Descartar esta rotina?',
   salvaNova: (titulo) =>
     `Rotina "${titulo}" salva. Ela está desativada: ative na lista quando quiser que o bot a use.`,
+  salvaEAtiva: (titulo) => `Rotina "${titulo}" salva e ativada. O bot já pode usá-la.`,
+  salvaSemAtivar: (titulo, motivo) =>
+    `A rotina "${titulo}" foi salva, mas não foi ativada. ${motivo}`,
   salvaEditada: (titulo) => `Rotina "${titulo}" atualizada.`,
   nascerDesativada:
-    'Toda rotina nova nasce desativada. Você liga depois, na lista, quando estiver satisfeito.',
+    'Salve e ative para o bot já usar esta rotina, ou salve desativada e ative depois, na lista.',
   exemploAplicado:
     'Exemplo preenchido. Leia, ajuste o que quiser e siga os passos. Nada vale até você salvar e ativar.',
   introPasso: 'Sobre o exemplo',

@@ -1,6 +1,6 @@
 /**
  * @file Cartão "Google Calendar" da página Minha conta: conectar o Google da própria pessoa,
- * escolher o calendário de cada recurso da agenda e acompanhar a sincronização. Só existe quando
+ * escolher o calendário de cada profissional, sala ou unidade e acompanhar a sincronização. Só existe quando
  * o tenant tem o módulo `agenda`.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -43,7 +43,7 @@ const ID_AVISO = 'google-calendar-aviso';
 function ExplicacaoDoQueFazemos() {
   return (
     <div className="grid gap-2 rounded-lg border border-border bg-surface px-3.5 py-3 text-sm">
-      <p className="font-medium">O que a Matiz faz com o seu Google Calendar</p>
+      <p className="font-medium">O que o Matiz faz com o seu Google Calendar</p>
       <ul className="grid list-disc gap-1.5 pl-5 text-muted-foreground">
         <li>
           <strong className="font-medium text-foreground">O que lemos:</strong> só os intervalos
@@ -51,13 +51,13 @@ function ExplicacaoDoQueFazemos() {
           compromisso. Não copiamos título, descrição nem convidados dos seus eventos.
         </li>
         <li>
-          <strong className="font-medium text-foreground">O que escrevemos:</strong> ao confirmar
-          uma reserva na Matiz, criamos o evento no calendário escolhido. Ao remarcar ou cancelar,
+          <strong className="font-medium text-foreground">O que escrevemos:</strong> ao confirmar um
+          agendamento no Matiz, criamos o evento no calendário escolhido. Ao remarcar ou cancelar,
           atualizamos ou removemos esse evento.
         </li>
         <li>
-          A Matiz é a fonte da verdade das reservas. Se o Google falhar, a reserva não é impedida:
-          ela sincroniza depois.
+          O que vale é a agenda do Matiz. Se o Google estiver fora do ar, o agendamento é feito do
+          mesmo jeito e vai para o Google depois.
         </li>
       </ul>
     </div>
@@ -170,8 +170,7 @@ function Corpo({ user }) {
             <p className="font-medium">O Google recusou o acesso ao seu calendário</p>
             <p className="mt-0.5 opacity-90">
               Isso acontece quando a senha da conta Google muda ou o acesso é revogado. Enquanto
-              você não reconectar, as reservas continuam normais e ficam aguardando para sincronizar
-              com o Google.
+              você não reconectar, os agendamentos continuam normais e esperam para ir ao Google.
             </p>
           </Alert>
           {botaoConectar('Reconectar Google Calendar')}
@@ -201,8 +200,8 @@ function Corpo({ user }) {
           {leituraIndisponivel(dados.vinculos) && (
             <Alert variant="warning">
               <p className="text-foreground">
-                Não conseguimos ler o seu Google Calendar na última tentativa. Enquanto isso, a
-                Matiz usa os horários ocupados lidos por último; ela tenta de novo sozinha.
+                Não conseguimos ler o seu Google Calendar na última tentativa. Enquanto isso, o
+                Matiz usa os horários ocupados da última leitura e tenta de novo sozinho.
               </p>
             </Alert>
           )}
@@ -222,7 +221,7 @@ function Corpo({ user }) {
         {confirmando && (
           <ConfirmationDialog
             title="Desconectar o Google Calendar?"
-            description="Revogamos o acesso da Matiz à sua conta Google e desfazemos os vínculos de calendário dos recursos. Os eventos que já foram criados no Google continuam lá; novas reservas deixam de ser sincronizadas."
+            description="O Matiz deixa de ter acesso à sua conta Google e nenhum profissional, sala ou unidade fica ligado a um calendário. Os eventos já criados no Google continuam lá; os novos agendamentos não vão mais para ele."
             confirmLabel="Desconectar"
             pendingLabel="Desconectando…"
             onClose={() => setConfirmando(false)}
@@ -273,8 +272,8 @@ function CartaoDoGoogle({ user }) {
             Google Calendar
           </CardTitle>
           <CardDescription>
-            Conecte o seu Google para que a agenda respeite os seus compromissos e crie as reservas
-            como eventos.
+            Conecte o seu Google para que a agenda respeite os seus compromissos e crie os
+            agendamentos como eventos.
           </CardDescription>
         </div>
       </CardHeader>

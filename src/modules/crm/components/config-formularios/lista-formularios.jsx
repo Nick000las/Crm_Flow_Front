@@ -60,9 +60,9 @@ export function BotaoNovoFormulario({ onNovo }) {
 }
 
 /**
- * @param {{ onAbrir: (id: string, aviso?: string) => void }} props
+ * @param {{ onAbrir: (id: string, aviso?: string) => void, acaoVazio?: import('react').ReactNode }} props
  */
-export function ListaFormularios({ onAbrir }) {
+export function ListaFormularios({ onAbrir, acaoVazio = null }) {
   const formulariosQuery = useFormularios();
   const [esperou] = useState(formulariosQuery.isPending);
 
@@ -100,7 +100,9 @@ export function ListaFormularios({ onAbrir }) {
               description="Monte o primeiro com os campos que a pessoa deve responder."
               icon={ClipboardList}
               title="Nenhum formulário ainda"
-            />
+            >
+              {acaoVazio}
+            </EmptyState>
           </TabelaVazia>
         </div>
       ) : (

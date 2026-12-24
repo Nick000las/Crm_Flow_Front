@@ -81,7 +81,19 @@ export default function TenantsPage() {
         }
       >
         {erro && !tenants ? (
-          <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />
+          <div className="grid gap-2">
+            <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />
+            <Button
+              className="w-fit"
+              loading={atualizando}
+              onClick={recarregar}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              Tentar de novo
+            </Button>
+          </div>
         ) : (
           <section
             aria-label="Lista de empresas"

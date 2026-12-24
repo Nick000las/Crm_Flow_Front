@@ -8,6 +8,7 @@ import {
   motivoSemRemover,
   payloadDeCriacao,
   payloadDeEdicao,
+  pendenciaParaAtivar,
   podeRemoverToken,
   rotuloDaAcao,
   rotuloDoEstado,
@@ -33,6 +34,7 @@ const canal = (extra = {}) => ({
 
 const valoresValidos = (extra = {}) => ({
   ...valoresDoCanal(null),
+  ativarAgora: false,
   nome: 'Recepção',
   phoneNumberId: '123456789012345',
   ...extra,
@@ -45,6 +47,28 @@ test('valoresDoCanal: o token abre sempre vazio, mesmo configurado', () => {
   assert.equal(valores.nome, 'Recepção');
   assert.equal(valores.ativarAgora, false);
   assert.deepEqual(valoresDoCanal(canal({ wabaId: null, numeroExibicao: null })).wabaId, '');
+});
+
+test('número novo nasce com "Ativar agora", e aí o token e o ID da conta são obrigatórios', () => {
+  assert.equal(valoresDoCanal(null).ativarAgora, true);
+
+  assert.deepEqual(validarCanal(valoresValidos({ ativarAgora: true })), {
+    wabaId: TEXTOS_CANAIS.erroWabaParaAtivar,
+    token: TEXTOS_CANAIS.erroTokenParaAtivar,
+  });
+
+  assert.deepEqual(
+    validarCanal(valoresValidos({ ativarAgora: true, token: TOKEN, wabaId: '123' })),
+    {},
+  );
+});
+
+test('pendenciaParaAtivar: ativo não tem; inativo ativa ou completa os dados', () => {
+  assert.equal(pendenciaParaAtivar(null), null);
+  assert.equal(pendenciaParaAtivar(canal({ estado: 'ativo' })), null);
+  assert.equal(pendenciaParaAtivar(canal()), 'ativar');
+  assert.equal(pendenciaParaAtivar(canal({ tokenConfigurado: false })), 'completar');
+  assert.equal(pendenciaParaAtivar(canal({ wabaId: null })), 'completar');
 });
 
 test('validarCanal: aceita o mínimo válido', () => {

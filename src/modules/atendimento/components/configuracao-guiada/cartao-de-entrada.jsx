@@ -1,15 +1,18 @@
 /**
- * @file Card de entrada da configuração guiada (S2-G10) para o Dashboard: aparece só para o DONO,
- * com a flag `atendimento.ia`, quando o bot já foi lido e nenhum canal responde.
+ * @file Card de entrada da configuração guiada (S2-G10): no Dashboard, em Conversas (numa faixa que dá
+ * para dispensar) e na aba Início. Aparece só para o DONO, com a flag `atendimento.ia`, quando o bot já
+ * foi lido e nenhum canal responde.
  */
-import { useEffect } from 'react';
-import { Rocket } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Rocket, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { buttonVariants } from '@/components/ui/button';
+import { Recolhivel } from '@/components/motion/recolhivel';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
+import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
 import { cn } from '@/lib/utils';
 
 import { ROTAS_ATENDIMENTO } from '../../constants';
@@ -18,7 +21,7 @@ import { deveOferecerConfiguracaoGuiada } from '../../lib/configuracao-guiada';
 import { TEXTOS_GUIADA as T } from '../../lib/configuracao-guiada-textos';
 
 /** @param {{ oculto?: boolean }} props `oculto`: só ocupa o lugar, com a mesma altura. */
-function Cartao({ oculto = false }) {
+export function ConviteDaGuiada({ oculto = false }) {
   return (
     <Card
       aria-labelledby="cartao-guiada-titulo"
@@ -75,7 +78,7 @@ export function CartaoConfiguracaoGuiada() {
   if (isLoading && ofereceuDaUltimaVez(escopo)) {
     return (
       <div aria-hidden="true" className="relative">
-        <Cartao oculto />
+        <ConviteDaGuiada oculto />
         {/* O esqueleto é `relative` por causa do brilho: quem cobre o lugar é a caixa em volta. */}
         <div className="absolute inset-0">
           <Skeleton className="size-full rounded-xl" />
@@ -84,5 +87,66 @@ export function CartaoConfiguracaoGuiada() {
     );
   }
 
-  return oferecer ? <Cartao /> : null;
+  return oferecer ? <ConviteDaGuiada /> : null;
+}
+
+const OFERECIDO = 'oferecido';
+const DISPENSADO = 'dispensado';
+
+const chaveDoConvite = (user) =>
+  `flow-crm:convite-guiada-conversas:${user?.tenantId ?? 'global'}:${user?.id ?? ''}`;
+
+/**
+ * Conversas: uma linha só, acima da caixa, que a pessoa pode dispensar (há quem atenda sem bot). Só
+ * reserva o lugar enquanto carrega se já foi oferecida neste aparelho.
+ *
+ * @param {{ className?: string }} props
+ */
+export function FaixaConfiguracaoGuiada({ className }) {
+  const { user } = useAuth();
+  const { data, isLoading } = useConfiguracaoBot();
+  const chave = chaveDoConvite(user);
+  const [visto, setVisto] = useState(() => lerPreferencia(chave));
+  const oferecer = deveOferecerConfiguracaoGuiada(data);
+
+  useEffect(() => {
+    if (data && visto !== DISPENSADO) {
+      salvarPreferencia(chave, oferecer ? OFERECIDO : null);
+    }
+  }, [chave, data, oferecer, visto]);
+
+  const aberta = visto !== DISPENSADO && (oferecer || (isLoading && visto === OFERECIDO));
+
+  return (
+    <Recolhivel aberto={aberta} className={className} data-convite-da-guiada="">
+      <div className="pb-3">
+        <Card
+          aria-label={T.card.titulo}
+          className={cn('flex items-center gap-3 px-3.5 py-2', !oferecer && 'invisible')}
+          layout="plain"
+          role="region"
+        >
+          <Rocket aria-hidden="true" className="size-4 shrink-0 text-primary max-sm:hidden" />
+          <p className="min-w-0 flex-1 text-sm font-medium">{T.card.titulo}</p>
+          <Link
+            className={buttonVariants({ size: 'sm', variant: 'outline' })}
+            to={ROTAS_ATENDIMENTO.CONFIGURACAO_GUIADA}
+          >
+            {T.card.acaoCurta}
+          </Link>
+          <Button
+            aria-label={T.card.dispensar}
+            onClick={() => {
+              salvarPreferencia(chave, DISPENSADO);
+              setVisto(DISPENSADO);
+            }}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </Card>
+      </div>
+    </Recolhivel>
+  );
 }

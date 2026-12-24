@@ -117,7 +117,7 @@ function FormEtapas({ dados, somenteLeitura, onSalvo, onRecarregar, onPublicado 
 
   return (
     <div className="grid min-w-0 gap-5">
-      <div className="grid max-w-prose gap-2 text-sm text-muted-foreground">
+      <div className="grid max-w-3xl gap-2 text-sm text-muted-foreground">
         <p>{T.intro}</p>
         {opcoes.length === 0 && (
           <p>

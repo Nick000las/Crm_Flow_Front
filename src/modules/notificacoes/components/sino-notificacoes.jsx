@@ -26,7 +26,6 @@ import {
   TriangleAlert,
   UserCheck,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
@@ -38,6 +37,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useNavegarComGuarda } from '@/hooks/use-navegar-com-guarda';
 import { cn } from '@/lib/utils';
 import { formatarInstante } from '@/modules/crm/lib/formatadores';
 
@@ -264,7 +264,7 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
  * @param {{ triggerClassName?: string, side?: 'right' | 'bottom', onNavigate?: () => void }} props
  */
 export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate, label }) {
-  const navigate = useNavigate();
+  const navigate = useNavegarComGuarda();
   const [aberto, setAberto] = useState(false);
   const [pagina, setPagina] = useState(PRIMEIRA_PAGINA);
   const query = useNotificacoes(pagina);

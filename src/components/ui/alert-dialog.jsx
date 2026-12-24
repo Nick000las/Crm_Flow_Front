@@ -32,6 +32,8 @@ function AlertDialogPortal({ ...props }) {
 function AlertDialogOverlay({ className, ...props }) {
   return (
     <AlertDialogPrimitive.Backdrop
+      // Sem isto, a confirmação aberta por cima de um painel não escurece o painel.
+      forceRender
       data-slot="alert-dialog-overlay"
       className={cn('fixed inset-0 isolate z-50 ', className)}
       {...props}

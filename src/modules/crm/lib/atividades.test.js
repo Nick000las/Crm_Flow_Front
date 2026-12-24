@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  dataDoAtalho,
   deInputLocal,
   estaAtrasada,
   MENSAGENS_ATIVIDADE,
@@ -11,6 +12,7 @@ import {
   payloadDaAtividade,
   semAsDaAgenda,
   separarAtividades,
+  tipoDaTarefa,
   validarAtividade,
   valoresDaAtividade,
 } from './atividades.js';
@@ -192,4 +194,35 @@ test('semAsDaAgenda esconde pela origem, não pelo título', () => {
     semAsDaAgenda(lista).map((item) => item.id),
     ['2', '3'],
   );
+});
+
+test('dataDoAtalho: hoje na próxima hora cheia, os outros dias às 9h', () => {
+  const agora = new Date(2026, 6, 30, 14, 20);
+
+  assert.equal(dataDoAtalho(0, agora), '2026-07-30T15:00');
+  assert.equal(dataDoAtalho(1, agora), '2026-07-31T09:00');
+  assert.equal(dataDoAtalho(3, agora), '2026-08-02T09:00');
+  assert.equal(dataDoAtalho(0, new Date(2026, 6, 30, 23, 20)), '2026-07-30T23:59');
+});
+
+test('tipoDaTarefa: "Tarefa" se ligada, senão o primeiro ligado', () => {
+  const tarefa = { key: 'tarefa', label: 'Tarefa', color: null, category: null, ativo: true };
+
+  assert.equal(tipoDaTarefa([...LISTA, tarefa]), 'tarefa');
+  assert.equal(tipoDaTarefa([...LISTA, { ...tarefa, ativo: false }]), 'ligacao');
+  assert.equal(tipoDaTarefa(undefined), '');
+});
+
+test('valoresDaAtividade: o que já foi digitado só vale na criação', () => {
+  const iniciais = { tipo: 'ligacao', titulo: 'Retornar', jaAconteceu: true };
+
+  assert.deepEqual(valoresDaAtividade(null, iniciais), {
+    tipo: 'ligacao',
+    titulo: 'Retornar',
+    notas: '',
+    agendadaPara: '',
+    jaAconteceu: true,
+  });
+
+  assert.equal(valoresDaAtividade(atividade(), iniciais).titulo, 'Ligar');
 });

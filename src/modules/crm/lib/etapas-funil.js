@@ -203,6 +203,27 @@ export function corpoDaEdicao(valores, etapa, { comDias = false } = {}) {
 }
 
 /**
+ * Se há algo digitado que se perderia ao fechar a edição. Valor recusado também conta: some do mesmo
+ * jeito. Espaço sobrando não conta.
+ *
+ * @param {ValoresEtapa} valores
+ * @param {Etapa} etapa
+ * @param {{ comDias?: boolean }} [opcoes]
+ */
+export function edicaoMudou(valores, etapa, { comDias = false } = {}) {
+  const salvos = valoresDaEtapa(etapa);
+
+  if (Object.keys(salvos).every((campo) => valores[campo] === salvos[campo])) {
+    return false;
+  }
+
+  return (
+    corpoDaEdicao(valores, etapa, { comDias }) !== null ||
+    Object.keys(validarEtapa(valores, { etapa, comDias })).length > 0
+  );
+}
+
+/**
  * Renomear em linha: `null` = vazio ou igual (não envia); o nome vazio volta ao anterior.
  *
  * @param {string} texto

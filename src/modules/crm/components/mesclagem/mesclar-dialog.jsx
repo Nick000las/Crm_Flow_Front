@@ -81,7 +81,7 @@ function EscolherOutro({ lead, onEscolher }) {
         </Recolhivel>
         <Recolhivel aberto={outros.length > 0}>
           <ListaQueAbre
-            className="max-h-64 overflow-y-auto border border-border"
+            className="max-h-64 overflow-y-auto rounded-xl border border-border"
             ordem={outros.map((item) => item.id)}
           >
             {outros.map((item) => (

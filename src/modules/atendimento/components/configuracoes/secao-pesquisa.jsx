@@ -147,9 +147,7 @@ function EditorDaPesquisa({ config }) {
       </ul>
 
       {conflito ? (
-        <p className="flow-aparece text-sm text-destructive" role="alert">
-          {T.conflito}
-        </p>
+        <FieldError message={T.conflito} />
       ) : (
         gravar.error &&
         !erroDoTextoNoServidor(gravar.error) && <ApiErrorAlert error={gravar.error} />

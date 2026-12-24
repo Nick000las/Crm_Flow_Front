@@ -31,12 +31,21 @@ export const TEXTOS_CADASTRO = Object.freeze({
     link: 'Link de agendamento',
   }),
   comecar: Object.freeze({
-    titulo: 'Para o bot oferecer horários, falta cadastrar:',
-    passos: Object.freeze([
-      'um profissional, sala ou unidade ativo;',
-      'um serviço, com duração, ligado a quem atende;',
-      'o expediente semanal de quem atende.',
-    ]),
+    titulo: 'Três passos para a agenda oferecer horários',
+    andamento: (feitos, total) => `${feitos} de ${total} prontos`,
+    pronto: 'pronto',
+    passos: Object.freeze({
+      recursos: 'Cadastrar quem atende: um profissional, uma sala ou uma unidade',
+      servicos: 'Cadastrar um serviço e marcar quem o atende',
+      expediente: 'Definir os dias e horários de quem atende',
+    }),
+    acoes: Object.freeze({
+      recursos: 'cadastrar quem atende',
+      servicos: 'cadastrar um serviço',
+      expediente: 'definir o expediente',
+    }),
+    irPara: (acao) => `Próximo passo: ${acao}`,
+    depoisDeSalvar: (aviso, acao) => `${aviso} Próximo passo: ${acao}.`,
   }),
 
   recursos: Object.freeze({
@@ -130,7 +139,7 @@ export const TEXTOS_CADASTRO = Object.freeze({
       descricaoCampo: 'Descrição',
       preparo: 'Instruções de preparo',
       preparoAjuda:
-        'O que o cliente precisa fazer antes. Vai na confirmação e no lembrete; o template aprovado na Meta não muda.',
+        'O que o cliente precisa fazer antes. Vai na confirmação e no lembrete. Se ele não escreve no WhatsApp há mais de 24 horas, recebe só o aviso padrão, sem as instruções.',
       quemAtende: 'Quem atende',
       quemAtendeAjuda: 'Só quem estiver marcado oferece este serviço.',
       semRecursos: 'Cadastre em “Equipe e salas” para poder ligar o serviço a alguém.',

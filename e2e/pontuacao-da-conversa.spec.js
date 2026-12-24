@@ -18,7 +18,7 @@ const usuario = (role) => ({
   email: 'olivia@example.test',
   role,
   tenantId: 't1',
-  modulosAtivos: ['atendimento', 'crm', 'kanban'],
+  modulosAtivos: ['atendimento', 'crm', 'kanban_universal'],
   featuresAtivas: ['atendimento.inbox', 'atendimento.ia', 'crm.layout'],
 });
 
@@ -244,7 +244,7 @@ test.describe('pontuação no painel da conversa', () => {
 
     const bloco = page.locator('[data-painel-bloco="pontuacao"]');
 
-    await expect(bloco).toContainText('Ainda sem nota de interesse.');
+    await expect(bloco).toContainText('Ainda sem nota de interesse');
     await expect(bloco).toContainText('depois que a pessoa conversar');
   });
 

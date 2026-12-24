@@ -37,6 +37,14 @@ export function acessosDoInicio(modulos, user) {
   };
 }
 
+/**
+ * O fuso das datas do Início: o da empresa, que a agenda devolve; sem ele, o do aparelho da pessoa.
+ *
+ * @param {string | undefined} daEmpresa
+ */
+export const fusoDoInicio = (daEmpresa) =>
+  daEmpresa ?? new Intl.DateTimeFormat('pt-BR').resolvedOptions().timeZone;
+
 /** O operador vê o que é dele; a gestão, o da empresa. @param {{ id?: string, role?: string } | null} user */
 export const responsavelDoRecorte = (user) =>
   user?.role === ROLES.OPERADOR ? (user.id ?? null) : null;

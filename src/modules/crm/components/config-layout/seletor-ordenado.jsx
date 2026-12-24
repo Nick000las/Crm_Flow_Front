@@ -6,6 +6,7 @@
 import { X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Surge } from '@/components/motion/surge';
 import { SelectSimples } from '@/components/select-simples';
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
-import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
+import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
@@ -110,7 +111,7 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
 
       <Recolhivel aberto={valor.length > 0} className="-mt-2 mb-auto">
         <ListaOrdenavel ids={valor} onMover={mover} rotuloDe={rotuloDe}>
-          <ItensDaOrdem as="ol" className="mt-2 rounded-lg border border-border" ordem={valor}>
+          <ListaQueAbre as="ol" className="mt-2 rounded-lg border border-border" ordem={valor}>
             {valor.map((ref, indice) => (
               <ItemEscolhido
                 indice={indice}
@@ -122,7 +123,7 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
                 total={valor.length}
               />
             ))}
-          </ItensDaOrdem>
+          </ListaQueAbre>
         </ListaOrdenavel>
       </Recolhivel>
 

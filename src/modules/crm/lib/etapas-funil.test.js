@@ -8,6 +8,7 @@ import {
   corpoDoMoverNegocios,
   corpoDoRenomear,
   destinosDoMover,
+  edicaoMudou,
   ehEtapaFinal,
   ordemAposMover,
   ordemComEtapaNova,
@@ -258,4 +259,21 @@ test('S2-010: salvar etapa sem mexer nos dias nunca manda staleDays (nem null)',
 
     assert.deepEqual(renomeada, { label: 'Outro nome' }, item.id);
   }
+});
+
+test('rascunho da edição: conta o que se perderia, inclusive o recusado, e ignora espaço sobrando', () => {
+  const a = etapa('a', 'aberto', { probabilidadePadrao: 30, staleDays: 7 });
+  const iguais = valoresDaEtapa(a);
+  const comDias = { comDias: true };
+
+  assert.equal(edicaoMudou(iguais, a, comDias), false);
+  assert.equal(edicaoMudou({ ...iguais, label: 'A ' }, a, comDias), false);
+  assert.equal(edicaoMudou({ ...iguais, label: 'Outra' }, a, comDias), true);
+  assert.equal(edicaoMudou({ ...iguais, textoPublico: 'Oi' }, a, comDias), true);
+  assert.equal(edicaoMudou({ ...iguais, probabilidade: '150' }, a, comDias), true);
+
+  // Já veio sem probabilidade: abrir a edição não cria rascunho.
+  const semProbabilidade = etapa('b');
+
+  assert.equal(edicaoMudou(valoresDaEtapa(semProbabilidade), semProbabilidade), false);
 });

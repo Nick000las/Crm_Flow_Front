@@ -9,18 +9,9 @@ import { CircleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -35,21 +26,38 @@ import {
   dadosDoForm,
   formularioMudou,
   itensIndisponiveis,
+  pendenciasParaPublicar,
   rascunhoDoForm,
   situacaoDoFormulario,
+  TERMO_SUGERIDO,
   VALIDADE,
   validarNoCliente,
 } from '../../lib/formularios';
 import { ControleTravado } from '../controle-travado';
+import { ListaDeErros } from '../lista-de-erros';
 import { AlertasDoFormulario } from './alertas-do-formulario';
-import { SecoesDoFormulario } from './secoes-do-formulario';
+import { ID_ADICIONAR_PERGUNTA, SecoesDoFormulario } from './secoes-do-formulario';
 import { TRILHA } from './trilha';
 import { VersoesDoFormulario } from './versoes-do-formulario';
 
 const MOTIVO_NADA_NOVO = 'A versão publicada já é igual ao rascunho.';
+const MOTIVO_PENDENTE = 'Complete o que falta para publicar.';
+const ID_TERMO = 'formulario-termo';
+const CAMPO_DA_PENDENCIA = Object.freeze({
+  perguntas: ID_ADICIONAR_PERGUNTA,
+  termo: ID_TERMO,
+});
 const TITULO = 'text-sm font-semibold';
 const COM_ERRO = '[aria-invalid="true"], [data-com-erro] button[aria-expanded]';
 const SEM_ERROS = Object.freeze({ dados: {}, porItem: {}, porAlerta: {}, geral: null });
+
+/** Põe o foco no controle, no meio da tela: a barra de salvar cobre o pé da página. */
+function irPara(id) {
+  const alvo = document.getElementById(id);
+
+  alvo?.scrollIntoView({ block: 'center' });
+  alvo?.focus({ preventScroll: true });
+}
 
 /**
  * Editor de um formulário: perguntas na coluna principal; ajustes, termo, alertas (FM5, que
@@ -74,7 +82,6 @@ const SEM_ERROS = Object.freeze({ dados: {}, porItem: {}, porAlerta: {}, geral: 
  *     publicarDepois: boolean,
  *   }) => void,
  *   onMudou: () => void,
- *   onVoltar: () => void,
  * }} props
  */
 export function EditorFormulario({
@@ -86,12 +93,10 @@ export function EditorFormulario({
   nomePorId,
   onGravar,
   onMudou,
-  onVoltar,
 }) {
   const [dados, setDados] = useState(() => dadosDoForm(detalhe));
   const [rascunho, setRascunho] = useState(() => rascunhoDoForm(detalhe.rascunho, campos));
   const [errosLocais, setErrosLocais] = useState(SEM_ERROS);
-  const [confirmandoSaida, setConfirmandoSaida] = useState(false);
   const formRef = useRef(null);
   const inicial = useMemo(
     () => corpoDoPut(dadosDoForm(detalhe), rascunhoDoForm(detalhe.rascunho, campos), campos),
@@ -105,6 +110,12 @@ export function EditorFormulario({
   const indisponiveis = itensIndisponiveis(rascunho, elegiveis);
   const situacao = situacaoDoFormulario(detalhe);
   const nadaNovo = !mudou && Boolean(detalhe.versaoAtual) && !detalhe.alteracoesNaoPublicadas;
+  const pendencias = pendenciasParaPublicar(rascunho);
+  const motivoTravado = nadaNovo
+    ? MOTIVO_NADA_NOVO
+    : pendencias.length > 0
+      ? MOTIVO_PENDENTE
+      : null;
   const erros = falha?.erros;
   const erroDe = (campo) => errosLocais.dados[campo] ?? erros?.dados[campo] ?? null;
 
@@ -147,16 +158,6 @@ export function EditorFormulario({
     onGravar({ corpo: mudou ? corpo : null, rascunho, publicarDepois });
   }
 
-  /** "Formulários", na trilha, é um link: com alterações, pergunta antes de sair. */
-  function segurarTrilha(event) {
-    const novaAba = event.ctrlKey || event.metaKey || event.shiftKey;
-
-    if (mudou && !novaAba && event.target instanceof Element && event.target.closest('a')) {
-      event.preventDefault();
-      setConfirmandoSaida(true);
-    }
-  }
-
   return (
     <Form
       className="@container grid grid-cols-[minmax(0,1fr)]"
@@ -167,13 +168,11 @@ export function EditorFormulario({
       }}
       ref={formRef}
     >
-      <div onClickCapture={segurarTrilha} role="presentation">
-        <PageHeader
-          description={situacao}
-          title={dados.nome.trim() || 'Formulário sem nome'}
-          trail={TRILHA}
-        />
-      </div>
+      <PageHeader
+        description={situacao}
+        title={dados.nome.trim() || 'Formulário sem nome'}
+        trail={TRILHA}
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         {errosLocais.geral && (
@@ -186,13 +185,7 @@ export function EditorFormulario({
           id="formulario-gravar-erro"
           title={falha?.publicando ? 'Não foi possível publicar' : 'Não foi possível salvar'}
         />
-        {erros?.outros.length > 0 && (
-          <ul className="flow-aparece grid gap-1 text-sm wrap-anywhere text-destructive">
-            {erros.outros.map((mensagem) => (
-              <li key={mensagem}>{mensagem}</li>
-            ))}
-          </ul>
-        )}
+        <ListaDeErros mensagens={erros?.outros ?? []} />
 
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
           <section aria-labelledby="formulario-perguntas-titulo" className="grid min-w-0 gap-4">
@@ -295,23 +288,40 @@ export function EditorFormulario({
                   />
                 )}
               </CampoForm>
-              <CampoForm
-                ajuda="Obrigatório para publicar. A pessoa aceita este texto antes de enviar."
-                erro={erros?.termo}
-                id="formulario-termo"
-                label="Termo de aceite"
-              >
-                {(controle) => (
-                  <Textarea
-                    {...controle}
-                    className="wrap-anywhere"
-                    onChange={(event) => mudarRascunho({ ...rascunho, termo: event.target.value })}
-                    placeholder="Ex.: Autorizo o uso dos meus dados para o atendimento."
-                    rows={3}
-                    value={rascunho.termo}
-                  />
-                )}
-              </CampoForm>
+              <div className="flex flex-col gap-2">
+                <CampoForm
+                  ajuda="Obrigatório para publicar. A pessoa aceita este texto antes de enviar."
+                  erro={erros?.termo}
+                  id={ID_TERMO}
+                  label="Termo de aceite"
+                >
+                  {(controle) => (
+                    <Textarea
+                      {...controle}
+                      className="wrap-anywhere"
+                      onChange={(event) =>
+                        mudarRascunho({ ...rascunho, termo: event.target.value })
+                      }
+                      placeholder="Ex.: Autorizo o uso dos meus dados para o atendimento."
+                      rows={3}
+                      value={rascunho.termo}
+                    />
+                  )}
+                </CampoForm>
+                <Surge gap={2} visivel={!rascunho.termo.trim()}>
+                  <Button
+                    onClick={() => {
+                      mudarRascunho({ ...rascunho, termo: TERMO_SUGERIDO });
+                      irPara(ID_TERMO);
+                    }}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Usar texto sugerido
+                  </Button>
+                </Surge>
+              </div>
             </Card>
 
             <AlertasDoFormulario
@@ -327,14 +337,38 @@ export function EditorFormulario({
         </div>
 
         <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-md backdrop-blur">
-          <p className="text-xs text-muted-foreground">
-            {mudou
-              ? 'Você tem alterações não salvas neste formulário.'
-              : nadaNovo
-                ? 'Nenhuma alteração pendente.'
-                : 'Rascunho pronto para publicar uma nova versão.'}
-          </p>
-          <div className="flex items-center gap-2">
+          <div className="grid min-w-0 gap-1.5 text-xs text-muted-foreground">
+            {(mudou || pendencias.length === 0) && (
+              <p>
+                {mudou
+                  ? 'Você tem alterações não salvas neste formulário.'
+                  : nadaNovo
+                    ? 'Nenhuma alteração pendente.'
+                    : 'Rascunho pronto para publicar uma nova versão.'}
+              </p>
+            )}
+            {pendencias.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span>Falta para publicar:</span>
+                {pendencias.map(({ parte, rotulo }, indice) => (
+                  <Button
+                    className={indice > 0 ? 'max-sm:hidden' : undefined}
+                    key={parte}
+                    onClick={() => irPara(CAMPO_DA_PENDENCIA[parte])}
+                    size="xs"
+                    type="button"
+                    variant="outline"
+                  >
+                    {rotulo}
+                  </Button>
+                ))}
+                {pendencias.length > 1 && (
+                  <span className="sm:hidden">e mais {pendencias.length - 1}</span>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
             <Button
               aria-busy={ocupado}
               disabled={!mudou || ocupado}
@@ -345,15 +379,12 @@ export function EditorFormulario({
             >
               Salvar
             </Button>
-            <ControleTravado
-              motivo={nadaNovo ? MOTIVO_NADA_NOVO : null}
-              motivoId="formulario-publicar-motivo"
-            >
+            <ControleTravado motivo={motivoTravado} motivoId="formulario-publicar-motivo">
               <Button
                 aria-busy={ocupado}
-                aria-describedby={nadaNovo ? 'formulario-publicar-motivo' : undefined}
-                className={nadaNovo ? 'pointer-events-none' : undefined}
-                disabled={nadaNovo || ocupado}
+                aria-describedby={motivoTravado ? 'formulario-publicar-motivo' : undefined}
+                className={motivoTravado ? 'pointer-events-none' : undefined}
+                disabled={Boolean(motivoTravado) || ocupado}
                 loading={ocupado}
                 onClick={() => gravar(true)}
                 size="sm"
@@ -365,23 +396,6 @@ export function EditorFormulario({
           </div>
         </div>
       </div>
-
-      <AlertDialog onOpenChange={setConfirmandoSaida} open={confirmandoSaida}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sair sem salvar?</AlertDialogTitle>
-            <AlertDialogDescription>
-              As alterações deste formulário ainda não foram salvas e serão perdidas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Continuar editando</AlertDialogCancel>
-            <AlertDialogAction onClick={onVoltar} variant="destructive">
-              Descartar e sair
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Form>
   );
 }

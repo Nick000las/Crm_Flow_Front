@@ -10,6 +10,7 @@ import {
   editarAtividade,
   excluirAtividade,
   listarAtividades,
+  listarTiposDeAtividade,
 } from '../api/atividades.api';
 import { crmKeys } from '../query-keys';
 
@@ -20,6 +21,17 @@ export function useAtividades(leadId) {
   return useQuery({
     queryKey: crmKeys.atividades(leadId),
     queryFn: ({ signal }) => listarAtividades(authApi, leadId, { signal }),
+  });
+}
+
+/** Os tipos para o seletor, sem depender do acesso às Listas. @param {{ enabled?: boolean }} [opcoes] */
+export function useTiposDeAtividade({ enabled = true } = {}) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: crmKeys.tiposDeAtividade(),
+    queryFn: ({ signal }) => listarTiposDeAtividade(authApi, { signal }),
+    enabled,
   });
 }
 

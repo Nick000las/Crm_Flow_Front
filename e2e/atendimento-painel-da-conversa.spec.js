@@ -256,8 +256,8 @@ test.describe('painel lateral da conversa (tela larga)', () => {
     await mockApi(page, backend);
     await page.goto(`/atendimento/inbox?conversa=${CONVERSA}`);
 
-    await expect(page.getByText('Nenhum negócio aberto.')).toBeVisible();
-    await expect(page.getByText('Nenhum agendamento marcado.')).toBeVisible();
+    await expect(page.getByText('Nenhum negócio aberto')).toBeVisible();
+    await expect(page.getByText('Nenhum agendamento marcado')).toBeVisible();
 
     // OPERADOR põe e tira etiqueta: sem etiquetas, o painel mostra o editor com o botão "Adicionar".
     await expect(

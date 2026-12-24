@@ -58,14 +58,18 @@ export function empresaPreenchida(instrucoes) {
   return instrucoes.instrucoes.trim().length > 0;
 }
 
-/** O modelo do segmento vira rotina: há ao menos uma rotina cadastrada? */
+/** Há ao menos uma rotina ativa? Rotina desativada o bot não usa: não conclui o passo. */
 export function modeloAplicado(rotinas) {
   if (!Array.isArray(rotinas?.itens)) {
     return undefined;
   }
 
-  return rotinas.itens.length > 0;
+  return rotinas.itens.some((rotina) => rotina.ativa === true);
 }
+
+/** Rotinas prontas para "Ativar agora": só quando nenhuma está ativa. */
+export const rotinasParaAtivar = (rotinas) =>
+  modeloAplicado(rotinas) === false ? rotinas.itens : [];
 
 /** Os casos rodaram (execução concluída) ou o dono marcou que testou no simulador. */
 export function testeRodado(situacaoDosTestes, testeiNoSimulador = false) {
@@ -88,6 +92,14 @@ export function botLigado(configuracao) {
 
   return configuracao.canais.some((canal) => canalResponde(configuracao, canal));
 }
+
+/**
+ * Os números ativos com o bot ainda desligado, na resposta mais nova do back.
+ *
+ * @param {{ canais?: { id: string, estado: string, ligado: boolean }[] } | null | undefined} configuracao
+ */
+export const numerosParaLigar = (configuracao) =>
+  (configuracao?.canais ?? []).filter((canal) => canal.estado === 'ativo' && !canal.ligado);
 
 /**
  * @typedef {{
@@ -213,12 +225,24 @@ export function recusaDeLigar(erro) {
  *   liOsAvisos: boolean,
  *   ehDono: boolean,
  *   ouroReprovado?: unknown[],
- * }} entrada
- * @returns {{ pode: boolean, motivo: 'papel' | 'sem_canal' | 'sem_conferencia' | 'bloqueio' | 'ouro_reprovado' | 'avisos' | null }}
+ *   iaParada?: boolean,
+ * }} entrada `iaParada`: o uso de IA diz que ela não pode responder (sem limite mensal, por exemplo)
+ * @returns {{ pode: boolean, motivo: 'papel' | 'ia_parada' | 'sem_canal' | 'sem_conferencia' | 'bloqueio' | 'ouro_reprovado' | 'avisos' | null }}
  */
-export function podeLigarOBot({ passos, conferencia, liOsAvisos, ehDono, ouroReprovado = [] }) {
+export function podeLigarOBot({
+  passos,
+  conferencia,
+  liOsAvisos,
+  ehDono,
+  ouroReprovado = [],
+  iaParada = false,
+}) {
   if (!ehDono) {
     return { pode: false, motivo: 'papel' };
+  }
+
+  if (iaParada) {
+    return { pode: false, motivo: 'ia_parada' };
   }
 
   const canal = passos.find((passo) => passo.chave === PASSOS.CANAL);

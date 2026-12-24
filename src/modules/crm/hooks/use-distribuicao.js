@@ -35,12 +35,13 @@ export function useDistribuicaoLigada() {
   return useDistribuicao().data?.ativo === true;
 }
 
-/** A resposta é a configuração inteira: vira o cache. */
+/** A resposta é a configuração inteira: vira o cache. `scope`: um PUT por vez, na ordem dos cliques. */
 export function useSalvarDistribuicao() {
   const { authApi } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
+    scope: { id: 'crm-distribuicao' },
     mutationFn: (config) => salvarDistribuicao(authApi, config),
     onSuccess: (config) => queryClient.setQueryData(crmKeys.distribuicao(), config),
   });

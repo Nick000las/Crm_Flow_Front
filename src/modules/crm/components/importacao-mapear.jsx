@@ -35,7 +35,7 @@ function textoDaAmostra(valor) {
 
 function Avisos({ problemas }) {
   return (
-    <div className="flex gap-2 border border-border p-3 text-sm" role="status">
+    <div className="flex gap-2 rounded-xl border border-border p-3 text-sm" role="status">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <ul className="grid gap-0.5">
         {problemas.map((problema) => (
@@ -58,7 +58,7 @@ function Estrategia({ valor, onChange }) {
 
         return (
           <label
-            className="flex cursor-pointer items-start gap-2 border border-border p-3 text-sm has-checked:border-foreground"
+            className="flex cursor-pointer items-start gap-2 rounded-xl border border-border bg-card p-3 text-sm transition-colors hover:bg-muted/40 has-checked:border-primary has-checked:bg-primary/5"
             htmlFor={id}
             key={estrategia}
           >
@@ -91,7 +91,7 @@ function BaseDoLote({ config, valor, obrigatoria, erro, onChange }) {
   return (
     <div className="flex flex-col max-w-md gap-1.5">
       <label className="text-sm font-medium" htmlFor="importacao-base-lote">
-        Base legal do lote
+        Base legal da importação
         {obrigatoria && (
           <>
             <span aria-hidden="true" className="text-destructive">
@@ -186,6 +186,10 @@ export function ImportacaoMapear({
               <TableRow key={coluna}>
                 <TableCell className="font-medium">
                   <TextoCortado className="block truncate">{coluna}</TextoCortado>
+                  {/* No celular a coluna de amostras some: a primeira vem junto do nome. */}
+                  <TextoCortado className="block truncate text-xs font-normal text-muted-foreground sm:hidden">
+                    {textoDaAmostra(preview.linhas[0]?.[coluna])}
+                  </TextoCortado>
                 </TableCell>
                 <TableCell>
                   <SelectSimples
@@ -196,7 +200,7 @@ export function ImportacaoMapear({
                     value={mapeamento[coluna] ?? ''}
                   />
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">
+                <TableCell className="hidden text-xs text-muted-foreground sm:table-cell">
                   {preview.linhas.slice(0, AMOSTRAS).map((linha, indice) => (
                     <TextoCortado className="block truncate" key={indice}>
                       {textoDaAmostra(linha[coluna])}

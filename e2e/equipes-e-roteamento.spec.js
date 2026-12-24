@@ -402,9 +402,7 @@ test('canais: o DONO liga o número a uma fila e vê o estado do bot (S3-C06)', 
 
   await page.goto('/atendimento/canais');
 
-  await expect(page.locator('[data-bot-do-canal="canal-1"]')).toContainText(
-    'Desligado neste número',
-  );
+  await expect(page.locator('[data-bot-do-canal="canal-1"]')).toContainText('Desligado');
 
   const seletor = page.getByRole('combobox', { name: 'Fila do número WhatsApp Vendas' });
 

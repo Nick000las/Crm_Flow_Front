@@ -50,7 +50,7 @@ function FormRemarcar({ reserva, fuso, pessoaId, onConcluido }) {
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={confirmar}>
+    <Form className="flex min-w-0 flex-col gap-4" noValidate onSubmit={confirmar}>
       <p className="text-sm wrap-anywhere text-muted-foreground">
         Agora:{' '}
         <span className="font-medium text-foreground">
@@ -107,7 +107,7 @@ function FormRemarcar({ reserva, fuso, pessoaId, onConcluido }) {
 export function RemarcarDialog({ reserva, fuso, pessoaId, onAbertoChange, onConcluido }) {
   return (
     <Dialog onOpenChange={onAbertoChange} open={Boolean(reserva)}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{R.titulo}</DialogTitle>
           <DialogDescription>{R.descricao}</DialogDescription>

@@ -119,8 +119,8 @@ export function BoardReport({ board, authApi, onClose }) {
               )}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Média de permanência por passagem desde o início do histórico. A coluna atual conta
-              até agora.
+              Quanto tempo, em média, os cards ficam em cada coluna. Para os que ainda estão nela,
+              conta até agora.
             </p>
           </div>
         </div>
@@ -145,7 +145,7 @@ export function BoardReport({ board, authApi, onClose }) {
             }}
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            Tentar novamente
+            Tentar de novo
           </Button>
         </Surge>
 
@@ -155,12 +155,12 @@ export function BoardReport({ board, authApi, onClose }) {
         >
           {rows && (
             <TrocaDeConteudo chave={rows.leitura} className="space-y-5" deslocar={false}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <StatCard label="Cards abertos" value={rows.metrics.abertos ?? 0} />
                 <StatCard label="Bloqueados" value={rows.metrics.bloqueados ?? 0} />
                 <StatCard label="Concluídos (30 dias)" value={rows.metrics.concluidos30Dias ?? 0} />
                 <StatCard
-                  label="Tempo médio até conclusão"
+                  label="Tempo médio até concluir"
                   value={`${Number(rows.metrics.tempoMedioConclusaoHoras ?? 0).toLocaleString(
                     'pt-BR',
                     {
@@ -171,8 +171,8 @@ export function BoardReport({ board, authApi, onClose }) {
               </div>
 
               <p className="text-xs leading-relaxed text-muted-foreground">
-                O tempo até conclusão considera a primeira conclusão registrada dos cards atualmente
-                concluídos, incluindo arquivados e excluindo modelos.
+                O tempo médio até concluir vai até a primeira vez em que o card foi concluído.
+                Entram só os que continuam concluídos, inclusive os arquivados.
               </p>
 
               {rows.stages.length > 0 ? (

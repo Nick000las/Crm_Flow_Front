@@ -3,6 +3,7 @@
  * Assistente (S1-B08). Um cartão por ação; quem salva é a barra da tela.
  */
 import { useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { CampoForm } from '@/components/campo-form';
@@ -10,6 +11,7 @@ import { LoadingState } from '@/components/loading-state';
 import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { SelectSimples } from '@/components/select-simples';
+import { Alert } from '@/components/ui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -137,9 +139,9 @@ function CartaoDestino({ item, pipelines, onAviso }) {
       </div>
 
       <Surge visivel={Boolean(destino && !destino.valido)}>
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <Alert icon={CircleAlert} variant="destructive">
           {destino && !destino.valido && textoDaCausa(destino.causa)}
-        </p>
+        </Alert>
       </Surge>
 
       <Surge visivel={!destino}>

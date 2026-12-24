@@ -50,13 +50,17 @@ import {
 import { BotaoIcone } from '../botao-icone';
 import { DefinicaoDialog } from '../definicao-dialog';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
-import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
+import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { useOrdemQueDesliza } from '../ordenavel/use-ordem-que-desliza';
 import { ItemDoFormulario } from './item-do-formulario';
 import { PerguntaDialog } from './pergunta-dialog';
 
 // Um clique no puxador não deve virar arrasto sem querer.
 const DISTANCIA_MINIMA_PX = 4;
+
+/** O "Adicionar pergunta" da primeira seção: o rodapé leva até ele quando falta pergunta. */
+export const ID_ADICIONAR_PERGUNTA = 'formulario-adicionar-pergunta';
+
 const PREFIXO_SECAO_VAZIA = 'secao-vazia:';
 
 const INSTRUCOES =
@@ -263,7 +267,7 @@ export function SecoesDoFormulario({
                             Arraste um item para cá, adicione um campo do CRM ou uma pergunta.
                           </AlvoDaSecaoVazia>
                         </Recolhivel>
-                        <ItensDaOrdem
+                        <ListaQueAbre
                           className="-mb-1.5"
                           deslizar={deslizar}
                           ordem={secao.itens.map((item) => item.chaveLocal)}
@@ -298,7 +302,7 @@ export function SecoesDoFormulario({
                               total={secao.itens.length}
                             />
                           ))}
-                        </ItensDaOrdem>
+                        </ListaQueAbre>
                       </div>
                     </SortableContext>
 
@@ -324,6 +328,7 @@ export function SecoesDoFormulario({
                       )}
                       <Button
                         className="bg-background"
+                        id={indiceSecao === 0 ? ID_ADICIONAR_PERGUNTA : undefined}
                         onClick={() => setPerguntaAberta({ secao: secao.chaveLocal })}
                         size="sm"
                         type="button"

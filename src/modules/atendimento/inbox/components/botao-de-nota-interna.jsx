@@ -19,6 +19,7 @@ export function BotaoDeNotaInterna({ conversaId, onSalva }) {
       {/* Com o texto à vista: nota interna não pode ser confundida com a resposta. */}
       <Button
         aria-label={T.botaoAria}
+        className="h-9"
         onClick={() => setAberto(true)}
         size="sm"
         type="button"

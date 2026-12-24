@@ -1,6 +1,6 @@
 /**
- * @file Faixas do score editadas na própria tabela (no rascunho): rótulo, limites inclusivos
- * (vazio = sem limite) e cor. A chave da faixa salva não aparece nem muda — é ela que views e
+ * @file Faixas do score editadas na própria tabela (no rascunho): rótulo, início e
+ * cor; o "até" é calculado pela faixa seguinte. A chave da faixa salva não aparece nem muda — é ela que views e
  * filtros guardam.
  */
 import { Plus, Trash2 } from 'lucide-react';
@@ -39,8 +39,8 @@ function ErrosDaFaixa({ id, erros }) {
 }
 
 /**
- * Faixas do score editadas na própria tabela (no rascunho): rótulo, limites
- * inclusivos (vazio = sem limite) e cor. A chave da faixa salva não aparece
+ * Faixas do score editadas na própria tabela (no rascunho): rótulo, início
+ * e cor; o "até" é calculado pela faixa seguinte. A chave da faixa salva não aparece
  * nem muda — é ela que views e filtros guardam.
  *
  * @param {{
@@ -103,17 +103,17 @@ export function TabelaFaixas({
                     </TableCell>
                     <TableCell className={CELULA_CURTA}>
                       <span aria-hidden="true" className={EM_CARTOES.rotulo}>
-                        De
+                        A partir de
                       </span>
                       <Input
                         {...comum('minimo')}
-                        aria-label={`${nome}: de (vazio = sem limite)`}
+                        aria-label={`${nome}: a partir de quantos pontos (vazio = desde o começo)`}
                         className={NUMERO_CLASS}
                         inputMode="numeric"
                         onChange={(event) =>
                           onAlterar(faixa.chaveLocal, { minimo: event.target.value })
                         }
-                        placeholder="sem limite"
+                        placeholder="o começo"
                         value={faixa.minimo}
                       />
                     </TableCell>
@@ -121,17 +121,9 @@ export function TabelaFaixas({
                       <span aria-hidden="true" className={EM_CARTOES.rotulo}>
                         Até
                       </span>
-                      <Input
-                        {...comum('maximo')}
-                        aria-label={`${nome}: até (vazio = sem limite)`}
-                        className={NUMERO_CLASS}
-                        inputMode="numeric"
-                        onChange={(event) =>
-                          onAlterar(faixa.chaveLocal, { maximo: event.target.value })
-                        }
-                        placeholder="sem limite"
-                        value={faixa.maximo}
-                      />
+                      <span className="flex h-9 items-center text-sm text-muted-foreground tabular-nums pointer-coarse:h-11">
+                        {faixa.maximo || 'sem limite'}
+                      </span>
                     </TableCell>
                     <TableCell className={cn('align-top', EM_CARTOES.celula)}>
                       <div className="flex items-center gap-2">

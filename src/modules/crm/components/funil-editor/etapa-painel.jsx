@@ -1,7 +1,10 @@
 /**
  * @file Painel de edição de uma etapa (nome, cor, probabilidade, dias e texto para o cliente). Salva
- * ao confirmar; ganho e perdido mostram 100% e 0% travados e não têm dias nem texto.
+ * ao confirmar e, até lá, registra o digitado como rascunho; ganho e perdido mostram 100% e 0%
+ * travados e não têm dias nem texto.
  */
+import { useState } from 'react';
+
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
@@ -9,7 +12,8 @@ import { Form } from '@/components/ui/form';
 
 import { TIPOS_LISTA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
-import { corpoDaEdicao, ehEtapaFinal, validarEtapa } from '../../lib/etapas-funil';
+import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { corpoDaEdicao, edicaoMudou, ehEtapaFinal, validarEtapa } from '../../lib/etapas-funil';
 import { CamposDaEtapa } from './campos-da-etapa';
 import { useFormEtapa } from './use-form-etapa';
 
@@ -33,6 +37,12 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, o
   );
   const final = ehEtapaFinal(etapa);
 
+  // Enviado, deixa de ser rascunho já no clique, antes de o funil relido chegar; se o back recusar,
+  // volta a ser. Estado próprio: o `isPending` chega um instante depois, e fechar nele perguntava.
+  const [enviado, setEnviado] = useState(false);
+
+  useRegistrarRascunhoConfig(!enviado && edicaoMudou(valores, etapa, { comDias }));
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -55,10 +65,12 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, o
     // `mutateAsync`, não `onSuccess` do `mutate`: o funil relido muda a `key` do painel (nome,
     // probabilidade, dias) e o remonta antes do fim; o callback do `mutate` se perderia e o painel
     // ficaria aberto sem o aviso. O erro continua em `atualizar.error` (o painel não remonta).
+    setEnviado(true);
+
     atualizar
       .mutateAsync({ tipo: TIPOS_LISTA.STATUS, id: etapa.id, parcial })
       .then(() => onSalva(etapa))
-      .catch(() => {});
+      .catch(() => setEnviado(false));
   }
 
   return (

@@ -236,6 +236,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   const [fila] = useFiltroPorFila();
   const consulta = useConversas(filtro, etiquetas, termo, fila);
   const rolagemRef = useRef(null);
+  const filtrada = Boolean(filtro || fila) || etiquetas.ids.length > 0;
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
   const {
@@ -288,9 +289,9 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
     conteudo = (
       <EmptyState
         className="flow-aparece m-3 py-10"
-        description={T.semConversasDescricao}
+        description={filtrada ? T.semConversasNoFiltroDescricao : T.semConversasDescricao}
         icon={MessagesSquare}
-        title={T.semConversasTitulo}
+        title={filtrada ? T.semConversasNoFiltroTitulo : T.semConversasTitulo}
       />
     );
   } else {
