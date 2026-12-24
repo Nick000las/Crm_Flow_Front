@@ -3,6 +3,7 @@
  * à interface.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirView } from '../hooks/use-views';
-import { Surge } from './surge';
 
 /**
  * @param {{

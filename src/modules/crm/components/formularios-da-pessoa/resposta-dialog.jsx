@@ -8,6 +8,8 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -36,8 +38,6 @@ import {
   rotuloDeQuemPreencheu,
   textoDaEscrita,
 } from '../../lib/respostas-formulario';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { Surge } from '../surge';
 
 const MARCA = 'border border-border px-1.5 text-2xs text-muted-foreground uppercase';
 const CAMPOS_VAZIOS = [];

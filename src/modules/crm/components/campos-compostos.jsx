@@ -1,6 +1,7 @@
 /**
  * @file Endereço (M11): uma parte por input; o payload leva só as preenchidas.
  */
+import { SelectSimples } from '@/components/select-simples';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -9,7 +10,6 @@ import { PARTES_ENDERECO, ROTULOS_PARTE_ENDERECO } from '../constants';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { mascararCep } from '../lib/formatadores';
 import { INPUT_CLASS } from './campos-texto';
-import { SelectSimples } from './select-simples';
 
 const MAX_UF = 2;
 

@@ -7,11 +7,13 @@ import { useRef, useState } from 'react';
 import { CircleAlert, Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -31,9 +33,7 @@ import {
   textoDosPontos,
   valoresDoScore,
 } from '../../lib/score';
-import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
-import { Surge } from '../surge';
 import { RegraScoreDialog } from './regra-score-dialog';
 import { TabelaFaixas } from './tabela-faixas';
 

@@ -6,7 +6,10 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,9 +28,6 @@ import { getFieldError } from '@/services/api';
 import { useAtualizarDataPrevista } from '../../hooks/use-forecast';
 import { resumoDaAcao } from '../../lib/forecast';
 import { TEXTOS_FORECAST } from '../../lib/forecast-textos';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPO_DATA = 'dataPrevistaFechamento';
 const CAMPO_IDS = 'oportunidadeIds';

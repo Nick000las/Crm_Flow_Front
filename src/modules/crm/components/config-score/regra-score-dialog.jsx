@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,9 +24,7 @@ import { Switch } from '@/components/ui/switch';
 
 import { SCORE } from '../../constants';
 import { validarRegraScore } from '../../lib/score';
-import { CampoForm } from '../campo-form';
 import { ListaCondicoes } from '../lista-condicoes';
-import { Surge } from '../surge';
 
 /**
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do

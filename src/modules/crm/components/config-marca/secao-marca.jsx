@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +27,6 @@ import {
   TIPOS_LOGO,
   validarArquivoDaLogo,
 } from '../../lib/marca-logo';
-import { Surge } from '../surge';
 
 /** @param {Blob} arquivo */
 function lerComoDataUri(arquivo) {

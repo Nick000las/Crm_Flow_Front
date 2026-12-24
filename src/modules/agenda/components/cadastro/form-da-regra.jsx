@@ -6,16 +6,16 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+import { CampoForm } from '@/components/campo-form';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { focusFirstInvalidField } from '@/lib/form-validation';
-import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
-import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
-import { CampoForm } from '@/modules/crm/components/campo-form';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { montarRegra, regraParaOFormulario } from '../../lib/cadastro';
 import { TEXTOS_CADASTRO } from '../../lib/cadastro-textos';

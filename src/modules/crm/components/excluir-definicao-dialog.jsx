@@ -3,6 +3,7 @@
  * back confirma isso no `aviso`, que vai para quem chamou.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirDefinicao } from '../hooks/use-campos-config';
-import { Surge } from './surge';
 
 /**
  * Excluir um campo personalizado. O dado já preenchido continua nos leads

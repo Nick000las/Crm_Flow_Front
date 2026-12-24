@@ -4,6 +4,9 @@
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,10 +24,7 @@ import { Switch } from '@/components/ui/switch';
 
 import { DISTRIBUICAO } from '../../constants';
 import { validarRegraDistribuicao } from '../../lib/distribuicao';
-import { CampoForm } from '../campo-form';
 import { ListaCondicoes } from '../lista-condicoes';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 /**
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do

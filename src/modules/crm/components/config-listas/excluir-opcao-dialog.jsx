@@ -3,6 +3,7 @@
  * dele aparece aqui (o botão da linha já evita o caso comum).
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirOpcao } from '../../hooks/use-listas';
-import { Surge } from '../surge';
 
 /**
  * Excluir uma opção sem uso. Em uso ou última da lista, o back responde 409

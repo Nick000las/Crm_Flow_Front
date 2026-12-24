@@ -23,6 +23,8 @@ import { MessageSquarePlus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react
 import { FieldError } from '@/components/field-error';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,8 +52,6 @@ import { DefinicaoDialog } from '../definicao-dialog';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { useOrdemQueDesliza } from '../ordenavel/use-ordem-que-desliza';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { ItemDoFormulario } from './item-do-formulario';
 import { PerguntaDialog } from './pergunta-dialog';
 

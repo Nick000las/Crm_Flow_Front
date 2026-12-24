@@ -4,6 +4,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,8 +22,6 @@ import { focusFirstInvalidField } from '@/lib/form-validation';
 import { getFieldError } from '@/services/api';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome'];
 const NOME_OBRIGATORIO = 'Informe o nome do funil';

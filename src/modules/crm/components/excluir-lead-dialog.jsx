@@ -2,6 +2,7 @@
  * @file Confirmação de exclusão. Usada pela linha da tabela e pelo Sheet.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 
 import { DIAS_NA_LIXEIRA } from '../constants';
 import { useExcluirLead } from '../hooks/use-lead-mutations';
-import { Surge } from './surge';
 
 const ERRO_ID = 'excluir-lead-erro';
 const AVISO_LINKS_CANCELADOS = 'Os links de formulário ainda não respondidos serão cancelados.';

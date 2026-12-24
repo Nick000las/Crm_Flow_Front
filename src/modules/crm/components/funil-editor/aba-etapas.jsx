@@ -11,6 +11,7 @@ import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -33,7 +34,6 @@ import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
 import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { Surge } from '../surge';
 import { EntradaDoFunil } from './entrada-do-funil';
 import { EtapaEmUsoDialog } from './etapa-em-uso-dialog';
 import { EtapaPainel } from './etapa-painel';

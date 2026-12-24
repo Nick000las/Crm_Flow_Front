@@ -13,13 +13,13 @@ import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
+import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { useChaveExibida } from '@/modules/atendimento/hooks/use-chave-exibida';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import {
   ErroDaSecao,

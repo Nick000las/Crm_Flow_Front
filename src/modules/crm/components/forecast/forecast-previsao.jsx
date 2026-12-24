@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { PrevisaoSkeleton } from '@/components/loading-skeletons-telas';
 import { MOTION_DURATION } from '@/components/motion/motion-tokens';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { isAccessError } from '@/services/api';
@@ -51,7 +52,6 @@ import {
 } from '../../lib/forecast-vista';
 import { modeloDaPrevisao } from '../../lib/modelos-de-tabela';
 import { ROTAS_CRM } from '../../rotas';
-import { Surge } from '../surge';
 import { AtualizarDataDialog } from './atualizar-data-dialog';
 import { AvisoCamposDesligados } from './aviso-campos-desligados';
 import { CardsBlocos } from './cards-blocos';

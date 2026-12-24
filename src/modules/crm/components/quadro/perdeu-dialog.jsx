@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,7 +23,6 @@ import { Radio } from '@/components/ui/radio';
 import { toApiError } from '@/services/api';
 
 import { opcoesDoSeletor } from '../../lib/opcoes';
-import { Surge } from '../surge';
 
 /** Montado só com o diálogo aberto: cada abertura começa sem motivo escolhido. */
 function FormPerdeu({ campoMotivo, onConfirmar }) {

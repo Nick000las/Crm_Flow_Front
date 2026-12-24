@@ -3,8 +3,7 @@
  * um dado do lead, e o alerta geral só diz "preencha os campos".
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
-
-import { Surge } from '../surge';
+import { Surge } from '@/components/motion/surge';
 
 /**
  * Erro sem campo no dialog. `outros` aparecem em texto: `CAMPOS_OBRIGATORIOS`

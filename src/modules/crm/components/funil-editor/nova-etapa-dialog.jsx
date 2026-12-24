@@ -3,6 +3,7 @@
  * funil e ficam sempre no fim, então a etapa nova nunca entra depois deles.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +18,6 @@ import { Form } from '@/components/ui/form';
 
 import { useCriarEtapa } from '../../hooks/use-pipelines';
 import { corpoDaEtapaNova, ordemComEtapaNova, validarEtapa } from '../../lib/etapas-funil';
-import { Surge } from '../surge';
 import { CamposDaEtapa } from './campos-da-etapa';
 import { useFormEtapa } from './use-form-etapa';
 

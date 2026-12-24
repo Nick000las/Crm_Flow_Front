@@ -8,6 +8,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -26,7 +27,6 @@ import {
 } from '../../lib/assistente';
 import { AvisoDaSecao } from '../aviso-da-secao';
 import { SalvarJunto } from '../salvar-junto';
-import { Surge } from '../surge';
 import { SecaoDestinos } from './secao-destinos';
 import { SecaoEtapaDoAceite } from './secao-etapa-do-aceite';
 

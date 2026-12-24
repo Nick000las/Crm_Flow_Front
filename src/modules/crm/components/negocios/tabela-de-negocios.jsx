@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,6 @@ import {
 import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { TEXTOS_PONTUACAO } from '../../lib/pontuacao-textos';
 import { idNegocioDaLista } from '../../rotas';
-import { SelectSimples } from '../select-simples';
 import { SeloPontuacao } from '../selo-pontuacao';
 
 const COLUNAS_DO_CARTAO = ['etapa', 'valor', 'responsavel'];

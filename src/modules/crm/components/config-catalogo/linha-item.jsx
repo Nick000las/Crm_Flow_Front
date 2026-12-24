@@ -4,6 +4,7 @@
 import { Ban, CircleCheck, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -19,7 +20,6 @@ import { toApiError } from '@/services/api';
 
 import { useAtualizarItem } from '../../hooks/use-catalogo';
 import { textoDoPreco } from '../../lib/catalogo';
-import { Surge } from '../surge';
 
 /**
  * @param {{

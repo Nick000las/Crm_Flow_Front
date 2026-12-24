@@ -31,6 +31,7 @@ import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -50,7 +51,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { recordRecentDestination } from '@/lib/recent-destinations';
 import { cn } from '@/lib/utils';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { BoardArchives } from '../components/board-archives';
 import { BoardFilters } from '../components/board-filters';

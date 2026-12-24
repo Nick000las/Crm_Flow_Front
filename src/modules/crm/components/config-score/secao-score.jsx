@@ -11,6 +11,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,7 +26,6 @@ import { useUsuarios } from '../../hooks/use-usuarios';
 import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { chaveDaConfig, textoDoRecalculo } from '../../lib/score';
 import { AvisoDaSecao } from '../aviso-da-secao';
-import { Surge } from '../surge';
 import { FormScore } from './form-score';
 
 const PORCENTAGEM = 100;

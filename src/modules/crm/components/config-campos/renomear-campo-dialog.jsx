@@ -4,6 +4,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,8 +22,6 @@ import { getFieldError } from '@/services/api';
 
 import { useAtualizarCampoConfigurado } from '../../hooks/use-configuracoes-campos';
 import { parcialDoNome } from '../../lib/configuracoes-campos';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const NOME_VAZIO = 'Informe um nome.';
 

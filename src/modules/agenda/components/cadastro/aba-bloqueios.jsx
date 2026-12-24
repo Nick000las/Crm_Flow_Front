@@ -11,11 +11,11 @@ import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { SelectSimples } from '@/components/select-simples';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { LIMITES_DO_CADASTRO } from '../../constants';
 import { useBloqueios, useExcluirBloqueio, useFusoDaAgenda } from '../../hooks/use-cadastro';

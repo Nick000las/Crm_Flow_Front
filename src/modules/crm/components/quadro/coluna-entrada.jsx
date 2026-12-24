@@ -11,6 +11,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Presenca } from '@/components/motion/presenca';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,7 +29,6 @@ import {
   tituloDoDescarte,
 } from '../../lib/entrada-do-quadro';
 import { cardsDasPaginas, colunasDeDestino } from '../../lib/quadro';
-import { Surge } from '../surge';
 import { CardQuadro } from './card-quadro';
 
 /**

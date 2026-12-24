@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Surge } from '@/components/motion/surge';
 import { Switch } from '@/components/ui/switch';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
-import { Surge } from '../surge';
 
 /**
  * Vale só para OPERADOR. Ocultar o padrão pede confirmação: é onde o que o

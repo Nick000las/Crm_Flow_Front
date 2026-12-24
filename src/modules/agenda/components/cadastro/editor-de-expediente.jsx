@@ -7,12 +7,12 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { CartaoDosDias, ErroQueAbre, HorarioDoDia } from '@/components/horario-do-dia';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
 
 import { useDefinirExpediente } from '../../hooks/use-cadastro';
 import { TEXTOS_CADASTRO } from '../../lib/cadastro-textos';

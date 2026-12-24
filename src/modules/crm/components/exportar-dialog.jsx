@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -24,8 +26,6 @@ import { EXPORTACAO, FORMATOS_EXPORTACAO, SITUACOES_LEAD } from '../constants';
 import { useExportarLeads } from '../hooks/use-exportacao';
 import { alternarItem, colunasSelecionadas, itensIniciais, moverItem } from '../lib/colunas-export';
 import { contarFiltros, paraCorpoDeBusca } from '../lib/filtro';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 
 const OPCOES_FORMATO = Object.freeze([
   { valor: FORMATOS_EXPORTACAO.XLSX, rotulo: 'Excel (.xlsx)' },

@@ -7,7 +7,10 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -30,9 +33,6 @@ import {
   TEXTOS_ETAPA_DO_ACEITE as T,
   valoresDoAceite,
 } from '../../lib/etapa-do-aceite';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const HTTP_CONFLITO = 409;
 

@@ -7,10 +7,13 @@ import { useRef, useState } from 'react';
 import { CircleAlert, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -33,15 +36,12 @@ import {
   valoresDaDistribuicao,
 } from '../../lib/distribuicao';
 import { moverPara } from '../../lib/ordem';
-import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { RegraDistribuicaoDialog } from './regra-distribuicao-dialog';
 
 const OPCOES_FALLBACK = Object.entries(ROTULOS_FALLBACK).map(([valor, rotulo]) => ({

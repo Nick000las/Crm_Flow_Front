@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -15,7 +16,6 @@ import { useConfirmarImportacao, useImportacao } from '../hooks/use-importacao';
 import { percentualConcluido } from '../lib/importacao';
 import { ROTAS_CRM } from '../rotas';
 import { ImportacaoErros } from './importacao-erros';
-import { Surge } from './surge';
 
 const CONTADORES = Object.freeze([
   { chave: 'linhas_criadas', rotulo: 'Criadas' },

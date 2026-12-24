@@ -7,11 +7,11 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { formatarBytes, textoDosArquivos } from '../lib/armazenamento';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';

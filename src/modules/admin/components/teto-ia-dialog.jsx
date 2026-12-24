@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -20,7 +21,6 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Surge } from '@/modules/crm/components/surge';
 import { getFieldError, toApiError } from '@/services/api-error';
 
 import { avisoDoTeto, tetoParaEnvio, valoresDoTeto } from '../lib/uso-ia';

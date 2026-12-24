@@ -6,7 +6,9 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,8 +25,6 @@ import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { Textarea } from '@/components/ui/textarea';
 import { focusFirstInvalidField } from '@/lib/form-validation';
-import { CampoForm } from '@/modules/crm/components/campo-form';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { LIMITES_DO_CADASTRO as L, TIPOS_DE_RECURSO } from '../../constants';
 import { useCriarRecurso, useEditarRecurso } from '../../hooks/use-cadastro';

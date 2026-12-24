@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { Check, Copy, FileDown, History, LoaderCircle, Pencil, Send, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -27,9 +29,7 @@ import {
   tituloDoOrcamento,
 } from '../../lib/orcamento';
 import { mensagemDoErroDoPdf, TEXTOS_DO_PDF } from '../../lib/orcamento-pdf';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { MenuExcluir } from '../menu-excluir';
-import { Surge } from '../surge';
 
 function dataEHora(iso) {
   const data = new Date(iso);

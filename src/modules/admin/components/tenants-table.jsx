@@ -7,12 +7,12 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { MODELO_EMPRESAS } from '../lib/modelos-de-tabela';
 import { rotuloDoModulo } from '../lib/modulos';

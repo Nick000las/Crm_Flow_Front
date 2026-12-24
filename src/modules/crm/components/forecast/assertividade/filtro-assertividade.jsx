@@ -5,9 +5,9 @@
 import { useId } from 'react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Input } from '@/components/ui/input';
 
-import { Surge } from '../../surge';
 import { MolduraDosFiltros } from '../moldura-dos-filtros';
 
 const ROTULO = 'meta-label text-muted-foreground';

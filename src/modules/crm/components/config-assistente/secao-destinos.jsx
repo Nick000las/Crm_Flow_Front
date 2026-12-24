@@ -5,8 +5,11 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { SelectSimples } from '@/components/select-simples';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,9 +43,6 @@ import {
   TEXTOS_DESTINO,
   valoresDoDestino,
 } from '../../lib/destino-assistente';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 /**
  * Um cartão: uma ação do bot. O formulário nasce do destino salvo e segue o cache: depois de

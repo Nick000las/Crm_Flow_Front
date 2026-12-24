@@ -7,7 +7,10 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -26,9 +29,6 @@ import { useRegrasDuplicidade, useSalvarRegras } from '../../hooks/use-duplicida
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { regrasParaEnvio, valoresDasRegras } from '../../lib/duplicidade';
 import { AvisoDaSecao } from '../aviso-da-secao';
-import { BarraSalvarConfig } from '../barra-salvar-config';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const OPCOES_ACAO = Object.values(ACOES_DUPLICIDADE).map((valor) => ({
   valor,

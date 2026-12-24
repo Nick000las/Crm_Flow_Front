@@ -6,12 +6,12 @@
 import { useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Keyboard, ListFilter } from 'lucide-react';
 
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { TEXTOS_AGENDA as T } from '../lib/agenda-textos';
 import { VISOES } from '../lib/calendario';

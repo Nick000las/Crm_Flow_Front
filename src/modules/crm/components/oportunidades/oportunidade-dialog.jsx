@@ -4,6 +4,9 @@
  */
 import { useState } from 'react';
 
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -32,9 +35,6 @@ import {
   versaoDoConflito,
 } from '../../lib/oportunidades';
 import { pipelinesAtivos, statusAbertos, statusDoPipeline } from '../../lib/pipelines';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { CamposOportunidade } from './campos-oportunidade';
 import { ErrosDoDialog } from './erros-do-dialog';
 

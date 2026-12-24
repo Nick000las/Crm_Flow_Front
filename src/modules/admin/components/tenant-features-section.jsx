@@ -6,12 +6,12 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
-import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useFeatureCatalog } from '../hooks/use-feature-catalog';

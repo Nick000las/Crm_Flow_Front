@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
@@ -37,7 +38,6 @@ import { CampoOptOut } from './campo-opt-out';
 import { CampoResponsavel } from './campo-responsavel';
 import { DuplicadosDialog } from './duplicados-dialog';
 import { LupaCnpj } from './lupa-cnpj';
-import { Surge } from './surge';
 
 const PREFIXO_ID = 'lead-form-';
 const ERRO_GERAL_ID = 'lead-form-erro';

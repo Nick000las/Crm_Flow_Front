@@ -3,6 +3,7 @@
  * compartilhado.
  */
 import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { Surge } from '@/modules/crm/components/surge';
 
 export function CardFlowFields({ cardId, details, onChange, cards, members }) {
   const action = details.proximaAcao;

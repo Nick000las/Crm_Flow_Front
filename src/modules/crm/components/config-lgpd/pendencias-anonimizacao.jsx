@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
@@ -17,7 +18,6 @@ import {
   mostraCartao,
 } from '../../lib/pendencias-anonimizacao';
 import { TEXTOS_PENDENCIAS_ANONIMIZACAO as T } from '../../lib/pendencias-anonimizacao-textos';
-import { Surge } from '../surge';
 
 const ID_TITULO = 'pendencias-anonimizacao-titulo';
 

@@ -27,6 +27,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
@@ -38,7 +39,6 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 import { semChave } from '@/lib/objetos';
-import { Surge } from '@/modules/crm/components/surge';
 
 import {
   formatDueDate,

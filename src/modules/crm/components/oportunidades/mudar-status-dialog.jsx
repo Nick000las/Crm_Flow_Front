@@ -4,6 +4,9 @@
  */
 import { useState } from 'react';
 
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -38,10 +41,7 @@ import {
   placeholderDoPadrao,
   validarProbabilidade,
 } from '../../lib/probabilidade';
-import { CampoForm } from '../campo-form';
 import { INPUT_CLASS } from '../campos-texto';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { ErrosDoDialog } from './erros-do-dialog';
 
 const CHAVES_DO_DIALOG = Object.freeze(['status', 'motivoPerda', 'probabilidadeFechamento']);

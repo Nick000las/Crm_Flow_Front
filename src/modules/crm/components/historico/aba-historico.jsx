@@ -10,7 +10,9 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -21,9 +23,7 @@ import { TIPOS_EVENTO } from '../../constants';
 import { useCategoriasHistorico, useHistorico } from '../../hooks/use-historico';
 import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { MarcaAssistente } from '../marca-assistente';
-import { Surge } from '../surge';
 
 const CHIP_CLASS =
   'rounded-md border px-2.5 py-1 text-xs outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50';

@@ -1,13 +1,13 @@
 /**
  * @file Matriz de campos com ordem por arrastar (`ListaOrdenavel`) e ↑/↓.
  */
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
 import { Card } from '@/components/ui/card';
 import { Table, TableColumnsHeader } from '@/components/ui/table';
 
 import { MODELO_CAMPOS } from '../../lib/modelos-de-tabela';
 import { moverPara } from '../../lib/ordem';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
-import { CorpoDaTabela } from '../corpo-da-tabela';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { LinhaCampo } from './linha-campo';
 

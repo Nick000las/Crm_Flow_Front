@@ -6,6 +6,7 @@ import { Check } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,6 @@ import { toApiError } from '@/services/api';
 
 import { useAlertasDaPessoa, useMarcarAlertaVisto } from '../../hooks/use-links-formulario';
 import { formatarInstante } from '../../lib/formatadores';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { CaixaDoNivel, SeloAlerta } from '../selo-alerta';
 
 const ALERTAS_VAZIOS = [];

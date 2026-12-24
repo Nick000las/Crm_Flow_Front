@@ -7,6 +7,9 @@
  */
 import { useState } from 'react';
 
+import { CampoForm } from '@/components/campo-form';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
 
 import {
@@ -16,10 +19,7 @@ import {
   ROTULO_DA_ORIGEM,
   valoresNaOrigem,
 } from '../../lib/automacao-na-origem';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
 import { AutomacaoForm } from '../config-pipelines/automacao-form';
-import { SelectSimples } from '../select-simples';
 
 /**
  * @param {{

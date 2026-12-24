@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -19,8 +21,6 @@ import {
   SEGUIR_ESTRATEGIA,
 } from '../lib/duplicidade';
 import { ImportacaoErros } from './importacao-erros';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 
 const LIMITE_LINHAS = 100;
 

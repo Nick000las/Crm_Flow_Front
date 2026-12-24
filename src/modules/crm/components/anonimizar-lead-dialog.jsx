@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,7 +23,6 @@ import { Label } from '@/components/ui/label';
 
 import { useAnonimizarLead } from '../hooks/use-lgpd';
 import { confirmacaoBate, resumoDaAnonimizacao, textoDeConfirmacao } from '../lib/lgpd';
-import { Surge } from './surge';
 
 const CONFIRMACAO_ID = 'anonimizar-confirmacao';
 const AJUDA_ID = 'anonimizar-confirmacao-ajuda';

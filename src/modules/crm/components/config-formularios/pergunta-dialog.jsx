@@ -4,7 +4,9 @@
  */
 import { useState } from 'react';
 
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -28,9 +30,7 @@ import {
   TIPOS_COM_OPCOES,
   validarPergunta,
 } from '../../lib/formularios';
-import { CampoForm } from '../campo-form';
 import { OpcoesEditor } from '../opcoes-editor';
-import { SelectSimples } from '../select-simples';
 
 /** Montado só com o dialog aberto: cada abertura parte da pergunta atual. */
 function FormPergunta({ pergunta, onConfirmar }) {

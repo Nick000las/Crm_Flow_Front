@@ -15,13 +15,13 @@ import { GaleriaSkeleton } from '@/components/loading-skeletons-telas';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { AvailableBoardCard } from '../components/available-board-card';
 import { BoardSettingsForm } from '../components/board-settings-form';

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -30,7 +31,6 @@ import { humanizar, rotuloOpcao } from '../../lib/opcoes';
 import { campoDoMotivo } from '../../lib/oportunidades';
 import { statusDoPipeline } from '../../lib/pipelines';
 import { textoDaProbabilidade } from '../../lib/probabilidade';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { BotaoIcone } from '../botao-icone';
 import { OpcaoBadge } from '../opcao-badge';
 

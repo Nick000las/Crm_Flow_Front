@@ -11,12 +11,16 @@ import { useState } from 'react';
 import { Plus, Trash2, Zap } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
+import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -50,10 +54,6 @@ import {
   UNIDADES_DE_ESPERA,
   validarGatilhos,
 } from '../../lib/automacoes-do-funil';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { HistoricoDasAutomacoes } from './historico-das-automacoes';
 
 /**

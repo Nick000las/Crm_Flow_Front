@@ -4,6 +4,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,8 +24,6 @@ import { getFieldError } from '@/services/api';
 
 import { useCriarFormulario } from '../../hooks/use-formularios';
 import { VALIDADE, validarNoCliente } from '../../lib/formularios';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'descricao', 'validadeDias'];
 const SEM_RASCUNHO = { secoes: [], introducao: '', termo: '', sequencia: 0 };

@@ -4,6 +4,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,8 +23,6 @@ import { getFieldError } from '@/services/api';
 
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
 import { payloadDaOpcao, validarOpcao, valoresDaOpcao } from '../../lib/listas';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['label', 'color'];
 // Valor do seletor de cor quando a opção não tem cor (ele não aceita vazio).

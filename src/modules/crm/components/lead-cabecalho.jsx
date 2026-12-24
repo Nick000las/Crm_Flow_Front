@@ -15,6 +15,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -31,7 +32,6 @@ import { usePontuacaoDaPessoa } from '../hooks/use-pontuacao';
 import { estaArquivado } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
 import { colunaDoItem, SEPARADOR_SUBTITULO, subtituloDoLead, tituloDoLead } from '../lib/layout';
-import { AlturaNaTroca } from './altura-na-troca';
 import { CelulaLead } from './celula-lead';
 import { ControleTravado } from './controle-travado';
 import { SeloAnonimizado } from './selo-anonimizado';

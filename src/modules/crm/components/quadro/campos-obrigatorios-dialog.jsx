@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,7 +43,6 @@ import {
   separarObrigatorios,
 } from '../../lib/quadro';
 import { avisoDoFormulario } from '../../lib/quadro-consulta';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoDinamico } from '../campo-dinamico';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
 

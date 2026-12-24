@@ -7,6 +7,8 @@ import { X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { cn } from '@/lib/utils';
 
 import { moverPara } from '../../lib/ordem';
@@ -16,8 +18,6 @@ import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const INDISPONIVEL = 'Campo indisponível';
 

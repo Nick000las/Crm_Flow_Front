@@ -10,8 +10,8 @@ import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
+import { SelectSimples } from '@/components/select-simples';
 import { Label } from '@/components/ui/label';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { useExpediente } from '../../hooks/use-cadastro';
 import { opcoesDeRecursos, ordenarRecursos } from '../../lib/cadastro';

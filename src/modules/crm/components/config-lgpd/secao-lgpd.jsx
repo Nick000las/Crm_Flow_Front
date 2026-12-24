@@ -6,7 +6,10 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -19,9 +22,6 @@ import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useConfigLgpd, useSalvarLgpd } from '../../hooks/use-lgpd';
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { AvisoDaSecao } from '../aviso-da-secao';
-import { BarraSalvarConfig } from '../barra-salvar-config';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 import { PendenciasAnonimizacao } from './pendencias-anonimizacao';
 
 function Carregando() {

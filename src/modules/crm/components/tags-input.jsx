@@ -6,12 +6,11 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
-
-import { AlturaNaTroca } from './altura-na-troca';
 
 const TECLAS_ADICIONAR = new Set(['Enter', ',']);
 

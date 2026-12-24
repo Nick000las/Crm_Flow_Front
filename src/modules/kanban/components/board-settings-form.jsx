@@ -9,6 +9,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,6 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Radio } from '@/components/ui/radio';
 import { focusFirstInvalidField, validateRequired } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { BOARD_LAYOUTS } from '../lib/board-layouts';
 import { EditorDialog } from './editor-dialog';

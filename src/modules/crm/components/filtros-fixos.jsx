@@ -3,6 +3,8 @@
  * `crm.score`, a faixa de score (as faixas vêm da configuração).
  */
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -10,8 +12,6 @@ import { ROTULO_SEM_RESPONSAVEL } from '../constants';
 import { useFaixasScore } from '../hooks/use-score';
 import { ORDEM_CICLOS, ROTULOS_CICLO, TEXTOS_FILTRO_CICLO } from '../lib/ciclo-textos';
 import { RESPONSAVEL_NENHUM } from '../lib/filtro';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 import { ListaDeOpcoes } from './valor-do-filtro';
 
 const INPUT_CLASS = 'tabular-nums';

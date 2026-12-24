@@ -6,6 +6,7 @@
 import { Pencil } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Switch } from '@/components/ui/switch';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,6 @@ import { OpcaoBadge } from '../opcao-badge';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { Surge } from '../surge';
 
 /**
  * Uma opção da lista. "Ativa" salva na hora; desativar some dos seletores,

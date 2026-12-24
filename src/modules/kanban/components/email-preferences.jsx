@@ -6,12 +6,12 @@ import { useEffect, useState } from 'react';
 import { Check, Mail, RefreshCw, X } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { EditorDialog } from './editor-dialog';
 

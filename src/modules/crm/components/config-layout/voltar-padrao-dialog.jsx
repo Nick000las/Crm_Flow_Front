@@ -2,6 +2,7 @@
  * @file "Voltar ao padrão": apaga o layout próprio de quem está logado.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +15,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useRemoverMeu } from '../../hooks/use-layout';
-import { Surge } from '../surge';
 
 /**
  * "Voltar ao padrão": apaga o layout próprio de quem está logado.

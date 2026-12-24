@@ -6,6 +6,7 @@
 import { Pencil } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,6 @@ import { MenuExcluir } from '../menu-excluir';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { Surge } from '../surge';
 import { CheckboxDaMatriz } from './checkbox-da-matriz';
 
 const CELULA_DA_MATRIZ = cn(

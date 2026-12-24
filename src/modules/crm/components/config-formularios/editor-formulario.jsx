@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import {
@@ -39,7 +40,6 @@ import {
   VALIDADE,
   validarNoCliente,
 } from '../../lib/formularios';
-import { CampoForm } from '../campo-form';
 import { ControleTravado } from '../controle-travado';
 import { AlertasDoFormulario } from './alertas-do-formulario';
 import { SecoesDoFormulario } from './secoes-do-formulario';

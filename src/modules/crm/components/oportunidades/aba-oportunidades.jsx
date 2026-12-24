@@ -12,6 +12,7 @@ import { LoadingState } from '@/components/loading-state';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,7 +24,6 @@ import { useAcaoDaOportunidade, useOportunidades } from '../../hooks/use-oportun
 import { usePipelines } from '../../hooks/use-pipelines';
 import { destinoDoCardNoQuadro, temCardNoQuadro } from '../../lib/card-no-quadro';
 import { negocioSemDados, podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
-import { Surge } from '../surge';
 import { ItemOportunidade } from './item-oportunidade';
 import { LixeiraOportunidades } from './lixeira-oportunidades';
 import { MudarStatusDialog } from './mudar-status-dialog';

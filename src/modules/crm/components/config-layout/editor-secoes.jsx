@@ -6,6 +6,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -15,7 +16,6 @@ import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { useChavesDaOrdem } from '../ordenavel/use-chaves-da-ordem';
-import { Surge } from '../surge';
 import { SeletorOrdenado } from './seletor-ordenado';
 
 const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });

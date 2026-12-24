@@ -4,9 +4,9 @@
  */
 import { Search, X } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
 
 import { BUSCA_DA_LISTA } from '../constants';
 import { useBuscaDaLista } from '../hooks/use-busca-da-lista';

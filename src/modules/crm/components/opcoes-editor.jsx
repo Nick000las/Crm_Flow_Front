@@ -8,12 +8,11 @@ import { Plus, X } from 'lucide-react';
 import { FieldError } from '@/components/field-error';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
-
-import { Surge } from './surge';
 
 /**
  * Lista editável das opções de um campo de seleção: uma linha por opção,

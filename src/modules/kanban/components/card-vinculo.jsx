@@ -10,11 +10,11 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { useBuscaPessoas } from '../hooks/use-busca-pessoas';
 import { contatoDaPessoa } from '../lib/vinculo';

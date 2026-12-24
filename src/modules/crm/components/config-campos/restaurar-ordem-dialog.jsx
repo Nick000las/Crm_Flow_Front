@@ -3,6 +3,7 @@
  * confirmação. Nomes, telas e obrigatoriedade não mudam.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useRestaurarOrdemPadrao } from '../../hooks/use-configuracoes-campos';
-import { Surge } from '../surge';
 
 /**
  * "Voltar ao padrão" desfaz toda a ordem personalizada de uma vez — por isso

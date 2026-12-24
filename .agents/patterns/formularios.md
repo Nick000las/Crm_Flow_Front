@@ -20,7 +20,7 @@ Erro sem quebrar o layout:
 
 ## Exemplar
 
-- Campo com ajuda e erro: `src/modules/crm/components/campo-form.jsx`
+- Campo com ajuda e erro: `src/components/campo-form.jsx`
 - Diálogo completo: `src/modules/admin/components/create-tenant-dialog.jsx`
 - Login por e-mail: `Form submitOnEnter` e `Input enterKeyHint="go"`
 

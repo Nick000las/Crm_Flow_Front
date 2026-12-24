@@ -7,6 +7,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { focusFirstInvalidField } from '@/lib/form-validation';
-import { CampoForm } from '@/modules/crm/components/campo-form';
 
 import { LIMITES_DO_CADASTRO as L } from '../../constants';
 import {

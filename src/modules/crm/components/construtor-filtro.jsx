@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ListFilter, Plus } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -20,7 +21,6 @@ import {
   rascunhoDoFiltro,
   rascunhoVazio,
 } from '../lib/filtro';
-import { AlturaNaTroca } from './altura-na-troca';
 import { FiltrosFixos } from './filtros-fixos';
 import { LinhaFiltro } from './linha-filtro';
 

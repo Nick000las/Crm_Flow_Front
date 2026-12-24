@@ -7,8 +7,11 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -31,9 +34,6 @@ import {
   resumoDoMover,
   textosDeUso,
 } from '../../lib/etapas-funil';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 /** Resultado do mover em lote: movidos, ignorados e cada falha com o motivo. */
 function ResultadoDoMover({ resposta }) {

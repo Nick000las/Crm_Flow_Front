@@ -5,8 +5,10 @@
  */
 import { ChevronDown, MessageSquare, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
 
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -15,13 +17,11 @@ import { cn } from '@/lib/utils';
 
 import { ROTULOS_TIPO } from '../../constants';
 import { ehPergunta, MENSAGENS_FORMULARIO, OPCOES_POLITICA } from '../../lib/formularios';
-import { CampoForm } from '../campo-form';
 import { ControleTravado } from '../controle-travado';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { ItemDaOrdem } from '../ordenavel/itens-da-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
 
 /** Um interruptor com rótulo, no tamanho pequeno da linha. */

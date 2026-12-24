@@ -5,7 +5,10 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,10 +32,7 @@ import {
   validarDefinicao,
   valoresDaDefinicao,
 } from '../lib/campos-config';
-import { CampoForm } from './campo-form';
 import { OpcoesEditor } from './opcoes-editor';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 
 const OPCOES_TIPO = Object.entries(ROTULOS_TIPO).map(([valor, rotulo]) => ({ valor, rotulo }));
 const CAMPOS_DO_SERVIDOR = ['label', 'tipo', 'opcoes'];

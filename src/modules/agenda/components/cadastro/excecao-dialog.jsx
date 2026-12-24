@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,7 +15,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { useDefinirRegraDoRecurso } from '../../hooks/use-cadastro';
 import { opcoesDeRecursos } from '../../lib/cadastro';

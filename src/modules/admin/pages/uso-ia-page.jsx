@@ -10,13 +10,13 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { ehMes } from '@/lib/mes';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { TetoIaDialog } from '../components/teto-ia-dialog';
 import { UsoIaTable } from '../components/uso-ia-table';

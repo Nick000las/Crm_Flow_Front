@@ -3,6 +3,8 @@
  * `e_um_dos` → checkboxes (ou tags livres); `vazio`/`nao_vazio` → nada. Campo de lista oferece
  * todas as opções, inclusive inativas, e filtra pela key (tags inclusive).
  */
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { SelectSimples } from '@/components/select-simples';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -11,8 +13,6 @@ import { TIPOS_CAMPO } from '../constants';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { OPERADOR, operadorSemValor, tipoBase } from '../lib/filtro';
 import { opcoesDoFiltro } from '../lib/opcoes';
-import { AlturaNaTroca } from './altura-na-troca';
-import { SelectSimples } from './select-simples';
 import { TagsInput } from './tags-input';
 
 const INPUT_CLASS = 'w-full';

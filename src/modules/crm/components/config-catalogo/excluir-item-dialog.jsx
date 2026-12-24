@@ -3,6 +3,7 @@
  * desative.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirItem } from '../../hooks/use-catalogo';
-import { Surge } from '../surge';
 
 /**
  * @param {{

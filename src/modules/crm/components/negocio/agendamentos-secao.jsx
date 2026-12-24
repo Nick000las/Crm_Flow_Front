@@ -5,6 +5,7 @@
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -15,8 +16,6 @@ import {
   useReservasDaOportunidade,
 } from '@/modules/agenda/hooks/use-reservas';
 import { TEXTOS_AGENDAMENTOS as T } from '@/modules/agenda/lib/agendamentos-textos';
-
-import { AlturaNaTroca } from '../altura-na-troca';
 
 /** @param {{ consulta: ReturnType<typeof useReservasDaOportunidade> }} props */
 function Lista({ consulta }) {

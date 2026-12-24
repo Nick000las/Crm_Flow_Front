@@ -3,6 +3,7 @@
  * do back (aparece aqui).
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirGrupo } from '../../hooks/use-distribuicao';
-import { Surge } from '../surge';
 
 /**
  * Excluir um grupo. Destino de alguma regra salva = 409, com o nome da

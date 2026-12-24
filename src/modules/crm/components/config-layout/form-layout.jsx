@@ -6,7 +6,10 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { Form } from '@/components/ui/form';
 import { toApiError } from '@/services/api';
 
@@ -20,9 +23,6 @@ import {
   parcialDoMeu,
   validarLayout,
 } from '../../lib/layout';
-import { BarraSalvarConfig } from '../barra-salvar-config';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
 import { EditorSecoes } from './editor-secoes';
 import { SeletorOrdenado } from './seletor-ordenado';
 

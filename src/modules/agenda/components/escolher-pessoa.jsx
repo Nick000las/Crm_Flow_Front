@@ -8,13 +8,13 @@ import { useId, useState } from 'react';
 import { Search, UserPlus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { cn } from '@/lib/utils';
-import { CampoForm } from '@/modules/crm/components/campo-form';
 import { useCriarLead } from '@/modules/crm/hooks/use-lead-mutations';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 

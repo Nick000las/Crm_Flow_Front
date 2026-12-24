@@ -3,13 +3,13 @@
  * ao confirmar; ganho e perdido mostram 100% e 0% travados e não têm dias nem texto.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
 import { TIPOS_LISTA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
 import { corpoDaEdicao, ehEtapaFinal, validarEtapa } from '../../lib/etapas-funil';
-import { Surge } from '../surge';
 import { CamposDaEtapa } from './campos-da-etapa';
 import { useFormEtapa } from './use-form-etapa';
 

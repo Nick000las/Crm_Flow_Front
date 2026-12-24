@@ -6,7 +6,10 @@ import { useState } from 'react';
 import { Plus, UserCheck, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { CampoForm } from '@/components/campo-form';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -43,13 +46,10 @@ import {
 } from '../../lib/oportunidades';
 import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { camposDaPessoaNova } from '../../lib/quadro';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
 import { INPUT_CLASS } from '../campos-texto';
 import { LeadForm } from '../lead-form';
 import { CamposOportunidade } from '../oportunidades/campos-oportunidade';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
-import { Surge } from '../surge';
 
 const ABA = Object.freeze({ EXISTENTE: 'existente', NOVA: 'nova' });
 const CHAVES_DO_FORM = Object.freeze([

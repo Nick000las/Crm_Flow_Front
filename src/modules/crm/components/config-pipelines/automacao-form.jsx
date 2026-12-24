@@ -5,8 +5,12 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Form } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { getFieldError } from '@/services/api';
@@ -22,10 +26,6 @@ import {
   statusAbertos,
   valoresDaAutomacao,
 } from '../../lib/pipelines';
-import { BarraSalvarConfig } from '../barra-salvar-config';
-import { CampoForm } from '../campo-form';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const OPCOES_REGRA = Object.values(REGRAS_DONO_ATENDIMENTO).map((valor) => ({
   valor,

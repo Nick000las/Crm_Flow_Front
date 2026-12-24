@@ -6,18 +6,18 @@ import { useId, useState } from 'react';
 import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
-import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { PRIORITIES } from '../lib/card-details';
 

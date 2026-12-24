@@ -12,6 +12,7 @@ import { LoadingState } from '@/components/loading-state';
 import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,7 +25,6 @@ import { useEditarRegra, useRegras } from '../../hooks/use-regras';
 import { descreverRegra } from '../../lib/regras';
 import { AvisoDaSecao } from '../aviso-da-secao';
 import { BotaoIcone } from '../botao-icone';
-import { Surge } from '../surge';
 import { ExcluirRegraDialog } from './excluir-regra-dialog';
 import { RegraDialog } from './regra-dialog';
 

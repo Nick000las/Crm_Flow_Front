@@ -11,9 +11,11 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { CalendarCheck, ChevronLeft, ChevronRight, CircleAlert, ListPlus } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { PaginaPublicaSkeleton } from '@/components/loading-skeletons-telas';
 import { LoadingState } from '@/components/loading-state';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -25,8 +27,6 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
-import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
-import { CampoForm } from '@/modules/crm/components/campo-form';
 import { toApiError } from '@/services/api';
 
 import {

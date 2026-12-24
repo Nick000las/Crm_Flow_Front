@@ -5,7 +5,9 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -23,8 +25,6 @@ import { getFieldError } from '@/services/api';
 
 import { useCriarGrupo, useEditarGrupo } from '../../hooks/use-distribuicao';
 import { MENSAGENS_DISTRIBUICAO } from '../../lib/distribuicao';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'membros'];
 

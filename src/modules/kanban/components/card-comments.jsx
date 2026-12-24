@@ -8,13 +8,13 @@ import { MessageSquare, Send, Trash2 } from 'lucide-react';
 import { LoadingState } from '@/components/loading-state';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { Surge } from '@/modules/crm/components/surge';
 
 const MENTION_TOKEN_RE = /@\{([0-9a-f-]{36})\}/gi;
 

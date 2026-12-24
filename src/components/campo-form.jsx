@@ -2,10 +2,9 @@
  * @file Rótulo, controle e erro de um campo.
  */
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-
-import { Surge } from './surge';
 
 /**
  * Rótulo, controle e erro de um campo. O controle recebe `id`, `aria-invalid`

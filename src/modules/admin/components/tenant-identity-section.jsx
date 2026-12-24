@@ -5,13 +5,13 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Presenca } from '@/components/motion/presenca';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Surge } from '@/modules/crm/components/surge';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 const SUBMIT_ERROR_ID = 'tenant-identity-error';

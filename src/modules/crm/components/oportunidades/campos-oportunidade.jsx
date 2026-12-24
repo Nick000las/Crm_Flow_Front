@@ -2,14 +2,14 @@
  * @file Título, valor, probabilidade, previsão e responsável: o dialog da oportunidade e o
  * "Adicionar" do quadro. Dado oculto para o papel não aparece; só de ver, fica travado.
  */
+import { CampoForm } from '@/components/campo-form';
+import { SelectSimples } from '@/components/select-simples';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 import { MENSAGEM_SEM_PERMISSAO } from '../../constants';
 import { placeholderDoPadrao } from '../../lib/probabilidade';
-import { CampoForm } from '../campo-form';
 import { CampoMonetario, INPUT_CLASS } from '../campos-texto';
-import { SelectSimples } from '../select-simples';
 
 const TAMANHO_TITULO = 200;
 

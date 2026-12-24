@@ -7,9 +7,11 @@
 import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { LoadingState } from '@/components/loading-state';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,8 +24,6 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
-import { CampoForm } from '@/modules/crm/components/campo-form';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { useAgendarNaAgenda } from '../hooks/use-quadro';
 import { useRecursosDaAgenda, useServicosDaAgenda } from '../hooks/use-reservas';

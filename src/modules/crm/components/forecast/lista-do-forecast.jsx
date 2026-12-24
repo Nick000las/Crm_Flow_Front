@@ -6,13 +6,13 @@ import { X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { FORECAST } from '../../constants';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { Paginacao } from '../paginacao';
 
 const LINHAS_SKELETON = 5;

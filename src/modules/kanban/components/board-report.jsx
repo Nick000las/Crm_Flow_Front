@@ -6,13 +6,13 @@ import { useEffect, useState } from 'react';
 import { BarChart3, RefreshCw, X } from 'lucide-react';
 
 import { AsyncContent, MetricsSkeleton } from '@/components/loading-skeletons';
+import { Surge } from '@/components/motion/surge';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatCard } from '@/components/stat-card';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { EditorDialog } from './editor-dialog';
 

@@ -8,11 +8,11 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useAcaoDaOportunidade, useLixeiraDeOportunidades } from '../../hooks/use-oportunidades';
-import { Surge } from '../surge';
 
 /**
  * Oportunidades excluídas da pessoa. Montada só ao abrir, então só aí busca.

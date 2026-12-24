@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { MetricsSkeleton } from '@/components/loading-skeletons';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -31,7 +32,6 @@ import {
 } from '../../lib/assertividade-vista';
 import { rotuloDoMes } from '../../lib/forecast-textos';
 import { MODELO_ASSERTIVIDADE } from '../../lib/modelos-de-tabela';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { AssertividadeVazia } from './assertividade/assertividade-vazia';
 import { FiltroAssertividade } from './assertividade/filtro-assertividade';
 import { GraficoAssertividade } from './assertividade/grafico-assertividade';

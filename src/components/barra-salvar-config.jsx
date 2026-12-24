@@ -3,10 +3,9 @@
  * Quando há alterações pendentes, fixa-se na base da viewport (`sticky`) com aviso claro e ações
  * de "Descartar" e "Salvar".
  */
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-
-import { Surge } from './surge';
 
 /**
  * Rodapé de salvamento de rascunho nas Configurações do CRM.

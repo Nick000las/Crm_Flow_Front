@@ -8,6 +8,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -36,7 +37,6 @@ import { tituloDoLead } from '../../lib/layout';
 import { escolhasParaEnvio, LADO, ladoQueFica, linhasDaMesclagem } from '../../lib/mesclagem';
 import { MODELO_MESCLAGEM } from '../../lib/modelos-de-tabela';
 import { BuscaLeads } from '../busca-leads';
-import { Surge } from '../surge';
 
 const RESULTADOS = 10;
 const RADIO_CLASS = 'size-4 shrink-0 accent-primary';

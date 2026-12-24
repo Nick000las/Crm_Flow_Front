@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { PaginaPublicaSkeleton } from '@/components/loading-skeletons-telas';
 import { Alert } from '@/components/ui/alert';
@@ -25,7 +26,6 @@ import {
   obterFormularioPublico,
 } from '../api/formulario-publico.api';
 import { CampoDinamico } from '../components/campo-dinamico';
-import { CampoForm } from '../components/campo-form';
 import { formatarInstante } from '../lib/formatadores';
 import {
   campoDoItem,

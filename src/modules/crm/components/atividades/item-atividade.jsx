@@ -4,13 +4,13 @@
  */
 import { Pencil, Trash2 } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 import { estaAtrasada, estaConcluida, opcaoDoTipo } from '../../lib/atividades';
 import { formatarInstante } from '../../lib/formatadores';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { BotaoIcone } from '../botao-icone';
 import { MarcaAssistente } from '../marca-assistente';
 import { OpcaoBadge } from '../opcao-badge';

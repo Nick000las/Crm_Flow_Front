@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
@@ -29,7 +30,6 @@ import {
 import { campoDoMotivo } from '../../lib/oportunidades';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../../lib/quadro';
 import { avisoDoMovimento } from '../../lib/quadro-consulta';
-import { Surge } from '../surge';
 import { CamposObrigatoriosDialog } from './campos-obrigatorios-dialog';
 import { PerdeuDialog } from './perdeu-dialog';
 

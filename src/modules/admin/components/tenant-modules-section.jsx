@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';

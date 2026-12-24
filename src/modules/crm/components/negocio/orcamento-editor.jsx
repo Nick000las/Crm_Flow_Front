@@ -8,11 +8,13 @@ import { useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -37,8 +39,6 @@ import {
   textoSemTeto,
   validarFormulario,
 } from '../../lib/orcamento';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 import { AdicionarItens, LinhaDoItem } from './orcamento-itens';
 
 /** Resumo do teto vigente, sempre visível no editor. */

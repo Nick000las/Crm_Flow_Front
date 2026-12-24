@@ -9,6 +9,7 @@ import { Plus } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Presenca } from '@/components/motion/presenca';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,7 +19,6 @@ import { cn } from '@/lib/utils';
 
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import { cardsDasPaginas, colunasDeDestino, somaDoResumo } from '../../lib/quadro';
-import { Surge } from '../surge';
 import { CardQuadro } from './card-quadro';
 
 /**

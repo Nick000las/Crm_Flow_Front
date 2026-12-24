@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,6 @@ import { useEsperou } from '@/hooks/use-esperou';
 import { textoDeCentavos } from '@/lib/dinheiro';
 import { textoDoPercentual } from '@/lib/uso-da-cota';
 import { cn } from '@/lib/utils';
-import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { MODELO_USO_DE_IA } from '../lib/modelos-de-tabela';
 import { situacaoDoTenant } from '../lib/uso-ia';

@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AnuncioDeBloqueio, BotaoDeEnvio } from '@/components/envio-bloqueado';
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,6 @@ import { MfaCode } from '@/modules/auth/pages/mfa-code';
 import { Password } from '@/modules/auth/pages/password';
 import { PasswordRecovery } from '@/modules/auth/pages/password-recovery';
 import { VerificationCode } from '@/modules/auth/pages/verification-code';
-import { Surge } from '@/modules/crm/components/surge';
 
 const EMAIL_ERROR_ID = 'admin-email-error';
 const SUBMIT_ERROR_ID = 'admin-login-submit-error';

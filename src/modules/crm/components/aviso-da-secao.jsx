@@ -1,7 +1,7 @@
 /**
  * @file Confirmação de uma ação nas telas de configuração: abre e fecha o espaço dela.
  */
-import { Surge } from './surge';
+import { Surge } from '@/components/motion/surge';
 
 /**
  * A região `status` fica sempre montada, para o texto ser anunciado; a margem cancela o `gap-4` do

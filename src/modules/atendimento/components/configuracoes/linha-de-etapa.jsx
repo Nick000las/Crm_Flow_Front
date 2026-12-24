@@ -7,12 +7,12 @@ import { TriangleAlert } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import {
   COLUNAS_COM_ROTINA,

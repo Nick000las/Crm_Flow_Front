@@ -7,8 +7,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,8 +24,6 @@ import {
   VARIANTE_DO_ESTADO,
 } from '../../lib/automacoes-do-funil';
 import { ROTAS_CRM } from '../../rotas';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { Surge } from '../surge';
 import { CLASSE_LINK } from './link-de-configuracao';
 
 const FORMATO_DA_DATA = new Intl.DateTimeFormat('pt-BR', {

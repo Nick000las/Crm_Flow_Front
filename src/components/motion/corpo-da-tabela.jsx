@@ -6,10 +6,9 @@ import { Component, useContext } from 'react';
 
 import { DURACAO_SAIDA, movimentoReduzido } from '@/components/motion/animacao-tokens';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { OrdemContext } from '@/components/motion/ordem-context';
 import { MAXIMO_DE_TROCAS } from '@/components/motion/plano-da-lista';
 import { TableBody } from '@/components/ui/table';
-
-import { OrdemContext } from './ordenavel/ordem-context';
 
 function esmaecerLinha(linha) {
   const caixa = linha.getBoundingClientRect();

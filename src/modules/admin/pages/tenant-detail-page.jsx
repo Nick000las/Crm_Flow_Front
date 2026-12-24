@@ -8,11 +8,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FormSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { DeleteTenantDialog } from '../components/delete-tenant-dialog';
 import { TenantFeaturesSection } from '../components/tenant-features-section';

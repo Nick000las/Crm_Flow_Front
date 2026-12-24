@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -21,7 +22,6 @@ import { montarPayloadEdicao, payloadVazio, versaoDoLead } from '../../lib/form-
 import { formatarInstante, formatarTelefone } from '../../lib/formatadores';
 import { versaoDoConflito } from '../../lib/oportunidades';
 import { camposDaEdicaoRapida } from '../../lib/painel-negocio';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { LeadForm } from '../lead-form';
 
 const TRACO = '—';

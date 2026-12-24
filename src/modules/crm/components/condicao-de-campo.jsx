@@ -3,11 +3,12 @@
  * como o `ValorDoFiltro` edita). Usada pela regra de campo (M8) e pelas regras de distribuição
  * (M12). Trocar o campo zera operador e valor.
  */
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
+
 import { operadoresDoCampo, ROTULOS_OPERADOR, trocarOperador } from '../lib/filtro';
 import { condicaoDoCampo } from '../lib/regras';
-import { CampoForm } from './campo-form';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 import { ValorDoFiltro } from './valor-do-filtro';
 
 /**

@@ -6,6 +6,9 @@ import { TriangleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,9 +21,6 @@ import { useConfigLgpd } from '../hooks/use-lgpd';
 import { problemasDoMapeamento } from '../lib/importacao';
 import { exigeLote, problemaDoLote } from '../lib/lgpd';
 import { MODELO_MAPEAMENTO } from '../lib/modelos-de-tabela';
-import { AlturaNaTroca } from './altura-na-troca';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 
 const AMOSTRAS = 3;
 const NAO_IMPORTAR = 'Não importar';

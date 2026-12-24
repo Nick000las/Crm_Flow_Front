@@ -5,12 +5,12 @@ import { PackageOpen } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
 import { TabelaVazia } from '@/components/loading-skeletons';
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Card } from '@/components/ui/card';
 import { Table, TableColumnsHeader } from '@/components/ui/table';
 
 import { modeloDoCatalogo } from '../../lib/modelos-de-tabela';
-import { CorpoDaTabela } from '../corpo-da-tabela';
 import { LinhaItem } from './linha-item';
 
 /**

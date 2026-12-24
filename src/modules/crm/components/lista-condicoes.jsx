@@ -8,12 +8,12 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FieldError } from '@/components/field-error';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 
 import { condicaoDoCampo } from '../lib/regras';
 import { BotaoIcone } from './botao-icone';
 import { CondicaoDeCampo } from './condicao-de-campo';
-import { Surge } from './surge';
 
 /**
  * As condições de uma regra (distribuição, pontuação): uma

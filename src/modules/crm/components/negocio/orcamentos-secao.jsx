@@ -10,10 +10,12 @@ import { Plus } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FormSkeleton } from '@/components/loading-skeletons';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Presenca } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -29,8 +31,6 @@ import {
   useOrcamentos,
 } from '../../hooks/use-orcamentos';
 import { interpretarErro, MENSAGENS_ORCAMENTO, textoSemTeto } from '../../lib/orcamento';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { Surge } from '../surge';
 import { CartaoDoOrcamento } from './orcamento-cartao';
 import { OrcamentoEditor } from './orcamento-editor';
 

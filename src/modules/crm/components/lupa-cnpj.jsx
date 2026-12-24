@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Surge } from '@/components/motion/surge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -26,7 +27,6 @@ import {
 } from '../lib/cnpj';
 import { documentoSemMascara } from '../lib/formatadores';
 import { caminhoDaSecao } from '../lib/secoes-configuracoes';
-import { Surge } from './surge';
 
 const SERVICO_INDISPONIVEL = 'EXTERNAL_SERVICE_UNAVAILABLE';
 const HTTP_FORBIDDEN = 403;

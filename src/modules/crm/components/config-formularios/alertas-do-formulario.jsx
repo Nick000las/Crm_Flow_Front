@@ -5,8 +5,11 @@
  */
 import { Plus, Trash2 } from 'lucide-react';
 
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,11 +20,8 @@ import {
   LIMITES_ALERTA,
   OPCOES_NIVEL,
 } from '../../lib/alertas-formulario';
-import { CampoForm } from '../campo-form';
 import { CondicaoDeCampo } from '../condicao-de-campo';
 import { ControleTravado } from '../controle-travado';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const SEM_ERROS = Object.freeze({});
 const MOTIVO_SEM_ALVO = 'Ponha um campo ou uma pergunta salva no formulário para criar um alerta.';

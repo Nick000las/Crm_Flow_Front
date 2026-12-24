@@ -7,9 +7,8 @@ import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 
 import { SEM_TRANSICAO, TRANSICAO_ENTRADA } from '@/components/motion/animacao-tokens';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { OrdemContext } from '@/components/motion/ordem-context';
 import { ListaRecolhivel } from '@/components/motion/recolhivel';
-
-import { OrdemContext } from './ordem-context';
 
 const FECHADO = Object.freeze({ height: 0, opacity: 0, overflow: 'clip' });
 const ABERTO = Object.freeze({

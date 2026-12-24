@@ -5,6 +5,8 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,8 +22,6 @@ import { Input } from '@/components/ui/input';
 import { getFieldError } from '@/services/api';
 
 import { useSalvarView } from '../hooks/use-views';
-import { CampoForm } from './campo-form';
-import { Surge } from './surge';
 
 const NOME_ID = 'salvar-view-nome';
 const ERRO_ID = 'salvar-view-erro';

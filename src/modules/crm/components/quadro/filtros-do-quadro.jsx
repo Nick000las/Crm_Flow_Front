@@ -6,6 +6,8 @@
 import { useId, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, SlidersHorizontal, Trophy } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -16,11 +18,9 @@ import { chipsDoFiltro, FILTRO_VAZIO } from '../../lib/filtro';
 import { placeholderDaBusca } from '../../lib/layout';
 import { DIRECAO, opcoesDeOrdem } from '../../lib/quadro-consulta';
 import { estadoDaVisao, visaoDoEstado } from '../../lib/url-state';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { BuscaLeads } from '../busca-leads';
 import { ChipsFiltro } from '../chips-filtro';
 import { ConstrutorFiltro } from '../construtor-filtro';
-import { SelectSimples } from '../select-simples';
 import { ViewsMenu } from '../views-menu';
 
 /**

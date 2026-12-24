@@ -6,7 +6,9 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -22,8 +24,6 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { focusFirstInvalidField } from '@/lib/form-validation';
-import { CampoForm } from '@/modules/crm/components/campo-form';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import { TIPOS_DE_BLOQUEIO } from '../../constants';
 import { useCriarBloqueio } from '../../hooks/use-cadastro';

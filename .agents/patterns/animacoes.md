@@ -23,10 +23,10 @@
 | Lista desliza ao mudar de ordem       | `ListaAnimada`                                 |
 | Item ativo de um menu de links        | `RealceAtivo` (o fundo desliza)                |
 | Abrir e fechar painel                 | `Recolhivel`                                   |
-| Erro, aviso ou campo que surge no CRM | `crm/components/surge.jsx` (pai `flex`)        |
-| Linha de tabela entra e sai           | `crm/components/corpo-da-tabela.jsx`           |
+| Erro, aviso ou campo que surge no CRM | `components/motion/surge.jsx` (pai `flex`)     |
+| Linha de tabela entra e sai           | `components/motion/corpo-da-tabela.jsx`        |
 | Lista do CRM que reordena e abre      | `crm/components/ordenavel/itens-da-ordem`      |
-| Tela do quadro que muda de altura     | `crm/components/quadro/altura-na-troca`        |
+| Tela do quadro que muda de altura     | `components/motion/altura-na-troca`            |
 | `<details>` nativo                    | nada: `animacoes.css` já anima                 |
 | Trocar passo, seção ou período        | `TrocaDeConteudo`                              |
 | Realçar um item uma vez               | `useDestaque` com `flow-destaque`              |

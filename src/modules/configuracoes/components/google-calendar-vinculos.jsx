@@ -7,10 +7,10 @@ import { useEffect, useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
 import { Presenca } from '@/components/motion/presenca';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { SelectSimples } from '@/modules/crm/components/select-simples';
 
 import {
   useCalendariosGoogle,

@@ -5,12 +5,11 @@
  */
 import { X } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
-
-import { AlturaNaTroca } from './altura-na-troca';
 
 /**
  * Filtros aplicados, um chip por filtro, abaixo da toolbar. Chip apontado

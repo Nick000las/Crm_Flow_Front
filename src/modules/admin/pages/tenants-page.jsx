@@ -9,13 +9,13 @@ import { useNavigate } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { CreateTenantDialog } from '../components/create-tenant-dialog';
 import { TenantsTable } from '../components/tenants-table';

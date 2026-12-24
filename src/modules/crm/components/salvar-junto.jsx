@@ -5,8 +5,9 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
+
 import { SalvarJuntoContext } from '../hooks/use-salvar-junto';
-import { BarraSalvarConfig } from './barra-salvar-config';
 
 /**
  * @param {{

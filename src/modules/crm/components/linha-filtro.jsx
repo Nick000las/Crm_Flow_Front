@@ -4,12 +4,12 @@
 import { X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 import { operadoresDoCampo, ROTULOS_OPERADOR, trocarCampo, trocarOperador } from '../lib/filtro';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 import { ValorDoFiltro } from './valor-do-filtro';
 
 /**

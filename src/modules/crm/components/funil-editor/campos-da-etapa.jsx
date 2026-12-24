@@ -2,13 +2,13 @@
  * @file Campos de uma etapa (nome, cor, probabilidade, dias para esfriar e texto para o cliente).
  * Ganho e perdido travam a probabilidade e não têm dias nem texto; o texto só aparece ao editar.
  */
+import { CampoForm } from '@/components/campo-form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
 import { LIMITE_TEXTO_PUBLICO } from '../../lib/etapas-funil';
 import { TEXTOS_INATIVIDADE } from '../../lib/inatividade-textos';
 import { AJUDA_PROBABILIDADE_PADRAO } from '../../lib/probabilidade';
-import { CampoForm } from '../campo-form';
 import { CampoCor } from '../config-listas/opcao-dialog';
 
 /**

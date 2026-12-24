@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Bookmark, Save, Trash2 } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -21,7 +22,6 @@ import {
 import { cn } from '@/lib/utils';
 
 import { useViews } from '../hooks/use-views';
-import { AlturaNaTroca } from './altura-na-troca';
 import { ExcluirViewDialog } from './excluir-view-dialog';
 import { SalvarViewDialog } from './salvar-view-dialog';
 

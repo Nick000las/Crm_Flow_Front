@@ -9,13 +9,13 @@ import { BarraDeUso } from '@/components/barra-de-uso';
 import { AsyncContent, TableSkeleton } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
 import { LoadingState } from '@/components/loading-state';
+import { Surge } from '@/components/motion/surge';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { Surge } from '@/modules/crm/components/surge';
 
 import { ArmazenamentoTable } from '../components/armazenamento-table';
 import { useArmazenamento } from '../hooks/use-armazenamento';

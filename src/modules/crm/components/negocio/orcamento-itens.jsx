@@ -7,7 +7,10 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
 import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -15,9 +18,6 @@ import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { useBuscaNoCatalogo } from '../../hooks/use-orcamentos';
 import { TEXTO_SOB_CONSULTA } from '../../lib/catalogo';
 import { formatarCentavos, formatarPercentual } from '../../lib/orcamento';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const MAXIMO_RESULTADOS = 8;
 

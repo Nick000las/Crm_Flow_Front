@@ -6,6 +6,9 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { CorpoDaTabela } from '@/components/motion/corpo-da-tabela';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,10 +18,7 @@ import { cn } from '@/lib/utils';
 import { SCORE } from '../../constants';
 import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
-import { AlturaNaTroca } from '../altura-na-troca';
 import { BotaoIcone } from '../botao-icone';
-import { CorpoDaTabela } from '../corpo-da-tabela';
-import { Surge } from '../surge';
 
 const INPUT_CLASS = 'w-full';
 const CELULA_CURTA = cn('align-top', EM_CARTOES.celula, EM_CARTOES.comRotulo);

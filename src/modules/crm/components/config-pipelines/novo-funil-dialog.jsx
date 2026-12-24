@@ -5,9 +5,11 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -35,8 +37,6 @@ import {
   rotuloDoTipoDoModelo,
   validarNovoFunil,
 } from '../../lib/modelos-de-funil';
-import { CampoForm } from '../campo-form';
-import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'modeloId', 'pipeline'];
 

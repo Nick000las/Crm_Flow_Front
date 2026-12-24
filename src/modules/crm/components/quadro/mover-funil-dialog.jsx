@@ -7,7 +7,11 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { CampoForm } from '@/components/campo-form';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -35,11 +39,7 @@ import {
   etapaInicialDoFunil,
   funisDeDestino,
 } from '../../lib/quadro';
-import { AlturaNaTroca } from '../altura-na-troca';
-import { CampoForm } from '../campo-form';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const CHAVES_DO_DIALOG = Object.freeze(['pipelineId', 'status', 'motivoPerda']);
 const ESCOLHA =

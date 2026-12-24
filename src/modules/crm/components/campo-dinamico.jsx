@@ -3,6 +3,8 @@
  * (Lead score com `crm.score`) ou só de ver (`acesso: 'view'`, permissão por campo) aparece
  * travado, com o motivo.
  */
+import { CampoForm } from '@/components/campo-form';
+import { SelectSimples } from '@/components/select-simples';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -18,7 +20,6 @@ import {
 } from '../constants';
 import { AJUDA_POR_CHAVE, podeEditarCampo } from '../lib/form-lead';
 import { opcoesDoSeletor, rotuloOpcao, sugestoesDoCampo } from '../lib/opcoes';
-import { CampoForm } from './campo-form';
 import { CampoEndereco, CampoIntervalo, CampoUsuario } from './campos-compostos';
 import {
   CampoDocumento,
@@ -29,7 +30,6 @@ import {
   CampoTextoLongo,
   INPUT_CLASS,
 } from './campos-texto';
-import { SelectSimples } from './select-simples';
 import { TagsInput } from './tags-input';
 
 function CampoNumero({ value, onChange, controle }) {

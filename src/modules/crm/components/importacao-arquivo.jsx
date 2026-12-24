@@ -7,6 +7,7 @@ import { ArrowLeftRight, Download, FileUp, Rows3, ShieldCheck } from 'lucide-rea
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { salvarBlob } from '@/lib/download';
@@ -17,7 +18,6 @@ import { useCampos } from '../hooks/use-campos';
 import { usePreviewImportacao } from '../hooks/use-importacao';
 import { validarArquivo } from '../lib/importacao';
 import { gerarModeloXlsx } from '../lib/modelo-xlsx';
-import { Surge } from './surge';
 
 const BYTES_POR_MB = 1024 * 1024;
 const LIMITE_TEXTO =

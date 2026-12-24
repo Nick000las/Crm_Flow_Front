@@ -7,9 +7,12 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
 import { Recolhivel } from '@/components/motion/recolhivel';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Form } from '@/components/ui/form';
@@ -25,9 +28,6 @@ import { useConfigCnpj, useSalvarConfigCnpj } from '../../hooks/use-cnpj';
 import { useCamposConfigurados } from '../../hooks/use-configuracoes-campos';
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { camposCompativeis, configMudou, configParaEnvio, valoresDaConfig } from '../../lib/cnpj';
-import { BarraSalvarConfig } from '../barra-salvar-config';
-import { SelectSimples } from '../select-simples';
-import { Surge } from '../surge';
 
 const PREFIXO_ERRO = 'mapeamento.';
 

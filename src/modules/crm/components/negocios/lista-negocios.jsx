@@ -11,6 +11,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
@@ -46,7 +47,6 @@ import { idNegocioDaLista } from '../../rotas';
 import { FiltroComCampoOculto } from '../filtro-com-campo-oculto';
 import { Paginacao } from '../paginacao';
 import { FiltrosDoQuadro } from '../quadro/filtros-do-quadro';
-import { SelectSimples } from '../select-simples';
 import { TabelaDeNegocios } from './tabela-de-negocios';
 
 const CAMPOS_VAZIOS = [];

@@ -16,9 +16,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
+import { OrdemContext } from '@/components/motion/ordem-context';
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
 
-import { OrdemContext } from './ordem-context';
 import { anunciosDeOrdem, INSTRUCOES_ORDEM } from './textos-ordem';
 import { useOrdemQueDesliza } from './use-ordem-que-desliza';
 

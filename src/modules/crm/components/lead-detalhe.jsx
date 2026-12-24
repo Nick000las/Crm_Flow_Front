@@ -7,6 +7,8 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
 import { Button } from '@/components/ui/button';
 import { textoDaOrigem } from '@/lib/origem-whatsapp';
 import { cn } from '@/lib/utils';
@@ -17,9 +19,7 @@ import { lerValorDaColuna, lerValorDoCampo, TIPO_COLUNA } from '../lib/colunas';
 import { ehCampoComercial } from '../lib/form-lead';
 import { formatarEndereco } from '../lib/formatadores';
 import { colunaDoItem } from '../lib/layout';
-import { AlturaNaTroca } from './altura-na-troca';
 import { CelulaLead } from './celula-lead';
-import { Surge } from './surge';
 
 const GRUPOS = Object.freeze([
   { camada: CAMADA.CAMADA_1, titulo: 'Contato' },

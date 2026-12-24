@@ -6,8 +6,11 @@ import { useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { BarraSalvarConfig } from '@/components/barra-salvar-config';
 import { FieldError } from '@/components/field-error';
 import { TableSkeleton } from '@/components/loading-skeletons';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -34,11 +37,8 @@ import {
 } from '../../lib/permissoes';
 import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { AvisoDaSecao } from '../aviso-da-secao';
-import { BarraSalvarConfig } from '../barra-salvar-config';
 import { ControleTravado } from '../controle-travado';
-import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
-import { Surge } from '../surge';
 
 const OPCOES_ACESSO = Object.entries(ROTULOS_ACESSO).map(([valor, rotulo]) => ({ valor, rotulo }));
 const SEM_ERROS = Object.freeze({ porCampo: {}, porPapel: {}, outros: [] });

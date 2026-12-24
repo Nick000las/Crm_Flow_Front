@@ -3,10 +3,10 @@
  * `optOutMarketing` (sim/não) e o back carimba a data. Religar mantém a data da primeira vez.
  */
 import { FieldError } from '@/components/field-error';
+import { Surge } from '@/components/motion/surge';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatarInstante } from '../lib/formatadores';
-import { Surge } from './surge';
 
 /**
  * Opt-out de marketing (LGPD, `crm.lgpd`) — não é campo de `/fields`: vai

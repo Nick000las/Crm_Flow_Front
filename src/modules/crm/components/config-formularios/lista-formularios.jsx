@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
+import { Surge } from '@/components/motion/surge';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -26,7 +27,6 @@ import {
 } from '../../lib/formularios';
 import { MODELO_FORMULARIOS } from '../../lib/modelos-de-tabela';
 import { ControleTravado } from '../controle-travado';
-import { Surge } from '../surge';
 
 const SEM_FORMULARIOS = [];
 

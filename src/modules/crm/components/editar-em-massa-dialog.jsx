@@ -7,6 +7,9 @@ import { useMemo, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { AlturaNaTroca } from '@/components/motion/altura-na-troca';
+import { Surge } from '@/components/motion/surge';
+import { SelectSimples } from '@/components/select-simples';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -32,9 +35,6 @@ import {
   resumoDoResultado,
 } from '../lib/massa';
 import { opcoesDoSeletor, sugestoesDoCampo } from '../lib/opcoes';
-import { AlturaNaTroca } from './altura-na-troca';
-import { SelectSimples } from './select-simples';
-import { Surge } from './surge';
 import { TagsInput } from './tags-input';
 
 const ROTULO_TAGS = 'Etiquetas';
