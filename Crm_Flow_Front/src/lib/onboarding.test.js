@@ -60,9 +60,9 @@ test('o mapa cobre as 8 chaves do back, na ordem', () => {
 
   for (const item of Object.values(ITENS_DO_GUIA)) {
     assert.equal(Boolean(item.rota), Boolean(item.alvo));
-    assert.equal(Boolean(item.rota), Boolean(item.pagina));
   }
 
+  assert.equal(itemDoGuia('usuario_convidado').rota, '/configuracoes/equipe');
   assert.equal(itemDoGuia('novo_item').rotulo, 'novo_item');
   assert.equal(itemDoGuia('novo_item').rota, null);
 });

@@ -5,14 +5,17 @@
 
 export const CODIGO_OBRIGATORIOS_PENDENTES = 'ONBOARDING_OBRIGATORIOS_PENDENTES';
 
+/** Equipe da empresa (U1), dentro de Minha conta. */
+export const ROTA_DA_EQUIPE = '/configuracoes/equipe';
+
 export const ROTA_DO_GUIA = '/guia';
 /** Roteiro do assistente (M8.4). */
 export const ROTA_DO_ROTEIRO = '/roteiro';
 
 /**
  * Chaves estáveis do back (`core/onboarding/constants.js`), na mesma ordem.
- * `pagina` é `[chave do módulo, chave da página]` em `modules-registry`: sem ela visível,
- * não há botão "Ir". `alvo` é o `data-tour` destacado ao chegar na tela.
+ * `pagina` é `[chave do módulo, chave da página]` em `modules-registry`: sem ela visível, não há
+ * botão "Ir"; `null` é tela que não depende de módulo. `alvo` é o `data-tour` destacado ao chegar na tela.
  *
  * @typedef {Object} ItemDoGuia
  * @property {string} rotulo
@@ -70,10 +73,10 @@ export const ITENS_DO_GUIA = Object.freeze({
   },
   usuario_convidado: {
     rotulo: 'Incluir outra pessoa na equipe',
-    descricao: 'Tenha outro usuário DONO ou OPERADOR na conta. O convite enviado já conta.',
-    // Ainda não há tela de usuários no app: o convite passa pelo suporte.
-    rota: null,
-    alvo: null,
+    descricao: 'Convide alguém pelo e-mail. O convite enviado já conta.',
+    rota: ROTA_DA_EQUIPE,
+    alvo: 'equipe-convidar',
+    // Fica em Minha conta, fora dos módulos: todo DONO tem.
     pagina: null,
   },
   formulario_publicado: {

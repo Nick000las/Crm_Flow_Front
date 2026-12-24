@@ -27,7 +27,7 @@ import { pwaStore } from './pwa/pwa-store.js';
 // dois estados independentes que apenas coexistem — nenhum token atravessa.
 //
 // As páginas públicas (formulário `/f/:token`, status `/status`, descadastro
-// dos lembretes `/lembretes/descadastro`) são outra árvore: sem sessão, sem
+// dos lembretes `/lembretes/descadastro`, convite `/convite`) são outra árvore: sem sessão, sem
 // `/auth/me` e sem redirecionar para o login.
 //
 // A aba de suporte (M4) é a terceira: a sessão do painel pega o token de

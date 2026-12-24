@@ -396,8 +396,10 @@ test('alvo que o front não conhece, painel e pendências', async ({ page }) => 
 
   const pendencias = page.getByRole('list', { name: 'Pendências' });
 
-  await expect(pendencias.getByText('Peça ao suporte do Matiz')).toBeVisible();
-  await pendencias.getByRole('button', { name: /^Ir:/ }).click();
+  await pendencias.getByRole('button', { name: 'Ir: Incluir outra pessoa na equipe' }).click();
+  await expect(page).toHaveURL(/\/configuracoes\/equipe/);
+  await page.goto('/roteiro');
+  await pendencias.getByRole('button', { name: 'Ir: Conectar o WhatsApp' }).click();
   await expect(page).toHaveURL(/\/atendimento\/canais/);
 });
 

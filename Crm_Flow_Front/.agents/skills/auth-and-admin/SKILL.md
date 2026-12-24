@@ -78,7 +78,7 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 
 - **Mapa único:** `ITENS_DO_GUIA` em `src/lib/onboarding.js` liga cada `chave` estável do back a
   rótulo, descrição, rota, alvo `data-tour` e página do `modules-registry`. Item novo no back entra
-  só ali. `usuario_convidado` tem `rota: null` (não há tela de usuários no app).
+  só ali. `pagina: null` é tela fora dos módulos (`usuario_convidado` leva à Equipe).
 - **Quem vê:** `mostrarGuia(user)` — DONO com `user.onboarding` e `oculto: false`. A página `/guia`
   (`src/modules/onboarding/`) se guarda sozinha e leva ao Dashboard; o indicador com o score fica
   no rodapé da `AppSidebar`. O resumo do `/me` pode atrasar até 30 s; `GET /onboarding` não.
@@ -108,8 +108,8 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
 - **MASTER:** abas `Suporte` e `Acessos` no detalhe; `/admin/acessos` (log global) e
   `/admin/status` (incidentes e manutenções). Componentes compartilhados:
   `CartaoDoPedidoDeAcesso`, `TrilhaDoSuporteDialog`, `TabelaDeAcessos`.
-- **Status público:** `src/modules/status/` usa `apiRequest` com `credentials: 'omit'`, relê a cada
-  minuto e liga o feed Atom no `<head>`. Cores só por token semântico (`parcial` = destrutivo leve).
+- **Status público:** `src/modules/status/` usa `apiRequest` com `credentials: 'omit'`, relê a cada minuto e liga o feed Atom no `<head>`. Cores só por token semântico (`parcial` = destrutivo leve).
+- **Equipe, `/convite` e papel trocado (U1):** [guia](../../references/equipe-da-empresa.md).
 
 ## Exportação e janela de cancelamento (M5)
 

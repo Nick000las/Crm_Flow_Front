@@ -5,6 +5,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
+import {
+  caiuPeloServidor,
+  ESPERA_DA_RENOVACAO_MS,
+  TENTATIVAS_DE_RENOVACAO,
+} from '@/lib/tempo-real';
 import { API_BASE_URL } from '@/services/api';
 
 import { KanbanRealtimeContext } from '../lib/kanban-realtime-context';
@@ -21,6 +26,7 @@ export function KanbanRealtimeProvider({ children }) {
     let connection;
     let retry;
     let refreshing = false;
+    let refreshFailures = 0;
 
     async function refreshSession() {
       if (refreshing || !active) {
@@ -38,10 +44,20 @@ export function KanbanRealtimeProvider({ children }) {
       refreshing = false;
 
       if (token) {
+        refreshFailures = 0;
         connection.auth = { accessToken: token };
         connection.connect();
-      } else {
-        setStatus('unavailable');
+
+        return;
+      }
+
+      // Sessão encerrada desmonta tudo; ainda aqui, foi a rede ou o servidor reiniciando.
+      setStatus('unavailable');
+      refreshFailures += 1;
+
+      if (refreshFailures < TENTATIVAS_DE_RENOVACAO) {
+        window.clearTimeout(retry);
+        retry = window.setTimeout(refreshSession, ESPERA_DA_RENOVACAO_MS);
       }
     }
 
@@ -64,7 +80,15 @@ export function KanbanRealtimeProvider({ children }) {
         setSocket(connection);
         setStatus('connecting');
         connection.on('connect', () => setStatus('connected'));
-        connection.on('disconnect', () => setStatus('reconnecting'));
+
+        connection.on('disconnect', (reason) => {
+          setStatus('reconnecting');
+
+          if (caiuPeloServidor(reason)) {
+            void refreshSession();
+          }
+        });
+
         connection.on('realtime:unavailable', () => setStatus('reconnecting'));
         connection.on('realtime:ready', () => setStatus('connected'));
         connection.on('kanban:session-expired', refreshSession);

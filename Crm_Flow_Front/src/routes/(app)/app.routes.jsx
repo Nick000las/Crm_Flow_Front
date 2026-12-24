@@ -43,6 +43,8 @@ import QuadroPage from '@/modules/crm/pages/quadro-page';
 import TriagemEmailsPage from '@/modules/crm/pages/triagem-emails-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 import DashboardPage from '@/modules/dashboard/pages/dashboard-page';
+import { PAPEIS_EQUIPE } from '@/modules/equipe/lib/equipe';
+import EquipePage from '@/modules/equipe/pages/equipe-page';
 import CategoriasPage from '@/modules/financeiro/pages/categorias-page';
 import ComissoesPage from '@/modules/financeiro/pages/comissoes-page';
 import ConciliacaoPage from '@/modules/financeiro/pages/conciliacao-page';
@@ -259,6 +261,15 @@ export const appRoutes = [
   },
   { path: 'configuracoes', element: <ConfiguracoesPage /> },
   { path: 'configuracoes/faturas/:faturaId', element: <FaturaDaContaPage /> },
+  {
+    // U1: equipe da empresa, só o DONO; na sessão de suporte, só leitura.
+    path: 'configuracoes/equipe',
+    element: (
+      <RequireRole roles={PAPEIS_EQUIPE} fallback="/configuracoes">
+        <EquipePage />
+      </RequireRole>
+    ),
+  },
   // M3: só o DONO, enquanto o guia não foi dispensado; a própria página guarda.
   { path: 'guia', element: <GuiaPage /> },
   {

@@ -67,6 +67,7 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/assinaturas/metricas').id, 'assinaturas-metricas');
     assert.equal(resolveTourForRoute('/admin/metricas').id, 'assinaturas-metricas');
     assert.equal(resolveTourForRoute('/alertas').id, 'alertas');
+    assert.equal(resolveTourForRoute('/configuracoes/equipe').id, 'equipe');
     assert.equal(resolveTourForRoute('/configuracoes').id, 'account-settings');
     assert.equal(resolveTourForRoute('/atendimento').id, 'atendimento-canais');
     assert.equal(resolveTourForRoute('/atendimento/canais').id, 'atendimento-canais');

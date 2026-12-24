@@ -50,10 +50,12 @@ import { restoreSession } from '../services/session.js';
  *   persistente?: boolean,
  *   sessionScope?: 'tenant' | 'admin',
  *   onSessionChange?: () => void,
+ *   onPapelMudou?: () => void,
  * }} options `nome` compõe as mensagens de erro e o displayName do contexto.
  *   `persistente`: o refresh token mora num cookie httpOnly gravado pelo back
  *   (o JS nunca o vê); ao montar, a sessão tenta se restaurar por ele, então
  *   um F5 não desloga.
+ *   `onPapelMudou`: o papel da pessoa logada trocou no meio da sessão (U1).
  */
 export function createAuthSession({
   nome,
@@ -61,6 +63,7 @@ export function createAuthSession({
   persistente = false,
   sessionScope = 'tenant',
   onSessionChange = () => {},
+  onPapelMudou = () => {},
 }) {
   const Context = createContext(null);
 
@@ -90,9 +93,9 @@ export function createAuthSession({
     const accessTokenRef = useRef(null);
     const refreshTokenRef = useRef(null);
     const refreshPromiseRef = useRef(null);
-    // Preenchida depois que `recarregarUsuario` existe: o interceptor do aceite
-    // legal (403 `ACEITE_LEGAL_PENDENTE`) relê o usuário, cujo `legal` liga o
-    // portão da tela de aceite.
+    // Preenchida depois que `recarregarUsuario` existe. Dois casos releem o usuário:
+    // o 403 `ACEITE_LEGAL_PENDENTE`, cujo `legal` liga o portão da tela de aceite, e
+    // o token renovado, que pode trazer outro papel (U1) e muda o menu.
     const recarregarUsuarioRef = useRef(null);
 
     useEffect(() => {
@@ -149,6 +152,8 @@ export function createAuthSession({
 
           accessTokenRef.current = nextAccessToken;
           setAccessToken(nextAccessToken);
+          // Sem esperar: quem pediu a renovação só precisa do token.
+          recarregarUsuarioRef.current?.();
 
           return nextAccessToken;
         } catch (error) {
@@ -448,6 +453,19 @@ export function createAuthSession({
     useEffect(() => {
       recarregarUsuarioRef.current = recarregarUsuario;
     }, [recarregarUsuario]);
+
+    const papel = user?.role ?? null;
+    const papelAnteriorRef = useRef(papel);
+
+    useEffect(() => {
+      const anterior = papelAnteriorRef.current;
+
+      papelAnteriorRef.current = papel;
+
+      if (anterior && papel && anterior !== papel) {
+        onPapelMudou();
+      }
+    }, [papel]);
 
     const logout = useCallback(async () => {
       // Invalida restaurações e refreshes ainda pendentes antes do HTTP.

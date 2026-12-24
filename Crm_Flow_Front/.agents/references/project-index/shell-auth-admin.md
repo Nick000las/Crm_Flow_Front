@@ -1,7 +1,7 @@
 # Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin
 
-> Gerado automaticamente por `pnpm index:update` (151 arquivos).
-> Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`), alertas da equipe (`alertas/`) e painel master (`admin/`).
+> Gerado automaticamente por `pnpm index:update` (168 arquivos).
+> Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`), alertas da equipe (`alertas/`), equipe da empresa (`equipe/`) e painel master (`admin/`).
 
 ## Administração Master (`src/modules/admin/`)
 
@@ -89,8 +89,12 @@
 
 ## Autenticação (`src/modules/auth/`)
 
+- `src/modules/auth/api/convites.api.js` — `consultarConvite, aceitarConvite` · O link de convite para a equipe (U1), sem login. O token vai no corpo, nunca na URL.
 - `src/modules/auth/components/auth-shell.jsx` — `AuthShell` · Organiza a apresentação e os formulários de autenticação com painel institucional sempre escuro, composi…
 - `src/modules/auth/components/auth-showcase-art.jsx` — `AuthShowcaseArt` · Arte geométrica abstrata e plana da marca Matiz exibida no painel lateral da tela de autenticação, fundi…
+- `src/modules/auth/components/formulario-do-convite.jsx` — `FormularioDoConvite` · Formulário do convite para a equipe (U1): o nome, já preenchido, e a senha nova.
+- `src/modules/auth/lib/convite.js` — `SEM_TOKEN, descreverLinkRuim, lerAceite` · Página do convite para a equipe (U1): o que dizer quando o link não serve, e a leitura do formulário. Pu…
+- `src/modules/auth/pages/convite-page.jsx` — `ConvitePage` · Convite para a equipe ('/convite?token=', U1), sem login: mostra a empresa e o e-mail, pede a senha e já…
 - `src/modules/auth/pages/create-password.jsx` — `CreatePassword`
 - `src/modules/auth/pages/email-login.jsx` — `EmailLogin`
 - `src/modules/auth/pages/mfa-code.jsx` — `MfaCode` · Segundo fator por e-mail. Não recebe 'email': o cookie httpOnly 'mfa_token' emitido por '/auth/login/pas…
@@ -119,6 +123,22 @@
 - `src/modules/dashboard/api/dashboard.api.js` — `listarQuadros` · Cliente HTTP do Dashboard: lê os quadros que o usuário pode abrir para o atalho "Seus quadros".
 - `src/modules/dashboard/hooks/use-quadros-do-dashboard.js` — `useQuadrosDoDashboard` · Quadros abríveis para o Dashboard, sem depender do tempo real do Kanban: o Dashboard é só um ponto de pa…
 - `src/modules/dashboard/pages/dashboard-page.jsx` — `DashboardPage` · Tela inicial: saudação, ações mais comuns do dia, retomada do último trabalho e acesso direto aos quadro…
+
+## Equipe da empresa (`src/modules/equipe/`)
+
+- `src/modules/equipe/api/equipe.api.js` — `listarEquipe, listarHistorico, convidar, reenviarConvite, cancelarConvite, editarPessoa +2` · Equipe da empresa (U1): lista, convites, papel, desativar, reativar e histórico. Só o DONO; o suporte só…
+- `src/modules/equipe/components/botao-reenviar.jsx` — `BotaoReenviar` · Reenviar um convite (U1). O 429 com 'Retry-After' trava só este botão, com a contagem.
+- `src/modules/equipe/components/convidar-dialog.jsx` — `ConvidarDialog` · Convida de 1 a 20 pessoas para a equipe (U1) e mostra o resultado de cada e-mail: a API responde 200 mes…
+- `src/modules/equipe/components/editar-pessoa-dialog.jsx` — `EditarPessoaDialog` · Edita o nome e o papel de alguém da equipe (U1).
+- `src/modules/equipe/components/equipe-section.jsx` — `EquipeSection` · Cartão "Equipe" em Minha conta (U1, só o DONO): leva à tela das pessoas da empresa.
+- `src/modules/equipe/components/historico-da-equipe.jsx` — `HistoricoDaEquipe` · Histórico da equipe (U1): quem fez o quê, do mais novo para o mais antigo.
+- `src/modules/equipe/components/linha-da-pessoa.jsx` — `LinhaDaPessoa` · Uma pessoa na lista da equipe (U1), com as ações que a situação dela permite.
+- `src/modules/equipe/components/lista-da-equipe.jsx` — `ListaDaEquipe` · Lista da equipe (U1): busca, filtro por situação com a contagem, e as ações de cada pessoa.
+- `src/modules/equipe/components/resultado-dos-convites.jsx` — `ResultadoDosConvites` · O que aconteceu com cada e-mail de um pedido de convite (U1), na ordem do pedido. Quem já tem convite po…
+- `src/modules/equipe/hooks/use-equipe.js` — `useEquipe, useHistoricoDaEquipe, useAcaoDaEquipe` · Equipe da empresa (U1): leitura da lista e do histórico, e uma gravação comum às ações.
+- `src/modules/equipe/lib/equipe.js` — `PAPEIS_EQUIPE, NOME_MAX, CONVITES_MAX, OPCOES_DE_PAPEL, SITUACOES, podeVerEquipe +14` · Regras puras da equipe da empresa (U1): quem vê e quem mexe, o que cada situação permite, os formulários…
+- `src/modules/equipe/pages/equipe-page.jsx` — `EquipePage` · Equipe da empresa ('/configuracoes/equipe', U1), só o DONO: as pessoas, os convites e o histórico. Na se…
+- `src/modules/equipe/query-keys.js` — `equipeKeys` · Query keys da equipe da empresa (U1): a lista e o histórico.
 
 ## Aceite legal (`src/modules/legal/`)
 

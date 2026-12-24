@@ -9,6 +9,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { podeVerAcessosDoSuporte } from '@/lib/impersonacao';
 import { ResumoDiarioSection } from '@/modules/alertas/components/resumo-diario-section';
 import { temPreferenciaDeResumo } from '@/modules/alertas/lib/alertas';
+import { EquipeSection } from '@/modules/equipe/components/equipe-section';
+import { podeVerEquipe } from '@/modules/equipe/lib/equipe';
 import { InstallAppSection } from '@/pwa/install-app-section';
 
 import { AccountSection } from '../components/account-section';
@@ -55,6 +57,7 @@ export default function ConfiguracoesPage() {
         ) : null}
       </AsyncContent>
 
+      {podeVerEquipe(user) && <EquipeSection />}
       {temPreferenciaDeResumo(user) && <ResumoDiarioSection />}
       {podeVerPixAutomatico(user) && <PixAutomaticoSection />}
       {podeVerPagamentosDaConta(user) && <FaturasDaContaSection />}

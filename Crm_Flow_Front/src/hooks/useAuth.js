@@ -19,6 +19,11 @@ const sessaoTenant = createAuthSession({
   // Refresh token em cookie httpOnly: a sessão sobrevive ao F5.
   persistente: true,
   onSessionChange: () => queryClient.clear(),
+  // O que o papel antigo leu não serve ao novo: descarta o que não está na tela e relê o resto.
+  onPapelMudou: () => {
+    queryClient.removeQueries({ type: 'inactive' });
+    void queryClient.invalidateQueries();
+  },
   // Sempre `/me`, nunca o usuário da resposta do login: é ele que traz
   // `modulosAtivos` e `featuresAtivas`, usados para esconder da navegação
   // módulo não contratado e funcionalidade com feature flag desligada.

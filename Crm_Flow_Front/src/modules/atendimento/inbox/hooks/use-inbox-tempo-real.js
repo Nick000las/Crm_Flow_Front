@@ -7,6 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/hooks/useAuth';
+import {
+  caiuPeloServidor,
+  ESPERA_DA_RENOVACAO_MS,
+  TENTATIVAS_DE_RENOVACAO,
+} from '@/lib/tempo-real';
 import { API_BASE_URL } from '@/services/api';
 
 import {
@@ -57,6 +62,7 @@ export function useInboxTempoReal({ ativo, onAviso, onConversa, onAcessoRevogado
     let conexao;
     let espera;
     let renovando = false;
+    let falhasAoRenovar = 0;
     let jaConectou = false;
     const memoria = criarMemoriaDeAvisos(AVISOS_LEMBRADOS);
 
@@ -78,10 +84,20 @@ export function useInboxTempoReal({ ativo, onAviso, onConversa, onAcessoRevogado
       }
 
       if (token) {
+        falhasAoRenovar = 0;
         conexao.auth = { accessToken: token };
         conexao.connect();
-      } else {
-        setEstado(E.INDISPONIVEL);
+
+        return;
+      }
+
+      // Sessão encerrada desmonta tudo; ainda aqui, foi a rede ou o servidor reiniciando.
+      setEstado(E.INDISPONIVEL);
+      falhasAoRenovar += 1;
+
+      if (falhasAoRenovar < TENTATIVAS_DE_RENOVACAO) {
+        window.clearTimeout(espera);
+        espera = window.setTimeout(renovarSessao, ESPERA_DA_RENOVACAO_MS);
       }
     }
 
@@ -143,7 +159,15 @@ export function useInboxTempoReal({ ativo, onAviso, onConversa, onAcessoRevogado
 
         setEstado(E.CONECTANDO);
         conexao.on('connect', aoConectar);
-        conexao.on('disconnect', () => setEstado(E.RECONECTANDO));
+
+        conexao.on('disconnect', (motivo) => {
+          setEstado(E.RECONECTANDO);
+
+          if (caiuPeloServidor(motivo)) {
+            void renovarSessao();
+          }
+        });
+
         conexao.on('realtime:unavailable', () => setEstado(E.RECONECTANDO));
 
         conexao.on('realtime:ready', () => {

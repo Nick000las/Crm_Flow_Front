@@ -876,6 +876,49 @@ export const TOURS = Object.freeze({
     ],
   },
 
+  equipe: {
+    id: 'equipe',
+    title: 'Equipe da empresa',
+    steps: [
+      {
+        popover: {
+          title: 'Quem usa o Matiz na sua empresa',
+          description:
+            'Convide pessoas, escolha o papel de cada uma e tire o acesso de quem saiu. Só o proprietário vê esta tela.',
+        },
+      },
+      {
+        element: '[data-tour="equipe-convidar"]',
+        popover: {
+          title: 'Convidar',
+          description:
+            'Convide até 20 pessoas por vez. Cada uma recebe um link por e-mail para criar a senha.',
+          side: 'bottom',
+          align: 'end',
+        },
+      },
+      {
+        element: '[data-tour="equipe-filtros"]',
+        popover: {
+          title: 'Busca e situação',
+          description: 'Procure pelo nome ou e-mail, ou veja só quem está em uma situação.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="equipe-lista"]',
+        popover: {
+          title: 'As pessoas',
+          description:
+            'As ações mudam com a situação: reenviar ou cancelar um convite, editar, desativar e reativar.',
+          side: 'top',
+          align: 'center',
+        },
+      },
+    ],
+  },
+
   'account-settings': {
     id: 'account-settings',
     title: 'Preferências e segurança da conta',
@@ -1431,6 +1474,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path.startsWith('/configuracoes/faturas/')) {
     return TOURS.fatura;
+  }
+
+  if (path === '/configuracoes/equipe') {
+    return TOURS.equipe;
   }
 
   if (path === '/configuracoes') {

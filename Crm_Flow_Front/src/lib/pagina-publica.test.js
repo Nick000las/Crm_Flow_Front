@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   ehFormularioPublico,
+  ehLinkDeConvite,
   ehLinkDeLembrete,
   ehPaginaDeStatus,
   ehPaginaPublica,
@@ -16,6 +17,13 @@ test('formulário e status são públicos; o resto não', () => {
   assert.equal(ehPaginaPublica('/crm'), false);
   assert.equal(ehFormularioPublico('/status'), false);
   assert.equal(ehPaginaDeStatus('/f/abc'), false);
+});
+
+test('o convite para a equipe é público', () => {
+  assert.equal(ehPaginaPublica('/convite'), true);
+  assert.equal(ehLinkDeConvite('/convite/'), true);
+  assert.equal(ehPaginaPublica('/convites'), false);
+  assert.equal(ehPaginaPublica('/configuracoes/equipe'), false);
 });
 
 test('o descadastro dos lembretes de tarefa é público', () => {

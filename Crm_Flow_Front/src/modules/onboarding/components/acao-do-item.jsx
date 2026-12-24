@@ -16,15 +16,9 @@ export function AcaoDoItem({ chave }) {
   const navigate = useNavigate();
   const info = itemDoGuia(chave);
 
-  if (chave === 'usuario_convidado') {
-    return (
-      <span className="max-w-56 text-xs text-muted-foreground">
-        Peça ao suporte do Matiz para incluir outra pessoa.
-      </span>
-    );
-  }
+  const liberada = !info.pagina || temPaginaVisivel(modulosVisiveis(user), info.pagina);
 
-  if (!info.rota || !temPaginaVisivel(modulosVisiveis(user), info.pagina)) {
+  if (!info.rota || !liberada) {
     return <span className="text-xs text-muted-foreground">Tela não liberada na sua conta</span>;
   }
 
