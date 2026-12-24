@@ -1,5 +1,5 @@
 /**
- * @file A situação de uma cobrança no Asaas (M9.3): falha, cartão recusado, contestação, reembolso em
+ * @file A situação de uma cobrança no Asaas (M9.3 e M9.3b): débito, falha, cartão recusado, contestação, reembolso em
  * andamento e o link de pagamento.
  */
 import { useState } from 'react';
@@ -59,18 +59,21 @@ export function CobrancaNoAsaas({ asaas, qual, acoes }) {
 
   return (
     <div className="grid gap-2 border-t border-border px-4 py-3 text-sm">
-      {avisos.map(({ chave, texto, grave }) => {
+      {avisos.map(({ chave, texto, detalhe, grave }) => {
         const Icone = grave ? TriangleAlert : Clock;
 
         return (
           <div className="flex flex-wrap items-center justify-between gap-2" key={chave}>
-            <p className="flex min-w-0 flex-1 basis-60 items-start gap-2 break-words">
+            <div className="flex min-w-0 flex-1 basis-60 items-start gap-2 break-words">
               <Icone
                 aria-hidden="true"
                 className={`mt-0.5 size-4 shrink-0 ${grave ? 'text-destructive' : 'text-muted-foreground'}`}
               />
-              {texto}
-            </p>
+              <div className="min-w-0">
+                <p>{texto}</p>
+                {detalhe && <p className="text-xs text-muted-foreground">{detalhe}</p>}
+              </div>
+            </div>
             {chave === 'falha' && acoes.onAtualizar && (
               <Button
                 loading={acoes.atualizando}

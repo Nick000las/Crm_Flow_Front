@@ -360,15 +360,18 @@ test('pagamento desfeito com baixa à mão (M9.6): abre o lançamento; aviso ant
 });
 
 test('assinaturas: os avisos do Asaas abrem a assinatura', () => {
-  for (const sufixo of [
-    'falha',
-    'sobra',
-    'a_mais',
-    'estorno_recusado',
-    'contestada',
-    'contestacao_perdida',
+  for (const nome of [
+    'asaas_falha',
+    'asaas_sobra',
+    'asaas_a_mais',
+    'asaas_estorno_recusado',
+    'asaas_contestada',
+    'asaas_contestacao_perdida',
+    'pix_debito_falhou',
+    'pix_recusado',
+    'pix_encerrado',
   ]) {
-    const aviso = { modulo: 'assinaturas', tipo: `assinaturas.asaas_${sufixo}` };
+    const aviso = { modulo: 'assinaturas', tipo: `assinaturas.${nome}` };
 
     assert.equal(
       destinoDaNotificacao({ ...aviso, dados: { assinaturaId: 's/1', envioId: 'e1' } }),

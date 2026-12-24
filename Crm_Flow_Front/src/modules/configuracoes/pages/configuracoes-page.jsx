@@ -16,8 +16,10 @@ import { AcessosDoSuporteSection } from '../components/acessos-do-suporte-sectio
 import { AppearanceSection } from '../components/appearance-section';
 import { MfaSection } from '../components/mfa-section';
 import { PagamentosDaContaSection } from '../components/pagamentos-da-conta-section';
+import { PixAutomaticoSection } from '../components/pix-automatico-section';
 import { useAuthSettings } from '../hooks/use-auth-settings';
 import { podeVerPagamentosDaConta } from '../lib/pagamentos-da-conta';
+import { podeVerPixAutomatico } from '../lib/pix-automatico';
 
 const SETTINGS_ERROR_ID = 'configuracoes-settings-error';
 
@@ -53,6 +55,7 @@ export default function ConfiguracoesPage() {
       </AsyncContent>
 
       {temPreferenciaDeResumo(user) && <ResumoDiarioSection />}
+      {podeVerPixAutomatico(user) && <PixAutomaticoSection />}
       {podeVerPagamentosDaConta(user) && <PagamentosDaContaSection />}
       {podeVerAcessosDoSuporte(user) && <AcessosDoSuporteSection />}
       <AppearanceSection />

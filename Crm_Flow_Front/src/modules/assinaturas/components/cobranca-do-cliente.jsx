@@ -1,5 +1,6 @@
 /**
- * @file O cartão "Cobrança" da ficha do cliente (M9.3): origem, cartão automático e cartão guardado.
+ * @file O cartão "Cobrança" da ficha do cliente (M9.3 e M9.3b): origem, cartão automático, cartão
+ * guardado e Pix Automático.
  */
 import { useState } from 'react';
 

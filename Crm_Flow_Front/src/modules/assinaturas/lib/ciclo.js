@@ -176,6 +176,8 @@ export const estadoDaCobranca = ({ estado, descontoCentavos }) =>
 
 // ─── Histórico ──────────────────────────────────────────────────────────────
 
+const DEBITO_FALHOU = 'debito_falhou';
+
 const EVENTOS = Object.freeze({
   criada: 'Assinatura criada',
   migrada: 'Migrada: já pagava por fora',
@@ -208,6 +210,15 @@ const EVENTOS = Object.freeze({
   cartao_recusado: 'Cartão recusado',
   contestada: 'O cliente contestou a compra no cartão',
   sobra_devolvida: 'Pagamento sem cobrança devolvido',
+  pix_automatico_ativado: 'Pix Automático ativado',
+  pix_automatico_encerrado: 'Pix Automático encerrado',
+  [DEBITO_FALHOU]: 'Débito do Pix Automático não realizado',
+});
+
+const ENCERRADO_POR = Object.freeze({
+  cliente: 'Pelo cliente, no banco',
+  banco: 'Pelo banco',
+  matiz: 'Pela Matiz',
 });
 
 const comData = (rotulo, dia) => dia && `${rotulo} ${formatarDia(dia)}`;
@@ -263,7 +274,7 @@ function textoSemDia(tipo, { em, voltaEm }) {
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
   const { valorCentavos, vencimento, pagoEm, devolvidoEm, forma, de, para } = dados ?? {};
-  const { atraso, destinatarios, primeiroVencimento, tentativa, final } = dados ?? {};
+  const { atraso, destinatarios, primeiroVencimento, tentativa, final, por } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -289,7 +300,9 @@ export function descreverEvento({ tipo, dados }) {
     final && `Cartão final ${final}`,
     tentativa > 0 && `Tentativa ${tentativa}`,
     typeof destinatarios === 'number' && contar(destinatarios, 'destinatário', 'destinatários'),
-    motivo && `Motivo: ${motivo}`,
+    por && (ENCERRADO_POR[por] ?? por),
+    // No débito, o motivo é um código do banco, em inglês.
+    motivo && `${tipo === DEBITO_FALHOU ? 'Código do banco' : 'Motivo'}: ${motivo}`,
   ];
 
   return { titulo: EVENTOS[tipo] ?? tipo, detalhe: detalhes.filter(Boolean).join(' · ') };

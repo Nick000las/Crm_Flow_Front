@@ -99,8 +99,24 @@ const CLIENTE = {
   },
   faltando: ['documento', 'emailCobranca'],
   empresa: { id: 'e1', status: 'active', trialAte: null },
-  cobranca: { origem: 'asaas', cartaoAutomatico: false, cartao: null },
+  cobranca: {
+    origem: 'asaas',
+    cartaoAutomatico: false,
+    cartao: null,
+    pixAutomatico: { oferecido: false, autorizacao: null },
+  },
 };
+const COM_PIX = {
+  ...CLIENTE,
+  cobranca: {
+    ...CLIENTE.cobranca,
+    pixAutomatico: {
+      oferecido: true,
+      autorizacao: { estado: 'ativa', ativadaEm: '2027-04-10T15:02:00.000Z', encerradaPor: null },
+    },
+  },
+};
+const DEBITO = { estado: 'agendado', em: '2027-05-10', tentativas: 0, motivo: null };
 const MANUAL = { ...CLIENTE, cobranca: { ...CLIENTE.cobranca, origem: 'manual' } };
 const erro = (status, code, message, fields) => ({
   status,
@@ -182,7 +198,14 @@ async function mockApi(
               : { accessToken: 'token', user },
         });
       case `PUT ${FICHA}/cobranca`:
-        fixas[FICHA] = { ...cliente, cobranca: { ...corpo, cartao: null } };
+        fixas[FICHA] = {
+          ...cliente,
+          cobranca: {
+            ...corpo,
+            cartao: null,
+            pixAutomatico: { oferecido: corpo.pixAutomatico, autorizacao: null },
+          },
+        };
 
         return route.fulfill({ json: fixas[FICHA] });
       case 'GET /regras':
@@ -225,7 +248,7 @@ async function abrirReembolso(page) {
   return page.getByRole('dialog');
 }
 
-test('ficha: liga o Asaas com o cartão automático, mandando os dois campos', async ({ page }) => {
+test('ficha: liga o Asaas com o cartão automático, mandando os três campos', async ({ page }) => {
   const chamadas = await mockApi(page, { cliente: MANUAL });
 
   await page.goto(FICHA);
@@ -251,8 +274,155 @@ test('ficha: liga o Asaas com o cartão automático, mandando os dois campos', a
   await expect(cartao.getByText('Começa depois do primeiro pagamento com cartão')).toBeVisible();
 
   expect(corpos(chamadas, 'PUT', `${FICHA}/cobranca`)).toEqual([
-    { origem: 'asaas', cartaoAutomatico: true },
+    { origem: 'asaas', cartaoAutomatico: true, pixAutomatico: false },
   ]);
+});
+
+test('ficha: oferece o Pix Automático, que só existe no Asaas', async ({ page }) => {
+  const chamadas = await mockApi(page);
+
+  await page.goto(FICHA);
+
+  const cartao = page.getByRole('region', { name: 'Cobrança' });
+
+  await botao(cartao, 'Mudar cobrança').click();
+
+  const dialog = page.getByRole('dialog');
+
+  await dialog.getByRole('switch', { name: 'Pix Automático' }).click();
+  await expect(dialog.getByText(/convidado por e-mail/)).toBeVisible();
+  await dialog.getByRole('combobox', { name: 'Origem' }).click();
+  await page.getByRole('option', { name: 'Manual' }).click();
+  await expect(dialog.getByRole('switch')).toHaveCount(0);
+  await dialog.getByRole('combobox', { name: 'Origem' }).click();
+  await page.getByRole('option', { name: 'Asaas' }).click();
+  await botao(dialog, 'Salvar').click();
+  await expect(cartao.getByText('Oferecido. O cliente ainda não autorizou')).toBeVisible();
+
+  expect(corpos(chamadas, 'PUT', `${FICHA}/cobranca`)).toEqual([
+    { origem: 'asaas', cartaoAutomatico: false, pixAutomatico: true },
+  ]);
+});
+
+test('ficha: com o Pix ativo, trava o cartão, pergunta antes de desligar e mostra o 409 do débito', async ({
+  page,
+}) => {
+  const rota = `${FICHA}/cobranca`;
+  const mensagem = 'Há um débito do Pix Automático marcado. Tente de novo depois do resultado';
+  const chamadas = await mockApi(page, {
+    cliente: COM_PIX,
+    respostas: {
+      [`PUT ${rota}`]: (vez) =>
+        vez === 1 && erro(409, 'RESOURCE_CONFLICT', mensagem, { debito: [mensagem] }),
+    },
+  });
+
+  await page.goto(FICHA);
+  await expect(page.getByText(/^Ativo desde 10\/04\/2027$/)).toBeVisible();
+  await botao(page, 'Mudar cobrança').click();
+
+  const dialog = page.getByRole('dialog');
+  const pix = dialog.getByRole('switch', { name: 'Pix Automático' });
+  const cartao = dialog.getByRole('switch', { name: 'Cartão automático' });
+
+  await expect(cartao).toBeDisabled();
+  await expect(dialog.getByText(/desligue antes o Pix Automático/)).toBeVisible();
+  await pix.click();
+  await expect(cartao).toBeEnabled();
+  await botao(dialog, 'Salvar').click();
+  await expect(dialog.getByText('Desligar o Pix Automático deste cliente?')).toBeVisible();
+  expect(corpos(chamadas, 'PUT', rota)).toHaveLength(0);
+
+  await botao(dialog, 'Desligar o Pix Automático').click();
+  await expect(dialog.getByText(mensagem).first()).toBeVisible();
+  await botao(dialog, 'Salvar').click();
+  await botao(dialog, 'Desligar o Pix Automático').click();
+  await expect(page.getByText('Cobrança do cliente atualizada.')).toBeVisible();
+
+  expect(corpos(chamadas, 'PUT', rota).at(-1)).toEqual({
+    origem: 'asaas',
+    cartaoAutomatico: false,
+    pixAutomatico: false,
+  });
+});
+
+test('cobranças: o débito em cada estado, sem link e sem parecer falha', async ({ page }) => {
+  const com = (id, debito) => ({
+    ...COBRANCA,
+    id,
+    asaas: { ...NO_ASAAS, link: null, debito: { ...DEBITO, ...debito } },
+  });
+
+  await mockApi(page, {
+    cliente: COM_PIX,
+    cobrancas: [
+      com('d1', {}),
+      com('d2', { em: '2027-05-11', tentativas: 1 }),
+      com('d3', { estado: 'recusado', motivo: 'BALANCE_ERROR' }),
+      com('d4', { estado: 'falhou' }),
+    ],
+  });
+
+  await page.goto(DETALHE);
+  await expect(page.getByText('Débito em 10/05/2027, pelo Pix Automático.')).toBeVisible();
+  await expect(page.getByText('Nova tentativa 1 de 3, em 11/05/2027.')).toBeVisible();
+  await expect(page.getByText(/^O banco não debitou\./)).toBeVisible();
+  await expect(page.getByText('Código do banco: BALANCE_ERROR')).toBeVisible();
+  await expect(page.getByText(/^Débito não realizado\./)).toBeVisible();
+  await expect(page.getByText(/debitada sozinha no vencimento/)).toBeVisible();
+  await expect(botao(page, /^(Copiar link|Tentar de novo)/)).toHaveCount(0);
+});
+
+test('409 de débito: na confirmação e no formulário, mostra a mensagem da API', async ({
+  page,
+}) => {
+  const mensagem = 'Há um débito do Pix Automático marcado. Tente de novo depois do resultado';
+  const recusa = erro(409, 'RESOURCE_CONFLICT', mensagem, { debito: [mensagem] });
+
+  await mockApi(page, {
+    assinatura: {
+      ...ASSINATURA,
+      cupom: {
+        id: 'k1',
+        codigo: 'NATAL-15',
+        descricao: null,
+        tipo: 'percentual',
+        percentual: 15,
+        valorCentavos: null,
+        duracao: 'meses',
+        meses: 3,
+        validoDe: null,
+        validoAte: null,
+        limiteUsos: 50,
+        usos: 3,
+        situacao: 'ativo',
+      },
+    },
+    respostas: {
+      [`DELETE ${DETALHE}/cupom`]: recusa,
+      [`POST ${DETALHE}/cobrancas/b1/pagamento`]: recusa,
+    },
+  });
+
+  await page.goto(DETALHE);
+  await botao(page, 'Tirar cupom').click();
+
+  const pergunta = page.getByRole('alertdialog');
+
+  await botao(pergunta, 'Tirar cupom').click();
+  await expect(pergunta.getByText(mensagem).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await botao(page, /^Registrar pagamento/)
+    .first()
+    .click();
+
+  const dialog = page.getByRole('dialog');
+
+  await dialog.getByRole('combobox', { name: 'Forma' }).click();
+  await page.getByRole('option', { name: 'Pix' }).click();
+  await botao(dialog, 'Confirmar pagamento').click();
+  await expect(dialog.getByText(mensagem).first()).toBeVisible();
 });
 
 test('ficha: 409 por falta de dados leva ao primeiro campo que falta', async ({ page }) => {
@@ -521,6 +691,32 @@ test('regra: parte do padrão, confere os limites e mostra o exemplo', async ({ 
       },
     },
   ]);
+});
+
+test('notificação do Pix Automático abre a assinatura', async ({ page }) => {
+  await mockApi(page, {
+    notificacoes: [
+      {
+        id: 'n2',
+        modulo: 'assinaturas',
+        tipo: 'assinaturas.pix_debito_falhou',
+        titulo: 'O Pix Automático não foi debitado',
+        corpo: 'O cliente recebeu o link comum.',
+        dados: { assinaturaId: 's1', envioId: 'f1' },
+        lida_em: null,
+        created_at: '2027-05-16T12:00:00.000Z',
+      },
+    ],
+  });
+
+  await page.goto('/assinaturas/assinaturas');
+
+  await botao(page, /^Notificações/)
+    .first()
+    .click();
+
+  await page.getByText('O Pix Automático não foi debitado').click();
+  await expect(page).toHaveURL(new RegExp(`${DETALHE}$`));
 });
 
 test('notificação do Asaas abre a assinatura', async ({ page }) => {

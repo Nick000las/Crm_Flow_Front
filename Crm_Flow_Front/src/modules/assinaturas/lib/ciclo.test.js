@@ -260,4 +260,21 @@ test('histórico do Asaas: cartão recusado, contestação e sobra devolvida', (
   ]);
 
   assert.deepEqual(de('sobra_devolvida', {}), ['Pagamento sem cobrança devolvido', '']);
+
+  assert.deepEqual(de('pix_automatico_ativado', { autorizacaoId: 'x' }), [
+    'Pix Automático ativado',
+    '',
+  ]);
+
+  assert.deepEqual(de('pix_automatico_encerrado', { autorizacaoId: 'x', por: 'cliente' }), [
+    'Pix Automático encerrado',
+    'Pelo cliente, no banco',
+  ]);
+
+  assert.deepEqual(de('debito_falhou', { cobrancaId: null, motivo: 'BALANCE_ERROR' }), [
+    'Débito do Pix Automático não realizado',
+    'Código do banco: BALANCE_ERROR',
+  ]);
+
+  assert.equal(de('debito_falhou', { cobrancaId: 'b1', motivo: null })[1], '');
 });

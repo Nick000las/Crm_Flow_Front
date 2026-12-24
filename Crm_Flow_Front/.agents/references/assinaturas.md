@@ -49,6 +49,17 @@ repositório do back. Código em `src/modules/assinaturas/`.
 - **Fora da cobrança:** `PagamentosForaDaCobranca`; "Devolver" só na sobra.
 - **Envio da próxima cobrança:** vai antes de ela nascer, e a API ainda não mostra o link nem a falha dele.
 
+## Pix Automático (M9.3b)
+
+- **Conta da empresa:** `PixAutomaticoSection`, em Minha conta, só para o DONO; o suporte vê sem o botão. As
+  situações saem de `descreverPixAutomatico` (`configuracoes/lib/pix-automatico.js`): `null` esconde o cartão.
+- **QR Code:** sempre desenhado de `copiaECola` (`imagem` pode vir `null`). O `GET` só se repete com ele na tela.
+- **Oferta:** `pixAutomatico` no mesmo `PUT` da cobrança (`corpoDaCobranca`). Desligar, ou voltar para manual, com
+  a autorização `ativa` passa por `conferirCobranca`. Com ela ativa, a tela trava o cartão automático.
+- **Débito:** `asaas.debito` vira aviso em `avisosNoAsaas`; com ele, `link` é `null` e não é falha. O código do
+  banco fica só em `detalhe`.
+- **409 em `debito`:** não tem campo na tela; `ErroAoSalvar` e `ConfirmationDialog` mostram a mensagem da API.
+
 ## Pagamento, atraso e suspensão (M9.4)
 
 - **Selo:** `situacao` é um só, e `inadimplente` e `suspensa` escondem a pausa e o cancelamento agendados.

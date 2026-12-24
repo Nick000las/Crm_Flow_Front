@@ -689,7 +689,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Como ele é cobrado',
           description:
-            'À mão, ou pelo Asaas: o cliente recebe o link por e-mail, e a baixa aparece sozinha.',
+            'À mão, ou pelo Asaas: o cliente recebe o link por e-mail, e a baixa aparece sozinha. Dá para ligar o cartão automático e oferecer o Pix Automático.',
           side: 'bottom',
           align: 'start',
         },
