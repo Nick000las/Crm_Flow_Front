@@ -10,8 +10,9 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Card } from '@/components/ui/card';
 
 import { useDocumentosDaBase } from '../../hooks/use-configuracao-documentos';
@@ -51,11 +52,11 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
 
       <FormularioEnviarDocumento maximoBytes={data?.limites.tamanhoMaximoBytes} onAviso={onAviso} />
       <FormularioImportarPagina noLimite={noLimite} onAviso={onAviso} />
-      {noLimite && (
+      <Recolhivel aberto={noLimite}>
         <p className="border-b border-border bg-surface/60 px-5 py-2 text-xs text-muted-foreground">
           {TP.limiteDePaginas(maximo)}
         </p>
-      )}
+      </Recolhivel>
 
       {error ? (
         <div className="px-5 py-4">
@@ -73,15 +74,18 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
             />
           }
         >
-          {documentos.length === 0 ? (
-            <EmptyState
-              className="rounded-none border-0 bg-transparent px-5 py-10"
-              description={T.vazioDescricao}
-              icon={FileText}
-              title={T.vazioTitulo}
-            />
-          ) : (
-            <ListaAnimada
+          <VazioOuLista
+            vazio={documentos.length === 0}
+            aviso={
+              <EmptyState
+                className="rounded-none border-0 bg-transparent px-5 py-10"
+                description={T.vazioDescricao}
+                icon={FileText}
+                title={T.vazioTitulo}
+              />
+            }
+          >
+            <ListaQueAbre
               className="divide-y divide-border"
               ordem={documentos.map((documento) => documento.id)}
             >
@@ -93,8 +97,8 @@ export function BlocoConfiguracaoDocumentos({ onAviso }) {
                   onExcluir={setExcluindo}
                 />
               ))}
-            </ListaAnimada>
-          )}
+            </ListaQueAbre>
+          </VazioOuLista>
         </AsyncContent>
       )}
 

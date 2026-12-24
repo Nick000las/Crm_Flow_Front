@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -20,6 +21,8 @@ import {
   rotuloDoTipo,
   TEXTOS_HISTORICO_DA_PESSOA as T,
 } from '../../lib/historico-da-pessoa';
+
+const chaveDoEvento = (evento) => `${evento.tipo}-${evento.referenciaId}-${evento.data}`;
 
 /** @param {{ pessoaId: string }} props */
 export function LinhaDoTempoDaPessoa({ pessoaId }) {
@@ -68,11 +71,12 @@ export function LinhaDoTempoDaPessoa({ pessoaId }) {
               title={T.vazioTitulo}
             />
           ) : (
-            <ol className="grid gap-2">
+            <ListaAnimada as="ol" className="grid gap-2" ordem={itens.map(chaveDoEvento)}>
               {itens.map((evento) => (
                 <li
                   className="grid gap-0.5 rounded-lg border border-border bg-surface/60 px-3 py-2.5"
-                  key={`${evento.tipo}-${evento.referenciaId}-${evento.data}`}
+                  data-item-animado={chaveDoEvento(evento)}
+                  key={chaveDoEvento(evento)}
                 >
                   <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <Badge variant="secondary">{rotuloDoTipo(evento.tipo)}</Badge>
@@ -81,7 +85,7 @@ export function LinhaDoTempoDaPessoa({ pessoaId }) {
                   <p className="text-sm wrap-anywhere text-foreground">{evento.titulo}</p>
                 </li>
               ))}
-            </ol>
+            </ListaAnimada>
           )}
         </AsyncContent>
       )}

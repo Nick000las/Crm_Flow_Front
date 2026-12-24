@@ -10,8 +10,9 @@ import { TriangleAlert } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -37,6 +38,7 @@ import {
   validarFormulario,
 } from '../../lib/orcamento';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 import { AdicionarItens, LinhaDoItem } from './orcamento-itens';
 
 /** Resumo do teto vigente, sempre visível no editor. */
@@ -67,12 +69,12 @@ function TotalDaPrevia({ previa }) {
         <span>Subtotal</span>
         <span className="tabular-nums">{formatarCentavos(previa.subtotalCentavos)}</span>
       </p>
-      {previa.descontoCentavos > 0 && (
-        <p className="flow-aparece flex justify-between gap-4 text-muted-foreground">
+      <Recolhivel aberto={previa.descontoCentavos > 0} className="-mt-0.5">
+        <p className="flex justify-between gap-4 pt-0.5 text-muted-foreground">
           <span>Descontos</span>
           <span className="tabular-nums">− {formatarCentavos(previa.descontoCentavos)}</span>
         </p>
-      )}
+      </Recolhivel>
       <p className="flex justify-between gap-4 text-base font-semibold">
         <span>Total (prévia)</span>
         <span className="tabular-nums">{formatarCentavos(previa.totalCentavos)}</span>
@@ -240,53 +242,51 @@ function EditorAberto({
           }}
           ref={formRef}
         >
-          <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 py-4">
+          <div className="flex flex-col min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 py-4">
             <AdicionarItens
               comCatalogo={comCatalogo}
               desabilitado={salvando || limiteDeItens}
               onAvulso={() => adicionar(linhaAvulsa())}
               onCatalogo={(item) => adicionar(linhaDoCatalogo(item))}
             />
-            {limiteDeItens && (
-              <p className="flow-aparece text-sm text-muted-foreground" role="status">
+            <Surge gap={5} visivel={limiteDeItens}>
+              <p className="text-sm text-muted-foreground" role="status">
                 Limite de {limites.itens} itens por orçamento atingido.
               </p>
-            )}
+            </Surge>
 
             {/* A lista fica montada vazia, sem `gap` em volta, para o último item conseguir sair. */}
             <div>
-              {errosLocais.geral && (
-                <FieldError
-                  className={cn('text-sm', form.itens.length > 0 && 'mb-5')}
-                  message={errosLocais.geral}
-                />
-              )}
-              {form.itens.length === 0 && !errosLocais.geral && (
-                <p className="flow-aparece rounded-lg border border-dashed border-border-strong/70 px-4 py-6 text-center text-sm text-muted-foreground">
+              <Recolhivel aberto={Boolean(errosLocais.geral)}>
+                <div className={cn(form.itens.length > 0 && 'pb-5')}>
+                  <FieldError className="text-sm" message={errosLocais.geral} />
+                </div>
+              </Recolhivel>
+              <Recolhivel aberto={form.itens.length === 0 && !errosLocais.geral}>
+                <p className="rounded-lg border border-dashed border-border-strong/70 px-4 py-6 text-center text-sm text-muted-foreground">
                   Nenhum item ainda. Busque no catálogo ou adicione um item avulso.
                 </p>
-              )}
-              <ul
+              </Recolhivel>
+              <ListaQueAbre
                 aria-label={form.itens.length > 0 ? 'Itens do orçamento' : undefined}
-                className="relative grid gap-3"
+                className="-mb-3"
+                ordem={form.itens.map((linha) => linha.chave)}
               >
-                <PresencaDeItens>
-                  {form.itens.map((linha, indice) => (
-                    <LinhaDoItem
-                      acimaDoTeto={acima.find((item) => item.indice === indice) ?? null}
-                      desabilitado={salvando}
-                      erros={{ ...errosDoBack.itens[indice], ...errosLocais.itens[indice] }}
-                      indice={indice}
-                      key={linha.chave}
-                      linha={linha}
-                      semDesconto={semDesconto}
-                      onMudar={(parcial) => mudarLinha(linha.chave, parcial)}
-                      onRemover={() => mudar({ itens: form.itens.filter((x) => x !== linha) })}
-                      totalCentavos={previa.itens[indice]?.totalCentavos ?? 0}
-                    />
-                  ))}
-                </PresencaDeItens>
-              </ul>
+                {form.itens.map((linha, indice) => (
+                  <LinhaDoItem
+                    acimaDoTeto={acima.find((item) => item.indice === indice) ?? null}
+                    desabilitado={salvando}
+                    erros={{ ...errosDoBack.itens[indice], ...errosLocais.itens[indice] }}
+                    indice={indice}
+                    key={linha.chave}
+                    linha={linha}
+                    semDesconto={semDesconto}
+                    onMudar={(parcial) => mudarLinha(linha.chave, parcial)}
+                    onRemover={() => mudar({ itens: form.itens.filter((x) => x !== linha) })}
+                    totalCentavos={previa.itens[indice]?.totalCentavos ?? 0}
+                  />
+                ))}
+              </ListaQueAbre>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -339,7 +339,7 @@ function EditorAberto({
             </CampoForm>
 
             <TextoDoTeto podeExceder={dados.podeExcederTeto} teto={teto} />
-            {aviso && !erroBack?.acimaDoTeto && (
+            <Surge gap={5} visivel={Boolean(aviso) && !erroBack?.acimaDoTeto}>
               <Alert aria-live="polite" icon={TriangleAlert} role="status" variant="warning">
                 <p className="font-medium">Desconto acima do teto</p>
                 <p>{aviso}</p>
@@ -349,11 +349,11 @@ function EditorAberto({
                   <p className="mt-1 text-xs">Reduza o desconto para poder salvar.</p>
                 )}
               </Alert>
-            )}
-            {erroBack?.acimaDoTeto && (
+            </Surge>
+            <Surge gap={5} visivel={Boolean(erroBack?.acimaDoTeto)}>
               <Alert icon={TriangleAlert} role="alert" variant="destructive">
-                <p className="font-medium">{erroBack.mensagem}</p>
-                {erroBack.podeExceder && dados.podeExcederTeto ? (
+                <p className="font-medium">{erroBack?.mensagem}</p>
+                {erroBack?.podeExceder && dados.podeExcederTeto ? (
                   <Button
                     className="mt-2"
                     disabled={salvando}
@@ -369,8 +369,10 @@ function EditorAberto({
                   </p>
                 )}
               </Alert>
-            )}
-            {erroDeRede && <ApiErrorAlert error={erroDeRede} title="Não foi possível salvar" />}
+            </Surge>
+            <Surge gap={5} visivel={Boolean(erroDeRede)}>
+              <ApiErrorAlert error={erroDeRede} title="Não foi possível salvar" />
+            </Surge>
           </div>
 
           <div className="grid gap-3 border-t border-border bg-surface px-5 py-3 sm:grid-cols-[1fr_auto] sm:items-end">

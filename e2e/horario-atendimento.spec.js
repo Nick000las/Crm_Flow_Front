@@ -95,7 +95,7 @@ test('monta a semana com dois intervalos, virada de dia e 24:00 e salva', async 
 
   await segunda
     .getByRole('checkbox', {
-      name: 'Até o fim do dia (24:00) do intervalo 2 de Segunda-feira',
+      name: 'Até 24:00 do intervalo 2 de Segunda-feira',
     })
     .click();
 

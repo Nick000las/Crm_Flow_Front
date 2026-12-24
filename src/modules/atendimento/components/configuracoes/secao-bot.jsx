@@ -12,6 +12,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -149,7 +150,7 @@ export function SecaoBot() {
                   <li className="flex items-center justify-between gap-4 px-5 py-4" key={item.id}>
                     <div className="grid gap-0.5">
                       <Label htmlFor={idCanal}>{item.nome}</Label>
-                      {problema && (
+                      <Recolhivel aberto={Boolean(problema)}>
                         <p className="text-xs text-destructive">
                           {T.problema[problema]}{' '}
                           <Link
@@ -159,11 +160,13 @@ export function SecaoBot() {
                             {T.corrigir}
                           </Link>
                         </p>
-                      )}
-                      {parado && <p className="text-xs text-muted-foreground">{T.ligadoParado}</p>}
-                      {!problema && canalResponde(data, item) && (
+                      </Recolhivel>
+                      <Recolhivel aberto={parado}>
+                        <p className="text-xs text-muted-foreground">{T.ligadoParado}</p>
+                      </Recolhivel>
+                      <Recolhivel aberto={!problema && canalResponde(data, item)}>
                         <p className="text-xs text-muted-foreground">{T.respondendo}</p>
-                      )}
+                      </Recolhivel>
                     </div>
                     <Switch
                       id={idCanal}

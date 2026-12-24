@@ -12,6 +12,7 @@ import { PageTrail } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 
 import { CATEGORIAS_STATUS } from '../../constants';
@@ -66,6 +67,8 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
     Boolean(primeiraEtapa) &&
     Boolean(campos) &&
     podeMudarStatus(campos);
+  // O botão só esmaece quando chega depois; já pronto, vale a entrada da tela.
+  const esperouCriar = useEsperou(!podeCriar);
 
   function atualizar() {
     queryClient.invalidateQueries({ queryKey: crmKeys.quadro(funilId) });
@@ -121,6 +124,7 @@ export function CabecalhoNegocios({ funilId, pipeline, pipelines, visao }) {
           <BotaoIcone icone={RefreshCw} onClick={atualizar} rotulo="Atualizar" />
           {podeCriar && (
             <Button
+              className={esperouCriar ? 'flow-aparece' : undefined}
               onClick={() => setCriandoEm({ ref: primeiraEtapa.key, nome: primeiraEtapa.label })}
               type="button"
             >

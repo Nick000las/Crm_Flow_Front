@@ -8,7 +8,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -36,9 +35,11 @@ import {
   etapaInicialDoFunil,
   funisDeDestino,
 } from '../../lib/quadro';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoForm } from '../campo-form';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const CHAVES_DO_DIALOG = Object.freeze(['pipelineId', 'status', 'motivoPerda']);
 const ESCOLHA =
@@ -123,7 +124,7 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-2">
         <span className="text-sm font-medium" id="mover-funil-funis-rotulo">
           Funil
@@ -148,37 +149,43 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
         </div>
       </div>
 
-      {funil && (
-        <div className="flow-entra grid gap-2" key={funil.id}>
-          <span className="text-sm font-medium" id="mover-funil-etapas-rotulo">
-            Etapa
-          </span>
-          <div
-            aria-labelledby="mover-funil-etapas-rotulo"
-            className="flex flex-wrap gap-2"
-            role="radiogroup"
-          >
-            {funil.etapas.map((item) => (
-              <Opcao
-                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-foreground"
-                escolhida={item.key === escolha.status}
-                key={item.key}
-                onEscolher={() => alterar({ status: item.key })}
+      <Surge visivel={Boolean(funil)}>
+        {funil && (
+          <AlturaNaTroca chave={funil.id}>
+            <div className="flow-entra flex flex-col gap-2" key={funil.id}>
+              <span className="text-sm font-medium" id="mover-funil-etapas-rotulo">
+                Etapa
+              </span>
+              <div
+                aria-labelledby="mover-funil-etapas-rotulo"
+                className="flex flex-wrap gap-2"
+                role="radiogroup"
               >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full bg-muted-foreground"
-                  style={item.color ? { backgroundColor: item.color } : undefined}
-                />
-                {item.label}
-              </Opcao>
-            ))}
-          </div>
-          {porCampo.status && <FieldError className="text-sm" message={porCampo.status} />}
-        </div>
-      )}
+                {funil.etapas.map((item) => (
+                  <Opcao
+                    className="inline-flex items-center gap-2 px-2.5 py-1.5 text-foreground"
+                    escolhida={item.key === escolha.status}
+                    key={item.key}
+                    onEscolher={() => alterar({ status: item.key })}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 shrink-0 rounded-full bg-muted-foreground"
+                      style={item.color ? { backgroundColor: item.color } : undefined}
+                    />
+                    {item.label}
+                  </Opcao>
+                ))}
+              </div>
+              <Surge gap={2} visivel={Boolean(porCampo.status)}>
+                <FieldError className="text-sm" message={porCampo.status} />
+              </Surge>
+            </div>
+          </AlturaNaTroca>
+        )}
+      </Surge>
 
-      <Presenca visivel={comMotivo}>
+      <Surge visivel={comMotivo}>
         {comMotivo && (
           <CampoForm
             erro={porCampo.motivoPerda}
@@ -197,9 +204,11 @@ function FormMoverFunil({ card, colunaRef, quadroRef, pipelines, campos, onMovid
             )}
           </CampoForm>
         )}
-      </Presenca>
+      </Surge>
 
-      {porCampo.pipelineId && <FieldError className="text-sm" message={porCampo.pipelineId} />}
+      <Surge visivel={Boolean(porCampo.pipelineId)}>
+        <FieldError className="text-sm" message={porCampo.pipelineId} />
+      </Surge>
 
       <ErrosDoDialog
         erro={mover.error}
@@ -255,28 +264,34 @@ export function MoverFunilDialog({ aberto, card, colunaRef, quadroRef, onOpenCha
             {`"${card.titulo ?? 'Negócio'}" sai deste funil e entra no escolhido, com o histórico.`}
           </DialogDescription>
         </DialogHeader>
-        {aberto && pipelinesQuery.data && (
-          <FormMoverFunil
-            campos={camposQuery.data ?? []}
-            card={card}
-            colunaRef={colunaRef}
-            onMovido={(aviso) => {
-              onOpenChange(false);
-              aoMover?.();
-              navigate({ pathname, search }, { replace: true, state: { ...state, aviso } });
-            }}
-            pipelines={pipelinesQuery.data}
-            quadroRef={quadroRef}
-          />
-        )}
-        {aberto && pipelinesQuery.error && (
-          <ApiErrorAlert error={pipelinesQuery.error} id="mover-funil-carregar-erro" />
-        )}
-        {aberto && pipelinesQuery.isPending && (
-          <p aria-busy="true" className="text-sm text-muted-foreground">
-            Carregando funis…
-          </p>
-        )}
+        {/* Um só contêiner: a janela cresce junto quando os funis chegam. */}
+        <AlturaNaTroca
+          chave={pipelinesQuery.data ? 'pronto' : pipelinesQuery.error ? 'erro' : 'carregando'}
+          sangra
+        >
+          {aberto && pipelinesQuery.data && (
+            <FormMoverFunil
+              campos={camposQuery.data ?? []}
+              card={card}
+              colunaRef={colunaRef}
+              onMovido={(aviso) => {
+                onOpenChange(false);
+                aoMover?.();
+                navigate({ pathname, search }, { replace: true, state: { ...state, aviso } });
+              }}
+              pipelines={pipelinesQuery.data}
+              quadroRef={quadroRef}
+            />
+          )}
+          {aberto && pipelinesQuery.error && (
+            <ApiErrorAlert error={pipelinesQuery.error} id="mover-funil-carregar-erro" />
+          )}
+          {aberto && pipelinesQuery.isPending && (
+            <p aria-busy="true" className="text-sm text-muted-foreground">
+              Carregando funis…
+            </p>
+          )}
+        </AlturaNaTroca>
       </DialogContent>
     </Dialog>
   );

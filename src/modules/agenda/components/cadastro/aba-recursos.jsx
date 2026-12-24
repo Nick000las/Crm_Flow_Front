@@ -10,9 +10,9 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,12 @@ import { useEditarRecurso, useExcluirRecurso } from '../../hooks/use-cadastro';
 import { agruparRecursosPorTipo } from '../../lib/cadastro';
 import { TEXTOS_CADASTRO as T } from '../../lib/cadastro-textos';
 import { RecursoDialog } from './recurso-dialog';
-import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
+import {
+  CabecalhoDaSecao,
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from './secao-do-cadastro';
 
 const R = T.recursos;
 
@@ -58,111 +63,116 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
     conteudo = (
       <ErroDaSecao erro={recursos.error} onTentar={() => void recursos.refetch()} titulo={R.erro} />
     );
-  } else if (itens.length === 0) {
-    conteudo = (
-      <EmptyState
-        action={
-          podeEditar && (
-            <Button onClick={() => abrir(null)} type="button">
-              <Plus aria-hidden="true" />
-              {R.novo}
-            </Button>
-          )
-        }
-        description={R.vazioDescricao}
-        icon={Users}
-        title={R.vazioTitulo}
-      />
-    );
   } else {
+    const grupos = agruparRecursosPorTipo(itens);
+
     conteudo = (
-      <div className="grid gap-5">
-        {agruparRecursosPorTipo(itens).map((grupo) => (
-          <section aria-label={R.tiposPlural[grupo.tipo]} className="grid gap-2" key={grupo.tipo}>
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              {R.tiposPlural[grupo.tipo]} ({grupo.itens.length})
-            </h3>
-            <ListaAnimada
-              className="relative grid gap-2"
-              entrar={false}
-              ordem={grupo.itens.map((item) => item.id)}
-            >
-              <PresencaDeItens>
-                {grupo.itens.map((recurso) => (
-                  <LinhaDoCadastro
-                    acoes={
-                      podeEditar && (
-                        <>
-                          <Button
-                            onClick={() => abrir(recurso)}
-                            size="sm"
-                            type="button"
-                            variant="outline"
-                          >
-                            {T.editar}
-                          </Button>
-                          {recurso.ativo ? (
-                            <Button
-                              onClick={() => setConfirmacao({ acao: 'desativar', recurso })}
-                              size="sm"
-                              type="button"
-                              variant="outline"
-                            >
-                              {R.desativar}
-                            </Button>
-                          ) : (
-                            <Button
-                              loading={editar.isPending && editar.variables?.id === recurso.id}
-                              onClick={() => void ativar(recurso)}
-                              size="sm"
-                              type="button"
-                              variant="outline"
-                            >
-                              {R.ativar}
-                            </Button>
-                          )}
-                          <Button
-                            onClick={() => setConfirmacao({ acao: 'excluir', recurso })}
-                            size="sm"
-                            type="button"
-                            variant="destructive"
-                          >
-                            {T.excluir}
-                          </Button>
-                        </>
-                      )
-                    }
-                    inativo={!recurso.ativo}
-                    id={recurso.id}
-                    key={recurso.id}
-                  >
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <TextoCortado className="min-w-0 truncate text-sm font-medium">
-                        {recurso.nome}
-                      </TextoCortado>
-                      {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
-                      {recurso.usuarioId && <Badge variant="outline">{R.ligadoAoUsuario}</Badge>}
-                    </div>
-                    {recurso.unidadeId && nomeDe.has(recurso.unidadeId) && (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {R.daUnidade(nomeDe.get(recurso.unidadeId))}
-                      </p>
-                    )}
-                    {recurso.descricao && (
-                      <TextoCortado
-                        as="p"
-                        className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+      <VazioOuLista
+        aviso={
+          <EmptyState
+            action={
+              podeEditar && (
+                <Button onClick={() => abrir(null)} type="button">
+                  <Plus aria-hidden="true" />
+                  {R.novo}
+                </Button>
+              )
+            }
+            description={R.vazioDescricao}
+            icon={Users}
+            title={R.vazioTitulo}
+          />
+        }
+        vazio={itens.length === 0}
+      >
+        <div className="-mb-5">
+          <ListaRecolhivel ids={grupos.map((grupo) => grupo.tipo)}>
+            {grupos.map((grupo) => (
+              <ItemRecolhivel aria-label={R.tiposPlural[grupo.tipo]} key={grupo.tipo} role="region">
+                <div className="grid gap-2 pb-5">
+                  <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {R.tiposPlural[grupo.tipo]} ({grupo.itens.length})
+                  </h3>
+                  <ListaDoCadastro ordem={grupo.itens.map((item) => item.id)}>
+                    {grupo.itens.map((recurso) => (
+                      <LinhaDoCadastro
+                        acoes={
+                          podeEditar && (
+                            <>
+                              <Button
+                                onClick={() => abrir(recurso)}
+                                size="sm"
+                                type="button"
+                                variant="outline"
+                              >
+                                {T.editar}
+                              </Button>
+                              {recurso.ativo ? (
+                                <Button
+                                  onClick={() => setConfirmacao({ acao: 'desativar', recurso })}
+                                  size="sm"
+                                  type="button"
+                                  variant="outline"
+                                >
+                                  {R.desativar}
+                                </Button>
+                              ) : (
+                                <Button
+                                  loading={editar.isPending && editar.variables?.id === recurso.id}
+                                  onClick={() => void ativar(recurso)}
+                                  size="sm"
+                                  type="button"
+                                  variant="outline"
+                                >
+                                  {R.ativar}
+                                </Button>
+                              )}
+                              <Button
+                                onClick={() => setConfirmacao({ acao: 'excluir', recurso })}
+                                size="sm"
+                                type="button"
+                                variant="destructive"
+                              >
+                                {T.excluir}
+                              </Button>
+                            </>
+                          )
+                        }
+                        inativo={!recurso.ativo}
+                        id={recurso.id}
+                        key={recurso.id}
                       >
-                        {recurso.descricao}
-                      </TextoCortado>
-                    )}
-                  </LinhaDoCadastro>
-                ))}
-              </PresencaDeItens>
-            </ListaAnimada>
-          </section>
-        ))}
-      </div>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <TextoCortado className="min-w-0 truncate text-sm font-medium">
+                            {recurso.nome}
+                          </TextoCortado>
+                          {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
+                          {recurso.usuarioId && (
+                            <Badge variant="outline">{R.ligadoAoUsuario}</Badge>
+                          )}
+                        </div>
+                        {recurso.unidadeId && nomeDe.has(recurso.unidadeId) && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {R.daUnidade(nomeDe.get(recurso.unidadeId))}
+                          </p>
+                        )}
+                        {recurso.descricao && (
+                          <TextoCortado
+                            as="p"
+                            className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                          >
+                            {recurso.descricao}
+                          </TextoCortado>
+                        )}
+                      </LinhaDoCadastro>
+                    ))}
+                  </ListaDoCadastro>
+                </div>
+              </ItemRecolhivel>
+            ))}
+          </ListaRecolhivel>
+        </div>
+      </VazioOuLista>
     );
   }
 

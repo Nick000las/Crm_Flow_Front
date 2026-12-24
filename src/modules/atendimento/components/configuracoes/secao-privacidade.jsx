@@ -10,6 +10,8 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -218,7 +220,7 @@ function Limpeza({ config, podeMudar, onSujoChange }) {
             >
               {config.ligado ? T.salvar : T.ligar}
             </Button>
-            {config.ligado && (
+            <Presenca visivel={config.ligado} deslocar={false}>
               <Button
                 disabled={gravar.isPending}
                 onClick={() =>
@@ -237,9 +239,11 @@ function Limpeza({ config, podeMudar, onSujoChange }) {
               >
                 {T.desligar}
               </Button>
-            )}
+            </Presenca>
           </div>
-          {faltaSimular && <p className="text-xs text-muted-foreground">{T.simuleAntes}</p>}
+          <Recolhivel aberto={faltaSimular}>
+            <p className="text-xs text-muted-foreground">{T.simuleAntes}</p>
+          </Recolhivel>
         </div>
       )}
 

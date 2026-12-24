@@ -29,7 +29,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -150,105 +152,107 @@ function ItemNotificacao({ notificacao, onAbrir, onMarcarLida }) {
   const moduloRotulo = rotuloDoModuloNotificacao(notificacao.modulo);
 
   return (
-    <li className="group/item relative flex items-stretch">
-      <button
-        className={cn(
-          'group relative flex w-full cursor-pointer items-start gap-3 py-3 pr-10 pl-4 text-left outline-none transition-colors duration-(--motion-duration-fast)',
-          'hover:bg-accent/65 focus-visible:bg-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          naoLida && 'bg-primary/[0.045] dark:bg-primary/[0.07]',
-        )}
-        onClick={() => onAbrir(notificacao)}
-        type="button"
-      >
-        <Presenca
-          aria-hidden="true"
-          as="span"
-          className="absolute inset-y-2.5 left-0 w-0.5 rounded-r-full bg-primary"
-          deslocar={false}
-          visivel={naoLida}
-        />
-
-        <span
-          aria-hidden="true"
+    <ItemRecolhivel as="li">
+      <div className="group/item relative flex items-stretch border-t border-border/60">
+        <button
           className={cn(
-            'mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border transition-colors',
-            visual
-              ? visual.caixa
-              : naoLida
-                ? 'border-primary/25 bg-primary/10 text-primary'
-                : 'border-border bg-surface text-muted-foreground',
+            'group relative flex w-full cursor-pointer items-start gap-3 py-3 pr-10 pl-4 text-left outline-none transition-colors duration-(--motion-duration-fast)',
+            'hover:bg-accent/65 focus-visible:bg-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            naoLida && 'bg-primary/[0.045] dark:bg-primary/[0.07]',
           )}
+          onClick={() => onAbrir(notificacao)}
+          type="button"
         >
-          <Icone className="size-4" />
-        </span>
+          <Presenca
+            aria-hidden="true"
+            as="span"
+            className="absolute inset-y-2.5 left-0 w-0.5 rounded-r-full bg-primary"
+            deslocar={false}
+            visivel={naoLida}
+          />
 
-        <div className="grid min-w-0 flex-1 gap-1">
-          <div className="flex items-start justify-between gap-2">
-            <span
-              className={cn(
-                'text-sm leading-snug break-words',
-                naoLida ? 'font-semibold text-foreground' : 'font-medium text-foreground/80',
-              )}
-            >
-              {naoLida && <span className="sr-only">Não lida: </span>}
-              {aviso && <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoAviso}</span>}
-              {notificacao.titulo}
-            </span>
-            <Presenca
-              aria-hidden="true"
-              as="span"
-              className="mt-1.5 size-2 shrink-0 rounded-full bg-primary shadow-2xs"
-              deslocar={false}
-              visivel={naoLida}
-            />
-          </div>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border transition-colors',
+              visual
+                ? visual.caixa
+                : naoLida
+                  ? 'border-primary/25 bg-primary/10 text-primary'
+                  : 'border-border bg-surface text-muted-foreground',
+            )}
+          >
+            <Icone className="size-4" />
+          </span>
 
-          {notificacao.corpo && (
-            <span className="text-xs leading-relaxed text-muted-foreground break-words">
-              {notificacao.corpo}
-            </span>
-          )}
-
-          <div className="mt-0.5 flex items-center justify-between gap-2 text-2xs text-muted-foreground">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              {moduloRotulo && (
-                <span className="inline-flex items-center rounded border border-border/80 bg-surface px-1.5 py-px text-2xs font-medium text-muted-foreground">
-                  {moduloRotulo}
-                </span>
-              )}
-              <time className="tabular-nums" dateTime={notificacao.created_at}>
-                {formatarInstante(notificacao.created_at)}
-              </time>
+          <div className="grid min-w-0 flex-1 gap-1">
+            <div className="flex items-start justify-between gap-2">
+              <span
+                className={cn(
+                  'text-sm leading-snug break-words',
+                  naoLida ? 'font-semibold text-foreground' : 'font-medium text-foreground/80',
+                )}
+              >
+                {naoLida && <span className="sr-only">Não lida: </span>}
+                {aviso && <span className="sr-only">{TEXTOS_NOTIFICACAO.prefixoAviso}</span>}
+                {notificacao.titulo}
+              </span>
+              <Presenca
+                aria-hidden="true"
+                as="span"
+                className="mt-1.5 size-2 shrink-0 rounded-full bg-primary shadow-2xs"
+                deslocar={false}
+                visivel={naoLida}
+              />
             </div>
 
-            {destino && (
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-3.5 shrink-0 text-muted-foreground/75 opacity-0 transition-[opacity,translate,color] duration-(--motion-duration-fast) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground group-hover:opacity-100 group-focus-visible:opacity-100"
-              />
+            {notificacao.corpo && (
+              <span className="text-xs leading-relaxed text-muted-foreground break-words">
+                {notificacao.corpo}
+              </span>
             )}
+
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-2xs text-muted-foreground">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                {moduloRotulo && (
+                  <span className="inline-flex items-center rounded border border-border/80 bg-surface px-1.5 py-px text-2xs font-medium text-muted-foreground">
+                    {moduloRotulo}
+                  </span>
+                )}
+                <time className="tabular-nums" dateTime={notificacao.created_at}>
+                  {formatarInstante(notificacao.created_at)}
+                </time>
+              </div>
+
+              {destino && (
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-muted-foreground/75 opacity-0 transition-[opacity,translate,color] duration-(--motion-duration-fast) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+              )}
+            </div>
           </div>
-        </div>
-      </button>
-      <Presenca
-        as="span"
-        className="absolute top-2.5 right-2"
-        deslocar={false}
-        visivel={Boolean(naoLida && onMarcarLida)}
-      >
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          aria-label={`Marcar "${notificacao.titulo}" como lida`}
-          title="Marcar como lida"
-          onClick={() => onMarcarLida(notificacao.id)}
-          className="text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-foreground"
+        </button>
+        <Presenca
+          as="span"
+          className="absolute top-2.5 right-2"
+          deslocar={false}
+          visivel={Boolean(naoLida && onMarcarLida)}
         >
-          <Check className="size-3.5" aria-hidden="true" />
-        </Button>
-      </Presenca>
-    </li>
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={`Marcar "${notificacao.titulo}" como lida`}
+            title="Marcar como lida"
+            onClick={() => onMarcarLida(notificacao.id)}
+            className="text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 focus-visible:opacity-100 hover:text-foreground"
+          >
+            <Check className="size-3.5" aria-hidden="true" />
+          </Button>
+        </Presenca>
+      </div>
+    </ItemRecolhivel>
   );
 }
 
@@ -270,6 +274,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
   const dados = query.data;
   const naoLidas = dados?.naoLidas ?? 0;
   const totalItens = dados?.total ?? 0;
+  const totalNaPagina = dados?.itens.length ?? 0;
   const contador = textoDoContador(naoLidas);
   const totalPaginas = totalDePaginasNotificacoes(dados?.total, TAMANHO_NOTIFICACOES);
   const rotulo = rotuloDoSino(naoLidas);
@@ -429,46 +434,54 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
               Tentar novamente
             </Button>
           </div>
-        ) : dados.itens.length === 0 ? (
-          <div className="flow-aparece grid justify-items-center gap-2 px-6 py-10 text-center">
-            <span className="theme-empty-icon grid size-10 place-items-center rounded-xl border border-border bg-surface text-muted-foreground">
-              <BellOff aria-hidden="true" className="size-4.5" />
-            </span>
-            <p className="text-sm font-medium text-foreground">Tudo em dia</p>
-            <p className="max-w-[16rem] text-xs leading-relaxed text-muted-foreground">
-              Nenhuma notificação por enquanto. Novos avisos aparecerão aqui.
-            </p>
-          </div>
         ) : (
-          <ul
-            // Página nova é lista nova: volta ao topo e esmaece.
-            key={dados.pagina}
-            aria-busy={query.isPlaceholderData}
-            aria-label="Notificações"
-            className={cn(
-              'flow-aparece max-h-[min(25rem,60dvh)] divide-y divide-border/60 overflow-y-auto overscroll-contain transition-opacity duration-(--motion-duration-fast)',
-              query.isPlaceholderData && 'opacity-60',
-            )}
+          <VazioOuLista
+            vazio={dados.itens.length === 0}
+            aviso={
+              <div className="grid justify-items-center gap-2 px-6 py-10 text-center">
+                <span className="theme-empty-icon grid size-10 place-items-center rounded-xl border border-border bg-surface text-muted-foreground">
+                  <BellOff aria-hidden="true" className="size-4.5" />
+                </span>
+                <p className="text-sm font-medium text-foreground">Tudo em dia</p>
+                <p className="max-w-[16rem] text-xs leading-relaxed text-muted-foreground">
+                  Nenhuma notificação por enquanto. Novos avisos aparecerão aqui.
+                </p>
+              </div>
+            }
           >
-            {dados.itens.map((notificacao) => (
-              <ItemNotificacao
-                key={notificacao.id}
-                notificacao={notificacao}
-                onAbrir={abrir}
-                onMarcarLida={(id) => marcarLida.mutate(id)}
-              />
-            ))}
-          </ul>
+            <ul
+              // Página nova é lista nova: volta ao topo e esmaece.
+              key={dados.pagina}
+              aria-busy={query.isPlaceholderData}
+              aria-label="Notificações"
+              className={cn(
+                // A margem esconde a divisória da primeira linha: cada uma leva a sua, para fechar junto.
+                'flow-aparece -mt-px max-h-[min(25rem,60dvh)] overflow-y-auto overscroll-contain transition-opacity duration-(--motion-duration-fast)',
+                query.isPlaceholderData && 'opacity-60',
+              )}
+            >
+              <ListaRecolhivel ids={dados.itens.map(({ id }) => String(id))}>
+                {dados.itens.map((notificacao) => (
+                  <ItemNotificacao
+                    key={notificacao.id}
+                    notificacao={notificacao}
+                    onAbrir={abrir}
+                    onMarcarLida={(id) => marcarLida.mutate(id)}
+                  />
+                ))}
+              </ListaRecolhivel>
+            </ul>
+          </VazioOuLista>
         )}
 
-        {erroMutacao && (
+        <Recolhivel aberto={Boolean(erroMutacao)}>
           <div className="border-t border-border/80 px-3 py-2">
             <ApiErrorAlert error={erroMutacao} id="notificacoes-marcar-erro" />
           </div>
-        )}
+        </Recolhivel>
 
-        {dados && dados.itens.length > 0 && (
-          <footer className="flow-aparece flex items-center justify-between gap-2 border-t border-border/80 bg-surface/40 px-4 py-2">
+        <Recolhivel aberto={totalNaPagina > 0}>
+          <footer className="flex items-center justify-between gap-2 border-t border-border/80 bg-surface/40 px-4 py-2">
             <span className="text-2xs text-muted-foreground tabular-nums">
               {totalPaginas > 1
                 ? `Página ${pagina} de ${totalPaginas}`
@@ -500,7 +513,7 @@ export function SinoNotificacoes({ triggerClassName, side = 'right', onNavigate,
               </nav>
             )}
           </footer>
-        )}
+        </Recolhivel>
       </PopoverContent>
     </Popover>
   );

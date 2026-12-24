@@ -3,20 +3,18 @@
  * com o próprio status.
  */
 import { useEffect, useId, useState } from 'react';
-import { ChevronDown, Handshake, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
@@ -25,6 +23,7 @@ import { useAcaoDaOportunidade, useOportunidades } from '../../hooks/use-oportun
 import { usePipelines } from '../../hooks/use-pipelines';
 import { destinoDoCardNoQuadro, temCardNoQuadro } from '../../lib/card-no-quadro';
 import { negocioSemDados, podeAlterar, podeMudarStatus } from '../../lib/oportunidades';
+import { Surge } from '../surge';
 import { ItemOportunidade } from './item-oportunidade';
 import { LixeiraOportunidades } from './lixeira-oportunidades';
 import { MudarStatusDialog } from './mudar-status-dialog';
@@ -73,9 +72,6 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
   const idLixeira = useId();
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(oportunidadesQuery.isPending || pipelinesQuery.isPending);
-  const estavaSemAtivas = useEsperou(
-    Boolean(oportunidadesQuery.data?.every((item) => item.arquivadaEm)),
-  );
 
   useEffect(() => {
     if (!oportunidadeDestacada || !oportunidadesQuery.data) {
@@ -123,7 +119,11 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
 
   const semDados = oportunidades.find(negocioSemDados);
   const botaoNovo = !anonimizado && (
-    <Button onClick={() => abrir(() => setEmEdicao(semDados ?? null))} size="sm">
+    <Button
+      className="ml-auto"
+      onClick={() => abrir(() => setEmEdicao(semDados ?? null))}
+      size="sm"
+    >
       <Plus aria-hidden="true" />
       {semDados ? 'Preencher negócio' : 'Novo negócio'}
     </Button>
@@ -162,56 +162,59 @@ export function AbaOportunidades({ lead, nomePorId, oportunidadeDestacada = null
   };
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-entra')}>
-      {oportunidades.length > 0 && <div>{botaoNovo}</div>}
-
-      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-      <ApiErrorAlert
-        error={acao.error}
-        id="oportunidades-acao-erro"
-        title="Não foi possível alterar o negócio"
-      />
-
-      {oportunidades.length === 0 ? (
-        <EmptyState
-          description="Registre as negociações e os atendimentos deste lead."
-          icon={Handshake}
-          title="Nenhum negócio ainda"
-        >
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-entra')}>
+      {/* Uma linha só: o botão não troca de lugar quando o primeiro negócio chega. */}
+      {(botaoNovo || oportunidades.length === 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Recolhivel aberto={oportunidades.length === 0} className="min-w-0 flex-1 basis-56">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">Nenhum negócio ainda.</span>{' '}
+              <span>Registre as negociações e os atendimentos deste lead.</span>
+            </p>
+          </Recolhivel>
           {botaoNovo}
-        </EmptyState>
-      ) : (
-        <div className="grid gap-4">
-          {ativas.length > 0 && (
-            <ul className={cn('relative grid gap-2.5', estavaSemAtivas && 'flow-aparece')}>
-              <PresencaDeItens>{ativas.map(renderItem)}</PresencaDeItens>
-            </ul>
-          )}
-          {arquivadas.length > 0 && (
-            <section className="grid gap-2">
-              <Button
-                aria-expanded={mostrarArquivadas}
-                className="eyebrow w-fit gap-1.5 px-1 text-muted-foreground"
-                onClick={() => setVerArquivadas((atual) => !atual)}
-                size="xs"
-                type="button"
-                variant="ghost"
-              >
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-3.5 transition-transform ${mostrarArquivadas ? 'rotate-180' : ''}`}
-                />
-                Arquivados ({arquivadas.length})
-              </Button>
-              {mostrarArquivadas && (
-                <ul className={cn('relative grid gap-2.5', verArquivadas && 'flow-aparece')}>
-                  <PresencaDeItens>{arquivadas.map(renderItem)}</PresencaDeItens>
-                </ul>
-              )}
-            </section>
-          )}
         </div>
       )}
+
+      <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
+      <Surge visivel={Boolean(acao.error)}>
+        <ApiErrorAlert
+          error={acao.error}
+          id="oportunidades-acao-erro"
+          title="Não foi possível alterar o negócio"
+        />
+      </Surge>
+
+      <Surge visivel={ativas.length > 0}>
+        <ListaQueAbre className="-mb-2.5" ordem={ativas.map((item) => item.id)}>
+          {ativas.map(renderItem)}
+        </ListaQueAbre>
+      </Surge>
+      <Surge visivel={arquivadas.length > 0}>
+        <section>
+          <Button
+            aria-expanded={mostrarArquivadas}
+            className="eyebrow w-fit gap-1.5 px-1 text-muted-foreground"
+            onClick={() => setVerArquivadas((atual) => !atual)}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-3.5 transition-transform ${mostrarArquivadas ? 'rotate-180' : ''}`}
+            />
+            Arquivados ({arquivadas.length})
+          </Button>
+          <Recolhivel aberto={mostrarArquivadas}>
+            <div className="pt-2">
+              <ListaQueAbre className="-mb-2.5" ordem={arquivadas.map((item) => item.id)}>
+                {arquivadas.map(renderItem)}
+              </ListaQueAbre>
+            </div>
+          </Recolhivel>
+        </section>
+      </Surge>
 
       <div className="border-t border-border pt-3">
         <Button

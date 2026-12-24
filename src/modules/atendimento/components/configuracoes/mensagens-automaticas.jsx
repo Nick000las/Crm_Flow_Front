@@ -7,8 +7,9 @@ import { useId, useRef, useState } from 'react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { FieldError } from '@/components/field-error';
+import { ErroQueAbre } from '@/components/horario-do-dia';
 import { AsyncContent } from '@/components/loading-skeletons';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -91,10 +92,13 @@ function Formulario({ inicial, campos, comHoras }) {
   return (
     <Card className="overflow-hidden p-0" layout="plain">
       <Form className="grid" noValidate onSubmit={handleSubmit} ref={formRef}>
+        <StatusToast message={aviso} onDismiss={() => setAviso('')} />
+        <Recolhivel aberto={Boolean(mutacao.error)}>
+          <div className="px-5 pt-5">
+            <ApiErrorAlert error={mutacao.error} />
+          </div>
+        </Recolhivel>
         <div className="grid gap-5 p-5">
-          <StatusToast message={aviso} onDismiss={() => setAviso('')} />
-          {mutacao.error && <ApiErrorAlert error={mutacao.error} />}
-
           {campos.map((campo) => (
             <div className="grid gap-1.5" key={campo}>
               <div className="flex items-center justify-between gap-2">
@@ -115,7 +119,7 @@ function Formulario({ inicial, campos, comHoras }) {
               <p className="text-xs text-muted-foreground" id={`${id}-${campo}-ajuda`}>
                 {T.campos[campo].ajuda}
               </p>
-              <FieldError id={`${id}-${campo}-erro`} message={erros[campo]} />
+              <ErroQueAbre id={`${id}-${campo}-erro`} message={erros[campo]} />
             </div>
           ))}
 
@@ -135,7 +139,7 @@ function Formulario({ inicial, campos, comHoras }) {
               <p className="text-xs text-muted-foreground" id={`${id}-horas-ajuda`}>
                 {T.ajudaHoras(limites.horasMinimo, limites.horasMaximo)}
               </p>
-              <FieldError id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
+              <ErroQueAbre id={`${id}-horas-erro`} message={erros.inatividadeHoras} />
             </div>
           )}
         </div>

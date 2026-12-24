@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { Bot, BotOff, ChevronDown, Pause, Undo2 } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -75,7 +76,10 @@ export function BotDaConversa({ conversaId }) {
     >
       <Icone
         aria-hidden="true"
-        className={cn('size-4 shrink-0', bot.calado ? 'text-warning' : 'text-primary')}
+        className={cn(
+          'size-4 shrink-0 transition-colors duration-(--motion-duration-fast)',
+          bot.calado ? 'text-warning' : 'text-primary',
+        )}
       />
       <TextoCortado
         as="p"
@@ -84,18 +88,20 @@ export function BotDaConversa({ conversaId }) {
       >
         {textoDoBot(bot)}
       </TextoCortado>
-      {quemResponde && (
-        <TextoCortado
-          as="p"
-          className="order-last basis-full truncate text-xs text-muted-foreground"
-          data-quem-responde={bot.quemResponde.regraAplicada}
-        >
-          {quemResponde}
-        </TextoCortado>
-      )}
+      <Recolhivel aberto={Boolean(quemResponde)} className="order-last min-w-0 basis-full">
+        {quemResponde && (
+          <TextoCortado
+            as="p"
+            className="truncate text-xs text-muted-foreground"
+            data-quem-responde={bot.quemResponde.regraAplicada}
+          >
+            {quemResponde}
+          </TextoCortado>
+        )}
+      </Recolhivel>
       {podeMudar && (
         <div className="flex shrink-0 items-center gap-1">
-          {bot.podeDevolver && (
+          <Presenca visivel={bot.podeDevolver} deslocar={false}>
             <Button
               disabled={pausar.isPending}
               loading={devolver.isPending}
@@ -108,8 +114,8 @@ export function BotDaConversa({ conversaId }) {
               <Undo2 aria-hidden="true" data-icon="inline-start" />
               {T.devolver}
             </Button>
-          )}
-          {bot.podePausar && (
+          </Presenca>
+          <Presenca visivel={bot.podePausar} deslocar={false}>
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={buttonVariants({ variant: 'ghost', size: 'xs' })}
@@ -130,7 +136,7 @@ export function BotDaConversa({ conversaId }) {
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
+          </Presenca>
         </div>
       )}
     </div>

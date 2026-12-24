@@ -20,6 +20,7 @@ import {
   rascunhoDoFiltro,
   rascunhoVazio,
 } from '../lib/filtro';
+import { AlturaNaTroca } from './altura-na-troca';
 import { FiltrosFixos } from './filtros-fixos';
 import { LinhaFiltro } from './linha-filtro';
 
@@ -148,33 +149,35 @@ export function ConstrutorFiltro({
           )}
         </div>
 
-        {rascunho.linhas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum filtro adicionado.</p>
-        ) : (
-          <ListaAnimada
-            className={cn('grid gap-2', adicionou && 'flow-aparece')}
-            ordem={rascunho.linhas.map((linha) => linha.id)}
-            subir={false}
-          >
-            {rascunho.linhas.map((linha) => (
-              <LinhaFiltro
-                campos={campos}
-                erro={erros[linha.id]}
-                erroDoServidor={chavesComErro.has(linha.chave)}
-                key={linha.id}
-                linha={linha}
-                onChange={(proxima) =>
-                  alterarLinhas((linhas) =>
-                    linhas.map((atual) => (atual.id === linha.id ? proxima : atual)),
-                  )
-                }
-                onRemover={() =>
-                  alterarLinhas((linhas) => linhas.filter((atual) => atual.id !== linha.id))
-                }
-              />
-            ))}
-          </ListaAnimada>
-        )}
+        <AlturaNaTroca chave={rascunho.linhas.length}>
+          {rascunho.linhas.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum filtro adicionado.</p>
+          ) : (
+            <ListaAnimada
+              className={cn('grid gap-2', adicionou && 'flow-aparece')}
+              ordem={rascunho.linhas.map((linha) => linha.id)}
+              subir={false}
+            >
+              {rascunho.linhas.map((linha) => (
+                <LinhaFiltro
+                  campos={campos}
+                  erro={erros[linha.id]}
+                  erroDoServidor={chavesComErro.has(linha.chave)}
+                  key={linha.id}
+                  linha={linha}
+                  onChange={(proxima) =>
+                    alterarLinhas((linhas) =>
+                      linhas.map((atual) => (atual.id === linha.id ? proxima : atual)),
+                    )
+                  }
+                  onRemover={() =>
+                    alterarLinhas((linhas) => linhas.filter((atual) => atual.id !== linha.id))
+                  }
+                />
+              ))}
+            </ListaAnimada>
+          )}
+        </AlturaNaTroca>
 
         <Button
           className="w-fit"

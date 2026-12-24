@@ -8,10 +8,9 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { PrevisaoSkeleton } from '@/components/loading-skeletons-telas';
+import { MOTION_DURATION } from '@/components/motion/motion-tokens';
 import { Button } from '@/components/ui/button';
-import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
-import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
 import { FORECAST, PAPEIS_GESTAO, TIPOS_MES } from '../../constants';
@@ -46,11 +45,13 @@ import {
   colunasDaLista,
   colunasEsperadas,
   linhasDosGrupos,
+  numerosDoTopo,
   semResultado,
   serieDoGrafico,
 } from '../../lib/forecast-vista';
 import { modeloDaPrevisao } from '../../lib/modelos-de-tabela';
 import { ROTAS_CRM } from '../../rotas';
+import { Surge } from '../surge';
 import { AtualizarDataDialog } from './atualizar-data-dialog';
 import { AvisoCamposDesligados } from './aviso-campos-desligados';
 import { CardsBlocos } from './cards-blocos';
@@ -59,6 +60,7 @@ import { ForecastVazio } from './forecast-vazio';
 import { GraficoForecast } from './grafico-forecast';
 import { GruposForecast } from './grupos-forecast';
 import { ListaDoForecast } from './lista-do-forecast';
+import { NumerosDoTopo } from './numeros-do-topo';
 import { TabelaForecast } from './tabela-forecast';
 
 const SEM_ITENS = [];
@@ -196,36 +198,41 @@ export function ForecastPrevisao() {
 
   return (
     <>
-      <div className="grid gap-6">
+      <div className="flex flex-col gap-6">
         {filtros}
 
-        {erroDeFiltro?.tipo === 'pipeline' && (
+        <Surge gap={6} visivel={erroDeFiltro?.tipo === 'pipeline'}>
           <div
-            className="flow-aparece flex flex-wrap items-center justify-between gap-3 border border-border px-4 py-3 text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-sm"
             role="alert"
           >
-            <span>{erroDeFiltro.mensagem}</span>
+            <span>{erroDeFiltro?.mensagem}</span>
             <Button onClick={() => atualizar({ pipelineId: null })} variant="outline">
               Tirar o filtro
             </Button>
           </div>
-        )}
-        {erroDeFiltro?.tipo === 'filtro' &&
-          erroDeFiltro.campo !== 'de' &&
-          erroDeFiltro.campo !== 'ate' && (
-            <FieldError className="text-sm" message={erroDeFiltro.mensagem} />
-          )}
-        {forecastQuery.error && !erroDeFiltro && (
+        </Surge>
+        <Surge
+          gap={6}
+          visivel={
+            erroDeFiltro?.tipo === 'filtro' &&
+            erroDeFiltro.campo !== 'de' &&
+            erroDeFiltro.campo !== 'ate'
+          }
+        >
+          <FieldError className="text-sm" message={erroDeFiltro?.mensagem} />
+        </Surge>
+        <Surge gap={6} visivel={Boolean(forecastQuery.error && !erroDeFiltro)}>
           <ApiErrorAlert
             error={forecastQuery.error}
             title="Não foi possível carregar a previsão de vendas"
           />
-        )}
+        </Surge>
 
         {!resposta && forecastQuery.isPending && <PrevisaoSkeleton />}
 
         {resposta && (
-          <div className="flow-entra grid gap-6">
+          <div className="flow-entra flex flex-col gap-6">
             <ConteudoDoForecast
               comAcao={comAcao}
               consulta={consulta}
@@ -260,21 +267,27 @@ export function ForecastPrevisao() {
   );
 }
 
-/** Gráfico, blocos, grupos e a lista aberta, a partir de uma resposta já carregada. */
-function ListaDrilldown({ chave, entrar, children }) {
+/** Leva a lista aberta para a tela, depois de ela abrir espaço: antes, a página ainda não tem a altura. */
+function ListaDrilldown({ chave, children }) {
   const ref = useRef(null);
 
   useEffect(() => {
-    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const espera = setTimeout(
+      () => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+      MOTION_DURATION.standard * 1000,
+    );
+
+    return () => clearTimeout(espera);
   }, [chave]);
 
   return (
-    <div ref={ref} className={cn('scroll-mt-4', entrar && 'flow-entra')}>
+    <div ref={ref} className="scroll-mt-4">
       {children}
     </div>
   );
 }
 
+/** Números, gráfico, blocos, a lista aberta e os grupos, a partir de uma resposta já carregada. */
 function ConteudoDoForecast({
   resposta,
   consulta,
@@ -292,8 +305,6 @@ function ConteudoDoForecast({
   onAtualizarData,
   onCriar,
 }) {
-  // Lista já aberta pela URL entra com o conteúdo; só a aberta por clique tem entrada própria.
-  const abriuPorClique = useEsperou(!consulta.lista);
   const aviso = (
     <AvisoCamposDesligados chaves={resposta.camposDesligados ?? SEM_ITENS} ehGestao={ehGestao} />
   );
@@ -316,6 +327,7 @@ function ConteudoDoForecast({
       ? tipos.map((tipo) => ({ valor: tipo, rotulo: ROTULOS_TIPO_MES[tipo] }))
       : null;
   const itens = listaQuery.data?.itens ?? SEM_ITENS;
+  const grupos = linhasDosGrupos(resposta.grupos ?? SEM_ITENS, resposta.veValor);
 
   return (
     <>
@@ -326,6 +338,8 @@ function ConteudoDoForecast({
           {TEXTOS_FORECAST.semResultado}
         </p>
       )}
+
+      <NumerosDoTopo numeros={numerosDoTopo(resposta.meses, resposta.veValor)} />
 
       <GraficoForecast
         mesAberto={mesAberto}
@@ -339,53 +353,53 @@ function ConteudoDoForecast({
         onAbrirBloco={onAbrirBloco}
       />
 
-      {lista && (
-        <ListaDrilldown entrar={abriuPorClique} chave={`${lista.mes ?? ''}:${lista.tipo ?? ''}`}>
-          <ListaDoForecast
-            abaAtual={mesAberto ? lista.tipo : undefined}
-            abas={abas}
-            acoes={
-              comAcao ? (
-                <>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {contadorSelecao(selecao.leads.length, FORECAST.MAX_IDS)}
-                  </span>
-                  <Button disabled={selecao.leads.length === 0} onClick={onAtualizarData}>
-                    {TEXTOS_FORECAST.atualizarData}
-                  </Button>
-                </>
-              ) : null
-            }
-            carregando={listaQuery.isPending}
-            modelo={modeloDaPrevisao(
-              colunasEsperadas({ ...resposta, ganhas: lista.tipo === TIPOS_MES.GANHO }),
-              { comSelecao: comAcao },
-            )}
-            erro={listaQuery.error}
-            onAba={onAba}
-            onFechar={onFecharLista}
-            onPagina={onPagina}
-            pagina={consulta.pagina}
-            tamanho={consulta.tamanho}
-            titulo={tituloDaLista(lista, Boolean(abas))}
-            total={listaQuery.data?.total ?? 0}
-          >
-            <TabelaForecast
-              colunas={colunasDaLista(itens)}
-              itens={itens}
-              linkDoLead={linkDoLead}
-              nomePorId={nomePorId}
-              selecao={comAcao ? selecao.tabela : null}
-            />
-          </ListaDoForecast>
-        </ListaDrilldown>
-      )}
+      <Surge gap={6} visivel={Boolean(lista)}>
+        {lista && (
+          <ListaDrilldown chave={`${lista.mes ?? ''}:${lista.tipo ?? ''}`}>
+            <ListaDoForecast
+              abaAtual={mesAberto ? lista.tipo : undefined}
+              abas={abas}
+              acoes={
+                comAcao ? (
+                  <>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {contadorSelecao(selecao.leads.length, FORECAST.MAX_IDS)}
+                    </span>
+                    <Button disabled={selecao.leads.length === 0} onClick={onAtualizarData}>
+                      {TEXTOS_FORECAST.atualizarData}
+                    </Button>
+                  </>
+                ) : null
+              }
+              carregando={listaQuery.isPending}
+              modelo={modeloDaPrevisao(
+                colunasEsperadas({ ...resposta, ganhas: lista.tipo === TIPOS_MES.GANHO }),
+                { comSelecao: comAcao },
+              )}
+              erro={listaQuery.error}
+              onAba={onAba}
+              onFechar={onFecharLista}
+              onPagina={onPagina}
+              pagina={consulta.pagina}
+              tamanho={consulta.tamanho}
+              titulo={tituloDaLista(lista, Boolean(abas))}
+              total={listaQuery.data?.total ?? 0}
+            >
+              <TabelaForecast
+                colunas={colunasDaLista(itens)}
+                itens={itens}
+                linkDoLead={linkDoLead}
+                nomePorId={nomePorId}
+                selecao={comAcao ? selecao.tabela : null}
+              />
+            </ListaDoForecast>
+          </ListaDrilldown>
+        )}
+      </Surge>
 
-      <GruposForecast
-        agrupar={consulta.agrupar}
-        linhas={linhasDosGrupos(resposta.grupos ?? SEM_ITENS, resposta.veValor)}
-        meses={resposta.meses}
-      />
+      <Surge gap={6} visivel={grupos.length > 0}>
+        <GruposForecast agrupar={consulta.agrupar} linhas={grupos} meses={resposta.meses} />
+      </Surge>
     </>
   );
 }

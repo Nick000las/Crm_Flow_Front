@@ -4,12 +4,12 @@
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
 import { TIPOS_LISTA } from '../../constants';
 import { useAtualizarOpcao } from '../../hooks/use-listas';
 import { corpoDaEdicao, ehEtapaFinal, validarEtapa } from '../../lib/etapas-funil';
+import { Surge } from '../surge';
 import { CamposDaEtapa } from './campos-da-etapa';
 import { useFormEtapa } from './use-form-etapa';
 
@@ -62,10 +62,11 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, o
   }
 
   return (
-    <Card aria-label={`Editar etapa ${etapa.label}`} layout="plain" className="p-4" as="section">
-      <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-        <h3 className="text-sm font-medium">Editar etapa {etapa.label}</h3>
-
+    <section
+      aria-label={`Editar etapa ${etapa.label}`}
+      className="border-t border-border bg-surface p-4"
+    >
+      <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
         <CamposDaEtapa
           comDias={comDias && !final}
           comTextoPublico={!final}
@@ -82,13 +83,13 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, o
           valores={valores}
         />
 
-        {erroSemCampo && (
+        <Surge visivel={Boolean(erroSemCampo)}>
           <ApiErrorAlert
             error={atualizar.error}
             id={`etapa-${etapa.id}-erro`}
             title="Não foi possível salvar"
           />
-        )}
+        </Surge>
 
         <div className="flex flex-wrap justify-end gap-2">
           {onExcluir && (
@@ -116,6 +117,6 @@ export function EtapaPainel({ pipelineId, etapa, comDias, onExcluir, onFechar, o
           </Button>
         </div>
       </Form>
-    </Card>
+    </section>
   );
 }

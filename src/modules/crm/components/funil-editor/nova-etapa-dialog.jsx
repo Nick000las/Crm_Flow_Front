@@ -17,6 +17,7 @@ import { Form } from '@/components/ui/form';
 
 import { useCriarEtapa } from '../../hooks/use-pipelines';
 import { corpoDaEtapaNova, ordemComEtapaNova, validarEtapa } from '../../lib/etapas-funil';
+import { Surge } from '../surge';
 import { CamposDaEtapa } from './campos-da-etapa';
 import { useFormEtapa } from './use-form-etapa';
 
@@ -46,7 +47,7 @@ function FormNovaEtapa({ pipeline, depoisDe, comDias, onCriada }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CamposDaEtapa
         comDias={comDias}
         criando
@@ -56,9 +57,9 @@ function FormNovaEtapa({ pipeline, depoisDe, comDias, onCriada }) {
         valores={valores}
       />
 
-      {erroSemCampo && (
+      <Surge visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={criar.error} id="nova-etapa-erro" title="Não foi possível criar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={criar.isPending} type="button" variant="outline" />}>

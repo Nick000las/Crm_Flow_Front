@@ -10,9 +10,12 @@ import { ModulePlaceholder } from '@/components/module-placeholder';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { useEsperou } from '@/hooks/use-esperou';
 import { textoDeCentavos } from '@/lib/dinheiro';
 import { textoDoPercentual } from '@/lib/uso-da-cota';
+import { cn } from '@/lib/utils';
+import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { MODELO_USO_DE_IA } from '../lib/modelos-de-tabela';
 import { situacaoDoTenant } from '../lib/uso-ia';
@@ -27,6 +30,9 @@ import { TEXTOS_USO_IA_ADMIN as T } from '../lib/uso-ia-textos';
  * }} props
  */
 export function UsoIaTable({ itens, onEditar }) {
+  // A tabela que volta de um filtro sem resultado entra; a que já veio pronta entra com a tela.
+  const vazia = useEsperou(itens.length === 0);
+
   if (itens.length === 0) {
     return (
       <TabelaVazia modelo={MODELO_USO_DE_IA}>
@@ -36,11 +42,20 @@ export function UsoIaTable({ itens, onEditar }) {
   }
 
   return (
-    <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table aria-label={T.ariaTabela} className="block md:table" modelo={MODELO_USO_DE_IA}>
+    <div
+      className={cn(
+        'theme-data-table overflow-x-auto rounded-xl border border-border',
+        vazia && 'flow-aparece',
+      )}
+    >
+      <Table
+        aria-label={T.ariaTabela}
+        className="block max-md:[&>tbody]:block md:table"
+        modelo={MODELO_USO_DE_IA}
+      >
         <TableColumnsHeader className="hidden md:table-header-group" modelo={MODELO_USO_DE_IA} />
 
-        <TableBody className="block md:table-row-group">
+        <CorpoDaTabela id="uso-ia" ordem={itens.map((item) => item.tenantId)}>
           {itens.map((item) => {
             const situacao = situacaoDoTenant(item);
             const Icone = situacao.liberada ? CircleCheck : Ban;
@@ -48,6 +63,7 @@ export function UsoIaTable({ itens, onEditar }) {
             return (
               <TableRow
                 className="grid grid-cols-1 py-2 hover:bg-muted/40 md:table-row md:py-0"
+                data-item-animado={item.tenantId}
                 key={item.tenantId}
               >
                 <TableCell className="block font-medium whitespace-normal wrap-anywhere md:table-cell">
@@ -96,7 +112,7 @@ export function UsoIaTable({ itens, onEditar }) {
               </TableRow>
             );
           })}
-        </TableBody>
+        </CorpoDaTabela>
       </Table>
     </div>
   );

@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import { BarChart3, RefreshCw, X } from 'lucide-react';
 
 import { AsyncContent, MetricsSkeleton } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatCard } from '@/components/stat-card';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { EditorDialog } from './editor-dialog';
 
@@ -72,7 +74,7 @@ export function BoardReport({ board, authApi, onClose }) {
     ])
       .then((data) => {
         if (active) {
-          setRows({ stages: data[0], metrics: data[1] });
+          setRows({ stages: data[0], metrics: data[1], leitura: retry });
           setError('');
         }
       })
@@ -129,33 +131,30 @@ export function BoardReport({ board, authApi, onClose }) {
       </header>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-        {error && (
-          <div className="space-y-2.5">
-            <Alert variant="destructive" role="alert">
-              {error}
-            </Alert>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="flow-aparece"
-              onClick={() => {
-                setRefreshing(true);
-                setRetry((value) => value + 1);
-              }}
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              Tentar novamente
-            </Button>
-          </div>
-        )}
+        <Surge className="space-y-2.5" gap={5} primeiro visivel={Boolean(error)}>
+          <Alert variant="destructive" role="alert">
+            {error}
+          </Alert>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setRefreshing(true);
+              setRetry((value) => value + 1);
+            }}
+          >
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Tentar novamente
+          </Button>
+        </Surge>
 
         <AsyncContent
           loading={!rows && !error}
           skeleton={<MetricsSkeleton label="Calculando relatório…" modelo={MODELO_DO_FLUXO} />}
         >
           {rows && (
-            <div className="space-y-5">
+            <TrocaDeConteudo chave={rows.leitura} className="space-y-5" deslocar={false}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard label="Cards abertos" value={rows.metrics.abertos ?? 0} />
                 <StatCard label="Bloqueados" value={rows.metrics.bloqueados ?? 0} />
@@ -230,7 +229,7 @@ export function BoardReport({ board, authApi, onClose }) {
                   Ainda não há colunas para analisar neste quadro.
                 </div>
               )}
-            </div>
+            </TrocaDeConteudo>
           )}
         </AsyncContent>
       </div>

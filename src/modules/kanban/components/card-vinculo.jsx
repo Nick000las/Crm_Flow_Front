@@ -9,10 +9,12 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { LoadingState } from '@/components/loading-state';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { useBuscaPessoas } from '../hooks/use-busca-pessoas';
 import { contatoDaPessoa } from '../lib/vinculo';
@@ -74,31 +76,37 @@ function BuscaDePessoa({ disabled, onLink }) {
           value={texto}
         />
       </div>
-      {busca.isFetching && <LoadingState inline label="Buscando leads…" />}
-      <ApiErrorAlert error={busca.error} id={`${id}-erro`} />
-      {procurou && pessoas.length === 0 && (
-        <p className="flow-aparece text-xs text-muted-foreground" role="status">
+      <Surge gap={2} visivel={busca.isFetching}>
+        <LoadingState inline label="Buscando leads…" />
+      </Surge>
+      <Surge gap={2} visivel={Boolean(busca.error)}>
+        <ApiErrorAlert error={busca.error} id={`${id}-erro`} />
+      </Surge>
+      <Surge gap={2} visivel={procurou && pessoas.length === 0}>
+        <p className="text-xs text-muted-foreground" role="status">
           Nenhum lead encontrado.
         </p>
-      )}
-      {pessoas.length > 0 && (
-        <ul className="flow-aparece max-h-48 overflow-y-auto rounded-lg border border-border bg-card">
-          {pessoas.map((pessoa) => (
-            <li key={pessoa.id}>
-              <Button
-                className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
-                disabled={disabled}
-                onClick={() => onLink(pessoa.id)}
-                type="button"
-                variant="ghost"
-              >
-                <span className="font-medium">{pessoa.nome}</span>
-                <span className="text-xs text-muted-foreground">{contatoDaPessoa(pessoa)}</span>
-              </Button>
-            </li>
-          ))}
+      </Surge>
+      <Surge gap={2} visivel={pessoas.length > 0}>
+        <ul className="max-h-48 overflow-y-auto rounded-lg border border-border bg-card">
+          <ListaRecolhivel ids={pessoas.map(({ id: pessoaId }) => pessoaId)}>
+            {pessoas.map((pessoa) => (
+              <ItemRecolhivel as="li" key={pessoa.id}>
+                <Button
+                  className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
+                  disabled={disabled}
+                  onClick={() => onLink(pessoa.id)}
+                  type="button"
+                  variant="ghost"
+                >
+                  <span className="font-medium">{pessoa.nome}</span>
+                  <span className="text-xs text-muted-foreground">{contatoDaPessoa(pessoa)}</span>
+                </Button>
+              </ItemRecolhivel>
+            ))}
+          </ListaRecolhivel>
         </ul>
-      )}
+      </Surge>
     </div>
   );
 }

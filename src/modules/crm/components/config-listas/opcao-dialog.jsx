@@ -22,6 +22,7 @@ import { getFieldError } from '@/services/api';
 import { useAtualizarOpcao, useCriarOpcao } from '../../hooks/use-listas';
 import { payloadDaOpcao, validarOpcao, valoresDaOpcao } from '../../lib/listas';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['label', 'color'];
 // Valor do seletor de cor quando a opção não tem cor (ele não aceita vazio).
@@ -102,7 +103,7 @@ function FormOpcao({ tipo, opcao, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroDe('label')} id="opcao-label" label="Nome" obrigatorio>
         {(controle) => (
           <Input
@@ -131,9 +132,9 @@ function FormOpcao({ tipo, opcao, onSalvo }) {
         )}
       </CampoForm>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={mutacao.error} id="opcao-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

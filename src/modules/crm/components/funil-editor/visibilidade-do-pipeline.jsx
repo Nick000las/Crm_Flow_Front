@@ -10,6 +10,7 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { Switch } from '@/components/ui/switch';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
+import { Surge } from '../surge';
 
 /**
  * Vale só para OPERADOR. Ocultar o padrão pede confirmação: é onde o que o
@@ -42,11 +43,13 @@ export function VisibilidadeDoPipeline({ pipeline }) {
         />
         Visível para operadores
       </label>
-      <ApiErrorAlert
-        error={confirmando ? null : atualizar.error}
-        id={`${id}-erro`}
-        title="Não foi possível mudar a visibilidade"
-      />
+      <Surge gap={3} visivel={!confirmando && Boolean(atualizar.error)}>
+        <ApiErrorAlert
+          error={confirmando ? null : atualizar.error}
+          id={`${id}-erro`}
+          title="Não foi possível mudar a visibilidade"
+        />
+      </Surge>
       <ModalPresence>
         {confirmando && (
           <ConfirmationDialog

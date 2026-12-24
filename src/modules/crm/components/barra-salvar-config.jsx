@@ -6,6 +6,8 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+import { Surge } from './surge';
+
 /**
  * Rodapé de salvamento de rascunho nas Configurações do CRM.
  *
@@ -35,10 +37,11 @@ export function BarraSalvarConfig({
   return (
     <div
       className={cn(
-        'grid gap-2 transition-colors',
+        'flex flex-col gap-2 transition-colors',
         mudou
           ? 'flow-entra sticky bottom-3 z-10 rounded-xl border border-warning/40 bg-card/95 px-4 py-3 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/85'
-          : 'border-t border-border pt-4',
+          : // Mesma altura da outra: a página não pula quando a barra passa a flutuar.
+            'border border-transparent border-t-border py-3',
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -75,7 +78,9 @@ export function BarraSalvarConfig({
         </div>
       </div>
 
-      {ajuda && <p className="text-xs text-muted-foreground">{ajuda}</p>}
+      <Surge gap={2} visivel={Boolean(ajuda)}>
+        <p className="text-xs text-muted-foreground">{ajuda}</p>
+      </Surge>
     </div>
   );
 }

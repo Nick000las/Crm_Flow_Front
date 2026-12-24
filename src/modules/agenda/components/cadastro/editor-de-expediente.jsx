@@ -3,26 +3,15 @@
  * trabalho (a pausa é o espaço entre dois turnos), copiar um dia para outros, validação de
  * sobreposição antes de salvar e aviso de alterações não salvas.
  */
-import { useEffect, useState } from 'react';
-import { Copy, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CalendarClock } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { FieldError } from '@/components/field-error';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { CartaoDosDias, ErroQueAbre, HorarioDoDia } from '@/components/horario-do-dia';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
-import { Button, buttonVariants } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
 
 import { useDefinirExpediente } from '../../hooks/use-cadastro';
@@ -33,6 +22,7 @@ import {
   DIAS_DA_SEMANA,
   DIAS_UTEIS,
   expedienteMudou,
+  fimDoCampo,
   novaChaveDeTurno,
   pausasDoDia,
   proximoTurno,
@@ -42,11 +32,7 @@ import {
 
 const T = TEXTOS_CADASTRO.expediente;
 
-const COPIAS = [
-  { rotulo: T.copiarDiasUteis, dias: DIAS_UTEIS },
-  { rotulo: T.copiarFimDeSemana, dias: [6, 0] },
-  { rotulo: T.copiarTodos, dias: TODOS_OS_DIAS },
-];
+const PREFIXO = 'expediente';
 
 /** Segunda a sexta, 08:00 às 12:00 e 14:00 às 18:00. */
 function modeloComercial() {
@@ -75,6 +61,7 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
   const [tentou, setTentou] = useState(false);
   const validacao = validarExpediente(rascunho);
   const sujo = expedienteMudou(rascunho, salvo);
+  const focoPendente = useRef(null);
   const semNenhumTurno = TODOS_OS_DIAS.every((dia) => rascunho[dia].length === 0);
 
   useEffect(() => {
@@ -83,22 +70,54 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
 
   useEffect(() => () => onSujoChange(false), [onSujoChange]);
 
-  const mudarDia = (dia, turnos) => {
+  useEffect(() => {
+    if (focoPendente.current) {
+      document.getElementById(focoPendente.current)?.focus();
+      focoPendente.current = null;
+    }
+  }, [rascunho]);
+
+  const mudarDia = (dia, turnos, idParaFocar = null) => {
+    focoPendente.current = idParaFocar;
     setRascunho((atual) => ({ ...atual, [dia]: turnos }));
     setTentou(false);
   };
 
-  const mudarTurno = (dia, chave, campo, valor) =>
+  const mudarTurno = (dia, chave, mudanca) =>
     mudarDia(
       dia,
-      rascunho[dia].map((turno) => (turno.chave === chave ? { ...turno, [campo]: valor } : turno)),
+      rascunho[dia].map((turno) => (turno.chave === chave ? { ...turno, ...mudanca } : turno)),
     );
+
+  function adicionar(dia) {
+    const turno = proximoTurno(rascunho[dia]);
+
+    mudarDia(dia, [...rascunho[dia], turno], `${PREFIXO}-inicio-${turno.chave}`);
+  }
+
+  function turnosDaLinha(dia) {
+    const pausas = pausasDoDia(rascunho[dia]);
+
+    return rascunho[dia].map(({ chave, inicio, fim }) => {
+      const pausa = pausas.find((item) => item.inicio === fimDoCampo(fim));
+
+      return {
+        id: chave,
+        inicio,
+        fim,
+        erro: validacao.turnos[chave],
+        extra: pausa && T.pausa(pausa.inicio, pausa.fim),
+      };
+    });
+  }
 
   async function salvar(evento) {
     evento.preventDefault();
     setTentou(true);
 
     if (!validacao.valido) {
+      evento.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
+
       return;
     }
 
@@ -113,189 +132,82 @@ export function EditorDeExpediente({ recursoId, salvo, podeEditar, onSujoChange,
 
   return (
     <Form className="grid gap-3" noValidate onSubmit={salvar}>
-      {podeEditar && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            onClick={() => {
-              setRascunho(modeloComercial());
-              setTentou(false);
-            }}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {T.modeloComercial}
-          </Button>
-        </div>
-      )}
+      {/* Sem `gap` entre o aviso e o cartão: o espaço vai dentro do painel, para sumir junto. */}
+      <div className="grid">
+        <Recolhivel aberto={semNenhumTurno && !sujo}>
+          <div className="pb-3">
+            <Alert variant="warning">
+              <p className="text-foreground">{T.semExpedienteAviso}</p>
+            </Alert>
+          </div>
+        </Recolhivel>
 
-      {semNenhumTurno && !sujo && (
-        <Alert variant="warning">
-          <p className="text-foreground">{T.semExpedienteAviso}</p>
-        </Alert>
-      )}
+        <CartaoDosDias>
+          {DIAS_DA_SEMANA.map(({ valor: dia, nome }) => (
+            <HorarioDoDia
+              dia={dia}
+              key={dia}
+              nome={nome}
+              onAbrir={(aberto) => mudarDia(dia, aberto ? [proximoTurno([])] : [])}
+              onAdicionar={() => adicionar(dia)}
+              onCopiar={(destinos) => {
+                setRascunho((atual) => copiarDia(atual, dia, destinos));
+                setTentou(false);
+              }}
+              onMudar={(chave, mudanca) => mudarTurno(dia, chave, mudanca)}
+              onRemover={(chave) =>
+                mudarDia(
+                  dia,
+                  rascunho[dia].filter((turno) => turno.chave !== chave),
+                  `${PREFIXO}-adicionar-${dia}`,
+                )
+              }
+              passo={300}
+              podeEditar={podeEditar}
+              prefixo={PREFIXO}
+              textos={{
+                fechado: T.fechado,
+                adicionar: T.adicionar,
+                inicio: (numero) => `${T.inicio} · ${T.turno(numero)} de ${nome}`,
+                fim: (numero) => `${T.fim} · ${T.turno(numero)} de ${nome}`,
+                remover: (numero) => T.remover(nome, numero),
+              }}
+              turnos={turnosDaLinha(dia)}
+            />
+          ))}
+          {podeEditar && (
+            <div className="px-5 py-2.5">
+              <Button
+                className="h-auto min-h-8 py-1 text-left whitespace-normal"
+                onClick={() => {
+                  setRascunho(modeloComercial());
+                  setTentou(false);
+                }}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <CalendarClock aria-hidden="true" data-icon="inline-start" />
+                {T.modeloComercial}
+              </Button>
+            </div>
+          )}
+        </CartaoDosDias>
 
-      <ul className="grid gap-2">
-        {DIAS_DA_SEMANA.map((dia) => {
-          const turnos = rascunho[dia.valor];
-          const aberto = turnos.length > 0;
-          const pausas = pausasDoDia(turnos);
-
-          return (
-            <li
-              className="min-w-0 rounded-lg border border-border bg-card p-3"
-              data-dia={dia.valor}
-              key={dia.valor}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label
-                  className="min-h-9 cursor-pointer gap-3 text-sm font-medium pointer-coarse:min-h-11"
-                  htmlFor={`expediente-dia-${dia.valor}`}
-                >
-                  <Switch
-                    checked={aberto}
-                    disabled={!podeEditar}
-                    id={`expediente-dia-${dia.valor}`}
-                    onCheckedChange={(marcado) =>
-                      mudarDia(dia.valor, marcado ? [proximoTurno([])] : [])
-                    }
-                  />
-                  <span>{dia.nome}</span>
-                  {!aberto && (
-                    <span className="text-xs font-normal text-muted-foreground">{T.fechado}</span>
-                  )}
-                </Label>
-                {podeEditar && aberto && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      aria-label={`${T.copiar} (${dia.nome})`}
-                      className={cn(buttonVariants({ size: 'sm', variant: 'ghost' }))}
-                    >
-                      <Copy aria-hidden="true" />
-                      {T.copiar}
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-52">
-                      {COPIAS.map((copia) => (
-                        <DropdownMenuItem
-                          key={copia.rotulo}
-                          onClick={() => {
-                            setRascunho((atual) => copiarDia(atual, dia.valor, copia.dias));
-                            setTentou(false);
-                          }}
-                        >
-                          {copia.rotulo}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
-
-              <Recolhivel aberto={aberto}>
-                <div className="relative grid gap-2 pt-2">
-                  <PresencaDeItens>
-                    {turnos.map((turno, indice) => {
-                      const erro = validacao.turnos[turno.chave];
-                      const base = `expediente-${dia.valor}-${turno.chave}`;
-
-                      return (
-                        <ItemPresente className="grid gap-1" key={turno.chave}>
-                          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:flex">
-                            <div className="grid min-w-0 gap-1">
-                              <Label
-                                className="text-xs text-muted-foreground"
-                                htmlFor={`${base}-inicio`}
-                              >
-                                {T.inicio}
-                                <span className="max-sm:sr-only"> · {T.turno(indice + 1)}</span>
-                              </Label>
-                              <Input
-                                aria-invalid={erro ? true : undefined}
-                                className="w-full sm:w-36"
-                                disabled={!podeEditar}
-                                id={`${base}-inicio`}
-                                onChange={(e) =>
-                                  mudarTurno(dia.valor, turno.chave, 'inicio', e.target.value)
-                                }
-                                step={300}
-                                type="time"
-                                value={turno.inicio}
-                              />
-                            </div>
-                            <div className="grid min-w-0 gap-1">
-                              <Label
-                                className="text-xs text-muted-foreground"
-                                htmlFor={`${base}-fim`}
-                              >
-                                {T.fim}
-                              </Label>
-                              <Input
-                                aria-invalid={erro ? true : undefined}
-                                className="w-full sm:w-36"
-                                disabled={!podeEditar}
-                                id={`${base}-fim`}
-                                onChange={(e) =>
-                                  mudarTurno(dia.valor, turno.chave, 'fim', e.target.value)
-                                }
-                                step={300}
-                                type="time"
-                                value={turno.fim}
-                              />
-                            </div>
-                            {podeEditar && (
-                              <Button
-                                aria-label={T.remover(dia.nome, indice + 1)}
-                                onClick={() =>
-                                  mudarDia(
-                                    dia.valor,
-                                    turnos.filter((atual) => atual.chave !== turno.chave),
-                                  )
-                                }
-                                size="icon"
-                                type="button"
-                                variant="ghost"
-                              >
-                                <Trash2 aria-hidden="true" />
-                              </Button>
-                            )}
-                          </div>
-                          <FieldError message={erro} />
-                        </ItemPresente>
-                      );
-                    })}
-                  </PresencaDeItens>
-                  <FieldError message={validacao.dias[dia.valor]} />
-                  {pausas.length > 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      {pausas.map((pausa) => T.pausa(pausa.inicio, pausa.fim)).join(' · ')}
-                    </p>
-                  )}
-                  {podeEditar && (
-                    <Button
-                      className="w-fit"
-                      onClick={() => mudarDia(dia.valor, [...turnos, proximoTurno(turnos)])}
-                      size="sm"
-                      type="button"
-                      variant="outline"
-                    >
-                      <Plus aria-hidden="true" />
-                      {T.adicionar}
-                    </Button>
-                  )}
-                </div>
-              </Recolhivel>
-            </li>
-          );
-        })}
-      </ul>
-
-      <FieldError message={validacao.geral} />
-      {tentou && !validacao.valido && (
-        <Alert variant="destructive">
-          <p role="alert">{T.corrija}</p>
-        </Alert>
-      )}
-      <ApiErrorAlert error={definir.error} title={T.erroSalvar} />
+        <ErroQueAbre className="pt-3" message={validacao.geral} />
+        <Recolhivel aberto={tentou && !validacao.valido}>
+          <div className="pt-3">
+            <Alert variant="destructive">
+              <p role="alert">{T.corrija}</p>
+            </Alert>
+          </div>
+        </Recolhivel>
+        <Recolhivel aberto={Boolean(definir.error)}>
+          <div className="pt-3">
+            <ApiErrorAlert error={definir.error} title={T.erroSalvar} />
+          </div>
+        </Recolhivel>
+      </div>
 
       {podeEditar && (
         <BarraSalvarConfig

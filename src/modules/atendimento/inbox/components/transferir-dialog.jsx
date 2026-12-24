@@ -5,6 +5,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,7 +63,7 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
   }
 
   return (
-    <Form className="grid gap-4" onSubmit={enviar}>
+    <Form className="flex flex-col gap-4" onSubmit={enviar}>
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-destino`}>{T.transferirPara}</Label>
         <NativeSelect
@@ -87,11 +88,13 @@ function FormTransferir({ conversaId, responsavelId, onTransferida }) {
         )}
       </div>
 
-      {avisoDeLimite && (
-        <Alert data-aviso-limite="" variant="warning">
-          <p className="text-foreground">{avisoDeLimite}</p>
-        </Alert>
-      )}
+      <Recolhivel aberto={Boolean(avisoDeLimite)} className="-mt-4">
+        <div className="pt-4">
+          <Alert data-aviso-limite="" variant="warning">
+            <p className="text-foreground">{avisoDeLimite}</p>
+          </Alert>
+        </div>
+      </Recolhivel>
 
       <ApiErrorAlert error={destinos.error} title={T.erroDestinos} />
 

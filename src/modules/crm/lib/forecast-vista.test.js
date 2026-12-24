@@ -7,6 +7,7 @@ import {
   colunasDaLista,
   dinheiro,
   linhasDosGrupos,
+  numerosDoTopo,
   semResultado,
   serieDoGrafico,
 } from './forecast-vista.js';
@@ -325,4 +326,36 @@ test('semResultado: zerado por filtro sim; vazio do tenant não', () => {
   );
 
   assert.equal(semResultado({ ...zerado, meses: [MES] }), false);
+});
+
+test('numerosDoTopo soma os meses que têm valor e conta os negócios', () => {
+  const numeros = numerosDoTopo([MES, MES_SEM_VALOR], true);
+
+  assert.deepEqual(
+    numeros.map(({ chave, texto }) => [chave, texto]),
+    [
+      ['realizado', dinheiro(3000.5)],
+      ['ponderado', dinheiro(1200.25)],
+      ['melhorCaso', dinheiro(4000)],
+    ],
+  );
+
+  assert.equal(numeros[0].detalhe, '3 negócios no período');
+});
+
+test('numerosDoTopo sem nenhum valor mostra traço, nunca zero', () => {
+  assert.deepEqual(
+    numerosDoTopo([MES_SEM_VALOR], true).map(({ texto }) => texto),
+    ['—', '—', '—'],
+  );
+});
+
+test('numerosDoTopo sem permissão de ver valor mostra só as contagens', () => {
+  assert.deepEqual(
+    numerosDoTopo([MES, MES_SEM_VALOR], false).map(({ chave, texto }) => [chave, texto]),
+    [
+      ['realizado', '3'],
+      ['emAberto', '7'],
+    ],
+  );
 });

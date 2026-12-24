@@ -6,46 +6,51 @@
 import { X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { cn } from '@/lib/utils';
 
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
+import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
-import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const INDISPONIVEL = 'Campo indisponível';
 
-function ItemEscolhido({ itemRef, rotulo, indice, total, novo, onMover, onRemover }) {
+function ItemEscolhido({ itemRef, rotulo, indice, total, onMover, onRemover }) {
   const { linha, puxador } = useLinhaOrdenavel(itemRef, false);
 
   return (
-    <li
-      {...linha}
-      className={cn(
-        'flex items-center gap-1 border-b border-border py-1 pr-1 pl-0.5 last:border-b-0',
-        novo && 'flow-aparece',
-        linha.className,
-      )}
-    >
-      <PuxadorOrdem {...puxador} rotulo={rotulo} />
-      <span
-        className={cn('flex-1 text-sm', rotulo === INDISPONIVEL && 'text-muted-foreground italic')}
+    <ItemDaOrdem className="group/item" id={itemRef} linha={linha}>
+      <div
+        className={cn(
+          'flex items-center gap-1 border-b border-border py-1 pr-1 pl-0.5 group-last/item:border-b-0',
+          linha.className,
+        )}
       >
-        {rotulo}
-      </span>
-      <BotoesOrdem
-        desabilitado={false}
-        indice={indice}
-        onMover={onMover}
-        rotulo={rotulo}
-        total={total}
-      />
-      <BotaoIcone icone={X} onClick={onRemover} rotulo={`Remover ${rotulo}`} />
-    </li>
+        <PuxadorOrdem {...puxador} rotulo={rotulo} />
+        <span
+          className={cn(
+            'flex-1 text-sm',
+            rotulo === INDISPONIVEL && 'text-muted-foreground italic',
+          )}
+        >
+          {rotulo}
+        </span>
+        <BotoesOrdem
+          desabilitado={false}
+          indice={indice}
+          onMover={onMover}
+          rotulo={rotulo}
+          total={total}
+        />
+        <BotaoIcone icone={X} onClick={onRemover} rotulo={`Remover ${rotulo}`} />
+      </div>
+    </ItemDaOrdem>
   );
 }
 
@@ -67,7 +72,6 @@ function ItemEscolhido({ itemRef, rotulo, indice, total, novo, onMover, onRemove
  * }} props
  */
 export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, onChange }) {
-  const chegouDepois = useChegouDepois(valor);
   const porRef = new Map(opcoes.map((opcao) => [opcao.ref, opcao.label]));
   const rotuloDe = (ref) => porRef.get(ref) ?? INDISPONIVEL;
   const disponiveis = opcoes
@@ -104,24 +108,23 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
         </p>
       )}
 
-      {valor.length > 0 && (
+      <Recolhivel aberto={valor.length > 0} className="-mt-2 mb-auto">
         <ListaOrdenavel ids={valor} onMover={mover} rotuloDe={rotuloDe}>
-          <ol className="mb-auto border border-border">
+          <ItensDaOrdem as="ol" className="mt-2 rounded-lg border border-border" ordem={valor}>
             {valor.map((ref, indice) => (
               <ItemEscolhido
                 indice={indice}
                 itemRef={ref}
                 key={ref}
-                novo={chegouDepois(ref)}
                 onMover={mover}
                 onRemover={() => onChange(valor.filter((atual) => atual !== ref))}
                 rotulo={rotuloDe(ref)}
                 total={valor.length}
               />
             ))}
-          </ol>
+          </ItensDaOrdem>
         </ListaOrdenavel>
-      )}
+      </Recolhivel>
 
       <SelectSimples
         aria-label={`Adicionar a ${legenda}`}
@@ -132,7 +135,9 @@ export function SeletorOrdenado({ id, legenda, ajuda, valor, opcoes, max, erro, 
         value=""
       />
 
-      {erro && <FieldError id={erroId} message={erro} />}
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </fieldset>
   );
 }

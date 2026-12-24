@@ -22,6 +22,8 @@ import { ABAS_EM_UMA_LINHA, useAbaAVista } from '../../hooks/use-aba-a-vista';
 import { useListas, useReordenarOpcoes } from '../../hooks/use-listas';
 import { MODELO_OPCOES } from '../../lib/modelos-de-tabela';
 import { caminhoDaSecao } from '../../lib/secoes-configuracoes';
+import { AcaoDaLista } from '../acao-da-lista';
+import { Surge } from '../surge';
 import { ExcluirOpcaoDialog } from './excluir-opcao-dialog';
 import { OpcaoDialog } from './opcao-dialog';
 import { TabelaOpcoes } from './tabela-opcoes';
@@ -50,6 +52,8 @@ export function SecaoListas() {
   const [emEdicao, setEmEdicao] = useState(undefined);
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
+  // Só o que chegou depois do esqueleto esmaece: com o cache, a troca de seção já anima.
+  const [esperou] = useState(listasQuery.isPending);
 
   // Link antigo da lista de etapas.
   if (searchParams.get(PARAM_LISTA) === TIPOS_LISTA.STATUS) {
@@ -107,20 +111,24 @@ export function SecaoListas() {
 
       {/* Um painel só: o da aba ativa (as outras não carregam nada a mais). */}
       <TabsContent value={tipo}>
-        <TrocaDeConteudo chave={tipo} className="grid gap-4" deslocar={false}>
+        <TrocaDeConteudo chave={tipo} className="flex flex-col gap-4" deslocar={false}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <p className="max-w-2xl text-sm text-muted-foreground">
               Ordem e opções exibidas nos seletores.
             </p>
-            {(carregando || opcoes.length > 0) && botaoNovo}
+            <AcaoDaLista carregando={carregando} vazia={opcoes.length === 0}>
+              {botaoNovo}
+            </AcaoDaLista>
           </div>
 
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-          <ApiErrorAlert
-            error={reordenar.error}
-            id="config-listas-ordem-erro"
-            title={ERRO_SALVAR_ORDEM}
-          />
+          <Surge gap={4} visivel={Boolean(reordenar.error)}>
+            <ApiErrorAlert
+              error={reordenar.error}
+              id="config-listas-ordem-erro"
+              title={ERRO_SALVAR_ORDEM}
+            />
+          </Surge>
 
           {carregando ? (
             <TableSkeleton
@@ -129,19 +137,21 @@ export function SecaoListas() {
               rows={LINHAS_SKELETON}
             />
           ) : (
-            <TabelaOpcoes
-              key={tipo}
-              acaoVazio={botaoNovo}
-              onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
-              onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
-              onReordenar={(ids) =>
-                reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
-              }
-              onSalvo={setAviso}
-              opcoes={opcoes}
-              ordemOcupada={reordenar.isPending}
-              tipo={tipo}
-            />
+            <div className={cn('min-w-0', esperou && 'flow-aparece')}>
+              <TabelaOpcoes
+                key={tipo}
+                acaoVazio={botaoNovo}
+                onEditar={(opcao) => abrir(() => setEmEdicao(opcao))}
+                onExcluir={(opcao) => abrir(() => setAExcluir(opcao))}
+                onReordenar={(ids) =>
+                  reordenar.mutate({ tipo, ids }, { onSuccess: () => setAviso('Ordem salva.') })
+                }
+                onSalvo={setAviso}
+                opcoes={opcoes}
+                ordemOcupada={reordenar.isPending}
+                tipo={tipo}
+              />
+            </div>
           )}
 
           <OpcaoDialog

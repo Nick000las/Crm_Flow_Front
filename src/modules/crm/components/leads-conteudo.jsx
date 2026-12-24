@@ -87,7 +87,11 @@ export function LeadsConteudo({
     comSelecao: Boolean(selecao),
     lixeira,
   });
-  const vazia = (aviso) => <TabelaVazia modelo={modelo}>{aviso}</TabelaVazia>;
+  const vazia = (aviso) => (
+    <div className={esperou ? 'flow-aparece' : undefined}>
+      <TabelaVazia modelo={modelo}>{aviso}</TabelaVazia>
+    </div>
+  );
 
   if (erro && ocultosNoFiltro.length > 0) {
     return (

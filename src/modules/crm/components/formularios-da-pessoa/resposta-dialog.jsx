@@ -36,6 +36,8 @@ import {
   rotuloDeQuemPreencheu,
   textoDaEscrita,
 } from '../../lib/respostas-formulario';
+import { AlturaNaTroca } from '../altura-na-troca';
+import { Surge } from '../surge';
 
 const MARCA = 'border border-border px-1.5 text-2xs text-muted-foreground uppercase';
 const CAMPOS_VAZIOS = [];
@@ -45,7 +47,7 @@ function UsarValor({ lead, campo, valor, rotulo, onUsado }) {
   const atualizar = useAtualizarLead(lead.id);
 
   return (
-    <div className="grid gap-1">
+    <div className="flex flex-col gap-1">
       <div>
         <Button
           aria-busy={atualizar.isPending}
@@ -66,7 +68,9 @@ function UsarValor({ lead, campo, valor, rotulo, onUsado }) {
           <span className="sr-only"> em {rotulo}</span>
         </Button>
       </div>
-      {atualizar.error && <FieldError message={toApiError(atualizar.error).message} />}
+      <Surge gap={1} visivel={Boolean(atualizar.error)}>
+        {atualizar.error && <FieldError message={toApiError(atualizar.error).message} />}
+      </Surge>
     </div>
   );
 }
@@ -93,55 +97,58 @@ function Item({ item, lead, campos, nomePorId, usados, onUsado, apagada }) {
     podeEditarCampo(campoAtual);
 
   return (
-    <li className="grid gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-      <div className="flex flex-wrap items-baseline gap-2">
-        <span className={MARCA}>{pergunta ? 'Pergunta' : 'Campo do CRM'}</span>
-        <span className="font-medium">{rotulo}</span>
-      </div>
-      {item.oculto ? (
-        <p className="text-muted-foreground">Restrito</p>
-      ) : !apagada && textoAtual !== undefined ? (
-        <div className="grid gap-2 rounded-md border border-border bg-card p-2.5 sm:grid-cols-2">
-          <div className="grid gap-0.5">
-            <span className="meta-label text-muted-foreground">Atual na ficha</span>
-            <p className="break-words whitespace-pre-wrap text-muted-foreground">
-              {textoAtual ?? 'Vazio'}
-            </p>
+    <li className="rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+      {/* "Usar este valor" tira a comparação: o cartão encolhe aos poucos. */}
+      <AlturaNaTroca chave={String(usados.has(item.campoId))} className="grid gap-1.5">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className={MARCA}>{pergunta ? 'Pergunta' : 'Campo do CRM'}</span>
+          <span className="font-medium">{rotulo}</span>
+        </div>
+        {item.oculto ? (
+          <p className="text-muted-foreground">Restrito</p>
+        ) : !apagada && textoAtual !== undefined ? (
+          <div className="grid gap-2 rounded-md border border-border bg-card p-2.5 sm:grid-cols-2">
+            <div className="grid gap-0.5">
+              <span className="meta-label text-muted-foreground">Atual na ficha</span>
+              <p className="break-words whitespace-pre-wrap text-muted-foreground">
+                {textoAtual ?? 'Vazio'}
+              </p>
+            </div>
+            <div className="grid gap-0.5 sm:border-l sm:border-border sm:pl-2.5">
+              <span className="meta-label text-primary">Respondido no formulário</span>
+              <p className="break-words whitespace-pre-wrap font-medium text-foreground">
+                {texto ?? <span className="text-muted-foreground">Sem resposta</span>}
+              </p>
+            </div>
           </div>
-          <div className="grid gap-0.5 sm:border-l sm:border-border sm:pl-2.5">
-            <span className="meta-label text-primary">Respondido no formulário</span>
-            <p className="break-words whitespace-pre-wrap font-medium text-foreground">
+        ) : (
+          !apagada && (
+            <p className="break-words whitespace-pre-wrap">
               {texto ?? <span className="text-muted-foreground">Sem resposta</span>}
             </p>
-          </div>
-        </div>
-      ) : (
-        !apagada && (
-          <p className="break-words whitespace-pre-wrap">
-            {texto ?? <span className="text-muted-foreground">Sem resposta</span>}
+          )
+        )}
+        {escrita && (
+          <p
+            className={
+              item.escrita?.resultado === 'revisao'
+                ? 'text-xs text-foreground'
+                : 'text-xs text-muted-foreground'
+            }
+          >
+            {usados.has(item.campoId) ? 'Gravado na ficha agora' : escrita}
           </p>
-        )
-      )}
-      {escrita && (
-        <p
-          className={
-            item.escrita?.resultado === 'revisao'
-              ? 'text-xs text-foreground'
-              : 'text-xs text-muted-foreground'
-          }
-        >
-          {usados.has(item.campoId) ? 'Gravado na ficha agora' : escrita}
-        </p>
-      )}
-      {usavel && (
-        <UsarValor
-          campo={campoAtual}
-          lead={lead}
-          onUsado={() => onUsado(item.campoId)}
-          rotulo={rotulo}
-          valor={item.valor}
-        />
-      )}
+        )}
+        {usavel && (
+          <UsarValor
+            campo={campoAtual}
+            lead={lead}
+            onUsado={() => onUsado(item.campoId)}
+            rotulo={rotulo}
+            valor={item.valor}
+          />
+        )}
+      </AlturaNaTroca>
     </li>
   );
 }
@@ -152,21 +159,35 @@ function Conteudo({ lead, respostaId, nomePorId }) {
   const [usados, setUsados] = useState(() => new Set());
   const esperou = useEsperou(respostaQuery.isPending);
 
-  if (respostaQuery.error) {
-    return <ApiErrorAlert error={respostaQuery.error} id="resposta-formulario-erro" />;
-  }
+  // Um só contêiner nos três estados: a janela cresce quando a resposta chega.
+  return (
+    <AlturaNaTroca
+      chave={respostaQuery.error ? 'erro' : respostaQuery.isPending ? 'carregando' : 'pronta'}
+    >
+      {respostaQuery.error ? (
+        <ApiErrorAlert error={respostaQuery.error} id="resposta-formulario-erro" />
+      ) : respostaQuery.isPending ? (
+        <div className="grid gap-2" aria-busy="true">
+          <LoadingState somenteLeitor label="Carregando resposta…" />
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+        </div>
+      ) : (
+        <Resposta
+          campos={campos}
+          esperou={esperou}
+          lead={lead}
+          nomePorId={nomePorId}
+          onUsado={(campoId) => setUsados((atuais) => new Set(atuais).add(campoId))}
+          resposta={respostaQuery.data}
+          usados={usados}
+        />
+      )}
+    </AlturaNaTroca>
+  );
+}
 
-  if (respostaQuery.isPending) {
-    return (
-      <div className="grid gap-2" aria-busy="true">
-        <LoadingState somenteLeitor label="Carregando resposta…" />
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
-      </div>
-    );
-  }
-
-  const resposta = respostaQuery.data;
+function Resposta({ resposta, lead, campos, nomePorId, usados, onUsado, esperou }) {
   const resumo = resumoDaEscrita(resposta.escrita);
   const apagada = respostasApagadas(lead);
 
@@ -215,7 +236,7 @@ function Conteudo({ lead, respostaId, nomePorId }) {
                 key={'pergunta' in item ? `p-${item.pergunta.id}` : item.campoId}
                 lead={lead}
                 nomePorId={nomePorId}
-                onUsado={(campoId) => setUsados((atuais) => new Set(atuais).add(campoId))}
+                onUsado={onUsado}
                 usados={usados}
               />
             ))}

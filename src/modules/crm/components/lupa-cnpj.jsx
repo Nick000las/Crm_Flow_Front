@@ -26,6 +26,7 @@ import {
 } from '../lib/cnpj';
 import { documentoSemMascara } from '../lib/formatadores';
 import { caminhoDaSecao } from '../lib/secoes-configuracoes';
+import { Surge } from './surge';
 
 const SERVICO_INDISPONIVEL = 'EXTERNAL_SERVICE_UNAVAILABLE';
 const HTTP_FORBIDDEN = 403;
@@ -251,68 +252,70 @@ export function LupaCnpj({ idBase, cnpj, campos, valores, onAplicar, onErroNoCam
         </Button>
       </div>
 
-      <div aria-live="polite" className="grid gap-2">
-        {erro?.code === SERVICO_INDISPONIVEL && (
-          <div className="flow-aparece flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+      <div aria-live="polite" className="flex flex-col gap-2">
+        <Surge gap={2} visivel={erro?.code === SERVICO_INDISPONIVEL}>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
             {MENSAGENS_CNPJ.INDISPONIVEL}
             <Button onClick={buscar} size="sm" type="button" variant="ghost">
               Tentar de novo
             </Button>
           </div>
-        )}
-        {erro && erro.code !== SERVICO_INDISPONIVEL && (
+        </Surge>
+        <Surge gap={2} visivel={Boolean(erro) && erro.code !== SERVICO_INDISPONIVEL}>
           <ApiErrorAlert
             error={erro}
             id={`${idBase}-erro`}
             title="Não foi possível consultar o CNPJ"
           />
-        )}
+        </Surge>
 
-        {resultado && resultado.status !== 'ok' && (
-          <p className="flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-            {MENSAGEM_POR_STATUS[resultado.status]}
+        <Surge gap={2} visivel={Boolean(resultado) && resultado.status !== 'ok'}>
+          <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+            {MENSAGEM_POR_STATUS[resultado?.status]}
           </p>
-        )}
-        {resultado?.status === 'ok' && (
-          <div className="flow-entra grid gap-2">
-            <SeloSituacao situacao={situacaoDestacada(resultado.dados)} />
-            {resultado.itens.length > 0 && (
-              <Sugestoes
-                idBase={idBase}
-                itens={resultado.itens}
-                marcados={resultado.marcados}
-                onAlternar={alternar}
-              />
-            )}
-            <OutrosDados
-              comSugestoes={resultado.itens.length > 0}
-              dados={dadosParaLeitura(
-                resultado.dados,
-                configQuery.data.camposReceita ?? [],
-                new Set(resultado.itens.map((item) => item.campoReceita)),
-              )}
-              gestao={podeVer({ roles: PAPEIS_GESTAO }, user)}
-            />
-            <div className="flex flex-wrap gap-2">
+        </Surge>
+        <Surge gap={2} visivel={resultado?.status === 'ok'}>
+          {resultado?.status === 'ok' && (
+            <div className="grid gap-2">
+              <SeloSituacao situacao={situacaoDestacada(resultado.dados)} />
               {resultado.itens.length > 0 && (
-                <Button
-                  disabled={resultado.marcados.size === 0}
-                  onClick={() => {
-                    onAplicar(aplicarSugestoes(valores, resultado.itens, resultado.marcados));
-                    fechar();
-                  }}
-                  size="sm"
-                  type="button"
-                >
-                  Aplicar ao formulário
-                </Button>
+                <Sugestoes
+                  idBase={idBase}
+                  itens={resultado.itens}
+                  marcados={resultado.marcados}
+                  onAlternar={alternar}
+                />
               )}
-              <Button onClick={fechar} size="sm" type="button" variant="outline">
-                Fechar
-              </Button>
+              <OutrosDados
+                comSugestoes={resultado.itens.length > 0}
+                dados={dadosParaLeitura(
+                  resultado.dados,
+                  configQuery.data.camposReceita ?? [],
+                  new Set(resultado.itens.map((item) => item.campoReceita)),
+                )}
+                gestao={podeVer({ roles: PAPEIS_GESTAO }, user)}
+              />
+              <div className="flex flex-wrap gap-2">
+                {resultado.itens.length > 0 && (
+                  <Button
+                    disabled={resultado.marcados.size === 0}
+                    onClick={() => {
+                      onAplicar(aplicarSugestoes(valores, resultado.itens, resultado.marcados));
+                      fechar();
+                    }}
+                    size="sm"
+                    type="button"
+                  >
+                    Aplicar ao formulário
+                  </Button>
+                )}
+                <Button onClick={fechar} size="sm" type="button" variant="outline">
+                  Fechar
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </Surge>
       </div>
     </div>
   );

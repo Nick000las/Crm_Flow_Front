@@ -1,9 +1,10 @@
 /**
  * @file Peças compartilhadas das abas do cadastro da agenda (S3-A01): cabeçalho da seção, linha de
- * lista com ações (dentro de `PresencaDeItens`), erro de carga com "tentar de novo" e a escolha de recurso por select.
+ * lista com ações e erro de carga com "tentar de novo".
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { ItemPresente } from '@/components/motion/presenca';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -39,27 +40,36 @@ export function ErroDaSecao({ erro, titulo, onTentar }) {
 }
 
 /**
+ * A lista das `LinhaDoCadastro`.
+ *
+ * @param {{ ordem: string[], children: import('react').ReactNode }} props
+ */
+export function ListaDoCadastro(props) {
+  return <ListaQueAbre className="-mb-2" {...props} />;
+}
+
+/**
  * Uma linha de lista: conteúdo à esquerda e ações à direita (embaixo no celular).
  *
  * @param {{ children: import('react').ReactNode, acoes?: import('react').ReactNode,
- *   inativo?: boolean, className?: string, id?: string, ref?: import('react').Ref<HTMLLIElement> }} props
- *   `id`: a chave do item na `ListaAnimada`
+ *   inativo?: boolean, id?: string }} props `id`: a chave do item na `ListaDoCadastro`
  */
-export function LinhaDoCadastro({ children, acoes, inativo = false, className, id, ref }) {
+export function LinhaDoCadastro({ children, acoes, inativo = false, id }) {
   return (
-    <ItemPresente
-      as="li"
-      className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between',
-        inativo && 'bg-muted/40',
-        className,
-      )}
-      data-inativo={inativo || undefined}
-      data-item-animado={id}
-      ref={ref}
-    >
-      <div className="min-w-0 flex-1">{children}</div>
-      {acoes && <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">{acoes}</div>}
-    </ItemPresente>
+    <ItemRecolhivel as="li" data-inativo={inativo || undefined} data-item-animado={id}>
+      <div className="pb-2">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between',
+            inativo && 'bg-muted/40',
+          )}
+        >
+          <div className="min-w-0 flex-1">{children}</div>
+          {acoes && (
+            <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">{acoes}</div>
+          )}
+        </div>
+      </div>
+    </ItemRecolhivel>
   );
 }

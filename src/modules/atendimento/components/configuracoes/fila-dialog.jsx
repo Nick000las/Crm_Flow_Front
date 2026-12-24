@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -106,7 +107,9 @@ function FormDaFila({ fila, atendentes, limiteDoNome, onSalva }) {
             );
           })}
         </ul>
-        {membros.length === 0 && <p className="text-xs text-muted-foreground">{T.semMembros}</p>}
+        <Recolhivel aberto={membros.length === 0}>
+          <p className="text-xs text-muted-foreground">{T.semMembros}</p>
+        </Recolhivel>
       </fieldset>
 
       <ApiErrorAlert error={gravar.error} title={T.erroSalvar} />

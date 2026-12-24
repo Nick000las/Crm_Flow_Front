@@ -4,16 +4,18 @@
  * cor). Número de teste não cria pessoa nem negócio no CRM. Só o DONO, com a flag `atendimento.ia`.
  */
 import { useId, useState } from 'react';
-import { MessageSquare, Trash2 } from 'lucide-react';
+import { ChevronDown, MessageSquare, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { ListaAnimada } from '@/components/motion/lista-animada';
-import { Alert } from '@/components/ui/alert';
+import { FieldError } from '@/components/field-error';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 import {
   useDefinirNumeroDeTeste,
@@ -37,6 +39,7 @@ export function TestarNoWhatsapp() {
   const remover = useRemoverNumeroDeTeste();
   const cadastrado = Boolean(numero.data?.numero);
   const respostas = useRespostasDoWhatsappDeTeste(cadastrado);
+  const [aberto, setAberto] = useState(false);
   const [campo, setCampo] = useState('');
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -68,112 +71,150 @@ export function TestarNoWhatsapp() {
     remover.mutate(undefined, { onSuccess: () => setAviso(T.whatsappRemovido) });
   }
 
+  const recebidas = respostas.data?.itens ?? [];
   const erroDaLeitura = numero.error ?? respostas.error;
 
   return (
-    <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-      <div className="grid gap-0.5">
-        <h3 className="text-sm font-semibold">{T.whatsappTitulo}</h3>
-        <p className="text-xs text-muted-foreground">{T.whatsappDescricao}</p>
-      </div>
-      <Alert variant="info">
-        <p className="text-xs text-foreground">{T.whatsappSemEfeito}</p>
-      </Alert>
+    <Card className="mt-4 min-w-0" layout="plain">
+      <h3>
+        <button
+          aria-controls={`${id}-painel`}
+          aria-expanded={aberto}
+          className="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          onClick={() => setAberto((atual) => !atual)}
+          type="button"
+        >
+          <MessageSquare aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 text-sm font-semibold">{T.whatsappTitulo}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--motion-duration-fast)]',
+              aberto && 'rotate-180',
+            )}
+          />
+        </button>
+      </h3>
+      <Recolhivel aberto={aberto} id={`${id}-painel`}>
+        <div className="grid min-w-0 gap-4 px-5 pb-5">
+          <p className="max-w-prose text-xs text-muted-foreground">
+            {T.whatsappDescricao} {T.whatsappSemEfeito}
+          </p>
 
-      {erroDaLeitura && <ApiErrorAlert error={erroDaLeitura} />}
+          {erroDaLeitura && <ApiErrorAlert error={erroDaLeitura} />}
 
-      {numero.isPending && (
-        <p className="text-sm text-muted-foreground" role="status">
-          {T.carregando}
-        </p>
-      )}
-
-      {numero.data && !cadastrado && (
-        <>
-          <p className="text-sm text-muted-foreground">{T.whatsappVazio}</p>
-          <Form className="grid min-w-0 gap-2" noValidate onSubmit={cadastrar}>
-            <Label htmlFor={`${id}-numero`}>{T.whatsappCampo}</Label>
-            <Input
-              aria-describedby={`${id}-ajuda`}
-              aria-invalid={erro ? true : undefined}
-              id={`${id}-numero`}
-              inputMode="tel"
-              onChange={(event) => setCampo(event.target.value)}
-              value={campo}
-            />
-            <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
-              {erro || T.whatsappAjuda}
+          {numero.isPending && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {T.carregando}
             </p>
-            <div>
-              <Button
-                loading={salvar.isPending}
-                loadingText={T.whatsappSalvando}
-                size="sm"
-                type="submit"
-              >
-                <MessageSquare aria-hidden="true" />
-                {T.whatsappSalvar}
-              </Button>
-            </div>
-            {salvar.error && <ApiErrorAlert error={salvar.error} title={T.whatsappFalhou} />}
-          </Form>
-        </>
-      )}
+          )}
 
-      {cadastrado && (
-        <div className="flow-aparece grid min-w-0 gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-foreground" role="status">
-              {T.whatsappCadastrado(
-                formatarNumeroDeTeste(numero.data.numero) ?? numero.data.numero,
-                quandoTexto(numero.data.cadastradoEm),
-              )}
-            </p>
-            <Button
-              loading={remover.isPending}
-              loadingText={T.whatsappRemovendo}
-              onClick={tirar}
-              size="xs"
-              variant="outline"
+          {numero.data && (
+            <VazioOuLista
+              vazio={!cadastrado}
+              aviso={
+                <div className="grid min-w-0 gap-3">
+                  <p className="text-sm text-muted-foreground">{T.whatsappVazio}</p>
+                  <Form className="grid min-w-0 gap-2" noValidate onSubmit={cadastrar}>
+                    <Label htmlFor={`${id}-numero`}>{T.whatsappCampo}</Label>
+                    <Input
+                      aria-describedby={`${id}-ajuda${erro ? ` ${id}-erro` : ''}`}
+                      aria-invalid={erro ? true : undefined}
+                      id={`${id}-numero`}
+                      inputMode="tel"
+                      onChange={(event) => setCampo(event.target.value)}
+                      value={campo}
+                    />
+                    <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+                      {T.whatsappAjuda}
+                    </p>
+                    <FieldError id={`${id}-erro`} message={erro} />
+                    <div>
+                      <Button
+                        loading={salvar.isPending}
+                        loadingText={T.whatsappSalvando}
+                        size="sm"
+                        type="submit"
+                      >
+                        <MessageSquare aria-hidden="true" />
+                        {T.whatsappSalvar}
+                      </Button>
+                    </div>
+                    {salvar.error && (
+                      <ApiErrorAlert error={salvar.error} title={T.whatsappFalhou} />
+                    )}
+                  </Form>
+                </div>
+              }
             >
-              <Trash2 aria-hidden="true" />
-              {T.whatsappRemover}
-            </Button>
-          </div>
-          {aviso && (
-            <p className="flow-aparece text-xs text-muted-foreground" role="status">
-              {aviso}
-            </p>
-          )}
+              {cadastrado && (
+                <div className="grid min-w-0 gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm text-foreground" role="status">
+                      {T.whatsappCadastrado(
+                        formatarNumeroDeTeste(numero.data.numero) ?? numero.data.numero,
+                        quandoTexto(numero.data.cadastradoEm),
+                      )}
+                    </p>
+                    <Button
+                      loading={remover.isPending}
+                      loadingText={T.whatsappRemovendo}
+                      onClick={tirar}
+                      size="xs"
+                      variant="outline"
+                    >
+                      <Trash2 aria-hidden="true" />
+                      {T.whatsappRemover}
+                    </Button>
+                  </div>
+                  {aviso && (
+                    <p className="flow-aparece text-xs text-muted-foreground" role="status">
+                      {aviso}
+                    </p>
+                  )}
 
-          <h4 className="text-sm font-medium text-foreground">{T.whatsappRespostasTitulo}</h4>
-          {respostas.data?.itens?.length === 0 && (
-            <p className="text-sm text-muted-foreground">{T.whatsappRespostasVazias}</p>
+                  <h4 className="text-sm font-medium text-foreground">
+                    {T.whatsappRespostasTitulo}
+                  </h4>
+                  {respostas.data && (
+                    <VazioOuLista
+                      vazio={recebidas.length === 0}
+                      aviso={
+                        <p className="text-sm text-muted-foreground">{T.whatsappRespostasVazias}</p>
+                      }
+                    >
+                      <ListaQueAbre
+                        aria-label={T.whatsappRespostasTitulo}
+                        className="-mb-2"
+                        ordem={recebidas.map((resposta) => resposta.id)}
+                      >
+                        {recebidas.map((resposta) => (
+                          <ItemRecolhivel as="li" data-item-animado={resposta.id} key={resposta.id}>
+                            <div className="pb-2">
+                              <div className="surface-subtle grid min-w-0 gap-2 p-3.5">
+                                <p className="break-words text-sm text-foreground">
+                                  {resposta.trechoDaResposta}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {T.whatsappRespostaQuando(quandoTexto(resposta.recebidaEm))}
+                                </p>
+                                <AvaliacaoDaResposta
+                                  origem="whatsapp"
+                                  trechoDaResposta={resposta.trechoDaResposta}
+                                />
+                              </div>
+                            </div>
+                          </ItemRecolhivel>
+                        ))}
+                      </ListaQueAbre>
+                    </VazioOuLista>
+                  )}
+                </div>
+              )}
+            </VazioOuLista>
           )}
-          <ListaAnimada
-            aria-label={T.whatsappRespostasTitulo}
-            className="grid gap-2"
-            ordem={(respostas.data?.itens ?? []).map((resposta) => resposta.id)}
-          >
-            {(respostas.data?.itens ?? []).map((resposta) => (
-              <li
-                className="surface-subtle grid min-w-0 gap-2 p-3.5"
-                data-item-animado={resposta.id}
-                key={resposta.id}
-              >
-                <p className="break-words text-sm text-foreground">{resposta.trechoDaResposta}</p>
-                <p className="text-xs text-muted-foreground">
-                  {T.whatsappRespostaQuando(quandoTexto(resposta.recebidaEm))}
-                </p>
-                <AvaliacaoDaResposta
-                  origem="whatsapp"
-                  trechoDaResposta={resposta.trechoDaResposta}
-                />
-              </li>
-            ))}
-          </ListaAnimada>
         </div>
-      )}
+      </Recolhivel>
     </Card>
   );
 }

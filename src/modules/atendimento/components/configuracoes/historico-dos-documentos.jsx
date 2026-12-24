@@ -6,6 +6,7 @@ import { History } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { ListaAnimada } from '@/components/motion/lista-animada';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,9 +43,13 @@ function Trilha() {
         <p className="text-sm text-muted-foreground">{T.historicoVazio}</p>
       ) : (
         <div className="grid max-h-[60dvh] gap-3 overflow-y-auto">
-          <ul aria-label={T.historico} className="divide-y divide-border">
+          <ListaAnimada
+            aria-label={T.historico}
+            className="divide-y divide-border"
+            ordem={itens.map((registro) => registro.id)}
+          >
             {itens.map((registro) => (
-              <li className="grid gap-0.5 py-2.5" key={registro.id}>
+              <li className="grid gap-0.5 py-2.5" data-item-animado={registro.id} key={registro.id}>
                 <p className="text-sm font-medium break-words text-foreground">{registro.nome}</p>
                 <p className="text-sm text-foreground">{descricaoDaMudanca(registro)}</p>
                 <p className="text-xs text-muted-foreground">
@@ -53,7 +58,7 @@ function Trilha() {
                 </p>
               </li>
             ))}
-          </ul>
+          </ListaAnimada>
           {consulta.hasNextPage && (
             <Button
               loading={consulta.isFetchingNextPage}

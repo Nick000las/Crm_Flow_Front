@@ -21,6 +21,7 @@ import { getFieldError } from '@/services/api';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome'];
 const NOME_OBRIGATORIO = 'Informe o nome do funil';
@@ -53,7 +54,7 @@ function FormPipeline({ pipeline, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroNome ?? erroDe('nome')} id="pipeline-nome" label="Nome" obrigatorio>
         {(controle) => (
           <Input
@@ -69,9 +70,9 @@ function FormPipeline({ pipeline, onSalvo }) {
         )}
       </CampoForm>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={mutacao.error} id="pipeline-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

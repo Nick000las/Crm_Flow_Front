@@ -19,6 +19,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Radio } from '@/components/ui/radio';
 import { focusFirstInvalidField, validateRequired } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { BOARD_LAYOUTS } from '../lib/board-layouts';
 import { EditorDialog } from './editor-dialog';
@@ -61,6 +62,7 @@ export function BoardSettingsForm({
   const inactiveMembers =
     board.participantes?.filter((member) => !member.ativo && member.id !== currentUser?.id) ?? [];
 
+  const membersReady = !membersLoading && !membersError;
   const currentSelectedSorted = [...selectedIds].sort();
   const permissionsChanged = currentSelectedSorted.some(
     (id) => (permissions[id] ?? 'editor') !== (initialPermissions[id] ?? 'editor'),
@@ -167,7 +169,9 @@ export function BoardSettingsForm({
                   }}
                   className="h-9.5"
                 />
-                <FieldError id="board-name-error" message={nameError} />
+                <Surge gap={1.5} visivel={Boolean(nameError)}>
+                  <FieldError id="board-name-error" message={nameError} />
+                </Surge>
               </div>
 
               {!board.id && (
@@ -252,7 +256,9 @@ export function BoardSettingsForm({
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground">Nenhuma coluna inicial.</span>
+                    <span className="flow-aparece text-muted-foreground">
+                      Nenhuma coluna inicial.
+                    </span>
                   )}
                 </div>
               </div>
@@ -281,44 +287,36 @@ export function BoardSettingsForm({
                 </p>
               )}
 
-              {membersLoading && <LoadingState inline label="Carregando participantes…" />}
+              <Surge visivel={membersLoading}>
+                <LoadingState inline label="Carregando participantes…" />
+              </Surge>
 
-              {membersError && (
-                <div className="space-y-2.5">
-                  <Alert variant="destructive" role="alert" className="!m-0">
-                    {membersError}
-                  </Alert>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="flow-aparece"
-                    onClick={onRetryMembers}
-                  >
-                    Tentar carregar participantes novamente
-                  </Button>
-                </div>
-              )}
+              <Surge className="space-y-2.5" visivel={Boolean(membersError)}>
+                <Alert variant="destructive" role="alert" className="!m-0">
+                  {membersError}
+                </Alert>
+                <Button type="button" size="sm" variant="outline" onClick={onRetryMembers}>
+                  Tentar carregar participantes novamente
+                </Button>
+              </Surge>
 
-              {!membersLoading && !membersError && selectableMembers.length === 0 && (
-                <p className="flow-aparece text-xs text-muted-foreground">
+              <Surge visivel={membersReady && selectableMembers.length === 0}>
+                <p className="text-xs text-muted-foreground">
                   Nenhum outro usuário ativo disponível.
                 </p>
-              )}
+              </Surge>
 
-              {!membersLoading && !membersError && selectableMembers.length > 0 && (
-                <div className="flow-aparece">
-                  <TeamMemberPicker
-                    members={selectableMembers}
-                    selectedIds={selectedIds}
-                    onChange={setSelectedIds}
-                    permissions={permissions}
-                    onPermissionChange={(id, permissao) =>
-                      setPermissions((value) => ({ ...value, [id]: permissao }))
-                    }
-                  />
-                </div>
-              )}
+              <Surge visivel={membersReady && selectableMembers.length > 0}>
+                <TeamMemberPicker
+                  members={selectableMembers}
+                  selectedIds={selectedIds}
+                  onChange={setSelectedIds}
+                  permissions={permissions}
+                  onPermissionChange={(id, permissao) =>
+                    setPermissions((value) => ({ ...value, [id]: permissao }))
+                  }
+                />
+              </Surge>
             </section>
           </fieldset>
 
@@ -339,11 +337,11 @@ export function BoardSettingsForm({
             </div>
           )}
 
-          {error && (
+          <Surge gap={5} visivel={Boolean(error)}>
             <Alert variant="destructive" role="alert" className="!m-0">
               {error}
             </Alert>
-          )}
+          </Surge>
         </div>
 
         <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">

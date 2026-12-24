@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { useViews } from '../hooks/use-views';
+import { AlturaNaTroca } from './altura-na-troca';
 import { ExcluirViewDialog } from './excluir-view-dialog';
 import { SalvarViewDialog } from './salvar-view-dialog';
 
@@ -60,39 +61,41 @@ export function ViewsMenu({ visaoAtual, onAplicar, semSistema = false }) {
         <DropdownMenuContent align="end" className={MENU_CLASS}>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Visões salvas</DropdownMenuLabel>
-            {isPending && <DropdownMenuItem disabled>Carregando…</DropdownMenuItem>}
-            {error && <DropdownMenuItem disabled>Não foi possível carregar</DropdownMenuItem>}
-            {!isPending && !error && views.length === 0 && (
-              <DropdownMenuItem disabled>Nenhuma visão salva</DropdownMenuItem>
-            )}
-            {views.map((view) => (
-              <div className="flex items-center gap-1" key={view.id}>
-                <DropdownMenuItem
-                  className="min-w-0 flex-1"
-                  onClick={() => onAplicar(view.filtros)}
-                >
-                  <TextoCortado className="truncate">{view.nome}</TextoCortado>
-                  {view.sistema && (
-                    <span className="ml-auto text-3xs tracking-wide text-muted-foreground uppercase">
-                      <span className="sr-only">, visão do </span>sistema
-                    </span>
-                  )}
-                </DropdownMenuItem>
-                {!view.sistema && (
-                  <Button
-                    aria-label={`Excluir visão ${view.nome}`}
-                    className="shrink-0 text-muted-foreground hover:text-destructive"
-                    onClick={() => setViewAExcluir(view)}
-                    size="icon-xs"
-                    title="Excluir visão"
-                    type="button"
-                    variant="ghost"
+            <AlturaNaTroca chave={isPending ? 'carregando' : views.length}>
+              {isPending && <DropdownMenuItem disabled>Carregando…</DropdownMenuItem>}
+              {error && <DropdownMenuItem disabled>Não foi possível carregar</DropdownMenuItem>}
+              {!isPending && !error && views.length === 0 && (
+                <DropdownMenuItem disabled>Nenhuma visão salva</DropdownMenuItem>
+              )}
+              {views.map((view) => (
+                <div className="flex items-center gap-1" key={view.id}>
+                  <DropdownMenuItem
+                    className="min-w-0 flex-1"
+                    onClick={() => onAplicar(view.filtros)}
                   >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </Button>
-                )}
-              </div>
-            ))}
+                    <TextoCortado className="truncate">{view.nome}</TextoCortado>
+                    {view.sistema && (
+                      <span className="ml-auto text-3xs tracking-wide text-muted-foreground uppercase">
+                        <span className="sr-only">, visão do </span>sistema
+                      </span>
+                    )}
+                  </DropdownMenuItem>
+                  {!view.sistema && (
+                    <Button
+                      aria-label={`Excluir visão ${view.nome}`}
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => setViewAExcluir(view)}
+                      size="icon-xs"
+                      title="Excluir visão"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </AlturaNaTroca>
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator />

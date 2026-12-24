@@ -11,6 +11,7 @@ import { TIPOS_CAMPO } from '../constants';
 import { useUsuarios } from '../hooks/use-usuarios';
 import { OPERADOR, operadorSemValor, tipoBase } from '../lib/filtro';
 import { opcoesDoFiltro } from '../lib/opcoes';
+import { AlturaNaTroca } from './altura-na-troca';
 import { SelectSimples } from './select-simples';
 import { TagsInput } from './tags-input';
 
@@ -121,7 +122,16 @@ function ValorUsuario({ operador, value, onChange, controle }) {
  *   controle: { id: string, 'aria-invalid'?: boolean, 'aria-describedby'?: string },
  * }} props
  */
-export function ValorDoFiltro({ campo, operador, value, onChange, rotulo, controle }) {
+export function ValorDoFiltro(props) {
+  // Trocar o operador troca o controle, e a altura dele muda junto.
+  return (
+    <AlturaNaTroca chave={props.operador}>
+      <Controle {...props} />
+    </AlturaNaTroca>
+  );
+}
+
+function Controle({ campo, operador, value, onChange, rotulo, controle }) {
   if (operadorSemValor(operador)) {
     return null;
   }

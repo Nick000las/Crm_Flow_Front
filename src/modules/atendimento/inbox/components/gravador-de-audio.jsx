@@ -6,6 +6,7 @@
 import { Mic, Square, X } from 'lucide-react';
 
 import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
@@ -48,54 +49,56 @@ export function BarraDeGravacao({ gravador }) {
       {estado === ESTADOS_DA_GRAVACAO.ERRO && (
         <Alert variant="warning">{T.erros[motivo] ?? T.erros.falhou}</Alert>
       )}
-      <Presenca className="min-w-0" visivel={gravando || pedindo}>
-        <section
-          aria-label={T.grupo}
-          className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2"
-          data-gravacao={estado}
-          onKeyDown={(evento) => {
-            if (evento.key === 'Escape') {
-              evento.stopPropagation();
-              gravador.cancelar();
-            }
-          }}
-        >
-          {pedindo ? (
-            <p className="flex-1 text-sm text-muted-foreground">{T.pedindo}</p>
-          ) : (
-            <>
-              <span
-                aria-hidden="true"
-                className="size-2.5 shrink-0 animate-pulse rounded-full bg-destructive"
-              />
-              <p className="text-sm font-medium max-sm:sr-only">{T.gravando}</p>
-              <p className="min-w-0 flex-1 whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-                {T.tempo(segundos)} / {T.tempo(DURACAO_MAXIMA_S)}
-                {perto && (
-                  <span className="ml-2 text-xs text-destructive max-sm:hidden">
-                    {T.limitePerto(restante)}
-                  </span>
-                )}
-              </p>
-            </>
-          )}
-          <Button
-            aria-label={T.cancelar}
-            onClick={gravador.cancelar}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
+      <Recolhivel aberto={gravando || pedindo} className="-mt-2 min-w-0">
+        <div className="pt-2">
+          <section
+            aria-label={T.grupo}
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2"
+            data-gravacao={estado}
+            onKeyDown={(evento) => {
+              if (evento.key === 'Escape') {
+                evento.stopPropagation();
+                gravador.cancelar();
+              }
+            }}
           >
-            <X aria-hidden="true" />
-          </Button>
-          {gravando && (
-            <Button onClick={gravador.parar} size="sm" type="button">
-              <Square aria-hidden="true" data-icon="inline-start" />
-              {T.parar}
+            {pedindo ? (
+              <p className="flex-1 text-sm text-muted-foreground">{T.pedindo}</p>
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 animate-pulse rounded-full bg-destructive"
+                />
+                <p className="text-sm font-medium max-sm:sr-only">{T.gravando}</p>
+                <p className="min-w-0 flex-1 whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+                  {T.tempo(segundos)} / {T.tempo(DURACAO_MAXIMA_S)}
+                  <Presenca visivel={perto} deslocar={false}>
+                    <span className="ml-2 text-xs text-destructive max-sm:hidden">
+                      {T.limitePerto(restante)}
+                    </span>
+                  </Presenca>
+                </p>
+              </>
+            )}
+            <Button
+              aria-label={T.cancelar}
+              onClick={gravador.cancelar}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <X aria-hidden="true" />
             </Button>
-          )}
-        </section>
-      </Presenca>
+            <Presenca visivel={gravando} deslocar={false}>
+              <Button onClick={gravador.parar} size="sm" type="button">
+                <Square aria-hidden="true" data-icon="inline-start" />
+                {T.parar}
+              </Button>
+            </Presenca>
+          </section>
+        </div>
+      </Recolhivel>
     </>
   );
 }

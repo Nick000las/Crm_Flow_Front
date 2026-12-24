@@ -2,13 +2,13 @@
  * @file Matriz de campos com ordem por arrastar (`ListaOrdenavel`) e ↑/↓.
  */
 import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableColumnsHeader } from '@/components/ui/table';
+import { Table, TableColumnsHeader } from '@/components/ui/table';
 
 import { MODELO_CAMPOS } from '../../lib/modelos-de-tabela';
 import { moverPara } from '../../lib/ordem';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
+import { CorpoDaTabela } from '../corpo-da-tabela';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
-import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { LinhaCampo } from './linha-campo';
 
 /**
@@ -25,7 +25,6 @@ import { LinhaCampo } from './linha-campo';
  */
 export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExcluir, onSalvo }) {
   const ids = campos.map((campo) => campo.id);
-  const chegouDepois = useChegouDepois(ids);
   const rotuloDe = (id) => campos.find((campo) => campo.id === id)?.label ?? '';
 
   function mover(de, para) {
@@ -42,13 +41,12 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
         <Table modelo={MODELO_CAMPOS} className={EM_CARTOES.tabela}>
           <TableColumnsHeader modelo={MODELO_CAMPOS} />
 
-          <TableBody>
+          <CorpoDaTabela id="campos" ordem={ids}>
             {campos.map((campo, indice) => (
               <LinhaCampo
                 campo={campo}
                 indice={indice}
                 key={campo.id}
-                nova={chegouDepois(campo.id)}
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onMover={mover}
@@ -57,7 +55,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
                 total={campos.length}
               />
             ))}
-          </TableBody>
+          </CorpoDaTabela>
         </Table>
       </Card>
     </ListaOrdenavel>

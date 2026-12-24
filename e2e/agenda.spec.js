@@ -485,7 +485,7 @@ test.describe('Agenda: criar, remarcar e cancelar', () => {
     await expect(dialogo).toBeVisible();
     await dialogo.getByRole('button', { name: 'Cadastrar novo cliente' }).click();
     await dialogo.getByLabel(/^Nome/).fill('Clara Nunes');
-    await dialogo.getByLabel('Telefone').fill('11955554444');
+    await dialogo.getByLabel('Telefone', { exact: true }).fill('11955554444');
     await dialogo.getByRole('button', { name: 'Cadastrar e usar' }).click();
     await expect(dialogo.locator('[data-pessoa-escolhida]')).toHaveText('Clara Nunes');
     expect(estado.pessoasCriadas).toEqual([{ nome: 'Clara Nunes', telefone: '11955554444' }]);

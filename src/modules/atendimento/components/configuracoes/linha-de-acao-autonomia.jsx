@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 
@@ -106,34 +107,34 @@ export function LinhaDeAcaoAutonomia({
       </div>
 
       <div className="grid gap-1.5" id={`${id}-avisos`}>
-        {acessoAoCrm === ACESSO_AO_CRM.FALTA_LIBERAR && (
+        <Recolhivel aberto={acessoAoCrm === ACESSO_AO_CRM.FALTA_LIBERAR}>
           <Aviso
             aoClicar={somenteLeitura ? undefined : () => onLiberarNoCrm(item)}
             carregando={liberando}
             rotulo={T.crmLiberar}
             texto={T.crmFaltaLiberar}
           />
-        )}
-        {acessoAoCrm === ACESSO_AO_CRM.INDISPONIVEL && <Aviso texto={T.crmIndisponivel} />}
-        {(semTeto || assuntoSemTeto) && (
+        </Recolhivel>
+        <Recolhivel aberto={acessoAoCrm === ACESSO_AO_CRM.INDISPONIVEL}>
+          <Aviso texto={T.crmIndisponivel} />
+        </Recolhivel>
+        <Recolhivel aberto={semTeto || assuntoSemTeto}>
           <Aviso
             aoClicar={somenteLeitura ? undefined : onIrParaTeto}
             rotulo={T.irParaTeto}
             texto={semTeto ? T.semTetoAviso : T.semTetoAssunto}
           />
-        )}
+        </Recolhivel>
       </div>
 
-      <div
-        className="grid max-w-prose gap-1.5 text-xs text-muted-foreground"
-        hidden={!explicando}
-        id={`${id}-explicacao`}
-      >
-        <p>{item.explicacao}</p>
-        {motivoDoTeto && <p>{motivoDoTeto}</p>}
-        {item.casosQuePedemAprovacao && <p>{item.casosQuePedemAprovacao}</p>}
-        {ehAssunto(item) && item.padrao && <p>{T.assuntoPadrao}</p>}
-      </div>
+      <Recolhivel aberto={explicando} id={`${id}-explicacao`}>
+        <div className="grid max-w-prose gap-1.5 text-xs text-muted-foreground">
+          <p>{item.explicacao}</p>
+          {motivoDoTeto && <p>{motivoDoTeto}</p>}
+          {item.casosQuePedemAprovacao && <p>{item.casosQuePedemAprovacao}</p>}
+          {ehAssunto(item) && item.padrao && <p>{T.assuntoPadrao}</p>}
+        </div>
+      </Recolhivel>
 
       {metrica?.sugeridas > 0 && <TaxaDeAprovacao metrica={metrica} />}
     </li>

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import { operadoresDoCampo, ROTULOS_OPERADOR, trocarCampo, trocarOperador } from '../lib/filtro';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 import { ValorDoFiltro } from './valor-do-filtro';
 
 /**
@@ -78,7 +79,9 @@ export function LinhaFiltro({ linha, campos, erro, erroDoServidor = false, onCha
           rotulo={campo.label}
           value={linha.valor}
         />
-        {erro && <FieldError className="mt-1" id={erroId} message={erro} />}
+        <Surge gap={0} visivel={Boolean(erro)}>
+          <FieldError className="pt-1" id={erroId} message={erro} />
+        </Surge>
       </div>
       <Button
         aria-label={`Remover filtro de ${campo.label}`}

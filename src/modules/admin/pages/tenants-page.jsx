@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { CreateTenantDialog } from '../components/create-tenant-dialog';
 import { TenantsTable } from '../components/tenants-table';
@@ -87,7 +88,9 @@ export default function TenantsPage() {
             aria-busy={atualizando}
             className="grid grid-cols-1 gap-3"
           >
-            {erro && <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />}
+            <Surge gap={3} primeiro visivel={Boolean(erro)}>
+              <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />
+            </Surge>
             {atualizando && <LoadingState somenteLeitor label="Atualizando empresas…" />}
             {tenants && tenants.length > 0 && (
               <div

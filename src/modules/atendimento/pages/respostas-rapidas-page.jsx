@@ -13,9 +13,10 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -41,7 +42,7 @@ import {
 } from '../inbox/respostas-rapidas-constants';
 
 /** Uma resposta: atalho, título, trecho do texto, situação e as ações. Empilha no celular. */
-function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso, ref }) {
+function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso }) {
   const editar = useEditarRespostaRapida();
   const ativa = resposta.ativa;
 
@@ -57,54 +58,54 @@ function LinhaDaResposta({ resposta, onEditar, onApagar, onAviso, ref }) {
   }
 
   return (
-    <ItemPresente
-      as="li"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5"
-      data-item-animado={resposta.id}
-      data-resposta-id={resposta.id}
-      ref={ref}
-    >
-      <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
-        <p className="flex min-w-0 items-center gap-2 text-sm">
-          <span className="font-semibold">/{resposta.atalho}</span>
-          <TextoCortado className="truncate text-muted-foreground">{resposta.titulo}</TextoCortado>
-        </p>
-        <TextoCortado as="p" className="line-clamp-2 text-xs text-muted-foreground">
-          {resposta.texto}
-        </TextoCortado>
+    <ItemRecolhivel as="li" data-item-animado={resposta.id} data-resposta-id={resposta.id}>
+      <div className="pb-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5">
+          <div className="grid min-w-0 flex-1 basis-56 gap-0.5">
+            <p className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="font-semibold">/{resposta.atalho}</span>
+              <TextoCortado className="truncate text-muted-foreground">
+                {resposta.titulo}
+              </TextoCortado>
+            </p>
+            <TextoCortado as="p" className="line-clamp-2 text-xs text-muted-foreground">
+              {resposta.texto}
+            </TextoCortado>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <Switch
+              aria-label={ativa ? T.desativarAria(resposta.atalho) : T.ativarAria(resposta.atalho)}
+              checked={ativa}
+              disabled={editar.isPending}
+              onCheckedChange={alternar}
+            />
+            <span className={ativa ? 'text-foreground' : 'text-muted-foreground'}>
+              {ativa ? T.ativa : T.desativada}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              aria-label={T.editarAria(resposta.atalho)}
+              onClick={() => onEditar(resposta)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {T.editar}
+            </Button>
+            <Button
+              aria-label={T.apagarAria(resposta.atalho)}
+              onClick={() => onApagar(resposta)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              {T.apagar}
+            </Button>
+          </div>
+        </div>
       </div>
-      <div className="flex items-center gap-2 text-xs">
-        <Switch
-          aria-label={ativa ? T.desativarAria(resposta.atalho) : T.ativarAria(resposta.atalho)}
-          checked={ativa}
-          disabled={editar.isPending}
-          onCheckedChange={alternar}
-        />
-        <span className={ativa ? 'text-foreground' : 'text-muted-foreground'}>
-          {ativa ? T.ativa : T.desativada}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button
-          aria-label={T.editarAria(resposta.atalho)}
-          onClick={() => onEditar(resposta)}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {T.editar}
-        </Button>
-        <Button
-          aria-label={T.apagarAria(resposta.atalho)}
-          onClick={() => onApagar(resposta)}
-          size="sm"
-          type="button"
-          variant="ghost"
-        >
-          {T.apagar}
-        </Button>
-      </div>
-    </ItemPresente>
+    </ItemRecolhivel>
   );
 }
 
@@ -182,29 +183,29 @@ export default function RespostasRapidasPage() {
         </Button>
       </div>
     );
-  } else if (data && respostas.length === 0) {
-    conteudo = (
-      <EmptyState description={T.vazioDescricao} icon={Zap} title={T.vazioTitulo}>
-        {botaoNova}
-      </EmptyState>
-    );
   } else if (data) {
     conteudo = (
-      <div className="grid gap-3">
-        <p
-          className="text-xs text-muted-foreground"
-          data-uso-do-catalogo=""
-          role={cheio ? 'alert' : undefined}
-        >
-          {cheio ? T.limiteAtingido(limite) : T.usoDoLimite(respostas.length, limite)}
-        </p>
-        <ListaAnimada
-          aria-label={T.titulo}
-          className="relative grid gap-2"
-          entrar={false}
-          ordem={respostas.map((item) => item.id)}
-        >
-          <PresencaDeItens>
+      <VazioOuLista
+        vazio={respostas.length === 0}
+        aviso={
+          <EmptyState description={T.vazioDescricao} icon={Zap} title={T.vazioTitulo}>
+            {botaoNova}
+          </EmptyState>
+        }
+      >
+        <div className="grid gap-3">
+          <p
+            className="text-xs text-muted-foreground"
+            data-uso-do-catalogo=""
+            role={cheio ? 'alert' : undefined}
+          >
+            {cheio ? T.limiteAtingido(limite) : T.usoDoLimite(respostas.length, limite)}
+          </p>
+          <ListaQueAbre
+            aria-label={T.titulo}
+            className="-mb-2"
+            ordem={respostas.map((item) => item.id)}
+          >
             {respostas.map((resposta) => (
               <LinhaDaResposta
                 key={resposta.id}
@@ -214,16 +215,20 @@ export default function RespostasRapidasPage() {
                 resposta={resposta}
               />
             ))}
-          </PresencaDeItens>
-        </ListaAnimada>
-      </div>
+          </ListaQueAbre>
+        </div>
+      </VazioOuLista>
     );
   }
 
   return (
     <>
       <PageHeader
-        actions={!error && respostas.length > 0 ? botaoNova : null}
+        actions={
+          <Presenca deslocar={false} visivel={!error && respostas.length > 0}>
+            {botaoNova}
+          </Presenca>
+        }
         description={T.subtitulo}
         eyebrow="Atendimento"
         title={T.titulo}

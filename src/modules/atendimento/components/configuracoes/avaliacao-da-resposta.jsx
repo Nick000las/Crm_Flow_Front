@@ -9,6 +9,7 @@ import { FilePlus, ThumbsDown, ThumbsUp } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -69,7 +70,7 @@ export function AvaliacaoDaResposta({
   }
 
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="min-w-0">
       <div aria-label={T.avaliarGrupo} className="flex flex-wrap items-center gap-2" role="group">
         <Button
           aria-label={T.marcarBoa}
@@ -98,9 +99,11 @@ export function AvaliacaoDaResposta({
         )}
       </div>
 
-      <Presenca visivel={Boolean(nota)}>
-        <Form className="grid min-w-0 gap-2" noValidate onSubmit={salvar}>
-          <Label htmlFor={`${id}-comentario`}>{T.comentarioRotulo}</Label>
+      <Recolhivel aberto={Boolean(nota)}>
+        <Form className="grid min-w-0 pt-2" noValidate onSubmit={salvar}>
+          <Label className="pb-1.5" htmlFor={`${id}-comentario`}>
+            {T.comentarioRotulo}
+          </Label>
           <Input
             aria-describedby={`${id}-ajuda`}
             id={`${id}-comentario`}
@@ -108,10 +111,10 @@ export function AvaliacaoDaResposta({
             onChange={(event) => setComentario(event.target.value)}
             value={comentario}
           />
-          <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+          <p className="pt-1.5 text-xs text-muted-foreground" id={`${id}-ajuda`}>
             {T.comentarioAjuda(LIMITES_DOS_TESTES.comentarioDaAvaliacao)}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
             <Button
               loading={registrar.isPending}
               loadingText={T.salvandoAvaliacao}
@@ -120,19 +123,23 @@ export function AvaliacaoDaResposta({
             >
               {T.salvarAvaliacao}
             </Button>
-            {nota === RUIM && onCriarCaso && (
+            <Presenca deslocar={false} visivel={nota === RUIM && Boolean(onCriarCaso)}>
               <Button onClick={onCriarCaso} size="xs" type="button" variant="outline">
                 <FilePlus aria-hidden="true" />
                 {T.criarCasoDaResposta}
               </Button>
-            )}
+            </Presenca>
           </div>
-          {nota === RUIM && onCriarCaso && (
-            <p className="text-xs text-muted-foreground">{T.criarCasoAjuda}</p>
-          )}
-          {registrar.error && <ApiErrorAlert error={registrar.error} title={T.avaliacaoFalhou} />}
+          <Recolhivel aberto={nota === RUIM && Boolean(onCriarCaso)}>
+            <p className="pt-2 text-xs text-muted-foreground">{T.criarCasoAjuda}</p>
+          </Recolhivel>
+          <Recolhivel aberto={Boolean(registrar.error)}>
+            <div className="pt-2">
+              <ApiErrorAlert error={registrar.error} title={T.avaliacaoFalhou} />
+            </div>
+          </Recolhivel>
         </Form>
-      </Presenca>
+      </Recolhivel>
     </div>
   );
 }

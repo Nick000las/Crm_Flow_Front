@@ -12,6 +12,7 @@ import { BarraDeUso } from '@/components/barra-de-uso';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
+import { Presenca } from '@/components/motion/presenca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -152,11 +153,11 @@ export default function UsoIaPage() {
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>
-          {mes && (
+          <Presenca visivel={Boolean(mes)} deslocar={false}>
             <Button onClick={voltarAoMesAtual} size="sm" type="button" variant="outline">
               Mês atual
             </Button>
-          )}
+          </Presenca>
           <Button
             aria-label="Próximo mês"
             onClick={() => trocarMes(deslocarMes(mesExibido, 1))}

@@ -8,6 +8,7 @@ import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,6 +18,7 @@ import { cn } from '@/lib/utils';
 
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
 import { cardsDasPaginas, colunasDeDestino, somaDoResumo } from '../../lib/quadro';
+import { Surge } from '../surge';
 import { CardQuadro } from './card-quadro';
 
 /**
@@ -93,11 +95,11 @@ export function ColunaQuadro({
             </span>
           )}
         </div>
-        {soma && (
+        <Surge gap={2} visivel={Boolean(soma)}>
           <p className="inline-flex items-center rounded-md border border-border/70 bg-card/70 px-2 py-0.5 text-xs font-medium text-foreground/85 tabular-nums">
             {soma}
           </p>
-        )}
+        </Surge>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5 pb-3">
@@ -159,7 +161,7 @@ export function ColunaQuadro({
           </div>
         )}
 
-        {cardsQuery.hasNextPage && (
+        <Presenca deslocar={false} visivel={Boolean(cardsQuery.hasNextPage)}>
           <Button
             aria-busy={cardsQuery.isFetchingNextPage}
             className="w-full"
@@ -173,7 +175,7 @@ export function ColunaQuadro({
           >
             Carregar mais
           </Button>
-        )}
+        </Presenca>
       </div>
 
       {onAdicionar && coluna.ativa && (

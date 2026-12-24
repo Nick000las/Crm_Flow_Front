@@ -5,6 +5,8 @@ import { FieldError } from '@/components/field-error';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+import { Surge } from './surge';
+
 /**
  * Rótulo, controle e erro de um campo. O controle recebe `id`, `aria-invalid`
  * e `aria-describedby` prontos — o erro é sempre anunciado junto do campo.
@@ -14,9 +16,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
  * mesmo texto em `sr-only`, na descrição). Os eventos do controle desligam
  * para o hover chegar ao gatilho.
  *
- * `content-start`: lado a lado, o vizinho com ajuda ou erro é mais alto; sem isto, a grade estica
- * o rótulo e o controle deste campo e os dois saem da mesma linha. `relative` prende os textos
- * `sr-only` ao campo: soltos, eles criam uma segunda rolagem no diálogo com corpo rolável.
+ * `relative` prende os textos `sr-only` ao campo: soltos, eles criam uma segunda rolagem no diálogo
+ * com corpo rolável.
  *
  * @param {{
  *   id: string,
@@ -92,17 +93,16 @@ export function CampoForm({
           {ajuda}
         </p>
       )}
-      <FieldError id={erroId} message={erro} />
+      <Surge gap={1.5} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </>
   );
 
   if (comoGrupo) {
     // Grupo de checkboxes: o rótulo nomeia o grupo, não um input.
     return (
-      <fieldset
-        className="relative grid min-w-0 content-start gap-1.5"
-        aria-describedby={descricao}
-      >
+      <fieldset className="relative flex min-w-0 flex-col gap-1.5" aria-describedby={descricao}>
         <legend className="mb-1.5 text-sm font-medium">{rotulo}</legend>
         {controle}
         {mensagemErro}
@@ -111,7 +111,7 @@ export function CampoForm({
   }
 
   return (
-    <div className="relative grid min-w-0 content-start gap-1.5">
+    <div className="relative flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{rotulo}</Label>
       {controle}
       {mensagemErro}

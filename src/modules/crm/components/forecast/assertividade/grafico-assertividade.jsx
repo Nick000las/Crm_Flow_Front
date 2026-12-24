@@ -19,8 +19,6 @@ import {
 import { cn } from '@/lib/utils';
 
 import {
-  AJUDA_FAIXA,
-  ROTULOS_FAIXA,
   ROTULOS_SERIE_ASSERTIVIDADE,
   TEXTOS_ASSERTIVIDADE,
 } from '../../../lib/assertividade-textos';
@@ -151,32 +149,16 @@ function Legenda() {
   const item = 'flex items-center gap-1.5';
 
   return (
-    <div className="grid gap-1.5 text-xs text-muted-foreground">
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <li className={item}>
-          <span aria-hidden="true" className="size-2.5" style={{ background: COR_PREVISTO }} />
-          {ROTULOS_SERIE_ASSERTIVIDADE.previsto}
-        </li>
-        <li className={item}>
-          <span aria-hidden="true" className="size-2.5" style={{ background: COR_REALIZADO }} />
-          {ROTULOS_SERIE_ASSERTIVIDADE.realizado}
-        </li>
-      </ul>
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {Object.keys(COR_FAIXA).map((faixa) => (
-          <li className={item} key={faixa}>
-            <span
-              aria-hidden="true"
-              className="size-2.5 border border-border"
-              style={{ background: COR_FAIXA[faixa] }}
-            />
-            <span>
-              <span className="font-medium">{ROTULOS_FAIXA[faixa]}:</span> {AJUDA_FAIXA[faixa]}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <li className={item}>
+        <span aria-hidden="true" className="size-2.5" style={{ background: COR_PREVISTO }} />
+        {ROTULOS_SERIE_ASSERTIVIDADE.previsto}
+      </li>
+      <li className={item}>
+        <span aria-hidden="true" className="size-2.5" style={{ background: COR_REALIZADO }} />
+        {ROTULOS_SERIE_ASSERTIVIDADE.realizado}
+      </li>
+    </ul>
   );
 }
 
@@ -251,7 +233,7 @@ export function GraficoAssertividade({ pontos, mesAberto, onAbrirMes }) {
               tick={TICK}
               tickFormatter={(valor) => moedaCompacta.format(valor)}
               tickLine={false}
-              width={64}
+              width={78}
             />
             <Tooltip content={<DicaDoGrafico />} cursor={false} isAnimationActive={false} />
             <Bar

@@ -8,13 +8,14 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 
 import { LIMITES_LAYOUT } from '../../constants';
 import { moverPara } from '../../lib/ordem';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
-import { useChegouDepois } from '../ordenavel/use-chegou-depois';
+import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
+import { useChavesDaOrdem } from '../ordenavel/use-chaves-da-ordem';
+import { Surge } from '../surge';
 import { SeletorOrdenado } from './seletor-ordenado';
 
 const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
@@ -34,7 +35,7 @@ const NOVA_SECAO = Object.freeze({ nome: '', campos: [] });
  */
 export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
   const cheio = secoes.length >= LIMITES_LAYOUT.SECOES;
-  const chegouDepois = useChegouDepois(secoes.map((_, indice) => indice));
+  const chaves = useChavesDaOrdem(secoes.length);
 
   function alterar(indice, mudancas) {
     onChange(secoes.map((secao, atual) => (atual === indice ? { ...secao, ...mudancas } : secao)));
@@ -44,12 +45,13 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
     const proximas = moverPara(secoes, de, para);
 
     if (proximas !== secoes) {
+      chaves.mover(de, para);
       onChange(proximas);
     }
   }
 
   return (
-    <section aria-labelledby="layout-secoes-titulo" className="grid gap-3">
+    <section aria-labelledby="layout-secoes-titulo" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold" id="layout-secoes-titulo">
           Seções da ficha
@@ -62,52 +64,55 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
         Agrupam os campos na ficha do lead. Sem seções, tudo aparece em "Dados do lead".
       </p>
 
-      {secoes.map((secao, indice) => {
-        const usadosEmOutras = new Set(
-          secoes.flatMap((outra, atual) => (atual === indice ? [] : outra.campos)),
-        );
-        const rotulo = secao.nome.trim() || `Seção ${indice + 1}`;
+      <ItensDaOrdem className="-mb-3" ordem={chaves.chaves}>
+        {secoes.map((secao, indice) => {
+          const usadosEmOutras = new Set(
+            secoes.flatMap((outra, atual) => (atual === indice ? [] : outra.campos)),
+          );
+          const rotulo = secao.nome.trim() || `Seção ${indice + 1}`;
 
-        return (
-          <div
-            className={cn(
-              'grid gap-3 border border-border p-3',
-              chegouDepois(indice) && 'flow-aparece',
-            )}
-            key={indice}
-          >
-            <div className="flex items-center gap-1">
-              <Input
-                aria-label={`Nome da seção ${indice + 1}`}
-                className="flex-1"
-                maxLength={LIMITES_LAYOUT.NOME_SECAO}
-                onChange={(event) => alterar(indice, { nome: event.target.value })}
-                placeholder="Nome da seção"
-                value={secao.nome}
-              />
-              <BotoesOrdem
-                desabilitado={false}
-                indice={indice}
-                onMover={mover}
-                rotulo={rotulo}
-                total={secoes.length}
-              />
-              <BotaoIcone
-                icone={Trash2}
-                onClick={() => onChange(secoes.filter((_, atual) => atual !== indice))}
-                rotulo={`Remover ${rotulo}`}
-              />
-            </div>
-            <SeletorOrdenado
-              id={`layout-secao-${indice}`}
-              legenda={`Campos de ${rotulo}`}
-              onChange={(campos) => alterar(indice, { campos })}
-              opcoes={opcoes.filter((opcao) => !usadosEmOutras.has(opcao.ref))}
-              valor={secao.campos}
-            />
-          </div>
-        );
-      })}
+          return (
+            <ItemDaOrdem id={chaves.chaves[indice]} key={chaves.chaves[indice]}>
+              <div className="pb-3">
+                <div className="grid gap-3 rounded-lg border border-border p-3">
+                  <div className="flex items-center gap-1">
+                    <Input
+                      aria-label={`Nome da seção ${indice + 1}`}
+                      className="flex-1"
+                      maxLength={LIMITES_LAYOUT.NOME_SECAO}
+                      onChange={(event) => alterar(indice, { nome: event.target.value })}
+                      placeholder="Nome da seção"
+                      value={secao.nome}
+                    />
+                    <BotoesOrdem
+                      desabilitado={false}
+                      indice={indice}
+                      onMover={mover}
+                      rotulo={rotulo}
+                      total={secoes.length}
+                    />
+                    <BotaoIcone
+                      icone={Trash2}
+                      onClick={() => {
+                        chaves.remover(indice);
+                        onChange(secoes.filter((_, atual) => atual !== indice));
+                      }}
+                      rotulo={`Remover ${rotulo}`}
+                    />
+                  </div>
+                  <SeletorOrdenado
+                    id={`layout-secao-${chaves.chaves[indice]}`}
+                    legenda={`Campos de ${rotulo}`}
+                    onChange={(campos) => alterar(indice, { campos })}
+                    opcoes={opcoes.filter((opcao) => !usadosEmOutras.has(opcao.ref))}
+                    valor={secao.campos}
+                  />
+                </div>
+              </div>
+            </ItemDaOrdem>
+          );
+        })}
+      </ItensDaOrdem>
 
       <div>
         <Button
@@ -121,7 +126,9 @@ export function EditorSecoes({ secoes, opcoes, automatica, erro, onChange }) {
         </Button>
       </div>
 
-      {erro && <FieldError message={erro} />}
+      <Surge gap={3} visivel={Boolean(erro)}>
+        <FieldError message={erro} />
+      </Surge>
 
       {automatica && automatica.campos.length > 0 && (
         <p className="border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">

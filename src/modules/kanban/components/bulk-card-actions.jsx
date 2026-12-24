@@ -6,6 +6,7 @@ import { ListChecks } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { SectionIntro } from '@/components/section-intro';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -231,13 +232,15 @@ export function BulkCardActions({
                   </div>
                 </>
               )}
-              <p
-                id={actionHelpId}
+              <TrocaDeConteudo
+                chave={action}
                 className="order-last w-full text-xs leading-relaxed text-muted-foreground"
+                deslocar={false}
+                id={actionHelpId}
                 role="status"
               >
                 {ACTION_HELP[action]}
-              </p>
+              </TrocaDeConteudo>
               <Button
                 type="submit"
                 disabled={busy || !selected.length}

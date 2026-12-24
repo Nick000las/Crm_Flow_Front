@@ -5,6 +5,9 @@
  */
 import { Plus, Trash2 } from 'lucide-react';
 
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -41,6 +44,7 @@ function Grupo({ titulo, ajuda, children }) {
  * }} props
  */
 export function PontuacaoSinais({ pesos, sinais, erros, desabilitado, onChange }) {
+  const { chaves, remover } = useChavesDaLista(pesos.semResposta.length);
   const catalogo = new Map(sinais.map((sinal) => [sinal.chave, sinal]));
   const mudar = (mudanca) => onChange({ ...pesos, ...mudanca });
   const mudarIntencao = (chave, valor) =>
@@ -110,59 +114,63 @@ export function PontuacaoSinais({ pesos, sinais, erros, desabilitado, onChange }
       </Grupo>
 
       <Grupo ajuda={T.grupos.semResposta.ajuda} titulo={T.grupos.semResposta.titulo}>
-        <ul className="grid gap-4">
-          {pesos.semResposta.map((passo, indice) => (
-            <li
-              className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-start"
-              key={indice}
-            >
-              <CampoDePontos
-                empilhado
-                caminho={`pesos.semResposta.${indice}.aPartirDeDias`}
-                desabilitado={desabilitado || indice === 0}
-                erro={erros[`pesos.semResposta.${indice}.aPartirDeDias`]}
-                onChange={(valor) => mudarPasso(indice, { aPartirDeDias: valor })}
-                rotulo={T.grupos.semResposta.aPartirDe}
-                valor={passo.aPartirDeDias}
-              />
-              <CampoDePontos
-                empilhado
-                caminho={`pesos.semResposta.${indice}.pontos`}
-                desabilitado={desabilitado}
-                erro={erros[`pesos.semResposta.${indice}.pontos`]}
-                onChange={(valor) => mudarPasso(indice, { pontos: valor })}
-                rotulo={T.grupos.semResposta.pontos}
-                valor={passo.pontos}
-              />
-              {indice > 0 && !desabilitado && (
-                <Button
-                  aria-label={T.grupos.semResposta.remover(passo.aPartirDeDias)}
-                  className="w-fit sm:mt-6"
-                  onClick={() =>
-                    onChange({ ...pesos, semResposta: semPasso(pesos.semResposta, indice) })
-                  }
-                  size="icon-sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {!desabilitado && pesos.semResposta.length < LIMITES_DA_PONTUACAO.passosMaximo && (
-          <Button
-            className="w-fit"
-            onClick={() => mudar({ semResposta: comPassoNovo(pesos.semResposta) })}
-            size="sm"
-            type="button"
-            variant="outline"
+        <div>
+          <ListaQueAbre className="divide-y divide-border" ordem={chaves}>
+            {pesos.semResposta.map((passo, indice) => (
+              <ItemRecolhivel as="li" data-item-animado={chaves[indice]} key={chaves[indice]}>
+                <div className="grid min-w-0 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] sm:items-start">
+                  <CampoDePontos
+                    empilhado
+                    caminho={`pesos.semResposta.${indice}.aPartirDeDias`}
+                    desabilitado={desabilitado || indice === 0}
+                    erro={erros[`pesos.semResposta.${indice}.aPartirDeDias`]}
+                    onChange={(valor) => mudarPasso(indice, { aPartirDeDias: valor })}
+                    rotulo={T.grupos.semResposta.aPartirDe}
+                    valor={passo.aPartirDeDias}
+                  />
+                  <CampoDePontos
+                    empilhado
+                    caminho={`pesos.semResposta.${indice}.pontos`}
+                    desabilitado={desabilitado}
+                    erro={erros[`pesos.semResposta.${indice}.pontos`]}
+                    onChange={(valor) => mudarPasso(indice, { pontos: valor })}
+                    rotulo={T.grupos.semResposta.pontos}
+                    valor={passo.pontos}
+                  />
+                  {indice > 0 && !desabilitado && (
+                    <Button
+                      aria-label={T.grupos.semResposta.remover(passo.aPartirDeDias)}
+                      className="w-fit sm:mt-6"
+                      onClick={() => {
+                        remover(indice);
+                        onChange({ ...pesos, semResposta: semPasso(pesos.semResposta, indice) });
+                      }}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+              </ItemRecolhivel>
+            ))}
+          </ListaQueAbre>
+          <Recolhivel
+            aberto={!desabilitado && pesos.semResposta.length < LIMITES_DA_PONTUACAO.passosMaximo}
           >
-            <Plus aria-hidden="true" />
-            {T.grupos.semResposta.adicionar}
-          </Button>
-        )}
+            <Button
+              className="w-fit"
+              onClick={() => mudar({ semResposta: comPassoNovo(pesos.semResposta) })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" />
+              {T.grupos.semResposta.adicionar}
+            </Button>
+          </Recolhivel>
+        </div>
       </Grupo>
     </>
   );

@@ -8,6 +8,7 @@ import { useId, useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -141,7 +142,7 @@ function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
     <Form className="grid gap-3" noValidate onSubmit={enviar}>
       {salvar.error && <ApiErrorAlert error={salvar.error} title={T.erroSalvar} />}
 
-      <div className="grid gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={campoId}>{T.campo}</Label>
         <Textarea
           ref={campoRef}
@@ -168,59 +169,61 @@ function FormDaNota({ conversaId, nota, onSalva, onSalvandoChange }) {
         />
         <FieldError id={erroId} message={erroLocal} />
 
-        {abertaALista && (
-          <div className="flow-aparece overflow-hidden rounded-lg border border-border bg-popover shadow-sm">
-            {colegas.isPending && (
-              <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
-                {T.carregandoColegas}
-              </p>
-            )}
-            {colegas.error && (
-              <p className="px-3 py-2 text-xs text-destructive" role="alert">
-                {T.erroColegas}
-              </p>
-            )}
-            {colegas.data && lista.length === 0 && (
-              <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
-                {T.semColegas}
-              </p>
-            )}
-            {lista.length > 0 && sugeridos.length === 0 && (
-              <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
-                {T.nenhumColega}
-              </p>
-            )}
-            {sugeridos.length > 0 && (
-              <ul
-                aria-label={T.listaDeColegas}
-                className="grid max-h-40 overflow-y-auto py-1"
-                id={listaId}
-                role="listbox"
-              >
-                {sugeridos.map((colega, posicao) => (
-                  <li
-                    key={colega.id}
-                    aria-selected={posicao === indice}
-                    className={cn(
-                      'cursor-pointer px-3 py-1.5 text-sm',
-                      posicao === indice
-                        ? 'bg-accent text-accent-foreground'
-                        : 'hover:bg-accent/60',
-                    )}
-                    data-colega={colega.id}
-                    onMouseDown={(evento) => {
-                      evento.preventDefault();
-                      escolher(colega);
-                    }}
-                    role="option"
-                  >
-                    @{colega.nome}
-                  </li>
-                ))}
-              </ul>
-            )}
+        <Recolhivel aberto={abertaALista} className="-mt-1.5">
+          <div className="pt-1.5">
+            <div className="overflow-hidden rounded-lg border border-border bg-popover shadow-sm">
+              {colegas.isPending && (
+                <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
+                  {T.carregandoColegas}
+                </p>
+              )}
+              {colegas.error && (
+                <p className="px-3 py-2 text-xs text-destructive" role="alert">
+                  {T.erroColegas}
+                </p>
+              )}
+              {colegas.data && lista.length === 0 && (
+                <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
+                  {T.semColegas}
+                </p>
+              )}
+              {lista.length > 0 && sugeridos.length === 0 && (
+                <p className="px-3 py-2 text-xs text-muted-foreground" role="status">
+                  {T.nenhumColega}
+                </p>
+              )}
+              {sugeridos.length > 0 && (
+                <ul
+                  aria-label={T.listaDeColegas}
+                  className="grid max-h-40 overflow-y-auto py-1"
+                  id={listaId}
+                  role="listbox"
+                >
+                  {sugeridos.map((colega, posicao) => (
+                    <li
+                      key={colega.id}
+                      aria-selected={posicao === indice}
+                      className={cn(
+                        'cursor-pointer px-3 py-1.5 text-sm',
+                        posicao === indice
+                          ? 'bg-accent text-accent-foreground'
+                          : 'hover:bg-accent/60',
+                      )}
+                      data-colega={colega.id}
+                      onMouseDown={(evento) => {
+                        evento.preventDefault();
+                        escolher(colega);
+                      }}
+                      role="option"
+                    >
+                      @{colega.nome}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-        )}
+        </Recolhivel>
 
         <p className="text-xs text-muted-foreground" id={`${prefixo}-ajuda`}>
           {mencionados.length > 0

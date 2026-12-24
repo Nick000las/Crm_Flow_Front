@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { FORECAST } from '../../constants';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { Paginacao } from '../paginacao';
 
 const LINHAS_SKELETON = 5;
@@ -54,6 +55,7 @@ export function ListaDoForecast({
   children,
 }) {
   const comAbas = Array.isArray(abas) && abas.length === 2;
+  const troca = `${titulo}:${abaAtual ?? ''}:${carregando}:${pagina}:${tamanho}`;
 
   return (
     <Card as="section" layout="plain" aria-label={titulo} className="grid gap-3 p-4">
@@ -79,42 +81,40 @@ export function ListaDoForecast({
         </Tabs>
       )}
 
-      {erro ? (
-        <ApiErrorAlert error={erro} title="Não foi possível carregar a lista" />
-      ) : (
-        <TrocaDeConteudo
-          chave={`${titulo}:${abaAtual ?? ''}:${carregando}:${pagina}:${tamanho}`}
-          className="grid gap-3"
-          deslocar={false}
-        >
-          {carregando ? (
-            <TableSkeleton
-              label="Carregando negócios…"
-              modelo={modelo}
-              paginacao
-              rows={LINHAS_SKELETON}
-            />
-          ) : total === 0 ? (
-            <TabelaVazia modelo={modelo}>
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Nenhum negócio nesta lista.
-              </p>
-            </TabelaVazia>
-          ) : (
-            <>
-              {children}
-              <Paginacao
-                onChange={onPagina}
-                pagina={pagina}
-                rotuloTamanho="Negócios por página"
-                tamanho={tamanho}
-                tamanhos={FORECAST.TAMANHOS}
-                total={total}
+      <AlturaNaTroca chave={`${troca}:${Boolean(erro)}`}>
+        {erro ? (
+          <ApiErrorAlert error={erro} title="Não foi possível carregar a lista" />
+        ) : (
+          <TrocaDeConteudo chave={troca} className="grid gap-3" deslocar={false}>
+            {carregando ? (
+              <TableSkeleton
+                label="Carregando negócios…"
+                modelo={modelo}
+                paginacao
+                rows={LINHAS_SKELETON}
               />
-            </>
-          )}
-        </TrocaDeConteudo>
-      )}
+            ) : total === 0 ? (
+              <TabelaVazia modelo={modelo}>
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  Nenhum negócio nesta lista.
+                </p>
+              </TabelaVazia>
+            ) : (
+              <>
+                {children}
+                <Paginacao
+                  onChange={onPagina}
+                  pagina={pagina}
+                  rotuloTamanho="Negócios por página"
+                  tamanho={tamanho}
+                  tamanhos={FORECAST.TAMANHOS}
+                  total={total}
+                />
+              </>
+            )}
+          </TrocaDeConteudo>
+        )}
+      </AlturaNaTroca>
     </Card>
   );
 }

@@ -6,7 +6,7 @@
 import { useId, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -49,7 +49,7 @@ export function AnamneseDoPainel({ conversa }) {
   return (
     <section
       aria-label={T.acoes.titulo}
-      className="grid min-w-0 gap-2"
+      className="flex min-w-0 flex-col gap-2"
       data-painel-bloco="anamnese"
     >
       <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -57,27 +57,29 @@ export function AnamneseDoPainel({ conversa }) {
         {T.acoes.titulo}
       </h3>
       {/* Sempre montada, para o primeiro envio também entrar animado. */}
-      <ul className="relative grid gap-1.5 empty:hidden" role="list">
-        <PresencaDeItens>
+      <ul className="-mb-1.5 empty:hidden" role="list">
+        <ListaRecolhivel ids={itens.map((envio) => envio.id)}>
           {itens.map((envio) => {
             const situacao = situacaoDoEnvio(envio);
 
             return (
-              <ItemPresente as="li" key={envio.id} className="min-w-0 text-xs">
-                <span className="block wrap-anywhere text-muted-foreground">
-                  {envio.formulario?.nome ?? F.acao}
-                </span>
-                <Badge
-                  className="max-w-full whitespace-normal"
-                  data-situacao={envio.situacao ?? 'indisponivel'}
-                  variant={VARIANTE_DO_TOM[situacao.tom]}
-                >
-                  {situacao.rotulo}
-                </Badge>
-              </ItemPresente>
+              <ItemRecolhivel as="li" key={envio.id} className="min-w-0 text-xs">
+                <div className="pb-1.5">
+                  <span className="block wrap-anywhere text-muted-foreground">
+                    {envio.formulario?.nome ?? F.acao}
+                  </span>
+                  <Badge
+                    className="max-w-full whitespace-normal"
+                    data-situacao={envio.situacao ?? 'indisponivel'}
+                    variant={VARIANTE_DO_TOM[situacao.tom]}
+                  >
+                    {situacao.rotulo}
+                  </Badge>
+                </div>
+              </ItemRecolhivel>
             );
           })}
-        </PresencaDeItens>
+        </ListaRecolhivel>
       </ul>
       {podeEnviar && (
         <>
@@ -93,11 +95,13 @@ export function AnamneseDoPainel({ conversa }) {
             <ClipboardList aria-hidden="true" data-icon="inline-start" />
             {T.acoes.abrirDialogo}
           </Button>
-          {motivo && (
-            <p className="text-2xs text-muted-foreground" id={idMotivo}>
-              {motivo}
-            </p>
-          )}
+          <Recolhivel aberto={Boolean(motivo)} className="-mt-2">
+            <div className="pt-2">
+              <p className="text-2xs text-muted-foreground" id={idMotivo}>
+                {motivo}
+              </p>
+            </div>
+          </Recolhivel>
           <EnviarFormularioDialog conversaId={conversa.id} onOpenChange={setAberto} open={aberto} />
         </>
       )}

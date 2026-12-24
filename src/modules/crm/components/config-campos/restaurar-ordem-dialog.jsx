@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useRestaurarOrdemPadrao } from '../../hooks/use-configuracoes-campos';
+import { Surge } from '../surge';
 
 /**
  * "Voltar ao padrão" desfaz toda a ordem personalizada de uma vez — por isso
@@ -48,7 +49,7 @@ export function RestaurarOrdemDialog({ open, onOpenChange, onRestaurado }) {
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={open}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Voltar à ordem padrão?</AlertDialogTitle>
           <AlertDialogDescription>
@@ -57,11 +58,13 @@ export function RestaurarOrdemDialog({ open, onOpenChange, onRestaurado }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={restaurar.error}
-          id="restaurar-ordem-erro"
-          title="Não foi possível restaurar"
-        />
+        <Surge gap={4} visivel={Boolean(restaurar.error)}>
+          <ApiErrorAlert
+            error={restaurar.error}
+            id="restaurar-ordem-erro"
+            title="Não foi possível restaurar"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={restaurar.isPending}>Cancelar</AlertDialogCancel>

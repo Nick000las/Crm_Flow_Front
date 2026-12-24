@@ -33,10 +33,12 @@ import {
   valoresDasPermissoes,
 } from '../../lib/permissoes';
 import { EM_CARTOES } from '../../lib/tabela-em-cartoes';
+import { AvisoDaSecao } from '../aviso-da-secao';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { ControleTravado } from '../controle-travado';
 import { SelectSimples } from '../select-simples';
 import { SeloSensivel } from '../selo-sensivel';
+import { Surge } from '../surge';
 
 const OPCOES_ACESSO = Object.entries(ROTULOS_ACESSO).map(([valor, rotulo]) => ({ valor, rotulo }));
 const SEM_ERROS = Object.freeze({ porCampo: {}, porPapel: {}, outros: [] });
@@ -105,10 +107,10 @@ function FormPermissoes({ config, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      {(errosDePapel.length > 0 || erros.outros.length > 0) && (
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+      <Surge primeiro visivel={errosDePapel.length > 0 || erros.outros.length > 0}>
         <ul
-          className="flow-aparece grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {errosDePapel.map(([papel, mensagem]) => (
@@ -120,7 +122,7 @@ function FormPermissoes({ config, onSalvo }) {
             <li key={mensagem}>{mensagem}</li>
           ))}
         </ul>
-      )}
+      </Surge>
 
       <Card layout="plain" aria-busy={salvar.isPending} className="overflow-x-auto">
         <Table className={EM_CARTOES.tabela} modelo={modelo}>
@@ -168,7 +170,9 @@ function FormPermissoes({ config, onSalvo }) {
                           value={valores[papel]?.[campo.id] ?? ''}
                         />
                       </ControleTravado>
-                      {erro && <FieldError className="mt-1" id={erroId} message={erro} />}
+                      <Surge gap={0} visivel={Boolean(erro)}>
+                        <FieldError className="pt-1" id={erroId} message={erro} />
+                      </Surge>
                     </TableCell>
                   );
                 })}
@@ -178,9 +182,9 @@ function FormPermissoes({ config, onSalvo }) {
         </Table>
       </Card>
 
-      {salvar.error && !comErroMapeado && (
+      <Surge gap={4} visivel={Boolean(salvar.error) && !comErroMapeado}>
         <ApiErrorAlert error={salvar.error} id="permissoes-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <BarraSalvarConfig
         mudou={mudou}
@@ -221,7 +225,7 @@ export function SecaoPermissoes() {
   const papeis = config?.papeis ?? papeisEsperados(user);
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Defina por papel se cada campo pode ser{' '}
@@ -234,16 +238,7 @@ export function SecaoPermissoes() {
         ))}
       </div>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       {config ? (
         <div className={esperou ? 'flow-aparece' : undefined}>

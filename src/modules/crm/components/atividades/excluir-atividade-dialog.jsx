@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirAtividade } from '../../hooks/use-atividades';
+import { Surge } from '../surge';
 
 /**
  * @param {{
@@ -50,7 +51,7 @@ export function ExcluirAtividadeDialog({ leadId, atividade, onOpenChange, onExcl
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(atividade)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Remover atividade</AlertDialogTitle>
           <AlertDialogDescription>
@@ -59,11 +60,13 @@ export function ExcluirAtividadeDialog({ leadId, atividade, onOpenChange, onExcl
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-atividade-erro"
-          title="Não foi possível remover"
-        />
+        <Surge visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-atividade-erro"
+            title="Não foi possível remover"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

@@ -23,6 +23,7 @@ import { getFieldError } from '@/services/api';
 import { useCriarFormulario } from '../../hooks/use-formularios';
 import { VALIDADE, validarNoCliente } from '../../lib/formularios';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'descricao', 'validadeDias'];
 const SEM_RASCUNHO = { secoes: [], introducao: '', termo: '', sequencia: 0 };
@@ -80,7 +81,7 @@ function FormNovo({ onCriado }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {/* 409 de nome repetido e o limite de formulários chegam em `fields.nome`. */}
       <CampoForm erro={erroDe('nome')} id="formulario-novo-nome" label="Nome" obrigatorio>
         {(controle) => (
@@ -125,13 +126,13 @@ function FormNovo({ onCriado }) {
         )}
       </CampoForm>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert
           error={criar.error}
           id="formulario-novo-erro"
           title="Não foi possível criar o formulário"
         />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={criar.isPending} type="button" variant="outline" />}>

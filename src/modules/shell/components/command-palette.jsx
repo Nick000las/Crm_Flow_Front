@@ -30,6 +30,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useEsperou } from '@/hooks/use-esperou';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
@@ -202,6 +203,7 @@ export function CommandPalette({
   }, [commands, modules, user, open, recentScope, navigate, setTheme, onOpenHelp, onStartTour]);
 
   const filtered = useMemo(() => filterCommands(allItems, query), [allItems, query]);
+  const semResultado = useEsperou(filtered.length === 0);
   const safeIndex = filtered.length > 0 ? Math.min(selectedIndex, filtered.length - 1) : 0;
 
   useEffect(() => {
@@ -298,7 +300,7 @@ export function CommandPalette({
             aria-expanded={open}
             aria-controls={listId}
             aria-activedescendant={filtered.length ? `${listId}-${safeIndex}` : undefined}
-            className="h-6 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-sm font-medium shadow-none placeholder:font-normal placeholder:text-muted-foreground/70 hover:enabled:border-transparent focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent"
+            className="h-6 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-sm font-medium shadow-none outline-none! placeholder:font-normal placeholder:text-muted-foreground/70 hover:enabled:border-transparent focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent"
           />
           <Presenca as="span" className="inline-flex" deslocar={false} visivel={Boolean(query)}>
             <button
@@ -361,7 +363,8 @@ export function CommandPalette({
               </Button>
             </div>
           ) : (
-            <div className="space-y-3">
+            // Só ao voltar do "nenhum resultado": animar a cada tecla atrasaria a leitura.
+            <div className={cn('space-y-3', semResultado && 'flow-aparece')}>
               {groups.map(([groupName, items]) => (
                 <div key={groupName} className="space-y-0.5">
                   <p className="eyebrow px-2.5 pt-1 pb-1 text-muted-foreground/80">{groupName}</p>

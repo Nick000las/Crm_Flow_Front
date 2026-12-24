@@ -11,7 +11,6 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
-import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,6 +24,8 @@ import { useConfigScore, useRecalcularScore, useSalvarScore } from '../../hooks/
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { chaveDaConfig, textoDoRecalculo } from '../../lib/score';
+import { AvisoDaSecao } from '../aviso-da-secao';
+import { Surge } from '../surge';
 import { FormScore } from './form-score';
 
 const PORCENTAGEM = 100;
@@ -60,36 +61,33 @@ function Carregando({ podeEditar }) {
 /** Barra do recálculo em andamento e a data do último (`role="status"`). */
 function Recalculo({ recalculo }) {
   const texto = textoDoRecalculo(recalculo);
-
-  if (!texto) {
-    return null;
-  }
-
   const emAndamento = Boolean(recalculo?.emAndamento);
   const parte =
-    recalculo.total > 0 ? Math.round((recalculo.processados / recalculo.total) * PORCENTAGEM) : 0;
+    recalculo?.total > 0 ? Math.round((recalculo.processados / recalculo.total) * PORCENTAGEM) : 0;
 
   return (
-    <div className="grid gap-1.5">
-      <p className="text-xs text-muted-foreground" role="status">
-        {texto}
-      </p>
-      <Presenca deslocar={false} visivel={emAndamento}>
-        <div
-          aria-label="Progresso do recálculo"
-          aria-valuemax={PORCENTAGEM}
-          aria-valuemin={0}
-          aria-valuenow={parte}
-          className="h-1 w-full max-w-md bg-muted"
-          role="progressbar"
-        >
+    <Surge visivel={Boolean(texto)}>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-xs text-muted-foreground" role="status">
+          {texto}
+        </p>
+        <Surge gap={1.5} visivel={emAndamento}>
           <div
-            className="h-full bg-primary transition-[width] duration-(--motion-duration-standard)"
-            style={{ width: `${parte}%` }}
-          />
-        </div>
-      </Presenca>
-    </div>
+            aria-label="Progresso do recálculo"
+            aria-valuemax={PORCENTAGEM}
+            aria-valuemin={0}
+            aria-valuenow={parte}
+            className="h-1 w-full max-w-md bg-muted"
+            role="progressbar"
+          >
+            <div
+              className="h-full bg-primary transition-[width] duration-(--motion-duration-standard)"
+              style={{ width: `${parte}%` }}
+            />
+          </div>
+        </Surge>
+      </div>
+    </Surge>
   );
 }
 
@@ -131,7 +129,7 @@ export function SecaoScore() {
   const ocupado = trabalhando || Boolean(config.recalculo?.emAndamento);
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid min-w-0 flex-1 basis-80 gap-1 text-sm text-muted-foreground">
           <p>Regras que somam ou subtraem pontos para calcular o perfil do lead.</p>
@@ -156,22 +154,15 @@ export function SecaoScore() {
         )}
       </div>
       <Recalculo recalculo={config.recalculo} />
-      <ApiErrorAlert
-        error={recalcular.error}
-        id="score-recalcular-erro"
-        title="Não foi possível recalcular"
-      />
+      <Surge gap={4} visivel={Boolean(recalcular.error)}>
+        <ApiErrorAlert
+          error={recalcular.error}
+          id="score-recalcular-erro"
+          title="Não foi possível recalcular"
+        />
+      </Surge>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       <FormScore
         campos={campos}

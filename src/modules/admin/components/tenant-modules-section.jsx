@@ -10,6 +10,7 @@ import { ModalPresence } from '@/components/motion/modal-presence';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
+import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
@@ -100,7 +101,9 @@ export function TenantModulesSection({ tenant, adminApi, onSaved }) {
             />
           </fieldset>
 
-          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          <Surge gap={4} visivel={Boolean(submitError)}>
+            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          </Surge>
 
           <div>
             <Button

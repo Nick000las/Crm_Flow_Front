@@ -406,7 +406,8 @@ test('clicar no negócio abre o painel por cima, e a ficha completa vem a um cli
   await expect(page.getByRole('link', { name: 'Abrir Contrato anual' })).toBeFocused();
 
   await page.getByRole('link', { name: 'Abrir Contrato anual' }).click();
-  await page.getByRole('button', { name: 'Abrir ficha completa' }).click();
+  await page.getByRole('button', { name: 'Mais ações do negócio' }).click();
+  await page.getByRole('menuitem', { name: 'Abrir ficha completa' }).click();
   await expect(page).toHaveURL(/\/crm\/negocios\/leads\/lead-o2\?visao=lista&pipeline=p1$/);
   await expect(page.getByRole('dialog')).toBeVisible();
 });

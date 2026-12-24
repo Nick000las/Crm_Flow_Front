@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -148,7 +149,7 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="flex flex-col gap-3">
       <div className="grid gap-2">
         <Input
           aria-activedescendant={
@@ -175,57 +176,63 @@ function ConteudoDoVinculo({ conversaId, vinculo, onCancelar, onConcluido }) {
 
       {consulta.error && <ApiErrorAlert error={consulta.error} title={T.erroBusca} />}
 
-      {itens.length > 0 && (
-        <ul
-          aria-label={T.pessoasEncontradas}
-          className="flow-aparece grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-border p-1"
-          id={idDaLista}
-          role="listbox"
-        >
-          {itens.map((pessoa, indice) => {
-            const ativa = indice === indiceAtivo;
-            const selecionada = escolhida?.pessoaId === pessoa.pessoaId;
-            const detalhes = detalhesDaPessoa(pessoa);
+      <Recolhivel aberto={itens.length > 0} className="-mt-3">
+        <div className="pt-3">
+          <ul
+            aria-label={T.pessoasEncontradas}
+            className="grid max-h-64 gap-1 overflow-y-auto rounded-lg border border-border p-1"
+            id={idDaLista}
+            role="listbox"
+          >
+            {itens.map((pessoa, indice) => {
+              const ativa = indice === indiceAtivo;
+              const selecionada = escolhida?.pessoaId === pessoa.pessoaId;
+              const detalhes = detalhesDaPessoa(pessoa);
 
-            return (
-              <li
-                aria-selected={selecionada}
-                className={cn(
-                  'min-w-0 flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm',
-                  ativa && 'bg-accent text-accent-foreground',
-                  selecionada && 'ring-1 ring-primary',
-                )}
-                id={idDaOpcao(indice)}
-                key={pessoa.pessoaId}
-                onClick={() => escolher(pessoa)}
-                onMouseDown={(evento) => evento.preventDefault()}
-                role="option"
-              >
-                <span className="grid min-w-0 gap-0.5">
-                  <TextoCortado className="truncate font-medium">
-                    {rotuloDaPessoa(pessoa)}
-                  </TextoCortado>
-                  {detalhes && (
-                    <TextoCortado className="truncate text-xs text-muted-foreground">
-                      {detalhes}
-                    </TextoCortado>
+              return (
+                <li
+                  aria-selected={selecionada}
+                  className={cn(
+                    'min-w-0 flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm transition-[background-color,box-shadow] duration-(--motion-duration-fast)',
+                    ativa && 'bg-accent text-accent-foreground',
+                    selecionada && 'ring-1 ring-primary',
                   )}
-                </span>
-                {pessoa.situacao === 'arquivada' && (
-                  <Badge variant="warning">{T.pessoaArquivada}</Badge>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  id={idDaOpcao(indice)}
+                  key={pessoa.pessoaId}
+                  onClick={() => escolher(pessoa)}
+                  onMouseDown={(evento) => evento.preventDefault()}
+                  role="option"
+                >
+                  <span className="grid min-w-0 gap-0.5">
+                    <TextoCortado className="truncate font-medium">
+                      {rotuloDaPessoa(pessoa)}
+                    </TextoCortado>
+                    {detalhes && (
+                      <TextoCortado className="truncate text-xs text-muted-foreground">
+                        {detalhes}
+                      </TextoCortado>
+                    )}
+                  </span>
+                  {pessoa.situacao === 'arquivada' && (
+                    <Badge variant="warning">{T.pessoaArquivada}</Badge>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Recolhivel>
 
-      {escolhida && (
-        <p className="flow-aparece text-sm">
-          <span className="text-muted-foreground">{T.pessoaEscolhida}: </span>
-          <span className="font-medium">{rotuloDaPessoa(escolhida)}</span>
-        </p>
-      )}
+      <Recolhivel aberto={Boolean(escolhida)} className="-mt-3">
+        <div className="pt-3">
+          {escolhida && (
+            <p className="text-sm">
+              <span className="text-muted-foreground">{T.pessoaEscolhida}: </span>
+              <span className="font-medium">{rotuloDaPessoa(escolhida)}</span>
+            </p>
+          )}
+        </div>
+      </Recolhivel>
 
       {vinculo.error && <ApiErrorAlert error={vinculo.error} title={T.erroVinculo} />}
 

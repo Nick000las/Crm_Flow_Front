@@ -32,6 +32,7 @@ import {
 } from '../../lib/etapa-do-aceite';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const HTTP_CONFLITO = 409;
 
@@ -84,7 +85,7 @@ function FormEtapaDoAceite({ config, pipelines, onRecarregar }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         {funis.map((pipeline) => {
           const id = `assistente-aceite-${pipeline.id}`;
@@ -106,18 +107,17 @@ function FormEtapaDoAceite({ config, pipelines, onRecarregar }) {
         })}
       </div>
 
-      {conflito ? (
+      <Surge visivel={conflito}>
         <Alert className="flex flex-wrap items-center justify-between gap-3" variant="warning">
           <span>{T.CONFLITO}</span>
           <Button onClick={onRecarregar} size="sm" type="button" variant="outline">
             {T.RECARREGAR}
           </Button>
         </Alert>
-      ) : (
-        salvar.error && (
-          <ApiErrorAlert error={salvar.error} id="assistente-aceite-erro" title={T.ERRO_SALVAR} />
-        )
-      )}
+      </Surge>
+      <Surge visivel={!conflito && Boolean(salvar.error)}>
+        <ApiErrorAlert error={salvar.error} id="assistente-aceite-erro" title={T.ERRO_SALVAR} />
+      </Surge>
     </div>
   );
 }

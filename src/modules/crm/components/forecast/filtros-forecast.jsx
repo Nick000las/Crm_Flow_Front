@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
+import { AGRUPAR_FORECAST } from '../../constants';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
+import { MolduraDosFiltros } from './moldura-dos-filtros';
 
 const ROTULO = 'meta-label text-muted-foreground';
 
@@ -46,12 +49,14 @@ function presetsDePeriodo() {
 
 function Campo({ rotulo, erro, children, id }) {
   return (
-    <div className="grid min-w-44 flex-1 basis-full gap-1.5 min-[420px]:basis-0 sm:max-w-56">
+    <div className="flex flex-col w-full min-w-0 gap-1.5 sm:w-44">
       <label className={ROTULO} htmlFor={id}>
         {rotulo}
       </label>
       {children}
-      <FieldError id={`${id}-erro`} message={erro} />
+      <Surge gap={1.5} visivel={Boolean(erro)}>
+        <FieldError id={`${id}-erro`} message={erro} />
+      </Surge>
     </div>
   );
 }
@@ -101,36 +106,12 @@ export function FiltrosForecast({
   };
 
   const presets = presetsDePeriodo();
+  const ativos = [pipelineId, responsavelId, agrupar !== AGRUPAR_FORECAST.TOTAL].filter(
+    Boolean,
+  ).length;
 
   return (
-    <div data-tour="crm-forecast-filters" className="grid gap-3">
-      <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="group"
-        aria-label="Períodos rápidos"
-      >
-        {presets.map((preset) => {
-          const ativo = de === preset.de && ate === preset.ate;
-
-          return (
-            <Button
-              key={preset.rotulo}
-              aria-pressed={ativo}
-              className={cn(
-                'h-8 rounded-full px-3 font-normal',
-                ativo && 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
-              )}
-              onClick={() => onPeriodo({ de: preset.de, ate: preset.ate })}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {preset.rotulo}
-            </Button>
-          );
-        })}
-      </div>
-
+    <MolduraDosFiltros ativos={ativos} comErro={Boolean(erros.de || erros.ate)}>
       <div className="flex flex-wrap items-start gap-3">
         <Campo erro={erros.de} id={ids.de} rotulo="De">
           <Input
@@ -178,7 +159,33 @@ export function FiltrosForecast({
             value={agrupar}
           />
         </Campo>
+        <div
+          className="flex flex-wrap items-center gap-1.5 sm:pt-5.5"
+          role="group"
+          aria-label="Períodos rápidos"
+        >
+          {presets.map((preset) => {
+            const ativo = de === preset.de && ate === preset.ate;
+
+            return (
+              <Button
+                key={preset.rotulo}
+                aria-pressed={ativo}
+                className={cn(
+                  'h-9 rounded-full px-3 font-normal',
+                  ativo && 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+                )}
+                onClick={() => onPeriodo({ de: preset.de, ate: preset.ate })}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {preset.rotulo}
+              </Button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </MolduraDosFiltros>
   );
 }

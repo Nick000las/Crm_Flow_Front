@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { ehMes } from '@/lib/mes';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { TetoIaDialog } from '../components/teto-ia-dialog';
 import { UsoIaTable } from '../components/uso-ia-table';
@@ -103,12 +104,11 @@ export default function UsoIaAdminPage() {
       <PageHeader actions={acoesCabecalho} description={T.subtitulo} title={T.titulo} />
 
       <Recolhivel aberto={Boolean(aviso)}>
-        <p
-          className="mb-4 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-          role="status"
-        >
-          {aviso}
-        </p>
+        <div className="pb-4">
+          <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm" role="status">
+            {aviso}
+          </p>
+        </div>
       </Recolhivel>
 
       <AsyncContent
@@ -119,7 +119,9 @@ export default function UsoIaAdminPage() {
           <ApiErrorAlert error={erro} id={ERRO_ID} />
         ) : itens ? (
           <div aria-busy={atualizando} className="grid gap-4" data-tour="admin-ai-usage-table">
-            {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
+            <Surge primeiro visivel={Boolean(erro)}>
+              <ApiErrorAlert error={erro} id={ERRO_ID} />
+            </Surge>
             {atualizando && <LoadingState somenteLeitor label="Atualizando uso de IA…" />}
             <UsoIaTable
               itens={itens}

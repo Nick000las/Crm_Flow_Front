@@ -5,14 +5,15 @@
  * conflito de versão avisa e recarrega.
  */
 import { useState } from 'react';
-import { FileText, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { EmptyState } from '@/components/empty-state';
 import { FormSkeleton } from '@/components/loading-skeletons';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useEsperou } from '@/hooks/use-esperou';
@@ -28,6 +29,8 @@ import {
   useOrcamentos,
 } from '../../hooks/use-orcamentos';
 import { interpretarErro, MENSAGENS_ORCAMENTO, textoSemTeto } from '../../lib/orcamento';
+import { AlturaNaTroca } from '../altura-na-troca';
+import { Surge } from '../surge';
 import { CartaoDoOrcamento } from './orcamento-cartao';
 import { OrcamentoEditor } from './orcamento-editor';
 
@@ -116,7 +119,7 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
 
   if (query.error && !dados) {
     corpo = (
-      <div className="grid gap-2">
+      <div className="grid gap-2 pt-3">
         <ApiErrorAlert error={query.error} title="Não foi possível carregar os orçamentos" />
         <div>
           <Button onClick={() => query.refetch()} type="button" variant="outline">
@@ -126,78 +129,81 @@ function SecaoAberta({ oportunidadeId, somenteLeitura, comCatalogo, onAviso }) {
       </div>
     );
   } else if (!dados) {
-    corpo = <FormSkeleton fields={2} label="Carregando orçamentos…" />;
+    corpo = (
+      <div className="pt-3">
+        <FormSkeleton fields={2} label="Carregando orçamentos…" />
+      </div>
+    );
   } else {
     corpo = (
       <>
         {!dados.teto.definido && (
-          <p className="text-xs text-muted-foreground">{textoSemTeto(dados.podeExcederTeto)}</p>
+          <p className="pt-3 text-xs text-muted-foreground">
+            {textoSemTeto(dados.podeExcederTeto)}
+          </p>
         )}
-        {conflito && (
+        <Surge className="pt-3" gap={0} visivel={conflito}>
           <Alert role="alert" variant="warning">
             <p className="font-medium">{MENSAGENS_ORCAMENTO.CONFLITO}</p>
           </Alert>
-        )}
-        {dados.itens.length === 0 ? (
-          <EmptyState
-            action={
-              !somenteLeitura && (
-                <Button onClick={() => abrirEditor(null)} type="button">
-                  <Plus aria-hidden="true" />
-                  Novo orçamento
-                </Button>
-              )
-            }
-            className="py-8"
-            description="Monte o primeiro com itens do catálogo e defina a validade."
-            icon={FileText}
-            title="Nenhum orçamento ainda"
-          />
-        ) : (
-          <ul
+        </Surge>
+        <Recolhivel aberto={dados.itens.length > 0} className="flow-root">
+          <ListaQueAbre
             aria-label="Orçamentos do negócio"
-            className={cn('relative grid gap-3', esperou && 'flow-aparece')}
+            className={cn('-mb-3 pt-3', esperou && 'flow-aparece')}
+            ordem={dados.itens.map((orcamento) => orcamento.id)}
           >
-            <PresencaDeItens>
-              {dados.itens.map((orcamento) => (
-                <CartaoDoOrcamento
-                  acao={falha?.orcamentoId === orcamento.id ? falha.acao : null}
-                  erro={falha?.orcamentoId === orcamento.id ? falha.info : null}
-                  hoje={dados.hoje}
-                  key={orcamento.id}
-                  ocupado={ocupado}
-                  onEditar={() => abrirEditor(orcamento)}
-                  onExcluir={() => setExcluindo(orcamento)}
-                  onNovaVersao={() => criarNovaVersao(orcamento)}
-                  onSituacao={(proxima, exceder) => mudarSituacao(orcamento, proxima, exceder)}
-                  oportunidadeId={oportunidadeId}
-                  orcamento={orcamento}
-                  podeExcederTeto={dados.podeExcederTeto}
-                  somenteLeitura={somenteLeitura}
-                />
-              ))}
-            </PresencaDeItens>
-          </ul>
-        )}
-        {query.error && <ApiErrorAlert error={query.error} title="Não foi possível atualizar" />}
+            {dados.itens.map((orcamento) => (
+              <CartaoDoOrcamento
+                acao={falha?.orcamentoId === orcamento.id ? falha.acao : null}
+                erro={falha?.orcamentoId === orcamento.id ? falha.info : null}
+                hoje={dados.hoje}
+                key={orcamento.id}
+                ocupado={ocupado}
+                onEditar={() => abrirEditor(orcamento)}
+                onExcluir={() => setExcluindo(orcamento)}
+                onNovaVersao={() => criarNovaVersao(orcamento)}
+                onSituacao={(proxima, exceder) => mudarSituacao(orcamento, proxima, exceder)}
+                oportunidadeId={oportunidadeId}
+                orcamento={orcamento}
+                podeExcederTeto={dados.podeExcederTeto}
+                somenteLeitura={somenteLeitura}
+              />
+            ))}
+          </ListaQueAbre>
+        </Recolhivel>
+        <Surge className="pt-3" gap={0} visivel={Boolean(query.error)}>
+          <ApiErrorAlert error={query.error} title="Não foi possível atualizar" />
+        </Surge>
       </>
     );
   }
 
   return (
-    <section aria-labelledby="orcamentos-titulo" className="grid gap-3" data-testid="orcamentos">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold" id="orcamentos-titulo">
-          Orçamentos
-        </h3>
-        {dados && dados.itens.length > 0 && !somenteLeitura && (
+    <section aria-labelledby="orcamentos-titulo" data-testid="orcamentos">
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 className="text-sm font-semibold" id="orcamentos-titulo">
+            Orçamentos
+          </h3>
+          {dados?.itens.length === 0 && (
+            <p className="flow-aparece text-sm text-muted-foreground">
+              {somenteLeitura
+                ? 'Nenhum orçamento ainda.'
+                : 'Monte o primeiro com itens do catálogo.'}
+            </p>
+          )}
+        </div>
+        <Presenca deslocar={false} visivel={Boolean(dados) && !somenteLeitura}>
           <Button onClick={() => abrirEditor(null)} size="sm" type="button" variant="outline">
             <Plus aria-hidden="true" />
             Novo orçamento
           </Button>
-        )}
+        </Presenca>
       </div>
-      {corpo}
+      <AlturaNaTroca chave={dados ? 'pronto' : query.error ? 'erro' : 'carregando'}>
+        {corpo}
+      </AlturaNaTroca>
 
       {dados && (
         <OrcamentoEditor

@@ -2,11 +2,11 @@
  * @file O painel do negócio (S2-013): o que abre ao clicar no card do quadro ou numa linha da
  * lista de Negócios. Sheet lateral em rota filha (`/crm/negocios/oportunidades/:id`, com o
  * `?pipeline=` e a visão na URL): link direto funciona, Esc e o voltar do navegador fecham e o
- * foco volta ao card. Mostra o negócio, a etapa (com "Mover para…" e "Mover para outro funil…"),
- * o resumo da pessoa com edição rápida, a próxima tarefa e o histórico recente; a ficha completa
- * continua a um clique. "Editar negócio" abre o dialog sobre o painel; "Novo negócio" (S2-006, a
- * segunda venda para a mesma pessoa, sem duplicá-la) fica no "⋯", e "Ver no quadro" quando o quadro atrás não é o do negócio (veio da lista, de um
- * link ou ele mudou de funil).
+ * foco volta ao card. No topo, valor e etapa em destaque, com "Ganhou", "Perdeu", editar e
+ * "Mover para…"; a próxima tarefa vem logo abaixo, e depois o resumo da pessoa com edição rápida e
+ * o histórico recente. No "⋯": a ficha completa e "Novo negócio" (S2-006, a segunda venda para a
+ * mesma pessoa, sem duplicá-la). "Ver no quadro" só aparece quando o quadro atrás não é o do
+ * negócio (veio da lista, de um link ou ele mudou de funil).
  */
 import { useState } from 'react';
 import {
@@ -72,10 +72,13 @@ import { OrcamentosSecao } from './orcamentos-secao';
 import { ResumoDaPessoa } from './resumo-da-pessoa';
 import { HistoricoRecente, ProximaTarefa } from './tarefa-e-historico';
 
-/** @param {{ rotulo: string, children: import('react').ReactNode }} props */
-function Dado({ rotulo, children }) {
+// A cor do selo da etapa diz como o negócio está; em aberto, a cor neutra do sistema.
+const SELO_DA_ETAPA = Object.freeze({ ganho: 'success', perdido: 'destructive' });
+
+/** @param {{ rotulo: string, className?: string, children: import('react').ReactNode }} props */
+function Dado({ rotulo, className, children }) {
   return (
-    <div className="grid gap-0.5">
+    <div className={cn('grid content-start gap-0.5', className)}>
       <dt className="text-xs text-muted-foreground">{rotulo}</dt>
       <dd className="min-w-0 break-words text-sm font-medium text-foreground">{children}</dd>
     </div>
@@ -94,8 +97,8 @@ function etapasDeDestino(pipeline, atual) {
 }
 
 /**
- * O negócio: valor, funil, etapa, responsável e probabilidade. O que o papel não vê não vem do
- * back e some daqui.
+ * O negócio: valor e etapa em destaque; embaixo, funil, responsável e probabilidade. O que o papel
+ * não vê não vem do back e some daqui.
  */
 function DadosDoNegocio({ oportunidade, pipeline, nomePorId }) {
   const probabilidade = textoDaProbabilidade(oportunidade);
@@ -103,17 +106,49 @@ function DadosDoNegocio({ oportunidade, pipeline, nomePorId }) {
   const responsavel = responsavelId
     ? (nomePorId.get(responsavelId) ?? ROTULO_USUARIO_REMOVIDO)
     : ROTULO_SEM_RESPONSAVEL;
+  const temValor = 'valor' in oportunidade;
+  const temEtapa = 'etapaNome' in oportunidade;
+  const selo = SELO_DA_ETAPA[oportunidade.categoria] ?? 'info';
 
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-      {'valor' in oportunidade && (
-        <Dado rotulo="Valor">{formatarMoeda(oportunidade.valor) ?? '—'}</Dado>
+    <div className="grid gap-4 rounded-xl border border-border bg-surface/60 p-4">
+      {oportunidade.arquivadaEm && <Badge variant="outline">Arquivado</Badge>}
+      {(temValor || temEtapa) && (
+        <dl className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          {temValor && (
+            <div className="grid min-w-0 gap-0.5">
+              <dt className="text-xs text-muted-foreground">Valor</dt>
+              <dd className="text-3xl leading-tight font-semibold tracking-tight break-words text-foreground tabular-nums">
+                {formatarMoeda(oportunidade.valor) ?? '—'}
+              </dd>
+            </div>
+          )}
+          {temEtapa && (
+            <div className="grid min-w-0 justify-items-start gap-1.5">
+              <dt className="text-xs text-muted-foreground">Etapa</dt>
+              <dd className="max-w-full">
+                <Badge
+                  className="h-auto min-h-7 max-w-full px-3 text-sm font-semibold wrap-anywhere whitespace-normal"
+                  variant={selo}
+                >
+                  {oportunidade.etapaNome ?? '—'}
+                </Badge>
+              </dd>
+            </div>
+          )}
+        </dl>
       )}
-      <Dado rotulo="Funil">{pipeline?.nome ?? oportunidade.funilNome}</Dado>
-      {'etapaNome' in oportunidade && <Dado rotulo="Etapa">{oportunidade.etapaNome ?? '—'}</Dado>}
-      <Dado rotulo="Responsável">{responsavel}</Dado>
-      {probabilidade && <Dado rotulo="Probabilidade">{probabilidade}</Dado>}
-    </dl>
+      <dl
+        className={cn(
+          'grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3',
+          (temValor || temEtapa) && 'border-t border-border/60 pt-3',
+        )}
+      >
+        <Dado rotulo="Funil">{pipeline?.nome ?? oportunidade.funilNome}</Dado>
+        <Dado rotulo="Responsável">{responsavel}</Dado>
+        {probabilidade && <Dado rotulo="Probabilidade">{probabilidade}</Dado>}
+      </dl>
+    </div>
   );
 }
 
@@ -241,29 +276,18 @@ function SheetDoNegocio({ oportunidadeId }) {
     corpo = (
       <div
         className={cn(
-          'grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-6 py-5',
+          // Uma linha separa cada assunto do painel.
+          'grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-6 py-5',
+          '[&>section]:border-t [&>section]:border-border/70 [&>section]:pt-5',
           esperou && 'flow-aparece',
         )}
       >
-        {oportunidade.arquivadaEm && <Badge variant="outline">Arquivado</Badge>}
         <DadosDoNegocio nomePorId={nomePorId} oportunidade={oportunidade} pipeline={pipeline} />
-        <div className="flex flex-wrap gap-2">
-          {podeEditar && (
-            <Button onClick={() => setNoDialog(oportunidade)} type="button">
-              <Pencil aria-hidden="true" />
-              {semDados ? 'Preencher negócio' : 'Editar negócio'}
-            </Button>
-          )}
-          {(etapas.length > 0 || temOutroFunil) && (
-            <MenuMoverDoPainel
-              etapas={etapas}
-              onEtapa={(key) => setMudandoEtapa(key)}
-              onOutroFunil={() => setMovendoFunil(true)}
-              temOutroFunil={temOutroFunil}
-            />
-          )}
+        {/* O respiro menor dos botões deixa todos numa linha só no computador. */}
+        <div className="flex flex-wrap gap-2 sm:gap-1.5 sm:[&_button]:px-2.5">
           {podeMover && (
             <BotoesGanhouPerdeu
+              className="w-full sm:w-auto"
               negocio={{
                 entidadeId: oportunidade.id,
                 leadId: oportunidade.leadId,
@@ -279,33 +303,52 @@ function SheetDoNegocio({ oportunidadeId }) {
               quadroRef={oportunidade.pipelineId}
             />
           )}
+          {podeEditar && (
+            <Button
+              onClick={() => setNoDialog(oportunidade)}
+              type="button"
+              variant={semDados ? 'default' : 'outline'}
+            >
+              <Pencil aria-hidden="true" />
+              {semDados ? 'Preencher negócio' : 'Editar negócio'}
+            </Button>
+          )}
+          {(etapas.length > 0 || temOutroFunil) && (
+            <MenuMoverDoPainel
+              etapas={etapas}
+              onEtapa={(key) => setMudandoEtapa(key)}
+              onOutroFunil={() => setMovendoFunil(true)}
+              temOutroFunil={temOutroFunil}
+            />
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Mais ações do negócio"
+              className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onClick={abrirFicha}>
+                <ExternalLink aria-hidden="true" />
+                Abrir ficha completa
+              </DropdownMenuItem>
+              {podeCriarOutra && !semDados && (
+                <DropdownMenuItem onClick={() => setNoDialog(null)}>
+                  <Plus aria-hidden="true" />
+                  Novo negócio
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {verNoQuadro && (
             <Button onClick={irParaOQuadro} type="button" variant="outline">
               <KanbanSquare aria-hidden="true" />
               Ver no quadro
             </Button>
           )}
-          <Button onClick={abrirFicha} type="button" variant="outline">
-            <ExternalLink aria-hidden="true" />
-            Abrir ficha completa
-          </Button>
-          {podeCriarOutra && !semDados && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label="Mais ações do negócio"
-                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-              >
-                <MoreHorizontal aria-hidden="true" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem onClick={() => setNoDialog(null)}>
-                  <Plus aria-hidden="true" />
-                  Novo negócio
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
+        <ProximaTarefa tarefa={painel.proximaTarefa} />
         <ResumoDaPessoa
           editando={editando}
           nomePorId={nomePorId}
@@ -326,7 +369,6 @@ function SheetDoNegocio({ oportunidadeId }) {
           responsavelDoNegocio={oportunidade.responsavelId ?? null}
           usuarios={usuarios}
         />
-        <ProximaTarefa tarefa={painel.proximaTarefa} />
         <AgendamentosSecao oportunidadeId={oportunidadeId} />
         <OrcamentosSecao
           onAviso={setAviso}

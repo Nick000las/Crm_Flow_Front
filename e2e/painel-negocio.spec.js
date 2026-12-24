@@ -384,7 +384,8 @@ test('"Abrir ficha completa" leva à ficha da pessoa por cima de Negócios', asy
   await page.goto('/crm/negocios?pipeline=p1');
 
   await cardDoQuadro(page).click();
-  await painel(page).getByRole('button', { name: 'Abrir ficha completa' }).click();
+  await painel(page).getByRole('button', { name: 'Mais ações do negócio' }).click();
+  await page.getByRole('menuitem', { name: 'Abrir ficha completa' }).click();
 
   await expect(page).toHaveURL(/\/crm\/negocios\/leads\/lead-o1\?pipeline=p1$/);
   await expect(page.getByRole('dialog')).toBeVisible();

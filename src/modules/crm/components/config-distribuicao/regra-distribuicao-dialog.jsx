@@ -24,6 +24,7 @@ import { validarRegraDistribuicao } from '../../lib/distribuicao';
 import { CampoForm } from '../campo-form';
 import { ListaCondicoes } from '../lista-condicoes';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 /**
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do
@@ -66,7 +67,7 @@ function FormRegraDistribuicao({
   const erroGeral = erroDe('regra') ?? erroDe('id');
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm
         erro={erroDe('nome')}
         id="distribuicao-regra-nome"
@@ -120,11 +121,11 @@ function FormRegraDistribuicao({
         Regra ligada
       </label>
 
-      {erroGeral && (
+      <Surge visivel={Boolean(erroGeral)}>
         <Alert icon={CircleAlert} variant="destructive">
           {erroGeral}
         </Alert>
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>

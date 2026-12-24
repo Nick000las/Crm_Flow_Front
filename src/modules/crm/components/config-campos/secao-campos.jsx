@@ -19,6 +19,7 @@ import { proximaOrdem } from '../../lib/campos-config';
 import { MODELO_CAMPOS } from '../../lib/modelos-de-tabela';
 import { DefinicaoDialog } from '../definicao-dialog';
 import { ExcluirDefinicaoDialog } from '../excluir-definicao-dialog';
+import { Surge } from '../surge';
 import { ListaCampos } from './lista-campos';
 import { RenomearCampoDialog } from './renomear-campo-dialog';
 import { RestaurarOrdemDialog } from './restaurar-ordem-dialog';
@@ -67,7 +68,7 @@ export function SecaoCampos() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Defina visibilidade, obrigatoriedade e ordem dos campos. Alterações salvam na hora.
@@ -89,11 +90,13 @@ export function SecaoCampos() {
       </div>
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-      <ApiErrorAlert
-        error={reordenar.error}
-        id="config-campos-ordem-erro"
-        title={ERRO_SALVAR_ORDEM}
-      />
+      <Surge gap={4} visivel={Boolean(reordenar.error)}>
+        <ApiErrorAlert
+          error={reordenar.error}
+          id="config-campos-ordem-erro"
+          title={ERRO_SALVAR_ORDEM}
+        />
+      </Surge>
 
       {carregando ? (
         <TableSkeleton label="Carregando campos…" modelo={MODELO_CAMPOS} rows={LINHAS_SKELETON} />

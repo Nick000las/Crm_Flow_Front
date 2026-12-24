@@ -3,13 +3,11 @@
  * como o `ValorDoFiltro` edita). Usada pela regra de campo (M8) e pelas regras de distribuição
  * (M12). Trocar o campo zera operador e valor.
  */
-import { useEsperou } from '@/hooks/use-esperou';
-import { cn } from '@/lib/utils';
-
 import { operadoresDoCampo, ROTULOS_OPERADOR, trocarOperador } from '../lib/filtro';
 import { condicaoDoCampo } from '../lib/regras';
 import { CampoForm } from './campo-form';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 import { ValorDoFiltro } from './valor-do-filtro';
 
 /**
@@ -35,8 +33,6 @@ export function CondicaoDeCampo({
   rotuloCampo = 'Quando o campo',
 }) {
   const campo = campos.find((atual) => atual.id === condicao.campoId);
-  // Condição já salva entra com o formulário; só a escolha feita aqui esmaece.
-  const escolheuAgora = useEsperou(!campo);
   const opcoesCampo = campos.map((atual) => ({ valor: atual.id, rotulo: atual.label }));
   const opcoesOperador = campo
     ? operadoresDoCampo(campo).map((operador) => ({
@@ -46,7 +42,8 @@ export function CondicaoDeCampo({
     : [];
 
   return (
-    <>
+    // Um bloco só: o `gap` do pai não pode aparecer de uma vez entre o campo e o resto.
+    <div className="min-w-0">
       <CampoForm erro={erros.campo} id={`${idBase}-campo`} label={rotuloCampo} obrigatorio>
         {(controle) => (
           <SelectSimples
@@ -57,37 +54,35 @@ export function CondicaoDeCampo({
           />
         )}
       </CampoForm>
-      {campo && (
-        <div
-          className={cn(
-            'grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]',
-            escolheuAgora && 'flow-aparece',
-          )}
-        >
-          <CampoForm erro={erros.operador} id={`${idBase}-operador`} label="Operador">
-            {(controle) => (
-              <SelectSimples
-                {...controle}
-                onChange={(operador) => onChange(trocarOperador(condicao, operador, campo))}
-                opcoes={opcoesOperador}
-                value={condicao.operador}
-              />
-            )}
-          </CampoForm>
-          <CampoForm erro={erros.valor} id={`${idBase}-valor`} label="Valor">
-            {(controle) => (
-              <ValorDoFiltro
-                campo={campo}
-                controle={controle}
-                onChange={(valor) => onChange({ ...condicao, valor })}
-                operador={condicao.operador}
-                rotulo={campo.label}
-                value={condicao.valor}
-              />
-            )}
-          </CampoForm>
-        </div>
-      )}
-    </>
+      <Surge gap={0} visivel={Boolean(campo)}>
+        {/* Lado a lado só onde cabem: a coluna de ajustes do formulário é estreita. */}
+        {campo && (
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 pt-3">
+            <CampoForm erro={erros.operador} id={`${idBase}-operador`} label="Operador">
+              {(controle) => (
+                <SelectSimples
+                  {...controle}
+                  onChange={(operador) => onChange(trocarOperador(condicao, operador, campo))}
+                  opcoes={opcoesOperador}
+                  value={condicao.operador}
+                />
+              )}
+            </CampoForm>
+            <CampoForm erro={erros.valor} id={`${idBase}-valor`} label="Valor">
+              {(controle) => (
+                <ValorDoFiltro
+                  campo={campo}
+                  controle={controle}
+                  onChange={(valor) => onChange({ ...condicao, valor })}
+                  operador={condicao.operador}
+                  rotulo={campo.label}
+                  value={condicao.valor}
+                />
+              )}
+            </CampoForm>
+          </div>
+        )}
+      </Surge>
+    </div>
   );
 }

@@ -17,7 +17,9 @@ import { lerValorDaColuna, lerValorDoCampo, TIPO_COLUNA } from '../lib/colunas';
 import { ehCampoComercial } from '../lib/form-lead';
 import { formatarEndereco } from '../lib/formatadores';
 import { colunaDoItem } from '../lib/layout';
+import { AlturaNaTroca } from './altura-na-troca';
 import { CelulaLead } from './celula-lead';
+import { Surge } from './surge';
 
 const GRUPOS = Object.freeze([
   { camada: CAMADA.CAMADA_1, titulo: 'Contato' },
@@ -73,11 +75,13 @@ function Item({ label, className, children }) {
   );
 }
 
-function Grupo({ titulo, children }) {
+function Grupo({ titulo, quantidade, children }) {
   return (
     <section className="grid gap-2">
       <h3 className="eyebrow px-0.5 text-muted-foreground">{titulo}</h3>
-      <dl className="surface-subtle divide-y divide-border/60 px-4">{children}</dl>
+      <AlturaNaTroca chave={quantidade ?? 0}>
+        <dl className="surface-subtle divide-y divide-border/60 px-4">{children}</dl>
+      </AlturaNaTroca>
     </section>
   );
 }
@@ -195,32 +199,30 @@ export function LeadDetalhe({ lead, campos, layout, nomePorId }) {
   const exibirVazios = mostrarVazios || totalPreenchidos === 0;
 
   return (
-    <div className="grid gap-5">
+    <div className="flex flex-col gap-5">
       {secoes.map((secao) => {
         const visiveis = exibirVazios ? secao.itens : secao.itens.filter((item) => item.preenchido);
 
-        if (visiveis.length === 0) {
-          return null;
-        }
-
         return (
-          <Grupo key={secao.key} titulo={secao.titulo}>
-            {visiveis.map((item) => (
-              <Item
-                // Os vazios se intercalam com os preenchidos: só esmaecem, sem `Recolhivel`.
-                className={mostrarVazios && !item.preenchido ? 'flow-aparece' : undefined}
-                key={item.key}
-                label={item.label}
-              >
-                <CelulaLead
-                  completo={item.completo}
-                  coluna={item.coluna}
-                  nomePorId={nomePorId}
-                  valor={item.valor}
-                />
-              </Item>
-            ))}
-          </Grupo>
+          <Surge gap={5} key={secao.key} visivel={visiveis.length > 0}>
+            <Grupo quantidade={visiveis.length} titulo={secao.titulo}>
+              {visiveis.map((item) => (
+                <Item
+                  // Os vazios se intercalam com os preenchidos: só esmaecem, sem `Recolhivel`.
+                  className={mostrarVazios && !item.preenchido ? 'flow-aparece' : undefined}
+                  key={item.key}
+                  label={item.label}
+                >
+                  <CelulaLead
+                    completo={item.completo}
+                    coluna={item.coluna}
+                    nomePorId={nomePorId}
+                    valor={item.valor}
+                  />
+                </Item>
+              ))}
+            </Grupo>
+          </Surge>
         );
       })}
 

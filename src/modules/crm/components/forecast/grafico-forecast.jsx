@@ -208,7 +208,7 @@ export function GraficoForecast({ serie, mesAberto, onAbrirMes }) {
               tick={TICK}
               tickFormatter={formatarEixo}
               tickLine={false}
-              width={emValor ? 64 : 36}
+              width={emValor ? 78 : 36}
             />
             <Tooltip content={<DicaDoGrafico />} cursor={false} isAnimationActive={false} />
             <Bar

@@ -65,3 +65,10 @@ export function respostaDoQuadro(path, status = []) {
 
   return [];
 }
+
+/** O item do menu "⋯" de uma etapa no editor do funil (abre o menu). */
+export async function itemDaEtapa(page, painel, etapaNome, acao) {
+  await painel.getByRole('button', { name: `Mais ações da etapa ${etapaNome}` }).click();
+
+  return page.getByRole('menuitem', { name: acao, exact: true });
+}

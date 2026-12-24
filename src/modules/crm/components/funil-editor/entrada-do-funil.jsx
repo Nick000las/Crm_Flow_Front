@@ -9,12 +9,12 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Recolhivel } from '@/components/motion/recolhivel';
-import { Card } from '@/components/ui/card';
+import { TextoCortado } from '@/components/texto-cortado';
 import { Switch } from '@/components/ui/switch';
 
 import { useAtualizarPipeline } from '../../hooks/use-pipelines';
 import { entradaDoFunil, TEXTOS_DA_ENTRADA } from '../../lib/entrada-do-quadro';
-import { OpcaoBadge } from '../opcao-badge';
+import { CorDaEtapa } from './linha-etapa';
 
 const contagem = (total) =>
   `${total.toLocaleString('pt-BR')} ${total === 1 ? 'negócio' : 'negócios'}`;
@@ -59,26 +59,29 @@ export function EntradaDoFunil({ pipeline, podeEditar }) {
           {podeEditar || ativa ? TEXTOS_DA_ENTRADA.AJUDA : 'Este funil não tem etapa Entrada.'}
         </p>
 
-        <ApiErrorAlert
-          className="mt-2"
-          error={confirmando ? null : atualizar.error}
-          id={`${id}-erro`}
-          title="Não foi possível mudar a etapa Entrada"
-        />
+        <Recolhivel aberto={Boolean(atualizar.error) && !confirmando}>
+          <ApiErrorAlert
+            className="mt-2"
+            error={atualizar.error}
+            id={`${id}-erro`}
+            title="Não foi possível mudar a etapa Entrada"
+          />
+        </Recolhivel>
 
         <Recolhivel aberto={Boolean(ativa && etapa)}>
           {etapa && (
-            <ul aria-label="Entrada, fixa no início" className="flex pt-2">
-              <li>
-                <Card className="w-56 gap-2 p-3" layout="plain">
-                  <OpcaoBadge opcao={etapa} />
-                  <p className="text-xs text-muted-foreground">
-                    Fixa no início ·{' '}
-                    <span className="tabular-nums">
-                      {negocios > 0 ? contagem(negocios) : 'Sem negócios'}
-                    </span>
-                  </p>
-                </Card>
+            <ul aria-label="Entrada, fixa no início" className="pt-2">
+              <li className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-3 py-2">
+                <CorDaEtapa etapa={etapa} />
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <TextoCortado className="truncate text-sm font-medium">
+                    {etapa.label}
+                  </TextoCortado>
+                  <p className="text-xs text-muted-foreground">Fixa no início</p>
+                </div>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {negocios > 0 ? contagem(negocios) : 'Sem negócios'}
+                </span>
               </li>
             </ul>
           )}

@@ -19,6 +19,7 @@ import { toApiError } from '@/services/api';
 
 import { useAtualizarItem } from '../../hooks/use-catalogo';
 import { textoDoPreco } from '../../lib/catalogo';
+import { Surge } from '../surge';
 
 /**
  * @param {{
@@ -29,7 +30,7 @@ import { textoDoPreco } from '../../lib/catalogo';
  *   onSalvo: (aviso: string) => void,
  * }} props
  */
-export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo, novo }) {
+export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo }) {
   const atualizar = useAtualizarItem();
   const ativo = atualizar.isPending ? atualizar.variables.parcial.ativo : item.ativo;
 
@@ -44,19 +45,22 @@ export function LinhaItem({ item, podeEditar, onEditar, onExcluir, onSalvo, novo
   }
 
   return (
-    <TableRow className={novo ? 'flow-aparece' : undefined}>
+    <TableRow data-item-animado={item.id}>
       <TableCell className="whitespace-normal">
         <TextoCortado as="p" className="truncate text-sm font-medium">
           {item.nome}
         </TextoCortado>
-        {item.descricao && (
+        <Surge gap={0} visivel={Boolean(item.descricao)}>
           <TextoCortado as="p" className="mt-0.5 truncate text-xs text-muted-foreground">
             {item.descricao}
           </TextoCortado>
-        )}
-        {atualizar.error && (
-          <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
-        )}
+        </Surge>
+        <Surge gap={0} visivel={Boolean(atualizar.error)}>
+          <FieldError
+            className="pt-1"
+            message={atualizar.error ? toApiError(atualizar.error).message : null}
+          />
+        </Surge>
       </TableCell>
 
       <TableCell className="text-right text-sm tabular-nums whitespace-nowrap">

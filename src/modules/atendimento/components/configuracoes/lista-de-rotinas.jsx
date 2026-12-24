@@ -7,8 +7,11 @@ import { ListChecks, Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -100,11 +103,13 @@ function ExemplosPorSegmento({ itens, onUsar }) {
           ))}
         </div>
       )}
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {visiveis.map((modelo) => (
-          <CartaoDoExemplo key={modelo.chave} modelo={modelo} onUsar={onUsar} />
-        ))}
-      </ul>
+      <TrocaDeConteudo chave={segmento}>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {visiveis.map((modelo) => (
+            <CartaoDoExemplo key={modelo.chave} modelo={modelo} onUsar={onUsar} />
+          ))}
+        </ul>
+      </TrocaDeConteudo>
       <p aria-live="polite" className="sr-only" role="status">
         {T.exemplosVisiveis(visiveis.length)}
       </p>
@@ -221,56 +226,57 @@ export function ListaDeRotinas({
             {T.contagem(rotinas.length, l.rotinas, contarAtivas(rotinas), l.ativas)}
           </p>
         </div>
-        {rotinas.length > 0 && botaoNova}
+        <Presenca deslocar={false} visivel={rotinas.length > 0}>
+          {botaoNova}
+        </Presenca>
       </div>
 
-      {noLimite && rotinas.length > 0 && (
+      <Recolhivel aberto={noLimite && rotinas.length > 0}>
         <p className="border-b border-border bg-surface/60 px-5 py-2 text-xs text-muted-foreground">
           {T.limiteDeRotinas(l.rotinas)}
         </p>
-      )}
+      </Recolhivel>
 
-      {rotinas.length === 0 ? (
-        <EstadoVazio modelos={modelos} onComecarDoZero={onNova} onUsar={onUsarExemplo} />
-      ) : (
-        <>
-          <ListaAnimada
-            className="divide-y divide-border"
-            ordem={ordenadas.map((rotina) => rotina.id)}
-          >
-            {ordenadas.map((rotina) => (
-              <LinhaDaRotina
-                key={rotina.id}
-                nomeDasFerramentas={nomeDasFerramentas}
-                ocupada={ocupadaId === rotina.id}
-                onAlternar={alternar}
-                onApagar={setApagando}
-                onEditar={onEditar}
-                rotina={rotina}
-              />
-            ))}
-          </ListaAnimada>
-          {!noLimite && (
-            <div className="grid gap-3 border-t border-border px-5 py-4">
-              <Button
-                aria-expanded={verExemplos}
-                className="w-fit"
-                onClick={() => setVerExemplos((aberto) => !aberto)}
-                size="sm"
-                type="button"
-                variant="ghost"
-              >
-                {verExemplos ? T.esconderExemplos : T.verExemplos}
-              </Button>
-              {verExemplos && (
-                <div className="flow-aparece">
-                  <ExemplosProntos modelos={modelos} onUsar={onUsarExemplo} />
-                </div>
-              )}
-            </div>
-          )}
-        </>
-      )}
+      <VazioOuLista
+        vazio={rotinas.length === 0}
+        aviso={<EstadoVazio modelos={modelos} onComecarDoZero={onNova} onUsar={onUsarExemplo} />}
+      >
+        <ListaQueAbre
+          className="divide-y divide-border"
+          ordem={ordenadas.map((rotina) => rotina.id)}
+        >
+          {ordenadas.map((rotina) => (
+            <LinhaDaRotina
+              key={rotina.id}
+              nomeDasFerramentas={nomeDasFerramentas}
+              ocupada={ocupadaId === rotina.id}
+              onAlternar={alternar}
+              onApagar={setApagando}
+              onEditar={onEditar}
+              rotina={rotina}
+            />
+          ))}
+        </ListaQueAbre>
+        <Recolhivel aberto={!noLimite}>
+          <div className="border-t border-border px-5 py-4">
+            <Button
+              aria-expanded={verExemplos}
+              className="w-fit"
+              onClick={() => setVerExemplos((aberto) => !aberto)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              {verExemplos ? T.esconderExemplos : T.verExemplos}
+            </Button>
+            <Recolhivel aberto={verExemplos}>
+              <div className="pt-3">
+                <ExemplosProntos modelos={modelos} onUsar={onUsarExemplo} />
+              </div>
+            </Recolhivel>
+          </div>
+        </Recolhivel>
+      </VazioOuLista>
 
       <ModalPresence>
         {apagando && (

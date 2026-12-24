@@ -7,7 +7,9 @@ import { useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -89,11 +91,11 @@ export function PoliticasCidades({ cidades, onChange, desabilitado = false }) {
           {T.cidadeAjuda(LIMITES_DAS_POLITICAS.caracteresMin, LIMITES_DAS_POLITICAS.caracteresMax)}
         </p>
         <FieldError id={idErro} message={erro} />
-        {digitouSemAdicionar && (
+        <Presenca deslocar={false} visivel={digitouSemAdicionar}>
           <p className="text-xs text-muted-foreground" role="status">
             {T.cidadeNaoAdicionada}
           </p>
-        )}
+        </Presenca>
       </Form>
 
       <div className="grid gap-2">
@@ -105,35 +107,34 @@ export function PoliticasCidades({ cidades, onChange, desabilitado = false }) {
             {T.contadorDeCidades(cidades.length, LIMITES_DAS_POLITICAS.cidades)}
           </p>
         </div>
-        {cidades.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{T.cidadesVazias}</p>
-        ) : (
-          <ListaAnimada
+        <VazioOuLista
+          vazio={cidades.length === 0}
+          aviso={<p className="text-sm text-muted-foreground">{T.cidadesVazias}</p>}
+        >
+          <ListaQueAbre
             aria-labelledby={idLista}
             className="divide-y divide-border rounded-lg border border-border"
             ordem={cidades}
           >
             {cidades.map((cidade) => (
-              <li
-                className="flex items-center justify-between gap-3 py-1 pr-1 pl-3"
-                data-item-animado={cidade}
-                key={cidade}
-              >
-                <span className="min-w-0 text-sm break-words">{cidade}</span>
-                <Button
-                  aria-label={T.removerCidade(cidade)}
-                  disabled={desabilitado}
-                  onClick={() => remover(cidade)}
-                  size="icon-sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </li>
+              <ItemRecolhivel as="li" data-item-animado={cidade} key={cidade}>
+                <div className="flex items-center justify-between gap-3 py-1 pr-1 pl-3">
+                  <span className="min-w-0 text-sm break-words">{cidade}</span>
+                  <Button
+                    aria-label={T.removerCidade(cidade)}
+                    disabled={desabilitado}
+                    onClick={() => remover(cidade)}
+                    size="icon-sm"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                </div>
+              </ItemRecolhivel>
             ))}
-          </ListaAnimada>
-        )}
+          </ListaQueAbre>
+        </VazioOuLista>
       </div>
     </div>
   );

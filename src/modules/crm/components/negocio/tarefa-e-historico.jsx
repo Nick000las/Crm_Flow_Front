@@ -9,17 +9,20 @@ import { formatarInstante } from '../../lib/formatadores';
 import { tituloDoEvento } from '../../lib/historico';
 import { entradasDoHistorico, legendaDoHistorico, resumoDaTarefa } from '../../lib/painel-negocio';
 
+// Sem nada a mostrar, a seção cabe em uma linha: o título e a frase lado a lado.
+const EM_UMA_LINHA = 'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1';
+
 /** @param {{ tarefa: import('../../lib/painel-negocio').ProximaTarefa | null }} props */
 export function ProximaTarefa({ tarefa }) {
   const resumo = resumoDaTarefa(tarefa);
 
   return (
-    <section aria-labelledby="painel-tarefa" className="grid gap-2">
+    <section aria-labelledby="painel-tarefa" className={cn('grid gap-2', !resumo && EM_UMA_LINHA)}>
       <h3 className="text-sm font-semibold" id="painel-tarefa">
         Próxima tarefa
       </h3>
       {resumo ? (
-        <p className="flex items-start gap-2 text-sm">
+        <p className="flex items-start gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-sm">
           <CalendarClock
             aria-hidden="true"
             className="mt-0.5 size-4 shrink-0 text-muted-foreground"

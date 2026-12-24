@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { Tags, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -120,7 +122,7 @@ export function FiltroPorEtiqueta() {
     <div
       aria-label={T.filtroTitulo}
       className={cn(
-        'grid gap-1.5 border-t border-border px-3 py-2',
+        'flex flex-col gap-1.5 border-t border-border px-3 py-2',
         veioDoEsqueleto && 'flow-aparece',
       )}
       data-filtro-etiquetas="lista"
@@ -155,26 +157,32 @@ export function FiltroPorEtiqueta() {
           );
         })}
       </div>
-      {filtro.ids.length > 0 && (
-        <div className="flow-aparece flex flex-wrap items-center gap-2">
-          {filtro.ids.length > 1 && <ModoDoFiltro modo={filtro.modo} onMudar={mudarModo} />}
-          <Button
-            className="h-7 px-2 text-xs font-normal"
-            onClick={limpar}
-            size="xs"
-            type="button"
-            variant="ghost"
-          >
-            <X aria-hidden="true" data-icon="inline-start" />
-            {T.limparFiltro}
-          </Button>
+      <Recolhivel aberto={filtro.ids.length > 0} className="-mt-1.5">
+        <div className="pt-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Presenca visivel={filtro.ids.length > 1} deslocar={false}>
+              <ModoDoFiltro modo={filtro.modo} onMudar={mudarModo} />
+            </Presenca>
+            <Button
+              className="h-7 px-2 text-xs font-normal"
+              onClick={limpar}
+              size="xs"
+              type="button"
+              variant="ghost"
+            >
+              <X aria-hidden="true" data-icon="inline-start" />
+              {T.limparFiltro}
+            </Button>
+          </div>
         </div>
-      )}
-      {desconhecidas.length > 0 && (
-        <p className="flow-aparece text-xs text-muted-foreground" role="status">
-          {T.etiquetaRemovidaDoFiltro}
-        </p>
-      )}
+      </Recolhivel>
+      <Recolhivel aberto={desconhecidas.length > 0} className="-mt-1.5">
+        <div className="pt-1.5">
+          <p className="text-xs text-muted-foreground" role="status">
+            {T.etiquetaRemovidaDoFiltro}
+          </p>
+        </div>
+      </Recolhivel>
     </div>
   );
 }

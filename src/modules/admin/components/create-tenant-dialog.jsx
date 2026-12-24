@@ -19,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Surge } from '@/modules/crm/components/surge';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
@@ -195,7 +196,9 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
               />
             </fieldset>
 
-            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+            <Surge gap={4} visivel={Boolean(submitError)}>
+              <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+            </Surge>
           </div>
 
           <DialogFooter>
@@ -231,11 +234,11 @@ function Campo({ erro, id, label, className, ...props }) {
         required
         {...props}
       />
-      {erro && (
-        <p className="flow-aparece text-sm text-destructive" id={erroId}>
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <p className="text-sm text-destructive" id={erroId} role="alert">
           {erro}
         </p>
-      )}
+      </Surge>
     </div>
   );
 }

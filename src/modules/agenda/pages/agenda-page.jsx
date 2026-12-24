@@ -12,6 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { AgendaSkeleton } from '@/components/loading-skeletons-telas';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { useDestaque } from '@/components/motion/use-destaque';
 import { PageHeader } from '@/components/page-header';
@@ -216,22 +217,24 @@ export default function AgendaPage() {
     );
   } else if (dados) {
     conteudo = (
-      <div className="grid grid-cols-1 gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         {quadro.error && <ApiErrorAlert error={quadro.error} title={T.erro} />}
         {dados.truncado && (
           <Alert variant="warning">
             <p className="text-foreground">{T.truncado}</p>
           </Alert>
         )}
-        {semReservas && (
-          <p
-            className="rounded-lg border border-dashed border-border-strong/70 px-3 py-3 text-center text-xs text-muted-foreground"
-            data-sem-reservas=""
-          >
-            <span className="font-medium text-foreground">{T.semReservasTitulo}.</span>{' '}
-            {T.semReservasDescricao}
-          </p>
-        )}
+        <Recolhivel aberto={semReservas} className="-mb-3">
+          <div className="pb-3">
+            <p
+              className="rounded-lg border border-dashed border-border-strong/70 px-3 py-3 text-center text-xs text-muted-foreground"
+              data-sem-reservas=""
+            >
+              <span className="font-medium text-foreground">{T.semReservasTitulo}.</span>{' '}
+              {T.semReservasDescricao}
+            </p>
+          </div>
+        </Recolhivel>
         <div className="hidden md:block">
           <GradeDaAgenda
             colunas={colunas}

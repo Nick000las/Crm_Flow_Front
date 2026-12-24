@@ -12,7 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { SectionIntro } from '@/components/section-intro';
 import { StatusToast } from '@/components/status-toast';
@@ -201,10 +201,13 @@ export function SecaoCatalogo() {
                   <Upload aria-hidden="true" />
                   {T.importar}
                 </Button>
-                <Button disabled={cheio} onClick={() => abrirItem(null)} size="sm" type="button">
-                  <Plus aria-hidden="true" />
-                  {T.novoItem}
-                </Button>
+                {/* Sem itens, o botão é o do estado vazio. */}
+                {itens.length > 0 && (
+                  <Button disabled={cheio} onClick={() => abrirItem(null)} size="sm" type="button">
+                    <Plus aria-hidden="true" />
+                    {T.novoItem}
+                  </Button>
+                )}
               </>
             )}
           </div>
@@ -220,47 +223,53 @@ export function SecaoCatalogo() {
         {exportar.error && <ApiErrorAlert error={exportar.error} title={T.exportarErro} />}
         {arquivar.error && !arquivando && <ApiErrorAlert error={arquivar.error} />}
 
-        {itens.length === 0 ? (
-          <EmptyState
-            className="px-5 py-10"
-            description={podeEditar ? T.vazioDescricao : T.vazioSomenteLeitura}
-            icon={PackageSearch}
-            title={T.vazioTitulo}
-          >
-            {podeEditar && (
-              <Button onClick={() => abrirItem(null)} type="button">
-                <Plus aria-hidden="true" />
-                {T.novoItem}
-              </Button>
-            )}
-          </EmptyState>
-        ) : (
-          <>
+        <VazioOuLista
+          vazio={itens.length === 0}
+          aviso={
+            <EmptyState
+              className="px-5 py-10"
+              description={podeEditar ? T.vazioDescricao : T.vazioSomenteLeitura}
+              icon={PackageSearch}
+              title={T.vazioTitulo}
+            >
+              {podeEditar && (
+                <Button onClick={() => abrirItem(null)} type="button">
+                  <Plus aria-hidden="true" />
+                  {T.novoItem}
+                </Button>
+              )}
+            </EmptyState>
+          }
+        >
+          <div className="grid min-w-0 gap-4">
             <FiltrosDoCatalogo
               categorias={dados.categorias ?? []}
               filtros={filtros}
               onChange={(parte) => setFiltros((atual) => ({ ...atual, ...parte }))}
             />
-            {visiveis.length === 0 ? (
-              <EmptyState
-                className="px-5 py-8"
-                description={T.semResultadoDescricao}
-                title={T.semResultadoTitulo}
-              >
-                {filtrado && (
-                  <Button
-                    onClick={() => setFiltros(FILTROS_PADRAO)}
-                    type="button"
-                    variant="outline"
-                  >
-                    {T.limparFiltros}
-                  </Button>
-                )}
-              </EmptyState>
-            ) : (
-              <ListaAnimada
+            <VazioOuLista
+              vazio={visiveis.length === 0}
+              aviso={
+                <EmptyState
+                  className="px-5 py-8"
+                  description={T.semResultadoDescricao}
+                  title={T.semResultadoTitulo}
+                >
+                  {filtrado && (
+                    <Button
+                      onClick={() => setFiltros(FILTROS_PADRAO)}
+                      type="button"
+                      variant="outline"
+                    >
+                      {T.limparFiltros}
+                    </Button>
+                  )}
+                </EmptyState>
+              }
+            >
+              <ListaQueAbre
                 aria-label={T.listaRotulo}
-                className="grid min-w-0 gap-2.5"
+                className="-mb-2.5 min-w-0"
                 ordem={visiveis.map((item) => item.id)}
               >
                 {visiveis.map((item) => (
@@ -273,10 +282,10 @@ export function SecaoCatalogo() {
                     podeEditar={podeEditar}
                   />
                 ))}
-              </ListaAnimada>
-            )}
-          </>
-        )}
+              </ListaQueAbre>
+            </VazioOuLista>
+          </div>
+        </VazioOuLista>
       </Card>
     );
   }

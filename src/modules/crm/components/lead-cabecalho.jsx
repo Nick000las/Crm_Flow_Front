@@ -109,8 +109,8 @@ function Destaques({ lead, itens, nomePorId, entrar }) {
 
 const MOTIVO_ANONIMIZADO = 'Lead anonimizado não pode ser editado';
 
-/** Menu "⋯" do lead: Anonimizar (LGPD, gestão) e Excluir. */
-function MaisAcoes({ onExcluir, onAnonimizar, onExportar }) {
+/** Menu "⋯" do lead: arquivar (`crm.arquivo`), Exportar e Anonimizar (LGPD, gestão) e Excluir. */
+function MaisAcoes({ arquivo, onExcluir, onAnonimizar, onExportar }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -123,7 +123,20 @@ function MaisAcoes({ onExcluir, onAnonimizar, onExportar }) {
       >
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52 ring-border">
+      <DropdownMenuContent align="start" className="w-56 ring-border">
+        {arquivo && (
+          <DropdownMenuItem
+            disabled={arquivo.ocupado}
+            onClick={arquivo.arquivado ? arquivo.onDesarquivar : arquivo.onArquivar}
+          >
+            {arquivo.arquivado ? (
+              <ArchiveRestore aria-hidden="true" />
+            ) : (
+              <Archive aria-hidden="true" />
+            )}
+            {arquivo.arquivado ? 'Desarquivar' : 'Arquivar'}
+          </DropdownMenuItem>
+        )}
         {onExportar && (
           <DropdownMenuItem onClick={onExportar}>
             <Download aria-hidden="true" />
@@ -146,8 +159,8 @@ function MaisAcoes({ onExcluir, onAnonimizar, onExportar }) {
 }
 
 /**
- * Ações do lead aberto: Editar em destaque; com `crm.arquivo`, Arquivar/Desarquivar ao lado.
- * Excluir fica sempre no "⋯", com a confirmação explicando o efeito.
+ * Ações do lead aberto: Editar em destaque e o resto no "⋯": Arquivar/Desarquivar (com
+ * `crm.arquivo`) e Excluir, com a confirmação explicando o efeito.
  * `onAnonimizar` (LGPD, só gestão) entra no "⋯". Lead anonimizado: Editar
  * travado, com o motivo.
  */
@@ -168,33 +181,15 @@ function AcoesDoLead({ arquivo, anonimizado, onEditar, onExcluir, onAnonimizar, 
     </ControleTravado>
   );
 
-  if (!arquivo) {
-    return (
-      <div className="flex flex-wrap items-center gap-1.5">
-        {editar}
-        <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} onExportar={onExportar} />
-      </div>
-    );
-  }
-
-  const { arquivado, ocupado, onArquivar, onDesarquivar } = arquivo;
-
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {editar}
-      <Button
-        aria-busy={ocupado}
-        className="text-muted-foreground hover:text-foreground"
-        disabled={ocupado}
-        onClick={arquivado ? onDesarquivar : onArquivar}
-        size="sm"
-        variant="ghost"
-        loading={ocupado}
-      >
-        {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
-        {arquivado ? 'Desarquivar' : 'Arquivar'}
-      </Button>
-      <MaisAcoes onAnonimizar={onAnonimizar} onExcluir={onExcluir} onExportar={onExportar} />
+      <MaisAcoes
+        arquivo={arquivo}
+        onAnonimizar={onAnonimizar}
+        onExcluir={onExcluir}
+        onExportar={onExportar}
+      />
     </div>
   );
 }

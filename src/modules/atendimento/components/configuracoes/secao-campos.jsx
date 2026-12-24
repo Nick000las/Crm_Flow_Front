@@ -12,6 +12,9 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
@@ -58,21 +61,28 @@ function CamposParaLiberar({ campos, liberando, erro, onLiberar }) {
         <p className="text-xs text-muted-foreground">{T.outrosAjuda}</p>
       </div>
       {erro && <ApiErrorAlert error={erro} />}
-      <ul className="grid gap-x-4 sm:grid-cols-2">
-        {campos.map((campo) => (
-          <li className="flex min-h-11 min-w-0 items-center gap-3" key={campo.chave}>
-            <Checkbox
-              checked={liberando === campo.chave}
-              disabled={Boolean(liberando)}
-              id={`${prefixo}-${campo.chave}`}
-              onCheckedChange={() => onLiberar(campo)}
-            />
-            <Label className="min-w-0 wrap-anywhere" htmlFor={`${prefixo}-${campo.chave}`}>
-              {campo.label}
-            </Label>
-            {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
-          </li>
-        ))}
+      <ul className="relative grid gap-x-4 sm:grid-cols-2">
+        <PresencaDeItens>
+          {campos.map((campo) => (
+            <ItemPresente
+              as="li"
+              className="flex min-h-11 min-w-0 items-center gap-3"
+              deslocar={false}
+              key={campo.chave}
+            >
+              <Checkbox
+                checked={liberando === campo.chave}
+                disabled={Boolean(liberando)}
+                id={`${prefixo}-${campo.chave}`}
+                onCheckedChange={() => onLiberar(campo)}
+              />
+              <Label className="min-w-0 wrap-anywhere" htmlFor={`${prefixo}-${campo.chave}`}>
+                {campo.label}
+              </Label>
+              {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
+            </ItemPresente>
+          ))}
+        </PresencaDeItens>
       </ul>
     </div>
   );
@@ -93,41 +103,42 @@ function LinhaDoCampo({ campo, disabled, onChange }) {
   const id = useId();
 
   return (
-    <li className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <Checkbox
-          checked={campo.coletar}
-          disabled={disabled}
-          id={id}
-          onCheckedChange={(coletar) => onChange({ coletar, obrigatorio: campo.obrigatorio })}
-        />
-        <div className="grid min-w-0 gap-0.5">
-          <TextoCortado as={Label} className="truncate" htmlFor={id}>
-            {campo.rotulo}
-          </TextoCortado>
-          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
-            {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
-          </p>
+    <ItemRecolhivel as="li" data-item-animado={campo.chave}>
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Checkbox
+            checked={campo.coletar}
+            disabled={disabled}
+            id={id}
+            onCheckedChange={(coletar) => onChange({ coletar, obrigatorio: campo.obrigatorio })}
+          />
+          <div className="grid min-w-0 gap-0.5">
+            <TextoCortado as={Label} className="truncate" htmlFor={id}>
+              {campo.rotulo}
+            </TextoCortado>
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              {ROTULOS_TIPO[campo.tipo] ?? campo.tipo}
+              {campo.sensivel && <Badge variant="warning">{T.sensivel}</Badge>}
+            </p>
+          </div>
         </div>
-      </div>
 
-      {campo.coletar && (
-        <NativeSelect
-          aria-label={T.obrigatoriedade(campo.rotulo)}
-          disabled={disabled}
-          onChange={(evento) =>
-            onChange({ coletar: true, obrigatorio: evento.target.value === 'obrigatorio' })
-          }
-          size="sm"
-          value={campo.obrigatorio ? 'obrigatorio' : 'opcional'}
-          wrapperClassName="w-36 flex-none"
-        >
-          <option value="opcional">{T.opcional}</option>
-          <option value="obrigatorio">{T.obrigatorio}</option>
-        </NativeSelect>
-      )}
-    </li>
+        <Presenca className="w-36 flex-none" deslocar={false} visivel={campo.coletar}>
+          <NativeSelect
+            aria-label={T.obrigatoriedade(campo.rotulo)}
+            disabled={disabled}
+            onChange={(evento) =>
+              onChange({ coletar: true, obrigatorio: evento.target.value === 'obrigatorio' })
+            }
+            size="sm"
+            value={campo.obrigatorio ? 'obrigatorio' : 'opcional'}
+          >
+            <option value="opcional">{T.opcional}</option>
+            <option value="obrigatorio">{T.obrigatorio}</option>
+          </NativeSelect>
+        </Presenca>
+      </div>
+    </ItemRecolhivel>
   );
 }
 
@@ -261,11 +272,12 @@ function FormularioCampos({ dados, temCrm }) {
           )}
         </div>
 
-        {dados.campos.length === 0 && paraLiberar.length === 0 ? (
-          <SemCampos motivo={dados.motivo} temCrm={temCrm} />
-        ) : (
-          <Form className="grid" noValidate onSubmit={handleSubmit}>
-            {(!dados.podeGravar || mutacao.error) && (
+        <VazioOuLista
+          vazio={dados.campos.length === 0 && paraLiberar.length === 0}
+          aviso={<SemCampos motivo={dados.motivo} temCrm={temCrm} />}
+        >
+          <Form noValidate onSubmit={handleSubmit}>
+            <Recolhivel aberto={!dados.podeGravar || Boolean(mutacao.error)}>
               <div className="grid gap-3 border-b border-border px-5 py-4">
                 {!dados.podeGravar && (
                   <Alert variant="warning">
@@ -289,9 +301,12 @@ function FormularioCampos({ dados, temCrm }) {
 
                 {mutacao.error && <ApiErrorAlert error={mutacao.error} />}
               </div>
-            )}
+            </Recolhivel>
 
-            <ul className="divide-y divide-border">
+            <ListaQueAbre
+              className="divide-y divide-border"
+              ordem={rascunho.map((campo) => campo.chave)}
+            >
               {rascunho.map((campo) => (
                 <LinhaDoCampo
                   campo={campo}
@@ -300,17 +315,17 @@ function FormularioCampos({ dados, temCrm }) {
                   onChange={(valor) => alterar(campo.chave, valor)}
                 />
               ))}
-            </ul>
+            </ListaQueAbre>
           </Form>
-        )}
-        {paraLiberar.length > 0 && (
+        </VazioOuLista>
+        <Recolhivel aberto={paraLiberar.length > 0}>
           <CamposParaLiberar
             campos={paraLiberar}
             erro={salvarPermissoes.error}
             liberando={liberando}
             onLiberar={liberar}
           />
-        )}
+        </Recolhivel>
       </Card>
     </>
   );

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { FilePlus, Info, Undo2, UserRoundCheck } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
 import { useMontadoAteSair } from '@/components/motion/use-montado-ate-sair';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -136,7 +137,7 @@ export function SimuladorTurno({
         <p className="text-xs break-words text-muted-foreground">{linhaDaFonte(rodada.fonte)}</p>
       )}
       {rodada && (rodada.fonte || aoSalvarComoCaso || aoVoltar) && (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flow-aparece flex flex-wrap justify-end gap-2">
           {rodada.fonte && (
             <Button
               aria-label={`${T.porQue}: mensagem ${turno.id}`}
@@ -162,7 +163,7 @@ export function SimuladorTurno({
               {T.salvarComoCaso}
             </Button>
           )}
-          {aoVoltar && (
+          <Presenca visivel={Boolean(aoVoltar)} deslocar={false}>
             <Button
               aria-label={`${T.voltar}: mensagem ${turno.id}`}
               onClick={aoVoltar}
@@ -174,7 +175,7 @@ export function SimuladorTurno({
               <Undo2 aria-hidden="true" data-icon="inline-start" />
               {T.voltar}
             </Button>
-          )}
+          </Presenca>
         </div>
       )}
 

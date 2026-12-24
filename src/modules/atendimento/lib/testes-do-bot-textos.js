@@ -14,6 +14,7 @@ export const TEXTOS_TESTES = Object.freeze({
   novoCaso: 'Novo teste',
   editar: 'Editar',
   apagar: 'Excluir',
+  acoesDoCaso: (titulo) => `Ações do teste ${titulo}`,
   apagarTitulo: 'Excluir este teste?',
   apagarDescricao: (titulo) =>
     `O teste “${titulo}” sai da lista e deixa de rodar. Isto não pode ser desfeito.`,
@@ -88,6 +89,7 @@ export const TEXTOS_TESTES = Object.freeze({
 
   rodar: 'Rodar testes',
   rodando: 'Rodando os testes…',
+  calculandoCusto: 'Calculando o custo…',
   rodandoAviso: (total) =>
     `Rodando ${total} ${total === 1 ? 'teste' : 'testes'}. Pode levar alguns minutos; você pode sair desta tela e voltar.`,
   semCasosAtivos: 'Crie ou ligue ao menos um teste para rodar.',
@@ -146,7 +148,6 @@ export const TEXTOS_TESTES = Object.freeze({
     'Situações em que bots costumam errar. Se um destes testes falhar, o bot não pode ser ligado até você corrigir.',
   ouroSelo: 'Do sistema',
   ouroCabecalho: (ligados, total) => `${ligados} de ${total} ligados`,
-  ouroDesligado: 'Desligado',
   ouroAtivarCaso: (titulo) => `Rodar o teste ${titulo}`,
   ouroDesligarTitulo: (titulo) => `Desligar o teste “${titulo}”?`,
   ouroDesligarDescricao: (porQue) =>
@@ -159,7 +160,7 @@ export const TEXTOS_TESTES = Object.freeze({
 
   avaliacoesTitulo: 'Aprovação das respostas',
   avaliacoesVazias:
-    'Ainda não há respostas avaliadas. Marque cada resposta como boa ou ruim na Conversa de teste ou no resultado dos testes.',
+    'nenhuma avaliada ainda. Marque cada resposta como boa ou ruim aqui ou na Conversa de teste.',
   avaliacoesResumo: (boas, total, taxa) =>
     `${boas} de ${total} respostas boas${taxa === null ? '' : ` (${taxa}%)`}`,
   avaliarGrupo: 'Avaliar esta resposta',

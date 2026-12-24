@@ -6,7 +6,14 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { etapa, resposta, respostaDoQuadro, semAutomacao, usuario } from './helpers/funil';
+import {
+  etapa,
+  itemDaEtapa,
+  resposta,
+  respostaDoQuadro,
+  semAutomacao,
+  usuario,
+} from './helpers/funil';
 
 const modelo = {
   id: 'renovacao',
@@ -179,12 +186,16 @@ test('o DONO cria um funil por modelo, edita as etapas, move negócios e reabre 
   expect(chamadas[0]).toMatchObject({ metodo: 'POST', corpo: { modeloId: 'renovacao' } });
   expect(criar).toBeLessThanOrEqual(4);
 
-  // 2. Adicionar etapa: "+" (1) e "Adicionar etapa" (2) <= 3 cliques; renomear em seguida.
-  adicionar += 1;
-  await painel.getByRole('button', { name: 'Inserir etapa depois de Novo' }).click();
+  // 2. Inserir no meio: "⋯" (1), "Inserir etapa abaixo" (2) e "Adicionar etapa" (3) <= 3 cliques; renomear em seguida.
+  adicionar += 2;
+  await (await itemDaEtapa(page, painel, 'Novo', 'Inserir etapa abaixo')).click();
   await page.getByLabel('Nome da etapa').fill('Qualificação');
   adicionar += 1;
-  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
+
+  await page
+    .getByRole('dialog', { name: 'Nova etapa' })
+    .getByRole('button', { name: 'Adicionar etapa' })
+    .click();
 
   const nomes = painel
     .getByRole('list', { name: 'Etapas de Renovação' })
@@ -203,7 +214,7 @@ test('o DONO cria um funil por modelo, edita as etapas, move negócios e reabre 
     painel.getByRole('region', { name: 'Etapas finais' }).getByText('Ganho').first(),
   ).toBeVisible();
 
-  await painel.getByRole('button', { name: 'Desativar etapa Proposta' }).click();
+  await (await itemDaEtapa(page, painel, 'Proposta', 'Desativar')).click();
 
   const emUso = page.getByRole('dialog', { name: 'Desativar etapa em uso' });
 
@@ -217,7 +228,8 @@ test('o DONO cria um funil por modelo, edita as etapas, move negócios e reabre 
   await emUso.getByRole('button', { name: 'Desativar etapa' }).click();
 
   await expect(emUso).toBeHidden();
-  await expect(painel.getByRole('button', { name: 'Reativar etapa Proposta' })).toBeVisible();
+  await expect(await itemDaEtapa(page, painel, 'Proposta', 'Reativar')).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(chamadas.at(-1)).toMatchObject({ metodo: 'PUT', corpo: { ativo: false } });
 
   // 4. Fecha e reabre pelo lápis do quadro do funil criado.
@@ -240,7 +252,8 @@ test('o tutorial do editor abre dentro do painel e percorre os passos', async ({
   await page.goto('/kanban/pipeline/p1?editar=funil');
   await expect(editor(page, 'Funil Vendas')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Ver tutorial do editor' }).click();
+  await page.getByRole('button', { name: 'Mais ações do funil' }).click();
+  await page.getByRole('menuitem', { name: 'Ver tutorial do editor' }).click();
 
   const popover = page.locator('.driver-popover');
 

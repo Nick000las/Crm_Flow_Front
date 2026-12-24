@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 
 import { useAnonimizarLead } from '../hooks/use-lgpd';
 import { confirmacaoBate, resumoDaAnonimizacao, textoDeConfirmacao } from '../lib/lgpd';
+import { Surge } from './surge';
 
 const CONFIRMACAO_ID = 'anonimizar-confirmacao';
 const AJUDA_ID = 'anonimizar-confirmacao-ajuda';
@@ -46,7 +47,7 @@ function FormAnonimizar({ lead, comFormularios, onAnonimizado }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-2 text-sm">
         <p>
           <span className="font-medium">Sai de vez:</span> nome (vira "Lead anonimizado"), e-mail,
@@ -93,11 +94,13 @@ function FormAnonimizar({ lead, comFormularios, onAnonimizado }) {
         </p>
       </div>
 
-      <ApiErrorAlert
-        error={anonimizar.error}
-        id="anonimizar-erro"
-        title="Não foi possível anonimizar"
-      />
+      <Surge gap={4} visivel={Boolean(anonimizar.error)}>
+        <ApiErrorAlert
+          error={anonimizar.error}
+          id="anonimizar-erro"
+          title="Não foi possível anonimizar"
+        />
+      </Surge>
 
       <DialogFooter>
         <DialogClose

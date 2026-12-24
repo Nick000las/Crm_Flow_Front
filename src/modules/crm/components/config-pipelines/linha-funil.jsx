@@ -8,6 +8,7 @@ import { Eye, Pencil } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -59,12 +60,15 @@ function AtivoEExcluir({ pipeline, pipelines, onAviso }) {
         onExcluir={() => setExcluindo(true)}
       />
 
-      <ApiErrorAlert
-        className="basis-full"
-        error={atualizar.error}
-        id={`${idBase}-ativo-erro`}
-        title="Não foi possível mudar o funil"
-      />
+      <Recolhivel aberto={Boolean(atualizar.error)} className="-mt-2 basis-full">
+        <div className="pt-2">
+          <ApiErrorAlert
+            error={atualizar.error}
+            id={`${idBase}-ativo-erro`}
+            title="Não foi possível mudar o funil"
+          />
+        </div>
+      </Recolhivel>
 
       <ModalPresence>
         {desativando && (
@@ -131,7 +135,7 @@ export function LinhaFunil({ pipeline, pipelines, podeEditar, onAviso, onEditar,
         </Button>
         {podeEditar && (
           <>
-            <BotaoDuplicarFunil comNome onDuplicado={onDuplicado} pipeline={pipeline} />
+            <BotaoDuplicarFunil onDuplicado={onDuplicado} pipeline={pipeline} />
             <AtivoEExcluir onAviso={onAviso} pipeline={pipeline} pipelines={pipelines} />
           </>
         )}

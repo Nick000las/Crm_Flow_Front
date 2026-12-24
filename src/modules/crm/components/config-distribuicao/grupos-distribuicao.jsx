@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/empty-state';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -70,26 +72,32 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
           </div>
           <p className="text-xs text-muted-foreground">Usuários que recebem leads em rodízio.</p>
         </div>
-        {grupos.length > 0 && botaoNovo}
+        <Presenca deslocar={false} visivel={grupos.length > 0}>
+          {botaoNovo}
+        </Presenca>
       </div>
 
-      {grupos.length === 0 ? (
-        <EmptyState
-          description="Crie um grupo para dividir os leads de uma regra entre várias pessoas."
-          icon={Users}
-          title="Nenhum grupo ainda"
-        >
-          {botaoNovo}
-        </EmptyState>
-      ) : (
-        <ul className="relative border border-border">
-          <PresencaDeItens>
-            {grupos.map((grupo) => (
-              <ItemPresente
-                as="li"
-                className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
-                key={grupo.id}
-              >
+      <VazioOuLista
+        aviso={
+          <EmptyState
+            description="Crie um grupo para dividir os leads de uma regra entre várias pessoas."
+            icon={Users}
+            title="Nenhum grupo ainda"
+          >
+            {botaoNovo}
+          </EmptyState>
+        }
+        vazio={grupos.length === 0}
+      >
+        <ListaQueAbre className="border border-border" ordem={grupos.map((grupo) => grupo.id)}>
+          {grupos.map((grupo) => (
+            <ItemRecolhivel
+              as="li"
+              className="group/item"
+              data-item-animado={grupo.id}
+              key={grupo.id}
+            >
+              <div className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 group-last/item:border-b-0">
                 <div className="grid min-w-0 flex-1 gap-0.5">
                   <p className="text-sm font-medium">{grupo.nome}</p>
                   <p className="text-sm text-muted-foreground">
@@ -110,11 +118,11 @@ export function GruposDistribuicao({ grupos, usuarios, nomePorId, podeEditar, on
                     />
                   </div>
                 )}
-              </ItemPresente>
-            ))}
-          </PresencaDeItens>
-        </ul>
-      )}
+              </div>
+            </ItemRecolhivel>
+          ))}
+        </ListaQueAbre>
+      </VazioOuLista>
 
       <GrupoDialog
         grupo={emEdicao}

@@ -9,7 +9,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -83,7 +84,7 @@ export function SecaoPipelines() {
   }
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {podeEditar && (
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -115,10 +116,10 @@ export function SecaoPipelines() {
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      <ul aria-label="Funis" className="relative grid gap-3">
-        <PresencaDeItens>
-          {pipelines.map((pipeline) => (
-            <ItemPresente as="li" key={pipeline.id}>
+      <ListaQueAbre aria-label="Funis" className="-mb-3" ordem={pipelines.map(({ id }) => id)}>
+        {pipelines.map((pipeline) => (
+          <ItemRecolhivel as="li" data-item-animado={pipeline.id} key={pipeline.id}>
+            <div className="pb-3">
               <LinhaFunil
                 onAviso={setAviso}
                 onDuplicado={aoDuplicar}
@@ -130,10 +131,10 @@ export function SecaoPipelines() {
                 pipelines={pipelines}
                 podeEditar={podeEditar}
               />
-            </ItemPresente>
-          ))}
-        </PresencaDeItens>
-      </ul>
+            </div>
+          </ItemRecolhivel>
+        ))}
+      </ListaQueAbre>
 
       <FunilEditor
         focoAoFechar={atual ? idEditarFunil(atual.id) : undefined}

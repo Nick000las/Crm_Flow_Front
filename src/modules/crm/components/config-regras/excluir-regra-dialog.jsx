@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirRegra } from '../../hooks/use-regras';
+import { Surge } from '../surge';
 
 /**
  * @param {{
@@ -50,7 +51,7 @@ export function ExcluirRegraDialog({ regra, descricao, onOpenChange, onExcluida 
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(regra)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir regra</AlertDialogTitle>
           <AlertDialogDescription>
@@ -59,11 +60,13 @@ export function ExcluirRegraDialog({ regra, descricao, onOpenChange, onExcluida 
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-regra-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-regra-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

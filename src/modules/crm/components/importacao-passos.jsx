@@ -49,6 +49,7 @@ export function ImportacaoPassos({ atual }) {
             <span
               className={cn(
                 'grid size-6 place-items-center rounded-full border text-xs font-medium tabular-nums',
+                'transition-colors duration-(--motion-duration-standard)',
                 ativo && 'border-primary bg-primary text-primary-foreground',
                 feito && 'border-primary/30 bg-primary/10 text-primary',
                 !ativo && !feito && 'border-border bg-card',

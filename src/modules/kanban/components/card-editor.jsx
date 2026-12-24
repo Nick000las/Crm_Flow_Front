@@ -25,7 +25,9 @@ import {
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -36,7 +38,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 import { semChave } from '@/lib/objetos';
-import { cn } from '@/lib/utils';
+import { Surge } from '@/modules/crm/components/surge';
 
 import {
   formatDueDate,
@@ -480,8 +482,8 @@ export function CardEditor({
         )}
       </ModalPresence>
 
-      {changedElsewhere && (
-        <div className="kb-card-conflict flow-entra shrink-0" role="status">
+      <Recolhivel aberto={changedElsewhere} className="flow-root shrink-0">
+        <div className="kb-card-conflict" role="status">
           <p>Este card foi atualizado enquanto você editava. Seu rascunho foi mantido.</p>
           <Button
             variant="outline"
@@ -501,15 +503,15 @@ export function CardEditor({
             Carregar versão atual
           </Button>
         </div>
-      )}
+      </Recolhivel>
 
-      {error && (
-        <div className="shrink-0 px-6 pt-4">
+      <Recolhivel aberto={Boolean(error)} className="shrink-0">
+        <div className="px-6 pt-4">
           <Alert variant="destructive" role="alert" className="m-0">
             {error}
           </Alert>
         </div>
-      )}
+      </Recolhivel>
 
       <div
         className={`grid min-h-0 flex-1 overflow-y-auto lg:overflow-hidden ${
@@ -646,7 +648,7 @@ export function CardEditor({
                   </div>
                 </div>
 
-                {(!isNew || details.prazo) && (
+                <Surge gap={3} visivel={!isNew || Boolean(details.prazo)}>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
                     <label
                       className={`inline-flex items-center gap-2 text-xs font-medium ${
@@ -669,17 +671,19 @@ export function CardEditor({
                         </span>
                       )}
                     </label>
-                    {due && (
-                      <span className="kb-due flow-aparece" data-state={due.key}>
-                        {due.label} · {formatDueDate(details.prazo)}
-                      </span>
-                    )}
+                    <Presenca as="span" deslocar={false} visivel={Boolean(due)}>
+                      {due && (
+                        <span className="kb-due" data-state={due.key}>
+                          {due.label} · {formatDueDate(details.prazo)}
+                        </span>
+                      )}
+                    </Presenca>
                   </div>
-                )}
+                </Surge>
               </div>
 
               {/* Etiquetas */}
-              <section className="space-y-2.5" aria-labelledby="kb-labels-title">
+              <section className="space-y-2" aria-labelledby="kb-labels-title">
                 <div className="flex items-center justify-between">
                   <h3
                     id="kb-labels-title"
@@ -693,12 +697,10 @@ export function CardEditor({
                   </span>
                 </div>
 
-                {/* Fica montado mesmo vazio (e sem margem), para a última etiqueta sair animada. */}
-                <div
-                  className={cn(
-                    'relative flex flex-wrap items-center gap-1.5',
-                    details.etiquetas.length === 0 && 'mb-0',
-                  )}
+                <Surge
+                  className="relative flex flex-wrap items-center gap-1.5"
+                  gap={2}
+                  visivel={details.etiquetas.length > 0}
                 >
                   <PresencaDeItens>
                     {details.etiquetas.map((label) => (
@@ -725,9 +727,9 @@ export function CardEditor({
                       </ItemPresente>
                     ))}
                   </PresencaDeItens>
-                </div>
+                </Surge>
 
-                {details.etiquetas.length < 12 && (
+                <Surge gap={2} visivel={details.etiquetas.length < 12}>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Input
                       id="kb-new-label"
@@ -786,11 +788,11 @@ export function CardEditor({
                       </Button>
                     </div>
                   </div>
-                )}
+                </Surge>
               </section>
 
               {/* Checklist */}
-              <section className="space-y-2.5" aria-labelledby="kb-checklist-title">
+              <section className="space-y-2" aria-labelledby="kb-checklist-title">
                 <div className="flex items-center justify-between">
                   <h3
                     id="kb-checklist-title"
@@ -805,78 +807,77 @@ export function CardEditor({
                   </span>
                 </div>
 
-                {details.checklist.length > 0 && (
+                <Surge gap={2} visivel={details.checklist.length > 0}>
                   <div
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={progress}
                     aria-label={`${progress}% do checklist concluído`}
-                    className="flow-aparece h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
                   >
                     <div
                       className="h-full rounded-full bg-primary transition-[width] duration-(--motion-duration-standard)"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                )}
+                </Surge>
 
-                {/* Fica montado mesmo vazio, para o último item sair animado. */}
-                <div className="relative space-y-1.5 empty:hidden">
-                  <PresencaDeItens>
+                {/* Fica montado mesmo vazio (e sem margem), para o último item sair animado. */}
+                <div className="mb-0 empty:hidden">
+                  <ListaRecolhivel ids={details.checklist.map((item) => item.id)}>
                     {details.checklist.map((item, index) => (
-                      <ItemPresente
-                        key={item.id}
-                        className="group flex items-center gap-2.5 rounded-lg border border-border/70 bg-card/60 px-2.5 py-1.5 transition-colors focus-within:border-primary/50"
-                      >
-                        <Checkbox
-                          aria-label={`Concluir ${item.titulo}`}
-                          checked={item.concluido}
-                          onCheckedChange={(checkedValue) =>
-                            updateDetails({
-                              checklist: details.checklist.map((row) =>
-                                row.id === item.id ? { ...row, concluido: checkedValue } : row,
-                              ),
-                            })
-                          }
-                          className="shrink-0"
-                        />
-                        <Input
-                          aria-label={`Texto do item ${index + 1}`}
-                          required
-                          maxLength={200}
-                          value={item.titulo}
-                          onChange={(event) =>
-                            updateDetails({
-                              checklist: details.checklist.map((row) =>
-                                row.id === item.id ? { ...row, titulo: event.target.value } : row,
-                              ),
-                            })
-                          }
-                          className={` min-w-0 flex-1 text-sm ${
-                            item.concluido ? 'text-muted-foreground line-through' : ''
-                          }  `}
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={`Remover item ${item.titulo}`}
-                          onClick={() =>
-                            updateDetails({
-                              checklist: details.checklist.filter((row) => row.id !== item.id),
-                            })
-                          }
-                          className="opacity-60 transition-opacity hover:text-destructive group-hover:opacity-100"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
-                      </ItemPresente>
+                      <ItemRecolhivel className="flow-root" key={item.id}>
+                        <div className="group mb-2 flex items-center gap-2.5 rounded-lg border border-border/70 bg-card/60 px-2.5 py-1.5 transition-colors focus-within:border-primary/50">
+                          <Checkbox
+                            aria-label={`Concluir ${item.titulo}`}
+                            checked={item.concluido}
+                            onCheckedChange={(checkedValue) =>
+                              updateDetails({
+                                checklist: details.checklist.map((row) =>
+                                  row.id === item.id ? { ...row, concluido: checkedValue } : row,
+                                ),
+                              })
+                            }
+                            className="shrink-0"
+                          />
+                          <Input
+                            aria-label={`Texto do item ${index + 1}`}
+                            required
+                            maxLength={200}
+                            value={item.titulo}
+                            onChange={(event) =>
+                              updateDetails({
+                                checklist: details.checklist.map((row) =>
+                                  row.id === item.id ? { ...row, titulo: event.target.value } : row,
+                                ),
+                              })
+                            }
+                            className={` min-w-0 flex-1 text-sm ${
+                              item.concluido ? 'text-muted-foreground line-through' : ''
+                            }  `}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Remover item ${item.titulo}`}
+                            onClick={() =>
+                              updateDetails({
+                                checklist: details.checklist.filter((row) => row.id !== item.id),
+                              })
+                            }
+                            className="opacity-60 transition-opacity hover:text-destructive group-hover:opacity-100"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </ItemRecolhivel>
                     ))}
-                  </PresencaDeItens>
+                  </ListaRecolhivel>
                 </div>
 
-                {details.checklist.length < 100 && (
+                <Surge gap={2} visivel={details.checklist.length < 100}>
                   <div className="flex items-center gap-2">
                     <Input
                       id="kb-new-checklist-item"
@@ -900,7 +901,7 @@ export function CardEditor({
                       Item
                     </Button>
                   </div>
-                )}
+                </Surge>
               </section>
 
               {/* Opções avançadas (Modelo, Fluxo, Links, Anexos, Recorrência, Automações) */}
@@ -930,52 +931,57 @@ export function CardEditor({
                   </Button>
                 </div>
 
-                {showExtensions && (
-                  <div className="flow-aparece space-y-4">
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                      <Checkbox
-                        checked={details.modelo === true}
-                        onCheckedChange={(checkedValue) => updateDetails({ modelo: checkedValue })}
-                      />
-                      Salvar como modelo reutilizável
-                    </label>
-                    <CardFlowFields
-                      cardId={card.id}
-                      details={details}
-                      onChange={updateDetails}
-                      cards={[
-                        ...cards,
-                        ...(
-                          latestCard?.dependenciasResolvidas ??
-                          card.dependenciasResolvidas ??
-                          []
-                        ).filter((item) => !cards.some((existing) => existing.id === item.id)),
-                      ]}
-                      members={members}
+                <Surge className="space-y-4" gap={3} visivel={showExtensions}>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                    <Checkbox
+                      checked={details.modelo === true}
+                      onCheckedChange={(checkedValue) => updateDetails({ modelo: checkedValue })}
                     />
-                    <CardExtensions
-                      details={details}
-                      onChange={updateDetails}
-                      columns={columns}
-                      members={members}
-                      authApi={authApi}
-                      hideLegacyLead={hideLegacyLead}
-                      onDraftChange={setHasExtensionDraft}
-                    />
-                  </div>
-                )}
+                    Salvar como modelo reutilizável
+                  </label>
+                  <CardFlowFields
+                    cardId={card.id}
+                    details={details}
+                    onChange={updateDetails}
+                    cards={[
+                      ...cards,
+                      ...(
+                        latestCard?.dependenciasResolvidas ??
+                        card.dependenciasResolvidas ??
+                        []
+                      ).filter((item) => !cards.some((existing) => existing.id === item.id)),
+                    ]}
+                    members={members}
+                  />
+                  <CardExtensions
+                    details={details}
+                    onChange={updateDetails}
+                    columns={columns}
+                    members={members}
+                    authApi={authApi}
+                    hideLegacyLead={hideLegacyLead}
+                    onDraftChange={setHasExtensionDraft}
+                  />
+                </Surge>
               </div>
             </fieldset>
-
-            {fieldError && (
-              <Alert variant="destructive" role="alert" className="mt-4 mb-0">
-                {fieldError}
-              </Alert>
-            )}
           </div>
 
+          {/* Fora da rolagem: quem clica em Salvar vê o erro sem procurar. */}
+          <Recolhivel aberto={Boolean(fieldError)} className="shrink-0">
+            <div className="px-4 pb-3 pt-1 sm:px-6">
+              <Alert variant="destructive" role="alert">
+                {fieldError}
+              </Alert>
+            </div>
+          </Recolhivel>
+
           <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-3.5">
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <TrocaDeConteudo
+              chave={dirty ? 'alterado' : 'salvo'}
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+              deslocar={false}
+            >
               <span
                 className={`h-2 w-2 rounded-full ${
                   dirty ? 'bg-[var(--warning)]' : 'bg-muted-foreground/40'
@@ -987,7 +993,7 @@ export function CardEditor({
                 : isNew
                   ? 'Preencha o título para criar'
                   : 'Nenhuma alteração pendente'}
-            </p>
+            </TrocaDeConteudo>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" disabled={busy} onClick={requestClose}>
                 Cancelar

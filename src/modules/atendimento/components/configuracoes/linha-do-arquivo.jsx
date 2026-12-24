@@ -14,6 +14,8 @@ import {
   Trash2,
 } from 'lucide-react';
 
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -43,53 +45,53 @@ export function LinhaDoArquivo({ item, onAbrir, onEditar, onAlternarEstado, onRe
   const arquivado = item.estado === 'arquivado';
 
   return (
-    <li
-      className="flex items-start gap-3 px-5 py-3.5"
-      data-arquivo={item.id}
-      data-item-animado={item.id}
-    >
-      <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-          <span className="min-w-0 break-words">{item.nome}</span>
-          <Badge variant="outline">{rotuloDoTipo(item.tipo)}</Badge>
-          {arquivado && <Badge variant="outline">{T.arquivado}</Badge>}
-        </p>
-        <p className="mt-0.5 text-sm break-words text-muted-foreground">
-          <span className="sr-only">{T.quandoRotulo}: </span>
-          {item.quandoEnviar}
-        </p>
-        <p className="mt-0.5 text-xs break-words text-muted-foreground">
-          {formatarTamanho(item.tamanhoBytes)}
-          {item.tags.length > 0 ? ` · ${item.tags.join(', ')}` : ''}
-        </p>
+    <ItemRecolhivel as="li" data-arquivo={item.id} data-item-animado={item.id}>
+      <div className="flex items-start gap-3 px-5 py-3.5">
+        <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+            <span className="min-w-0 break-words">{item.nome}</span>
+            <Badge variant="outline">{rotuloDoTipo(item.tipo)}</Badge>
+            <Presenca as="span" className="inline-flex" deslocar={false} visivel={arquivado}>
+              <Badge variant="outline">{T.arquivado}</Badge>
+            </Presenca>
+          </p>
+          <p className="mt-0.5 text-sm break-words text-muted-foreground">
+            <span className="sr-only">{T.quandoRotulo}: </span>
+            {item.quandoEnviar}
+          </p>
+          <p className="mt-0.5 text-xs break-words text-muted-foreground">
+            {formatarTamanho(item.tamanhoBytes)}
+            {item.tags.length > 0 ? ` · ${item.tags.join(', ')}` : ''}
+          </p>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={T.acoes(item.nome)}
+            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44 ring-border">
+            <DropdownMenuItem onClick={() => onAbrir(item)}>
+              <ExternalLink aria-hidden="true" />
+              {T.abrir}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEditar(item)}>
+              <Pencil aria-hidden="true" />
+              {T.editar}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onAlternarEstado(item)}>
+              {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
+              {arquivado ? T.reativar : T.arquivar}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onRemover(item)} variant="destructive">
+              <Trash2 aria-hidden="true" />
+              {T.remover}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={T.acoes(item.nome)}
-          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-        >
-          <MoreHorizontal aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44 ring-border">
-          <DropdownMenuItem onClick={() => onAbrir(item)}>
-            <ExternalLink aria-hidden="true" />
-            {T.abrir}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onEditar(item)}>
-            <Pencil aria-hidden="true" />
-            {T.editar}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onAlternarEstado(item)}>
-            {arquivado ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
-            {arquivado ? T.reativar : T.arquivar}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onRemover(item)} variant="destructive">
-            <Trash2 aria-hidden="true" />
-            {T.remover}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
+    </ItemRecolhivel>
   );
 }

@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { semChave } from '@/lib/objetos';
@@ -36,6 +37,7 @@ import { CampoOptOut } from './campo-opt-out';
 import { CampoResponsavel } from './campo-responsavel';
 import { DuplicadosDialog } from './duplicados-dialog';
 import { LupaCnpj } from './lupa-cnpj';
+import { Surge } from './surge';
 
 const PREFIXO_ID = 'lead-form-';
 const ERRO_GERAL_ID = 'lead-form-erro';
@@ -50,16 +52,10 @@ const htmlId = (idCampo) => `${PREFIXO_ID}${idCampo.replaceAll('.', '-')}`;
  */
 function ParecidosAoVivo({ candidatos }) {
   return (
-    <div
-      className={
-        candidatos.length > 0
-          ? 'flow-entra rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-          : 'sr-only'
-      }
-      role="status"
-    >
-      {candidatos.length > 0 && (
-        <>
+    // A região viva fica montada, sem caixa (`contents`), para o aviso ser anunciado.
+    <div className="contents" role="status">
+      <Surge visivel={candidatos.length > 0}>
+        <div className="rounded-lg border border-border bg-surface px-3 py-2 text-sm">
           <p className="font-medium">
             Parecido com {candidatos.length === 1 ? 'um lead' : 'leads'} que já existe:
           </p>
@@ -79,8 +75,8 @@ function ParecidosAoVivo({ candidatos }) {
               </li>
             ))}
           </ul>
-        </>
-      )}
+        </div>
+      </Surge>
     </div>
   );
 }
@@ -290,11 +286,22 @@ export function LeadForm({
       noValidate
       onSubmit={handleSubmit}
     >
-      <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-5 [@media(max-height:500px)]:flex-none">
-        <ApiErrorAlert error={erroGeral} id={ERRO_GERAL_ID} title="Não foi possível salvar" />
+      <div className="flex flex-col flex-1 content-start gap-4 overflow-y-auto px-6 py-5 [@media(max-height:500px)]:flex-none">
+        <Surge visivel={Boolean(erroGeral)}>
+          <ApiErrorAlert error={erroGeral} id={ERRO_GERAL_ID} title="Não foi possível salvar" />
+        </Surge>
         <ParecidosAoVivo candidatos={parecidos} />
 
-        {camposVisiveis.map(campoDoForm)}
+        {/* Campo que uma regra mostra ou esconde abre e fecha; o espaço vai dentro de cada um. */}
+        <div className="-mb-4 min-w-0">
+          <ListaRecolhivel ids={camposVisiveis.map(idNoForm)}>
+            {camposVisiveis.map((campo) => (
+              <ItemRecolhivel key={idNoForm(campo)}>
+                <div className="pb-4">{campoDoForm(campo)}</div>
+              </ItemRecolhivel>
+            ))}
+          </ListaRecolhivel>
+        </div>
 
         {usuarios.length > 0 && (
           <CampoResponsavel

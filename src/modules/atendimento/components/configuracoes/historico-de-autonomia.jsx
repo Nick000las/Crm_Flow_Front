@@ -29,12 +29,14 @@ export function HistoricoDeAutonomia({ itens }) {
             <Skeleton className="h-4 w-3/4" />
           </div>
         )}
-        {historico.error && <p className="text-sm text-destructive">{T.historicoErro}</p>}
+        {historico.error && (
+          <p className="flow-aparece text-sm text-destructive">{T.historicoErro}</p>
+        )}
         {historico.data && mudancas.length === 0 && (
-          <p className="text-sm text-muted-foreground">{T.historicoVazio}</p>
+          <p className="flow-aparece text-sm text-muted-foreground">{T.historicoVazio}</p>
         )}
         {mudancas.length > 0 && (
-          <ul className="grid gap-1.5 text-sm text-muted-foreground">
+          <ul className="flow-aparece grid gap-1.5 text-sm text-muted-foreground">
             {mudancas.map((mudanca) => (
               <li className="min-w-0 break-words" key={mudanca.id}>
                 {descreverMudanca(mudanca, itens)}

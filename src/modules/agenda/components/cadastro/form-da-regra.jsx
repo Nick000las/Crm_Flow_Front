@@ -22,6 +22,18 @@ import { TEXTOS_CADASTRO } from '../../lib/cadastro-textos';
 const R = TEXTOS_CADASTRO.regras;
 const UNIDADES = Object.entries(R.unidades).map(([valor, rotulo]) => ({ valor, rotulo }));
 
+function SemLimite({ id, rotulo, marcado, desabilitado, onMudar }) {
+  return (
+    <Label
+      className="min-h-9 w-fit cursor-pointer gap-2.5 font-normal pointer-coarse:min-h-11"
+      htmlFor={id}
+    >
+      <Checkbox checked={marcado} disabled={desabilitado} id={id} onCheckedChange={onMudar} />
+      {rotulo}
+    </Label>
+  );
+}
+
 /**
  * @param {{
  *   regra: import('../../api/cadastro.api').RegraDeAgendamento,
@@ -77,111 +89,103 @@ export function FormDaRegra({
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={enviar}>
-      <fieldset className="grid gap-1.5" disabled={!podeEditar}>
-        <legend className="mb-1.5 text-sm font-medium">{R.minima}</legend>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 sm:max-w-sm">
-          <Input
-            aria-describedby={`${prefixo}-minima-ajuda`}
-            aria-invalid={erros.minima ? true : undefined}
-            aria-label={R.minima}
-            inputMode="numeric"
-            name="minimaValor"
-            onChange={(evento) => mudar('minimaValor', evento.target.value)}
-            value={form.minimaValor}
-          />
-          <SelectSimples
-            aria-label={R.unidade}
-            onChange={(valor) => mudar('minimaUnidade', valor || 'minutos')}
-            opcoes={UNIDADES}
-            value={form.minimaUnidade}
+    <Form className="@container grid min-w-0 gap-4" noValidate onSubmit={enviar}>
+      <div className="grid gap-4 @2xl:grid-cols-3 @2xl:gap-6">
+        <CampoForm
+          ajuda={R.minimaAjuda}
+          erro={erros.minima}
+          id={`${prefixo}-minima`}
+          label={R.minima}
+        >
+          {(controle) => (
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                {...controle}
+                disabled={!podeEditar}
+                inputMode="numeric"
+                name="minimaValor"
+                onChange={(evento) => mudar('minimaValor', evento.target.value)}
+                value={form.minimaValor}
+              />
+              <SelectSimples
+                aria-label={R.unidade}
+                disabled={!podeEditar}
+                onChange={(valor) => mudar('minimaUnidade', valor || 'minutos')}
+                opcoes={UNIDADES}
+                value={form.minimaUnidade}
+              />
+            </div>
+          )}
+        </CampoForm>
+
+        <div className="grid min-w-0 content-start gap-1">
+          <CampoForm
+            ajuda={R.maximaAjuda}
+            erro={erros.maxima}
+            id={`${prefixo}-maxima`}
+            label={R.maxima}
+          >
+            {(controle) => (
+              <Input
+                {...controle}
+                disabled={!podeEditar || form.semMaxima}
+                inputMode="numeric"
+                name="maximaDias"
+                onChange={(evento) => mudar('maximaDias', evento.target.value)}
+                placeholder={form.semMaxima ? R.semLimiteNoCampo : undefined}
+                value={form.semMaxima ? '' : form.maximaDias}
+              />
+            )}
+          </CampoForm>
+          <SemLimite
+            desabilitado={!podeEditar}
+            id={`${prefixo}-sem-maxima`}
+            marcado={form.semMaxima}
+            onMudar={(marcado) => {
+              mudar('semMaxima', marcado);
+
+              if (!marcado && !form.maximaDias) {
+                mudar('maximaDias', '90');
+              }
+            }}
+            rotulo={R.semMaxima}
           />
         </div>
-        <p className="text-xs text-muted-foreground" id={`${prefixo}-minima-ajuda`}>
-          {R.minimaAjuda}
-        </p>
-        {erros.minima && (
-          <p className="flow-aparece text-xs text-destructive" role="alert">
-            {erros.minima}
-          </p>
-        )}
-      </fieldset>
 
-      <CampoForm
-        ajuda={R.maximaAjuda}
-        erro={erros.maxima}
-        id={`${prefixo}-maxima`}
-        label={R.maxima}
-      >
-        {(controle) => (
-          <div className="grid gap-2 sm:max-w-sm">
-            <Input
-              {...controle}
-              disabled={!podeEditar || form.semMaxima}
-              inputMode="numeric"
-              name="maximaDias"
-              onChange={(evento) => mudar('maximaDias', evento.target.value)}
-              value={form.semMaxima ? '' : form.maximaDias}
-            />
-            <Label
-              className="min-h-9 cursor-pointer gap-2.5 font-normal pointer-coarse:min-h-11"
-              htmlFor={`${prefixo}-sem-maxima`}
-            >
-              <Checkbox
-                checked={form.semMaxima}
-                disabled={!podeEditar}
-                id={`${prefixo}-sem-maxima`}
-                onCheckedChange={(marcado) => {
-                  mudar('semMaxima', marcado);
-
-                  if (!marcado && !form.maximaDias) {
-                    mudar('maximaDias', '90');
-                  }
-                }}
+        <div className="grid min-w-0 content-start gap-1">
+          <CampoForm
+            ajuda={R.limiteAjuda}
+            erro={erros.limite}
+            id={`${prefixo}-limite`}
+            label={R.limite}
+          >
+            {(controle) => (
+              <Input
+                {...controle}
+                disabled={!podeEditar || form.semLimite}
+                inputMode="numeric"
+                name="limitePorDia"
+                onChange={(evento) => mudar('limitePorDia', evento.target.value)}
+                placeholder={form.semLimite ? R.semLimiteNoCampo : undefined}
+                value={form.semLimite ? '' : form.limitePorDia}
               />
-              {R.semMaxima}
-            </Label>
-          </div>
-        )}
-      </CampoForm>
+            )}
+          </CampoForm>
+          <SemLimite
+            desabilitado={!podeEditar}
+            id={`${prefixo}-sem-limite`}
+            marcado={form.semLimite}
+            onMudar={(marcado) => {
+              mudar('semLimite', marcado);
 
-      <CampoForm
-        ajuda={R.limiteAjuda}
-        erro={erros.limite}
-        id={`${prefixo}-limite`}
-        label={R.limite}
-      >
-        {(controle) => (
-          <div className="grid gap-2 sm:max-w-sm">
-            <Input
-              {...controle}
-              disabled={!podeEditar || form.semLimite}
-              inputMode="numeric"
-              name="limitePorDia"
-              onChange={(evento) => mudar('limitePorDia', evento.target.value)}
-              value={form.semLimite ? '' : form.limitePorDia}
-            />
-            <Label
-              className="min-h-9 cursor-pointer gap-2.5 font-normal pointer-coarse:min-h-11"
-              htmlFor={`${prefixo}-sem-limite`}
-            >
-              <Checkbox
-                checked={form.semLimite}
-                disabled={!podeEditar}
-                id={`${prefixo}-sem-limite`}
-                onCheckedChange={(marcado) => {
-                  mudar('semLimite', marcado);
-
-                  if (!marcado && !form.limitePorDia) {
-                    mudar('limitePorDia', '10');
-                  }
-                }}
-              />
-              {R.semLimite}
-            </Label>
-          </div>
-        )}
-      </CampoForm>
+              if (!marcado && !form.limitePorDia) {
+                mudar('limitePorDia', '10');
+              }
+            }}
+            rotulo={R.semLimite}
+          />
+        </div>
+      </div>
 
       <ApiErrorAlert error={erro} title={R.erroSalvar} />
 

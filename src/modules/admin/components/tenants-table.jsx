@@ -9,7 +9,10 @@ import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
+import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { MODELO_EMPRESAS } from '../lib/modelos-de-tabela';
 import { rotuloDoModulo } from '../lib/modulos';
@@ -17,6 +20,9 @@ import { TenantStatusBadge } from './tenant-status-badge';
 
 export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFiltros }) {
   const navigate = useNavigate();
+
+  // A tabela que volta de um filtro sem resultado entra; a que já veio pronta entra com a tela.
+  const vazia = useEsperou(tenants.length === 0);
 
   if (tenants.length === 0) {
     if (filtrado) {
@@ -51,15 +57,21 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
   }
 
   return (
-    <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-      <Table className="block md:table" modelo={MODELO_EMPRESAS}>
+    <div
+      className={cn(
+        'theme-data-table overflow-x-auto rounded-xl border border-border',
+        vazia && 'flow-aparece',
+      )}
+    >
+      <Table className="block max-md:[&>tbody]:block md:table" modelo={MODELO_EMPRESAS}>
         <TableColumnsHeader className="hidden md:table-header-group" modelo={MODELO_EMPRESAS} />
 
-        <TableBody className="block md:table-row-group">
+        <CorpoDaTabela id="tenants" ordem={tenants.map((tenant) => tenant.id)}>
           {tenants.map((tenant) => (
             <TableRow
               className="grid grid-cols-1 cursor-pointer py-2 hover:bg-muted/40 md:table-row md:py-0"
               data-interactive="true"
+              data-item-animado={tenant.id}
               key={tenant.id}
               onClick={(event) => {
                 if (event.target instanceof Element && event.target.closest('a, button')) {
@@ -90,7 +102,7 @@ export function TenantsTable({ tenants, acaoVazio, filtrado = false, onLimparFil
               </TableCell>
             </TableRow>
           ))}
-        </TableBody>
+        </CorpoDaTabela>
       </Table>
     </div>
   );

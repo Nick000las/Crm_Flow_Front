@@ -32,6 +32,7 @@ import {
   valoresDoItem,
 } from '../../lib/catalogo';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'descricao', 'preco'];
 
@@ -96,7 +97,7 @@ function FormItem({ item, onSalvo }) {
   const semPreco = !valores.preco.trim();
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroDe('nome')} id="item-nome" label="Nome" obrigatorio>
         {(controle) => (
           <Input
@@ -149,9 +150,9 @@ function FormItem({ item, onSalvo }) {
         <Label htmlFor="item-a-partir-de">Preço "a partir de"</Label>
       </div>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={mutacao.error} id="item-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

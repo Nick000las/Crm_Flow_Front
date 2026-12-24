@@ -5,9 +5,25 @@
 export const TEXTOS_LEMBRETES = Object.freeze({
   carregando: 'Carregando os lembretes…',
   descricao:
-    'O cliente recebe a confirmação ao agendar, o lembrete com os botões “Confirmo” e “Quero remarcar” e, se você quiser, o formulário de anamnese.',
+    'Depois de 24 horas sem mensagem do cliente, o WhatsApp só entrega mensagens aprovadas pela Meta. Escolha uma em cada aviso: sem ela, o aviso não chega a esses clientes e a equipe vê o motivo.',
+  saibaMais: 'Saiba mais',
+  cartoes: Object.freeze({
+    confirmacao: Object.freeze({
+      titulo: 'Ao agendar',
+      descricao: 'Data, hora, serviço e profissional, assim que o agendamento é confirmado.',
+    }),
+    lembrete: Object.freeze({
+      titulo: 'Antes do horário',
+      descricao: 'Lembrete com os botões “Confirmo” e “Quero remarcar”.',
+    }),
+    anamnese: Object.freeze({
+      titulo: 'Anamnese',
+      descricao: 'Link do formulário para o cliente preencher antes da consulta.',
+    }),
+  }),
   janela: {
-    legenda: 'Lembrete antes do agendamento',
+    legenda: 'Quando enviar o lembrete',
+    ligar: 'Enviar o lembrete',
     ajuda:
       'Sai dentro do seu horário de atendimento, nunca de madrugada. Cancelado ou remarcado antes do envio, não sai.',
     opcoes: Object.freeze([
@@ -27,19 +43,14 @@ export const TEXTOS_LEMBRETES = Object.freeze({
   },
   confirmacao: {
     rotulo: 'Enviar a confirmação ao agendar',
-    ajuda: 'Data, hora, serviço e profissional, assim que o agendamento é confirmado.',
   },
   botoes: {
-    titulo: 'O que cada botão faz',
     confirmo:
       '“Confirmo” marca a presença como confirmada pelo cliente. Não muda a etapa do negócio nem pausa o bot.',
     remarcar:
       '“Quero remarcar” devolve a conversa ao bot com os dados do agendamento, para oferecer novos horários.',
   },
   template: {
-    titulo: 'Mensagem para quem não escreve há mais de 24 horas',
-    descricao:
-      'Depois de 24 horas sem mensagem do cliente, o WhatsApp só entrega mensagens aprovadas pela Meta. Sem uma mensagem aprovada aqui, o lembrete não chega a esses clientes e a equipe vê o motivo.',
     usar: 'Usar uma mensagem aprovada',
     nome: 'Nome da mensagem aprovada',
     nomeAjuda: 'Exatamente como foi aprovado na Meta: minúsculas, números e _.',
@@ -75,25 +86,23 @@ export const TEXTOS_LEMBRETES = Object.freeze({
     tipos: Object.freeze({
       confirmacao: Object.freeze({
         titulo: 'Confirmação',
-        descricao: 'Mensagem enviada ao confirmar o agendamento.',
+        descricao: 'Para quem não escreve há mais de 24 horas.',
       }),
       lembrete: Object.freeze({
         titulo: 'Lembrete',
-        descricao: 'Mensagem enviada antes do agendamento, com os botões.',
+        descricao: 'Para quem não escreve há mais de 24 horas.',
       }),
       anamnese: Object.freeze({
         titulo: 'Anamnese',
         descricao:
-          'Mensagem que leva o link do formulário. Precisa da variável “Link do formulário”.',
+          'Para quem não escreve há mais de 24 horas. Precisa da variável “Link do formulário”.',
       }),
     }),
   },
   anamnese: {
-    titulo: 'Anamnese antes da consulta',
-    descricao:
+    explicacao:
       'O cliente recebe o link pessoal do formulário (o mesmo que a equipe envia pela conversa) assim que o agendamento é confirmado. Quando ele preenche, o profissional é avisado no sino (sem usuário ligado ao profissional, o aviso vai para o dono). Quem já preencheu não recebe de novo, e as respostas nunca vão na mensagem. Para agendamentos distantes, confira a validade do link no formulário.',
     padrao: 'Para todos os serviços',
-    padraoAjuda: 'Vale para o serviço que não tiver regra própria abaixo.',
     formulario: 'Formulário',
     formularioVazio: 'Escolha o formulário…',
     semFormularios:

@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { DeleteTenantDialog } from '../components/delete-tenant-dialog';
 import { TenantFeaturesSection } from '../components/tenant-features-section';
@@ -57,7 +58,9 @@ export default function TenantDetailPage() {
       <PageHeader trail={trilha} description={tenant.subdomain} title={tenant.nome} />
 
       <div className="flow-entra grid gap-6" aria-busy={atualizando}>
-        {erro && <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />}
+        <Surge gap={5} primeiro visivel={Boolean(erro)}>
+          <ApiErrorAlert error={erro} id={TENANT_ERROR_ID} />
+        </Surge>
         {atualizando && <LoadingState somenteLeitor label="Atualizando dados da empresa…" />}
         {/* Sem `key` de remontagem: depois de um salvamento bem-sucedido o
             estado local de cada seção já é igual ao que foi gravado — é o que

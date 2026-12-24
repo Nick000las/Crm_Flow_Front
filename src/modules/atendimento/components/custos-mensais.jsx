@@ -9,7 +9,7 @@ import { Receipt } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { Linha } from '@/components/loading-skeletons-telas';
-import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -89,7 +89,7 @@ function ValoresDaMeta({ valores }) {
   }
 
   return (
-    <Form className="grid gap-4 border-t border-border p-5" noValidate onSubmit={salvar}>
+    <Form className="flex flex-col gap-4 border-t border-border p-5" noValidate onSubmit={salvar}>
       <div className="grid gap-1">
         <h3 className="text-sm font-semibold">{T.tituloValores}</h3>
         <p className="text-sm text-muted-foreground">{T.descricaoValores}</p>
@@ -111,18 +111,20 @@ function ValoresDaMeta({ valores }) {
               value={campos[categoria]}
             />
             {erros[categoria] && (
-              <p className="text-xs text-destructive" id={`${id}-${categoria}-erro`}>
+              <p className="flow-aparece text-xs text-destructive" id={`${id}-${categoria}-erro`}>
                 {erros[categoria]}
               </p>
             )}
           </div>
         ))}
       </div>
-      <Presenca visivel={alterado || gravar.isPending}>
-        <Button disabled={gravar.isPending} type="submit">
-          {gravar.isPending ? T.salvando : T.salvar}
-        </Button>
-      </Presenca>
+      <Recolhivel aberto={alterado || gravar.isPending} className="-mt-4">
+        <div className="pt-4">
+          <Button disabled={gravar.isPending} type="submit">
+            {gravar.isPending ? T.salvando : T.salvar}
+          </Button>
+        </div>
+      </Recolhivel>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </Form>
   );

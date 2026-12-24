@@ -132,7 +132,8 @@ test('no editor do quadro, "Duplicar funil" leva ao quadro da cópia com o edito
   mockApi(page);
 
   await page.goto('/kanban/pipeline/p1?editar=funil');
-  await editor(page, 'Funil Vendas').getByRole('button', { name: 'Duplicar funil' }).click();
+  await editor(page, 'Funil Vendas').getByRole('button', { name: 'Mais ações do funil' }).click();
+  await page.getByRole('menuitem', { name: 'Duplicar funil' }).click();
   await confirmar(page);
 
   await expect(page).toHaveURL(/\/crm\/negocios\?pipeline=p9&editar=funil$/);
@@ -170,4 +171,7 @@ test('o OPERADOR consulta os funis, sem "Duplicar funil"', async ({ page }) => {
   await page.goto('/crm/configuracoes/pipelines?pipeline=p1&editar=funil');
   await expect(editor(page, 'Funil Vendas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duplicar funil' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mais ações do funil' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Ver tutorial do editor' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Duplicar funil' })).toHaveCount(0);
 });

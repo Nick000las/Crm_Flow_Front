@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirOpcao } from '../../hooks/use-listas';
+import { Surge } from '../surge';
 
 /**
  * Excluir uma opção sem uso. Em uso ou última da lista, o back responde 409
@@ -57,7 +58,7 @@ export function ExcluirOpcaoDialog({ tipo, opcao, onOpenChange, onExcluida, pipe
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(opcao)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>{pipelineId ? 'Excluir etapa' : 'Excluir opção'}</AlertDialogTitle>
           <AlertDialogDescription>
@@ -66,11 +67,13 @@ export function ExcluirOpcaoDialog({ tipo, opcao, onOpenChange, onExcluida, pipe
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-opcao-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-opcao-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

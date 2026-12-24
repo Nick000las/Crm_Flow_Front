@@ -32,6 +32,7 @@ import {
 import { CampoForm } from './campo-form';
 import { OpcoesEditor } from './opcoes-editor';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 
 const OPCOES_TIPO = Object.entries(ROTULOS_TIPO).map(([valor, rotulo]) => ({ valor, rotulo }));
 const CAMPOS_DO_SERVIDOR = ['label', 'tipo', 'opcoes'];
@@ -84,7 +85,7 @@ function FormDefinicao({ definicao, proximaOrdem, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroDe('label')} id="definicao-label" label="Nome do campo" obrigatorio>
         {(controle) => (
           <Input
@@ -116,11 +117,11 @@ function FormDefinicao({ definicao, proximaOrdem, onSalvo }) {
             />
           )}
         </CampoForm>
-        {editando && valores.tipo !== definicao.tipo && (
-          <p className="flow-aparece mt-2 text-xs text-muted-foreground" role="status">
+        <Surge gap={0} visivel={editando && valores.tipo !== definicao.tipo}>
+          <p className="pt-2 text-xs text-muted-foreground" role="status">
             Mudar o tipo não converte os valores já salvos nos leads.
           </p>
-        )}
+        </Surge>
 
         <Recolhivel aberto={usaOpcoes(valores.tipo)}>
           <div className="pt-4">
@@ -134,9 +135,9 @@ function FormDefinicao({ definicao, proximaOrdem, onSalvo }) {
         </Recolhivel>
       </div>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={mutacao.error} id="definicao-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

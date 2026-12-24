@@ -3,6 +3,7 @@
  * arquivo e mostra o preparo, o download pronto ou a falha. A busca dos pedidos é a do hook.
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -82,7 +83,7 @@ export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
 
           {falhaDoPedido ? (
             <p
-              className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive"
+              className="flow-aparece rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive"
               id="exportacao-titular-erro"
               role="alert"
             >
@@ -98,29 +99,31 @@ export function ExportarTitularDialog({ pessoaId, open, onOpenChange }) {
           <DialogClose render={<Button type="button" variant="outline" />}>
             {TEXTOS.fechar}
           </DialogClose>
-          {estado.estado === 'pronto' ? (
-            <Button
-              aria-busy={baixar.isPending}
-              disabled={baixar.isPending}
-              loading={baixar.isPending}
-              loadingText={TEXTOS.gerando}
-              onClick={baixarArquivo}
-              type="button"
-            >
-              {TEXTOS.baixar}
-            </Button>
-          ) : (
-            <Button
-              aria-busy={preparando}
-              disabled={preparando}
-              loading={preparando}
-              loadingText={TEXTOS.gerando}
-              onClick={gerar}
-              type="button"
-            >
-              {TEXTOS.gerar}
-            </Button>
-          )}
+          <TrocaDeConteudo chave={String(estado.estado === 'pronto')} deslocar={false}>
+            {estado.estado === 'pronto' ? (
+              <Button
+                aria-busy={baixar.isPending}
+                disabled={baixar.isPending}
+                loading={baixar.isPending}
+                loadingText={TEXTOS.gerando}
+                onClick={baixarArquivo}
+                type="button"
+              >
+                {TEXTOS.baixar}
+              </Button>
+            ) : (
+              <Button
+                aria-busy={preparando}
+                disabled={preparando}
+                loading={preparando}
+                loadingText={TEXTOS.gerando}
+                onClick={gerar}
+                type="button"
+              >
+                {TEXTOS.gerar}
+              </Button>
+            )}
+          </TrocaDeConteudo>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +21,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
 import { getFieldError } from '@/services/api';
 
@@ -42,6 +42,7 @@ import {
 } from '../../lib/destino-assistente';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 /**
  * Um cartão: uma ação do bot. O formulário nasce do destino salvo e segue o cache: depois de
@@ -55,8 +56,6 @@ function CartaoDestino({ item, pipelines, onAviso }) {
   const salvar = useSalvarDestinoDoAssistente();
   const remover = useRemoverDestinoDoAssistente();
   const mudou = mudouDestino(valores, destino);
-  const teveDestino = useEsperou(Boolean(destino));
-  const estavaSemDestino = useEsperou(!destino);
   const pipeline = pipelines.find((opcao) => opcao.id === valores.pipelineId);
   const opcoesPipeline = pipelinesDoDestino(pipelines, valores.pipelineId);
   const opcoesEtapa = etapasDoDestino(pipeline, valores.statusKey);
@@ -106,6 +105,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
     });
   }
 
+  const textoDoSelo = String(destino?.valido);
   const selo = !destino ? (
     <Badge variant="outline" className="text-2xs text-muted-foreground">
       {TEXTOS_DESTINO.NAO_CONFIGURADO}
@@ -123,7 +123,7 @@ function CartaoDestino({ item, pipelines, onAviso }) {
   return (
     <Card
       aria-labelledby={`${idBase}-titulo`}
-      className="grid gap-4 px-4 py-4"
+      className="flex flex-col gap-4 px-4 py-4"
       layout="plain"
       role="group"
     >
@@ -131,22 +131,22 @@ function CartaoDestino({ item, pipelines, onAviso }) {
         <h4 className="text-sm font-semibold" id={`${idBase}-titulo`}>
           {label}
         </h4>
-        {selo}
+        <TrocaDeConteudo chave={textoDoSelo} deslocar={false}>
+          {selo}
+        </TrocaDeConteudo>
       </div>
 
-      {destino && !destino.valido && (
+      <Surge visivel={Boolean(destino && !destino.valido)}>
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {textoDaCausa(destino.causa)}
+          {destino && !destino.valido && textoDaCausa(destino.causa)}
         </p>
-      )}
+      </Surge>
 
-      {!destino && (
-        <p className={cn('text-sm text-muted-foreground', teveDestino && 'flow-aparece')}>
-          {TEXTOS_DESTINO.SEM_DESTINO}
-        </p>
-      )}
+      <Surge visivel={!destino}>
+        <p className="text-sm text-muted-foreground">{TEXTOS_DESTINO.SEM_DESTINO}</p>
+      </Surge>
 
-      <div className="grid gap-4">
+      <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <CampoForm
             erro={erroDe('pipelineId')}
@@ -185,39 +185,37 @@ function CartaoDestino({ item, pipelines, onAviso }) {
           </CampoForm>
         </div>
 
-        {erroSemCampo && (
+        <Surge gap={4} visivel={Boolean(erroSemCampo)}>
           <ApiErrorAlert
             error={salvar.error}
             id={`${idBase}-erro`}
             title={TEXTOS_DESTINO.ERRO_SALVAR}
           />
-        )}
+        </Surge>
 
-        {remover.error && (
+        <Surge gap={4} visivel={Boolean(remover.error)}>
           <ApiErrorAlert
             error={remover.error}
             id={`${idBase}-erro-remover`}
             title={TEXTOS_DESTINO.ERRO_REMOVER}
           />
-        )}
+        </Surge>
 
-        {destino && (
-          <div className={estavaSemDestino ? 'flow-aparece' : undefined}>
-            <Button
-              disabled={ocupado}
-              onClick={() => setConfirmandoRemocao(true)}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {TEXTOS_DESTINO.REMOVER}
-            </Button>
-          </div>
-        )}
+        <Surge visivel={Boolean(destino)}>
+          <Button
+            disabled={ocupado}
+            onClick={() => setConfirmandoRemocao(true)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {TEXTOS_DESTINO.REMOVER}
+          </Button>
+        </Surge>
       </div>
 
       <AlertDialog onOpenChange={setConfirmandoRemocao} open={confirmandoRemocao}>
-        <AlertDialogContent>
+        <AlertDialogContent className="flex flex-col">
           <AlertDialogHeader>
             <AlertDialogTitle>{TEXTOS_DESTINO.CONFIRMAR_REMOCAO_TITULO}</AlertDialogTitle>
             <AlertDialogDescription>

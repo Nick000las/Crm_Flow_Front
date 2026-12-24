@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Form } from '@/components/ui/form';
@@ -26,6 +27,7 @@ import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { camposCompativeis, configMudou, configParaEnvio, valoresDaConfig } from '../../lib/cnpj';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const PREFIXO_ERRO = 'mapeamento.';
 
@@ -90,7 +92,7 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
       <div className="grid max-w-2xl gap-4">
         <label className="flex items-center gap-2 text-sm" htmlFor="cnpj-ativo">
           <Switch
@@ -131,11 +133,11 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
         </label>
       </div>
 
-      {semDestino && (
+      <Surge gap={5} visivel={semDestino}>
         <Alert className="max-w-2xl" role="status" variant="warning">
           Nenhum dado será preenchido: escolha abaixo o destino de ao menos um dado da Receita.
         </Alert>
-      )}
+      </Surge>
 
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Para onde vai cada dado da Receita</legend>
@@ -171,16 +173,18 @@ function FormCnpj({ config, campos, podeEditar, onSalvo }) {
                   vazio="Não preencher"
                   value={valores.mapeamento[dado.chave] ?? ''}
                 />
-                {erro && <FieldError className="sm:col-span-2" id={erroId} message={erro} />}
+                <Recolhivel aberto={Boolean(erro)} className="-mt-2 sm:col-span-2">
+                  <FieldError className="pt-2" id={erroId} message={erro} />
+                </Recolhivel>
               </li>
             );
           })}
         </ul>
       </fieldset>
 
-      {!temErroDeLinha && (
+      <Surge gap={5} visivel={!temErroDeLinha && Boolean(salvar.error)}>
         <ApiErrorAlert error={salvar.error} id="cnpj-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       {podeEditar && (
         <BarraSalvarConfig
@@ -227,7 +231,7 @@ export function SecaoCnpj() {
   const config = configQuery.data;
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Preenche dados públicos da Receita a partir do CNPJ do lead.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}

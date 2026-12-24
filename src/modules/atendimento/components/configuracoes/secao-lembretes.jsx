@@ -4,11 +4,14 @@
  * anamnese antes da consulta. Uma gravação só, com aviso de alterações não salvas. Só o DONO.
  */
 import { useId, useState } from 'react';
+import { BellRing, CalendarCheck, ClipboardList } from 'lucide-react';
 
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { StatusToast } from '@/components/status-toast';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,7 +30,6 @@ import {
   antecedenciaMarcada,
   corpoDosLembretes,
   mudou,
-  TIPOS_DE_TEMPLATE,
   validarLembretes,
   valoresDosLembretes,
 } from '../../lib/lembretes';
@@ -36,30 +38,74 @@ import { useTemplates } from '../../templates/hooks/use-templates';
 import { LembretesAnamnese } from './lembretes-anamnese';
 import { LembretesTemplate } from './lembretes-template';
 
+const SEM_LEMBRETE = 'desligado';
+const LEMBRETE_PADRAO = '24h';
+
 function LembretesSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-4" role="status">
       <span className="sr-only">{T.carregando}</span>
-      <Skeleton className="h-40 w-full rounded-xl" />
-      <Skeleton className="h-56 w-full rounded-xl" />
+      <Skeleton className="h-39 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-60 w-full rounded-xl" />
     </div>
   );
 }
 
-/** Título de um bloco da tela, com a descrição visível. */
-function Bloco({ titulo, descricao, children }) {
-  const idTitulo = useId();
+/**
+ * Um aviso ao cliente: título, a chave que o liga, o que se ajusta nele e, em "Saiba mais", as
+ * explicações longas.
+ *
+ * @param {{ textos: { titulo: string, descricao: string }, icone: import('lucide-react').LucideIcon,
+ *   chave: { rotulo: string, legenda?: string, ligada: boolean, aoMudar: (ligada: boolean) => void },
+ *   detalhes?: string[], children: import('react').ReactNode }} props
+ */
+function CartaoDoAviso({ textos, icone: Icone, chave, detalhes, children }) {
+  const id = useId();
 
   return (
-    <section aria-labelledby={idTitulo} className="grid gap-3">
-      <div className="grid gap-1">
-        <h3 className="text-sm font-semibold" id={idTitulo}>
-          {titulo}
-        </h3>
-        {descricao && <p className="max-w-prose text-sm text-muted-foreground">{descricao}</p>}
+    <Card aria-labelledby={`${id}-titulo`} as="section" className="grid gap-4 p-5" layout="plain">
+      <div className="flex items-start gap-3">
+        <Icone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <h3 className="text-sm leading-snug font-semibold" id={`${id}-titulo`}>
+            {textos.titulo}
+          </h3>
+          <p className="text-xs text-muted-foreground" id={`${id}-descricao`}>
+            {textos.descricao}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {chave.legenda && (
+            <span aria-hidden="true" className="text-xs text-muted-foreground max-sm:hidden">
+              {chave.legenda}
+            </span>
+          )}
+          <Switch
+            aria-describedby={`${id}-descricao`}
+            aria-label={chave.rotulo}
+            checked={chave.ligada}
+            onCheckedChange={chave.aoMudar}
+          />
+        </div>
       </div>
+
       {children}
-    </section>
+
+      {detalhes && (
+        <details className="text-xs text-muted-foreground">
+          <summary className="w-fit cursor-pointer rounded-sm font-medium outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
+            {T.saibaMais}
+            <span className="sr-only">: {textos.titulo}</span>
+          </summary>
+          <ul className="mt-2 grid max-w-prose list-disc gap-1.5 pl-4 leading-relaxed">
+            {detalhes.map((texto) => (
+              <li key={texto}>{texto}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </Card>
   );
 }
 
@@ -138,13 +184,46 @@ function EditorDosLembretes({ dados }) {
   const listaDeServicos = servicos.data?.itens ?? [];
   const listaDeFormularios = formularios.data ?? [];
 
+  const mensagemAprovada = (tipo) => (
+    <LembretesTemplate
+      aceitas={dados.opcoes.variaveisPorTipo[tipo] ?? []}
+      aprovados={aprovados}
+      erros={erros}
+      onChange={(proximo) => alterarTemplate(tipo, proximo)}
+      sugerido={dados.templatesSugeridos?.[tipo]}
+      tipo={tipo}
+      valor={valores.templates[tipo]}
+    />
+  );
+
   return (
     <>
-      <Form className="grid gap-8" noValidate onSubmit={handleSubmit}>
+      <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
         {gravar.error && <ApiErrorAlert error={gravar.error} />}
 
-        <Bloco descricao={T.janela.ajuda} titulo={T.janela.legenda}>
-          <fieldset className="grid gap-2">
+        <CartaoDoAviso
+          chave={{
+            rotulo: T.confirmacao.rotulo,
+            ligada: valores.confirmacaoAtiva,
+            aoMudar: (confirmacaoAtiva) => alterar({ confirmacaoAtiva }),
+          }}
+          icone={CalendarCheck}
+          textos={T.cartoes.confirmacao}
+        >
+          {mensagemAprovada('confirmacao')}
+        </CartaoDoAviso>
+
+        <CartaoDoAviso
+          chave={{
+            rotulo: T.janela.ligar,
+            ligada: valores.lembrete !== SEM_LEMBRETE,
+            aoMudar: (ligado) => alterar({ lembrete: ligado ? LEMBRETE_PADRAO : SEM_LEMBRETE }),
+          }}
+          detalhes={[T.janela.ajuda, T.janela.marqueAsDuas, T.botoes.confirmo, T.botoes.remarcar]}
+          icone={BellRing}
+          textos={T.cartoes.lembrete}
+        >
+          <fieldset className="grid gap-2 sm:grid-cols-2">
             <legend className="sr-only">{T.janela.legenda}</legend>
             {T.janela.opcoes.map((opcao) => {
               const idOpcao = `${prefixo}-janela-${opcao.valor}`;
@@ -181,51 +260,21 @@ function EditorDosLembretes({ dados }) {
                 </label>
               );
             })}
-            <p className="max-w-prose text-xs text-muted-foreground">{T.janela.marqueAsDuas}</p>
           </fieldset>
+          {mensagemAprovada('lembrete')}
+        </CartaoDoAviso>
 
-          <div className="surface-subtle grid gap-1 px-4 py-3 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">{T.botoes.titulo}</p>
-            <p>{T.botoes.confirmo}</p>
-            <p>{T.botoes.remarcar}</p>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <Switch
-              aria-describedby={`${prefixo}-confirmacao-ajuda`}
-              aria-label={T.confirmacao.rotulo}
-              checked={valores.confirmacaoAtiva}
-              onCheckedChange={(confirmacaoAtiva) => alterar({ confirmacaoAtiva })}
-            />
-            <div className="grid gap-0.5">
-              <span aria-hidden="true" className="text-sm leading-none font-medium">
-                {T.confirmacao.rotulo}
-              </span>
-              <span className="text-xs text-muted-foreground" id={`${prefixo}-confirmacao-ajuda`}>
-                {T.confirmacao.ajuda}
-              </span>
-            </div>
-          </div>
-        </Bloco>
-
-        <Bloco descricao={T.template.descricao} titulo={T.template.titulo}>
-          <div className="grid gap-3">
-            {TIPOS_DE_TEMPLATE.map((tipo) => (
-              <LembretesTemplate
-                aceitas={dados.opcoes.variaveisPorTipo[tipo] ?? []}
-                aprovados={aprovados}
-                erros={erros}
-                key={tipo}
-                onChange={(proximo) => alterarTemplate(tipo, proximo)}
-                sugerido={dados.templatesSugeridos?.[tipo]}
-                tipo={tipo}
-                valor={valores.templates[tipo]}
-              />
-            ))}
-          </div>
-        </Bloco>
-
-        <Bloco descricao={T.anamnese.descricao} titulo={T.anamnese.titulo}>
+        <CartaoDoAviso
+          chave={{
+            rotulo: `${T.anamnese.ligar}: ${T.anamnese.padrao}`,
+            legenda: T.anamnese.padrao,
+            ligada: valores.anamnesePadrao.ativo,
+            aoMudar: (ativo) => alterar({ anamnesePadrao: { ...valores.anamnesePadrao, ativo } }),
+          }}
+          detalhes={[T.anamnese.explicacao, T.quemEnvia]}
+          icone={ClipboardList}
+          textos={T.cartoes.anamnese}
+        >
           {(servicos.error || formularios.error) && (
             <ApiErrorAlert error={servicos.error ?? formularios.error} />
           )}
@@ -239,11 +288,13 @@ function EditorDosLembretes({ dados }) {
             servicos={listaDeServicos}
             servicosComRegra={valores.servicos}
           />
-        </Bloco>
+          {mensagemAprovada('anamnese')}
+        </CartaoDoAviso>
 
-        <p className="max-w-prose text-xs text-muted-foreground">
-          {mostrarErros && Object.keys(todosOsErros).length > 0 ? T.erroNoCampo : T.quemEnvia}
-        </p>
+        <FieldError
+          id={`${prefixo}-erros`}
+          message={Object.keys(erros).length > 0 ? T.erroNoCampo : null}
+        />
       </Form>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>

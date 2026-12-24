@@ -10,6 +10,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FichaSkeleton } from '@/components/loading-skeletons-telas';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -245,9 +246,9 @@ function SheetDoLead({ leadId }) {
 
         <div className="flex min-h-0 flex-1 flex-col">
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-          {maisNovo && mostrarForm && (
+          <Recolhivel aberto={Boolean(maisNovo) && mostrarForm}>
             <div
-              className="flow-entra mx-6 mt-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5"
+              className="mx-6 mt-4 grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5"
               role="alert"
             >
               <p className="text-sm">Outra pessoa alterou este lead enquanto você editava.</p>
@@ -255,13 +256,16 @@ function SheetDoLead({ leadId }) {
                 Carregar versão atual
               </Button>
             </div>
-          )}
-          <ApiErrorAlert
-            className="mx-6 mt-4"
-            error={erroDeArquivo}
-            id="lead-sheet-arquivo-erro"
-            title="Não foi possível mudar o arquivo do lead"
-          />
+          </Recolhivel>
+          <Recolhivel aberto={Boolean(erroDeArquivo)}>
+            <div className="px-6 pt-4">
+              <ApiErrorAlert
+                error={erroDeArquivo}
+                id="lead-sheet-arquivo-erro"
+                title="Não foi possível mudar o arquivo do lead"
+              />
+            </div>
+          </Recolhivel>
 
           {erro ? (
             <ApiErrorAlert className="mx-6 mt-4" error={erro} id="lead-sheet-erro" />

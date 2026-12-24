@@ -43,11 +43,13 @@ import {
 } from '../../lib/oportunidades';
 import { caminhoDoPainel } from '../../lib/painel-negocio';
 import { camposDaPessoaNova } from '../../lib/quadro';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoForm } from '../campo-form';
 import { INPUT_CLASS } from '../campos-texto';
 import { LeadForm } from '../lead-form';
 import { CamposOportunidade } from '../oportunidades/campos-oportunidade';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
+import { Surge } from '../surge';
 
 const ABA = Object.freeze({ EXISTENTE: 'existente', NOVA: 'nova' });
 const CHAVES_DO_FORM = Object.freeze([
@@ -66,16 +68,22 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
   const busca = useBuscaDePessoas(termo);
   const pessoas = busca.data?.itens ?? [];
 
+  let chave;
+  let conteudo;
+
   if (termo.trim().length < 2) {
-    return <p className="text-sm text-muted-foreground">Digite ao menos 2 letras para buscar.</p>;
-  }
+    chave = 'dica';
 
-  if (busca.isPending) {
-    return <LoadingState inline label="Buscando leads…" />;
-  }
+    conteudo = (
+      <p className="text-sm text-muted-foreground">Digite ao menos 2 letras para buscar.</p>
+    );
+  } else if (busca.isPending) {
+    chave = 'buscando';
+    conteudo = <LoadingState inline label="Buscando leads…" />;
+  } else if (pessoas.length === 0) {
+    chave = 'vazio';
 
-  if (pessoas.length === 0) {
-    return (
+    conteudo = (
       <div className="flow-aparece flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-surface/60 px-3 py-2.5 text-sm">
         <span className="text-muted-foreground">Nenhum lead encontrado.</span>
         {onCriarNovo && (
@@ -91,28 +99,32 @@ function ResultadosDaBusca({ termo, escolhida, onEscolher, onCriarNovo }) {
         )}
       </div>
     );
+  } else {
+    chave = pessoas.map((pessoa) => pessoa.id).join();
+
+    conteudo = (
+      <ul className="flow-aparece grid max-h-40 overflow-y-auto rounded-lg border border-border bg-card">
+        {pessoas.map((pessoa) => (
+          <li key={pessoa.id}>
+            <button
+              aria-pressed={escolhida?.id === pessoa.id}
+              className={cn(
+                'w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50',
+                escolhida?.id === pessoa.id && 'bg-primary/10 font-medium text-primary',
+              )}
+              onClick={() => onEscolher(pessoa)}
+              type="button"
+            >
+              {pessoa.nome ?? 'Lead sem nome'}
+              {pessoa.email && <span className="text-muted-foreground"> · {pessoa.email}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
-  return (
-    <ul className="flow-aparece grid max-h-40 overflow-y-auto rounded-lg border border-border bg-card">
-      {pessoas.map((pessoa) => (
-        <li key={pessoa.id}>
-          <button
-            aria-pressed={escolhida?.id === pessoa.id}
-            className={cn(
-              'w-full px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50',
-              escolhida?.id === pessoa.id && 'bg-primary/10 font-medium text-primary',
-            )}
-            onClick={() => onEscolher(pessoa)}
-            type="button"
-          >
-            {pessoa.nome ?? 'Lead sem nome'}
-            {pessoa.email && <span className="text-muted-foreground"> · {pessoa.email}</span>}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
+  return <AlturaNaTroca chave={chave}>{conteudo}</AlturaNaTroca>;
 }
 
 /**
@@ -237,7 +249,7 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm
         erro={errosCliente.leadId ?? porCampo.leadId}
         id="quadro-busca-pessoa"
@@ -256,41 +268,45 @@ function FormPessoaExistente({ quadroRef, coluna, campos, onFechar, onSalvo, onC
           />
         )}
       </CampoForm>
-      {pessoa ? (
-        <div className="flow-aparece flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
-          <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
-            <UserCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <TextoCortado className="truncate">
-              Selecionado: {pessoa.nome ?? 'Lead sem nome'}
-              {pessoa.email ? ` (${pessoa.email})` : ''}
-            </TextoCortado>
-          </span>
-          <Button
-            aria-label="Trocar lead selecionado"
-            onClick={() => setPessoa(null)}
-            size="icon-xs"
-            type="button"
-            variant="ghost"
-          >
-            <X className="size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
-      ) : (
-        <ResultadosDaBusca
-          escolhida={pessoa}
-          onCriarNovo={onCriarNovo}
-          onEscolher={escolher}
-          termo={termo}
-        />
-      )}
+      <AlturaNaTroca chave={pessoa?.id ?? 'busca'}>
+        {pessoa ? (
+          <div className="flow-aparece flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-xs">
+            <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
+              <UserCheck className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <TextoCortado className="truncate">
+                Selecionado: {pessoa.nome ?? 'Lead sem nome'}
+                {pessoa.email ? ` (${pessoa.email})` : ''}
+              </TextoCortado>
+            </span>
+            <Button
+              aria-label="Trocar lead selecionado"
+              onClick={() => setPessoa(null)}
+              size="icon-xs"
+              type="button"
+              variant="ghost"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        ) : (
+          <ResultadosDaBusca
+            escolhida={pessoa}
+            onCriarNovo={onCriarNovo}
+            onEscolher={escolher}
+            termo={termo}
+          />
+        )}
+      </AlturaNaTroca>
 
-      {aPreencher && (
-        <AvisoDeNegocioSemDados
-          continuando={Boolean(iniciado) && !enviando}
-          negocio={aPreencher}
-          onAbrir={onFechar}
-        />
-      )}
+      <Surge visivel={Boolean(aPreencher)}>
+        {aPreencher && (
+          <AvisoDeNegocioSemDados
+            continuando={Boolean(iniciado) && !enviando}
+            negocio={aPreencher}
+            onAbrir={onFechar}
+          />
+        )}
+      </Surge>
 
       <CamposOportunidade
         acesso={acesso}
@@ -339,10 +355,6 @@ function FormPessoaNova({ quadroRef, coluna, nomeInicial = '', onCancelar, onSal
   const daPessoa = camposDaPessoaNova(campos);
   const iniciaisComNome = nomeInicial ? { ...iniciais, nome: nomeInicial } : iniciais;
 
-  if (esperando) {
-    return <LoadingState label="Carregando campos do lead…" />;
-  }
-
   async function salvar(valores, { ignorarDuplicados = false } = {}) {
     await criar.mutateAsync({
       colunaRef: coluna.ref,
@@ -356,23 +368,32 @@ function FormPessoaNova({ quadroRef, coluna, nomeInicial = '', onCancelar, onSal
   }
 
   return (
-    <div className="flex flex-col">
-      <LeadForm
-        avaliarRegras={avaliarRegras}
-        campos={daPessoa}
-        comLgpd={comLgpd}
-        comNegocio
-        distribuicaoLigada={distribuicaoLigada}
-        enviando={criar.isPending}
-        iniciais={iniciaisComNome}
-        key={nomeInicial || 'novo'}
-        modo="criar"
-        onAbrirLead={(id) => abrirLead(id)}
-        onCancelar={onCancelar}
-        onSalvar={salvar}
-        usuarios={usuarios}
-      />
-    </div>
+    // O formulário traz o próprio recuo: o rodapé dele vai até a borda da janela.
+    <AlturaNaTroca
+      chave={esperando ? 'carregando' : 'form'}
+      className="flex flex-col px-0 pb-0"
+      sangra
+    >
+      {esperando ? (
+        <LoadingState label="Carregando campos do lead…" />
+      ) : (
+        <LeadForm
+          avaliarRegras={avaliarRegras}
+          campos={daPessoa}
+          comLgpd={comLgpd}
+          comNegocio
+          distribuicaoLigada={distribuicaoLigada}
+          enviando={criar.isPending}
+          iniciais={iniciaisComNome}
+          key={nomeInicial || 'novo'}
+          modo="criar"
+          onAbrirLead={(id) => abrirLead(id)}
+          onCancelar={onCancelar}
+          onSalvar={salvar}
+          usuarios={usuarios}
+        />
+      )}
+    </AlturaNaTroca>
   );
 }
 
@@ -399,34 +420,36 @@ export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo })
           <DialogDescription>O negócio entra nesta etapa.</DialogDescription>
         </DialogHeader>
         {coluna && (
-          <Tabs className="gap-3" onValueChange={setAba} value={aba}>
-            <TabsList variant="line">
-              <TabsTrigger value={ABA.EXISTENTE}>Lead existente</TabsTrigger>
-              <TabsTrigger value={ABA.NOVA}>Novo lead</TabsTrigger>
-            </TabsList>
-            <TabsContent value={ABA.EXISTENTE}>
-              <FormPessoaExistente
-                campos={campos}
-                coluna={coluna}
-                onCriarNovo={(termo) => {
-                  setNomeInicial(termo);
-                  setAba(ABA.NOVA);
-                }}
-                onFechar={fechar}
-                onSalvo={salvo}
-                quadroRef={quadroRef}
-              />
-            </TabsContent>
-            <TabsContent value={ABA.NOVA}>
-              <FormPessoaNova
-                coluna={coluna}
-                nomeInicial={nomeInicial}
-                onCancelar={fechar}
-                onSalvo={salvo}
-                quadroRef={quadroRef}
-              />
-            </TabsContent>
-          </Tabs>
+          <AlturaNaTroca chave={aba} sangra>
+            <Tabs className="gap-3" onValueChange={setAba} value={aba}>
+              <TabsList variant="line">
+                <TabsTrigger value={ABA.EXISTENTE}>Lead existente</TabsTrigger>
+                <TabsTrigger value={ABA.NOVA}>Novo lead</TabsTrigger>
+              </TabsList>
+              <TabsContent value={ABA.EXISTENTE}>
+                <FormPessoaExistente
+                  campos={campos}
+                  coluna={coluna}
+                  onCriarNovo={(termo) => {
+                    setNomeInicial(termo);
+                    setAba(ABA.NOVA);
+                  }}
+                  onFechar={fechar}
+                  onSalvo={salvo}
+                  quadroRef={quadroRef}
+                />
+              </TabsContent>
+              <TabsContent value={ABA.NOVA}>
+                <FormPessoaNova
+                  coluna={coluna}
+                  nomeInicial={nomeInicial}
+                  onCancelar={fechar}
+                  onSalvo={salvo}
+                  quadroRef={quadroRef}
+                />
+              </TabsContent>
+            </Tabs>
+          </AlturaNaTroca>
         )}
       </DialogContent>
     </Dialog>

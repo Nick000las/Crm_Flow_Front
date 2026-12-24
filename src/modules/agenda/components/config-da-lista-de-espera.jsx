@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -160,7 +161,7 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
           />
         </div>
 
-        <div className="grid gap-3">
+        <div className="flex flex-col gap-3">
           <div className="grid gap-1">
             <p className="text-sm font-medium">{T.templateTitulo}</p>
             <p className="max-w-prose text-xs text-muted-foreground">{T.templateAjuda}</p>
@@ -188,11 +189,13 @@ function FormularioDaListaDeEspera({ dados, onAviso }) {
               </Button>
             </div>
           </div>
-          {valores.templateNome && (
-            <p className="text-xs font-medium" role="status">
-              {T.emUso(valores.templateNome)}
-            </p>
-          )}
+          <Recolhivel aberto={Boolean(valores.templateNome)} className="-mt-3">
+            <div className="pt-3">
+              <p className="text-xs font-medium" role="status">
+                {T.emUso(valores.templateNome)}
+              </p>
+            </div>
+          </Recolhivel>
           <details
             className="text-sm"
             open={

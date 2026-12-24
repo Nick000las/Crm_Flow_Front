@@ -21,6 +21,7 @@ import { getFieldError } from '@/services/api';
 import { useAtualizarCampoConfigurado } from '../../hooks/use-configuracoes-campos';
 import { parcialDoNome } from '../../lib/configuracoes-campos';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const NOME_VAZIO = 'Informe um nome.';
 
@@ -56,7 +57,7 @@ function FormRenomear({ campo, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroDoNome} id="renomear-campo-label" label="Nome do campo" obrigatorio>
         {(controle) => (
           <Input
@@ -87,13 +88,13 @@ function FormRenomear({ campo, onSalvo }) {
         )}
       </p>
 
-      {atualizar.error && !getFieldError(atualizar.error, 'label') && (
+      <Surge visivel={Boolean(atualizar.error && !getFieldError(atualizar.error, 'label'))}>
         <ApiErrorAlert
           error={atualizar.error}
           id="renomear-campo-erro"
           title="Não foi possível renomear"
         />
-      )}
+      </Surge>
 
       <DialogFooter>
         {renomeado && (

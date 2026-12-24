@@ -5,6 +5,9 @@
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 
 import { TEXTOS_INTERATIVAS as TI } from '../../lib/interativas-textos';
@@ -157,19 +160,21 @@ export function PassoRevisao({
           {nova && !compacta && (
             <p className="text-xs text-muted-foreground">{T.nascerDesativada}</p>
           )}
-          {desatualizada && !isPending && (
+          <Recolhivel aberto={Boolean(desatualizada && !isPending)}>
             <p className="text-xs text-warning" role="status">
               {T.previaDesatualizada}
             </p>
-          )}
+          </Recolhivel>
         </div>
-        {data && !isPending && (
+        <Presenca visivel={Boolean(data && !isPending)} deslocar={false}>
           <Button onClick={onAtualizar} size="xs" type="button" variant="outline">
             {T.atualizarPrevia}
           </Button>
-        )}
+        </Presenca>
       </div>
-      {corpo}
+      <TrocaDeConteudo chave={isPending ? 'carregando' : 'pronta'} deslocar={false}>
+        {corpo}
+      </TrocaDeConteudo>
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { CircleAlert, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -34,10 +36,12 @@ import { moverPara } from '../../lib/ordem';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
+import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 import { RegraDistribuicaoDialog } from './regra-distribuicao-dialog';
 
 const OPCOES_FALLBACK = Object.entries(ROTULOS_FALLBACK).map(([valor, rotulo]) => ({
@@ -67,65 +71,72 @@ function LinhaRegra({
   const idErro = `distribuicao-${regra.chaveLocal}-erro`;
 
   return (
-    <li
-      {...linha}
+    <ItemDaOrdem
       aria-describedby={erro ? idErro : undefined}
-      className={cn(
-        'flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0',
-        erro && 'bg-destructive/5',
-        linha.className,
-      )}
+      className="group/item"
+      id={regra.chaveLocal}
+      linha={linha}
     >
-      {podeEditar && <PuxadorOrdem {...puxador} rotulo={nome} />}
-      <span className="w-6 text-xs text-muted-foreground tabular-nums">{indice + 1}.</span>
-
-      <div className="grid min-w-0 flex-[1_1_9rem] gap-0.5 sm:flex-[1_1_16rem]">
-        <p className="text-sm font-medium">{nome}</p>
-        <p className="text-sm text-muted-foreground">
-          {descricao} <span aria-hidden="true">→</span>
-          <span className="sr-only">, vai para</span>{' '}
-          <span className="text-foreground">{destino}</span>
-        </p>
-        {erro && <FieldError id={idErro} message={erro} />}
-      </div>
-
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-        <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
-          <Switch
-            checked={regra.ativo}
-            disabled={!podeEditar || ocupado}
-            id={idAtiva}
-            onCheckedChange={onAlternar}
-          />
-          {regra.ativo ? 'Ligada' : 'Desligada'}
-          <span className="sr-only">: {nome}</span>
-        </label>
-
-        {podeEditar && (
-          <div className="flex whitespace-nowrap">
-            <BotoesOrdem
-              desabilitado={ocupado}
-              indice={indice}
-              onMover={onMover}
-              rotulo={nome}
-              total={total}
-            />
-            <BotaoIcone
-              disabled={ocupado}
-              icone={Pencil}
-              onClick={onEditar}
-              rotulo={`Editar ${nome}`}
-            />
-            <BotaoIcone
-              disabled={ocupado}
-              icone={Trash2}
-              onClick={onRemover}
-              rotulo={`Remover ${nome}`}
-            />
-          </div>
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 transition-colors duration-(--motion-duration-fast) group-last/item:border-b-0',
+          erro && 'bg-destructive/5',
+          linha.className,
         )}
+      >
+        {podeEditar && <PuxadorOrdem {...puxador} rotulo={nome} />}
+        <span className="w-6 text-xs text-muted-foreground tabular-nums">{indice + 1}.</span>
+
+        <div className="grid min-w-0 flex-[1_1_9rem] gap-0.5 sm:flex-[1_1_16rem]">
+          <p className="text-sm font-medium">{nome}</p>
+          <p className="text-sm text-muted-foreground">
+            {descricao} <span aria-hidden="true">→</span>
+            <span className="sr-only">, vai para</span>{' '}
+            <span className="text-foreground">{destino}</span>
+          </p>
+          <Surge gap={0} visivel={Boolean(erro)}>
+            <FieldError id={idErro} message={erro} />
+          </Surge>
+        </div>
+
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
+            <Switch
+              checked={regra.ativo}
+              disabled={!podeEditar || ocupado}
+              id={idAtiva}
+              onCheckedChange={onAlternar}
+            />
+            {regra.ativo ? 'Ligada' : 'Desligada'}
+            <span className="sr-only">: {nome}</span>
+          </label>
+
+          {podeEditar && (
+            <div className="flex whitespace-nowrap">
+              <BotoesOrdem
+                desabilitado={ocupado}
+                indice={indice}
+                onMover={onMover}
+                rotulo={nome}
+                total={total}
+              />
+              <BotaoIcone
+                disabled={ocupado}
+                icone={Pencil}
+                onClick={onEditar}
+                rotulo={`Editar ${nome}`}
+              />
+              <BotaoIcone
+                disabled={ocupado}
+                icone={Trash2}
+                onClick={onRemover}
+                rotulo={`Remover ${nome}`}
+              />
+            </div>
+          )}
+        </div>
       </div>
-    </li>
+    </ItemDaOrdem>
   );
 }
 
@@ -271,7 +282,7 @@ export function FormDistribuicao({
 
   return (
     <>
-      <Form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+      <Form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
         <div className="grid max-w-2xl gap-4">
           <label className="flex items-center gap-2 text-sm" htmlFor="distribuicao-ativo">
             <Switch
@@ -314,18 +325,23 @@ export function FormDistribuicao({
                 )}
               </p>
             </div>
-            {valores.regras.length > 0 && botaoNovaRegra}
+            <Presenca deslocar={false} visivel={valores.regras.length > 0}>
+              {botaoNovaRegra}
+            </Presenca>
           </div>
 
-          {valores.regras.length === 0 ? (
-            <EmptyState
-              description="Sem regras, todo lead novo segue o que está escolhido em “Se nenhuma regra se aplicar”."
-              icon={Shuffle}
-              title="Nenhuma regra ainda"
-            >
-              {botaoNovaRegra}
-            </EmptyState>
-          ) : (
+          <VazioOuLista
+            vazio={valores.regras.length === 0}
+            aviso={
+              <EmptyState
+                description="Sem regras, todo lead novo segue o que está escolhido em “Se nenhuma regra se aplicar”."
+                icon={Shuffle}
+                title="Nenhuma regra ainda"
+              >
+                {botaoNovaRegra}
+              </EmptyState>
+            }
+          >
             <ListaOrdenavel
               ids={ids}
               onMover={mover}
@@ -333,7 +349,11 @@ export function FormDistribuicao({
                 valores.regras.find((regra) => regra.chaveLocal === id)?.nome || 'Regra sem nome'
               }
             >
-              <ul aria-busy={salvar.isPending} className="border border-border">
+              <ItensDaOrdem
+                aria-busy={salvar.isPending}
+                className="rounded-lg border border-border"
+                ordem={ids}
+              >
                 {valores.regras.map((regra, indice) => {
                   const doServidor = erros.porRegra[regra.chaveLocal];
 
@@ -363,12 +383,12 @@ export function FormDistribuicao({
                     />
                   );
                 })}
-              </ul>
+              </ItensDaOrdem>
             </ListaOrdenavel>
-          )}
+          </VazioOuLista>
         </section>
 
-        {erros.outros.length > 0 && (
+        <Surge gap={5} visivel={erros.outros.length > 0}>
           <Alert icon={CircleAlert} variant="destructive">
             <ul className="grid gap-1">
               {erros.outros.map((mensagem) => (
@@ -376,17 +396,20 @@ export function FormDistribuicao({
               ))}
             </ul>
           </Alert>
-        )}
-        {comErroDeRegra && (
+        </Surge>
+        <Surge gap={5} visivel={comErroDeRegra}>
           <FieldError className="text-sm" message="Há regras para revisar (marcadas acima)." />
-        )}
-        {salvar.error && !comErroDeRegra && erros.outros.length === 0 && (
+        </Surge>
+        <Surge
+          gap={5}
+          visivel={Boolean(salvar.error) && !comErroDeRegra && erros.outros.length === 0}
+        >
           <ApiErrorAlert
             error={salvar.error}
             id="distribuicao-erro"
             title="Não foi possível salvar"
           />
-        )}
+        </Surge>
 
         {podeEditar && (
           <BarraSalvarConfig

@@ -69,13 +69,11 @@ export function HorarioEsqueleto({ label }) {
         <Skeleton className="h-30 rounded-xl sm:h-17" />
         <Card className="divide-y divide-border" layout="plain">
           {vezes(7, (i) => (
-            <div
-              className="flex h-26 flex-col justify-center gap-4 px-5 sm:h-15 sm:flex-row sm:items-center sm:justify-between"
-              key={i}
-            >
+            <div className="flex h-14 items-center gap-3 px-5" key={i}>
+              <Skeleton className="h-5 w-8 rounded-full" />
               <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 w-36 sm:mr-auto sm:ml-8" />
-              <Skeleton className="hidden h-8 w-36 sm:block" />
+              <Skeleton className="ml-auto h-4 w-16 sm:mr-auto sm:ml-0 sm:w-36" />
+              <Skeleton className="size-5" />
             </div>
           ))}
         </Card>

@@ -18,6 +18,7 @@ import { useCampos } from '../../hooks/use-campos';
 import { useDistribuicao } from '../../hooks/use-distribuicao';
 import { useUsuarios } from '../../hooks/use-usuarios';
 import { chaveDaConfig, destinoParaSelect } from '../../lib/distribuicao';
+import { AvisoDaSecao } from '../aviso-da-secao';
 import { FormDistribuicao } from './form-distribuicao';
 import { GruposDistribuicao } from './grupos-distribuicao';
 
@@ -79,22 +80,13 @@ export function SecaoDistribuicao() {
   const campos = camposQuery.data.filter((campo) => campo.id);
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>Define automaticamente o responsável de leads novos sem atribuição manual.</p>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       <FormDistribuicao
         campos={campos}

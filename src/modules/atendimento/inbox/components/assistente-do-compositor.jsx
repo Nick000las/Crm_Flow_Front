@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import { Sparkles, WandSparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
@@ -121,9 +122,8 @@ export function AssistenteDoCompositor({
           </TooltipTrigger>
           <TooltipContent>{melhoraAgora ? T.dicaMelhorar : T.dicaMelhorarSemTexto}</TooltipContent>
         </Tooltip>
-        {aviso && anterior !== null && (
+        <Presenca visivel={Boolean(aviso && anterior !== null)} deslocar={false}>
           <Button
-            className="flow-aparece"
             onClick={() => {
               onTexto(anterior);
               limpar();
@@ -134,7 +134,7 @@ export function AssistenteDoCompositor({
           >
             {T.desfazer}
           </Button>
-        )}
+        </Presenca>
         {children}
       </div>
       <div aria-live="polite" id={statusId} role="status">

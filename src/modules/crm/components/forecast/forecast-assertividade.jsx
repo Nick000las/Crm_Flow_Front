@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { MetricsSkeleton } from '@/components/loading-skeletons';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,7 @@ import {
 } from '../../lib/assertividade-vista';
 import { rotuloDoMes } from '../../lib/forecast-textos';
 import { MODELO_ASSERTIVIDADE } from '../../lib/modelos-de-tabela';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { AssertividadeVazia } from './assertividade/assertividade-vazia';
 import { FiltroAssertividade } from './assertividade/filtro-assertividade';
 import { GraficoAssertividade } from './assertividade/grafico-assertividade';
@@ -138,24 +140,33 @@ export function ForecastAssertividade({ onOculta }) {
 
       {resposta && !todosSemDados(meses) && (
         <div className={cn('grid gap-6', esperou && 'flow-entra')}>
+          <TrocaDeConteudo chave={mesDaLeitura?.mes ?? ''} deslocar={false}>
+            <LeituraAssertividade mes={mesDaLeitura} />
+          </TrocaDeConteudo>
+
           <GraficoAssertividade
             mesAberto={mesAberto}
             onAbrirMes={(mes) => atualizar({ mes: mes === mesAberto ? null : mes })}
             pontos={serieDaAssertividade(meses, mesAberto).pontos}
           />
 
-          <TrocaDeConteudo chave={mesAbertoDados?.mes ?? ''} className="grid gap-6">
-            <LeituraAssertividade mes={mesDaLeitura} />
-
-            {mesAbertoDados ? (
-              <TabelaPorResponsavel
-                linhas={linhasPorResponsavel(mesAbertoDados)}
-                titulo={`Por responsável · ${maiuscula(rotuloDoMes(mesAbertoDados.mes))}`}
-              />
-            ) : (
+          <VazioOuLista
+            aviso={
               <p className="text-sm text-muted-foreground">{TEXTOS_ASSERTIVIDADE.escolhaUmMes}</p>
+            }
+            vazio={!mesAbertoDados}
+          >
+            {mesAbertoDados && (
+              <AlturaNaTroca chave={mesAbertoDados.mes}>
+                <TrocaDeConteudo chave={mesAbertoDados.mes} deslocar={false}>
+                  <TabelaPorResponsavel
+                    linhas={linhasPorResponsavel(mesAbertoDados)}
+                    titulo={`Por responsável · ${maiuscula(rotuloDoMes(mesAbertoDados.mes))}`}
+                  />
+                </TrocaDeConteudo>
+              </AlturaNaTroca>
             )}
-          </TrocaDeConteudo>
+          </VazioOuLista>
         </div>
       )}
     </div>

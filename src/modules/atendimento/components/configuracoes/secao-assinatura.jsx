@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -41,11 +42,11 @@ function Previa({ ativa, nome }) {
         {previa.assinada && <strong className="font-semibold">{previa.assinatura} </strong>}
         {previa.texto}
       </p>
-      {!previa.assinada && (
+      <Recolhivel aberto={!previa.assinada}>
         <p className="text-xs text-muted-foreground">
           {ativa ? T.previaSemNome : T.previaDesligada}
         </p>
-      )}
+      </Recolhivel>
     </div>
   );
 }

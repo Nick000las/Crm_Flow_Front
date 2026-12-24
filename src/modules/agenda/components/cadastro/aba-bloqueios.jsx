@@ -9,9 +9,8 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,7 +23,12 @@ import { opcoesDeRecursos, periodoDoBloqueio, situacaoDoBloqueio } from '../../l
 import { TEXTOS_CADASTRO as T } from '../../lib/cadastro-textos';
 import { hojeNoFuso } from '../../lib/calendario';
 import { BloqueioDialog } from './bloqueio-dialog';
-import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
+import {
+  CabecalhoDaSecao,
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from './secao-do-cadastro';
 
 const B = T.bloqueios;
 const VARIANTE_DO_TIPO = { ferias: 'info', feriado: 'warning', pontual: 'secondary' };
@@ -61,76 +65,69 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
         titulo={B.erro}
       />
     );
-  } else if (itens.length === 0) {
-    conteudo = (
-      <EmptyState
-        action={
-          podeEditar && (
-            <Button onClick={() => setCriando(true)} type="button">
-              <Plus aria-hidden="true" />
-              {B.novo}
-            </Button>
-          )
-        }
-        description={B.vazioDescricao}
-        icon={CalendarOff}
-        title={B.vazioTitulo}
-      />
-    );
   } else {
     conteudo = (
-      <div className="grid gap-2">
-        <ListaAnimada
-          className="relative grid gap-2"
-          entrar={false}
-          ordem={itens.map((item) => item.id)}
-        >
-          <PresencaDeItens>
-            {itens.map((bloqueio) => {
-              const situacao = situacaoDoBloqueio(bloqueio, agora);
+      <VazioOuLista
+        aviso={
+          <EmptyState
+            action={
+              podeEditar && (
+                <Button onClick={() => setCriando(true)} type="button">
+                  <Plus aria-hidden="true" />
+                  {B.novo}
+                </Button>
+              )
+            }
+            description={B.vazioDescricao}
+            icon={CalendarOff}
+            title={B.vazioTitulo}
+          />
+        }
+        vazio={itens.length === 0}
+      >
+        <ListaDoCadastro ordem={itens.map((item) => item.id)}>
+          {itens.map((bloqueio) => {
+            const situacao = situacaoDoBloqueio(bloqueio, agora);
 
-              return (
-                <LinhaDoCadastro
-                  acoes={
-                    podeEditar && (
-                      <Button
-                        onClick={() => setRemocao(bloqueio)}
-                        size="sm"
-                        type="button"
-                        variant="destructive"
-                      >
-                        {B.remover}
-                      </Button>
-                    )
-                  }
-                  inativo={situacao === 'encerrado'}
-                  id={bloqueio.id}
-                  key={bloqueio.id}
-                >
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <Badge variant={VARIANTE_DO_TIPO[bloqueio.tipo] ?? 'secondary'}>
-                      {B.tipos[bloqueio.tipo] ?? bloqueio.tipo}
-                    </Badge>
-                    <span className="min-w-0 text-sm font-medium">
-                      {periodoDoBloqueio(bloqueio, fuso)}
-                    </span>
-                    {situacao === 'encerrado' && <Badge variant="outline">{B.encerrado}</Badge>}
-                    {situacao === 'em_andamento' && (
-                      <Badge variant="success">{B.emAndamento}</Badge>
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {bloqueio.recursoId ? (nomeDe.get(bloqueio.recursoId) ?? '—') : B.empresaToda}
-                    {' · '}
-                    {bloqueio.motivo || B.semMotivo}
-                  </p>
-                </LinhaDoCadastro>
-              );
-            })}
-          </PresencaDeItens>
-        </ListaAnimada>
+            return (
+              <LinhaDoCadastro
+                acoes={
+                  podeEditar && (
+                    <Button
+                      onClick={() => setRemocao(bloqueio)}
+                      size="sm"
+                      type="button"
+                      variant="destructive"
+                    >
+                      {B.remover}
+                    </Button>
+                  )
+                }
+                inativo={situacao === 'encerrado'}
+                id={bloqueio.id}
+                key={bloqueio.id}
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Badge variant={VARIANTE_DO_TIPO[bloqueio.tipo] ?? 'secondary'}>
+                    {B.tipos[bloqueio.tipo] ?? bloqueio.tipo}
+                  </Badge>
+                  <span className="min-w-0 text-sm font-medium">
+                    {periodoDoBloqueio(bloqueio, fuso)}
+                  </span>
+                  {situacao === 'encerrado' && <Badge variant="outline">{B.encerrado}</Badge>}
+                  {situacao === 'em_andamento' && <Badge variant="success">{B.emAndamento}</Badge>}
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {bloqueio.recursoId ? (nomeDe.get(bloqueio.recursoId) ?? '—') : B.empresaToda}
+                  {' · '}
+                  {bloqueio.motivo || B.semMotivo}
+                </p>
+              </LinhaDoCadastro>
+            );
+          })}
+        </ListaDoCadastro>
         {total > itens.length && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <p className="text-xs text-muted-foreground">{B.mostrando(itens.length, total)}</p>
             {porPagina < LIMITES_DO_CADASTRO.POR_PAGINA && (
               <Button
@@ -145,7 +142,7 @@ export function AbaBloqueios({ recursos, podeEditar, onAviso }) {
             )}
           </div>
         )}
-      </div>
+      </VazioOuLista>
     );
   }
 

@@ -2,10 +2,9 @@
  * @file Prévia de uma versão publicada, só leitura. Os nomes são os do dia da publicação:
  * renomear o campo depois não muda a versão.
  */
-import { useState } from 'react';
-
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +13,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 
 import { ROTULOS_TIPO } from '../../constants';
 import { useCampos } from '../../hooks/use-campos';
@@ -63,26 +61,32 @@ function AlertasDaVersao({ versao }) {
 
 function Conteudo({ formularioId, versaoId }) {
   const versaoQuery = useVersaoDoFormulario(formularioId, versaoId);
-  const [esperou] = useState(versaoQuery.isPending);
 
   if (versaoQuery.error) {
     return <ApiErrorAlert error={versaoQuery.error} id="formulario-previa-erro" />;
   }
 
-  if (versaoQuery.isPending) {
-    return (
-      <div className="grid gap-2" aria-busy="true">
-        <LoadingState somenteLeitor label="Carregando versão…" />
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </div>
-    );
-  }
-
   const versao = versaoQuery.data;
 
   return (
-    <div className={cn('grid max-h-[65vh] gap-4 overflow-y-auto pr-1', esperou && 'flow-aparece')}>
+    <div className="min-w-0">
+      <Recolhivel aberto={!versao}>
+        <div className="grid gap-2" aria-busy="true">
+          <LoadingState somenteLeitor label="Carregando versão…" />
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={Boolean(versao)}>
+        {versao && <CorpoDaVersao versao={versao} />}
+      </Recolhivel>
+    </div>
+  );
+}
+
+function CorpoDaVersao({ versao }) {
+  return (
+    <div className="grid max-h-[65vh] gap-4 overflow-y-auto pr-1">
       {versao.introducao && <p className="text-sm whitespace-pre-wrap">{versao.introducao}</p>}
       {versao.secoes.map((secao, indice) => (
         <section className="grid gap-2" key={indice}>

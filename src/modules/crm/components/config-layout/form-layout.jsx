@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Form } from '@/components/ui/form';
 import { toApiError } from '@/services/api';
 
@@ -155,13 +156,15 @@ export function FormLayout({ modo, base, opcoes, automatica, onSalvo }) {
         secoes={layout.secoes}
       />
 
-      {temErroGeral && (
-        <ApiErrorAlert
-          error={mutacao.error}
-          id="layout-erro"
-          title="Não foi possível salvar o layout"
-        />
-      )}
+      <Recolhivel aberto={Boolean(temErroGeral)} className="-mt-8">
+        <div className="pt-8">
+          <ApiErrorAlert
+            error={mutacao.error}
+            id="layout-erro"
+            title="Não foi possível salvar o layout"
+          />
+        </div>
+      </Recolhivel>
 
       <BarraSalvarConfig
         mudou={alterado}

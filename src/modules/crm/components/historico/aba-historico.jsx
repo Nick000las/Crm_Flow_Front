@@ -21,7 +21,9 @@ import { TIPOS_EVENTO } from '../../constants';
 import { useCategoriasHistorico, useHistorico } from '../../hooks/use-historico';
 import { formatarInstante } from '../../lib/formatadores';
 import { autorDoEvento, detalheDoEvento, itensDoEvento, tituloDoEvento } from '../../lib/historico';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { MarcaAssistente } from '../marca-assistente';
+import { Surge } from '../surge';
 
 const CHIP_CLASS =
   'rounded-md border px-2.5 py-1 text-xs outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-ring/50';
@@ -212,72 +214,76 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta }) {
   const carregandoFiltro = historico.isPlaceholderData;
 
   return (
-    <div className={cn('grid gap-3', esperou && 'flow-aparece')}>
-      {chips}
+    <div className={cn('flex flex-col gap-3', esperou && 'flow-aparece')}>
+      <Surge gap={3} primeiro visivel={categorias.length > 0}>
+        {chips}
+      </Surge>
       <span className="sr-only" role="status">
         {carregandoFiltro ? 'Carregando histórico…' : ''}
       </span>
 
-      {eventos.length === 0 ? (
-        filtro.length > 0 ? (
-          <EmptyState
-            description="Nenhum evento destas categorias neste lead."
-            icon={History}
-            title="Nenhum evento nestas categorias"
-          >
-            <Button onClick={() => setSelecionadas(new Set())} size="sm" variant="outline">
-              Mostrar todos
-            </Button>
-          </EmptyState>
-        ) : (
-          <EmptyState
-            description="As mudanças feitas no lead aparecem aqui."
-            icon={History}
-            title="Nenhum evento ainda"
-          />
-        )
-      ) : (
-        <ListaAnimada
-          as="ol"
-          aria-busy={carregandoFiltro}
-          className={cn(
-            'ml-1 border-l border-border pt-0.5 transition-opacity duration-(--motion-duration-standard)',
-            carregandoFiltro && 'opacity-60',
-          )}
-          ordem={eventos.map((evento) => evento.id)}
-        >
-          {eventos.map((evento) => (
-            <Evento
-              evento={evento}
-              key={evento.id}
-              nomePorId={nomePorId}
-              onAbrirResposta={onAbrirResposta}
+      <AlturaNaTroca chave={`${eventos.length} ${eventos[0]?.id} ${eventos.at(-1)?.id}`}>
+        {eventos.length === 0 ? (
+          filtro.length > 0 ? (
+            <EmptyState
+              description="Nenhum evento destas categorias neste lead."
+              icon={History}
+              title="Nenhum evento nestas categorias"
+            >
+              <Button onClick={() => setSelecionadas(new Set())} size="sm" variant="outline">
+                Mostrar todos
+              </Button>
+            </EmptyState>
+          ) : (
+            <EmptyState
+              description="As mudanças feitas no lead aparecem aqui."
+              icon={History}
+              title="Nenhum evento ainda"
             />
-          ))}
-        </ListaAnimada>
-      )}
+          )
+        ) : (
+          <ListaAnimada
+            as="ol"
+            aria-busy={carregandoFiltro}
+            className={cn(
+              'ml-1 border-l border-border pt-0.5 transition-opacity duration-(--motion-duration-standard)',
+              carregandoFiltro && 'opacity-60',
+            )}
+            ordem={eventos.map((evento) => evento.id)}
+          >
+            {eventos.map((evento) => (
+              <Evento
+                evento={evento}
+                key={evento.id}
+                nomePorId={nomePorId}
+                onAbrirResposta={onAbrirResposta}
+              />
+            ))}
+          </ListaAnimada>
+        )}
+      </AlturaNaTroca>
 
       {/* Erro ao carregar a próxima página: o que já veio continua na tela. */}
-      <ApiErrorAlert
-        error={historico.isFetchNextPageError ? historico.error : null}
-        id="historico-mais-erro"
-      />
+      <Surge gap={3} visivel={historico.isFetchNextPageError}>
+        <ApiErrorAlert
+          error={historico.isFetchNextPageError ? historico.error : null}
+          id="historico-mais-erro"
+        />
+      </Surge>
 
-      {historico.hasNextPage && !carregandoFiltro && (
-        <div>
-          <Button
-            aria-busy={historico.isFetchingNextPage}
-            disabled={historico.isFetchingNextPage}
-            onClick={() => historico.fetchNextPage()}
-            size="sm"
-            variant="outline"
-            loading={historico.isFetchingNextPage}
-            loadingText="Carregando…"
-          >
-            {'Carregar mais'}
-          </Button>
-        </div>
-      )}
+      <Surge gap={3} visivel={Boolean(historico.hasNextPage) && !carregandoFiltro}>
+        <Button
+          aria-busy={historico.isFetchingNextPage}
+          disabled={historico.isFetchingNextPage}
+          onClick={() => historico.fetchNextPage()}
+          size="sm"
+          variant="outline"
+          loading={historico.isFetchingNextPage}
+          loadingText="Carregando…"
+        >
+          {'Carregar mais'}
+        </Button>
+      </Surge>
     </div>
   );
 }

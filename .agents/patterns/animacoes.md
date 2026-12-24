@@ -17,9 +17,16 @@
 | Conteúdo entra / só opacidade         | classes `flow-entra` / `flow-aparece`          |
 | Um bloco entra e sai                  | `Presenca`                                     |
 | Itens de lista curta entram e saem    | `PresencaDeItens` com `ItemPresente`           |
+| Lista de cadastro: item abre e fecha  | `ListaQueAbre` com `ItemRecolhivel`            |
+| Estado vazio e lista trocam de lugar  | `VazioOuLista`                                 |
+| Linhas de formulário sem id           | `useChavesDaLista` (chave estável por linha)   |
 | Lista desliza ao mudar de ordem       | `ListaAnimada`                                 |
 | Item ativo de um menu de links        | `RealceAtivo` (o fundo desliza)                |
 | Abrir e fechar painel                 | `Recolhivel`                                   |
+| Erro, aviso ou campo que surge no CRM | `crm/components/surge.jsx` (pai `flex`)        |
+| Linha de tabela entra e sai           | `crm/components/corpo-da-tabela.jsx`           |
+| Lista do CRM que reordena e abre      | `crm/components/ordenavel/itens-da-ordem`      |
+| Tela do quadro que muda de altura     | `crm/components/quadro/altura-na-troca`        |
 | `<details>` nativo                    | nada: `animacoes.css` já anima                 |
 | Trocar passo, seção ou período        | `TrocaDeConteudo`                              |
 | Realçar um item uma vez               | `useDestaque` com `flow-destaque`              |
@@ -35,7 +42,7 @@
 
 - `Presenca` e `ModalPresence` ficam sempre montados: `{x && …}` por fora corta a saída.
 - `PresencaDeItens` exige `relative` no pai e `key` estável, nunca o índice; pai vazio não pode ter margem.
-- `Recolhivel`: o espaço vai dentro do painel, porque o `gap` do pai aparece de uma vez; o que passa da borda é cortado.
+- `Recolhivel`: o espaço vai dentro do painel, porque o `gap` do pai aparece de uma vez; o que passa da borda é cortado. Para anular esse `gap`, use pai `flex flex-col gap-4` com `-mt-4` no painel e `pt-4` dentro; em `grid` a margem negativa não funciona.
 - Item arrastável usa só opacidade, e `ListaAnimada` não serve para lista do `@dnd-kit`.
 - Com `keepPreviousData`, a `chave` de `TrocaDeConteudo` vem de `useChaveExibida`.
 - Ficha por cima, seção ou aba por link não animam a tela: registre em `src/lib/chave-da-tela.js`.

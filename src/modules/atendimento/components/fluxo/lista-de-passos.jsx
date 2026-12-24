@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -44,66 +46,68 @@ export function ListaDePassos({
         <h2 className="text-sm font-semibold">{T.passos}</h2>
         <p className="text-xs text-muted-foreground">{T.passosAjuda}</p>
       </div>
-      <ListaAnimada as="ol" className="divide-y divide-border" ordem={grafo.nos.map((no) => no.id)}>
+      <ListaQueAbre as="ol" className="divide-y divide-border" ordem={grafo.nos.map((no) => no.id)}>
         {grafo.nos.map((no) => {
           const nome = nomeDoNo(grafo, no.id);
 
           return (
-            <li
-              className={cn('grid gap-2 px-4 py-3', selecionado === no.id && 'bg-accent/50')}
-              data-item-animado={no.id}
-              data-passo={no.id}
-              key={no.id}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{nome}</p>
-                  <p className="text-xs break-words text-muted-foreground">
-                    {resumoDoNo(no, ferramentas)}
-                  </p>
-                </div>
-                <Button
-                  aria-pressed={selecionado === no.id}
-                  onClick={() => onSelecionar(no.id)}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  {T.editarPasso(nome)}
-                </Button>
-              </div>
-              {erros[no.id]?.map((item) => (
-                <p className="text-xs text-destructive" key={`${item.codigo}-${item.mensagem}`}>
-                  {item.mensagem}
-                </p>
-              ))}
-              {saidasDoNo(no).map((saida) => (
-                <div className="flex flex-wrap items-center gap-2" key={saida.id}>
-                  <span aria-hidden="true" className="text-xs text-muted-foreground">
-                    {T.saidaRotulo(saida.rotulo)}
-                  </span>
-                  <NativeSelect
-                    aria-label={T.vaiPara(saida.rotulo, nome)}
-                    onChange={(e) => onConectar(no.id, saida.id, e.target.value)}
+            <ItemRecolhivel as="li" data-item-animado={no.id} data-passo={no.id} key={no.id}>
+              <div
+                className={cn(
+                  'grid gap-2 px-4 py-3 transition-colors duration-(--motion-duration-fast)',
+                  selecionado === no.id && 'bg-accent/50',
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{nome}</p>
+                    <p className="text-xs break-words text-muted-foreground">
+                      {resumoDoNo(no, ferramentas)}
+                    </p>
+                  </div>
+                  <Button
+                    aria-pressed={selecionado === no.id}
+                    onClick={() => onSelecionar(no.id)}
                     size="sm"
-                    value={destinoDaSaida(grafo, no.id, saida.id)}
-                    wrapperClassName="min-w-44"
+                    type="button"
+                    variant="outline"
                   >
-                    <option value="">{T.nenhumDestino}</option>
-                    {grafo.nos
-                      .filter((outro) => outro.id !== no.id && outro.tipo !== 'trigger')
-                      .map((outro) => (
-                        <option key={outro.id} value={outro.id}>
-                          {nomeDoNo(grafo, outro.id)}
-                        </option>
-                      ))}
-                  </NativeSelect>
+                    {T.editarPasso(nome)}
+                  </Button>
                 </div>
-              ))}
-            </li>
+                {erros[no.id]?.map((item) => (
+                  <p className="text-xs text-destructive" key={`${item.codigo}-${item.mensagem}`}>
+                    {item.mensagem}
+                  </p>
+                ))}
+                {saidasDoNo(no).map((saida) => (
+                  <div className="flex flex-wrap items-center gap-2" key={saida.id}>
+                    <span aria-hidden="true" className="text-xs text-muted-foreground">
+                      {T.saidaRotulo(saida.rotulo)}
+                    </span>
+                    <NativeSelect
+                      aria-label={T.vaiPara(saida.rotulo, nome)}
+                      onChange={(e) => onConectar(no.id, saida.id, e.target.value)}
+                      size="sm"
+                      value={destinoDaSaida(grafo, no.id, saida.id)}
+                      wrapperClassName="min-w-44"
+                    >
+                      <option value="">{T.nenhumDestino}</option>
+                      {grafo.nos
+                        .filter((outro) => outro.id !== no.id && outro.tipo !== 'trigger')
+                        .map((outro) => (
+                          <option key={outro.id} value={outro.id}>
+                            {nomeDoNo(grafo, outro.id)}
+                          </option>
+                        ))}
+                    </NativeSelect>
+                  </div>
+                ))}
+              </div>
+            </ItemRecolhivel>
           );
         })}
-      </ListaAnimada>
+      </ListaQueAbre>
       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
         <NativeSelect
           aria-label={T.tipoNovo}
@@ -122,9 +126,9 @@ export function ListaDePassos({
           <Plus aria-hidden="true" data-icon="inline-start" />
           {T.adicionarPasso}
         </Button>
-        {cheio && (
+        <Presenca visivel={cheio} deslocar={false}>
           <p className="text-xs text-muted-foreground">{T.limiteDePassos(LIMITES_DO_FLUXO.nos)}</p>
-        )}
+        </Presenca>
       </div>
     </Card>
   );

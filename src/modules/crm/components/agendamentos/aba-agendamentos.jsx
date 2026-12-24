@@ -10,11 +10,12 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useEsperou } from '@/hooks/use-esperou';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { AgendarDialog } from '@/modules/agenda/components/agendar-dialog';
@@ -41,6 +42,23 @@ function Secao({ titulo, children }) {
   );
 }
 
+/**
+ * Cada agendamento abre e fecha o próprio espaço (cancelado, passa dos próximos para o histórico).
+ *
+ * @param {{ reservas: { id: string }[], children: (reserva: object) => import('react').ReactNode }} props
+ */
+function Reservas({ reservas, children }) {
+  return (
+    <ListaQueAbre className="-mb-2" ordem={reservas.map((reserva) => reserva.id)}>
+      {reservas.map((reserva) => (
+        <ItemRecolhivel as="li" className="pb-2" data-item-animado={reserva.id} key={reserva.id}>
+          <ul className="grid">{children(reserva)}</ul>
+        </ItemRecolhivel>
+      ))}
+    </ListaQueAbre>
+  );
+}
+
 function Carregando() {
   return (
     <div aria-busy="true" className="grid gap-2">
@@ -59,8 +77,6 @@ export function AbaAgendamentos({ lead }) {
   const consulta = useReservasDaPessoa(lead.id);
   // A aba já esmaece: só anima de novo o que chegou depois do esqueleto.
   const [esperou] = useState(consulta.isPending);
-  const estavaSemProximas = useEsperou(consulta.data?.proximas?.length === 0);
-  const estavaSemPassadas = useEsperou(consulta.data?.passadas?.length === 0);
   const oportunidades = useOportunidades(lead.id);
   const pipelines = usePipelines();
   const mudarStatus = useMudarStatusDaOportunidade(lead.id);
@@ -108,38 +124,39 @@ export function AbaAgendamentos({ lead }) {
     corpo = (
       <div className={cn('grid gap-5', esperou && 'flow-entra')}>
         <Secao titulo={T.proximos}>
-          {proximas.length === 0 ? (
-            <EmptyState
-              className="px-4 py-8"
-              description={pode ? T.vazioProximosAjuda : T.semPermissao}
-              icon={CalendarX2}
-              title={T.vazioProximos}
-            />
-          ) : (
-            <ul className={cn('grid gap-2', estavaSemProximas && 'flow-aparece')}>
-              {proximas.map((reserva) => (
+          <VazioOuLista
+            vazio={proximas.length === 0}
+            aviso={
+              <EmptyState
+                className="px-4 py-8"
+                description={pode ? T.vazioProximosAjuda : T.semPermissao}
+                icon={CalendarX2}
+                title={T.vazioProximos}
+              />
+            }
+          >
+            <Reservas reservas={proximas}>
+              {(reserva) => (
                 <ItemDeAgendamento
-                  key={reserva.id}
                   fuso={fuso}
                   lembretes={lembretes.data?.[reserva.id]}
                   onCancelar={pode ? setCancelando : null}
                   onRemarcar={pode ? setRemarcando : null}
                   reserva={reserva}
                 />
-              ))}
-            </ul>
-          )}
+              )}
+            </Reservas>
+          </VazioOuLista>
         </Secao>
         <Secao titulo={T.historico}>
-          {passadas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{T.vazioHistorico}</p>
-          ) : (
-            <ul className={cn('grid gap-2', estavaSemPassadas && 'flow-aparece')}>
-              {passadas.map((reserva) => (
-                <ItemDeAgendamento key={reserva.id} fuso={fuso} reserva={reserva} />
-              ))}
-            </ul>
-          )}
+          <VazioOuLista
+            vazio={passadas.length === 0}
+            aviso={<p className="text-sm text-muted-foreground">{T.vazioHistorico}</p>}
+          >
+            <Reservas reservas={passadas}>
+              {(reserva) => <ItemDeAgendamento fuso={fuso} reserva={reserva} />}
+            </Reservas>
+          </VazioOuLista>
         </Secao>
       </div>
     );

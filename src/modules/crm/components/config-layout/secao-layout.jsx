@@ -9,6 +9,7 @@ import { RotateCcw } from 'lucide-react';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Presenca } from '@/components/motion/presenca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,6 +25,7 @@ import { useLayout } from '../../hooks/use-layout';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { camposDoContexto } from '../../lib/contextos';
 import { identificadorPermitido, layoutDoEditor, MODO, opcoesDoEditor } from '../../lib/layout';
+import { AvisoDaSecao } from '../aviso-da-secao';
 import { FormLayout } from './form-layout';
 import { VoltarPadraoDialog } from './voltar-padrao-dialog';
 
@@ -107,12 +109,12 @@ export function SecaoLayout() {
 
   // Com abas, o `TabsContent` já esmaece na entrada.
   return (
-    <div className={cn('grid gap-4', esperou && !gestao && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && !gestao && 'flow-aparece')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1 text-sm text-muted-foreground">
           <p>Personalize colunas da tabela, cabeçalho e seções da ficha do lead.</p>
         </div>
-        {meu && (
+        <Presenca deslocar={false} visivel={Boolean(meu)}>
           <Button
             onClick={() => {
               setAviso(null);
@@ -123,19 +125,10 @@ export function SecaoLayout() {
             <RotateCcw aria-hidden="true" />
             Voltar ao padrão
           </Button>
-        )}
+        </Presenca>
       </div>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       {gestao ? (
         <Tabs

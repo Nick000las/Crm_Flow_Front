@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { Search } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -69,39 +70,43 @@ export function ConsultaABase({ conversaId, onInserir, inserirDesabilitado = fal
           {T.consultar}
         </Button>
       </Form>
-      <div aria-live="polite" className="grid gap-1.5" role="status">
+      <div aria-live="polite" className="empty:hidden" role="status">
         {consulta.error && <ApiErrorAlert error={consulta.error} title={TEXTOS_COPILOTO.erro} />}
         {resultado && !resultado.disponivel && (
           <p className="flow-aparece text-xs text-muted-foreground">{textoDoMotivo(resultado)}</p>
         )}
-        {resultado?.disponivel && (
-          <div className="flow-entra grid gap-1.5 rounded-lg border border-border bg-surface/60 px-3 py-2">
-            <p className="text-sm wrap-anywhere whitespace-pre-wrap">{resultado.resposta}</p>
-            <p className="text-xs wrap-anywhere text-muted-foreground">
-              {T.fontes} {resultado.fonte.documentos.map((doc) => doc.titulo).join(', ')}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              <Button onClick={() => setVerFonte(true)} size="xs" type="button" variant="ghost">
-                {T.verFonte}
-              </Button>
-              <Button
-                disabled={inserirDesabilitado}
-                onClick={() => {
-                  onInserir(resultado.resposta);
-                  setInserido(true);
-                }}
-                size="xs"
-                type="button"
-                variant="outline"
-              >
-                {T.inserir}
-              </Button>
+        <Recolhivel aberto={Boolean(resultado?.disponivel)}>
+          {resultado?.disponivel && (
+            <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface/60 px-3 py-2">
+              <p className="text-sm wrap-anywhere whitespace-pre-wrap">{resultado.resposta}</p>
+              <p className="text-xs wrap-anywhere text-muted-foreground">
+                {T.fontes} {resultado.fonte.documentos.map((doc) => doc.titulo).join(', ')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <Button onClick={() => setVerFonte(true)} size="xs" type="button" variant="ghost">
+                  {T.verFonte}
+                </Button>
+                <Button
+                  disabled={inserirDesabilitado}
+                  onClick={() => {
+                    onInserir(resultado.resposta);
+                    setInserido(true);
+                  }}
+                  size="xs"
+                  type="button"
+                  variant="outline"
+                >
+                  {T.inserir}
+                </Button>
+              </div>
+              <Recolhivel aberto={inserido} className="-mt-1.5">
+                <div className="pt-1.5">
+                  <p className="text-2xs text-muted-foreground">{T.inserido}</p>
+                </div>
+              </Recolhivel>
             </div>
-            {inserido && (
-              <p className="flow-aparece text-2xs text-muted-foreground">{T.inserido}</p>
-            )}
-          </div>
-        )}
+          )}
+        </Recolhivel>
       </div>
       <p className="text-2xs text-muted-foreground">{T.ajuda}</p>
       {resultado?.disponivel && (

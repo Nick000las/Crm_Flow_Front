@@ -6,7 +6,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ import { CampoForm } from '../campo-form';
 import { CondicaoDeCampo } from '../condicao-de-campo';
 import { ControleTravado } from '../controle-travado';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const SEM_ERROS = Object.freeze({});
 const MOTIVO_SEM_ALVO = 'Ponha um campo ou uma pergunta salva no formulário para criar um alerta.';
@@ -38,62 +39,60 @@ const MOTIVO_LIMITE = `O limite é de ${LIMITES_ALERTA.POR_FORMULARIO} alertas p
  *   onRemover: () => void,
  * }} props
  */
-function LinhaDoAlerta({ ref, alerta, numero, alvos, erros, onChange, onRemover }) {
+function LinhaDoAlerta({ alerta, numero, alvos, erros, onChange, onRemover }) {
   const idBase = `alerta-${alerta.chaveLocal}`;
 
   return (
-    <ItemPresente
-      ref={ref}
-      as="li"
-      className="grid gap-3 rounded-xl border border-border bg-card p-4"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">Alerta {numero}</p>
-        <Button onClick={onRemover} size="sm" type="button" variant="ghost">
-          <Trash2 aria-hidden="true" />
-          Remover
-          <span className="sr-only"> o alerta {numero}</span>
-        </Button>
-      </div>
-      <CondicaoDeCampo
-        campos={alvos}
-        condicao={alerta.condicao}
-        erros={erros}
-        idBase={idBase}
-        onChange={(condicao) => onChange({ ...alerta, condicao })}
-        rotuloCampo="Quando"
-      />
-      <div className="grid gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
-        <CampoForm erro={erros.nivel} id={`${idBase}-nivel`} label="Mostrar">
-          {(controle) => (
-            <SelectSimples
-              {...controle}
-              onChange={(nivel) => nivel && onChange({ ...alerta, nivel })}
-              opcoes={OPCOES_NIVEL}
-              value={alerta.nivel}
-            />
-          )}
-        </CampoForm>
-        <CampoForm
-          ajuda={`${alerta.texto.trim().length}/${LIMITES_ALERTA.TEXTO}`}
-          erro={erros.texto}
-          id={`${idBase}-texto`}
-          label="Texto do alerta"
-          obrigatorio
-        >
-          {(controle) => (
-            <Input
-              {...controle}
+    <ItemRecolhivel as="li">
+      <div className="surface-subtle mb-3 grid gap-3 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-medium text-muted-foreground">Alerta {numero}</p>
+          <Button onClick={onRemover} size="sm" type="button" variant="ghost">
+            <Trash2 aria-hidden="true" />
+            Remover
+            <span className="sr-only"> o alerta {numero}</span>
+          </Button>
+        </div>
+        <CondicaoDeCampo
+          campos={alvos}
+          condicao={alerta.condicao}
+          erros={erros}
+          idBase={idBase}
+          onChange={(condicao) => onChange({ ...alerta, condicao })}
+          rotuloCampo="Quando"
+        />
+        <div className="grid gap-3">
+          <CampoForm erro={erros.nivel} id={`${idBase}-nivel`} label="Mostrar">
+            {(controle) => (
+              <SelectSimples
+                {...controle}
+                onChange={(nivel) => nivel && onChange({ ...alerta, nivel })}
+                opcoes={OPCOES_NIVEL}
+                value={alerta.nivel}
+              />
+            )}
+          </CampoForm>
+          <CampoForm
+            ajuda={`${alerta.texto.trim().length}/${LIMITES_ALERTA.TEXTO}`}
+            erro={erros.texto}
+            id={`${idBase}-texto`}
+            label="Texto do alerta"
+            obrigatorio
+          >
+            {(controle) => (
+              <Input
+                {...controle}
 
-              maxLength={LIMITES_ALERTA.TEXTO + 50}
-              onChange={(event) => onChange({ ...alerta, texto: event.target.value })}
-              placeholder="Ex.: Alergia a dipirona"
-              value={alerta.texto}
-            />
-          )}
-        </CampoForm>
+                maxLength={LIMITES_ALERTA.TEXTO + 50}
+                onChange={(event) => onChange({ ...alerta, texto: event.target.value })}
+                placeholder="Ex.: Alergia a dipirona"
+                value={alerta.texto}
+              />
+            )}
+          </CampoForm>
+        </div>
       </div>
-    </ItemPresente>
+    </ItemRecolhivel>
   );
 }
 
@@ -131,18 +130,21 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
     });
 
   return (
-    <Card as="fieldset" layout="plain" className="grid gap-4 p-4">
-      <legend className="mb-3 px-1 text-sm font-semibold">Alertas</legend>
-      <p className="text-sm text-muted-foreground">
+    <Card aria-labelledby="formulario-alertas-titulo" as="section" className="p-4" layout="plain">
+      <h2 className="text-sm font-semibold" id="formulario-alertas-titulo">
+        Alertas
+      </h2>
+      <p className="mt-1.5 mb-3 text-xs text-muted-foreground">
         Quando a resposta atender à condição, o lead ganha um alerta no topo da ficha e um selo no
         card, até cada usuário marcar como visto.
         {perguntasNovas && ' Pergunta nova só entra num alerta depois de salvar o formulário.'}
       </p>
-      {erroGeral && <FieldError className="text-sm" message={erroGeral} />}
+      <Surge gap={0} visivel={Boolean(erroGeral)}>
+        <FieldError className="pb-3 text-sm" message={erroGeral} />
+      </Surge>
 
-      {/* Montada mesmo vazia, para o último alerta poder sair. */}
-      <ol className="relative grid gap-3 empty:hidden">
-        <PresencaDeItens>
+      <ol>
+        <ListaRecolhivel ids={rascunho.alertas.map((alerta) => alerta.chaveLocal)}>
           {rascunho.alertas.map((alerta, indice) => (
             <LinhaDoAlerta
               alerta={alerta}
@@ -161,7 +163,7 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
               }
             />
           ))}
-        </PresencaDeItens>
+        </ListaRecolhivel>
       </ol>
 
       <div>
@@ -177,6 +179,7 @@ export function AlertasDoFormulario({ rascunho, campos, errosPorAlerta, erroGera
                 sequencia: rascunho.sequencia + 1,
               })
             }
+            size="sm"
             type="button"
             variant="outline"
           >

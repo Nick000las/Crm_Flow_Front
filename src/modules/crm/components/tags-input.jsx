@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
 
+import { AlturaNaTroca } from './altura-na-troca';
+
 const TECLAS_ADICIONAR = new Set(['Enter', ',']);
 
 /**
@@ -73,33 +75,35 @@ export function TagsInput({ value, onChange, id, sugestoes = [], ...controle }) 
         placeholder={controle.disabled ? undefined : 'Digite e tecle Enter'}
         value={texto}
       />
-      <ul
-        aria-label={value.length > 0 ? 'Itens adicionados' : undefined}
-        className={cn('relative flex flex-wrap gap-1', value.length > 0 && 'mt-2')}
-      >
-        <PresencaDeItens>
-          {value.map((tag) => (
-            <ItemPresente
-              as="li"
-              className="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-xs"
-              deslocar={false}
-              key={tag}
-            >
-              {tag}
-              {!controle.disabled && (
-                <button
-                  aria-label={`Remover ${tag}`}
-                  className="text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                  onClick={() => onChange(value.filter((atual) => atual !== tag))}
-                  type="button"
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              )}
-            </ItemPresente>
-          ))}
-        </PresencaDeItens>
-      </ul>
+      <AlturaNaTroca chave={value.length} className="flow-root">
+        <ul
+          aria-label={value.length > 0 ? 'Itens adicionados' : undefined}
+          className={cn('relative flex flex-wrap gap-1', value.length > 0 && 'mt-2')}
+        >
+          <PresencaDeItens>
+            {value.map((tag) => (
+              <ItemPresente
+                as="li"
+                className="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-xs"
+                deslocar={false}
+                key={tag}
+              >
+                {tag}
+                {!controle.disabled && (
+                  <button
+                    aria-label={`Remover ${tag}`}
+                    className="text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                    onClick={() => onChange(value.filter((atual) => atual !== tag))}
+                    type="button"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                )}
+              </ItemPresente>
+            ))}
+          </PresencaDeItens>
+        </ul>
+      </AlturaNaTroca>
       {disponiveis.length > 0 && (
         <datalist id={listaId}>
           {disponiveis.map((sugestao) => (

@@ -8,6 +8,7 @@ import { Copy } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -209,7 +210,9 @@ function FormImportar({ onConcluido, onOcupado }) {
 
       {conferir.error && <ApiErrorAlert error={conferir.error} title={I.erroPreviaTitulo} />}
       {importar.error && <ApiErrorAlert error={importar.error} title={I.erroImportarTitulo} />}
-      {previa && <PreviaDaImportacao previa={previa} />}
+      <Recolhivel aberto={Boolean(previa)}>
+        {previa && <PreviaDaImportacao previa={previa} />}
+      </Recolhivel>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>

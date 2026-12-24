@@ -18,6 +18,8 @@ import { isAccessError } from '@/services/api';
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useCatalogo } from '../../hooks/use-catalogo';
 import { modeloDoCatalogo } from '../../lib/modelos-de-tabela';
+import { AcaoDaLista } from '../acao-da-lista';
+import { Surge } from '../surge';
 import { ExcluirItemDialog } from './excluir-item-dialog';
 import { ItemDialog } from './item-dialog';
 import { TabelaCatalogo } from './tabela-catalogo';
@@ -63,7 +65,7 @@ export function SecaoCatalogo() {
   ) : null;
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>
@@ -72,16 +74,18 @@ export function SecaoCatalogo() {
           </p>
           {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
         </div>
-        {(carregando || itens.length > 0) && botaoNovo}
+        <AcaoDaLista carregando={carregando} vazia={itens.length === 0}>
+          {botaoNovo}
+        </AcaoDaLista>
       </div>
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      {truncado && (
+      <Surge visivel={truncado}>
         <p className="text-xs text-muted-foreground" role="status">
           O catálogo tem mais itens do que o exibido. Use a busca da API ou desative os que não usa.
         </p>
-      )}
+      </Surge>
 
       {carregando ? (
         <TableSkeleton

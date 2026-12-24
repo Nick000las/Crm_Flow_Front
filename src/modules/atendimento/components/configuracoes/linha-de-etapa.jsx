@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { TriangleAlert } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
@@ -83,12 +84,12 @@ export function LinhaDeEtapa({ funil, etapa, valor, opcoes, erro, somenteLeitura
         )}
       </div>
 
-      {etapa.rotinaIndisponivel && (
+      <Recolhivel aberto={Boolean(etapa.rotinaIndisponivel)}>
         <p className="flex items-start gap-1.5 text-xs text-warning" role="note">
           <TriangleAlert aria-hidden="true" className="mt-px size-3.5 shrink-0" />
           <span>{T.rotinaIndisponivel}</span>
         </p>
-      )}
+      </Recolhivel>
       <FieldError id={`${id}-erro`} message={erro} />
     </li>
   );

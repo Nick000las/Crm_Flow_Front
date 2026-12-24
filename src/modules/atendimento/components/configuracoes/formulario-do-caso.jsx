@@ -3,10 +3,15 @@
  * o que se espera da resposta (conter, não conter, ferramentas, transbordo) e se o caso roda.
  * Valida antes de enviar (o back valida de novo) e mostra o erro do servidor no campo.
  */
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { movimentoReduzido } from '@/components/motion/animacao-tokens';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -107,9 +112,23 @@ export function FormularioDoCaso({
     return caso ? rascunhoDoCaso(caso) : rascunhoVazio();
   });
   const [tentou, setTentou] = useState(false);
+  const cabecalho = useRef(null);
+  const { chaves, remover } = useChavesDaLista(rascunho.mensagens.length);
   const erros = errosDoCaso(rascunho);
   const mostrar = tentou ? erros : {};
   const erroDoTitulo = mostrar.titulo ?? erroDoServidor.titulo;
+
+  // Quem abriu pode estar no resultado ou no fim da lista: o formulário vem para a vista, com o foco.
+  useEffect(() => {
+    const titulo = cabecalho.current;
+
+    titulo.focus({ preventScroll: true });
+
+    titulo.scrollIntoView?.({
+      block: 'nearest',
+      behavior: movimentoReduzido() ? 'instant' : 'smooth',
+    });
+  }, []);
 
   function alterar(mudanca) {
     setRascunho((atual) => ({ ...atual, ...mudanca }));
@@ -154,7 +173,12 @@ export function FormularioDoCaso({
         noValidate
         onSubmit={enviar}
       >
-        <h3 className="text-sm font-semibold" id={`${prefixo}-titulo-form`}>
+        <h3
+          className="scroll-mt-20 scroll-mb-[50dvh] text-sm font-semibold outline-none"
+          id={`${prefixo}-titulo-form`}
+          ref={cabecalho}
+          tabIndex={-1}
+        >
           {caso ? T.formTituloEditar : T.formTituloNovo}
         </h3>
 
@@ -181,60 +205,72 @@ export function FormularioDoCaso({
           <p className="text-xs text-muted-foreground">
             {T.conversaAjuda(LIMITES_DOS_TESTES.turnos)}
           </p>
-          <ol className="grid gap-3">
+          <ListaQueAbre as="ol" className="-mb-2" ordem={chaves}>
             {rascunho.mensagens.map((mensagem, indice) => {
               const campo = `${prefixo}-msg-${indice}`;
               const erro = mostrar.mensagens?.[indice];
 
               return (
-                // A conversa é uma lista editável por posição: o índice é a identidade da linha.
-                <li className="surface-subtle grid min-w-0 gap-2 p-3" key={indice}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Label className="sr-only" htmlFor={`${campo}-quem`}>
-                      {`${T.quem} (${T.mensagem(indice + 1)})`}
-                    </Label>
-                    <NativeSelect
-                      id={`${campo}-quem`}
-                      onChange={(evento) =>
-                        alterarMensagem(indice, { direcao: evento.target.value })
-                      }
-                      value={mensagem.direcao}
-                      wrapperClassName="max-w-40 flex-none"
-                    >
-                      <option value={DIRECOES.ENTRADA}>{T.quemCliente}</option>
-                      <option value={DIRECOES.SAIDA}>{T.quemBot}</option>
-                    </NativeSelect>
-                    {rascunho.mensagens.length > 1 && (
-                      <Button
-                        aria-label={T.removerMensagem(indice + 1)}
-                        className="ml-auto"
-                        onClick={() =>
-                          alterar({ mensagens: rascunho.mensagens.filter((_, i) => i !== indice) })
+                <ItemRecolhivel as="li" data-item-animado={chaves[indice]} key={chaves[indice]}>
+                  <div className="pb-2">
+                    <div className="surface-subtle grid min-w-0 gap-2 p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Label className="sr-only" htmlFor={`${campo}-quem`}>
+                          {`${T.quem} (${T.mensagem(indice + 1)})`}
+                        </Label>
+                        <NativeSelect
+                          id={`${campo}-quem`}
+                          onChange={(evento) =>
+                            alterarMensagem(indice, { direcao: evento.target.value })
+                          }
+                          value={mensagem.direcao}
+                          wrapperClassName="max-w-40 flex-none"
+                        >
+                          <option value={DIRECOES.ENTRADA}>{T.quemCliente}</option>
+                          <option value={DIRECOES.SAIDA}>{T.quemBot}</option>
+                        </NativeSelect>
+                        <Presenca
+                          className="ml-auto"
+                          deslocar={false}
+                          visivel={rascunho.mensagens.length > 1}
+                        >
+                          <Button
+                            aria-label={T.removerMensagem(indice + 1)}
+                            onClick={() => {
+                              remover(indice);
+
+                              alterar({
+                                mensagens: rascunho.mensagens.filter((_, i) => i !== indice),
+                              });
+                            }}
+                            size="icon-sm"
+                            type="button"
+                            variant="ghost"
+                          >
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        </Presenca>
+                      </div>
+                      <Label className="sr-only" htmlFor={campo}>
+                        {T.mensagem(indice + 1)}
+                      </Label>
+                      <Textarea
+                        aria-describedby={erro ? `${campo}-erro` : undefined}
+                        aria-invalid={erro ? true : undefined}
+                        className="field-sizing-fixed h-20 resize-none"
+                        id={campo}
+                        onChange={(evento) =>
+                          alterarMensagem(indice, { texto: evento.target.value })
                         }
-                        size="icon-sm"
-                        type="button"
-                        variant="ghost"
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    )}
+                        value={mensagem.texto}
+                      />
+                      <FieldError id={`${campo}-erro`} message={erro} />
+                    </div>
                   </div>
-                  <Label className="sr-only" htmlFor={campo}>
-                    {T.mensagem(indice + 1)}
-                  </Label>
-                  <Textarea
-                    aria-describedby={erro ? `${campo}-erro` : undefined}
-                    aria-invalid={erro ? true : undefined}
-                    className="field-sizing-fixed h-20 resize-none"
-                    id={campo}
-                    onChange={(evento) => alterarMensagem(indice, { texto: evento.target.value })}
-                    value={mensagem.texto}
-                  />
-                  <FieldError id={`${campo}-erro`} message={erro} />
-                </li>
+                </ItemRecolhivel>
               );
             })}
-          </ol>
+          </ListaQueAbre>
           <FieldError id={`${prefixo}-conversa-erro`} message={mostrar.conversa} />
           <Button
             className="w-fit"

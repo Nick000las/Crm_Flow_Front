@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -105,7 +106,7 @@ function FormResposta({ resposta, onSalvo, onSalvandoChange }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={aoEnviar}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={aoEnviar}>
       {geral && <ApiErrorAlert error={geral} />}
 
       <div className="grid gap-1.5">
@@ -165,17 +166,19 @@ function FormResposta({ resposta, onSalvo, onSalvandoChange }) {
         <FieldError id={id('texto-erro')} message={erro('texto')} />
       </div>
 
-      {texto.trim() && (
-        <div
-          className="flow-aparece grid gap-1 rounded-lg border border-border bg-muted/40 p-2.5 text-sm"
-          data-previa=""
-        >
-          <p className="text-xs font-medium text-muted-foreground">{T.previa}</p>
-          <p className="whitespace-pre-wrap wrap-anywhere">
-            {preencherVariaveis(texto, T.contatoDeExemplo)}
-          </p>
+      <Recolhivel aberto={Boolean(texto.trim())} className="-mt-4">
+        <div className="pt-4">
+          <div
+            className="grid gap-1 rounded-lg border border-border bg-muted/40 p-2.5 text-sm"
+            data-previa=""
+          >
+            <p className="text-xs font-medium text-muted-foreground">{T.previa}</p>
+            <p className="whitespace-pre-wrap wrap-anywhere">
+              {preencherVariaveis(texto, T.contatoDeExemplo)}
+            </p>
+          </div>
         </div>
-      )}
+      </Recolhivel>
 
       <DialogFooter>
         <DialogClose

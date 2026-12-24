@@ -20,6 +20,7 @@ import { MenuExcluir } from '../menu-excluir';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
+import { Surge } from '../surge';
 import { CheckboxDaMatriz } from './checkbox-da-matriz';
 
 const CELULA_DA_MATRIZ = cn(
@@ -67,7 +68,6 @@ export function LinhaCampo({
   onEditar,
   onExcluir,
   onSalvo,
-  nova,
 }) {
   const atualizar = useAtualizarCampoConfigurado();
   const { linha, puxador } = useLinhaOrdenavel(campo.id, ordemOcupada);
@@ -93,7 +93,11 @@ export function LinhaCampo({
   }
 
   return (
-    <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
+    <TableRow
+      {...linha}
+      data-item-animado={campo.id}
+      className={cn(EM_CARTOES.linha, linha.className)}
+    >
       <TableCell className={cn('pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
@@ -107,14 +111,18 @@ export function LinhaCampo({
         )}
       >
         <TextoCortado className="block font-medium @3xl:truncate">{campo.label}</TextoCortado>
-        {campo.labelPadrao && campo.label !== campo.labelPadrao && (
+        <Surge gap={0} visivel={Boolean(campo.labelPadrao && campo.label !== campo.labelPadrao)}>
           <TextoCortado className="block text-2xs text-muted-foreground @3xl:truncate">
             Padrão: {campo.labelPadrao}
           </TextoCortado>
-        )}
-        {atualizar.error && (
-          <FieldError className="mt-1" id={erroId} message={mensagemDoErro(atualizar.error)} />
-        )}
+        </Surge>
+        <Surge gap={0} visivel={Boolean(atualizar.error)}>
+          <FieldError
+            className="pt-1"
+            id={erroId}
+            message={atualizar.error ? mensagemDoErro(atualizar.error) : null}
+          />
+        </Surge>
       </TableCell>
 
       <TableCell

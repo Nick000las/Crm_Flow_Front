@@ -1,14 +1,13 @@
 /**
  * @file Cartão somente leitura de pendências de anonimização LGPD em retentativa automática.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 import { TextoCortado } from '@/components/texto-cortado';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
-import { cn } from '@/lib/utils';
 
 import { usePendenciasAnonimizacao } from '../../hooks/use-pendencias-anonimizacao';
 import { MODELO_PENDENCIAS } from '../../lib/modelos-de-tabela';
@@ -18,6 +17,7 @@ import {
   mostraCartao,
 } from '../../lib/pendencias-anonimizacao';
 import { TEXTOS_PENDENCIAS_ANONIMIZACAO as T } from '../../lib/pendencias-anonimizacao-textos';
+import { Surge } from '../surge';
 
 const ID_TITULO = 'pendencias-anonimizacao-titulo';
 
@@ -33,8 +33,6 @@ export function PendenciasAnonimizacao() {
   // nesta tela, é outra navegação e volta ao cartão.
   const focadoNa = useRef(null);
   const visivel = isSuccess && mostraCartao(data);
-  // Só esmaece quando chega depois da tela; do cache, a troca de seção já anima.
-  const [esperou] = useState(!isSuccess);
   const veioDoSino = hash === `#${ANCORA_PENDENCIAS}`;
 
   useEffect(() => {
@@ -47,59 +45,54 @@ export function PendenciasAnonimizacao() {
     ref.current.focus({ preventScroll: true });
   }, [visivel, veioDoSino, navegacao]);
 
-  if (!visivel) {
-    return null;
-  }
-
   return (
-    <Card
-      aria-labelledby={ID_TITULO}
-      as="section"
-      className={cn(
-        'grid gap-4 border-warning/35 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        esperou && 'flow-aparece',
-      )}
-      id={ANCORA_PENDENCIAS}
-      layout="plain"
-      ref={ref}
-      tabIndex={-1}
-    >
-      <div className="flex items-start gap-2.5">
-        <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
-        <div className="grid gap-1">
-          <h2 className="text-base font-semibold tracking-tight" id={ID_TITULO}>
-            {T.titulo}
-          </h2>
-          <p className="text-sm text-muted-foreground">{T.descricao}</p>
+    <Surge primeiro visivel={visivel}>
+      <Card
+        aria-labelledby={ID_TITULO}
+        as="section"
+        className="grid gap-4 border-warning/35 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        id={ANCORA_PENDENCIAS}
+        layout="plain"
+        ref={ref}
+        tabIndex={-1}
+      >
+        <div className="flex items-start gap-2.5">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+          <div className="grid gap-1">
+            <h2 className="text-base font-semibold tracking-tight" id={ID_TITULO}>
+              {T.titulo}
+            </h2>
+            <p className="text-sm text-muted-foreground">{T.descricao}</p>
+          </div>
         </div>
-      </div>
 
-      <div className="theme-data-table overflow-x-auto rounded-lg border border-border">
-        <Table aria-label={T.ariaTabela} modelo={MODELO_PENDENCIAS}>
-          <TableColumnsHeader modelo={MODELO_PENDENCIAS} />
-          <TableBody>
-            {linhasDasPendencias(data).map((linha) => (
-              <TableRow key={linha.key}>
-                <TableCell className="font-medium">{linha.modulo}</TableCell>
-                <TableCell className="text-xs text-muted-foreground tabular-nums">
-                  {linha.desde}
-                </TableCell>
-                <TableCell className="text-right text-xs tabular-nums">
-                  {linha.tentativas}
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground tabular-nums">
-                  {linha.proximaTentativa}
-                </TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">
-                  <TextoCortado className="block truncate">{linha.erro}</TextoCortado>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+        <div className="theme-data-table overflow-x-auto rounded-lg border border-border">
+          <Table aria-label={T.ariaTabela} modelo={MODELO_PENDENCIAS}>
+            <TableColumnsHeader modelo={MODELO_PENDENCIAS} />
+            <TableBody>
+              {(visivel ? linhasDasPendencias(data) : []).map((linha) => (
+                <TableRow key={linha.key}>
+                  <TableCell className="font-medium">{linha.modulo}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    {linha.desde}
+                  </TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">
+                    {linha.tentativas}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    {linha.proximaTentativa}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TextoCortado className="block truncate">{linha.erro}</TextoCortado>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
 
-      <p className="text-xs text-muted-foreground">{T.ajudaSuporte}</p>
-    </Card>
+        <p className="text-xs text-muted-foreground">{T.ajudaSuporte}</p>
+      </Card>
+    </Surge>
   );
 }

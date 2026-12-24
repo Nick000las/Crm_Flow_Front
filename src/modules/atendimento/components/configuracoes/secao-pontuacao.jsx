@@ -12,6 +12,7 @@ import { flushSync } from 'react-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -175,23 +176,27 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
   return (
     <>
       <div className="flow-entra grid gap-4" data-pontuacao-editor="">
-        <p className="text-sm text-muted-foreground">{T.intro}</p>
+        <div>
+          <p className="text-sm text-muted-foreground">{T.intro}</p>
 
-        {!podeEditar && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {T.somenteLeitura}
-          </p>
-        )}
+          {!podeEditar && (
+            <p className="pt-4 text-sm text-muted-foreground" role="note">
+              {T.somenteLeitura}
+            </p>
+          )}
 
-        {podeEditar && config.fonte === 'padrao' && !sujo && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {T.padraoDoSegmento}
-          </p>
-        )}
+          <Recolhivel aberto={podeEditar && config.fonte === 'padrao' && !sujo}>
+            <div className="pt-4">
+              <p className="text-sm text-muted-foreground" role="note">
+                {T.padraoDoSegmento}
+              </p>
+            </div>
+          </Recolhivel>
+        </div>
 
         {conflito && (
           <div
-            className="grid gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
+            className="flow-aparece grid gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
             role="alert"
           >
             <p className="font-medium">{T.conflitoTitulo}</p>
@@ -214,7 +219,7 @@ function EditorDaPontuacao({ config, podeEditar, aoRecarregar }) {
           <ApiErrorAlert error={gravar.error} title={T.erroSalvar} />
         )}
         {doServidor.geral === T.erroRevise && (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="flow-aparece text-sm text-destructive" role="alert">
             {T.erroRevise}
           </p>
         )}

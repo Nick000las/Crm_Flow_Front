@@ -1,7 +1,7 @@
 /**
- * @file Aba Etapas do editor de funil: etapas como cartões lado a lado (em coluna em tela estreita),
- * "+" para inserir entre elas, arrastar para reordenar, renomear em linha, painel de edição e
- * desativar/reativar. Ganho e perdido ficam numa zona final fixa, sem arrastar nem desativar.
+ * @file Aba Etapas do editor de funil: uma etapa por linha, na ordem do funil. Arrastar reordena, o
+ * nome renomeia em linha, o lápis abre a edição logo abaixo e o menu insere ou desativa. Ganho e
+ * perdido ficam no fim, sem arrastar nem desativar.
  *
  * Cada ação salva na hora (como Listas e o resto do app): não há rascunho nesta aba, e fechar o
  * editor não perde nada.
@@ -11,9 +11,8 @@ import { Plus } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { Presenca } from '@/components/motion/presenca';
-import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { temFeature } from '@/lib/acesso';
 import { cn } from '@/lib/utils';
@@ -30,53 +29,37 @@ import {
   podeDesativarEtapa,
   separarZonas,
 } from '../../lib/etapas-funil';
-import { BotaoIcone } from '../botao-icone';
 import { ExcluirOpcaoDialog } from '../config-listas/excluir-opcao-dialog';
+import { ItemDaOrdem, ItensDaOrdem } from '../ordenavel/itens-da-ordem';
 import { ListaOrdenavel } from '../ordenavel/lista-ordenavel';
-import { useChegouDepois } from '../ordenavel/use-chegou-depois';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
-import { CartaoEtapa } from './cartao-etapa';
+import { Surge } from '../surge';
 import { EntradaDoFunil } from './entrada-do-funil';
 import { EtapaEmUsoDialog } from './etapa-em-uso-dialog';
 import { EtapaPainel } from './etapa-painel';
+import { LinhaEtapa } from './linha-etapa';
 import { LinkDeConfiguracao } from './link-de-configuracao';
 import { NovaEtapaDialog } from './nova-etapa-dialog';
 
-function BotaoInserir({ rotulo, disabled, onClick, ...props }) {
-  return (
-    <BotaoIcone
-      {...props}
-      className="mx-1 self-center border border-dashed border-border"
-      disabled={disabled}
-      icone={Plus}
-      onClick={onClick}
-      rotulo={rotulo}
-    />
-  );
-}
-
-/** Etapa aberta: arrasta e leva o "+" que insere logo depois dela. */
-function ItemMovel({ etapa, indice, ocupado, podeEditar, editando, acoes, nova }) {
+/** Etapa aberta: arrasta pelo puxador. */
+function ItemMovel({ etapa, indice, ocupado, podeEditar, acoes, ...props }) {
   const { linha, puxador } = useLinhaOrdenavel(etapa.id, ocupado || !podeEditar);
 
   return (
-    <li {...linha} className={cn('flex items-stretch', nova && 'flow-aparece', linha.className)}>
-      <CartaoEtapa
-        {...acoes}
-        editando={editando}
-        etapa={etapa}
-        ocupado={ocupado}
-        podeEditar={podeEditar}
-        puxador={puxador}
-      />
-      {podeEditar && (
-        <BotaoInserir
-          disabled={ocupado}
-          onClick={() => acoes.onInserir(indice)}
-          rotulo={`Inserir etapa depois de ${etapa.label}`}
+    <ItemDaOrdem className="group/item" id={etapa.id} linha={linha}>
+      <div className={cn('border-b border-border group-last/item:border-b-0', linha.className)}>
+        <LinhaEtapa
+          {...acoes}
+          {...props}
+          etapa={etapa}
+          ocupado={ocupado}
+          onInserir={() => acoes.onInserir(indice)}
+          podeEditar={podeEditar}
+          posicao={indice + 1}
+          puxador={puxador}
         />
-      )}
-    </li>
+      </div>
+    </ItemDaOrdem>
   );
 }
 
@@ -101,9 +84,7 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
   const [aExcluir, setAExcluir] = useState(null);
   const [aviso, setAviso] = useState(null);
   const { moveis, finais } = separarZonas(pipeline.status);
-  const chegouDepois = useChegouDepois(moveis.map((etapa) => etapa.id));
   const ocupado = reordenar.isPending || atualizar.isPending;
-  const editando = pipeline.status.find((etapa) => etapa.id === editandoId);
 
   function limpar() {
     setAviso(null);
@@ -130,6 +111,13 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
     },
     onEditar: (etapa) => {
       limpar();
+
+      if (etapa.id === editandoId) {
+        setEditandoId(null);
+
+        return;
+      }
+
       setEditandoId(etapa.id);
       setAbertura((atual) => atual + 1);
     },
@@ -158,12 +146,33 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
     }
   }
 
+  const painelDe = (etapa) => (
+    <EtapaPainel
+      comDias={comDias}
+      etapa={etapa}
+      key={`${abertura}-${etapa.id}-${etapa.label}-${etapa.color}-${etapa.probabilidadePadrao}-${etapa.staleDays}`}
+      onExcluir={
+        podeDesativarEtapa(etapa) && etapa.usos === 0
+          ? () => {
+              limpar();
+              setAExcluir(etapa);
+            }
+          : undefined
+      }
+      onFechar={() => setEditandoId(null)}
+      onSalva={(salva) => {
+        setEditandoId(null);
+        setAviso(`Etapa "${salva.label}" atualizada.`);
+      }}
+      pipelineId={pipeline.id}
+    />
+  );
   const erroAtualizar = atualizar.error;
   const mensagemCampo =
     erroAtualizar && (getFieldError(erroAtualizar, 'label') ?? toApiError(erroAtualizar).message);
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <p className="text-xs text-muted-foreground">
         {podeEditar
           ? 'Cada alteração é salva na hora. Arraste pelo puxador para reordenar; Ganho e Perdido ficam sempre no fim.'
@@ -171,94 +180,82 @@ export function AbaEtapas({ pipeline: funilCompleto, podeEditar }) {
       </p>
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
-      <ApiErrorAlert
-        error={reordenar.error}
-        id="funil-editor-ordem-erro"
-        title={ERRO_SALVAR_ORDEM}
-      />
-      {erroAtualizar && <FieldError className="text-sm" message={mensagemCampo} />}
+      <Surge visivel={Boolean(reordenar.error)}>
+        <ApiErrorAlert
+          error={reordenar.error}
+          id="funil-editor-ordem-erro"
+          title={ERRO_SALVAR_ORDEM}
+        />
+      </Surge>
+      <Surge visivel={Boolean(erroAtualizar)}>
+        <FieldError className="text-sm" message={mensagemCampo} />
+      </Surge>
 
       <EntradaDoFunil pipeline={funilCompleto} podeEditar={podeEditar} />
 
-      <ListaOrdenavel
-        ids={moveis.map((etapa) => etapa.id)}
-        layout="grade"
-        onMover={mover}
-        rotuloDe={(id) => pipeline.status.find((etapa) => etapa.id === id)?.label ?? ''}
-      >
-        <ul
-          aria-busy={ocupado}
-          aria-label={`Etapas de ${pipeline.nome}`}
-          data-tour="funil-editor-etapas"
-          className="flex flex-wrap items-stretch gap-y-3"
-        >
+      <section className="grid gap-2" aria-label="Etapas abertas">
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <h3 className="meta-label text-muted-foreground">Etapas</h3>
           {podeEditar && (
-            <li className="flex items-stretch">
-              <BotaoInserir
-                data-tour="funil-editor-inserir"
-                disabled={ocupado}
-                onClick={() => acoes.onInserir(-1)}
-                rotulo="Inserir etapa no início"
-              />
-            </li>
+            <Button
+              data-tour="funil-editor-inserir"
+              disabled={ocupado}
+              onClick={() => acoes.onInserir(moveis.length - 1)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" />
+              Adicionar etapa
+            </Button>
           )}
-          {moveis.map((etapa, indice) => (
-            <ItemMovel
-              acoes={acoes}
-              editando={etapa.id === editandoId}
-              etapa={etapa}
-              indice={indice}
-              key={etapa.id}
-              nova={chegouDepois(etapa.id)}
-              ocupado={ocupado}
-              podeEditar={podeEditar}
-            />
-          ))}
-        </ul>
-      </ListaOrdenavel>
+        </div>
+        <ListaOrdenavel
+          ids={moveis.map((etapa) => etapa.id)}
+          onMover={mover}
+          rotuloDe={(id) => pipeline.status.find((etapa) => etapa.id === id)?.label ?? ''}
+        >
+          <ItensDaOrdem
+            aria-busy={ocupado}
+            aria-label={`Etapas de ${pipeline.nome}`}
+            className="rounded-xl border border-border bg-card"
+            data-tour="funil-editor-etapas"
+            ordem={moveis.map((etapa) => etapa.id)}
+          >
+            {moveis.map((etapa, indice) => (
+              <ItemMovel
+                acoes={acoes}
+                editando={etapa.id === editandoId}
+                etapa={etapa}
+                indice={indice}
+                key={etapa.id}
+                ocupado={ocupado}
+                painel={painelDe(etapa)}
+                podeEditar={podeEditar}
+              />
+            ))}
+          </ItensDaOrdem>
+        </ListaOrdenavel>
+      </section>
 
       <section className="grid gap-2" aria-label="Etapas finais" data-tour="funil-editor-finais">
         <h3 className="meta-label text-muted-foreground">Fim do funil (fixas)</h3>
-        <ul className="flex flex-wrap gap-3">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card">
           {finais.map((etapa) => (
             <li key={etapa.id}>
-              <CartaoEtapa
+              <LinhaEtapa
                 {...acoes}
                 editando={etapa.id === editandoId}
                 etapa={etapa}
                 ocupado={ocupado}
+                onInserir={undefined}
+                painel={painelDe(etapa)}
                 podeEditar={podeEditar}
               />
             </li>
           ))}
         </ul>
       </section>
-
-      <Presenca visivel={Boolean(podeEditar && editando)}>
-        {editando && (
-          <TrocaDeConteudo chave={editando.id} deslocar={false}>
-            <EtapaPainel
-              comDias={comDias}
-              etapa={editando}
-              key={`${abertura}-${editando.id}-${editando.label}-${editando.color}-${editando.probabilidadePadrao}-${editando.staleDays}`}
-              onExcluir={
-                podeDesativarEtapa(editando) && editando.usos === 0
-                  ? () => {
-                      limpar();
-                      setAExcluir(editando);
-                    }
-                  : undefined
-              }
-              onFechar={() => setEditandoId(null)}
-              onSalva={(etapa) => {
-                setEditandoId(null);
-                setAviso(`Etapa "${etapa.label}" atualizada.`);
-              }}
-              pipelineId={pipeline.id}
-            />
-          </TrocaDeConteudo>
-        )}
-      </Presenca>
 
       <p className="text-sm text-muted-foreground">
         Os campos obrigatórios para mover um negócio seguem as regras por categoria de etapa. Veja e

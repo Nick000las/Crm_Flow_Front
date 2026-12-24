@@ -16,6 +16,7 @@ import {
   ROTULO_DA_ORIGEM,
   valoresNaOrigem,
 } from '../../lib/automacao-na-origem';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoForm } from '../campo-form';
 import { AutomacaoForm } from '../config-pipelines/automacao-form';
 import { SelectSimples } from '../select-simples';
@@ -51,40 +52,42 @@ export function AutomacaoNaOrigem({ pipeline, pipelines }) {
 
       <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
 
-      {destino && (
-        <AutomacaoForm
-          bloqueio={avisos?.bloqueio}
-          desligadaNaoMuda={!vinculado}
-          key={`${destino.id}-${pipeline.id}`}
-          onAviso={setAviso}
-          origemFixa={pipeline.id}
-          pipeline={destino}
-          pipelines={pipelines}
-          podeEditar
-          rotuloAtiva="Ao ganhar, criar negócio no pós-venda"
-          seletorDoDestino={
-            <CampoForm id={`${idBase}-destino`} label={ROTULO_DA_ORIGEM}>
-              {(controle) => (
-                <SelectSimples
-                  {...controle}
-                  onChange={(valor) => {
-                    setAviso(null);
-                    setEscolhido(valor);
-                  }}
-                  opcoes={candidatos.map((item) => ({ valor: item.id, rotulo: item.nome }))}
-                  value={destinoId}
-                />
-              )}
-            </CampoForm>
-          }
-          substitui={avisos?.substitui}
-          valoresIniciais={
-            escolhido === null && !vinculado
-              ? { ...valoresNaOrigem(destino, pipeline.id), ativa: false }
-              : valoresNaOrigem(destino, pipeline.id)
-          }
-        />
-      )}
+      <AlturaNaTroca chave={destino?.id ?? ''}>
+        {destino && (
+          <AutomacaoForm
+            bloqueio={avisos?.bloqueio}
+            desligadaNaoMuda={!vinculado}
+            key={`${destino.id}-${pipeline.id}`}
+            onAviso={setAviso}
+            origemFixa={pipeline.id}
+            pipeline={destino}
+            pipelines={pipelines}
+            podeEditar
+            rotuloAtiva="Ao ganhar, criar negócio no pós-venda"
+            seletorDoDestino={
+              <CampoForm id={`${idBase}-destino`} label={ROTULO_DA_ORIGEM}>
+                {(controle) => (
+                  <SelectSimples
+                    {...controle}
+                    onChange={(valor) => {
+                      setAviso(null);
+                      setEscolhido(valor);
+                    }}
+                    opcoes={candidatos.map((item) => ({ valor: item.id, rotulo: item.nome }))}
+                    value={destinoId}
+                  />
+                )}
+              </CampoForm>
+            }
+            substitui={avisos?.substitui}
+            valoresIniciais={
+              escolhido === null && !vinculado
+                ? { ...valoresNaOrigem(destino, pipeline.id), ativa: false }
+                : valoresNaOrigem(destino, pipeline.id)
+            }
+          />
+        )}
+      </AlturaNaTroca>
     </section>
   );
 }

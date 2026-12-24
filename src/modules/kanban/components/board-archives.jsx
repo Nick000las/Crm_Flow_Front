@@ -7,6 +7,9 @@ import { Archive, Columns3, RefreshCw, RotateCcw, Search, UserRound, X } from 'l
 
 import { LoadingState } from '@/components/loading-state';
 import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -117,11 +120,16 @@ export function BoardArchives({
               >
                 Cards arquivados
               </h2>
-              {!loading && rows.length > 0 && (
-                <span className="flow-aparece inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
+              <Presenca
+                as="span"
+                className="inline-flex"
+                deslocar={false}
+                visivel={rows.length > 0}
+              >
+                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
                   {rows.length}
                 </span>
-              )}
+              </Presenca>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Conteúdo e comentários são preservados. Restaurar devolve o card ao final da coluna
@@ -143,115 +151,133 @@ export function BoardArchives({
       </header>
 
       <div className="flex-1 overflow-y-auto px-6 py-5">
-        {error && (
-          <Alert variant="destructive" role="alert" className="mb-4">
-            {error}
-          </Alert>
-        )}
+        <Recolhivel aberto={Boolean(error)}>
+          <div className="pb-4">
+            <Alert variant="destructive" role="alert">
+              {error}
+            </Alert>
+          </div>
+        </Recolhivel>
 
-        {loading ? (
+        {loading && rows.length === 0 ? (
           <div className="py-8">
             <LoadingState label="Carregando arquivo…" />
           </div>
-        ) : !error && rows.length === 0 ? (
-          <div className="flow-aparece flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
-            <span
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground"
-              aria-hidden="true"
-            >
-              <Archive className="size-4" />
-            </span>
-            <p className="text-sm font-medium text-foreground">Nenhum card arquivado</p>
-            <p className="max-w-xs text-xs text-muted-foreground">
-              Quando você arquivar um card neste quadro, ele aparecerá aqui para consulta ou
-              restauração.
-            </p>
-          </div>
         ) : (
-          <div className="flow-entra space-y-3">
-            <Input
-              startIcon={Search}
-              type="search"
-              aria-label="Buscar cards arquivados"
-              placeholder="Buscar por título, código, coluna ou responsável…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-
-            {visibleRows.length === 0 ? (
-              <div className="flow-aparece rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
-                <p className="text-sm font-medium text-foreground">Nenhum card encontrado</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Tente outro termo ou limpe a busca.
+          <div className="flow-entra">
+            <Recolhivel aberto={rows.length === 0 && !error}>
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
+                <span
+                  className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  <Archive className="size-4" />
+                </span>
+                <p className="text-sm font-medium text-foreground">Nenhum card arquivado</p>
+                <p className="max-w-xs text-xs text-muted-foreground">
+                  Quando você arquivar um card neste quadro, ele aparecerá aqui para consulta ou
+                  restauração.
                 </p>
               </div>
-            ) : (
-              <ListaAnimada className="space-y-2" ordem={visibleRows.map((card) => card.id)}>
-                {visibleRows.map((card) => {
-                  const columnName = columnNameById.get(card.colunaId) ?? card.colunaNome ?? null;
-                  const memberName =
-                    memberNameById.get(card.responsavelId) ?? card.responsavelNome ?? null;
+            </Recolhivel>
+            <Recolhivel aberto={rows.length > 0}>
+              <div className="space-y-3">
+                <Input
+                  startIcon={Search}
+                  type="search"
+                  aria-label="Buscar cards arquivados"
+                  placeholder="Buscar por título, código, coluna ou responsável…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
 
-                  return (
-                    <li
-                      data-item-animado={card.id}
-                      key={card.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-border-strong"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-2xs text-muted-foreground/75">
-                            #{card.id.slice(0, 6).toUpperCase()}
-                          </span>
-                          <TextoCortado className="truncate text-sm font-medium text-foreground">
-                            {card.titulo}
-                          </TextoCortado>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          {columnName && (
-                            <span className="inline-flex items-center gap-1">
-                              <Columns3 className="size-3 shrink-0" aria-hidden="true" />
-                              {columnName}
-                            </span>
-                          )}
-                          {memberName && (
-                            <span className="inline-flex items-center gap-1">
-                              <UserRound className="size-3 shrink-0" aria-hidden="true" />
-                              {memberName}
-                            </span>
-                          )}
-                          {card.updatedAt && (
-                            <span>
-                              Arquivado em{' '}
-                              {new Date(card.updatedAt).toLocaleString('pt-BR', {
-                                dateStyle: 'short',
-                                timeStyle: 'short',
-                              })}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                <VazioOuLista
+                  vazio={visibleRows.length === 0}
+                  aviso={
+                    <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
+                      <p className="text-sm font-medium text-foreground">Nenhum card encontrado</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Tente outro termo ou limpe a busca.
+                      </p>
+                    </div>
+                  }
+                >
+                  <ListaAnimada
+                    className="relative space-y-2"
+                    entrar={false}
+                    ordem={visibleRows.map((card) => card.id)}
+                  >
+                    <PresencaDeItens>
+                      {visibleRows.map((card) => {
+                        const columnName =
+                          columnNameById.get(card.colunaId) ?? card.colunaNome ?? null;
+                        const memberName =
+                          memberNameById.get(card.responsavelId) ?? card.responsavelNome ?? null;
 
-                      {canEdit && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={Boolean(pending)}
-                          loading={pending === card.id}
-                          loadingText="Restaurando…"
-                          onClick={() => restore(card)}
-                          className="shrink-0"
-                        >
-                          <RotateCcw className="size-3.5" aria-hidden="true" />
-                          Restaurar
-                        </Button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ListaAnimada>
-            )}
+                        return (
+                          <ItemPresente
+                            as="li"
+                            data-item-animado={card.id}
+                            key={card.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-border-strong"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                                <span className="font-mono text-2xs text-muted-foreground/75">
+                                  #{card.id.slice(0, 6).toUpperCase()}
+                                </span>
+                                <TextoCortado className="truncate text-sm font-medium text-foreground">
+                                  {card.titulo}
+                                </TextoCortado>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                {columnName && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <Columns3 className="size-3 shrink-0" aria-hidden="true" />
+                                    {columnName}
+                                  </span>
+                                )}
+                                {memberName && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <UserRound className="size-3 shrink-0" aria-hidden="true" />
+                                    {memberName}
+                                  </span>
+                                )}
+                                {card.updatedAt && (
+                                  <span>
+                                    Arquivado em{' '}
+                                    {new Date(card.updatedAt).toLocaleString('pt-BR', {
+                                      dateStyle: 'short',
+                                      timeStyle: 'short',
+                                    })}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {canEdit && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={Boolean(pending)}
+                                loading={pending === card.id}
+                                loadingText="Restaurando…"
+                                onClick={() => restore(card)}
+                                className="shrink-0"
+                              >
+                                <RotateCcw className="size-3.5" aria-hidden="true" />
+                                Restaurar
+                              </Button>
+                            )}
+                          </ItemPresente>
+                        );
+                      })}
+                    </PresencaDeItens>
+                  </ListaAnimada>
+                </VazioOuLista>
+              </div>
+            </Recolhivel>
           </div>
         )}
       </div>

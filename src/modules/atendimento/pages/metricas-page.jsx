@@ -12,6 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { NumerosSkeleton } from '@/components/loading-skeletons-telas';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { TextoCortado } from '@/components/texto-cortado';
@@ -196,11 +197,13 @@ export default function MetricasPage() {
 
       {filtrosDaTela && <div className="mb-6">{filtrosDaTela}</div>}
 
-      {periodoRecusado && (
-        <p className="mb-4 text-sm text-warning-foreground dark:text-warning" role="status">
-          {T.periodoInvalido}
-        </p>
-      )}
+      <Recolhivel aberto={Boolean(periodoRecusado)}>
+        <div className="pb-4">
+          <p className="text-sm text-warning-foreground dark:text-warning" role="status">
+            {T.periodoInvalido}
+          </p>
+        </div>
+      </Recolhivel>
 
       <AsyncContent loading={isPending && !error} skeleton={<MetricasSkeleton />}>
         <TrocaDeConteudo chave={filtrosExibidos}>

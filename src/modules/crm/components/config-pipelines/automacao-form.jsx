@@ -25,6 +25,7 @@ import {
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const OPCOES_REGRA = Object.values(REGRAS_DONO_ATENDIMENTO).map((valor) => ({
   valor,
@@ -108,7 +109,7 @@ export function AutomacaoForm({
   }
 
   return (
-    <Form className="grid max-w-md gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col max-w-md gap-4" noValidate onSubmit={handleSubmit}>
       {/* Sem `gap` entre os dois: o do formulário apareceria antes do painel abrir. */}
       <div>
         <label className="flex items-center gap-2 text-sm" htmlFor={`${idBase}-ativa`}>
@@ -120,12 +121,12 @@ export function AutomacaoForm({
           {rotuloAtiva}
         </label>
         <Recolhivel aberto={valores.ativa}>
-          <div className="grid gap-4 pt-4">
+          <div className="flex flex-col gap-4 pt-4">
             {seletorDoDestino}
             {origemFixa ? (
-              erroDe('automacao.origemId') && (
+              <Surge visivel={Boolean(erroDe('automacao.origemId'))}>
                 <FieldError className="text-sm" message={erroDe('automacao.origemId')} />
-              )
+              </Surge>
             ) : (
               <CampoForm
                 erro={erroDe('automacao.origemId')}
@@ -143,10 +144,12 @@ export function AutomacaoForm({
               </CampoForm>
             )}
 
-            {substitui && <p className="text-sm text-muted-foreground">{substitui}</p>}
-            {bloqueio && (
+            <Surge visivel={Boolean(substitui)}>
+              <p className="text-sm text-muted-foreground">{substitui}</p>
+            </Surge>
+            <Surge visivel={Boolean(bloqueio)}>
               <FieldError className="text-sm" id={`${idBase}-bloqueio`} message={bloqueio} />
-            )}
+            </Surge>
 
             <CampoForm
               erro={erroDe('automacao.statusInicial')}
@@ -197,13 +200,13 @@ export function AutomacaoForm({
         </Recolhivel>
       </div>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert
           error={salvar.error}
           id={`${idBase}-erro`}
           title="Não foi possível salvar a automação"
         />
-      )}
+      </Surge>
 
       <BarraSalvarConfig
         desabilitado={Boolean(bloqueio) && valores.ativa}

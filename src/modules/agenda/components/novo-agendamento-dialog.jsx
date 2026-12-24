@@ -8,6 +8,8 @@ import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -145,19 +147,23 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
 
   return (
     <Form
-      className={cn('grid min-w-0 gap-4', veioDoEsqueleto && 'flow-aparece')}
+      className={cn('flex min-w-0 flex-col gap-4', veioDoEsqueleto && 'flow-aparece')}
       noValidate
       onSubmit={confirmar}
     >
-      {sugerido && sugestao.instante && (
-        <p className="surface-subtle px-3 py-2 text-sm font-medium" data-sugestao="">
-          {N.apartirDe(
-            sugerido.nome,
-            rotuloCurtoDoDia(hojeNoFuso(fuso, new Date(sugestao.instante))),
-            formatarHora(sugestao.instante, fuso),
-          )}
-        </p>
-      )}
+      <Recolhivel aberto={Boolean(sugerido && sugestao.instante)} className="-mb-4">
+        {sugerido && sugestao.instante && (
+          <div className="pb-4">
+            <p className="surface-subtle px-3 py-2 text-sm font-medium" data-sugestao="">
+              {N.apartirDe(
+                sugerido.nome,
+                rotuloCurtoDoDia(hojeNoFuso(fuso, new Date(sugestao.instante))),
+                formatarHora(sugestao.instante, fuso),
+              )}
+            </p>
+          </div>
+        )}
+      </Recolhivel>
 
       <div className="grid gap-1.5">
         <p className="text-sm font-medium">{N.pessoa}</p>
@@ -206,7 +212,14 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
         </CampoForm>
       </div>
 
-      {servicoId && recursoId ? (
+      <VazioOuLista
+        aviso={
+          <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-xs text-muted-foreground">
+            Escolha o serviço e quem atende para ver os horários livres.
+          </p>
+        }
+        vazio={!(servicoId && recursoId)}
+      >
         <SeletorDeHorario
           comecandoEm={comecandoEm}
           key={`${servicoId}-${recursoId}`}
@@ -219,11 +232,7 @@ function FormNovo({ sugestao, fuso, onConcluido }) {
           servicoId={servicoId}
           valor={inicio}
         />
-      ) : (
-        <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-xs text-muted-foreground">
-          Escolha o serviço e quem atende para ver os horários livres.
-        </p>
-      )}
+      </VazioOuLista>
 
       <AvisoDeRecusa erro={agendar.error} titulo={N.erro} />
 

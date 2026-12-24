@@ -59,7 +59,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Ações rápidas',
           description:
-            'Os atalhos para o que você mais faz no dia a dia, como cadastrar um lead. Logo abaixo ficam os quadros recentes e todos os quadros que você pode abrir.',
+            'Os atalhos para o que você mais faz no dia a dia, como cadastrar um lead. Logo abaixo fica o que espera você hoje.',
           side: 'bottom',
           align: 'end',
         },
@@ -332,7 +332,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Etapas do funil',
           description:
-            'Clique no nome para renomear, arraste pelo puxador para reordenar e use Desativar para tirar uma etapa de uso. Cada alteração é salva na hora. Se a etapa tiver negócios, o editor mostra quantos são e oferece Mover negócios para… antes de desativar, para ninguém ficar sem etapa.',
+            'Use o lápis para editar, arraste pelo puxador para reordenar e, no menu ⋯ da etapa, Desativar para tirá-la de uso. Cada alteração é salva na hora. Se a etapa tiver negócios, o editor mostra quantos são e oferece Mover negócios para… antes de desativar, para ninguém ficar sem etapa.',
           side: 'bottom',
           align: 'start',
         },
@@ -342,7 +342,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Adicionar etapa',
           description:
-            'Use o botão + entre as etapas para inserir uma nova na posição que quiser: digite o nome e confirme.',
+            'O botão Adicionar etapa cria no fim da lista; para inserir no meio, abra o menu ⋯ de uma etapa e escolha inserir abaixo.',
           side: 'bottom',
           align: 'start',
         },

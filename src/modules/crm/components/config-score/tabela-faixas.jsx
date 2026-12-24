@@ -9,14 +9,15 @@ import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 import { SCORE } from '../../constants';
 import { modeloDasFaixas } from '../../lib/modelos-de-tabela';
 import { EM_CARTOES_PELO_CONTEINER as EM_CARTOES } from '../../lib/tabela-em-cartoes';
 import { BotaoIcone } from '../botao-icone';
-import { useChegouDepois } from '../ordenavel/use-chegou-depois';
+import { CorpoDaTabela } from '../corpo-da-tabela';
+import { Surge } from '../surge';
 
 const INPUT_CLASS = 'w-full';
 const CELULA_CURTA = cn('align-top', EM_CARTOES.celula, EM_CARTOES.comRotulo);
@@ -29,11 +30,11 @@ const HEX = /^#[0-9A-Fa-f]{6}$/;
 function ErrosDaFaixa({ id, erros }) {
   const mensagens = [...new Set(Object.values(erros ?? {}))];
 
-  if (mensagens.length === 0) {
-    return null;
-  }
-
-  return <FieldError className="mt-1" id={id} message={mensagens.join(' · ')} />;
+  return (
+    <Surge gap={0} visivel={mensagens.length > 0}>
+      <FieldError className="pt-1" id={id} message={mensagens.join(' · ')} />
+    </Surge>
+  );
 }
 
 /**
@@ -62,14 +63,13 @@ export function TabelaFaixas({
 }) {
   const modelo = modeloDasFaixas(podeEditar);
   const travado = ocupado || !podeEditar;
-  const chegouDepois = useChegouDepois(faixas.map((faixa) => faixa.chaveLocal));
 
   return (
     <div className="grid gap-2">
       <Card layout="plain" className="@container overflow-x-auto">
         <Table className={EM_CARTOES.tabela} modelo={modelo}>
           <TableColumnsHeader modelo={modelo} />
-          <TableBody>
+          <CorpoDaTabela id="faixas" ordem={faixas.map((faixa) => faixa.chaveLocal)}>
             {faixas.map((faixa, indice) => {
               const id = `score-faixa-${faixa.chaveLocal}`;
               const erroId = `${id}-erro`;
@@ -83,7 +83,8 @@ export function TabelaFaixas({
 
               return (
                 <TableRow
-                  className={cn(EM_CARTOES.linha, chegouDepois(faixa.chaveLocal) && 'flow-aparece')}
+                  className={EM_CARTOES.linha}
+                  data-item-animado={faixa.chaveLocal}
                   key={faixa.chaveLocal}
                 >
                   <TableCell className={cn('align-top', EM_CARTOES.celula, '@max-3xl:w-full')}>
@@ -172,7 +173,7 @@ export function TabelaFaixas({
                 </TableRow>
               );
             })}
-          </TableBody>
+          </CorpoDaTabela>
         </Table>
       </Card>
 

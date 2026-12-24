@@ -21,6 +21,7 @@ import { getFieldError } from '@/services/api';
 
 import { useSalvarView } from '../hooks/use-views';
 import { CampoForm } from './campo-form';
+import { Surge } from './surge';
 
 const NOME_ID = 'salvar-view-nome';
 const ERRO_ID = 'salvar-view-erro';
@@ -61,7 +62,7 @@ export function SalvarViewDialog({ open, onOpenChange, filtros }) {
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogContent>
-        <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+        <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Salvar visão atual</DialogTitle>
             <DialogDescription>
@@ -88,9 +89,9 @@ export function SalvarViewDialog({ open, onOpenChange, filtros }) {
           </CampoForm>
 
           {/* Erro sem campo (rede, 5xx) — o de nome já aparece inline. */}
-          {!erroNome && (
+          <Surge visivel={!erroNome && Boolean(salvar.error)}>
             <ApiErrorAlert error={salvar.error} id={ERRO_ID} title="Não foi possível salvar" />
-          )}
+          </Surge>
 
           <DialogFooter>
             <DialogClose

@@ -82,7 +82,7 @@ function FilaDoCanal({ canal, filas, podeVincular, onAviso }) {
         ))}
       </NativeSelect>
       {definir.error && (
-        <p className="text-xs text-destructive" id={erroId} role="alert">
+        <p className="flow-aparece text-xs text-destructive" id={erroId} role="alert">
           {definir.error.fields?.filaId?.[0] ?? TV.erroFila}
         </p>
       )}
@@ -258,7 +258,11 @@ function LinhaCanal({
           </DropdownMenuContent>
         </DropdownMenu>
         {mensagemErro && (
-          <p className="mt-1.5 text-right text-xs text-destructive" id={erroId} role="alert">
+          <p
+            className="flow-aparece mt-1.5 text-right text-xs text-destructive"
+            id={erroId}
+            role="alert"
+          >
             {mensagemErro}
           </p>
         )}

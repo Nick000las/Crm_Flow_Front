@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirDefinicao } from '../hooks/use-campos-config';
+import { Surge } from './surge';
 
 /**
  * Excluir um campo personalizado. O dado já preenchido continua nos leads
@@ -52,7 +53,7 @@ export function ExcluirDefinicaoDialog({ definicao, onOpenChange, onExcluido }) 
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(definicao)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir campo</AlertDialogTitle>
           <AlertDialogDescription>
@@ -61,11 +62,13 @@ export function ExcluirDefinicaoDialog({ definicao, onOpenChange, onExcluido }) 
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-definicao-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-definicao-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

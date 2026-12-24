@@ -147,7 +147,7 @@ function EditorDaPesquisa({ config }) {
       </ul>
 
       {conflito ? (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="flow-aparece text-sm text-destructive" role="alert">
           {T.conflito}
         </p>
       ) : (

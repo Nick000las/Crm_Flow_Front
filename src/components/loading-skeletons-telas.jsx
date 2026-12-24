@@ -244,6 +244,11 @@ export function FichaSkeleton({ label = 'Carregando lead…' }) {
 export function PrevisaoSkeleton({ label = 'Carregando a previsão de vendas…' }) {
   return (
     <Regiao className="space-y-4" label={label}>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {vezes(3, (i) => (
+          <Skeleton key={i} className="h-28 rounded-xl" />
+        ))}
+      </div>
       <Skeleton className="h-52 rounded-xl" />
       <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {vezes(5, (i) => (

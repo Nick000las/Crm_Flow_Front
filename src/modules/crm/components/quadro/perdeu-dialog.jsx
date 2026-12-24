@@ -22,6 +22,7 @@ import { Radio } from '@/components/ui/radio';
 import { toApiError } from '@/services/api';
 
 import { opcoesDoSeletor } from '../../lib/opcoes';
+import { Surge } from '../surge';
 
 /** Montado só com o diálogo aberto: cada abertura começa sem motivo escolhido. */
 function FormPerdeu({ campoMotivo, onConfirmar }) {
@@ -49,7 +50,7 @@ function FormPerdeu({ campoMotivo, onConfirmar }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <fieldset className="grid gap-1.5" disabled={enviando}>
         <legend className="mb-1.5 text-sm font-medium">{campoMotivo.label}</legend>
         {opcoes.map((opcao) => (
@@ -71,7 +72,9 @@ function FormPerdeu({ campoMotivo, onConfirmar }) {
         ))}
       </fieldset>
 
-      <ApiErrorAlert error={erro} id="perdeu-erro" title="Não foi possível marcar como perdido" />
+      <Surge visivel={Boolean(erro)}>
+        <ApiErrorAlert error={erro} id="perdeu-erro" title="Não foi possível marcar como perdido" />
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>

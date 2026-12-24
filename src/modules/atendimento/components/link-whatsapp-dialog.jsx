@@ -6,6 +6,8 @@ import { useId, useRef, useState } from 'react';
 import { Copy, MessageCircle } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
@@ -97,7 +99,7 @@ function FormLink({ canal }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <Campo ajuda={T.ajudaNumero} erro={erroDe('numero')} id={id('numero')} label={T.campoNumero}>
         {(props) => (
           <Input
@@ -130,24 +132,26 @@ function FormLink({ canal }) {
         )}
       </Campo>
 
-      {origemLivre && (
-        <Campo
-          ajuda={T.ajudaOrigemLivre}
-          erro={erroDe('origem')}
-          id={id('origem-livre')}
-          label={T.campoOrigemLivre}
-        >
-          {(props) => (
-            <Input
-              {...props}
-              autoComplete="off"
-              maxLength={60}
-              onChange={(e) => alterar('origem', e.target.value)}
-              value={valores.origem}
-            />
-          )}
-        </Campo>
-      )}
+      <Recolhivel aberto={origemLivre} className="-mt-4">
+        <div className="pt-4">
+          <Campo
+            ajuda={T.ajudaOrigemLivre}
+            erro={erroDe('origem')}
+            id={id('origem-livre')}
+            label={T.campoOrigemLivre}
+          >
+            {(props) => (
+              <Input
+                {...props}
+                autoComplete="off"
+                maxLength={60}
+                onChange={(e) => alterar('origem', e.target.value)}
+                value={valores.origem}
+              />
+            )}
+          </Campo>
+        </div>
+      </Recolhivel>
 
       <Campo
         ajuda={T.ajudaMensagem}
@@ -182,22 +186,23 @@ function FormLink({ canal }) {
             <Copy aria-hidden="true" />
             {T.copiar}
           </Button>
-          {link && (
-            <a
-              className={buttonVariants({
-                variant: 'outline',
-                size: 'sm',
-                className: 'flow-aparece',
-              })}
-              href={link}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <MessageCircle aria-hidden="true" />
-              {T.abrir}
-              <span className="sr-only">{T.abrirAvisoAbaNova}</span>
-            </a>
-          )}
+          <Presenca visivel={Boolean(link)} deslocar={false}>
+            {link && (
+              <a
+                className={buttonVariants({
+                  variant: 'outline',
+                  size: 'sm',
+                })}
+                href={link}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <MessageCircle aria-hidden="true" />
+                {T.abrir}
+                <span className="sr-only">{T.abrirAvisoAbaNova}</span>
+              </a>
+            )}
+          </Presenca>
         </div>
         <p aria-live="polite" className="min-h-4 text-xs text-muted-foreground" role="status">
           {aviso}

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, Users } from 'lucide-react';
 
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -129,59 +130,70 @@ export function TeamMemberPicker({
 
       {/* Lista de funcionários */}
       <TrocaDeConteudo chave={`${filter}:${page}`} deslocar={false}>
-        <Card layout="plain" className="max-h-60 divide-y divide-border overflow-y-auto">
-          {visible.map((member) => {
-            const isSelected = selectedIds.has(member.id);
+        <Card layout="plain" className="max-h-60 overflow-y-auto">
+          {/* Cada linha leva a sua divisória, para fechar junto; a margem esconde a da primeira.
+              Trocar de filtro ou página remonta a lista: quem anima é a troca acima. */}
+          <div className="-mt-px">
+            <ListaRecolhivel ids={visible.map((member) => member.id)} key={`${filter}:${page}`}>
+              {visible.map((member) => {
+                const isSelected = selectedIds.has(member.id);
 
-            return (
-              <div
-                key={member.id}
-                className={cn(
-                  'relative flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 transition-colors',
-                  isSelected ? 'bg-primary/[0.04]' : 'hover:bg-accent/50',
-                )}
-              >
-                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={(checkedValue) => {
-                      const checked = checkedValue;
+                return (
+                  <ItemRecolhivel key={member.id}>
+                    <div
+                      className={cn(
+                        'relative flex flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2.5 transition-colors',
+                        isSelected ? 'bg-primary/[0.04]' : 'hover:bg-accent/50',
+                      )}
+                    >
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={(checkedValue) => {
+                            const checked = checkedValue;
 
-                      onChange((current) => updateTeamSelection(current, [member.id], checked));
-                    }}
-                    className="shrink-0 cursor-pointer"
-                  />
-                  <MemberAvatar name={member.nome} />
-                  <TextoCortado className="truncate text-sm font-medium text-foreground">
-                    {member.nome}
-                  </TextoCortado>
-                </label>
+                            onChange((current) =>
+                              updateTeamSelection(current, [member.id], checked),
+                            );
+                          }}
+                          className="shrink-0 cursor-pointer"
+                        />
+                        <MemberAvatar name={member.nome} />
+                        <TextoCortado className="truncate text-sm font-medium text-foreground">
+                          {member.nome}
+                        </TextoCortado>
+                      </label>
 
-                <PresencaDeItens>
-                  {onPermissionChange && isSelected && (
-                    <ItemPresente className="relative shrink-0" deslocar={false} key="acesso">
-                      <NativeSelect
-                        size="sm"
-                        aria-label={`Acesso de ${member.nome}`}
-                        value={permissions[member.id] ?? 'editor'}
-                        onChange={(event) => onPermissionChange(member.id, event.target.value)}
-                        className="cursor-pointer pr-7 pl-2.5 text-xs font-medium hover:border-border-strong"
-                      >
-                        <option value="editor">Pode editar</option>
-                        <option value="leitor">Somente leitura</option>
-                      </NativeSelect>
-                    </ItemPresente>
-                  )}
-                </PresencaDeItens>
-              </div>
-            );
-          })}
+                      <PresencaDeItens>
+                        {onPermissionChange && isSelected && (
+                          <ItemPresente className="relative shrink-0" deslocar={false} key="acesso">
+                            <NativeSelect
+                              size="sm"
+                              aria-label={`Acesso de ${member.nome}`}
+                              value={permissions[member.id] ?? 'editor'}
+                              onChange={(event) =>
+                                onPermissionChange(member.id, event.target.value)
+                              }
+                              className="cursor-pointer pr-7 pl-2.5 text-xs font-medium hover:border-border-strong"
+                            >
+                              <option value="editor">Pode editar</option>
+                              <option value="leitor">Somente leitura</option>
+                            </NativeSelect>
+                          </ItemPresente>
+                        )}
+                      </PresencaDeItens>
+                    </div>
+                  </ItemRecolhivel>
+                );
+              })}
+            </ListaRecolhivel>
+          </div>
 
-          {!filtered.length && (
-            <p className="flow-aparece px-4 py-8 text-center text-xs text-muted-foreground">
+          <Recolhivel aberto={filtered.length === 0}>
+            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
               Nenhum funcionário neste filtro. Ajuste a busca ou escolha “Todos”.
             </p>
-          )}
+          </Recolhivel>
         </Card>
       </TrocaDeConteudo>
 

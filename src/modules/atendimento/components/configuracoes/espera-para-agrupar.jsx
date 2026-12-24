@@ -6,6 +6,7 @@ import { useId, useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
+import { Presenca } from '@/components/motion/presenca';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -116,7 +117,7 @@ function FormEspera({ config }) {
                   type="number"
                   value={valor}
                 />
-                {valor !== String(config.padrao) && (
+                <Presenca visivel={valor !== String(config.padrao)} deslocar={false}>
                   <Button
                     disabled={gravar.isPending}
                     onClick={() => alterar(String(config.padrao))}
@@ -126,7 +127,7 @@ function FormEspera({ config }) {
                   >
                     {T.usarPadrao}
                   </Button>
-                )}
+                </Presenca>
               </div>
               <p className="text-xs text-muted-foreground" id={idAjuda}>
                 {T.ajuda(config.minimo, config.maximo, config.padrao)}

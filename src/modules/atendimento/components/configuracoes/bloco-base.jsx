@@ -7,8 +7,10 @@ import { BookOpenText, HelpCircle, MoreHorizontal, Pencil, Plus, Trash2 } from '
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -29,38 +31,47 @@ function LinhaDoItem({ tipo, item, onEditar, onExcluir }) {
   const titulo = item[tipo.campo1];
 
   return (
-    <li className="flex items-start gap-3 px-5 py-3.5" data-item-animado={item.id}>
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <span className="min-w-0 break-words">{titulo}</span>
-          {tipo.temAtivo && !item.ativo && <Badge variant="outline">{T.inativa}</Badge>}
-        </p>
-        <TextoCortado
-          as="p"
-          className="mt-0.5 line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground"
-        >
-          {item[tipo.campo2]}
-        </TextoCortado>
+    <ItemRecolhivel as="li" data-item-animado={item.id}>
+      <div className="flex items-start gap-3 px-5 py-3.5">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <span className="min-w-0 break-words">{titulo}</span>
+            <Presenca
+              as="span"
+              className="inline-flex"
+              deslocar={false}
+              visivel={Boolean(tipo.temAtivo) && !item.ativo}
+            >
+              <Badge variant="outline">{T.inativa}</Badge>
+            </Presenca>
+          </p>
+          <TextoCortado
+            as="p"
+            className="mt-0.5 line-clamp-2 text-sm break-words whitespace-pre-line text-muted-foreground"
+          >
+            {item[tipo.campo2]}
+          </TextoCortado>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={tipo.textos.acoes(titulo)}
+            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40 ring-border">
+            <DropdownMenuItem onClick={() => onEditar(item)}>
+              <Pencil aria-hidden="true" />
+              {T.editar}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onExcluir(item)} variant="destructive">
+              <Trash2 aria-hidden="true" />
+              {T.excluir}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={tipo.textos.acoes(titulo)}
-          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-        >
-          <MoreHorizontal aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40 ring-border">
-          <DropdownMenuItem onClick={() => onEditar(item)}>
-            <Pencil aria-hidden="true" />
-            {T.editar}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onExcluir(item)} variant="destructive">
-            <Trash2 aria-hidden="true" />
-            {T.excluir}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
+    </ItemRecolhivel>
   );
 }
 
@@ -109,26 +120,31 @@ export function BlocoBase({ tipo, itens, onAviso }) {
           </div>
           <p className="text-xs text-muted-foreground">{tipo.textos.descricao}</p>
         </div>
-        {itens.length > 0 && botaoNovo}
+        <Presenca deslocar={false} visivel={itens.length > 0}>
+          {botaoNovo}
+        </Presenca>
       </div>
 
-      {noLimite && itens.length > 0 && (
+      <Recolhivel aberto={noLimite && itens.length > 0}>
         <p className="border-b border-border bg-surface/60 px-5 py-2 text-xs text-muted-foreground">
           {T.limiteDeItens(tipo.maximoDeItens)}
         </p>
-      )}
+      </Recolhivel>
 
-      {itens.length === 0 ? (
-        <EmptyState
-          className="rounded-none border-0 bg-transparent px-5 py-10"
-          description={tipo.textos.vazioDescricao}
-          icon={IconeVazio}
-          title={tipo.textos.vazioTitulo}
-        >
-          {botaoNovo}
-        </EmptyState>
-      ) : (
-        <ListaAnimada className="divide-y divide-border" ordem={itens.map((item) => item.id)}>
+      <VazioOuLista
+        vazio={itens.length === 0}
+        aviso={
+          <EmptyState
+            className="rounded-none border-0 bg-transparent px-5 py-10"
+            description={tipo.textos.vazioDescricao}
+            icon={IconeVazio}
+            title={tipo.textos.vazioTitulo}
+          >
+            {botaoNovo}
+          </EmptyState>
+        }
+      >
+        <ListaQueAbre className="divide-y divide-border" ordem={itens.map((item) => item.id)}>
           {itens.map((item) => (
             <LinhaDoItem
               item={item}
@@ -138,8 +154,8 @@ export function BlocoBase({ tipo, itens, onAviso }) {
               tipo={tipo}
             />
           ))}
-        </ListaAnimada>
-      )}
+        </ListaQueAbre>
+      </VazioOuLista>
 
       <DialogItemBase
         abertura={dialog.abertura}

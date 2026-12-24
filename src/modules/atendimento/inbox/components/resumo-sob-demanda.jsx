@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { ScrollText } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -32,7 +33,7 @@ export function ResumoSobDemanda({ conversa }) {
   return (
     <section
       aria-labelledby={tituloId}
-      className="grid min-w-0 gap-2"
+      className="flex min-w-0 flex-col gap-2"
       data-painel-bloco="resumo-da-conversa"
     >
       <h3
@@ -53,28 +54,29 @@ export function ResumoSobDemanda({ conversa }) {
       >
         {resposta?.disponivel ? T.atualizar : T.botao}
       </Button>
-      <div aria-live="polite" role="status">
+      <div aria-live="polite" className="empty:hidden" role="status">
         {resumir.error && <ApiErrorAlert error={resumir.error} title={TEXTOS_COPILOTO.erro} />}
         {resposta && !resposta.disponivel && (
           <p className="flow-aparece text-xs text-muted-foreground">{textoDoMotivo(resposta)}</p>
         )}
-        {resposta?.disponivel && (
-          <div
-            className="surface-subtle flow-entra grid min-w-0 gap-1 p-3"
-            data-resumo-da-conversa=""
-          >
-            {linhas.map((linha, indice) => (
-              <p key={indice} className="text-sm wrap-anywhere">
-                {linha}
-              </p>
-            ))}
-            <p className="text-2xs text-muted-foreground">{T.aviso}</p>
-          </div>
-        )}
+        <Recolhivel aberto={Boolean(resposta?.disponivel)}>
+          {resposta?.disponivel && (
+            <div className="surface-subtle grid min-w-0 gap-1 p-3" data-resumo-da-conversa="">
+              {linhas.map((linha, indice) => (
+                <p key={indice} className="text-sm wrap-anywhere">
+                  {linha}
+                </p>
+              ))}
+              <p className="text-2xs text-muted-foreground">{T.aviso}</p>
+            </div>
+          )}
+        </Recolhivel>
       </div>
-      {!resposta && !resumir.isPending && !resumir.error && (
-        <p className="text-2xs text-muted-foreground">{T.ajuda}</p>
-      )}
+      <Recolhivel aberto={!resposta && !resumir.isPending && !resumir.error} className="-mt-2">
+        <div className="pt-2">
+          <p className="text-2xs text-muted-foreground">{T.ajuda}</p>
+        </div>
+      </Recolhivel>
     </section>
   );
 }

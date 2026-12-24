@@ -31,6 +31,7 @@ Acessibilidade (WCAG 2.2 AA, conferida com axe):
 
 - Controles e tamanhos: `src/components/ui/control-styles.js`
 - Cabeçalho, vazio e apresentação de área: `src/components/page-header.jsx`, `src/components/empty-state.jsx`, `src/components/section-intro.jsx`
+- Horário por dia da semana (uma linha por dia): `src/components/horario-do-dia.jsx`
 - Direção visual: [design](../references/design.md)
 
 ## Armadilhas

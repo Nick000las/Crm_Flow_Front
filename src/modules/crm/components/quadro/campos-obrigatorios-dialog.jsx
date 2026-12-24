@@ -42,6 +42,7 @@ import {
   separarObrigatorios,
 } from '../../lib/quadro';
 import { avisoDoFormulario } from '../../lib/quadro-consulta';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoDinamico } from '../campo-dinamico';
 import { ErrosDoDialog } from '../oportunidades/erros-do-dialog';
 
@@ -180,7 +181,7 @@ function FormObrigatorios({
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {lista.map((campo) => {
         const id = idNoForm(campo);
 
@@ -244,40 +245,45 @@ function ConteudoDoDialog({ pendencia, campos, onMover, onRecusado, onSalvo }) {
   const falha = oportunidadesQuery.error ?? leadQuery.error;
   const esperou = useEsperou(oportunidadesQuery.isPending || leadQuery.isPending);
 
-  if (falha) {
-    return <ApiErrorAlert error={falha} id={`${ERRO_ID}-carregar`} />;
-  }
+  const carregando = oportunidadesQuery.isPending || leadQuery.isPending;
+  const oportunidade = oportunidadesQuery.data?.find((item) => item.id === card.entidadeId);
+  // Por conteúdo: o próximo personalizado repete a chave `customFields`.
+  const pedido = JSON.stringify(erro.fields);
+  let conteudo;
 
-  if (oportunidadesQuery.isPending || leadQuery.isPending) {
-    return (
+  if (falha) {
+    conteudo = <ApiErrorAlert error={falha} id={`${ERRO_ID}-carregar`} />;
+  } else if (carregando) {
+    conteudo = (
       <div className="grid gap-2" aria-busy="true">
         <LoadingState somenteLeitor label="Carregando dados do negócio…" />
         <Skeleton className="h-9" />
         <Skeleton className="h-9" />
       </div>
     );
-  }
-
-  const oportunidade = oportunidadesQuery.data.find((item) => item.id === card.entidadeId);
-
-  if (!oportunidade) {
-    return <p className="text-sm">Este negócio não está mais disponível.</p>;
+  } else if (!oportunidade) {
+    conteudo = <p className="text-sm">Este negócio não está mais disponível.</p>;
+  } else {
+    conteudo = (
+      <div className={esperou ? 'flow-aparece' : undefined}>
+        <FormObrigatorios
+          key={pedido}
+          lead={leadQuery.data}
+          obrigatorios={separarObrigatorios(erro.fields, campos)}
+          onMover={onMover}
+          onRecusado={onRecusado}
+          onSalvo={onSalvo}
+          oportunidade={oportunidade}
+          pendencia={pendencia}
+        />
+      </div>
+    );
   }
 
   return (
-    <div className={esperou ? 'flow-aparece' : undefined}>
-      <FormObrigatorios
-        // Por conteúdo: o próximo personalizado repete a chave `customFields`.
-        key={JSON.stringify(erro.fields)}
-        lead={leadQuery.data}
-        obrigatorios={separarObrigatorios(erro.fields, campos)}
-        onMover={onMover}
-        onRecusado={onRecusado}
-        onSalvo={onSalvo}
-        oportunidade={oportunidade}
-        pendencia={pendencia}
-      />
-    </div>
+    <AlturaNaTroca chave={falha ? 'erro' : carregando ? 'carregando' : pedido} sangra>
+      {conteudo}
+    </AlturaNaTroca>
   );
 }
 
@@ -318,7 +324,7 @@ export function CamposObrigatoriosDialog({
 }) {
   return (
     <Dialog onOpenChange={(aberto) => !aberto && onFechar()} open={Boolean(pendencia)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="flex flex-col sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Falta preencher para mover</DialogTitle>
           <DialogDescription>

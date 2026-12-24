@@ -10,7 +10,8 @@ import { MessageCircleQuestion } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -121,32 +122,38 @@ export function BlocoLacunas({ tipoFaq, faqCheia, onAviso }) {
             />
           }
         >
-          {itens.length === 0 ? (
-            <EmptyState
-              className="rounded-none border-0 bg-transparent px-5 py-10"
-              description={T.vazio[situacao].descricao}
-              icon={MessageCircleQuestion}
-              title={T.vazio[situacao].titulo}
-            />
-          ) : (
-            <ListaAnimada
-              aria-label={T.filtros[situacao]}
-              className="divide-y divide-border"
-              ordem={itens.map((item) => item.id)}
-            >
-              {itens.map((item) => (
-                <LinhaDaLacuna
-                  faqCheia={faqCheia}
-                  item={item}
-                  key={item.id}
-                  ocupada={decidir.isPending}
-                  onAdicionar={abrirFormulario}
-                  onDecidir={aplicar}
-                  onDocumento={setComDocumento}
+          <TrocaDeConteudo chave={situacao}>
+            <VazioOuLista
+              key={situacao}
+              vazio={itens.length === 0}
+              aviso={
+                <EmptyState
+                  className="rounded-none border-0 bg-transparent px-5 py-10"
+                  description={T.vazio[situacao].descricao}
+                  icon={MessageCircleQuestion}
+                  title={T.vazio[situacao].titulo}
                 />
-              ))}
-            </ListaAnimada>
-          )}
+              }
+            >
+              <ListaQueAbre
+                aria-label={T.filtros[situacao]}
+                className="divide-y divide-border"
+                ordem={itens.map((item) => item.id)}
+              >
+                {itens.map((item) => (
+                  <LinhaDaLacuna
+                    faqCheia={faqCheia}
+                    item={item}
+                    key={item.id}
+                    ocupada={decidir.isPending}
+                    onAdicionar={abrirFormulario}
+                    onDecidir={aplicar}
+                    onDocumento={setComDocumento}
+                  />
+                ))}
+              </ListaQueAbre>
+            </VazioOuLista>
+          </TrocaDeConteudo>
         </AsyncContent>
       )}
 

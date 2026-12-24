@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -335,7 +336,7 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
           {grafo ? T.converterDeNovo : T.converter}
         </Button>
         <div className="ml-auto flex flex-wrap justify-end gap-2">
-          {rascunho && (
+          <Presenca visivel={Boolean(rascunho)} deslocar={false}>
             <Button
               disabled={ocupado}
               onClick={() => setConfirmacao({ tipo: 'descartar' })}
@@ -345,7 +346,7 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
             >
               {T.descartar}
             </Button>
-          )}
+          </Presenca>
           <Button
             disabled={!sujo || ocupado}
             loading={salvar.isPending}
@@ -416,64 +417,69 @@ export function EditorDoFluxo({ id, dados, catalogo, onRecarregar }) {
         </Alert>
       )}
 
-      {!grafo && rascunho && <TextoDoRascunho conteudo={rascunho.conteudo} />}
-      {!grafo && !rascunho && (
-        <Card as="section" className="grid gap-1 p-6 text-center" layout="plain">
-          <h2 className="text-sm font-semibold">{T.semFluxoTitulo}</h2>
-          <p className="text-sm text-muted-foreground">{T.semFluxoDescricao}</p>
-        </Card>
-      )}
-      {grafo && (
-        <>
-          {(gerais.length > 0 || avisos.length > 0) && (
-            <Alert variant="warning">
-              <div className="grid gap-2">
-                <Itens itens={gerais} titulo={T.problemas} />
-                <Itens itens={avisos} titulo={T.avisos} />
-              </div>
-            </Alert>
-          )}
-          {somenteLeitura && (
-            <p className="text-sm text-muted-foreground" role="note">
-              {T.canvasSoLeitura}
-            </p>
-          )}
-          <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
-            <CanvasDoFluxo
+      <TrocaDeConteudo
+        chave={grafo ? 'grafo' : rascunho ? 'texto' : 'vazio'}
+        className="grid min-w-0 gap-4"
+      >
+        {!grafo && rascunho && <TextoDoRascunho conteudo={rascunho.conteudo} />}
+        {!grafo && !rascunho && (
+          <Card as="section" className="grid gap-1 p-6 text-center" layout="plain">
+            <h2 className="text-sm font-semibold">{T.semFluxoTitulo}</h2>
+            <p className="text-sm text-muted-foreground">{T.semFluxoDescricao}</p>
+          </Card>
+        )}
+        {grafo && (
+          <>
+            {(gerais.length > 0 || avisos.length > 0) && (
+              <Alert variant="warning">
+                <div className="grid gap-2">
+                  <Itens itens={gerais} titulo={T.problemas} />
+                  <Itens itens={avisos} titulo={T.avisos} />
+                </div>
+              </Alert>
+            )}
+            {somenteLeitura && (
+              <p className="text-sm text-muted-foreground" role="note">
+                {T.canvasSoLeitura}
+              </p>
+            )}
+            <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+              <CanvasDoFluxo
+                erros={porNo}
+                ferramentas={ferramentas}
+                grafo={grafo}
+                onConectar={aoConectar}
+                onMover={(noId, posicao) => trocarGrafo(moverNo(grafo, noId, posicao))}
+                onSelecionar={setSelecionado}
+                selecionado={selecionado}
+                somenteLeitura={somenteLeitura}
+              />
+              <TrocaDeConteudo chave={selecionado ?? ''} className="min-w-0">
+                <PainelDoPasso
+                  catalogo={catalogo}
+                  grafo={grafo}
+                  id={selecionado}
+                  itens={porNo[selecionado] ?? []}
+                  onAlterar={(novos) => trocarGrafo(atualizarDados(grafo, selecionado, novos))}
+                  onRemover={() => {
+                    trocarGrafo(removerNo(grafo, selecionado));
+                    setSelecionado(null);
+                  }}
+                />
+              </TrocaDeConteudo>
+            </div>
+            <ListaDePassos
               erros={porNo}
               ferramentas={ferramentas}
               grafo={grafo}
+              onAdicionar={aoAdicionar}
               onConectar={aoConectar}
-              onMover={(noId, posicao) => trocarGrafo(moverNo(grafo, noId, posicao))}
               onSelecionar={setSelecionado}
               selecionado={selecionado}
-              somenteLeitura={somenteLeitura}
             />
-            <TrocaDeConteudo chave={selecionado ?? ''} className="min-w-0">
-              <PainelDoPasso
-                catalogo={catalogo}
-                grafo={grafo}
-                id={selecionado}
-                itens={porNo[selecionado] ?? []}
-                onAlterar={(novos) => trocarGrafo(atualizarDados(grafo, selecionado, novos))}
-                onRemover={() => {
-                  trocarGrafo(removerNo(grafo, selecionado));
-                  setSelecionado(null);
-                }}
-              />
-            </TrocaDeConteudo>
-          </div>
-          <ListaDePassos
-            erros={porNo}
-            ferramentas={ferramentas}
-            grafo={grafo}
-            onAdicionar={aoAdicionar}
-            onConectar={aoConectar}
-            onSelecionar={setSelecionado}
-            selecionado={selecionado}
-          />
-        </>
-      )}
+          </>
+        )}
+      </TrocaDeConteudo>
 
       <ModalPresence>
         {confirmacao && (

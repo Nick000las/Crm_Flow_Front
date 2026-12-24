@@ -2,8 +2,7 @@
  * @file Edita próxima ação, motivo do bloqueio e dependências do card dentro do formulário
  * compartilhado.
  */
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
-import { Recolhivel } from '@/components/motion/recolhivel';
+import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { Surge } from '@/modules/crm/components/surge';
 
 export function CardFlowFields({ cardId, details, onChange, cards, members }) {
   const action = details.proximaAcao;
@@ -35,7 +35,7 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
           />
           Definir próxima ação
         </Label>
-        <Recolhivel aberto={Boolean(action)}>
+        <Surge gap={3} visivel={Boolean(action)}>
           {action && (
             <div className="grid gap-3">
               <div className="grid gap-1.5">
@@ -83,7 +83,7 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
               </Label>
             </div>
           )}
-        </Recolhivel>
+        </Surge>
       </section>
       <section className="grid gap-2" aria-label="Bloqueio do card">
         <Label htmlFor="kb-card-blocker">Motivo do bloqueio</Label>
@@ -95,7 +95,7 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
           placeholder="Deixe vazio para desbloquear"
           onChange={(event) => onChange({ bloqueio: event.target.value })}
         />
-        <Recolhivel aberto={Boolean(details.bloqueio)}>
+        <Surge gap={2} visivel={Boolean(details.bloqueio)}>
           <div className="grid gap-2">
             <Label htmlFor="blocker-owner">Quem precisa resolver</Label>
             <NativeSelect
@@ -114,7 +114,7 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
               Resolva o bloqueio para mover ou concluir o card.
             </p>
           </div>
-        </Recolhivel>
+        </Surge>
       </section>
       <section className="grid gap-2" aria-label="Dependências do card">
         <Label htmlFor="card-dependency">Depende da conclusão de</Label>
@@ -135,39 +135,37 @@ export function CardFlowFields({ cardId, details, onChange, cards, members }) {
             </option>
           ))}
         </NativeSelect>
-        <ul className="relative grid gap-2">
-          <PresencaDeItens>
+        {/* A margem anula o vão do pai com a lista vazia; o espaço vai dentro de cada item. */}
+        <ul className="-mt-2">
+          <ListaRecolhivel ids={dependencies}>
             {dependencies.map((id) => {
               const dependency = cards.find((card) => card.id === id);
 
               return (
-                <ItemPresente
-                  as="li"
-                  deslocar={false}
-                  key={id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm"
-                >
-                  <span className="min-w-0 break-words">
-                    {dependency?.titulo ?? 'Dependência indisponível'}{' '}
-                    <Badge variant="secondary">
-                      {dependency?.dadosExtras?.prazoConcluido ? 'Concluída' : 'Pendente'}
-                    </Badge>
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      onChange({ dependencias: dependencies.filter((item) => item !== id) })
-                    }
-                    aria-label={`Remover dependência ${dependency?.titulo ?? id}`}
-                  >
-                    Remover
-                  </Button>
-                </ItemPresente>
+                <ItemRecolhivel as="li" className="flow-root" key={id}>
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm">
+                    <span className="min-w-0 break-words">
+                      {dependency?.titulo ?? 'Dependência indisponível'}{' '}
+                      <Badge variant="secondary">
+                        {dependency?.dadosExtras?.prazoConcluido ? 'Concluída' : 'Pendente'}
+                      </Badge>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        onChange({ dependencias: dependencies.filter((item) => item !== id) })
+                      }
+                      aria-label={`Remover dependência ${dependency?.titulo ?? id}`}
+                    >
+                      Remover
+                    </Button>
+                  </div>
+                </ItemRecolhivel>
               );
             })}
-          </PresencaDeItens>
+          </ListaRecolhivel>
         </ul>
         <p className="text-xs text-muted-foreground">
           Cards dependentes só avançam quando as tarefas vinculadas forem concluídas.

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -110,7 +111,7 @@ function LinhaDoRecurso({ linha, opcoes, onAviso, onErro, onReautorizar }) {
         >
           Salvar
         </Button>
-        {linha.vinculado && (
+        <Presenca visivel={linha.vinculado} deslocar={false}>
           <Button
             type="button"
             size="sm"
@@ -122,7 +123,7 @@ function LinhaDoRecurso({ linha, opcoes, onAviso, onErro, onReautorizar }) {
           >
             Remover vínculo
           </Button>
-        )}
+        </Presenca>
       </div>
     </li>
   );

@@ -14,12 +14,14 @@ import { AsyncContent } from '@/components/loading-skeletons';
 import { GaleriaSkeleton } from '@/components/loading-skeletons-telas';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { AvailableBoardCard } from '../components/available-board-card';
 import { BoardSettingsForm } from '../components/board-settings-form';
@@ -216,11 +218,11 @@ export default function BoardsGalleryPage() {
         </Button>
       </div>
 
-      {(error || actionError) && (
+      <Surge gap={6} visivel={Boolean(error || actionError)}>
         <Alert variant="destructive" role="alert">
           {error || actionError}
         </Alert>
-      )}
+      </Surge>
 
       <StatusToast message={notice} onDismiss={() => setNotice('')} />
 
@@ -268,15 +270,17 @@ export default function BoardsGalleryPage() {
               </p>
             </div>
 
-            {visibleBoards.length > 0 ? (
-              <ListaAnimada
-                as="div"
-                ordem={visibleBoards.map((board) => String(board.id ?? board.quadroRef))}
-                data-tour="kanban-gallery-grid"
-                className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
-              >
+            {/* Fica montada mesmo sem resultado (e sem margem), para o último quadro sair animado. */}
+            <ListaAnimada
+              as="div"
+              entrar={false}
+              ordem={visibleBoards.map((board) => String(board.id ?? board.quadroRef))}
+              data-tour="kanban-gallery-grid"
+              className="relative mb-0 grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 empty:hidden"
+            >
+              <PresencaDeItens>
                 {visibleBoards.map((board) => (
-                  <div
+                  <ItemPresente
                     key={board.id ?? board.quadroRef}
                     className="h-full"
                     data-item-animado={String(board.id ?? board.quadroRef)}
@@ -293,10 +297,11 @@ export default function BoardsGalleryPage() {
                           : undefined
                       }
                     />
-                  </div>
+                  </ItemPresente>
                 ))}
-              </ListaAnimada>
-            ) : (
+              </PresencaDeItens>
+            </ListaAnimada>
+            {visibleBoards.length === 0 && (
               <EmptyState
                 icon={Search}
                 title="Nenhum quadro encontrado"

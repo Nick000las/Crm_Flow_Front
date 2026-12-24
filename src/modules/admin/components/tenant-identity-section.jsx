@@ -11,6 +11,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Surge } from '@/modules/crm/components/surge';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 const SUBMIT_ERROR_ID = 'tenant-identity-error';
@@ -163,7 +164,9 @@ export function TenantIdentitySection({ tenant, adminApi, onSaved }) {
             </optgroup>
           </CampoDeLista>
 
-          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          <Surge gap={4} visivel={Boolean(submitError)}>
+            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          </Surge>
 
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={isSubmitting} loading={isSubmitting}>
@@ -220,11 +223,11 @@ function CampoDeLista({ erro, id, label, children, ...props }) {
       >
         {children}
       </NativeSelect>
-      {erro && (
-        <p className="flow-aparece text-sm text-destructive" id={erroId}>
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <p className="text-sm text-destructive" id={erroId} role="alert">
           {erro}
         </p>
-      )}
+      </Surge>
     </div>
   );
 }
@@ -248,11 +251,11 @@ function Campo({ ajuda, erro, id, label, className, ...props }) {
           {ajuda}
         </p>
       )}
-      {erro && (
-        <p className="flow-aparece text-sm text-destructive" id={erroId}>
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <p className="text-sm text-destructive" id={erroId} role="alert">
           {erro}
         </p>
-      )}
+      </Surge>
     </div>
   );
 }

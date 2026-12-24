@@ -4,7 +4,6 @@
  */
 import { useState } from 'react';
 
-import { Presenca } from '@/components/motion/presenca';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,6 +41,7 @@ import {
 import { CampoForm } from '../campo-form';
 import { INPUT_CLASS } from '../campos-texto';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 import { ErrosDoDialog } from './erros-do-dialog';
 
 const CHAVES_DO_DIALOG = Object.freeze(['status', 'motivoPerda', 'probabilidadeFechamento']);
@@ -120,7 +120,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusIn
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={porCampo.status} id="oportunidade-status" label="Etapa" obrigatorio>
         {(controle) => (
           <SelectSimples
@@ -132,7 +132,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusIn
         )}
       </CampoForm>
 
-      <Presenca visivel={comMotivo}>
+      <Surge visivel={comMotivo}>
         {comMotivo && (
           <CampoForm
             erro={porCampo.motivoPerda}
@@ -151,9 +151,9 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusIn
             )}
           </CampoForm>
         )}
-      </Presenca>
+      </Surge>
 
-      <Presenca visivel={comProbabilidade}>
+      <Surge visivel={comProbabilidade}>
         {comProbabilidade && (
           <CampoForm
             ajuda="Vazio volta à probabilidade da etapa nova."
@@ -176,7 +176,7 @@ function FormStatus({ oportunidade, pipelines, campos, leadId, onSalvo, statusIn
             )}
           </CampoForm>
         )}
-      </Presenca>
+      </Surge>
 
       <ErrosDoDialog
         erro={mudar.error}

@@ -119,6 +119,69 @@ export function serieDoGrafico(meses, { veValor, hoje }) {
   return { modo: veValor ? 'valor' : 'contagem', pontos };
 }
 
+/**
+ * @typedef {{ chave: string, rotulo: string, texto: string, detalhe: string }} NumeroDoTopo
+ */
+
+/** Soma só o que veio: sem nenhum valor é `null`, nunca zero. */
+function somar(valores) {
+  const numeros = valores.map(numeroOuNulo).filter((valor) => valor !== null);
+
+  return numeros.length > 0 ? numeros.reduce((total, valor) => total + valor, 0) : null;
+}
+
+/**
+ * Os números grandes do topo: a soma dos meses do período. Sem permissão de ver valor, as contagens.
+ *
+ * @param {import('../api/forecast.api.js').MesForecast[]} meses
+ * @param {boolean} veValor
+ * @returns {NumeroDoTopo[]}
+ */
+export function numerosDoTopo(meses, veValor) {
+  const ganhos = meses.reduce((total, mes) => total + contagem(mes.realizado?.quantidade), 0);
+  const abertos = meses.reduce((total, mes) => total + contagem(mes.ponderado?.quantidade), 0);
+
+  if (!veValor) {
+    return [
+      {
+        chave: 'realizado',
+        rotulo: ROTULOS_SERIE.realizado,
+        texto: String(ganhos),
+        detalhe: 'Negócios ganhos no período',
+      },
+      {
+        chave: 'emAberto',
+        rotulo: ROTULOS_SERIE.emAberto,
+        texto: String(abertos),
+        detalhe: 'Negócios com data prevista no período',
+      },
+    ];
+  }
+
+  const soma = (lerValor) => dinheiro(somar(meses.map(lerValor))) ?? TRACO;
+
+  return [
+    {
+      chave: 'realizado',
+      rotulo: ROTULOS_SERIE.realizado,
+      texto: soma((mes) => mes.realizado?.soma),
+      detalhe: `${textoOportunidades(ganhos)} no período`,
+    },
+    {
+      chave: 'ponderado',
+      rotulo: ROTULOS_SERIE.ponderado,
+      texto: soma((mes) => mes.ponderado?.soma),
+      detalhe: `${textoOportunidades(abertos)} em aberto, pela chance de cada um`,
+    },
+    {
+      chave: 'melhorCaso',
+      rotulo: ROTULOS_SERIE.melhorCaso,
+      texto: soma((mes) => mes.melhorCaso?.soma),
+      detalhe: 'Valor cheio dos negócios em aberto',
+    },
+  ];
+}
+
 const ORDEM_CARDS = [
   BLOCOS_FORECAST.ATRASADAS,
   BLOCOS_FORECAST.SEM_PREVISAO,

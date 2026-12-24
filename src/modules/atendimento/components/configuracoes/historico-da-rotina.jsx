@@ -34,13 +34,13 @@ export function HistoricoDaRotina({ id, titulo }) {
   }
 
   if (itens.length === 0) {
-    return <p className="text-xs text-muted-foreground">{T.historicoVazio}</p>;
+    return <p className="flow-aparece text-xs text-muted-foreground">{T.historicoVazio}</p>;
   }
 
   return (
     <ul
       aria-label={T.historicoTitulo(titulo)}
-      className="grid gap-1.5 text-xs text-muted-foreground"
+      className="flow-aparece grid gap-1.5 text-xs text-muted-foreground"
     >
       {itens.map((item) => (
         <li key={`${item.versao}-${item.acao}-${item.em}`}>

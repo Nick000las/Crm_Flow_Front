@@ -20,6 +20,7 @@ import {
 } from '../lib/duplicidade';
 import { ImportacaoErros } from './importacao-erros';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 
 const LIMITE_LINHAS = 100;
 
@@ -130,7 +131,7 @@ export function ImportacaoRevisar({
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="flex flex-col gap-6">
       <p className="text-lg" role="status">
         <span className="tabular-nums">{linhasValidas.toLocaleString('pt-BR')}</span> válidas de{' '}
         <span className="tabular-nums">{totalLinhas.toLocaleString('pt-BR')}</span> linhas
@@ -173,11 +174,13 @@ export function ImportacaoRevisar({
         </p>
       )}
 
-      <ApiErrorAlert
-        error={confirmacao.error}
-        id="importacao-confirmar-erro"
-        title={filaFora ? 'Fila de importação indisponível' : 'Não foi possível confirmar'}
-      />
+      <Surge gap={6} visivel={Boolean(confirmacao.error)}>
+        <ApiErrorAlert
+          error={confirmacao.error}
+          id="importacao-confirmar-erro"
+          title={filaFora ? 'Fila de importação indisponível' : 'Não foi possível confirmar'}
+        />
+      </Surge>
 
       <div className="flex flex-wrap gap-2">
         <Button disabled={confirmacao.isPending} onClick={solicitarVoltar} variant="outline">

@@ -20,6 +20,7 @@ import { OpcaoBadge } from '../opcao-badge';
 import { BotoesOrdem } from '../ordenavel/botoes-ordem';
 import { PuxadorOrdem } from '../ordenavel/puxador-ordem';
 import { useLinhaOrdenavel } from '../ordenavel/use-linha-ordenavel';
+import { Surge } from '../surge';
 
 /**
  * Uma opção da lista. "Ativa" salva na hora; desativar some dos seletores,
@@ -48,7 +49,6 @@ export function LinhaOpcao({
   onEditar,
   onExcluir,
   onSalvo,
-  nova,
 }) {
   const atualizar = useAtualizarOpcao();
   const { linha, puxador } = useLinhaOrdenavel(opcao.id, ordemOcupada);
@@ -57,7 +57,11 @@ export function LinhaOpcao({
   const motivoExcluir = motivoNaoExclui(opcao);
 
   return (
-    <TableRow {...linha} className={cn(EM_CARTOES.linha, nova && 'flow-aparece', linha.className)}>
+    <TableRow
+      {...linha}
+      className={cn(EM_CARTOES.linha, linha.className)}
+      data-item-animado={opcao.id}
+    >
       <TableCell className={cn('pr-0', EM_CARTOES.celula)}>
         <PuxadorOrdem {...puxador} rotulo={opcao.label} />
       </TableCell>
@@ -71,9 +75,12 @@ export function LinhaOpcao({
         )}
       >
         <OpcaoBadge cortar opcao={{ ...opcao, ativo }} />
-        {atualizar.error && (
-          <FieldError className="mt-1" message={toApiError(atualizar.error).message} />
-        )}
+        <Surge gap={0} visivel={Boolean(atualizar.error)}>
+          <FieldError
+            className="pt-1"
+            message={atualizar.error ? toApiError(atualizar.error).message : null}
+          />
+        </Surge>
       </TableCell>
 
       <TableCell className={cn('text-right text-xs tabular-nums', EM_CARTOES.celula)}>

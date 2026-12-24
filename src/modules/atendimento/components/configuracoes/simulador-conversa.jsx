@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { RotateCcw, SendHorizontal } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -202,7 +204,7 @@ export function SimuladorConversa({
         tabIndex={0}
       >
         {visiveis.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">{T.vazio}</p>
+          <p className="flow-aparece py-10 text-center text-sm text-muted-foreground">{T.vazio}</p>
         ) : (
           <ul className="grid gap-4">
             {visiveis.map((turno, indice) => (
@@ -249,70 +251,76 @@ export function SimuladorConversa({
         </div>
       )}
 
-      {transbordou ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3.5">
-          <p className="text-sm text-muted-foreground">{T.transbordoDepois}</p>
-          {podeRepetir && (
-            <Button
-              disabled={bloqueado}
-              onClick={() => rodar(turnos.slice(0, -1), turnos.at(-1).texto)}
-              size="sm"
-              type="button"
-            >
-              {T.tentarDeNovo}
-            </Button>
-          )}
-        </div>
-      ) : (
-        <Form
-          className="grid gap-2 border-t border-border bg-surface/60 px-5 py-4"
-          noValidate
-          onSubmit={enviar}
-        >
-          {andamento && (
-            <p className="text-xs font-medium text-foreground" role="status">
-              {T.cenarios.andamento(andamento.posicao, andamento.total)}
-              <span className="ml-1 font-normal text-muted-foreground">{T.cenarios.proxima}</span>
-            </p>
-          )}
-          {roteiro && !andamento && (
-            <p className="text-xs text-muted-foreground" role="status">
-              {T.cenarios.fim}
-            </p>
-          )}
-          {voltou && (
-            <p className="text-xs text-muted-foreground" role="status">
-              {T.voltouAviso}
-            </p>
-          )}
-          <Label htmlFor={`${id}-campo`}>{T.campo}</Label>
-          <Textarea
-            aria-describedby={`${id}-ajuda`}
-            className="field-sizing-fixed h-20 resize-none bg-card"
-            id={`${id}-campo`}
-            maxLength={LIMITES_DO_SIMULADOR.TEXTO_DO_CLIENTE}
-            onChange={(event) => setTexto(event.target.value)}
-            onKeyDown={aoTeclar}
-            ref={campoRef}
-            value={texto}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
-              {T.campoAjuda}
-            </p>
-            <Button
-              disabled={!texto.trim() || preparando || esperando}
-              loading={Boolean(pendente)}
-              loadingText={T.enviar}
-              size="sm"
-              type="submit"
-            >
-              <SendHorizontal aria-hidden="true" data-icon="inline-start" />
-              {T.enviar}
-            </Button>
+      <TrocaDeConteudo chave={transbordou ? 'equipe' : 'campo'}>
+        {transbordou ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3.5">
+            <p className="text-sm text-muted-foreground">{T.transbordoDepois}</p>
+            {podeRepetir && (
+              <Button
+                disabled={bloqueado}
+                onClick={() => rodar(turnos.slice(0, -1), turnos.at(-1).texto)}
+                size="sm"
+                type="button"
+              >
+                {T.tentarDeNovo}
+              </Button>
+            )}
           </div>
-        </Form>
-      )}
+        ) : (
+          <Form
+            className="grid gap-2 border-t border-border bg-surface/60 px-5 py-4"
+            noValidate
+            onSubmit={enviar}
+          >
+            <Recolhivel aberto={Boolean(andamento)}>
+              {andamento && (
+                <p className="text-xs font-medium text-foreground" role="status">
+                  {T.cenarios.andamento(andamento.posicao, andamento.total)}
+                  <span className="ml-1 font-normal text-muted-foreground">
+                    {T.cenarios.proxima}
+                  </span>
+                </p>
+              )}
+            </Recolhivel>
+            <Recolhivel aberto={Boolean(roteiro && !andamento)}>
+              <p className="text-xs text-muted-foreground" role="status">
+                {T.cenarios.fim}
+              </p>
+            </Recolhivel>
+            <Recolhivel aberto={Boolean(voltou)}>
+              <p className="text-xs text-muted-foreground" role="status">
+                {T.voltouAviso}
+              </p>
+            </Recolhivel>
+            <Label htmlFor={`${id}-campo`}>{T.campo}</Label>
+            <Textarea
+              aria-describedby={`${id}-ajuda`}
+              className="field-sizing-fixed h-20 resize-none bg-card"
+              id={`${id}-campo`}
+              maxLength={LIMITES_DO_SIMULADOR.TEXTO_DO_CLIENTE}
+              onChange={(event) => setTexto(event.target.value)}
+              onKeyDown={aoTeclar}
+              ref={campoRef}
+              value={texto}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground" id={`${id}-ajuda`}>
+                {T.campoAjuda}
+              </p>
+              <Button
+                disabled={!texto.trim() || preparando || esperando}
+                loading={Boolean(pendente)}
+                loadingText={T.enviar}
+                size="sm"
+                type="submit"
+              >
+                <SendHorizontal aria-hidden="true" data-icon="inline-start" />
+                {T.enviar}
+              </Button>
+            </div>
+          </Form>
+        )}
+      </TrocaDeConteudo>
     </Card>
   );
 }

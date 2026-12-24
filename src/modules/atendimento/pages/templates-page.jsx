@@ -12,6 +12,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
@@ -149,7 +150,9 @@ export default function TemplatesPage() {
         loading={carregando}
         skeleton={<TableSkeleton label={T.carregando} modelo={MODELO_TEMPLATES} rows={4} />}
       >
-        {conteudo}
+        <TrocaDeConteudo chave={templates.data?.length ? 'lista' : 'vazio'}>
+          {conteudo}
+        </TrocaDeConteudo>
       </AsyncContent>
 
       <TemplateDialog

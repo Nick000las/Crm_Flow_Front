@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { CircleAlert, Download, Info } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -99,11 +100,11 @@ export function FormularioImportarPagina({ noLimite, onAviso }) {
           </p>
         </div>
 
-        {importar.isPending && (
+        <Recolhivel aberto={importar.isPending}>
           <p className="text-xs text-muted-foreground" role="status">
             {T.progresso}
           </p>
-        )}
+        </Recolhivel>
 
         {erroDoBack && (
           <Alert icon={CircleAlert} variant="destructive">

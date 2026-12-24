@@ -7,12 +7,14 @@ import { MessageSquare, Send, Trash2 } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { Surge } from '@/modules/crm/components/surge';
 
 const MENTION_TOKEN_RE = /@\{([0-9a-f-]{36})\}/gi;
 
@@ -163,25 +165,31 @@ export function CardComments({
                 ))}
             </NativeSelect>
           </label>
-          {mentioned.length > 0 && (
-            <div className="kb-mention-recipients flow-aparece">
-              <span>Notificar:</span>
+          <Surge
+            className="relative flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+            gap={3}
+            visivel={mentioned.length > 0}
+          >
+            <span>Notificar:</span>
+            <PresencaDeItens>
               {mentioned.map((member) => (
-                <Button
-                  key={member.id}
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  aria-label={`Remover menção de ${member.nome}`}
-                  onClick={() =>
-                    setMentioned((current) => current.filter((m) => m.id !== member.id))
-                  }
-                >
-                  {member.nome} ×
-                </Button>
+                <ItemPresente as="span" deslocar={false} key={member.id}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    aria-label={`Remover menção de ${member.nome}`}
+                    onClick={() =>
+                      setMentioned((current) => current.filter((m) => m.id !== member.id))
+                    }
+                  >
+                    {member.nome} ×
+                  </Button>
+                </ItemPresente>
               ))}
-            </div>
-          )}
+            </PresencaDeItens>
+          </Surge>
           <Button
             variant="outline"
             disabled={busy}
@@ -193,21 +201,21 @@ export function CardComments({
           </Button>
         </Form>
       )}
-      {loading && <LoadingState inline label="Carregando comentários…" />}
-      {error && (
+      <Recolhivel aberto={loading && comments.length === 0}>
+        <LoadingState inline label="Carregando comentários…" />
+      </Recolhivel>
+      <Recolhivel aberto={Boolean(error)}>
         <Alert variant="destructive" role="alert">
           {error}
         </Alert>
-      )}
-      {!loading && !error && comments.length === 0 && (
-        <p className="kb-hint flow-aparece">
-          As conversas da equipe sobre este card aparecerão aqui.
-        </p>
-      )}
+      </Recolhivel>
+      <Recolhivel aberto={!loading && !error && comments.length === 0} className="flow-root">
+        <p className="kb-hint">As conversas da equipe sobre este card aparecerão aqui.</p>
+      </Recolhivel>
       {primeiraCargaFeita && (
-        <PresencaDeItens>
+        <ListaRecolhivel ids={comments.map((comment) => comment.id)}>
           {comments.map((comment) => (
-            <ItemPresente key={comment.id}>
+            <ItemRecolhivel key={comment.id} className="last:[&_.kb-comment]:border-b-0!">
               <article className="kb-comment">
                 <div className="kb-comment-heading">
                   <strong>{comment.autor || 'Usuário'}</strong>
@@ -287,12 +295,13 @@ export function CardComments({
                 )}
                 {!readOnly && (comment.usuarioId === userId || canManage) && (
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    {comment.usuarioId === userId && !editing && (
+                    {comment.usuarioId === userId && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        disabled={busy}
+                        // Desligado, e não escondido: sumir empurraria o "Excluir" ao lado.
+                        disabled={busy || Boolean(editing)}
                         onClick={() => {
                           const formatted = formatMentions(comment.conteudo, members);
 
@@ -319,9 +328,9 @@ export function CardComments({
                   </div>
                 )}
               </article>
-            </ItemPresente>
+            </ItemRecolhivel>
           ))}
-        </PresencaDeItens>
+        </ListaRecolhivel>
       )}
     </section>
   );

@@ -96,7 +96,7 @@ function FormDoRecurso({ recurso, unidades, onConcluido }) {
   }
 
   return (
-    <Form className="grid min-w-0 gap-4" noValidate onSubmit={enviar}>
+    <Form className="flex min-w-0 flex-col gap-4" noValidate onSubmit={enviar}>
       {criando ? (
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm font-medium">{D.tipo}</legend>

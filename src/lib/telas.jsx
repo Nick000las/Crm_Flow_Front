@@ -4,7 +4,6 @@
  */
 import {
   BoardSkeleton,
-  CardGridSkeleton,
   FormSkeleton,
   LinhasSkeleton,
   MetricsSkeleton,
@@ -38,6 +37,7 @@ import { consultaDosFunis } from '@/modules/crm/hooks/use-pipelines';
 import { MODELO_FORMULARIOS } from '@/modules/crm/lib/modelos-de-tabela';
 import LeadsPage from '@/modules/crm/pages/leads-page';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
+import { EsqueletoDoInicio } from '@/modules/dashboard/components/esqueleto-do-inicio';
 import BoardsGalleryPage from '@/modules/kanban/pages/boards-gallery-page';
 
 import { criarCarregador } from './carregador';
@@ -81,8 +81,8 @@ const DEFINICOES = {
     ehDaqui: exato('/dashboard'),
     esqueleto: (
       <>
-        <CabecalhoSkeleton acoes={2} sobretitulo />
-        <CardGridSkeleton cards={3} label="Carregando o início…" />
+        <CabecalhoSkeleton acoes={2} className="mx-auto mb-5 w-full max-w-painel" sobretitulo />
+        <EsqueletoDoInicio />
       </>
     ),
   },

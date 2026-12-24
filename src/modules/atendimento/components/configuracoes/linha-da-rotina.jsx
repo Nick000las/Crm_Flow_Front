@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { History, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
-import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -40,52 +40,56 @@ export function LinhaDaRotina({
   const ferramentas = rotina.ferramentas.map((item) => nomeDasFerramentas(item.nome)).join(', ');
 
   return (
-    <li className="grid gap-2 px-5 py-4" data-item-animado={rotina.id}>
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium break-words text-foreground">{rotina.titulo}</p>
-          <p className="mt-1 text-sm break-words text-muted-foreground">
-            <span className="font-medium">{T.quandoUsarRotulo}</span> {rotina.quandoUsar}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {ferramentas ? T.ferramentasDaRotina(ferramentas) : T.semFerramentas}
-          </p>
+    <ItemRecolhivel as="li" data-item-animado={rotina.id}>
+      <div className="px-5 py-4">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium break-words text-foreground">{rotina.titulo}</p>
+            <p className="mt-1 text-sm break-words text-muted-foreground">
+              <span className="font-medium">{T.quandoUsarRotulo}</span> {rotina.quandoUsar}
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {ferramentas ? T.ferramentasDaRotina(ferramentas) : T.semFerramentas}
+            </p>
+          </div>
+
+          <Switch
+            aria-label={T.alternarAtiva(rotina.titulo)}
+            checked={rotina.ativa}
+            disabled={ocupada}
+            onCheckedChange={(marcado) => onAlternar(rotina, Boolean(marcado))}
+          />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={T.acoesDaRotina(rotina.titulo)}
+              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40 ring-border">
+              <DropdownMenuItem onClick={() => onEditar(rotina)}>
+                <Pencil aria-hidden="true" />
+                {T.editar}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setHistoricoAberto((aberto) => !aberto)}>
+                <History aria-hidden="true" />
+                {historicoAberto ? T.fecharHistorico : T.historico}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onApagar(rotina)} variant="destructive">
+                <Trash2 aria-hidden="true" />
+                {T.apagar}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
-        <Switch
-          aria-label={T.alternarAtiva(rotina.titulo)}
-          checked={rotina.ativa}
-          disabled={ocupada}
-          onCheckedChange={(marcado) => onAlternar(rotina, Boolean(marcado))}
-        />
-
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={T.acoesDaRotina(rotina.titulo)}
-            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-          >
-            <MoreHorizontal aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 ring-border">
-            <DropdownMenuItem onClick={() => onEditar(rotina)}>
-              <Pencil aria-hidden="true" />
-              {T.editar}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setHistoricoAberto((aberto) => !aberto)}>
-              <History aria-hidden="true" />
-              {historicoAberto ? T.fecharHistorico : T.historico}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onApagar(rotina)} variant="destructive">
-              <Trash2 aria-hidden="true" />
-              {T.apagar}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Recolhivel aberto={historicoAberto}>
+          <div className="pt-2">
+            <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />
+          </div>
+        </Recolhivel>
       </div>
-
-      <Presenca visivel={historicoAberto}>
-        <HistoricoDaRotina id={rotina.id} titulo={rotina.titulo} />
-      </Presenca>
-    </li>
+    </ItemRecolhivel>
   );
 }

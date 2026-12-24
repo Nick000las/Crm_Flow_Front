@@ -130,6 +130,7 @@ test('janela do lembrete: o padrão é 24 horas, escolher 2 horas e salvar grava
   await page.goto(URL_DA_SECAO);
 
   await expect(page.getByRole('checkbox', { name: /24 horas antes/u })).toBeChecked();
+  await page.locator('summary', { hasText: 'Saiba mais: Antes do horário' }).click();
   await expect(page.getByText('“Confirmo” marca a presença como confirmada')).toBeVisible();
   await expect(page.getByText('“Quero remarcar” devolve a conversa ao bot')).toBeVisible();
 

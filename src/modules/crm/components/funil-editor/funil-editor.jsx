@@ -3,14 +3,20 @@
  * mesmo componente no quadro (`?editar=funil`) e em Configurações → Funis. Fechar com alterações
  * não salvas pede confirmação (`useRascunhoConfig`); sem alterações, fecha direto.
  */
-import { useState } from 'react';
-import { CircleHelp, KanbanSquare, Pencil } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { CircleHelp, Copy, KanbanSquare, MoreHorizontal, Pencil } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { StatusToast } from '@/components/status-toast';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Sheet,
   SheetContent,
@@ -24,13 +30,14 @@ import { useEsperou } from '@/hooks/use-esperou';
 import { useTour } from '@/hooks/use-tour';
 import { cn } from '@/lib/utils';
 
-import { usePipelines } from '../../hooks/use-pipelines';
+import { useModelosDeFunil, usePipelines } from '../../hooks/use-pipelines';
 import { useRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { ABAS_DO_EDITOR, ROTULOS_ABAS_DO_EDITOR } from '../../lib/funil-editor';
+import { estadoDoLimite } from '../../lib/modelos-de-funil';
 import { PipelineDialog } from '../config-pipelines/pipeline-dialog';
 import { AbaEtapas } from './aba-etapas';
 import { AbaAcesso, AbaAutomacoes, NotaDosCartoes } from './abas';
-import { BotaoDuplicarFunil } from './botao-duplicar-funil';
+import { ConfirmarDuplicarFunil } from './botao-duplicar-funil';
 
 function Carregando() {
   return (
@@ -90,6 +97,47 @@ function Abas({ pipeline, pipelines, podeEditar, entrar }) {
   );
 }
 
+/** Ações do funil inteiro; as que não valem para quem está vendo não aparecem. */
+function MenuDoFunil({ onRenomear, onDuplicar, onTutorial }) {
+  const limite = estadoDoLimite(useModelosDeFunil({ enabled: Boolean(onDuplicar) }).data);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Mais ações do funil"
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'alvo-de-toque')}
+        data-tour="funil-editor-ajuda"
+        title="Mais ações"
+      >
+        <MoreHorizontal aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-64">
+        {onRenomear && (
+          <DropdownMenuItem onClick={onRenomear}>
+            <Pencil aria-hidden="true" />
+            Renomear funil
+          </DropdownMenuItem>
+        )}
+        {onDuplicar && (
+          <>
+            <DropdownMenuItem disabled={limite.noLimite} onClick={onDuplicar}>
+              <Copy aria-hidden="true" />
+              Duplicar funil
+            </DropdownMenuItem>
+            {limite.motivo && (
+              <p className="px-1.5 py-1 text-xs text-muted-foreground">{limite.motivo}</p>
+            )}
+          </>
+        )}
+        <DropdownMenuItem onClick={onTutorial}>
+          <CircleHelp aria-hidden="true" />
+          Ver tutorial do editor
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /**
  * @param {{
  *   pipelineId: string | undefined,
@@ -108,7 +156,9 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
   const pipelines = pipelinesQuery.data;
   const esperou = useEsperou(open && !pipelines);
   const pipeline = pipelines?.find((item) => item.id === pipelineId);
+  const painelRef = useRef(null);
   const [renomeando, setRenomeando] = useState(false);
+  const [duplicando, setDuplicando] = useState(false);
   const [aviso, setAviso] = useState(null);
 
   let conteudo;
@@ -142,10 +192,29 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
       <SheetContent
         className="sm:max-w-3xl"
         finalFocus={() => (focoAoFechar ? document.getElementById(focoAoFechar) : true)}
+        // O primeiro controle é o menu "⋯": com o foco nele, o painel abriria com o anel no lugar errado.
+        initialFocus={painelRef}
+        ref={painelRef}
         size="xl"
       >
-        <SheetHeader className="pr-14">
-          <SheetTitle>{pipeline ? `Funil ${pipeline.nome}` : 'Funil'}</SheetTitle>
+        <SheetHeader className="pr-14 pb-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <SheetTitle className="min-w-0 wrap-anywhere">
+              {pipeline ? `Funil ${pipeline.nome}` : 'Funil'}
+            </SheetTitle>
+            <MenuDoFunil
+              onDuplicar={podeEditar && onDuplicado && pipeline && (() => setDuplicando(true))}
+              onRenomear={
+                podeEditar &&
+                pipeline &&
+                (() => {
+                  setAviso(null);
+                  setRenomeando(true);
+                })
+              }
+              onTutorial={startTour}
+            />
+          </div>
           <SheetDescription>
             {podeEditar
               ? 'Etapas, automações e acesso do funil.'
@@ -153,38 +222,17 @@ export function FunilEditor({ pipelineId, open, onClose, podeEditar, focoAoFecha
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col px-6 pb-6">
-          <div className="mb-2 flex flex-wrap items-start gap-2">
-            <Button
-              data-tour="funil-editor-ajuda"
-              onClick={startTour}
-              size="sm"
-              type="button"
-              variant="ghost"
-            >
-              <CircleHelp aria-hidden="true" />
-              Ver tutorial do editor
-            </Button>
-            {podeEditar && pipeline && (
-              <Button
-                onClick={() => {
-                  setAviso(null);
-                  setRenomeando(true);
-                }}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                <Pencil aria-hidden="true" />
-                Renomear funil
-              </Button>
-            )}
-            {podeEditar && onDuplicado && pipeline && (
-              <BotaoDuplicarFunil onDuplicado={onDuplicado} pipeline={pipeline} />
-            )}
-          </div>
           <StatusToast message={aviso} onDismiss={() => setAviso(null)} />
           {conteudo}
         </div>
+        {podeEditar && onDuplicado && pipeline && (
+          <ConfirmarDuplicarFunil
+            aberta={duplicando}
+            onClose={() => setDuplicando(false)}
+            onDuplicado={onDuplicado}
+            pipeline={pipeline}
+          />
+        )}
         {podeEditar && pipeline && (
           <PipelineDialog
             onOpenChange={setRenomeando}

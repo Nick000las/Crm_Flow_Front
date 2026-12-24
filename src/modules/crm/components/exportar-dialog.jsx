@@ -25,6 +25,7 @@ import { useExportarLeads } from '../hooks/use-exportacao';
 import { alternarItem, colunasSelecionadas, itensIniciais, moverItem } from '../lib/colunas-export';
 import { contarFiltros, paraCorpoDeBusca } from '../lib/filtro';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 
 const OPCOES_FORMATO = Object.freeze([
   { valor: FORMATOS_EXPORTACAO.XLSX, rotulo: 'Excel (.xlsx)' },
@@ -112,7 +113,7 @@ function FormExportar({ campos, idsVisiveis, busca, filtro, situacao, comMassa, 
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       {comMassa && (
         <div className="grid gap-1.5">
           <Label htmlFor="exportar-formato">Formato</Label>
@@ -149,7 +150,13 @@ function FormExportar({ campos, idsVisiveis, busca, filtro, situacao, comMassa, 
         Até {EXPORTACAO.MAX_LINHAS.toLocaleString('pt-BR')} leads por planilha.
       </p>
 
-      <ApiErrorAlert error={exportar.error} id="exportar-erro" title="Não foi possível exportar" />
+      <Surge gap={4} visivel={Boolean(exportar.error)}>
+        <ApiErrorAlert
+          error={exportar.error}
+          id="exportar-erro"
+          title="Não foi possível exportar"
+        />
+      </Surge>
 
       <DialogFooter>
         <DialogClose

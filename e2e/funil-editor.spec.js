@@ -5,7 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { etapa, semAutomacao, usuario } from './helpers/funil';
+import { etapa, itemDaEtapa, semAutomacao, usuario } from './helpers/funil';
 
 const pipelines = [
   {
@@ -328,16 +328,20 @@ async function abrirEtapas(page) {
 const nomesDasEtapas = (painel) =>
   painel.getByRole('list', { name: 'Etapas de Vendas' }).getByRole('button', { name: /^Renomear/ });
 
-test('adiciona uma etapa entre outras em 2 cliques e renomeia em 1 clique + Enter', async ({
+test('adiciona uma etapa entre outras pelo menu dela e renomeia em 1 clique + Enter', async ({
   page,
 }) => {
   const { chamadas } = mockEtapas(page);
   const painel = await abrirEtapas(page);
 
-  // Adicionar: "+" (1) e "Adicionar etapa" (2).
-  await painel.getByRole('button', { name: 'Inserir etapa depois de Novo' }).click();
+  // Adicionar no meio: "⋯" (1), "Inserir etapa abaixo" (2) e "Adicionar etapa" (3).
+  await (await itemDaEtapa(page, painel, 'Novo', 'Inserir etapa abaixo')).click();
   await page.getByLabel('Nome da etapa').fill('Qualificação');
-  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
+
+  await page
+    .getByRole('dialog', { name: 'Nova etapa' })
+    .getByRole('button', { name: 'Adicionar etapa' })
+    .click();
 
   await expect(painel.getByText('Qualificação').first()).toBeVisible();
   await expect(nomesDasEtapas(painel)).toHaveText(['Novo', 'Qualificação', 'Proposta']);
@@ -394,7 +398,7 @@ test('Ganho e Perdido ficam numa zona final sem arrastar nem desativar, mas reno
   await expect(painel.getByRole('button', { name: 'Reordenar Perdido' })).toHaveCount(0);
 
   await expect(
-    painel.getByRole('button', { name: /^Desativar etapa (Ganho|Perdido)/ }),
+    painel.getByRole('button', { name: /^Mais ações da etapa (Ganho|Perdido)/ }),
   ).toHaveCount(0);
 
   await finais.getByRole('button', { name: 'Renomear etapa Ganho' }).click();
@@ -415,13 +419,17 @@ test('painel de edição: ganho trava a probabilidade e aberta valida 0 a 100', 
   await painel.getByRole('button', { name: 'Fechar edição' }).click();
 
   await painel.getByRole('button', { name: 'Editar etapa Novo' }).click();
-  await painel.getByLabel('Probabilidade (%)').fill('150');
-  await painel.getByRole('button', { name: 'Salvar etapa' }).click();
-  await expect(painel.getByText(/0 a 100/).first()).toBeVisible();
+
+  // A edição de Ganho ainda está fechando: cada uma é uma região própria.
+  const edicao = painel.getByRole('region', { name: 'Editar etapa Novo' });
+
+  await edicao.getByLabel('Probabilidade (%)').fill('150');
+  await edicao.getByRole('button', { name: 'Salvar etapa' }).click();
+  await expect(edicao.getByText(/0 a 100/).first()).toBeVisible();
   expect(chamadas).toHaveLength(0);
 
-  await painel.getByLabel('Probabilidade (%)').fill('35');
-  await painel.getByRole('button', { name: 'Salvar etapa' }).click();
+  await edicao.getByLabel('Probabilidade (%)').fill('35');
+  await edicao.getByRole('button', { name: 'Salvar etapa' }).click();
   await expect(painel.getByText('Etapa "Novo" atualizada.')).toBeVisible();
   expect(chamadas.at(-1)).toMatchObject({ corpo: { probabilidadePadrao: 35 } });
 });
@@ -430,13 +438,15 @@ test('desativa e reativa uma etapa sem negócios, direto, sem diálogo', async (
   const { chamadas } = mockEtapas(page);
   const painel = await abrirEtapas(page);
 
-  await painel.getByRole('button', { name: 'Desativar etapa Novo' }).click();
+  await (await itemDaEtapa(page, painel, 'Novo', 'Desativar')).click();
   await expect(page.getByRole('dialog', { name: 'Desativar etapa em uso' })).toHaveCount(0);
-  await expect(painel.getByRole('button', { name: 'Reativar etapa Novo' })).toBeVisible();
+  await expect(await itemDaEtapa(page, painel, 'Novo', 'Reativar')).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(chamadas.at(-1)).toMatchObject({ corpo: { ativo: false } });
 
-  await painel.getByRole('button', { name: 'Reativar etapa Novo' }).click();
-  await expect(painel.getByRole('button', { name: 'Desativar etapa Novo' })).toBeVisible();
+  await (await itemDaEtapa(page, painel, 'Novo', 'Reativar')).click();
+  await expect(await itemDaEtapa(page, painel, 'Novo', 'Desativar')).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(chamadas.at(-1)).toMatchObject({ corpo: { ativo: true } });
 });
 
@@ -446,7 +456,7 @@ test('etapa em uso: mostra os usos, move os negócios com falha parcial e só en
   const { chamadas } = mockEtapas(page);
   const painel = await abrirEtapas(page);
 
-  await painel.getByRole('button', { name: 'Desativar etapa Proposta' }).click();
+  await (await itemDaEtapa(page, painel, 'Proposta', 'Desativar')).click();
 
   const dialogo = page.getByRole('dialog', { name: 'Desativar etapa em uso' });
 
@@ -478,7 +488,8 @@ test('etapa em uso: mostra os usos, move os negócios com falha parcial e só en
   await dialogo.getByRole('button', { name: 'Desativar etapa' }).click();
 
   await expect(dialogo).toBeHidden();
-  await expect(painel.getByRole('button', { name: 'Reativar etapa Proposta' })).toBeVisible();
+  await expect(await itemDaEtapa(page, painel, 'Proposta', 'Reativar')).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(chamadas.at(-1)).toMatchObject({ metodo: 'PUT', corpo: { ativo: false } });
 });
 
@@ -486,7 +497,7 @@ test('mover para Perdido pede o motivo e o envia em campos', async ({ page }) =>
   const { chamadas } = mockEtapas(page);
   const painel = await abrirEtapas(page);
 
-  await painel.getByRole('button', { name: 'Desativar etapa Proposta' }).click();
+  await (await itemDaEtapa(page, painel, 'Proposta', 'Desativar')).click();
 
   const dialogo = page.getByRole('dialog', { name: 'Desativar etapa em uso' });
 

@@ -7,15 +7,16 @@ import { ExternalLink, Link2, Paperclip, Plus, Repeat, UserCheck, Workflow, X } 
 import { Link } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { useEsperou } from '@/hooks/use-esperou';
-import { cn } from '@/lib/utils';
+import { Surge } from '@/modules/crm/components/surge';
 import { ROTAS_CRM } from '@/modules/crm/rotas';
 
 const MAX_FILE_BYTES = 200000;
@@ -37,9 +38,6 @@ export function CardExtensions({
   const [loading, setLoading] = useState(false);
   const links = details.links ?? [];
   const files = details.anexos ?? [];
-  // O primeiro link ou anexo monta a lista; os que já vieram entram com a seção.
-  const semLinks = useEsperou(links.length === 0);
-  const semArquivos = useEsperou(files.length === 0);
   const rules = details.automacoes ?? [];
 
   function reportDraft(nextName = linkName, nextUrl = linkUrl, nextLead = lead, reading = false) {
@@ -158,15 +156,15 @@ export function CardExtensions({
               Vincular lead
             </Button>
           </div>
-          {details.leadId && (
+          <Surge gap={2} visivel={Boolean(details.leadId)}>
             <Link
-              className="flow-aparece inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
               to={ROTAS_CRM.lead(details.leadId)}
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               Abrir lead vinculado
             </Link>
-          )}
+          </Surge>
         </section>
       )}
 
@@ -239,20 +237,15 @@ export function CardExtensions({
             Link
           </Button>
         </div>
-        <FieldError id="kb-link-erro" message={linkError} />
+        <Surge gap={3} visivel={Boolean(linkError)}>
+          <FieldError id="kb-link-erro" message={linkError} />
+        </Surge>
 
-        {links.length > 0 && (
-          <ListaAnimada
-            as="div"
-            className={cn('space-y-1.5', semLinks && 'flow-aparece')}
-            ordem={links.map((item) => item.id)}
-          >
-            {links.map((item) => (
-              <div
-                data-item-animado={item.id}
-                key={item.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-sm"
-              >
+        {/* Fica montada mesmo vazia (e sem margem), para o último link sair animado. */}
+        <ListaQueAbre className="mb-0 empty:hidden" ordem={links.map((item) => item.id)}>
+          {links.map((item) => (
+            <ItemRecolhivel as="li" className="flow-root" data-item-animado={item.id} key={item.id}>
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-sm">
                 <a
                   className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"
                   href={item.url}
@@ -272,11 +265,11 @@ export function CardExtensions({
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
-            ))}
-          </ListaAnimada>
-        )}
+            </ItemRecolhivel>
+          ))}
+        </ListaQueAbre>
 
-        <div className="space-y-2 rounded-lg border border-dashed border-border bg-muted/20 p-3">
+        <div className="rounded-lg border border-dashed border-border bg-muted/20 p-3">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
@@ -289,18 +282,15 @@ export function CardExtensions({
               className="text-xs file:mr-3 file:rounded-md file:border file:border-border file:bg-card file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-accent"
             />
           </label>
-          {files.length > 0 && (
-            <ListaAnimada
-              as="div"
-              className={cn('space-y-1.5 pt-1', semArquivos && 'flow-aparece')}
-              ordem={files.map((item) => item.id)}
-            >
-              {files.map((item) => (
-                <div
-                  data-item-animado={item.id}
-                  key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-card px-2.5 py-1.5 text-xs"
-                >
+          <ListaQueAbre ordem={files.map((item) => item.id)}>
+            {files.map((item) => (
+              <ItemRecolhivel
+                as="li"
+                className="flow-root"
+                data-item-animado={item.id}
+                key={item.id}
+              >
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-border/70 bg-card px-2.5 py-1.5 text-xs">
                   <a
                     className="flex min-w-0 font-medium text-foreground hover:text-primary hover:underline"
                     href={item.conteudo}
@@ -318,9 +308,9 @@ export function CardExtensions({
                     <X className="h-3.5 w-3.5" />
                   </Button>
                 </div>
-              ))}
-            </ListaAnimada>
-          )}
+              </ItemRecolhivel>
+            ))}
+          </ListaQueAbre>
         </div>
       </section>
 
@@ -382,16 +372,15 @@ export function CardExtensions({
                   key={column.id}
                   className="space-y-2.5 rounded-lg border border-border/80 bg-muted/20 p-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-h-6.5 items-center justify-between gap-2">
                     <TextoCortado as="p" className="truncate text-xs font-semibold text-foreground">
                       {column.nome}
                     </TextoCortado>
-                    {rule && (
+                    <Presenca className="shrink-0" deslocar={false} visivel={Boolean(rule)}>
                       <Button
                         type="button"
                         variant="ghost"
                         size="xs"
-                        className="flow-aparece"
                         onClick={() =>
                           onChange({
                             automacoes: rules.filter((item) => item.colunaId !== column.id),
@@ -400,7 +389,7 @@ export function CardExtensions({
                       >
                         Remover
                       </Button>
-                    )}
+                    </Presenca>
                   </div>
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
                     <Checkbox
@@ -458,11 +447,11 @@ export function CardExtensions({
         </section>
       )}
 
-      {error && (
+      <Surge gap={5} visivel={Boolean(error)}>
         <Alert variant="destructive" role="alert" className="m-0">
           {error}
         </Alert>
-      )}
+      </Surge>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { podeVer } from '@/lib/acesso';
+import { cn } from '@/lib/utils';
 import { toApiError } from '@/services/api';
 
 import { useCampos } from '../../hooks/use-campos';
@@ -28,6 +29,7 @@ import {
 import { campoDoMotivo } from '../../lib/oportunidades';
 import { CODIGO_CAMPOS_OBRIGATORIOS } from '../../lib/quadro';
 import { avisoDoMovimento } from '../../lib/quadro-consulta';
+import { Surge } from '../surge';
 import { CamposObrigatoriosDialog } from './campos-obrigatorios-dialog';
 import { PerdeuDialog } from './perdeu-dialog';
 
@@ -147,23 +149,37 @@ export function BotoesGanhouPerdeu({ quadroRef, negocio, onConcluido, className 
   const ocupado = moverNoQuadro.isPending || mudarStatus.isPending;
 
   return (
-    <div className={className}>
-      <div className="flex flex-wrap gap-2" data-testid="botoes-ganhou-perdeu">
+    <div className={cn('flex flex-col gap-2', className)}>
+      <div className="flex flex-wrap gap-2 sm:gap-1.5" data-testid="botoes-ganhou-perdeu">
         {ganho && negocio.colunaRef !== ganho.ref && (
-          <Button disabled={ocupado} onClick={aoGanhar} type="button" variant="outline">
+          <Button
+            disabled={ocupado}
+            className="flex-1 border-success/40 text-success hover:border-success/60 hover:bg-success/10 hover:text-success sm:flex-none"
+            onClick={aoGanhar}
+            type="button"
+            variant="outline"
+          >
             <Check aria-hidden="true" />
             Ganhou
           </Button>
         )}
         {perdido && negocio.colunaRef !== perdido.ref && (
-          <Button disabled={ocupado} onClick={aoPerder} type="button" variant="outline">
+          <Button
+            disabled={ocupado}
+            className="flex-1 border-destructive/40 text-destructive hover:border-destructive/60 hover:bg-destructive/10 hover:text-destructive sm:flex-none"
+            onClick={aoPerder}
+            type="button"
+            variant="outline"
+          >
             <X aria-hidden="true" />
             Perdeu
           </Button>
         )}
       </div>
 
-      <ApiErrorAlert error={erro} id="botoes-ganhou-perdeu-erro" title="Não foi possível mover" />
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <ApiErrorAlert error={erro} id="botoes-ganhou-perdeu-erro" title="Não foi possível mover" />
+      </Surge>
 
       {perdido && (
         <PerdeuDialog

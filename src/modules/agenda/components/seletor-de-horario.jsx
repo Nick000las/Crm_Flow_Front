@@ -129,7 +129,7 @@ export function SeletorDeHorario({
   }
 
   return (
-    <div className="flow-aparece grid gap-2" data-seletor-de-horario="">
+    <div className="grid gap-2" data-seletor-de-horario="">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{T.dialogo.horarios}</p>
         <div className="flex items-center gap-1">

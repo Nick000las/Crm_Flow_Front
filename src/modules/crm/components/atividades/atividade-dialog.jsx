@@ -36,6 +36,7 @@ import {
 } from '../../lib/atividades';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['tipo', 'titulo', 'notas', 'agendadaPara'];
 const INPUT_CLASS = 'w-full';
@@ -99,7 +100,7 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <CampoForm erro={erroDe('tipo')} id="atividade-tipo" label="Tipo" obrigatorio>
         {(controle) => (
           <SelectSimples
@@ -168,9 +169,9 @@ function FormAtividade({ leadId, atividade, tipos, onSalvo }) {
         </Recolhivel>
       </div>
 
-      {erroSemCampo && (
+      <Surge visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert error={mutacao.error} id="atividade-erro" title="Não foi possível salvar" />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

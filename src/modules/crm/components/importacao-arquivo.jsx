@@ -17,6 +17,7 @@ import { useCampos } from '../hooks/use-campos';
 import { usePreviewImportacao } from '../hooks/use-importacao';
 import { validarArquivo } from '../lib/importacao';
 import { gerarModeloXlsx } from '../lib/modelo-xlsx';
+import { Surge } from './surge';
 
 const BYTES_POR_MB = 1024 * 1024;
 const LIMITE_TEXTO =
@@ -75,7 +76,7 @@ export function ImportacaoArquivo({ onLido }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <section className="surface-panel overflow-hidden">
         <div className="p-4">
           <div
@@ -159,12 +160,16 @@ export function ImportacaoArquivo({ onLido }) {
         </div>
       </section>
 
-      {erroLocal && <FieldError className="text-sm" message={erroLocal} />}
-      <ApiErrorAlert
-        error={preview.error}
-        id="importacao-arquivo-erro"
-        title="Não foi possível ler a planilha"
-      />
+      <Surge gap={4} visivel={Boolean(erroLocal)}>
+        <FieldError className="text-sm" message={erroLocal} />
+      </Surge>
+      <Surge gap={4} visivel={Boolean(preview.error)}>
+        <ApiErrorAlert
+          error={preview.error}
+          id="importacao-arquivo-erro"
+          title="Não foi possível ler a planilha"
+        />
+      </Surge>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { EditorDialog } from './editor-dialog';
 
@@ -136,38 +137,32 @@ export function EmailPreferences({ authApi, onClose }) {
                 </span>
               </div>
             </label>
-            {savedFeedback && !saving && !error && (
-              <p
-                role="status"
-                className="flow-aparece flex items-center gap-1.5 text-xs text-success"
-              >
+            <Surge gap={2} visivel={savedFeedback && !saving && !error}>
+              <p role="status" className="flex items-center gap-1.5 text-xs text-success">
                 <Check className="size-3.5" aria-hidden="true" />
                 Preferência salva automaticamente.
               </p>
-            )}
+            </Surge>
           </div>
         )}
 
-        {error && (
-          <div className="space-y-2.5">
-            <Alert variant="destructive" role="alert">
-              {error}
-            </Alert>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="flow-aparece"
-              onClick={() => {
-                setLoading(true);
-                setRevision((v) => v + 1);
-              }}
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              Tentar novamente
-            </Button>
-          </div>
-        )}
+        <Surge className="space-y-2.5" visivel={Boolean(error)}>
+          <Alert variant="destructive" role="alert">
+            {error}
+          </Alert>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setLoading(true);
+              setRevision((v) => v + 1);
+            }}
+          >
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Tentar novamente
+          </Button>
+        </Surge>
       </div>
 
       <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-6 py-3.5">

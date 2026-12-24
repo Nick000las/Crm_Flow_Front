@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -236,7 +237,14 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
         </CampoForm>
       </div>
 
-      {servicoId && recursoId ? (
+      <VazioOuLista
+        aviso={
+          <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-xs text-muted-foreground">
+            {D.escolhaPrimeiro}
+          </p>
+        }
+        vazio={!(servicoId && recursoId)}
+      >
         <SeletorDeHorario
           onChange={(valor) => {
             setInicio(valor);
@@ -246,11 +254,7 @@ function FormAgendar({ pessoaId, mover, onConcluido }) {
           servicoId={servicoId}
           valor={inicio}
         />
-      ) : (
-        <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-xs text-muted-foreground">
-          {D.escolhaPrimeiro}
-        </p>
-      )}
+      </VazioOuLista>
 
       {mover && (
         <fieldset className="flow-aparece grid rounded-lg border border-border p-3">

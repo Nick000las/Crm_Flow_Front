@@ -7,10 +7,9 @@ import { Plus } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { AsyncContent, FormSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
-import { Alert } from '@/components/ui/alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 
 import {
@@ -22,7 +21,12 @@ import { resumoDaRegra } from '../../lib/cadastro';
 import { TEXTOS_CADASTRO as T } from '../../lib/cadastro-textos';
 import { ExcecaoDialog } from './excecao-dialog';
 import { FormDaRegra } from './form-da-regra';
-import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
+import {
+  CabecalhoDaSecao,
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from './secao-do-cadastro';
 
 const R = T.regras;
 
@@ -60,16 +64,16 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
       <div className="grid gap-6">
         <section
           aria-labelledby="regra-empresa-titulo"
-          className="grid gap-3 rounded-lg border border-border bg-card p-4"
+          className="grid gap-4 rounded-lg border border-border bg-card p-4"
         >
-          <h3 className="text-sm font-semibold" id="regra-empresa-titulo">
-            {R.padraoTitulo}
-          </h3>
-          {dados.padraoDoSistema && (
-            <Alert variant="info">
-              <p className="text-foreground">{R.padraoDoSistema}</p>
-            </Alert>
-          )}
+          <div>
+            <h3 className="text-sm font-semibold" id="regra-empresa-titulo">
+              {R.padraoTitulo}
+            </h3>
+            <Recolhivel aberto={dados.padraoDoSistema}>
+              <p className="pt-1 text-xs text-muted-foreground">{R.padraoDoSistema}</p>
+            </Recolhivel>
+          </div>
           <FormDaRegra
             barra
             erro={definirEmpresa.error}
@@ -105,62 +109,57 @@ export function AbaRegras({ recursos, podeEditar, onAviso }) {
             }
             titulo={R.excecoesTitulo}
           />
-          {dados.porRecurso.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-sm text-muted-foreground">
-              {R.semExcecoes}
-            </p>
-          ) : (
-            <ListaAnimada
-              className="relative grid gap-2"
-              entrar={false}
-              ordem={dados.porRecurso.map((item) => item.recursoId)}
-            >
-              <PresencaDeItens>
-                {dados.porRecurso.map((item) => {
-                  const recurso = recursoPorId.get(item.recursoId);
+          <VazioOuLista
+            aviso={
+              <p className="rounded-lg border border-dashed border-border-strong/70 px-3 py-4 text-center text-sm text-muted-foreground">
+                {R.semExcecoes}
+              </p>
+            }
+            vazio={dados.porRecurso.length === 0}
+          >
+            <ListaDoCadastro ordem={dados.porRecurso.map((item) => item.recursoId)}>
+              {dados.porRecurso.map((item) => {
+                const recurso = recursoPorId.get(item.recursoId);
 
-                  return (
-                    <LinhaDoCadastro
-                      acoes={
-                        podeEditar && (
-                          <>
-                            <Button
-                              onClick={() =>
-                                setExcecao({
-                                  aberto: true,
-                                  recurso: recurso ?? { id: item.recursoId, nome: '—' },
-                                })
-                              }
-                              size="sm"
-                              type="button"
-                              variant="outline"
-                            >
-                              {T.editar}
-                            </Button>
-                            <Button
-                              onClick={() =>
-                                setRemocao(recurso ?? { id: item.recursoId, nome: '—' })
-                              }
-                              size="sm"
-                              type="button"
-                              variant="destructive"
-                            >
-                              {R.removerExcecao}
-                            </Button>
-                          </>
-                        )
-                      }
-                      id={item.recursoId}
-                      key={item.recursoId}
-                    >
-                      <p className="text-sm font-medium">{recurso?.nome ?? '—'}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{resumoDaRegra(item)}</p>
-                    </LinhaDoCadastro>
-                  );
-                })}
-              </PresencaDeItens>
-            </ListaAnimada>
-          )}
+                return (
+                  <LinhaDoCadastro
+                    acoes={
+                      podeEditar && (
+                        <>
+                          <Button
+                            onClick={() =>
+                              setExcecao({
+                                aberto: true,
+                                recurso: recurso ?? { id: item.recursoId, nome: '—' },
+                              })
+                            }
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                          >
+                            {T.editar}
+                          </Button>
+                          <Button
+                            onClick={() => setRemocao(recurso ?? { id: item.recursoId, nome: '—' })}
+                            size="sm"
+                            type="button"
+                            variant="destructive"
+                          >
+                            {R.removerExcecao}
+                          </Button>
+                        </>
+                      )
+                    }
+                    id={item.recursoId}
+                    key={item.recursoId}
+                  >
+                    <p className="text-sm font-medium">{recurso?.nome ?? '—'}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{resumoDaRegra(item)}</p>
+                  </LinhaDoCadastro>
+                );
+              })}
+            </ListaDoCadastro>
+          </VazioOuLista>
         </section>
       </div>
     );

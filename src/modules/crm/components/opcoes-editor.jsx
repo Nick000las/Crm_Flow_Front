@@ -6,9 +6,14 @@ import { useLayoutEffect, useRef } from 'react';
 import { Plus, X } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
+import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
+
+import { Surge } from './surge';
 
 /**
  * Lista editável das opções de um campo de seleção: uma linha por opção,
@@ -24,16 +29,23 @@ import { isComposingKeyEvent } from '@/lib/keyboard-shortcuts';
 export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
   const listRef = useRef(null);
   const pendingFocus = useRef(null);
+  const { chaves, remover: removerChave } = useChavesDaLista(opcoes.length);
+
+  // A linha que está fechando continua na tela, `inert`, e não conta.
+  const inputDaLinha = (indice) =>
+    [...(listRef.current?.querySelectorAll('input') ?? [])].filter(
+      (input) => !input.closest('[inert]'),
+    )[indice];
 
   useLayoutEffect(() => {
     if (pendingFocus.current !== null) {
-      listRef.current?.querySelectorAll('input')[pendingFocus.current]?.focus();
+      inputDaLinha(pendingFocus.current)?.focus();
       pendingFocus.current = null;
     }
   });
 
   function focusOption(index) {
-    const input = listRef.current?.querySelectorAll('input')[index];
+    const input = inputDaLinha(index);
 
     if (input) {
       input.focus();
@@ -47,12 +59,22 @@ export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
   const remover = (indice) => {
     const restantes = opcoes.filter((_, atual) => atual !== indice);
 
-    onChange(restantes.length > 0 ? restantes : ['']);
-    focusOption(Math.min(indice, Math.max(restantes.length - 1, 0)));
+    // Na última linha só o texto é limpo: ela fica.
+    if (restantes.length === 0) {
+      onChange(['']);
+      focusOption(0);
+
+      return;
+    }
+
+    removerChave(indice);
+    onChange(restantes);
+    // Só depois do render: agora o índice ainda aponta para a linha que vai sair.
+    pendingFocus.current = Math.min(indice, restantes.length - 1);
   };
 
   return (
-    <fieldset className="grid gap-2" aria-describedby={erro ? erroId : undefined}>
+    <fieldset className="flex flex-col gap-2" aria-describedby={erro ? erroId : undefined}>
       <legend className="mb-1.5 text-sm font-medium">
         Opções
         <span className="text-destructive" aria-hidden="true">
@@ -61,50 +83,53 @@ export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
         <span className="sr-only">(obrigatório)</span>
       </legend>
 
-      <ol ref={listRef} className="grid gap-1.5">
-        {opcoes.map((opcao, indice) => (
-          // Índice como key: as linhas não têm id próprio e só mudam pelo próprio editor.
-          <li className="flex items-center gap-1.5" key={indice}>
-            <span className="w-5 text-right text-2xs text-muted-foreground tabular-nums">
-              {indice + 1}
-            </span>
-            <Input
-              aria-invalid={erro ? true : undefined}
-              aria-label={`Opção ${indice + 1}`}
+      <div ref={listRef}>
+        <ListaQueAbre as="ol" className="-mb-1.5" ordem={chaves}>
+          {opcoes.map((opcao, indice) => (
+            <ItemRecolhivel as="li" data-item-animado={chaves[indice]} key={chaves[indice]}>
+              <div className="flex items-center gap-1.5 pb-1.5">
+                <span className="w-5 text-right text-2xs text-muted-foreground tabular-nums">
+                  {indice + 1}
+                </span>
+                <Input
+                  aria-invalid={erro ? true : undefined}
+                  aria-label={`Opção ${indice + 1}`}
 
-              onChange={(event) => alterar(indice, event.target.value)}
-              onKeyDown={(event) => {
-                // Enter na última opção já abre a próxima.
-                if (
-                  event.key === 'Enter' &&
-                  !isComposingKeyEvent(event) &&
-                  !event.repeat &&
-                  !event.ctrlKey &&
-                  !event.metaKey &&
-                  !event.altKey
-                ) {
-                  event.preventDefault();
+                  onChange={(event) => alterar(indice, event.target.value)}
+                  onKeyDown={(event) => {
+                    // Enter na última opção já abre a próxima.
+                    if (
+                      event.key === 'Enter' &&
+                      !isComposingKeyEvent(event) &&
+                      !event.repeat &&
+                      !event.ctrlKey &&
+                      !event.metaKey &&
+                      !event.altKey
+                    ) {
+                      event.preventDefault();
 
-                  if (indice === opcoes.length - 1 && opcao.trim()) {
-                    onChange([...opcoes, '']);
-                    focusOption(indice + 1);
-                  }
-                }
-              }}
-              value={opcao}
-            />
-            <Button
-              aria-label={`Remover opção ${indice + 1}`}
-              onClick={() => remover(indice)}
-              size="icon"
-              type="button"
-              variant="ghost"
-            >
-              <X aria-hidden="true" />
-            </Button>
-          </li>
-        ))}
-      </ol>
+                      if (indice === opcoes.length - 1 && opcao.trim()) {
+                        onChange([...opcoes, '']);
+                        focusOption(indice + 1);
+                      }
+                    }
+                  }}
+                  value={opcao}
+                />
+                <Button
+                  aria-label={`Remover opção ${indice + 1}`}
+                  onClick={() => remover(indice)}
+                  size="icon"
+                  type="button"
+                  variant="ghost"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            </ItemRecolhivel>
+          ))}
+        </ListaQueAbre>
+      </div>
 
       <Button
         className="w-fit"
@@ -120,7 +145,9 @@ export function OpcoesEditor({ opcoes, onChange, erro, erroId }) {
         Adicionar opção
       </Button>
 
-      {erro && <FieldError id={erroId} message={erro} />}
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </fieldset>
   );
 }

@@ -6,12 +6,14 @@ import { useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 
 import { condicaoDoCampo } from '../lib/regras';
 import { BotaoIcone } from './botao-icone';
 import { CondicaoDeCampo } from './condicao-de-campo';
+import { Surge } from './surge';
 
 /**
  * As condições de uma regra (distribuição, pontuação): uma
@@ -59,51 +61,57 @@ export function ListaCondicoes({
   }
 
   return (
-    <fieldset className="relative grid gap-3">
+    <fieldset className="relative flex flex-col gap-3">
       <legend className="mb-1 text-sm font-medium">{legenda}</legend>
       <p className="-mt-1 text-xs text-muted-foreground">
         Todas as condições precisam valer. Sem condição, a regra vale para todos os leads.
       </p>
-      {erroDe('condicoes') && <FieldError message={erroDe('condicoes')} />}
+      <Surge gap={3} visivel={Boolean(erroDe('condicoes'))}>
+        <FieldError message={erroDe('condicoes')} />
+      </Surge>
 
-      <PresencaDeItens>
+      <ListaQueAbre as="div" className="-mb-3" ordem={chaves.map(String)}>
         {condicoes.map((condicao, indice) => {
           const erro = erroDe(`condicoes.${indice}`);
           const temCampo = campos.some((campo) => campo.id === condicao.campoId);
 
           return (
-            <ItemPresente className="grid gap-3 border border-border p-3" key={chaves[indice]}>
-              <div className="flex items-center justify-between gap-2">
-                <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
-                <BotaoIcone
-                  icone={Trash2}
-                  onClick={() => remover(indice)}
-                  rotulo={`Remover condição ${indice + 1}`}
-                />
+            <ItemRecolhivel data-item-animado={chaves[indice]} key={chaves[indice]}>
+              <div className="pb-3">
+                <div className="grid gap-3 border border-border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="meta-label text-muted-foreground">Condição {indice + 1}</p>
+                    <BotaoIcone
+                      icone={Trash2}
+                      onClick={() => remover(indice)}
+                      rotulo={`Remover condição ${indice + 1}`}
+                    />
+                  </div>
+                  <CondicaoDeCampo
+                    campos={campos}
+                    condicao={condicao}
+                    erros={temCampo ? { valor: erro } : { campo: erro }}
+                    idBase={`${idBase}-${chaves[indice]}`}
+                    onChange={(proxima) => alterar(indice, proxima)}
+                    rotuloCampo="Campo"
+                  />
+                </div>
               </div>
-              <CondicaoDeCampo
-                campos={campos}
-                condicao={condicao}
-                erros={temCampo ? { valor: erro } : { campo: erro }}
-                idBase={`${idBase}-${chaves[indice]}`}
-                onChange={(proxima) => alterar(indice, proxima)}
-                rotuloCampo="Campo"
-              />
-            </ItemPresente>
+            </ItemRecolhivel>
           );
         })}
-      </PresencaDeItens>
+      </ListaQueAbre>
 
       <div>
         <Button disabled={cheia} onClick={adicionar} size="sm" type="button" variant="outline">
           <Plus aria-hidden="true" />
           Adicionar condição
         </Button>
-        {cheia && (
-          <p className="flow-aparece mt-1 text-xs text-muted-foreground">
+        <Surge gap={0} visivel={cheia}>
+          <p className="pt-1 text-xs text-muted-foreground">
             Máximo de {maximo} condições por regra.
           </p>
-        )}
+        </Surge>
       </div>
     </fieldset>
   );

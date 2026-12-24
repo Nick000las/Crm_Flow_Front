@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -187,7 +188,9 @@ export function SecaoRotinas({ onSujoChange }) {
     <>
       <AvisoComDesfazer aviso={aviso} onDispensar={dispensarAviso} />
       <AsyncContent loading={rotinas.isPending && !rotinas.error} skeleton={<RotinasSkeleton />}>
-        {conteudo}
+        <TrocaDeConteudo chave={(assistente ?? daUrl.assistente) ? 'assistente' : 'lista'}>
+          {conteudo}
+        </TrocaDeConteudo>
       </AsyncContent>
     </>
   );

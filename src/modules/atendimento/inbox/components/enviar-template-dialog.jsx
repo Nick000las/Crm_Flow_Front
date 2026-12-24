@@ -5,6 +5,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -93,49 +94,55 @@ function DadosDoTemplate({ conversaId, template, onEnviado }) {
   }
 
   return (
-    <Form className="grid gap-4" onSubmit={enviar}>
+    <Form className="flex flex-col gap-4" onSubmit={enviar}>
       <AvisoDeCusto categoria={template.categoria} />
-      {previa.isPending && (
-        <p className="text-sm text-muted-foreground" role="status">
-          {T.conferindo}
-        </p>
-      )}
-      <ApiErrorAlert error={previa.error} title={T.erroPrevia} />
-      {previa.data && !previa.error && (
-        <div className="flow-aparece grid gap-4">
-          {posicoes.map((posicao) =>
-            previa.data.pendentes.includes(posicao) ? (
-              <Campo
-                key={posicao}
-                label={T.variavel(posicao)}
-                onChange={(evento) =>
-                  setValores((atuais) => ({ ...atuais, [posicao]: evento.target.value }))
-                }
-                value={valores[posicao] ?? ''}
-              />
-            ) : (
-              <Campo
-                ajuda={T.preenchidoPeloCrm}
-                key={posicao}
-                label={T.variavel(posicao)}
-                readOnly
-                value={previa.data.valores[posicao] ?? ''}
-              />
-            ),
-          )}
-          {botoesComLinkDinamico(template).map(({ indice, texto }) => (
-            <Campo
-              key={indice}
-              label={T.link(texto)}
-              onChange={(evento) =>
-                setLinks((atuais) => ({ ...atuais, [indice]: evento.target.value }))
-              }
-              value={links[indice] ?? ''}
-            />
-          ))}
-          <PreviaDoTemplate campos={[]} valores={valoresDaPrevia(dados)} />
+      <Recolhivel aberto={previa.isPending} className="-mt-4">
+        <div className="pt-4">
+          <p className="text-sm text-muted-foreground" role="status">
+            {T.conferindo}
+          </p>
         </div>
-      )}
+      </Recolhivel>
+      <ApiErrorAlert error={previa.error} title={T.erroPrevia} />
+      <Recolhivel aberto={Boolean(previa.data && !previa.error)} className="-mt-4">
+        <div className="pt-4">
+          {previa.data && !previa.error && (
+            <div className="grid gap-4">
+              {posicoes.map((posicao) =>
+                previa.data.pendentes.includes(posicao) ? (
+                  <Campo
+                    key={posicao}
+                    label={T.variavel(posicao)}
+                    onChange={(evento) =>
+                      setValores((atuais) => ({ ...atuais, [posicao]: evento.target.value }))
+                    }
+                    value={valores[posicao] ?? ''}
+                  />
+                ) : (
+                  <Campo
+                    ajuda={T.preenchidoPeloCrm}
+                    key={posicao}
+                    label={T.variavel(posicao)}
+                    readOnly
+                    value={previa.data.valores[posicao] ?? ''}
+                  />
+                ),
+              )}
+              {botoesComLinkDinamico(template).map(({ indice, texto }) => (
+                <Campo
+                  key={indice}
+                  label={T.link(texto)}
+                  onChange={(evento) =>
+                    setLinks((atuais) => ({ ...atuais, [indice]: evento.target.value }))
+                  }
+                  value={links[indice] ?? ''}
+                />
+              ))}
+              <PreviaDoTemplate campos={[]} valores={valoresDaPrevia(dados)} />
+            </div>
+          )}
+        </div>
+      </Recolhivel>
       <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       {naoSaiu && <Alert variant="destructive">{envio.data.erroMotivo ?? T.naoSaiu}</Alert>}
       <DialogFooter>
@@ -167,7 +174,7 @@ function EscolhaDoTemplate({ conversaId, onEnviado }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <div className="grid gap-1.5">
         <Label htmlFor={id}>{T.campo}</Label>
         <NativeSelect
@@ -185,14 +192,18 @@ function EscolhaDoTemplate({ conversaId, onEnviado }) {
         </NativeSelect>
       </div>
       <ApiErrorAlert error={templates.error} title={T.erroLista} />
-      {escolhido && (
-        <DadosDoTemplate
-          conversaId={conversaId}
-          key={escolhido.id}
-          onEnviado={onEnviado}
-          template={escolhido}
-        />
-      )}
+      <Recolhivel aberto={Boolean(escolhido)} className="-mt-4">
+        <div className="pt-4">
+          {escolhido && (
+            <DadosDoTemplate
+              conversaId={conversaId}
+              key={escolhido.id}
+              onEnviado={onEnviado}
+              template={escolhido}
+            />
+          )}
+        </div>
+      </Recolhivel>
     </div>
   );
 }

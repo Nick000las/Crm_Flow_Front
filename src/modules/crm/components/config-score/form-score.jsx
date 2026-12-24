@@ -9,7 +9,9 @@ import { CircleAlert, Pencil, Plus, Sigma, Trash2 } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -31,6 +33,7 @@ import {
 } from '../../lib/score';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { BotaoIcone } from '../botao-icone';
+import { Surge } from '../surge';
 import { RegraScoreDialog } from './regra-score-dialog';
 import { TabelaFaixas } from './tabela-faixas';
 
@@ -51,7 +54,6 @@ function errosDoServidor(fields, chavesDasRegras, chavesDasFaixas) {
 
 /** Uma regra do rascunho: nome, condições, pontos com sinal, liga/desliga e ações. */
 function LinhaRegra({
-  ref,
   regra,
   descricao,
   erro,
@@ -66,49 +68,53 @@ function LinhaRegra({
   const idErro = `score-${regra.chaveLocal}-erro`;
 
   return (
-    <ItemPresente
-      ref={ref}
-      as="li"
+    <ItemRecolhivel
       aria-describedby={erro ? idErro : undefined}
-      className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
+      as="li"
+      className="group/item"
+      data-item-animado={regra.chaveLocal}
     >
-      <span className="w-14 text-right text-sm tabular-nums">{textoDosPontos(regra.pontos)}</span>
-      <div className="grid min-w-0 flex-[1_1_9rem] gap-0.5 sm:flex-[1_1_16rem]">
-        <p className="text-sm font-medium">{nome}</p>
-        <p className="text-sm text-muted-foreground">{descricao}</p>
-        {erro && <FieldError id={idErro} message={erro} />}
-      </div>
+      <div className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2 group-last/item:border-b-0">
+        <span className="w-14 text-right text-sm tabular-nums">{textoDosPontos(regra.pontos)}</span>
+        <div className="grid min-w-0 flex-[1_1_9rem] gap-0.5 sm:flex-[1_1_16rem]">
+          <p className="text-sm font-medium">{nome}</p>
+          <p className="text-sm text-muted-foreground">{descricao}</p>
+          <Surge gap={0} visivel={Boolean(erro)}>
+            <FieldError id={idErro} message={erro} />
+          </Surge>
+        </div>
 
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-        <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
-          <Switch
-            checked={regra.ativo}
-            disabled={!podeEditar || ocupado}
-            id={idAtiva}
-            onCheckedChange={onAlternar}
-          />
-          {regra.ativo ? 'Ligada' : 'Desligada'}
-          <span className="sr-only">: {nome}</span>
-        </label>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <label className="flex items-center gap-2 text-sm" htmlFor={idAtiva}>
+            <Switch
+              checked={regra.ativo}
+              disabled={!podeEditar || ocupado}
+              id={idAtiva}
+              onCheckedChange={onAlternar}
+            />
+            {regra.ativo ? 'Ligada' : 'Desligada'}
+            <span className="sr-only">: {nome}</span>
+          </label>
 
-        {podeEditar && (
-          <div className="flex">
-            <BotaoIcone
-              disabled={ocupado}
-              icone={Pencil}
-              onClick={onEditar}
-              rotulo={`Editar ${nome}`}
-            />
-            <BotaoIcone
-              disabled={ocupado}
-              icone={Trash2}
-              onClick={onRemover}
-              rotulo={`Remover ${nome}`}
-            />
-          </div>
-        )}
+          {podeEditar && (
+            <div className="flex">
+              <BotaoIcone
+                disabled={ocupado}
+                icone={Pencil}
+                onClick={onEditar}
+                rotulo={`Editar ${nome}`}
+              />
+              <BotaoIcone
+                disabled={ocupado}
+                icone={Trash2}
+                onClick={onRemover}
+                rotulo={`Remover ${nome}`}
+              />
+            </div>
+          )}
+        </div>
       </div>
-    </ItemPresente>
+    </ItemRecolhivel>
   );
 }
 
@@ -258,52 +264,59 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
 
   return (
     <>
-      <Form className="grid gap-6" noValidate onSubmit={handleSubmit}>
+      <Form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit}>
         <section aria-labelledby="score-regras-titulo" className="grid gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h3 className="text-sm font-semibold" id="score-regras-titulo">
               Regras
             </h3>
-            {valores.regras.length > 0 && botaoNovaRegra}
+            <Presenca deslocar={false} visivel={valores.regras.length > 0}>
+              {botaoNovaRegra}
+            </Presenca>
           </div>
 
-          {valores.regras.length === 0 ? (
-            <EmptyState
-              description="Sem regras, todo lead fica com 0 pontos no perfil."
-              icon={Sigma}
-              title="Nenhuma regra ainda"
+          <VazioOuLista
+            aviso={
+              <EmptyState
+                description="Sem regras, todo lead fica com 0 pontos no perfil."
+                icon={Sigma}
+                title="Nenhuma regra ainda"
+              >
+                {botaoNovaRegra}
+              </EmptyState>
+            }
+            vazio={valores.regras.length === 0}
+          >
+            <ListaQueAbre
+              aria-busy={ocupado}
+              className="border border-border"
+              ordem={valores.regras.map((regra) => regra.chaveLocal)}
             >
-              {botaoNovaRegra}
-            </EmptyState>
-          ) : (
-            <ul aria-busy={ocupado} className="relative border border-border">
-              <PresencaDeItens>
-                {valores.regras.map((regra) => {
-                  const daRegra = erros.regras[regra.chaveLocal];
+              {valores.regras.map((regra) => {
+                const daRegra = erros.regras[regra.chaveLocal];
 
-                  return (
-                    <LinhaRegra
-                      descricao={descreverCondicoes(regra, campos, nomePorId)}
-                      erro={daRegra ? `Revise esta regra: ${Object.values(daRegra)[0]}` : null}
-                      key={regra.chaveLocal}
-                      ocupado={travado}
-                      onAlternar={(ativo) =>
-                        alterar({
-                          regras: valores.regras.map((atual) =>
-                            atual === regra ? { ...atual, ativo } : atual,
-                          ),
-                        })
-                      }
-                      onEditar={() => setEmEdicao({ regra, nova: false })}
-                      onRemover={() => removerRegra(regra.chaveLocal)}
-                      podeEditar={podeEditar}
-                      regra={regra}
-                    />
-                  );
-                })}
-              </PresencaDeItens>
-            </ul>
-          )}
+                return (
+                  <LinhaRegra
+                    descricao={descreverCondicoes(regra, campos, nomePorId)}
+                    erro={daRegra ? `Revise esta regra: ${Object.values(daRegra)[0]}` : null}
+                    key={regra.chaveLocal}
+                    ocupado={travado}
+                    onAlternar={(ativo) =>
+                      alterar({
+                        regras: valores.regras.map((atual) =>
+                          atual === regra ? { ...atual, ativo } : atual,
+                        ),
+                      })
+                    }
+                    onEditar={() => setEmEdicao({ regra, nova: false })}
+                    onRemover={() => removerRegra(regra.chaveLocal)}
+                    podeEditar={podeEditar}
+                    regra={regra}
+                  />
+                );
+              })}
+            </ListaQueAbre>
+          </VazioOuLista>
         </section>
 
         <section aria-labelledby="score-faixas-titulo" className="grid gap-2">
@@ -329,7 +342,7 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
           />
         </section>
 
-        {erros.geral.length > 0 && (
+        <Surge gap={6} visivel={erros.geral.length > 0}>
           <Alert icon={CircleAlert} variant="destructive">
             <ul className="grid gap-1">
               {erros.geral.map((mensagem) => (
@@ -337,10 +350,10 @@ export function FormScore({ config, campos, nomePorId, podeEditar, ocupado, salv
               ))}
             </ul>
           </Alert>
-        )}
-        {salvar.error && !comErro && (
+        </Surge>
+        <Surge gap={6} visivel={Boolean(salvar.error) && !comErro}>
           <ApiErrorAlert error={salvar.error} id="score-erro" title="Não foi possível salvar" />
-        )}
+        </Surge>
 
         {podeEditar && (
           <BarraSalvarConfig

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileText, Mic, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,7 @@ function Progresso({ etapa }) {
   const texto = naMensagem ? T.anexo.etapaMensagem : T.anexo.etapaArquivo;
 
   return (
-    <div className="flow-aparece grid gap-1">
+    <div className="grid gap-1">
       <div
         aria-label={T.anexo.progresso}
         aria-valuemax={100}
@@ -86,7 +87,7 @@ export function PreviaDoAnexo({
   return (
     <section
       aria-label={T.anexo.titulo}
-      className="grid gap-2 rounded-lg border border-border bg-background p-3"
+      className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3"
       data-previa-anexo={midia}
     >
       <div className="flex items-start gap-3">
@@ -148,7 +149,11 @@ export function PreviaDoAnexo({
         <p className="text-2xs text-muted-foreground">{T.anexo.semLegendaNoAudio}</p>
       )}
 
-      {enviando && <Progresso etapa={etapa} />}
+      <Recolhivel aberto={enviando} className="-mt-2">
+        <div className="pt-2">
+          <Progresso etapa={etapa} />
+        </div>
+      </Recolhivel>
       {erro && !enviando && <ApiErrorAlert error={erro} title={T.anexo.erro} />}
 
       <div className="flex justify-end gap-2">

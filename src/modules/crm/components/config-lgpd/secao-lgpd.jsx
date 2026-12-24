@@ -18,8 +18,10 @@ import { isAccessError } from '@/services/api';
 import { MENSAGEM_SOMENTE_ADMIN, PAPEIS_GESTAO } from '../../constants';
 import { useConfigLgpd, useSalvarLgpd } from '../../hooks/use-lgpd';
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
+import { AvisoDaSecao } from '../aviso-da-secao';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 import { PendenciasAnonimizacao } from './pendencias-anonimizacao';
 
 function Carregando() {
@@ -75,7 +77,7 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
   }
 
   return (
-    <Form className="grid max-w-2xl gap-5" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col max-w-2xl gap-5" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-1.5">
         <label className="text-sm font-medium" htmlFor="lgpd-base-padrao">
           Base legal padrão
@@ -113,7 +115,9 @@ function FormLgpd({ config, podeEditar, onSalvo }) {
         </p>
       </div>
 
-      <ApiErrorAlert error={salvar.error} id="lgpd-erro" title="Não foi possível salvar" />
+      <Surge gap={5} visivel={Boolean(salvar.error)}>
+        <ApiErrorAlert error={salvar.error} id="lgpd-erro" title="Não foi possível salvar" />
+      </Surge>
 
       {podeEditar && (
         <BarraSalvarConfig
@@ -157,7 +161,7 @@ function ConteudoLgpd({ podeEditar }) {
   const config = configQuery.data;
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
       <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Define a base legal (LGPD) dos leads.{' '}
@@ -165,16 +169,7 @@ function ConteudoLgpd({ podeEditar }) {
         </p>
       </div>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       <FormLgpd
         config={config}
@@ -191,7 +186,7 @@ export function SecaoLgpd() {
   const podeEditar = podeVer({ roles: PAPEIS_GESTAO }, user);
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       {podeEditar && <PendenciasAnonimizacao />}
       <ConteudoLgpd podeEditar={podeEditar} />
     </div>

@@ -15,6 +15,7 @@ import {
 
 import { DIAS_NA_LIXEIRA } from '../constants';
 import { useExcluirLead } from '../hooks/use-lead-mutations';
+import { Surge } from './surge';
 
 const ERRO_ID = 'excluir-lead-erro';
 const AVISO_LINKS_CANCELADOS = 'Os links de formulário ainda não respondidos serão cancelados.';
@@ -67,7 +68,7 @@ export function ExcluirLeadDialog({
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={open}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir lead</AlertDialogTitle>
           <AlertDialogDescription>
@@ -78,7 +79,9 @@ export function ExcluirLeadDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert error={excluir.error} id={ERRO_ID} title="Não foi possível excluir" />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert error={excluir.error} id={ERRO_ID} title="Não foi possível excluir" />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

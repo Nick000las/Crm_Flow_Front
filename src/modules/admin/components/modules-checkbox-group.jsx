@@ -35,7 +35,11 @@ export function ModulesCheckboxGroup({
   }
 
   if (modulos.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nenhum módulo disponível no backend.</p>;
+    return (
+      <p className="flow-aparece text-sm text-muted-foreground">
+        Nenhum módulo disponível no backend.
+      </p>
+    );
   }
 
   return (

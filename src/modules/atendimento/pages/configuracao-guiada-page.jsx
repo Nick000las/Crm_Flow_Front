@@ -9,6 +9,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
@@ -112,17 +114,19 @@ export default function ConfiguracaoGuiadaPage() {
           <StepperDaConfiguracao atual={atual} caminhoDoPasso={caminhoDoPasso} passos={passos} />
 
           <Card className="min-w-0 p-5" layout="plain">
-            <TrocaDeConteudo chave={atual} className="grid min-w-0 gap-4">
-              <div className="grid gap-1">
+            <TrocaDeConteudo chave={atual} className="flex min-w-0 flex-col gap-4">
+              <div className="flex flex-col gap-1">
                 <h2 className="text-base font-semibold text-foreground">
                   {T.passo(passo.indice + 1)}: {textos.titulo}
                 </h2>
                 <p className="text-sm text-muted-foreground">{textos.texto}</p>
-                {passo.situacao === S.CONCLUIDO && (
-                  <p className="text-sm font-medium text-success" role="status">
-                    {textos.feito}
-                  </p>
-                )}
+                <Recolhivel aberto={passo.situacao === S.CONCLUIDO} className="-mt-1">
+                  <div className="pt-1">
+                    <p className="text-sm font-medium text-success" role="status">
+                      {textos.feito}
+                    </p>
+                  </div>
+                </Recolhivel>
               </div>
 
               {atual === PASSOS.LIGAR ? (
@@ -154,29 +158,44 @@ export default function ConfiguracaoGuiadaPage() {
                 </div>
               )}
 
-              {passo.pulavel && passo.situacao === S.PULADO && (
-                <div>
-                  <Button onClick={() => guiada.pularPasso(atual, false)} size="sm" variant="ghost">
-                    {T.desfazerPulo}
-                  </Button>
-                </div>
-              )}
-
-              {passo.pulavel && passo.situacao === S.PENDENTE && confirmandoPulo && (
-                <Alert variant="warning">
-                  <div className="grid gap-2">
-                    <p>{T.avisoDoPulo}</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Button onClick={pular} size="xs">
-                        {T.confirmarPulo}
-                      </Button>
-                      <Button onClick={() => setConfirmandoPulo(false)} size="xs" variant="outline">
-                        {T.cancelarPulo}
-                      </Button>
-                    </div>
+              <Recolhivel aberto={passo.pulavel && passo.situacao === S.PULADO} className="-mt-4">
+                <div className="pt-4">
+                  <div>
+                    <Button
+                      onClick={() => guiada.pularPasso(atual, false)}
+                      size="sm"
+                      variant="ghost"
+                    >
+                      {T.desfazerPulo}
+                    </Button>
                   </div>
-                </Alert>
-              )}
+                </div>
+              </Recolhivel>
+
+              <Recolhivel
+                aberto={passo.pulavel && passo.situacao === S.PENDENTE && confirmandoPulo}
+                className="-mt-4"
+              >
+                <div className="pt-4">
+                  <Alert variant="warning">
+                    <div className="grid gap-2">
+                      <p>{T.avisoDoPulo}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button onClick={pular} size="xs">
+                          {T.confirmarPulo}
+                        </Button>
+                        <Button
+                          onClick={() => setConfirmandoPulo(false)}
+                          size="xs"
+                          variant="outline"
+                        >
+                          {T.cancelarPulo}
+                        </Button>
+                      </div>
+                    </div>
+                  </Alert>
+                </div>
+              </Recolhivel>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
                 <div>
@@ -194,11 +213,14 @@ export default function ConfiguracaoGuiadaPage() {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {passo.pulavel && passo.situacao === S.PENDENTE && !confirmandoPulo && (
+                  <Presenca
+                    visivel={passo.pulavel && passo.situacao === S.PENDENTE && !confirmandoPulo}
+                    deslocar={false}
+                  >
                     <Button onClick={() => setConfirmandoPulo(true)} size="sm" variant="ghost">
                       {T.pular}
                     </Button>
-                  )}
+                  </Presenca>
                   {proximo && (
                     <Link
                       className={cn(buttonVariants({ size: 'sm' }), 'pointer-coarse:min-h-11')}

@@ -16,6 +16,7 @@ import { chipsDoFiltro, FILTRO_VAZIO } from '../../lib/filtro';
 import { placeholderDaBusca } from '../../lib/layout';
 import { DIRECAO, opcoesDeOrdem } from '../../lib/quadro-consulta';
 import { estadoDaVisao, visaoDoEstado } from '../../lib/url-state';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { BuscaLeads } from '../busca-leads';
 import { ChipsFiltro } from '../chips-filtro';
 import { ConstrutorFiltro } from '../construtor-filtro';
@@ -72,100 +73,103 @@ export function FiltrosDoQuadro({
 
   return (
     <section aria-label="Busca e filtros dos negócios" data-tour="crm-pipeline-filters">
-      <div className="flex flex-wrap items-center gap-2">
-        <BuscaLeads
-          busca={estado.busca}
-          onBuscaChange={(busca) => atualizar({ busca })}
-          placeholder={placeholder ?? placeholderDaBusca(layout?.identificador ?? null)}
-        />
-        <ConstrutorFiltro
-          campos={camposDoFiltro}
-          chavesComErro={chavesComErro}
-          comValor={comValor}
-          filtro={estado.filtro}
-          onAplicar={(filtro) => atualizar({ filtro })}
-          titulo="Filtrar negócios"
-          usuarios={usuarios}
-        />
-        <Button
-          aria-controls={idOpcoes}
-          aria-expanded={opcoesAbertas}
-          className="sm:hidden"
-          onClick={() => setOpcoesAbertas((aberto) => !aberto)}
-          size="sm"
-          type="button"
-          variant="ghost"
-        >
-          <SlidersHorizontal aria-hidden="true" />
-          Mais opções
-        </Button>
-        {/* No celular, o secundário fica recolhido para o quadro aparecer na primeira tela. */}
-        <div
-          className={cn(
-            'contents',
-            opcoesAbertas
-              ? 'max-sm:*:animate-[flow-aparece_var(--motion-duration-fast)_backwards]'
-              : 'max-sm:hidden',
-          )}
-          id={idOpcoes}
-        >
-          <ViewsMenu
-            onAplicar={(filtros) =>
-              atualizar({ ...estadoDaVisao(filtros), situacao: SITUACOES_LEAD.ATIVOS })
-            }
-            visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
+      {/* "Mais opções" e os chips mudam a altura da barra: o quadro desce e sobe junto. */}
+      <AlturaNaTroca chave={`${opcoesAbertas} ${chips.length}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <BuscaLeads
+            busca={estado.busca}
+            onBuscaChange={(busca) => atualizar({ busca })}
+            placeholder={placeholder ?? placeholderDaBusca(layout?.identificador ?? null)}
+          />
+          <ConstrutorFiltro
+            campos={camposDoFiltro}
+            chavesComErro={chavesComErro}
+            comValor={comValor}
+            filtro={estado.filtro}
+            onAplicar={(filtro) => atualizar({ filtro })}
+            titulo="Filtrar negócios"
+            usuarios={usuarios}
           />
           <Button
-            aria-pressed={fechados}
-            onClick={onFechados}
+            aria-controls={idOpcoes}
+            aria-expanded={opcoesAbertas}
+            className="sm:hidden"
+            onClick={() => setOpcoesAbertas((aberto) => !aberto)}
             size="sm"
             type="button"
-            variant={fechados ? 'secondary' : 'outline'}
+            variant="ghost"
           >
-            <Trophy aria-hidden="true" />
-            Ganhos / Perdidos
+            <SlidersHorizontal aria-hidden="true" />
+            Mais opções
           </Button>
-          {children}
-          {onOrdem && (
-            <div className="flex items-center gap-1.5 sm:ml-auto">
-              <SelectSimples
-                aria-label="Ordenar por"
-                className="w-48 text-sm"
-                size="sm"
-                onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
-                opcoes={opcoesDeOrdem(campos)}
-                value={ordem.campo}
-              />
-              <Button
-                aria-label={
-                  crescente
-                    ? 'Ordem crescente. Mudar para decrescente'
-                    : 'Ordem decrescente. Mudar para crescente'
-                }
-                className="size-8"
-                onClick={() =>
-                  onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })
-                }
-                size="icon"
-                title={crescente ? 'Crescente' : 'Decrescente'}
-                type="button"
-                variant="outline"
-              >
-                <IconeDaDirecao className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-          )}
+          {/* No celular, o secundário fica recolhido para o quadro aparecer na primeira tela. */}
+          <div
+            className={cn(
+              'contents',
+              opcoesAbertas
+                ? 'max-sm:*:animate-[flow-aparece_var(--motion-duration-fast)_backwards]'
+                : 'max-sm:hidden',
+            )}
+            id={idOpcoes}
+          >
+            <ViewsMenu
+              onAplicar={(filtros) =>
+                atualizar({ ...estadoDaVisao(filtros), situacao: SITUACOES_LEAD.ATIVOS })
+              }
+              visaoAtual={visaoDoEstado({ ...estado, situacao: SITUACOES_LEAD.ATIVOS })}
+            />
+            <Button
+              aria-pressed={fechados}
+              onClick={onFechados}
+              size="sm"
+              type="button"
+              variant={fechados ? 'secondary' : 'outline'}
+            >
+              <Trophy aria-hidden="true" />
+              Ganhos / Perdidos
+            </Button>
+            {children}
+            {onOrdem && (
+              <div className="flex items-center gap-1.5 sm:ml-auto">
+                <SelectSimples
+                  aria-label="Ordenar por"
+                  className="w-48 text-sm"
+                  size="sm"
+                  onChange={(campo) => campo && onOrdem({ ...ordem, campo })}
+                  opcoes={opcoesDeOrdem(campos)}
+                  value={ordem.campo}
+                />
+                <Button
+                  aria-label={
+                    crescente
+                      ? 'Ordem crescente. Mudar para decrescente'
+                      : 'Ordem decrescente. Mudar para crescente'
+                  }
+                  className="size-8"
+                  onClick={() =>
+                    onOrdem({ ...ordem, direcao: crescente ? DIRECAO.DESC : DIRECAO.ASC })
+                  }
+                  size="icon"
+                  title={crescente ? 'Crescente' : 'Decrescente'}
+                  type="button"
+                  variant="outline"
+                >
+                  <IconeDaDirecao className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className={chips.length > 0 ? 'mt-2' : undefined}>
-        <ChipsFiltro
-          chavesComErro={chavesComErro}
-          chips={chips}
-          onLimpar={() => atualizar({ filtro: FILTRO_VAZIO })}
-          onRemover={(chip) => atualizar({ filtro: chip.remover() })}
-        />
-      </div>
+        <div className={chips.length > 0 ? 'mt-2' : undefined}>
+          <ChipsFiltro
+            chavesComErro={chavesComErro}
+            chips={chips}
+            onLimpar={() => atualizar({ filtro: FILTRO_VAZIO })}
+            onRemover={(chip) => atualizar({ filtro: chip.remover() })}
+          />
+        </div>
+      </AlturaNaTroca>
     </section>
   );
 }

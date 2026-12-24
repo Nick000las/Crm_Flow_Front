@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirView } from '../hooks/use-views';
+import { Surge } from './surge';
 
 /**
  * @param {{
@@ -39,7 +40,7 @@ export function ExcluirViewDialog({ view, onOpenChange }) {
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(view)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir view</AlertDialogTitle>
           <AlertDialogDescription>
@@ -47,11 +48,13 @@ export function ExcluirViewDialog({ view, onOpenChange }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-view-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-view-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

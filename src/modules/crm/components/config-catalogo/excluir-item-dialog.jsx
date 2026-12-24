@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirItem } from '../../hooks/use-catalogo';
+import { Surge } from '../surge';
 
 /**
  * @param {{
@@ -52,7 +53,7 @@ export function ExcluirItemDialog({ item, onOpenChange, onExcluido }) {
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(item)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir item</AlertDialogTitle>
           <AlertDialogDescription>
@@ -61,11 +62,13 @@ export function ExcluirItemDialog({ item, onOpenChange, onExcluido }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-item-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-item-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

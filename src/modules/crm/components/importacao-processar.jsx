@@ -15,6 +15,7 @@ import { useConfirmarImportacao, useImportacao } from '../hooks/use-importacao';
 import { percentualConcluido } from '../lib/importacao';
 import { ROTAS_CRM } from '../rotas';
 import { ImportacaoErros } from './importacao-erros';
+import { Surge } from './surge';
 
 const CONTADORES = Object.freeze([
   { chave: 'linhas_criadas', rotulo: 'Criadas' },
@@ -82,8 +83,6 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
   const { data: job, error, isPending } = useImportacao(jobId);
   const confirmar = useConfirmarImportacao();
   const esperou = useEsperou(isPending);
-  const estavaPendente = useEsperou(job?.status === IMPORT_JOB_STATUS.PENDENTE);
-  const estavaSemErros = useEsperou(Boolean(job) && !job.relatorio_erro?.length);
 
   if (error) {
     return (
@@ -105,33 +104,35 @@ export function ImportacaoProcessar({ jobId, onNovaImportacao }) {
   const filaFora = confirmar.error?.code === 'QUEUE_UNAVAILABLE';
 
   return (
-    <div className={cn('grid gap-6', esperou && 'flow-aparece')}>
+    <div className={cn('flex flex-col gap-6', esperou && 'flow-aparece')}>
       <p aria-live="polite" className="text-sm">
         {MENSAGEM_POR_STATUS[job.status] ?? job.status}
       </p>
 
-      {!pendente && (
-        <div className={cn('grid gap-6', estavaPendente && 'flow-aparece')}>
+      <Surge gap={6} visivel={!pendente}>
+        <div className="grid gap-6">
           <Progresso job={job} />
           <Contadores job={job} />
         </div>
-      )}
+      </Surge>
 
-      {job.relatorio_erro?.length > 0 && (
-        <div className={estavaSemErros ? 'flow-aparece' : undefined}>
+      <Surge gap={6} visivel={job.relatorio_erro?.length > 0}>
+        {job.relatorio_erro?.length > 0 && (
           <ImportacaoErros
             erros={job.relatorio_erro}
             nomeRelatorio="erros-importacao.csv"
             titulo="Linhas que falharam ao gravar"
           />
-        </div>
-      )}
+        )}
+      </Surge>
 
-      <ApiErrorAlert
-        error={confirmar.error}
-        id="importacao-reconfirmar-erro"
-        title={filaFora ? 'Fila de importação indisponível' : 'Não foi possível confirmar'}
-      />
+      <Surge gap={6} visivel={Boolean(confirmar.error)}>
+        <ApiErrorAlert
+          error={confirmar.error}
+          id="importacao-reconfirmar-erro"
+          title={filaFora ? 'Fila de importação indisponível' : 'Não foi possível confirmar'}
+        />
+      </Surge>
 
       <div className="flex flex-wrap gap-2">
         {pendente && (

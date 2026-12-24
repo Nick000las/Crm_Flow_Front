@@ -11,8 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Radio } from '@/components/ui/radio';
 import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
-import { useEsperou } from '@/hooks/use-esperou';
-import { cn } from '@/lib/utils';
 import { getFieldError } from '@/services/api';
 
 import { CAMPOS_LGPD, ESTRATEGIAS_DUPLICATA, ROTULOS_ESTRATEGIA } from '../constants';
@@ -20,7 +18,9 @@ import { useConfigLgpd } from '../hooks/use-lgpd';
 import { problemasDoMapeamento } from '../lib/importacao';
 import { exigeLote, problemaDoLote } from '../lib/lgpd';
 import { MODELO_MAPEAMENTO } from '../lib/modelos-de-tabela';
+import { AlturaNaTroca } from './altura-na-troca';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 
 const AMOSTRAS = 3;
 const NAO_IMPORTAR = 'Não importar';
@@ -34,21 +34,8 @@ function textoDaAmostra(valor) {
 }
 
 function Avisos({ problemas }) {
-  // O aviso que já nasce com o passo entra junto com ele.
-  const estavaSemAviso = useEsperou(problemas.length === 0);
-
-  if (problemas.length === 0) {
-    return null;
-  }
-
   return (
-    <div
-      className={cn(
-        'flex gap-2 border border-border p-3 text-sm',
-        estavaSemAviso && 'flow-aparece',
-      )}
-      role="status"
-    >
+    <div className="flex gap-2 border border-border p-3 text-sm" role="status">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <ul className="grid gap-0.5">
         {problemas.map((problema) => (
@@ -102,7 +89,7 @@ function BaseDoLote({ config, valor, obrigatoria, erro, onChange }) {
   const erroId = 'importacao-base-lote-erro';
 
   return (
-    <div className="grid max-w-md gap-1.5">
+    <div className="flex flex-col max-w-md gap-1.5">
       <label className="text-sm font-medium" htmlFor="importacao-base-lote">
         Base legal do lote
         {obrigatoria && (
@@ -128,7 +115,9 @@ function BaseDoLote({ config, valor, obrigatoria, erro, onChange }) {
           ? 'A base legal é obrigatória e nenhuma coluna foi mapeada para ela: escolha a base destes leads.'
           : 'Preenche as linhas que não trazem base legal.'}
       </p>
-      {erro && <FieldError id={erroId} message={erro} />}
+      <Surge gap={1.5} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </div>
   );
 }
@@ -174,8 +163,16 @@ export function ImportacaoMapear({
   // O back devolve os problemas de mapeamento como lista em `fields.mapeamento`.
   const problemasDoBack = validacao.error ? (validacao.error.fields?.mapeamento ?? []) : [];
 
+  const avisos = problemasDoBack.length > 0 ? problemasDoBack : problemas;
+  const erroGeral =
+    validacao.error &&
+    !getFieldError(validacao.error, 'mapeamento') &&
+    !getFieldError(validacao.error, 'baseLegalLote')
+      ? validacao.error
+      : null;
+
   return (
-    <div className="grid gap-6">
+    <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">
         <span className="text-foreground">{nomeArquivo}</span> ·{' '}
         <span className="tabular-nums">{preview.totalLinhas.toLocaleString('pt-BR')}</span> linhas
@@ -212,25 +209,29 @@ export function ImportacaoMapear({
         </Table>
       </Card>
 
-      <Avisos problemas={problemasDoBack.length > 0 ? problemasDoBack : problemas} />
-      {lgpd && onBaseLegalLote && (
-        <BaseDoLote
-          config={lgpd}
-          erro={validacao.error ? getFieldError(validacao.error, 'baseLegalLote') : null}
-          obrigatoria={exigeLote(lgpd, mapeamento, CAMPOS_LGPD.BASE_LEGAL)}
-          onChange={onBaseLegalLote}
-          valor={baseLegalLote}
-        />
-      )}
-      {validacao.error &&
-        !getFieldError(validacao.error, 'mapeamento') &&
-        !getFieldError(validacao.error, 'baseLegalLote') && (
-          <ApiErrorAlert
-            error={validacao.error}
-            id="importacao-validar-erro"
-            title="Não foi possível validar"
+      <Surge gap={6} visivel={avisos.length > 0}>
+        <AlturaNaTroca chave={avisos.length}>
+          <Avisos problemas={avisos} />
+        </AlturaNaTroca>
+      </Surge>
+      <Surge gap={6} visivel={Boolean(lgpd && onBaseLegalLote)}>
+        {lgpd && onBaseLegalLote && (
+          <BaseDoLote
+            config={lgpd}
+            erro={validacao.error ? getFieldError(validacao.error, 'baseLegalLote') : null}
+            obrigatoria={exigeLote(lgpd, mapeamento, CAMPOS_LGPD.BASE_LEGAL)}
+            onChange={onBaseLegalLote}
+            valor={baseLegalLote}
           />
         )}
+      </Surge>
+      <Surge gap={6} visivel={Boolean(erroGeral)}>
+        <ApiErrorAlert
+          error={erroGeral}
+          id="importacao-validar-erro"
+          title="Não foi possível validar"
+        />
+      </Surge>
 
       <Estrategia onChange={onEstrategia} valor={estrategia} />
 

@@ -8,7 +8,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { TabelaVazia } from '@/components/loading-skeletons';
 import { ModulePlaceholder } from '@/components/module-placeholder';
 import { TextoCortado } from '@/components/texto-cortado';
-import { Table, TableBody, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { Table, TableCell, TableColumnsHeader, TableRow } from '@/components/ui/table';
+import { useEsperou } from '@/hooks/use-esperou';
+import { cn } from '@/lib/utils';
+import { CorpoDaTabela } from '@/modules/crm/components/corpo-da-tabela';
 
 import { formatarBytes, textoDosArquivos } from '../lib/armazenamento';
 import { TEXTOS_ARMAZENAMENTO as T } from '../lib/armazenamento-textos';
@@ -17,6 +20,9 @@ import { MODELO_ARMAZENAMENTO } from '../lib/modelos-de-tabela';
 /** Uso por empresa, na ordem da resposta (maior uso primeiro, do back). */
 export function ArmazenamentoTable({ porTenant }) {
   const navigate = useNavigate();
+
+  // A tabela que volta de um filtro sem resultado entra; a que já veio pronta entra com a tela.
+  const vazia = useEsperou(porTenant.length === 0);
 
   if (porTenant.length === 0) {
     return (
@@ -27,15 +33,21 @@ export function ArmazenamentoTable({ porTenant }) {
   }
 
   return (
-    <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
+    <div
+      className={cn(
+        'theme-data-table overflow-x-auto rounded-xl border border-border',
+        vazia && 'flow-aparece',
+      )}
+    >
       <Table aria-label={T.ariaTabela} modelo={MODELO_ARMAZENAMENTO}>
         <TableColumnsHeader modelo={MODELO_ARMAZENAMENTO} />
 
-        <TableBody>
+        <CorpoDaTabela id="armazenamento" ordem={porTenant.map((item) => item.tenantId)}>
           {porTenant.map((item) => (
             <TableRow
               className="cursor-pointer hover:bg-muted/40"
               data-interactive="true"
+              data-item-animado={item.tenantId}
               key={item.tenantId}
               onClick={(event) => {
                 if (event.target instanceof Element && event.target.closest('a, button')) {
@@ -61,7 +73,7 @@ export function ArmazenamentoTable({ porTenant }) {
               </TableCell>
             </TableRow>
           ))}
-        </TableBody>
+        </CorpoDaTabela>
       </Table>
     </div>
   );

@@ -7,7 +7,7 @@ import { useId, useRef, useState } from 'react';
 import { BookOpenText, Clock, Paperclip, Plus, SendHorizontal, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -160,7 +160,7 @@ export function CampoDeResposta({
 
   return (
     // `@container`: a quebra segue a largura da coluna, não a da janela. O padding centra em 56rem.
-    <div className="@container grid shrink-0 gap-2 border-t border-border px-[max(0.75rem,calc(50%-28rem))] py-3">
+    <div className="@container flex shrink-0 flex-col gap-2 border-t border-border px-[max(0.75rem,calc(50%-28rem))] py-3">
       {aviso && (
         <Alert id={`${id}-aviso-anexo`} variant="warning">
           {aviso}
@@ -168,33 +168,43 @@ export function CampoDeResposta({
       )}
       {/* Sempre montada, para a região falada não remontar. */}
       <BarraDeGravacao gravador={gravador} />
-      <Presenca className="min-w-0" visivel={Boolean(anexo) && !bloqueada}>
-        {anexo && (
-          <PreviaDoAnexo
-            arquivo={anexo}
-            enviando={enviandoAnexo}
-            erro={envioDoAnexo.error}
-            etapa={envioDoAnexo.etapa}
-            id={id}
-            onCancelar={cancelarAnexo}
-            onEnviar={enviarAnexo}
-            onTrocar={() => seletorRef.current?.click()}
+      <Recolhivel aberto={Boolean(anexo) && !bloqueada} className="-mt-2 min-w-0">
+        <div className="pt-2">
+          {anexo && (
+            <PreviaDoAnexo
+              arquivo={anexo}
+              enviando={enviandoAnexo}
+              erro={envioDoAnexo.error}
+              etapa={envioDoAnexo.etapa}
+              id={id}
+              onCancelar={cancelarAnexo}
+              onEnviar={enviarAnexo}
+              onTrocar={() => seletorRef.current?.click()}
+            />
+          )}
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={bloqueada} className="-mt-2">
+        <div className="pt-2">
+          <AvisoDaJanelaFechada
+            conversaId={conversaId}
+            id={avisoId}
+            nuncaAbriu={janela.nuncaAbriu}
           />
-        )}
-      </Presenca>
-      {bloqueada && (
-        <AvisoDaJanelaFechada conversaId={conversaId} id={avisoId} nuncaAbriu={janela.nuncaAbriu} />
-      )}
+        </div>
+      </Recolhivel>
       {envio.error && !fechadaPeloEnvio && (
         <ApiErrorAlert error={envio.error} title={T.erroEnvio} />
       )}
-      <Presenca id={consultaId} visivel={consultando}>
-        <ConsultaABase
-          conversaId={conversaId}
-          inserirDesabilitado={bloqueada}
-          onInserir={(resposta) => setTexto((atual) => comRespostaDaBase(atual, resposta))}
-        />
-      </Presenca>
+      <Recolhivel aberto={consultando} className="-mt-2" id={consultaId}>
+        <div className="pt-2">
+          <ConsultaABase
+            conversaId={conversaId}
+            inserirDesabilitado={bloqueada}
+            onInserir={(resposta) => setTexto((atual) => comRespostaDaBase(atual, resposta))}
+          />
+        </div>
+      </Recolhivel>
       <SugestoesDeRespostaRapida sugestoes={sugestoes} />
       <Form className="grid gap-1.5" onSubmit={enviar}>
         <Label className="sr-only" htmlFor={campoId}>

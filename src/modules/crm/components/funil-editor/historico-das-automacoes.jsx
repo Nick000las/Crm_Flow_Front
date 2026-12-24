@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +22,8 @@ import {
   VARIANTE_DO_ESTADO,
 } from '../../lib/automacoes-do-funil';
 import { ROTAS_CRM } from '../../rotas';
+import { AlturaNaTroca } from '../altura-na-troca';
+import { Surge } from '../surge';
 import { CLASSE_LINK } from './link-de-configuracao';
 
 const FORMATO_DA_DATA = new Intl.DateTimeFormat('pt-BR', {
@@ -63,25 +66,31 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
     );
   } else {
     conteudo = (
-      <ul className={cn('relative grid gap-2', esperou && 'flow-aparece')}>
-        <PresencaDeItens>
-          {itens.map((execucao) => {
-            const { titulo, detalhe } = textoDaExecucao(execucao, nomes);
-            const pendente = execucao.estado === ESTADOS_DA_EXECUCAO.AGUARDANDO_APROVACAO;
+      <ListaQueAbre
+        className={cn('-mb-2', esperou && 'flow-aparece')}
+        ordem={itens.map((execucao) => execucao.id)}
+      >
+        {itens.map((execucao) => {
+          const { titulo, detalhe } = textoDaExecucao(execucao, nomes);
+          const pendente = execucao.estado === ESTADOS_DA_EXECUCAO.AGUARDANDO_APROVACAO;
 
-            return (
-              <ItemPresente
-                as="li"
-                className="grid gap-1 rounded-md border border-border p-3 text-sm"
-                key={execucao.id}
-              >
+          return (
+            <ItemRecolhivel
+              as="li"
+              className="pb-2"
+              data-item-animado={execucao.id}
+              key={execucao.id}
+            >
+              <div className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={VARIANTE_DO_ESTADO[execucao.estado] ?? 'outline'}>
                     {rotuloDoEstado(execucao.estado)}
                   </Badge>
                   <span className="font-medium">{titulo}</span>
                 </div>
-                {detalhe && <p className="text-muted-foreground">{detalhe}</p>}
+                <Surge gap={1} visivel={Boolean(detalhe)}>
+                  <p className="text-muted-foreground">{detalhe}</p>
+                </Surge>
                 <p className="text-xs text-muted-foreground">
                   {quando(execucao.criadaEm)}
                   {execucao.estado === ESTADOS_DA_EXECUCAO.AGENDADA &&
@@ -97,7 +106,7 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
                     </>
                   )}
                 </p>
-                {pendente && podeDecidir && (
+                <Surge gap={1} visivel={pendente && podeDecidir}>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <Button
                       disabled={decidir.isPending}
@@ -117,26 +126,30 @@ export function HistoricoDasAutomacoes({ pipelineId, podeDecidir, etapas, templa
                       Descartar
                     </Button>
                   </div>
-                )}
-              </ItemPresente>
-            );
-          })}
-        </PresencaDeItens>
-      </ul>
+                </Surge>
+              </div>
+            </ItemRecolhivel>
+          );
+        })}
+      </ListaQueAbre>
     );
   }
 
   return (
-    <section className="grid gap-2">
+    <section className="flex flex-col gap-2">
       <h3 className="meta-label text-muted-foreground">Últimas ações dos gatilhos</h3>
-      {decidir.error && (
+      <Surge gap={2} visivel={Boolean(decidir.error)}>
         <ApiErrorAlert
           error={decidir.error}
           id={`historico-${pipelineId}-decisao`}
           title="Não foi possível decidir"
         />
-      )}
-      {conteudo}
+      </Surge>
+      <AlturaNaTroca
+        chave={consulta.error ? 'erro' : !consulta.data ? 'carregando' : itens.length === 0}
+      >
+        {conteudo}
+      </AlturaNaTroca>
     </section>
   );
 }

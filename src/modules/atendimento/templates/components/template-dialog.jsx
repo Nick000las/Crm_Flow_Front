@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -60,44 +61,42 @@ function Variaveis({ valores, campos, erro, onExemplo }) {
   const tokens = variaveisDoTexto(valores.corpo);
   const rotulos = new Map(campos.map((campo) => [campo.chave, campo.rotulo]));
 
-  if (tokens.length === 0 && !erro) {
-    return null;
-  }
-
   return (
-    <section className="grid gap-2">
-      <div className="grid gap-0.5">
-        <h3 className="text-sm font-semibold">{T.exemplosTitulo}</h3>
-        <p className="text-xs text-muted-foreground">{T.ajudaExemplos}</p>
-      </div>
-      {erro && (
-        <p className="text-xs text-destructive" role="alert">
-          {erro}
-        </p>
-      )}
-      <div className="grid gap-2 sm:grid-cols-2">
-        {tokens.map((token) => (
-          <CampoDoTemplate
-            key={token}
-            label={
-              ehVariavelNumerada(token)
-                ? T.exemploNumerado(token)
-                : T.exemploDoCampo(rotulos.get(token) ?? token)
-            }
-          >
-            {(props) => (
-              <Input
-                {...props}
-                maxLength={LIMITES_DO_TEMPLATE.EXEMPLO}
-                onChange={(e) => onExemplo(token, e.target.value)}
-                placeholder={rotulos.get(token)}
-                value={valores.exemplos[token] ?? ''}
-              />
-            )}
-          </CampoDoTemplate>
-        ))}
-      </div>
-    </section>
+    <Recolhivel aberto={tokens.length > 0 || Boolean(erro)} className="-mt-4">
+      <section className="grid gap-2 pt-4">
+        <div className="grid gap-0.5">
+          <h3 className="text-sm font-semibold">{T.exemplosTitulo}</h3>
+          <p className="text-xs text-muted-foreground">{T.ajudaExemplos}</p>
+        </div>
+        {erro && (
+          <p className="flow-aparece text-xs text-destructive" role="alert">
+            {erro}
+          </p>
+        )}
+        <div className="grid gap-2 sm:grid-cols-2">
+          {tokens.map((token) => (
+            <CampoDoTemplate
+              key={token}
+              label={
+                ehVariavelNumerada(token)
+                  ? T.exemploNumerado(token)
+                  : T.exemploDoCampo(rotulos.get(token) ?? token)
+              }
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  maxLength={LIMITES_DO_TEMPLATE.EXEMPLO}
+                  onChange={(e) => onExemplo(token, e.target.value)}
+                  placeholder={rotulos.get(token)}
+                  value={valores.exemplos[token] ?? ''}
+                />
+              )}
+            </CampoDoTemplate>
+          ))}
+        </div>
+      </section>
+    </Recolhivel>
   );
 }
 
@@ -288,7 +287,7 @@ function FormTemplate({
               <AvisoDeCusto categoria={valores.categoria} />
             </section>
 
-            <section className="grid gap-4 border-t border-border pt-5">
+            <section className="flex flex-col gap-4 border-t border-border pt-5">
               <h3 className="eyebrow">Conteúdo</h3>
 
               <CampoDoTemplate erro={erroDe('cabecalho')} label={T.campoCabecalho}>

@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
@@ -36,10 +36,15 @@ import {
   urlCompleta,
 } from '../../lib/link-publico';
 import { TEXTOS_LINK_PUBLICO as T } from '../../lib/link-publico-textos';
-import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
+import {
+  CabecalhoDaSecao,
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from './secao-do-cadastro';
 
 /** Um link vigente: endereço, copiar, abrir, ligar/desligar e revogar. */
-function LinhaDoLink({ link, onAviso, onRevogar, ref }) {
+function LinhaDoLink({ link, onAviso, onRevogar }) {
   const campo = useRef(null);
   const ligar = useLigarLink();
   const desligar = useDesligarLink();
@@ -109,7 +114,6 @@ function LinhaDoLink({ link, onAviso, onRevogar, ref }) {
       }
       id={link.id}
       inativo={!link.ligado}
-      ref={ref}
     >
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -273,21 +277,16 @@ export function AbaLinkPublico({ recursos, podeEditar, onAviso }) {
   } else {
     conteudo = (
       <div className="grid gap-3">
-        {itens.length === 0 ? (
-          <EmptyState description={T.vazioDescricao} icon={Link2} title={T.vazio} />
-        ) : (
-          <ListaAnimada
-            className="relative grid gap-2"
-            entrar={false}
-            ordem={itens.map((item) => item.id)}
-          >
-            <PresencaDeItens>
-              {itens.map((link) => (
-                <LinhaDoLink key={link.id} link={link} onAviso={onAviso} onRevogar={setRevogando} />
-              ))}
-            </PresencaDeItens>
-          </ListaAnimada>
-        )}
+        <VazioOuLista
+          aviso={<EmptyState description={T.vazioDescricao} icon={Link2} title={T.vazio} />}
+          vazio={itens.length === 0}
+        >
+          <ListaDoCadastro ordem={itens.map((item) => item.id)}>
+            {itens.map((link) => (
+              <LinhaDoLink key={link.id} link={link} onAviso={onAviso} onRevogar={setRevogando} />
+            ))}
+          </ListaDoCadastro>
+        </VazioOuLista>
         <LigarNovo links={itens} onAviso={onAviso} recursos={recursos} />
       </div>
     );

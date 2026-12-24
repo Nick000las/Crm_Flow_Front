@@ -34,6 +34,7 @@ import {
 import { pipelinesAtivos, statusAbertos, statusDoPipeline } from '../../lib/pipelines';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 import { CamposOportunidade } from './campos-oportunidade';
 import { ErrosDoDialog } from './erros-do-dialog';
 
@@ -156,7 +157,7 @@ function FormOportunidade({
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {!editando && (
         <>
           <CampoForm erro={erroDe('pipelineId')} id="oportunidade-pipeline" label="Funil">
@@ -234,7 +235,7 @@ function ConteudoDoDialog({ oportunidade, onSalvo, ...form }) {
 
   return (
     <>
-      {maisNova && (
+      <Surge visivel={Boolean(maisNova)}>
         <div
           className="grid justify-items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2"
           role="alert"
@@ -252,7 +253,7 @@ function ConteudoDoDialog({ oportunidade, onSalvo, ...form }) {
             Carregar versão atual
           </Button>
         </div>
-      )}
+      </Surge>
       <FormOportunidade
         {...form}
         key={base?.atualizadaEm ?? 'nova'}
@@ -292,7 +293,7 @@ export function OportunidadeDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="flex flex-col sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{oportunidade ? 'Editar negócio' : 'Novo negócio'}</DialogTitle>
           <DialogDescription>

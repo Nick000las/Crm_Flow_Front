@@ -4,6 +4,7 @@
  */
 import { CheckCheck, EyeOff, FilePlus2, MoreHorizontal, Reply, Undo2 } from 'lucide-react';
 
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -31,71 +32,73 @@ export function LinhaDaLacuna({ item, ocupada, faqCheia, onAdicionar, onDecidir,
   const detalhes = detalhesDaLacuna(item);
 
   return (
-    <li className="grid gap-2.5 px-5 py-3.5" data-item-animado={item.id}>
-      <div className="grid min-w-0 gap-1">
-        <p className="text-sm font-medium break-words text-foreground">
-          <span className="sr-only">Pergunta: </span>
-          {item.pergunta}
-        </p>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          {detalhes.join(' · ')}
-          {item.reaberta && item.situacao === 'aberta' && (
-            <Badge variant="warning">{T.reaberta}</Badge>
-          )}
-        </p>
-      </div>
-
-      {item.situacao === 'aberta' ? (
-        <div className="flex items-center gap-1.5">
-          <Button
-            aria-label={T.adicionarDe(item.pergunta)}
-            disabled={ocupada || faqCheia}
-            onClick={() => onAdicionar(item)}
-            size="sm"
-            title={T.adicionarAjuda}
-            type="button"
-          >
-            <Reply aria-hidden="true" data-icon="inline-start" />
-            {T.adicionar}
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={T.maisAcoes(item.pergunta)}
-              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-              disabled={ocupada}
-            >
-              <MoreHorizontal aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48 ring-border">
-              <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.RESOLVER)}>
-                <CheckCheck aria-hidden="true" />
-                {T.resolver}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.IGNORAR)}>
-                <EyeOff aria-hidden="true" />
-                {T.ignorar}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDocumento(item)}>
-                <FilePlus2 aria-hidden="true" />
-                {T.documento.botao}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+    <ItemRecolhivel as="li" data-item-animado={item.id}>
+      <div className="grid gap-2.5 px-5 py-3.5">
+        <div className="grid min-w-0 gap-1">
+          <p className="text-sm font-medium break-words text-foreground">
+            <span className="sr-only">Pergunta: </span>
+            {item.pergunta}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            {detalhes.join(' · ')}
+            {item.reaberta && item.situacao === 'aberta' && (
+              <Badge variant="warning">{T.reaberta}</Badge>
+            )}
+          </p>
         </div>
-      ) : (
-        <Button
-          aria-label={T.reabrirDe(item.pergunta)}
-          className="w-fit"
-          disabled={ocupada}
-          onClick={() => onDecidir(item, ACOES_DA_LACUNA.REABRIR)}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          <Undo2 aria-hidden="true" data-icon="inline-start" />
-          {T.reabrir}
-        </Button>
-      )}
-    </li>
+
+        {item.situacao === 'aberta' ? (
+          <div className="flex items-center gap-1.5">
+            <Button
+              aria-label={T.adicionarDe(item.pergunta)}
+              disabled={ocupada || faqCheia}
+              onClick={() => onAdicionar(item)}
+              size="sm"
+              title={T.adicionarAjuda}
+              type="button"
+            >
+              <Reply aria-hidden="true" data-icon="inline-start" />
+              {T.adicionar}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={T.maisAcoes(item.pergunta)}
+                className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+                disabled={ocupada}
+              >
+                <MoreHorizontal aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-48 ring-border">
+                <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.RESOLVER)}>
+                  <CheckCheck aria-hidden="true" />
+                  {T.resolver}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onDecidir(item, ACOES_DA_LACUNA.IGNORAR)}>
+                  <EyeOff aria-hidden="true" />
+                  {T.ignorar}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onDocumento(item)}>
+                  <FilePlus2 aria-hidden="true" />
+                  {T.documento.botao}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : (
+          <Button
+            aria-label={T.reabrirDe(item.pergunta)}
+            className="w-fit"
+            disabled={ocupada}
+            onClick={() => onDecidir(item, ACOES_DA_LACUNA.REABRIR)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <Undo2 aria-hidden="true" data-icon="inline-start" />
+            {T.reabrir}
+          </Button>
+        )}
+      </div>
+    </ItemRecolhivel>
   );
 }

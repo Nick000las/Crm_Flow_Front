@@ -20,6 +20,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Surge } from '@/modules/crm/components/surge';
 import { getFieldError, toApiError } from '@/services/api-error';
 
 import { avisoDoTeto, tetoParaEnvio, valoresDoTeto } from '../lib/uso-ia';
@@ -79,7 +80,9 @@ function FormTeto({ adminApi, item, onSalvo, onSalvandoChange }) {
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={enviar}>
-      {erroGeral && <ApiErrorAlert error={erroGeral} />}
+      <Surge primeiro visivel={Boolean(erroGeral)}>
+        <ApiErrorAlert error={erroGeral} />
+      </Surge>
 
       <div className="grid gap-1.5">
         <Label htmlFor={campoId}>{T.campoTeto}</Label>
@@ -103,7 +106,9 @@ function FormTeto({ adminApi, item, onSalvo, onSalvandoChange }) {
         <p className="text-xs text-muted-foreground" id={ajudaId}>
           {T.ajudaTeto}
         </p>
-        <FieldError id={erroId} message={erroDoCampo} />
+        <Surge gap={1.5} visivel={Boolean(erroDoCampo)}>
+          <FieldError id={erroId} message={erroDoCampo} />
+        </Surge>
       </div>
 
       <div className="flex items-center gap-2">
@@ -118,14 +123,14 @@ function FormTeto({ adminApi, item, onSalvo, onSalvandoChange }) {
         </Label>
       </div>
 
-      {aviso && (
+      <Surge visivel={Boolean(aviso)}>
         <p
-          className="flow-aparece rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning"
+          className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground dark:text-warning"
           role="status"
         >
           {aviso}
         </p>
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={salvando} type="button" variant="outline" />}>

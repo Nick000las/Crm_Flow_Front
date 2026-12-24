@@ -25,8 +25,10 @@ import {
 import { useRegrasDuplicidade, useSalvarRegras } from '../../hooks/use-duplicidade';
 import { useRegistrarRascunhoConfig } from '../../hooks/use-rascunho-config';
 import { regrasParaEnvio, valoresDasRegras } from '../../lib/duplicidade';
+import { AvisoDaSecao } from '../aviso-da-secao';
 import { BarraSalvarConfig } from '../barra-salvar-config';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const OPCOES_ACAO = Object.values(ACOES_DUPLICIDADE).map((valor) => ({
   valor,
@@ -72,7 +74,7 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <ul className="border border-border">
         {regras.map(({ campo, label }) => {
           const atual = valores[campo];
@@ -108,11 +110,13 @@ function FormRegras({ regras, podeEditar, onSalvo }) {
         })}
       </ul>
 
-      <ApiErrorAlert
-        error={salvar.error}
-        id="duplicidade-erro"
-        title="Não foi possível salvar as regras"
-      />
+      <Surge gap={4} visivel={Boolean(salvar.error)}>
+        <ApiErrorAlert
+          error={salvar.error}
+          id="duplicidade-erro"
+          title="Não foi possível salvar as regras"
+        />
+      </Surge>
 
       {podeEditar && (
         <BarraSalvarConfig
@@ -157,26 +161,19 @@ export function SecaoDuplicidade() {
   const { regras, configurado } = regrasQuery.data;
 
   return (
-    <div className={cn('grid gap-4', esperou && 'flow-aparece')}>
-      <div className="grid max-w-2xl gap-1 text-sm text-muted-foreground">
+    <div className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}>
+      <div className="flex flex-col max-w-2xl gap-1 text-sm text-muted-foreground">
         <p>
           Detecta leads repetidos por campo: <strong>Avisar</strong> permite salvar;{' '}
           <strong>Bloquear</strong> impede.
         </p>
-        {!configurado && <p>Usando regras padrão do CRM.</p>}
+        <Surge gap={1} visivel={!configurado}>
+          <p>Usando regras padrão do CRM.</p>
+        </Surge>
         {!podeEditar && <p>{MENSAGEM_SOMENTE_ADMIN}</p>}
       </div>
 
-      <p
-        className={
-          aviso
-            ? 'flow-aparece rounded-lg border border-border bg-surface px-3 py-2 text-sm'
-            : 'sr-only'
-        }
-        role="status"
-      >
-        {aviso}
-      </p>
+      <AvisoDaSecao mensagem={aviso} />
 
       <FormRegras
         key={JSON.stringify(regras)}

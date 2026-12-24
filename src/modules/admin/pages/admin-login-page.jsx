@@ -19,6 +19,7 @@ import { MfaCode } from '@/modules/auth/pages/mfa-code';
 import { Password } from '@/modules/auth/pages/password';
 import { PasswordRecovery } from '@/modules/auth/pages/password-recovery';
 import { VerificationCode } from '@/modules/auth/pages/verification-code';
+import { Surge } from '@/modules/crm/components/surge';
 
 const EMAIL_ERROR_ID = 'admin-email-error';
 const SUBMIT_ERROR_ID = 'admin-login-submit-error';
@@ -115,10 +116,14 @@ export default function AdminLoginPage() {
                 }}
               />
             </div>
-            <FieldError id={EMAIL_ERROR_ID} message={emailError} />
+            <Surge gap={2} visivel={Boolean(emailError)}>
+              <FieldError id={EMAIL_ERROR_ID} message={emailError} />
+            </Surge>
           </div>
 
-          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          <Surge gap={5} visivel={Boolean(submitError)}>
+            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          </Surge>
 
           <AnuncioDeBloqueio bloqueado={bloqueado} restantes={restantes} />
 

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -35,6 +36,7 @@ import {
   validarNovoFunil,
 } from '../../lib/modelos-de-funil';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'modeloId', 'pipeline'];
 
@@ -97,7 +99,6 @@ function FormNovoFunil({ modelosQuery, onCriado }) {
   const erroDe = (campo) => (criar.error ? getFieldError(criar.error, campo) : null);
   const erroSemCampo = criar.error && !CAMPOS_DO_SERVIDOR.some(erroDe);
   const erroDoPlano = erroDe('pipeline');
-  const [esperou] = useState(modelosQuery.isPending);
 
   function alterar(proximo) {
     setEscolha(proximo);
@@ -122,98 +123,108 @@ function FormNovoFunil({ modelosQuery, onCriado }) {
     });
   }
 
+  let conteudo;
+
   if (modelosQuery.error) {
-    return <ApiErrorAlert error={modelosQuery.error} id="novo-funil-carregar-erro" />;
+    conteudo = <ApiErrorAlert error={modelosQuery.error} id="novo-funil-carregar-erro" />;
+  } else if (modelos.length === 0) {
+    conteudo = <p className="text-sm text-muted-foreground">Nenhum modelo de funil disponível.</p>;
+  } else {
+    conteudo = (
+      <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+        <p className="text-sm text-muted-foreground">{ORIENTACAO_NOVO_FUNIL}</p>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-medium" id="novo-funil-modelos-rotulo">
+              Modelo
+            </span>
+            {limite.resumo && (
+              <span className="text-xs text-muted-foreground" id="novo-funil-uso">
+                {limite.resumo}
+              </span>
+            )}
+          </div>
+          <div aria-labelledby="novo-funil-modelos-rotulo" className="grid gap-2" role="radiogroup">
+            {modelos.map((modelo) => (
+              <CartaoDeModelo
+                escolhido={escolha.modeloId === modelo.id}
+                key={modelo.id}
+                modelo={modelo}
+                onEscolher={(escolhido) => alterar(escolherModelo(escolha, escolhido, modelos))}
+              />
+            ))}
+          </div>
+          <Surge gap={2} visivel={Boolean(errosCliente.modelo ?? erroDe('modeloId'))}>
+            <FieldError
+              id="novo-funil-modelo-erro"
+              message={errosCliente.modelo ?? erroDe('modeloId')}
+            />
+          </Surge>
+        </div>
+
+        <CampoForm
+          erro={errosCliente.nome ?? erroDe('nome')}
+          id="novo-funil-nome"
+          label="Nome do funil"
+          obrigatorio
+        >
+          {(controle) => (
+            <Input
+              {...controle}
+              onChange={(event) => alterar({ ...escolha, nome: event.target.value })}
+              value={escolha.nome}
+            />
+          )}
+        </CampoForm>
+
+        <Surge visivel={Boolean(limite.motivo)}>
+          <p className="text-sm text-muted-foreground" id="novo-funil-limite" role="status">
+            {limite.motivo}
+          </p>
+        </Surge>
+
+        <Surge visivel={Boolean(erroDoPlano)}>
+          <FieldError className="text-sm" id="novo-funil-plano-erro" message={erroDoPlano} />
+        </Surge>
+
+        <Surge visivel={Boolean(erroSemCampo)}>
+          <ApiErrorAlert error={criar.error} id="novo-funil-erro" title="Não foi possível criar" />
+        </Surge>
+
+        <DialogFooter>
+          <DialogClose
+            render={<Button disabled={criar.isPending} type="button" variant="outline" />}
+          >
+            Cancelar
+          </DialogClose>
+          <Button
+            aria-busy={criar.isPending}
+            aria-describedby={limite.motivo ? 'novo-funil-limite' : undefined}
+            disabled={criar.isPending || limite.noLimite}
+            loading={criar.isPending}
+            loadingText="Criando…"
+            type="submit"
+          >
+            Criar funil
+          </Button>
+        </DialogFooter>
+      </Form>
+    );
   }
 
-  if (modelosQuery.isPending) {
-    return <Carregando />;
-  }
-
-  if (modelos.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nenhum modelo de funil disponível.</p>;
-  }
+  const carregando = !modelosQuery.error && modelosQuery.isPending;
 
   return (
-    <Form
-      className={cn('grid gap-4', esperou && 'flow-aparece')}
-      noValidate
-      onSubmit={handleSubmit}
-    >
-      <p className="text-sm text-muted-foreground">{ORIENTACAO_NOVO_FUNIL}</p>
-
-      <div className="grid gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-sm font-medium" id="novo-funil-modelos-rotulo">
-            Modelo
-          </span>
-          {limite.resumo && (
-            <span className="text-xs text-muted-foreground" id="novo-funil-uso">
-              {limite.resumo}
-            </span>
-          )}
-        </div>
-        <div aria-labelledby="novo-funil-modelos-rotulo" className="grid gap-2" role="radiogroup">
-          {modelos.map((modelo) => (
-            <CartaoDeModelo
-              escolhido={escolha.modeloId === modelo.id}
-              key={modelo.id}
-              modelo={modelo}
-              onEscolher={(escolhido) => alterar(escolherModelo(escolha, escolhido, modelos))}
-            />
-          ))}
-        </div>
-        <FieldError
-          id="novo-funil-modelo-erro"
-          message={errosCliente.modelo ?? erroDe('modeloId')}
-        />
-      </div>
-
-      <CampoForm
-        erro={errosCliente.nome ?? erroDe('nome')}
-        id="novo-funil-nome"
-        label="Nome do funil"
-        obrigatorio
-      >
-        {(controle) => (
-          <Input
-            {...controle}
-            onChange={(event) => alterar({ ...escolha, nome: event.target.value })}
-            value={escolha.nome}
-          />
-        )}
-      </CampoForm>
-
-      {limite.motivo && (
-        <p className="text-sm text-muted-foreground" id="novo-funil-limite" role="status">
-          {limite.motivo}
-        </p>
-      )}
-
-      {erroDoPlano && (
-        <FieldError className="text-sm" id="novo-funil-plano-erro" message={erroDoPlano} />
-      )}
-
-      {erroSemCampo && (
-        <ApiErrorAlert error={criar.error} id="novo-funil-erro" title="Não foi possível criar" />
-      )}
-
-      <DialogFooter>
-        <DialogClose render={<Button disabled={criar.isPending} type="button" variant="outline" />}>
-          Cancelar
-        </DialogClose>
-        <Button
-          aria-busy={criar.isPending}
-          aria-describedby={limite.motivo ? 'novo-funil-limite' : undefined}
-          disabled={criar.isPending || limite.noLimite}
-          loading={criar.isPending}
-          loadingText="Criando…"
-          type="submit"
-        >
-          Criar funil
-        </Button>
-      </DialogFooter>
-    </Form>
+    <div className="min-w-0">
+      <Recolhivel aberto={carregando}>
+        <Carregando />
+      </Recolhivel>
+      {/* O rodapé do diálogo sangra pelas bordas: o recorte precisa ir até elas. */}
+      <Recolhivel aberto={!carregando} className="-mx-5 -mb-5">
+        <div className="px-5 pb-5">{conteudo}</div>
+      </Recolhivel>
+    </div>
   );
 }
 

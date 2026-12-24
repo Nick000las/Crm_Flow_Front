@@ -1,10 +1,11 @@
 /**
  * @file Histórico do card: quem fez o quê e quando, com a etapa de destino nas movimentações.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { History } from 'lucide-react';
 
 import { LoadingState } from '@/components/loading-state';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -73,6 +74,28 @@ function Descricao({ row, vezes, nomeDaColuna }) {
   return ACTIONS[row.action] || 'atualizou o card';
 }
 
+/** O espaço entre as linhas vai dentro delas, para fechar junto. */
+function Atividade({ row, vezes, nomeDaColuna }) {
+  return (
+    <div className="relative grid gap-0.5 pb-3 pl-5 text-sm leading-snug">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute top-1.5 left-0 size-[7px] rounded-full ring-2 ring-popover',
+          row.action === 'card.move' && !reordenou(row) ? 'bg-primary' : 'bg-muted-foreground/50',
+        )}
+      />
+      <p className="text-foreground/90">
+        <strong className="font-semibold text-foreground">{row.autor || 'Sistema'}</strong>{' '}
+        <Descricao nomeDaColuna={nomeDaColuna} row={row} vezes={vezes} />
+      </p>
+      <time className="text-xs text-muted-foreground tabular-nums" dateTime={row.createdAt}>
+        {formatoHora.format(new Date(row.createdAt))}
+      </time>
+    </div>
+  );
+}
+
 export function CardActivity({ cardId, authApi, revision, columns = [] }) {
   const [rows, setRows] = useState([]);
   const [completedRequest, setCompletedRequest] = useState(null);
@@ -84,7 +107,9 @@ export function CardActivity({ cardId, authApi, revision, columns = [] }) {
   const nomes = new Map(columns.map((coluna) => [coluna.id, coluna.nome]));
   const nomeDaColuna = (id) => (id ? nomes.get(id) : undefined);
   const grupos = agruparAtividades(rows);
-  const visiveis = verTudo ? grupos : grupos.slice(0, VISIVEIS);
+  const recentes = grupos.slice(0, VISIVEIS);
+  const antigas = grupos.slice(VISIVEIS);
+  const idAntigas = useId();
 
   useEffect(() => {
     let active = true;
@@ -118,10 +143,12 @@ export function CardActivity({ cardId, authApi, revision, columns = [] }) {
       <h3>
         <History className="size-4" aria-hidden="true" /> Histórico
       </h3>
-      {loading && <LoadingState inline label="Carregando histórico…" />}
-      {error && (
-        <>
-          <Alert variant="destructive" role="alert">
+      <Recolhivel aberto={loading && rows.length === 0}>
+        <LoadingState inline label="Carregando histórico…" />
+      </Recolhivel>
+      <Recolhivel aberto={Boolean(error)}>
+        <div className="grid justify-items-start gap-2 pb-3">
+          <Alert className="w-full" variant="destructive" role="alert">
             {error}
           </Alert>
           <Button
@@ -132,44 +159,39 @@ export function CardActivity({ cardId, authApi, revision, columns = [] }) {
           >
             Tentar novamente
           </Button>
-        </>
-      )}
-      {!loading && !error && !rows.length && (
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={!loading && !error && rows.length === 0} className="flow-root">
         <p className="kb-hint">As próximas alterações serão registradas aqui.</p>
-      )}
-      {grupos.length > 0 && (
-        <ol className="relative grid gap-3 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-border">
-          {visiveis.map(({ row, vezes }, indice) => (
-            <li
-              className={cn(
-                'relative grid gap-0.5 pl-5 text-sm leading-snug',
-                indice >= VISIVEIS && 'flow-aparece',
-              )}
-              key={row.id}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute top-1.5 left-0 size-[7px] rounded-full ring-2 ring-popover',
-                  row.action === 'card.move' && !reordenou(row)
-                    ? 'bg-primary'
-                    : 'bg-muted-foreground/50',
-                )}
-              />
-              <p className="text-foreground/90">
-                <strong className="font-semibold text-foreground">{row.autor || 'Sistema'}</strong>{' '}
-                <Descricao nomeDaColuna={nomeDaColuna} row={row} vezes={vezes} />
-              </p>
-              <time className="text-xs text-muted-foreground tabular-nums" dateTime={row.createdAt}>
-                {formatoHora.format(new Date(row.createdAt))}
-              </time>
-            </li>
-          ))}
-        </ol>
-      )}
-      {grupos.length > VISIVEIS && (
+      </Recolhivel>
+      <div className="relative before:absolute before:top-2 before:bottom-5 before:left-[3px] before:w-px before:bg-border empty:hidden">
+        {grupos.length > 0 && (
+          <ol>
+            <ListaRecolhivel ids={recentes.map(({ row }) => row.id)}>
+              {recentes.map((grupo) => (
+                <ItemRecolhivel as="li" key={grupo.row.id}>
+                  <Atividade {...grupo} nomeDaColuna={nomeDaColuna} />
+                </ItemRecolhivel>
+              ))}
+            </ListaRecolhivel>
+          </ol>
+        )}
+        {/* Num painel só: abrir até 100 itens um a um pesaria. */}
+        <Recolhivel aberto={verTudo && antigas.length > 0} id={idAntigas}>
+          <ol>
+            {antigas.map((grupo) => (
+              <li key={grupo.row.id}>
+                <Atividade {...grupo} nomeDaColuna={nomeDaColuna} />
+              </li>
+            ))}
+          </ol>
+        </Recolhivel>
+      </div>
+      {antigas.length > 0 && (
         <Button
-          className="mt-2 px-0 text-muted-foreground"
+          aria-controls={idAntigas}
+          aria-expanded={verTudo}
+          className="px-0 text-muted-foreground"
           onClick={() => setVerTudo((atual) => !atual)}
           size="xs"
           type="button"

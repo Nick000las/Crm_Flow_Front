@@ -8,14 +8,15 @@ import { Bookmark, ChevronDown, ListFilter, Save, Search, X } from 'lucide-react
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
 import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { useEsperou } from '@/hooks/use-esperou';
 import { cn } from '@/lib/utils';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { PRIORITIES } from '../lib/card-details';
 
@@ -73,8 +74,6 @@ export function BoardFilters({
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [removingView, setRemovingView] = useState(null);
-  // O primeiro filtro salvo monta a fileira; os já salvos entram com o painel.
-  const semViews = useEsperou(views.length === 0);
   const [savedOpen, setSavedOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const morePanelId = useId();
@@ -141,7 +140,11 @@ export function BoardFilters({
 
         <div
           id={chipsId}
-          className={cn('flex flex-wrap items-center gap-1.5', !chipsOpen && 'max-sm:hidden')}
+          // No celular os atalhos abrem e fecham por CSS: no computador são os mesmos, sempre à vista.
+          className={cn(
+            'flex flex-wrap items-center gap-1.5 duration-(--motion-duration-fast) motion-safe:max-sm:transition-[opacity,display] motion-safe:max-sm:transition-discrete max-sm:starting:opacity-0',
+            !chipsOpen && 'max-sm:hidden max-sm:opacity-0',
+          )}
           role="group"
           aria-label="Atalhos de filtro"
         >
@@ -171,12 +174,12 @@ export function BoardFilters({
             <ListFilter className="size-3.5" aria-hidden="true" />
             Mais filtros{hiddenActive > 0 ? ` (${hiddenActive})` : ''}
           </Button>
-          {active > 0 && (
+          <Presenca as="span" className="inline-flex" deslocar={false} visivel={active > 0}>
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              className="flow-aparece h-8 text-muted-foreground hover:text-foreground"
+              className="h-8 text-muted-foreground hover:text-foreground"
               onClick={() => {
                 onChange(EMPTY);
                 setMoreOpen(false);
@@ -185,7 +188,7 @@ export function BoardFilters({
               <X className="size-3.5" aria-hidden="true" />
               Limpar
             </Button>
-          )}
+          </Presenca>
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
@@ -310,44 +313,47 @@ export function BoardFilters({
               )}
             </TrocaDeConteudo>
 
-            {views.length > 0 && (
+            <Surge gap={3} visivel={views.length > 0}>
               <ListaAnimada
                 as="div"
-                className={cn('flex flex-wrap items-center gap-1.5', semViews && 'flow-aparece')}
+                className="relative flex flex-wrap items-center gap-1.5"
+                entrar={false}
                 ordem={views.map((view) => view.id)}
-                subir={false}
               >
-                {views.map((view) => (
-                  <div
-                    data-item-animado={view.id}
-                    key={view.id}
-                    className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...EMPTY, ...view.filters })}
-                      className="cursor-pointer px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                <PresencaDeItens>
+                  {views.map((view) => (
+                    <ItemPresente
+                      deslocar={false}
+                      data-item-animado={view.id}
+                      key={view.id}
+                      className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted/40"
                     >
-                      {view.nome}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Remover filtro ${view.nome}`}
-                      onClick={() => setRemovingView(view)}
-                      className="cursor-pointer border-l border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                ))}
+                      <button
+                        type="button"
+                        onClick={() => onChange({ ...EMPTY, ...view.filters })}
+                        className="cursor-pointer px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                      >
+                        {view.nome}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remover filtro ${view.nome}`}
+                        onClick={() => setRemovingView(view)}
+                        className="cursor-pointer border-l border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </ItemPresente>
+                  ))}
+                </PresencaDeItens>
               </ListaAnimada>
-            )}
+            </Surge>
 
-            {error && (
-              <p role="alert" className="flow-aparece text-xs text-destructive">
+            <Surge gap={3} visivel={Boolean(error)}>
+              <p role="alert" className="text-xs text-destructive">
                 {error}
               </p>
-            )}
+            </Surge>
           </div>
         </div>
       </Recolhivel>

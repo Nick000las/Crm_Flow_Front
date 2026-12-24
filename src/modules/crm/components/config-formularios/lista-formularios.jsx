@@ -26,6 +26,7 @@ import {
 } from '../../lib/formularios';
 import { MODELO_FORMULARIOS } from '../../lib/modelos-de-tabela';
 import { ControleTravado } from '../controle-travado';
+import { Surge } from '../surge';
 
 const SEM_FORMULARIOS = [];
 
@@ -77,8 +78,8 @@ export function ListaFormularios({ onAbrir }) {
   const formularios = formulariosQuery.data ?? SEM_FORMULARIOS;
 
   return (
-    <div className="grid gap-4">
-      {(carregando || formularios.length > 0) && (
+    <div className="flex flex-col gap-4">
+      <Surge key={String(carregando)} primeiro visivel={carregando || formularios.length > 0}>
         <div className="flex h-4 items-center">
           {carregando ? (
             <Skeleton className="h-3.5 w-24" />
@@ -88,18 +89,20 @@ export function ListaFormularios({ onAbrir }) {
             </p>
           )}
         </div>
-      )}
+      </Surge>
 
       {carregando ? (
         <TableSkeleton label="Carregando formulários…" modelo={MODELO_FORMULARIOS} rows={3} />
       ) : formularios.length === 0 ? (
-        <TabelaVazia modelo={MODELO_FORMULARIOS}>
-          <EmptyState
-            description="Monte o primeiro com os campos que a pessoa deve responder."
-            icon={ClipboardList}
-            title="Nenhum formulário ainda"
-          />
-        </TabelaVazia>
+        <div className={esperou ? 'flow-aparece' : undefined}>
+          <TabelaVazia modelo={MODELO_FORMULARIOS}>
+            <EmptyState
+              description="Monte o primeiro com os campos que a pessoa deve responder."
+              icon={ClipboardList}
+              title="Nenhum formulário ainda"
+            />
+          </TabelaVazia>
+        </div>
       ) : (
         <Card layout="plain" className={cn('overflow-x-auto', esperou && 'flow-aparece')}>
           <Table modelo={MODELO_FORMULARIOS}>

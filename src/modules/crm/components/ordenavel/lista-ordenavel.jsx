@@ -11,7 +11,6 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
-  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -19,7 +18,9 @@ import {
 
 import { canScrollDragArea, dragBoundsModifier } from '@/lib/drag-bounds';
 
+import { OrdemContext } from './ordem-context';
 import { anunciosDeOrdem, INSTRUCOES_ORDEM } from './textos-ordem';
+import { useOrdemQueDesliza } from './use-ordem-que-desliza';
 
 // Um clique no puxador não deve virar arrasto sem querer.
 const DISTANCIA_MINIMA_PX = 4;
@@ -35,20 +36,16 @@ const limitarLista = dragBoundsModifier(undefined, { axis: 'vertical' });
  *
  * As linhas usam `useLinhaOrdenavel` e `PuxadorOrdem`.
  *
- * `layout="grade"`: itens lado a lado que quebram de linha (colunas do editor de funil), sem
- * limitar o arrasto a um eixo.
- *
  * @param {{
  *   ids: string[],
- *   layout?: 'vertical' | 'grade',
  *   rotuloDe: (id: string) => string,
  *   onMover: (de: number, para: number) => void,
  *   children: import('react').ReactNode,
  * }} props
  */
-export function ListaOrdenavel({ ids, rotuloDe, onMover, children, layout = 'vertical' }) {
-  const emGrade = layout === 'grade';
+export function ListaOrdenavel({ ids, rotuloDe, onMover, children }) {
   const boundary = useRef(null);
+  const { deslizar, marcarArraste } = useOrdemQueDesliza(ids);
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DISTANCIA_MINIMA_PX } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -59,6 +56,7 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children, layout = 'ver
     boundary.current = null;
 
     if (over && active.id !== over.id) {
+      marcarArraste();
       onMover(ids.indexOf(active.id), ids.indexOf(over.id));
     }
   }
@@ -70,15 +68,10 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children, layout = 'ver
         screenReaderInstructions: { draggable: INSTRUCOES_ORDEM },
       }}
       collisionDetection={closestCenter}
-      modifiers={emGrade ? [] : [limitarLista]}
-      autoScroll={
-        emGrade
-          ? true
-          : {
-              canScroll: (element) =>
-                canScrollDragArea(element, boundary.current, { axis: 'vertical' }),
-            }
-      }
+      modifiers={[limitarLista]}
+      autoScroll={{
+        canScroll: (element) => canScrollDragArea(element, boundary.current, { axis: 'vertical' }),
+      }}
       onDragStart={({ active }) => {
         boundary.current = active.data.current?.dragBoundary?.();
       }}
@@ -88,11 +81,8 @@ export function ListaOrdenavel({ ids, rotuloDe, onMover, children, layout = 'ver
       onDragEnd={handleDragEnd}
       sensors={sensores}
     >
-      <SortableContext
-        items={ids}
-        strategy={emGrade ? rectSortingStrategy : verticalListSortingStrategy}
-      >
-        {children}
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        <OrdemContext value={deslizar}>{children}</OrdemContext>
       </SortableContext>
     </DndContext>
   );

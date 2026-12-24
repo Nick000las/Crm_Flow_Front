@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
+import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { useFeatureCatalog } from '../hooks/use-feature-catalog';
@@ -98,7 +99,7 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
           ) : carregando ? (
             <LoadingState label="Carregando recursos…" />
           ) : grupos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum recurso para ligar.</p>
+            <p className="flow-aparece text-sm text-muted-foreground">Nenhum recurso para ligar.</p>
           ) : (
             grupos.map(({ moduleKey, features }) => {
               const todasLigadas = features.every((chave) => selecionadas.includes(chave));
@@ -147,10 +148,12 @@ export function TenantFeaturesSection({ tenant, adminApi, onSaved }) {
             })
           )}
 
-          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          <Surge gap={6} visivel={Boolean(submitError)}>
+            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          </Surge>
 
           {grupos.length > 0 && (
-            <div>
+            <div className="flow-aparece">
               <Button
                 aria-busy={isSubmitting}
                 disabled={isSubmitting || mesmoConjunto(selecionadas, ligadas)}

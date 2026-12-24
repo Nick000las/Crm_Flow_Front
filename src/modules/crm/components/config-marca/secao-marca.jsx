@@ -26,6 +26,7 @@ import {
   TIPOS_LOGO,
   validarArquivoDaLogo,
 } from '../../lib/marca-logo';
+import { Surge } from '../surge';
 
 /** @param {Blob} arquivo */
 function lerComoDataUri(arquivo) {
@@ -138,7 +139,10 @@ export function SecaoMarca() {
   const mensagemDeErro = erroLocal ?? erroDeSalvar ?? erroDeRemover;
 
   return (
-    <section className={cn('grid gap-4', esperou && 'flow-aparece')} aria-label="Logo do orçamento">
+    <section
+      className={cn('flex flex-col gap-4', esperou && 'flow-aparece')}
+      aria-label="Logo do orçamento"
+    >
       <p className="text-sm text-muted-foreground">
         A logo aparece no cabeçalho do PDF do orçamento, junto com o nome e a cor do tema. PNG ou
         JPEG, até 200 KB.
@@ -163,7 +167,10 @@ export function SecaoMarca() {
           </TrocaDeConteudo>
         </div>
 
-        <TrocaDeConteudo chave={rascunho ? 'previa' : 'acoes'} deslocar={false}>
+        <TrocaDeConteudo
+          chave={rascunho ? 'previa' : logoAtual ? 'com-logo' : 'sem-logo'}
+          deslocar={false}
+        >
           {rascunho ? (
             <div className="grid gap-2">
               <p className="text-sm text-muted-foreground">
@@ -231,14 +238,14 @@ export function SecaoMarca() {
         type="file"
       />
 
-      {mensagemDeErro && (
+      <Surge visivel={Boolean(mensagemDeErro)}>
         <FieldError className="text-sm" id="config-marca-erro" message={mensagemDeErro} />
-      )}
-      {status && (
-        <p className="flow-aparece text-sm text-muted-foreground" role="status">
+      </Surge>
+      <Surge visivel={Boolean(status)}>
+        <p className="text-sm text-muted-foreground" role="status">
           {status}
         </p>
-      )}
+      </Surge>
     </section>
   );
 }

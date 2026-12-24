@@ -25,7 +25,9 @@ import { getFieldError } from '@/services/api';
 import { useAtualizarDataPrevista } from '../../hooks/use-forecast';
 import { resumoDaAcao } from '../../lib/forecast';
 import { TEXTOS_FORECAST } from '../../lib/forecast-textos';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPO_DATA = 'dataPrevistaFechamento';
 const CAMPO_IDS = 'oportunidadeIds';
@@ -51,7 +53,7 @@ function Descricao({ total }) {
 /** Depois do pedido: quantas mudaram e, uma por uma, as que ficaram de fora. */
 function Resultado({ resumo, onFechar }) {
   return (
-    <div className="flow-entra grid gap-4">
+    <div className="flow-aparece grid gap-4">
       <p
         className="rounded-lg border border-border bg-surface px-3 py-2 text-xs tabular-nums"
         role="status"
@@ -134,52 +136,62 @@ function FormData({ selecionados, onConcluido, onFechar }) {
     );
   }
 
-  if (resumo) {
-    return <Resultado onFechar={onFechar} resumo={resumo} />;
-  }
-
+  // Um só contêiner nos dois estados: a janela cresce ou encolhe junto na troca.
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      <Descricao total={total} />
-      <CampoForm erro={erroDaData} id="forecast-data-prevista" label="Data prevista" obrigatorio>
-        {(controle) => (
-          <Input
-            {...controle}
-            autoFocus
-            className="w-44 tabular-nums"
-            disabled={ocupado}
-            onChange={(event) => alterar(event.target.value)}
-            required
-            type="date"
-            value={data}
-          />
-        )}
-      </CampoForm>
+    <AlturaNaTroca chave={resumo ? 'resultado' : 'form'} sangra>
+      {resumo ? (
+        <Resultado onFechar={onFechar} resumo={resumo} />
+      ) : (
+        <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+          <Descricao total={total} />
+          <CampoForm
+            erro={erroDaData}
+            id="forecast-data-prevista"
+            label="Data prevista"
+            obrigatorio
+          >
+            {(controle) => (
+              <Input
+                {...controle}
+                autoFocus
+                className="w-44 tabular-nums"
+                disabled={ocupado}
+                onChange={(event) => alterar(event.target.value)}
+                required
+                type="date"
+                value={data}
+              />
+            )}
+          </CampoForm>
 
-      {erroDosIds && <FieldError className="text-sm" message={erroDosIds} />}
-      {erroSemCampo && (
-        <ApiErrorAlert
-          error={atualizar.error}
-          id="forecast-data-erro"
-          title="Não foi possível atualizar"
-        />
+          <Surge visivel={Boolean(erroDosIds)}>
+            <FieldError className="text-sm" message={erroDosIds} />
+          </Surge>
+          <Surge visivel={Boolean(erroSemCampo)}>
+            <ApiErrorAlert
+              error={atualizar.error}
+              id="forecast-data-erro"
+              title="Não foi possível atualizar"
+            />
+          </Surge>
+
+          <DialogFooter>
+            <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>
+              Cancelar
+            </DialogClose>
+            <Button
+              aria-busy={ocupado}
+              disabled={ocupado || total === 0}
+              type="submit"
+              loading={ocupado}
+              loadingText="Atualizando…"
+            >
+              {TEXTOS_FORECAST.atualizarData}
+            </Button>
+          </DialogFooter>
+        </Form>
       )}
-
-      <DialogFooter>
-        <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>
-          Cancelar
-        </DialogClose>
-        <Button
-          aria-busy={ocupado}
-          disabled={ocupado || total === 0}
-          type="submit"
-          loading={ocupado}
-          loadingText="Atualizando…"
-        >
-          {TEXTOS_FORECAST.atualizarData}
-        </Button>
-      </DialogFooter>
-    </Form>
+    </AlturaNaTroca>
   );
 }
 

@@ -5,10 +5,12 @@
 import { useState } from 'react';
 import { Eye } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 
 import { ROTULO_USUARIO_REMOVIDO } from '../../constants';
 import { formatarInstante } from '../../lib/formatadores';
+import { BotaoIcone } from '../botao-icone';
 import { PreviaVersaoDialog } from './previa-versao-dialog';
 
 /**
@@ -24,40 +26,41 @@ export function VersoesDoFormulario({ formulario, nomePorId }) {
   const [aberta, setAberta] = useState(null);
 
   return (
-    <section aria-labelledby="formulario-versoes-titulo" className="grid gap-2">
-      <h3 className="text-sm font-semibold" id="formulario-versoes-titulo">
+    <Card
+      aria-labelledby="formulario-versoes-titulo"
+      as="section"
+      className="grid gap-3 p-4"
+      layout="plain"
+    >
+      <h2 className="text-sm font-semibold" id="formulario-versoes-titulo">
         Versões publicadas
-      </h3>
+      </h2>
       {formulario.versoes.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Nenhuma ainda. Publicar grava uma versão nova; as anteriores não mudam.
         </p>
       ) : (
-        <ul className="grid border border-border">
+        <ul className="-my-1.5 grid divide-y divide-border">
           {formulario.versoes.map((versao) => (
-            <li
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 text-sm last:border-b-0"
-              key={versao.id}
-            >
-              <span>
-                <span className="tabular-nums">v{versao.versao}</span>
-                <span className="ml-3 text-xs text-muted-foreground tabular-nums">
+            <li className="flex items-center gap-2 py-1.5 text-sm" key={versao.id}>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 font-medium tabular-nums">
+                  v{versao.versao}
+                  {versao.id === formulario.versaoAtual?.id && (
+                    <Badge variant="secondary">atual</Badge>
+                  )}
+                </p>
+                <p className="text-xs wrap-anywhere text-muted-foreground tabular-nums">
                   {formatarInstante(versao.publicadaEm)}
-                </span>
-                {versao.publicadaPor && (
-                  <span className="ml-3 text-xs text-muted-foreground">
-                    por {nomePorId.get(versao.publicadaPor) ?? ROTULO_USUARIO_REMOVIDO}
-                  </span>
-                )}
-                {versao.id === formulario.versaoAtual?.id && (
-                  <span className="ml-3 text-xs">atual</span>
-                )}
-              </span>
-              <Button onClick={() => setAberta(versao)} size="sm" type="button" variant="ghost">
-                <Eye aria-hidden="true" />
-                Pré-visualizar
-                <span className="sr-only"> a versão {versao.versao}</span>
-              </Button>
+                  {versao.publicadaPor &&
+                    ` · por ${nomePorId.get(versao.publicadaPor) ?? ROTULO_USUARIO_REMOVIDO}`}
+                </p>
+              </div>
+              <BotaoIcone
+                icone={Eye}
+                onClick={() => setAberta(versao)}
+                rotulo={`Pré-visualizar a versão ${versao.versao}`}
+              />
             </li>
           ))}
         </ul>
@@ -68,6 +71,6 @@ export function VersoesDoFormulario({ formulario, nomePorId }) {
         onFechar={() => setAberta(null)}
         versao={aberta}
       />
-    </section>
+    </Card>
   );
 }

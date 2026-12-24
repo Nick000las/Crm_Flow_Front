@@ -5,7 +5,6 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -32,6 +31,7 @@ import { payloadDaRegra, validarRegra, valoresDaRegra } from '../../lib/regras';
 import { CampoForm } from '../campo-form';
 import { CondicaoDeCampo } from '../condicao-de-campo';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = [
   'campoId',
@@ -208,7 +208,7 @@ function FormRegra({ regra, campos, onSalvo }) {
   }
 
   const corpo = (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <CampoForm erro={erroDe('campoId')} id="regra-campo" label="Campo afetado" obrigatorio>
         {(controle) => (
           <SelectSimples
@@ -220,24 +220,24 @@ function FormRegra({ regra, campos, onSalvo }) {
         )}
       </CampoForm>
 
-      {valores.kind === TIPOS_REGRA.POR_STATUS ? (
+      {/* Um bloco fecha enquanto o outro abre: a altura do diálogo acompanha a troca de tipo. */}
+      <Surge visivel={valores.kind === TIPOS_REGRA.POR_STATUS}>
         <CondicaoPorStatus
           erro={erroDe('condicao')}
           onChange={alterar}
           statusDoTenant={statusDoTenant}
           valores={valores}
         />
-      ) : (
-        <>
-          <CondicaoDaRegra campos={comId} erroDe={erroDe} onChange={alterar} valores={valores} />
-          <Efeitos erro={erroDe('efeito')} onChange={alterar} valores={valores} />
-        </>
-      )}
+      </Surge>
+      <Surge className="grid gap-4" visivel={valores.kind !== TIPOS_REGRA.POR_STATUS}>
+        <CondicaoDaRegra campos={comId} erroDe={erroDe} onChange={alterar} valores={valores} />
+        <Efeitos erro={erroDe('efeito')} onChange={alterar} valores={valores} />
+      </Surge>
     </div>
   );
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {editando ? (
         corpo
       ) : (
@@ -257,19 +257,17 @@ function FormRegra({ regra, campos, onSalvo }) {
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContent value={valores.kind}>
-            <TrocaDeConteudo chave={valores.kind}>{corpo}</TrocaDeConteudo>
-          </TabsContent>
+          <TabsContent value={valores.kind}>{corpo}</TabsContent>
         </Tabs>
       )}
 
-      {erroSemCampo && (
+      <Surge visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert
           error={mutacao.error}
           id="regra-erro"
           title="Não foi possível salvar a regra"
         />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

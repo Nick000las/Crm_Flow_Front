@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -64,7 +65,7 @@ function FormEnviarFormulario({ conversaId, onEnviada }) {
   }
 
   return (
-    <Form className="grid gap-4" onSubmit={aoEnviar}>
+    <Form className="flex flex-col gap-4" onSubmit={aoEnviar}>
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-formulario`}>{T.escolha}</Label>
         <NativeSelect
@@ -90,11 +91,13 @@ function FormEnviarFormulario({ conversaId, onEnviada }) {
       <ApiErrorAlert error={formularios.error} title={T.erroLista} />
       <ApiErrorAlert error={enviar.error} title={T.erroEnviar} />
 
-      {reaproveitado && (
-        <p className="flow-aparece text-sm text-muted-foreground" role="status">
-          {T.reaproveitado}
-        </p>
-      )}
+      <Recolhivel aberto={reaproveitado} className="-mt-4">
+        <div className="pt-4">
+          <p className="text-sm text-muted-foreground" role="status">
+            {T.reaproveitado}
+          </p>
+        </div>
+      </Recolhivel>
 
       <DialogFooter>
         <DialogClose

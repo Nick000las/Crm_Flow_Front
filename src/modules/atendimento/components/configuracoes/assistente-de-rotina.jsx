@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -426,11 +427,8 @@ export function AssistenteDeRotina({
             )}
           </TrocaDeConteudo>
 
-          {!emIntro && passo < ULTIMO_PASSO && (
-            <section
-              aria-label={T.previaAoVivoTitulo}
-              className="grid gap-3 border-t border-border pt-4"
-            >
+          <Recolhivel aberto={!emIntro && passo < ULTIMO_PASSO}>
+            <section aria-label={T.previaAoVivoTitulo} className="border-t border-border pt-4">
               <Button
                 aria-expanded={previaAberta}
                 className="w-fit"
@@ -441,8 +439,8 @@ export function AssistenteDeRotina({
               >
                 {previaAberta ? T.previaAoVivoEsconder : T.previaAoVivoBotao}
               </Button>
-              {previaAberta && (
-                <div className="flow-aparece">
+              <Recolhivel aberto={previaAberta}>
+                <div className="pt-3">
                   <PassoRevisao
                     compacta
                     desatualizada={previaDe !== null && previaDe !== JSON.stringify(valores)}
@@ -454,9 +452,9 @@ export function AssistenteDeRotina({
                     valores={valores}
                   />
                 </div>
-              )}
+              </Recolhivel>
             </section>
-          )}
+          </Recolhivel>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/60 px-5 py-3">

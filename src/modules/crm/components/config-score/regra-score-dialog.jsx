@@ -24,6 +24,7 @@ import { SCORE } from '../../constants';
 import { validarRegraScore } from '../../lib/score';
 import { CampoForm } from '../campo-form';
 import { ListaCondicoes } from '../lista-condicoes';
+import { Surge } from '../surge';
 
 /**
  * Montado só com o dialog aberto: parte da regra do rascunho. Os erros do
@@ -62,7 +63,7 @@ function FormRegraScore({ regra, campos, errosDoServidor, salvando, onSalvar }) 
   const erroGeral = erroDe('regra') ?? erroDe('item');
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
         <CampoForm erro={erroDe('nome')} id="score-regra-nome" label="Nome da regra" obrigatorio>
           {(controle) => (
@@ -113,11 +114,11 @@ function FormRegraScore({ regra, campos, errosDoServidor, salvando, onSalvar }) 
         Regra ligada
       </label>
 
-      {erroGeral && (
+      <Surge visivel={Boolean(erroGeral)}>
         <Alert icon={CircleAlert} variant="destructive">
           {erroGeral}
         </Alert>
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>

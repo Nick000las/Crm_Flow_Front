@@ -102,7 +102,7 @@ function Corpo({ user }) {
   const botaoConectar = (rotulo) => (
     <Button
       type="button"
-      className="justify-self-start"
+      className="self-start justify-self-start"
       loading={conectar.isPending}
       disabled={conectar.isPending}
       onClick={conectarAgora}
@@ -118,7 +118,7 @@ function Corpo({ user }) {
         <Button
           type="button"
           variant="outline"
-          className="justify-self-start"
+          className="self-start justify-self-start"
           onClick={() => estado.refetch()}
         >
           Tentar de novo
@@ -131,7 +131,7 @@ function Corpo({ user }) {
   const tela = reautorizar && dados.conexao ? ESTADOS_DA_TELA.REAUTORIZAR : estadoDaTela(dados);
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       {/* A margem anula o `gap` do pai, que sumiria de uma vez; o respiro vai dentro. */}
       <Recolhivel aberto={Boolean(avisoRetorno)} className="-mb-4">
         {avisoRetorno && (

@@ -6,7 +6,8 @@
 import { useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 
-import { ItemPresente, Presenca, PresencaDeItens } from '@/components/motion/presenca';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -72,7 +73,7 @@ export function PainelDeSugestoes({ conversaId, onAviso }) {
   }
 
   return (
-    <Presenca visivel={pendentes.length > 0}>
+    <Recolhivel aberto={pendentes.length > 0}>
       <section
         aria-label={
           pendentes.length === 1 ? T.painelTitulo : T.painelTituloVarias(pendentes.length)
@@ -97,66 +98,70 @@ export function PainelDeSugestoes({ conversaId, onAviso }) {
           </Alert>
         )}
 
-        <ul className="relative grid min-w-0 gap-2">
-          <PresencaDeItens>
+        <ul className="-mb-2 min-w-0">
+          <ListaRecolhivel ids={pendentes.map((item) => item.id)}>
             {pendentes.map((item) => {
               const nome = nomeDaSugestao(item);
               const abrindo = rejeitando === item.id;
 
               return (
-                <ItemPresente
+                <ItemRecolhivel
                   as="li"
-                  className="grid min-w-0 gap-2"
+                  className="min-w-0"
                   data-sugestao={item.ferramenta}
                   key={item.id}
                 >
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <p className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{nome}</p>
-                    {podeDecidir && !abrindo && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          aria-label={T.aprovarAcao(nome)}
-                          disabled={aprovar.isPending || rejeitar.isPending}
-                          loading={aprovar.isPending && aprovar.variables?.chamadaId === item.id}
-                          loadingText={T.aprovando}
-                          onClick={() => aprovarSugestao(item)}
-                          size="sm"
-                          type="button"
-                        >
-                          <Check aria-hidden="true" data-icon="inline-start" />
-                          {T.aprovar}
-                        </Button>
-                        <Button
-                          aria-label={T.rejeitarAcao(nome)}
-                          disabled={aprovar.isPending || rejeitar.isPending}
-                          onClick={() => {
-                            setErro('');
-                            setRejeitando(item.id);
-                          }}
-                          size="sm"
-                          type="button"
-                          variant="outline"
-                        >
-                          <X aria-hidden="true" data-icon="inline-start" />
-                          {T.rejeitar}
-                        </Button>
+                  <div className="min-w-0 pb-2">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <p className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{nome}</p>
+                      <Presenca visivel={podeDecidir && !abrindo} deslocar={false}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            aria-label={T.aprovarAcao(nome)}
+                            disabled={aprovar.isPending || rejeitar.isPending}
+                            loading={aprovar.isPending && aprovar.variables?.chamadaId === item.id}
+                            loadingText={T.aprovando}
+                            onClick={() => aprovarSugestao(item)}
+                            size="sm"
+                            type="button"
+                          >
+                            <Check aria-hidden="true" data-icon="inline-start" />
+                            {T.aprovar}
+                          </Button>
+                          <Button
+                            aria-label={T.rejeitarAcao(nome)}
+                            disabled={aprovar.isPending || rejeitar.isPending}
+                            onClick={() => {
+                              setErro('');
+                              setRejeitando(item.id);
+                            }}
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                          >
+                            <X aria-hidden="true" data-icon="inline-start" />
+                            {T.rejeitar}
+                          </Button>
+                        </div>
+                      </Presenca>
+                    </div>
+                    <Recolhivel aberto={abrindo}>
+                      <div className="pt-2">
+                        <RejeitarComMotivo
+                          enviando={rejeitar.isPending}
+                          nome={nome}
+                          onCancelar={() => setRejeitando(null)}
+                          onConfirmar={(corpo) => rejeitarSugestao(item, corpo)}
+                        />
                       </div>
-                    )}
+                    </Recolhivel>
                   </div>
-                  <Presenca visivel={abrindo}>
-                    <RejeitarComMotivo
-                      enviando={rejeitar.isPending}
-                      nome={nome}
-                      onCancelar={() => setRejeitando(null)}
-                      onConfirmar={(corpo) => rejeitarSugestao(item, corpo)}
-                    />
-                  </Presenca>
-                </ItemPresente>
+                </ItemRecolhivel>
               );
             })}
-          </PresencaDeItens>
+          </ListaRecolhivel>
         </ul>
       </section>
-    </Presenca>
+    </Recolhivel>
   );
 }

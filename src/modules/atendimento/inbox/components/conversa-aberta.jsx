@@ -165,7 +165,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
           message={textoDoAvisoDeLimite(atribuir.data?.aviso)}
           onDismiss={atribuir.reset}
         />
-        {mostrarAtribuir && (
+        <Presenca visivel={mostrarAtribuir} deslocar={false}>
           <Button
             className="@max-lg:w-8 @max-lg:px-0 pointer-coarse:@max-lg:w-11"
             loading={atribuir.isPending}
@@ -178,8 +178,8 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
             <UserPlus aria-hidden="true" className="@max-lg:m-0" data-icon="inline-start" />
             <span className="@max-lg:sr-only">{T.atribuirAMim}</span>
           </Button>
-        )}
-        {mostrarTransferir && (
+        </Presenca>
+        <Presenca visivel={mostrarTransferir} deslocar={false}>
           <Button
             className="@max-lg:w-8 @max-lg:px-0 pointer-coarse:@max-lg:w-11"
             onClick={() => setTransferindo(true)}
@@ -190,7 +190,7 @@ function Cabecalho({ conversa, voltarPara, onVincular, painel = null }) {
             <ArrowRightLeft aria-hidden="true" className="@max-lg:m-0" data-icon="inline-start" />
             <span className="@max-lg:sr-only">{T.transferir}</span>
           </Button>
-        )}
+        </Presenca>
         <SeloDoBloqueio bloqueio={bloqueio} />
         <SituacaoDaConversa conversa={conversa} />
         {painel && <BotaoDoPainel aberto={painel.aberto} onAlternar={painel.alternar} />}

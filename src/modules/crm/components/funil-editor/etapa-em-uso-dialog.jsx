@@ -33,17 +33,14 @@ import {
 } from '../../lib/etapas-funil';
 import { CampoForm } from '../campo-form';
 import { SelectSimples } from '../select-simples';
+import { Surge } from '../surge';
 
 /** Resultado do mover em lote: movidos, ignorados e cada falha com o motivo. */
 function ResultadoDoMover({ resposta }) {
   const resumo = resumoDoMover(resposta);
 
   return (
-    <div
-      aria-live="polite"
-      className="flow-aparece grid gap-1 border border-border p-3 text-sm"
-      role="status"
-    >
+    <div aria-live="polite" className="grid gap-1 border border-border p-3 text-sm" role="status">
       <p className="font-medium">{resumo.movidos}</p>
       {resumo.ignorados && <p className="text-muted-foreground">{resumo.ignorados}</p>}
       {resumo.falhas.length > 0 && (
@@ -107,14 +104,14 @@ function Conteudo({ pipeline, etapa, onDesativada }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-4">
       <p className="text-sm">{textos.usos}</p>
-      {textos.foraDoQuadro && (
+      <Surge visivel={Boolean(textos.foraDoQuadro)}>
         <p className="text-sm text-muted-foreground">{textos.foraDoQuadro}</p>
-      )}
+      </Surge>
 
-      {!semNegocios && (
-        <div className="grid gap-3">
+      <Surge visivel={!semNegocios}>
+        <div className="flex flex-col gap-3">
           <div>
             <CampoForm
               erro={erro && !destinoId ? erro : null}
@@ -161,18 +158,22 @@ function Conteudo({ pipeline, etapa, onDesativada }) {
             </Recolhivel>
           </div>
 
-          {destinos.length === 0 && (
+          <Surge gap={3} visivel={destinos.length === 0}>
             <FieldError message="Não há outra etapa ativa neste funil para receber os negócios." />
-          )}
+          </Surge>
         </div>
-      )}
+      </Surge>
 
-      {resposta && <ResultadoDoMover resposta={resposta} />}
-      <ApiErrorAlert
-        error={mover.error ?? atualizar.error}
-        id="etapa-em-uso-erro"
-        title={mover.error ? 'Não foi possível mover os negócios' : 'Não foi possível desativar'}
-      />
+      <Surge visivel={Boolean(resposta)}>
+        {resposta && <ResultadoDoMover resposta={resposta} />}
+      </Surge>
+      <Surge visivel={Boolean(mover.error ?? atualizar.error)}>
+        <ApiErrorAlert
+          error={mover.error ?? atualizar.error}
+          id="etapa-em-uso-erro"
+          title={mover.error ? 'Não foi possível mover os negócios' : 'Não foi possível desativar'}
+        />
+      </Surge>
 
       <DialogFooter>
         <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>

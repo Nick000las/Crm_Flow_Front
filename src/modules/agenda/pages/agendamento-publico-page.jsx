@@ -273,7 +273,7 @@ function CamposDaEspera({ dados, servicoId, espera, onMudar, onVoltar, erros, ho
   const ultimoDia = somarDiasPublico(hoje, SEMANAS_PUBLICAS * DIAS_POR_SEMANA_PUBLICA - 1);
 
   return (
-    <fieldset className="flow-entra grid gap-4" id="escolha-espera">
+    <fieldset className="grid gap-4" id="escolha-espera">
       <legend className="mb-1 text-base font-semibold">{T.espera.titulo}</legend>
       <Button className="w-fit" onClick={onVoltar} size="sm" type="button" variant="ghost">
         <ChevronLeft aria-hidden="true" />
@@ -529,37 +529,41 @@ function Agendamento({ token, dados, onAgendado, onNaLista, onFechou }) {
         </div>
       </fieldset>
 
-      {servicoId && naEspera && (
-        <CamposDaEspera
-          dados={dados}
-          erros={erros}
-          espera={espera}
-          hoje={hoje}
-          onMudar={mudarEspera}
-          onVoltar={fecharEspera}
-          servicoId={servicoId}
-        />
-      )}
-
-      {servicoId && !naEspera && (
-        <EscolhaDeHorario
-          dados={dados}
-          erro={erros.horario}
-          horario={horario}
-          key={servicoId}
-          onEntrarNaEspera={dados.listaDeEspera ? abrirEspera : null}
-          onEscolher={escolherHorario}
-          servicoId={servicoId}
-          token={token}
-          versao={versaoDosHorarios}
-        />
-      )}
-
-      {!servicoId && (
-        <p className="text-sm text-muted-foreground" id="escolha-horario" tabIndex={-1}>
-          {T.escolhaServico}
-        </p>
-      )}
+      <TrocaDeConteudo
+        chave={!servicoId ? 'servico' : naEspera ? 'espera' : 'horario'}
+        className="min-w-0"
+      >
+        {' '}
+        {servicoId && naEspera && (
+          <CamposDaEspera
+            dados={dados}
+            erros={erros}
+            espera={espera}
+            hoje={hoje}
+            onMudar={mudarEspera}
+            onVoltar={fecharEspera}
+            servicoId={servicoId}
+          />
+        )}
+        {servicoId && !naEspera && (
+          <EscolhaDeHorario
+            dados={dados}
+            erro={erros.horario}
+            horario={horario}
+            key={servicoId}
+            onEntrarNaEspera={dados.listaDeEspera ? abrirEspera : null}
+            onEscolher={escolherHorario}
+            servicoId={servicoId}
+            token={token}
+            versao={versaoDosHorarios}
+          />
+        )}
+        {!servicoId && (
+          <p className="text-sm text-muted-foreground" id="escolha-horario" tabIndex={-1}>
+            {T.escolhaServico}
+          </p>
+        )}
+      </TrocaDeConteudo>
 
       <fieldset className="grid gap-4 border-t border-border pt-5">
         <legend className="mb-1 text-base font-semibold">{T.seusDados}</legend>

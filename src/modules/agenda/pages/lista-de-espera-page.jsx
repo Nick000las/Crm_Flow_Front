@@ -9,9 +9,8 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
@@ -22,7 +21,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useChaveExibida } from '@/modules/atendimento/hooks/use-chave-exibida';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
 
-import { ErroDaSecao, LinhaDoCadastro } from '../components/cadastro/secao-do-cadastro';
+import {
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from '../components/cadastro/secao-do-cadastro';
 import { ConfigDaListaDeEspera } from '../components/config-da-lista-de-espera';
 import { ROTAS_AGENDA } from '../constants';
 import { useListaDeEspera, useRemoverDaListaDeEspera } from '../hooks/use-lista-de-espera';
@@ -62,62 +65,54 @@ export default function ListaDeEsperaPage() {
     conteudo = (
       <ErroDaSecao erro={lista.error} onTentar={() => void lista.refetch()} titulo={T.erro} />
     );
-  } else if (itens.length === 0) {
-    conteudo = <EmptyState description={T.vazioDescricao} icon={Hourglass} title={T.vazioTitulo} />;
   } else {
     conteudo = (
-      <div className="grid gap-2">
-        <ListaAnimada
-          key={estadoExibido}
-          className="relative grid gap-2"
-          entrar={false}
-          ordem={itens.map((item) => item.id)}
-        >
-          <PresencaDeItens>
-            {itens.map((entrada) => (
-              <LinhaDoCadastro
-                acoes={
-                  podeRemover &&
-                  entrada.estado === 'aguardando' && (
-                    <Button
-                      onClick={() => setRemocao(entrada)}
-                      size="sm"
-                      type="button"
-                      variant="destructive"
-                    >
-                      {T.remover}
-                    </Button>
-                  )
-                }
-                inativo={entrada.estado !== 'aguardando'}
-                id={entrada.id}
-                key={entrada.id}
-              >
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="min-w-0 text-sm font-medium">
-                    {entrada.pessoaNome || T.clienteSemNome}
-                  </span>
-                  <Badge variant={VARIANTE_DO_ESTADO[entrada.estado] ?? 'secondary'}>
-                    {T.estados[entrada.estado] ?? entrada.estado}
-                  </Badge>
-                </div>
-                <p className="mt-0.5 text-sm">{descricaoDoPedido(entrada)}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {T.entrouEm(
-                    dataHoraCurta(entrada.criadaEm, fuso),
-                    T.origens[entrada.origem] ?? '',
-                  )}
-                  {' · '}
-                  {T.avisos(entrada.avisos, dataHoraCurta(entrada.ultimoAvisoEm, fuso))}
-                  {entrada.estado === 'aguardando' &&
-                    ` · ${T.expiraEm(dataHoraCurta(entrada.expiraEm, fuso))}`}
-                </p>
-              </LinhaDoCadastro>
-            ))}
-          </PresencaDeItens>
-        </ListaAnimada>
+      <VazioOuLista
+        aviso={<EmptyState description={T.vazioDescricao} icon={Hourglass} title={T.vazioTitulo} />}
+        key={estadoExibido}
+        vazio={itens.length === 0}
+      >
+        <ListaDoCadastro ordem={itens.map((item) => item.id)}>
+          {itens.map((entrada) => (
+            <LinhaDoCadastro
+              acoes={
+                podeRemover &&
+                entrada.estado === 'aguardando' && (
+                  <Button
+                    onClick={() => setRemocao(entrada)}
+                    size="sm"
+                    type="button"
+                    variant="destructive"
+                  >
+                    {T.remover}
+                  </Button>
+                )
+              }
+              inativo={entrada.estado !== 'aguardando'}
+              id={entrada.id}
+              key={entrada.id}
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="min-w-0 text-sm font-medium">
+                  {entrada.pessoaNome || T.clienteSemNome}
+                </span>
+                <Badge variant={VARIANTE_DO_ESTADO[entrada.estado] ?? 'secondary'}>
+                  {T.estados[entrada.estado] ?? entrada.estado}
+                </Badge>
+              </div>
+              <p className="mt-0.5 text-sm">{descricaoDoPedido(entrada)}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {T.entrouEm(dataHoraCurta(entrada.criadaEm, fuso), T.origens[entrada.origem] ?? '')}
+                {' · '}
+                {T.avisos(entrada.avisos, dataHoraCurta(entrada.ultimoAvisoEm, fuso))}
+                {entrada.estado === 'aguardando' &&
+                  ` · ${T.expiraEm(dataHoraCurta(entrada.expiraEm, fuso))}`}
+              </p>
+            </LinhaDoCadastro>
+          ))}
+        </ListaDoCadastro>
         {total > itens.length && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <p className="text-xs text-muted-foreground">{T.mostrando(itens.length, total)}</p>
             {porPagina < POR_PAGINA_MAXIMO && (
               <Button
@@ -132,7 +127,7 @@ export default function ListaDeEsperaPage() {
             )}
           </div>
         )}
-      </div>
+      </VazioOuLista>
     );
   }
 

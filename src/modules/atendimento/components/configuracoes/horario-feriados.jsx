@@ -4,8 +4,9 @@
 import { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
-import { FieldError } from '@/components/field-error';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ErroQueAbre } from '@/components/horario-do-dia';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -29,31 +30,27 @@ function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlt
   const id = (campo) => `${idPrefixo}-${campo}-${linha.id}`;
 
   return (
-    <li
-      aria-label={T.feriado(numero)}
-      className="grid gap-2 px-4 py-3"
-      data-item-animado={linha.id}
-    >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[11rem_minmax(0,1fr)_auto]">
-        <div className="col-span-2 grid gap-1 sm:col-span-1">
-          <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('data')}>
+    <ItemRecolhivel aria-label={T.feriado(numero)} as="li">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-border px-5 py-2.5 @2xl:grid-cols-[10rem_minmax(0,1fr)_auto_auto]">
+        <div className="min-w-0">
+          <Label className="sr-only" htmlFor={id('data')}>
             {T.data}
             {detalhe}
           </Label>
           <Input
             aria-describedby={erro?.data ? id('erro-data') : undefined}
             aria-invalid={erro?.data ? true : undefined}
-            className="tabular-nums"
+            className="px-2.5 tabular-nums"
             disabled={disabled}
             id={id('data')}
             onChange={(evento) => onAlterar({ data: evento.target.value })}
             type="date"
             value={linha.data}
           />
-          <FieldError id={id('erro-data')} message={erro?.data} />
+          <ErroQueAbre id={id('erro-data')} message={erro?.data} />
         </div>
-        <div className="grid gap-1">
-          <Label className="gap-0 text-xs text-muted-foreground" htmlFor={id('nome')}>
+        <div className="min-w-0 @max-2xl:col-span-2 @max-2xl:row-start-2">
+          <Label className="sr-only" htmlFor={id('nome')}>
             {T.nome}
             {detalhe}
           </Label>
@@ -64,13 +61,26 @@ function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlt
             id={id('nome')}
             maxLength={limiteDoNome}
             onChange={(evento) => onAlterar({ nome: evento.target.value })}
+            placeholder={T.nomeExemplo}
             value={linha.nome}
           />
-          <FieldError id={id('erro-nome')} message={erro?.nome} />
+          <ErroQueAbre id={id('erro-nome')} message={erro?.nome} />
+        </div>
+        <div className="flex min-h-9 items-center gap-2 pointer-coarse:min-h-11 @max-2xl:col-span-2 @max-2xl:row-start-3">
+          <Checkbox
+            checked={linha.repetir}
+            disabled={disabled}
+            id={id('repetir')}
+            onCheckedChange={(marcado) => onAlterar({ repetir: Boolean(marcado) })}
+          />
+          <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('repetir')}>
+            {T.repetir}
+            {detalhe}
+          </Label>
         </div>
         <Button
           aria-label={T.removerFeriado(numero)}
-          className="mt-5"
+          className="@max-2xl:col-start-2 @max-2xl:row-start-1"
           disabled={disabled}
           onClick={onRemover}
           size="icon"
@@ -80,20 +90,7 @@ function Feriado({ linha, numero, erro, limiteDoNome, disabled, idPrefixo, onAlt
           <Trash2 aria-hidden="true" />
         </Button>
       </div>
-
-      <div className="flex min-h-6 items-center gap-2">
-        <Checkbox
-          checked={linha.repetir}
-          disabled={disabled}
-          id={id('repetir')}
-          onCheckedChange={(marcado) => onAlterar({ repetir: Boolean(marcado) })}
-        />
-        <Label className="gap-0 py-1 text-xs font-normal" htmlFor={id('repetir')}>
-          {T.repetir}
-          {detalhe}
-        </Label>
-      </div>
-    </li>
+    </ItemRecolhivel>
   );
 }
 
@@ -161,13 +158,10 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
         <p className="text-sm text-muted-foreground">{T.feriadosDescricao}</p>
       </div>
 
-      <Card className="overflow-hidden p-0" layout="plain">
+      <Card className="@container overflow-hidden p-0" layout="plain">
         <Form className="grid" noValidate onSubmit={handleSubmit}>
-          {linhas.length > 0 && (
-            <ListaAnimada
-              className="divide-y divide-border border-b border-border"
-              ordem={linhas.map((linha) => linha.id)}
-            >
+          <ul>
+            <ListaRecolhivel ids={linhas.map((linha) => linha.id)}>
               {linhas.map((linha, indice) => (
                 <Feriado
                   disabled={salvando}
@@ -190,18 +184,22 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
                   }
                 />
               ))}
-            </ListaAnimada>
-          )}
+            </ListaRecolhivel>
+          </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            {linhas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{T.semFeriados}</p>
-            ) : noLimite ? (
-              <p className="text-xs text-muted-foreground">{T.limiteDeFeriados(limite)}</p>
-            ) : (
-              <span />
-            )}
+          <div className="flex min-h-14 items-center justify-between gap-x-3 px-5 py-2.5">
+            <Presenca
+              as="p"
+              className="text-sm text-muted-foreground"
+              visivel={linhas.length === 0}
+            >
+              {T.semFeriados}
+            </Presenca>
+            <Presenca as="p" className="text-xs text-muted-foreground" visivel={noLimite}>
+              {T.limiteDeFeriados(limite)}
+            </Presenca>
             <Button
+              className="ml-auto"
               disabled={salvando || noLimite}
               id={idAdicionar}
               onClick={adicionar}
@@ -214,7 +212,9 @@ export function HorarioFeriados({ inicial, limite, limiteDoNome, onSalvo }) {
             </Button>
           </div>
 
-          <ErroDeGravacao erro={mutacao.error} />
+          <Recolhivel aberto={Boolean(mutacao.error)}>
+            <ErroDeGravacao erro={mutacao.error} />
+          </Recolhivel>
         </Form>
       </Card>
     </section>

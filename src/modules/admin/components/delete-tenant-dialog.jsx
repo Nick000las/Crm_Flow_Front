@@ -19,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError } from '@/services/api';
 
 import { erroDaExclusao } from '../lib/tenant-exclusao';
@@ -114,10 +115,14 @@ export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDel
                 name="confirmacao"
                 onChange={() => setConfirmacaoError(null)}
               />
-              <FieldError id={CONFIRM_ERROR_ID} message={confirmacaoError} />
+              <Surge gap={2} visivel={Boolean(confirmacaoError)}>
+                <FieldError id={CONFIRM_ERROR_ID} message={confirmacaoError} />
+              </Surge>
             </div>
 
-            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+            <Surge gap={4} visivel={Boolean(submitError)}>
+              <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+            </Surge>
           </div>
 
           <DialogFooter>

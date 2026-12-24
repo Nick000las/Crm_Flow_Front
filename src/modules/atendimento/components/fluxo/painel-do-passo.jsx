@@ -4,6 +4,7 @@
 import { useId } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -92,68 +93,80 @@ function Pergunta({ dados, catalogo, alterar }) {
         rotulo={T.tipoResposta}
         valor={resposta.tipo}
       />
-      {resposta.tipo === 'lista' && (
-        <Campo rotulo={T.rotuloDaLista}>
-          {(id) => (
-            <Input
-              id={id}
-              onChange={(e) => mudarResposta({ rotuloDoBotao: e.target.value || null })}
-              placeholder={T.rotuloDaListaPadrao}
-              value={resposta.rotuloDoBotao ?? ''}
-            />
-          )}
-        </Campo>
-      )}
-      {resposta.tipo !== 'livre' && (
-        <div className="grid gap-3">
-          {opcoes.map((opcao, i) => (
-            <div className="grid gap-2" key={opcao.id}>
-              <Campo rotulo={T.opcao(i + 1)}>
-                {(id) => (
-                  <div className="flex gap-2">
-                    <Input
-                      id={id}
-                      onChange={(e) => mudarOpcao(i, { titulo: e.target.value })}
-                      value={opcao.titulo}
-                    />
-                    <Button
-                      aria-label={T.removerOpcao(i + 1)}
-                      onClick={() => mudarResposta({ opcoes: opcoes.filter((_, j) => j !== i) })}
-                      size="icon"
-                      type="button"
-                      variant="destructive"
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  </div>
-                )}
-              </Campo>
-              {resposta.tipo === 'lista' && (
-                <Campo rotulo={T.descricaoOpcao(i + 1)}>
-                  {(id) => (
-                    <Input
-                      id={id}
-                      onChange={(e) => mudarOpcao(i, { descricao: e.target.value || null })}
-                      value={opcao.descricao ?? ''}
-                    />
-                  )}
-                </Campo>
-              )}
-            </div>
-          ))}
-          <Button
-            className="w-fit"
-            disabled={opcoes.length >= (resposta.tipo === 'botoes' ? 3 : LIMITES_DO_FLUXO.opcoes)}
-            onClick={() => mudarResposta({ opcoes: [...opcoes, novaOpcao()] })}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Plus aria-hidden="true" data-icon="inline-start" />
-            {T.adicionarOpcao}
-          </Button>
+      <Recolhivel aberto={resposta.tipo === 'lista'} className="-mt-4">
+        <div className="pt-4">
+          <Campo rotulo={T.rotuloDaLista}>
+            {(id) => (
+              <Input
+                id={id}
+                onChange={(e) => mudarResposta({ rotuloDoBotao: e.target.value || null })}
+                placeholder={T.rotuloDaListaPadrao}
+                value={resposta.rotuloDoBotao ?? ''}
+              />
+            )}
+          </Campo>
         </div>
-      )}
+      </Recolhivel>
+      <Recolhivel aberto={resposta.tipo !== 'livre'} className="-mt-4">
+        <div className="pt-4">
+          <div>
+            <ListaRecolhivel ids={opcoes.map((opcao) => opcao.id)}>
+              {opcoes.map((opcao, i) => (
+                <ItemRecolhivel key={opcao.id}>
+                  <div className="pb-3">
+                    <Campo rotulo={T.opcao(i + 1)}>
+                      {(id) => (
+                        <div className="flex gap-2">
+                          <Input
+                            id={id}
+                            onChange={(e) => mudarOpcao(i, { titulo: e.target.value })}
+                            value={opcao.titulo}
+                          />
+                          <Button
+                            aria-label={T.removerOpcao(i + 1)}
+                            onClick={() =>
+                              mudarResposta({ opcoes: opcoes.filter((_, j) => j !== i) })
+                            }
+                            size="icon"
+                            type="button"
+                            variant="destructive"
+                          >
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        </div>
+                      )}
+                    </Campo>
+                    <Recolhivel aberto={resposta.tipo === 'lista'}>
+                      <div className="pt-2">
+                        <Campo rotulo={T.descricaoOpcao(i + 1)}>
+                          {(id) => (
+                            <Input
+                              id={id}
+                              onChange={(e) => mudarOpcao(i, { descricao: e.target.value || null })}
+                              value={opcao.descricao ?? ''}
+                            />
+                          )}
+                        </Campo>
+                      </div>
+                    </Recolhivel>
+                  </div>
+                </ItemRecolhivel>
+              ))}
+            </ListaRecolhivel>
+            <Button
+              className="w-fit"
+              disabled={opcoes.length >= (resposta.tipo === 'botoes' ? 3 : LIMITES_DO_FLUXO.opcoes)}
+              onClick={() => mudarResposta({ opcoes: [...opcoes, novaOpcao()] })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {T.adicionarOpcao}
+            </Button>
+          </div>
+        </div>
+      </Recolhivel>
     </>
   );
 }
@@ -168,33 +181,43 @@ function Condicao({ dados, alterar }) {
         onChange={(texto) => alterar({ texto })}
         valor={dados.texto}
       />
-      {ramos.map((ramo, i) => (
-        <Campo key={ramo.id} rotulo={T.ramo(i + 1)}>
-          {(id) => (
-            <div className="flex gap-2">
-              <Input
-                id={id}
-                onChange={(e) =>
-                  alterar({
-                    ramos: ramos.map((r, j) => (j === i ? { ...r, quando: e.target.value } : r)),
-                  })
-                }
-                value={ramo.quando}
-              />
-              <Button
-                aria-label={T.removerRamo(i + 1)}
-                disabled={ramos.length === 1}
-                onClick={() => alterar({ ramos: ramos.filter((_, j) => j !== i) })}
-                size="icon"
-                type="button"
-                variant="destructive"
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </div>
-          )}
-        </Campo>
-      ))}
+      <div className="-mb-4">
+        <ListaRecolhivel ids={ramos.map((ramo) => ramo.id)}>
+          {ramos.map((ramo, i) => (
+            <ItemRecolhivel key={ramo.id}>
+              <div className="pb-4">
+                <Campo rotulo={T.ramo(i + 1)}>
+                  {(id) => (
+                    <div className="flex gap-2">
+                      <Input
+                        id={id}
+                        onChange={(e) =>
+                          alterar({
+                            ramos: ramos.map((r, j) =>
+                              j === i ? { ...r, quando: e.target.value } : r,
+                            ),
+                          })
+                        }
+                        value={ramo.quando}
+                      />
+                      <Button
+                        aria-label={T.removerRamo(i + 1)}
+                        disabled={ramos.length === 1}
+                        onClick={() => alterar({ ramos: ramos.filter((_, j) => j !== i) })}
+                        size="icon"
+                        type="button"
+                        variant="destructive"
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
+                </Campo>
+              </div>
+            </ItemRecolhivel>
+          ))}
+        </ListaRecolhivel>
+      </div>
       <Button
         className="w-fit"
         disabled={ramos.length >= LIMITES_DO_FLUXO.ramos}
@@ -259,42 +282,50 @@ function Acao({ tipo, dados, catalogo, alterar }) {
         rotulo={T.autonomia}
         valor={autonomiaNaTela(nome, dados.autonomia)}
       />
-      {usa.includes('pipelineId') && (
-        <Escolha
-          onChange={(pipelineId) => mudar({ pipelineId, etapa: '' })}
-          opcoes={porId(catalogo.funis)}
-          rotulo={T.funil}
-          valor={parametros.pipelineId}
-          vazio={T.escolha}
-        />
-      )}
-      {usa.includes('etapa') && (
-        <Escolha
-          onChange={(etapa) => mudar({ etapa })}
-          opcoes={(funil?.etapas ?? []).map((e) => ({ valor: e.chave, rotulo: e.nome }))}
-          rotulo={T.etapa}
-          valor={parametros.etapa}
-          vazio={T.escolha}
-        />
-      )}
-      {usa.includes('etiquetaId') && (
-        <Escolha
-          onChange={(etiquetaId) => mudar({ etiquetaId })}
-          opcoes={porId(catalogo.etiquetas)}
-          rotulo={T.etiqueta}
-          valor={parametros.etiquetaId}
-          vazio={T.escolha}
-        />
-      )}
-      {usa.includes('servicoId') && (
-        <Escolha
-          onChange={(servicoId) => mudar({ servicoId })}
-          opcoes={porId(catalogo.servicos)}
-          rotulo={T.servico}
-          valor={parametros.servicoId}
-          vazio={T.escolha}
-        />
-      )}
+      <Recolhivel aberto={usa.includes('pipelineId')} className="-mt-4">
+        <div className="pt-4">
+          <Escolha
+            onChange={(pipelineId) => mudar({ pipelineId, etapa: '' })}
+            opcoes={porId(catalogo.funis)}
+            rotulo={T.funil}
+            valor={parametros.pipelineId}
+            vazio={T.escolha}
+          />
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={usa.includes('etapa')} className="-mt-4">
+        <div className="pt-4">
+          <Escolha
+            onChange={(etapa) => mudar({ etapa })}
+            opcoes={(funil?.etapas ?? []).map((e) => ({ valor: e.chave, rotulo: e.nome }))}
+            rotulo={T.etapa}
+            valor={parametros.etapa}
+            vazio={T.escolha}
+          />
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={usa.includes('etiquetaId')} className="-mt-4">
+        <div className="pt-4">
+          <Escolha
+            onChange={(etiquetaId) => mudar({ etiquetaId })}
+            opcoes={porId(catalogo.etiquetas)}
+            rotulo={T.etiqueta}
+            valor={parametros.etiquetaId}
+            vazio={T.escolha}
+          />
+        </div>
+      </Recolhivel>
+      <Recolhivel aberto={usa.includes('servicoId')} className="-mt-4">
+        <div className="pt-4">
+          <Escolha
+            onChange={(servicoId) => mudar({ servicoId })}
+            opcoes={porId(catalogo.servicos)}
+            rotulo={T.servico}
+            valor={parametros.servicoId}
+            vazio={T.escolha}
+          />
+        </div>
+      </Recolhivel>
       <Texto
         rotulo={T.instrucao}
         onChange={(instrucao) => alterar({ instrucao })}
@@ -357,10 +388,10 @@ export function PainelDoPasso({ grafo, id, catalogo, itens, onAlterar, onRemover
   const props = { dados, catalogo, alterar: onAlterar };
 
   return (
-    <Card as="section" aria-label={T.painel} className="grid gap-4 p-4" layout="plain">
+    <Card as="section" aria-label={T.painel} className="flex flex-col gap-4 p-4" layout="plain">
       <h2 className="text-sm font-semibold">{nomeDoNo(grafo, no.id)}</h2>
       {itens.length > 0 && (
-        <ul className="grid gap-1 text-xs text-destructive" role="alert">
+        <ul className="flow-aparece grid gap-1 text-xs text-destructive" role="alert">
           {itens.map((item) => (
             <li key={`${item.codigo}-${item.campo}-${item.mensagem}`}>{item.mensagem}</li>
           ))}

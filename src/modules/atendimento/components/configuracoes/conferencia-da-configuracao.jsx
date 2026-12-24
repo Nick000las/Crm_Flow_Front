@@ -8,6 +8,7 @@ import { ArrowRight, CircleAlert, ShieldCheck, TriangleAlert } from 'lucide-reac
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -131,42 +132,43 @@ export function ConferenciaDaConfiguracao({ onFechar }) {
         <p className="text-xs text-muted-foreground">{T.descricao}</p>
       </div>
 
-      {conferencia.isPending && (
-        <div aria-busy="true" className="grid gap-2" role="status">
-          <span className="sr-only">{T.carregando}</span>
-          <Skeleton className="h-16 w-full rounded-xl" />
-          <Skeleton className="h-16 w-full rounded-xl" />
-        </div>
-      )}
+      <TrocaDeConteudo chave={conferencia.status} className="grid min-w-0 gap-4">
+        {' '}
+        {conferencia.isPending && (
+          <div aria-busy="true" className="grid gap-2" role="status">
+            <span className="sr-only">{T.carregando}</span>
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+          </div>
+        )}
+        {conferencia.error && <ApiErrorAlert error={conferencia.error} title={T.erroTitulo} />}
+        {resumo && !conferencia.isPending && (
+          <>
+            <Alert variant={VARIANTE_DO_ALERTA[resumo.estado]}>
+              <p className="font-medium">{fraseDoEstado(resumo)}</p>
+            </Alert>
 
-      {conferencia.error && <ApiErrorAlert error={conferencia.error} title={T.erroTitulo} />}
+            {resumo.inconsistencias.length > 0 && (
+              <ul aria-label={T.listaTitulo} className="grid min-w-0 gap-2">
+                {agruparPorRotina(resumo.inconsistencias).map((grupo) => {
+                  if (grupo.tipo === 'liberar') {
+                    return <LiberarDaRotina key={grupo.rotinaId} {...grupo} />;
+                  }
 
-      {resumo && !conferencia.isPending && (
-        <>
-          <Alert variant={VARIANTE_DO_ALERTA[resumo.estado]}>
-            <p className="font-medium">{fraseDoEstado(resumo)}</p>
-          </Alert>
+                  const { item } = grupo;
 
-          {resumo.inconsistencias.length > 0 && (
-            <ul aria-label={T.listaTitulo} className="flow-entra grid min-w-0 gap-2">
-              {agruparPorRotina(resumo.inconsistencias).map((grupo) => {
-                if (grupo.tipo === 'liberar') {
-                  return <LiberarDaRotina key={grupo.rotinaId} {...grupo} />;
-                }
-
-                const { item } = grupo;
-
-                return (
-                  <ItemDaConferencia
-                    inconsistencia={item}
-                    key={item.chave ?? `${item.regra}-${item.oQue}`}
-                  />
-                );
-              })}
-            </ul>
-          )}
-        </>
-      )}
+                  return (
+                    <ItemDaConferencia
+                      inconsistencia={item}
+                      key={item.chave ?? `${item.regra}-${item.oQue}`}
+                    />
+                  );
+                })}
+              </ul>
+            )}
+          </>
+        )}
+      </TrocaDeConteudo>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {onFechar && (

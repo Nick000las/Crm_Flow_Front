@@ -9,6 +9,7 @@ import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -40,45 +41,55 @@ export function PassoLigar({ guiada }) {
   const temAviso = (dados?.inconsistencias ?? []).some((item) => item.severidade === 'avisa');
 
   return (
-    <div className="grid gap-4">
-      {ligado && <Alert variant="success">{T.ligado}</Alert>}
+    <div className="flex flex-col gap-4">
+      <Recolhivel aberto={ligado} className="-mt-4">
+        <div className="pt-4">
+          <Alert variant="success">{T.ligado}</Alert>
+        </div>
+      </Recolhivel>
       {pulados.length > 0 && <Alert variant="warning">{T.pulados(pulados.join(', '))}</Alert>}
 
       <ConferenciaDaConfiguracao />
 
-      {!ligado && ouroQueBloqueia.length > 0 && (
-        <div className="grid gap-2">
-          <CasosQueBloqueiam casos={ouroQueBloqueia} resumo={T.recusadoOuro} />
-          <div>
-            <Link
-              className={buttonVariants({ size: 'sm', variant: 'outline' })}
-              to={caminhoDaSecaoAtendimento('testes')}
-            >
-              {T.abrirTestes}
-              <ExternalLink aria-hidden="true" />
-            </Link>
+      <Recolhivel aberto={!ligado && ouroQueBloqueia.length > 0} className="-mt-4">
+        <div className="pt-4">
+          <div className="grid gap-2">
+            <CasosQueBloqueiam casos={ouroQueBloqueia} resumo={T.recusadoOuro} />
+            <div>
+              <Link
+                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                to={caminhoDaSecaoAtendimento('testes')}
+              >
+                {T.abrirTestes}
+                <ExternalLink aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
-      )}
+      </Recolhivel>
 
-      {temAviso && (
-        <div className="flex items-start gap-2.5">
-          <Checkbox
-            checked={liOsAvisos}
-            id={`${id}-li`}
-            onCheckedChange={(marcado) => setLiOsAvisos(Boolean(marcado))}
-          />
-          <Label className="leading-snug" htmlFor={`${id}-li`}>
-            {T.liOsAvisos}
-          </Label>
+      <Recolhivel aberto={temAviso} className="-mt-4">
+        <div className="pt-4">
+          <div className="flex items-start gap-2.5">
+            <Checkbox
+              checked={liOsAvisos}
+              id={`${id}-li`}
+              onCheckedChange={(marcado) => setLiOsAvisos(Boolean(marcado))}
+            />
+            <Label className="leading-snug" htmlFor={`${id}-li`}>
+              {T.liOsAvisos}
+            </Label>
+          </div>
         </div>
-      )}
+      </Recolhivel>
 
-      {!decisao.pode && decisao.motivo && !ligado && (
-        <p className="text-sm text-muted-foreground" role="note">
-          {T.motivo[decisao.motivo]}
-        </p>
-      )}
+      <Recolhivel aberto={Boolean(!decisao.pode && decisao.motivo && !ligado)} className="-mt-4">
+        <div className="pt-4">
+          <p className="text-sm text-muted-foreground" role="note">
+            {T.motivo[decisao.motivo]}
+          </p>
+        </div>
+      </Recolhivel>
       {recusa && (
         <Alert variant="destructive">
           <div className="grid gap-1">
@@ -90,18 +101,20 @@ export function PassoLigar({ guiada }) {
       )}
       {ligar.error && !recusa && <ApiErrorAlert error={ligar.error} title={T.erroLigar} />}
 
-      {!ligado && (
-        <div className="flex justify-end">
-          <Button
-            disabled={!decisao.pode}
-            loading={ligar.isPending}
-            loadingText={T.ligando}
-            onClick={() => ligar.mutate()}
-          >
-            {T.ligar}
-          </Button>
+      <Recolhivel aberto={!ligado} className="-mt-4">
+        <div className="pt-4">
+          <div className="flex justify-end">
+            <Button
+              disabled={!decisao.pode}
+              loading={ligar.isPending}
+              loadingText={T.ligando}
+              onClick={() => ligar.mutate()}
+            >
+              {T.ligar}
+            </Button>
+          </div>
         </div>
-      )}
+      </Recolhivel>
     </div>
   );
 }

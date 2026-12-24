@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Button } from '@/components/ui/button';
@@ -65,24 +66,27 @@ export default function CanaisPage() {
       <ApiErrorAlert error={error} />
     );
   } else if (canais) {
-    conteudo =
-      canais.length === 0 ? (
-        <TabelaVazia modelo={modelo}>
-          <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
-            {botaoNovo}
-          </EmptyState>
-        </TabelaVazia>
-      ) : (
-        <div data-tour="atendimento-canais-table">
-          <TabelaCanais
-            canais={canais}
-            modelo={modelo}
-            onAviso={setAviso}
-            onEditar={abrir}
-            onGerarLink={abrirLink}
-          />
-        </div>
-      );
+    conteudo = (
+      <TrocaDeConteudo chave={canais.length === 0 ? 'vazio' : 'lista'}>
+        {canais.length === 0 ? (
+          <TabelaVazia modelo={modelo}>
+            <EmptyState description={T.vazioDescricao} icon={MessageCircle} title={T.vazioTitulo}>
+              {botaoNovo}
+            </EmptyState>
+          </TabelaVazia>
+        ) : (
+          <div data-tour="atendimento-canais-table">
+            <TabelaCanais
+              canais={canais}
+              modelo={modelo}
+              onAviso={setAviso}
+              onEditar={abrir}
+              onGerarLink={abrirLink}
+            />
+          </div>
+        )}
+      </TrocaDeConteudo>
+    );
   }
 
   return (

@@ -6,6 +6,10 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import { FieldError } from '@/components/field-error';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel, ListaRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
+import { useChavesDaLista } from '@/components/motion/use-chaves-da-lista';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +52,7 @@ function Contador({ id, texto, passou }) {
  * @param {object} props
  */
 function LinhaDaOpcao({
+  chave,
   item,
   opcao,
   posicao,
@@ -67,58 +72,62 @@ function LinhaDaOpcao({
   const passouTitulo = opcao.titulo.trim().length > limite.titulo;
 
   return (
-    <li className="grid gap-1.5 rounded-lg border border-border p-3">
-      <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={idTitulo}>{T.opcaoRotulo(item.tipo, numero)}</Label>
-        <div className="flex items-center gap-2">
-          <Contador
-            id={`${idTitulo}-contador`}
-            passou={passouTitulo}
-            texto={T.contador(opcao.titulo.trim().length, limite.titulo)}
-          />
-          <Button
-            aria-label={T.removerOpcao(item.tipo, numero)}
-            onClick={onRemover}
-            size="icon-xs"
-            type="button"
-            variant="ghost"
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
-        </div>
-      </div>
-      <Input
-        aria-describedby={`${idTitulo}-contador${erroTitulo ? ` ${idTitulo}-erro` : ''}`}
-        aria-invalid={erroTitulo ? true : undefined}
-        id={idTitulo}
-        name={idTitulo}
-        onChange={(evento) => onChange('titulo', evento.target.value)}
-        value={opcao.titulo}
-      />
-      <FieldError id={`${idTitulo}-erro`} message={erroTitulo} />
-
-      {lista && (
-        <>
+    <ItemRecolhivel as="li" data-item-animado={chave}>
+      <div className="pb-2">
+        <div className="grid gap-1.5 rounded-lg border border-border p-3">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={idDescricao}>{T.descricaoRotulo(numero)}</Label>
-            <Contador
-              id={`${idDescricao}-contador`}
-              passou={opcao.descricao.trim().length > limite.descricao}
-              texto={T.contador(opcao.descricao.trim().length, limite.descricao)}
-            />
+            <Label htmlFor={idTitulo}>{T.opcaoRotulo(item.tipo, numero)}</Label>
+            <div className="flex items-center gap-2">
+              <Contador
+                id={`${idTitulo}-contador`}
+                passou={passouTitulo}
+                texto={T.contador(opcao.titulo.trim().length, limite.titulo)}
+              />
+              <Button
+                aria-label={T.removerOpcao(item.tipo, numero)}
+                onClick={onRemover}
+                size="icon-xs"
+                type="button"
+                variant="ghost"
+              >
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </div>
           </div>
           <Input
-            aria-describedby={`${idDescricao}-contador${erroDescricao ? ` ${idDescricao}-erro` : ''}`}
-            aria-invalid={erroDescricao ? true : undefined}
-            id={idDescricao}
-            name={idDescricao}
-            onChange={(evento) => onChange('descricao', evento.target.value)}
-            value={opcao.descricao}
+            aria-describedby={`${idTitulo}-contador${erroTitulo ? ` ${idTitulo}-erro` : ''}`}
+            aria-invalid={erroTitulo ? true : undefined}
+            id={idTitulo}
+            name={idTitulo}
+            onChange={(evento) => onChange('titulo', evento.target.value)}
+            value={opcao.titulo}
           />
-          <FieldError id={`${idDescricao}-erro`} message={erroDescricao} />
-        </>
-      )}
-    </li>
+          <FieldError id={`${idTitulo}-erro`} message={erroTitulo} />
+
+          <Recolhivel aberto={lista}>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor={idDescricao}>{T.descricaoRotulo(numero)}</Label>
+                <Contador
+                  id={`${idDescricao}-contador`}
+                  passou={opcao.descricao.trim().length > limite.descricao}
+                  texto={T.contador(opcao.descricao.trim().length, limite.descricao)}
+                />
+              </div>
+              <Input
+                aria-describedby={`${idDescricao}-contador${erroDescricao ? ` ${idDescricao}-erro` : ''}`}
+                aria-invalid={erroDescricao ? true : undefined}
+                id={idDescricao}
+                name={idDescricao}
+                onChange={(evento) => onChange('descricao', evento.target.value)}
+                value={opcao.descricao}
+              />
+              <FieldError id={`${idDescricao}-erro`} message={erroDescricao} />
+            </div>
+          </Recolhivel>
+        </div>
+      </div>
+    </ItemRecolhivel>
   );
 }
 
@@ -137,6 +146,7 @@ function EditorDaMensagem({ item, indice, prefixo, limites, tentou, onChange, on
   const idRotulo = `${prefixo}-rotulo`;
   const erroCorpo = erros.corpo && (tentou || item.corpo.trim() !== '') ? erros.corpo : null;
   const cheio = item.opcoes.length >= maximo;
+  const { chaves, remover } = useChavesDaLista(item.opcoes.length);
 
   return (
     <section
@@ -196,68 +206,74 @@ function EditorDaMensagem({ item, indice, prefixo, limites, tentou, onChange, on
           <FieldError id={`${idCorpo}-erro`} message={erroCorpo} />
         </div>
 
-        {!botoes && (
-          <div className="grid gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={idRotulo}>{T.rotuloDaListaRotulo}</Label>
+        <div>
+          <Recolhivel aberto={!botoes}>
+            <div className="grid gap-1.5 pb-4">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor={idRotulo}>{T.rotuloDaListaRotulo}</Label>
+                <Contador
+                  id={`${idRotulo}-contador`}
+                  passou={item.rotuloDoBotao.trim().length > l.rotuloDaLista}
+                  texto={T.contador(item.rotuloDoBotao.trim().length, l.rotuloDaLista)}
+                />
+              </div>
+              <Input
+                aria-describedby={`${idRotulo}-ajuda ${idRotulo}-contador${erros.rotuloDoBotao ? ` ${idRotulo}-erro` : ''}`}
+                aria-invalid={erros.rotuloDoBotao ? true : undefined}
+                id={idRotulo}
+                name={idRotulo}
+                onChange={(evento) => onChange({ ...item, rotuloDoBotao: evento.target.value })}
+                value={item.rotuloDoBotao}
+              />
+              <p className="text-xs text-muted-foreground" id={`${idRotulo}-ajuda`}>
+                {T.rotuloDaListaAjuda}
+              </p>
+              <FieldError id={`${idRotulo}-erro`} message={erros.rotuloDoBotao} />
+            </div>
+          </Recolhivel>
+
+          <div className="grid gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h6 className="text-sm font-medium">{T.opcoesTitulo(item.tipo)}</h6>
               <Contador
-                id={`${idRotulo}-contador`}
-                passou={item.rotuloDoBotao.trim().length > l.rotuloDaLista}
-                texto={T.contador(item.rotuloDoBotao.trim().length, l.rotuloDaLista)}
+                id={`${prefixo}-quantidade`}
+                passou={item.opcoes.length > maximo}
+                texto={T.contagemDeOpcoes(item.opcoes.length, maximo, item.tipo)}
               />
             </div>
-            <Input
-              aria-describedby={`${idRotulo}-ajuda ${idRotulo}-contador${erros.rotuloDoBotao ? ` ${idRotulo}-erro` : ''}`}
-              aria-invalid={erros.rotuloDoBotao ? true : undefined}
-              id={idRotulo}
-              name={idRotulo}
-              onChange={(evento) => onChange({ ...item, rotuloDoBotao: evento.target.value })}
-              value={item.rotuloDoBotao}
-            />
-            <p className="text-xs text-muted-foreground" id={`${idRotulo}-ajuda`}>
-              {T.rotuloDaListaAjuda}
-            </p>
-            <FieldError id={`${idRotulo}-erro`} message={erros.rotuloDoBotao} />
+            <FieldError id={`${prefixo}-opcoes-erro`} message={erros.opcoes} />
+            <ListaQueAbre className="-mb-2" ordem={chaves}>
+              {item.opcoes.map((opcao, posicao) => (
+                <LinhaDaOpcao
+                  erros={erros.porOpcao[posicao]}
+                  item={item}
+                  chave={chaves[posicao]}
+                  key={chaves[posicao]}
+                  limite={{ titulo: maximoDoTitulo, descricao: l.descricaoDoItem }}
+                  onChange={(campo, valor) => onChange(alterarOpcao(item, posicao, campo, valor))}
+                  onRemover={() => {
+                    remover(posicao);
+                    onChange(removerOpcao(item, posicao));
+                  }}
+                  opcao={opcao}
+                  posicao={posicao}
+                  prefixo={`${prefixo}-opcao-${posicao + 1}`}
+                  tentou={tentou}
+                />
+              ))}
+            </ListaQueAbre>
+            <Button
+              className="mt-1 w-fit"
+              disabled={cheio}
+              onClick={() => onChange(adicionarOpcao(item, l))}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {T.adicionarOpcao(item.tipo)}
+            </Button>
           </div>
-        )}
-
-        <div className="grid gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h6 className="text-sm font-medium">{T.opcoesTitulo(item.tipo)}</h6>
-            <Contador
-              id={`${prefixo}-quantidade`}
-              passou={item.opcoes.length > maximo}
-              texto={T.contagemDeOpcoes(item.opcoes.length, maximo, item.tipo)}
-            />
-          </div>
-          <FieldError id={`${prefixo}-opcoes-erro`} message={erros.opcoes} />
-          <ul className="grid gap-2">
-            {item.opcoes.map((opcao, posicao) => (
-              <LinhaDaOpcao
-                erros={erros.porOpcao[posicao]}
-                item={item}
-                key={posicao}
-                limite={{ titulo: maximoDoTitulo, descricao: l.descricaoDoItem }}
-                onChange={(campo, valor) => onChange(alterarOpcao(item, posicao, campo, valor))}
-                onRemover={() => onChange(removerOpcao(item, posicao))}
-                opcao={opcao}
-                posicao={posicao}
-                prefixo={`${prefixo}-opcao-${posicao + 1}`}
-                tentou={tentou}
-              />
-            ))}
-          </ul>
-          <Button
-            className="w-fit"
-            disabled={cheio}
-            onClick={() => onChange(adicionarOpcao(item, l))}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Plus aria-hidden="true" data-icon="inline-start" />
-            {T.adicionarOpcao(item.tipo)}
-          </Button>
         </div>
       </div>
 
@@ -283,6 +299,7 @@ export function BlocoBotoesOuLista({ valores, onChange, limites, erro, id }) {
   const l = limitesDasInterativas(limites);
   const cheio = valores.length >= l.porRotina;
   const tentou = Boolean(erro);
+  const { chaves, remover } = useChavesDaLista(valores.length);
 
   const alterar = (indice, novo) =>
     onChange(valores.map((item, posicao) => (posicao === indice ? novo : item)));
@@ -306,20 +323,33 @@ export function BlocoBotoesOuLista({ valores, onChange, limites, erro, id }) {
 
       <FieldError id={`${id}-erro`} message={erro} />
 
-      {valores.length === 0 && <p className="text-sm text-muted-foreground">{T.vazio}</p>}
-
-      {valores.map((item, indice) => (
-        <EditorDaMensagem
-          indice={indice}
-          item={item}
-          key={indice}
-          limites={l}
-          onChange={(novo) => alterar(indice, novo)}
-          onRemover={() => onChange(valores.filter((_, posicao) => posicao !== indice))}
-          prefixo={`${id}-m${indice + 1}`}
-          tentou={tentou}
-        />
-      ))}
+      <VazioOuLista
+        vazio={valores.length === 0}
+        aviso={<p className="text-sm text-muted-foreground">{T.vazio}</p>}
+      >
+        <div className="-mb-3">
+          <ListaRecolhivel ids={chaves}>
+            {valores.map((item, indice) => (
+              <ItemRecolhivel key={chaves[indice]}>
+                <div className="pb-3">
+                  <EditorDaMensagem
+                    indice={indice}
+                    item={item}
+                    limites={l}
+                    onChange={(novo) => alterar(indice, novo)}
+                    onRemover={() => {
+                      remover(indice);
+                      onChange(valores.filter((_, posicao) => posicao !== indice));
+                    }}
+                    prefixo={`${id}-m${indice + 1}`}
+                    tentou={tentou}
+                  />
+                </div>
+              </ItemRecolhivel>
+            ))}
+          </ListaRecolhivel>
+        </div>
+      </VazioOuLista>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -342,9 +372,9 @@ export function BlocoBotoesOuLista({ valores, onChange, limites, erro, id }) {
           <Plus aria-hidden="true" data-icon="inline-start" />
           {T.adicionarLista}
         </Button>
-        {cheio && (
-          <p className="text-xs text-muted-foreground">{T.limiteDeMensagens(l.porRotina)}</p>
-        )}
+        <Presenca as="p" className="text-xs text-muted-foreground" deslocar={false} visivel={cheio}>
+          {T.limiteDeMensagens(l.porRotina)}
+        </Presenca>
       </div>
     </section>
   );

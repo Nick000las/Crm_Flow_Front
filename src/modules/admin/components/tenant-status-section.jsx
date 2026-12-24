@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
@@ -18,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Surge } from '@/modules/crm/components/surge';
 import { isAbortError, toApiError } from '@/services/api';
 
 import { getTenantStatusLabel, TENANT_STATUS_OPTIONS } from '../lib/tenant-status';
@@ -91,7 +93,9 @@ export function TenantStatusSection({ tenant, adminApi, onSaved }) {
               Suspender bloqueia o acesso da empresa sem apagar nada.
             </CardDescription>
           </div>
-          <TenantStatusBadge status={tenant.status} />
+          <TrocaDeConteudo chave={tenant.status} deslocar={false}>
+            <TenantStatusBadge status={tenant.status} />
+          </TrocaDeConteudo>
         </div>
       </CardHeader>
 
@@ -120,7 +124,9 @@ export function TenantStatusSection({ tenant, adminApi, onSaved }) {
             </Select>
           </div>
 
-          <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          <Surge gap={4} visivel={Boolean(submitError)}>
+            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
+          </Surge>
 
           <div>
             <Button

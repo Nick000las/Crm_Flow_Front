@@ -10,6 +10,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ListaAnimada } from '@/components/motion/lista-animada';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,6 +28,7 @@ import {
   tituloDoDescarte,
 } from '../../lib/entrada-do-quadro';
 import { cardsDasPaginas, colunasDeDestino } from '../../lib/quadro';
+import { Surge } from '../surge';
 import { CardQuadro } from './card-quadro';
 
 /**
@@ -99,11 +101,14 @@ export function ColunaEntrada({
         <p className="text-xs text-muted-foreground">Novos negócios para triar</p>
       </header>
 
-      <ApiErrorAlert
-        error={descartar.error}
-        id="quadro-entrada-descartar-erro"
-        title="Não foi possível descartar"
-      />
+      <Surge gap={0} visivel={Boolean(descartar.error)}>
+        <ApiErrorAlert
+          className="mb-3"
+          error={descartar.error}
+          id="quadro-entrada-descartar-erro"
+          title="Não foi possível descartar"
+        />
+      </Surge>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5 pb-3">
         {cardsQuery.isPending ? (
@@ -187,7 +192,7 @@ export function ColunaEntrada({
           </div>
         )}
 
-        {cardsQuery.hasNextPage && (
+        <Presenca deslocar={false} visivel={Boolean(cardsQuery.hasNextPage)}>
           <Button
             aria-busy={cardsQuery.isFetchingNextPage}
             className="w-full"
@@ -201,7 +206,7 @@ export function ColunaEntrada({
           >
             Carregar mais
           </Button>
-        )}
+        </Presenca>
       </div>
 
       <ModalPresence>

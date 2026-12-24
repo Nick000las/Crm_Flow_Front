@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useRemoverMeu } from '../../hooks/use-layout';
+import { Surge } from '../surge';
 
 /**
  * "Voltar ao padrão": apaga o layout próprio de quem está logado.
@@ -46,7 +47,7 @@ export function VoltarPadraoDialog({ open, onOpenChange, onRestaurado }) {
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={open}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Voltar ao padrão da empresa?</AlertDialogTitle>
           <AlertDialogDescription>
@@ -55,11 +56,13 @@ export function VoltarPadraoDialog({ open, onOpenChange, onRestaurado }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={remover.error}
-          id="voltar-padrao-erro"
-          title="Não foi possível voltar ao padrão"
-        />
+        <Surge gap={4} visivel={Boolean(remover.error)}>
+          <ApiErrorAlert
+            error={remover.error}
+            id="voltar-padrao-erro"
+            title="Não foi possível voltar ao padrão"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remover.isPending}>Cancelar</AlertDialogCancel>

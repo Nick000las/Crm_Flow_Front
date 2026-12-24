@@ -5,6 +5,7 @@
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -24,10 +25,14 @@ import { TEXTOS_PONTUACAO_CONFIG as T } from '../../lib/pontuacao-textos';
 export function PontuacaoPrevia({ previa, temMudanca, valido, onTentarDeNovo }) {
   const descricao = descreverPrevia(previa.data);
   let corpo;
+  let estado = 'pronta';
 
   if (!temMudanca || !valido) {
+    estado = 'sem-mudanca';
     corpo = <p className="text-sm text-muted-foreground">{T.previa.semMudanca}</p>;
   } else if (previa.error) {
+    estado = 'erro';
+
     corpo = (
       <div className="grid gap-2">
         <ApiErrorAlert error={previa.error} title={T.previa.erro} />
@@ -43,8 +48,10 @@ export function PontuacaoPrevia({ previa, temMudanca, valido, onTentarDeNovo }) 
       </div>
     );
   } else if (previa.isPending) {
+    estado = 'calculando';
     corpo = <LoadingState inline label={T.previa.calculando} />;
   } else if (!previa.data) {
+    estado = 'sem-mudanca';
     corpo = <p className="text-sm text-muted-foreground">{T.previa.semMudanca}</p>;
   } else if (descricao.vazia) {
     corpo = (
@@ -81,7 +88,11 @@ export function PontuacaoPrevia({ previa, temMudanca, valido, onTentarDeNovo }) 
         <h3 className="text-sm font-semibold">{T.previa.titulo}</h3>
         <p className="text-xs text-muted-foreground">{T.previa.ajuda}</p>
       </div>
-      <div aria-live="polite">{corpo}</div>
+      <div aria-live="polite">
+        <TrocaDeConteudo chave={estado} deslocar={false}>
+          {corpo}
+        </TrocaDeConteudo>
+      </div>
     </Card>
   );
 }

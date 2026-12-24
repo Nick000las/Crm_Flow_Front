@@ -11,6 +11,7 @@ import { useFaixasScore } from '../hooks/use-score';
 import { ORDEM_CICLOS, ROTULOS_CICLO, TEXTOS_FILTRO_CICLO } from '../lib/ciclo-textos';
 import { RESPONSAVEL_NENHUM } from '../lib/filtro';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 import { ListaDeOpcoes } from './valor-do-filtro';
 
 const INPUT_CLASS = 'tabular-nums';
@@ -29,7 +30,7 @@ function Faixa({ legenda, nome, de, ate, tipo, erros, onChange }) {
   };
 
   return (
-    <fieldset className="grid gap-1.5">
+    <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-medium">{legenda}</legend>
       <div className={tipo === 'date' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
         <Input
@@ -47,7 +48,9 @@ function Faixa({ legenda, nome, de, ate, tipo, erros, onChange }) {
           value={ate}
         />
       </div>
-      {erro && <FieldError id={erroId} message={erro} />}
+      <Surge gap={1.5} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </fieldset>
   );
 }
@@ -119,7 +122,7 @@ export function FiltrosFixos({
         tipo="date"
       />
       {comCiclo && (
-        <fieldset className="grid content-start gap-1.5">
+        <fieldset className="flex flex-col content-start gap-1.5">
           <legend className="mb-1.5 text-sm font-medium">{TEXTOS_FILTRO_CICLO.cicloDeVida}</legend>
           <ListaDeOpcoes
             controle={{
@@ -131,9 +134,9 @@ export function FiltrosFixos({
             opcoes={OPCOES_CICLO}
             value={fixos.cicloDeVida ?? []}
           />
-          {erros.cicloDeVida && (
+          <Surge gap={1.5} visivel={Boolean(erros.cicloDeVida)}>
             <FieldError id="filtro-cicloDeVida-erro" message={erros.cicloDeVida} />
-          )}
+          </Surge>
         </fieldset>
       )}
       {comCiclo && comDataConversao && (
@@ -170,7 +173,7 @@ export function FiltrosFixos({
         />
       )}
       {faixas && (
-        <div className="grid content-start gap-1.5">
+        <div className="flow-aparece grid content-start gap-1.5">
           <label className="mb-1.5 text-sm font-medium" htmlFor="filtro-faixa-score">
             Faixa de perfil
           </label>

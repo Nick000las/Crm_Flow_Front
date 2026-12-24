@@ -6,6 +6,8 @@ import { useId } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -49,7 +51,7 @@ function LinhaDoTrecho({ documentoId, trecho, onAviso }) {
           type="date"
           value={trecho.validoAte ?? ''}
         />
-        {trecho.validoAte && (
+        <Presenca visivel={Boolean(trecho.validoAte)} deslocar={false}>
           <Button
             disabled={gravar.isPending}
             onClick={() => salvar(null)}
@@ -59,12 +61,14 @@ function LinhaDoTrecho({ documentoId, trecho, onAviso }) {
           >
             {T.limpar}
           </Button>
-        )}
+        </Presenca>
       </div>
-      {trecho.situacao === 'vencido' && (
+      <Recolhivel aberto={trecho.situacao === 'vencido'}>
         <p className="text-xs font-medium text-destructive">{T.trechoVencido}</p>
-      )}
-      {!trecho.validoAte && <p className="text-xs text-muted-foreground">{T.semValidade}</p>}
+      </Recolhivel>
+      <Recolhivel aberto={!trecho.validoAte}>
+        <p className="text-xs text-muted-foreground">{T.semValidade}</p>
+      </Recolhivel>
       {gravar.error && <ApiErrorAlert error={gravar.error} title={T.erroTrecho} />}
     </li>
   );

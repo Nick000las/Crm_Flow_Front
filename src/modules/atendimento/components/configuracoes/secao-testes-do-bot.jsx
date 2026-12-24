@@ -4,23 +4,22 @@
  * do sistema e a conferência da configuração. Só o DONO, com a flag `atendimento.ia`.
  */
 import { useEffect, useState } from 'react';
-import { FlaskConical, Pencil, Play, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { FlaskConical, Play, Plus, ShieldCheck } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
 import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/useAuth';
 
 import { PAPEIS_GESTAO_BOT } from '../../constants';
@@ -44,14 +43,13 @@ import {
   erroDoCasoDoServidor,
   LIMITES_DOS_TESTES,
   mensagemDoErroDosTestes,
-  perguntaDoCaso,
   rascunhoDoCasoComRespostaRuim,
-  resumoDoEsperado,
   textoDoResumoDeAvaliacoes,
 } from '../../lib/testes-do-bot';
 import { TEXTOS_TESTES as T } from '../../lib/testes-do-bot-textos';
 import { ConferenciaDaConfiguracao } from './conferencia-da-configuracao';
 import { FormularioDoCaso } from './formulario-do-caso';
+import { TestesDoDono, TestesDoSistema } from './linhas-dos-testes';
 import { ResultadoDosTestes } from './resultado-dos-testes';
 import { TestarNoWhatsapp } from './testar-no-whatsapp';
 
@@ -59,205 +57,31 @@ function TestesSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-4" role="status">
       <span className="sr-only">{T.carregando}</span>
-      <Skeleton className="h-24 w-full rounded-xl" />
+      <Skeleton className="h-32 w-full rounded-xl" />
       <Skeleton className="h-48 w-full rounded-xl" />
     </div>
   );
 }
 
-/** Uma linha da lista: pergunta, o que se espera e as ações, com o interruptor "roda ou não". */
-function LinhaDoCaso({ caso, titulos, ocupado, onApagar, onAtivo, onEditar }) {
-  const linhas = resumoDoEsperado(caso.esperado, titulos);
-
-  return (
-    <li className="surface-subtle grid min-w-0 gap-2.5 p-3.5" data-item-animado={caso.id}>
-      <div className="flex min-w-0 flex-wrap items-start gap-3">
-        <div className="grid min-w-0 flex-1 gap-1">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-            <span className="min-w-0 break-words">{caso.titulo}</span>
-            {!caso.ativo && <Badge variant="outline">{T.inativo}</Badge>}
-          </p>
-          <p className="break-words text-xs text-muted-foreground">
-            {`“${perguntaDoCaso(caso.mensagens)}”`}
-          </p>
-        </div>
-        <Switch
-          aria-label={T.ativarCaso(caso.titulo)}
-          checked={caso.ativo}
-          disabled={ocupado}
-          onCheckedChange={(ativo) => onAtivo(caso, ativo)}
-        />
-      </div>
-      <ul className="grid gap-0.5 text-xs text-muted-foreground">
-        {linhas.map((linha) => (
-          <li className="break-words" key={linha}>
-            {linha}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          aria-label={`${T.editar}: ${caso.titulo}`}
-          onClick={() => onEditar(caso)}
-          size="xs"
-          variant="outline"
-        >
-          <Pencil aria-hidden="true" />
-          {T.editar}
-        </Button>
-        <Button
-          aria-label={`${T.apagar}: ${caso.titulo}`}
-          onClick={() => onApagar(caso)}
-          size="xs"
-          variant="outline"
-        >
-          <Trash2 aria-hidden="true" />
-          {T.apagar}
-        </Button>
-      </div>
-    </li>
-  );
+/** O resultado de cada teste na última vez que rodou: `casoId` para passou ou não. */
+function resultadosPorCaso(execucao) {
+  return new Map((execucao?.resultados ?? []).map((item) => [item.casoId, item.aprovado === true]));
 }
 
-function ListaDeCasos({ casos, titulos, limite, aoCriar, aoEditar, aoApagar, aoAtivo, ocupado }) {
-  if (casos.length === 0) {
-    return (
-      <EmptyState
-        action={
-          <Button onClick={aoCriar} size="sm">
-            <Plus aria-hidden="true" />
-            {T.vazioAcao}
-          </Button>
-        }
-        description={T.vazioTexto}
-        icon={FlaskConical}
-        title={T.vazioTitulo}
-      />
-    );
-  }
+/** Quantas respostas o dono marcou como boas, com a taxa, no pé do último resultado. */
+function ResumoDasAvaliacoes({ resumo }) {
+  const temAvaliacoes = Boolean(resumo?.total);
 
   return (
-    <ListaAnimada
-      aria-label={T.casosTitulo}
-      className="grid gap-2"
-      ordem={casos.map((caso) => caso.id)}
+    <p
+      className="mt-4 flex min-w-0 flex-wrap gap-x-1.5 border-t border-border/70 pt-3 text-xs text-muted-foreground"
+      role={temAvaliacoes ? 'status' : 'note'}
     >
-      {casos.map((caso) => (
-        <LinhaDoCaso
-          caso={caso}
-          key={caso.id}
-          ocupado={ocupado}
-          onApagar={aoApagar}
-          onAtivo={aoAtivo}
-          onEditar={aoEditar}
-          titulos={titulos}
-        />
-      ))}
-      <li aria-hidden="true" className="sr-only">
-        {T.contadorDeCasos(casos.length, limite)}
-      </li>
-    </ListaAnimada>
-  );
-}
-
-/**
- * A pergunta do custo antes de rodar: só aparece com a estimativa pronta. Rodar gasta IA, então
- * o dono vê quanto e confirma.
- */
-function PerguntaDoCusto({ estimativa, onConfirmar, onFechar }) {
-  const aviso = avisoDeCusto(estimativa.data);
-
-  if (estimativa.isPending) {
-    return (
-      <p className="text-sm text-muted-foreground" role="status">
-        {T.carregando}
-      </p>
-    );
-  }
-
-  if (estimativa.error) {
-    return <ApiErrorAlert error={estimativa.error} />;
-  }
-
-  if (!aviso) {
-    return (
-      <Alert variant="info">
-        <p>{T.semCasosAtivos}</p>
-      </Alert>
-    );
-  }
-
-  return (
-    <ConfirmationDialog
-      cancelLabel={T.cancelarRodar}
-      confirmLabel={T.confirmarRodar}
-      confirmVariant="default"
-      description={`${aviso.casos} ${aviso.custo} ${aviso.limite}`}
-      onClose={onFechar}
-      onConfirm={onConfirmar}
-      pendingLabel={T.rodando}
-      title={T.confirmarRodarTitulo}
-    />
-  );
-}
-
-/**
- * Os testes prontos do sistema: com selo, sem editar nem excluir. O dono pode desligar um para
- * esta empresa (com confirmação, feita pela seção); religar é direto.
- */
-function CasosDeOuro({ casos, ocupado, aoAlternar }) {
-  const ligados = casos.filter((caso) => caso.ativo).length;
-
-  return (
-    <ul aria-label={T.ouroTitulo} className="grid gap-2">
-      {casos.map((caso) => (
-        <li className="surface-subtle grid min-w-0 gap-2 p-3.5" key={caso.id}>
-          <div className="flex min-w-0 flex-wrap items-start gap-3">
-            <div className="grid min-w-0 flex-1 gap-1">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-                <span className="min-w-0 break-words">{caso.titulo}</span>
-                <Badge variant="outline">
-                  <ShieldCheck aria-hidden="true" className="size-3" />
-                  {T.ouroSelo}
-                </Badge>
-                {!caso.ativo && <Badge variant="outline">{T.ouroDesligado}</Badge>}
-              </p>
-              <p className="break-words text-xs text-muted-foreground">
-                {`“${perguntaDoCaso(caso.mensagens)}”`}
-              </p>
-              <p className="break-words text-xs text-muted-foreground">{caso.porQue}</p>
-            </div>
-            <Switch
-              aria-label={T.ouroAtivarCaso(caso.titulo)}
-              checked={caso.ativo}
-              disabled={ocupado}
-              onCheckedChange={(ativo) => aoAlternar(caso, ativo)}
-            />
-          </div>
-        </li>
-      ))}
-      <li aria-hidden="true" className="sr-only">
-        {T.ouroCabecalho(ligados, casos.length)}
-      </li>
-    </ul>
-  );
-}
-
-/** Quantas respostas o dono marcou como boas, com a taxa. */
-function ResumoDasAvaliacoes({ dados }) {
-  return (
-    <Card className="grid min-w-0 gap-3 p-5" layout="plain">
-      <h3 className="text-sm font-semibold">{T.avaliacoesTitulo}</h3>
-      {!dados?.resumo || dados.resumo.total === 0 ? (
-        <p className="text-sm text-muted-foreground" role="note">
-          {T.avaliacoesVazias}
-        </p>
-      ) : (
-        <p className="text-sm text-foreground" role="status">
-          {textoDoResumoDeAvaliacoes(dados.resumo)}
-        </p>
-      )}
-    </Card>
+      <span className="font-medium text-foreground">{T.avaliacoesTitulo}:</span>
+      <span className="min-w-0">
+        {temAvaliacoes ? textoDoResumoDeAvaliacoes(resumo) : T.avaliacoesVazias}
+      </span>
+    </p>
   );
 }
 
@@ -287,6 +111,7 @@ function Testes() {
   const [conferindo, setConferindo] = useState(false);
   const [aviso, setAviso] = useState('');
   const estimativa = useEstimativaDosTestes(perguntando);
+  const custo = perguntando && !estimativa.isPending ? avisoDeCusto(estimativa.data) : null;
   const ultima = situacao.data?.ultimaExecucao;
   const rodando = Boolean(situacao.data?.emAndamento) || executar.isPending;
   const itens = casos.data?.itens ?? [];
@@ -297,7 +122,9 @@ function Testes() {
   const erroDeExecucao = mensagemDoErroDosTestes(executar.error);
   const titulos = ferramentas.data?.itens ?? [];
   // Os testes do sistema rodam junto: dá para rodar sem nenhum teste próprio.
-  const temOQueRodar = [...itens, ...(ouro.data ?? [])].some((caso) => caso.ativo);
+  const casosDeOuro = ouro.data ?? [];
+  const resultados = resultadosPorCaso(ultima);
+  const temOQueRodar = [...itens, ...casosDeOuro].some((caso) => caso.ativo);
 
   useEffect(() => {
     // Limpa o rascunho da rota: recarregar a página não reabre o formulário.
@@ -322,7 +149,7 @@ function Testes() {
 
   /** Uma resposta ruim de um resultado vira rascunho de caso NOVO (não salva). */
   function criarCasoDoResultado(resultado) {
-    const caso = [...itens, ...(ouro.data ?? [])].find((item) => item.id === resultado.casoId);
+    const caso = [...itens, ...casosDeOuro].find((item) => item.id === resultado.casoId);
 
     if (!caso) {
       return;
@@ -368,10 +195,78 @@ function Testes() {
   }
 
   return (
-    <div className="flow-entra grid gap-4">
-      <p className="max-w-prose text-sm text-muted-foreground">{T.descricao}</p>
+    <div className="flow-entra grid">
+      <p className="max-w-prose pb-4 text-sm text-muted-foreground">{T.descricao}</p>
 
-      <TrocaDeConteudo chave={formulario ? 'formulario' : 'lista'} className="grid min-w-0">
+      <Card className="grid min-w-0 p-5" layout="plain">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+          <h3 className="text-sm font-semibold">{T.resultadoTitulo}</h3>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              aria-expanded={conferindo}
+              onClick={() => setConferindo(true)}
+              size="sm"
+              variant="outline"
+            >
+              <ShieldCheck aria-hidden="true" />
+              {TC.verificarAgora}
+            </Button>
+            <Button
+              disabled={rodando || !temOQueRodar}
+              loading={perguntando && estimativa.isPending}
+              loadingText={T.calculandoCusto}
+              onClick={() => setPerguntando(true)}
+              size="sm"
+            >
+              <Play aria-hidden="true" />
+              {rodando ? T.rodando : T.rodar}
+            </Button>
+          </div>
+        </div>
+        <Recolhivel aberto={Boolean(executar.error)}>
+          <div className="pb-4">
+            {erroDeExecucao ? (
+              <Alert variant="destructive">
+                <p>{erroDeExecucao}</p>
+              </Alert>
+            ) : (
+              <ApiErrorAlert error={executar.error} />
+            )}
+          </div>
+        </Recolhivel>
+        <Recolhivel aberto={perguntando && Boolean(estimativa.error)}>
+          <ApiErrorAlert className="mb-4" error={estimativa.error} />
+        </Recolhivel>
+        <Recolhivel
+          aberto={
+            (Boolean(ouro.data) && Boolean(ultima) && !temOQueRodar) ||
+            (perguntando && Boolean(estimativa.data) && !custo)
+          }
+        >
+          <p className="pb-4 text-sm text-muted-foreground" role="note">
+            {T.semCasosAtivos}
+          </p>
+        </Recolhivel>
+        <ResultadoDosTestes
+          temOQueRodar={temOQueRodar || !ouro.data}
+          aoCriarCaso={criarCasoDoResultado}
+          execucao={ultima}
+          podeAvaliar
+          titulos={titulos}
+        />
+        <ResumoDasAvaliacoes resumo={avaliacoes.data?.resumo} />
+      </Card>
+
+      <Recolhivel aberto={conferindo}>
+        <div className="pt-4">
+          <ConferenciaDaConfiguracao onFechar={() => setConferindo(false)} />
+        </div>
+      </Recolhivel>
+
+      <TrocaDeConteudo
+        chave={formulario ? 'formulario' : 'lista'}
+        className="grid min-w-0 scroll-mt-4 pt-4"
+      >
         {formulario ? (
           <FormularioDoCaso
             caso={formulario.caso}
@@ -384,116 +279,120 @@ function Testes() {
             salvando={salvando}
           />
         ) : (
-          <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="grid gap-0.5">
+          <Card className="grid min-w-0 p-5" layout="plain">
+            <div className="flex min-h-8 flex-wrap items-center justify-between gap-3 pb-3">
+              <div className="flex flex-wrap items-baseline gap-x-2">
                 <h3 className="text-sm font-semibold">{T.casosTitulo}</h3>
                 <p className="text-xs text-muted-foreground">
                   {T.contadorDeCasos(itens.length, limite)}
                 </p>
               </div>
-              {itens.length > 0 && (
-                <Button disabled={noLimite} onClick={() => abrirFormulario(null)} size="sm">
+              <Presenca deslocar={false} visivel={itens.length > 0}>
+                <Button
+                  disabled={noLimite}
+                  onClick={() => abrirFormulario(null)}
+                  size="sm"
+                  variant="outline"
+                >
                   <Plus aria-hidden="true" />
                   {T.novoCaso}
                 </Button>
-              )}
+              </Presenca>
             </div>
-            {noLimite && (
-              <Alert variant="warning">
+            <Recolhivel aberto={noLimite}>
+              <Alert className="mb-3" variant="warning">
                 <p>{T.limiteAtingido(limite)}</p>
               </Alert>
-            )}
-            {(alternar.error || apagar.error) && (
-              <ApiErrorAlert error={alternar.error ?? apagar.error} />
-            )}
-            <ListaDeCasos
-              aoApagar={setApagando}
-              aoAtivo={(caso, ativo) => alternar.mutate({ id: caso.id, ativo })}
-              aoCriar={() => abrirFormulario(null)}
-              aoEditar={abrirFormulario}
-              casos={itens}
-              limite={limite}
-              ocupado={alternar.isPending}
-              titulos={titulos}
-            />
+            </Recolhivel>
+            <Recolhivel aberto={Boolean(alternar.error ?? apagar.error)}>
+              <ApiErrorAlert className="mb-3" error={alternar.error ?? apagar.error} />
+            </Recolhivel>
+            <VazioOuLista
+              aviso={
+                <EmptyState
+                  action={
+                    <Button onClick={() => abrirFormulario(null)} size="sm">
+                      <Plus aria-hidden="true" />
+                      {T.vazioAcao}
+                    </Button>
+                  }
+                  description={T.vazioTexto}
+                  icon={FlaskConical}
+                  title={T.vazioTitulo}
+                />
+              }
+              vazio={itens.length === 0}
+            >
+              <TestesDoDono
+                aoAlternar={(caso, ativo) => alternar.mutate({ id: caso.id, ativo })}
+                aoApagar={setApagando}
+                aoEditar={abrirFormulario}
+                casos={itens}
+                ocupado={alternar.isPending}
+                resultados={resultados}
+                titulos={titulos}
+              />
+            </VazioOuLista>
           </Card>
         )}
       </TrocaDeConteudo>
 
-      <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold">{T.resultadoTitulo}</h3>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setConferindo(true)} size="sm" variant="outline">
-              <ShieldCheck aria-hidden="true" />
-              {TC.verificarAgora}
-            </Button>
-            <Button
-              disabled={rodando || !temOQueRodar}
-              onClick={() => setPerguntando(true)}
-              size="sm"
-            >
-              <Play aria-hidden="true" />
-              {rodando ? T.rodando : T.rodar}
-            </Button>
+      <Card className="mt-4 grid min-w-0 p-5" layout="plain">
+        <div className="grid gap-0.5 pb-3">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h3 className="text-sm font-semibold">{T.ouroTitulo}</h3>
+            {casosDeOuro.length > 0 && (
+              <p className="flow-aparece text-xs text-muted-foreground">
+                {T.ouroCabecalho(
+                  casosDeOuro.filter((caso) => caso.ativo).length,
+                  casosDeOuro.length,
+                )}
+              </p>
+            )}
           </div>
-        </div>
-        {erroDeExecucao && (
-          <Alert variant="destructive">
-            <p>{erroDeExecucao}</p>
-          </Alert>
-        )}
-        {executar.error && !erroDeExecucao && <ApiErrorAlert error={executar.error} />}
-        {ouro.data && !temOQueRodar && (
-          <p className="text-sm text-muted-foreground" role="note">
-            {T.semCasosAtivos}
-          </p>
-        )}
-        {perguntando && (
-          <PerguntaDoCusto
-            estimativa={estimativa}
-            onConfirmar={confirmarRodar}
-            onFechar={() => setPerguntando(false)}
-          />
-        )}
-        <ResultadoDosTestes
-          aoCriarCaso={criarCasoDoResultado}
-          execucao={ultima}
-          podeAvaliar
-          titulos={titulos}
-        />
-      </Card>
-
-      <Presenca visivel={conferindo}>
-        <ConferenciaDaConfiguracao onFechar={() => setConferindo(false)} />
-      </Presenca>
-
-      <Card className="grid min-w-0 gap-4 p-5" layout="plain">
-        <div className="grid gap-0.5">
-          <h3 className="text-sm font-semibold">{T.ouroTitulo}</h3>
           <p className="text-xs text-muted-foreground">{T.ouroDescricao}</p>
         </div>
-        {ouro.error && <ApiErrorAlert error={ouro.error} />}
-        {definirOuro.error && <ApiErrorAlert error={definirOuro.error} title={T.ouroFalhou} />}
+        <Recolhivel aberto={Boolean(ouro.error)}>
+          <ApiErrorAlert className="mb-3" error={ouro.error} />
+        </Recolhivel>
+        <Recolhivel aberto={Boolean(definirOuro.error)}>
+          <ApiErrorAlert className="mb-3" error={definirOuro.error} title={T.ouroFalhou} />
+        </Recolhivel>
         {ouro.isPending && (
-          <p className="text-sm text-muted-foreground" role="status">
-            {T.carregando}
-          </p>
+          <div className="grid gap-2" role="status">
+            <span className="sr-only">{T.carregando}</span>
+            <Skeleton className="h-12 w-full rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-lg" />
+          </div>
         )}
         {ouro.data && (
-          <CasosDeOuro
-            aoAlternar={alternarOuro}
-            casos={ouro.data}
-            ocupado={definirOuro.isPending}
-          />
+          <div className="flow-aparece">
+            <TestesDoSistema
+              aoAlternar={alternarOuro}
+              casos={casosDeOuro}
+              ocupado={definirOuro.isPending}
+              resultados={resultados}
+            />
+          </div>
         )}
       </Card>
 
       <TestarNoWhatsapp />
 
-      <ResumoDasAvaliacoes dados={avaliacoes.data} />
-
+      <ModalPresence>
+        {custo && (
+          <ConfirmationDialog
+            cancelLabel={T.cancelarRodar}
+            confirmLabel={T.confirmarRodar}
+            confirmVariant="default"
+            description={`${custo.casos} ${custo.custo} ${custo.limite}`}
+            onClose={() => setPerguntando(false)}
+            onConfirm={confirmarRodar}
+            pendingLabel={T.rodando}
+            title={T.confirmarRodarTitulo}
+          />
+        )}
+      </ModalPresence>
       <ModalPresence>
         {apagando && (
           <ConfirmationDialog

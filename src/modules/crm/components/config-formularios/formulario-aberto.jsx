@@ -9,6 +9,7 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { isAccessError, toApiError } from '@/services/api';
@@ -21,19 +22,34 @@ import {
   useSalvarFormulario,
 } from '../../hooks/use-formularios';
 import { useUsuarios } from '../../hooks/use-usuarios';
-import { errosDoFormulario } from '../../lib/formularios';
+import { errosDoFormulario, situacaoDoFormulario } from '../../lib/formularios';
 import { EditorFormulario } from './editor-formulario';
+import { TRILHA } from './trilha';
 
 const STATUS_NAO_ENCONTRADO = 404;
 
 function Carregando() {
   return (
-    <div className="grid gap-3" aria-busy="true">
+    <div aria-busy="true" className="@container">
       <LoadingState somenteLeitor label="Carregando formulário…" />
-      <Skeleton className="h-9 w-64" />
-      <Skeleton className="h-40" />
-      <Skeleton className="h-64" />
+      <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+        <Skeleton className="h-112 rounded-xl" />
+      </div>
     </div>
+  );
+}
+
+/** Sem o editor (carregando ou com erro), o cabeçalho já ocupa o lugar do dele. */
+function SemEditor({ titulo = 'Formulário', descricao, children }) {
+  return (
+    <>
+      <PageHeader description={descricao} title={titulo} trail={TRILHA} />
+      {children}
+    </>
   );
 }
 
@@ -53,16 +69,17 @@ export function FormularioAberto({ id, onVoltar, onAviso }) {
   const publicar = usePublicarFormulario(id);
   const [falha, setFalha] = useState(null);
 
+  const [esperou] = useState(
+    formularioQuery.isPending || elegiveisQuery.isPending || camposQuery.isPending,
+  );
+
   /**
    * @param {{
    *   corpo: object | null,
    *   rascunho: import('../../lib/formularios').RascunhoNoForm,
    *   publicarDepois: boolean,
    * }} pedido `corpo: null` = nada a salvar antes
-   */ const [esperou] = useState(
-    formularioQuery.isPending || elegiveisQuery.isPending || camposQuery.isPending,
-  );
-
+   */
   async function gravar({ corpo, rascunho, publicarDepois }) {
     setFalha(null);
     onAviso(null);
@@ -91,30 +108,49 @@ export function FormularioAberto({ id, onVoltar, onAviso }) {
   const erro = formularioQuery.error ?? elegiveisQuery.error ?? camposQuery.error;
 
   if (isAccessError(erro)) {
-    return <AcessoIndisponivel error={erro} />;
+    return (
+      <SemEditor>
+        <AcessoIndisponivel error={erro} />
+      </SemEditor>
+    );
   }
 
   if (formularioQuery.error?.status === STATUS_NAO_ENCONTRADO) {
     return (
-      <EmptyState
-        description="Ele pode ter sido apagado, ou o link está errado."
-        icon={ClipboardList}
-        title="Formulário não encontrado"
-      >
-        <Button onClick={onVoltar} type="button" variant="outline">
-          <ArrowLeft aria-hidden="true" />
-          Voltar aos formulários
-        </Button>
-      </EmptyState>
+      <SemEditor>
+        <EmptyState
+          description="Ele pode ter sido apagado, ou o link está errado."
+          icon={ClipboardList}
+          title="Formulário não encontrado"
+        >
+          <Button onClick={onVoltar} type="button" variant="outline">
+            <ArrowLeft aria-hidden="true" />
+            Voltar aos formulários
+          </Button>
+        </EmptyState>
+      </SemEditor>
     );
   }
 
   if (erro) {
-    return <ApiErrorAlert error={erro} id="config-formulario-carregar-erro" />;
+    return (
+      <SemEditor>
+        <ApiErrorAlert error={erro} id="config-formulario-carregar-erro" />
+      </SemEditor>
+    );
   }
 
   if (formularioQuery.isPending || elegiveisQuery.isPending || camposQuery.isPending) {
-    return <Carregando />;
+    return (
+      <SemEditor
+        descricao={
+          formularioQuery.data ? situacaoDoFormulario(formularioQuery.data) : 'Carregando…'
+        }
+        titulo={formularioQuery.data?.nome}
+      >
+        <Carregando />
+      </SemEditor>
+    );
   }
 
   // A classe fica por fora: o editor remonta a cada gravação.

@@ -32,7 +32,9 @@ import {
   resumoDoResultado,
 } from '../lib/massa';
 import { opcoesDoSeletor, sugestoesDoCampo } from '../lib/opcoes';
+import { AlturaNaTroca } from './altura-na-troca';
 import { SelectSimples } from './select-simples';
+import { Surge } from './surge';
 import { TagsInput } from './tags-input';
 
 const ROTULO_TAGS = 'Etiquetas';
@@ -45,7 +47,7 @@ function Alteracao({ id, rotulo, ativa, onAtivar, erro, desabilitado, children }
   const erroId = `${id}-erro`;
 
   return (
-    <fieldset className="grid gap-2 border-b border-border px-3 py-3 last:border-b-0">
+    <fieldset className="flex flex-col gap-2 border-b border-border px-3 py-3 last:border-b-0">
       <legend className="sr-only">{rotulo}</legend>
       <label className="flex items-center gap-2 text-sm font-medium" htmlFor={`${id}-ativa`}>
         <Checkbox
@@ -56,12 +58,15 @@ function Alteracao({ id, rotulo, ativa, onAtivar, erro, desabilitado, children }
         />
         Alterar {rotulo.toLowerCase()}
       </label>
-      {ativa &&
-        children({
+      <Surge gap={2} visivel={ativa}>
+        {children({
           'aria-describedby': erro ? erroId : undefined,
           'aria-invalid': erro ? true : undefined,
         })}
-      {erro && <FieldError id={erroId} message={erro} />}
+      </Surge>
+      <Surge gap={2} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </fieldset>
   );
 }
@@ -141,17 +146,6 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
     );
   }
 
-  if (resposta) {
-    return (
-      <div className="grid gap-4">
-        <Resultado falhas={falhas} resposta={resposta} />
-        <DialogFooter>
-          <Button onClick={onFechar}>Fechar</Button>
-        </DialogFooter>
-      </div>
-    );
-  }
-
   const selecao = (chave, rotulo) => {
     const campo = campoPorChave.get(chave);
 
@@ -187,88 +181,119 @@ function FormMassa({ leads, campos, usuarios, identificador, onResultado, onFech
 
   return (
     <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-      <div className="border border-border">
-        {selecao('status')}
-        {selecao('fonteLead')}
+      {/* Fica montado nos dois estados: o diálogo passa do formulário ao resultado sem salto. */}
+      <AlturaNaTroca chave={resposta ? 'resultado' : 'formulario'}>
+        {resposta ? (
+          <Resultado falhas={falhas} resposta={resposta} />
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="border border-border">
+              {selecao('status')}
+              {selecao('fonteLead')}
 
-        <Alteracao
-          ativa={form.responsavel.ativa}
-          desabilitado={ocupado}
-          erro={erros.responsavel}
-          id="massa-responsavel"
-          onAtivar={(ativa) => alterar('responsavel', { ativa })}
-          rotulo="Responsável"
-        >
-          {(acessivel) => (
-            <SelectSimples
-              {...acessivel}
-              aria-label="Novo responsável"
-              disabled={ocupado}
-              onChange={(valor) => alterar('responsavel', { valor })}
-              opcoes={[
-                { valor: RESPONSAVEL_NENHUM, rotulo: ROTULO_SEM_RESPONSAVEL },
-                ...usuarios.map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome })),
-              ]}
-              value={form.responsavel.valor}
-            />
-          )}
-        </Alteracao>
+              <Alteracao
+                ativa={form.responsavel.ativa}
+                desabilitado={ocupado}
+                erro={erros.responsavel}
+                id="massa-responsavel"
+                onAtivar={(ativa) => alterar('responsavel', { ativa })}
+                rotulo="Responsável"
+              >
+                {(acessivel) => (
+                  <SelectSimples
+                    {...acessivel}
+                    aria-label="Novo responsável"
+                    disabled={ocupado}
+                    onChange={(valor) => alterar('responsavel', { valor })}
+                    opcoes={[
+                      { valor: RESPONSAVEL_NENHUM, rotulo: ROTULO_SEM_RESPONSAVEL },
+                      ...usuarios.map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome })),
+                    ]}
+                    value={form.responsavel.valor}
+                  />
+                )}
+              </Alteracao>
 
-        {campoTags && (
-          <Alteracao
-            ativa={form.tags.ativa}
-            desabilitado={ocupado}
-            erro={erros.tags}
-            id="massa-tags"
-            onAtivar={(ativa) => alterar('tags', { ativa })}
-            rotulo={campoTags.label ?? ROTULO_TAGS}
-          >
-            {(acessivel) => (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid min-w-0 content-start gap-1.5">
-                  <label className="text-xs text-muted-foreground" htmlFor="massa-tags-adicionar">
-                    Adicionar
-                  </label>
-                  <TagsInput
-                    {...acessivel}
-                    disabled={ocupado}
-                    id="massa-tags-adicionar"
-                    onChange={(adicionar) => alterar('tags', { adicionar })}
-                    sugestoes={sugestoesDoCampo(campoTags)}
-                    value={form.tags.adicionar}
-                  />
-                </div>
-                <div className="grid min-w-0 content-start gap-1.5">
-                  <label className="text-xs text-muted-foreground" htmlFor="massa-tags-remover">
-                    Remover
-                  </label>
-                  <TagsInput
-                    {...acessivel}
-                    disabled={ocupado}
-                    id="massa-tags-remover"
-                    onChange={(remover) => alterar('tags', { remover })}
-                    sugestoes={sugestoesDoCampo(campoTags)}
-                    value={form.tags.remover}
-                  />
-                </div>
-              </div>
-            )}
-          </Alteracao>
+              {campoTags && (
+                <Alteracao
+                  ativa={form.tags.ativa}
+                  desabilitado={ocupado}
+                  erro={erros.tags}
+                  id="massa-tags"
+                  onAtivar={(ativa) => alterar('tags', { ativa })}
+                  rotulo={campoTags.label ?? ROTULO_TAGS}
+                >
+                  {(acessivel) => (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid min-w-0 content-start gap-1.5">
+                        <label
+                          className="text-xs text-muted-foreground"
+                          htmlFor="massa-tags-adicionar"
+                        >
+                          Adicionar
+                        </label>
+                        <TagsInput
+                          {...acessivel}
+                          disabled={ocupado}
+                          id="massa-tags-adicionar"
+                          onChange={(adicionar) => alterar('tags', { adicionar })}
+                          sugestoes={sugestoesDoCampo(campoTags)}
+                          value={form.tags.adicionar}
+                        />
+                      </div>
+                      <div className="grid min-w-0 content-start gap-1.5">
+                        <label
+                          className="text-xs text-muted-foreground"
+                          htmlFor="massa-tags-remover"
+                        >
+                          Remover
+                        </label>
+                        <TagsInput
+                          {...acessivel}
+                          disabled={ocupado}
+                          id="massa-tags-remover"
+                          onChange={(remover) => alterar('tags', { remover })}
+                          sugestoes={sugestoesDoCampo(campoTags)}
+                          value={form.tags.remover}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </Alteracao>
+              )}
+            </div>
+
+            <Surge gap={4} visivel={Boolean(erros.geral)}>
+              <FieldError className="text-sm" message={erros.geral} />
+            </Surge>
+            <Surge gap={4} visivel={Boolean(editar.error)}>
+              <ApiErrorAlert
+                error={editar.error}
+                id="massa-erro"
+                title="Não foi possível aplicar"
+              />
+            </Surge>
+          </div>
         )}
-      </div>
-
-      {erros.geral && <FieldError className="text-sm" message={erros.geral} />}
-      <ApiErrorAlert error={editar.error} id="massa-erro" title="Não foi possível aplicar" />
+      </AlturaNaTroca>
 
       <DialogFooter>
-        <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>
-          Cancelar
-        </DialogClose>
-        <Button aria-busy={ocupado} disabled={ocupado} type="submit" loading={ocupado}>
-          {ocupado
-            ? 'Aplicando…'
-            : `Aplicar a ${leads.length} ${leads.length === 1 ? 'lead' : 'leads'}`}
-        </Button>
+        {resposta ? (
+          <Button key="fechar" onClick={onFechar} type="button">
+            Fechar
+          </Button>
+        ) : (
+          <>
+            <DialogClose render={<Button disabled={ocupado} type="button" variant="outline" />}>
+              Cancelar
+            </DialogClose>
+            <Button aria-busy={ocupado} disabled={ocupado} type="submit" loading={ocupado}>
+              {ocupado
+                ? 'Aplicando…'
+                : `Aplicar a ${leads.length} ${leads.length === 1 ? 'lead' : 'leads'}`}
+            </Button>
+          </>
+        )}
       </DialogFooter>
     </Form>
   );

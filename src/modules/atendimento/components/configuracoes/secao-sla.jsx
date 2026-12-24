@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -87,7 +87,7 @@ function Formulario({ config, podeMudar, onSalvo }) {
           onCheckedChange={(reencaminhar) => mudar({ reencaminhar })}
         />
       </div>
-      <Presenca visivel={atual.reencaminhar && podeReencaminhar}>
+      <Recolhivel aberto={atual.reencaminhar && podeReencaminhar}>
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-maximo`}>{T.maximoRotulo}</Label>
           <Input
@@ -99,7 +99,7 @@ function Formulario({ config, podeMudar, onSalvo }) {
             value={atual.maximo}
           />
         </div>
-      </Presenca>
+      </Recolhivel>
       <FieldError id={`${id}-erro`} message={corpo ? null : T.invalido} />
       <ApiErrorAlert error={gravar.error} title={T.erroSalvar} />
     </Card>

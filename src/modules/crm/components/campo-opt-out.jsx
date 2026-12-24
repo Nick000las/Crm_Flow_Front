@@ -6,6 +6,7 @@ import { FieldError } from '@/components/field-error';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { formatarInstante } from '../lib/formatadores';
+import { Surge } from './surge';
 
 /**
  * Opt-out de marketing (LGPD, `crm.lgpd`) — não é campo de `/fields`: vai
@@ -26,7 +27,7 @@ export function CampoOptOut({ id, value, onChange, desde, erro }) {
   const data = desde ? formatarInstante(desde) : null;
 
   return (
-    <div className="grid gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <label className="flex items-center gap-2 text-sm" htmlFor={id}>
         <Checkbox
           aria-describedby={
@@ -44,7 +45,9 @@ export function CampoOptOut({ id, value, onChange, desde, erro }) {
           Pediu para sair em {data}.
         </p>
       )}
-      {erro && <FieldError id={erroId} message={erro} />}
+      <Surge gap={1.5} visivel={Boolean(erro)}>
+        <FieldError id={erroId} message={erro} />
+      </Surge>
     </div>
   );
 }

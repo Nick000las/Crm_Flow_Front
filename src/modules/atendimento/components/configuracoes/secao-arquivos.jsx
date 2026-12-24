@@ -11,8 +11,9 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -155,39 +156,46 @@ export function SecaoArquivos() {
           />
         </div>
 
-        {itens.length === 0 ? (
-          <EmptyState
-            className="rounded-none border-0 bg-transparent px-5 py-10"
-            description={T.vazioDescricao}
-            icon={FolderOpen}
-            title={T.vazioTitulo}
-          />
-        ) : (
-          <>
-            <div
-              aria-label={T.filtroRotulo}
-              className="flex flex-wrap items-center gap-1.5 border-b border-border px-5 py-2.5"
-              role="group"
+        <VazioOuLista
+          vazio={itens.length === 0}
+          aviso={
+            <EmptyState
+              className="rounded-none border-0 bg-transparent px-5 py-10"
+              description={T.vazioDescricao}
+              icon={FolderOpen}
+              title={T.vazioTitulo}
+            />
+          }
+        >
+          <div
+            aria-label={T.filtroRotulo}
+            className="flex flex-wrap items-center gap-1.5 border-b border-border px-5 py-2.5"
+            role="group"
+          >
+            {Object.values(FILTROS).map((chave) => (
+              <Button
+                aria-pressed={filtro === chave}
+                key={chave}
+                onClick={() => setFiltro(chave)}
+                size="sm"
+                type="button"
+                variant={filtro === chave ? 'secondary' : 'ghost'}
+              >
+                {T.filtros[chave]}
+              </Button>
+            ))}
+          </div>
+          <TrocaDeConteudo chave={filtro}>
+            <VazioOuLista
+              key={filtro}
+              vazio={visiveis.length === 0}
+              aviso={
+                <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                  {T.semResultado}
+                </p>
+              }
             >
-              {Object.values(FILTROS).map((chave) => (
-                <Button
-                  aria-pressed={filtro === chave}
-                  key={chave}
-                  onClick={() => setFiltro(chave)}
-                  size="sm"
-                  type="button"
-                  variant={filtro === chave ? 'secondary' : 'ghost'}
-                >
-                  {T.filtros[chave]}
-                </Button>
-              ))}
-            </div>
-            {visiveis.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-                {T.semResultado}
-              </p>
-            ) : (
-              <ListaAnimada
+              <ListaQueAbre
                 className="divide-y divide-border"
                 ordem={visiveis.map((item) => item.id)}
               >
@@ -201,10 +209,10 @@ export function SecaoArquivos() {
                     onRemover={setRemovendo}
                   />
                 ))}
-              </ListaAnimada>
-            )}
-          </>
-        )}
+              </ListaQueAbre>
+            </VazioOuLista>
+          </TrocaDeConteudo>
+        </VazioOuLista>
       </Card>
     );
   }

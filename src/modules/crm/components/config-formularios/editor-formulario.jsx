@@ -4,11 +4,11 @@
  * a partir do salvo. Montado com a `key` do `atualizadoEm`: depois de salvar, recomeça da
  * resposta.
  */
-import { useMemo, useState } from 'react';
-import { ArrowLeft, CircleAlert } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { TextoCortado } from '@/components/texto-cortado';
+import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import {
   AlertDialog,
@@ -43,15 +43,17 @@ import { CampoForm } from '../campo-form';
 import { ControleTravado } from '../controle-travado';
 import { AlertasDoFormulario } from './alertas-do-formulario';
 import { SecoesDoFormulario } from './secoes-do-formulario';
+import { TRILHA } from './trilha';
 import { VersoesDoFormulario } from './versoes-do-formulario';
 
 const MOTIVO_NADA_NOVO = 'A versão publicada já é igual ao rascunho.';
-const LEGENDA = 'mb-3 text-sm font-semibold';
+const TITULO = 'text-sm font-semibold';
+const COM_ERRO = '[aria-invalid="true"], [data-com-erro] button[aria-expanded]';
 const SEM_ERROS = Object.freeze({ dados: {}, porItem: {}, porAlerta: {}, geral: null });
 
 /**
- * Editor de um formulário: dados, perguntas (seções e campos), termo e
- * alertas (FM5, que precisam do schema em `campos`). Tudo é
+ * Editor de um formulário: perguntas na coluna principal; ajustes, termo, alertas (FM5, que
+ * precisam do schema em `campos`) e versões ao lado, ou abaixo em tela estreita. Tudo é
  * rascunho até "Salvar"; publicar grava uma versão nova a partir do salvo.
  * Montado com a `key` do `atualizadoEm`: depois de salvar, recomeça da resposta.
  *
@@ -90,6 +92,7 @@ export function EditorFormulario({
   const [rascunho, setRascunho] = useState(() => rascunhoDoForm(detalhe.rascunho, campos));
   const [errosLocais, setErrosLocais] = useState(SEM_ERROS);
   const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+  const formRef = useRef(null);
   const inicial = useMemo(
     () => corpoDoPut(dadosDoForm(detalhe), rascunhoDoForm(detalhe.rascunho, campos), campos),
     [detalhe, campos],
@@ -104,6 +107,13 @@ export function EditorFormulario({
   const nadaNovo = !mudou && Boolean(detalhe.versaoAtual) && !detalhe.alteracoesNaoPublicadas;
   const erros = falha?.erros;
   const erroDe = (campo) => errosLocais.dados[campo] ?? erros?.dados[campo] ?? null;
+
+  const totalDeItens = rascunho.secoes.reduce((total, secao) => total + secao.itens.length, 0);
+
+  // O campo com erro pode estar na outra coluna ou bem abaixo, no celular.
+  useEffect(() => {
+    formRef.current?.querySelector(COM_ERRO)?.focus();
+  }, [errosLocais, falha]);
 
   function limpar() {
     setErrosLocais(SEM_ERROS);
@@ -137,203 +147,222 @@ export function EditorFormulario({
     onGravar({ corpo: mudou ? corpo : null, rascunho, publicarDepois });
   }
 
-  function voltar() {
-    if (mudou) {
+  /** "Formulários", na trilha, é um link: com alterações, pergunta antes de sair. */
+  function segurarTrilha(event) {
+    const novaAba = event.ctrlKey || event.metaKey || event.shiftKey;
+
+    if (mudou && !novaAba && event.target instanceof Element && event.target.closest('a')) {
+      event.preventDefault();
       setConfirmandoSaida(true);
-    } else {
-      onVoltar();
     }
   }
 
   return (
     <Form
-      className="grid gap-6"
+      className="@container grid grid-cols-[minmax(0,1fr)]"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         gravar(false);
       }}
+      ref={formRef}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button onClick={voltar} type="button" variant="ghost">
-            <ArrowLeft aria-hidden="true" />
-            Formulários
-          </Button>
-          <TextoCortado as="p" className="truncate text-sm">
-            <span className="font-medium">{detalhe.nome}</span>
-            <span className="ml-2 text-muted-foreground">{situacao}</span>
-          </TextoCortado>
-        </div>
+      <div onClickCapture={segurarTrilha} role="presentation">
+        <PageHeader
+          description={situacao}
+          title={dados.nome.trim() || 'Formulário sem nome'}
+          trail={TRILHA}
+        />
       </div>
 
-      {errosLocais.geral && (
-        <Alert icon={CircleAlert} variant="destructive">
-          {errosLocais.geral}
-        </Alert>
-      )}
-      <ApiErrorAlert
-        error={falha?.error}
-        id="formulario-gravar-erro"
-        title={falha?.publicando ? 'Não foi possível publicar' : 'Não foi possível salvar'}
-      />
-      {erros?.outros.length > 0 && (
-        <ul className="flow-aparece grid gap-1 text-sm wrap-anywhere text-destructive">
-          {erros.outros.map((mensagem) => (
-            <li key={mensagem}>{mensagem}</li>
-          ))}
-        </ul>
-      )}
-
-      <Card as="fieldset" layout="plain" className="grid gap-4 p-4">
-        <legend className={`${LEGENDA} px-1`}>Dados</legend>
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
-          <CampoForm erro={erroDe('nome')} id="formulario-nome" label="Nome" obrigatorio>
-            {(controle) => (
-              <Input
-                {...controle}
-
-                onChange={(event) => mudarDado('nome', event.target.value)}
-                value={dados.nome}
-              />
-            )}
-          </CampoForm>
-          <CampoForm
-            erro={erroDe('validadeDias')}
-            id="formulario-validade"
-            label="Validade do link (dias)"
-            obrigatorio
-          >
-            {(controle) => (
-              <Input
-                {...controle}
-                className="w-32 tabular-nums"
-                inputMode="numeric"
-                max={VALIDADE.MAXIMO}
-                min={VALIDADE.MINIMO}
-                onChange={(event) => mudarDado('validadeDias', event.target.value)}
-                type="number"
-                value={dados.validadeDias}
-              />
-            )}
-          </CampoForm>
-        </div>
-        <CampoForm erro={erroDe('descricao')} id="formulario-descricao" label="Descrição">
-          {(controle) => (
-            <Textarea
-              {...controle}
-              onChange={(event) => mudarDado('descricao', event.target.value)}
-              rows={2}
-              value={dados.descricao}
-            />
-          )}
-        </CampoForm>
-        <div className="flex items-center gap-3">
-          <Switch
-            aria-describedby="formulario-ativo-ajuda"
-            checked={dados.ativo}
-            id="formulario-ativo"
-            onCheckedChange={(ativo) => mudarDado('ativo', ativo)}
-          />
-          <Label htmlFor="formulario-ativo">Ativo</Label>
-          <span className="text-xs text-muted-foreground" id="formulario-ativo-ajuda">
-            Inativo, o formulário fica guardado, mas não é oferecido para envio.
-          </span>
-        </div>
-      </Card>
-
-      <Card as="fieldset" layout="plain" className="grid gap-4 p-4">
-        <legend className={`${LEGENDA} px-1`}>Perguntas</legend>
-        <CampoForm
-          ajuda="Aparece antes das perguntas."
-          erro={erros?.introducao}
-          id="formulario-introducao"
-          label="Introdução"
-        >
-          {(controle) => (
-            <Textarea
-              {...controle}
-              onChange={(event) => mudarRascunho({ ...rascunho, introducao: event.target.value })}
-              rows={3}
-              value={rascunho.introducao}
-            />
-          )}
-        </CampoForm>
-
-        <SecoesDoFormulario
-          elegiveis={elegiveis}
-          erroDasSecoes={erros?.secoes ?? null}
-          errosPorItem={{ ...erros?.porItem, ...errosLocais.porItem }}
-          errosPorSecao={erros?.porSecao ?? {}}
-          indisponiveis={indisponiveis}
-          onChange={mudarRascunho}
-          rascunho={rascunho}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+        {errosLocais.geral && (
+          <Alert icon={CircleAlert} variant="destructive">
+            {errosLocais.geral}
+          </Alert>
+        )}
+        <ApiErrorAlert
+          error={falha?.error}
+          id="formulario-gravar-erro"
+          title={falha?.publicando ? 'Não foi possível publicar' : 'Não foi possível salvar'}
         />
+        {erros?.outros.length > 0 && (
+          <ul className="flow-aparece grid gap-1 text-sm wrap-anywhere text-destructive">
+            {erros.outros.map((mensagem) => (
+              <li key={mensagem}>{mensagem}</li>
+            ))}
+          </ul>
+        )}
 
-        <CampoForm
-          ajuda="Obrigatório para publicar. A pessoa aceita este texto antes de enviar."
-          erro={erros?.termo}
-          id="formulario-termo"
-          label="Termo de aceite"
-        >
-          {(controle) => (
-            <Textarea
-              {...controle}
-              onChange={(event) => mudarRascunho({ ...rascunho, termo: event.target.value })}
-              placeholder="Ex.: Autorizo o uso dos meus dados para o atendimento."
-              rows={4}
-              value={rascunho.termo}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_21rem]">
+          <section aria-labelledby="formulario-perguntas-titulo" className="grid min-w-0 gap-4">
+            <h2 className={TITULO} id="formulario-perguntas-titulo">
+              Perguntas
+              <span className="ml-2 font-normal text-muted-foreground tabular-nums">
+                {totalDeItens}
+              </span>
+            </h2>
+            <CampoForm
+              ajuda="Aparece antes das perguntas."
+              erro={erros?.introducao}
+              id="formulario-introducao"
+              label="Introdução"
+            >
+              {(controle) => (
+                <Textarea
+                  {...controle}
+                  className="min-h-16 bg-card wrap-anywhere"
+                  onChange={(event) =>
+                    mudarRascunho({ ...rascunho, introducao: event.target.value })
+                  }
+                  rows={2}
+                  value={rascunho.introducao}
+                />
+              )}
+            </CampoForm>
+
+            <SecoesDoFormulario
+              elegiveis={elegiveis}
+              erroDasSecoes={erros?.secoes ?? null}
+              errosPorItem={{ ...erros?.porItem, ...errosLocais.porItem }}
+              errosPorSecao={erros?.porSecao ?? {}}
+              indisponiveis={indisponiveis}
+              onChange={mudarRascunho}
+              rascunho={rascunho}
             />
-          )}
-        </CampoForm>
-      </Card>
+          </section>
 
-      <AlertasDoFormulario
-        campos={campos}
-        erroGeral={erros?.alertas ?? null}
-        errosPorAlerta={{ ...erros?.porAlerta, ...errosLocais.porAlerta }}
-        onChange={mudarRascunho}
-        rascunho={rascunho}
-      />
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+            <Card
+              aria-labelledby="formulario-ajustes-titulo"
+              as="section"
+              className="grid gap-4 p-4"
+              layout="plain"
+            >
+              <h2 className={TITULO} id="formulario-ajustes-titulo">
+                Ajustes
+              </h2>
+              <CampoForm erro={erroDe('nome')} id="formulario-nome" label="Nome" obrigatorio>
+                {(controle) => (
+                  <Input
+                    {...controle}
+                    onChange={(event) => mudarDado('nome', event.target.value)}
+                    value={dados.nome}
+                  />
+                )}
+              </CampoForm>
+              <CampoForm
+                erro={erroDe('validadeDias')}
+                id="formulario-validade"
+                label="Validade do link (dias)"
+                obrigatorio
+              >
+                {(controle) => (
+                  <Input
+                    {...controle}
+                    className="w-32 tabular-nums"
+                    inputMode="numeric"
+                    max={VALIDADE.MAXIMO}
+                    min={VALIDADE.MINIMO}
+                    onChange={(event) => mudarDado('validadeDias', event.target.value)}
+                    type="number"
+                    value={dados.validadeDias}
+                  />
+                )}
+              </CampoForm>
+              <div className="grid gap-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="formulario-ativo">Ativo</Label>
+                  <Switch
+                    aria-describedby="formulario-ativo-ajuda"
+                    checked={dados.ativo}
+                    id="formulario-ativo"
+                    onCheckedChange={(ativo) => mudarDado('ativo', ativo)}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground" id="formulario-ativo-ajuda">
+                  Inativo, o formulário fica guardado, mas não é oferecido para envio.
+                </p>
+              </div>
+              <CampoForm erro={erroDe('descricao')} id="formulario-descricao" label="Descrição">
+                {(controle) => (
+                  <Textarea
+                    {...controle}
+                    className="min-h-16 wrap-anywhere"
+                    onChange={(event) => mudarDado('descricao', event.target.value)}
+                    rows={2}
+                    value={dados.descricao}
+                  />
+                )}
+              </CampoForm>
+              <CampoForm
+                ajuda="Obrigatório para publicar. A pessoa aceita este texto antes de enviar."
+                erro={erros?.termo}
+                id="formulario-termo"
+                label="Termo de aceite"
+              >
+                {(controle) => (
+                  <Textarea
+                    {...controle}
+                    className="wrap-anywhere"
+                    onChange={(event) => mudarRascunho({ ...rascunho, termo: event.target.value })}
+                    placeholder="Ex.: Autorizo o uso dos meus dados para o atendimento."
+                    rows={3}
+                    value={rascunho.termo}
+                  />
+                )}
+              </CampoForm>
+            </Card>
 
-      <VersoesDoFormulario formulario={detalhe} nomePorId={nomePorId} />
+            <AlertasDoFormulario
+              campos={campos}
+              erroGeral={erros?.alertas ?? null}
+              errosPorAlerta={{ ...erros?.porAlerta, ...errosLocais.porAlerta }}
+              onChange={mudarRascunho}
+              rascunho={rascunho}
+            />
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-md backdrop-blur">
-        <p className="text-xs text-muted-foreground">
-          {mudou
-            ? 'Você tem alterações não salvas neste formulário.'
-            : nadaNovo
-              ? 'Nenhuma alteração pendente.'
-              : 'Rascunho pronto para publicar uma nova versão.'}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            aria-busy={ocupado}
-            disabled={!mudou || ocupado}
-            loading={ocupado}
-            size="sm"
-            type="submit"
-            variant="outline"
-          >
-            Salvar
-          </Button>
-          <ControleTravado
-            motivo={nadaNovo ? MOTIVO_NADA_NOVO : null}
-            motivoId="formulario-publicar-motivo"
-          >
+            <VersoesDoFormulario formulario={detalhe} nomePorId={nomePorId} />
+          </div>
+        </div>
+
+        <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-md backdrop-blur">
+          <p className="text-xs text-muted-foreground">
+            {mudou
+              ? 'Você tem alterações não salvas neste formulário.'
+              : nadaNovo
+                ? 'Nenhuma alteração pendente.'
+                : 'Rascunho pronto para publicar uma nova versão.'}
+          </p>
+          <div className="flex items-center gap-2">
             <Button
               aria-busy={ocupado}
-              aria-describedby={nadaNovo ? 'formulario-publicar-motivo' : undefined}
-              className={nadaNovo ? 'pointer-events-none' : undefined}
-              disabled={nadaNovo || ocupado}
+              disabled={!mudou || ocupado}
               loading={ocupado}
-              onClick={() => gravar(true)}
               size="sm"
-              type="button"
+              type="submit"
+              variant="outline"
             >
-              {mudou ? 'Salvar e publicar' : 'Publicar'}
+              Salvar
             </Button>
-          </ControleTravado>
+            <ControleTravado
+              motivo={nadaNovo ? MOTIVO_NADA_NOVO : null}
+              motivoId="formulario-publicar-motivo"
+            >
+              <Button
+                aria-busy={ocupado}
+                aria-describedby={nadaNovo ? 'formulario-publicar-motivo' : undefined}
+                className={nadaNovo ? 'pointer-events-none' : undefined}
+                disabled={nadaNovo || ocupado}
+                loading={ocupado}
+                onClick={() => gravar(true)}
+                size="sm"
+                type="button"
+              >
+                {mudou ? 'Salvar e publicar' : 'Publicar'}
+              </Button>
+            </ControleTravado>
+          </div>
         </div>
       </div>
 

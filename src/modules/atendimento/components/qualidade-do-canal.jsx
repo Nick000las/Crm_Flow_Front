@@ -7,6 +7,8 @@ import { PauseCircle, RefreshCw } from 'lucide-react';
 
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -72,23 +74,27 @@ export function QualidadeDoCanal({ canal, estado, podeRetomar, onAviso }) {
         <Badge variant={varianteDaQualidade(qualidade)}>{rotuloDaQualidade(qualidade)}</Badge>
       )}
 
-      {pausado && (
-        <SeloComAjuda
-          ajuda={T.ajudaPausas[estado.pausa]}
-          variant={estado.pausa === 'total' ? 'destructive' : 'warning'}
-        >
-          <PauseCircle aria-hidden="true" className="size-3" />
-          {T.pausas[estado.pausa]}
-        </SeloComAjuda>
-      )}
+      <Presenca visivel={pausado} deslocar={false}>
+        {pausado && (
+          <SeloComAjuda
+            ajuda={T.ajudaPausas[estado.pausa]}
+            variant={estado.pausa === 'total' ? 'destructive' : 'warning'}
+          >
+            <PauseCircle aria-hidden="true" className="size-3" />
+            {T.pausas[estado.pausa]}
+          </SeloComAjuda>
+        )}
+      </Presenca>
 
-      {estado?.errosAltos && <Badge variant="outline">{T.errosAltos}</Badge>}
+      <Presenca visivel={Boolean(estado?.errosAltos)} deslocar={false}>
+        <Badge variant="outline">{T.errosAltos}</Badge>
+      </Presenca>
 
-      {retomadoAMao(estado) && (
+      <Presenca visivel={Boolean(retomadoAMao(estado))} deslocar={false}>
         <SeloComAjuda ajuda={T.ajudaRetomadoAMao} variant="secondary">
           {T.retomadoAMao}
         </SeloComAjuda>
-      )}
+      </Presenca>
 
       <Button
         aria-label={`${T.verificar}: ${canal.nome}`}
@@ -102,20 +108,24 @@ export function QualidadeDoCanal({ canal, estado, podeRetomar, onAviso }) {
         <RefreshCw aria-hidden="true" className={verificar.isPending ? 'animate-spin' : ''} />
       </Button>
 
-      {pausado && podeRetomar && (
+      <Presenca visivel={Boolean(pausado && podeRetomar)} deslocar={false}>
         <Button onClick={() => setConfirmando(true)} size="sm" type="button" variant="outline">
           {T.retomar}
         </Button>
-      )}
+      </Presenca>
 
-      {limite && <p className="w-full text-xs text-muted-foreground">{T.limite(limite)}</p>}
+      <Recolhivel aberto={Boolean(limite)} className="w-full">
+        {limite && <p className="text-xs text-muted-foreground">{T.limite(limite)}</p>}
+      </Recolhivel>
 
-      {ultimoEvento && (
-        <p className="w-full text-xs text-muted-foreground">{T.ultimoEvento(ultimoEvento)}</p>
-      )}
+      <Recolhivel aberto={Boolean(ultimoEvento)} className="w-full">
+        {ultimoEvento && (
+          <p className="text-xs text-muted-foreground">{T.ultimoEvento(ultimoEvento)}</p>
+        )}
+      </Recolhivel>
 
       {verificar.error && (
-        <p className="w-full text-xs text-destructive" role="alert">
+        <p className="flow-aparece w-full text-xs text-destructive" role="alert">
           {verificar.error.message || T.erro}
         </p>
       )}

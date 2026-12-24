@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { ItemPresente } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
@@ -15,7 +15,9 @@ import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { useBuscaNoCatalogo } from '../../hooks/use-orcamentos';
 import { TEXTO_SOB_CONSULTA } from '../../lib/catalogo';
 import { formatarCentavos, formatarPercentual } from '../../lib/orcamento';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const MAXIMO_RESULTADOS = 8;
 
@@ -58,41 +60,49 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
               />
             )}
           </CampoForm>
-          {query.error && <ApiErrorAlert error={query.error} title="Não foi possível buscar" />}
-          {!query.error && query.data && itens.length === 0 && (
-            <p className="flow-aparece text-sm text-muted-foreground" role="status">
-              {termo.trim()
-                ? 'Nenhum item ativo do catálogo com esse nome. Você pode adicionar um item avulso.'
-                : 'O catálogo ainda não tem itens ativos. Adicione um item avulso ou cadastre itens em Configurações → Catálogo.'}
-            </p>
-          )}
-          {itens.length > 0 && (
-            <ul
-              aria-label="Itens do catálogo"
-              className="flow-aparece grid max-h-48 gap-1 overflow-y-auto"
-              data-testid="orcamento-resultados"
+          {/* A margem anula o `gap` do cartão; sem resultado, o espaço de dentro a compensa. */}
+          <div className="-mt-2">
+            <AlturaNaTroca
+              chave={query.error ? 'erro' : query.data ? itens.map((item) => item.id).join() : ''}
+              className="grid gap-2 pt-2"
             >
-              {itens.map((item) => (
-                <li key={item.id}>
-                  <Button
-                    aria-label={`Adicionar ${item.nome} (${textoDoPreco(item)})`}
-                    className="h-auto w-full justify-between gap-3 py-2 whitespace-normal"
-                    disabled={desabilitado}
-                    onClick={() => onCatalogo(item)}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <span className="min-w-0 break-words text-left text-foreground">
-                      {item.nome}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {textoDoPreco(item)}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+              {query.error && <ApiErrorAlert error={query.error} title="Não foi possível buscar" />}
+              {!query.error && query.data && itens.length === 0 && (
+                <p className="flow-aparece text-sm text-muted-foreground" role="status">
+                  {termo.trim()
+                    ? 'Nenhum item ativo do catálogo com esse nome. Você pode adicionar um item avulso.'
+                    : 'O catálogo ainda não tem itens ativos. Adicione um item avulso ou cadastre itens em Configurações → Catálogo.'}
+                </p>
+              )}
+              {itens.length > 0 && (
+                <ul
+                  aria-label="Itens do catálogo"
+                  className="flow-aparece grid max-h-48 gap-1 overflow-y-auto"
+                  data-testid="orcamento-resultados"
+                >
+                  {itens.map((item) => (
+                    <li key={item.id}>
+                      <Button
+                        aria-label={`Adicionar ${item.nome} (${textoDoPreco(item)})`}
+                        className="h-auto w-full justify-between gap-3 py-2 whitespace-normal"
+                        disabled={desabilitado}
+                        onClick={() => onCatalogo(item)}
+                        type="button"
+                        variant="ghost"
+                      >
+                        <span className="min-w-0 break-words text-left text-foreground">
+                          {item.nome}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                          {textoDoPreco(item)}
+                        </span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </AlturaNaTroca>
+          </div>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
@@ -125,7 +135,6 @@ export function AdicionarItens({ comCatalogo, desabilitado, onCatalogo, onAvulso
  * }} props `semDesconto`: sem teto definido; um desconto já digitado ainda pode ser apagado
  */
 export function LinhaDoItem({
-  ref,
   linha,
   indice,
   erros,
@@ -140,106 +149,122 @@ export function LinhaDoItem({
   const rotulo = `Item ${indice + 1}`;
 
   return (
-    <ItemPresente
-      ref={ref}
+    <ItemRecolhivel
       aria-label={rotulo}
       as="li"
-      className="grid gap-3 rounded-lg border border-border bg-card p-3 data-[acima=true]:border-warning/60"
+      className="group/linha pb-3"
       data-acima={acimaDoTeto ? 'true' : undefined}
+      data-item-animado={linha.chave}
       role="group"
     >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 group-data-[acima=true]/linha:border-warning/60">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <CampoForm
+              ajuda={
+                linha.catalogoItemId
+                  ? 'Item do catálogo.'
+                  : 'Item avulso: informe o nome e o preço.'
+              }
+              erro={erros.nome}
+              id={`${base}-nome`}
+              label="Nome do item"
+              obrigatorio
+            >
+              {(controle) => (
+                <Input
+                  {...controle}
+                  disabled={desabilitado}
+                  maxLength={120}
+                  onChange={(event) => onMudar({ nome: event.target.value })}
+                  value={linha.nome}
+                />
+              )}
+            </CampoForm>
+          </div>
+          <Button
+            aria-label={`Remover ${rotulo}${linha.nome ? `: ${linha.nome}` : ''}`}
+            className="mt-5"
+            disabled={desabilitado}
+            onClick={onRemover}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <CampoForm
-            ajuda={
-              linha.catalogoItemId ? 'Item do catálogo.' : 'Item avulso: informe o nome e o preço.'
-            }
-            erro={erros.nome}
-            id={`${base}-nome`}
-            label="Nome do item"
+            erro={erros.quantidade}
+            id={`${base}-quantidade`}
+            label="Quantidade"
             obrigatorio
           >
             {(controle) => (
               <Input
                 {...controle}
+                className="tabular-nums"
                 disabled={desabilitado}
-                maxLength={120}
-                onChange={(event) => onMudar({ nome: event.target.value })}
-                value={linha.nome}
+                inputMode="numeric"
+                onChange={(event) => onMudar({ quantidade: event.target.value })}
+                value={linha.quantidade}
               />
             )}
           </CampoForm>
-        </div>
-        <Button
-          aria-label={`Remover ${rotulo}${linha.nome ? `: ${linha.nome}` : ''}`}
-          className="mt-5"
-          disabled={desabilitado}
-          onClick={onRemover}
-          size="icon"
-          type="button"
-          variant="ghost"
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <CampoForm erro={erros.quantidade} id={`${base}-quantidade`} label="Quantidade" obrigatorio>
-          {(controle) => (
-            <Input
-              {...controle}
-              className="tabular-nums"
-              disabled={desabilitado}
-              inputMode="numeric"
-              onChange={(event) => onMudar({ quantidade: event.target.value })}
-              value={linha.quantidade}
-            />
-          )}
-        </CampoForm>
-        <CampoForm erro={erros.preco} id={`${base}-preco`} label="Preço unitário (R$)" obrigatorio>
-          {(controle) => (
-            <Input
-              {...controle}
-              className="tabular-nums"
-              disabled={desabilitado}
-              inputMode="decimal"
-              onChange={(event) => onMudar({ preco: event.target.value })}
-              placeholder="0,00"
-              value={linha.preco}
-            />
-          )}
-        </CampoForm>
-        <CampoForm erro={erros.desconto} id={`${base}-desconto`} label="Desconto (%)">
-          {(controle) => (
-            <Input
-              {...controle}
-              className="tabular-nums"
-              disabled={desabilitado || (semDesconto && !linha.desconto)}
-              inputMode="decimal"
-              onChange={(event) => onMudar({ desconto: event.target.value })}
-              placeholder="0"
-              value={linha.desconto}
-            />
-          )}
-        </CampoForm>
-        <div className="grid content-start gap-1.5">
-          <span className="text-sm leading-none font-medium" id={`${base}-total-rotulo`}>
-            Total do item
-          </span>
-          <p
-            aria-labelledby={`${base}-total-rotulo`}
-            className="flex h-9 items-center text-sm font-semibold tabular-nums"
+          <CampoForm
+            erro={erros.preco}
+            id={`${base}-preco`}
+            label="Preço unitário (R$)"
+            obrigatorio
           >
-            {formatarCentavos(totalCentavos)}
-          </p>
+            {(controle) => (
+              <Input
+                {...controle}
+                className="tabular-nums"
+                disabled={desabilitado}
+                inputMode="decimal"
+                onChange={(event) => onMudar({ preco: event.target.value })}
+                placeholder="0,00"
+                value={linha.preco}
+              />
+            )}
+          </CampoForm>
+          <CampoForm erro={erros.desconto} id={`${base}-desconto`} label="Desconto (%)">
+            {(controle) => (
+              <Input
+                {...controle}
+                className="tabular-nums"
+                disabled={desabilitado || (semDesconto && !linha.desconto)}
+                inputMode="decimal"
+                onChange={(event) => onMudar({ desconto: event.target.value })}
+                placeholder="0"
+                value={linha.desconto}
+              />
+            )}
+          </CampoForm>
+          <div className="grid content-start gap-1.5">
+            <span className="text-sm leading-none font-medium" id={`${base}-total-rotulo`}>
+              Total do item
+            </span>
+            <p
+              aria-labelledby={`${base}-total-rotulo`}
+              className="flex h-9 items-center text-sm font-semibold tabular-nums"
+            >
+              {formatarCentavos(totalCentavos)}
+            </p>
+          </div>
         </div>
+        <Surge gap={3} visivel={Boolean(acimaDoTeto)}>
+          {acimaDoTeto && (
+            <p className="text-xs text-warning-foreground dark:text-warning">
+              {acimaDoTeto.tetoPercentual === null
+                ? 'Este desconto passa do teto: não há teto de desconto definido.'
+                : `Este desconto passa do teto de ${formatarPercentual(acimaDoTeto.tetoPercentual)}.`}
+            </p>
+          )}
+        </Surge>
       </div>
-      {acimaDoTeto && (
-        <p className="flow-aparece text-xs text-warning-foreground dark:text-warning">
-          {acimaDoTeto.tetoPercentual === null
-            ? 'Este desconto passa do teto: não há teto de desconto definido.'
-            : `Este desconto passa do teto de ${formatarPercentual(acimaDoTeto.tetoPercentual)}.`}
-        </p>
-      )}
-    </ItemPresente>
+    </ItemRecolhivel>
   );
 }

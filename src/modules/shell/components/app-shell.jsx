@@ -143,7 +143,11 @@ export function AppShell({ children }) {
                 className="min-w-0 gap-2 text-foreground"
               >
                 <Menu className="size-5 shrink-0" aria-hidden="true" />
-                <TextoCortado quebrarNoToque={false} className="truncate font-medium">
+                <TextoCortado
+                  quebrarNoToque={false}
+                  className="flow-aparece truncate font-medium"
+                  key={tituloDaBarra}
+                >
                   {tituloDaBarra}
                 </TextoCortado>
               </Button>
@@ -191,10 +195,11 @@ export function AppShell({ children }) {
                 />
               </SheetContent>
             </Sheet>
+            {/* `relative`: texto só para leitor de tela rola com a página em vez de esticar o shell. */}
             <main
               id="conteudo-principal"
               tabIndex={-1}
-              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-pb-16 [@media(max-height:500px)]:scroll-pb-0"
+              className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-pb-16 [@media(max-height:500px)]:scroll-pb-0"
             >
               <PageTransition className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-5">
                 <ConteudoDaRota>{children}</ConteudoDaRota>

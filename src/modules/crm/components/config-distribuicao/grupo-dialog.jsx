@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -23,6 +24,7 @@ import { getFieldError } from '@/services/api';
 import { useCriarGrupo, useEditarGrupo } from '../../hooks/use-distribuicao';
 import { MENSAGENS_DISTRIBUICAO } from '../../lib/distribuicao';
 import { CampoForm } from '../campo-form';
+import { Surge } from '../surge';
 
 const CAMPOS_DO_SERVIDOR = ['nome', 'membros'];
 
@@ -74,7 +76,7 @@ function FormGrupo({ grupo, usuarios, onSalvo }) {
   }
 
   return (
-    <Form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+    <Form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {/* 409 de nome repetido chega em `fields.nome`. */}
       <CampoForm erro={erroNome ?? erroDe('nome')} id="grupo-nome" label="Nome" obrigatorio>
         {(controle) => (
@@ -93,10 +95,11 @@ function FormGrupo({ grupo, usuarios, onSalvo }) {
       </CampoForm>
 
       <CampoForm comoGrupo erro={erroDe('membros')} id="grupo-membros" label="Membros">
-        {() =>
-          usuarios.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum usuário ativo.</p>
-          ) : (
+        {() => (
+          <VazioOuLista
+            aviso={<p className="text-sm text-muted-foreground">Nenhum usuário ativo.</p>}
+            vazio={usuarios.length === 0}
+          >
             <div className="grid max-h-64 gap-2 overflow-y-auto border border-border p-2 sm:grid-cols-2">
               {usuarios.map((usuario) => {
                 const id = `grupo-membro-${usuario.id}`;
@@ -113,21 +116,21 @@ function FormGrupo({ grupo, usuarios, onSalvo }) {
                 );
               })}
             </div>
-          )
-        }
+          </VazioOuLista>
+        )}
       </CampoForm>
       <p className="-mt-2 text-xs text-muted-foreground">
         Os leads do grupo vão para os membros ativos em rodízio. Sem membro ativo, a regra é pulada
         e vale a próxima.
       </p>
 
-      {erroSemCampo && (
+      <Surge gap={4} visivel={Boolean(erroSemCampo)}>
         <ApiErrorAlert
           error={mutacao.error}
           id="grupo-erro"
           title="Não foi possível salvar o grupo"
         />
-      )}
+      </Surge>
 
       <DialogFooter>
         <DialogClose

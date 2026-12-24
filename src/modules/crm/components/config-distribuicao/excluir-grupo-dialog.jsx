@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { useExcluirGrupo } from '../../hooks/use-distribuicao';
+import { Surge } from '../surge';
 
 /**
  * Excluir um grupo. Destino de alguma regra salva = 409, com o nome da
@@ -52,7 +53,7 @@ export function ExcluirGrupoDialog({ grupo, onOpenChange, onExcluido }) {
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={Boolean(grupo)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="flex flex-col">
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir grupo</AlertDialogTitle>
           <AlertDialogDescription>
@@ -61,11 +62,13 @@ export function ExcluirGrupoDialog({ grupo, onOpenChange, onExcluido }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ApiErrorAlert
-          error={excluir.error}
-          id="excluir-grupo-erro"
-          title="Não foi possível excluir"
-        />
+        <Surge gap={4} visivel={Boolean(excluir.error)}>
+          <ApiErrorAlert
+            error={excluir.error}
+            id="excluir-grupo-erro"
+            title="Não foi possível excluir"
+          />
+        </Surge>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>

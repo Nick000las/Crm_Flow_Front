@@ -10,9 +10,9 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
-import { PresencaDeItens } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,12 @@ import {
 } from '../../hooks/use-cadastro';
 import { formatarDuracao } from '../../lib/cadastro';
 import { TEXTOS_CADASTRO as T } from '../../lib/cadastro-textos';
-import { CabecalhoDaSecao, ErroDaSecao, LinhaDoCadastro } from './secao-do-cadastro';
+import {
+  CabecalhoDaSecao,
+  ErroDaSecao,
+  LinhaDoCadastro,
+  ListaDoCadastro,
+} from './secao-do-cadastro';
 import { ServicoDialog } from './servico-dialog';
 
 const S = T.servicos;
@@ -63,31 +68,28 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
     conteudo = (
       <ErroDaSecao erro={servicos.error} onTentar={() => void servicos.refetch()} titulo={S.erro} />
     );
-  } else if (itens.length === 0) {
-    conteudo = (
-      <EmptyState
-        action={
-          podeEditar &&
-          !semRecursos && (
-            <Button onClick={() => abrir(null)} type="button">
-              <Plus aria-hidden="true" />
-              {S.novo}
-            </Button>
-          )
-        }
-        description={semRecursos ? S.precisaDeRecurso : S.vazioDescricao}
-        icon={ClipboardList}
-        title={S.vazioTitulo}
-      />
-    );
   } else {
     conteudo = (
-      <ListaAnimada
-        className="relative grid gap-2"
-        entrar={false}
-        ordem={itens.map((item) => item.id)}
+      <VazioOuLista
+        aviso={
+          <EmptyState
+            action={
+              podeEditar &&
+              !semRecursos && (
+                <Button onClick={() => abrir(null)} type="button">
+                  <Plus aria-hidden="true" />
+                  {S.novo}
+                </Button>
+              )
+            }
+            description={semRecursos ? S.precisaDeRecurso : S.vazioDescricao}
+            icon={ClipboardList}
+            title={S.vazioTitulo}
+          />
+        }
+        vazio={itens.length === 0}
       >
-        <PresencaDeItens>
+        <ListaDoCadastro ordem={itens.map((item) => item.id)}>
           {itens.map((servico) => (
             <LinhaDoCadastro
               acoes={
@@ -159,8 +161,8 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
               )}
             </LinhaDoCadastro>
           ))}
-        </PresencaDeItens>
-      </ListaAnimada>
+        </ListaDoCadastro>
+      </VazioOuLista>
     );
   }
 
@@ -185,11 +187,13 @@ export function AbaServicos({ recursos, podeEditar, onAviso }) {
         descricao={S.descricao}
         titulo={S.titulo}
       />
-      {algumSemAtendente && (
-        <Alert variant="warning">
-          <p className="text-foreground">{S.ninguemAtende}</p>
-        </Alert>
-      )}
+      <Recolhivel aberto={algumSemAtendente} className="-mb-4">
+        <div className="pb-4">
+          <Alert variant="warning">
+            <p className="text-foreground">{S.ninguemAtende}</p>
+          </Alert>
+        </div>
+      </Recolhivel>
       <ApiErrorAlert error={erroAoAtivar} title={S.erro} />
       <AsyncContent loading={servicos.isPending} skeleton={<ListaSkeleton linhas={3} />}>
         {conteudo}

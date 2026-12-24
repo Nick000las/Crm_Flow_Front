@@ -8,6 +8,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { FieldError } from '@/components/field-error';
 import { LoadingState } from '@/components/loading-state';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -39,7 +40,7 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
   const explicacao = item.explicacao;
 
   return (
-    <li className="surface-subtle grid gap-2.5 p-3.5">
+    <li className="surface-subtle p-3.5">
       <div className="flex items-start gap-3">
         <Checkbox
           checked={Boolean(escolhida)}
@@ -69,33 +70,35 @@ function LinhaDaFerramenta({ item, escolhida, id, onLigar, onAutonomia }) {
         )}
       </div>
 
-      {escolhida && !item.sumiu && (
-        <div className="flow-entra grid gap-1.5 pl-7">
-          <Label htmlFor={`${id}-autonomia`}>{T.autonomiaDaRotina}</Label>
-          <NativeSelect
-            id={`${id}-autonomia`}
-            onChange={(evento) => onAutonomia(evento.target.value)}
-            value={autonomiaNaTela(item.nome, escolhida.autonomia)}
-          >
-            {autonomiasParaEscolher(item.nome).map((valor) => (
-              <option key={valor} value={valor}>
-                {rotuloDaAutonomia(valor, item.nome)}
-              </option>
-            ))}
-          </NativeSelect>
-          <p className="text-xs text-muted-foreground">
-            {T.autonomiaNaPratica(
-              rotuloDaAutonomia(autonomiaEfetiva(escolhida.autonomia, doTenant), item.nome),
-            )}
-          </p>
-          {doTenant === 'desligado' && (
-            <p className="flex items-start gap-1.5 text-xs text-warning">
-              <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-              <span>{T.ferramentaBloqueada}</span>
+      <Recolhivel aberto={Boolean(escolhida && !item.sumiu)}>
+        {escolhida && !item.sumiu && (
+          <div className="grid gap-1.5 pt-2.5 pl-7">
+            <Label htmlFor={`${id}-autonomia`}>{T.autonomiaDaRotina}</Label>
+            <NativeSelect
+              id={`${id}-autonomia`}
+              onChange={(evento) => onAutonomia(evento.target.value)}
+              value={autonomiaNaTela(item.nome, escolhida.autonomia)}
+            >
+              {autonomiasParaEscolher(item.nome).map((valor) => (
+                <option key={valor} value={valor}>
+                  {rotuloDaAutonomia(valor, item.nome)}
+                </option>
+              ))}
+            </NativeSelect>
+            <p className="text-xs text-muted-foreground">
+              {T.autonomiaNaPratica(
+                rotuloDaAutonomia(autonomiaEfetiva(escolhida.autonomia, doTenant), item.nome),
+              )}
             </p>
-          )}
-        </div>
-      )}
+            {doTenant === 'desligado' && (
+              <p className="flex items-start gap-1.5 text-xs text-warning">
+                <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                <span>{T.ferramentaBloqueada}</span>
+              </p>
+            )}
+          </div>
+        )}
+      </Recolhivel>
     </li>
   );
 }

@@ -65,7 +65,11 @@ export function RascunhoDasEtapas({ onCarregar, onPublicado }) {
       <div className="grid gap-2 text-sm">
         <p>{T.gatilhosRascunho}</p>
         {rascunho.desatualizado && <p>{T.gatilhosDesatualizado}</p>}
-        {erro && <p role="alert">{erro}</p>}
+        {erro && (
+          <p className="flow-aparece" role="alert">
+            {erro}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => onCarregar(rascunho)} size="sm" type="button" variant="outline">
             {T.gatilhosCarregar}

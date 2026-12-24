@@ -3,6 +3,7 @@
  * uma etapa a mais de propósito: arrastar sem querer não muda o horário de ninguém. A recusa do
  * back (409) aparece aqui, com a saída para "Remarcar" escolhendo entre os horários livres.
  */
+import { Presenca } from '@/components/motion/presenca';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,16 +63,11 @@ function ConteudoDoMover({ reserva, destino, fuso, onEscolherOutro, onConcluido 
         <DialogClose render={<Button disabled={mover.isPending} type="button" variant="outline" />}>
           {M.manter}
         </DialogClose>
-        {mover.error && (
-          <Button
-            className="flow-aparece"
-            onClick={() => onEscolherOutro(reserva)}
-            type="button"
-            variant="outline"
-          >
+        <Presenca visivel={Boolean(mover.error)} deslocar={false}>
+          <Button onClick={() => onEscolherOutro(reserva)} type="button" variant="outline">
             {M.escolherOutro}
           </Button>
-        )}
+        </Presenca>
         <Button
           loading={mover.isPending}
           loadingText={M.confirmando}

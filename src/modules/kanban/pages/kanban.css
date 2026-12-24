@@ -59,6 +59,15 @@
   gap: 0.4rem;
   margin-bottom: 0.9rem;
 }
+/* No celular os botões são grandes: se o nome não couber ao lado, eles descem. */
+@media (width < 40rem) {
+  .kb-column header {
+    flex-wrap: wrap;
+  }
+  .kb-column header h2 {
+    flex: 1 1 auto;
+  }
+}
 .kb-column h2 {
   display: flex;
   align-items: center;
@@ -71,10 +80,13 @@
   white-space: nowrap;
 }
 .kb-column h2 span {
-  flex-shrink: 0;
   margin-left: 0.4rem;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+}
+/* O fundo claro é do contador; o nome fica sobre a coluna. */
+:root .kb-column header h2 span:first-child {
+  background: none;
 }
 .kb-card {
   box-shadow: var(--elevation-xs);
@@ -421,6 +433,7 @@
 }
 .kb-activity {
   margin: 1.5rem 0;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border);
 }
 .kb-activity h3 {

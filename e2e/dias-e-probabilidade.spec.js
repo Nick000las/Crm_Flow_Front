@@ -128,8 +128,12 @@ test('o editor é o único lugar que grava, e só manda o que mudou', async ({ p
 
   // Renomear a etapa que já esfria não manda os dias (nem null).
   await painel.getByRole('button', { name: 'Editar etapa Novo' }).click();
-  await painel.getByRole('textbox', { name: /^Nome da etapa/ }).fill('Entrada');
-  await painel.getByRole('button', { name: 'Salvar etapa' }).click();
+
+  // A edição de "Proposta" ainda está fechando: cada uma é uma região própria.
+  const edicao = painel.getByRole('region', { name: 'Editar etapa Novo' });
+
+  await edicao.getByRole('textbox', { name: /^Nome da etapa/ }).fill('Entrada');
+  await edicao.getByRole('button', { name: 'Salvar etapa' }).click();
 
   await expect.poll(() => chamadas.length).toBe(2);
   expect(chamadas[1].corpo).toEqual({ label: 'Entrada' });
@@ -180,6 +184,10 @@ test('texto para o cliente: só em etapa aberta, vazio por padrão, grava e apag
   expect(chamadas[1].corpo).toEqual({ textoPublico: null });
 
   await painel.getByRole('button', { name: 'Editar etapa Ganho' }).click();
-  await expect(salvar).toBeVisible();
-  await expect(texto).toHaveCount(0);
+
+  // A edição de "Proposta" ainda pode estar fechando.
+  const ganho = painel.getByRole('region', { name: 'Editar etapa Ganho' });
+
+  await expect(ganho.getByRole('button', { name: 'Salvar etapa' })).toBeVisible();
+  await expect(ganho.getByLabel('Texto para o cliente')).toHaveCount(0);
 });

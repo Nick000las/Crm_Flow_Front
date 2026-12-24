@@ -12,8 +12,9 @@ import { AcessoIndisponivel } from '@/components/acesso-indisponivel';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
 import { AsyncContent, LinhasSkeleton } from '@/components/loading-skeletons';
-import { ListaAnimada } from '@/components/motion/lista-animada';
-import { ItemPresente, PresencaDeItens } from '@/components/motion/presenca';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { Presenca } from '@/components/motion/presenca';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { PageHeader } from '@/components/page-header';
 import { StatusToast } from '@/components/status-toast';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -33,7 +34,7 @@ import { TEXTOS_ETIQUETAS as T } from '../inbox/lib/etiquetas-textos';
 const numero = new Intl.NumberFormat('pt-BR');
 
 /** Uma etiqueta: selo, conversas abertas, situação e as ações. Empilha no celular. */
-function LinhaDaEtiqueta({ etiqueta, onEditar, onAviso, ref }) {
+function LinhaDaEtiqueta({ etiqueta, onEditar, onAviso }) {
   const editar = useEditarEtiqueta();
   const ativa = etiqueta.ativa;
 
@@ -49,43 +50,41 @@ function LinhaDaEtiqueta({ etiqueta, onEditar, onAviso, ref }) {
   }
 
   return (
-    <ItemPresente
-      as="li"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5"
-      data-item-animado={etiqueta.id}
-      data-etiqueta-id={etiqueta.id}
-      ref={ref}
-    >
-      <div className="flex min-w-0 flex-1 basis-40 items-center">
-        <EtiquetaChip etiqueta={etiqueta} />
+    <ItemRecolhivel as="li" data-item-animado={etiqueta.id} data-etiqueta-id={etiqueta.id}>
+      <div className="pb-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2.5">
+          <div className="flex min-w-0 flex-1 basis-40 items-center">
+            <EtiquetaChip etiqueta={etiqueta} />
+          </div>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            <span className="font-medium text-foreground">
+              {numero.format(etiqueta.conversas ?? 0)}
+            </span>{' '}
+            {etiqueta.conversas === 1 ? T.conversaAberta : T.colunaConversas.toLowerCase()}
+          </p>
+          <div className="flex items-center gap-2 text-xs">
+            <Switch
+              aria-label={ativa ? T.desativarAria(etiqueta.nome) : T.reativarAria(etiqueta.nome)}
+              checked={ativa}
+              disabled={editar.isPending}
+              onCheckedChange={alternar}
+            />
+            <span className={ativa ? 'text-foreground' : 'text-muted-foreground'}>
+              {ativa ? T.ativa : T.desativada}
+            </span>
+          </div>
+          <Button
+            aria-label={T.editarAria(etiqueta.nome)}
+            onClick={() => onEditar(etiqueta)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {T.editar}
+          </Button>
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground tabular-nums">
-        <span className="font-medium text-foreground">
-          {numero.format(etiqueta.conversas ?? 0)}
-        </span>{' '}
-        {etiqueta.conversas === 1 ? T.conversaAberta : T.colunaConversas.toLowerCase()}
-      </p>
-      <div className="flex items-center gap-2 text-xs">
-        <Switch
-          aria-label={ativa ? T.desativarAria(etiqueta.nome) : T.reativarAria(etiqueta.nome)}
-          checked={ativa}
-          disabled={editar.isPending}
-          onCheckedChange={alternar}
-        />
-        <span className={ativa ? 'text-foreground' : 'text-muted-foreground'}>
-          {ativa ? T.ativa : T.desativada}
-        </span>
-      </div>
-      <Button
-        aria-label={T.editarAria(etiqueta.nome)}
-        onClick={() => onEditar(etiqueta)}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        {T.editar}
-      </Button>
-    </ItemPresente>
+    </ItemRecolhivel>
   );
 }
 
@@ -156,38 +155,38 @@ export default function EtiquetasPage() {
         </Button>
       </div>
     );
-  } else if (data && etiquetas.length === 0) {
-    conteudo = (
-      <EmptyState description={T.vazioDescricao} icon={Tags} title={T.vazioTitulo}>
-        {botaoNova}
-        <Button
-          loading={criandoExemplos}
-          loadingText={T.salvando}
-          onClick={() => void criarExemplos()}
-          type="button"
-          variant="outline"
-        >
-          {T.usarExemplo}
-        </Button>
-      </EmptyState>
-    );
   } else if (data) {
     conteudo = (
-      <div className="grid gap-3">
-        <p
-          className="text-xs text-muted-foreground"
-          data-uso-do-catalogo=""
-          role={cheio ? 'alert' : undefined}
-        >
-          {cheio ? T.limiteAtingido(limite) : T.usoDoLimite(etiquetas.length, limite)}
-        </p>
-        <ListaAnimada
-          aria-label={T.titulo}
-          className="relative grid gap-2"
-          entrar={false}
-          ordem={etiquetas.map((item) => item.id)}
-        >
-          <PresencaDeItens>
+      <VazioOuLista
+        vazio={etiquetas.length === 0}
+        aviso={
+          <EmptyState description={T.vazioDescricao} icon={Tags} title={T.vazioTitulo}>
+            {botaoNova}
+            <Button
+              loading={criandoExemplos}
+              loadingText={T.salvando}
+              onClick={() => void criarExemplos()}
+              type="button"
+              variant="outline"
+            >
+              {T.usarExemplo}
+            </Button>
+          </EmptyState>
+        }
+      >
+        <div className="grid gap-3">
+          <p
+            className="text-xs text-muted-foreground"
+            data-uso-do-catalogo=""
+            role={cheio ? 'alert' : undefined}
+          >
+            {cheio ? T.limiteAtingido(limite) : T.usoDoLimite(etiquetas.length, limite)}
+          </p>
+          <ListaQueAbre
+            aria-label={T.titulo}
+            className="-mb-2"
+            ordem={etiquetas.map((item) => item.id)}
+          >
             {etiquetas.map((etiqueta) => (
               <LinhaDaEtiqueta
                 key={etiqueta.id}
@@ -196,16 +195,20 @@ export default function EtiquetasPage() {
                 onEditar={abrir}
               />
             ))}
-          </PresencaDeItens>
-        </ListaAnimada>
-      </div>
+          </ListaQueAbre>
+        </div>
+      </VazioOuLista>
     );
   }
 
   return (
     <>
       <PageHeader
-        actions={!error && etiquetas.length > 0 ? botaoNova : null}
+        actions={
+          <Presenca deslocar={false} visivel={!error && etiquetas.length > 0}>
+            {botaoNova}
+          </Presenca>
+        }
         description={`${T.subtitulo} ${T.diferencaDaTag}`}
         eyebrow="Atendimento"
         title={T.titulo}

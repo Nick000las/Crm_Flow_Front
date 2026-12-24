@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { Surge } from '@/modules/crm/components/surge';
 
 import { ArmazenamentoTable } from '../components/armazenamento-table';
 import { useArmazenamento } from '../hooks/use-armazenamento';
@@ -79,7 +80,9 @@ export default function ArmazenamentoPage() {
           <ApiErrorAlert error={erro} id={ERRO_ID} />
         ) : resumo ? (
           <div aria-busy={atualizando} className="grid grid-cols-1 gap-6">
-            {erro && <ApiErrorAlert error={erro} id={ERRO_ID} />}
+            <Surge gap={5} primeiro visivel={Boolean(erro)}>
+              <ApiErrorAlert error={erro} id={ERRO_ID} />
+            </Surge>
             {atualizando && <LoadingState somenteLeitor label="Atualizando armazenamento…" />}
             <ResumoDeUso resumo={resumo} />
             <div data-tour="admin-storage-table">

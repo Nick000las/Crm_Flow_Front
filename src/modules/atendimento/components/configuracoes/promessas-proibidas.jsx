@@ -7,7 +7,8 @@ import { Plus, X } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre, VazioOuLista } from '@/components/motion/lista-que-abre';
+import { ItemRecolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -153,35 +154,34 @@ function EditorDasPromessas({ config }) {
                 {T.contador(lista.length, limites.itens)}
               </p>
             </div>
-            {lista.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{T.vazio}</p>
-            ) : (
-              <ListaAnimada
+            <VazioOuLista
+              vazio={lista.length === 0}
+              aviso={<p className="text-sm text-muted-foreground">{T.vazio}</p>}
+            >
+              <ListaQueAbre
                 aria-labelledby={`${prefixo}-lista`}
                 className="divide-y divide-border rounded-lg border border-border"
                 ordem={lista}
               >
                 {lista.map((termo) => (
-                  <li
-                    className="flex items-center justify-between gap-3 py-1 pr-1 pl-3"
-                    data-item-animado={termo}
-                    key={termo}
-                  >
-                    <span className="min-w-0 text-sm break-words">{termo}</span>
-                    <Button
-                      aria-label={T.remover(termo)}
-                      disabled={gravar.isPending}
-                      onClick={() => remover(termo)}
-                      size="icon-sm"
-                      type="button"
-                      variant="ghost"
-                    >
-                      <X aria-hidden="true" />
-                    </Button>
-                  </li>
+                  <ItemRecolhivel as="li" data-item-animado={termo} key={termo}>
+                    <div className="flex items-center justify-between gap-3 py-1 pr-1 pl-3">
+                      <span className="min-w-0 text-sm break-words">{termo}</span>
+                      <Button
+                        aria-label={T.remover(termo)}
+                        disabled={gravar.isPending}
+                        onClick={() => remover(termo)}
+                        size="icon-sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </ItemRecolhivel>
                 ))}
-              </ListaAnimada>
-            )}
+              </ListaQueAbre>
+            </VazioOuLista>
             <FieldError id={`${prefixo}-erro-lista`} message={erroDoServidor} />
           </div>
         </div>

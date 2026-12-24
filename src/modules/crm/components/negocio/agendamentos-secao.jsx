@@ -16,14 +16,14 @@ import {
 } from '@/modules/agenda/hooks/use-reservas';
 import { TEXTOS_AGENDAMENTOS as T } from '@/modules/agenda/lib/agendamentos-textos';
 
-/** @param {{ oportunidadeId: string }} props */
+/** Vazia, é só uma frase ao lado do título. @param {{ oportunidadeId: string }} props */
 function Lista({ oportunidadeId }) {
   const consulta = useReservasDaOportunidade(oportunidadeId);
   const esperou = useEsperou(consulta.isPending);
 
   if (consulta.isPending) {
     return (
-      <div aria-busy="true" className="grid gap-2">
+      <div aria-busy="true" className="grid w-full gap-2">
         <LoadingState somenteLeitor label={T.carregando} />
         <Skeleton className="h-16" />
       </div>
@@ -32,7 +32,7 @@ function Lista({ oportunidadeId }) {
 
   if (consulta.error) {
     return (
-      <div className="grid gap-2">
+      <div className="grid w-full gap-2">
         <ApiErrorAlert error={consulta.error} title={T.erro} />
         <Button
           className="w-fit"
@@ -52,15 +52,14 @@ function Lista({ oportunidadeId }) {
 
   if (reservas.length === 0) {
     return (
-      <div className={cn('grid gap-1 text-sm text-muted-foreground', esperou && 'flow-aparece')}>
-        <p>{T.vazioNegocio}</p>
-        <p className="text-xs">{T.vazioNegocioAjuda}</p>
-      </div>
+      <p className={cn('text-sm text-muted-foreground', esperou && 'flow-aparece')}>
+        {T.vazioNegocio}
+      </p>
     );
   }
 
   return (
-    <ul className={cn('grid gap-2', esperou && 'flow-aparece')}>
+    <ul className={cn('grid w-full gap-2', esperou && 'flow-aparece')}>
       {reservas.map((reserva) => (
         <ItemDeAgendamento key={reserva.id} fuso={fuso} reserva={reserva} />
       ))}
@@ -75,7 +74,10 @@ export function AgendamentosSecao({ oportunidadeId }) {
   }
 
   return (
-    <section aria-label={T.titulo} className="grid gap-2">
+    <section
+      aria-label={T.titulo}
+      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2"
+    >
       <h3 className="text-sm font-semibold">{T.titulo}</h3>
       <Lista oportunidadeId={oportunidadeId} />
     </section>

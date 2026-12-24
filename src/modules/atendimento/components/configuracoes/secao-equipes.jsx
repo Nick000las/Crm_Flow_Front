@@ -10,8 +10,9 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
-import { ListaAnimada } from '@/components/motion/lista-animada';
+import { ListaQueAbre } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { ItemRecolhivel, Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -136,11 +137,11 @@ function Roteamento({ painel, podeMudar, onAviso }) {
         ))}
       </ul>
 
-      {painel.ativo && !painel.dentroDoHorario && (
+      <Recolhivel aberto={painel.ativo && !painel.dentroDoHorario}>
         <Alert variant="warning">
           <p className="text-foreground">{T.foraDoHorarioAgora}</p>
         </Alert>
-      )}
+      </Recolhivel>
 
       <CampoDeLimite
         ajuda={T.limitePadraoAjuda(painel.limites.limiteMinimo, painel.limites.limiteMaximo)}
@@ -179,80 +180,86 @@ function Filas({ painel, podeMudar, onAviso }) {
 
   return (
     <section aria-labelledby="equipes-filas" className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="grid gap-1">
-          <h3 className="text-sm font-semibold" id="equipes-filas">
-            {T.filasTitulo}
-          </h3>
-          <p className="text-sm text-muted-foreground">{T.filasDescricao}</p>
-        </div>
-        {podeMudar && (
-          <Button
-            disabled={noLimiteDeFilas}
-            onClick={() => setEditando({ fila: null })}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <Plus aria-hidden="true" data-icon="inline-start" />
-            {T.novaFila}
-          </Button>
-        )}
-      </div>
-      {podeMudar && noLimiteDeFilas && (
-        <p className="text-xs text-muted-foreground">{T.limiteDeFilas(painel.limites.filas)}</p>
-      )}
-
-      <ListaAnimada className="grid gap-2" ordem={painel.filas.map((fila) => fila.id)}>
-        {painel.filas.map((fila) => (
-          <li data-item-animado={fila.id} key={fila.id}>
-            <Card
-              className="flex flex-wrap items-start justify-between gap-3 p-4"
-              data-fila={fila.id}
-              layout="plain"
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid gap-1">
+            <h3 className="text-sm font-semibold" id="equipes-filas">
+              {T.filasTitulo}
+            </h3>
+            <p className="text-sm text-muted-foreground">{T.filasDescricao}</p>
+          </div>
+          {podeMudar && (
+            <Button
+              disabled={noLimiteDeFilas}
+              onClick={() => setEditando({ fila: null })}
+              size="sm"
+              type="button"
+              variant="outline"
             >
-              <div className="grid min-w-0 gap-1">
-                <p className="flex items-center gap-2 text-sm font-medium">
-                  {fila.nome}
-                  {fila.padrao && <Badge variant="outline">{T.padrao}</Badge>}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {T.membros(fila.membros.length)} · {T.semDono(fila.semDono)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {fila.membros.length > 0
-                    ? fila.membros.map((id) => nomes.get(id) ?? '—').join(', ')
-                    : T.semMembros}
-                </p>
-              </div>
-              {podeMudar && (
-                <div className="flex items-center gap-1">
-                  <Button
-                    aria-label={`${T.editarFila}: ${fila.nome}`}
-                    onClick={() => setEditando({ fila })}
-                    size="icon-sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  {!fila.padrao && (
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {T.novaFila}
+            </Button>
+          )}
+        </div>
+        <Recolhivel aberto={podeMudar && noLimiteDeFilas}>
+          <p className="pt-2 text-xs text-muted-foreground">
+            {T.limiteDeFilas(painel.limites.filas)}
+          </p>
+        </Recolhivel>
+      </div>
+
+      <ListaQueAbre className="-mb-2" ordem={painel.filas.map((fila) => fila.id)}>
+        {painel.filas.map((fila) => (
+          <ItemRecolhivel as="li" data-item-animado={fila.id} key={fila.id}>
+            <div className="pb-2">
+              <Card
+                className="flex flex-wrap items-start justify-between gap-3 p-4"
+                data-fila={fila.id}
+                layout="plain"
+              >
+                <div className="grid min-w-0 gap-1">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    {fila.nome}
+                    {fila.padrao && <Badge variant="outline">{T.padrao}</Badge>}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {T.membros(fila.membros.length)} · {T.semDono(fila.semDono)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {fila.membros.length > 0
+                      ? fila.membros.map((id) => nomes.get(id) ?? '—').join(', ')
+                      : T.semMembros}
+                  </p>
+                </div>
+                {podeMudar && (
+                  <div className="flex items-center gap-1">
                     <Button
-                      aria-label={`${T.apagarFila}: ${fila.nome}`}
-                      onClick={() => setApagando(fila)}
+                      aria-label={`${T.editarFila}: ${fila.nome}`}
+                      onClick={() => setEditando({ fila })}
                       size="icon-sm"
                       type="button"
                       variant="ghost"
                     >
-                      <Trash2 aria-hidden="true" />
+                      <Pencil aria-hidden="true" />
                     </Button>
-                  )}
-                </div>
-              )}
-            </Card>
-          </li>
+                    {!fila.padrao && (
+                      <Button
+                        aria-label={`${T.apagarFila}: ${fila.nome}`}
+                        onClick={() => setApagando(fila)}
+                        size="icon-sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </Card>
+            </div>
+          </ItemRecolhivel>
         ))}
-      </ListaAnimada>
+      </ListaQueAbre>
 
       <FilaDialog
         atendentes={painel.atendentes}

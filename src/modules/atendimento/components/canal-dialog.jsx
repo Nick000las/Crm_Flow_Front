@@ -10,6 +10,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { FieldError } from '@/components/field-error';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -270,11 +271,11 @@ function FormCanal({ canal, onSalvo, onSalvandoChange }) {
             </div>
           )}
         </Campo>
-        {motivo && (
+        <Recolhivel aberto={Boolean(motivo)}>
           <p className="text-xs text-muted-foreground" id={motivoId}>
             {motivo}
           </p>
-        )}
+        </Recolhivel>
       </div>
 
       {!editando && (

@@ -7,7 +7,7 @@ import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
-import { Presenca } from '@/components/motion/presenca';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { StatusToast } from '@/components/status-toast';
 import { Card } from '@/components/ui/card';
 
@@ -95,7 +95,7 @@ function EditorDasCidades({ config }) {
           <FieldError id={`${prefixo}-sem-cidade`} message={T.geografiaAviso} />
         )}
 
-        <Presenca visivel={valor.geografia.ligada || valor.geografia.cidades.length > 0}>
+        <Recolhivel aberto={valor.geografia.ligada || valor.geografia.cidades.length > 0}>
           <div className="grid gap-5 border-t border-border pt-5">
             <PoliticasCidades
               cidades={valor.geografia.cidades}
@@ -112,9 +112,9 @@ function EditorDasCidades({ config }) {
               rotulo={T.convitePresencialRotulo}
             />
           </div>
-        </Presenca>
+        </Recolhivel>
 
-        {previa.length > 0 && (
+        <Recolhivel aberto={previa.length > 0}>
           <details className="text-xs text-muted-foreground">
             <summary className="w-fit cursor-pointer font-medium">{T.previaTitulo}</summary>
             <ul className="mt-2 grid gap-2 rounded-lg border border-border bg-surface/60 p-3 font-mono break-words">
@@ -123,7 +123,7 @@ function EditorDasCidades({ config }) {
               ))}
             </ul>
           </details>
-        )}
+        </Recolhivel>
       </Card>
       <StatusToast message={aviso} onDismiss={() => setAviso('')} />
     </>

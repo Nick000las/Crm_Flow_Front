@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Button } from '@/components/ui/button';
@@ -78,7 +79,9 @@ function Conteudo({ resumo, resumir }) {
             </ul>
           )}
         </TrocaDeConteudo>
-        {daIa && <p className="text-2xs text-muted-foreground">{T.resumidoPorIa}</p>}
+        <Recolhivel aberto={daIa}>
+          <p className="text-2xs text-muted-foreground">{T.resumidoPorIa}</p>
+        </Recolhivel>
         {iaFalhou && (
           <p className="flow-aparece text-muted-foreground" role="status">
             {T.iaIndisponivel}
