@@ -100,8 +100,15 @@ parar() {
     [ -f "$arquivo" ] || continue
     local pid
     pid="$(cat "$arquivo")"
-    pkill -P "$pid" 2>/dev/null || true
-    kill "$pid" 2>/dev/null || true
+    local alvos
+    alvos="$(pgrep -P "$pid" || true) $pid"
+    kill $alvos 2>/dev/null || true
+    # Um worker pode esperar a fila e não sair: depois de 5 s, encerra à força.
+    for _ in $(seq 25); do
+      kill -0 $alvos 2>/dev/null || break
+      sleep 0.2
+    done
+    kill -9 $alvos 2>/dev/null || true
     rm "$arquivo"
   done
 }
