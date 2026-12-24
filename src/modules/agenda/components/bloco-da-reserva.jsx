@@ -51,7 +51,7 @@ export function BlocoDaReserva({
     <button
       aria-label={rotuloDaReserva(reserva, fuso)}
       className={cn(
-        'absolute z-10 flex min-w-0 flex-col items-start overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none focus-visible:z-20 focus-visible:ring-3 focus-visible:ring-ring/60',
+        'absolute z-10 flex min-w-0 flex-col items-start overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none duration-(--motion-duration-fast) motion-safe:transition-[left,width] focus-visible:z-20 focus-visible:ring-3 focus-visible:ring-ring/60',
         classesDoEstado(reserva),
         arrastavel && 'cursor-grab',
         arrastando && 'opacity-40',

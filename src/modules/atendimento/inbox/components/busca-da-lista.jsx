@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
 
 import { BUSCA_DA_LISTA } from '../constants';
 import { useBuscaDaLista } from '../hooks/use-busca-da-lista';
@@ -45,10 +46,12 @@ export function BuscaDaLista() {
           </Button>
         )}
       </div>
-      <p aria-live="polite" className="text-2xs text-muted-foreground" role="status">
-        {curta && <span className="flow-aparece">{T.curta(BUSCA_DA_LISTA.MINIMO)}</span>}
-        {!curta && aguardando && <span className="flow-aparece">{T.buscando}</span>}
-      </p>
+      <AlturaNaTroca chave={String(curta || aguardando)}>
+        <p aria-live="polite" className="text-2xs text-muted-foreground" role="status">
+          {curta && <span className="flow-aparece">{T.curta(BUSCA_DA_LISTA.MINIMO)}</span>}
+          {!curta && aguardando && <span className="flow-aparece">{T.buscando}</span>}
+        </p>
+      </AlturaNaTroca>
     </div>
   );
 }

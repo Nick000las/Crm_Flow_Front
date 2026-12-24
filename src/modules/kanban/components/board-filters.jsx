@@ -16,6 +16,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
 import { Surge } from '@/modules/crm/components/surge';
 
 import { PRIORITIES } from '../lib/card-details';
@@ -112,108 +113,111 @@ export function BoardFilters({
       data-tour="kanban-board-filters"
       aria-label="Busca e filtros de cards"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
-          <Input
-            startIcon={Search}
-            type="search"
-            aria-label="Buscar cards"
-            placeholder="Buscar cards…"
-            value={value.query}
-            onChange={(e) => patch({ query: e.target.value })}
-            className="h-8 text-sm"
-          />
-        </div>
+      {/* "Limpar" e o contador podem quebrar a linha: o quadro desce junto. */}
+      <AlturaNaTroca chave={String(active > 0)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
+            <Input
+              startIcon={Search}
+              type="search"
+              aria-label="Buscar cards"
+              placeholder="Buscar cards…"
+              value={value.query}
+              onChange={(e) => patch({ query: e.target.value })}
+              className="h-8 text-sm"
+            />
+          </div>
 
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          aria-controls={chipsId}
-          aria-expanded={chipsOpen}
-          className="h-8 sm:hidden"
-          onClick={() => setChipsOpen((open) => !open)}
-        >
-          <ListFilter className="size-3.5" aria-hidden="true" />
-          Filtros{activeFilters > 0 ? ` (${activeFilters})` : ''}
-        </Button>
-
-        <div
-          id={chipsId}
-          // No celular os atalhos abrem e fecham por CSS: no computador são os mesmos, sempre à vista.
-          className={cn(
-            'flex flex-wrap items-center gap-1.5 duration-(--motion-duration-fast) motion-safe:max-sm:transition-[opacity,display] motion-safe:max-sm:transition-discrete max-sm:starting:opacity-0',
-            !chipsOpen && 'max-sm:hidden max-sm:opacity-0',
-          )}
-          role="group"
-          aria-label="Atalhos de filtro"
-        >
-          <Chip pressed={isMine} onClick={() => patch({ assignee: isMine ? '' : userId })}>
-            Meus cards
-          </Chip>
-          <Chip
-            pressed={isOverdue}
-            tone="border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15"
-            onClick={() => patch({ due: isOverdue ? '' : 'overdue' })}
-          >
-            Atrasados
-          </Chip>
-          <Chip pressed={isHigh} onClick={() => patch({ priority: isHigh ? '' : 'alta' })}>
-            Prioridade alta
-          </Chip>
           <Button
             type="button"
             size="sm"
-            variant="ghost"
-            aria-expanded={showMore}
-            aria-controls={morePanelId}
-            disabled={hiddenActive > 0}
-            onClick={() => setMoreOpen((open) => !open)}
-            className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+            variant="outline"
+            aria-controls={chipsId}
+            aria-expanded={chipsOpen}
+            className="h-8 sm:hidden"
+            onClick={() => setChipsOpen((open) => !open)}
           >
             <ListFilter className="size-3.5" aria-hidden="true" />
-            Mais filtros{hiddenActive > 0 ? ` (${hiddenActive})` : ''}
+            Filtros{activeFilters > 0 ? ` (${activeFilters})` : ''}
           </Button>
-          <Presenca as="span" className="inline-flex" deslocar={false} visivel={active > 0}>
+
+          <div
+            id={chipsId}
+            // No celular os atalhos abrem e fecham por CSS: no computador são os mesmos, sempre à vista.
+            className={cn(
+              'flex flex-wrap items-center gap-1.5 duration-(--motion-duration-fast) motion-safe:max-sm:transition-[opacity,display] motion-safe:max-sm:transition-discrete max-sm:starting:opacity-0',
+              !chipsOpen && 'max-sm:hidden max-sm:opacity-0',
+            )}
+            role="group"
+            aria-label="Atalhos de filtro"
+          >
+            <Chip pressed={isMine} onClick={() => patch({ assignee: isMine ? '' : userId })}>
+              Meus cards
+            </Chip>
+            <Chip
+              pressed={isOverdue}
+              tone="border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15"
+              onClick={() => patch({ due: isOverdue ? '' : 'overdue' })}
+            >
+              Atrasados
+            </Chip>
+            <Chip pressed={isHigh} onClick={() => patch({ priority: isHigh ? '' : 'alta' })}>
+              Prioridade alta
+            </Chip>
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 text-muted-foreground hover:text-foreground"
-              onClick={() => {
-                onChange(EMPTY);
-                setMoreOpen(false);
-              }}
+              aria-expanded={showMore}
+              aria-controls={morePanelId}
+              disabled={hiddenActive > 0}
+              onClick={() => setMoreOpen((open) => !open)}
+              className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
             >
-              <X className="size-3.5" aria-hidden="true" />
-              Limpar
+              <ListFilter className="size-3.5" aria-hidden="true" />
+              Mais filtros{hiddenActive > 0 ? ` (${hiddenActive})` : ''}
             </Button>
-          </Presenca>
-        </div>
+            <Presenca as="span" className="inline-flex" deslocar={false} visivel={active > 0}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-8 text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  onChange(EMPTY);
+                  setMoreOpen(false);
+                }}
+              >
+                <X className="size-3.5" aria-hidden="true" />
+                Limpar
+              </Button>
+            </Presenca>
+          </div>
 
-        <div className="ml-auto flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-          <span role="status" className="px-1 tabular-nums">
-            {active ? `${visible} de ${total}` : total} {total === 1 ? 'card' : 'cards'}
-          </span>
-          <Button
-            type="button"
-            size="xs"
-            variant={savedOpen ? 'secondary' : 'ghost'}
-            aria-expanded={savedOpen}
-            aria-controls={savedPanelId}
-            onClick={() => setSavedOpen((open) => !open)}
-            className="gap-1.5"
-          >
-            <Bookmark className="size-3.5" aria-hidden="true" />
-            Filtros salvos{views.length > 0 ? ` (${views.length})` : ''}
-            <ChevronDown
-              className={cn('size-3.5 transition-transform', savedOpen && 'rotate-180')}
-              aria-hidden="true"
-            />
-          </Button>
-          {extraActions}
+          <div className="ml-auto flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+            <span role="status" className="px-1 tabular-nums">
+              {active ? `${visible} de ${total}` : total} {total === 1 ? 'card' : 'cards'}
+            </span>
+            <Button
+              type="button"
+              size="xs"
+              variant={savedOpen ? 'secondary' : 'ghost'}
+              aria-expanded={savedOpen}
+              aria-controls={savedPanelId}
+              onClick={() => setSavedOpen((open) => !open)}
+              className="gap-1.5"
+            >
+              <Bookmark className="size-3.5" aria-hidden="true" />
+              Filtros salvos{views.length > 0 ? ` (${views.length})` : ''}
+              <ChevronDown
+                className={cn('size-3.5 transition-transform', savedOpen && 'rotate-180')}
+                aria-hidden="true"
+              />
+            </Button>
+            {extraActions}
+          </div>
         </div>
-      </div>
+      </AlturaNaTroca>
 
       <Recolhivel id={morePanelId} aberto={showMore} className={cn(!chipsOpen && 'max-sm:hidden')}>
         <div className="grid gap-2 pt-2.5 sm:max-w-2xl sm:grid-cols-3">

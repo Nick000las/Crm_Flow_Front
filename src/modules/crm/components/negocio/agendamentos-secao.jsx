@@ -16,9 +16,10 @@ import {
 } from '@/modules/agenda/hooks/use-reservas';
 import { TEXTOS_AGENDAMENTOS as T } from '@/modules/agenda/lib/agendamentos-textos';
 
-/** Vazia, é só uma frase ao lado do título. @param {{ oportunidadeId: string }} props */
-function Lista({ oportunidadeId }) {
-  const consulta = useReservasDaOportunidade(oportunidadeId);
+import { AlturaNaTroca } from '../altura-na-troca';
+
+/** @param {{ consulta: ReturnType<typeof useReservasDaOportunidade> }} props */
+function Lista({ consulta }) {
   const esperou = useEsperou(consulta.isPending);
 
   if (consulta.isPending) {
@@ -68,18 +69,24 @@ function Lista({ oportunidadeId }) {
 }
 
 /** @param {{ oportunidadeId: string }} props */
-export function AgendamentosSecao({ oportunidadeId }) {
-  if (!useAgendaDisponivel()) {
-    return null;
-  }
+function Secao({ oportunidadeId }) {
+  const consulta = useReservasDaOportunidade(oportunidadeId);
 
+  // Vazia, é só uma frase ao lado do título: a altura muda quando a resposta chega.
   return (
-    <section
-      aria-label={T.titulo}
-      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2"
-    >
-      <h3 className="text-sm font-semibold">{T.titulo}</h3>
-      <Lista oportunidadeId={oportunidadeId} />
+    <section aria-label={T.titulo}>
+      <AlturaNaTroca
+        chave={consulta.status}
+        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2"
+      >
+        <h3 className="text-sm font-semibold">{T.titulo}</h3>
+        <Lista consulta={consulta} />
+      </AlturaNaTroca>
     </section>
   );
+}
+
+/** @param {{ oportunidadeId: string }} props */
+export function AgendamentosSecao({ oportunidadeId }) {
+  return useAgendaDisponivel() ? <Secao oportunidadeId={oportunidadeId} /> : null;
 }

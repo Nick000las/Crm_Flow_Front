@@ -12,6 +12,7 @@ import { AsyncContent } from '@/components/loading-skeletons';
 import { ListaSkeleton } from '@/components/loading-skeletons-telas';
 import { VazioOuLista } from '@/components/motion/lista-que-abre';
 import { ModalPresence } from '@/components/motion/modal-presence';
+import { Presenca } from '@/components/motion/presenca';
 import { ItemRecolhivel, ListaRecolhivel } from '@/components/motion/recolhivel';
 import { TextoCortado } from '@/components/texto-cortado';
 import { Badge } from '@/components/ui/badge';
@@ -146,7 +147,9 @@ export function AbaRecursos({ recursos, podeEditar, onAviso }) {
                           <TextoCortado className="min-w-0 truncate text-sm font-medium">
                             {recurso.nome}
                           </TextoCortado>
-                          {!recurso.ativo && <Badge variant="secondary">{T.inativo}</Badge>}
+                          <Presenca as="span" deslocar={false} visivel={!recurso.ativo}>
+                            <Badge variant="secondary">{T.inativo}</Badge>
+                          </Presenca>
                           {recurso.usuarioId && (
                             <Badge variant="outline">{R.ligadoAoUsuario}</Badge>
                           )}

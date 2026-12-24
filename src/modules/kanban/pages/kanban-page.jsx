@@ -1360,8 +1360,8 @@ export default function KanbanPage({ boardId }) {
                                   card={card}
                                   now={now}
                                   selectionControl={
-                                    selectionMode && canEdit ? (
-                                      <label className="flow-aparece relative z-10 mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                                    <Recolhivel aberto={Boolean(selectionMode && canEdit)}>
+                                      <label className="relative z-10 flex pb-2 items-center gap-2 text-xs text-muted-foreground">
                                         <Checkbox
                                           aria-label={`Selecionar ${card.titulo}`}
                                           checked={selection.has(card.id)}
@@ -1385,7 +1385,7 @@ export default function KanbanPage({ boardId }) {
                                         />
                                         Selecionar card
                                       </label>
-                                    ) : null
+                                    </Recolhivel>
                                   }
                                   column={column}
                                   columns={board.colunas}

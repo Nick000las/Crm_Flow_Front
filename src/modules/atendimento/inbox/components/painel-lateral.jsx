@@ -6,7 +6,9 @@
  */
 import { useState } from 'react';
 import { PanelRight, PanelRightClose } from 'lucide-react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 
+import { SEM_TRANSICAO, TRANSICAO_SAIDA } from '@/components/motion/animacao-tokens';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -75,6 +77,32 @@ function ConteudoDoPainel({ conversaId }) {
   );
 }
 
+/** @param {{ conversaId: string, ref?: import('react').Ref<HTMLElement> }} props */
+function ColunaDoPainel({ conversaId, ref }) {
+  const presente = useIsPresent();
+  const reduzir = useReducedMotion();
+  const transicao = reduzir ? SEM_TRANSICAO : TRANSICAO_SAIDA;
+
+  return (
+    <motion.aside
+      animate={{ opacity: 1 }}
+      aria-label={T.titulo}
+      className="flex min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain border-l border-border bg-card"
+      data-painel-lateral="fixo"
+      exit={{ opacity: 0, transition: transicao }}
+      id={ID_DO_PAINEL}
+      inert={!presente}
+      initial={reduzir ? false : { opacity: 0 }}
+      ref={ref}
+      transition={transicao}
+    >
+      <div className="flow-entra">
+        <ConteudoDoPainel conversaId={conversaId} />
+      </div>
+    </motion.aside>
+  );
+}
+
 /**
  * @param {{
  *   conversaId: string,
@@ -86,18 +114,12 @@ export function PainelLateral({ conversaId, abertura }) {
   const { larga, aberto, alternar } = abertura;
 
   if (larga) {
-    return aberto ? (
-      <aside
-        aria-label={T.titulo}
-        className="flex min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain border-l border-border bg-card"
-        data-painel-lateral="fixo"
-        id={ID_DO_PAINEL}
-      >
-        <div className="flow-entra">
-          <ConteudoDoPainel conversaId={conversaId} />
-        </div>
-      </aside>
-    ) : null;
+    // `popLayout`: quem sai deixa a coluna na hora e some por cima (o pai é `relative`).
+    return (
+      <AnimatePresence initial={false} mode="popLayout">
+        {aberto && <ColunaDoPainel conversaId={conversaId} key="painel" />}
+      </AnimatePresence>
+    );
   }
 
   return (

@@ -8,6 +8,7 @@ import { useId, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { NativeDialog } from '@/components/ui/native-dialog';
@@ -86,11 +87,13 @@ export function ConfirmationDialog({
         )}
         <h2 id={`${id}-title`}>{title}</h2>
         <p id={`${id}-description`}>{description}</p>
-        {message && (
-          <p role="alert" className="confirmation-dialog-error">
-            {message}
-          </p>
-        )}
+        <Recolhivel aberto={Boolean(message)}>
+          <div className="pt-3">
+            <p role="alert" className="confirmation-dialog-error">
+              {message}
+            </p>
+          </div>
+        </Recolhivel>
       </div>
       <Form
         className="confirmation-dialog-footer"

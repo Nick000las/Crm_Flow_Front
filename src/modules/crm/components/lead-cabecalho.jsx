@@ -31,6 +31,7 @@ import { usePontuacaoDaPessoa } from '../hooks/use-pontuacao';
 import { estaArquivado } from '../lib/arquivo';
 import { lerValorDaColuna } from '../lib/colunas';
 import { colunaDoItem, SEPARADOR_SUBTITULO, subtituloDoLead, tituloDoLead } from '../lib/layout';
+import { AlturaNaTroca } from './altura-na-troca';
 import { CelulaLead } from './celula-lead';
 import { ControleTravado } from './controle-travado';
 import { SeloAnonimizado } from './selo-anonimizado';
@@ -240,71 +241,79 @@ export function LeadCabecalho({
   const estavaSemDestaques = useEsperou(editando || !lead || !layout);
 
   return (
-    <SheetHeader className="shrink-0 gap-3.5 border-b border-border bg-surface/60 px-6 pt-5 pb-4">
-      <div className="flex items-start gap-3 pr-9">
-        <span
-          aria-hidden="true"
-          className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-sm font-semibold text-primary"
-        >
-          {criando ? <UserPlus className="size-4.5" /> : iniciaisDoTitulo(titulo)}
-        </span>
-        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle className="min-w-0 wrap-anywhere">{titulo}</SheetTitle>
-            {arquivado && (
-              <Badge className={estavaAtivo ? 'flow-aparece' : undefined} variant="outline">
-                <Archive aria-hidden="true" />
-                Arquivado
-              </Badge>
-            )}
-            {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
-            {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
-            {!criando && pontuacao.data && (
-              <span className={cn('inline-flex max-w-full', esperouPontuacao && 'flow-aparece')}>
-                <SeloPontuacao pontuacao={pontuacao.data} />
-              </span>
+    <SheetHeader className="shrink-0 border-b border-border bg-surface/60 px-6 pt-5 pb-4">
+      {/* Carregar, editar e cancelar mudam a altura do cabeçalho. */}
+      <AlturaNaTroca
+        chave={`${Boolean(lead)}-${Boolean(layout)}-${editando}`}
+        className="grid gap-3.5"
+      >
+        <div className="flex items-start gap-3 pr-9">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-sm font-semibold text-primary"
+          >
+            {criando ? <UserPlus className="size-4.5" /> : iniciaisDoTitulo(titulo)}
+          </span>
+          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <SheetTitle className="min-w-0 wrap-anywhere">{titulo}</SheetTitle>
+              {arquivado && (
+                <Badge className={estavaAtivo ? 'flow-aparece' : undefined} variant="outline">
+                  <Archive aria-hidden="true" />
+                  Arquivado
+                </Badge>
+              )}
+              {!criando && <SeloEsfriando esfriandoDesde={lead?.esfriando_desde} />}
+              {!criando && <SeloAnonimizado anonimizadoEm={lead?.anonimizado_em} />}
+              {!criando && pontuacao.data && (
+                <span className={cn('inline-flex max-w-full', esperouPontuacao && 'flow-aparece')}>
+                  <SeloPontuacao pontuacao={pontuacao.data} />
+                </span>
+              )}
+            </div>
+            {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
+                Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}
+            <SheetDescription
+              className={cn('wrap-anywhere', !subtitulo && modo === DESCRICAO.VENDO && 'sr-only')}
+            >
+              {subtitulo ? <TrechosDoSubtitulo texto={subtitulo} /> : modo}
+              {subtitulo && <span className="sr-only">. {modo}</span>}
+            </SheetDescription>
+            {/* M12: a regra de distribuição que escolheu o responsável. */}
+            {!criando && lead?.atribuido_por_regra_nome && (
+              <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
+                <Shuffle aria-hidden="true" className="size-3.5 shrink-0" />
+                <span>
+                  Atribuído pela regra{' '}
+                  <span className="font-medium text-foreground">
+                    {lead.atribuido_por_regra_nome}
+                  </span>
+                </span>
+              </p>
             )}
           </div>
-          {/* Com subtítulo, ele descreve o lead; a frase do modo vira só leitor de tela.
-              Em leitura sem subtítulo, "Dados do lead." não acrescenta nada visualmente. */}
-          <SheetDescription
-            className={cn('wrap-anywhere', !subtitulo && modo === DESCRICAO.VENDO && 'sr-only')}
-          >
-            {subtitulo ? <TrechosDoSubtitulo texto={subtitulo} /> : modo}
-            {subtitulo && <span className="sr-only">. {modo}</span>}
-          </SheetDescription>
-          {/* M12: a regra de distribuição que escolheu o responsável. */}
-          {!criando && lead?.atribuido_por_regra_nome && (
-            <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
-              <Shuffle aria-hidden="true" className="size-3.5 shrink-0" />
-              <span>
-                Atribuído pela regra{' '}
-                <span className="font-medium text-foreground">{lead.atribuido_por_regra_nome}</span>
-              </span>
-            </p>
-          )}
         </div>
-      </div>
 
-      {lead && layout && !criando && !editando && (
-        <Destaques
-          entrar={estavaSemDestaques}
-          itens={layout.destaques}
-          lead={lead}
-          nomePorId={nomePorId}
-        />
-      )}
+        {lead && layout && !criando && !editando && (
+          <Destaques
+            entrar={estavaSemDestaques}
+            itens={layout.destaques}
+            lead={lead}
+            nomePorId={nomePorId}
+          />
+        )}
 
-      {!criando && lead && !editando && (
-        <AcoesDoLead
-          anonimizado={Boolean(lead.anonimizado_em)}
-          arquivo={arquivo && { ...arquivo, arquivado }}
-          onAnonimizar={onAnonimizar}
-          onExportar={onExportar}
-          onEditar={onEditar}
-          onExcluir={onExcluir}
-        />
-      )}
+        {!criando && lead && !editando && (
+          <AcoesDoLead
+            anonimizado={Boolean(lead.anonimizado_em)}
+            arquivo={arquivo && { ...arquivo, arquivado }}
+            onAnonimizar={onAnonimizar}
+            onExportar={onExportar}
+            onEditar={onEditar}
+            onExcluir={onExcluir}
+          />
+        )}
+      </AlturaNaTroca>
     </SheetHeader>
   );
 }

@@ -5,6 +5,7 @@
  */
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { TabelaVazia, TableSkeleton } from '@/components/loading-skeletons';
+import { TrocaDeConteudo } from '@/components/motion/troca-de-conteudo';
 import { useEsperou } from '@/hooks/use-esperou';
 
 import { SITUACOES_LEAD } from '../constants';
@@ -135,22 +136,25 @@ export function LeadsConteudo({
 
   return (
     <div className={esperou ? 'flow-entra' : undefined}>
-      <LeadsTable
-        atualizando={leadsQuery.isPlaceholderData}
-        colunas={colunas}
-        identificador={identificador}
-        leads={itens}
-        lixeira={lixeira}
-        modelo={modelo}
-        nomePorId={nomePorId}
-        onAbrir={onAbrir}
-        onEditar={(id) => onAbrir(id, { editar: true })}
-        onExcluir={onExcluir}
-        {...acoesDeArquivo}
-        onAnonimizar={onAnonimizar}
-        onMesclar={onMesclar}
-        selecao={selecao}
-      />
+      {/* Ligar ou desligar uma coluna move as outras: a tabela nova esmaece. */}
+      <TrocaDeConteudo chave={colunas.map((coluna) => coluna.id).join()} deslocar={false}>
+        <LeadsTable
+          atualizando={leadsQuery.isPlaceholderData}
+          colunas={colunas}
+          identificador={identificador}
+          leads={itens}
+          lixeira={lixeira}
+          modelo={modelo}
+          nomePorId={nomePorId}
+          onAbrir={onAbrir}
+          onEditar={(id) => onAbrir(id, { editar: true })}
+          onExcluir={onExcluir}
+          {...acoesDeArquivo}
+          onAnonimizar={onAnonimizar}
+          onMesclar={onMesclar}
+          selecao={selecao}
+        />
+      </TrocaDeConteudo>
       <Paginacao
         onChange={atualizar}
         pagina={estado.pagina}

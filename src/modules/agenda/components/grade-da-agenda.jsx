@@ -7,7 +7,9 @@
  * a recusa; o mesmo caminho existe por teclado em "Remarcar".
  */
 import { useCallback, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 
+import { ItemPresente } from '@/components/motion/presenca';
 import { TextoCortado } from '@/components/texto-cortado';
 import { cn } from '@/lib/utils';
 
@@ -436,26 +438,32 @@ export function GradeDaAgenda({
                     </div>
                   );
                 })}
-                {coluna.blocos.map((bloco) => (
-                  <BlocoDaReserva
-                    arrastando={arrasto?.id === bloco.reserva.id}
-                    arrastavel={
-                      podeEditar && reservaAtiva(bloco.reserva) && podeMudarReserva(bloco.reserva)
-                    }
-                    bloco={bloco}
-                    fuso={fuso}
-                    key={bloco.reserva.id}
-                    onAbrir={(reserva) => {
-                      if (!ignorarClique.current) {
-                        onAbrir(reserva);
-                      }
-                    }}
-                    onFoco={setFocoId}
-                    onPonteiro={aoPressionar}
-                    onTecla={aoTeclar}
-                    tabIndex={bloco.reserva.id === focavel ? 0 : -1}
-                  />
-                ))}
+                <AnimatePresence initial={false}>
+                  {coluna.blocos.map((bloco) => (
+                    // O bloco é absoluto: o invólucro não ocupa lugar e só esmaece quem sai.
+                    <ItemPresente deslocar={false} key={bloco.reserva.id}>
+                      <BlocoDaReserva
+                        arrastando={arrasto?.id === bloco.reserva.id}
+                        arrastavel={
+                          podeEditar &&
+                          reservaAtiva(bloco.reserva) &&
+                          podeMudarReserva(bloco.reserva)
+                        }
+                        bloco={bloco}
+                        fuso={fuso}
+                        onAbrir={(reserva) => {
+                          if (!ignorarClique.current) {
+                            onAbrir(reserva);
+                          }
+                        }}
+                        onFoco={setFocoId}
+                        onPonteiro={aoPressionar}
+                        onTecla={aoTeclar}
+                        tabIndex={bloco.reserva.id === focavel ? 0 : -1}
+                      />
+                    </ItemPresente>
+                  ))}
+                </AnimatePresence>
                 {/* Realce por cima do bloco novo ou remarcado; não recebe clique. */}
                 {coluna.blocos
                   .filter((bloco) => bloco.reserva.id === destacado)

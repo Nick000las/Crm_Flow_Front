@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Download, Smartphone } from 'lucide-react';
 
+import { Recolhivel } from '@/components/motion/recolhivel';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,15 +61,17 @@ export function InstallAppSection() {
             {installAvailable ? 'Instalar aplicativo' : 'Como instalar'}
           </Button>
         )}
-        {showHelp && (
-          <Alert>
-            <p>
-              No Android, abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à
-              tela inicial”. No iPhone ou iPad, abra no Safari e use Compartilhar → Adicionar à Tela
-              de Início.
-            </p>
-          </Alert>
-        )}
+        <Recolhivel aberto={showHelp} className="-mt-3">
+          <div className="pt-3">
+            <Alert>
+              <p>
+                No Android, abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à
+                tela inicial”. No iPhone ou iPad, abra no Safari e use Compartilhar → Adicionar à
+                Tela de Início.
+              </p>
+            </Alert>
+          </div>
+        </Recolhivel>
         <p className="text-xs text-muted-foreground">
           Requer conexão com a internet para atualizar e salvar dados.
         </p>

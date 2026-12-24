@@ -12,6 +12,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { focusFirstInvalidField } from '@/lib/form-validation';
+import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
 import { BarraSalvarConfig } from '@/modules/crm/components/barra-salvar-config';
 import { CampoForm } from '@/modules/crm/components/campo-form';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
@@ -189,26 +190,30 @@ export function FormDaRegra({
 
       <ApiErrorAlert error={erro} title={R.erroSalvar} />
 
-      {podeEditar && comBarra && (
-        <BarraSalvarConfig
-          mudou={mudou}
-          onDescartar={() => {
-            setForm(inicial);
-            setErros({});
-          }}
-          rotuloSalvando={TEXTOS_CADASTRO.salvando}
-          rotuloSalvar={rotuloSalvar}
-          salvando={pendente}
-        />
-      )}
+      {podeEditar && (
+        <AlturaNaTroca chave={String(comBarra)}>
+          {comBarra && (
+            <BarraSalvarConfig
+              mudou={mudou}
+              onDescartar={() => {
+                setForm(inicial);
+                setErros({});
+              }}
+              rotuloSalvando={TEXTOS_CADASTRO.salvando}
+              rotuloSalvar={rotuloSalvar}
+              salvando={pendente}
+            />
+          )}
 
-      {podeEditar && !comBarra && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {rodape}
-          <Button loading={pendente} loadingText={TEXTOS_CADASTRO.salvando} type="submit">
-            {rotuloSalvar}
-          </Button>
-        </div>
+          {!comBarra && (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {rodape}
+              <Button loading={pendente} loadingText={TEXTOS_CADASTRO.salvando} type="submit">
+                {rotuloSalvar}
+              </Button>
+            </div>
+          )}
+        </AlturaNaTroca>
       )}
     </Form>
   );

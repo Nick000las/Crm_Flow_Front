@@ -21,6 +21,7 @@ import { montarPayloadEdicao, payloadVazio, versaoDoLead } from '../../lib/form-
 import { formatarInstante, formatarTelefone } from '../../lib/formatadores';
 import { versaoDoConflito } from '../../lib/oportunidades';
 import { camposDaEdicaoRapida } from '../../lib/painel-negocio';
+import { AlturaNaTroca } from '../altura-na-troca';
 import { LeadForm } from '../lead-form';
 
 const TRACO = '—';
@@ -61,6 +62,22 @@ function LeituraDaPessoa({ pessoa, nomePorId, responsavelDoNegocio }) {
   );
 }
 
+/**
+ * A sangria fica fora do recorte da animação, senão as bordas do formulário somem enquanto a altura
+ * muda.
+ *
+ * @param {{ chave: string, children: import('react').ReactNode }} props
+ */
+function Moldura({ chave, children }) {
+  return (
+    <div className="-mx-6">
+      <AlturaNaTroca chave={chave} className="px-6">
+        {children}
+      </AlturaNaTroca>
+    </div>
+  );
+}
+
 /** Montado só com a edição aberta: cada abertura parte dos dados atuais. */
 function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
   const { campos, iniciais, avaliarRegras, esperando } = useContextoDoForm({
@@ -72,9 +89,11 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
 
   if (esperando) {
     return (
-      <p aria-busy="true" className="text-sm text-muted-foreground">
-        Carregando campos…
-      </p>
+      <Moldura chave="carregando">
+        <p aria-busy="true" className="text-sm text-muted-foreground">
+          Carregando campos…
+        </p>
+      </Moldura>
     );
   }
 
@@ -101,20 +120,24 @@ function EdicaoRapida({ pessoa, usuarios, onFechar, onSalvo, onSujo }) {
   }
 
   return (
-    <div className={cn('-mx-6 overflow-hidden border-y border-border', esperou && 'flow-aparece')}>
-      <LeadForm
-        avaliarRegras={avaliarRegras}
-        campos={rapidos}
-        enviando={atualizar.isPending}
-        iniciais={iniciais}
-        leadId={pessoa.id}
-        modo="editar"
-        onCancelar={onFechar}
-        onDirtyChange={onSujo}
-        onSalvar={salvar}
-        usuarios={usuarios}
-      />
-    </div>
+    <Moldura chave="pronto">
+      <div
+        className={cn('-mx-6 overflow-hidden border-y border-border', esperou && 'flow-aparece')}
+      >
+        <LeadForm
+          avaliarRegras={avaliarRegras}
+          campos={rapidos}
+          enviando={atualizar.isPending}
+          iniciais={iniciais}
+          leadId={pessoa.id}
+          modo="editar"
+          onCancelar={onFechar}
+          onDirtyChange={onSujo}
+          onSalvar={salvar}
+          usuarios={usuarios}
+        />
+      </div>
+    </Moldura>
   );
 }
 
@@ -146,7 +169,7 @@ export function ResumoDaPessoa({
 
   return (
     <section aria-labelledby="painel-pessoa" className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-h-8 items-center justify-between gap-2">
         <h3 className="text-sm font-semibold" id="painel-pessoa">
           Lead
         </h3>
@@ -157,27 +180,29 @@ export function ResumoDaPessoa({
           </Button>
         )}
       </div>
-      <TrocaDeConteudo chave={editando}>
-        {editando ? (
-          <EdicaoRapida
-            key={versao}
-            onFechar={() => {
-              setVersao((atual) => atual + 1);
-              onFecharEdicao();
-            }}
-            onSalvo={onSalvo}
-            onSujo={onSujo}
-            pessoa={pessoa}
-            usuarios={usuarios}
-          />
-        ) : (
-          <LeituraDaPessoa
-            nomePorId={nomePorId}
-            pessoa={pessoa}
-            responsavelDoNegocio={responsavelDoNegocio}
-          />
-        )}
-      </TrocaDeConteudo>
+      <Moldura chave={String(editando)}>
+        <TrocaDeConteudo chave={editando}>
+          {editando ? (
+            <EdicaoRapida
+              key={versao}
+              onFechar={() => {
+                setVersao((atual) => atual + 1);
+                onFecharEdicao();
+              }}
+              onSalvo={onSalvo}
+              onSujo={onSujo}
+              pessoa={pessoa}
+              usuarios={usuarios}
+            />
+          ) : (
+            <LeituraDaPessoa
+              nomePorId={nomePorId}
+              pessoa={pessoa}
+              responsavelDoNegocio={responsavelDoNegocio}
+            />
+          )}
+        </TrocaDeConteudo>
+      </Moldura>
     </section>
   );
 }

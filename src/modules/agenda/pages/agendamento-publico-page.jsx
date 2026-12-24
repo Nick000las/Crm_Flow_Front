@@ -25,6 +25,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { focusFirstInvalidField } from '@/lib/form-validation';
 import { cn } from '@/lib/utils';
+import { AlturaNaTroca } from '@/modules/crm/components/altura-na-troca';
 import { CampoForm } from '@/modules/crm/components/campo-form';
 import { toApiError } from '@/services/api';
 
@@ -120,149 +121,162 @@ function EscolhaDeHorario({
   const ate = somarDiasPublico(de, DIAS_POR_SEMANA_PUBLICA - 1);
   const diaAberto = dias.find((dia) => dia.data === diaEscolhido) ?? dias[0];
 
+  // Semana, dia, resposta do servidor e horário escolhido mudam a altura.
+  const chaveDaAltura = [
+    horario?.hora,
+    horarios.status,
+    horarios.isPlaceholderData,
+    de,
+    diaAberto?.data,
+  ].join();
+
   if (horario) {
     return (
-      <fieldset className="grid gap-2" id="escolha-horario">
-        <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
-        <div className="flow-entra flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
-          <p className="min-w-0 text-sm" role="status">
-            <span className="block font-medium first-letter:uppercase">
-              {rotuloDoDiaPublico(horario.data)} às {horario.hora}
-            </span>
-            {mostrarQuem && (
-              <span className="block text-muted-foreground">
-                {T.com(horario.recursoNome, horario.recursoTipo)}
+      <AlturaNaTroca chave={chaveDaAltura}>
+        <fieldset className="grid gap-2" id="escolha-horario">
+          <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
+          <div className="flow-entra flex items-center justify-between gap-3 rounded-lg border border-primary bg-primary/5 px-3 py-2">
+            <p className="min-w-0 text-sm" role="status">
+              <span className="block font-medium first-letter:uppercase">
+                {rotuloDoDiaPublico(horario.data)} às {horario.hora}
               </span>
-            )}
-          </p>
-          <Button onClick={() => onEscolher(null)} size="sm" type="button" variant="outline">
-            {T.trocarHorario}
-          </Button>
-        </div>
-      </fieldset>
+              {mostrarQuem && (
+                <span className="block text-muted-foreground">
+                  {T.com(horario.recursoNome, horario.recursoTipo)}
+                </span>
+              )}
+            </p>
+            <Button onClick={() => onEscolher(null)} size="sm" type="button" variant="outline">
+              {T.trocarHorario}
+            </Button>
+          </div>
+        </fieldset>
+      </AlturaNaTroca>
     );
   }
 
   return (
-    <fieldset className="grid gap-3" id="escolha-horario">
-      <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          aria-label={T.semanaAnterior}
-          disabled={semana === 0}
-          onClick={() => setSemana((atual) => atual - 1)}
-          size="icon"
-          type="button"
-          variant="outline"
-        >
-          <ChevronLeft aria-hidden="true" />
-        </Button>
-        <p aria-live="polite" className="text-center text-sm text-muted-foreground">
-          {rotuloDoDiaPublico(de)} – {rotuloDoDiaPublico(ate)}
-        </p>
-        <Button
-          aria-label={T.proximaSemana}
-          disabled={semana >= SEMANAS_PUBLICAS - 1}
-          onClick={() => setSemana((atual) => atual + 1)}
-          size="icon"
-          type="button"
-          variant="outline"
-        >
-          <ChevronRight aria-hidden="true" />
-        </Button>
-      </div>
-
-      {horarios.isPending && (
-        <div aria-busy="true" className="grid gap-2">
-          <LoadingState somenteLeitor label={T.carregando} />
-          <Skeleton className="h-11" />
-          <Skeleton className="h-11" />
+    <AlturaNaTroca chave={chaveDaAltura}>
+      <fieldset className="grid gap-3" id="escolha-horario">
+        <legend className="mb-1 text-base font-semibold">{T.horario}</legend>
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            aria-label={T.semanaAnterior}
+            disabled={semana === 0}
+            onClick={() => setSemana((atual) => atual - 1)}
+            size="icon"
+            type="button"
+            variant="outline"
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <p aria-live="polite" className="text-center text-sm text-muted-foreground">
+            {rotuloDoDiaPublico(de)} – {rotuloDoDiaPublico(ate)}
+          </p>
+          <Button
+            aria-label={T.proximaSemana}
+            disabled={semana >= SEMANAS_PUBLICAS - 1}
+            onClick={() => setSemana((atual) => atual + 1)}
+            size="icon"
+            type="button"
+            variant="outline"
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
         </div>
-      )}
 
-      {horarios.error && !horarios.data && (
-        <Alert icon={CircleAlert} role="alert" variant="destructive">
-          <div className="grid gap-2">
-            <p className="text-sm">
-              {lerErroPublico(toApiError(horarios.error))?.texto ?? T.erroHorarios}
-            </p>
-            <Button
-              className="w-fit"
-              onClick={() => horarios.refetch()}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {T.tentarDeNovo}
-            </Button>
+        {horarios.isPending && (
+          <div aria-busy="true" className="grid gap-2">
+            <LoadingState somenteLeitor label={T.carregando} />
+            <Skeleton className="h-11" />
+            <Skeleton className="h-11" />
           </div>
-        </Alert>
-      )}
+        )}
 
-      {horarios.data && dias.length === 0 && (
-        <div className="flow-aparece grid gap-3" role="status">
-          <p className="text-sm text-muted-foreground">{T.semHorarios}</p>
-          {onEntrarNaEspera && (
-            <div className="grid gap-2 rounded-lg border border-border bg-surface px-3 py-3">
-              <p className="text-sm">{T.espera.oferta}</p>
+        {horarios.error && !horarios.data && (
+          <Alert icon={CircleAlert} role="alert" variant="destructive">
+            <div className="grid gap-2">
+              <p className="text-sm">
+                {lerErroPublico(toApiError(horarios.error))?.texto ?? T.erroHorarios}
+              </p>
               <Button
-                className="w-full sm:w-fit"
-                onClick={() => onEntrarNaEspera({ de, ate })}
+                className="w-fit"
+                onClick={() => horarios.refetch()}
+                size="sm"
                 type="button"
                 variant="outline"
               >
-                <ListPlus aria-hidden="true" />
-                {T.espera.entrar}
+                {T.tentarDeNovo}
               </Button>
             </div>
-          )}
-        </div>
-      )}
+          </Alert>
+        )}
 
-      {diaAberto && (
-        <div className="flow-aparece grid gap-3">
-          <div aria-label={T.dia} className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group">
-            {dias.map((dia) => (
-              <Opcao
-                className="justify-center text-center first-letter:uppercase"
-                key={dia.data}
-                onClick={() => setDiaEscolhido(dia.data)}
-                selecionado={dia.data === diaAberto.data}
-              >
-                <span className="first-letter:uppercase">{dia.rotulo.replace('-feira', '')}</span>
-              </Opcao>
-            ))}
-          </div>
-          <TrocaDeConteudo
-            aria-label={diaAberto.rotulo}
-            chave={diaAberto.data}
-            className="grid gap-2"
-            role="group"
-          >
-            <p className="text-sm font-medium first-letter:uppercase">{diaAberto.rotulo}</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {diaAberto.horarios.map((item) => (
-                <Opcao
-                  key={chaveDoHorario(item)}
-                  onClick={() => onEscolher(item)}
-                  selecionado={false}
+        {horarios.data && dias.length === 0 && (
+          <div className="flow-aparece grid gap-3" role="status">
+            <p className="text-sm text-muted-foreground">{T.semHorarios}</p>
+            {onEntrarNaEspera && (
+              <div className="grid gap-2 rounded-lg border border-border bg-surface px-3 py-3">
+                <p className="text-sm">{T.espera.oferta}</p>
+                <Button
+                  className="w-full sm:w-fit"
+                  onClick={() => onEntrarNaEspera({ de, ate })}
+                  type="button"
+                  variant="outline"
                 >
-                  <span className="grid">
-                    <span className="font-medium tabular-nums">{item.hora}</span>
-                    {mostrarQuem && (
-                      <span className="text-xs opacity-80">
-                        {T.com(item.recursoNome, item.recursoTipo)}
-                      </span>
-                    )}
-                  </span>
+                  <ListPlus aria-hidden="true" />
+                  {T.espera.entrar}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {diaAberto && (
+          <div className="flow-aparece grid gap-3">
+            <div aria-label={T.dia} className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group">
+              {dias.map((dia) => (
+                <Opcao
+                  className="justify-center text-center first-letter:uppercase"
+                  key={dia.data}
+                  onClick={() => setDiaEscolhido(dia.data)}
+                  selecionado={dia.data === diaAberto.data}
+                >
+                  <span className="first-letter:uppercase">{dia.rotulo.replace('-feira', '')}</span>
                 </Opcao>
               ))}
             </div>
-          </TrocaDeConteudo>
-        </div>
-      )}
-      <FieldError id="escolha-horario-erro" message={erro} />
-    </fieldset>
+            <TrocaDeConteudo
+              aria-label={diaAberto.rotulo}
+              chave={diaAberto.data}
+              className="grid gap-2"
+              role="group"
+            >
+              <p className="text-sm font-medium first-letter:uppercase">{diaAberto.rotulo}</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {diaAberto.horarios.map((item) => (
+                  <Opcao
+                    key={chaveDoHorario(item)}
+                    onClick={() => onEscolher(item)}
+                    selecionado={false}
+                  >
+                    <span className="grid">
+                      <span className="font-medium tabular-nums">{item.hora}</span>
+                      {mostrarQuem && (
+                        <span className="text-xs opacity-80">
+                          {T.com(item.recursoNome, item.recursoTipo)}
+                        </span>
+                      )}
+                    </span>
+                  </Opcao>
+                ))}
+              </div>
+            </TrocaDeConteudo>
+          </div>
+        )}
+        <FieldError id="escolha-horario-erro" message={erro} />
+      </fieldset>
+    </AlturaNaTroca>
   );
 }
 
@@ -529,41 +543,43 @@ function Agendamento({ token, dados, onAgendado, onNaLista, onFechou }) {
         </div>
       </fieldset>
 
-      <TrocaDeConteudo
-        chave={!servicoId ? 'servico' : naEspera ? 'espera' : 'horario'}
-        className="min-w-0"
-      >
-        {' '}
-        {servicoId && naEspera && (
-          <CamposDaEspera
-            dados={dados}
-            erros={erros}
-            espera={espera}
-            hoje={hoje}
-            onMudar={mudarEspera}
-            onVoltar={fecharEspera}
-            servicoId={servicoId}
-          />
-        )}
-        {servicoId && !naEspera && (
-          <EscolhaDeHorario
-            dados={dados}
-            erro={erros.horario}
-            horario={horario}
-            key={servicoId}
-            onEntrarNaEspera={dados.listaDeEspera ? abrirEspera : null}
-            onEscolher={escolherHorario}
-            servicoId={servicoId}
-            token={token}
-            versao={versaoDosHorarios}
-          />
-        )}
-        {!servicoId && (
-          <p className="text-sm text-muted-foreground" id="escolha-horario" tabIndex={-1}>
-            {T.escolhaServico}
-          </p>
-        )}
-      </TrocaDeConteudo>
+      <AlturaNaTroca chave={`${servicoId}-${naEspera}`}>
+        <TrocaDeConteudo
+          chave={!servicoId ? 'servico' : naEspera ? 'espera' : 'horario'}
+          className="min-w-0"
+        >
+          {' '}
+          {servicoId && naEspera && (
+            <CamposDaEspera
+              dados={dados}
+              erros={erros}
+              espera={espera}
+              hoje={hoje}
+              onMudar={mudarEspera}
+              onVoltar={fecharEspera}
+              servicoId={servicoId}
+            />
+          )}
+          {servicoId && !naEspera && (
+            <EscolhaDeHorario
+              dados={dados}
+              erro={erros.horario}
+              horario={horario}
+              key={servicoId}
+              onEntrarNaEspera={dados.listaDeEspera ? abrirEspera : null}
+              onEscolher={escolherHorario}
+              servicoId={servicoId}
+              token={token}
+              versao={versaoDosHorarios}
+            />
+          )}
+          {!servicoId && (
+            <p className="text-sm text-muted-foreground" id="escolha-horario" tabIndex={-1}>
+              {T.escolhaServico}
+            </p>
+          )}
+        </TrocaDeConteudo>
+      </AlturaNaTroca>
 
       <fieldset className="grid gap-4 border-t border-border pt-5">
         <legend className="mb-1 text-base font-semibold">{T.seusDados}</legend>
