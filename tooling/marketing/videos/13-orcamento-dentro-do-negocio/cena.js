@@ -31,7 +31,7 @@ export const config = {
     { id: 'muda', texto: 'Pediram mudança? O enviado fica como está.' },
     { id: 'nova', texto: 'Você cria uma nova versão, com número próprio.' },
     { id: 'fim', texto: 'E o final mesmo pode descansar.' },
-  ].map((fala) => ({ voz: 'pm_santa', velocidade: 1.04, ...fala })),
+  ].map((fala) => ({ voz: 'cadu', velocidade: 1.04, ...fala })),
 };
 
 const TINTA = '#0f1b33';

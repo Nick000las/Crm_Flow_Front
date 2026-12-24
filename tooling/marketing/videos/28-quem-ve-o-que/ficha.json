@@ -8,31 +8,31 @@
   "roteiro": "Jogo de achar a diferença: a mesma ficha no perfil do dono e no da vendedora. A resposta é um campo que ela não vê. O vídeo mostra onde o dono escolheu isso e resume as três opções.",
   "cenas": [
     {
-      "tempo": "0–6 s",
+      "tempo": "0–6,4 s",
       "imagem": "Duas telas reais da mesma ficha, separadas por uma faixa âmbar",
       "texto": "Marcos, dono. Camila, vendedora. A mesma ficha. Ache a diferença",
       "narracao": "As duas telas são da mesma ficha. Ache a diferença."
     },
     {
-      "tempo": "6–9 s",
+      "tempo": "6,4–9,6 s",
       "imagem": "Círculo na Probabilidade em cima; lugar vazio embaixo",
       "texto": "A Camila não vê um campo",
       "narracao": "Tem um campo aqui que a Camila não enxerga."
     },
     {
-      "tempo": "9–15 s",
+      "tempo": "9,6–15,9 s",
       "imagem": "Permissões por campo: Editar vira Oculto e o dono salva",
       "texto": "O Marcos decide campo por campo",
       "narracao": "Quem decidiu foi o Marcos, campo por campo."
     },
     {
-      "tempo": "15–19 s",
+      "tempo": "15,9–20,2 s",
       "imagem": "Três faixas mostram o mesmo dado de três jeitos",
       "texto": "Editar. Só ver. Oculto",
       "narracao": "Editar. Só ver. Ou oculto."
     },
     {
-      "tempo": "19–22 s",
+      "tempo": "20,2–23,4 s",
       "imagem": "Âmbar em tela cheia",
       "texto": "Qual campo você esconderia?",
       "narracao": "E você, qual campo esconderia?"

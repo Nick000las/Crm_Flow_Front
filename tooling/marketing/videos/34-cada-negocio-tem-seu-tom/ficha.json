@@ -8,43 +8,43 @@
   "roteiro": "Um ponto atravessa o filme. Ele é a roda do caminhão da distribuidora, o centro do rascunho da agência, a campainha da assistência técnica e o botão da empresa de software. A cada negócio muda de cor e pousa na etapa correspondente do funil, na tela real. Em uma grade de quadrados iguais, ele quase vira mais um; quem acaba se dobrando é a grade. No fim, o ponto ocupa o lugar dele no símbolo.",
   "cenas": [
     {
-      "tempo": "0–5 s",
+      "tempo": "0–4,7 s",
       "imagem": "O ponto troca de cor; as barras do símbolo sobem e ficam firmes",
       "texto": "Este ponto muda de cor. O resto continua firme.",
       "narracao": "Este ponto muda de cor. O resto continua firme."
     },
     {
-      "tempo": "5–11 s",
+      "tempo": "4,7–10,4 s",
       "imagem": "Caminhão em traço, com o ponto turquesa na roda; depois, a etapa Amostra na mão do cliente no funil",
       "texto": "Na distribuidora, a venda espera a amostra chegar.",
       "narracao": "Na distribuidora, a venda espera a amostra chegar."
     },
     {
-      "tempo": "11–16 s",
+      "tempo": "10,4–15,2 s",
       "imagem": "Rascunhos em volta do ponto violeta viram um círculo certo; etapa Ideia com o cliente",
       "texto": "Na agência, espera a ideia amadurecer.",
       "narracao": "Na agência, espera a ideia amadurecer."
     },
     {
-      "tempo": "16–22 s",
+      "tempo": "15,2–20,8 s",
       "imagem": "O ponto âmbar é uma campainha; etapa Visita técnica",
       "texto": "Na assistência técnica, só existe preço depois da visita.",
       "narracao": "Na assistência técnica, só existe preço depois da visita."
     },
     {
-      "tempo": "22–28 s",
+      "tempo": "20,8–26,5 s",
       "imagem": "O ponto coral liga uma chave; etapa Cliente vê funcionando",
       "texto": "Na empresa de software, o cliente quer ver funcionando.",
       "narracao": "Na empresa de software, o cliente quer ver funcionando."
     },
     {
-      "tempo": "28–36 s",
+      "tempo": "26,5–34,1 s",
       "imagem": "Grade de quadrados iguais; o ponto quase vira quadrado e a grade abre espaço",
       "texto": "Quando o sistema é igual para todo mundo, alguém precisa se dobrar. A gente prefere que seja o sistema.",
       "narracao": "Quando o sistema é igual para todo mundo, alguém precisa se dobrar. A gente prefere que seja o sistema."
     },
     {
-      "tempo": "36–43 s",
+      "tempo": "34,1–40,7 s",
       "imagem": "Símbolo da marca com o ponto mudando de cor; fundo escuro e logotipo",
       "texto": "Cada negócio tem o seu tom. matiz. Seu jeito de vender.",
       "narracao": "Cada negócio tem o seu tom. Matiz. Seu jeito de vender."

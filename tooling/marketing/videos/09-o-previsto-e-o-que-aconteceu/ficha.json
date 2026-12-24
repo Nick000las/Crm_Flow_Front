@@ -8,43 +8,43 @@
   "roteiro": "A previsão de novembro vira uma barra tracejada que ninguém mexe. O mês sobe ao lado e para em 96%. As duas barras encolhem e viram novembro no gráfico real, ao lado dos outros meses.",
   "cenas": [
     {
-      "tempo": "0–3 s",
+      "tempo": "0–2,9 s",
       "imagem": "Barra tracejada se desenha com o número dentro",
       "texto": "Em novembro, a previsão era: R$ 209.281",
       "narracao": "Em novembro, a previsão dizia um número."
     },
     {
-      "tempo": "3–6 s",
+      "tempo": "2,9–5,7 s",
       "imagem": "Uma linha trava a altura da barra",
       "texto": "Ficou guardado.",
       "narracao": "Ele ficou guardado. Ninguém mexeu depois."
     },
     {
-      "tempo": "6–9,3 s",
+      "tempo": "5,7–8,9 s",
       "imagem": "A barra do realizado sobe com contador",
       "texto": "Aí o mês aconteceu.",
       "narracao": "Aí, o mês aconteceu."
     },
     {
-      "tempo": "9,3–12,3 s",
+      "tempo": "8,9–11,7 s",
       "imagem": "As duas barras lado a lado",
       "texto": "96% do previsto.",
       "narracao": "Vendeu noventa e seis por cento do previsto."
     },
     {
-      "tempo": "12,3–15,8 s",
+      "tempo": "11,7–15,1 s",
       "imagem": "As barras viram novembro no gráfico real; julho é contornado",
       "texto": "Em julho, foram 71%.",
       "narracao": "Em julho, tinham sido setenta e um."
     },
     {
-      "tempo": "15,8–20 s",
+      "tempo": "15,1–19,1 s",
       "imagem": "Clique em novembro abre a tabela",
       "texto": "Mês a mês. Por responsável.",
       "narracao": "O Matiz compara os dois, mês a mês e por responsável."
     },
     {
-      "tempo": "20–25,7 s",
+      "tempo": "19,1–24,5 s",
       "imagem": "Uma nova barra tracejada se desenha, vazia",
       "texto": "Não é para cobrar. / E este mês, quanto vai dar?",
       "narracao": "Não é para cobrar. É para a próxima chegar mais perto."

@@ -19,33 +19,33 @@ export const config = {
     ],
   },
   narracao: [
-    { id: 'tinha', texto: 'Minha planilha tinha 14 colunas.', voz: 'pf_dora', velocidade: 1.04 },
+    { id: 'tinha', texto: 'Minha planilha tinha 14 colunas.', voz: 'faber', velocidade: 1.04 },
     {
       id: 'lixo',
       texto:
         'Telefone dois. Fax. Obs. Obs dois. Status. Status novo. Cor. E uma chamada: não usar.',
-      voz: 'pf_dora',
+      voz: 'faber',
       velocidade: 1.05,
     },
-    { id: 'seis', texto: 'Fiquei com seis.', voz: 'pf_dora', velocidade: 0.98 },
+    { id: 'seis', texto: 'Fiquei com seis.', voz: 'faber', velocidade: 0.98 },
     {
       id: 'liga',
       texto:
         'No Matiz, você envia a planilha e diz o que é cada coluna. O que não serve fica de fora.',
-      voz: 'pf_dora',
+      voz: 'faber',
       velocidade: 1.04,
     },
     {
       id: 'confere',
       texto: 'Antes de importar, ele mostra o que está errado, linha por linha.',
-      voz: 'pf_dora',
+      voz: 'faber',
       velocidade: 1.04,
     },
-    { id: 'entra', texto: 'Você confirma, e a base entra.', voz: 'pf_dora', velocidade: 1.02 },
+    { id: 'entra', texto: 'Você confirma, e a base entra.', voz: 'faber', velocidade: 1.02 },
     {
       id: 'fim',
       texto: 'E a sua? Quantas colunas você usa de verdade?',
-      voz: 'pf_dora',
+      voz: 'faber',
       velocidade: 1,
     },
   ],

@@ -2,7 +2,7 @@
  * @file Reel "O bot pede licença": a resposta do bot é digitada em letra enorme e para. O recorte se
  * abre e mostra que ela está na tela real, esperando alguém tocar em Aprovar.
  */
-const VOZ = { voz: 'pf_dora', velocidade: 1 };
+const VOZ = { voz: 'faber', velocidade: 1 };
 const falada = (id, texto) => ({ id, texto, ...VOZ });
 
 export const config = {

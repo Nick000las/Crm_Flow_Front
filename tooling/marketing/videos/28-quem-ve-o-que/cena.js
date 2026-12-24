@@ -2,7 +2,7 @@
  * @file Reel "Quem vê o quê": um jogo de achar a diferença entre a mesma ficha no perfil do dono e no
  * da vendedora. A faixa âmbar que separa as duas telas conduz o vídeo e abre espaço para a resposta.
  */
-const VOZ = { voz: 'pm_santa', velocidade: 1 };
+const VOZ = { voz: 'cadu', velocidade: 1 };
 
 export const config = {
   dur: 27,

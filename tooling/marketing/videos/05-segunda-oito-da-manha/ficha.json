@@ -8,55 +8,55 @@
   "roteiro": "O mesmo dia, duas vezes. Um relógio gigante marca 8h07, 10h40, 15h15 e 18h, e o ponto da marca atravessa a tela como o sol. No primeiro dia, as perguntas se acumulam sobre as horas. O dia volta atrás e recomeça: cada pergunta encontra a sua tela. No fim, o sol pousa no logotipo.",
   "cenas": [
     {
-      "tempo": "0–6 s",
+      "tempo": "0–6,5 s",
       "imagem": "8h07 em tela cheia; três papéis caem sobre o relógio",
       "texto": "planilha, WhatsApp, caderno",
       "narracao": "Segunda, oito e sete. O Marcos abre a planilha, o WhatsApp e o caderno. Nessa ordem."
     },
     {
-      "tempo": "6–13 s",
+      "tempo": "6,5–14,1 s",
       "imagem": "10h40; os minutos passam e a pergunta fica sem resposta",
       "texto": "Quem falou com a Luciana?",
       "narracao": "Dez e quarenta. Ele pergunta quem falou com a Luciana. Ninguém respondeu."
     },
     {
-      "tempo": "13–19 s",
+      "tempo": "14,1–20,5 s",
       "imagem": "15h15; o valor muda a cada palpite",
       "texto": "180 mil? 240 mil? uns 200?",
       "narracao": "Três e quinze. O sócio quer saber quanto entra este mês. Ele chuta."
     },
     {
-      "tempo": "19–23 s",
+      "tempo": "20,5–24,9 s",
       "imagem": "18h; as perguntas se empilham",
       "texto": "Quem falou com a Luciana? Quanto entra este mês? O que atrasou?",
       "narracao": "Seis da tarde. As perguntas vão para casa com ele."
     },
     {
-      "tempo": "23–26 s",
+      "tempo": "24,9–28,1 s",
       "imagem": "O relógio gira para trás e a luz muda",
       "texto": "8h07",
       "narracao": "De novo. Segunda, oito e sete."
     },
     {
-      "tempo": "26–30 s",
+      "tempo": "28,1–32,4 s",
       "imagem": "Tela real: Início",
       "texto": "Legenda",
       "narracao": "Ele abre o Matiz e vê o que atrasou e quem está esfriando."
     },
     {
-      "tempo": "31–36 s",
+      "tempo": "33,5–38,9 s",
       "imagem": "Tela real: ficha do cliente, com responsável e etapa em destaque",
       "texto": "Legenda",
       "narracao": "Dez e quarenta. A Luciana? Está com a Camila, já em negociação."
     },
     {
-      "tempo": "36–42 s",
+      "tempo": "38,9–45,4 s",
       "imagem": "Tela real: previsão de vendas",
       "texto": "Legenda",
       "narracao": "Três e quinze. O sócio pergunta. Ele abre a previsão."
     },
     {
-      "tempo": "42–48,7 s",
+      "tempo": "45,4–52,7 s",
       "imagem": "18h; o sol se põe e vira o ponto do logotipo",
       "texto": "Hoje, as perguntas ficaram no escritório.",
       "narracao": "Seis da tarde. Hoje, as perguntas ficaram no escritório."

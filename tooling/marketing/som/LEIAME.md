@@ -4,15 +4,15 @@ Trilha, efeitos e voz sintetizados por nós: nenhum sample, nenhuma música de t
 
 ## Preparo
 
-Python 3.12 com `numpy scipy soundfile kokoro-onnx onnx` (`faster-whisper` só para `--conferir`).
+Python 3.12 com `numpy scipy soundfile piper-tts onnx faster-whisper`.
 
-| Variável     | Para quê                               | Padrão                                           |
-| ------------ | -------------------------------------- | ------------------------------------------------ |
-| `MKT_VOZ`    | pasta com `kokoro.onnx` e `voices.bin` | `tooling/marketing/.cache/voz`                   |
-| `MKT_FFMPEG` | executável do ffmpeg (só para medir)   | `tooling/marketing/.cache/ffmpeg`, depois o PATH |
-| `MKT_ASR`    | modelo do faster-whisper               | `tooling/marketing/.cache/asr`                   |
+| Variável     | Para quê                                                                        | Padrão                                           |
+| ------------ | ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `MKT_VOZ`    | pasta com `pt_BR-faber-medium.onnx`, `pt_BR-cadu-medium.onnx` e os `.onnx.json` | `tooling/marketing/.cache/voz`                   |
+| `MKT_FFMPEG` | executável do ffmpeg (só para medir)                                            | `tooling/marketing/.cache/ffmpeg`, depois o PATH |
+| `MKT_ASR`    | modelo `small` do faster-whisper, que escolhe a melhor tomada                   | `tooling/marketing/.cache/asr`                   |
 
-Na primeira narração nasce `kokoro-duracoes.onnx` ao lado do modelo (mais 310 MB): é ele que dá o tempo de cada palavra.
+As vozes vêm de [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR) (uns 60 MB cada). Confira o SHA-256 depois de baixar: arquivo cortado dá voz estragada ou erro.
 
 ## Fluxo
 
@@ -24,7 +24,7 @@ python trilha.py --estilo pop_solar --dur 20 --semente 3 --saida t.wav --batidas
 python efeitos.py --listar                    # duração e pico de cada efeito
 ```
 
-`falas.json`: `[{"id": "l1", "texto": "O CRM da sua equipe.", "voz": "pf_dora", "velocidade": 1.0}]`
+`falas.json`: `[{"id": "l1", "texto": "O CRM da sua equipe.", "voz": "faber", "velocidade": 1.0}]`
 (`fala` é opcional: a frase inteira na grafia em que deve soar).
 
 `projeto.json` (arquivos de voz relativos a ele):
@@ -113,17 +113,20 @@ O JSON de batidas traz `batidas`, `compassos`, `secoes`, `acordes` e `acorde_fin
 
 ## Vozes
 
-Conferidas com transcrição automática (faster-whisper small), não por ouvido: antes de publicar, uma pessoa deve escutar.
+As duas são treinadas com gravações de brasileiros (dados em CC0, uso comercial livre). Não volte ao Kokoro: os fonemas dele para o português davam sotaque estrangeiro ("gente" soava "jêingtchü").
 
-| Voz        | Perfil medido                                                                                              | Uso                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `pf_dora`  | feminina, cerca de 180 Hz; a única com "Matiz" e todo o vocabulário da marca reconhecidos (menos "Kanban") | padrão, velocidade 1,0 |
-| `pm_santa` | masculina, cerca de 150 Hz, a entonação mais variada; em um teste "lead" soou "líder"                      | histórias, 1,0         |
-| `pm_alex`  | masculina, cerca de 142 Hz, mais regular; em um teste "A Matiz" soou "Amatis"                              | tutoriais, 1,0         |
+| Voz     | Perfil medido                                     | Uso                                        |
+| ------- | ------------------------------------------------- | ------------------------------------------ |
+| `faber` | masculina, cerca de 151 Hz, mais ágil             | padrão                                     |
+| `cadu`  | masculina, cerca de 136 Hz, a entonação mais viva | histórias e a segunda pessoa das conversas |
 
-- Velocidade boa: 0,95 a 1,1. Em 1,2 os erros de reconhecimento da `pf_dora` sobem de 2 para 5 em 63 palavras. Conte 2,8 palavras por segundo.
+- `jeff`, também do Piper, foi testada e recusada: 54 de 238 palavras não foram entendidas (`faber` 9, `cadu` 10).
+- O Piper não tem voz feminina brasileira nesse catálogo.
+- A voz varia a cada leitura: `voz.py` grava até 6 tomadas por fala e fica com a que a transcrição entende melhor. Isso mede clareza, não sotaque: uma pessoa deve escutar antes de publicar.
+- `VOZES`, em `voz.py`, guarda o ritmo de cada voz. Mudou ali, apague as falas do cache.
+- Fala de duas ou três palavras sai rápida demais: use `velocidade` perto de 0,8.
+- Velocidade boa: 0,95 a 1,1. Conte 2,8 palavras por segundo.
 - Escreva frases curtas, uma ideia cada, com ponto final. Vírgula rende pausa curta.
-- Evite: "Kanban" (prefira "quadro" ou "funil"), "online" seguido de vírgula (ganha um "i" no fim), siglas fora de `pronuncia.json`, sequência de siglas, datas como 12/03, CAIXA ALTA para dar ênfase.
+- Evite: "Kanban" (prefira "quadro" ou "funil"), siglas fora de `pronuncia.json`, sequência de siglas, datas como 12/03, CAIXA ALTA para dar ênfase.
 - Reais, horas (14h30), porcentagens e números viram palavras sozinhos.
 - Mudar `pronuncia.json` regrava falas já prontas e altera os tempos. Para um caso só, use `fala`.
-- O começo de cada palavra vem do próprio modelo e chega de 0 a 90 ms depois do ataque real (em geral 40 ms).

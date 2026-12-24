@@ -65,7 +65,7 @@ export const config = {
     volume: 0.8,
     secoes: [{ ate: 18, energia: 0.7 }],
   },
-  narracao: [{ id: 'abre', texto: 'Seu funil tem nome próprio.', voz: 'pf_dora', velocidade: 1 }],
+  narracao: [{ id: 'abre', texto: 'Seu funil tem nome próprio.', voz: 'faber', velocidade: 1 }],
 };
 
 export function montar({ palco, tl, gsap, pecas, som, falar, vozes, aoQuadro }) {
@@ -109,5 +109,5 @@ export function montar({ palco, tl, gsap, pecas, som, falar, vozes, aoQuadro }) 
 - **Cor:** 60% Névoa ou branco, 30% Tinta, 10% de destaque, com um destaque só por peça. Coral, âmbar, turquesa e verde não viram texto sobre fundo claro.
 - **Movimento:** cada entrada tem motivo e curva própria; corte no tempo da música. Sem quique exagerado, brilho, 3D gratuito nem partículas de enfeite.
 - **Fim:** varie. Pode ser CTA, volta ao começo (loop), frase seca ou marca. O ponto colorido do logotipo é o elemento fixo que costura a série.
-- **Tamanho:** até 8 MB por Reel. O 36 sai do motor com 11 MB e foi recomprimido com `-crf 24.5`, com o som copiado: repita isso se o reexportar.
+- **Tamanho:** até 8 MB por Reel. O 36 sai do motor com 11 MB e foi recomprimido com `-crf 24.5` no `libx264`, com o som copiado: repita isso se o reexportar.
 - **Honestidade:** nada de número de resultado, cliente, integração ou recurso que não exista. Dado na tela é fictício.

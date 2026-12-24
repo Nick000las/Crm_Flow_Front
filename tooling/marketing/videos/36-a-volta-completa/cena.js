@@ -4,7 +4,7 @@
  */
 import { PARADAS } from './paradas.js';
 
-const VOZ = { voz: 'pm_alex', velocidade: 1 };
+const VOZ = { voz: 'cadu', velocidade: 1 };
 const falada = (id, texto) => ({ id, texto, ...VOZ });
 
 export const config = {

@@ -8,31 +8,31 @@
   "roteiro": "A tela inteira é uma cartela de painel. De um lado, o que o vendedor fez; ela vira e mostra o que o cliente fez. Quatro trocas, um teste para fazer em casa e, no fim, a lista pronta para salvar.",
   "cenas": [
     {
-      "tempo": "0–6 s",
+      "tempo": "0–6,5 s",
       "imagem": "Cartela em tela cheia vira de “Etapa do funil” para “Proposta enviada”; depois vira violeta",
       "texto": "Proposta enviada. Quem fez isso? Você. E o cliente, fez o quê?",
       "narracao": "Proposta enviada. Quem fez isso? Você. E o cliente, fez o quê?"
     },
     {
-      "tempo": "6–10 s",
+      "tempo": "6,5–10,9 s",
       "imagem": "Papel claro sobe e mostra a regra",
       "texto": "Etapa boa conta o que o cliente fez. É aí que a venda anda.",
       "narracao": "Etapa boa conta o que o cliente fez. É aí que a venda anda."
     },
     {
-      "tempo": "10–23 s",
+      "tempo": "10,9–25,1 s",
       "imagem": "Quatro cartelas correm e viram, uma por vez",
       "texto": "Ligação feita: contou o que precisa. Amostra enviada: testou a amostra. Proposta enviada: respondeu à proposta. Follow-up feito: marcou a decisão.",
       "narracao": "Ligação feita? Troque por: contou o que precisa. Amostra enviada? Testou a amostra. Proposta enviada? Respondeu à proposta. Follow-up feito? Marcou a decisão."
     },
     {
-      "tempo": "23–32 s",
+      "tempo": "25,1–34,9 s",
       "imagem": "“O cliente” fica parado e o resto da frase vira embaixo; a que não fecha é riscada",
       "texto": "Para testar, comece com: O cliente. Não fecha. Essa fica.",
       "narracao": "Para testar, comece a frase com: o cliente. O cliente proposta enviada. Não fecha. O cliente respondeu à proposta. Essa fica."
     },
     {
-      "tempo": "32–37 s",
+      "tempo": "34,9–40,4 s",
       "imagem": "As quatro cartelas viram juntas e formam a lista",
       "texto": "Salve antes de escolher as etapas do seu funil.",
       "narracao": "Salve antes de escolher as etapas do seu funil."

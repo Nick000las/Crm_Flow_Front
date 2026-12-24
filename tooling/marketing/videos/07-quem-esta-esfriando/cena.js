@@ -2,7 +2,7 @@
  * @file Reel "Quem está esfriando": o quadro inteiro anda e um cartão fica. O âmbar que escorre dele
  * é a temperatura do negócio; no fim, a ligação devolve o calor.
  */
-const VOZ = { voz: 'pm_alex', velocidade: 1 };
+const VOZ = { voz: 'cadu', velocidade: 1 };
 
 export const config = {
   dur: 28,

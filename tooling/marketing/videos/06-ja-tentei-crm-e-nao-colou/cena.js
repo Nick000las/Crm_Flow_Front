@@ -2,8 +2,8 @@
  * @file Reel "Já tentei CRM e não colou": conversa entre duas vozes em duas colunas de cor. Quem
  * fala empurra a divisa e toma a tela; cada resposta do Matiz traz uma tela do sistema.
  */
-const CLIENTE = { voz: 'pm_santa', velocidade: 1.04 };
-const MATIZ = { voz: 'pf_dora', velocidade: 1.03 };
+const CLIENTE = { voz: 'cadu', velocidade: 1.04 };
+const MATIZ = { voz: 'faber', velocidade: 1.03 };
 
 export const config = {
   dur: 42,

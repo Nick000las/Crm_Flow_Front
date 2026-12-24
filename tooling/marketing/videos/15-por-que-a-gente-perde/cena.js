@@ -28,7 +28,7 @@ export const config = {
     { id: 'tela', texto: 'No Matiz, ao mover para Perdeu, o motivo é pedido na hora.' },
     { id: 'lista', texto: 'E a lista usa as palavras da sua empresa.' },
     { id: 'fim', texto: 'Na sexta, confira os seus.' },
-  ].map((fala) => ({ voz: 'pf_dora', velocidade: 1.03, ...fala })),
+  ].map((fala) => ({ voz: 'faber', velocidade: 1.03, ...fala })),
 };
 
 const TINTA = '#0f1b33';

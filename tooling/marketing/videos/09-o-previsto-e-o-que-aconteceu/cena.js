@@ -2,7 +2,7 @@
  * @file Reel "O previsto e o que aconteceu": o palpite vira uma barra tracejada que ninguém mexe; o
  * mês sobe ao lado dela. As duas encolhem até virar as barras de novembro no gráfico real.
  */
-const VOZ = { voz: 'pf_dora', velocidade: 1 };
+const VOZ = { voz: 'faber', velocidade: 1 };
 const PREVISTO = 209281;
 const REALIZADO = 200910;
 

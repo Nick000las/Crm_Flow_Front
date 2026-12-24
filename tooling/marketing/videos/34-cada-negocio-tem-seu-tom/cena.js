@@ -4,7 +4,7 @@
  */
 import { caminhao, campainha, chave, rascunho } from './cenarios.js';
 
-const VOZ = { voz: 'pf_dora', velocidade: 0.94 };
+const VOZ = { voz: 'faber', velocidade: 0.94 };
 
 export const config = {
   dur: 42,

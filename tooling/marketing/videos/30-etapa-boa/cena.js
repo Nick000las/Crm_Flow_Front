@@ -2,7 +2,7 @@
  * @file Reel "Etapa boa": a tela inteira é um painel de cartelas que viram. De um lado, o que o
  * vendedor fez; do outro, o que o cliente fez. No fim, as quatro trocas viram a lista para salvar.
  */
-const VOZ = { voz: 'pf_dora', velocidade: 1 };
+const VOZ = { voz: 'faber', velocidade: 1 };
 
 export const config = {
   dur: 38.5,

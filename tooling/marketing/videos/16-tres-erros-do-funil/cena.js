@@ -45,7 +45,7 @@ export const config = {
     },
     { id: 'fim', texto: 'Abra o seu funil e procure os três.' },
     { id: 'salve', texto: 'E salve para a próxima revisão.' },
-  ].map((fala) => ({ voz: 'pm_alex', velocidade: 1.02, ...fala })),
+  ].map((fala) => ({ voz: 'cadu', velocidade: 1.02, ...fala })),
 };
 
 const TINTA = '#0f1b33';

@@ -2,7 +2,7 @@
  * @file Reel "Segunda, oito da manhã": o mesmo dia contado duas vezes. O relógio enche a tela e
  * atua: os minutos passam sem resposta, o dia volta atrás e recomeça. O ponto da marca é o sol.
  */
-const VOZ = { voz: 'pm_alex', velocidade: 0.98 };
+const VOZ = { voz: 'cadu', velocidade: 0.98 };
 
 export const config = {
   dur: 46,
@@ -26,7 +26,7 @@ export const config = {
     { id: 'b1', texto: 'Dez e quarenta. Ele pergunta quem falou com a Luciana.', ...VOZ },
     { id: 'b2', texto: 'Ninguém respondeu.', ...VOZ },
     { id: 'c1', texto: 'Três e quinze. O sócio quer saber quanto entra este mês.', ...VOZ },
-    { id: 'c2', texto: 'Ele chuta.', ...VOZ },
+    { id: 'c2', texto: 'Ele chuta.', ...VOZ, velocidade: 0.8 },
     { id: 'd1', texto: 'Seis da tarde. As perguntas vão para casa com ele.', ...VOZ },
     { id: 'e1', texto: 'De novo. Segunda, oito e sete.', ...VOZ },
     { id: 'e2', texto: 'Ele abre o Matiz e vê o que atrasou e quem está esfriando.', ...VOZ },
