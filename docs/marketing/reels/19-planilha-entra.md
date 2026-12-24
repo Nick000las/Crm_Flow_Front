@@ -5,7 +5,7 @@
 - **Público:** Marcos, dono ou sócio-gestor de PME B2B
 - **Funcionalidade:** Importar leads de uma planilha .xlsx
 - **Etapa da jornada:** Consideração
-- **Duração:** 30 s
+- **Duração:** 35 s
 - **CTA:** Conte nos comentários quantas colunas você usa de verdade
 
 ## Legenda
@@ -28,9 +28,9 @@ As 14 colunas de uma planilha ocupam a tela como tiras. As que ninguém usa caem
 
 | Tempo       | Imagem                                                                                         | Texto na tela                                               | Narração                                                                                         |
 | ----------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 0–2,5 s     | Quatorze tiras verticais com o nome das colunas                                                | Minha planilha tinha 14 colunas.                            | Minha planilha tinha 14 colunas.                                                                 |
-| 2,5–10 s    | Cada coluna citada se solta e cai                                                              | Telefone dois. Fax. Obs…                                    | Telefone dois. Fax. Obs. Obs dois. Status. Status novo. Cor. E uma chamada: não usar.            |
-| 10–12 s     | As seis colunas que ficam ocupam a tela                                                        | Fiquei com 6.                                               | Fiquei com seis.                                                                                 |
-| 11,5–17,5 s | Tela real: o Matiz já reconhece várias colunas; “Status” passa para “Não importar”             | —                                                           | No Matiz, você envia a planilha e diz o que é cada coluna. O que não serve fica de fora.         |
-| 17,5–26 s   | Tela real: 46 válidas de 48 linhas, os dois motivos de erro, Confirmar importação e 46 criadas | —                                                           | Antes de importar, ele mostra o que está errado, linha por linha. Você confirma, e a base entra. |
-| 26–30 s     | Pergunta sobre fundo verde                                                                     | Quantas colunas você usa de verdade? Conte nos comentários. | E a sua? Quantas colunas você usa de verdade?                                                    |
+| 0–2,8 s     | Quatorze tiras verticais com o nome das colunas                                                | Minha planilha tinha 14 colunas.                            | Minha planilha tinha 14 colunas.                                                                 |
+| 2,8–11,4 s  | Cada coluna citada se solta e cai                                                              | Telefone dois. Fax. Obs…                                    | Telefone dois. Fax. Obs. Obs dois. Status. Status novo. Cor. E uma chamada: não usar.            |
+| 11,4–13,7 s | As seis colunas que ficam ocupam a tela                                                        | Fiquei com 6.                                               | Fiquei com seis.                                                                                 |
+| 13,1–19,9 s | Tela real: o Matiz já reconhece várias colunas; “Status” passa para “Não importar”             | —                                                           | No Matiz, você envia a planilha e diz o que é cada coluna. O que não serve fica de fora.         |
+| 19,9–29,6 s | Tela real: 46 válidas de 48 linhas, os dois motivos de erro, Confirmar importação e 46 criadas | —                                                           | Antes de importar, ele mostra o que está errado, linha por linha. Você confirma, e a base entra. |
+| 29,6–34,2 s | Pergunta sobre fundo verde                                                                     | Quantas colunas você usa de verdade? Conte nos comentários. | E a sua? Quantas colunas você usa de verdade?                                                    |

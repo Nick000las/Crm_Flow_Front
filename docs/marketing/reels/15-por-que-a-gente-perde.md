@@ -5,7 +5,7 @@
 - **Público:** Marcos, dono ou sócio-gestor de PME B2B
 - **Funcionalidade:** Motivo da perda ao mover para Perdeu; listas da empresa
 - **Etapa da jornada:** Consideração
-- **Duração:** 24 s
+- **Duração:** 23 s
 - **CTA:** Salve e confira os seus motivos na sexta
 
 ## Legenda

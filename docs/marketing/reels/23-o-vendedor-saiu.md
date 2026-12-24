@@ -5,7 +5,7 @@
 - **Público:** Marcos, dono ou sócio-gestor de PME B2B
 - **Funcionalidade:** Histórico na ficha do cliente e troca de responsável em massa
 - **Etapa da jornada:** Consideração
-- **Duração:** 32 s
+- **Duração:** 30 s
 - **CTA:** Responda: se alguém da equipe saísse hoje, onde estariam as conversas?
 
 ## Legenda
@@ -28,11 +28,11 @@ Uma cadeira vazia, um crachá e um telefone que toca, em traço. O cliente pergu
 
 ## Cenas
 
-| Tempo    | Imagem                                                                  | Texto na tela                      | Narração                                                                               |
-| -------- | ----------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
-| 0–3 s    | Cadeira desenhada em traço sobre fundo Tinta                            | Seu vendedor pediu demissão.       | Seu vendedor pediu demissão.                                                           |
-| 3–6,5 s  | O crachá fica pendurado no encosto                                      | —                                  | Cumpriu o aviso, agradeceu e devolveu o crachá.                                        |
-| 6,5–13 s | Um telefone vibra ao lado da cadeira vazia                              | “Ficou certo aquele desconto?”     | Na segunda, um cliente dele liga: ficou certo aquele desconto? E ninguém na sala sabe. |
-| 13–20 s  | Ficha real do cliente; a anotação do desconto fica em destaque          | —                                  | No Matiz, a resposta está na ficha do cliente. O que foi combinado, quando e por quem. |
-| 20–26 s  | Tela real: os 15 clientes do Rafael são marcados e passam para a Bianca | —                                  | Você passa os clientes para outra pessoa, e o histórico continua lá.                   |
-| 26–32 s  | A cadeira volta com um novo crachá; logotipo                            | As pessoas mudam. A história fica. | As pessoas mudam. A história do cliente fica.                                          |
+| Tempo      | Imagem                                                                  | Texto na tela                      | Narração                                                                               |
+| ---------- | ----------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
+| 0–2,9 s    | Cadeira desenhada em traço sobre fundo Tinta                            | Seu vendedor pediu demissão.       | Seu vendedor pediu demissão.                                                           |
+| 2,9–6,2 s  | O crachá fica pendurado no encosto                                      | —                                  | Cumpriu o aviso, agradeceu e devolveu o crachá.                                        |
+| 6,2–12,4 s | Um telefone vibra ao lado da cadeira vazia                              | “Ficou certo aquele desconto?”     | Na segunda, um cliente dele liga: ficou certo aquele desconto? E ninguém na sala sabe. |
+| 12,4–19 s  | Ficha real do cliente; a anotação do desconto fica em destaque          | —                                  | No Matiz, a resposta está na ficha do cliente. O que foi combinado, quando e por quem. |
+| 19–24,7 s  | Tela real: os 15 clientes do Rafael são marcados e passam para a Bianca | —                                  | Você passa os clientes para outra pessoa, e o histórico continua lá.                   |
+| 24,7–30 s  | A cadeira volta com um novo crachá; logotipo                            | As pessoas mudam. A história fica. | As pessoas mudam. A história do cliente fica.                                          |
