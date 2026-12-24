@@ -1,0 +1,50 @@
+{
+  "nome": "O bot pede licença",
+  "categoria": "B. Comercial",
+  "objetivo": "Mostrar que a resposta do bot espera a aprovação de uma pessoa antes de sair.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B com receio de deixar um bot falar com o cliente",
+  "jornada": "Consideração",
+  "funcionalidade": "Atendimento, rascunho do bot com Aprovar, Editar e Assumir",
+  "roteiro": "Uma resposta se digita em letra enorme e, de repente, para: ninguém enviou. O recorte se abre e mostra que ela está na conversa da Marina, na tela real, aguardando aprovação. A voz passa por Aprovar, Editar e Assumir; o cursor toca em Aprovar e só então a mensagem entra na conversa. No fim, a mesma digitação resume a regra.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "A resposta se digita sozinha, muito grande",
+      "texto": "O bot escreveu.",
+      "narracao": "O bot escreveu."
+    },
+    {
+      "tempo": "3–5,5 s",
+      "imagem": "Tudo para; só o cursor pisca",
+      "texto": "Ninguém enviou ainda.",
+      "narracao": "Ninguém enviou ainda."
+    },
+    {
+      "tempo": "5,5–15 s",
+      "imagem": "O recorte se abre na conversa real: a pergunta, o rascunho e o selo Aguardando aprovação",
+      "texto": "Demonstração em ambiente de teste",
+      "narracao": "A Marina perguntou se dá para receber o pedido em duas etapas. O bot leu a conversa e deixou a resposta pronta. E parou."
+    },
+    {
+      "tempo": "15–18,5 s",
+      "imagem": "Close em Aprovar, Editar e Assumir, no tempo da voz",
+      "texto": "Demonstração em ambiente de teste",
+      "narracao": "Você pode aprovar, editar ou assumir a conversa."
+    },
+    {
+      "tempo": "18,5–21,5 s",
+      "imagem": "O toque em Aprovar e a mensagem na conversa",
+      "texto": "Demonstração em ambiente de teste",
+      "narracao": "Aprovou? Só agora a mensagem sai."
+    },
+    {
+      "tempo": "21,5–28 s",
+      "imagem": "Fundo escuro e a mesma digitação do começo",
+      "texto": "O bot escreve. Quem decide é a sua equipe. Quer ver? Mande uma mensagem. matiz",
+      "narracao": "O bot escreve. Quem decide é a sua equipe."
+    }
+  ],
+  "legenda": "O bot escreveu a resposta. E parou.\n\nNo atendimento do Matiz, o que o bot redige fica como rascunho até alguém da equipe olhar.\n\nAprovar, se está bom.\nEditar, se falta um detalhe.\nAssumir, se a conversa pede uma pessoa.\n\nSó depois do Aprovar a mensagem sai.\n\nDemonstração em ambiente de teste, com dados fictícios.\n\nQuer ver com calma? Mande uma mensagem para a gente.",
+  "hashtags": ["#Atendimento", "#Chatbot", "#CRM", "#VendasB2B", "#PequenasEmpresas"],
+  "cta": "Mande uma mensagem para ver uma demonstração"
+}

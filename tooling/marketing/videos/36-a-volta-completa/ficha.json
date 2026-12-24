@@ -1,0 +1,62 @@
+{
+  "nome": "A volta completa",
+  "categoria": "B. Comercial",
+  "objetivo": "Mostrar que o primeiro contato, a venda e o pós-venda acontecem no mesmo lugar, com a mesma cliente.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B que hoje divide a venda entre planilha, conversa e memória",
+  "jornada": "Consideração",
+  "funcionalidade": "Lead, funil em quadro, tarefa, orçamento com catálogo, Ganhou e criação do negócio no pós-venda",
+  "roteiro": "Seis telas reais ficam em um círculo. A Lívia entra pelo primeiro contato e a câmera anda com ela, sem corte: muda de etapa, ganha uma tarefa, recebe um orçamento com item do catálogo, vai para Ganhou e aparece no pós-venda. A câmera recua e o desenho inteiro aparece.",
+  "cenas": [
+    {
+      "tempo": "0–4 s",
+      "imagem": "O círculo inteiro; a ficha da Lívia percorre a volta",
+      "texto": "Uma venda. Uma volta.",
+      "narracao": "Uma venda, do primeiro contato ao pós-venda. Em uma volta só."
+    },
+    {
+      "tempo": "4–10 s",
+      "imagem": "Novo lead preenchido, criado e aberto",
+      "texto": "Primeiro contato",
+      "narracao": "A Lívia chegou agora. Nome, e-mail e telefone já viram ficha."
+    },
+    {
+      "tempo": "10–15 s",
+      "imagem": "O cartão vai de Novo contato para Qualificação",
+      "texto": "Funil",
+      "narracao": "No funil, ela anda pelas etapas da sua empresa."
+    },
+    {
+      "tempo": "15–21 s",
+      "imagem": "Tarefa criada com data dentro do negócio",
+      "texto": "Próximo passo",
+      "narracao": "O próximo passo fica marcado. Ninguém precisa guardar de cabeça."
+    },
+    {
+      "tempo": "21–27 s",
+      "imagem": "Orçamento com item do catálogo, doze unidades, total calculado",
+      "texto": "Orçamento",
+      "narracao": "O orçamento nasce aqui dentro, com os itens do seu catálogo."
+    },
+    {
+      "tempo": "27–32 s",
+      "imagem": "O cartão é solto na faixa Ganhou",
+      "texto": "Ganhou",
+      "narracao": "Ela fechou. O cartão vai para Ganhou."
+    },
+    {
+      "tempo": "32–37 s",
+      "imagem": "A Lívia no funil Pós-venda, com a ficha aberta",
+      "texto": "Pós-venda",
+      "narracao": "E o pós-venda já está aberto, com a ficha dela junto."
+    },
+    {
+      "tempo": "37–43 s",
+      "imagem": "A câmera recua e a volta se fecha",
+      "texto": "Do jeito que você vende. Me conte como você vende. matiz",
+      "narracao": "As etapas são as suas. Me conte como você vende."
+    }
+  ],
+  "legenda": "Primeiro contato, funil, tarefa, orçamento, venda ganha, pós-venda.\n\nNa maioria das empresas, cada parte dessa volta mora em um lugar: um caderno, uma planilha, um e-mail, a memória de alguém.\n\nNo Matiz, é a mesma cliente do começo ao fim. As etapas são as da sua empresa, e dá para configurar o funil para abrir o pós-venda quando a venda é ganha.\n\nMe conte nos comentários: onde a sua volta costuma se partir?\n\nTelas reais do sistema, com dados fictícios.",
+  "hashtags": ["#CRM", "#FunilDeVendas", "#PosVenda", "#VendasB2B", "#GestaoComercial"],
+  "cta": "Me conte como você vende"
+}

@@ -1,0 +1,38 @@
+{
+  "nome": "O desconto parou aqui",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar, em poucos segundos, que o limite de desconto definido pelo dono vale na hora de montar o orçamento.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Teto de desconto no orçamento",
+  "roteiro": "O cliente pede, o número sobe. A cada pedido a coluna cresce, até passar de uma linha que ninguém explicou. A música some, o 18 cai dentro do campo de desconto e o aviso do sistema aparece no silêncio.",
+  "cenas": [
+    {
+      "tempo": "0–5 s",
+      "imagem": "Balões do cliente e o número crescendo a cada batida; a coluna passa da linha e fica coral",
+      "texto": "Tem desconto? 5% / E à vista? 8% / E se eu fechar hoje? 12% / Fecho com 18. 18%",
+      "narracao": ""
+    },
+    {
+      "tempo": "5–10 s",
+      "imagem": "Sem música: o número cai no campo Desconto geral, e o aviso do sistema aparece",
+      "texto": "Desconto acima do teto / O teto aqui é 10%.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10–14 s",
+      "imagem": "O desconto volta para 10%, o aviso some e o orçamento é criado",
+      "texto": "Dentro dele, segue o jogo.",
+      "narracao": ""
+    },
+    {
+      "tempo": "14–17 s",
+      "imagem": "Frase seca sobre fundo Tinta e a marca",
+      "texto": "O limite é seu. O sistema segura.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Até onde vai o desconto da sua equipe?\n\nNo Matiz, você define o teto. Quem monta o orçamento vê o limite na tela e, se passar dele, precisa reduzir para salvar. A exceção fica com o dono e entra no histórico do orçamento, com nome.\n\nMande para o sócio que aprova desconto pelo celular.\n\nTelas do Matiz com dados fictícios.",
+  "hashtags": ["#MatizCRM", "#OrcamentoComercial", "#GestaoComercial", "#DonoDePME", "#VendasB2B"],
+  "cta": "Mande para o sócio que aprova desconto pelo celular"
+}

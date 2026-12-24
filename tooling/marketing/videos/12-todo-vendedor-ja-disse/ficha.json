@@ -1,0 +1,44 @@
+{
+  "nome": "Todo vendedor já disse",
+  "categoria": "G. Criativo",
+  "objetivo": "Gerar identificação com as frases de sempre e mostrar que \"amanhã\" precisa de dia e hora.",
+  "publico": "Vendedor de PME B2B, com o gestor como segundo público",
+  "jornada": "Descoberta",
+  "funcionalidade": "Criar tarefa no negócio, com dia e hora",
+  "roteiro": "Frases de vendedor caem em papéis sobre a mesa, uma por batida, até que todas viram \"amanhã\". O papel seguinte é a tela real, onde a ligação ganha dia e hora. A última desculpa cai em cima do próprio Matiz.",
+  "cenas": [
+    {
+      "tempo": "0–7 s",
+      "imagem": "Caderno, nota adesiva, guardanapo, recibo e envelope se empilham",
+      "texto": "Todo vendedor já disse: “Vou ligar amanhã.” “Tá quase fechando.” “Ele visualizou.” “Só falta o sócio ver.” “Semana que vem ele assina.”",
+      "narracao": ""
+    },
+    {
+      "tempo": "7–8,4 s",
+      "imagem": "Quatro papéis repetem a mesma palavra",
+      "texto": "“Amanhã.”",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,4–10,2 s",
+      "imagem": "Silêncio; papel escuro",
+      "texto": "Amanhã, quando?",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,2–16,8 s",
+      "imagem": "A tela Criar tarefa cai como mais um papel e a tarefa entra no negócio",
+      "texto": "Escreve o dia. / Terça, às 10h.",
+      "narracao": ""
+    },
+    {
+      "tempo": "16,8–20,4 s",
+      "imagem": "Um último papel cobre tudo",
+      "texto": "Todo vendedor já disse: “Segunda eu começo a usar.”",
+      "narracao": ""
+    }
+  ],
+  "legenda": "\"Vou ligar amanhã.\"\n\nTodo vendedor já disse. Quase ninguém anotou a hora.\n\nNo Matiz, o próximo passo fica no negócio: título, dia e hora. Não depende de lembrar.\n\nMarque o colega que diz \"tá quase fechando\" desde outubro.\n\nImagens com dados fictícios.",
+  "hashtags": ["#MatizCRM", "#FollowUp", "#RotinaDeVendas", "#VendasB2B", "#Distribuidora"],
+  "cta": "Marque o colega que diz \"tá quase fechando\""
+}

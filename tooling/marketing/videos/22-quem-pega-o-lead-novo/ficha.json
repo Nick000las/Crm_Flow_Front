@@ -1,0 +1,56 @@
+{
+  "nome": "Quem pega o lead novo",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Explicar a distribuição automática em segundos e mostrar que a regra é escrita pela empresa.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Distribuição automática de leads",
+  "roteiro": "Uma bolinha para na bifurcação sem saber para onde ir. O ponteiro gira, ela cai com a Camila e as próximas seguem o rodízio. Na tela real, a regra é ligada e um lead novo já nasce com responsável.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "Bolinha violeta parada na bifurcação dos trilhos",
+      "texto": "Quem ficou com esse lead novo?",
+      "narracao": ""
+    },
+    {
+      "tempo": "3–6 s",
+      "imagem": "O ponteiro gira e a bolinha desce",
+      "texto": "Ninguém precisou decidir.",
+      "narracao": ""
+    },
+    {
+      "tempo": "6–9 s",
+      "imagem": "As bolinhas caem uma a uma, em rodízio",
+      "texto": "Cada lead cai com quem está na vez.",
+      "narracao": ""
+    },
+    {
+      "tempo": "9–13 s",
+      "imagem": "Tela real: a distribuição é ligada e a regra “Leads do site” passa a valer",
+      "texto": "Você escreve a regra uma vez.",
+      "narracao": ""
+    },
+    {
+      "tempo": "13–18,3 s",
+      "imagem": "Tela real: lead criado; na ficha, “Atribuído pela regra Leads do site” e a responsável",
+      "texto": "O próximo já nasce com responsável.",
+      "narracao": ""
+    },
+    {
+      "tempo": "18,3–22 s",
+      "imagem": "De volta aos trilhos, a próxima bolinha desce sem parar",
+      "texto": "E você nem viu passar.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O lead chegou às 9h12. Às 11h, ainda estavam decidindo quem ia ligar.\n\nNo Matiz, você escreve a regra uma vez: por rodízio ou conforme um campo da ficha. O lead novo sem dono já cai com alguém.\n\nComo vocês dividem os leads hoje? Conte nos comentários.\n\nDemonstração com dados fictícios.",
+  "hashtags": [
+    "#MatizCRM",
+    "#ProcessoComercial",
+    "#GestaoComercial",
+    "#GestorComercial",
+    "#VendasB2B"
+  ],
+  "cta": "Conte nos comentários como vocês dividem os leads hoje"
+}

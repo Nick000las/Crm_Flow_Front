@@ -1,0 +1,50 @@
+{
+  "nome": "O cliente agenda sozinho",
+  "categoria": "A. Demonstração",
+  "objetivo": "Fazer quem marca visita por mensagem sentir, no lugar do cliente, como é escolher o horário por um link.",
+  "publico": "Marcos e Camila: empresas que marcam visita ou reunião com cliente",
+  "jornada": "Consideração",
+  "funcionalidade": "Link para o cliente agendar (Agenda, página pública) e agenda da equipe",
+  "roteiro": "Quem assiste vira o cliente: a página real ocupa a tela toda e cada pensamento dele vem antes do toque. Serviço, dia, horário, nome e WhatsApp, marcado. Depois o vídeo troca de lado e mostra a mesma visita na agenda da empresa.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "Turquesa em tela cheia; um toque abre a página",
+      "texto": "Agora você é o seu cliente",
+      "narracao": ""
+    },
+    {
+      "tempo": "3–14 s",
+      "imagem": "Página pública real, sem moldura: serviço, terça, 13:00, dados e Agendar",
+      "texto": "Quero uma visita técnica. Terça é bom. Às 13h, com a Camila. Nome e WhatsApp. Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "14–17 s",
+      "imagem": "Confirmação e toque em Adicionar ao calendário",
+      "texto": "Marcado! E já no meu calendário",
+      "narracao": ""
+    },
+    {
+      "tempo": "17–22 s",
+      "imagem": "Agenda da empresa; só a visita marcada fica acesa",
+      "texto": "Do seu lado, você nem parou para marcar.",
+      "narracao": ""
+    },
+    {
+      "tempo": "22–25 s",
+      "imagem": "Turquesa em tela cheia",
+      "texto": "Mande para quem marca visita por mensagem",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Por alguns segundos, troque de lado: você é o cliente e quer marcar uma visita.\n\nEscolhe o serviço, o dia e um horário livre. Deixa nome e WhatsApp. Pronto.\n\nDo lado da empresa, a visita já está na agenda de quem vai atender. O link mostra só os horários livres da equipe.\n\nMande para quem ainda marca visita por mensagem.\n\nDemonstração em ambiente de teste, com dados fictícios.",
+  "hashtags": [
+    "#MatizCRM",
+    "#AgendaOnline",
+    "#AtendimentoAoCliente",
+    "#EquipeComercial",
+    "#VisitaTecnica"
+  ],
+  "cta": "Mande para quem marca visita por mensagem"
+}

@@ -1,0 +1,11 @@
+{
+  "nome": "A venda inteira na mesa",
+  "categoria": "A. Demonstração",
+  "objetivo": "Mostrar o quadro de negócios como visão única da equipe.",
+  "tema": "Quadro de negócios",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "laminas": ["A venda inteira na mesa. / Tela real: quadro de negócios no tema escuro"],
+  "legenda": "Cada cartão é um negócio. Cada coluna, uma etapa da sua venda. No topo, quantos negócios há e quanto somam.\n\nVocê vê quem cuida de quê e em que ponto cada conversa está, sem pedir atualização para ninguém. Quando um colega move um cartão, o seu quadro muda junto.\n\nQuer ver com as etapas da sua empresa? Mande uma mensagem.\n\nDemonstração com dados fictícios.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#GestaoComercial", "#VendasB2B", "#DonoDePME"],
+  "cta": "Mande uma mensagem para ver com as etapas da sua empresa"
+}

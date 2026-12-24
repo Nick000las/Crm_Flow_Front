@@ -1,0 +1,19 @@
+{
+  "nome": "O total é bonito, a data já passou",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Ensinar a desconfiar do total e olhar as datas antes.",
+  "tema": "Pendências da previsão: negócios atrasados",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "laminas": [
+    "O total é bonito. A data já passou. / Tela real: Se tudo fechar R$ 1.020.450,00; Atrasados 2 / Dados fictícios"
+  ],
+  "legenda": "O total da previsão anima. Mas quantos desses negócios já deveriam ter fechado?\n\nNa Previsão de vendas do Matiz, os atrasados ficam separados. Você abre a lista, vê quais são e corrige as datas em conjunto. O que está sem data ou sem valor também aparece ali.\n\nSalve para olhar antes da próxima reunião de vendas.\n\nDemonstração com dados fictícios.",
+  "hashtags": [
+    "#MatizCRM",
+    "#PrevisaoDeVendas",
+    "#GestaoComercial",
+    "#VendasB2B",
+    "#GestorComercial"
+  ],
+  "cta": "Salve para olhar antes da próxima reunião de vendas"
+}

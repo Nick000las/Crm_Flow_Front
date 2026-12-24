@@ -1,0 +1,50 @@
+{
+  "nome": "Quem está esfriando",
+  "categoria": "C. Problema e solução",
+  "objetivo": "Mostrar que negócio parado não avisa e que o Matiz aponta quem passou do prazo de cada etapa.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Prazo de esfriamento por etapa e filtro Esfriando na lista de leads",
+  "roteiro": "Um cartão fica imóvel enquanto os outros andam, e o âmbar escorre dele dia a dia. O Matiz mostra o prazo de cada etapa e o filtro acha o negócio. No fim, o calor volta à tela com o convite para ligar.",
+  "cenas": [
+    {
+      "tempo": "0–2,9 s",
+      "imagem": "Cartões andam em degraus; um fica parado e perde o âmbar",
+      "texto": "Este negócio está parado há 14 dias.",
+      "narracao": "Este negócio está parado há catorze dias."
+    },
+    {
+      "tempo": "2,9–8 s",
+      "imagem": "Os outros cartões apagam; a câmera se aproxima do cartão",
+      "texto": "Ele não avisou ninguém. / Quem parou vai esfriando.",
+      "narracao": "Ele não avisou ninguém. Enquanto o resto anda, quem parou vai esfriando."
+    },
+    {
+      "tempo": "8–12,5 s",
+      "imagem": "Editor do funil com o prazo de cada etapa marcado em âmbar",
+      "texto": "Cada etapa, um prazo.",
+      "narracao": "No Matiz, cada etapa tem o seu prazo. Quem define é você."
+    },
+    {
+      "tempo": "12,5–15,5 s",
+      "imagem": "Lista de leads; clique no filtro Esfriando",
+      "texto": "Passou do prazo? Esfriando.",
+      "narracao": "Passou do prazo? É só filtrar: esfriando."
+    },
+    {
+      "tempo": "15,5–18,5 s",
+      "imagem": "César Pinheiro em destaque, esfriando há 7 dias",
+      "texto": "14 dias parado. O prazo era 7.",
+      "narracao": "Olha ele aqui. Sete dias além do limite."
+    },
+    {
+      "tempo": "18,5–22 s",
+      "imagem": "O âmbar sobe e cobre a tela",
+      "texto": "Ainda dá tempo de ligar. / matiz",
+      "narracao": "Ainda dá tempo de ligar."
+    }
+  ],
+  "legenda": "Negócio parado não faz barulho.\n\nEle some no meio dos que andam. Quando alguém lembra, o cliente já respondeu para outro.\n\nNo Matiz, você define quantos dias cada etapa aguenta sem conversa. Passou disso, o lead aparece no filtro Esfriando.\n\nQuantos dias um cliente pode ficar sem notícia na sua empresa?\n\nImagens com dados fictícios.",
+  "hashtags": ["#MatizCRM", "#FollowUp", "#FunilDeVendas", "#VendasB2B", "#Distribuidora"],
+  "cta": "Comente quantos dias um cliente pode ficar sem notícia"
+}

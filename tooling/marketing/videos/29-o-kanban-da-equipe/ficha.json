@@ -1,0 +1,44 @@
+{
+  "nome": "O Kanban da equipe",
+  "categoria": "A. Demonstração",
+  "objetivo": "Mostrar que o trabalho depois da venda também cabe em um quadro, com responsável, prazo e checklist.",
+  "publico": "Marcos e quem cuida da entrega depois da venda",
+  "jornada": "Consideração",
+  "funcionalidade": "Kanban da equipe: colunas, responsável, prazo, checklist e conclusão do prazo",
+  "roteiro": "A venda acaba e a pergunta corta a tela: e agora? A câmera atravessa na diagonal o quadro de entregas, abre um cartão que responde a três perguntas e o leva até a última coluna.",
+  "cenas": [
+    {
+      "tempo": "0–2,5 s",
+      "imagem": "Faixas na diagonal tomam a tela",
+      "texto": "Ganhou. E agora?",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,5–7 s",
+      "imagem": "A câmera atravessa o quadro Entregas da semana",
+      "texto": "A entrega tem quadro",
+      "narracao": ""
+    },
+    {
+      "tempo": "7–13 s",
+      "imagem": "O cartão aberto responde às perguntas; o último item é marcado e salvo",
+      "texto": "Quem entrega? Até quando? O que falta?",
+      "narracao": ""
+    },
+    {
+      "tempo": "13–21 s",
+      "imagem": "O cartão vai de Em rota para Entregue e o prazo é concluído",
+      "texto": "Arraste para Entregue",
+      "narracao": ""
+    },
+    {
+      "tempo": "21–25 s",
+      "imagem": "Verde em tela cheia",
+      "texto": "Entregue. Mande para quem cuida da entrega.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Ganhou a venda. E agora?\n\nAgora alguém separa, alguém leva e alguém colhe a assinatura.\n\nNo Kanban do Matiz, cada entrega é um cartão com responsável, prazo e checklist. Ao arrastar para a última coluna, ele pergunta se o prazo também foi concluído.\n\nMande para quem cuida da entrega aí na empresa.\n\nDados fictícios.",
+  "hashtags": ["#MatizCRM", "#QuadroKanban", "#PosVenda", "#Operacoes", "#EntregaNoPrazo"],
+  "cta": "Mande para quem cuida da entrega"
+}

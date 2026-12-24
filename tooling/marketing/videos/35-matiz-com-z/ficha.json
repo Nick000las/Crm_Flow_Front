@@ -1,0 +1,56 @@
+{
+  "nome": "Matiz, com z",
+  "categoria": "H. Institucional",
+  "objetivo": "Fixar a grafia do nome, separar Matiz de Matriz e explicar de onde o nome vem.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B; também quem chega ao perfil pela primeira vez",
+  "jornada": "Descoberta",
+  "funcionalidade": "Nenhuma; vídeo de marca",
+  "roteiro": "As letras do logotipo são personagens. O r percebe que está na palavra errada, salta para fora e leva o ponto do i. A vaga fecha, o mundo azul se recolhe e vira o novo ponto. Um s tenta tomar o lugar do z e é devolvido. O ponto se abre nas nuances de uma cor, cada uma com um tipo de negócio, e volta para o logotipo.",
+  "cenas": [
+    {
+      "tempo": "0–2 s",
+      "imagem": "O r enorme, impaciente, sobre fundo azul",
+      "texto": "Esta letra não trabalha aqui.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2–5 s",
+      "imagem": "A palavra inteira aparece; as vizinhas se afastam e o r salta para fora",
+      "texto": "Não é Matriz.",
+      "narracao": ""
+    },
+    {
+      "tempo": "5–7 s",
+      "imagem": "A vaga fecha e o azul se recolhe até virar o ponto do i",
+      "texto": "É Matiz.",
+      "narracao": ""
+    },
+    {
+      "tempo": "7–10 s",
+      "imagem": "Um s empurra o z, que se estica e devolve",
+      "texto": "Com z.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10–13 s",
+      "imagem": "O ponto cresce e toma a tela",
+      "texto": "Matiz é a nuance de uma cor.",
+      "narracao": ""
+    },
+    {
+      "tempo": "13–16 s",
+      "imagem": "O azul se divide em quatro nuances",
+      "texto": "Cada negócio tem a sua. Distribuidora, Agência, Assistência técnica, Software.",
+      "narracao": ""
+    },
+    {
+      "tempo": "16–19 s",
+      "imagem": "A cor volta para o ponto do logotipo",
+      "texto": "matiz. Seu jeito de vender.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Não é Matriz. É Matiz, com z.\n\nMatiz é a nuance de uma cor. A cor é a mesma; o tom muda.\n\nCom venda é parecido. A distribuidora, a agência e a assistência técnica vendem, cada uma do seu jeito. O CRM é que deveria acompanhar.\n\nMatiz. Seu jeito de vender.\n\nQual é o tom da sua empresa? Conte nos comentários como a venda acontece aí.",
+  "hashtags": ["#MatizCRM", "#CRM", "#FunilDeVendas", "#VendasB2B", "#PequenasEmpresas"],
+  "cta": "Conte nos comentários como a venda acontece na sua empresa"
+}

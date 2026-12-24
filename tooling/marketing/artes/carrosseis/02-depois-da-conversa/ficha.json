@@ -1,0 +1,20 @@
+{
+  "nome": "Leia esta anotação daqui a uma semana",
+  "categoria": "D. Educativo",
+  "tema": "O que registrar depois de cada conversa com o cliente",
+  "objetivo": "Dar à vendedora quatro perguntas que tornam qualquer anotação útil dias depois, sem virar trabalho extra.",
+  "publico": "Camila, vendedora ou SDR",
+  "jornada": "Descoberta",
+  "laminas": [
+    "Falei com a Renata. Gostou. Vai ver e me fala. Leia esta anotação daqui a uma semana. Depois de cada conversa, quatro coisas precisam ficar escritas.",
+    "“Falei com a Renata.” E quem é a Renata? Renata, de compras. Quem aprova a troca é o Otávio, gerente da produção.",
+    "“Gostou.” Gostou de quê? Da fita em caixa menor. Hoje eles compram a caixa grande e sobra no estoque.",
+    "“Vai ver” Ver o quê, com quem? Vai testar duas caixas na linha de embalagem, com o Otávio, até quarta.",
+    "“e me fala.” Quem liga para quem? Eu ligo. Quinta, às 10h, para saber como foi o teste.",
+    "A mesma conversa, agora com memória. Quem decide: Otávio, da produção. O que precisa: Fita em caixa menor. O que ficou combinado: Teste de duas caixas até quarta. Próximo contato: Eu ligo na quinta, às 10h.",
+    "Abra uma anotação de ontem. Ela responde às quatro perguntas? Salve esta lista e deixe à mão na próxima ligação. matiz"
+  ],
+  "legenda": "“Gostou. Vai ver e me fala.” Hoje você sabe o que isso quer dizer. Daqui a uma semana, não.\n\nQuatro coisas para escrever depois de cada conversa com o cliente:\n\n1. Quem decide\n2. O que ele precisa\n3. O que ficou combinado\n4. Quem procura quem, e em que dia\n\nCabe em quatro linhas curtas. E serve para você, para quem cobre a sua folga e para quem entrar depois.\n\nOs nomes do exemplo são fictícios.\n\nSalve esta lista e deixe à mão na próxima ligação.",
+  "hashtags": ["#MatizCRM", "#FollowUp", "#RotinaDeVendas", "#VendasB2B", "#SDR"],
+  "cta": "Salve a lista e confira uma anotação de ontem"
+}

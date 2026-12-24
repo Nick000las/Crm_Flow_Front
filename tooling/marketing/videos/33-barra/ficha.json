@@ -1,0 +1,38 @@
+{
+  "nome": "Barra",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Fazer sentir a rapidez das respostas prontas no atendimento.",
+  "publico": "Quem responde cliente o dia inteiro na equipe do Marcos, dono de PME B2B",
+  "jornada": "Descoberta",
+  "funcionalidade": "Atendimento, respostas prontas pelo atalho /",
+  "roteiro": "Uma barra gigante cai na tela e vira a lâmina que revela uma conversa real. Barra, p, r, Enter: cada tecla aparece enorme e com som próprio, no mesmo instante em que o campo muda. A resposta inteira entra. A barra varre de volta e cai no lugar do começo. Sem música, só teclado.",
+  "cenas": [
+    {
+      "tempo": "0–1,6 s",
+      "imagem": "A barra cai, recua e varre a tela",
+      "texto": "/",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,6–5,8 s",
+      "imagem": "Tela real: /, p, r e Enter, uma tecla por vez",
+      "texto": "/ p r Enter. Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "5,8–8,5 s",
+      "imagem": "A resposta de prazo preenche o campo e o cursor vai até Enviar",
+      "texto": "Quatro teclas. 23 palavras.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,5–11,7 s",
+      "imagem": "A barra varre de volta e cai onde começou",
+      "texto": "A resposta já estava pronta. matiz",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Ligue o som.\n\nBarra, p, r, Enter.\n\nNo atendimento do Matiz, a equipe guarda as respostas que mais repete. Na conversa, digita / e as primeiras letras; o texto entra no campo, pronto para revisar e enviar.\n\nDemonstração em ambiente de teste, com dados fictícios.\n\nQual resposta você já digitou mais de cem vezes? Conte nos comentários.",
+  "hashtags": ["#Atendimento", "#Produtividade", "#CRM", "#VendasB2B", "#PequenasEmpresas"],
+  "cta": "Conte nos comentários qual resposta você mais repete"
+}

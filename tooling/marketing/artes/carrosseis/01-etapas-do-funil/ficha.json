@@ -1,0 +1,20 @@
+{
+  "nome": "Seu funil já existe. Falta escrever.",
+  "categoria": "D. Educativo",
+  "tema": "Como escolher as etapas do funil a partir das últimas vendas ganhas",
+  "objetivo": "Ensinar um método simples para achar as etapas da própria venda e ligar o Matiz à ideia de processo com nome próprio.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Descoberta",
+  "laminas": [
+    "Seu funil já existe. Falta escrever. Como achar as etapas certas dentro das vendas que você já fez.",
+    "Separe as cinco últimas vendas ganhas. As últimas, não as maiores. Elas mostram como a sua empresa vende hoje, sem a exceção que virou lenda.",
+    "Anote o que o cliente fez em cada uma. O que ele fez. “Enviei e-mail” é tarefa sua e não conta aqui. (pediu amostra, testou na produção, levou ao sócio, aprovou o preço, fez o pedido)",
+    "O que se repete vira etapa. Apareceu em quatro das cinco vendas? É etapa. Apareceu em uma? É exceção. Vira anotação no negócio.",
+    "Uma distribuidora chegou nestas cinco: Pediu amostra, Testou na produção, Aprovou o preço, Cadastro liberado, Primeiro pedido.",
+    "Teste cada etapa com duas perguntas. Qual é a próxima ação? Como eu sei que ela terminou? Duas etapas com as mesmas respostas são uma só. Junte.",
+    "Quantas etapas sobraram aí? Escreva nos comentários, na ordem e com as palavras que a sua equipe usa. matiz"
+  ],
+  "legenda": "As etapas do seu funil de vendas já existem. Elas estão nas últimas vendas que você ganhou.\n\nSepare cinco. Anote o que o cliente fez em cada uma: pediu amostra, testou, levou ao sócio, aprovou o preço. O que aparece em quase todas é etapa. O que aparece em uma só é exceção.\n\nDepois confira: se duas etapas pedem a mesma próxima ação, junte.\n\nA distribuidora do exemplo é fictícia. A sua sequência pode ser outra, e tudo bem.\n\nQuantas etapas sobraram aí? Escreva nos comentários, na ordem.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#EtapasDeVenda", "#VendasB2B", "#Distribuidora"],
+  "cta": "Escreva nos comentários as etapas da sua venda, na ordem"
+}

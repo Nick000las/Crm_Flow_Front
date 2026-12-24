@@ -1,0 +1,44 @@
+{
+  "nome": "Arrastou, andou",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar, sem explicação, que registrar o avanço de uma venda é um gesto só.",
+  "publico": "Camila, vendedora ou SDR",
+  "jornada": "Consideração",
+  "funcionalidade": "Quadro de negócios (nº 1) e ganhar com um gesto (nº 5)",
+  "roteiro": "A câmera gruda em um cartão e é o quadro que passa por trás. Quatro arrastes, um por compasso, uma palavra por batida. O último cai na faixa Ganhou, o aviso do sistema confirma, a cor toma a tela e o vídeo recomeça sem emenda.",
+  "cenas": [
+    {
+      "tempo": "0–2,2 s",
+      "imagem": "O cartão sai de Novo contato e chega a Qualificação",
+      "texto": "Ligou. Ouviu. Arrastou. Andou.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,2–4,4 s",
+      "imagem": "O mesmo cartão chega a Proposta enviada",
+      "texto": "Visitou. Mediu. Arrastou. Andou.",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,4–6,6 s",
+      "imagem": "O mesmo cartão chega a Negociação",
+      "texto": "Propôs. Ajustou. Arrastou. Andou.",
+      "narracao": ""
+    },
+    {
+      "tempo": "6,6–8,8 s",
+      "imagem": "O cartão desce até a faixa Ganhou e o aviso do sistema confirma",
+      "texto": "Insistiu. Fechou. Arrastou. Ganhou.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,8–11 s",
+      "imagem": "A cor cobre a tela e se abre sobre o primeiro quadro do vídeo",
+      "texto": "Fechou essa? Tem outra.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Ligou, visitou, propôs, fechou.\n\nNo Matiz, cada avanço é um arraste. O último termina na faixa Ganhou.\n\nQual é a etapa que mais trava na sua venda?\n\nDemonstração com dados fictícios.",
+  "hashtags": ["#FunilDeVendas", "#RotinaDeVendas", "#VendasB2B", "#CRM", "#SDR"],
+  "cta": "Conte qual etapa mais trava na sua venda"
+}

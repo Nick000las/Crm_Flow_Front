@@ -1,0 +1,50 @@
+{
+  "nome": "Seu funil, do seu jeito",
+  "categoria": "A. Demonstração",
+  "objetivo": "Provar na tela que as etapas do funil têm o nome, a ordem e a cor que a empresa quiser.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Funil com as suas etapas (nº 2)",
+  "roteiro": "Em um só movimento de câmera: o nome de uma etapa é escrito letra por letra em tela cheia, a câmera recua e revela o editor do funil. A etapa muda de lugar e de cor. A câmera mergulha na cor nova e sai na ficha de um cliente, já com o nome escrito.",
+  "cenas": [
+    {
+      "tempo": "0–4 s",
+      "imagem": "A câmera segue o cursor de texto, letra por letra",
+      "texto": "Aqui a etapa se chama Amostra na mão do cliente",
+      "narracao": ""
+    },
+    {
+      "tempo": "4–6 s",
+      "imagem": "A câmera recua e revela o editor de etapas",
+      "texto": "E pode.",
+      "narracao": ""
+    },
+    {
+      "tempo": "6–10 s",
+      "imagem": "A etapa é arrastada para outra posição",
+      "texto": "Mude a ordem.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10–15 s",
+      "imagem": "A cor da etapa é trocada e salva",
+      "texto": "Troque a cor.",
+      "narracao": ""
+    },
+    {
+      "tempo": "15–18 s",
+      "imagem": "Mergulho na cor; a ficha de um cliente aparece com a etapa nova",
+      "texto": "Na ficha, já vale.",
+      "narracao": ""
+    },
+    {
+      "tempo": "18–22 s",
+      "imagem": "Fundo na cor da etapa",
+      "texto": "E as suas etapas? Escreva aqui, na ordem.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Amostra na mão do cliente. Se é assim que a sua equipe fala, é assim que a etapa pode se chamar.\n\nNo Matiz, você muda o nome, a ordem e a cor das etapas do funil. A ficha do cliente acompanha.\n\nQuais são as etapas da sua venda? Escreva nos comentários, na ordem.\n\nDemonstração com dados fictícios.",
+  "hashtags": ["#FunilDeVendas", "#EtapasDoFunil", "#GestaoComercial", "#VendasB2B", "#CRM"],
+  "cta": "Escreva nos comentários as etapas da sua venda, na ordem"
+}

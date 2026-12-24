@@ -1,0 +1,44 @@
+{
+  "nome": "Três erros do funil no quadro branco",
+  "categoria": "D. Educativo",
+  "objetivo": "Dar ao dono de empresa um jeito prático de revisar as etapas do funil hoje, com três sinais fáceis de achar.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Etapas do funil com nome próprio e limite de dias por etapa",
+  "roteiro": "Um quadro branco riscado à mão. A etapa “Em andamento” vira um esconderijo cheio de olhos; as etapas gêmeas pedem a mesma ação e se juntam; o negócio sem prazo cria teia até alguém ligar. No fim, a câmera mostra o quadro inteiro.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "A caneta escreve a etapa, desenha a coluna e a cobre de preto; olhos aparecem no escuro",
+      "texto": "Em andamento",
+      "narracao": "Em andamento não é etapa. É esconderijo."
+    },
+    {
+      "tempo": "3–14 s",
+      "imagem": "Dois negócios se identificam no escuro; o apagador limpa e nascem duas etapas que contam o que o cliente fez",
+      "texto": "1. Em andamento (riscado) / Testou a amostra / Respondeu à proposta",
+      "narracao": "Ali cabe quem pediu preço ontem e quem sumiu em outubro. De fora, os dois parecem iguais. Troque pelo que o cliente já fez: testou a amostra, respondeu à proposta."
+    },
+    {
+      "tempo": "14–23 s",
+      "imagem": "Duas colunas iguais, com a mesma ação circulada, se encaixam uma na outra",
+      "texto": "2. Etapas gêmeas: Quer preço, Pediu orçamento / orçar",
+      "narracao": "Segundo: etapas gêmeas. Quer preço e pediu orçamento levam à mesma ação: orçar. Se a próxima ação é a mesma, junte as duas."
+    },
+    {
+      "tempo": "23–33 s",
+      "imagem": "Palitos contam os dias, o cartão dorme e ganha teia; um prazo é circulado e ele acorda",
+      "texto": "3. Etapa sem prazo: Testou a amostra / até 7 dias / ligar hoje",
+      "narracao": "Terceiro: etapa sem prazo. O negócio para ali, e ninguém percebe. Combine quantos dias ele pode ficar. Passou disso, alguém liga."
+    },
+    {
+      "tempo": "33–40 s",
+      "imagem": "O quadro inteiro cabe na tela; a câmera entra no canto vazio e a chamada é escrita",
+      "texto": "Salve para a próxima revisão do seu funil.",
+      "narracao": "Abra o seu funil e procure os três. E salve para a próxima revisão."
+    }
+  ],
+  "legenda": "Revise as etapas do seu funil procurando três coisas.\n\n1. Etapa que não diz o que o cliente fez. “Em andamento” serve para qualquer negócio. “Testou a amostra” só serve para quem testou.\n2. Duas etapas com a mesma próxima ação. Se nas duas você monta o orçamento, talvez sejam uma só.\n3. Etapa sem prazo. Sem um limite de dias, o negócio parado parece um negócio normal.\n\nNo Matiz, o nome das etapas é seu, e cada uma pode ter o próprio limite de dias.\n\nSalve para a próxima revisão do funil.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#EtapasDeVenda", "#GestorComercial", "#VendasB2B"],
+  "cta": "Salve para a próxima revisão do seu funil"
+}

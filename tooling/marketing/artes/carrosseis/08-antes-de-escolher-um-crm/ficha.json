@@ -1,0 +1,22 @@
+{
+  "nome": "Seis perguntas antes de assinar um CRM",
+  "categoria": "B. Comercial",
+  "tema": "Checklist para escolher um CRM, respondido pelo próprio Matiz",
+  "funcionalidade": "Etapas próprias, regras de campo, permissão por campo e exportação de leads",
+  "objetivo": "Ajudar a comparar sistemas e ganhar confiança respondendo com franqueza, inclusive o que não existe.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Decisão",
+  "laminas": [
+    "Seis perguntas antes de assinar um CRM. Faça a todos. Respondemos primeiro, inclusive onde a resposta é não.",
+    "Pergunta 1 de 6. As etapas podem ter os nossos nomes? Sim. Nome, ordem e cor. O padrão são até 5 funis por empresa.",
+    "Pergunta 2 de 6. Quem decide o que é obrigatório? Você. Campo por campo, e só na etapa em que ele faz falta.",
+    "Pergunta 3 de 6. A equipe precisa ver tudo? Não. Em cada campo, você define se o operador edita, só vê ou nem enxerga. (tela de permissões, com dados fictícios)",
+    "Pergunta 4 de 6. E se eu quiser sair, levo os dados? Sim. O proprietário exporta os leads em planilha, até 10 mil por arquivo. (tela de exportação)",
+    "Pergunta 5 de 6. Conversa com o meu ERP? Hoje, não. Não há integração com ERP. Dá para trazer os leads por planilha.",
+    "Pergunta 6 de 6. Quem já usa? Estamos no começo. Não vamos inventar caso de sucesso. Mostramos o sistema com o processo da sua empresa.",
+    "Falta uma pergunta na lista? Mande por mensagem. Se a resposta for não, dizemos também. matiz"
+  ],
+  "legenda": "Antes de escolher um CRM, faça as mesmas seis perguntas a todos os fornecedores. Inclusive a nós.\n\nEtapas com os seus nomes, campos obrigatórios, permissão, saída dos dados, ERP e quem já usa. As nossas respostas estão nas lâminas. A do ERP é “hoje, não”.\n\nUm não dito antes custa menos do que um não descoberto depois.\n\nTelas com dados fictícios.\n\nFalta alguma pergunta? Mande por mensagem.",
+  "hashtags": ["#MatizCRM", "#CRM", "#CRMparaPME", "#DonoDePME", "#GestaoComercial"],
+  "cta": "Mande por mensagem a pergunta que faltou"
+}

@@ -1,0 +1,50 @@
+{
+  "nome": "O vendedor saiu, a história ficou",
+  "categoria": "C. Problema e solução",
+  "objetivo": "Mostrar que o que foi combinado com o cliente fica na empresa quando uma pessoa da equipe sai.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Histórico na ficha do cliente e troca de responsável em massa",
+  "roteiro": "Uma cadeira vazia, um crachá e um telefone que toca, em traço. O cliente pergunta de um desconto e ninguém sabe. Na ficha real, o combinado está anotado. A equipe troca o responsável dos clientes e a cadeira ganha outro crachá.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "Cadeira desenhada em traço sobre fundo Tinta",
+      "texto": "Seu vendedor pediu demissão.",
+      "narracao": "Seu vendedor pediu demissão."
+    },
+    {
+      "tempo": "3–6,5 s",
+      "imagem": "O crachá fica pendurado no encosto",
+      "texto": "",
+      "narracao": "Cumpriu o aviso, agradeceu e devolveu o crachá."
+    },
+    {
+      "tempo": "6,5–13 s",
+      "imagem": "Um telefone vibra ao lado da cadeira vazia",
+      "texto": "“Ficou certo aquele desconto?”",
+      "narracao": "Na segunda, um cliente dele liga: ficou certo aquele desconto? E ninguém na sala sabe."
+    },
+    {
+      "tempo": "13–20 s",
+      "imagem": "Ficha real do cliente; a anotação do desconto fica em destaque",
+      "texto": "",
+      "narracao": "No Matiz, a resposta está na ficha do cliente. O que foi combinado, quando e por quem."
+    },
+    {
+      "tempo": "20–26 s",
+      "imagem": "Tela real: os 15 clientes do Rafael são marcados e passam para a Bianca",
+      "texto": "",
+      "narracao": "Você passa os clientes para outra pessoa, e o histórico continua lá."
+    },
+    {
+      "tempo": "26–32 s",
+      "imagem": "A cadeira volta com um novo crachá; logotipo",
+      "texto": "As pessoas mudam. A história fica.",
+      "narracao": "As pessoas mudam. A história do cliente fica."
+    }
+  ],
+  "legenda": "Ninguém fez nada de errado. A pessoa saiu, e a última conversa saiu junto.\n\nQuando o combinado fica anotado na ficha, quem assume o cliente começa pelo que já foi dito.\n\nNo Matiz, você troca o responsável e o histórico continua no mesmo lugar.\n\nSe alguém da sua equipe saísse hoje, onde estariam as conversas?\n\nDemonstração com dados fictícios.",
+  "hashtags": ["#MatizCRM", "#GestaoComercial", "#GestaoDeClientes", "#DonoDePME", "#VendasB2B"],
+  "cta": "Responda: se alguém da equipe saísse hoje, onde estariam as conversas?"
+}

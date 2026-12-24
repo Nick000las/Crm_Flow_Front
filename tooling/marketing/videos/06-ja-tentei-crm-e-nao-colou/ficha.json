@@ -1,0 +1,50 @@
+{
+  "nome": "Já tentei CRM e não colou",
+  "categoria": "B. Comercial",
+  "objetivo": "Responder à objeção mais comum de quem já abandonou um CRM e abrir conversa por mensagem.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Decisão",
+  "funcionalidade": "Etapas próprias (nº 2), regras de campo (nº 20) e Início (nº 76)",
+  "roteiro": "Uma conversa entre duas vozes em duas colunas de cor. Quem fala empurra a divisa e toma a tela. O cliente, em Tinta, diz o que travou; o Matiz, em Névoa, responde com uma tela para cada queixa. No fim, a coluna clara ocupa tudo e deixa o espaço para quem assiste responder.",
+  "cenas": [
+    {
+      "tempo": "0–3 s",
+      "imagem": "Coluna Tinta toma a tela",
+      "texto": "Já tentei CRM. Não colou.",
+      "narracao": "Já tentei CRM. Não colou."
+    },
+    {
+      "tempo": "3–5 s",
+      "imagem": "A divisa desliza; coluna Névoa",
+      "texto": "O que travou?",
+      "narracao": "O que travou?"
+    },
+    {
+      "tempo": "5–12 s",
+      "imagem": "Etapas genéricas; depois, tela real do editor de etapas",
+      "texto": "As etapas não eram as nossas. / Aqui, você escreve as suas.",
+      "narracao": "As etapas não eram as nossas. Aqui, você escreve as suas."
+    },
+    {
+      "tempo": "12–20 s",
+      "imagem": "Formulário sem fim; depois, tela real das regras de campo",
+      "texto": "Pedia campo demais. A equipe largou. / Peça menos. E só na etapa em que faz falta.",
+      "narracao": "Pedia campo demais. A equipe largou. Peça menos. E só na etapa em que faz falta."
+    },
+    {
+      "tempo": "19–26 s",
+      "imagem": "Lista em que tudo parece igual; depois, tela real do Início",
+      "texto": "De manhã, ninguém sabia por onde começar. / O Início mostra o que atrasou e quem está esfriando.",
+      "narracao": "De manhã, ninguém sabia por onde começar. O Início mostra o que atrasou e quem está esfriando."
+    },
+    {
+      "tempo": "26–33 s",
+      "imagem": "A coluna clara ocupa tudo; um campo espera a resposta",
+      "texto": "E se travar de novo? / Primeiro, me conte o que travou aí.",
+      "narracao": "E se travar de novo? Primeiro, me conte o que travou aí."
+    }
+  ],
+  "legenda": "Já tentou um CRM e parou? O motivo importa mais do que o sistema.\n\nSe as etapas não eram as suas, no Matiz você escreve as suas. Se pedia campo demais, você escolhe o que pedir e em qual etapa. Se ninguém sabia por onde começar, o Início mostra o que atrasou e quem está esfriando.\n\nMe conte por mensagem o que travou.\n\nDemonstração com dados fictícios.",
+  "hashtags": ["#CRM", "#GestaoComercial", "#VendasB2B", "#DonoDePME", "#FunilDeVendas"],
+  "cta": "Conte por mensagem o que travou"
+}

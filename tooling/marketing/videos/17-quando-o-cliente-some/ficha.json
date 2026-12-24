@@ -1,0 +1,44 @@
+{
+  "nome": "Três mensagens para quando o cliente some",
+  "categoria": "D. Educativo",
+  "objetivo": "Entregar três mensagens prontas para retomar contato sem cobrar, em um formato que a pessoa salva e usa.",
+  "publico": "Camila, vendedora ou SDR; também Marcos, que ainda vende",
+  "jornada": "Descoberta",
+  "funcionalidade": "Nenhuma tela; conteúdo de rotina de vendas",
+  "roteiro": "O cliente promete retorno, os dias passam e o vídeo vira o campo de escrever mensagem. Em cada rodada, a mensagem apressada é apagada e a boa fica parada para ler. No fim, as três cabem em uma captura de tela, e alguém volta a digitar.",
+  "cenas": [
+    {
+      "tempo": "0–6 s",
+      "imagem": "Balão do cliente, três pontos que desistem e a contagem dos dias",
+      "texto": "Vou ver com meu sócio e te retorno. / 9 dias sem resposta",
+      "narracao": ""
+    },
+    {
+      "tempo": "6–13,5 s",
+      "imagem": "“Oi, sumido!” é apagado; entra a mensagem que retoma o combinado",
+      "texto": "1. Retome do ponto em que parou / Oi, [nome]. Conseguiu ver o prazo com seu sócio? Se ajudar, eu explico para ele.",
+      "narracao": ""
+    },
+    {
+      "tempo": "13,5–21 s",
+      "imagem": "“Alguma novidade?” é apagado; entra a mensagem com algo útil",
+      "texto": "2. Leve algo que ajude / Oi, [nome]. Separei a proposta em duas partes. A primeira já resolve [problema]. Quer ver?",
+      "narracao": ""
+    },
+    {
+      "tempo": "21–28,5 s",
+      "imagem": "“Última chance!!” é apagado; entra a mensagem com saída fácil",
+      "texto": "3. Dê uma saída fácil / Oi, [nome]. Imagino que agora não dê. Prefere que eu volte a falar em [mês]?",
+      "narracao": ""
+    },
+    {
+      "tempo": "28,5–34 s",
+      "imagem": "As três mensagens juntas, prontas para salvar; os três pontos voltam",
+      "texto": "Salve para quando o cliente sumir.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O cliente disse que ia retornar e sumiu? Três mensagens para retomar o contato.\n\n1. Do ponto em que parou:\n“Oi, [nome]. Conseguiu ver o prazo com seu sócio? Se ajudar, eu explico para ele.”\n\n2. Com algo que ajude:\n“Oi, [nome]. Separei a proposta em duas partes. A primeira já resolve [problema]. Quer ver?”\n\n3. Com uma saída fácil:\n“Oi, [nome]. Imagino que agora não dê. Prefere que eu volte a falar em [mês]?”\n\nTroque o que está entre colchetes e use as suas palavras.\n\nSalve para quando precisar.",
+  "hashtags": ["#MatizCRM", "#FollowUp", "#RotinaDeVendas", "#VendasB2B", "#SDR"],
+  "cta": "Salve para quando o cliente sumir"
+}

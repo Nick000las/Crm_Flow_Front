@@ -20,7 +20,7 @@
 - `src/modules/notificacoes/`: sino.
 - `src/modules/shell/`: casca, menu lateral e busca rápida.
 - `e2e/`: Playwright com API simulada; `e2e-real/`: com o back real em Docker.
-- `tooling/`: formatação, pré-commit, medição de navegação, regras de lint e teste destas instruções.
+- `tooling/`: formatação, pré-commit, medição de navegação, regras de lint e teste destas instruções. `tooling/marketing/`: oficina dos vídeos e artes ([LEIAME](../../tooling/marketing/LEIAME.md)); as entregas ficam em `docs/marketing/`.
 - `build/`: plugin do PWA; `public/`: ícones e manifesto; `deploy/`: Caddy, com o `Dockerfile` da raiz.
 - `docs/`: PWA, testes com o back real, estudos de tela e planos antigos (podem estar desatualizados).
 

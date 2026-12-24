@@ -1,0 +1,50 @@
+{
+  "nome": "Quem vê o quê",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que o dono escolhe, campo por campo, o que cada perfil edita, só vê ou não vê.",
+  "publico": "Marcos: donos e gestores que dividem o CRM com a equipe",
+  "jornada": "Consideração",
+  "funcionalidade": "Permissões por campo (Configurações do CRM, Ficha e campos)",
+  "roteiro": "Jogo de achar a diferença: a mesma ficha no perfil do dono e no da vendedora. A resposta é um campo que ela não vê. O vídeo mostra onde o dono escolheu isso e resume as três opções.",
+  "cenas": [
+    {
+      "tempo": "0–6 s",
+      "imagem": "Duas telas reais da mesma ficha, separadas por uma faixa âmbar",
+      "texto": "Marcos, dono. Camila, vendedora. A mesma ficha. Ache a diferença",
+      "narracao": "As duas telas são da mesma ficha. Ache a diferença."
+    },
+    {
+      "tempo": "6–9 s",
+      "imagem": "Círculo na Probabilidade em cima; lugar vazio embaixo",
+      "texto": "A Camila não vê um campo",
+      "narracao": "Tem um campo aqui que a Camila não enxerga."
+    },
+    {
+      "tempo": "9–15 s",
+      "imagem": "Permissões por campo: Editar vira Oculto e o dono salva",
+      "texto": "O Marcos decide campo por campo",
+      "narracao": "Quem decidiu foi o Marcos, campo por campo."
+    },
+    {
+      "tempo": "15–19 s",
+      "imagem": "Três faixas mostram o mesmo dado de três jeitos",
+      "texto": "Editar. Só ver. Oculto",
+      "narracao": "Editar. Só ver. Ou oculto."
+    },
+    {
+      "tempo": "19–22 s",
+      "imagem": "Âmbar em tela cheia",
+      "texto": "Qual campo você esconderia?",
+      "narracao": "E você, qual campo esconderia?"
+    }
+  ],
+  "legenda": "As duas telas são da mesma ficha. Achou a diferença?\n\nNo Matiz, o dono escolhe o que o Operador e o Assistente podem fazer em cada campo:\n\nEditar\nSó ver\nOculto\n\nAqui, a Camila não vê a probabilidade de fechamento. O Marcos vê.\n\nQual campo você esconderia? Responda nos comentários.\n\nDados fictícios.",
+  "hashtags": [
+    "#MatizCRM",
+    "#PermissoesDeAcesso",
+    "#GestaoComercial",
+    "#DonoDeEmpresa",
+    "#TimeDeVendas"
+  ],
+  "cta": "Responda nos comentários qual campo você esconderia"
+}

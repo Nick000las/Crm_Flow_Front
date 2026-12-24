@@ -1,0 +1,44 @@
+{
+  "nome": "Etapa boa",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar um teste simples para dar nome às etapas do funil, útil mesmo para quem não usa o Matiz.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Descoberta",
+  "funcionalidade": "Etapas do funil com o nome que a empresa escolher (o vídeo ensina o método, sem tela do sistema)",
+  "roteiro": "A tela inteira é uma cartela de painel. De um lado, o que o vendedor fez; ela vira e mostra o que o cliente fez. Quatro trocas, um teste para fazer em casa e, no fim, a lista pronta para salvar.",
+  "cenas": [
+    {
+      "tempo": "0–6 s",
+      "imagem": "Cartela em tela cheia vira de “Etapa do funil” para “Proposta enviada”; depois vira violeta",
+      "texto": "Proposta enviada. Quem fez isso? Você. E o cliente, fez o quê?",
+      "narracao": "Proposta enviada. Quem fez isso? Você. E o cliente, fez o quê?"
+    },
+    {
+      "tempo": "6–10 s",
+      "imagem": "Papel claro sobe e mostra a regra",
+      "texto": "Etapa boa conta o que o cliente fez. É aí que a venda anda.",
+      "narracao": "Etapa boa conta o que o cliente fez. É aí que a venda anda."
+    },
+    {
+      "tempo": "10–23 s",
+      "imagem": "Quatro cartelas correm e viram, uma por vez",
+      "texto": "Ligação feita: contou o que precisa. Amostra enviada: testou a amostra. Proposta enviada: respondeu à proposta. Follow-up feito: marcou a decisão.",
+      "narracao": "Ligação feita? Troque por: contou o que precisa. Amostra enviada? Testou a amostra. Proposta enviada? Respondeu à proposta. Follow-up feito? Marcou a decisão."
+    },
+    {
+      "tempo": "23–32 s",
+      "imagem": "“O cliente” fica parado e o resto da frase vira embaixo; a que não fecha é riscada",
+      "texto": "Para testar, comece com: O cliente. Não fecha. Essa fica.",
+      "narracao": "Para testar, comece a frase com: o cliente. O cliente proposta enviada. Não fecha. O cliente respondeu à proposta. Essa fica."
+    },
+    {
+      "tempo": "32–37 s",
+      "imagem": "As quatro cartelas viram juntas e formam a lista",
+      "texto": "Salve antes de escolher as etapas do seu funil.",
+      "narracao": "Salve antes de escolher as etapas do seu funil."
+    }
+  ],
+  "legenda": "“Proposta enviada” conta o que você fez. Não diz se a venda andou.\n\nPara escolher o nome de uma etapa do funil, comece a frase com “O cliente…”:\n\nO cliente contou o que precisa.\nO cliente testou a amostra.\nO cliente respondeu à proposta.\nO cliente marcou a decisão.\n\nSe a frase fecha, a etapa mostra um passo de verdade. Se não fecha, ela é só uma tarefa sua.\n\nSalve antes de escolher as etapas da sua empresa. No Matiz, você dá a elas o nome que quiser.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#EtapasDeVenda", "#VendasB2B", "#ServicosTecnicos"],
+  "cta": "Salve antes de escolher as etapas do seu funil"
+}
