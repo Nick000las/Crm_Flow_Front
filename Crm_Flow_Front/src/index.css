@@ -416,3 +416,43 @@ input::-webkit-calendar-picker-indicator {
 ):is(:disabled, [aria-disabled='true'], [data-disabled]) {
   cursor: not-allowed;
 }
+
+/* A folha para imprimir (a fatura): some tudo o que não é ela, e a casca, que rola por dentro, deixa de
+   cortar as páginas. As cores voltam ao claro: no escuro, o papel ficaria com letra clara. */
+@media print {
+  body:has([data-folha]) *:not(:has([data-folha]), [data-folha], [data-folha] *) {
+    display: none !important;
+  }
+
+  html:has([data-folha]),
+  body:has([data-folha]),
+  body *:has([data-folha]) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    transform: none !important;
+  }
+
+  [data-folha] {
+    --card: #ffffff;
+    --card-foreground: #101c31;
+    --foreground: #101c31;
+    --muted-foreground: #4c5f7d;
+    --border: #bccbe0;
+
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  [data-folha] [data-slot='badge'] {
+    border-color: var(--border);
+    background: none;
+    color: var(--foreground);
+  }
+}

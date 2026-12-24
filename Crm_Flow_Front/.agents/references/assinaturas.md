@@ -60,6 +60,20 @@ repositório do back. Código em `src/modules/assinaturas/`.
   banco fica só em `detalhe`.
 - **409 em `debito`:** não tem campo na tela; `ErroAoSalvar` e `ConfirmationDialog` mostram a mensagem da API.
 
+## Fatura e nota fiscal (M9.5)
+
+- **Fatura:** `PaginaDaFatura` (`components/fatura.jsx`) serve a conta da empresa (`/configuracoes/faturas/:id`) e a
+  Matiz (`/assinaturas/assinaturas/:id/cobrancas/:cobrancaId/fatura`). "Pagar" só na conta da empresa.
+- **Imprimir:** quem tem `data-folha` sai sozinho no papel, em cores claras (`@media print` em `src/index.css`).
+- **`periodoFim`:** é o primeiro dia do período seguinte, como na cobrança: use `textoDoPeriodo`.
+- **Notas:** `/assinaturas/notas`. Os textos de cada estado saem de `descreverNota` (`lib/notas.js`); os botões, de
+  `podeEmitir` e `podeCancelar` da API, e só com `permissoes.editarAssinatura`.
+- **Emitir de novo:** cria outra nota, com `id` novo, e pede confirmação. A resposta costuma vir `processando`: a
+  lista é relida uma vez, e há o botão "Atualizar".
+- **Nota na cobrança:** traz menos campos que a da lista (sem `faltando`), então `pendente` tem um texto só.
+- **Regra `assinaturas.nota`:** sem regra ativa, a emissão está desligada. O documento do emissor começa em branco:
+  o do contrato é um CNPJ de exemplo.
+
 ## Pagamento, atraso e suspensão (M9.4)
 
 - **Selo:** `situacao` é um só, e `inadimplente` e `suspensa` escondem a pausa e o cancelamento agendados.

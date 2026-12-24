@@ -277,4 +277,14 @@ test('histórico do Asaas: cartão recusado, contestação e sobra devolvida', (
   ]);
 
   assert.equal(de('debito_falhou', { cobrancaId: 'b1', motivo: null })[1], '');
+
+  assert.deepEqual(de('nota_emitida', { notaId: 'n1', numero: '1021', valorCentavos: 30000 }), [
+    'Nota fiscal emitida',
+    'Nº 1021 · R$ 300,00',
+  ]);
+
+  assert.deepEqual(de('nota_cancelada', { notaId: 'n1', numero: null, valorCentavos: 30000 }), [
+    'Nota fiscal cancelada',
+    'R$ 300,00',
+  ]);
 });

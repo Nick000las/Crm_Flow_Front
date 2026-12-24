@@ -1,5 +1,5 @@
 /**
- * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.8, com a M9.3): opções, clientes, planos e add-ons (as
+ * @file Rotas do módulo Assinaturas (Negócio M9.1 a M9.8): opções, clientes, planos e add-ons (as
  * mesmas rotas em caminhos diferentes), cupons e assinaturas. Dinheiro em centavos; o `PATCH` leva só
  * o que mudou. Toda ação sobre uma assinatura responde a assinatura inteira.
  */
@@ -174,6 +174,29 @@ export const operarCobranca = (api, assinaturaId, { cobrancaId, operacao, corpo 
     daAssinatura(assinaturaId, `/cobrancas/${id(cobrancaId)}/${CAMINHO_DA_OPERACAO[operacao]}`),
     corpo,
   );
+
+/** A mesma que o cliente vê na conta dele (M9.5). @param {AuthApi} api */
+export const buscarFatura = (api, assinaturaId, cobrancaId, options) =>
+  api.get(daAssinatura(assinaturaId, `/cobrancas/${id(cobrancaId)}/fatura`), options);
+
+const NOTAS = `${BASE}/notas`;
+
+/** Paginada, da mais nova para a mais antiga (M9.5). @param {AuthApi} api @param {string} query de `queryDaLista` */
+export const listarNotas = (api, query, options) => api.get(`${NOTAS}?${query}`, options);
+
+/** Responde a nota: no lugar da que não vale mais, uma nova, com outro `id`. @param {AuthApi} api */
+export const emitirNota = (api, notaId) => api.post(`${NOTAS}/${id(notaId)}/emitir`);
+
+/** @param {AuthApi} api @param {{ motivo: string }} corpo */
+export const cancelarNota = (api, notaId, corpo) =>
+  api.post(`${NOTAS}/${id(notaId)}/cancelar`, corpo);
+
+/** Marca as que deram erro: `{ marcadas }`. @param {AuthApi} api */
+export const tentarNotasDeNovo = (api) => api.post(`${NOTAS}/tentar-de-novo`);
+
+/** Os da prefeitura: `[{ id, nome }]`. @param {AuthApi} api */
+export const buscarServicos = (api, busca, options) =>
+  api.get(`${NOTAS}/servicos?busca=${id(busca)}`, options);
 
 /** Desfaz o agendado; em `pausa`, também retoma. @param {AuthApi} api @param {'troca' | 'cupom' | 'pausa' | 'cancelamento'} acao */
 export const desfazer = (api, assinaturaId, acao) =>

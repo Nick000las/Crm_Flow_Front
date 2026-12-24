@@ -1,5 +1,5 @@
 /**
- * @file Abas de cobranças e histórico de uma assinatura (M9.2, M9.4, M9.6 e M9.3), paginadas, da mais
+ * @file Abas de cobranças e histórico de uma assinatura (M9.2 a M9.6), paginadas, da mais
  * nova para a mais antiga.
  */
 import { useState } from 'react';
@@ -35,6 +35,7 @@ import {
 import { aPagarDe, operacoesDaCobranca, recebidoDe } from '../lib/operacoes';
 import { CobrancaNoAsaas } from './cobranca-no-asaas';
 import { ContaDaCobranca } from './conta-da-cobranca';
+import { NotaDaCobranca } from './nota-da-cobranca';
 
 function Lista({ assinaturaId, lista, carregando, erro, porPagina, vazio, children }) {
   const [pagina, setPagina] = useState({ pagina: 1, tamanho: TAMANHOS_DA_LISTA[0] });
@@ -105,12 +106,15 @@ function Reembolsos({ reembolsos }) {
     <div className="mt-3 grid gap-2 border-t border-border pt-3 text-sm">
       <p className="font-medium">Reembolsos</p>
       <ul className="grid gap-2">
-        {reembolsos.map(({ id, valorCentavos, devolvidoEm, forma, motivo }) => (
+        {reembolsos.map(({ id, numero, valorCentavos, devolvidoEm, forma, motivo }) => (
           <li className="grid gap-0.5" key={id}>
             <span>
               <span className="font-medium tabular-nums">{textoDeCentavos(valorCentavos)}</span> em{' '}
               {formatarDia(devolvidoEm)} · {rotuloDaForma(forma)}
             </span>
+            {numero && (
+              <span className="text-muted-foreground">Documento de crédito nº {numero}</span>
+            )}
             <span className="break-words whitespace-pre-line text-muted-foreground">
               Motivo: {motivo}
             </span>
@@ -175,7 +179,7 @@ function AcoesDaCobranca({ cobranca, hoje, onOperar }) {
   );
 }
 
-function Cobranca({ cobranca, hoje, noAsaas, onOperar }) {
+function Cobranca({ cobranca, assinaturaId, clienteId, hoje, noAsaas, onOperar }) {
   const { tipo, periodoInicio, periodoFim, vencimento, vencimentoOriginal, pagamento } = cobranca;
   const { valorCentavos, descontoCentavos, reembolsadoCentavos, reembolsos } = cobranca;
   const { rotulo, variante } = estadoDaCobranca(cobranca);
@@ -186,6 +190,9 @@ function Cobranca({ cobranca, hoje, noAsaas, onOperar }) {
         <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <span className="min-w-0">
             <span className="font-medium">{tipoDaCobranca(tipo)}</span>
+            {cobranca.numero && (
+              <span className="text-muted-foreground"> · Fatura nº {cobranca.numero}</span>
+            )}
             <span className="block text-muted-foreground">
               {textoDoPeriodo(periodoInicio, periodoFim)} · vence em {formatarDia(vencimento)}
             </span>
@@ -220,17 +227,18 @@ function Cobranca({ cobranca, hoje, noAsaas, onOperar }) {
       {cobranca.asaas && (
         <CobrancaNoAsaas acoes={noAsaas} asaas={cobranca.asaas} qual={qualCobranca(cobranca)} />
       )}
+      <NotaDaCobranca assinaturaId={assinaturaId} clienteId={clienteId} cobranca={cobranca} />
       {onOperar && <AcoesDaCobranca cobranca={cobranca} hoje={hoje} onOperar={onOperar} />}
     </li>
   );
 }
 
 /**
- * @param {{ assinaturaId: string, noAsaas: import('./cobranca-no-asaas').AcoesNoAsaas,
+ * @param {{ assinaturaId: string, clienteId: string, noAsaas: import('./cobranca-no-asaas').AcoesNoAsaas,
  *   onOperar: ((operacao: 'pagamento' | import('../lib/operacoes').Operacao, cobranca: any) => void) | null }} props
  *   `onOperar`: só para quem pode
  */
-export function CobrancasDaAssinatura({ assinaturaId, noAsaas, onOperar }) {
+export function CobrancasDaAssinatura({ assinaturaId, clienteId, noAsaas, onOperar }) {
   const hoje = hojeEmSaoPaulo();
 
   return (
@@ -244,6 +252,8 @@ export function CobrancasDaAssinatura({ assinaturaId, noAsaas, onOperar }) {
     >
       {(cobranca) => (
         <Cobranca
+          assinaturaId={assinaturaId}
+          clienteId={clienteId}
           cobranca={cobranca}
           hoje={hoje}
           key={cobranca.id}

@@ -26,6 +26,7 @@ export const ROTAS_ASSINATURAS = Object.freeze({
   PLANOS: '/assinaturas/planos',
   ADDONS: '/assinaturas/addons',
   CUPONS: '/assinaturas/cupons',
+  NOTAS: '/assinaturas/notas',
   METRICAS: '/assinaturas/metricas',
   REGRAS: '/assinaturas/regras',
 });

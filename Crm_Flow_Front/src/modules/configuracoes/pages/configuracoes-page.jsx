@@ -14,6 +14,7 @@ import { InstallAppSection } from '@/pwa/install-app-section';
 import { AccountSection } from '../components/account-section';
 import { AcessosDoSuporteSection } from '../components/acessos-do-suporte-section';
 import { AppearanceSection } from '../components/appearance-section';
+import { FaturasDaContaSection } from '../components/faturas-da-conta-section';
 import { MfaSection } from '../components/mfa-section';
 import { PagamentosDaContaSection } from '../components/pagamentos-da-conta-section';
 import { PixAutomaticoSection } from '../components/pix-automatico-section';
@@ -56,6 +57,7 @@ export default function ConfiguracoesPage() {
 
       {temPreferenciaDeResumo(user) && <ResumoDiarioSection />}
       {podeVerPixAutomatico(user) && <PixAutomaticoSection />}
+      {podeVerPagamentosDaConta(user) && <FaturasDaContaSection />}
       {podeVerPagamentosDaConta(user) && <PagamentosDaContaSection />}
       {podeVerAcessosDoSuporte(user) && <AcessosDoSuporteSection />}
       <AppearanceSection />

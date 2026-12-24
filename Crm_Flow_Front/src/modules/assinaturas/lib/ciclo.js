@@ -212,6 +212,8 @@ const EVENTOS = Object.freeze({
   sobra_devolvida: 'Pagamento sem cobrança devolvido',
   pix_automatico_ativado: 'Pix Automático ativado',
   pix_automatico_encerrado: 'Pix Automático encerrado',
+  nota_emitida: 'Nota fiscal emitida',
+  nota_cancelada: 'Nota fiscal cancelada',
   [DEBITO_FALHOU]: 'Débito do Pix Automático não realizado',
 });
 
@@ -274,7 +276,7 @@ function textoSemDia(tipo, { em, voltaEm }) {
 export function descreverEvento({ tipo, dados }) {
   const { plano, ciclo, addons, antes, cupom, em, periodoInicio, voltaEm, motivo } = dados ?? {};
   const { valorCentavos, vencimento, pagoEm, devolvidoEm, forma, de, para } = dados ?? {};
-  const { atraso, destinatarios, primeiroVencimento, tentativa, final, por } = dados ?? {};
+  const { atraso, destinatarios, primeiroVencimento, tentativa, final, por, numero } = dados ?? {};
   const detalhes = [
     plano &&
       [antes?.plano && antes.plano !== plano && `De ${antes.plano} para`, plano]
@@ -289,6 +291,7 @@ export function descreverEvento({ tipo, dados }) {
     comData('Vale em', em),
     comData('Volta em', voltaEm),
     textoSemDia(tipo, dados ?? {}),
+    numero && `Nº ${numero}`,
     valorCentavos > 0 && textoDeCentavos(valorCentavos),
     textoDoDescontoDado(dados ?? {}),
     comData('Vencimento', vencimento),

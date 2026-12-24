@@ -1,5 +1,5 @@
 /**
- * @file Notificações do módulo Assinaturas (M9.3 e M9.3b): os avisos da cobrança pelo Asaas, que abrem a
+ * @file Notificações do módulo Assinaturas (M9.3 e M9.5): os avisos da cobrança pelo Asaas e das notas, que abrem a
  * assinatura. Puro.
  */
 import { rotaDaAssinatura, ROTAS_ASSINATURAS } from './assinaturas.js';
@@ -14,6 +14,10 @@ export const TIPOS_DO_ASAAS = Object.freeze([
   'assinaturas.pix_debito_falhou',
   'assinaturas.pix_recusado',
   'assinaturas.pix_encerrado',
+  'assinaturas.nota_pendente',
+  'assinaturas.nota_erro',
+  'assinaturas.nota_sumiu',
+  'assinaturas.nota_cancelamento_negado',
 ]);
 
 /** @param {Record<string, unknown> | null} dados @param {string} tipo */

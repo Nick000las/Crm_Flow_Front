@@ -370,6 +370,10 @@ test('assinaturas: os avisos do Asaas abrem a assinatura', () => {
     'pix_debito_falhou',
     'pix_recusado',
     'pix_encerrado',
+    'nota_pendente',
+    'nota_erro',
+    'nota_sumiu',
+    'nota_cancelamento_negado',
   ]) {
     const aviso = { modulo: 'assinaturas', tipo: `assinaturas.${nome}` };
 

@@ -626,7 +626,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'As regras da cobrança',
           description:
-            'Defina o que acontece quando uma cobrança atrasa, como o Asaas cobra, e quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
+            'Defina o que acontece quando uma cobrança atrasa, como o Asaas cobra, a nota fiscal de cada pagamento, e quando a troca de plano e o cancelamento valem. Uma regra nova só vale depois que você confirma a prévia.',
         },
       },
       {
@@ -634,7 +634,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Ligada ou desligada',
           description:
-            'Sem regra ativa, a régua de atraso fica desligada, e as outras seguem o padrão.',
+            'Sem regra ativa, a régua de atraso e a nota fiscal ficam desligadas, e as outras seguem o padrão.',
           side: 'bottom',
           align: 'start',
         },
@@ -749,6 +749,62 @@ export const TOURS = Object.freeze({
             'A data sugerida vem do último pagamento registrado. Sem ele, o responsável pela conta escolhe a data ao migrar.',
           side: 'bottom',
           align: 'start',
+        },
+      },
+    ],
+  },
+
+  'assinaturas-notas': {
+    id: 'assinaturas-notas',
+    title: 'Notas fiscais',
+    steps: [
+      {
+        popover: {
+          title: 'A nota de cada pagamento',
+          description:
+            'Com a regra Nota fiscal ativa, cada pagamento gera uma nota de serviço pelo Asaas. A prefeitura pode demorar para responder.',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-filtros"]',
+        popover: {
+          title: 'Encontre uma nota',
+          description: 'Filtre pela situação ou pelo cliente.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="assinaturas-lista"]',
+        popover: {
+          title: 'O que fazer com cada uma',
+          description:
+            'Veja o motivo quando ela não sai. O responsável pela conta tenta de novo, emite outra ou cancela.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  fatura: {
+    id: 'fatura',
+    title: 'Fatura',
+    steps: [
+      {
+        popover: {
+          title: 'A página da cobrança',
+          description:
+            'Mostra os itens, o total, as devoluções e a situação da nota fiscal. Ela não é uma nota fiscal.',
+        },
+      },
+      {
+        element: '[data-tour="fatura-imprimir"]',
+        popover: {
+          title: 'Imprimir ou guardar em PDF',
+          description: 'Na impressão sai só a fatura. Para guardar, escolha salvar como PDF.',
+          side: 'bottom',
+          align: 'end',
         },
       },
     ],
@@ -1325,6 +1381,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
     return TOURS['assinatura-nova'];
   }
 
+  if (/^\/assinaturas\/assinaturas\/[^/]+\/cobrancas\/[^/]+\/fatura$/.test(path)) {
+    return TOURS.fatura;
+  }
+
   if (path.startsWith('/assinaturas/assinaturas/')) {
     return TOURS.assinatura;
   }
@@ -1345,6 +1405,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
     return TOURS['assinaturas-catalogo'];
   }
 
+  if (path === '/assinaturas/notas') {
+    return TOURS['assinaturas-notas'];
+  }
+
   if (path === '/assinaturas/metricas' || path === '/admin/metricas') {
     return TOURS['assinaturas-metricas'];
   }
@@ -1363,6 +1427,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/alertas') {
     return TOURS.alertas;
+  }
+
+  if (path.startsWith('/configuracoes/faturas/')) {
+    return TOURS.fatura;
   }
 
   if (path === '/configuracoes') {

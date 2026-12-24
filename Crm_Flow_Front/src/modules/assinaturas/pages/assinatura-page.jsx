@@ -205,6 +205,7 @@ function Detalhe({ assinatura, onAviso }) {
           <ErroAoSalvar error={lendoAsaas.error} title="Não foi possível conferir no Asaas" />
           <CobrancasDaAssinatura
             assinaturaId={assinatura.id}
+            clienteId={assinatura.cliente.id}
             noAsaas={noAsaas}
             onOperar={
               acoes.operarCobranca

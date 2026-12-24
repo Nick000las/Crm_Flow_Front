@@ -318,6 +318,7 @@ const MODULES = [
       { key: 'planos', label: 'Planos', path: ROTAS_ASSINATURAS.PLANOS, icon: Package },
       { key: 'addons', label: 'Add-ons', path: ROTAS_ASSINATURAS.ADDONS, icon: PackagePlus },
       { key: 'cupons', label: 'Cupons', path: ROTAS_ASSINATURAS.CUPONS, icon: TicketPercent },
+      { key: 'notas', label: 'Notas fiscais', path: ROTAS_ASSINATURAS.NOTAS, icon: FileText },
       { key: 'metricas', label: 'Métricas', path: ROTAS_ASSINATURAS.METRICAS, icon: ChartColumn },
       {
         ...PORTAO_REGRAS,

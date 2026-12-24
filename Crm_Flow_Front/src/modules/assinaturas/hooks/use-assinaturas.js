@@ -160,6 +160,27 @@ export const useMigraveis = (query) =>
     { placeholderData: keepPreviousData },
   );
 
+/** @param {string} query de `queryDaLista` */
+export const useNotas = (query) =>
+  useConsulta(['notas', query], (authApi, opcoes) => api.listarNotas(authApi, query, opcoes), {
+    placeholderData: keepPreviousData,
+  });
+
+/** @param {string} assinaturaId @param {string} cobrancaId */
+export const useFatura = (assinaturaId, cobrancaId) =>
+  useConsulta(['fatura', assinaturaId, cobrancaId], (authApi, opcoes) =>
+    api.buscarFatura(authApi, assinaturaId, cobrancaId, opcoes),
+  );
+
+/** @param {string} busca vazia não busca */
+export const useServicosDaPrefeitura = (busca) =>
+  useConsulta(
+    ['servicos', busca],
+    (authApi, opcoes) => api.buscarServicos(authApi, busca, opcoes),
+    // Sem lista na prefeitura ou sem o Asaas, a pessoa preenche à mão: não vale esperar.
+    { enabled: Boolean(busca), retry: false },
+  );
+
 /** Contrata ou migra; a resposta já é o detalhe da assinatura nova. @param {typeof api.contratar} gravar */
 export function useContratacao(gravar = api.contratar) {
   const { authApi } = useAuth();

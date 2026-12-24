@@ -1,6 +1,6 @@
 # Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin
 
-> Gerado automaticamente por `pnpm index:update` (149 arquivos).
+> Gerado automaticamente por `pnpm index:update` (151 arquivos).
 > Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`), alertas da equipe (`alertas/`) e painel master (`admin/`).
 
 ## Administração Master (`src/modules/admin/`)
@@ -104,6 +104,7 @@
 - `src/modules/configuracoes/components/acessos-do-suporte-section.jsx` — `AcessosDoSuporteSection` · Cartão "Acessos do suporte" em Minha conta (só o DONO): leva à tela onde ele aprova, recusa ou revoga o…
 - `src/modules/configuracoes/components/appearance-section.jsx` — `AppearanceSection`
 - `src/modules/configuracoes/components/disable-mfa-dialog.jsx` — `DisableMfaDialog` · Desligar o MFA exige a senha de novo — reduzir a proteção não pode depender só de um access token válido…
+- `src/modules/configuracoes/components/faturas-da-conta-section.jsx` — `FaturasDaContaSection` · Cartão "Faturas" em Minha conta (M9.5, só o DONO): cada cobrança da Matiz, com o estado, a nota fiscal e…
 - `src/modules/configuracoes/components/mfa-section.jsx` — `MfaSection` · Confirmação do backend sobe para o contexto além do estado local: a página remonta a cada navegação e é…
 - `src/modules/configuracoes/components/pagamentos-da-conta-section.jsx` — `PagamentosDaContaSection` · Cartão "Pagamentos" em Minha conta (só o DONO): o que a empresa pagou à Matiz e quanto foi reembolsado (…
 - `src/modules/configuracoes/components/pix-automatico-section.jsx` — `PixAutomaticoSection` · Cartão "Pix Automático" em Minha conta (M9.3b, só o DONO): gera o QR Code que paga a mensalidade e autor…
@@ -111,6 +112,7 @@
 - `src/modules/configuracoes/lib/pagamentos-da-conta.js` — `podeVerPagamentosDaConta, PAGAMENTOS_A_VISTA` · Os pagamentos da conta em "Minha conta" ('GET /conta/pagamentos'): quem vê. Puro.
 - `src/modules/configuracoes/lib/pix-automatico.js` — `DISPONIVEL, AGUARDANDO_PAGAMENTO, podeVerPixAutomatico, podeAtivarPixAutomatico, intervaloDaConsulta, horaDe +1` · O Pix Automático da mensalidade em "Minha conta" (M9.3b, '/conta/pix-automatico'): quem vê, o que dizer…
 - `src/modules/configuracoes/pages/configuracoes-page.jsx` — `ConfiguracoesPage`
+- `src/modules/configuracoes/pages/fatura-da-conta-page.jsx` — `FaturaDaContaPage` · Uma fatura da própria empresa ('/configuracoes/faturas/:faturaId', M9.5), só para o DONO.
 
 ## Dashboard (`src/modules/dashboard/`)
 

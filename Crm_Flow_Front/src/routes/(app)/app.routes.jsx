@@ -12,8 +12,10 @@ import CatalogoPage from '@/modules/assinaturas/pages/catalogo-page';
 import ClientePage from '@/modules/assinaturas/pages/cliente-page';
 import ClientesPage from '@/modules/assinaturas/pages/clientes-page';
 import CuponsPage from '@/modules/assinaturas/pages/cupons-page';
+import FaturaPage from '@/modules/assinaturas/pages/fatura-page';
 import MetricasPage from '@/modules/assinaturas/pages/metricas-page';
 import MigracaoPage from '@/modules/assinaturas/pages/migracao-page';
+import NotasPage from '@/modules/assinaturas/pages/notas-page';
 import NovaAssinaturaPage from '@/modules/assinaturas/pages/nova-assinatura-page';
 import RegrasDasAssinaturasPage from '@/modules/assinaturas/pages/regras-page';
 import { ATENDIMENTO_FEATURES, PAPEIS_CANAIS } from '@/modules/atendimento/constants';
@@ -27,6 +29,7 @@ import {
 } from '@/modules/atendimento/pages/rotas-lazy';
 import UsoIaPage from '@/modules/atendimento/pages/uso-ia-page';
 import ConfiguracoesPage from '@/modules/configuracoes/pages/configuracoes-page';
+import FaturaDaContaPage from '@/modules/configuracoes/pages/fatura-da-conta-page';
 import { LeadSheet } from '@/modules/crm/components/lead-sheet';
 import { CRM_FEATURES, PAPEIS_GESTAO } from '@/modules/crm/constants';
 import ConfiguracoesCrmPage from '@/modules/crm/pages/configuracoes-page';
@@ -216,11 +219,16 @@ export const appRoutes = [
       { path: 'assinaturas', element: <AssinaturasPage /> },
       { path: 'assinaturas/nova', element: <NovaAssinaturaPage /> },
       { path: 'assinaturas/:assinaturaId', element: <AssinaturaPage /> },
+      {
+        path: 'assinaturas/:assinaturaId/cobrancas/:cobrancaId/fatura',
+        element: <FaturaPage />,
+      },
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'clientes/:clienteId', element: <ClientePage /> },
       { path: 'planos', element: <CatalogoPage key="planos" tipo="planos" /> },
       { path: 'addons', element: <CatalogoPage key="addons" tipo="addons" /> },
       { path: 'cupons', element: <CuponsPage /> },
+      { path: 'notas', element: <NotasPage /> },
       { path: 'metricas', element: <MetricasPage /> },
       { path: 'migracao', element: <MigracaoPage /> },
       { path: 'regras', element: <RegrasDasAssinaturasPage /> },
@@ -250,6 +258,7 @@ export const appRoutes = [
     ),
   },
   { path: 'configuracoes', element: <ConfiguracoesPage /> },
+  { path: 'configuracoes/faturas/:faturaId', element: <FaturaDaContaPage /> },
   // M3: só o DONO, enquanto o guia não foi dispensado; a própria página guarda.
   { path: 'guia', element: <GuiaPage /> },
   {
