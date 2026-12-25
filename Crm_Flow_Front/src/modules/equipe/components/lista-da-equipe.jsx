@@ -8,6 +8,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
+import { useTelaEstreita } from '@/hooks/use-tela-estreita';
 import { useAuth } from '@/hooks/useAuth';
 import { BuscaDaLista } from '@/modules/assinaturas/components/busca-da-lista';
 import { TabelaDaLista } from '@/modules/assinaturas/components/tabela';
@@ -32,6 +33,7 @@ const COLUNAS = ['Pessoa', 'Papel', 'Situação'];
 /** @param {{ params: URLSearchParams, onMudar: (mudancas: any) => void, onAviso: (texto: string) => void }} props */
 export function ListaDaEquipe({ params, onMudar, onAviso }) {
   const { user } = useAuth();
+  const emCartoes = useTelaEstreita();
   const filtro = lerFiltroDaEquipe(params);
   const lista = useEquipe(queryDaLista(filtro));
   const [erro, setErro] = useState(null);
@@ -93,6 +95,7 @@ export function ListaDaEquipe({ params, onMudar, onAviso }) {
         <TabelaDaLista
           colunas={comAcoes ? [...COLUNAS, ''] : COLUNAS}
           consulta={lista}
+          emCartoes={emCartoes}
           rotulo="Equipe"
           vazio={
             itens.length === 0 ? (
@@ -111,6 +114,7 @@ export function ListaDaEquipe({ params, onMudar, onAviso }) {
               acoes={acoesDaPessoa(pessoa, user)}
               comAcoes={comAcoes}
               ehVoce={pessoa.id === user.id}
+              emCartao={emCartoes}
               key={pessoa.id}
               onAcao={agir}
               onErro={setErro}

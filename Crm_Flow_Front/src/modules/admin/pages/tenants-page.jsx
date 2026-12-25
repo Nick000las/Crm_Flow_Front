@@ -71,7 +71,11 @@ export default function TenantsPage() {
         {erro && !tenants ? (
           <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />
         ) : (
-          <section aria-label="Lista de tenants" aria-busy={atualizando} className="grid gap-3">
+          <section
+            aria-label="Lista de tenants"
+            aria-busy={atualizando}
+            className="grid grid-cols-1 gap-3"
+          >
             {erro && <ApiErrorAlert error={erro} id={TENANTS_ERROR_ID} />}
             {atualizando && <LoadingState inline label="Atualizando tenants…" />}
             {tenants && tenants.length > 0 && (

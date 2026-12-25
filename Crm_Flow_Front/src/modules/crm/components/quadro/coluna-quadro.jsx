@@ -10,6 +10,7 @@ import { ApiErrorAlert } from '@/components/api-error-alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVisivelUmaVez } from '@/hooks/use-visivel-uma-vez';
+import { carregarProximaPagina } from '@/lib/proxima-pagina';
 import { cn } from '@/lib/utils';
 
 import { useCardsDaColuna, useResumoDaColuna } from '../../hooks/use-quadro';
@@ -137,7 +138,7 @@ export function ColunaQuadro({
             aria-busy={cardsQuery.isFetchingNextPage}
             className="w-full"
             disabled={cardsQuery.isFetchingNextPage}
-            onClick={() => cardsQuery.fetchNextPage()}
+            onClick={() => void carregarProximaPagina(cardsQuery)}
             size="xs"
             type="button"
             variant="outline"

@@ -144,12 +144,24 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
   const rolagemRef = useRef(null);
   const [avisoDaTroca, setAvisoDaTroca] = useState('');
   const maisRef = useRef(null);
-  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    consulta;
+  const {
+    data,
+    error,
+    isPending,
+    isFetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = consulta;
   const conversas = conversasEmOrdem(data?.pages);
 
-  useAoAparecer(maisRef, () => void fetchNextPage(), {
-    ativo: Boolean(hasNextPage) && !isFetchingNextPage,
+  // Sem `cancelRefetch: false`, buscar outra página cancela a releitura que um aviso do socket
+  // pediu, e a novidade some. Com o botão à vista, a página é pedida quando a releitura acaba.
+  const carregarMais = () => void fetchNextPage({ cancelRefetch: false });
+
+  useAoAparecer(maisRef, carregarMais, {
+    ativo: Boolean(hasNextPage) && !isFetching,
     raizRef: rolagemRef,
   });
 
@@ -196,7 +208,7 @@ export function ListaDeConversas({ conversaAbertaId, className }) {
               className="w-full"
               loading={isFetchingNextPage}
               loadingText={T.carregandoMais}
-              onClick={() => void fetchNextPage()}
+              onClick={carregarMais}
               size="sm"
               type="button"
               variant="ghost"

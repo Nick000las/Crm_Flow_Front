@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/empty-state';
 import { LoadingState } from '@/components/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { carregarProximaPagina } from '@/lib/proxima-pagina';
 import { cn } from '@/lib/utils';
 import { isAccessError } from '@/services/api';
 
@@ -275,7 +276,7 @@ export function AbaHistorico({ leadId, nomePorId, onAbrirResposta, onAbrirEmails
           <Button
             aria-busy={historico.isFetchingNextPage}
             disabled={historico.isFetchingNextPage}
-            onClick={() => historico.fetchNextPage()}
+            onClick={() => void carregarProximaPagina(historico)}
             size="sm"
             variant="outline"
             loading={historico.isFetchingNextPage}

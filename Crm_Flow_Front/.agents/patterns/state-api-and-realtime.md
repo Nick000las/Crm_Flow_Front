@@ -30,6 +30,9 @@ Ao criar chamadas HTTP, hooks React Query, fluxos de sessão ou ouvintes de even
 - **React Query (CRM):** reutilize `crmKeys` (`src/modules/crm/query-keys.js`) e invalide os
   prefixos corretos após mutações. Chaves fora de `lead(id)` (como atividades, histórico e links de
   formulário) devem ser invalidadas explicitamente quando afetadas.
+- **Próxima página:** nunca chame `fetchNextPage()` puro; ele cancela a releitura em andamento e a
+  novidade se perde. Em botão, use `carregarProximaPagina` (`src/lib/proxima-pagina.js`); em rolagem
+  automática, `useAoAparecer` com `ativo` desligado durante `isFetching` e `cancelRefetch: false`.
 - **Tempo real (Kanban e Quadro Comercial):**
   - Reutilize `KanbanRealtimeProvider` e `useKanbanEvents` (ou o `socket` via `Outlet` no CRM).
   - Eventos invalidam/reconsultam dados pela API — nunca crie polling periódico no Kanban nem abra

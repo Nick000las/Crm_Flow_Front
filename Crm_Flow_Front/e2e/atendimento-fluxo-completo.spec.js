@@ -199,6 +199,8 @@ function leitura(backend, path) {
     '/auth/settings': () => ({ email: user.email, mfaEnabled: false, mfa: { enabled: false } }),
     '/notificacoes': () => ({ itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 }),
     '/notificacoes/nao-lidas': () => ({ total: 0 }),
+    '/legal/pendencias': () => ({ pendentes: [], aguardandoDono: [], agendados: [] }),
+    '/crm/export/permissao': () => ({ podeExportar: false }),
     '/atendimento/conversas': () => ({ itens: itens(), proximoCursor: null }),
     '/atendimento/conversas/contagens': () => backend.contagens(),
     [daConversa]: () => backend.cabecalho(),

@@ -329,6 +329,61 @@ body,
   padding-left: max(var(--safe-padding-inline, 0px), env(safe-area-inset-left, 0px));
 }
 
+/* Abaixo de 1024 px a tabela rola por dentro, e a coluna que diz de quem é a linha fica à vista: a
+   primeira ou, depois de uma `data-coluna-auxiliar` (seleção, ordem, data), a segunda. O fundo dela
+   é opaco e repete o tom da linha (`--tom-da-linha`). */
+@media (max-width: 1023px) {
+  [data-slot='table-container'] {
+    background: var(--card);
+  }
+  [data-slot='table-header'] {
+    background: var(--surface);
+  }
+
+  [data-slot='table-row']:is(:hover, :has([aria-expanded='true'])) {
+    --tom-da-linha: color-mix(in srgb, var(--muted) 50%, transparent);
+  }
+  :root:not(.dark) [data-slot='table-row']:hover {
+    --tom-da-linha: var(--muted);
+  }
+  [data-slot='table-row']:is([data-selected='true'], [data-state='selected']) {
+    --tom-da-linha: var(--muted);
+  }
+  :root:not(.dark) [data-slot='table-row']:is([data-selected='true'], [data-state='selected']) {
+    --tom-da-linha: var(--primary-soft);
+  }
+  [data-slot='table-row']
+    > :is(
+      :first-child:not([data-coluna-auxiliar], [colspan]),
+      [data-coluna-auxiliar]:first-child + *
+    ) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: linear-gradient(var(--tom-da-linha, transparent) 0 0), var(--card);
+    box-shadow: inset -1px 0 var(--border);
+    /* Ela não toma a tabela: o nome comprido quebra linha e deixa espaço para as outras. */
+    min-width: min(8.5rem, 36vw);
+    max-width: min(42vw, 18rem);
+    overflow-wrap: anywhere;
+    white-space: normal;
+
+    & [data-slot='badge'] {
+      height: auto;
+      max-width: 100%;
+      white-space: normal;
+    }
+  }
+  [data-slot='table-header']
+    [data-slot='table-row']
+    > :is(
+      :first-child:not([data-coluna-auxiliar], [colspan]),
+      [data-coluna-auxiliar]:first-child + *
+    ) {
+    background: var(--surface);
+  }
+}
+
 /* No celular, o formulário do diálogo ocupa a altura livre: o rodapé fica no fim da tela.
    Com `.min-h-0`, o formulário já cuida da própria rolagem. */
 @media (max-width: 639px) {

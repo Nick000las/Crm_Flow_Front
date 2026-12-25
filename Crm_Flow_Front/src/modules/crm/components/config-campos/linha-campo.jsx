@@ -78,7 +78,7 @@ export function LinhaCampo({
 
   return (
     <TableRow {...linha}>
-      <TableCell className="w-8 pr-0">
+      <TableCell className="w-8 pr-0" data-coluna-auxiliar>
         <PuxadorOrdem {...puxador} rotulo={campo.label} />
       </TableCell>
 

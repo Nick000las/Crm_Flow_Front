@@ -54,7 +54,7 @@ function Cabecalho({ colunas, identificador, comAcoes, lixeira, selecao = null, 
     <TableHeader>
       <TableRow>
         {selecao && (
-          <TableHead className="w-10" scope="col">
+          <TableHead className="w-10" data-coluna-auxiliar scope="col">
             {selecao.emMassa ? (
               <SelecionarPagina leads={leads} selecao={selecao} />
             ) : (
@@ -268,7 +268,7 @@ export function LeadsTable({
                 }
               >
                 {selecao && (
-                  <TableCell className="py-1" data-selecao>
+                  <TableCell className="py-1" data-coluna-auxiliar data-selecao>
                     <Checkbox
                       aria-label={`Selecionar ${titulo}`}
                       checked={selecao.ids.has(lead.id)}

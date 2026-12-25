@@ -148,6 +148,28 @@ test('lista: chega por Minha conta, com contagem, busca, filtro e as ações de 
     .toBe('?page=1&perPage=25&busca=ana&situacao=convidado');
 });
 
+test('no celular, cada pessoa é um cartão com as ações à vista', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await mockApi(page);
+  await page.goto(ROTA);
+
+  const cartao = page
+    .getByRole('list', { name: 'Equipe' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Ana Souza' });
+
+  await expect(cartao).toContainText('Convidado');
+
+  for (const nome of [/^Reenviar/, /^Editar/, /^Cancelar convite/]) {
+    const caixa = await botao(cartao, nome).boundingBox();
+
+    expect(caixa.x).toBeGreaterThanOrEqual(0);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(320);
+  }
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('OPERADOR não vê a tela; o suporte vê sem botões', async ({ page, context }) => {
   const chamadas = await mockApi(page, { user: { role: 'OPERADOR' } });
 

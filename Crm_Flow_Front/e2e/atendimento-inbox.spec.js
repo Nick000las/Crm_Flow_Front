@@ -619,6 +619,49 @@ test('abre a conversa com mensagens, transcrição, tiques e motivo do erro', as
   await expect.poll(() => backend.lidas).toContain(ANA);
 });
 
+test('mensagem nova não se perde quando chega junto com a página das antigas', async ({ page }) => {
+  const { backend, socket } = await abrirInbox(page);
+  const pedidos = [];
+  let soltarAntigas;
+  const antigasPresas = new Promise((resolve) => {
+    soltarAntigas = resolve;
+  });
+
+  // A primeira página de antigas fica presa até o aviso chegar; a releitura leva o tempo de uma rede.
+  await page.route(/\/conversas\/[^/]+\/mensagens\?/, async (route) => {
+    const antigas = new URL(route.request().url()).searchParams.has('cursor');
+    const primeiraDeAntigas = antigas && !pedidos.includes('antigas');
+
+    pedidos.push(antigas ? 'antigas' : 'recentes');
+    await (primeiraDeAntigas ? antigasPresas : new Promise((r) => setTimeout(r, 150)));
+    await route.fallback();
+  });
+
+  await socket.conectado();
+  await page.getByRole('link', { name: /Ana Souza/ }).click();
+  await expect.poll(() => pedidos).toContain('antigas');
+
+  const nova = mensagem({
+    direcao: 'entrada',
+    conteudo: 'Pode mandar o boleto?',
+    criadaEm: new Date().toISOString(),
+  });
+
+  backend.mensagens[ANA].push(nova);
+  socket.avisar('mensagem', ANA, { mensagemId: nova.id });
+  await expect.poll(() => pedidos.filter((pedido) => pedido === 'recentes').length).toBe(2);
+  soltarAntigas();
+
+  const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  await expect(conversa.getByText('Pode mandar o boleto?')).toBeVisible();
+
+  // As antigas continuam chegando ao rolar para cima.
+  await conversa.getByRole('log').hover();
+  await page.mouse.wheel(0, -2000);
+  await expect(conversa.getByText('Mensagem antiga')).toBeVisible();
+});
+
 test('mensagem nova chega sem recarregar e os tiques mudam pelo socket', async ({ page }) => {
   const { backend, socket } = await abrirInbox(page);
 

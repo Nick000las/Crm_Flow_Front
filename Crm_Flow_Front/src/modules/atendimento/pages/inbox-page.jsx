@@ -59,7 +59,8 @@ export default function InboxPage() {
 
   const carregarMais = useCallback(() => {
     if (!isFetchingNextPage) {
-      void fetchNextPage();
+      // Não cancela a releitura pedida por um aviso do socket.
+      void fetchNextPage({ cancelRefetch: false });
     }
   }, [fetchNextPage, isFetchingNextPage]);
 

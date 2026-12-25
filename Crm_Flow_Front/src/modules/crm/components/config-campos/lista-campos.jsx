@@ -40,7 +40,7 @@ export function ListaCampos({ campos, ordemOcupada, onReordenar, onEditar, onExc
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">
+              <TableHead data-coluna-auxiliar scope="col">
                 <span className="sr-only">Ordem</span>
               </TableHead>
               <TableHead scope="col">Campo</TableHead>

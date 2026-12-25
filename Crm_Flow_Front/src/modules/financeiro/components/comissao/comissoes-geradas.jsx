@@ -34,8 +34,13 @@ function LinhaDaComissao({ comissao, somenteLeitura, onAbrir, onResolver }) {
   const riscado = estado === 'cancelada' && 'line-through opacity-70';
 
   return (
-    <TableRow className={cn(estado === 'pendente' && 'bg-warning/10')}>
-      <TableCell className="whitespace-nowrap">
+    <TableRow
+      className={cn(
+        estado === 'pendente' &&
+          'bg-warning/10 [--tom-da-linha:color-mix(in_srgb,var(--warning)_10%,transparent)]',
+      )}
+    >
+      <TableCell className="whitespace-nowrap" data-coluna-auxiliar>
         <span className={cn(riscado)}>{formatarMomento(comissao.criadaEm)}</span>
       </TableCell>
       <TableCell>
@@ -164,7 +169,9 @@ export function ComissoesGeradas({ somenteLeitura, onAbrir, onAviso }) {
             <Table aria-label="Comissões geradas">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">Gerada em</TableHead>
+                  <TableHead data-coluna-auxiliar scope="col">
+                    Gerada em
+                  </TableHead>
                   <TableHead scope="col">Pessoa</TableHead>
                   <TableHead scope="col">Conta do cliente</TableHead>
                   <TableHead scope="col">Vencimento</TableHead>

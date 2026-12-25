@@ -3,7 +3,7 @@
  * tabela paginada pelo vencimento e o detalhe num painel lateral (`?lancamento=:id`).
  */
 import { useCallback, useState } from 'react';
-import { Plus, RotateCcw, Wallet } from 'lucide-react';
+import { Plus, Wallet } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
@@ -11,37 +11,21 @@ import { EmptyState } from '@/components/empty-state';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
-import { textoDeCentavos } from '@/lib/dinheiro';
-import { formatarMomento } from '@/lib/status-plataforma';
 
 import { restaurarLancamento } from '../api/financeiro.api';
 import { CampoDeData, CampoDeSelect } from '../components/campos';
 import { LancamentoDialog } from '../components/lancamento-dialog';
 import { LancamentoSheet } from '../components/lancamento-sheet';
+import { ListaDeLancamentos } from '../components/lista-de-lancamentos';
 import { useCategorias, useLancamentos, useMutacaoFinanceira } from '../hooks/use-financeiro';
 import {
-  contraparteDoLancamento,
-  descreverSerie,
   FILTROS_STATUS,
-  formatarDia,
-  NATUREZAS,
   queryDosLancamentos,
-  rotuloDaCategoria,
-  STATUS_LANCAMENTO,
   TAMANHO_LISTA,
   tipoDaCategoria,
 } from '../lib/financeiro';
@@ -127,17 +111,6 @@ function Filtros({ natureza, filtros, onChange }) {
           </Button>
         </div>
       )}
-    </div>
-  );
-}
-
-function Selos({ lancamento }) {
-  const status = STATUS_LANCAMENTO[lancamento.status];
-
-  return (
-    <div className="flex flex-wrap gap-1">
-      {status && <Badge variant={status.variante}>{status.rotulo}</Badge>}
-      {lancamento.atrasado && <Badge variant="destructive">Atrasado</Badge>}
     </div>
   );
 }
@@ -269,88 +242,17 @@ export default function LancamentosPage() {
         />
       ) : (
         <div aria-busy={lista.isFetching} className="grid gap-3">
-          <div className="theme-data-table overflow-x-auto rounded-xl border border-border">
-            <Table aria-label={`Lançamentos: ${ABAS[aba]}`}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">Vencimento</TableHead>
-                  <TableHead scope="col">Descrição</TableHead>
-                  <TableHead scope="col">{aba === 'pagar' ? 'Fornecedor' : 'Cliente'}</TableHead>
-                  <TableHead scope="col">Categoria</TableHead>
-                  <TableHead className="text-right" scope="col">
-                    Valor
-                  </TableHead>
-                  <TableHead className="text-right" scope="col">
-                    Saldo
-                  </TableHead>
-                  <TableHead scope="col">{naLixeira ? 'Excluído em' : 'Situação'}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {itens.map((item) => {
-                  const serie = descreverSerie(item.serie);
-
-                  return (
-                    <TableRow key={item.id}>
-                      <TableCell className="whitespace-nowrap tabular-nums">
-                        {formatarDia(item.vencimento)}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          className="h-auto p-0 text-left font-medium whitespace-normal"
-                          onClick={() => mudarParametro('lancamento', item.id)}
-                          type="button"
-                          variant="link"
-                        >
-                          {item.descricao}
-                        </Button>
-                        <p className="text-xs text-muted-foreground">
-                          {[naLixeira && NATUREZAS[item.natureza], serie]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      </TableCell>
-                      <TableCell className="max-w-48 truncate">
-                        {contraparteDoLancamento(item) ?? '—'}
-                      </TableCell>
-                      <TableCell>{rotuloDaCategoria(item)}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {textoDeCentavos(item.valorCentavos)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {textoDeCentavos(item.saldoCentavos)}
-                      </TableCell>
-                      <TableCell>
-                        {naLixeira ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
-                              {formatarMomento(item.excluidoEm)}
-                            </span>
-                            <Button
-                              disabled={restaurar.isPending}
-                              onClick={() =>
-                                restaurar.mutate(item.id, {
-                                  onSuccess: () => setAviso('Lançamento restaurado.'),
-                                })
-                              }
-                              size="sm"
-                              type="button"
-                              variant="outline"
-                            >
-                              <RotateCcw aria-hidden="true" />
-                              Restaurar
-                            </Button>
-                          </div>
-                        ) : (
-                          <Selos lancamento={item} />
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          <ListaDeLancamentos
+            itens={itens}
+            naLixeira={naLixeira}
+            onAbrir={abrirDetalhe}
+            onRestaurar={(id) =>
+              restaurar.mutate(id, { onSuccess: () => setAviso('Lançamento restaurado.') })
+            }
+            restaurando={restaurar.isPending}
+            rotulo={`Lançamentos: ${ABAS[aba]}`}
+            rotuloDaContraparte={aba === 'pagar' ? 'Fornecedor' : 'Cliente'}
+          />
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="tabular-nums">
               {total.toLocaleString('pt-BR')} {total === 1 ? 'lançamento' : 'lançamentos'}

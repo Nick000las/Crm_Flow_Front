@@ -38,6 +38,11 @@ z-10`). Ações secundárias de um item ficam num menu "⋯" (`DropdownMenu` com
   `max-w-*` centralizando o conteúdo). `PageHeader` mantém `eyebrow` em `text-muted-foreground`,
   sem fundo colorido. Áreas cujo uso não é evidente usam `SectionIntro` (título + descrição visível;
   ajuda essencial nunca depende só de tooltip/hover).
+- **Tabela em tela estreita:** abaixo de 1024 px, `index.css` fixa a primeira coluna de toda
+  `Table`. Se ela não diz de quem é a linha (seleção, ordem, data), marque-a com
+  `data-coluna-auxiliar` no `TableHead` e no `TableCell`, e a segunda é fixada. Linha com fundo
+  próprio repete a cor em `--tom-da-linha`. Lista com valor ou ação que precisa estar à vista no
+  celular vira cartão com `useTelaEstreita` (`LinhaDaPessoa`, `ListaDeLancamentos`).
 - **Tabelas e matrizes:** cabeçalhos seguem `TableHead`, células têm padding simétrico. Matrizes
   com `Checkbox` centralizam via contêiner `flex` (não `text-center`). Linhas clicáveis fora de
   botão/link expõem `data-interactive="true"` para exibir `cursor: pointer`.

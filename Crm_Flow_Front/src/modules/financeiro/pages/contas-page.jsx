@@ -63,7 +63,9 @@ function Transferencias({ nomeDaConta }) {
         <Table aria-label="Transferências">
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">Data</TableHead>
+              <TableHead data-coluna-auxiliar scope="col">
+                Data
+              </TableHead>
               <TableHead scope="col">De → Para</TableHead>
               <TableHead scope="col">Descrição</TableHead>
               <TableHead className="text-right" scope="col">
@@ -82,6 +84,7 @@ function Transferencias({ nomeDaConta }) {
                 <TableRow key={item.id}>
                   <TableCell
                     className={cn('whitespace-nowrap tabular-nums', estornada && 'line-through')}
+                    data-coluna-auxiliar
                   >
                     {formatarDia(item.data)}
                   </TableCell>

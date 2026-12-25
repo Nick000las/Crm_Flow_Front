@@ -227,16 +227,28 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
   const antigasRef = useRef(null);
   const pertoDoFim = useRef(true);
   const anterior = useRef({ primeiraId: null, ultimaId: null, altura: 0 });
-  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    consulta;
+  const {
+    data,
+    error,
+    isPending,
+    isFetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = consulta;
   const historico = useHistorico(conversaId);
   const mensagens = mensagensEmOrdem(data?.pages);
   const grupos = agruparPorDia(linhaDoTempo(mensagens, historico.data?.itens));
   const primeiraId = mensagens[0]?.id ?? null;
   const ultimaId = mensagens[mensagens.length - 1]?.id ?? null;
 
-  useAoAparecer(antigasRef, () => void fetchNextPage(), {
-    ativo: Boolean(hasNextPage) && !isFetchingNextPage,
+  // Sem `cancelRefetch: false`, buscar outra página cancela a releitura que um aviso do socket
+  // pediu, e a novidade some. Com o botão à vista, a página é pedida quando a releitura acaba.
+  const carregarMais = () => void fetchNextPage({ cancelRefetch: false });
+
+  useAoAparecer(antigasRef, carregarMais, {
+    ativo: Boolean(hasNextPage) && !isFetching,
     raizRef: rolagemRef,
   });
 
@@ -314,7 +326,7 @@ function Mensagens({ conversaId, usuarioLogadoId }) {
               ref={antigasRef}
               loading={isFetchingNextPage}
               loadingText={T.carregandoMais}
-              onClick={() => void fetchNextPage()}
+              onClick={carregarMais}
               size="xs"
               type="button"
               variant="ghost"

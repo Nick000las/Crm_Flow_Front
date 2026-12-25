@@ -89,7 +89,7 @@ export function TabelaOpcoes({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">
+              <TableHead data-coluna-auxiliar scope="col">
                 <span className="sr-only">Ordem</span>
               </TableHead>
               <TableHead scope="col">Opção</TableHead>

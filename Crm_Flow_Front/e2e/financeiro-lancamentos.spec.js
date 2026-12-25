@@ -354,3 +354,47 @@ test.describe('celular', () => {
       .toEqual({ fim: 640, visivel: true });
   });
 });
+
+test('lista vira cartões no celular e volta a ser tabela na tela larga', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApi(page);
+  await page.goto('/financeiro/lancamentos');
+
+  const cartao = page
+    .getByRole('list', { name: 'Lançamentos: A receber' })
+    .getByRole('listitem')
+    .first();
+
+  await expect(cartao).toContainText('R$ 100,00');
+  await expect(cartao).toContainText('Vence 30/12/2026 · João');
+  await expect(cartao).toContainText('Em aberto');
+  await expect(page.getByRole('table')).toHaveCount(0);
+
+  // O cartão inteiro abre o detalhe, não só a descrição.
+  await cartao.getByText('Em aberto').click({ force: true });
+  await expect(page).toHaveURL(/lancamento=l1/);
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByRole('table', { name: 'Lançamentos: A receber' })).toBeVisible();
+});
+
+test('tabela que rola no celular mantém o nome da linha à vista', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApi(page);
+  await page.goto('/financeiro/contas');
+
+  const tabela = page.getByRole('table', { name: 'Contas' });
+  const nome = tabela.getByRole('row').nth(1).getByRole('cell').first();
+  const antes = await nome.boundingBox();
+
+  expect(
+    await tabela.evaluate((elemento) => {
+      elemento.parentElement.scrollLeft = 9999;
+
+      return elemento.parentElement.scrollLeft;
+    }),
+  ).toBeGreaterThan(0);
+
+  expect((await nome.boundingBox()).x).toBeCloseTo(antes.x, 0);
+});

@@ -9,8 +9,8 @@ import { useEmAberto } from '../hooks/use-equipe';
 
 /**
  * @param {{ pessoa: import('../api/equipe.api').Pessoa, onTransferir: () => void,
- *   linha: import('react').RefObject<HTMLTableRowElement | null> }} props `linha`: no celular, a
- *   coluna das ações começa fora da tela
+ *   linha: import('react').RefObject<HTMLElement | null> }} props `linha`: a linha ou o cartão; em
+ *   telas médias, a coluna das ações pode começar fora da tela
  */
 export function BotaoTransferir({ pessoa, linha, onTransferir }) {
   const visivel = useVisivelUmaVez(linha);

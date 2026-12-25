@@ -61,7 +61,7 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
         <TableHeader>
           <TableRow>
             {selecao && (
-              <TableHead className="w-10" scope="col">
+              <TableHead className="w-10" data-coluna-auxiliar scope="col">
                 <SelecionarPagina itens={itens} selecao={selecao} />
               </TableHead>
             )}
@@ -83,7 +83,7 @@ export function TabelaForecast({ itens, colunas, nomePorId, linkDoLead, selecao 
             return (
               <TableRow data-state={marcado ? 'selected' : undefined} key={item.id}>
                 {selecao && (
-                  <TableCell data-selecao>
+                  <TableCell data-coluna-auxiliar data-selecao>
                     <Checkbox
                       aria-label={`Selecionar ${item.pessoa}`}
                       checked={marcado}
