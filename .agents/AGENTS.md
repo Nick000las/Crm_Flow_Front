@@ -13,6 +13,7 @@ Inegociáveis: [CLAUDE.md](../CLAUDE.md). Leia a linha da sua tarefa e abra os o
 | Agenda e lista de espera                         | [agenda](skills/agenda/SKILL.md)                                                          | `e2e/agenda*.spec.js`          |
 | Login, sessão, conta, menu, notificações, MASTER | [plataforma](skills/plataforma/SKILL.md)                                                  | `src/hooks` e `src/services`   |
 | PWA, service worker, instalação                  | [pwa](skills/pwa/SKILL.md)                                                                | `pnpm test:e2e pwa`            |
+| Vídeo, post ou carrossel do Instagram            | [videos](skills/videos/SKILL.md)                                                          | `node kit/conferir.mjs`        |
 | Escrever ou depurar teste                        | [testes](patterns/testes.md)                                                              | o próprio teste                |
 | Revisar diff ou PR                               | [revisao](skills/revisao/SKILL.md)                                                        | conforme o diff                |
 | Mudar `.agents/`, lint ou `tooling/`             | [manter instruções](patterns/manter-instrucoes.md)                                        | `pnpm test:lint`               |

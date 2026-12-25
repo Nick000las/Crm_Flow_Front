@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa escura" style="--ponto: var(--{{cor}})">
+      <p class="serie">{{serie}}</p>
+      <h1 class="titulo">{{fraseDaCapa}}</h1>
+      <div class="objeto" id="o"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      // A capa mostra o objeto do vídeo no instante mais forte.
+      o.innerHTML = UI.cartao({
+        nome: 'Helena Martins',
+        valor: 8900,
+        responsavel: 'Camila Rocha',
+        largura: 290,
+      });
+      o.style.transform = 'scale(3)';
+    </script>
+  </body>
+</html>

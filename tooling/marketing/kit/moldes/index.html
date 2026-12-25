@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{nome}}</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    {{scriptNarracao}}
+    <style>
+      #root {
+        --ponto: var(--{{cor}});
+      }
+      .plano {
+        position: absolute;
+        inset: 0;
+        background: var(--fundo);
+        color: var(--letra);
+      }
+      .plano .titulo {
+        position: absolute;
+        left: 90px;
+        top: 285px;
+        width: 900px;
+        font-size: 124px;
+      }
+      .plano .titulo.gigante {
+        top: 420px;
+        font-size: 200px;
+      }
+      .plano .titulo.fecho {
+        top: 520px;
+        font-size: 150px;
+      }
+      .janela {
+        position: absolute;
+        inset: 610px 0 0;
+        overflow: hidden;
+      }
+      .peca {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 288px;
+        transform-origin: 0 0;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .marca {
+        position: absolute;
+        left: 90px;
+        top: 960px;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        text-align: center;
+        font:
+          600 46px/1.15 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: #fff;
+        background: var(--tinta);
+        border: 2px solid rgb(255 255 255 / 30%);
+        border-radius: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="{{total}}"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="{{total}}"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        {{planos}} {{legenda}}
+      </div>
+      {{sons}}
+    </div>
+    <script>
+      // Molde da série "{{serie}}". Troque frases, peças e transições: dois vídeos não podem ter a mesma abertura nem o mesmo fecho.
+      const q = (s, de = document) => de.querySelector(s);
+      const ESCALA = 3.1;
+      // A interface aparece daqui para baixo; a frase fica acima.
+      const JANELA = 610;
+      // Começo de cada plano, em segundos.
+      const T = {{tempos}};
+      const TOTAL = {{fimDoFilme}};
+      const tl = gsap.timeline({ paused: true });
+
+      MZ.logos();
+
+      const planos = [...document.querySelectorAll('.plano')];
+
+      planos.forEach((plano, i) => {
+        const t = T[i];
+        const fim = T[i + 1] ?? TOTAL;
+        const { peca, clique, mergulho, marca } = plano.dataset;
+        const titulo = q('.titulo', plano);
+
+        gsap.set(plano, { autoAlpha: i ? 0 : 1, zIndex: i });
+
+        if (i) {
+          abre(plano, planos[i - 1], t);
+        }
+
+        // Frase: no quadro 0 já está pronta; depois, entra por palavra e fica parada.
+        if (titulo) {
+          const palavras = MZ.palavras(titulo, { janela: marca !== undefined });
+
+          if (i && marca !== undefined) {
+            tl.fromTo(palavras, { yPercent: 118 }, { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power4.out' }, t + 0.5);
+          } else if (i) {
+            tl.fromTo(palavras, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 }, t + 0.35);
+          }
+        }
+
+        if (peca !== undefined) {
+          const el = q('.peca', plano);
+
+          // Troque pelo componente da história (lista em kit/UI.md). Rótulo e campo, só os que o sistema tem.
+          el.innerHTML = UI.cartao({ nome: 'Helena Martins', descricao: 'Cadeiras ergonômicas para a recepção', email: 'helena@exemplo.com.br', telefone: '(11) 90000-0101', valor: 8900, responsavel: 'Camila Rocha' });
+          // Com legenda falada, a peça termina acima da placa (y 1130).
+          const escala = q('#legenda') ? Math.min(ESCALA, (1110 - JANELA) / el.offsetHeight) : ESCALA;
+
+          gsap.set(el, { scale: escala });
+
+          // Mesmo fundo e peça no plano anterior: o objeto continua no lugar. Senão, ele chega.
+          const continua = i && planos[i - 1].dataset.peca !== undefined && planos[i - 1].dataset.fundo === plano.dataset.fundo;
+
+          if (!continua) {
+            tl.fromTo(el, { y: 150 }, { y: 0, duration: 0.9, ease: 'expo.out' }, i ? t + 0.3 : 0);
+          }
+
+          // Mergulho: a câmera chega perto do dado que mudou, abaixo da frase.
+          if (mergulho !== undefined) {
+            const alvo = q('.ui-cartao__valor', el);
+            const texto = document.createRange();
+
+            texto.selectNodeContents(alvo);
+
+            const c = texto.getBoundingClientRect();
+            const base = el.getBoundingClientRect();
+            const zoom = 640 / c.width;
+
+            tl.to(
+              el,
+              {
+                scale: escala * zoom,
+                x: 540 - 90 - (c.left + c.width / 2 - base.left) * zoom,
+                y: 860 - JANELA - (c.top + c.height / 2 - base.top) * zoom,
+                duration: 0.85,
+                ease: 'power3.inOut',
+              },
+              t + 1.3,
+            );
+          }
+        }
+
+        // O cursor chega, aperta e causa a mudança. O som do clique cai no mesmo instante.
+        if (clique !== undefined) {
+          const cursor = q('.cursor', plano);
+
+          cursor.innerHTML = UI.cursor({ tamanho: 96 });
+          tl.fromTo(cursor, { x: 1120, y: 1500 }, { x: 640, y: 900, duration: 0.85, ease: 'power3.inOut' }, t + 0.8);
+          tl.to(cursor, { scale: 0.86, transformOrigin: '0 0', duration: 0.09, ease: 'power2.out' }, t + 1.7);
+          tl.to(cursor, { scale: 1, duration: 0.14, ease: 'power2.out' }, t + 1.79);
+          tl.to(q('.peca', plano), { y: 26, rotation: -1.2, duration: 0.32, ease: 'power3.out' }, t + 1.75);
+          tl.to(q('.peca', plano), { y: 0, rotation: 0, duration: 0.3, ease: 'power3.in' }, Math.min(t + 2.4, fim - 0.4));
+        }
+
+        if (marca !== undefined) {
+          tl.fromTo(q('.marca', plano), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' }, t + 1.1);
+        }
+      });
+
+      // Mesmo fundo: corte seco. Fundo novo: o ponto da frase anterior cresce e vira a cena.
+      function abre(plano, antes, t) {
+        const ponto = q('.mz-ponto', antes);
+
+        tl.set(plano, { autoAlpha: 1 }, t);
+        const troca = plano.dataset.fundo !== antes.dataset.fundo && ponto;
+
+        tl.set(antes, { autoAlpha: 0 }, troca ? t + 0.62 : t);
+
+        if (troca) {
+          const c = ponto.getBoundingClientRect();
+          const base = q('#root').getBoundingClientRect();
+          const onde = `${c.left + c.width / 2 - base.left}px ${c.top + c.height / 2 - base.top}px`;
+
+          tl.fromTo(plano, { clipPath: `circle(0px at ${onde})` }, { clipPath: `circle(2200px at ${onde})`, duration: 0.62, ease: 'power3.in' }, t);
+        }
+      }
+
+      {{chamaLegendas}}
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

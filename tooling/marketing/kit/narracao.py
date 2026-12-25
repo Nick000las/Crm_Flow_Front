@@ -71,9 +71,9 @@ open(os.path.join(pasta, "assets/narracao.js"), "w").write(js)
 pagina = os.path.join(pasta, "index.html")
 if os.path.exists(pagina):
     s = open(pagina).read()
-    s = re.sub(r'(<div id="root"[^>]*data-duration=")[\d.]+', rf"\g<1>{total}", s)
-    s = re.sub(r'(<div class="cena clip"[^>]*data-duration=")[\d.]+', rf"\g<1>{total}", s)
-    s = re.sub(r'\n?<audio id="voz"[^>]*></audio>', "", s)
+    s = re.sub(r'(<div\s+id="root"[^>]*data-duration=")[\d.]+', rf"\g<1>{total}", s)
+    s = re.sub(r'(<div\s+class="cena clip"[^>]*data-duration=")[\d.]+', rf"\g<1>{total}", s)
+    s = re.sub(r'\s*<audio\s+id="voz"[^>]*></audio>', "", s)
     if tempos:
         voz = f'<audio id="voz" class="clip" src="assets/voz.wav" data-start="0" data-duration="{total}" data-track-index="20" data-volume="1"></audio>'
         s = s.replace("</div>\n<script>", f"\n{voz}\n</div>\n<script>", 1) if "</div>\n<script>" in s else re.sub(r"(<audio\s+id=)", voz + r"\n\1", s, count=1)
@@ -87,6 +87,6 @@ if os.path.exists(pagina):
         inicio = max(0, f["i"] + (f["f"] - f["i"]) * float(a.get("parte", 0)) + float(a.get("soma", 0)))
         return re.sub(r'data-start="[^"]*"', f'data-start="{inicio:.2f}"', m[0])
 
-    s = re.sub(r'<audio [^>]*data-fala="[^>]*>', efeito, s)
+    s = re.sub(r'<audio\s[^>]*data-fala="[^>]*>', efeito, s)
     open(pagina, "w").write(s)
 print(f"{os.path.basename(os.path.normpath(pasta))}: {total} s, voz {'gravada' if tempos else 'estimada'}")

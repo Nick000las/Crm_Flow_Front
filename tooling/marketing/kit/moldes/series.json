@@ -1,0 +1,361 @@
+{
+  "recurso": {
+    "serie": "Recurso em 15 segundos",
+    "categoria": "A. Demonstrativo",
+    "cor": "azul",
+    "narrado": false,
+    "duracao": [10, 18],
+    "exemplares": ["01-arrastou-avancou", "06-desconto-tem-teto"],
+    "ideia": "Um gesto do cursor muda um componente real; a câmera mostra o resultado.",
+    "batidas": [
+      {
+        "dura": 2.6,
+        "fundo": "tinta",
+        "peca": true,
+        "texto": "“O pedido | do cliente.”",
+        "papel": "situação real, com o componente já na tela"
+      },
+      {
+        "dura": 3.4,
+        "fundo": "tinta",
+        "peca": true,
+        "clique": true,
+        "texto": "",
+        "papel": "o cursor causa a mudança; sem frase"
+      },
+      {
+        "dura": 2.8,
+        "fundo": "tinta",
+        "peca": true,
+        "mergulho": true,
+        "texto": "O que | mudou.",
+        "papel": "a câmera mergulha no número ou selo que mudou"
+      },
+      {
+        "dura": 3.2,
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "A frase | da peça.",
+        "papel": "frase da peça e marca"
+      }
+    ]
+  },
+  "como-faz": {
+    "serie": "Como faz",
+    "categoria": "D. Educativo",
+    "cor": "turquesa",
+    "narrado": true,
+    "duracao": [25, 45],
+    "exemplares": ["11-monte-o-funil", "13-link-para-agendar"],
+    "ideia": "Três passos numerados; um objeto só atravessa todos eles.",
+    "batidas": [
+      {
+        "fundo": "tinta",
+        "peca": true,
+        "texto": "A dúvida | do dia.",
+        "papel": "situação que pede o tutorial"
+      },
+      {
+        "fundo": "nevoa",
+        "peca": true,
+        "clique": true,
+        "texto": "1. Primeiro | passo.",
+        "papel": "um componente, um clique"
+      },
+      {
+        "fundo": "nevoa",
+        "peca": true,
+        "clique": true,
+        "texto": "2. Segundo | passo.",
+        "papel": "o mesmo objeto continua"
+      },
+      {
+        "fundo": "nevoa",
+        "peca": true,
+        "clique": true,
+        "texto": "3. Terceiro | passo.",
+        "papel": "o passo que termina a tarefa"
+      },
+      {
+        "fundo": "tinta",
+        "peca": true,
+        "mergulho": true,
+        "texto": "Pronto | no quadro.",
+        "papel": "o resultado salvo, no lugar onde a equipe vê"
+      },
+      {
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "Salve para | fazer o seu.",
+        "papel": "chamada única e marca"
+      }
+    ]
+  },
+  "lancamento": {
+    "serie": "Lançamento",
+    "categoria": "B. Comercial",
+    "cor": "azul",
+    "narrado": true,
+    "duracao": [40, 60],
+    "exemplares": ["18-um-negocio-inteiro", "21-segunda-de-manha"],
+    "ideia": "Um caso acompanhado do começo ao fim, com data e nome de pessoa.",
+    "batidas": [
+      {
+        "fundo": "nevoa",
+        "texto": "Terça.",
+        "papel": "o problema em cena, com objeto do dia a dia"
+      },
+      {
+        "fundo": "tinta",
+        "texto": "Ninguém | sabia.",
+        "papel": "o problema cresce"
+      },
+      {
+        "fundo": "azul",
+        "marca": true,
+        "texto": "",
+        "papel": "a cor cheia passa e o nome entra (até 1 s de cor)"
+      },
+      {
+        "fundo": "tinta",
+        "peca": true,
+        "texto": "Antes.",
+        "papel": "primeiro recurso"
+      },
+      {
+        "fundo": "nevoa",
+        "peca": true,
+        "clique": true,
+        "texto": "Durante.",
+        "papel": "segundo recurso, com ação"
+      },
+      {
+        "fundo": "tinta",
+        "peca": true,
+        "mergulho": true,
+        "texto": "Depois.",
+        "papel": "resultado do caso"
+      },
+      {
+        "fundo": "tinta",
+        "marca": true,
+        "texto": "Conheça | o Matiz.",
+        "papel": "volta à cena do começo, marca e chamada"
+      }
+    ]
+  },
+  "poucas-palavras": {
+    "serie": "Em poucas palavras",
+    "categoria": "G. Criativo",
+    "cor": "violeta",
+    "narrado": false,
+    "duracao": [15, 22],
+    "exemplares": ["22-as-suas-etapas", "25-tres-palavras"],
+    "ideia": "A letra faz a ação que a frase descreve; claro e escuro se alternam.",
+    "batidas": [
+      {
+        "dura": 3.4,
+        "fundo": "nevoa",
+        "gigante": true,
+        "texto": "Uma palavra | gigante.",
+        "papel": "palavra ou frase a 200 px ou mais"
+      },
+      {
+        "dura": 3,
+        "fundo": "tinta",
+        "gigante": true,
+        "texto": "Ela | muda.",
+        "papel": "a letra é apagada, trocada ou dividida"
+      },
+      {
+        "dura": 3,
+        "fundo": "nevoa",
+        "gigante": true,
+        "texto": "Muda | de novo.",
+        "papel": "repete o gesto, com outra palavra"
+      },
+      {
+        "dura": 4.6,
+        "fundo": "tinta",
+        "peca": true,
+        "clique": true,
+        "texto": "No produto.",
+        "papel": "uma peça da interface prova a frase"
+      },
+      {
+        "dura": 4,
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "A frase | completa.",
+        "papel": "frase inteira e marca"
+      }
+    ]
+  },
+  "pov": {
+    "serie": "POV do comercial",
+    "categoria": "G. Criativo",
+    "cor": "coral",
+    "narrado": false,
+    "duracao": [15, 22],
+    "exemplares": ["26-agenda-de-sexta", "27-clientes-final"],
+    "ideia": "Um objeto do escritório conta a piada; o produto só aparece no fim, ou não aparece.",
+    "batidas": [
+      {
+        "dura": 3.4,
+        "fundo": "nevoa",
+        "texto": "Sexta, | 16h.",
+        "papel": "o objeto e a cena que todo vendedor conhece"
+      },
+      {
+        "dura": 5,
+        "fundo": "nevoa",
+        "texto": "A coisa | se repete.",
+        "papel": "a piada cresce no mesmo objeto, em 3 ou 4 toques"
+      },
+      {
+        "dura": 4,
+        "fundo": "tinta",
+        "texto": "A virada.",
+        "papel": "o detalhe que faz rir, parado o bastante para ler"
+      },
+      {
+        "dura": 4.6,
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "Tem um lugar | para isso.",
+        "papel": "resposta curta e marca"
+      }
+    ]
+  },
+  "dica": {
+    "serie": "Dica de funil",
+    "categoria": "D. Educativo",
+    "cor": "ambar",
+    "narrado": true,
+    "duracao": [30, 45],
+    "exemplares": ["31-etapa-boa-tem-uma-pergunta", "34-valor-sem-data"],
+    "ideia": "Um diagrama só, que cresce a cada fala; vale para quem usa qualquer sistema.",
+    "batidas": [
+      {
+        "fundo": "tinta",
+        "texto": "O que | trava.",
+        "papel": "o erro comum, em uma cena"
+      },
+      {
+        "fundo": "tinta",
+        "texto": "Cada um | lê diferente.",
+        "papel": "a consequência, no mesmo diagrama"
+      },
+      {
+        "fundo": "nevoa",
+        "texto": "A regra.",
+        "papel": "a dica em uma frase"
+      },
+      {
+        "fundo": "nevoa",
+        "texto": "Um | exemplo.",
+        "papel": "o diagrama aplicado a um caso"
+      },
+      {
+        "fundo": "nevoa",
+        "texto": "Quando | não vale.",
+        "papel": "a exceção ou o cuidado"
+      },
+      {
+        "fundo": "tinta",
+        "marca": true,
+        "texto": "Teste | hoje.",
+        "papel": "ação pequena para hoje e marca"
+      }
+    ]
+  },
+  "rodada": {
+    "serie": "Rodada de recursos",
+    "categoria": "A. Demonstrativo",
+    "cor": "folha",
+    "narrado": false,
+    "duracao": [30, 45],
+    "exemplares": ["35-o-que-tem-no-matiz"],
+    "ideia": "Um bloco por recurso: nome grande e o componente em uso.",
+    "batidas": [
+      {
+        "dura": 3,
+        "fundo": "nevoa",
+        "texto": "O que tem | no Matiz.",
+        "papel": "abertura com a promessa que o vídeo cumpre"
+      },
+      {
+        "dura": 6,
+        "fundo": "tinta",
+        "peca": true,
+        "clique": true,
+        "texto": "Recurso | um.",
+        "papel": "um gesto por recurso"
+      },
+      {
+        "dura": 6,
+        "fundo": "nevoa",
+        "peca": true,
+        "texto": "Recurso | dois.",
+        "papel": "enquadramento diferente do anterior"
+      },
+      {
+        "dura": 6,
+        "fundo": "tinta",
+        "peca": true,
+        "mergulho": true,
+        "texto": "Recurso | três.",
+        "papel": "número ou estado que muda"
+      },
+      {
+        "dura": 6,
+        "fundo": "nevoa",
+        "peca": true,
+        "clique": true,
+        "texto": "Recurso | quatro.",
+        "papel": "um gesto por recurso"
+      },
+      {
+        "dura": 4,
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "Seu jeito | de vender.",
+        "papel": "slogan e marca"
+      }
+    ]
+  },
+  "marca": {
+    "serie": "Por dentro da marca",
+    "categoria": "H. Institucional",
+    "cor": "azul",
+    "narrado": true,
+    "duracao": [15, 30],
+    "exemplares": ["36-matiz-com-z"],
+    "ideia": "Uma forma simples (o ponto) atravessa todas as cenas.",
+    "batidas": [
+      {
+        "fundo": "nevoa",
+        "gigante": true,
+        "texto": "Uma | ideia.",
+        "papel": "a palavra em jogo, enorme"
+      },
+      {
+        "fundo": "nevoa",
+        "texto": "O que ela | significa.",
+        "papel": "a forma explica a palavra"
+      },
+      {
+        "fundo": "tinta",
+        "peca": true,
+        "texto": "No dia | a dia.",
+        "papel": "a ideia dentro do produto"
+      },
+      {
+        "fundo": "nevoa",
+        "marca": true,
+        "texto": "Seu jeito | de vender.",
+        "papel": "o ponto chega ao logotipo"
+      }
+    ]
+  }
+}

@@ -35,18 +35,32 @@ Cada vídeo é uma página HTML com uma linha do tempo GSAP, exportada pelo [Hyp
 | `node kit/ui-montar.mjs`                                                            | refazer `ui.css` e `ui.js` depois de mudar `kit/ui-fonte/` ou as telas do sistema |
 | `node kit/fichas.mjs`                                                               | gerar as fichas e o calendário e acusar o que falta                               |
 
-## Regras de vídeo
+## Criar um vídeo no padrão
 
-- **Abertura:** o quadro 0 já tem frase ou produto. Logotipo só no fim, e nem sempre.
-- **Área segura:** texto essencial entre 70 e 1010 px na horizontal e entre 270 e 1250 px na vertical. A interface pode continuar para baixo.
-- **Leitura:** título parado por 0,5 s mais 0,3 s por palavra. Texto da interface que importa com 30 px ou mais.
-- **Interface:** nunca invente campo, botão, número ou rótulo. Esconder partes pode.
-- **Cor:** perto de 60% claro, Tinta como contraste e a cor da série no ponto e em detalhes.
-- **Movimento:** tudo tem causa, e as transições variam. Nada de `Date`, `Math.random`, `setTimeout` ou transição CSS.
-- **Som:** poucos efeitos, só em ação visível. A trilha vira no `momento` do `som.json`, e a entrega sai em -14 LUFS.
-- **Teste:** peça de WhatsApp ou bot leva "Demonstração em ambiente de teste".
-- **Honestidade:** nada de resultado, cliente, integração ou recurso que não exista.
-- **Revisão:** olhe a folha e as artes exportadas antes de entregar.
+```bash
+node kit/criar.mjs recurso 37-nome-do-video "Nome do vídeo"   # cria a pasta no molde da série
+bash kit/novo.sh filmes/37-nome-do-video                      # copia letras, kit e efeitos
+node kit/conferir.mjs 37-nome-do-video                        # acusa o que falta ou foge do padrão
+```
+
+Moldes: `recurso`, `como-faz`, `lancamento`, `poucas-palavras`, `pov`, `dica`, `rodada` e `marca`. Os narrados criam também o roteiro. O que nasce entre colchetes, as frases e o cartão de exemplo são para trocar.
+
+O método está na [skill de vídeos](../../.agents/skills/videos/SKILL.md), e as medidas, no [padrão dos vídeos](../../.agents/references/videos.md).
+
+## Skills usadas
+
+São instruções para a IA, instaladas em `~/.claude/skills/`. Não entram no sistema.
+
+| Etapa                   | Skills                                                          | Origem                                                                            |
+| ----------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Ideia e texto           | `ad-creative`, `social`, `copywriting`, `video`                 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
+| Cortar vício de IA      | `no-ai-slop`                                                    | [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)                 |
+| Direção, quadro e ritmo | `motion-art-direction`, `shot-composition`, `beat-sync-editing` | [iart-ai/motion-design-skills](https://github.com/iart-ai/motion-design-skills)   |
+| Vídeo                   | `hyperframes` e as que vêm com ela                              | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes)               |
+| Animação                | `gsap-core`, `gsap-timeline`, `gsap-plugins`                    | [greensock/gsap-skills](https://github.com/greensock/gsap-skills)                 |
+| Coreografia e revisão   | `choreograph`, `review-animations`                              | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     |
+| Som                     | `real-sound`                                                    | [leonxlnx/earshot](https://github.com/leonxlnx/earshot)                           |
+| Artes paradas           | `canvas-design`                                                 | [anthropics/skills](https://github.com/anthropics/skills)                         |
 
 ## Ambiente de demonstração
 
