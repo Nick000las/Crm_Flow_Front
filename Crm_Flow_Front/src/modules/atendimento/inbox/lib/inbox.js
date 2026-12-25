@@ -376,6 +376,11 @@ export function textoDoEvento(evento) {
   const para = evento.para?.nome ?? T.usuarioRemovido;
 
   if (evento.tipo === TIPOS_DE_EVENTO.TRANSFERENCIA) {
+    // `para: null`: a pessoa foi desativada e ninguém assumiu (U2).
+    if (evento.para === null) {
+      return T.eventoSemResponsavel(autor);
+    }
+
     return T.eventoTransferiu(autor, para);
   }
 

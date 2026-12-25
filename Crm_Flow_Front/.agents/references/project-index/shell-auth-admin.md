@@ -1,6 +1,6 @@
 # Índice do Projeto — Shell, Auth, Dashboard, Conta, Notificações e Admin
 
-> Gerado automaticamente por `pnpm index:update` (168 arquivos).
+> Gerado automaticamente por `pnpm index:update` (171 arquivos).
 > Navegação (`shell/`), visão geral (`dashboard/`), login/recuperação (`auth/`), aceite legal (`legal/`), guia de configuração (`onboarding/`), acessos do suporte (`suporte/`), página de status (`status/`), preferências (`configuracoes/`), notificações (`notificacoes/`), alertas da equipe (`alertas/`), equipe da empresa (`equipe/`) e painel master (`admin/`).
 
 ## Administração Master (`src/modules/admin/`)
@@ -126,19 +126,22 @@
 
 ## Equipe da empresa (`src/modules/equipe/`)
 
-- `src/modules/equipe/api/equipe.api.js` — `listarEquipe, listarHistorico, convidar, reenviarConvite, cancelarConvite, editarPessoa +2` · Equipe da empresa (U1): lista, convites, papel, desativar, reativar e histórico. Só o DONO; o suporte só…
+- `src/modules/equipe/api/equipe.api.js` — `listarEquipe, listarHistorico, listarPessoas, verEmAberto, convidar, reenviarConvite +4` · Equipe da empresa (U1): lista, convites, papel, desativar com a escolha de quem assume (U2), reativar e…
 - `src/modules/equipe/components/botao-reenviar.jsx` — `BotaoReenviar` · Reenviar um convite (U1). O 429 com 'Retry-After' trava só este botão, com a contagem.
+- `src/modules/equipe/components/botao-transferir.jsx` — `BotaoTransferir` · "Transferir o que ficou com ela" (U2): só aparece se quem já saiu ainda tem algo aberto. A conta só é pe…
 - `src/modules/equipe/components/convidar-dialog.jsx` — `ConvidarDialog` · Convida de 1 a 20 pessoas para a equipe (U1) e mostra o resultado de cada e-mail: a API responde 200 mes…
+- `src/modules/equipe/components/desativar-pessoa-dialog.jsx` — `DesativarPessoaDialog` · Desativa alguém e escolhe quem assume o que está aberto com essa pessoa (U2). Para quem já saiu e ainda…
 - `src/modules/equipe/components/editar-pessoa-dialog.jsx` — `EditarPessoaDialog` · Edita o nome e o papel de alguém da equipe (U1).
 - `src/modules/equipe/components/equipe-section.jsx` — `EquipeSection` · Cartão "Equipe" em Minha conta (U1, só o DONO): leva à tela das pessoas da empresa.
 - `src/modules/equipe/components/historico-da-equipe.jsx` — `HistoricoDaEquipe` · Histórico da equipe (U1): quem fez o quê, do mais novo para o mais antigo.
 - `src/modules/equipe/components/linha-da-pessoa.jsx` — `LinhaDaPessoa` · Uma pessoa na lista da equipe (U1), com as ações que a situação dela permite.
 - `src/modules/equipe/components/lista-da-equipe.jsx` — `ListaDaEquipe` · Lista da equipe (U1): busca, filtro por situação com a contagem, e as ações de cada pessoa.
 - `src/modules/equipe/components/resultado-dos-convites.jsx` — `ResultadoDosConvites` · O que aconteceu com cada e-mail de um pedido de convite (U1), na ordem do pedido. Quem já tem convite po…
-- `src/modules/equipe/hooks/use-equipe.js` — `useEquipe, useHistoricoDaEquipe, useAcaoDaEquipe` · Equipe da empresa (U1): leitura da lista e do histórico, e uma gravação comum às ações.
-- `src/modules/equipe/lib/equipe.js` — `PAPEIS_EQUIPE, NOME_MAX, CONVITES_MAX, OPCOES_DE_PAPEL, SITUACOES, podeVerEquipe +14` · Regras puras da equipe da empresa (U1): quem vê e quem mexe, o que cada situação permite, os formulários…
+- `src/modules/equipe/hooks/use-equipe.js` — `useEquipe, useHistoricoDaEquipe, usePessoas, useEmAberto, useEmAbertoAgora, useAcaoDaEquipe` · Equipe da empresa (U1): leitura da lista e do histórico, e uma gravação comum às ações.
+- `src/modules/equipe/lib/equipe.js` — `PAPEIS_EQUIPE, NOME_MAX, CONVITES_MAX, OPCOES_DE_PAPEL, SITUACOES, podeVerEquipe +15` · Regras puras da equipe da empresa (U1): quem vê e quem mexe, o que cada situação permite, os formulários…
+- `src/modules/equipe/lib/transferencia.js` — `ESCOLHA, INTERVALO_DO_ANDAMENTO_MS, listarItens, transferenciaPendente, podeTerFicado, intervaloDaLista +3` · Regras puras de quem assume o que estava aberto com a pessoa desativada (U2): a escolha, o andamento na…
 - `src/modules/equipe/pages/equipe-page.jsx` — `EquipePage` · Equipe da empresa ('/configuracoes/equipe', U1), só o DONO: as pessoas, os convites e o histórico. Na se…
-- `src/modules/equipe/query-keys.js` — `equipeKeys` · Query keys da equipe da empresa (U1): a lista e o histórico.
+- `src/modules/equipe/query-keys.js` — `equipeKeys` · Query keys da equipe da empresa (U1): a lista, o histórico e o que está aberto com cada pessoa (U2).
 
 ## Aceite legal (`src/modules/legal/`)
 
@@ -152,7 +155,7 @@
 - `src/modules/notificacoes/api/notificacoes.api.js` — `listarNotificacoes, marcarComoLida, marcarTodasComoLidas` · Cliente HTTP das notificações do sino: listagem paginada e marcação de leitura do usuário autenticado.
 - `src/modules/notificacoes/components/sino-notificacoes.jsx` — `SinoNotificacoes` · Central de notificações do shell (core, sem flag): gatilho com contador de não lidas, lista paginada com…
 - `src/modules/notificacoes/hooks/use-notificacoes.js` — `useNotificacoes, useMarcarComoLida, useMarcarTodasComoLidas` · Uma página do sino. Não há push: recarrega de tempos em tempos (o contador 'naoLidas' vem junto) e ao ab…
-- `src/modules/notificacoes/lib/notificacoes-textos.js` — `MODULO_CORE, TIPO_EVENTO_FALHO, TIPO_ANONIMIZACAO_PENDENTE, TIPO_IMPERSONACAO_PEDIDA, TIPO_PAGAMENTO_DESFEITO_COM_BAIXA, TEXTOS_NOTIFICACAO` · Constantes e textos acessíveis das notificações do core ('core/evento_falho').
+- `src/modules/notificacoes/lib/notificacoes-textos.js` — `MODULO_CORE, TIPO_EVENTO_FALHO, TIPO_ANONIMIZACAO_PENDENTE, TIPO_IMPERSONACAO_PEDIDA, TIPO_TRANSFERENCIA_RECEBIDA, TIPO_TRANSFERENCIA_COM_FALHA +2` · Constantes e textos acessíveis das notificações do core ('core/evento_falho').
 - `src/modules/notificacoes/lib/notificacoes.js` — `TAMANHO_NOTIFICACOES, INTERVALO_NOTIFICACOES_MS, aparenciaDaNotificacao, destinoDaNotificacao, textoDoContador, rotuloDoSino +2` · Regras puras das notificações do sino: aparência por 'modulo/tipo', resolução de destino e formatação de…
 - `src/modules/notificacoes/query-keys.js` — `notificacoesKeys` · Query keys das notificações. Invalidar 'all()' recarrega contador e páginas.
 

@@ -223,7 +223,11 @@ export function comMensagemDaEquipe(erro) {
 
 /** A pessoa mudou ou saiu desde que a lista chegou. @param {any} erro */
 export const listaDesatualizada = (erro) =>
-  erro?.code === 'RESOURCE_CONFLICT' || erro?.code === 'ULTIMO_DONO' || erro?.status === 404;
+  erro?.code === 'RESOURCE_CONFLICT' ||
+  erro?.code === 'ULTIMO_DONO' ||
+  erro?.status === 404 ||
+  // Quem ia assumir não está mais ativo.
+  Boolean(erro?.fields?.paraUsuarioId);
 
 const TITULOS_DO_HISTORICO = Object.freeze({
   'usuario.convidado': 'Convite enviado',
@@ -233,10 +237,26 @@ const TITULOS_DO_HISTORICO = Object.freeze({
   'usuario.convite_aceito': 'Convite aceito',
   'usuario.alterado': 'Dados alterados',
   'usuario.desativado': 'Acesso desativado',
+  'usuario.transferido': 'Transferência do que ficou',
   'usuario.reativado': 'Acesso reativado',
 });
 
-function detalheDoHistorico({ acao, detalhes }) {
+/** Quem assumiu (U2). O registro anterior a isso não traz a chave. */
+function quemAssumiu(paraUsuarioId, nomes) {
+  if (paraUsuarioId === undefined) {
+    return [];
+  }
+
+  return paraUsuarioId === null
+    ? ['Sem responsável']
+    : [`Quem assume: ${nomes?.get(paraUsuarioId) ?? 'outra pessoa da equipe'}`];
+}
+
+/** Só o id vem no histórico: é preciso buscar os nomes. @param {{ detalhes: Record<string, any> | null }[]} itens */
+export const historicoPedeNomes = (itens) =>
+  itens.some(({ detalhes }) => typeof detalhes?.paraUsuarioId === 'string');
+
+function detalheDoHistorico({ acao, detalhes }, nomes) {
   if (acao === 'usuario.convite_vencido_liberado') {
     return 'O e-mail foi usado em outro lugar depois do prazo.';
   }
@@ -254,21 +274,24 @@ function detalheDoHistorico({ acao, detalhes }) {
     partes.push('Nome alterado');
   }
 
+  partes.push(...quemAssumiu(detalhes?.paraUsuarioId, nomes));
+
   return partes.join(' · ');
 }
 
 /**
  * @param {{ acao: string, por: { nome: string | null } | null, usuario: { nome: string | null },
  *   detalhes: Record<string, any> | null }} item
+ * @param {Map<string, string>} [nomes] por id, de quem assumiu
  */
-export function descreverHistorico(item) {
+export function descreverHistorico(item, nomes) {
   return {
     titulo: Object.hasOwn(TITULOS_DO_HISTORICO, item.acao)
       ? TITULOS_DO_HISTORICO[item.acao]
       : item.acao,
     // Sem nome: o convite foi cancelado ou venceu, e a pessoa nunca entrou.
     pessoa: item.usuario?.nome ?? 'Pessoa que não chegou a entrar',
-    detalhe: detalheDoHistorico(item),
+    detalhe: detalheDoHistorico(item, nomes),
     autor: item.por ? (item.por.nome ?? 'Autor sem nome') : null,
   };
 }

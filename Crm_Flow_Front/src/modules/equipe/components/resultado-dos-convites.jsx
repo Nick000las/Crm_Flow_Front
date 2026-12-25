@@ -29,6 +29,11 @@ function Item({ item, onErro }) {
       <div className="min-w-0 flex-1 basis-48">
         <p className="text-sm font-medium break-all">{item.email}</p>
         <p className="text-xs text-muted-foreground">{feito ?? texto}</p>
+        {!feito && acao === 'reativar' && (
+          <p className="text-xs text-muted-foreground">
+            Reativar interrompe a transferência que estiver em andamento. O que já foi não volta.
+          </p>
+        )}
       </div>
       {!feito && acao === 'reenviar' && (
         <BotaoReenviar

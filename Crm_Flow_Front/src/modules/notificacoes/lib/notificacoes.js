@@ -39,6 +39,8 @@ import {
   TIPO_EVENTO_FALHO,
   TIPO_IMPERSONACAO_PEDIDA,
   TIPO_PAGAMENTO_DESFEITO_COM_BAIXA,
+  TIPO_TRANSFERENCIA_COM_FALHA,
+  TIPO_TRANSFERENCIA_RECEBIDA,
 } from './notificacoes-textos.js';
 
 /**
@@ -145,6 +147,8 @@ const APARENCIA_POR_TIPO = Object.freeze({
   [`${MODULO_CORE}/${TIPO_EVENTO_FALHO}`]: 'aviso',
   [`${MODULO_CORE}/${TIPO_ANONIMIZACAO_PENDENTE}`]: 'pendencia',
   [`${MODULO_CORE}/${TIPO_IMPERSONACAO_PEDIDA}`]: 'pendencia',
+  [`${MODULO_CORE}/${TIPO_TRANSFERENCIA_RECEBIDA}`]: 'atribuicao',
+  [`${MODULO_CORE}/${TIPO_TRANSFERENCIA_COM_FALHA}`]: 'aviso',
   [`atendimento/${TIPO_USO_IA_80}`]: 'uso',
   [`atendimento/${TIPO_USO_IA_100}`]: 'limite',
   [`atendimento/${TIPO_LEAD_QUENTE}`]: 'lead',

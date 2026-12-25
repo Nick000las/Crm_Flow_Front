@@ -14,7 +14,7 @@ import { TabelaDaLista } from '@/modules/assinaturas/components/tabela';
 import { queryDaLista, TAMANHOS_DA_LISTA } from '@/modules/assinaturas/lib/assinaturas';
 import { Paginacao } from '@/modules/crm/components/paginacao';
 
-import { cancelarConvite, desativarPessoa, reativarPessoa } from '../api/equipe.api';
+import { cancelarConvite, reativarPessoa } from '../api/equipe.api';
 import { useAcaoDaEquipe, useEquipe } from '../hooks/use-equipe';
 import {
   acoesDaPessoa,
@@ -22,6 +22,8 @@ import {
   opcoesComContagem,
   podeEditarEquipe,
 } from '../lib/equipe';
+import { transferenciaPendente } from '../lib/transferencia';
+import { DesativarPessoaDialog } from './desativar-pessoa-dialog';
 import { EditarPessoaDialog } from './editar-pessoa-dialog';
 import { LinhaDaPessoa } from './linha-da-pessoa';
 
@@ -36,24 +38,26 @@ export function ListaDaEquipe({ params, onMudar, onAviso }) {
   // A pessoa e a ação do diálogo aberto.
   const [aberto, setAberto] = useState(null);
   const reativar = useAcaoDaEquipe(reativarPessoa);
-  const desativar = useAcaoDaEquipe(desativarPessoa);
   const cancelar = useAcaoDaEquipe(cancelarConvite);
   const comAcoes = podeEditarEquipe(user);
   const { itens = [], total = 0, contagem } = lista.data ?? {};
   const filtrando = Boolean(filtro.busca || filtro.situacao);
   const fechar = () => setAberto(null);
 
+  const avisarReativada = ({ nome }) => onAviso(`${nome} já pode entrar de novo.`);
+
   function agir(acao, pessoa) {
     setErro(null);
 
-    if (acao !== 'reativar') {
+    // Reativar no meio da transferência tem consequência: pergunta antes.
+    if (acao !== 'reativar' || transferenciaPendente(pessoa)) {
       setAberto({ acao, pessoa });
 
       return;
     }
 
     reativar.mutate(pessoa.id, {
-      onSuccess: () => onAviso(`${pessoa.nome} já pode entrar de novo.`),
+      onSuccess: () => avisarReativada(pessoa),
       onError: setErro,
     });
   }
@@ -138,18 +142,33 @@ export function ListaDaEquipe({ params, onMudar, onAviso }) {
           pessoa={aberto.pessoa}
         />
       )}
-      {aberto?.acao === 'desativar' && (
+      {(aberto?.acao === 'desativar' || aberto?.acao === 'transferir') && (
+        <DesativarPessoaDialog
+          onClose={fechar}
+          onFeito={() => {
+            fechar();
+
+            onAviso(
+              aberto.acao === 'desativar'
+                ? `${aberto.pessoa.nome} não tem mais acesso.`
+                : 'Transferência iniciada. Acompanhe na lista.',
+            );
+          }}
+          pessoa={aberto.pessoa}
+        />
+      )}
+      {aberto?.acao === 'reativar' && (
         <ConfirmationDialog
           cancelLabel="Voltar"
-          confirmLabel="Desativar"
-          description={`${aberto.pessoa.nome} sai na hora, em todos os aparelhos, e só volta a entrar se você reativar o acesso.`}
+          confirmLabel="Reativar"
+          description="A transferência ainda não terminou, e reativar interrompe. O que já foi transferido não volta. O que falta continua com a pessoa."
           onClose={fechar}
           onConfirm={async () => {
-            await desativar.mutateAsync(aberto.pessoa.id);
-            onAviso(`${aberto.pessoa.nome} não tem mais acesso.`);
+            await reativar.mutateAsync(aberto.pessoa.id);
+            avisarReativada(aberto.pessoa);
           }}
-          pendingLabel="Desativando…"
-          title={`Desativar ${aberto.pessoa.nome}?`}
+          pendingLabel="Reativando…"
+          title={`Reativar ${aberto.pessoa.nome}?`}
         />
       )}
       {aberto?.acao === 'cancelar' && (

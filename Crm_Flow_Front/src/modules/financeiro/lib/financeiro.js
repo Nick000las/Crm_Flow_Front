@@ -399,6 +399,25 @@ export function descontoParaQuitar(saldoCentavos, valorCentavos) {
   return Math.max(0, saldoCentavos - (Number(valorCentavos) || 0));
 }
 
+/** Preferência local: a última conta usada na baixa, por tenant e natureza. */
+export const chaveDaUltimaConta = (tenantId, natureza) =>
+  `financeiro:ultima-conta:${tenantId ?? 'anonimo'}:${natureza}`;
+
+/**
+ * Conta que a baixa já traz escolhida: a única ativa ou a última usada, se ainda estiver ativa.
+ *
+ * @param {{ id: string }[]} contasAtivas
+ * @param {unknown} ultimaContaId
+ * @returns {string} `''` quando a pessoa precisa escolher
+ */
+export function contaSugerida(contasAtivas, ultimaContaId) {
+  if (contasAtivas.length === 1) {
+    return contasAtivas[0].id;
+  }
+
+  return contasAtivas.some(({ id }) => id === ultimaContaId) ? String(ultimaContaId) : '';
+}
+
 /**
  * Baixa → `{ corpo }` (sem a `chave`) ou `{ erros }`. Valor abate o saldo; juros é o que se pagou a
  * mais; desconto só quitando (valor + desconto = saldo). Data vazia = hoje no fuso do tenant.

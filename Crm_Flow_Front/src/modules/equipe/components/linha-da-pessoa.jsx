@@ -1,13 +1,17 @@
 /**
  * @file Uma pessoa na lista da equipe (U1), com as ações que a situação dela permite.
  */
+import { useRef } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { rotuloDoRole } from '@/lib/roles';
 
 import { descreverConvite, descreverSituacao } from '../lib/equipe';
+import { descreverTransferencia, podeTerFicado } from '../lib/transferencia';
 import { BotaoReenviar } from './botao-reenviar';
+import { BotaoTransferir } from './botao-transferir';
 
 const BOTOES = [
   { acao: 'editar', rotulo: 'Editar', variante: 'outline' },
@@ -31,11 +35,12 @@ export function LinhaDaPessoa({
   onReenviado,
   onErro,
 }) {
+  const linha = useRef(null);
   const { rotulo, variante } = descreverSituacao(pessoa.situacao);
-  const convite = descreverConvite(pessoa);
+  const recado = descreverConvite(pessoa) ?? descreverTransferencia(pessoa.transferencia);
 
   return (
-    <TableRow>
+    <TableRow ref={linha}>
       <TableCell className="min-w-48 align-top whitespace-normal">
         <p className="font-medium break-words">
           {pessoa.nome}
@@ -46,15 +51,15 @@ export function LinhaDaPessoa({
       <TableCell className="align-top">{rotuloDoRole(pessoa.role)}</TableCell>
       <TableCell className="max-w-80 min-w-52 align-top whitespace-normal">
         <Badge variant={variante}>{rotulo}</Badge>
-        {convite && (
+        {recado && (
           <p
             className={
-              convite.falhou
+              recado.falhou
                 ? 'mt-1 text-xs font-medium text-destructive'
                 : 'mt-1 text-xs text-muted-foreground'
             }
           >
-            {convite.texto}
+            {recado.texto}
           </p>
         )}
         {pessoa.convite?.convidadoPor && (
@@ -72,6 +77,13 @@ export function LinhaDaPessoa({
                 onErro={onErro}
                 onFeito={() => onReenviado(pessoa)}
                 quem={pessoa.nome}
+              />
+            )}
+            {podeTerFicado(pessoa) && (
+              <BotaoTransferir
+                linha={linha}
+                onTransferir={() => onAcao('transferir', pessoa)}
+                pessoa={pessoa}
               />
             )}
             {BOTOES.filter(({ acao }) => acoes.includes(acao)).map((botao) => (

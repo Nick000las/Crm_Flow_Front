@@ -8,6 +8,7 @@ import { FileText, Paperclip, Pencil, RotateCcw, Trash2, Undo2, Wallet } from 'l
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { LoadingState } from '@/components/loading-state';
+import { StatusToast } from '@/components/status-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -156,6 +157,7 @@ function ConteudoDoLancamento({ lancamento, onFechar, onAbrir }) {
   const [erro, setErro] = useState(null);
   const [abrindo, setAbrindo] = useState(false);
   const [semRegra, setSemRegra] = useState(null);
+  const [baixaFeita, setBaixaFeita] = useState(null);
   const arquivoRef = useRef(null);
   const baixaDoArquivoRef = useRef(null);
   const baixasRef = useRef(null);
@@ -359,7 +361,19 @@ function ConteudoDoLancamento({ lancamento, onFechar, onAbrir }) {
       <BaixaDialog
         lancamento={baixando ? lancamento : null}
         onOpenChange={setBaixando}
-        onRegistrada={(baixa) => setSemRegra(baixa?.semRegra ?? null)}
+        onRegistrada={(baixa) => {
+          setSemRegra(baixa?.semRegra ?? null);
+          setBaixaFeita(baixa?.id ?? 'registrada');
+        }}
+      />
+      {/* A `key` refaz o aviso: a segunda baixa parcial tem o mesmo texto da primeira. */}
+      <StatusToast
+        key={baixaFeita}
+        message={
+          baixaFeita &&
+          (lancamento.natureza === 'pagar' ? 'Pagamento registrado.' : 'Recebimento registrado.')
+        }
+        onDismiss={() => setBaixaFeita(null)}
       />
       <LancamentoDialog
         lancamento={lancamento}

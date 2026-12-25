@@ -389,3 +389,13 @@ test('assinaturas: os avisos do Asaas abrem a assinatura', () => {
   assert.equal(destinoDaNotificacao({ modulo: 'assinaturas', tipo: 'outro', dados: null }), null);
   assert.equal(rotuloDoModuloNotificacao('assinaturas'), 'Assinaturas');
 });
+
+test('transferência ao desativar (U2): ícone próprio e nenhum destino', () => {
+  for (const [tipo, aparencia] of [
+    ['transferencia_recebida', 'atribuicao'],
+    ['transferencia_com_falha', 'aviso'],
+  ]) {
+    assert.equal(destinoDaNotificacao({ modulo: 'core', tipo, dados: null }), null);
+    assert.equal(aparenciaDaNotificacao({ modulo: 'core', tipo }), aparencia);
+  }
+});

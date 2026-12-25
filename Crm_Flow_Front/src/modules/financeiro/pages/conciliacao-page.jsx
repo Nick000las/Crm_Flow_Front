@@ -44,6 +44,9 @@ import {
 import { formatarDia, ROTAS_FINANCEIRO, TAMANHO_LISTA } from '../lib/financeiro';
 
 const FORMA_INICIAL = 'pix';
+// A descrição do lançamento pode ser longa: o texto quebra em vez de alargar a página.
+const BOTAO_DE_SUGESTAO =
+  'h-auto min-h-8 max-w-full py-1.5 text-left wrap-anywhere whitespace-normal';
 const AVISO_DA_LINHA = 'A linha mudou enquanto você respondia. A lista foi atualizada.';
 
 function Sugestoes({ linha, ocupado, onLancamento, onBaixa }) {
@@ -61,6 +64,7 @@ function Sugestoes({ linha, ocupado, onLancamento, onBaixa }) {
     <div className="flex flex-wrap gap-2">
       {lancamentos.map((lancamento) => (
         <Button
+          className={BOTAO_DE_SUGESTAO}
           disabled={ocupado}
           key={lancamento.id}
           onClick={() => onLancamento(lancamento)}
@@ -74,6 +78,7 @@ function Sugestoes({ linha, ocupado, onLancamento, onBaixa }) {
       ))}
       {baixas.map((baixa) => (
         <Button
+          className={BOTAO_DE_SUGESTAO}
           disabled={ocupado}
           key={baixa.id}
           onClick={() => onBaixa(baixa)}
@@ -93,9 +98,9 @@ function ItemDaLinha({ linha, ocupado, acoes }) {
   const situacao = SITUACOES[linha.situacao];
 
   return (
-    <li className="grid gap-2 rounded-xl border border-border bg-card p-3">
+    <li className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid gap-0.5">
+        <div className="grid min-w-0 gap-0.5 wrap-anywhere">
           <span className="font-medium">{linha.descricao}</span>
           <span className="text-xs text-muted-foreground tabular-nums">
             {formatarDia(linha.data)}

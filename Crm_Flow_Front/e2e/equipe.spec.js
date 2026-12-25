@@ -73,6 +73,7 @@ async function mockApi(page, { user: mudancas = {}, logado = true, respostas = {
     'GET /notificacoes': { itens: [], total: 0, pagina: 1, tamanho: 10, naoLidas: 0 },
     'GET /equipe': LISTA,
   };
+  const nadaAberto = { total: 0, itens: [] };
 
   await page.route('**/api/**', (route) => {
     const requisicao = route.request();
@@ -96,7 +97,9 @@ async function mockApi(page, { user: mudancas = {}, logado = true, respostas = {
     const propria = respostas[chave];
     const resposta = typeof propria === 'function' ? propria(chamada) : propria;
 
-    return route.fulfill(resposta || { json: fixas[chave] ?? [] });
+    return route.fulfill(
+      resposta || { json: fixas[chave] ?? (path.endsWith('/em-aberto') ? nadaAberto : []) },
+    );
   });
 
   return chamadas;
@@ -156,7 +159,7 @@ test('OPERADOR não vê a tela; o suporte vê sem botões', async ({ page, conte
 
   const aba = await context.newPage();
 
-  await mockApi(aba, {
+  const doSuporte = await mockApi(aba, {
     user: {
       impersonacao: {
         id: 'i1',
@@ -175,6 +178,8 @@ test('OPERADOR não vê a tela; o suporte vê sem botões', async ({ page, conte
   );
 
   await expect(aba.getByRole('tab', { name: 'Histórico' })).toBeVisible();
+  // Sem botão, não há por que contar.
+  expect(doSuporte.some(({ path }) => path.endsWith('/em-aberto'))).toBe(false);
 });
 
 test('convidar: valida, mostra o erro da API na linha e o resultado de cada e-mail', async ({
@@ -315,22 +320,186 @@ test('desativar avisa que a pessoa sai na hora; o conflito relê a lista; cancel
   await page.goto(ROTA);
   await botao(page, 'Desativar Caio Reis').click();
 
-  const pergunta = page.getByRole('alertdialog');
+  const dialog = page.getByRole('dialog');
 
-  await expect(pergunta.getByText(/sai na hora/)).toBeVisible();
+  await expect(dialog.getByText(/sai na hora/)).toBeVisible();
+  // Nada aberto: não pergunta quem assume.
+  await expect(dialog.getByText('Não há nada aberto com Caio Reis.')).toBeVisible();
+  await expect(dialog.getByRole('radio')).toHaveCount(0);
 
   const leituras = pedidos(chamadas, 'GET', '/equipe').length;
 
-  await botao(pergunta, 'Desativar').click();
-  await expect(pergunta.getByText(/ainda não entrou/)).toBeVisible();
+  await botao(dialog, 'Desativar').click();
+  await expect(dialog.getByText(/ainda não entrou/)).toBeVisible();
   await expect.poll(() => pedidos(chamadas, 'GET', '/equipe').length).toBeGreaterThan(leituras);
-  await botao(pergunta, 'Desativar').click();
+  await botao(dialog, 'Desativar').click();
   await expect(page.getByText('Caio Reis não tem mais acesso.')).toBeVisible();
+
+  expect(pedidos(chamadas, 'POST', '/equipe/u2/desativar').map(({ corpo }) => corpo)).toEqual([
+    { paraUsuarioId: null },
+    { paraUsuarioId: null },
+  ]);
+
+  const pergunta = page.getByRole('alertdialog');
 
   await botao(page, 'Cancelar convite de Ana Souza').click();
   await botao(pergunta, 'Cancelar convite').click();
   await expect(page.getByText('Convite cancelado.')).toBeVisible();
   expect(pedidos(chamadas, 'DELETE', '/equipe/u3/convite')).toHaveLength(1);
+});
+
+const EM_ABERTO = {
+  total: 14,
+  itens: [
+    { modulo: 'crm', tipo: 'leads', nome: 'leads', total: 12 },
+    { modulo: 'novo', tipo: 'novidades', nome: 'novidades', total: 2 },
+  ],
+};
+const comTransferencia = (pessoa, estado, mudancas) => ({
+  ...pessoa,
+  situacao: 'desativado',
+  transferencia: {
+    estado,
+    pedidaEm: '2026-12-23T12:00:00.000Z',
+    para: { id: 'u6', nome: 'Bia Nunes' },
+    total: 0,
+    itens: [],
+    ...mudancas,
+  },
+});
+const lista = (...itens) => ({ json: { ...LISTA, itens, total: itens.length } });
+
+test('desativar com algo aberto: a escolha é obrigatória, e a lista acompanha até concluir', async ({
+  page,
+}) => {
+  const bia = { ...CAIO, id: 'u6', nome: 'Bia Nunes', email: 'bia@empresa.test' };
+  let caio = CAIO;
+  let andamento = 0;
+  let falhas = 0;
+  const chamadas = await mockApi(page, {
+    respostas: {
+      'GET /equipe/u2/em-aberto': () => {
+        falhas += 1;
+
+        return falhas === 1
+          ? erro(403, 'FORBIDDEN', 'Não deu para contar.')
+          : { json: caio === CAIO ? EM_ABERTO : { total: 0, itens: [] } };
+      },
+      'POST /equipe/u2/desativar': () => {
+        if (pedidos(chamadas, 'POST', '/equipe/u2/desativar').length === 1) {
+          return erro(400, 'VALIDATION_ERROR', 'Dados inválidos', {
+            fields: { paraUsuarioId: ['Escolha uma pessoa ativa da equipe'] },
+          });
+        }
+
+        caio = comTransferencia(CAIO, 'em_andamento');
+
+        return { json: caio };
+      },
+      'GET /equipe': ({ query }) => {
+        if (query.includes('situacao=ativo')) {
+          return lista(EU, CAIO, bia);
+        }
+
+        if (caio !== CAIO) {
+          andamento += 1;
+
+          if (andamento === 2) {
+            caio = comTransferencia(CAIO, 'concluida', EM_ABERTO);
+          }
+        }
+
+        return lista(EU, caio, bia);
+      },
+    },
+  });
+
+  await page.goto(ROTA);
+  await botao(page, 'Desativar Caio Reis').click();
+
+  const dialog = page.getByRole('dialog');
+
+  await expect(dialog.getByText('Não deu para contar.')).toBeVisible();
+  await expect(botao(dialog, 'Desativar')).toBeDisabled();
+  await botao(dialog, 'Tentar de novo').click();
+  await expect(dialog.getByRole('listitem')).toHaveText(['12 leads', '2 novidades']);
+
+  for (const opcao of await dialog.getByRole('radio').all()) {
+    await expect(opcao).not.toBeChecked();
+  }
+
+  await botao(dialog, 'Desativar').click();
+  await expect(dialog.getByText('Escolha quem assume, ou deixe sem responsável.')).toBeVisible();
+  await dialog.getByRole('radio', { name: 'Passar tudo para uma pessoa' }).click();
+  await dialog.getByRole('combobox', { name: 'Passar tudo para' }).click();
+  await expect(page.getByRole('option')).toHaveText(['Bruno Lima (você)', 'Bia Nunes']);
+  await page.getByRole('option', { name: 'Bia Nunes' }).click();
+  await botao(dialog, 'Desativar').click();
+  await expect(dialog.getByText('Escolha uma pessoa ativa da equipe').first()).toBeVisible();
+  await botao(dialog, 'Desativar').click();
+  await expect(dialog).toHaveCount(0);
+
+  expect(pedidos(chamadas, 'POST', '/equipe/u2/desativar').at(-1).corpo).toEqual({
+    paraUsuarioId: 'u6',
+  });
+
+  await expect(page.getByText('Transferindo para Bia Nunes…')).toBeVisible();
+
+  await expect(page.getByText('Bia Nunes assumiu 12 leads e 2 novidades.')).toBeVisible({
+    timeout: 10_000,
+  });
+
+  // Concluída e sem sobra: nada a oferecer.
+  await expect(botao(page, 'Reativar Caio Reis')).toBeVisible();
+  await expect(botao(page, /^Transferir/)).toHaveCount(0);
+});
+
+test('quem já saiu: transfere o que ficou; na falha não há botão; reativar no meio avisa', async ({
+  page,
+}) => {
+  // No celular, as ações começam fora da tela, e o botão precisa existir mesmo assim.
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const falhou = comTransferencia({ ...EVA, id: 'u7', nome: 'Gil Reis' }, 'com_falha');
+  const andando = comTransferencia({ ...EVA, id: 'u8', nome: 'Hugo Sá' }, 'em_andamento');
+  const chamadas = await mockApi(page, {
+    respostas: {
+      'GET /equipe': lista(EU, { ...EVA, transferencia: null }, falhou, andando),
+      'GET /equipe/u5/em-aberto': { json: EM_ABERTO },
+      'POST /equipe/u5/desativar': { json: comTransferencia(EVA, 'em_andamento') },
+      'POST /equipe/u8/reativar': { json: { ...andando, situacao: 'ativo', transferencia: null } },
+    },
+  });
+
+  await page.goto(ROTA);
+
+  await expect(
+    page.getByText('Parte ainda não foi transferida. O sistema tenta de novo sozinho.'),
+  ).toBeVisible();
+
+  await expect(botao(page, /^Transferir/)).toHaveText(['Transferir o que ficou com Eva Dias']);
+  await botao(page, /^Transferir/).click();
+
+  const dialog = page.getByRole('dialog');
+
+  await dialog.getByRole('radio', { name: 'Deixar sem responsável' }).click();
+  await botao(dialog, 'Transferir').click();
+  await expect(page.getByText('Transferência iniciada. Acompanhe na lista.')).toBeVisible();
+
+  expect(pedidos(chamadas, 'POST', '/equipe/u5/desativar')[0].corpo).toEqual({
+    paraUsuarioId: null,
+  });
+
+  expect(chamadas.some(({ path }) => /u[78]\/em-aberto/.test(path))).toBe(false);
+
+  await botao(page, 'Reativar Hugo Sá').click();
+
+  const pergunta = page.getByRole('alertdialog');
+
+  await expect(pergunta.getByText(/O que já foi transferido não volta/)).toBeVisible();
+  expect(pedidos(chamadas, 'POST', '/equipe/u8/reativar')).toHaveLength(0);
+  await botao(pergunta, 'Reativar').click();
+  await expect(page.getByText('Hugo Sá já pode entrar de novo.')).toBeVisible();
 });
 
 test('histórico: quem, o quê e quando, sem nome e sem autor', async ({ page }) => {
@@ -355,8 +524,16 @@ test('histórico: quem, o quê e quando, sem nome e sem autor', async ({ page })
               usuario: { id: 'u8', nome: null },
               detalhes: {},
             },
+            {
+              id: 'h3',
+              acao: 'usuario.transferido',
+              em: '2026-12-21T12:00:00.000Z',
+              por: { id: 'u1', nome: 'Bruno Lima' },
+              usuario: { id: 'u5', nome: 'Eva Dias' },
+              detalhes: { role: 'OPERADOR', paraUsuarioId: 'u2' },
+            },
           ],
-          total: 2,
+          total: 3,
           page: 1,
           perPage: 25,
         },
@@ -369,6 +546,7 @@ test('histórico: quem, o quê e quando, sem nome e sem autor', async ({ page })
   await expect(page).toHaveURL(/aba=historico/);
   await expect(page.getByText('Papel: de Operador para Proprietário')).toBeVisible();
   await expect(page.getByText('Pessoa que não chegou a entrar')).toBeVisible();
+  await expect(page.getByText('Operador · Quem assume: Caio Reis')).toBeVisible();
 });
 
 const CONVITE = {

@@ -19,6 +19,8 @@ Use esta skill ao mexer em `src/modules/financeiro/`. Arquivos: [financeiro.md](
 - Parcelamento manda o **valor total** (o back põe os centavos que sobram na 1ª parcela); recorrência manda o valor **de cada ocorrência**.
 - Edição de série manda `escopo: 'esta' | 'proximas'`. Com baixa ativa (`temBaixaAtiva`), valor, vencimento e comissão ficam travados; o 409 oferece "Ver baixas" para estornar antes.
 - Baixa e transferência são idempotentes por `chave` (`novaChave`). A chave nasce quando o formulário abre, é reaproveitada no reenvio e trocada quando a `assinaturaDoPedido` muda. 201 e 200 são sucesso.
+- A baixa já traz a conta escolhida (`contaSugerida`: a única ativa ou a última usada, em `localStorage` por tenant e natureza) e confirma com `StatusToast`.
+- `LancamentoDialog` pede confirmação ao fechar com algo preenchido e não fecha durante o envio.
 - Comprovante: `PUT` multipart (`api.upload(..., { method: 'PUT' })`). A URL assinada (5 min) é pedida no clique, depois de abrir a janela, e nunca é guardada.
 - Toda escrita invalida `['financeiro']` (`useMutacaoFinanceira`), porque saldos, listas e fluxo dependem uns dos outros.
 

@@ -911,7 +911,7 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'As pessoas',
           description:
-            'As ações mudam com a situação: reenviar ou cancelar um convite, editar, desativar e reativar.',
+            'As ações mudam com a situação: reenviar ou cancelar um convite, editar, desativar e reativar. Ao desativar, você escolhe quem assume o que está aberto.',
           side: 'top',
           align: 'center',
         },

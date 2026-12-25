@@ -7,6 +7,7 @@ import {
   descreverConvite,
   descreverHistorico,
   descreverResultado,
+  historicoPedeNomes,
   lerConvites,
   lerEdicao,
   lerFiltroDaEquipe,
@@ -135,6 +136,7 @@ test('erros: o último dono sem o nome interno, e quando reler a lista', () => {
   assert.equal(comMensagemDaEquipe({ code: 'X', message: 'igual' }).message, 'igual');
   assert.equal(listaDesatualizada({ status: 409, code: 'RESOURCE_CONFLICT' }), true);
   assert.equal(listaDesatualizada({ status: 404 }), true);
+  assert.equal(listaDesatualizada({ status: 400, fields: { paraUsuarioId: ['x'] } }), true);
   assert.equal(listaDesatualizada({ status: 429, code: 'RATE_LIMITED' }), false);
 });
 
@@ -170,4 +172,25 @@ test('histórico: papel como texto ou de/para, sem nome e sem autor', () => {
   assert.equal(liberado.pessoa, 'Pessoa que não chegou a entrar');
   assert.match(liberado.detalhe, /usado em outro lugar/);
   assert.equal(de('usuario.novo', null).titulo, 'usuario.novo');
+});
+
+test('histórico: quem assumiu, pelo id, e o registro antigo sem a chave (U2)', () => {
+  const nomes = new Map([['u7', 'Bia']]);
+  const de = (acao, paraUsuarioId) =>
+    descreverHistorico(
+      { acao, detalhes: { role: 'OPERADOR', paraUsuarioId }, por: null, usuario: { nome: 'Ana' } },
+      nomes,
+    );
+
+  assert.equal(de('usuario.desativado', 'u7').detalhe, 'Operador · Quem assume: Bia');
+  assert.equal(de('usuario.desativado', null).detalhe, 'Operador · Sem responsável');
+  assert.equal(de('usuario.desativado', undefined).detalhe, 'Operador');
+  assert.match(de('usuario.transferido', 'u8').detalhe, /outra pessoa da equipe$/);
+  assert.equal(de('usuario.transferido', 'u7').titulo, 'Transferência do que ficou');
+  assert.equal(historicoPedeNomes([{ detalhes: { paraUsuarioId: 'u7' } }]), true);
+
+  assert.equal(
+    historicoPedeNomes([{ detalhes: { paraUsuarioId: null } }, { detalhes: null }]),
+    false,
+  );
 });

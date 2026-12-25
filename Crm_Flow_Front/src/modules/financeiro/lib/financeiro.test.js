@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import {
   assinaturaDoPedido,
   centavosComSinal,
+  chaveDaUltimaConta,
+  contaSugerida,
   corpoDaEdicao,
   dataValida,
   descontoParaQuitar,
@@ -309,4 +311,21 @@ test('linhas do fluxo: rótulo por agrupamento e previsto nulo com conta', () =>
   assert.equal(comPrevisto, false);
   assert.equal(linhas[0].rotulo, 'nov/26');
   assert.equal(linhas[0].entradas, 5000);
+});
+
+test('contaSugerida: a única ativa, a última usada ou nenhuma', () => {
+  const banco = { id: 'banco' };
+  const caixa = { id: 'caixa' };
+
+  assert.equal(contaSugerida([banco], null), 'banco');
+  assert.equal(contaSugerida([banco, caixa], 'caixa'), 'caixa');
+  assert.equal(contaSugerida([banco, caixa], null), '');
+  // A última usada foi arquivada: a pessoa escolhe de novo.
+  assert.equal(contaSugerida([banco, caixa], 'antiga'), '');
+  assert.equal(contaSugerida([], 'banco'), '');
+});
+
+test('chaveDaUltimaConta separa tenant e natureza', () => {
+  assert.notEqual(chaveDaUltimaConta('t1', 'receber'), chaveDaUltimaConta('t1', 'pagar'));
+  assert.notEqual(chaveDaUltimaConta('t1', 'receber'), chaveDaUltimaConta('t2', 'receber'));
 });

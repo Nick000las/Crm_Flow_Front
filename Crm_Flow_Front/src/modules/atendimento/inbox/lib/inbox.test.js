@@ -266,6 +266,16 @@ describe('linhaDoTempo e textoDoEvento (S1-E03)', () => {
     );
 
     assert.equal(
+      textoDoEvento({ tipo: 'transferencia', autor: ana, para: null }),
+      'Ana deixou a conversa sem responsável',
+    );
+
+    assert.equal(
+      textoDoEvento({ tipo: 'transferencia', autor: ana, para: { id: 'x', nome: null } }),
+      'Ana transferiu para um usuário removido',
+    );
+
+    assert.equal(
       textoDoEvento({ tipo: 'atribuicao', autor: ana, para: beto }),
       'Ana atribuiu a conversa a Beto',
     );

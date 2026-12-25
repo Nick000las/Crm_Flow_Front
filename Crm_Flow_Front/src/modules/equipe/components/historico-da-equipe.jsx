@@ -14,8 +14,8 @@ import {
 } from '@/modules/assinaturas/lib/assinaturas';
 import { Paginacao } from '@/modules/crm/components/paginacao';
 
-import { useHistoricoDaEquipe } from '../hooks/use-equipe';
-import { descreverHistorico } from '../lib/equipe';
+import { useHistoricoDaEquipe, usePessoas } from '../hooks/use-equipe';
+import { descreverHistorico, historicoPedeNomes } from '../lib/equipe';
 
 const COLUNAS = ['O que aconteceu', 'Pessoa', 'Quem fez', 'Quando'];
 
@@ -24,6 +24,9 @@ export function HistoricoDaEquipe({ params, onMudar }) {
   const pagina = lerPaginaDaUrl(params);
   const lista = useHistoricoDaEquipe(queryDaLista(pagina));
   const { itens = [], total = 0 } = lista.data ?? {};
+  // Quem assumiu pode já ter saído também: a equipe inteira, e não só os ativos.
+  const pessoas = usePessoas('', { enabled: historicoPedeNomes(itens) });
+  const nomes = new Map(pessoas.data?.map(({ id, nome }) => [id, nome]));
 
   return (
     <>
@@ -42,7 +45,7 @@ export function HistoricoDaEquipe({ params, onMudar }) {
         }
       >
         {itens.map((item) => {
-          const { titulo, pessoa, detalhe, autor } = descreverHistorico(item);
+          const { titulo, pessoa, detalhe, autor } = descreverHistorico(item, nomes);
 
           return (
             <TableRow key={item.id}>

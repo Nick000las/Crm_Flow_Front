@@ -1,7 +1,8 @@
 /**
  * @file Registrar baixa (M7.1). A `chave` nasce quando o formulário abre e vai igual em cada
  * tentativa (clique duplo, rede caindo): o back devolve a mesma baixa. Mudou o conteúdo, chave
- * nova — a mesma chave com outro conteúdo daria 409.
+ * nova — a mesma chave com outro conteúdo daria 409. A conta já vem escolhida quando só há uma ativa
+ * ou quando a última usada ainda vale.
  */
 import { useRef, useState } from 'react';
 
@@ -17,13 +18,17 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { useAuth } from '@/hooks/useAuth';
 import { reaisDeCentavos, textoDeCentavos } from '@/lib/dinheiro';
+import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
 import { toApiError } from '@/services/api-error';
 
 import { registrarBaixa } from '../api/financeiro.api';
 import { useContas, useMutacaoFinanceira } from '../hooks/use-financeiro';
 import {
   assinaturaDoPedido,
+  chaveDaUltimaConta,
+  contaSugerida,
   descontoParaQuitar,
   FORMAS,
   novaChave,
@@ -33,9 +38,13 @@ import { erroDoCampo, opcoesDe } from '../lib/formulario';
 import { CampoDeData, CampoDeDinheiro, CampoDeSelect } from './campos';
 
 function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
+  const { user } = useAuth();
   const saldo = lancamento.saldoCentavos;
-  const [valores, setValores] = useState({
-    contaId: '',
+  const chaveDaConta = chaveDaUltimaConta(user?.tenantId, lancamento.natureza);
+  const [ultimaConta] = useState(() => lerPreferencia(chaveDaConta));
+  const [digitados, setDigitados] = useState({
+    // `null` = a pessoa ainda não mexeu: vale a sugerida.
+    contaId: null,
     forma: 'pix',
     valor: reaisDeCentavos(saldo),
     juros: '',
@@ -47,17 +56,22 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
   const pedidoRef = useRef({ chave: novaChave(), assinatura: null });
   const contasQuery = useContas();
   const contas = (contasQuery.data ?? []).filter((conta) => !conta.arquivada);
+  const valores = {
+    ...digitados,
+    contaId: digitados.contaId ?? contaSugerida(contas, ultimaConta),
+  };
   const registrar = useMutacaoFinanceira(async (authApi, corpo) => {
     const baixa = await registrarBaixa(authApi, lancamento.id, corpo);
 
     // Aqui, e não no `onSuccess`: o diálogo pode ter sido fechado durante o envio.
     onResultado?.(baixa);
+    salvarPreferencia(chaveDaConta, corpo.contaId);
 
     return baixa;
   });
   const erroDaApi = registrar.error ? toApiError(registrar.error) : null;
   const erro = erroDoCampo(errosLocais, erroDaApi);
-  const alterar = (parcial) => setValores((atuais) => ({ ...atuais, ...parcial }));
+  const alterar = (parcial) => setDigitados((atuais) => ({ ...atuais, ...parcial }));
 
   function quitarComDesconto() {
     const lido = validarBaixa({ ...valores, desconto: '' }, saldo);
@@ -78,6 +92,8 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
     }
 
     setErrosLocais({});
+    // Fixa a conta enviada: reenviar não pode trocar de conta (nem de chave) se a lista mudar.
+    alterar({ contaId: valores.contaId });
 
     const assinatura = assinaturaDoPedido(resultado.corpo);
 

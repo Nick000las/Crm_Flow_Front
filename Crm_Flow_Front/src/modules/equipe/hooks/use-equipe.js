@@ -5,8 +5,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { useAuth } from '@/hooks/useAuth';
 
-import { listarEquipe, listarHistorico } from '../api/equipe.api';
+import { listarEquipe, listarHistorico, listarPessoas, verEmAberto } from '../api/equipe.api';
 import { comMensagemDaEquipe, listaDesatualizada } from '../lib/equipe';
+import { intervaloDaLista } from '../lib/transferencia';
 import { equipeKeys } from '../query-keys';
 
 /** @param {string} query */
@@ -17,6 +18,8 @@ export function useEquipe(query) {
     queryKey: equipeKeys.lista(query),
     queryFn: ({ signal }) => listarEquipe(authApi, query, { signal }),
     placeholderData: keepPreviousData,
+    // Só enquanto houver transferência em andamento.
+    refetchInterval: ({ state }) => intervaloDaLista(state.data?.itens),
   });
 }
 
@@ -30,6 +33,39 @@ export function useHistoricoDaEquipe(query) {
     placeholderData: keepPreviousData,
     // Muda a cada ação da outra aba, e das outras pessoas.
     staleTime: 0,
+  });
+}
+
+/** Todas as pessoas de uma situação (`''`: a equipe inteira). @param {string} situacao @param {{ enabled: boolean }} opcoes */
+export function usePessoas(situacao, { enabled }) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: equipeKeys.pessoas(situacao),
+    queryFn: ({ signal }) => listarPessoas(authApi, situacao, { signal }),
+    enabled,
+  });
+}
+
+/** O que ficou com quem já saiu, para a lista. @param {import('../api/equipe.api').Pessoa} pessoa @param {{ enabled: boolean }} opcoes */
+export function useEmAberto({ id, transferencia }, { enabled }) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: equipeKeys.emAberto(id, transferencia?.pedidaEm ?? null),
+    queryFn: ({ signal }) => verEmAberto(authApi, id, { signal }),
+    enabled,
+  });
+}
+
+/** O mesmo, para o diálogo: sempre a conta de agora, nunca a guardada. @param {string} id */
+export function useEmAbertoAgora(id) {
+  const { authApi } = useAuth();
+
+  return useQuery({
+    queryKey: equipeKeys.emAbertoAgora(id),
+    queryFn: ({ signal }) => verEmAberto(authApi, id, { signal }),
+    gcTime: 0,
   });
 }
 
