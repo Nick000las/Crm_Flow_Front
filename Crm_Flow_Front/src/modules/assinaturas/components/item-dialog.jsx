@@ -5,10 +5,10 @@
 import { useRef, useState } from 'react';
 import { Info } from 'lucide-react';
 
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import {
   CampoDeDinheiro,
   CampoDeTexto,
@@ -128,6 +129,8 @@ function FormDoItem({ tipo, item, opcoes, onSalvo }) {
   const corpo = 'corpo' in lido && item ? edicaoDoItem(tipo, iniciais, lido.corpo) : lido.corpo;
   const novaVersao = Boolean(item && corpo && criaVersao(corpo));
   const nadaMudou = Boolean(item && corpo && Object.keys(corpo).length === 0);
+
+  useRascunhoDoDialogo(valores, gravar.isPending);
 
   function mudar(parcial) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -244,8 +247,8 @@ export function ItemDialog({ tipo, open, item = null, opcoes, onClose, onSalvo }
   const { um } = TEXTOS_DO_TIPO[tipo];
 
   return (
-    <Dialog onOpenChange={(aberto) => !aberto && onClose()} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+    <DialogoComRascunho onClose={onClose} open={open}>
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{item ? `Editar ${um}` : `Novo ${um}`}</DialogTitle>
           <DialogDescription>
@@ -256,6 +259,6 @@ export function ItemDialog({ tipo, open, item = null, opcoes, onClose, onSalvo }
         </DialogHeader>
         {open && <FormDoItem item={item} onSalvo={onSalvo} opcoes={opcoes} tipo={tipo} />}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

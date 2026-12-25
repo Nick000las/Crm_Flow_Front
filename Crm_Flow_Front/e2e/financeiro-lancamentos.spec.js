@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { esperarProtecaoDoRascunho } from './apoio/rascunho.js';
+
 const BANCO = { id: 'banco', nome: 'Banco', saldoCentavos: 0, arquivada: false };
 const CAIXA = { id: 'caixa', nome: 'Caixa', saldoCentavos: 0, arquivada: false };
 const LONGA = 'Pacote de 10 sessões de fisioterapia com desconto para pagamento à vista';
@@ -269,3 +271,86 @@ for (const [largura, altura] of [
     await expect(page.getByText(/^\+ R\$\s1\.234,56$/)).toBeInViewport({ ratio: 1 });
   });
 }
+
+test('baixa e transferência: fechar com algo preenchido pede confirmação', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/financeiro/lancamentos?lancamento=l1');
+
+  const baixa = await abrirBaixa(page);
+
+  await esperarProtecaoDoRascunho(page, baixa, baixa.getByLabel('Juros/multa (R$)'), '5,00');
+
+  await page.goto('/financeiro/contas');
+
+  await page
+    .getByRole('button', { name: /transfer/i })
+    .first()
+    .click();
+
+  const transferencia = page.getByRole('dialog', { name: 'Nova transferência' });
+
+  await esperarProtecaoDoRascunho(
+    page,
+    transferencia,
+    transferencia.getByLabel('Descrição (opcional)'),
+    'Troco',
+  );
+});
+
+test('quitar com desconto usa só o valor, mesmo sem a conta', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/financeiro/lancamentos?lancamento=l1');
+
+  const dialogo = await abrirBaixa(page);
+  const desconto = dialogo.getByLabel('Desconto (R$)');
+  const quitar = dialogo.getByRole('button', { name: 'Quitar com desconto' });
+
+  await dialogo.getByLabel('Valor (R$)').fill('80,00');
+  await quitar.click();
+  await expect(desconto).toHaveValue('20,00');
+
+  await dialogo.getByLabel('Valor (R$)').fill('');
+  await quitar.click();
+  await expect(dialogo.getByText('Informe um valor maior que zero.')).toBeVisible();
+  await expect(desconto).toHaveValue('20,00');
+});
+
+test.describe('celular', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } });
+
+  test('diálogo ocupa a tela, com o botão principal à vista e alvos de 44 px', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/financeiro/lancamentos');
+    await page.getByRole('button', { name: 'Nova conta a receber' }).click();
+
+    const novo = page.getByRole('dialog', { name: /Novo lançamento/ });
+    const criar = novo.getByRole('button', { name: 'Criar lançamento' });
+
+    await expect(criar).toBeInViewport({ ratio: 1 });
+
+    await expect.poll(() => novo.boundingBox()).toEqual({ x: 0, y: 0, width: 360, height: 640 });
+
+    for (const nome of ['Fechar', 'Cancelar', 'Criar lançamento']) {
+      const caixa = await novo.getByRole('button', { name: nome }).boundingBox();
+
+      expect(caixa.height).toBeGreaterThanOrEqual(44);
+      expect(caixa.width).toBeGreaterThanOrEqual(44);
+    }
+
+    // O rodapé encosta no fim da tela, e o último campo não fica escondido atrás dele.
+    await novo.getByLabel('Observação').focus();
+
+    await expect
+      .poll(() =>
+        novo.evaluate((dialogo) => {
+          const rodape = dialogo
+            .querySelector('[data-slot="dialog-footer"]')
+            .getBoundingClientRect();
+          const campo = document.activeElement.getBoundingClientRect();
+
+          return { fim: Math.round(rodape.bottom), visivel: campo.bottom <= rodape.top };
+        }),
+      )
+      .toEqual({ fim: 640, visivel: true });
+  });
+});

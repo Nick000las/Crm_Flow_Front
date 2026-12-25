@@ -76,7 +76,7 @@ export function RegraEmDialogo({ aberto, nome, iniciais, onClose, children }) {
 
   return (
     <Dialog onOpenChange={(valor) => !valor && onClose()} open={Boolean(aberto)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{nome}</DialogTitle>
           <DialogDescription>

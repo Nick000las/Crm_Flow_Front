@@ -8,6 +8,7 @@ import {
   contaSugerida,
   corpoDaEdicao,
   dataValida,
+  descontoDaQuitacao,
   descontoParaQuitar,
   descreverSerie,
   formatarDia,
@@ -328,4 +329,11 @@ test('contaSugerida: a única ativa, a última usada ou nenhuma', () => {
 test('chaveDaUltimaConta separa tenant e natureza', () => {
   assert.notEqual(chaveDaUltimaConta('t1', 'receber'), chaveDaUltimaConta('t1', 'pagar'));
   assert.notEqual(chaveDaUltimaConta('t1', 'receber'), chaveDaUltimaConta('t2', 'receber'));
+});
+
+test('descontoDaQuitacao fecha o saldo só com o valor digitado', () => {
+  assert.deepEqual(descontoDaQuitacao('80,00', 10000), { descontoCentavos: 2000 });
+  assert.deepEqual(descontoDaQuitacao('100,00', 10000), { descontoCentavos: 0 });
+  assert.ok(descontoDaQuitacao('', 10000).erros.valorCentavos);
+  assert.ok(descontoDaQuitacao('0', 10000).erros.valorCentavos);
 });

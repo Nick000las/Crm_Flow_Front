@@ -262,6 +262,7 @@ export function CommandPalette({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         data-command-palette=""
+        telaCheia={false}
         className="flex flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:max-w-xl"
         showCloseButton={false}
       >

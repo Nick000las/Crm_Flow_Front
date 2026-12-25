@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { esperarProtecaoDoRascunho } from './apoio/rascunho.js';
+
 const ANA = { id: 'p-ana', nome: 'Ana', usuarioId: null, especialidade: null, arquivado: false };
 const BIA = { id: 'p-bia', nome: 'Bia', usuarioId: null, especialidade: null, arquivado: false };
 const SEM_LIMITES = {
@@ -409,9 +411,7 @@ test('ir a Cadastros e voltar não apaga a conversa com o assistente', async ({ 
   await expect(page.getByText(pergunta)).toBeVisible();
 });
 
-test('fechar o diálogo durante a baixa não perde o aviso de quem ficou sem regra', async ({
-  page,
-}) => {
+test('a baixa não fecha durante o envio e avisa quem ficou sem regra', async ({ page }) => {
   await mockApi(page);
 
   let liberar;
@@ -432,8 +432,9 @@ test('fechar o diálogo durante a baixa não perde o aviso de quem ficou sem reg
 
   await dialog.getByRole('button', { name: 'Registrar baixa' }).click();
   await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   liberar();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByText(/^Bia não tem regra de comissão/)).toBeVisible();
 });
 
@@ -554,4 +555,19 @@ test('suporte só lê; OPERADOR não entra', async ({ page }) => {
   await mockApi(page, { user: { role: 'OPERADOR' } });
   await page.goto('/financeiro/comissoes');
   await expect(page).toHaveURL(/\/dashboard/);
+});
+
+test('regra de comissão: fechar com algo mudado pede confirmação', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/financeiro/comissoes');
+  await page.getByRole('button', { name: 'Editar Comissão da Ana' }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Editar regra de comissão' });
+
+  await esperarProtecaoDoRascunho(
+    page,
+    dialogo,
+    dialogo.locator('#regra-comissao-nome'),
+    'Outro nome',
+  );
 });

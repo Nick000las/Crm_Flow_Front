@@ -7,9 +7,9 @@
 import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { useAuth } from '@/hooks/useAuth';
 import { reaisDeCentavos, textoDeCentavos } from '@/lib/dinheiro';
 import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
@@ -29,7 +30,7 @@ import {
   assinaturaDoPedido,
   chaveDaUltimaConta,
   contaSugerida,
-  descontoParaQuitar,
+  descontoDaQuitacao,
   FORMAS,
   novaChave,
   validarBaixa,
@@ -63,7 +64,7 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
   const registrar = useMutacaoFinanceira(async (authApi, corpo) => {
     const baixa = await registrarBaixa(authApi, lancamento.id, corpo);
 
-    // Aqui, e não no `onSuccess`: o diálogo pode ter sido fechado durante o envio.
+    // Aqui, e não no `onSuccess`: a tela pode ter sido trocada durante o envio.
     onResultado?.(baixa);
     salvarPreferencia(chaveDaConta, corpo.contaId);
 
@@ -73,11 +74,16 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
   const erro = erroDoCampo(errosLocais, erroDaApi);
   const alterar = (parcial) => setDigitados((atuais) => ({ ...atuais, ...parcial }));
 
-  function quitarComDesconto() {
-    const lido = validarBaixa({ ...valores, desconto: '' }, saldo);
-    const valorCentavos = lido.corpo?.valorCentavos ?? 0;
+  useRascunhoDoDialogo(digitados, registrar.isPending);
 
-    alterar({ desconto: reaisDeCentavos(descontoParaQuitar(saldo, valorCentavos)) });
+  function quitarComDesconto() {
+    const { descontoCentavos, erros } = descontoDaQuitacao(valores.valor, saldo);
+
+    setErrosLocais(erros ?? {});
+
+    if (!erros) {
+      alterar({ desconto: reaisDeCentavos(descontoCentavos) });
+    }
   }
 
   function enviar(event) {
@@ -206,8 +212,8 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
  */
 export function BaixaDialog({ lancamento, onOpenChange, onRegistrada }) {
   return (
-    <Dialog onOpenChange={onOpenChange} open={Boolean(lancamento)}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+    <DialogoComRascunho onClose={() => onOpenChange(false)} open={Boolean(lancamento)}>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Registrar baixa</DialogTitle>
           <DialogDescription>{lancamento?.descricao}</DialogDescription>
@@ -221,6 +227,6 @@ export function BaixaDialog({ lancamento, onOpenChange, onRegistrada }) {
           />
         )}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

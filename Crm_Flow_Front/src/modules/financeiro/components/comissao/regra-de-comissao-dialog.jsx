@@ -6,9 +6,9 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -19,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { criarRegra, salvarRascunho } from '@/modules/regras/api/regras.api';
 import { DadosDaRegraAtiva } from '@/modules/regras/components/dados-da-regra-ativa';
 import { useMutacaoDeRegra } from '@/modules/regras/hooks/use-regras';
@@ -234,6 +235,9 @@ function Formulario({ regra, iniciais, textoOriginal, cadastros, onSalva }) {
       ? salvarRascunho(api, regra.id, corpo)
       : criarRegra(api, { tipo: TIPO_DA_REGRA, ...corpo }),
   );
+
+  useRascunhoDoDialogo(valores, salvar.isPending);
+
   const erroDaApi = salvar.error ? toApiError(salvar.error) : null;
   const duplicado = nomeDuplicado(erroDaApi) ? erroDaApi.message : null;
   const erro = erroDoCampo({ ...(duplicado && { nome: duplicado }), ...errosLocais }, erroDaApi);
@@ -303,8 +307,8 @@ export function RegraDeComissaoDialog({ aberto, cadastros, onClose, onSalva }) {
   const dados = proposta?.dados.dados ?? regra?.rascunho;
 
   return (
-    <Dialog onOpenChange={(valor) => !valor && onClose()} open={Boolean(aberto)}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+    <DialogoComRascunho onClose={onClose} open={Boolean(aberto)}>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{regra ? 'Editar regra de comissão' : 'Nova regra de comissão'}</DialogTitle>
           <DialogDescription>
@@ -333,6 +337,6 @@ export function RegraDeComissaoDialog({ aberto, cadastros, onClose, onSalva }) {
             />
           ))}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

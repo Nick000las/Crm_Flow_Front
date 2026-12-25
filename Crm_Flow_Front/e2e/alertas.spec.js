@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { esperarProtecaoDoRascunho } from './apoio/rascunho.js';
+
 const TIPOS = [
   {
     tipo: 'crm.tarefa_atrasada',
@@ -224,6 +226,7 @@ test('erros do back: limite no formulário, tempo no campo e padrão ao excluir'
   await expect(page.getByText('Tempo recusado pelo back')).toBeVisible();
   await expect(page.getByRole('textbox', { name: /Tempo/ })).toHaveValue('90');
   await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
 
   await page.getByRole('button', { name: /Excluir Antes da tarefa/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir' }).click();
@@ -345,4 +348,14 @@ test('o botão do resumo abre a raiz, que leva ao Dashboard', async ({ page }) =
   await mockApi(page);
   await page.goto('/');
   await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test('alerta: fechar com algo mudado pede confirmação', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/alertas');
+  await page.getByRole('button', { name: /Editar Antes da tarefa/ }).click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Editar alerta' });
+
+  await esperarProtecaoDoRascunho(page, dialogo, dialogo.locator('#alerta-tempo'), '77');
 });

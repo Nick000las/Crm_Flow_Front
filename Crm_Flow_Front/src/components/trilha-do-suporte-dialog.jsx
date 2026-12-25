@@ -81,7 +81,7 @@ export function TrilhaDoSuporteDialog({ api, path, onClose }) {
       }}
       open={Boolean(path)}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>O que o suporte fez</DialogTitle>
           <DialogDescription>

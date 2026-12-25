@@ -78,7 +78,7 @@ function Conteudo({ formularioId, versaoId }) {
   const versao = versaoQuery.data;
 
   return (
-    <div className="grid max-h-[65vh] gap-4 overflow-y-auto pr-1">
+    <div className="grid max-h-[65dvh] gap-4 overflow-y-auto pr-1">
       {versao.introducao && <p className="text-sm whitespace-pre-wrap">{versao.introducao}</p>}
       {versao.secoes.map((secao, indice) => (
         <section className="grid gap-2" key={indice}>

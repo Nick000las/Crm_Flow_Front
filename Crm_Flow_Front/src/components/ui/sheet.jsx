@@ -95,7 +95,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground"
+                className="absolute top-3.5 right-3.5 pointer-coarse:top-2 pointer-coarse:right-2 text-muted-foreground hover:text-foreground"
                 size="icon-sm"
               />
             }

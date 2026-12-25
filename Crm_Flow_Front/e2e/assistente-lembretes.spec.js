@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { esperarProtecaoDoRascunho } from './apoio/rascunho.js';
+
 const REGRAS = '/crm/configuracoes/lembretes/regras';
 const regraReuniao = {
   id: 'r1',
@@ -283,4 +285,23 @@ test('MASTER lê os pedidos não atendidos, com paginação', async ({ page }) =
   await expect(page.getByRole('link', { name: 'Loja Azul' })).toBeVisible();
   await page.getByRole('button', { name: 'Próxima' }).click();
   await expect(page.getByText('Página 2 de 2')).toBeVisible();
+});
+
+test('regra de lembrete: fechar com algo mudado pede confirmação', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/crm/configuracoes/lembretes');
+
+  await page
+    .getByRole('button', { name: /^Editar/ })
+    .first()
+    .click();
+
+  const dialogo = page.getByRole('dialog', { name: 'Editar regra de lembrete' });
+
+  await esperarProtecaoDoRascunho(
+    page,
+    dialogo,
+    dialogo.getByRole('textbox', { name: /Assunto/ }),
+    'Outro assunto',
+  );
 });

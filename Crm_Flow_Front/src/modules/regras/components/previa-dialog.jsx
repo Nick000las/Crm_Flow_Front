@@ -134,7 +134,7 @@ function Conteudo({ regra, tipo, renderExemplo, onAtivada }) {
 export function PreviaDialog({ regra, tipo, renderExemplo, onClose, onAtivada }) {
   return (
     <Dialog onOpenChange={(aberto) => !aberto && onClose()} open={Boolean(regra)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Ativar “{regra?.nome}”</DialogTitle>
           <DialogDescription>Confira como a regra vai valer antes de ativar.</DialogDescription>

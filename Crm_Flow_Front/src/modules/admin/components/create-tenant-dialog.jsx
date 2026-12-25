@@ -6,9 +6,9 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -19,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { getFieldError, isAbortError, toApiError } from '@/services/api';
 
 import { useContractableModules } from '../hooks/use-contractable-modules';
@@ -26,6 +27,15 @@ import { modulosDaEmpresa } from '../lib/modulos';
 import { ModulesCheckboxGroup } from './modules-checkbox-group';
 
 const SUBMIT_ERROR_ID = 'create-tenant-submit-error';
+
+const RESPONSAVEL_VAZIO = Object.freeze({ nome: '', email: '' });
+
+/** Dentro do conteúdo do diálogo: monta a cada abertura, com os campos já limpos. */
+function RascunhoDoTenant({ valores, salvando }) {
+  useRascunhoDoDialogo(valores, salvando);
+
+  return null;
+}
 
 function gerarSubdominio(nome) {
   return String(nome ?? '')
@@ -48,6 +58,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
   const [nome, setNome] = useState('');
   const [subdomain, setSubdomain] = useState('');
   const [subdomainEditado, setSubdomainEditado] = useState(false);
+  const [responsavel, setResponsavel] = useState(RESPONSAVEL_VAZIO);
   const [modulosSelecionados, setModulosSelecionados] = useState([]);
   const { modulos, carregando: loadingModules, erro: erroModulos } = useContractableModules();
 
@@ -56,19 +67,18 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
     setNome('');
     setSubdomain('');
     setSubdomainEditado(false);
+    setResponsavel(RESPONSAVEL_VAZIO);
     setModulosSelecionados([]);
   }
 
-  function handleOpenChange(nextOpen) {
-    if (isSubmitting) {
-      return;
-    }
+  function fechar() {
+    limparCampos();
+    onOpenChange(false);
+  }
 
-    if (!nextOpen) {
-      limparCampos();
-    }
-
-    onOpenChange(nextOpen);
+  function alterarResponsavel(parcial) {
+    setResponsavel((atual) => ({ ...atual, ...parcial }));
+    setSubmitError(null);
   }
 
   function alternarModulo(moduleKey, marcado) {
@@ -82,8 +92,6 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-
     setSubmitError(null);
     setIsSubmitting(true);
 
@@ -92,8 +100,8 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
         nome: nome.trim(),
         subdomain: subdomain.trim(),
         owner: {
-          nome: String(formData.get('ownerNome') ?? '').trim(),
-          email: String(formData.get('ownerEmail') ?? '').trim(),
+          nome: responsavel.nome.trim(),
+          email: responsavel.email.trim(),
         },
         modulosContratados: modulosDaEmpresa(modulosSelecionados, subdomain.trim()),
       });
@@ -111,8 +119,12 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <DialogoComRascunho onClose={fechar} open={open}>
       <DialogContent className="sm:max-w-lg" showCloseButton={!isSubmitting}>
+        <RascunhoDoTenant
+          salvando={isSubmitting}
+          valores={{ nome, subdomain, responsavel, modulosSelecionados }}
+        />
         <Form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Novo tenant</DialogTitle>
@@ -166,8 +178,9 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
                 id="tenant-owner-nome"
                 label="Nome"
                 name="ownerNome"
-                onChange={() => setSubmitError(null)}
+                onChange={(event) => alterarResponsavel({ nome: event.target.value })}
                 placeholder="Maria Souza"
+                value={responsavel.nome}
               />
 
               <Campo
@@ -176,8 +189,9 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
                 id="tenant-owner-email"
                 label="E-mail"
                 name="ownerEmail"
-                onChange={() => setSubmitError(null)}
+                onChange={(event) => alterarResponsavel({ email: event.target.value })}
                 placeholder="maria@acme.com"
+                value={responsavel.email}
                 type="email"
               />
             </fieldset>
@@ -213,7 +227,7 @@ export function CreateTenantDialog({ open, onOpenChange, adminApi, onCreated }) 
           </DialogFooter>
         </Form>
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }
 

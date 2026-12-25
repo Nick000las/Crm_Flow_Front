@@ -49,7 +49,7 @@ export function MigracaoDialog({ item: atual, ciclos, onClose, onFeito }) {
 
   return (
     <Dialog onOpenChange={(aberto) => !aberto && !gravacao.isPending && onClose()} open>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Migrar {cliente.nome}</DialogTitle>
           <DialogDescription>

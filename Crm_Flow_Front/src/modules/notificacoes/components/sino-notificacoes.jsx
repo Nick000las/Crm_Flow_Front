@@ -58,7 +58,7 @@ import { TEXTOS_NOTIFICACAO } from '../lib/notificacoes-textos';
 const PRIMEIRA_PAGINA = 1;
 
 const DEFAULT_TRIGGER_CLASS =
-  'inline-grid size-8 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-(--motion-duration-fast) hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50';
+  'inline-grid size-8 pointer-coarse:size-11 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-(--motion-duration-fast) hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50';
 
 /** Ícone e superfície semântica por aparência (`aparenciaDaNotificacao`). */
 const VISUAL_DA_APARENCIA = Object.freeze({

@@ -5,9 +5,9 @@
 import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { toApiError } from '@/services/api-error';
 
 import { criarTransferencia } from '../api/financeiro.api';
@@ -39,6 +40,8 @@ function FormDaTransferencia({ contas, onFeita }) {
   const erro = erroDoCampo(errosLocais, erroDaApi);
   const opcoes = contas.map((conta) => ({ valor: conta.id, rotulo: conta.nome }));
   const alterar = (parcial) => setValores((atuais) => ({ ...atuais, ...parcial }));
+
+  useRascunhoDoDialogo(valores, transferir.isPending);
 
   function enviar(event) {
     event.preventDefault();
@@ -134,7 +137,7 @@ function FormDaTransferencia({ contas, onFeita }) {
  */
 export function TransferenciaDialog({ open, onOpenChange, contas }) {
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <DialogoComRascunho onClose={() => onOpenChange(false)} open={open}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Nova transferência</DialogTitle>
@@ -144,6 +147,6 @@ export function TransferenciaDialog({ open, onOpenChange, contas }) {
         </DialogHeader>
         {open && <FormDaTransferencia contas={contas} onFeita={() => onOpenChange(false)} />}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

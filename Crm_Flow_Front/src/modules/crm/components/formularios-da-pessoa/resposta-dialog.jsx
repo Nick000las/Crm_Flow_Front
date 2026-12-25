@@ -171,7 +171,7 @@ function Conteudo({ lead, respostaId, nomePorId }) {
   const apagada = respostasApagadas(lead);
 
   return (
-    <div className="grid max-h-[70vh] gap-4 overflow-y-auto pr-1">
+    <div className="grid max-h-[70dvh] gap-4 overflow-y-auto pr-1">
       {apagada && (
         <p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm" role="status">
           {MENSAGEM_RESPOSTAS_APAGADAS}

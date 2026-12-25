@@ -144,7 +144,7 @@ export function ConvidarDialog({ onClose }) {
 
   return (
     <Dialog onOpenChange={(aberto) => !aberto && !envio.isPending && onClose()} open>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{resultados ? resumoDosResultados(resultados) : 'Convidar'}</DialogTitle>
           <DialogDescription>

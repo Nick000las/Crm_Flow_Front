@@ -5,11 +5,11 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import {
   COMPONENTES,
   IMPACTOS,
@@ -78,6 +79,8 @@ function FormIncidente({ adminApi, onCriado }) {
   const erroGeral =
     erroApi && !CAMPOS.some((campo) => getFieldError(erroApi, campo)) ? erroApi : null;
   const manutencao = valores.tipo === 'manutencao';
+
+  useRascunhoDoDialogo(valores, enviando);
 
   function alterar(parcial) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -266,8 +269,8 @@ function FormIncidente({ adminApi, onCriado }) {
 /** @param {{ open: boolean, onOpenChange: (open: boolean) => void, adminApi: object, onCriado: () => void }} props */
 export function NovoIncidenteDialog({ open, onOpenChange, adminApi, onCriado }) {
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+    <DialogoComRascunho onClose={() => onOpenChange(false)} open={open}>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Novo incidente ou manutenção</DialogTitle>
           <DialogDescription>
@@ -284,6 +287,6 @@ export function NovoIncidenteDialog({ open, onOpenChange, adminApi, onCriado }) 
           />
         )}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

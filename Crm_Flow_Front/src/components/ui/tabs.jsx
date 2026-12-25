@@ -23,7 +23,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: 'justify-center bg-muted group-data-horizontal/tabs:h-8',
+        default: 'justify-start bg-muted group-data-horizontal/tabs:h-8',
         line: 'justify-start gap-1 border-b border-border bg-transparent p-0',
       },
     },

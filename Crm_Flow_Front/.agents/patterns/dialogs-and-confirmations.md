@@ -36,8 +36,12 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
     o fechamento inicial técnico e navegando só após a saída pedida pelo usuário).
   - Diálogos nativos usam `NativeDialog` envolvidos por `ModalPresence`; `Escape` fecha apenas o
     diálogo do topo (`cancel` não propaga). Bloqueie novos envios durante a saída.
-- **Altura, largura e responsividade:** modais respeitam a altura da viewport com rolagem interna
-  própria. Painéis laterais (`SheetContent`) escolhem largura pela prop `size` (`sm`, `default`,
+- **Formulário longo com `DialogoComRascunho`:** no lugar do `Dialog`, com `useRascunhoDoDialogo(valores,
+salvando)` no formulário. Fechar com algo preenchido pede confirmação e, durante o envio, não fecha.
+  Depois de salvar, feche pelo `open`.
+- **Altura, largura e responsividade:** o `DialogContent` ocupa a tela no celular
+  (`telaCheia={false}` desliga) e o `DialogFooter` fica sempre à vista. Não passe `max-h` em `vh` nem
+  `overflow-y-auto`: a base já limita em `dvh` e rola por dentro. Painéis laterais (`SheetContent`) escolhem largura pela prop `size` (`sm`, `default`,
   `lg`, `xl`), com classes utilitárias simples (sem prefixo `data-[side=*]:` em largura) para
   permitir override limpo via `className`. Abas com `TabsList variant="line"` mantêm alinhamento
   `justify-start` para nunca cortar itens em rolagem horizontal.
@@ -45,6 +49,7 @@ Em qualquer `Dialog`, `Sheet`, `AlertDialog`, `NativeDialog` ou ação destrutiv
 ## Referência real no código
 
 - `src/components/confirmation-dialog.jsx`
+- `src/components/dialogo-com-rascunho.jsx`, `src/hooks/use-rascunho-do-dialogo.js`
 - `src/components/ui/native-dialog.jsx`, `src/components/motion/modal-presence.jsx`
 - `src/components/ui/dialog.jsx`, `src/components/ui/sheet.jsx`
 - `src/hooks/use-dialog-open-transition.js`

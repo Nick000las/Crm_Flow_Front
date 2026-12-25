@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -21,6 +21,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { semChave } from '@/lib/objetos';
 import { getFieldError } from '@/services/api';
 
@@ -116,6 +117,8 @@ function FormRegra({ regra, sugestao, regras, tipos, opcoes, temEmailResposta, o
   const erroDe = (campo) => errosCliente[campo] ?? erroDoServidor(campo);
   const erroSemCampo =
     mutacao.error && !CAMPOS_DO_SERVIDOR.some((campo) => getFieldError(mutacao.error, campo));
+
+  useRascunhoDoDialogo(valores, mutacao.isPending);
 
   function mudar(parcial, camposLimpos) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -361,8 +364,8 @@ export function RegraDialog({
   const open = regra !== undefined;
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+    <DialogoComRascunho onClose={() => onOpenChange(false)} open={open}>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{regra ? 'Editar regra de lembrete' : 'Nova regra de lembrete'}</DialogTitle>
           <DialogDescription>
@@ -387,6 +390,6 @@ export function RegraDialog({
           />
         )}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

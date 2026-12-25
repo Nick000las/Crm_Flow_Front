@@ -6,10 +6,10 @@
 import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -21,6 +21,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { semChave } from '@/lib/objetos';
 import { CampoForm } from '@/modules/crm/components/campo-form';
 import { SelectSimples } from '@/modules/crm/components/select-simples';
@@ -59,6 +60,8 @@ function FormAlerta({ alerta, sugestao, tipos, onSalvo }) {
     errosCliente[campo] ?? (mutacao.error ? getFieldError(mutacao.error, campo) : null);
   const erroSemCampo =
     mutacao.error && !CAMPOS_DO_SERVIDOR.some((campo) => getFieldError(mutacao.error, campo));
+
+  useRascunhoDoDialogo(valores, mutacao.isPending);
 
   function alterar(campo, valor) {
     setValores((atuais) => ({ ...atuais, [campo]: valor }));
@@ -296,8 +299,8 @@ export function AlertaDialog({ alerta, sugestao = null, tipos, onOpenChange, onS
   const open = alerta !== undefined;
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+    <DialogoComRascunho onClose={() => onOpenChange(false)} open={open}>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{alerta ? 'Editar alerta' : 'Novo alerta'}</DialogTitle>
           <DialogDescription>
@@ -317,6 +320,6 @@ export function AlertaDialog({ alerta, sugestao = null, tipos, onOpenChange, onS
           />
         )}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

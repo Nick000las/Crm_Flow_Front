@@ -3,14 +3,12 @@
  * "Só esta" ou "Esta e as próximas"; com baixa ativa, valor, vencimento e comissão ficam travados (o
  * back daria 409: estorne as baixas antes). Fechar com algo preenchido pede confirmação.
  */
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { ModalPresence } from '@/components/motion/modal-presence';
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -21,6 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { toApiError } from '@/services/api-error';
 
 import { criarLancamento, editarLancamento } from '../api/financeiro.api';
@@ -67,8 +66,6 @@ const ESCOPOS = Object.freeze({
   esta: 'Só esta',
   proximas: 'Esta e as próximas (sem baixa)',
 });
-
-const ESTADO_LIVRE = Object.freeze({ mudou: false, salvando: false });
 
 function GrupoDeRadio({ nome, legenda, opcoes, valor, onChange, ajuda }) {
   return (
@@ -118,11 +115,10 @@ function valoresIniciais(natureza, lancamento) {
   };
 }
 
-function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas, onEstadoChange }) {
+function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas }) {
   const editando = Boolean(lancamento);
   const comBaixa = editando && temBaixaAtiva(lancamento);
-  const [iniciais] = useState(() => valoresIniciais(natureza, lancamento));
-  const [valores, setValores] = useState(iniciais);
+  const [valores, setValores] = useState(() => valoresIniciais(natureza, lancamento));
   const [escopo, setEscopo] = useState('esta');
   const [errosLocais, setErrosLocais] = useState({});
   const [semMudanca, setSemMudanca] = useState(false);
@@ -156,12 +152,7 @@ function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas, onEstado
       : ativas;
   }, [categoriasQuery.data, tipo, lancamento]);
 
-  const mudou = JSON.stringify(valores) !== JSON.stringify(iniciais);
-
-  // Layout effect: um Esc logo depois da tecla já encontra o estado certo.
-  useLayoutEffect(() => {
-    onEstadoChange({ mudou, salvando: salvar.isPending });
-  }, [onEstadoChange, mudou, salvar.isPending]);
+  useRascunhoDoDialogo(valores, salvar.isPending);
 
   const alterar = (parcial) => {
     setValores((atuais) => ({ ...atuais, ...parcial }));
@@ -410,90 +401,41 @@ export function LancamentoDialog({
 }) {
   const editando = Boolean(lancamento);
   const rotulo = NATUREZAS[lancamento?.natureza ?? natureza]?.toLowerCase();
-  const estadoRef = useRef(ESTADO_LIVRE);
-  const [descartando, setDescartando] = useState(false);
-
-  const guardarEstado = useCallback((estado) => {
-    estadoRef.current = estado;
-  }, []);
-
-  function fechar() {
-    estadoRef.current = ESTADO_LIVRE;
-    setDescartando(false);
-    onOpenChange(false);
-  }
-
-  function pedirFechar(motivo) {
-    // Com a confirmação aberta, o Esc chega aqui e não nela: volta ao formulário.
-    if (descartando) {
-      if (motivo === 'escape-key') {
-        setDescartando(false);
-      }
-
-      return;
-    }
-
-    // Durante o envio não fecha: a pessoa ficaria sem saber se o lançamento foi criado.
-    if (estadoRef.current.salvando) {
-      return;
-    }
-
-    if (estadoRef.current.mudou) {
-      setDescartando(true);
-    } else {
-      fechar();
-    }
-  }
 
   return (
-    <>
-      <Dialog onOpenChange={(proximo, { reason }) => !proximo && pedirFechar(reason)} open={open}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
-              {editando ? 'Editar lançamento' : `Novo lançamento ${rotulo}`}
-            </DialogTitle>
-            <DialogDescription>
-              {editando
-                ? 'Para mudar entre a receber e a pagar, exclua e crie de novo.'
-                : 'Valores em reais.'}
-            </DialogDescription>
-          </DialogHeader>
-          {open && (
-            <FormDoLancamento
-              key={lancamento?.id ?? natureza}
-              lancamento={lancamento}
-              natureza={natureza}
-              onEstadoChange={guardarEstado}
-              onSalvo={(resposta) => {
-                onSalvo?.(resposta);
-                fechar();
-              }}
-              onVerBaixas={
-                onVerBaixas &&
-                (() => {
-                  fechar();
-                  onVerBaixas();
-                })
-              }
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <ModalPresence>
-        {descartando && (
-          <ConfirmationDialog
-            cancelLabel="Continuar editando"
-            confirmLabel="Descartar"
-            description="O que você preencheu neste lançamento ainda não foi salvo e será perdido."
-            onClose={() => setDescartando(false)}
-            onConfirm={fechar}
-            pendingLabel="Descartar"
-            title={editando ? 'Descartar alterações?' : 'Descartar o lançamento?'}
+    <DialogoComRascunho
+      onClose={() => onOpenChange(false)}
+      open={open}
+      tituloDoDescarte={editando ? undefined : 'Descartar o lançamento?'}
+    >
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{editando ? 'Editar lançamento' : `Novo lançamento ${rotulo}`}</DialogTitle>
+          <DialogDescription>
+            {editando
+              ? 'Para mudar entre a receber e a pagar, exclua e crie de novo.'
+              : 'Valores em reais.'}
+          </DialogDescription>
+        </DialogHeader>
+        {open && (
+          <FormDoLancamento
+            key={lancamento?.id ?? natureza}
+            lancamento={lancamento}
+            natureza={natureza}
+            onSalvo={(resposta) => {
+              onSalvo?.(resposta);
+              onOpenChange(false);
+            }}
+            onVerBaixas={
+              onVerBaixas &&
+              (() => {
+                onOpenChange(false);
+                onVerBaixas();
+              })
+            }
           />
         )}
-      </ModalPresence>
-    </>
+      </DialogContent>
+    </DialogoComRascunho>
   );
 }

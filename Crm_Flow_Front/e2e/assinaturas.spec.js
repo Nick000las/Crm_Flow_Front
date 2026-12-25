@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { esperarProtecaoDoRascunho } from './apoio/rascunho.js';
+
 const OPCOES = {
   limites: ['usuarios', 'canais', 'contatos'],
   formasPagamento: ['pix', 'boleto', 'cartao'],
@@ -443,3 +445,20 @@ for (const [subdomain, quantos] of [
     await expect(page.getByRole('checkbox', { name: 'Assinaturas' })).toHaveCount(quantos);
   });
 }
+
+test('plano e cupom: fechar com algo preenchido pede confirmação', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/assinaturas/planos');
+  await page.getByRole('button', { name: 'Editar: Profissional' }).click();
+
+  const plano = page.getByRole('dialog', { name: 'Editar plano' });
+
+  await esperarProtecaoDoRascunho(page, plano, plano.locator('#item-nome'), 'Outro nome');
+
+  await page.goto('/assinaturas/cupons');
+  await page.getByRole('button', { name: 'Novo cupom' }).click();
+
+  const cupom = page.getByRole('dialog', { name: 'Novo cupom' });
+
+  await esperarProtecaoDoRascunho(page, cupom, cupom.locator('#cupom-codigo'), 'VERAO-10');
+});

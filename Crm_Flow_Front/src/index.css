@@ -329,13 +329,39 @@ body,
   padding-left: max(var(--safe-padding-inline, 0px), env(safe-area-inset-left, 0px));
 }
 
+/* No celular, o formulário do diálogo ocupa a altura livre: o rodapé fica no fim da tela.
+   Com `.min-h-0`, o formulário já cuida da própria rolagem. */
+@media (max-width: 639px) {
+  [data-slot='dialog-content'] > :has(> [data-slot='dialog-footer']):not(.min-h-0) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+}
+
+/* `.group\/button` alcança todo `Button`, também quando o `data-slot` é o do gatilho (Fechar, menus). */
 @media (pointer: coarse) {
+  .group\/button,
   [data-slot='button'],
+  [data-slot='tabs-trigger'],
   [data-slot='input']:not([type='file']),
   [data-slot='select-trigger'],
   [data-slot='native-select'] {
     min-height: 44px;
   }
+  /* A lista de abas acompanha a altura das abas. */
+  [data-slot='tabs-list'][data-variant='default'] {
+    height: auto;
+  }
+  /* O interruptor não cresce: só a área de toque dele. */
+  [data-slot='switch']::after {
+    inset-block: -13px;
+  }
+  [data-slot='switch'][data-size='sm']::after {
+    inset-block: -15px;
+  }
+  .group\/button:has(> svg:only-child),
+  .group\/button:has(> svg:first-child + .sr-only:last-child),
   [data-slot='button']:has(> svg:only-child),
   .theme-app-sidebar a,
   .theme-app-sidebar button {

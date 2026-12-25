@@ -4,9 +4,9 @@
  */
 import { useRef, useState } from 'react';
 
+import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import {
   CampoDeData,
   CampoDeDinheiro,
@@ -135,6 +136,8 @@ function FormDoCupom({ cupom, opcoes, onSalvo }) {
   const lido = cupom ? lerEdicaoDoCupom(cupom, valores) : lerCupomNovo(valores);
   const nadaMudou = 'corpo' in lido && Object.keys(lido.corpo).length === 0;
 
+  useRascunhoDoDialogo(valores, gravar.isPending);
+
   function mudar(parcial) {
     setValores((atuais) => ({ ...atuais, ...parcial }));
     setErros({});
@@ -225,8 +228,8 @@ function FormDoCupom({ cupom, opcoes, onSalvo }) {
  */
 export function CupomDialog({ open, cupom = null, opcoes, onClose, onSalvo }) {
   return (
-    <Dialog onOpenChange={(aberto) => !aberto && onClose()} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+    <DialogoComRascunho onClose={onClose} open={open}>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{cupom ? 'Editar cupom' : 'Novo cupom'}</DialogTitle>
           <DialogDescription>
@@ -237,6 +240,6 @@ export function CupomDialog({ open, cupom = null, opcoes, onClose, onSalvo }) {
         </DialogHeader>
         {open && <FormDoCupom cupom={cupom} onSalvo={onSalvo} opcoes={opcoes} />}
       </DialogContent>
-    </Dialog>
+    </DialogoComRascunho>
   );
 }

@@ -177,7 +177,7 @@ function FormDocumento({ adminApi, versoes, onPublicado, onSalvandoChange }) {
               <Textarea
                 aria-describedby={`${id('conteudo')}-ajuda`}
                 aria-invalid={erroDo('conteudo') ? true : undefined}
-                className="max-h-[45vh] min-h-64 font-mono text-xs"
+                className="max-h-[45dvh] min-h-64 font-mono text-xs"
                 id={id('conteudo')}
                 onChange={(event) => alterar({ conteudo: event.target.value })}
                 placeholder={'# Termos de uso\n\nTexto do documento…'}
@@ -185,7 +185,7 @@ function FormDocumento({ adminApi, versoes, onPublicado, onSalvandoChange }) {
               />
             </TabsContent>
             <TabsContent value="previa">
-              <div className="max-h-[45vh] min-h-64 overflow-y-auto rounded-lg border border-border p-4">
+              <div className="max-h-[45dvh] min-h-64 overflow-y-auto rounded-lg border border-border p-4">
                 {valores.conteudo.trim() ? (
                   <MarkdownSeguro>{valores.conteudo}</MarkdownSeguro>
                 ) : (
@@ -300,10 +300,7 @@ export function PublicarDocumentoDialog({ open, onOpenChange, adminApi, versoes,
       }}
       open={open}
     >
-      <DialogContent
-        className="max-h-[92vh] overflow-y-auto sm:max-w-3xl"
-        showCloseButton={!salvando}
-      >
+      <DialogContent className="sm:max-w-3xl" showCloseButton={!salvando}>
         <DialogHeader>
           <DialogTitle>Publicar versão de documento legal</DialogTitle>
           <DialogDescription>

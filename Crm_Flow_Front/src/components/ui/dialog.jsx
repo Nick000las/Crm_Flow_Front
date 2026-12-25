@@ -37,15 +37,27 @@ function DialogOverlay({ className, ...props }) {
   );
 }
 
-function DialogContent({ className, children, showCloseButton = true, ...props }) {
+// No celular o diálogo ocupa a tela, abaixo da área do sistema, e o formulário leva o rodapé ao fim.
+const TELA_CHEIA_NO_CELULAR =
+  'max-sm:top-[env(safe-area-inset-top)] max-sm:bottom-0 max-sm:left-0 max-sm:flex max-sm:h-auto max-sm:max-h-none max-sm:max-w-none max-sm:translate-none max-sm:flex-col max-sm:rounded-none max-sm:border-0';
+
+/** `telaCheia={false}` mantém o diálogo flutuante também no celular. */
+function DialogContent({
+  className,
+  children,
+  showCloseButton = true,
+  telaCheia = true,
+  ...props
+}) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
+          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] scroll-pb-24 -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-sm text-popover-foreground shadow-lg outline-none sm:max-w-md',
           className,
+          telaCheia && TELA_CHEIA_NO_CELULAR,
         )}
         {...props}
       >
@@ -53,7 +65,13 @@ function DialogContent({ className, children, showCloseButton = true, ...props }
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-3 right-3 z-10 pointer-coarse:top-1.5 pointer-coarse:right-1.5"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">Fechar</span>
@@ -75,7 +93,7 @@ function DialogFooter({ className, showCloseButton = false, children, ...props }
     <div
       data-slot="dialog-footer"
       className={cn(
-        '-mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-surface px-5 py-3.5 sm:flex-row sm:justify-end',
+        'sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-wrap-reverse justify-end gap-2 border-t bg-surface px-5 py-3.5 max-sm:mt-auto max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:*:grow sm:flex-nowrap sm:rounded-b-xl',
         className,
       )}
       {...props}

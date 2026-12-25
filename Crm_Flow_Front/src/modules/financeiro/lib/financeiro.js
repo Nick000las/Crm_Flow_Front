@@ -127,6 +127,8 @@ const vazioParaNull = (texto) => {
 };
 
 /** Valor obrigatório e maior que zero. */
+const ERRO_VALOR_DA_BAIXA = 'Informe um valor maior que zero.';
+
 function valorPositivo(texto) {
   const lido = centavosDeReais(texto);
 
@@ -419,6 +421,24 @@ export function contaSugerida(contasAtivas, ultimaContaId) {
 }
 
 /**
+ * "Quitar com desconto": o desconto que fecha o saldo com o valor digitado. Só olha o valor: conta,
+ * forma e data podem ainda estar em branco.
+ *
+ * @param {string} valor em reais
+ * @param {number} saldoCentavos
+ * @returns {{ descontoCentavos: number } | { erros: Record<string, string> }}
+ */
+export function descontoDaQuitacao(valor, saldoCentavos) {
+  const valorCentavos = valorPositivo(valor);
+
+  if (valorCentavos === null) {
+    return { erros: { valorCentavos: ERRO_VALOR_DA_BAIXA } };
+  }
+
+  return { descontoCentavos: descontoParaQuitar(saldoCentavos, valorCentavos) };
+}
+
+/**
  * Baixa → `{ corpo }` (sem a `chave`) ou `{ erros }`. Valor abate o saldo; juros é o que se pagou a
  * mais; desconto só quitando (valor + desconto = saldo). Data vazia = hoje no fuso do tenant.
  *
@@ -442,7 +462,7 @@ export function validarBaixa(valores, saldoCentavos) {
   }
 
   if (valorCentavos === null) {
-    erros.valorCentavos = 'Informe um valor maior que zero.';
+    erros.valorCentavos = ERRO_VALOR_DA_BAIXA;
   } else if (valorCentavos > saldoCentavos) {
     erros.valorCentavos = 'O valor passa do saldo em aberto. Lance o excedente em juros/multa.';
   }

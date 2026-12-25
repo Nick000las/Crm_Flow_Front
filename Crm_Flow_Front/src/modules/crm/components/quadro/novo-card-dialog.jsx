@@ -318,7 +318,7 @@ export function NovoCardDialog({ coluna, quadroRef, campos, onFechar, onSalvo })
 
   return (
     <Dialog onOpenChange={(aberto) => !aberto && fechar()} open={Boolean(coluna)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Adicionar em {coluna?.nome}</DialogTitle>
           <DialogDescription>O card entra nesta coluna, neste funil.</DialogDescription>

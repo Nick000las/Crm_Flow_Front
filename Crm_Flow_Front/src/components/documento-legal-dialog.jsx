@@ -60,7 +60,7 @@ export function DocumentoLegalDialog({ api, path, rotulo, onClose }) {
 
   return (
     <Dialog onOpenChange={(aberto) => !aberto && onClose()} open={Boolean(path)}>
-      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-3xl">
+      <DialogContent className="flex flex-col sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{titulo}</DialogTitle>
           <DialogDescription>
