@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O orçamento nasce dentro do negócio</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/apoio.js"></script>
+    <style>
+      .camada {
+        position: absolute;
+        inset: 0;
+      }
+      #noite {
+        background: var(--tinta);
+      }
+      #negocio {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .fala {
+        position: absolute;
+        left: 84px;
+        width: 912px;
+        color: var(--tinta);
+      }
+      /* Painel do negócio: folha branca com cabeçalho fixo e corpo que rola. */
+      #painel {
+        position: absolute;
+        left: 40px;
+        top: 240px;
+        width: 1000px;
+        height: 1700px;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 34px 34px 0 0;
+      }
+      #painel .dentro {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 408px;
+        transform-origin: 0 0;
+      }
+      .p-cabeca {
+        position: relative;
+        z-index: 2;
+        background: #fff;
+        border-bottom: 1px solid var(--ui-border);
+        padding: 20px 24px 16px;
+        display: grid;
+        gap: 6px;
+      }
+      .p-cabeca b {
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.25;
+      }
+      .p-cabeca span {
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--ui-muted-foreground);
+      }
+      .p-corpo {
+        padding: 20px 24px;
+        display: grid;
+        gap: 20px;
+      }
+      .p-dados {
+        border: 1px solid var(--ui-border);
+        background: color-mix(in oklab, var(--ui-surface) 60%, #fff);
+        border-radius: 12px;
+        padding: 16px;
+        display: grid;
+        gap: 14px;
+      }
+      .p-dados dl {
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .p-dados dt {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--ui-muted-foreground);
+        margin-bottom: 4px;
+      }
+      .p-dados dd {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+      }
+      .p-dados .valor {
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+      }
+      .p-dados .fim {
+        border-top: 1px solid var(--ui-border);
+        padding-top: 12px;
+      }
+      .p-orc {
+        border-top: 1px solid var(--ui-border);
+        padding-top: 20px;
+      }
+      .p-orc .topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .p-orc h3 {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .p-orc .dica {
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--ui-muted-foreground);
+        margin-top: 8px;
+      }
+      #novo-orc {
+        margin-top: 12px;
+      }
+      .p-hist {
+        border-top: 1px solid var(--ui-border);
+        padding-top: 20px;
+        display: grid;
+        gap: 8px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .p-hist div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .p-hist h3 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .p-hist span {
+        font-size: 12px;
+        color: var(--ui-muted-foreground);
+        font-variant-numeric: tabular-nums;
+      }
+      #claro {
+        background: var(--ui-surface);
+        opacity: 0;
+      }
+      #conta {
+        top: 300px;
+        font-size: 150px;
+      }
+      /* Editor no tamanho de celular: números do item em duas colunas e botões empilhados, como no produto. */
+      #editor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 392px;
+        height: 512px;
+        transform-origin: 0 0;
+      }
+      #editor .ui-orc-editor {
+        height: 100%;
+      }
+      #editor .ui-orc-editor__cabeca {
+        flex: none;
+        position: relative;
+        z-index: 2;
+        background: var(--ui-popover);
+      }
+      #editor .rola {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #editor .ui-orc-item__numeros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #editor .ui-orc-editor__rodape {
+        flex: none;
+        grid-template-columns: 1fr;
+        position: relative;
+        z-index: 2;
+      }
+      #editor .ui-orc-editor__acoes {
+        flex-direction: column-reverse;
+      }
+      #editor .vazio {
+        border: 1px dashed var(--ui-border-strong);
+        border-radius: 8px;
+        padding: 24px 16px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--ui-muted-foreground);
+      }
+      #editor .abre {
+        overflow: hidden;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15.6"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="15.6"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div class="camada" id="noite"></div>
+        <h1 class="titulo fala" id="fala1" style="top: 292px; font-size: 148px">
+          “Com 5%, | eu fecho.”
+        </h1>
+        <div id="cartao"></div>
+        <div id="painel"><div class="dentro ui"></div></div>
+        <div class="camada" id="sombra" style="background: var(--tinta); opacity: 0"></div>
+        <div class="camada ui" id="claro"></div>
+        <div id="mundo" class="camada" style="transform-origin: 0 0"><div id="editor"></div></div>
+        <h1 class="titulo fala" id="conta">Com os 5%.</h1>
+        <h1 class="titulo fala" id="fim" style="top: 285px; font-size: 100px; white-space: nowrap">
+          O orçamento nasce | dentro do negócio.
+        </h1>
+        <div
+          id="marca"
+          data-logo="claro"
+          data-altura="92"
+          style="position: absolute; left: 90px; top: 548px"
+        ></div>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="1.95"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="2.1"
+        data-duration="0.29"
+        data-track-index="9"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="3.85"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="5.75"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="7.12"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="8.25"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="9.42"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.75"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="12.15"
+        data-duration="0.28"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+    </div>
+    <script>
+      AP.letras().then(() => {
+        const { q, qq } = AP,
+          E = 2.45,
+          tl = gsap.timeline({ paused: true }),
+          $ = AP.criar(tl),
+          R = UI.dinheiro;
+        const PRECO = 1189,
+          QTD = 40,
+          BRUTO = PRECO * QTD,
+          DESC = BRUTO * 0.05,
+          TOTAL = BRUTO - DESC;
+        /* ---- peças ---- */
+        q('#cartao').innerHTML = UI.cartao({
+          nome: 'Marina Couto',
+          descricao: '40 cadeiras para o segundo andar',
+          email: 'marina@exemplo.com.br',
+          telefone: '(11) 90000-0113',
+          valor: BRUTO,
+          responsavel: 'Bianca Prado',
+        });
+        const K = 3.125,
+          cartao = q('#cartao');
+        gsap.set(cartao, {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          x: 90,
+          y: 720,
+          scale: K,
+          transformOrigin: '0 0',
+        });
+        q('#painel .dentro').innerHTML =
+          `<div class="p-cabeca"><b>40 cadeiras para o segundo andar</b><span>Marina Couto</span>${UI.botao({ tipo: 'fantasma', tamanho: 'icone-sm', icone: 'x', estilo: 'position:absolute;right:14px;top:14px' })}</div><div class="p-corpo">
+<div class="p-dados"><dl><div><dt>Valor</dt><dd class="valor">${R(BRUTO)}</dd></div><div><dt>Etapa</dt><dd>${UI.selo({ tom: 'etapa', texto: 'Qualificação' })}</dd></div></dl>
+<dl class="fim"><div><dt>Funil</dt><dd>Vendas</dd></div><div><dt>Responsável</dt><dd>Bianca Prado</dd></div><div><dt>Probabilidade</dt><dd>40%</dd></div></dl></div>
+<section class="p-orc"><div class="topo"><h3>Orçamentos</h3>${UI.botao({ tipo: 'contorno', tamanho: 'sm', icone: 'plus', texto: 'Novo orçamento', id: 'b-novo' })}</div><p class="dica">Monte o primeiro com itens do catálogo.</p><div id="novo-orc"></div></section>
+<section class="p-hist"><div><h3>Histórico recente</h3><span>Deste negócio</span></div>${['10/02/2027', '01/02/2027', '24/01/2027'].map((d) => `<div>Bianca Prado alterou<span>${d}</span></div>`).join('')}</section></div>`;
+        q('#novo-orc').innerHTML = UI.orcamento({
+          numero: 1,
+          situacao: 'rascunho',
+          total: TOTAL,
+          validade: '26/02/2027',
+          autor: 'Bianca Prado',
+          desconto: DESC,
+          observacao: '',
+          largura: '100%',
+          itens: [
+            {
+              nome: 'Cadeira ergonômica Aurora Pro',
+              conta: `${QTD} × ${R(PRECO)} − 5%`,
+              valor: TOTAL,
+            },
+          ],
+        });
+        gsap.set('#painel .dentro', { scale: E });
+        q('#editor').innerHTML = UI.orcamentoEditor({
+          largura: '100%',
+          busca: '',
+          foco: 'busca',
+          achados: [{ nome: 'Cadeira ergonômica Aurora Pro', preco: PRECO }],
+          itens: [
+            { nome: 'Cadeira ergonômica Aurora Pro', quantidade: QTD, preco: PRECO, desconto: 5 },
+          ],
+          validade: '26/02/2027',
+        });
+        const corpo = q('.ui-orc-editor__corpo'),
+          rola = document.createElement('div');
+        rola.className = 'rola';
+        corpo.before(rola);
+        rola.append(corpo);
+        const embrulha = (el, alt) => {
+          const d = document.createElement('div');
+          d.className = 'abre';
+          el.before(d);
+          d.append(el);
+          return d;
+        };
+        const achado = embrulha(q('.ui-orc-editor__achado')),
+          item = embrulha(q('.ui-orc-item'));
+        const vazio = document.createElement('div');
+        vazio.className = 'abre';
+        vazio.innerHTML =
+          '<p class="vazio">Nenhum item ainda. Busque no catálogo ou adicione um item avulso.</p>';
+        {
+          const g = document.createElement('div');
+          item.before(g);
+          g.append(vazio, item);
+        }
+        const linhaDesc = embrulha(qq('.ui-orc-editor__conta')[1]);
+        q('#cursor').innerHTML = UI.cursor({ tamanho: 100 });
+        MZ.logos();
+        /* ---- estado inicial ---- */
+        const EX = 60,
+          EY = 226;
+        gsap.set('#editor', { x: EX, y: EY, scale: E });
+        const hItem = item.offsetHeight,
+          hAch = achado.offsetHeight,
+          hDesc = linhaDesc.offsetHeight,
+          hVazio = vazio.offsetHeight;
+        gsap.set([achado, item, linhaDesc], { height: 0 });
+        const p1 = MZ.palavras('#fala1'),
+          pf = MZ.palavras('#fim'),
+          pc = MZ.palavras('#conta');
+        gsap.set('#noite', { opacity: 0 });
+        gsap.set(['#sombra', '#claro'], { opacity: 0 });
+        /* ---- 0 a 2: o pedido do cliente e o cartão do negócio ---- */
+        tl.fromTo(cartao, { y: 800 }, { y: 720, duration: 0.9, ease: 'expo.out' }, 0);
+        $.cursor.em(1130, 1500);
+        $.cursor.vai(cartao, 1.0, 0.85, 0.7, 0.42);
+        $.cursor.clica(1.95);
+        /* ---- 2: o cartão cresce e vira o painel; o fundo anoitece ---- */
+        const c0 = $.caixa(cartao, 1.9),
+          vC = $.caixa(q('.ui-cartao__valor', cartao), 1.9);
+        const pn = { x: 40, y: 240, w: 1000, h: 1700 };
+        tl.set('#painel', { opacity: 1 }, 1.98);
+        gsap.set('#painel', { opacity: 0 });
+        tl.fromTo(
+          '#painel',
+          {
+            clipPath: `inset(${c0.y - pn.y}px ${pn.x + pn.w - c0.x - c0.w}px ${pn.y + pn.h - c0.y - c0.h}px ${c0.x - pn.x}px round 44px)`,
+          },
+          { clipPath: 'inset(0px 0px 0px 0px round 34px)', duration: 0.65, ease: 'power3.inOut' },
+          2.0,
+        );
+        tl.to('#noite', { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 2.05);
+        tl.to(
+          p1,
+          { opacity: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+          2.0,
+        );
+        tl.set(cartao, { zIndex: 3 }, 1.98)
+          .set(
+            '#cartao .ui-cartao',
+            {
+              backgroundColor: 'rgba(255,255,255,0)',
+              borderColor: 'rgba(255,255,255,0)',
+              boxShadow: 'none',
+            },
+            1.98,
+          )
+          .set('#cartao .ui-cartao__valor', { opacity: 0 }, 1.98)
+          .to(cartao, { opacity: 0, duration: 0.16, ease: 'power1.in' }, 2.0);
+        const vP = q('#painel .valor');
+        // O valor viaja do cartão para o painel.
+        const voa = document.createElement('div');
+        voa.className = 'ui';
+        voa.textContent = R(BRUTO);
+        voa.style.cssText =
+          'position:absolute;left:0;top:0;transform-origin:0 0;font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ui-foreground)';
+        q('#painel').after(voa);
+        const vD = $.caixa(vP, 2.7),
+          nat = voa.offsetWidth,
+          z0 = (vC.h / 36) * 0.98;
+        gsap.set(voa, { opacity: 0 });
+        tl.set(voa, { opacity: 1 }, 1.99)
+          .fromTo(
+            voa,
+            { x: vC.x + vC.w - nat * z0, y: vC.y, scale: z0 },
+            {
+              x: vD.x,
+              y: vD.y,
+              scale: E,
+              duration: 0.65,
+              ease: 'power3.inOut',
+              immediateRender: false,
+            },
+            2.0,
+          )
+          .set(voa, { opacity: 0 }, 2.68);
+        gsap.set(vP, { opacity: 0 });
+        tl.set(vP, { opacity: 1 }, 2.68);
+        const pecas = [
+          q('.p-cabeca'),
+          q('.p-dados'),
+          q('.p-hist'),
+          ...qq('.p-dados dt, .p-dados .ui-selo, .p-dados .fim dd'),
+          q('.p-orc'),
+        ];
+        tl.fromTo(
+          pecas,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.25, stagger: 0.015, ease: 'power2.out' },
+          2.2,
+        );
+        gsap.set('#novo-orc', { height: 0, overflow: 'hidden', marginTop: 0 });
+        /* ---- 3,85: Novo orçamento ---- */
+        const bNovo = q('#b-novo');
+        gsap.set(bNovo, { transformOrigin: '50% 50%' });
+        $.cursor.vai(bNovo, 2.95, 0.75, 0.55, 0.6);
+        $.cursor.clica(3.85, bNovo);
+        tl.to('#sombra', { opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 3.9);
+        tl.fromTo('#editor', { y: 1960 }, { y: EY, duration: 0.65, ease: 'power4.out' }, 3.92);
+        /* catálogo */
+        const busca = q('.ui-orc-editor__busca');
+        $.foco(busca, 4.0, 5.75);
+        $.cursor.sai(930, 1330, 4.0, 0.6);
+        // Tira o foco que veio do kit: quem liga é a linha do tempo.
+        busca.setAttribute('class', busca.getAttribute('class').replace(' ui-campo--foco', ''));
+        $.digita(busca, 'cadeira', 4.6, 0.075);
+        tl.to(achado, { height: hAch, duration: 0.3, ease: 'power3.out' }, 5.15);
+        const ach = q('.ui-orc-editor__achado');
+        gsap.set(ach, { backgroundColor: 'rgba(255,255,255,0)' });
+        $.cursor.vai(ach, 5.02, 0.62, 0.6, 0.6);
+        tl.to(ach, { backgroundColor: '#eaf0ff', duration: 0.12 }, 5.58);
+        $.cursor.clica(5.75);
+        /* o item entra e o corpo rola até ele */
+        tl.to(vazio, { height: 0, duration: 0.4, ease: 'power3.inOut' }, 5.85).to(
+          item,
+          { height: hItem, duration: 0.5, ease: 'power3.inOut' },
+          5.85,
+        );
+        const [cQtd, cPreco, cDesc] = [
+          q('.ui-orc-item__quantidade'),
+          q('.ui-orc-item__preco'),
+          q('.ui-orc-item__desconto'),
+        ];
+        const sobe = () => {
+          const a = $.caixa(rola, 6.4),
+            b = $.caixa(q('.ui-orc-item'), 6.4);
+          return (b.y - a.y) / E - 6;
+        };
+        tl.to(corpo, { y: -sobe(), duration: 0.6, ease: 'power3.inOut' }, 5.85);
+        /* quantidade 1 -> 40 */
+        const prepara = (campo, ini) => {
+          const t = q('.ui-campo__texto', campo);
+          t.innerHTML = `<span class="ini">${ini}</span><span class="ui-campo__valor"></span><span class="ui-cursor-texto"></span>`;
+          return q('.ini', t);
+        };
+        const iq = prepara(cQtd, '1'),
+          id = prepara(cDesc, '<span style="color:var(--ui-muted-foreground)">0</span>');
+        $.foco(cQtd, 6.85, 7.9);
+        $.foco(cDesc, 7.95, 11.2);
+        $.cursor.vai(cQtd, 6.2, 0.55, 0.72, 0.8);
+        $.cursor.clica(6.85);
+        tl.set(iq, { display: 'none' }, 7.1);
+        $.digita(cQtd, '40', 7.1, 0.14);
+        $.cursor.vai(cDesc, 7.35, 0.5, 0.72, 0.8);
+        $.cursor.clica(7.95);
+        tl.set(id, { display: 'none' }, 8.25);
+        $.digita(cDesc, '5', 8.25, 0.1);
+        $.estados(q('.ui-orc-item__valor'), [R(PRECO), R(BRUTO), R(TOTAL)], [7.3, 8.35], 'start');
+        $.estados(q('.ui-orc-editor__subtotal'), [R(0), R(PRECO), R(BRUTO)], [5.95, 7.3]);
+        $.estados(
+          q('.ui-orc-editor__total'),
+          [R(0), R(PRECO), R(BRUTO), R(TOTAL)],
+          [5.95, 7.3, 9.35],
+        );
+        tl.to(linhaDesc, { height: hDesc, duration: 0.35, ease: 'power3.out' }, 8.9);
+        /* ---- 8,5: a câmera mergulha na conta ---- */
+        const Z = 8 / E,
+          tot = $.caixa(q('.ui-orc-editor__total'), 9.28);
+        const cam = { scale: Z, x: 985 - (tot.x + tot.w) * Z, y: 930 - tot.y * Z };
+        $.cursor.sai(1160, 1500, 8.35, 0.4);
+        tl.fromTo(
+          '#mundo',
+          { scale: 1, x: 0, y: 0 },
+          { ...cam, duration: 0.85, ease: 'power3.inOut', immediateRender: false },
+          8.5,
+        );
+        const resto = [
+          '#editor .ui-orc-editor__cabeca',
+          '#editor .rola',
+          '#editor .ui-orc-editor__acoes',
+          '#editor .ui-dialogo__fechar',
+          '#editor .ui-orc-editor__legenda',
+        ];
+        tl.fromTo(
+          '#claro',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.28, ease: 'power2.inOut', immediateRender: false },
+          8.55,
+        )
+          .to(resto, { opacity: 0, duration: 0.35, ease: 'power2.in' }, 8.6)
+          .to(
+            '#editor .ui-orc-editor',
+            {
+              borderColor: 'rgba(219,227,239,0)',
+              boxShadow: 'none',
+              backgroundColor: '#f8fafd',
+              duration: 0.2,
+            },
+            8.9,
+          )
+          .to(
+            '#editor .ui-orc-editor__rodape',
+            { borderColor: 'rgba(219,227,239,0)', duration: 0.2 },
+            8.8,
+          );
+        $.surge(pc, 9.0);
+        /* ---- 10,9: volta e cria ---- */
+        tl.to(pc, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, 10.75);
+        tl.to('#mundo', { scale: 1, x: 0, y: 0, duration: 0.6, ease: 'power3.inOut' }, 10.75);
+        tl.to('#claro', { opacity: 0, duration: 0.3, ease: 'power2.inOut' }, 11.05)
+          .to(resto, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 11.0)
+          .to(
+            '#editor .ui-orc-editor',
+            { borderColor: '#dce4f0', backgroundColor: '#ffffff', duration: 0.2 },
+            10.95,
+          )
+          .to('#editor .ui-orc-editor__rodape', { borderColor: '#dce4f0', duration: 0.2 }, 10.95);
+        const bCria = q('.ui-orc-editor__criar');
+        gsap.set(bCria, { transformOrigin: '50% 50%' });
+        $.cursor.vai(bCria, 11.0, 0.65, 0.62, 0.55);
+        $.cursor.clica(11.75, bCria);
+        /* ---- 11,85: o editor vira o Orçamento 1 dentro do negócio, no claro ---- */
+        tl.set('#novo-orc', { height: 'auto', marginTop: 12 }, 11.8).set(
+          '.p-orc .dica',
+          { display: 'none' },
+          11.8,
+        );
+        gsap.set('#novo-orc', { height: 0 });
+        const D = q('.p-dados').offsetHeight + 42;
+        tl.set('.p-corpo', { y: -D }, 11.8);
+        tl.set('#painel', { y: 480 }, 11.8);
+        const alvo = $.caixa(q('#novo-orc .ui-orcamento'), 11.84),
+          ed = $.caixa(q('#editor'), 11.76);
+        const env = q('#editor .ui-orc-editor');
+        tl.fromTo(
+          '#editor',
+          { clipPath: 'inset(0px 0px 0px 0px round 12px)' },
+          {
+            x: alvo.x,
+            y: alvo.y,
+            scaleX: alvo.w / 392,
+            scaleY: alvo.w / 392,
+            clipPath: `inset(0px 0px ${512 - alvo.h / (alvo.w / 392)}px 0px round 8px)`,
+            duration: 0.6,
+            ease: 'power3.inOut',
+            immediateRender: false,
+          },
+          11.85,
+        );
+        tl.to([...env.children], { opacity: 0, duration: 0.14, ease: 'power1.in' }, 11.95).to(
+          env,
+          { opacity: 0, duration: 0.2, ease: 'power1.inOut' },
+          12.32,
+        );
+        tl.to('#sombra', { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, 11.9).to(
+          '#noite',
+          { opacity: 0, duration: 0.45, ease: 'power2.inOut' },
+          11.9,
+        );
+        $.cursor.sai(1160, 1650, 12.0, 0.5);
+        $.surge(pf, 12.55, 0.16, 0.075);
+        tl.fromTo(
+          '#marca',
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+          13.35,
+        );
+        // Camada coberta sai de cena.
+        tl.time(0, true);
+        tl.set('#painel', { visibility: 'hidden' }, 4.6)
+          .set('#painel', { visibility: 'visible' }, 11.8)
+          .set('#editor', { visibility: 'hidden' }, 12.55)
+          .set(cartao, { visibility: 'hidden' }, 2.7);
+        tl.set('.p-dados', { visibility: 'hidden' }, 11.85);
+        tl.to({}, { duration: 0.01 }, 15.58);
+        tl.time(0, true);
+        tl.pause();
+        window.__timelines = window.__timelines || {};
+        window.__timelines['main'] = tl;
+      });
+    </script>
+  </body>
+</html>

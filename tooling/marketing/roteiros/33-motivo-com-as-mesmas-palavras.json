@@ -1,0 +1,84 @@
+{
+  "numero": 33,
+  "nome": "Dica 3: anote o motivo da perda com as mesmas palavras",
+  "serie": "Dica de funil",
+  "duracao_alvo": 40,
+  "ideia": "Três bilhetes escritos de jeitos diferentes caem em três montes; ao receber a mesma palavra, viram uma só pilha que cresce. O gráfico final é a própria pilha de papel.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Um vendedor anotou preço. Outro escreveu caro. O terceiro, sem verba.",
+      "legenda": "Um vendedor anotou preço. Outro escreveu caro. O terceiro, sem verba.",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: três bilhetes com 'preço', 'caro', 'sem verba'. Selo de série 'Dica 3'. Desenho plano, sem componente do kit.",
+      "tela": "preço, caro, sem verba"
+    },
+    {
+      "id": "f2",
+      "texto": "Pode ser o mesmo motivo, escrito de três jeitos.",
+      "legenda": "Pode ser o mesmo motivo, escrito de três jeitos.",
+      "pausa_depois": 0.5,
+      "imagem": "Os bilhetes caem em três montes separados, um papel em cada.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Na hora de contar, cada um cai num monte.",
+      "legenda": "Na hora de contar, cada um cai num monte.",
+      "pausa_depois": 0.6,
+      "imagem": "Números 1, 1 e 1 sob os montes.",
+      "tela": "1, 1, 1"
+    },
+    {
+      "id": "f4",
+      "texto": "Faça uma lista curta pra equipe inteira.",
+      "legenda": "Faça uma lista curta para a equipe inteira.",
+      "pausa_depois": 0.5,
+      "imagem": "Uma folha entra com quatro linhas em branco.",
+      "tela": "Uma lista curta"
+    },
+    {
+      "id": "f5",
+      "texto": "Pode ter preço, concorrente, parou de responder e adiou a compra.",
+      "legenda": "Pode ter preço, concorrente, parou de responder e adiou a compra.",
+      "pausa_depois": 0.7,
+      "imagem": "As quatro linhas são escritas na cadência da voz.",
+      "tela": ""
+    },
+    {
+      "id": "f6",
+      "texto": "Perdeu, escolha um da lista. O resto vai na anotação.",
+      "legenda": "Perdeu, escolha um da lista. O resto vai na anotação.",
+      "pausa_depois": 0.6,
+      "imagem": "Os três bilhetes recebem a palavra 'Preço' e se juntam em uma pilha.",
+      "tela": "Mesmo motivo, mesma palavra"
+    },
+    {
+      "id": "f7",
+      "texto": "Depois de uns meses, conte quantas vezes cada um apareceu.",
+      "legenda": "Depois de uns meses, conte quantas vezes cada um apareceu.",
+      "pausa_depois": 0.6,
+      "imagem": "Quatro pilhas de alturas diferentes, contadas à mão. Não sugerir relatório do sistema: ele não existe.",
+      "tela": "Conte as pilhas"
+    },
+    {
+      "id": "f8",
+      "texto": "Aí comece pelo que mais aparece.",
+      "legenda": "Aí comece pelo que mais aparece.",
+      "pausa_depois": 0.5,
+      "imagem": "O ponto âmbar pousa no alto da pilha maior.",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "Leve essa lista pra próxima reunião.",
+      "legenda": "Leve essa lista para a próxima reunião.",
+      "pausa_depois": 0.8,
+      "imagem": "A folha com os quatro motivos, inteira e parada, para a pessoa copiar.",
+      "tela": "Leve para a reunião"
+    }
+  ],
+  "cta": "Leve a lista para a próxima reunião",
+  "funcionalidades": [4, 23],
+  "aviso_teste": false
+}

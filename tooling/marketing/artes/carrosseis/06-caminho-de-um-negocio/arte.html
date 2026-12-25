@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O caminho de um negócio no Matiz</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Linguagem: linha de trajeto contínua que atravessa as 9 lâminas; o negócio viaja sobre ela. */
+      .lamina {
+        --ponto: var(--azul);
+      }
+      .via {
+        position: absolute;
+        top: 0;
+        width: 9720px;
+        height: 1440px;
+      }
+      .titulo {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        font-size: 104px;
+        line-height: 1.04;
+      }
+      .apoio {
+        text-wrap: balance;
+        position: absolute;
+        left: 92px;
+        right: 110px;
+        font-size: 42px;
+        line-height: 1.36;
+        color: var(--ardosia);
+      }
+      .escura .apoio {
+        text-wrap: balance;
+        color: #c9d2e3;
+      }
+      .o {
+        position: absolute;
+        transform-origin: 0 0;
+      }
+      .branca {
+        background: #fff;
+      }
+      .ui-cartao {
+        box-shadow: 0 1px 2px rgb(15 27 51/0.06);
+      }
+      .parada {
+        position: absolute;
+        left: 250px;
+        right: 88px;
+        font: 600 70px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        transform: translateY(-50%);
+      }
+      .ui-coluna,
+      .ui-evento,
+      .ui-faixas,
+      .ui-dialogo,
+      .ui-orcamento {
+        background-image: none;
+        isolation: isolate;
+      }
+      .fundo {
+        position: relative;
+      }
+      .fundo > * {
+        position: relative;
+      }
+      .fundo::before {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        border-radius: 14px;
+        background: #fff;
+      }
+      .ui-orcamento__conta {
+        white-space: nowrap;
+      }
+      .ui-evento {
+        background-color: #fff !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura" data-n="0">
+      <h1 class="titulo" style="top: 104px; font-size: 128px; line-height: 1.04">
+        O caminho | de um negócio | no Matiz.
+      </h1>
+      <div
+        class="o"
+        style="left: 176px; top: 690px; transform: scale(2.84)"
+        data-ui="cartao"
+        data-o='{"largura":290}'
+      ></div>
+    </div>
+
+    <div class="lamina" data-n="1">
+      <h2 class="titulo" style="top: 96px">Chega com nome e telefone.</h2>
+      <p class="apoio" style="top: 346px">Já dá para começar. O resto entra ao longo da venda.</p>
+      <div
+        class="o"
+        style="left: 110px; top: 560px; transform: scale(2.87)"
+        data-ui="coluna"
+        data-fundo
+        data-o='{"largura":300,"nome":"Novo contato","contagem":10,"soma":136050,"adicionar":false,"altura":400,"cartoes":[{"email":"","valor":null,"responsavel":"Camila Rocha","estado":"destaque"},{"nome":"Leonardo Assis","descricao":"Carrinho e jogo de ferramentas","email":"","telefone":"(11) 90000-0190","valor":7900,"responsavel":"Rafael Nunes"}]}'
+      ></div>
+    </div>
+
+    <div class="lamina branca" data-n="2">
+      <div class="o" id="tarefa" style="left: 80px; top: -352px; transform: scale(2.36)"></div>
+      <h2 class="titulo" style="top: 1050px">Já sai com a próxima tarefa.</h2>
+    </div>
+
+    <div class="lamina" data-n="3">
+      <h2 class="titulo" style="top: 96px">Respondeu? Arraste para a próxima etapa.</h2>
+      <div
+        class="o"
+        style="left: -560px; top: 500px; transform: scale(2.6)"
+        data-ui="coluna"
+        data-fundo
+        data-o='{"largura":300,"nome":"Novo contato","contagem":9,"soma":127150,"adicionar":false,"altura":440,"cartoes":[{"nome":"Leonardo Assis","descricao":"Carrinho e jogo de ferramentas","email":"leonardo@exemplo.com.br","telefone":"(11) 90000-0190","valor":7900,"responsavel":"Rafael Nunes"}]}'
+      ></div>
+      <div
+        class="o"
+        style="left: 262px; top: 500px; transform: scale(2.6)"
+        data-ui="coluna"
+        data-fundo
+        data-o='{"largura":300,"nome":"Qualificação","contagem":11,"soma":451000,"adicionar":false,"altura":440,"estado":"destino","cartoes":[]}'
+      ></div>
+      <div
+        class="o"
+        style="left: 150px; top: 800px; transform: rotate(-3deg) scale(2.6)"
+        data-ui="cartao"
+        data-o='{"largura":276,"estado":"arrastando","email":"","valor":null}'
+      ></div>
+      <div
+        class="o"
+        style="left: 690px; top: 930px"
+        data-ui="cursor"
+        data-o='{"tamanho":130}'
+      ></div>
+    </div>
+
+    <div class="lamina escura" data-n="4">
+      <div
+        class="o"
+        style="left: 78px; top: 190px; transform: scale(2.5)"
+        data-ui="orcamento"
+        data-o='{"largura":370,"numero":1,"total":8900,"desconto":0,"validade":"26/02/2027","observacao":"","itens":[{"nome":"Cadeira ergonômica Aurora Pro","conta":"7 × R$ 1.189,00","valor":8323},{"nome":"Entrega","conta":"1 × R$ 577,00","valor":577}]}'
+      ></div>
+      <h2 class="titulo" style="top: 960px">O orçamento nasce no negócio.</h2>
+      <p class="apoio" style="top: 1206px">
+        Itens do catálogo, desconto e validade. O PDF sai com a sua logo.
+      </p>
+    </div>
+
+    <div class="lamina" data-n="5">
+      <h2 class="titulo" style="top: 96px">Cada passo fica na linha do tempo.</h2>
+      <p class="apoio" style="top: 346px">Quem atender Helena amanhã lê o que já aconteceu.</p>
+      <div class="o" style="left: 176px; top: 560px; transform: scale(2.6)" id="hist"></div>
+    </div>
+
+    <div class="lamina branca" data-n="6">
+      <h2 class="titulo" style="top: 88px; font-size: 128px">Fechou? Solte em Ganhou.</h2>
+      <div class="o" id="faixa" style="left: 70px; top: 480px; transform: scale(2.85)"></div>
+      <div
+        class="o"
+        style="left: 150px; top: 640px; transform: rotate(3deg) scale(2.84)"
+        data-ui="cartao"
+        data-o='{"largura":290,"estado":"arrastando"}'
+      ></div>
+      <div
+        class="o"
+        style="left: 880px; top: 1010px"
+        data-ui="cursor"
+        data-o='{"tamanho":130}'
+      ></div>
+    </div>
+
+    <div class="lamina" data-n="7">
+      <div
+        class="o"
+        style="left: 165px; top: 32px; transform: scale(2.5)"
+        data-ui="coluna"
+        data-fundo
+        data-o='{"largura":300,"nome":"Aberto","contagem":4,"soma":52300,"adicionar":false,"altura":346,"cartoes":[{"estado":"destaque"}]}'
+      ></div>
+      <h2 class="titulo" style="top: 972px">A venda ganha abre o pós-venda.</h2>
+      <p class="apoio" style="top: 1206px">
+        Ligue a automação uma vez. O próximo negócio ganho já aparece no outro funil.
+      </p>
+    </div>
+
+    <div class="lamina escura" data-n="8">
+      <p class="parada" style="top: 150px">Novo contato</p>
+      <p class="parada" style="top: 290px">Próxima tarefa</p>
+      <p class="parada" style="top: 430px">Nova etapa</p>
+      <p class="parada" style="top: 570px">Orçamento</p>
+      <p class="parada" style="top: 710px">Linha do tempo</p>
+      <p class="parada" style="top: 850px">Ganhou</p>
+      <p class="parada" style="top: 990px">Pós-venda</p>
+      <div
+        data-logo="escuro"
+        data-altura="104"
+        style="position: absolute; left: 88px; top: 1150px"
+      ></div>
+      <p class="apoio" style="top: 1292px; color: #fff">Conheça o Matiz.</p>
+    </div>
+
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      MZ.logos();
+      document.querySelectorAll('[data-ui]').forEach((e) => {
+        e.innerHTML = UI[e.dataset.ui](JSON.parse(e.dataset.o));
+        if ('fundo' in e.dataset) e.innerHTML = '<div class="fundo">' + e.innerHTML + '</div>';
+      });
+      tarefa.innerHTML = UI.novaTarefa({
+        tipo: 'Ligação',
+        titulo: 'Confirmar as medidas da recepção',
+        notas: 'Perguntar a altura do balcão e o prazo.',
+        quando: '15/02/2027, 10:00',
+        estilo: 'width:390px',
+      });
+      hist.innerHTML = UI.historico({
+        largura: 320,
+        cabeca: false,
+        itens: [
+          { tipo: 'Orçamentos', data: '24/02/2027, 09:20', texto: 'Orçamento nº 1 (aceito)' },
+          { tipo: 'Orçamentos', data: '17/02/2027, 16:05', texto: 'Orçamento nº 1 (enviado)' },
+          {
+            tipo: 'Atividades',
+            data: '15/02/2027, 10:12',
+            texto: 'Confirmar as medidas da recepção',
+          },
+        ],
+      });
+      faixa.innerHTML =
+        '<div class="fundo" style="width:max-content">' +
+        UI.faixas({ sobre: 'ganhou', largura: 640 }) +
+        '</div>';
+      // Trajeto em x global (0 a 9720), sempre atrás das peças; curvas de raio 60.
+      const P = [
+        [104, 1000],
+        [1620, 1000],
+        [1620, 630],
+        [4860, 630],
+        [4860, 840],
+        [5500, 840],
+        [5500, 1360],
+        [5960, 1360],
+        [5960, 1000],
+        [7020, 1000],
+        [7020, 840],
+        [8100, 840],
+        [8100, 150],
+        [8790, 150],
+        [8790, 990],
+      ];
+      const R = 60;
+      let c = `M${P[0]}`;
+      for (let i = 1; i < P.length - 1; i++) {
+        const [a, b, d] = [P[i - 1], P[i], P[i + 1]];
+        const p = (q) => {
+          const L = Math.hypot(q[0] - b[0], q[1] - b[1]);
+          const r = Math.min(R, L / 2);
+          return [b[0] + ((q[0] - b[0]) * r) / L, b[1] + ((q[1] - b[1]) * r) / L];
+        };
+        c += `L${p(a)}Q${b} ${p(d)}`;
+      }
+      c += `L${P.at(-1)}`;
+      const paradas = [
+        [104, 1000],
+        [8790, 150],
+        [8790, 290],
+        [8790, 430],
+        [8790, 570],
+        [8790, 710],
+        [8790, 850],
+        [8790, 990],
+      ];
+      document.querySelectorAll('[data-n]').forEach((l) => {
+        const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        v.setAttribute('class', 'via');
+        v.setAttribute('viewBox', '0 0 9720 1440');
+        v.style.left = -1080 * l.dataset.n + 'px';
+        v.innerHTML =
+          `<path d="${c}" fill="none" stroke="#2d5bff" stroke-width="16"/>` +
+          paradas
+            .map(
+              ([x, y]) =>
+                `<circle cx="${x}" cy="${y}" r="24" fill="#fff" stroke="#2d5bff" stroke-width="14"/>`,
+            )
+            .join('');
+        l.prepend(v);
+      });
+    </script>
+  </body>
+</html>

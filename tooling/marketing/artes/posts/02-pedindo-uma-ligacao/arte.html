@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--azul);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 76px;
+        top: 88px;
+        font-size: 128px;
+      }
+      #o {
+        left: 80px;
+        top: 566px;
+        transform: scale(3.2);
+        transform-origin: 0 0;
+      }
+      #o .ui-cartao__acoes {
+        display: none;
+      }
+      .nota {
+        top: 1206px;
+        font: 600 44px/1.14 'Plus Jakarta Sans';
+        letter-spacing: -0.025em;
+        word-spacing: 0.05em;
+      }
+      svg.fios {
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo">Este negócio | está pedindo | uma ligação.</h1>
+      <div id="o"></div>
+      <svg class="fios" width="1080" height="1440"></svg>
+      <p class="nota" data-texto style="left: 80px">Nove dias<br />sem contato</p>
+      <p class="nota" data-texto style="left: 440px">Rafael é<br />quem liga</p>
+      <p class="nota" data-texto style="right: 80px; text-align: right">Vale a<br />ligação</p>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      o.innerHTML = UI.cartao({
+        nome: 'Marcelo Antunes',
+        descricao: 'Elevador para o quarto box',
+        telefone: '',
+        email: '',
+        valor: 58700,
+        responsavel: 'Rafael Nunes',
+        esfriando: 9,
+        largura: 272,
+      });
+      const cx = (s) => {
+        const g = document.createRange();
+        g.selectNodeContents(o.querySelector(s));
+        return g.getBoundingClientRect();
+      };
+      const v = cx('.ui-cartao__valor'),
+        q = cx('.ui-cartao__responsavel'),
+        e = o.querySelector('.ui-cartao__esfriando').getBoundingClientRect(),
+        m = (r) => r.top + r.height / 2;
+      document.querySelector('.fios').innerHTML = [
+        [`M${v.right + 20} ${m(v)}H976V1186`, v.right + 20, m(v)],
+        [`M${q.left - 24} ${m(q)}H560V1186`, q.left - 24, m(q)],
+        [`M${e.left + 60} ${e.bottom + 2}V1186`, e.left + 60, e.bottom + 2],
+      ]
+        .map(
+          ([d, x, y]) =>
+            `<path d="${d}" fill="none" stroke="#2d5bff" stroke-width="5" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="13" fill="#2d5bff"/>`,
+        )
+        .join('');
+    </script>
+  </body>
+</html>

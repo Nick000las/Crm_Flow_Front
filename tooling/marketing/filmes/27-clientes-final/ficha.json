@@ -1,0 +1,46 @@
+{
+  "nome": "clientes_final",
+  "serie": "POV do comercial",
+  "categoria": "G. Criativo",
+  "publico": "Vendedores e gestores de PME B2B",
+  "jornada": "Descoberta",
+  "objetivo": "Identificação com quem controla clientes em planilha",
+  "funcionalidade": "31. Importar planilha",
+  "roteiro": "Uma pasta com uma planilha de clientes vira uma torre de versões. Depois da pergunta, ainda surge mais uma.",
+  "cenas": [
+    {
+      "tempo": "0-1,6 s",
+      "imagem": "Pasta Clientes com uma planilha.",
+      "texto": "A planilha de clientes.",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,6-8,5 s",
+      "imagem": "Novas planilhas sobem de trás da anterior; o ponto coral marca a mais nova.",
+      "texto": "clientes_final / clientes_final2 / clientes_final_revisado / clientes_final_AGORA_VAI / clientes_final_usar_este / clientes_final_usar_este (1)",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,5-12 s",
+      "imagem": "A câmera recua: uma torre torta, todas com o ponto. Pausa.",
+      "texto": "Qual delas é a atual?",
+      "narracao": ""
+    },
+    {
+      "tempo": "12-15 s",
+      "imagem": "A câmera sobe ao topo e mais uma aparece.",
+      "texto": "a_certa_é_a_outra",
+      "narracao": ""
+    },
+    {
+      "tempo": "15-19,2 s",
+      "imagem": "Tudo cai na pasta. Frase e marca.",
+      "texto": "Escolha uma e traga para cá. / Você confere os dados antes de importar.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Toda empresa tem uma planilha de clientes. E a final. E a final2.\n\nCada cópia nasceu de um bom motivo: alguém precisava trabalhar e a outra estava aberta. O difícil vem depois, na hora de saber em qual delas está o telefone certo.\n\nNo Matiz, você envia a planilha, diz o que é cada coluna e confere os problemas antes de confirmar.\n\nQual é o nome da sua?",
+  "hashtags": ["#planilha", "#vendas", "#comercial", "#gestaocomercial", "#crm"],
+  "cta": "Qual é o nome da sua?",
+  "formato_referencia": "Humor com objeto de escritório: nomes de arquivo que se multiplicam (Apollo, HubSpot)"
+}

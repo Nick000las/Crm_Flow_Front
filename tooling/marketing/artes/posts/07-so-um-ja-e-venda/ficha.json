@@ -1,0 +1,21 @@
+{
+  "nome": "Só um destes já é venda",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar a diferença entre realizado, provável e tudo fechado.",
+  "tema": "Previsão de vendas",
+  "publico": "Marcos, dono de PME B2B",
+  "jornada": "Consideração",
+  "laminas": [
+    "Só um destes já é venda. Realizado, R$ 223.450: o cliente já disse sim. Valor provável, R$ 190.423: o que está em aberto, pela chance de cada um. Se tudo fechar, R$ 437.150: o que está em aberto, se ninguém desistir."
+  ],
+  "legenda": "O sócio pergunta quanto entra neste mês. Dependendo de qual número você responde, ele contrata alguém ou segura a compra.\n\nO valor provável multiplica cada negócio aberto pela chance de fechar. Um negócio de R$ 10.000 com 60% de chance conta como R$ 6.000.\n\nNa Previsão de vendas do Matiz, os três aparecem lado a lado, com esses nomes. Salve para a próxima reunião. Os dados da imagem são fictícios.",
+  "hashtags": [
+    "#MatizCRM",
+    "#VendasB2B",
+    "#PrevisãoDeVendas",
+    "#GestãoComercial",
+    "#FunilDeVendas"
+  ],
+  "cta": "Salve para a próxima reunião",
+  "formato_referencia": "Quadro explicativo com barras proporcionais"
+}

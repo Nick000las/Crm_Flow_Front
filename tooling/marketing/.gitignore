@@ -1,3 +1,11 @@
 node_modules
 package-lock.json
 __pycache__
+# Copiados por kit/novo.sh e gerados na exportação
+filmes/*/assets/*
+!filmes/*/assets/narracao.js
+!filmes/*/assets/apoio.js
+!filmes/*/assets/cena.js
+artes/*/*/assets/
+filmes/*/entrega.mp4
+filmes/*/rascunho.mp4

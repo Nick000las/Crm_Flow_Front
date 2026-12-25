@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aprove, edite ou assuma</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      /* Só cala o aviso do kit: nenhuma peça deste filme usa a letra de largura fixa. */
+      @font-face {
+        font-family: 'SFMono-Regular';
+        src: url('assets/fonts/inter.woff2') format('woff2');
+      }
+      #root {
+        --ponto: var(--turquesa);
+      }
+      .fundo {
+        position: absolute;
+        inset: 0;
+      }
+      #noite {
+        background: var(--tinta);
+      }
+      #dia {
+        background: var(--nevoa);
+      }
+      .peca {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .frase {
+        position: absolute;
+        left: 90px;
+        top: 334px;
+        width: 900px;
+        font-size: 108px;
+        line-height: 1.02;
+      }
+      .clara {
+        color: #fff;
+      }
+      .ui-bolha__caixa {
+        max-width: 100% !important;
+      }
+      #b1 {
+        width: 150px;
+      }
+      #conv {
+        width: 364px;
+        display: grid;
+        gap: 9px;
+      }
+      #conv .ui-bolha--entra {
+        padding-right: 50px;
+      }
+      #conv .ui-bolha--sai {
+        padding-left: 40px;
+      }
+      #rasc .ui-rascunho,
+      #rasc2 .ui-rascunho {
+        position: relative;
+      }
+      #edicao {
+        display: grid;
+        gap: 8px;
+      }
+      #edicao .area {
+        display: block;
+        border-radius: 10px;
+        padding: 8px 11px;
+        font-size: 14px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        background: #fff;
+        border: 1px solid #2d5bff;
+        box-shadow: 0 0 0 3px rgba(45, 91, 255, 0.22);
+      }
+      #edicao .linha {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      #edicao .conta {
+        margin-right: auto;
+        font-size: 11px;
+        color: #5b6880;
+        font-variant-numeric: tabular-nums;
+      }
+      #assumiu {
+        width: 334px;
+        display: grid;
+        gap: 14px;
+      }
+      #assumiu .ui-compositor__campo {
+        min-height: 62px;
+      }
+      .l {
+        display: none;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 30;
+      }
+      #teste {
+        color: #fff;
+        position: absolute;
+        left: 90px;
+        top: 272px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font:
+          600 36px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        z-index: 20;
+        white-space: nowrap;
+      }
+      #teste i {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--turquesa);
+      }
+      #grande {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+        color: #fff;
+        z-index: 20;
+      }
+      #grande span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        white-space: pre;
+        font:
+          600 128px/1.06 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        color: #fff;
+        background: #0f1b33;
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        border-radius: 18px;
+        padding: 14px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="39.11"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="39.11"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="fundo" id="noite"></div>
+        <div class="fundo" id="dia"></div>
+        <div class="peca" id="b1"></div>
+        <div class="peca" id="b2"></div>
+        <h1 class="titulo frase clara" id="t2">Rascunho | pronto.</h1>
+        <h1 class="titulo frase" id="t3">Três | escolhas.</h1>
+        <h1 class="titulo frase" id="t4">1. Aprove.</h1>
+        <h1 class="titulo frase" id="t5">2. Edite.</h1>
+        <h1 class="titulo frase" id="t6">3. Assuma.</h1>
+        <div class="peca" id="conv"></div>
+        <div class="peca" id="rasc"></div>
+        <div class="peca" id="rasc2"></div>
+        <div class="peca" id="assumiu"></div>
+        <div class="peca" id="k0"></div>
+        <div class="peca" id="k1"></div>
+        <div class="peca" id="k2"></div>
+        <div class="fundo" id="noite2" style="background: var(--tinta)"></div>
+        <div id="teste"><i></i><span>Demonstração em ambiente de teste</span></div>
+        <div id="grande">
+          <span>Demonstração</span><span>em ambiente</span><span>de teste</span>
+        </div>
+        <div
+          id="simb"
+          data-logo="simbolo"
+          data-altura="300"
+          data-ponto="#12a594"
+          style="position: absolute; left: 36px; top: 300px"
+        ></div>
+        <h1
+          class="titulo clara"
+          id="t8"
+          style="position: absolute; left: 90px; top: 660px; width: 900px; font-size: 128px"
+        >
+          Fale com | a gente | pelo direct.
+        </h1>
+        <div id="cursor"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-fala="f1"
+        data-parte="0.72"
+        data-soma="0"
+        data-start="4.71"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f2"
+        data-parte="0"
+        data-soma="-0.1"
+        data-start="6.82"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-fala="f3"
+        data-parte="0"
+        data-soma="0"
+        data-start="13.64"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f4"
+        data-parte="0.44"
+        data-soma="0"
+        data-start="17.78"
+        data-duration="0.18"
+        data-track-index="11"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f5"
+        data-parte="0.3"
+        data-soma="0"
+        data-start="21.76"
+        data-duration="0.18"
+        data-track-index="12"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f6"
+        data-parte="0.44"
+        data-soma="0"
+        data-start="26.78"
+        data-duration="0.18"
+        data-track-index="13"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f8"
+        data-parte="0.1"
+        data-soma="0.2"
+        data-start="34.37"
+        data-duration="0.6"
+        data-track-index="14"
+        data-volume="0.25"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      const S = 2.75,
+        X = 81,
+        Y = 604,
+        TXT = 'Dá, sim. Qual a melhor data para receber as 20 primeiras?',
+        MAIS = ' Entregamos terça e quinta.';
+      const letras = (t) => [...t].map((c) => `<span class="l">${c}</span>`).join('');
+      const PERG = 'E dá para entregar em duas vezes?';
+      q('#b1').innerHTML = UI.bolha({ texto: PERG, hora: '14:02' });
+      q('#b2').innerHTML = UI.bolha({ texto: 'Conseguiu ver?', hora: '14:10' });
+      q('#rasc').innerHTML = UI.rascunhoBot({ texto: TXT, largura: 334, teclas: false });
+      q('#rasc2').innerHTML = UI.rascunhoBot({ texto: TXT, largura: 334, teclas: false });
+      // Estado de edição, igual ao painel do produto: campo, contador, Cancelar e Enviar edição.
+      {
+        const r = q('#rasc2 .ui-rascunho');
+        r.querySelector('.ui-rascunho__acoes').remove();
+        r.querySelector('.ui-rascunho__texto').outerHTML =
+          `<div id="edicao"><span class="area">${TXT}<span id="dig5">${letras(MAIS)}</span><span class="ui-cursor-texto" style="display:inline-block;width:1.5px;height:1.2em;vertical-align:middle;background:#0f1b33"></span></span><div class="linha"><span class="conta"></span>${UI.botao({ tipo: 'contorno', tamanho: 'sm', texto: 'Cancelar' })}${UI.botao({ tamanho: 'sm', icone: 'send-horizontal', texto: 'Enviar edição', id: 'enviar5' })}</div></div>`;
+      }
+      q('#conv').innerHTML =
+        UI.bolha({ texto: PERG, hora: '14:02' }) +
+        UI.bolha({ de: 'bot', texto: TXT, hora: '14:12', tique: 'entregue' });
+      q('#assumiu').innerHTML =
+        UI.aviso({ texto: 'Você assumiu a resposta. O rascunho foi descartado.' }) +
+        UI.compositor({ simples: true, foco: true, largura: 334, texto: 'x' });
+      q('#assumiu .ui-compositor__texto').innerHTML = letras('Marina, ligo para você às 15h.');
+      ['aprovar', 'editar', 'assumir'].forEach((n, i) => {
+        q('#k' + i).innerHTML = q(`#rasc .ui-rascunho__${n}`).outerHTML;
+      });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      MZ.logos();
+      // O contador real acompanha o texto digitado.
+      const conta = q('#edicao .conta');
+      [...Array(MAIS.length + 1).keys()].forEach((i) => {
+        const s = document.createElement('span');
+        s.className = 'l';
+        s.textContent = `${TXT.length + i}/${window.MAXIMO || 4096}`;
+        conta.append(s);
+      });
+
+      // Posições, medidas antes de criar a linha do tempo.
+      const base = q('#root').getBoundingClientRect();
+      const caixa = (s) => {
+        const r = (typeof s === 'string' ? q(s) : s).getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+      };
+      gsap.set(['#rasc', '#rasc2', '#assumiu'], { x: X, y: Y, scale: S });
+      gsap.set('#conv', { x: 90, y: Y, scale: 2.47 });
+      const card = caixa('#rasc'),
+        bt = ['aprovar', 'editar', 'assumir'].map((n) => caixa(`#rasc .ui-rascunho__${n}`)),
+        env = caixa('#enviar5'),
+        bot = caixa('#conv .ui-bolha--sai .ui-bolha__caixa');
+      bt.forEach((b, i) => gsap.set('#k' + i, { x: b.x, y: b.y, scale: S, autoAlpha: 0 }));
+      gsap.set(['#rasc', '#rasc2', '#assumiu', '#conv', '#simb', '#noite2', '#grande'], {
+        autoAlpha: 0,
+      });
+      gsap.set(['#b1'], { x: 90, y: 350, scale: 6 });
+      gsap.set('#b2', { x: 90, y: 752, scale: 3.3, autoAlpha: 0 });
+      const T = {};
+      ['t2', 't3', 't4', 't5', 't6', 't8'].forEach((i) => {
+        T[i] = MZ.palavras('#' + i, { janela: true });
+        gsap.set(T[i], { yPercent: 125, autoAlpha: 0 });
+      });
+      const tl = gsap.timeline({ paused: true });
+      const entra = (i, t) =>
+        tl
+          .set(T[i], { autoAlpha: 1 }, t)
+          .to(T[i], { yPercent: 0, duration: 0.55, stagger: 0.08, ease: 'power4.out' }, t);
+      const sai = (i, t) =>
+        tl
+          .to(T[i], { yPercent: -125, duration: 0.26, ease: 'power3.in' }, t)
+          .set(T[i], { autoAlpha: 0 }, t + 0.27);
+      const digita = (sel, t0, t1) => {
+        const l = qa(sel + ' .l');
+        l.forEach((e, i) => tl.set(e, { display: 'inline' }, t0 + ((t1 - t0) * i) / l.length));
+      };
+      let cx = 1130,
+        cy = 1500;
+      gsap.set('#cursor', { x: cx, y: cy, autoAlpha: 0 });
+      const clique = (b, t, dx = 0.55) => {
+        const x = b.x + b.w * dx,
+          y = b.y + b.h * 0.55;
+        tl.set('#cursor', { autoAlpha: 1 }, t - 0.85)
+          .fromTo(
+            '#cursor',
+            { x: 1130, y: 1420 },
+            { x, y, duration: 0.75, ease: 'power3.inOut', immediateRender: false },
+            t - 0.85,
+          )
+          .to('#cursor', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t - 0.06)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.04);
+      };
+      const some = (t) =>
+        tl
+          .to('#cursor', { x: 1130, y: 1420, duration: 0.5, ease: 'power3.in' }, t)
+          .set('#cursor', { autoAlpha: 0 }, t + 0.5);
+
+      // f1: a pergunta enorme; depois a segunda mensagem, sem resposta.
+      tl.fromTo('#b1', { y: 390 }, { y: 350, duration: 0.9, ease: 'expo.out' }, 0);
+      tl.to('#b1', { scale: 3.3, y: 350, duration: 0.75, ease: 'power3.inOut' }, em('f1', 0.52));
+      tl.fromTo(
+        '#b2',
+        { y: 812, autoAlpha: 0 },
+        { y: 752, autoAlpha: 1, duration: 0.5, ease: 'power4.out', immediateRender: false },
+        em('f1', 0.72),
+      );
+      // f2: o rascunho sobe; o resto apaga e sobram o selo e a nota.
+      const f2 = em('f2', 0, -0.25);
+      tl.to(['#b1', '#b2'], { y: '+=70', autoAlpha: 0, duration: 0.25, ease: 'power3.in' }, f2);
+      entra('t2', f2 + 0.3);
+      tl.fromTo(
+        '#rasc',
+        { y: 1500, autoAlpha: 1 },
+        { y: Y, autoAlpha: 1, duration: 0.8, ease: 'expo.out', immediateRender: false },
+        f2 + 0.2,
+      );
+      const resto = [
+        '#rasc .ui-rascunho__texto',
+        '#rasc .ui-rascunho__acoes',
+        '#rasc .ui-rascunho__titulo',
+      ];
+      tl.to(resto, { opacity: 0.22, duration: 0.4, ease: 'power2.out' }, em('f2', 0.55)).to(
+        resto,
+        { opacity: 1, duration: 0.3, ease: 'power2.out' },
+        em('f2', 1, -0.1),
+      );
+      // f3: o cartão cresce e vira a cena; os três botões saem dele, enormes.
+      const f3 = em('f3', 0, -0.15);
+      const recorte = `inset(${card.y}px ${1080 - card.x - card.w}px ${1920 - card.y - card.h}px ${card.x}px round 36px)`;
+      gsap.set('#dia', { clipPath: recorte, autoAlpha: 0 });
+      sai('t2', f3 - 0.2);
+      tl.set('#dia', { autoAlpha: 1 }, f3).fromTo(
+        '#dia',
+        { clipPath: recorte },
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.55, ease: 'power3.inOut' },
+        f3,
+      );
+      tl.set(['#k0', '#k1', '#k2'], { autoAlpha: 1 }, f3)
+        .set('#rasc .ui-rascunho__acoes', { opacity: 0 }, f3)
+        .to('#rasc', { autoAlpha: 0, duration: 0.18 }, f3);
+      const K = 5.5;
+      [0, 1, 2].forEach((i) =>
+        tl.to(
+          '#k' + i,
+          { x: 90, y: 592 + i * 178, scale: K, duration: 0.7, ease: 'power4.inOut' },
+          f3 + 0.05 + [0, 0.1, 0.17][i],
+        ),
+      );
+      entra('t3', f3 + 0.3);
+      tl.to('#teste', { color: '#0f1b33', duration: 0.2 }, f3 + 0.2);
+      // f4: voltam ao rascunho; Aprovar vira mensagem na conversa.
+      const f4 = em('f4', 0, -0.2);
+      sai('t3', f4 - 0.1);
+      entra('t4', f4 + 0.12);
+      [0, 1, 2].forEach((i) =>
+        tl.to(
+          '#k' + i,
+          { x: bt[i].x, y: bt[i].y, scale: S, duration: 0.5, ease: 'power3.inOut' },
+          f4,
+        ),
+      );
+      tl.set('#rasc .ui-rascunho__acoes', { opacity: 1 }, f4 + 0.5)
+        .to('#rasc', { autoAlpha: 1, duration: 0.25 }, f4 + 0.27)
+        .set(['#k0', '#k1', '#k2'], { autoAlpha: 0 }, f4 + 0.53);
+      const c4 = em('f4', 0.44);
+      clique(bt[0], c4);
+      some(c4 + 0.35);
+      tl.to(
+        '#rasc',
+        { scale: S * 0.82, x: bot.x, y: bot.y, autoAlpha: 0, duration: 0.4, ease: 'power3.inOut' },
+        c4 + 0.12,
+      );
+      tl.set('#conv', { autoAlpha: 1 }, c4 + 0.3)
+        .fromTo(
+          '#conv .ui-bolha--sai',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+          c4 + 0.35,
+        )
+        .fromTo(
+          '#conv .ui-bolha--entra',
+          { opacity: 0, y: -24 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+          c4 + 0.3,
+        );
+      // f5: de volta ao rascunho; Editar abre o campo.
+      const volta = (t) => {
+        tl.fromTo(
+          '#rasc',
+          { x: X, y: Y + 150, scale: S, autoAlpha: 0 },
+          {
+            x: X,
+            y: Y,
+            scale: S,
+            autoAlpha: 1,
+            duration: 0.5,
+            ease: 'power4.out',
+            immediateRender: false,
+          },
+          t,
+        );
+      };
+      const f5 = em('f5', 0, -0.3);
+      sai('t4', f5);
+      entra('t5', f5 + 0.25);
+      tl.to('#conv', { y: Y - 160, autoAlpha: 0, duration: 0.28, ease: 'power3.in' }, f5);
+      volta(f5 + 0.22);
+      const c5 = em('f5', 0.3);
+      clique(bt[1], c5);
+      tl.set('#rasc2', { autoAlpha: 1 }, c5 + 0.08).set('#rasc', { autoAlpha: 0 }, c5 + 0.08);
+      some(c5 + 0.3);
+      digita('#dig5', c5 + 0.35, em('f5', 0.82));
+      {
+        const e = em('f5', 1, 0.12);
+        tl.set('#cursor', { autoAlpha: 1 }, e - 0.75)
+          .fromTo(
+            '#cursor',
+            { x: 1130, y: 1420 },
+            {
+              x: env.x + env.w * 0.6,
+              y: env.y + env.h * 0.55,
+              duration: 0.65,
+              ease: 'power3.inOut',
+              immediateRender: false,
+            },
+            e - 0.75,
+          )
+          .to('#cursor', { scale: 0.86, duration: 0.08 }, e - 0.06)
+          .to('#cursor', { scale: 1, duration: 0.12 }, e + 0.03);
+        some(e + 0.2);
+      }
+      {
+        const n = qa('#edicao .conta .l'),
+          t0 = c5 + 0.35,
+          t1 = em('f5', 0.82),
+          p = (t1 - t0) / MAIS.length;
+        tl.set(n[0], { display: 'inline' }, c5);
+        n.slice(1).forEach((e, i) =>
+          tl.set(n[i], { display: 'none' }, t0 + p * i).set(e, { display: 'inline' }, t0 + p * i),
+        );
+      }
+      // f6: Assumir limpa o rascunho e deixa o campo de resposta com a pessoa.
+      const f6 = em('f6', 0, -0.25);
+      sai('t5', f6);
+      entra('t6', f6 + 0.25);
+      tl.to('#rasc2', { y: Y - 160, autoAlpha: 0, duration: 0.28, ease: 'power3.in' }, f6);
+      volta(f6 + 0.22);
+      const c6 = em('f6', 0.44);
+      clique(bt[2], c6);
+      some(c6 + 0.35);
+      tl.to('#rasc', { y: Y + 110, autoAlpha: 0, duration: 0.28, ease: 'power3.in' }, c6 + 0.1);
+      tl.fromTo(
+        '#assumiu',
+        { y: Y + 60, autoAlpha: 0 },
+        { y: Y + 40, autoAlpha: 1, duration: 0.45, ease: 'power4.out', immediateRender: false },
+        c6 + 0.34,
+      );
+      digita('#assumiu .ui-compositor__texto', em('f6', 0.62), em('f6', 1, 0.05));
+      // f7: o aviso que esteve ali o tempo todo cresce e vira a frase.
+      const f7 = em('f7', 0, -0.2),
+        g = qa('#grande span'),
+        PEQ = 36 / 128,
+        LARG = [0, 259, 488.5];
+      sai('t6', f7);
+      tl.to('#assumiu', { autoAlpha: 0, duration: 0.2 }, f7).to(
+        '#noite2',
+        { autoAlpha: 1, duration: 0.3, ease: 'power2.inOut' },
+        f7,
+      );
+      tl.set('#teste span', { autoAlpha: 0 }, f7 + 0.12).set(
+        '#grande',
+        { autoAlpha: 1 },
+        f7 + 0.12,
+      );
+      g.forEach((e, i) =>
+        tl.fromTo(
+          e,
+          { x: 40 + LARG[i], y: 272, scale: PEQ },
+          { x: 0, y: 500 + i * 140, scale: 1, duration: 0.85, ease: 'power3.inOut' },
+          f7 + 0.12 + i * 0.06,
+        ),
+      );
+      tl.to(
+        '#teste i',
+        { x: 0, y: 130, scale: 1.5, duration: 0.8, ease: 'power3.inOut' },
+        f7 + 0.12,
+      );
+      // f8: o ponto do aviso vira o ponto do símbolo.
+      const f8 = em('f8', 0, -0.25);
+      tl.to(g, { x: -60, autoAlpha: 0, duration: 0.26, ease: 'power3.in' }, f8);
+      const u = 300 / 56,
+        px = 36 + (45.25 - 4) * u,
+        py = 300 + (20.25 - 4) * u;
+      tl.to(
+        '#teste i',
+        { x: px - 102, y: py - 293, scale: (10 * u) / 24, duration: 0.6, ease: 'power3.inOut' },
+        f8 + 0.1,
+      );
+      tl.set('#simb', { autoAlpha: 1 }, f8 + 0.2);
+      gsap.set('#simb .barra', { transformOrigin: '50% 100%', scaleY: 0 });
+      gsap.set('#simb .ponto', { autoAlpha: 0 });
+      tl.to(
+        '#simb .barra',
+        { scaleY: 1, duration: 0.6, stagger: 0.09, ease: 'power4.out' },
+        f8 + 0.35,
+      );
+      entra('t8', f8 + 0.45);
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

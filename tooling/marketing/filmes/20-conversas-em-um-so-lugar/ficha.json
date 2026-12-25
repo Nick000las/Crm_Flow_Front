@@ -1,0 +1,77 @@
+{
+  "nome": "Conversas da equipe em um só lugar",
+  "serie": "Lançamento",
+  "categoria": "C. Problema e solução",
+  "objetivo": "Mostrar que a conversa com o cliente fica com a empresa, com responsável, nota e passagem.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, e Camila, vendedora",
+  "jornada": "Consideração",
+  "funcionalidade": "Conversas da equipe, respostas rápidas, nota interna e transferência (48, 59, 60, 61), em ambiente de teste",
+  "roteiro": "O celular do Rafael fica trancado na gaveta e acende sozinho. A gaveta abre e as conversas viram uma lista. Camila responde, deixa uma nota e transfere para Bianca, que lê tudo. O aviso de teste vira a frase principal e o ponto dela vira o puxador da gaveta vazia, que se fecha.",
+  "legenda": "O Rafael saiu de férias e levou o celular. Quem atende o cliente dele nesta semana?\n\nNo Matiz, a mensagem que chega ao número da empresa fica com a equipe. A conversa tem responsável, aceita nota que o cliente não vê e muda de mãos com um recado.\n\nEssa parte ainda está em fase de teste, e a gravação foi feita em ambiente de demonstração, com nomes fictícios.\n\nJá passou por isso na sua equipe? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#AtendimentoAoCliente", "#CRM", "#VendasB2B", "#EquipeDeVendas"],
+  "formato_referencia": "Lançamento de 40 a 70 s: problema em cena, componentes isolados, garantia dita com franqueza, marca",
+  "cenas": [
+    {
+      "tempo": "0,3 a 6,4 s",
+      "imagem": "Gaveta em linhas com o celular apagado; ela se fecha com a etiqueta Rafael",
+      "texto": "Ficou no celular dele.",
+      "narracao": "O Rafael tá de férias. E a conversa com o cliente ficou no celular dele."
+    },
+    {
+      "tempo": "7,0 a 12,0 s",
+      "imagem": "Dentro da gaveta, no escuro, o celular acende três vezes",
+      "texto": "",
+      "narracao": "O cliente escreve de novo, e ninguém sabe o que foi combinado."
+    },
+    {
+      "tempo": "12,6 a 17,6 s",
+      "imagem": "A gaveta desce e as linhas se alinham na lista",
+      "texto": "Uma lista para a equipe.",
+      "narracao": "No Matiz, as mensagens dos números da empresa ficam numa lista só."
+    },
+    {
+      "tempo": "18,2 a 20,8 s",
+      "imagem": "A conversa entra ao lado da coluna de contatos; o responsável é sublinhado",
+      "texto": "Com responsável.",
+      "narracao": "Cada conversa pode ter um responsável."
+    },
+    {
+      "tempo": "21,4 a 26,4 s",
+      "imagem": "A tecla / abre as respostas rápidas; a escolhida vira texto",
+      "texto": "Digite /",
+      "narracao": "Pra pergunta de todo dia, digite uma barra e escolha a resposta."
+    },
+    {
+      "tempo": "27,0 a 32,3 s",
+      "imagem": "Botão Nota interna, diálogo preenchido e nota salva",
+      "texto": "Nota interna.",
+      "narracao": "Se precisar de um colega, deixe uma nota interna. O cliente não vê."
+    },
+    {
+      "tempo": "32,9 a 37,9 s",
+      "imagem": "Transferir: Bianca Prado · 4 de 15, com recado",
+      "texto": "Transfira com um recado.",
+      "narracao": "Na hora de passar a conversa, deixe um recado pra quem assume."
+    },
+    {
+      "tempo": "38,5 a 41,5 s",
+      "imagem": "Bianca vê a nota, a transferência e responde",
+      "texto": "",
+      "narracao": "Quem chega lê tudo antes de responder."
+    },
+    {
+      "tempo": "42,2 a 47,2 s",
+      "imagem": "O aviso de teste vira a frase; o ponto se solta",
+      "texto": "Em fase de teste.",
+      "narracao": "Essa parte ainda tá em fase de teste. A gente prefere avisar."
+    },
+    {
+      "tempo": "47,8 a 52,8 s",
+      "imagem": "O ponto vira o puxador da gaveta vazia, que se fecha sobre a marca",
+      "texto": "Fale com a gente pelo direct.",
+      "narracao": "Se a sua equipe vive essa cena, mande uma mensagem pra gente."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram.",
+  "cta": "Fale com a gente pelo direct"
+}

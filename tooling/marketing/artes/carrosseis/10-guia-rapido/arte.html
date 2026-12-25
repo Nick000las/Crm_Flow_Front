@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guia rápido: 9 recursos do Matiz</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Linguagem: manual de bolso. Bloco verde com o número muda de canto; a peça da tela entra por cima; a trilha no pé diz onde fica. */
+      .lamina {
+        --ponto: var(--folha);
+      }
+      .titulo {
+        position: absolute;
+        left: 84px;
+        right: 84px;
+        font-size: 96px;
+        line-height: 1.04;
+      }
+      .bl {
+        position: absolute;
+        background: var(--folha);
+        color: var(--tinta);
+        font: 600 300px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.06em;
+        display: flex;
+      }
+      .o {
+        position: absolute;
+        transform-origin: 0 0;
+      }
+      .s {
+        filter: drop-shadow(0 6px 14px rgb(15 27 51/0.1));
+      }
+      .onde {
+        position: absolute;
+        left: 84px;
+        right: 84px;
+        bottom: 84px;
+        border-top: 4px solid currentColor;
+        padding-top: 26px;
+        font: 500 38px/1.35 'Inter Matiz';
+        letter-spacing: -0.012em;
+      }
+      .onde b {
+        font-weight: 650;
+        margin-right: 14px;
+      }
+      .apoio {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        font-size: 42px;
+        line-height: 1.36;
+        color: var(--ardosia);
+        text-wrap: pretty;
+      }
+      .escura .apoio {
+        color: #d4dbe8;
+      }
+      .az {
+        position: absolute;
+        background: #fff;
+        color: var(--tinta);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .az > div {
+        flex: none;
+      }
+      .idx {
+        position: absolute;
+        left: 84px;
+        right: 84px;
+        display: flex;
+        gap: 40px;
+        align-items: baseline;
+        font: 600 58px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .idx i {
+        font-style: normal;
+        color: var(--folha);
+        width: 50px;
+      }
+      .ui-etapa__acoes,
+      .ui-etapa__negocios {
+        display: none !important;
+      }
+      .ui-editor-etapas {
+        border-radius: 14px !important;
+        overflow: hidden;
+      }
+      .corte {
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo" style="top: 92px; font-size: 124px; line-height: 1.02">
+        Guia rápido: | 9 recursos | do Matiz.
+      </h1>
+      <div id="mos"></div>
+    </div>
+
+    <div class="lamina">
+      <div
+        class="bl"
+        style="
+          right: 0;
+          top: 0;
+          width: 330px;
+          height: 420px;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        1
+      </div>
+      <h2 class="titulo" style="top: 92px; right: 370px">Etapas com os seus nomes.</h2>
+      <div class="o s" id="e1" style="left: 84px; top: 490px; transform: scale(2.73)"></div>
+      <p class="onde"><b>Onde fica</b>CRM, Configurações, Funis</p>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <div
+        class="bl"
+        style="
+          left: 0;
+          top: 0;
+          width: 1080px;
+          height: 490px;
+          align-items: flex-start;
+          padding: 4px 0 0 78px;
+        "
+      >
+        2
+      </div>
+      <div class="o s" id="e2" style="left: 84px; top: 306px; transform: scale(2.56)"></div>
+      <h2 class="titulo" style="top: 914px">O dia começa pelo que atrasou.</h2>
+      <p class="apoio" style="top: 1136px">Ao lado, leads esfriando e a agenda.</p>
+      <p class="onde"><b>Onde fica</b>Início, no menu</p>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo" style="top: 92px; font-size: 112px">Lead sem contato ganha um selo.</h2>
+      <div
+        class="bl"
+        style="
+          left: 0;
+          top: 560px;
+          width: 400px;
+          height: 460px;
+          align-items: flex-end;
+          padding: 0 0 30px 66px;
+        "
+      >
+        3
+      </div>
+      <div class="o" id="e3" style="left: 286px; top: 500px; transform: scale(2.44)"></div>
+      <p class="onde"><b>Onde ajustar</b>Funis, etapa, Esfria após</p>
+    </div>
+
+    <div class="lamina">
+      <div class="o s" id="e4" style="left: 84px; top: 84px; transform: scale(2.4)"></div>
+      <div
+        class="bl"
+        style="
+          right: 0;
+          top: 930px;
+          width: 300px;
+          height: 290px;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        4
+      </div>
+      <h2 class="titulo" style="top: 968px; right: 330px; font-size: 88px">
+        Digite o CNPJ, puxe os dados.
+      </h2>
+      <p class="onde"><b>Onde fica</b>Novo lead ou ficha do lead</p>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <h2 class="titulo" style="top: 92px">Desconto acima do teto não salva.</h2>
+      <div
+        class="bl"
+        style="
+          left: 0;
+          bottom: 250px;
+          width: 1080px;
+          height: 330px;
+          align-items: flex-end;
+          padding: 0 0 14px 78px;
+        "
+      >
+        5
+      </div>
+      <div class="o s" id="e5" style="left: 84px; top: 380px; transform: scale(2.4)"></div>
+      <p class="onde"><b>Onde fica</b>Atendimento, Configurações, O que o bot pode fazer</p>
+    </div>
+
+    <div class="lamina escura">
+      <div
+        class="bl"
+        style="
+          left: 0;
+          top: 0;
+          width: 250px;
+          height: 1440px;
+          align-items: flex-start;
+          padding: 70px 0 0 52px;
+        "
+      >
+        6
+      </div>
+      <div class="o" id="e6" style="left: 170px; top: 420px; transform: scale(2.2)"></div>
+      <h2 class="titulo" style="top: 92px; left: 300px; right: 60px; font-size: 88px">
+        Três leituras da previsão.
+      </h2>
+      <p class="onde" style="left: 300px"><b>Onde fica</b>CRM, Previsão de vendas</p>
+    </div>
+
+    <div class="lamina">
+      <div
+        class="bl"
+        style="
+          right: 0;
+          top: 470px;
+          width: 360px;
+          height: 740px;
+          align-items: flex-end;
+          justify-content: flex-end;
+          padding: 0 40px 20px 0;
+        "
+      >
+        7
+      </div>
+      <h2 class="titulo" style="top: 92px">O cliente escolhe o próprio horário.</h2>
+      <div class="o s" id="e7" style="left: 84px; top: 380px; transform: scale(2.24)"></div>
+      <p class="onde"><b>Onde fica</b>Agenda, Cadastro da agenda</p>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <div
+        class="bl"
+        style="
+          left: 0;
+          top: 0;
+          width: 520px;
+          height: 560px;
+          align-items: flex-start;
+          padding: 24px 0 0 78px;
+        "
+      >
+        8
+      </div>
+      <div class="o s" id="e8" style="left: 200px; top: 350px; transform: scale(2.62)"></div>
+      <h2 class="titulo" style="top: 1010px; font-size: 92px">A entrega também tem quadro.</h2>
+      <p class="onde"><b>Onde fica</b>Kanban, no menu</p>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo" style="top: 92px; font-size: 132px; right: 60px">
+        Ctrl K e o nome da tela.
+      </h2>
+      <div
+        class="bl"
+        style="
+          left: 0;
+          top: 430px;
+          width: 1080px;
+          height: 430px;
+          align-items: flex-start;
+          justify-content: flex-end;
+          padding: 0 84px 0 0;
+        "
+      >
+        9
+      </div>
+      <div class="o s" id="e9" style="left: 84px; top: 730px; transform: scale(2.4)"></div>
+      <p class="apoio" style="top: 1186px; color: var(--tinta)">
+        Encontra páginas, módulos e ações.
+      </p>
+      <p class="onde"><b>Onde fica</b>Em qualquer tela</p>
+    </div>
+
+    <div class="lamina escura">
+      <div id="ix"></div>
+      <div
+        data-logo="escuro"
+        data-altura="104"
+        data-ponto="#3fae5a"
+        style="position: absolute; left: 84px; top: 1120px"
+      ></div>
+      <p class="apoio" style="left: 84px; top: 1276px; color: #fff; font-size: 44px">
+        Mostre para quem cuida do funil.
+      </p>
+    </div>
+
+    <script>
+      const h = (id, x) => (document.getElementById(id).innerHTML = x);
+      const E = [
+        ['Primeira visita', '#3b82f6', 20, 3, 8],
+        ['Medição', '#6366f1', 40, 5, 6],
+        ['Proposta na mesa', '#8b5cf6', 60, 7, 9],
+        ['Obra marcada', '#f59e0b', 90, 10, 4],
+      ].map(([nome, cor, chance, dias, negocios]) => ({ nome, cor, chance, dias, negocios }));
+      h('e1', UI.editorEtapas({ soLista: true, largura: 334, etapas: E }));
+      h('e2', UI.painel({ tipo: 'atrasados', largura: 356 }));
+      h(
+        'e3',
+        UI.cartao({
+          nome: 'César Pinheiro',
+          descricao: 'Bancadas para a oficina nova',
+          email: 'cesar@exemplo.com.br',
+          telefone: '(11) 90000-0127',
+          valor: 23500,
+          responsavel: 'Rafael Nunes',
+          esfriando: 7,
+          largura: 290,
+        }),
+      );
+      h(
+        'e4',
+        '<div style="background:#fff;border-radius:14px;padding:18px;width:380px">' +
+          UI.cnpj({ estado: 'achou', largura: '100%' }) +
+          '</div>',
+      );
+      h(
+        'e5',
+        '<div style="background:#fff;border:1px solid #dfe4ec;border-radius:14px;padding:18px;width:380px;display:grid;gap:14px">' +
+          UI.campo({ rotulo: 'Desconto geral (%)', valor: '15', cursor: true, estado: 'foco' }) +
+          UI.avisoTeto({ teto: 10, largura: '100%' }) +
+          '</div>',
+      );
+      h('e6', UI.previsaoNumeros({ empilhado: true, largura: 370 }));
+      h(
+        'e7',
+        '<div class="corte" style="height:370px;width:340px;border-radius:14px 14px 0 0">' +
+          UI.agendaPublica({ largura: 340 }) +
+          '</div>',
+      );
+      h('e8', UI.cartaoEquipe({ largura: 300 }));
+      h('e9', UI.busca({ largura: 380 }));
+      // Capa: a peça menor de cada recurso, em mosaico.
+      const T = [
+        [
+          84,
+          560,
+          440,
+          250,
+          UI.selo({ tom: 'leve', icone: 'snowflake', texto: 'Esfriando há 7 dias' }),
+          3.1,
+        ],
+        [548, 560, 448, 250, UI.tecla({ texto: 'Ctrl K' }), 5.4],
+        [
+          84,
+          834,
+          560,
+          250,
+          '<b style="font:600 24px/1 Geist,Inter Matiz;white-space:nowrap"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#8b5cf6;margin-right:10px"></i>Proposta na mesa</b>',
+          2.05,
+        ],
+        [668, 834, 328, 250, UI.selo({ tom: 'sucesso', texto: 'Confirmado' }), 2.9],
+        [
+          84,
+          1108,
+          380,
+          250,
+          '<b style="font:600 24px/1 Geist,Inter Matiz;white-space:nowrap">R$ 707.290,00</b>',
+          1.85,
+        ],
+        [
+          488,
+          1108,
+          508,
+          250,
+          UI.botao({ tipo: 'contorno', icone: 'search', texto: 'Buscar dados na Receita' }),
+          2.05,
+        ],
+      ];
+      mos.innerHTML = T.map(
+        ([x, y, w, a, c, z], i) =>
+          `<div class="az" style="left:${x}px;top:${y}px;width:${w}px;height:${a}px;border-radius:32px"><div style="transform:scale(${z})">${c}</div></div>`,
+      ).join('');
+      const N = [
+        'Etapas do funil',
+        'Início',
+        'Leads esfriando',
+        'Dados pelo CNPJ',
+        'Teto de desconto',
+        'Previsão de vendas',
+        'Link de agendamento',
+        'Kanban da equipe',
+        'Ctrl K',
+      ];
+      ix.innerHTML = N.map(
+        (n, i) => `<p class="idx" style="top:${96 + i * 106}px"><i>${i + 1}</i>${n}</p>`,
+      ).join('');
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      MZ.logos();
+    </script>
+  </body>
+</html>

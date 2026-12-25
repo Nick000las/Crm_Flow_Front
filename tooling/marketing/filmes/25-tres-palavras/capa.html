@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--violeta);
+      }
+      .g {
+        position: absolute;
+        white-space: nowrap;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      .n {
+        left: 56px;
+        font-size: 440px;
+        line-height: 340px;
+        letter-spacing: 0.02em;
+      }
+      .oco {
+        color: var(--nevoa);
+        -webkit-text-stroke: 18px var(--tinta);
+        paint-order: stroke fill;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Em poucas palavras</p>
+      <h1 class="g" style="left: 80px; top: 350px; font-size: 172px; line-height: 1.05">
+        Previsão<i class="mz-ponto"></i><br />Provável<i class="mz-ponto"></i><br />Realizado<i
+          class="mz-ponto"
+        ></i>
+      </h1>
+      <div class="g n oco" style="top: 960px">
+        47<i class="mz-ponto" style="width: 76px; height: 76px"></i>
+      </div>
+      <div class="g n oco" style="top: 1300px">600</div>
+      <div
+        style="
+          position: absolute;
+          inset: 0;
+          background: var(--tinta);
+          color: #fff;
+          clip-path: inset(1206px 0 0 0);
+        "
+      >
+        <div class="g n" style="top: 960px">
+          47<i class="mz-ponto" style="width: 76px; height: 76px"></i>
+        </div>
+        <div class="g n" style="top: 1300px">600</div>
+      </div>
+      <i
+        style="
+          position: absolute;
+          left: 0;
+          top: 1201px;
+          width: 1080px;
+          height: 10px;
+          background: var(--violeta);
+        "
+      ></i>
+    </div>
+  </body>
+</html>

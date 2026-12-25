@@ -1,0 +1,24 @@
+{
+  "nome": "O caminho de um negócio no Matiz",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Mostrar, com peças reais da tela, por onde um negócio passa do primeiro contato ao pós-venda",
+  "tema": "Funil de ponta a ponta",
+  "publico": "Donos e gestores comerciais de PME B2B que ainda não viram o sistema",
+  "jornada": "Consideração",
+  "funcionalidade": "1, 5, 9, 16, 17, 38, 39",
+  "laminas": [
+    "O caminho de um negócio no Matiz. [cartão de Helena Martins]",
+    "Chega com nome e telefone. Já dá para começar. O resto entra ao longo da venda.",
+    "Já sai com a próxima tarefa. [diálogo Criar tarefa]",
+    "Respondeu? Arraste para a próxima etapa. [cartão entre duas etapas]",
+    "O orçamento nasce no negócio. Itens do catálogo, desconto e validade. O PDF sai com a sua logo.",
+    "Cada passo fica na linha do tempo. Quem atender Helena amanhã lê o que já aconteceu.",
+    "Fechou? Solte em Ganhou. [faixas Ganhou e Perdeu]",
+    "A venda ganha abre o pós-venda. Ligue a automação uma vez. O próximo negócio ganho já aparece no outro funil.",
+    "Novo contato, Próxima tarefa, Nova etapa, Orçamento, Linha do tempo, Ganhou, Pós-venda. Conheça o Matiz."
+  ],
+  "legenda": "Helena pediu preço de cadeiras para a recepção. Na planilha, esse pedido seria uma linha. Duas semanas depois, alguém perguntaria no grupo em que pé ficou.\n\nAqui você acompanha o mesmo pedido no Matiz, tela por tela. O cartão começa quase vazio e vai ganhando tarefa, valor, orçamento e histórico enquanto a conversa anda.\n\nAs etapas da sua empresa podem ter outros nomes e outra ordem: quem define é você. Os dados das telas são fictícios.\n\nConheça o Matiz.",
+  "hashtags": ["#CRM", "#FunilDeVendas", "#VendasB2B", "#GestaoComercial", "#PequenasEmpresas"],
+  "cta": "Conheça o Matiz",
+  "formato_referencia": "Demonstração passo a passo com linha contínua entre as lâminas (continuidade usada em carrosséis de SaaS como monday.com)"
+}

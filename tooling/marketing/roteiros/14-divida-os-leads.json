@@ -1,0 +1,76 @@
+{
+  "numero": 14,
+  "nome": "Divida os leads novos entre a equipe",
+  "serie": "Como faz",
+  "duracao_alvo": 37,
+  "ideia": "Cartões de contato caem do alto como fila de senha e ficam sem nome em Responsável. Quando a chave é ligada, cada um passa a cair na raia de uma pessoa, em revezamento.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Chegou um contato novo às nove. Às onze, ele ainda tava sem responsável.",
+      "legenda": "Chegou um contato novo às 9h. Às 11h, ele ainda estava sem responsável.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: UI.linhaLead sem responsável, ampliada; a hora em texto passa de 9:00 a 11:00.",
+      "tela": "Sem responsável"
+    },
+    {
+      "id": "f2",
+      "texto": "Cada vendedor achou que era do outro.",
+      "legenda": "Cada vendedor achou que era do outro.",
+      "pausa_depois": 0.6,
+      "imagem": "Três UI.avatar em volta da linha; nenhum se mexe.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "No Matiz, comece ligando a distribuição automática.",
+      "legenda": "No Matiz, comece ligando a distribuição automática.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.distribuicao({ligada:false,regras:[]}); o clique liga a UI.chave e o fundo passa de Tinta a Névoa.",
+      "tela": "1. Ligue a distribuição"
+    },
+    {
+      "id": "f4",
+      "texto": "Depois, crie um grupo com quem vai receber.",
+      "legenda": "Depois, crie um grupo com quem vai receber.",
+      "pausa_depois": 0.6,
+      "imagem": "Diálogo de grupo (o kit não tem: compor com UI.dialogo, UI.campo e UI.caixa conforme grupo-dialog.jsx): Camila, Rafael e Bianca marcados.",
+      "tela": "2. Monte o grupo"
+    },
+    {
+      "id": "f5",
+      "texto": "Aí vem a regra. Contato que veio de evento vai pra esse grupo.",
+      "legenda": "Aí vem a regra. Contato que veio de evento vai para esse grupo.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.regra({nome:'Contatos de evento',condicao:'Origem do lead é Evento',destino:'Grupo Equipe comercial'}) entra em UI.distribuicao. Conferir a redação da condição no sistema.",
+      "tela": "3. Crie a regra"
+    },
+    {
+      "id": "f6",
+      "texto": "Dentro do grupo, os contatos são divididos em rodízio.",
+      "legenda": "Dentro do grupo, os contatos são divididos em rodízio.",
+      "pausa_depois": 0.7,
+      "imagem": "Três raias com UI.avatar; quatro contatos caem um a um: Camila, Rafael, Bianca, Camila. É o momento forte do filme.",
+      "tela": "Um para cada"
+    },
+    {
+      "id": "f7",
+      "texto": "Se nenhuma regra servir, você pode usar o rodízio geral.",
+      "legenda": "Se nenhuma regra servir, você pode usar o rodízio geral.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.distribuicao: foco em 'Se nenhuma regra se aplicar', com 'Rodízio geral (todos os usuários ativos)'.",
+      "tela": ""
+    },
+    {
+      "id": "f8",
+      "texto": "Mostre pra quem cuida do funil aí na empresa.",
+      "legenda": "Mostre para quem cuida do funil aí na empresa.",
+      "pausa_depois": 0.8,
+      "imagem": "As raias viram três linhas simples e o ponto turquesa cai na próxima; marca.",
+      "tela": "Mostre para quem cuida"
+    }
+  ],
+  "cta": "Mostre para quem cuida do funil",
+  "funcionalidades": [28],
+  "aviso_teste": false
+}

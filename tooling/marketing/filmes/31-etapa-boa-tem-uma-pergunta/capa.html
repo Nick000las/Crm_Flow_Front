@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/matiz.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .p {
+        position: absolute;
+        border-radius: 50%;
+      }
+      .n {
+        position: absolute;
+        left: 430px;
+        font:
+          600 78px/1.1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Dica de funil: dica 1</p>
+      <h1 class="titulo" style="font-size: 146px">Etapa boa | tem uma | pergunta.</h1>
+      <div
+        style="
+          position: absolute;
+          left: 219px;
+          top: 960px;
+          width: 32px;
+          height: 960px;
+          background: #3b4a63;
+        "
+      ></div>
+      <div
+        style="
+          position: absolute;
+          left: 219px;
+          top: 960px;
+          width: 32px;
+          height: 240px;
+          background: #fff;
+        "
+      ></div>
+      <div
+        class="p"
+        style="
+          left: 125px;
+          top: 1090px;
+          width: 220px;
+          height: 220px;
+          background: #0f1b33;
+          border: 32px solid #fff;
+        "
+      ></div>
+      <div
+        class="p"
+        style="left: 180px; top: 1145px; width: 110px; height: 110px; background: #f5a623"
+      ></div>
+      <div class="n" style="top: 1118px; line-height: 1.08">Quem decide<br />já aprovou?</div>
+      <div
+        class="p"
+        style="
+          left: 155px;
+          top: 1510px;
+          width: 160px;
+          height: 160px;
+          background: #0f1b33;
+          border: 28px solid #3b4a63;
+        "
+      ></div>
+      <div class="n" style="top: 1547px; color: #8d9bb5">Em andamento</div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+    </script>
+  </body>
+</html>

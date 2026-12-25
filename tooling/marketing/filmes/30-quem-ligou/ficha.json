@@ -1,0 +1,58 @@
+{
+  "nome": "Quem ligou",
+  "serie": "POV do comercial",
+  "categoria": "G. Criativo",
+  "objetivo": "Brincar com o retorno prometido que não acontece e mostrar a tarefa com data.",
+  "publico": "Camila, vendedora, e Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Descoberta",
+  "funcionalidade": "Criar tarefa de ligação com data e marcar como feita",
+  "roteiro": "Uma matriz separa quem disse que ia ligar de quem ligou. As promessas se empilham em um quadrante e o quadrante de quem cumpriu está vazio. Uma das promessas ocupa o lugar vazio, cresce e vira uma tarefa com data. A tarefa é marcada como feita.",
+  "cenas": [
+    {
+      "tempo": "0 a 4,4 s",
+      "imagem": "Matriz de quatro quadrantes; papéis caem à direita: Engano, Telemarketing, Pesquisa rápida, Um caso urgente",
+      "texto": "Disse que ia ligar.",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,4 a 7,2 s",
+      "imagem": "A câmera entra em Disse e não ligou; as promessas se empilham",
+      "texto": "“Te ligo amanhã”, “Segunda, sem falta”, “Já te retorno”, “Cinco minutinhos”, “Só vou confirmar”, “Hoje ainda”",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,2 a 9,4 s",
+      "imagem": "A câmera sobe para o quadrante vazio Disse e ligou",
+      "texto": "Ninguém, por enquanto.",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,4 a 12,8 s",
+      "imagem": "O papel “Te ligo amanhã” cresce e vira a janela Criar tarefa; clique em Amanhã e em Criar tarefa",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "12,8 a 14,6 s",
+      "imagem": "A janela encolhe e vira a linha da tarefa",
+      "texto": "Com data, vira tarefa.",
+      "narracao": ""
+    },
+    {
+      "tempo": "14,6 a 16,3 s",
+      "imagem": "A tarefa é marcada como feita",
+      "texto": "E alguém ligou.",
+      "narracao": ""
+    },
+    {
+      "tempo": "16,3 a 17,6 s",
+      "imagem": "Símbolo do Matiz",
+      "texto": "",
+      "narracao": ""
+    }
+  ],
+  "legenda": "“Te ligo amanhã.” Quem trabalha com vendas já disse, já ouviu e já esqueceu.\n\nNo Matiz, o retorno prometido vira tarefa no negócio: tipo, título, dia e hora. Quando a ligação acontece, você marca como feita.\n\nQual dessas promessas você mais escuta? Conte nos comentários.",
+  "hashtags": ["#MatizCRM", "#CRM", "#VendasB2B", "#GestaoComercial", "#RotinaComercial"],
+  "cta": "Conte nos comentários qual promessa você mais escuta",
+  "formato_referencia": "Matriz 2x2 de humor, com a câmera andando entre os quadrantes"
+}

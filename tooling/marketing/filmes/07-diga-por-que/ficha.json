@@ -1,0 +1,40 @@
+{
+  "nome": "Perdeu? Diga por quê",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que o motivo da perda é pedido na hora e fica no negócio",
+  "publico": "Gestor comercial de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "4. Motivo da perda na hora de perder",
+  "roteiro": "O cliente sumiu. O cartão cai em Perdeu, o sistema pergunta o motivo, a resposta escolhida voa para o registro do negócio.",
+  "cenas": [
+    {
+      "tempo": "0-3,0 s",
+      "imagem": "Cartão já no ar, desce até a faixa Perdeu",
+      "texto": "O cliente sumiu.",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,0-7,1 s",
+      "imagem": "Mergulho na faixa; o diálogo sobe, o motivo é escolhido e confirmado",
+      "texto": "(interface) Por que perdeu?",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,1-10,5 s",
+      "imagem": "O motivo escolhido voa para o negócio; a câmera chega perto da linha",
+      "texto": "O motivo fica no negócio.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,5-14,2 s",
+      "imagem": "A tinta sobe; o ponto da frase cai e completa o símbolo",
+      "texto": "Perdeu? Diga por quê.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Três mensagens sem resposta. Você sabe que aquele negócio acabou, mas daqui a dois meses alguém vai perguntar o que aconteceu.\n\nNo Matiz, ao arrastar um negócio para Perdeu, o sistema pede o motivo antes de encerrar, se essa regra estiver ligada no seu funil. A lista usa as palavras da sua empresa.\n\nDepois é só abrir o negócio: a data e o motivo estão lá.\n\nMostre para quem cuida do funil aí na empresa.",
+  "hashtags": ["#CRM", "#FunilDeVendas", "#GestãoComercial", "#VendasB2B", "#PME"],
+  "cta": "Mostre para quem cuida do funil",
+  "formato_referencia": "Um gesto do cursor que abre o próximo elemento (Pipedrive e Slack)"
+}

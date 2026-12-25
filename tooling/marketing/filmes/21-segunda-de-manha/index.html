@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Segunda de manhã</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      /* A pilha monoespaçada do kit cita esta fonte; nenhuma peça deste filme a usa. */
+      @font-face {
+        font-family: 'SFMono-Regular';
+        src: url('assets/fonts/inter.woff2') format('woff2');
+      }
+      #fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      .ato,
+      .peca {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .ato {
+        width: 1080px;
+        height: 1920px;
+      }
+      .t {
+        position: absolute;
+        left: 90px;
+        width: 900px;
+        font-size: 112px;
+        color: var(--tinta);
+      }
+      .t.claro {
+        color: #fff;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: #0f1b33;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        color: #fff;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 40;
+      }
+      .desenho {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      .papel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--tinta);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        box-shadow: 0 6px 0 rgba(15, 27, 51, 0.18);
+      }
+      .risco {
+        height: 8px;
+        border-radius: 4px;
+        background: #ccd5e4;
+        margin-top: 26px;
+      }
+      #folha {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 760px;
+        height: 1400px;
+        background: #fff;
+        border-radius: 26px;
+      }
+      .item {
+        position: absolute;
+        left: 200px;
+        font:
+          600 76px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      .duvida {
+        position: absolute;
+        left: 112px;
+        top: 150px;
+        font:
+          600 72px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      .duvida b {
+        display: block;
+        width: 430px;
+        height: 7px;
+        border-radius: 4px;
+        background: #b9c5d9;
+        margin-top: 100px;
+        transform-origin: 0 50%;
+      }
+      #traco {
+        position: absolute;
+        height: 9px;
+        border-radius: 5px;
+        background: var(--azul);
+        transform-origin: 0 50%;
+      }
+      .ponto {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #col .ui-painel {
+        position: absolute;
+        left: 0;
+      }
+      .so-lead .ui-contato__resumo,
+      .so-lead .ui-contato__acoes,
+      .so-fone .ui-contato__resumo,
+      .so-fone .ui-contato__acoes,
+      .so-fone .ui-contato__cabeca,
+      .so-fone .ui-contato__fechar,
+      .so-fone .ui-contato__topo,
+      .so-fone .ui-contato__linha:not(:nth-child(2)) {
+        display: none;
+      }
+      .ui-contato__ligar > :first-child {
+        display: none !important;
+      }
+      .so-lead .ui-contato__secao {
+        border-top: 0 !important;
+        padding-top: 0 !important;
+      }
+      #hist .ui-evento {
+        background: #fff;
+      }
+      #hist .ui-evento:first-child {
+        box-shadow: 0 0 0 1.5px var(--azul);
+      }
+      #ligar .ui-contato {
+        border-radius: 12px;
+        box-shadow: 0 0 0 1px #dfe4ee;
+      }
+      #ligar .ui-contato__secao {
+        border-top: 0 !important;
+        padding-top: 0 !important;
+      }
+      .so-lead .ui-contato__info,
+      .so-lead .ui-contato__texto {
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="55.64"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="55.64"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="fundo"></div>
+        <div class="ato" id="a1">
+          <div class="peca" id="caderno"></div>
+          <div class="peca" id="chaves"></div>
+          <div class="peca" id="xicara"></div>
+          <h1 class="titulo t claro" id="t1a" style="top: 276px; font-size: 96px">Segunda,</h1>
+          <h1 class="titulo t claro" id="t1b" style="top: 356px; font-size: 250px; line-height: 1">
+            8:10.
+          </h1>
+          <div
+            class="papel"
+            id="p1"
+            style="
+              width: 430px;
+              height: 400px;
+              background: #cfdcff;
+              padding: 44px 40px;
+              font-size: 60px;
+            "
+          >
+            Ligar de volta, urgente!
+            <div style="font: 500 36px 'Inter Matiz'; letter-spacing: 0; margin-top: 34px">
+              sexta, 17h40
+            </div>
+          </div>
+          <div
+            class="papel"
+            id="p2"
+            style="
+              width: 560px;
+              height: 520px;
+              background: #fff;
+              padding: 50px 46px;
+              font-size: 60px;
+            "
+          >
+            Quem era este número?
+            <div class="risco"></div>
+            <div class="risco" style="width: 80%"></div>
+            <div class="risco" style="width: 92%"></div>
+            <div class="risco" style="width: 46%"></div>
+          </div>
+          <div
+            class="papel"
+            id="p3"
+            style="
+              width: 640px;
+              height: 820px;
+              background: #f4f6fa;
+              padding: 56px 52px;
+              font-size: 84px;
+            "
+          >
+            Proposta
+            <div class="risco" style="margin-top: 44px"></div>
+            <div class="risco" style="width: 86%"></div>
+            <div class="risco" style="width: 94%"></div>
+            <div style="font: 600 48px 'Plus Jakarta Sans'; margin-top: 46px">Resposta: ______</div>
+            <div class="risco" style="margin-top: 46px"></div>
+            <div class="risco" style="width: 70%"></div>
+          </div>
+        </div>
+        <div class="ato" id="a3">
+          <h1 class="titulo t" id="t3" style="top: 350px; font-size: 190px; line-height: 1">
+            Início.
+          </h1>
+          <h1 class="titulo t" id="t4" style="top: 310px">Negócios | atrasados.</h1>
+          <h1 class="titulo t claro" id="t5a" style="top: 284px; font-size: 92px">Daniela,</h1>
+          <h1 class="titulo t claro" id="t5b" style="top: 372px; font-size: 210px; line-height: 1">
+            9 dias.
+          </h1>
+          <h1 class="titulo t" id="t6" style="top: 310px">Leads | esfriando.</h1>
+          <h1 class="titulo t claro" id="t7" style="top: 310px">Agenda | de hoje.</h1>
+          <div class="peca" id="col"></div>
+        </div>
+        <div class="ato" id="a8"><div class="peca" id="ficha"></div></div>
+        <div class="ato" id="a9">
+          <h1 class="titulo t" id="t9" style="top: 310px">Leia antes | de ligar.</h1>
+          <div class="peca" id="hist"></div>
+          <div class="peca" id="ligar"></div>
+        </div>
+        <div class="ato" id="a10">
+          <div class="peca" id="caderno2"></div>
+          <div class="peca" id="xicara2"></div>
+          <div class="item" id="i1" style="top: 742px">Ligar: Daniela</div>
+          <div class="item" id="i2" style="top: 868px">Retomar: César</div>
+          <div class="item" id="i3" style="top: 994px">14h: Fernanda</div>
+          <div id="traco"></div>
+        </div>
+        <div class="ato" id="a11">
+          <h1
+            class="titulo t claro"
+            id="t11"
+            style="top: 300px; text-align: center; font-size: 124px"
+          >
+            Conheça | o Matiz.
+          </h1>
+          <div
+            id="simb"
+            style="position: absolute; left: 390px; top: 640px; width: 300px; height: 300px"
+          ></div>
+          <p
+            id="slogan"
+            style="
+              position: absolute;
+              left: 90px;
+              width: 900px;
+              top: 996px;
+              text-align: center;
+              color: #fff;
+              font:
+                500 56px/1.2 'Inter Matiz',
+                sans-serif;
+              letter-spacing: -0.02em;
+            "
+          >
+            Seu jeito de vender.
+          </p>
+        </div>
+        <div class="ponto" id="bola"></div>
+        <div id="cursor"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-fala="f2"
+        data-parte="0.02"
+        data-soma="0"
+        data-start="7.50"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/papel-pagina-3.wav"
+        data-fala="f2"
+        data-parte="0.68"
+        data-soma="0"
+        data-start="10.78"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-fala="f3"
+        data-parte="0"
+        data-soma="0"
+        data-start="12.97"
+        data-duration="0.6"
+        data-track-index="9"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f5"
+        data-parte="0.4"
+        data-soma="0"
+        data-start="24.32"
+        data-duration="0.5"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f7"
+        data-parte="0"
+        data-soma="-0.3"
+        data-start="32.25"
+        data-duration="0.6"
+        data-track-index="9"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f8"
+        data-parte="0.44"
+        data-soma="0"
+        data-start="39.20"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f9"
+        data-parte="0.82"
+        data-soma="0"
+        data-start="45.91"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/marcador-traco.wav"
+        data-fala="f10"
+        data-parte="0.35"
+        data-soma="0"
+        data-start="48.12"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        N = (id, p = 0, s = 0) => NARRA.em(id, p, s);
+      const TINTA = '#0f1b33',
+        NEVOA = '#f4f6fa';
+      /* ---------- a mesa ---------- */
+      const furos = Array.from(
+        { length: 14 },
+        (_, i) =>
+          `<circle cx="52" cy="${70 + i * 96}" r="13" fill="${TINTA}"/><path d="M52 ${70 + i * 96}H-26" stroke="#9fb0cc" stroke-width="10" stroke-linecap="round"/>`,
+      ).join('');
+      const caderno = `<div id="ID" style="position:absolute;width:760px;height:1400px;background:#fff;border-radius:26px"></div><svg class="desenho espiral" width="760" height="1400">${furos}</svg>`;
+      q('#caderno').innerHTML =
+        caderno.replace('ID', 'folha') + '<div class="duvida">Ligar para<b></b></div>';
+      q('#caderno2').innerHTML = caderno
+        .replace('ID', 'folha2')
+        .replace('width:760px', 'width:900px');
+      const xicara = `<svg class="desenho" width="400" height="400" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#dbe3f1"/><circle cx="200" cy="200" r="150" fill="#c3cfe3"/><rect x="318" y="176" width="110" height="48" rx="24" fill="#fff" transform="rotate(38 200 200)"/><circle cx="200" cy="200" r="126" fill="#fff"/><circle cx="200" cy="200" r="104" fill="#3b4a63"/><path d="M128 178a76 76 0 0 1 60-52" fill="none" stroke="#8b9ab4" stroke-width="9" stroke-linecap="round"/></svg>`;
+      q('#xicara').innerHTML = xicara;
+      q('#xicara2').innerHTML = xicara.replace(
+        '</svg>',
+        `<g class="vapor" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path pathLength="1" d="M160 232c-22-26 22-40 0-68s18-36 4-60"/><path pathLength="1" d="M204 232c-22-26 22-40 0-68s18-36 4-60"/><path pathLength="1" d="M248 232c-22-26 22-40 0-68s18-36 4-60"/></g></svg>`,
+      );
+      q('#chaves').innerHTML =
+        `<svg class="desenho" width="240" height="330" viewBox="0 0 240 330" fill="none" stroke="#dbe3f1" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"><circle cx="90" cy="70" r="54"/><circle cx="66" cy="160" r="34"/><path d="M58 196L34 310l24 6 8-34 20 4 6-28-20-4 10-50"/><circle cx="146" cy="152" r="34"/><path d="M160 186l42 104 24-10-12-30 18-8-10-26-18 8-18-46"/></svg>`;
+      /* ---------- as peças ---------- */
+      const V = 22;
+      q('#col').innerHTML =
+        UI.painel({ id: 'pa' }) +
+        UI.painel({ id: 'pe', tipo: 'esfriando' }) +
+        UI.painel({ id: 'pg', tipo: 'agenda' });
+      const ha = q('#pa').offsetHeight,
+        he = q('#pe').offsetHeight;
+      q('#pe').style.top = ha + V + 'px';
+      q('#pg').style.top = ha + he + 2 * V + 'px';
+      const Y = { pa: 0, pe: ha + V, pg: ha + he + 2 * V };
+      const dani = {
+        negocio: 'Contrato mensal de papelaria',
+        nome: 'Daniela Furtado',
+        valor: 14400,
+        etapa: 'Proposta enviada',
+        responsavel: 'Bianca Prado',
+        tarefa: null,
+        telefone: '(11) 90000-0135',
+        email: 'daniela@exemplo.com.br',
+        interacao: '12/02/2027',
+        agendamentos: [],
+        historico: [],
+      };
+      q('#ficha').innerHTML = UI.contato({ ...dani, largura: 400, classe: 'so-lead' });
+      q('#ligar').innerHTML = UI.contato({ ...dani, largura: 400, classe: 'so-fone' });
+      q('#hist').innerHTML = UI.historico({
+        largura: 400,
+        cabeca: false,
+        itens: [
+          {
+            tipo: 'Atividades',
+            data: '12/02/2027, 16:20',
+            texto: 'Daniela pediu entrega às terças',
+          },
+          { tipo: 'Orçamentos', data: '05/02/2027, 10:40', texto: 'Orçamento nº 2 (enviado)' },
+        ],
+      });
+      q('#simb').innerHTML = MZ.simbolo({ tamanho: 300, fundo: '#ffffff', barras: TINTA });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      const P = {};
+      ['t1a', 't1b', 't3', 't4', 't5a', 't5b', 't6', 't7', 't9', 't11'].forEach(
+        (i) => (P[i] = MZ.palavras('#' + i, { janela: ['t3', 't11'].includes(i) })),
+      );
+      /* ---------- utilidades ---------- */
+      const tl = gsap.timeline({ paused: true });
+      const mostra = (s, a, b) => {
+        gsap.set(s, { autoAlpha: 0 });
+        tl.set(s, { autoAlpha: 1 }, a);
+        if (b !== undefined) tl.set(s, { autoAlpha: 0 }, b);
+      };
+      const entraP = (p, t, g = 0.08) =>
+        tl.fromTo(
+          p,
+          { opacity: 0, filter: 'blur(7px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: g, immediateRender: true },
+          t,
+        );
+      const saiP = (p, t) =>
+        tl.to(
+          p,
+          { opacity: 0, filter: 'blur(7px)', duration: 0.16, stagger: 0.02, ease: 'power2.in' },
+          t,
+        );
+      const clique = (t) =>
+        tl
+          .to('#cursor', { scale: 0.84, duration: 0.08, ease: 'power2.out' }, t - 0.08)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t);
+      const vai = (p, t, d = 0.6) =>
+        tl.to('#cursor', { x: p.x, y: p.y, duration: d, ease: 'power3.inOut' }, t - d);
+      const cor = (c, t, d = 0.45) =>
+        tl.to('#fundo', { backgroundColor: c, duration: d, ease: 'power2.inOut' }, t);
+      const cam = (o, t, d = 0.75, e = 'power3.inOut') =>
+        tl.to('#col', { ...o, duration: d, ease: e }, t);
+      const foco = (p, s, x, y) => ({ scale: s, x, y: y - Y[p] * s });
+      const dentro = (cont, el) => {
+        const c = q(cont).getBoundingClientRect(),
+          r = el.getBoundingClientRect();
+        return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+      };
+      const linha = (p, i) => qa('#' + p + ' .ui-painel__linha')[i];
+      const DL = dentro('#col', linha('pa', 0)),
+        DN = dentro('#col', linha('pa', 0).querySelector('.ui-painel__nome'));
+      const DTel = dentro('#ligar', q('#ligar .ui-contato__telefone'));
+      gsap.set('#cursor', { x: 1150, y: 1500 });
+      gsap.set('#bola', { autoAlpha: 0 });
+      /* ---------- 1: a mesa ---------- */
+      gsap.set('#caderno', { x: 110, y: 660, rotation: -5 });
+      gsap.set('#xicara', { x: 680, y: 590, scale: 0.95 });
+      gsap.set('#chaves', { x: 810, y: 1330, rotation: 12 });
+      tl.fromTo(
+        '#xicara',
+        { x: 760, y: 520 },
+        { x: 680, y: 590, duration: 1, ease: 'power4.out' },
+        0,
+      );
+      /* o café encosta, o caderno espera: a xícara é empurrada antes dos papéis */
+      tl.to(
+        '#caderno',
+        { rotation: -3, x: 120, duration: 0.8, ease: 'power3.inOut' },
+        N('f1', 0.5),
+      );
+      tl.to(
+        '#xicara',
+        {
+          x: 650,
+          y: 640,
+          rotation: -14,
+          transformOrigin: '50% 50%',
+          duration: 0.8,
+          ease: 'power3.inOut',
+        },
+        N('f1', 0.5),
+      );
+      gsap.set('.duvida', { opacity: 0 });
+      gsap.set('.duvida b', { scaleX: 0 });
+      tl.to('.duvida', { opacity: 1, duration: 0.2 }, N('f1', 0.58)).to(
+        '.duvida b',
+        { scaleX: 1, duration: 0.5, ease: 'power3.inOut' },
+        N('f1', 0.7),
+      );
+      /* ---------- 2: três papéis ---------- */
+      saiP([...P.t1a, ...P.t1b], N('f1', 1, 0.1));
+      [
+        ['#p1', { x: 110, y: 330, rotation: -7 }, { x: -500, y: 200, rotation: -30 }, 0.02, 0.5],
+        ['#p2', { x: 440, y: 450, rotation: 5 }, { x: 1200, y: 300, rotation: 24 }, 0.36, 0.65],
+        ['#p3', { x: 180, y: 600, rotation: -3 }, { x: 260, y: 2000, rotation: 12 }, 0.68, 0.55],
+      ].forEach(([s, a, de, p, d]) =>
+        tl.fromTo(
+          s,
+          de,
+          { ...a, duration: d, ease: 'power4.out', immediateRender: true },
+          N('f2', p),
+        ),
+      );
+      /* ---------- 3: o caderno vira a tela ---------- */
+      const t3 = N('f3', 0, -0.1);
+      tl.to(['#p1', '#p2', '#p3'], { x: '-=1300', duration: 0.5, ease: 'power3.in' }, t3);
+      tl.to('#xicara', { y: -520, duration: 0.5, ease: 'power3.in' }, t3 + 0.12).to(
+        '#chaves',
+        { x: 1250, duration: 0.45, ease: 'power3.in' },
+        t3 + 0.12,
+      );
+      tl.to(['#caderno .espiral', '.duvida'], { opacity: 0, duration: 0.2 }, t3 + 0.35);
+      tl.to(
+        '#caderno',
+        { x: -190, y: -100, rotation: 0, scale: 1.95, duration: 0.75, ease: 'power3.inOut' },
+        t3 + 0.3,
+      );
+      tl.set('#fundo', { backgroundColor: NEVOA }, t3 + 1.06);
+      tl.to('#a1', { autoAlpha: 0, duration: 0.25 }, t3 + 1.06);
+      mostra('#a3', t3 + 0.8, N('f9', 0, 0.1));
+      gsap.set(P.t3, { yPercent: 130 });
+      tl.to(P.t3, { yPercent: 0, duration: 0.6, ease: 'power4.out' }, N('f3', 0.17));
+      gsap.set('#col', foco('pa', 2, 90, 600));
+      ['#pa', '#pe', '#pg'].forEach((s, i) =>
+        tl.fromTo(
+          s,
+          { y: 900 },
+          { y: 0, duration: 0.65, ease: 'expo.out', immediateRender: true },
+          N('f3', [0.24, 0.42, 0.56][i]),
+        ),
+      );
+      /* ---------- 4: atrasados ---------- */
+      const t4 = N('f3', 1, 0.12);
+      saiP(P.t3, t4);
+      cam(foco('pa', 2.36, 87, 620), t4, 0.8);
+      entraP(P.t4, t4 + 0.45);
+      const lin = [0, 1, 2].map((i) => linha('pa', i));
+      tl.fromTo(
+        lin,
+        { backgroundColor: 'rgba(45,91,255,0)' },
+        {
+          keyframes: [
+            { backgroundColor: 'rgba(45,91,255,.12)', duration: 0.18 },
+            { backgroundColor: 'rgba(45,91,255,0)', duration: 0.3 },
+          ],
+          stagger: 0.22,
+        },
+        N('f4', 0.5),
+      );
+      /* ---------- 5: Daniela ---------- */
+      const t5 = N('f4', 1, 0.2);
+      saiP(P.t4, t5);
+      cor(TINTA, t5, 0.4);
+      tl.to(
+        [lin[1], lin[2], q('#pa .ui-painel__cabeca')],
+        { opacity: 0.16, duration: 0.35 },
+        t5 + 0.05,
+      );
+      tl.to(['#pe', '#pg'], { opacity: 0, duration: 0.2 }, t5);
+      cam({ scale: 2.62, x: 37, y: 760 - DL.y * 2.62 }, t5, 0.7);
+      entraP(P.t5a, t5 + 0.4);
+      const nove = P.t5b[0];
+      entraP(P.t5b, N('f5', 0.4), 0.12);
+      /* ---------- 6: esfriando ---------- */
+      const t6 = N('f5', 1, 0.12);
+      saiP([...P.t5a, ...P.t5b], t6);
+      cor(NEVOA, t6, 0.4);
+      tl.to(['#pe', '#pg'], { opacity: 1, duration: 0.2 }, t6);
+      cam(foco('pe', 2.5, 90, 640), t6, 0.85);
+      tl.to([lin[1], lin[2], q('#pa .ui-painel__cabeca')], { opacity: 1, duration: 0.2 }, t6 + 0.7);
+      entraP(P.t6, t6 + 0.5);
+      const ces = linha('pe', 0);
+      tl.to(ces, { backgroundColor: 'rgba(45,91,255,.1)', duration: 0.25 }, N('f6', 0.48));
+      cam(foco('pe', 3.1, 40, 600), N('f6', 0.46), 0.7);
+      tl.to('#pa', { opacity: 0, duration: 0.3 }, t6 + 0.3).set(
+        '#pa',
+        { opacity: 1 },
+        N('f7', 1, 0.4),
+      );
+      const elos = qa(
+        '#pe .ui-botao,#pg .ui-botao,#pe .ui-painel__cabeca>:last-child,#pg .ui-painel__cabeca>:last-child',
+      );
+      tl.set(elos, { opacity: 0 }, t6 + 0.2).set(elos, { opacity: 1 }, N('f7', 1, 0.4));
+      /* ---------- 7: agenda ---------- */
+      const t7 = N('f6', 1, 0.14);
+      saiP(P.t6, t7);
+      cor(TINTA, t7, 0.45);
+      cam(foco('pg', 2.36, 87, 640), t7, 0.8);
+      entraP(P.t7, t7 + 0.5);
+      tl.to('#pe', { opacity: 0, duration: 0.2 }, t7 + 0.3);
+      cam(foco('pg', 3.05, 20, 600), N('f7', 0.38), 0.7);
+      tl.to(
+        linha('pg', 0),
+        { backgroundColor: 'rgba(45,91,255,.1)', duration: 0.25 },
+        N('f7', 0.5),
+      );
+      tl.to(linha('pg', 1), { opacity: 0.25, duration: 0.25 }, N('f7', 0.5));
+      /* ---------- 8: volta à Daniela e abre a ficha ---------- */
+      const t8 = N('f7', 1, 0.12);
+      saiP(P.t7, t8);
+      cor(NEVOA, t8, 0.45);
+      tl.set([ces, linha('pg', 0)], { backgroundColor: 'rgba(45,91,255,0)' }, t8 + 0.3).set(
+        linha('pg', 1),
+        { opacity: 1 },
+        t8 + 0.3,
+      );
+      const C8 = foco('pa', 2.36, 87, 340);
+      cam(C8, t8, 0.7);
+      tl.to('#pe', { opacity: 1, duration: 0.2 }, t8 + 0.35);
+      const k8 = N('f8', 0.44);
+      vai(
+        { x: C8.x + (DN.x + DN.w * 0.8) * 2.36, y: C8.y + (DN.y + DN.h * 0.55) * 2.36 },
+        k8 - 0.05,
+        0.6,
+      );
+      clique(k8);
+      tl.to(lin[0], { backgroundColor: 'rgba(45,91,255,.14)', duration: 0.1 }, k8 - 0.12);
+      const S8 = 2.36,
+        F0 = { x: 68, y: 300, scale: S8 },
+        hf = q('#ficha').firstElementChild.offsetHeight;
+      mostra('#a8', k8 + 0.04, N('f9', 0, 0.3));
+      gsap.set('#ficha', F0);
+      const topo = C8.y + DL.y * 2.36 - F0.y,
+        base = hf * S8 - topo - DL.h * 2.36;
+      tl.fromTo(
+        '#ficha',
+        {
+          clipPath: `inset(${Math.max(0, topo / S8)}px 0px ${Math.max(0, base / S8)}px 0px round 14px)`,
+        },
+        {
+          clipPath: 'inset(0px 0px 0px 0px round 14px)',
+          duration: 0.5,
+          ease: 'expo.out',
+          immediateRender: true,
+        },
+        k8 + 0.04,
+      );
+      tl.to('#col', { opacity: 0, duration: 0.2 }, k8 + 0.06);
+      tl.to('#cursor', { x: 1150, y: 1500, duration: 0.45, ease: 'power3.in' }, k8 + 0.2);
+      /* ---------- 9: a última anotação ---------- */
+      const t9 = N('f8', 1, 0.2);
+      tl.to('#ficha', { x: -1100, duration: 0.42, ease: 'power3.in' }, t9);
+      mostra('#a9', t9 + 0.2, N('f10', 0, 0.05));
+      gsap.set('#hist', { y: 590, x: 90, scale: 2.25 });
+      tl.fromTo(
+        '#hist',
+        { x: 1120 },
+        { x: 90, duration: 0.6, ease: 'power4.out', immediateRender: true },
+        t9 + 0.25,
+      );
+      entraP(P.t9, t9 + 0.45);
+      const evs = qa('#hist .ui-evento');
+      tl.to(evs[1], { opacity: 0.25, duration: 0.3 }, N('f9', 0.18));
+      const hh = q('#hist').firstElementChild.offsetHeight * 2.25,
+        yl = 590 + hh + 24;
+      gsap.set('#ligar', { x: 90, y: yl, scale: 2.25 });
+      tl.fromTo(
+        '#ligar',
+        { y: 1980 },
+        { y: yl, duration: 0.6, ease: 'power4.out', immediateRender: true },
+        N('f9', 0.48),
+      );
+      const k9 = N('f9', 0.82);
+      vai(
+        { x: 90 + (DTel.x + DTel.w * 0.6) * 2.25, y: yl + (DTel.y + DTel.h * 0.6) * 2.25 },
+        k9 - 0.05,
+        0.6,
+      );
+      clique(k9);
+      tl.to('#ligar .ui-contato__telefone', { backgroundColor: '#e3ebff', duration: 0.1 }, k9);
+      tl.to('#cursor', { x: 1150, y: 1500, duration: 0.4, ease: 'power3.in' }, k9 + 0.3);
+      /* ---------- 10: a mesa outra vez ---------- */
+      const t10 = N('f9', 1, 0.22);
+      gsap.set('#caderno2', { x: 90, y: 640 });
+      gsap.set('#xicara2', { x: 330, y: 180, scale: 1.05 });
+      mostra('#a10', t10, N('f11', 0, 0.35));
+      tl.fromTo(
+        '#a10',
+        { y: 1920 },
+        { y: 0, duration: 0.6, ease: 'power4.out', immediateRender: true },
+        t10,
+      );
+      tl.to('#a9', { y: -700, opacity: 0, duration: 0.35, ease: 'power3.in' }, t10 - 0.02);
+      cor(TINTA, t10, 0.35);
+      gsap.set('.vapor path', { strokeDasharray: '1 1', strokeDashoffset: 1 });
+      gsap.set('.vapor', { opacity: 0.9 });
+      tl.to(
+        '.vapor path',
+        { strokeDashoffset: 0, duration: 0.9, stagger: 0.15, ease: 'power2.out' },
+        t10 + 0.4,
+      );
+      const i1 = q('#i1'),
+        wx = i1.offsetWidth + 36,
+        yx = i1.offsetTop + 44;
+      Object.assign(q('#traco').style, { left: '182px', top: yx - 4 + 'px', width: wx + 'px' });
+      gsap.set('#traco', { scaleX: 0 });
+      const r10 = N('f10', 0.35);
+      tl.set('#bola', { autoAlpha: 1, x: 182 - 22, y: yx - 22 }, r10 - 0.05);
+      tl.to('#traco', { scaleX: 1, duration: 0.55, ease: 'power2.inOut' }, r10).to(
+        '#bola',
+        { x: 182 + wx - 22, duration: 0.55, ease: 'power2.inOut' },
+        r10,
+      );
+      tl.to('#i1', { opacity: 0.4, duration: 0.2 }, r10 + 0.5);
+      /* ---------- 11: o ponto acha o lugar dele na marca ---------- */
+      const t11 = N('f10', 1, 0.3);
+      tl.to('#a10', { y: 1920, duration: 0.5, ease: 'power3.in' }, t11);
+      mostra('#a11', t11 + 0.3);
+      const D = 300 / 56,
+        cx = 390 + (45.25 - 4) * D,
+        cy = 640 + (20.25 - 4) * D,
+        esc = (10 * D) / 44;
+      gsap.set('#simb .ponto', { opacity: 0 });
+      tl.to('#bola', { x: cx - 22, duration: 0.75, ease: 'power2.inOut' }, t11 + 0.05).to(
+        '#bola',
+        { y: cy - 22, scale: esc, duration: 0.75, ease: 'power3.inOut' },
+        t11 + 0.05,
+      );
+      tl.fromTo(
+        '#simb rect:first-child',
+        { scale: 0, transformOrigin: '74% 29%' },
+        { scale: 1, duration: 0.5, ease: 'power4.out', immediateRender: true },
+        t11 + 0.62,
+      );
+      tl.fromTo(
+        '#simb .barra',
+        { scaleY: 0, transformOrigin: '50% 100%' },
+        { scaleY: 1, duration: 0.45, stagger: 0.08, ease: 'power4.out', immediateRender: true },
+        t11 + 0.82,
+      );
+      gsap.set(P.t11, { yPercent: 130 });
+      tl.to(
+        P.t11,
+        { yPercent: 0, duration: 0.6, stagger: 0.08, ease: 'power4.out' },
+        N('f11', 0.12),
+      );
+      gsap.set('#slogan', { opacity: 0 });
+      tl.to('#slogan', { opacity: 1, duration: 0.4 }, N('f11', 0.7));
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

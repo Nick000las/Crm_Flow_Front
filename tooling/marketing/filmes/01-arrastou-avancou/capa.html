@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo">Arrastou, | avançou.</h1>
+      <div class="objeto" id="o" style="top: 850px"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML =
+        UI.coluna({
+          nome: 'Proposta enviada',
+          contagem: 10,
+          soma: 336800,
+          largura: 300,
+          cartoes: [
+            { estado: 'arrastando' },
+            {
+              nome: 'Daniela Furtado',
+              descricao: 'Contrato mensal de papelaria',
+              email: 'daniela@exemplo.com.br',
+              telefone: '(11) 90000-0135',
+              valor: 14400,
+              responsavel: 'Bianca Prado',
+            },
+          ],
+          adicionar: false,
+        }) +
+        '<span style="position:absolute;left:218px;top:150px">' +
+        UI.cursor({ tamanho: 44 }) +
+        '</span>';
+      o.style.transform = 'scale(3)';
+      o.querySelector('.ui-coluna__lista').style.overflow = 'visible';
+      o.querySelector('.ui-cartao').style.transform = 'rotate(-2.4deg)';
+    </script>
+  </body>
+</html>

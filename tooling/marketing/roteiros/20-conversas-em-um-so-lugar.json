@@ -1,0 +1,92 @@
+{
+  "numero": 20,
+  "nome": "Conversas da equipe em um só lugar",
+  "serie": "Lançamento",
+  "duracao_alvo": 56,
+  "ideia": "Começa com um celular trancado numa gaveta desenhada em linhas; quando ela abre, as conversas saem e se alinham numa lista que a equipe vê. A lista fica à esquerda como espinha e cada recurso acontece ao lado.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "O Rafael tá de férias. E a conversa com o cliente ficou no celular dele.",
+      "legenda": "O Rafael está de férias. E a conversa com o cliente ficou no celular dele.",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: UI.celular apagado dentro de um contorno de gaveta.",
+      "tela": "Ficou no celular dele"
+    },
+    {
+      "id": "f2",
+      "texto": "O cliente escreve de novo, e ninguém sabe o que foi combinado.",
+      "legenda": "O cliente escreve de novo, e ninguém sabe o que foi combinado.",
+      "pausa_depois": 0.6,
+      "imagem": "O celular acende três vezes na gaveta fechada.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "No Matiz, as mensagens dos números da empresa ficam numa lista só.",
+      "legenda": "No Matiz, as mensagens dos números da empresa ficam numa lista só.",
+      "pausa_depois": 0.6,
+      "imagem": "A gaveta abre e as linhas UI.conversaNaLista se alinham. Aviso 'Demonstração em ambiente de teste' a 32 px ou mais em todas as cenas de conversa.",
+      "tela": "Uma lista para a equipe"
+    },
+    {
+      "id": "f4",
+      "texto": "Cada conversa pode ter um responsável.",
+      "legenda": "Cada conversa pode ter um responsável.",
+      "pausa_depois": 0.6,
+      "imagem": "O topo de UI.conversa mostra 'Responsável: Bianca Prado'; o campo 'Buscar mensagem, nome ou telefone' filtra a lista.",
+      "tela": "Com responsável"
+    },
+    {
+      "id": "f5",
+      "texto": "Pra pergunta de todo dia, digite uma barra e escolha a resposta.",
+      "legenda": "Para pergunta de todo dia, digite uma barra e escolha a resposta.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.compositor recebe '/' e abre UI.respostasRapidas; a opção vira texto no campo.",
+      "tela": "Digite /"
+    },
+    {
+      "id": "f6",
+      "texto": "Se precisar de um colega, deixe uma nota interna. O cliente não vê.",
+      "legenda": "Se precisar de um colega, deixe uma nota interna. O cliente não vê.",
+      "pausa_depois": 0.6,
+      "imagem": "Clique em 'Nota interna' no UI.compositor; diálogo composto com UI.dialogo e '@Camila' no texto (ver nota-interna-dialog.jsx).",
+      "tela": "Nota interna"
+    },
+    {
+      "id": "f7",
+      "texto": "Na hora de passar a conversa, deixe um recado pra quem assume.",
+      "legenda": "Na hora de passar a conversa, deixe um recado para quem assume.",
+      "pausa_depois": 0.6,
+      "imagem": "Clique em 'Transferir' na UI.conversa; UI.dialogo com 'Transferir para' e 'Nota (opcional)' preenchida (ver transferir-dialog.jsx).",
+      "tela": "Transfira com um recado"
+    },
+    {
+      "id": "f8",
+      "texto": "Quem chega lê tudo antes de responder.",
+      "legenda": "Quem chega lê tudo antes de responder.",
+      "pausa_depois": 0.7,
+      "imagem": "UI.conversa na visão da nova responsável, com UI.acontecimento da transferência e a nota.",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "Essa parte ainda tá em fase de teste. A gente prefere avisar.",
+      "legenda": "Essa parte ainda está em fase de teste. A gente prefere avisar.",
+      "pausa_depois": 0.6,
+      "imagem": "Fundo Névoa; o aviso de teste vira a frase principal.",
+      "tela": "Em fase de teste"
+    },
+    {
+      "id": "f10",
+      "texto": "Se a sua equipe vive essa cena, mande uma mensagem pra gente.",
+      "legenda": "Se a sua equipe vive essa cena, mande uma mensagem para a gente.",
+      "pausa_depois": 0.9,
+      "imagem": "A gaveta vazia se fecha; marca e chamada.",
+      "tela": "Fale com a gente pelo direct"
+    }
+  ],
+  "cta": "Fale com a gente pelo direct",
+  "funcionalidades": [48, 59, 60, 61],
+  "aviso_teste": true
+}

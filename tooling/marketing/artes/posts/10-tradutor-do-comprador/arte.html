@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--violeta);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .lamina {
+        background: #fff;
+      }
+      .b {
+        left: 0;
+        top: 700px;
+        width: 1080px;
+        height: 740px;
+        background: var(--tinta);
+      }
+      .r {
+        left: 84px;
+        font: 500 44px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+      }
+      .titulo {
+        left: 72px;
+        font-size: 146px;
+      }
+      .g {
+        left: 812px;
+        top: 606px;
+        width: 188px;
+        height: 188px;
+        border-radius: 50%;
+        background: var(--violeta);
+        display: grid;
+        place-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <div class="b"></div>
+      <p class="r" style="top: 100px; color: var(--ardosia)" data-texto>O comprador escreveu</p>
+      <h1 class="titulo" style="top: 200px">“Me manda | por e-mail”</h1>
+      <p class="r" style="top: 852px; color: #aeb9cf" data-texto>Tradução</p>
+      <h2 class="titulo" style="top: 936px; color: #fff; font-size: 128px">
+        Ainda não vi | motivo para | comprar.
+      </h2>
+      <div class="g">
+        <svg
+          width="92"
+          height="92"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#fff"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="transform: rotate(90deg)"
+        >
+          <path d="m16 3 4 4-4 4" />
+          <path d="M20 7H4" />
+          <path d="m8 21-4-4 4-4" />
+          <path d="M4 17h16" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

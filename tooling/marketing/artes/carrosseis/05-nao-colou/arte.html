@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Objetos do escritório contam o que deu errado. Em cima a fala da equipe; no pé, o conserto. */
+      :root {
+        --ponto: var(--coral);
+      }
+      .abs {
+        position: absolute;
+      }
+      .titulo {
+        position: absolute;
+        left: 80px;
+        top: 88px;
+        width: 920px;
+        font-size: 112px;
+        line-height: 1.03;
+      }
+      .conserto {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 346px;
+        background: var(--tinta);
+        color: #fff;
+        padding: 50px 80px 0 196px;
+      }
+      .conserto p {
+        font-size: 43px;
+        line-height: 1.3;
+        font-weight: 500;
+        letter-spacing: -0.012em;
+        max-width: 880px;
+      }
+      .conserto b {
+        display: block;
+        font: 600 56px/1.12 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        margin-bottom: 14px;
+      }
+      .nota {
+        position: absolute;
+        background: var(--coral);
+        color: var(--tinta);
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+      }
+      .nota::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 12%;
+        height: 12%;
+        background: #c94a41;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+      }
+      .par {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 3px solid #cfd7e4;
+        height: 96px;
+        align-items: center;
+        font: 600 50px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .par del {
+        font-weight: 500;
+        color: #5d6b83;
+        text-decoration-thickness: 4px;
+      }
+      .par.cb {
+        font: 500 38px/1 'Inter Matiz';
+        color: var(--ardosia);
+        border: 0;
+        height: 62px;
+      }
+      .fm {
+        position: absolute;
+        left: 80px;
+        width: 920px;
+        background: #fff;
+        border: 2px solid #cfd7e4;
+        border-radius: 28px;
+        padding: 34px 40px;
+      }
+      .gr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px 28px;
+      }
+      .gr div {
+        font-size: 34px;
+        color: var(--ardosia);
+        font-weight: 500;
+      }
+      .gr div::after {
+        content: '';
+        display: block;
+        height: 54px;
+        border: 2px solid #c3ccda;
+        border-radius: 12px;
+        margin-top: 6px;
+        background: #fff;
+      }
+      .gr div.s {
+        color: var(--tinta);
+      }
+      .gr div.s::after {
+        border: 6px solid var(--coral);
+      }
+      .cal {
+        position: absolute;
+        background: #fff;
+        border: 4px solid var(--tinta);
+        border-radius: 32px;
+        overflow: hidden;
+        text-align: center;
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 600;
+      }
+      .ac {
+        display: flex;
+        gap: 30px;
+        align-items: flex-start;
+        padding: 30px 0;
+        border-top: 3px solid #cfd7e4;
+        font: 600 54px/1.12 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .ac span {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border: 6px solid var(--tinta);
+        border-radius: 14px;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo" style="font-size: 136px">Já tentou CRM | e não colou?</h1>
+      <div
+        class="abs"
+        style="
+          left: 80px;
+          right: 80px;
+          top: 450px;
+          height: 1100px;
+          background: var(--tinta);
+          border-radius: 48px 48px 0 0;
+        "
+      >
+        <div
+          class="abs"
+          style="inset: 34px 34px 0; background: #fff; border-radius: 22px 22px 0 0"
+        ></div>
+        <div class="abs" style="left: 110px; top: 120px; width: 700px">
+          <div style="font-size: 44px; font-weight: 500; margin-bottom: 14px">Senha</div>
+          <div style="height: 112px; border: 4px solid #c3ccda; border-radius: 20px"></div>
+          <div
+            style="
+              height: 112px;
+              border-radius: 20px;
+              background: #e3e8f0;
+              margin-top: 36px;
+              font: 600 46px/112px 'Plus Jakarta Sans';
+              text-align: center;
+              color: #5d6b83;
+            "
+          >
+            Entrar
+          </div>
+        </div>
+      </div>
+      <div
+        class="nota"
+        style="
+          left: 330px;
+          top: 770px;
+          width: 560px;
+          height: 500px;
+          padding: 54px 54px;
+          font-size: 86px;
+          line-height: 1.1;
+          transform: rotate(-4deg);
+        "
+      >
+        Senha<br />do CRM:<br />pergunte à<br />Bianca
+      </div>
+      <p
+        class="abs"
+        style="left: 150px; bottom: 86px; width: 780px; font-size: 44px; font-weight: 500"
+      >
+        5 motivos, e o conserto de cada um
+      </p>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">“Isso aqui não | é a nossa venda.”</h2>
+      <div class="abs" style="left: 80px; top: 396px; width: 920px" id="n1"></div>
+      <div class="conserto">
+        <p>
+          <b>Etapas com a fala da equipe.</b>Peça a dois vendedores que contem uma venda. Use as
+          palavras deles.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">“Depois eu | preencho.”</h2>
+      <div
+        class="fm"
+        style="top: 366px; height: 780px; padding-top: 26px; border-radius: 28px 28px 0 0"
+      >
+        <div class="gr" id="n2"></div>
+      </div>
+      <div class="conserto">
+        <p>
+          <b>Comece com quatro campos.</b>Só entra outro quando alguém disser o que vai decidir com
+          ele.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">“É só para o chefe | me cobrar.”</h2>
+      <div
+        class="abs"
+        id="n3"
+        style="left: 80px; top: 386px; transform: scale(2.7); transform-origin: 0 0"
+      ></div>
+      <div class="conserto">
+        <p>
+          <b>Primeiro, ajude quem vende.</b>A tela da manhã precisa responder: para quem eu ligo
+          hoje?
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">“O certo está | na planilha.”</h2>
+      <div id="n4"></div>
+      <div class="conserto">
+        <p>
+          <b>Marque o último dia da planilha.</b>Depois dele, ela vira só leitura. Avise a equipe
+          uma semana antes.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">“Ninguém me | falou que era | para usar.”</h2>
+      <div class="abs" style="left: 80px; top: 500px; width: 920px" id="n5"></div>
+      <div class="conserto">
+        <p><b>Combine três regras.</b>Leia na reunião e comece por cima: o dono também registra.</p>
+      </div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo" style="font-size: 136px">Qual dos cinco | foi o seu?</h2>
+      <div id="n6"></div>
+      <p
+        class="abs"
+        style="
+          left: 80px;
+          top: 1224px;
+          width: 460px;
+          font-size: 46px;
+          line-height: 1.3;
+          font-weight: 500;
+        "
+      >
+        Conte para a gente pelo direct.
+      </p>
+      <div
+        class="abs"
+        style="right: 80px; top: 1232px"
+        data-logo="escuro"
+        data-altura="104"
+        data-ponto="#f2665c"
+      ></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      n1.innerHTML =
+        '<div class="par cb"><span>No sistema</span><span>Na sua equipe</span></div>' +
+        [
+          ['Prospecção', 'Ligou para nós'],
+          ['Qualificação', 'Visita feita'],
+          ['Apresentação', 'Amostra enviada'],
+          ['Proposta', 'Orçamento feito'],
+          ['Forecast', 'Falta o diretor'],
+          ['Closed won', 'Pedido assinado'],
+        ]
+          .map(([a, b]) => `<div class="par"><del>${a}</del><span>${b}</span></div>`)
+          .join('');
+      n2.innerHTML = [
+        ['Nome', 1],
+        ['Segmento'],
+        ['Telefone', 1],
+        ['Nº de funcionários'],
+        ['Cargo'],
+        ['Faturamento anual'],
+        ['Valor', 1],
+        ['Concorrente atual'],
+        ['Próximo contato', 1],
+        ['Data de fundação'],
+        ['Site'],
+        ['Temperatura'],
+      ]
+        .map(([a, b]) => `<div class="${b ? 's' : ''}">${a}</div>`)
+        .join('');
+      n3.innerHTML = UI.painel({
+        tipo: 'esfriando',
+        largura: 340,
+        linhas: [
+          { nome: 'César Pinheiro', detalhe: 'Esfriando há 7 dias' },
+          { nome: 'Carolina Duarte', detalhe: 'Esfriando há 5 dias' },
+          { nome: 'Leandro Vidal', detalhe: 'Esfriando há 3 dias' },
+        ],
+      });
+      n4.innerHTML = `<div class="cal" style="left:80px;top:392px;width:560px;height:620px"><div style="background:var(--tinta);color:#fff;font-size:52px;line-height:116px">Janeiro</div><div style="font-size:330px;line-height:360px;letter-spacing:-.06em">15</div><div style="font-size:46px;color:var(--ardosia)">sexta-feira</div></div><div class="nota" style="left:560px;top:610px;width:430px;height:430px;padding:44px 40px;font-size:60px;line-height:1.1;transform:rotate(3deg)">Último dia da clientes_ final_v3</div>`;
+      n5.innerHTML = [
+        'Negócio novo entra no dia em que aparece.',
+        'Todo negócio sai da conversa com data marcada.',
+        'Na reunião, a gente abre o funil.',
+      ]
+        .map((t) => `<div class="ac"><span></span>${t}</div>`)
+        .join('');
+      n6.innerHTML = [
+        ['Etapas', 'de outra empresa', 80, 430, -2],
+        ['Campos', 'demais', 710, 436, 2],
+        ['Só servia', 'para cobrar', 395, 640, -1],
+        ['Duas', 'verdades', 80, 846, 2],
+        ['Regra', 'nenhuma', 710, 850, -2],
+      ]
+        .map(
+          ([a, b, x, y, g]) =>
+            `<div class="nota" style="left:${x}px;top:${y}px;width:290px;height:290px;padding:32px 28px;font-size:46px;line-height:1.1;transform:rotate(${g}deg)">${a} ${b}</div>`,
+        )
+        .join('');
+      const ls = [...document.querySelectorAll('.lamina')];
+      const nn = (l, n, x) =>
+        l.insertAdjacentHTML(
+          'beforeend',
+          `<div class="nota" style="left:${x}px;top:1150px;width:220px;height:220px;transform:rotate(-3deg)"><b style="position:absolute;left:60px;width:150px;top:46px;text-align:center;font:600 120px/1 'Plus Jakarta Sans'">${n}</b></div>`,
+        );
+      ls.forEach((l, i) => {
+        if (i >= 1 && i <= 5) nn(l, i, -64);
+        if (i < 5) nn(l, i + 1, 1016);
+      });
+      MZ.logos();
+    </script>
+  </body>
+</html>

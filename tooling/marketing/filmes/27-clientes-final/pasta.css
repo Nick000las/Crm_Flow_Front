@@ -1,0 +1,117 @@
+/* Pasta de escritório com as planilhas saindo de dentro. */
+#mesa {
+  position: absolute;
+  inset: 0;
+  background: var(--nevoa);
+  --ponto: var(--coral);
+}
+#mundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: 0 0;
+}
+.costas {
+  position: absolute;
+  left: 50px;
+  top: 1130px;
+  width: 980px;
+  height: 640px;
+  background: #0a1326;
+  border-radius: 26px;
+}
+.costas::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -58px;
+  width: 360px;
+  height: 90px;
+  border-radius: 26px 26px 0 0;
+  background: #0a1326;
+}
+.frente {
+  position: absolute;
+  left: 30px;
+  top: 1240px;
+  width: 1020px;
+  height: 560px;
+  background: var(--tinta);
+  border-radius: 20px 20px 34px 34px;
+  border-top: 6px solid var(--ardosia);
+}
+.rotulo {
+  position: absolute;
+  left: 60px;
+  top: 64px;
+  width: 560px;
+  height: 156px;
+  background: #fff;
+  border-radius: 12px;
+  color: var(--tinta);
+  display: flex;
+  align-items: center;
+  padding-left: 40px;
+  font: 600 76px/1 'Plus Jakarta Sans';
+  letter-spacing: -0.035em;
+}
+.plan {
+  position: absolute;
+  left: 80px;
+  top: 0;
+  width: 920px;
+  height: 660px;
+  background: #fff;
+  border: 3px solid #b9c4d4;
+  border-radius: 18px;
+  color: var(--tinta);
+}
+.plan .topo {
+  position: absolute;
+  left: 34px;
+  top: 26px;
+  right: 24px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.plan svg {
+  flex: none;
+}
+.plan b {
+  display: block;
+  font: 600 52px/1.08 'Inter Matiz';
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.plan small {
+  display: block;
+  margin-top: 8px;
+  font: 500 34px/1 'Inter Matiz';
+  letter-spacing: -0.01em;
+  color: var(--ardosia);
+  white-space: nowrap;
+}
+.plan.nova {
+  border-color: var(--coral);
+  border-width: 6px;
+}
+.grade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 148px;
+  border-top: 3px solid #dbe2ec;
+}
+.plan .topo i {
+  position: absolute;
+  right: 26px;
+  top: 32px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--coral);
+}

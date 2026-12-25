@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Uma barra. A resposta pronta.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      #teste {
+        position: absolute;
+        left: 90px;
+        top: 270px;
+        font:
+          500 36px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+      }
+      .fala {
+        word-spacing: 0.05em;
+        position: absolute;
+        color: var(--tinta);
+        font-size: 108px;
+      }
+      #f1 {
+        left: 86px;
+        top: 334px;
+        width: 920px;
+        font-size: 102px;
+      }
+      #f2,
+      #f3 {
+        left: 326px;
+        width: 690px;
+      }
+      #f2 {
+        top: 385px;
+      }
+      #f3 {
+        top: 338px;
+        font-size: 100px;
+      }
+      #tecla {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 200px;
+      }
+      #tecla svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #carta {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 368px;
+        height: 404px;
+        border-radius: 11px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #dce4f0;
+      }
+      #lista,
+      #conversa {
+        position: absolute;
+        inset: 0;
+      }
+      #lista .linhas {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        padding: 4px;
+      }
+      #lista .linha {
+        border-bottom: 1px solid #e6ecf5;
+        padding: 5px 0;
+      }
+      .ui-linha-conversa__etiquetas {
+        display: none;
+      }
+      #cabeca {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 56px;
+        padding: 8px 14px;
+        background: #fff;
+        border-bottom: 1px solid #dce4f0;
+        z-index: 3;
+      }
+      #cabeca h2 {
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 600;
+      }
+      #cabeca p {
+        font-size: 12px;
+        line-height: 17px;
+        color: #4c5f7d;
+      }
+      #mensagens {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 196px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #rodape {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 12px;
+        background: #fff;
+        border-top: 1px solid #dce4f0;
+        z-index: 2;
+      }
+      .comp {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 136px;
+        z-index: 4;
+      }
+      #fundoRodape {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 124px;
+        background: #fff;
+        border-top: 1px solid #dce4f0;
+        z-index: 2;
+      }
+      #menu {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 181px;
+        z-index: 5;
+      }
+      .tiques {
+        position: relative;
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+      }
+      .tiques svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #ajuda {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 0;
+        height: 124px;
+        background: #fff;
+        z-index: 3;
+      }
+      #ajuda .ui-compositor__linha {
+        display: none;
+      }
+      #ajuda .ui-compositor__ajuda {
+        flex-wrap: wrap;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #palavra {
+        position: absolute;
+        left: 370px;
+        top: 706px;
+      }
+      #slogan {
+        position: absolute;
+        left: 90px;
+        top: 946px;
+        color: var(--tinta);
+        font:
+          500 52px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.9"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14.9"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <p id="teste">Demonstração em ambiente de teste</p>
+        <h1 class="titulo fala" id="f1">A mesma pergunta | de novo.</h1>
+        <h1 class="titulo fala" id="f2">Uma barra.</h1>
+        <h1 class="titulo fala" id="f3">A resposta | pronta.</h1>
+        <div id="carta" data-layout-allow-overflow>
+          <div id="lista"></div>
+          <div id="conversa"></div>
+        </div>
+        <div id="tecla"></div>
+        <div id="palavra"></div>
+        <p id="slogan">Seu jeito de vender.</p>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="0.62"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="2.10"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="3.70"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-2.wav"
+        data-start="5.40"
+        data-duration="0.13"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="7.80"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="10.05"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="11.10"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        S = 2.5,
+        CX = 80,
+        CY = 592,
+        AB = 112;
+      const RESPOSTA =
+        '{{primeiro_nome}}, sua entrega está confirmada para amanhã, entre 8h e 12h. Alguém recebe no local?';
+      const linha = (nome, previa, hora, id) =>
+        `<div class="linha" id="${id}">${UI.conversaNaLista({ nome, previa, hora, etiquetas: [], etapa: '', naoLida: true, largura: '100%' })}</div>`;
+      q('#lista').innerHTML =
+        '<div class="linhas">' +
+        linha('Daniela Furtado', 'Oi! A entrega é amanhã mesmo?', '09:12', 'l1') +
+        linha('Marcelo Antunes', 'Confirma a entrega de amanhã?', '09:05', 'l2') +
+        linha('Marina Couto', 'A entrega de amanhã está de pé?', '08:58', 'l3') +
+        linha('Ricardo Amaral', 'Minha entrega chega amanhã?', '08:41', 'l4') +
+        linha('César Pinheiro', 'Amanhã vocês entregam aqui?', '08:30', 'l5') +
+        linha('Fernanda Rios', 'Tudo certo com a entrega?', '08:22', 'l6') +
+        '</div>';
+      const comp = (id, o) =>
+        `<div class="comp" id="${id}">${UI.compositor({ simples: true, largura: '100%', ...o })}</div>`;
+      q('#conversa').innerHTML =
+        `<div id="cabeca" class="ui"><h2>Daniela Furtado</h2><p>+55 (11) 90000-0135 · WhatsApp da Aurora</p></div>
+<div id="mensagens">${UI.dia({ texto: 'Hoje' })}${UI.bolha({ texto: 'Oi! A entrega é amanhã mesmo?', hora: '09:12', id: 'pergunta' })}${UI.bolha({ de: 'equipe', autor: 'Camila Rocha', texto: RESPOSTA.replace('{{primeiro_nome}}', 'Daniela'), hora: '09:13', tique: 'pendente', id: 'resposta' })}</div>
+<div id="fundoRodape"></div><div id="ajuda">${UI.compositor({ largura: '100%', ate: 'amanhã, 09:12' })}</div>${comp('c0', { foco: true })}${comp('c1', { foco: true, texto: '/' })}${comp('c2', { foco: true, texto: RESPOSTA.replace('{{primeiro_nome}}', 'Daniela') })}
+<div id="menu">${UI.respostasRapidas({
+          largura: '100%',
+          itens: [
+            { atalho: 'entrega', titulo: 'Confirmar a entrega', texto: RESPOSTA },
+            {
+              atalho: 'obrigado',
+              titulo: 'Encerramento',
+              texto:
+                'Obrigado pela compra, {{primeiro_nome}}! Qualquer coisa, é só responder esta mensagem.',
+            },
+            {
+              atalho: 'orcamento',
+              titulo: 'Orçamento enviado',
+              texto: '{{primeiro_nome}}, acabei de enviar o orçamento. Ele vale por 10 dias.',
+            },
+          ],
+        })}</div>`;
+      // Os três tiques da mensagem enviada, no mesmo lugar.
+      const tq = q('#resposta .ui-bolha__tique'),
+        cx = document.createElement('span');
+      cx.className = 'tiques';
+      tq.replaceWith(cx);
+      cx.innerHTML = ['enviado', 'entregue', 'lido']
+        .map((t) => {
+          const d = document.createElement('div');
+          d.innerHTML = UI.bolha({ de: 'equipe', texto: 'x', tique: t });
+          return d.querySelector('.ui-bolha__tique').outerHTML;
+        })
+        .join('');
+      const [t1, t2, t3] = cx.children;
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      // A tecla "/" tem o desenho do símbolo: quadrado Tinta e barra branca.
+      q('#tecla').innerHTML =
+        `<svg viewBox="4 4 56 56"><rect x="4" y="4" width="56" height="56" rx="16" fill="#0f1b33"/><rect id="b1" x="14" y="15" width="9.5" height="34" rx="4.75" fill="#fff"/><rect id="b2" x="27.25" y="39.5" width="9.5" height="9.5" rx="4.75" fill="#fff"/><rect id="b3" x="40.5" y="39.5" width="9.5" height="9.5" rx="4.75" fill="#fff"/><circle id="pt" cx="45.25" cy="20.25" r="5" fill="#2d5bff"/></svg>`;
+      q('#palavra').innerHTML = MZ.palavra({ altura: 148 });
+      const p1 = MZ.palavras('#f1'),
+        p2 = MZ.palavras('#f2'),
+        p3 = MZ.palavras('#f3');
+      const h = (s) => q(s).offsetHeight;
+      const H1 = h('#l1'),
+        HR = h('#resposta') + 8,
+        HC2 = h('#c2'),
+        HM = h('#menu');
+      gsap.set('#carta', { x: CX, y: CY, scale: S, transformOrigin: '0 0' });
+      gsap.set('#fundoRodape', { height: HC2 + 24, y: HC2 - 40 });
+      gsap.set('.linhas', { y: -H1 });
+      gsap.set('#l1', { autoAlpha: 0 });
+      gsap.set(['#conversa', '#c1', '#c2', '#menu'], { autoAlpha: 0 });
+      gsap.set('#resposta', { autoAlpha: 0 });
+      gsap.set('#mensagens', { y: HR });
+      gsap.set([t2, t3], { autoAlpha: 0 });
+      gsap.set([p2, p3], { opacity: 0 });
+      gsap.set('#tecla', { x: 90, y: 342, autoAlpha: 0, scale: 0.9, transformOrigin: '50% 50%' });
+      gsap.set('#b1', { x: 13.25, rotation: 20, transformOrigin: '50% 50%' });
+      gsap.set(['#b2', '#b3'], { autoAlpha: 0 });
+      gsap.set('#pt', { scale: 0, transformOrigin: '50% 50%' });
+      gsap.set('#palavra', { clipPath: 'inset(-10% 100% -10% 0%)' });
+      gsap.set('#slogan', { autoAlpha: 0 });
+      gsap.set('#cursor', { x: 1130, y: 1300 });
+      const tl = gsap.timeline({ paused: true });
+      const entra = (p, t) =>
+        tl.fromTo(
+          p,
+          { opacity: 0, filter: 'blur(8px)' },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.16,
+            stagger: 0.08,
+            immediateRender: false,
+          },
+          t,
+        );
+      const sai = (p, t) =>
+        tl.to(p, { opacity: 0, filter: 'blur(8px)', duration: 0.16, stagger: 0.025 }, t);
+      const clica = (t) => {
+        tl.to(
+          '#cursor',
+          { scale: 0.84, transformOrigin: '0 0', duration: 0.08, ease: 'power2.out' },
+          t,
+        ).to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.1);
+      };
+      // 1. A quarta conversa chega com a mesma pergunta.
+      tl.to('.linhas', { y: 0, duration: 0.6, ease: 'expo.out' }, 0.55).fromTo(
+        '#l1',
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.2 },
+        0.62,
+      );
+      tl.to('#cursor', { x: 600, y: CY + 118, duration: 0.8, ease: 'power3.inOut' }, 1.2);
+      clica(2.1);
+      tl.to('#l1 .ui-linha-conversa', { backgroundColor: '#eef3fb', duration: 0.08 }, 2.1);
+      // 2. A conversa abre no mesmo cartão.
+      sai(p1, 2.3);
+      tl.to(['#l2', '#l3', '#l4', '#l5', '#l6'], { autoAlpha: 0, duration: 0.16 }, 2.28).to(
+        '#l1',
+        { autoAlpha: 0, y: -10, duration: 0.2, ease: 'power2.in' },
+        2.34,
+      );
+      tl.fromTo(
+        '#conversa',
+        { autoAlpha: 0, y: 26 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out' },
+        2.44,
+      );
+      tl.to('#cursor', { x: 1130, y: 1180, duration: 0.6, ease: 'power3.inOut' }, 2.5);
+      // 3. A tecla.
+      tl.to('#tecla', { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'expo.out' }, 2.75);
+      entra(p2, 2.95);
+      tl.to('#tecla', { scale: 0.88, duration: 0.07, ease: 'power2.out' }, 3.66).to(
+        '#tecla',
+        { scale: 1, duration: 0.24, ease: 'power2.out' },
+        3.78,
+      );
+      tl.set('#c0', { autoAlpha: 0 }, 3.73).set('#c1', { autoAlpha: 1 }, 3.73);
+      tl.fromTo(
+        '#menu',
+        { autoAlpha: 1, clipPath: `inset(${HM}px -10px -10px -10px)` },
+        {
+          clipPath: 'inset(-10px -10px -10px -10px)',
+          autoAlpha: 1,
+          duration: 0.42,
+          ease: 'power4.out',
+          immediateRender: false,
+        },
+        3.8,
+      );
+      tl.to('#mensagens', { y: HR - HM - 8, duration: 0.42, ease: 'power4.out' }, 3.8);
+      const antes = ['#mensagens .ui-dia', '#pergunta'];
+      tl.to(antes, { opacity: 0, duration: 0.14 }, 3.8)
+        .to(antes, { opacity: 1, duration: 0.25 }, 5.55)
+        .to(antes, { opacity: 0, duration: 0.18 }, 7.9);
+      // 4. Escolhe: a lista vira a mensagem.
+      tl.to(
+        '#cursor',
+        { x: 640, y: CY + (280 - 60 - HM + 34) * S, duration: 0.75, ease: 'power3.inOut' },
+        4.5,
+      );
+      clica(5.4);
+      tl.set('#c1', { autoAlpha: 0 }, 5.5).set('#c2', { autoAlpha: 1 }, 5.5);
+      tl.to('#menu', { autoAlpha: 0, duration: 0.12 }, 5.48);
+      tl.fromTo(
+        '#c2 .ui-compositor__campo',
+        { clipPath: 'inset(56px -8px -8px -8px)' },
+        {
+          clipPath: 'inset(-8px -8px -8px -8px)',
+          duration: 0.4,
+          ease: 'power4.out',
+          immediateRender: false,
+        },
+        5.5,
+      );
+      tl.fromTo('#c2 .ui-compositor__texto', { opacity: 0 }, { opacity: 1, duration: 0.22 }, 5.58);
+      tl.to('#fundoRodape', { y: 0, duration: 0.4, ease: 'power4.out' }, 5.5).to(
+        '#mensagens',
+        { y: HR - (HC2 - 40), duration: 0.4, ease: 'power4.out' },
+        5.5,
+      );
+      sai(p2, 5.42);
+      entra(p3, 5.72);
+      tl.to(
+        '#cursor',
+        { x: CX + (368 - 30) * S, y: CY + (280 - 20) * S, duration: 0.8, ease: 'power3.inOut' },
+        5.62,
+      );
+      clica(7.8);
+      tl.to('#c2 .ui-compositor__enviar', { backgroundColor: '#1c4edb', duration: 0.06 }, 7.8);
+      // 5. Enviada: sai do campo e entra na conversa.
+      tl.set('#c2', { autoAlpha: 0 }, 7.92).set('#c0', { autoAlpha: 1 }, 7.92);
+      tl.to('#fundoRodape', { y: HC2 - 40, duration: 0.45, ease: 'expo.out' }, 7.92).to(
+        '#mensagens',
+        { y: 0, duration: 0.55, ease: 'expo.out' },
+        7.92,
+      );
+      tl.fromTo(
+        '#resposta',
+        { autoAlpha: 0, y: 40 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false },
+        7.92,
+      );
+      tl.to('#cursor', { x: 1140, y: 1500, duration: 0.6, ease: 'power3.in' }, 8.1);
+      tl.set(t1, { autoAlpha: 0 }, 8.4)
+        .set(t2, { autoAlpha: 1 }, 8.4)
+        .set(t2, { autoAlpha: 0 }, 8.85)
+        .set(t3, { autoAlpha: 1 }, 8.85);
+      // 6. A barra da tecla fica de pé e vira a primeira coluna do símbolo.
+      tl.to('#carta', { y: 2000, duration: 0.5, ease: 'power3.in' }, 9.9);
+      sai(p3, 9.9);
+      tl.to('#teste', { autoAlpha: 0, duration: 0.2 }, 10.15);
+      tl.to('#tecla', { x: 440, y: 760, scale: 2.9, duration: 0.85, ease: 'power3.inOut' }, 10.0);
+      tl.to('#b1', { x: 0, rotation: 0, duration: 0.6, ease: 'power3.inOut' }, 10.4);
+      tl.set('#b2', { autoAlpha: 1 }, 10.82).to(
+        '#b2',
+        { attr: { y: 23, height: 26 }, duration: 0.42, ease: 'expo.out' },
+        10.82,
+      );
+      tl.set('#b3', { autoAlpha: 1 }, 10.92).to(
+        '#b3',
+        { attr: { y: 30, height: 19 }, duration: 0.42, ease: 'expo.out' },
+        10.92,
+      );
+      tl.to('#pt', { scale: 1, duration: 0.3, ease: 'back.out(1.4)' }, 11.1);
+      tl.to('#tecla', { x: 110, y: 680, scale: 1.2, duration: 0.6, ease: 'power3.inOut' }, 11.65);
+      tl.to(
+        '#palavra',
+        { clipPath: 'inset(-10% -2% -10% 0%)', duration: 0.55, ease: 'power4.out' },
+        12.05,
+      );
+      tl.fromTo('#slogan', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 12.45);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

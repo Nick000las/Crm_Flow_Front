@@ -1,0 +1,15 @@
+{
+  "nome": "Falta o seu ok",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que a resposta do bot passa por uma pessoa.",
+  "tema": "Bot escreve, equipe aprova",
+  "publico": "Marcos, dono de PME B2B",
+  "jornada": "Consideração",
+  "laminas": [
+    "O bot escreveu. Falta o seu ok. Cliente: “Dá para receber em duas etapas?”. Rascunho do bot aguardando aprovação, com Aprovar, Editar e Assumir. Demonstração em ambiente de teste."
+  ],
+  "legenda": "O cliente pergunta se dá para dividir a entrega. O bot prepara a resposta e ela para em “Aguardando aprovação”.\n\nDali, alguém da equipe aprova, edita ou assume a conversa.\n\nA imagem é uma demonstração em ambiente de teste, com dados fictícios. Quer acompanhar esse recurso? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#VendasB2B", "#Atendimento", "#InteligênciaArtificial", "#CRM"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Conversa e rascunho do produto"
+}

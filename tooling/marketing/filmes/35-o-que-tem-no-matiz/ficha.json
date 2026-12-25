@@ -1,0 +1,64 @@
+{
+  "nome": "O que tem no Matiz",
+  "serie": "Rodada de recursos",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Apresentar seis recursos em ritmo de rodada, um gesto por recurso.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, comparando ferramentas",
+  "jornada": "Consideração",
+  "funcionalidade": "Etapas do funil, campos personalizados, orçamento, previsão de vendas, agendamento por link e quadro de tarefas",
+  "roteiro": "A lista dos seis recursos abre o filme. Cada um ganha um bloco com o componente em uso: renomear e mover uma etapa, criar um campo, montar um orçamento, ler a previsão, agendar pelo celular e concluir uma tarefa da equipe. Fecha com o slogan.",
+  "cenas": [
+    {
+      "tempo": "0 a 2,4 s",
+      "imagem": "Lista dos seis recursos, com o ponto verde percorrendo",
+      "texto": "O que tem no Matiz.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,4 a 8,2 s",
+      "imagem": "Etapa Qualificação vira Visita técnica e muda de posição",
+      "texto": "Funil com as suas etapas.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,2 a 14,3 s",
+      "imagem": "Criação do campo Voltagem do equipamento, que aparece na ficha",
+      "texto": "Campos do seu negócio.",
+      "narracao": ""
+    },
+    {
+      "tempo": "14,3 a 20,4 s",
+      "imagem": "Quantidade 12, desconto de 5%, total de R$ 13.554,60 e orçamento criado",
+      "texto": "Orçamento dentro do negócio.",
+      "narracao": ""
+    },
+    {
+      "tempo": "20,4 a 26,4 s",
+      "imagem": "Gráfico da previsão cresce e destaca uma parte por vez",
+      "texto": "Previsão de vendas por mês. Já vendido. Ainda provável. E se tudo fechar.",
+      "narracao": ""
+    },
+    {
+      "tempo": "26,4 a 32,5 s",
+      "imagem": "Cliente escolhe serviço e horário no celular",
+      "texto": "Link para o cliente agendar. Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "32,5 a 38,5 s",
+      "imagem": "Cartão com a lista completa vai para Concluído",
+      "texto": "Quadro de tarefas da equipe.",
+      "narracao": ""
+    },
+    {
+      "tempo": "38,5 a 42 s",
+      "imagem": "Fecho com logotipo",
+      "texto": "Seu jeito de vender.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Se alguém perguntasse hoje o que um CRM precisa ter para a sua empresa, por onde você começaria?\n\nAqui vão seis recursos do Matiz, cada um em uso: etapas com o nome que a sua equipe usa, campos próprios, orçamento feito no negócio, previsão por mês, link de agendamento e quadro de tarefas.\n\nAs telas usam dados fictícios. O agendamento foi demonstrado em ambiente de teste.\n\nSalve para a próxima reunião.",
+  "hashtags": ["#MatizCRM", "#CRM", "#VendasB2B", "#GestaoComercial", "#FunilDeVendas"],
+  "cta": "Salve para a próxima reunião",
+  "formato_referencia": "Rodada de novidades: um bloco curto por recurso, com nome grande e componente em uso"
+}

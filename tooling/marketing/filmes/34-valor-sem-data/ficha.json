@@ -1,0 +1,71 @@
+{
+  "nome": "Dica 4: valor sem data não é previsão",
+  "serie": "Dica de funil",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar que o valor de um negócio só entra na previsão quando tem data prevista de fechamento.",
+  "publico": "Marcos, dono ou gestor comercial de PME B2B, e quem cuida do funil",
+  "jornada": "Descoberta",
+  "funcionalidade": "Previsão por data (37), tratada como prática de gestão, sem mostrar o produto",
+  "roteiro": "Um valor sem data flutua sobre os meses e cada pessoa aposta em um. Com a data, ele cai no mês certo, muda quando o cliente adia e sai da soma quando fica sem data.",
+  "cenas": [
+    {
+      "tempo": "0,3 a 6,4 s",
+      "imagem": "R$ 50 mil, sem data, flutua sobre as caixas de janeiro, fevereiro e março; em cada uma aparece uma vaga com interrogação",
+      "texto": "R$ 50 mil, em qual mês?",
+      "narracao": "Tem um negócio de cinquenta mil no quadro. Ele entra na conta de qual mês?"
+    },
+    {
+      "tempo": "7,0 a 10,4 s",
+      "imagem": "O valor passa sobre as três caixas; cada pessoa diz um mês",
+      "texto": "Bianca: Janeiro. Rafael: Março. Camila: Fevereiro.",
+      "narracao": "Sem data, cada um põe onde acha melhor."
+    },
+    {
+      "tempo": "11,0 a 16,0 s",
+      "imagem": "O valor abre em ficha com três linhas",
+      "texto": "Valor, responsável, data.",
+      "narracao": "Em todo negócio, anote o valor, quem cuida e quando deve fechar."
+    },
+    {
+      "tempo": "16,7 a 20,5 s",
+      "imagem": "Com 15/02/2027, o valor cai em fevereiro: 20 vira 70 e a soma vai de 90 para 140 mil",
+      "texto": "Entra em fevereiro.",
+      "narracao": "Com a data, o valor cai no mês dele."
+    },
+    {
+      "tempo": "21,1 a 25,3 s",
+      "imagem": "A data muda para 15/03/2027 e o valor salta para março: fevereiro volta a 20, março vai a 90, soma segue 140",
+      "texto": "Adiou? Mude a data.",
+      "narracao": "Se o cliente adiou, mude a data no mesmo dia."
+    },
+    {
+      "tempo": "25,9 a 30,5 s",
+      "imagem": "As duas datas são riscadas e o valor sai de março, em contorno; soma volta a 90",
+      "texto": "Adiou de novo? Ligue.",
+      "narracao": "Se já adiou duas vezes, ligue e pergunte o que falta."
+    },
+    {
+      "tempo": "31,1 a 35,7 s",
+      "imagem": "Uma bandeja se desenha em volta do valor; as somas não mudam",
+      "texto": "Sem data, fora da soma. Lista à parte.",
+      "narracao": "Negócio sem data fica numa lista à parte, fora da soma."
+    },
+    {
+      "tempo": "36,3 a 38,2 s",
+      "imagem": "Chega a data 22/03/2027, o valor entra em março e a soma vai a 140; aparece a marca",
+      "texto": "Salve para a reunião.",
+      "narracao": "Salve pra próxima reunião."
+    }
+  ],
+  "legenda": "“Esse de cinquenta mil fecha quando?” Se cada pessoa da equipe responde um mês, a soma do mês também muda conforme quem conta.\n\nAnote três coisas em todo negócio: valor, quem cuida e data prevista. O cliente adiou? Mude a data no mesmo dia. Adiou duas vezes? Ligue antes de escrever a terceira.\n\nOs valores do vídeo são um exemplo. Salve para a próxima reunião.",
+  "hashtags": [
+    "#MatizCRM",
+    "#PrevisaoDeVendas",
+    "#FunilDeVendas",
+    "#GestaoComercial",
+    "#VendasB2B"
+  ],
+  "cta": "Salve para a próxima reunião",
+  "formato_referencia": "Dica numerada de série educativa: diagrama único que muda a cada frase",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

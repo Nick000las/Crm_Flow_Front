@@ -1,0 +1,65 @@
+{
+  "nome": "Dica 2: todo negócio sai da conversa com próxima tarefa e data",
+  "serie": "Dica de funil",
+  "categoria": "D. Educativo",
+  "objetivo": "Criar o hábito de combinar o próximo contato antes de desligar.",
+  "publico": "Camila, vendedora, e quem acompanha a carteira da equipe",
+  "jornada": "Descoberta",
+  "funcionalidade": "Tarefas com data (13, 17). O filme não mostra o produto.",
+  "roteiro": "O fio do telefone cai quando a ligação termina sem combinado. Antes de desligar, ele estica entre os dois, encontra a quinta e recebe uma tarefa. Se o dia muda, a ponta muda. No fim da tarde, dois fios estão no chão, e um deles ganha data.",
+  "cenas": [
+    {
+      "tempo": "0,0 a 5,1 s",
+      "imagem": "Um fio âmbar sai do ponto da frase com o telefone na ponta; o telefone cai",
+      "texto": "Vou pensar.",
+      "narracao": "O cliente falou que ia pensar. Você agradeceu e desligou."
+    },
+    {
+      "tempo": "5,1 a 9,5 s",
+      "imagem": "O fio balança e para no chão",
+      "texto": "Quem liga? Quando?",
+      "narracao": "Agora, quem liga pra quem? E em que dia?"
+    },
+    {
+      "tempo": "9,5 a 13,4 s",
+      "imagem": "O fio estica entre dois telefones, Você e Marina",
+      "texto": "Combine antes de desligar.",
+      "narracao": "Antes de se despedir, combine o próximo contato."
+    },
+    {
+      "tempo": "13,4 a 18,7 s",
+      "imagem": "A régua dos dias cresce e o fio sobe até quinta",
+      "texto": "Quinta, depois do almoço?",
+      "narracao": "Pode ser assim. Posso te ligar na quinta, depois do almoço?"
+    },
+    {
+      "tempo": "18,7 a 24,7 s",
+      "imagem": "O fio se prende em quinta e segura a etiqueta \"Ligar para a Marina\"",
+      "texto": "O que fazer, em que dia.",
+      "narracao": "Se ele topar, anote na hora o que fazer e em que dia."
+    },
+    {
+      "tempo": "24,7 a 28,7 s",
+      "imagem": "A ponta desliza de quinta para sexta; a data da etiqueta muda",
+      "texto": "Mudou o dia, mude a data.",
+      "narracao": "Se ele preferir a sexta, mude pra sexta."
+    },
+    {
+      "tempo": "28,7 a 33,5 s",
+      "imagem": "Cinco fios; dois caem no chão",
+      "texto": "Quais ficaram soltos?",
+      "narracao": "No fim da tarde, procure quem ficou sem próximo passo."
+    },
+    {
+      "tempo": "33,5 a 39,1 s",
+      "imagem": "O fio do Paulo sobe e se prende na quarta",
+      "texto": "Marque uma data agora.",
+      "narracao": "Escolha um deles e marque a data agora."
+    }
+  ],
+  "legenda": "\"Vou pensar\" pode ser só isso mesmo. O problema aparece três semanas depois, quando ninguém lembra quem ficou de ligar.\n\nAntes de se despedir, proponha um dia e um período. Se o cliente não puder, pergunte qual dia serve.\n\nAnote a tarefa com um verbo e um nome: \"ligar para a Marina\" diz mais do que \"retorno\".\n\nEscolha um negócio que está sem próximo passo e marque a data.",
+  "hashtags": ["#VendasB2B", "#FollowUp", "#GestaoComercial", "#CRM", "#MatizCRM"],
+  "cta": "Escolha um negócio e marque a data",
+  "formato_referencia": "Série de dicas numeradas com um objeto do dia a dia (o fio do telefone) que conta a história",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

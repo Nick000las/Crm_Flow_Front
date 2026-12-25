@@ -1,0 +1,65 @@
+{
+  "nome": "Aprove, edite ou assuma a resposta do bot",
+  "serie": "Como faz",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que a resposta escrita pelo bot passa por uma pessoa, com três caminhos claros.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B que teme um robô respondendo ao cliente",
+  "jornada": "Consideração",
+  "funcionalidade": "49. Bot que escreve, equipe que aprova (em fase de teste)",
+  "roteiro": "O cliente pergunta e ninguém pode responder. O bot deixa um rascunho. O mesmo rascunho passa por três destinos: aprovar, editar e assumir. O aviso de teste vira a frase principal e leva à chamada.",
+  "legenda": "A mensagem chega bem no meio da reunião. É uma pergunta simples, mas alguém precisa olhar antes de responder.\n\nNo Matiz, o bot deixa o texto escrito e a equipe escolhe: manda como está, acerta um detalhe ou responde com as próprias palavras.\n\nO atendimento com bot ainda está em fase de teste, e as telas do vídeo são de demonstração, com dados fictícios.\n\nQuer acompanhar? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#AtendimentoAoCliente", "#CRM", "#VendasB2B", "#GestaoComercial"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Vídeo de etapas numeradas, com um componente que volta ao mesmo ponto e mostra três caminhos",
+  "cenas": [
+    {
+      "tempo": "fala f1",
+      "imagem": "Bolha do cliente enorme sobre Tinta; ela recua e chega uma segunda mensagem sem resposta",
+      "texto": "E dá para entregar em duas vezes?",
+      "narracao": "O cliente pergunta se dá para entregar em duas vezes. E você está em reunião."
+    },
+    {
+      "tempo": "fala f2",
+      "imagem": "O rascunho do bot sobe; tudo apaga, menos o selo Aguardando aprovação e a nota",
+      "texto": "Rascunho pronto.",
+      "narracao": "O bot do Matiz deixa uma resposta escrita. Aqui, ela espera alguém da equipe olhar."
+    },
+    {
+      "tempo": "fala f3",
+      "imagem": "O cartão cresce e vira o fundo; os três botões saem dele, enormes",
+      "texto": "Três escolhas.",
+      "narracao": "Você tem três escolhas."
+    },
+    {
+      "tempo": "fala f4",
+      "imagem": "Clique em Aprovar; o rascunho vira mensagem na conversa",
+      "texto": "1. Aprove.",
+      "narracao": "Se a resposta está boa, aprove. Ela segue para o cliente."
+    },
+    {
+      "tempo": "fala f5",
+      "imagem": "Clique em Editar; o texto ganha 'Entregamos terça e quinta.' e a edição é enviada",
+      "texto": "2. Edite.",
+      "narracao": "Se faltou um detalhe, edite antes de enviar."
+    },
+    {
+      "tempo": "fala f6",
+      "imagem": "Clique em Assumir; o rascunho é descartado e a pessoa escreve a própria resposta",
+      "texto": "3. Assuma.",
+      "narracao": "Se o assunto é delicado, assuma. Aí quem responde é você."
+    },
+    {
+      "tempo": "fala f7",
+      "imagem": "O aviso que ficou no alto durante todo o filme cresce e vira a frase",
+      "texto": "Demonstração em ambiente de teste",
+      "narracao": "Esse recurso ainda está em fase de teste."
+    },
+    {
+      "tempo": "fala f8",
+      "imagem": "O ponto do aviso vira o ponto do símbolo",
+      "texto": "Fale com a gente pelo direct.",
+      "narracao": "Se quiser acompanhar, fale com a gente."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

@@ -1,0 +1,15 @@
+{
+  "nome": "A conta da previsão",
+  "categoria": "D. Educativo",
+  "objetivo": "Fixar os três dados mínimos para um negócio entrar na previsão.",
+  "tema": "Valor, data e responsável",
+  "publico": "Marcos, dono de PME B2B",
+  "jornada": "Descoberta",
+  "laminas": [
+    "Valor R$ 8.900 + data de fechamento 11/jan + responsável Camila = previsão. Tire uma linha da conta e sobra palpite."
+  ],
+  "legenda": "“Esse fecha, pode contar.” Quanto? Quando? Com quem? Se uma das três fica sem resposta, o negócio ainda não pode entrar na conta do mês.\n\nFaça o teste com os cinco maiores negócios abertos da equipe. Veja em quantos os três dados estão escritos em algum lugar.\n\nSalve para a próxima reunião.",
+  "hashtags": ["#MatizCRM", "#VendasB2B", "#PrevisãoDeVendas", "#GestãoDeVendas", "#FunilDeVendas"],
+  "cta": "Salve para a próxima reunião",
+  "formato_referencia": "Fórmula em conta armada"
+}

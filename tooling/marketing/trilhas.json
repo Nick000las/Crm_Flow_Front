@@ -1,0 +1,475 @@
+{
+  "_observacao": "Medido: duração, loudness, pico, energia (RMS em dBFS a cada 5 s). Estimado por autocorrelação de ataques: bpm e posição dos compassos (supõe 4/4; pode vir em dobro ou metade). Clima: inferido do título e da descrição da fonte; ninguém ouviu as faixas.",
+  "trilhas": [
+    {
+      "arquivo": "musica/lofi-disco-gasto.m4a",
+      "titulo": "Study and Relax",
+      "clima": "lo-fi quente, som de disco gasto",
+      "lufs": -16.0,
+      "pico_dbtp": -2.0,
+      "bpm": 144.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.61,
+      "duracao": 223.4,
+      "melhores_trechos": [
+        {
+          "inicio": 0.82,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a +1.0 dB da média"
+        },
+        {
+          "inicio": 79.15,
+          "porque": "começo de compasso estimado; energia sobe +2.6 dB em relação aos 4 s antes; próximos 30 s a +0.6 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.4, -15.8, -15.7, -16.1, -15.8, -15.2, -14.5, -15.5, -15.2, -15.7, -15.8, -16.2, -16.6,
+        -15.4, -16.4, -17.0, -14.7, -15.8, -15.5, -15.4, -15.7, -15.1, -15.5, -16.2, -15.3, -16.6,
+        -16.8, -16.1, -16.8, -15.9, -18.2, -17.0, -15.2, -15.6, -15.8, -14.6, -15.8, -16.4, -16.9,
+        -16.4, -16.1, -18.0, -15.3, -26.6, -118.0
+      ]
+    },
+    {
+      "arquivo": "musica/lofi-retro-shopping.m4a",
+      "titulo": "Soundtrack From the Starcourt Mall",
+      "clima": "chill retrofuturista",
+      "lufs": -16.0,
+      "pico_dbtp": -4.5,
+      "bpm": 103.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.51,
+      "duracao": 217.5,
+      "melhores_trechos": [
+        {
+          "inicio": 1.72,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a -1.7 dB da média"
+        },
+        {
+          "inicio": 71.63,
+          "porque": "começo de compasso estimado; energia sobe +0.8 dB em relação aos 4 s antes; próximos 30 s a +0.6 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -19.4, -19.1, -18.7, -17.9, -17.4, -17.0, -16.9, -17.0, -17.2, -16.6, -16.8, -16.9, -16.9,
+        -16.7, -16.8, -16.1, -16.8, -16.9, -16.8, -17.1, -16.6, -16.8, -16.7, -17.1, -16.3, -16.7,
+        -16.2, -17.3, -17.2, -17.2, -16.9, -17.0, -16.7, -17.7, -17.2, -17.5, -17.8, -17.6, -17.9,
+        -17.6, -18.0, -17.6, -18.2, -33.4
+      ]
+    },
+    {
+      "arquivo": "musica/violao-piano-leve.m4a",
+      "titulo": "Advertime",
+      "clima": "acústico leve: violão e piano, positivo",
+      "lufs": -16.0,
+      "pico_dbtp": -2.2,
+      "bpm": 120.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.9,
+      "duracao": 134.0,
+      "melhores_trechos": [
+        {
+          "inicio": 29.98,
+          "porque": "começo de compasso estimado; energia sobe +3.8 dB em relação aos 4 s antes; próximos 30 s a +0.7 dB da média da faixa"
+        },
+        {
+          "inicio": 67.98,
+          "porque": "começo de compasso estimado; energia sobe +0.7 dB em relação aos 4 s antes; próximos 30 s a +1.2 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -21.6, -20.4, -20.0, -19.5, -18.3, -19.5, -16.2, -14.7, -15.2, -15.0, -14.4, -15.0, -14.6,
+        -14.8, -14.6, -14.0, -15.0, -14.5, -14.4, -15.3, -14.4, -14.8, -15.3, -14.3, -14.6, -16.7,
+        -36.8
+      ]
+    },
+    {
+      "arquivo": "musica/violao-sereno.m4a",
+      "titulo": "Wisdom in the Sun",
+      "clima": "violão quente, baixo suave e sinos, sereno",
+      "lufs": -16.0,
+      "pico_dbtp": -2.4,
+      "bpm": 84.5,
+      "confianca": "low",
+      "forca_autocorrelacao": 0.13,
+      "duracao": 154.5,
+      "melhores_trechos": [
+        {
+          "inicio": 21.8,
+          "porque": "começo de compasso estimado; energia sobe +6.7 dB em relação aos 4 s antes; próximos 30 s a +0.4 dB da média da faixa"
+        },
+        {
+          "inicio": 78.6,
+          "porque": "começo de compasso estimado; energia sobe +3.8 dB em relação aos 4 s antes; próximos 30 s a +1.4 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -18.8, -16.4, -17.5, -18.7, -15.3, -18.2, -21.5, -17.5, -19.0, -21.5, -17.2, -17.9, -20.0,
+        -16.2, -17.0, -20.9, -14.7, -16.6, -17.9, -17.1, -17.2, -17.3, -16.5, -20.8, -25.5, -23.2,
+        -23.1, -25.2, -24.5, -23.1, -30.8
+      ]
+    },
+    {
+      "arquivo": "musica/pulso-tecnologia.m4a",
+      "titulo": "Arpent",
+      "clima": "eletrônico animado, tecnologia e inovação",
+      "lufs": -16.3,
+      "pico_dbtp": -1.6,
+      "bpm": 120.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.79,
+      "duracao": 162.0,
+      "melhores_trechos": [
+        {
+          "inicio": 0.48,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a +1.1 dB da média"
+        },
+        {
+          "inicio": 40.48,
+          "porque": "começo de compasso estimado; energia sobe +2.1 dB em relação aos 4 s antes; próximos 30 s a +0.5 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.1, -15.2, -14.8, -14.7, -16.9, -15.8, -16.2, -16.7, -15.3, -15.5, -15.1, -14.7, -15.4,
+        -15.2, -15.4, -15.2, -14.9, -15.3, -15.3, -14.8, -15.3, -15.1, -17.8, -24.8, -27.3, -17.8,
+        -14.9, -14.7, -15.0, -15.0, -15.1, -15.7, -44.9
+      ]
+    },
+    {
+      "arquivo": "musica/pulso-explicativo.m4a",
+      "titulo": "Goodnightmare",
+      "clima": "eletrônico com baixo marcado, para explicativo",
+      "lufs": -17.2,
+      "pico_dbtp": -3.0,
+      "bpm": 130.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.42,
+      "duracao": 240.1,
+      "melhores_trechos": [
+        {
+          "inicio": 1.14,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a +0.5 dB da média"
+        },
+        {
+          "inicio": 117.44,
+          "porque": "começo de compasso estimado; energia sobe +0.8 dB em relação aos 4 s antes; próximos 30 s a +0.4 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.6, -14.7, -15.0, -14.6, -14.7, -14.9, -15.5, -15.4, -15.9, -15.3, -15.4, -15.5, -14.6,
+        -14.7, -15.0, -14.7, -14.6, -15.0, -15.4, -15.4, -15.8, -15.4, -15.6, -15.2, -14.6, -14.7,
+        -15.0, -14.6, -14.6, -15.1, -15.3, -15.5, -15.8, -15.4, -15.5, -15.0, -14.7, -14.5, -15.1,
+        -14.8, -14.5, -15.3, -15.4, -15.6, -15.7, -15.3, -15.5, -17.7
+      ]
+    },
+    {
+      "arquivo": "musica/minimal-escuro.m4a",
+      "titulo": "Beat One",
+      "clima": "drum and bass minimalista, moderno e escuro",
+      "lufs": -16.1,
+      "pico_dbtp": -2.0,
+      "bpm": 120.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.34,
+      "duracao": 180.0,
+      "melhores_trechos": [
+        {
+          "inicio": 0.71,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a -0.2 dB da média"
+        },
+        {
+          "inicio": 114.71,
+          "porque": "começo de compasso estimado; energia sobe +2.4 dB em relação aos 4 s antes; próximos 30 s a +0.2 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.9, -12.3, -13.0, -14.2, -13.0, -12.2, -14.9, -12.6, -12.7, -14.2, -13.0, -12.3, -13.5,
+        -13.5, -12.7, -12.6, -15.0, -12.3, -13.0, -14.2, -13.0, -12.2, -14.9, -12.6, -12.7, -14.2,
+        -13.0, -12.3, -13.5, -13.5, -12.7, -12.6, -15.0, -12.3, -13.4, -18.1
+      ]
+    },
+    {
+      "arquivo": "musica/groove-estrada.m4a",
+      "titulo": "Trip Up North",
+      "clima": "guitarras abertas, groove suave",
+      "lufs": -16.0,
+      "pico_dbtp": -5.9,
+      "bpm": 95.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.38,
+      "duracao": 167.7,
+      "melhores_trechos": [
+        {
+          "inicio": 9.8,
+          "porque": "começo de compasso estimado; energia sobe +7.5 dB em relação aos 4 s antes; próximos 30 s a +0.3 dB da média da faixa"
+        },
+        {
+          "inicio": 100.75,
+          "porque": "começo de compasso estimado; energia sobe +2.4 dB em relação aos 4 s antes; próximos 30 s a +1.2 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -25.6, -24.5, -17.7, -17.0, -15.7, -15.4, -16.0, -16.1, -15.8, -16.2, -15.5, -15.4, -16.4,
+        -18.3, -17.6, -17.8, -17.9, -18.0, -17.6, -17.5, -15.9, -15.2, -15.2, -14.8, -15.2, -15.5,
+        -16.0, -16.2, -15.9, -15.9, -15.7, -15.5, -17.5, -32.8
+      ]
+    },
+    {
+      "arquivo": "musica/pizzicato-gelo.m4a",
+      "titulo": "Icicles Melting",
+      "clima": "pizzicato clássico, agitado",
+      "lufs": -16.0,
+      "pico_dbtp": -2.1,
+      "bpm": 80.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.4,
+      "duracao": 177.2,
+      "melhores_trechos": [
+        {
+          "inicio": 98.92,
+          "porque": "começo de compasso estimado; energia sobe +1.1 dB em relação aos 4 s antes; próximos 30 s a +0.6 dB da média da faixa"
+        },
+        {
+          "inicio": 128.92,
+          "porque": "começo de compasso estimado; energia sobe +1.1 dB em relação aos 4 s antes; próximos 30 s a +0.6 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -21.6, -19.3, -17.5, -17.8, -17.3, -16.9, -17.6, -17.6, -17.7, -17.2, -16.5, -17.0, -17.2,
+        -17.0, -17.0, -17.6, -18.6, -18.7, -17.6, -17.0, -16.7, -16.4, -16.9, -17.6, -16.8, -17.2,
+        -16.3, -16.4, -16.4, -17.0, -18.1, -17.6, -17.9, -18.2, -17.6, -25.3
+      ]
+    },
+    {
+      "arquivo": "musica/travessura-leve.m4a",
+      "titulo": "Managing Mischief",
+      "clima": "cômico, brincalhão e cauteloso",
+      "lufs": -16.2,
+      "pico_dbtp": -2.0,
+      "bpm": 120.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.86,
+      "duracao": 164.1,
+      "melhores_trechos": [
+        {
+          "inicio": 83.98,
+          "porque": "começo de compasso estimado; energia sobe +2.6 dB em relação aos 4 s antes; próximos 30 s a +0.8 dB da média da faixa"
+        },
+        {
+          "inicio": 117.98,
+          "porque": "começo de compasso estimado; energia sobe +3.2 dB em relação aos 4 s antes; próximos 30 s a +0.6 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -20.0, -18.1, -21.8, -17.1, -17.5, -19.5, -20.0, -17.8, -17.9, -17.8, -17.2, -17.8, -16.7,
+        -16.1, -16.7, -18.6, -17.7, -14.6, -16.9, -18.8, -17.9, -15.4, -19.9, -19.7, -16.1, -16.0,
+        -17.2, -18.1, -16.0, -16.4, -18.7, -17.1, -23.0
+      ]
+    },
+    {
+      "arquivo": "musica/piano-nostalgico.m4a",
+      "titulo": "Nostalgic Piano",
+      "clima": "piano calmo",
+      "lufs": -16.6,
+      "pico_dbtp": -2.1,
+      "bpm": 60.0,
+      "confianca": "low",
+      "forca_autocorrelacao": 0.16,
+      "duracao": 196.0,
+      "melhores_trechos": [
+        {
+          "inicio": 71.95,
+          "porque": "começo de compasso estimado; energia sobe +2.5 dB em relação aos 4 s antes; próximos 30 s a +1.5 dB da média da faixa"
+        },
+        {
+          "inicio": 103.97,
+          "porque": "começo de compasso estimado; energia sobe +2.4 dB em relação aos 4 s antes; próximos 30 s a +0.5 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -19.2, -18.1, -21.5, -18.8, -17.8, -18.3, -17.4, -18.6, -15.9, -20.5, -21.9, -19.3, -19.0,
+        -17.1, -17.4, -17.8, -16.4, -18.1, -18.1, -17.6, -18.1, -16.3, -18.1, -18.2, -19.8, -20.9,
+        -20.1, -20.8, -22.2, -19.2, -20.8, -19.1, -18.4, -20.8, -21.0, -19.2, -18.8, -20.2, -37.4
+      ]
+    },
+    {
+      "arquivo": "musica/funk-groove.m4a",
+      "titulo": "Funkeriffic",
+      "clima": "funk/jazz com groove, animado",
+      "lufs": -16.0,
+      "pico_dbtp": -2.0,
+      "bpm": 112.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.66,
+      "duracao": 210.1,
+      "melhores_trechos": [
+        {
+          "inicio": 34.8,
+          "porque": "começo de compasso estimado; energia sobe +1.9 dB em relação aos 4 s antes; próximos 30 s a +1.0 dB da média da faixa"
+        },
+        {
+          "inicio": 114.08,
+          "porque": "começo de compasso estimado; energia sobe +1.5 dB em relação aos 4 s antes; próximos 30 s a +1.0 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -16.0, -19.2, -15.9, -16.4, -15.2, -15.4, -16.2, -14.1, -14.7, -13.9, -14.7, -15.0, -14.2,
+        -15.2, -14.9, -16.0, -14.6, -15.5, -16.0, -15.0, -15.1, -14.0, -15.1, -14.0, -14.6, -15.1,
+        -13.8, -14.9, -14.7, -15.1, -15.2, -15.2, -15.7, -14.3, -16.9, -18.3, -16.7, -18.9, -16.6,
+        -17.4, -15.6, -29.3
+      ]
+    },
+    {
+      "arquivo": "musica/funk-velha-escola.m4a",
+      "titulo": "Hold on a Sec",
+      "clima": "funk limpo old school",
+      "lufs": -16.0,
+      "pico_dbtp": -3.4,
+      "bpm": 95.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.46,
+      "duracao": 125.3,
+      "melhores_trechos": [
+        {
+          "inicio": 0.07,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a +0.7 dB da média"
+        },
+        {
+          "inicio": 30.39,
+          "porque": "começo de compasso estimado; energia sobe +1.6 dB em relação aos 4 s antes; próximos 30 s a +0.4 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.2, -14.3, -16.1, -14.4, -15.4, -15.0, -13.8, -14.4, -15.1, -14.1, -15.2, -14.4, -14.2,
+        -14.1, -14.6, -14.4, -14.8, -14.4, -15.0, -14.9, -15.5, -14.8, -15.6, -15.3, -18.2
+      ]
+    },
+    {
+      "arquivo": "musica/construcao-sintetizadores.m4a",
+      "titulo": "Infinite Wonder",
+      "clima": "construção inspiradora com sintetizadores vintage",
+      "lufs": -16.0,
+      "pico_dbtp": -2.1,
+      "bpm": 90.9,
+      "confianca": "low",
+      "forca_autocorrelacao": 0.03,
+      "duracao": 188.0,
+      "melhores_trechos": [
+        {
+          "inicio": 25.78,
+          "porque": "começo de compasso estimado; energia sobe +5.5 dB em relação aos 4 s antes; próximos 30 s a +2.7 dB da média da faixa"
+        },
+        {
+          "inicio": 46.91,
+          "porque": "começo de compasso estimado; energia sobe +0.1 dB em relação aos 4 s antes; próximos 30 s a +2.4 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -22.4, -21.3, -20.7, -22.1, -20.9, -15.3, -14.6, -14.8, -15.4, -14.7, -14.9, -15.2, -15.7,
+        -14.5, -15.0, -18.5, -18.1, -17.4, -18.5, -17.3, -15.6, -16.6, -16.8, -18.9, -21.5, -22.1,
+        -22.0, -22.5, -24.3, -21.3, -18.5, -18.9, -22.2, -18.8, -18.2, -18.1, -14.6, -33.4
+      ]
+    },
+    {
+      "arquivo": "musica/piano-cinematico.m4a",
+      "titulo": "Motions",
+      "clima": "piano e cordas cinematográficos, emotivo",
+      "lufs": -16.0,
+      "pico_dbtp": -1.9,
+      "bpm": 120.0,
+      "confianca": "low",
+      "forca_autocorrelacao": 0.17,
+      "duracao": 116.8,
+      "melhores_trechos": [
+        {
+          "inicio": 34.01,
+          "porque": "começo de compasso estimado; energia sobe +13.8 dB em relação aos 4 s antes; próximos 30 s a +2.2 dB da média da faixa"
+        },
+        {
+          "inicio": 0.01,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a -1.5 dB da média"
+        }
+      ],
+      "energia_db_por_5s": [
+        -17.9, -19.3, -21.5, -16.0, -16.8, -17.6, -20.7, -15.5, -15.8, -17.4, -14.6, -15.5, -16.4,
+        -18.3, -22.1, -18.0, -19.3, -16.5, -16.3, -22.4, -21.4, -36.0, -24.3, -50.9
+      ]
+    },
+    {
+      "arquivo": "musica/golpe-elegante.m4a",
+      "titulo": "Patron Saint of Heists",
+      "clima": "groove polido de filme de assalto",
+      "lufs": -16.0,
+      "pico_dbtp": -2.9,
+      "bpm": 85.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.75,
+      "duracao": 186.9,
+      "melhores_trechos": [
+        {
+          "inicio": 123.51,
+          "porque": "começo de compasso estimado; energia sobe +7.4 dB em relação aos 4 s antes; próximos 30 s a +1.5 dB da média da faixa"
+        },
+        {
+          "inicio": 21.86,
+          "porque": "começo de compasso estimado; energia sobe +1.9 dB em relação aos 4 s antes; próximos 30 s a +0.9 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -16.0, -16.1, -15.2, -15.4, -15.6, -14.7, -15.1, -14.0, -15.2, -14.3, -14.9, -15.2, -15.6,
+        -15.9, -15.5, -15.1, -14.9, -15.1, -15.1, -14.9, -15.8, -20.7, -18.3, -20.5, -16.0, -13.8,
+        -15.1, -13.8, -14.1, -14.2, -14.1, -14.3, -13.3, -14.5, -19.6, -24.0, -29.1, -87.7
+      ]
+    },
+    {
+      "arquivo": "musica/tensao-contida.m4a",
+      "titulo": "Driving Concern",
+      "clima": "tensão leve para acompanhar fala",
+      "lufs": -16.0,
+      "pico_dbtp": -2.2,
+      "bpm": 112.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.76,
+      "duracao": 200.3,
+      "melhores_trechos": [
+        {
+          "inicio": 103.23,
+          "porque": "começo de compasso estimado; energia sobe +11.4 dB em relação aos 4 s antes; próximos 30 s a +0.2 dB da média da faixa"
+        },
+        {
+          "inicio": 0.37,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a -0.1 dB da média"
+        }
+      ],
+      "energia_db_por_5s": [
+        -14.3, -13.7, -12.5, -12.4, -12.8, -12.8, -12.3, -12.1, -13.0, -12.5, -11.7, -13.2, -13.1,
+        -13.0, -12.7, -12.6, -13.1, -16.5, -23.1, -23.4, -18.6, -13.0, -13.5, -13.3, -12.3, -13.4,
+        -13.0, -12.2, -12.5, -13.2, -12.8, -13.0, -12.9, -12.4, -12.9, -12.7, -13.0, -12.5, -35.2,
+        -90.9
+      ]
+    },
+    {
+      "arquivo": "musica/bossa-nova-loja.m4a",
+      "titulo": "Buy Something! (Shop Theme)",
+      "clima": "bossa nova de elevador/loja, brasileira",
+      "lufs": -16.0,
+      "pico_dbtp": -2.0,
+      "bpm": 120.0,
+      "confianca": "high",
+      "forca_autocorrelacao": 0.85,
+      "duracao": 87.9,
+      "melhores_trechos": [
+        {
+          "inicio": 1.98,
+          "porque": "início da faixa, em tempo forte; 8 s seguintes a -1.8 dB da média"
+        },
+        {
+          "inicio": 39.98,
+          "porque": "começo de compasso estimado; energia sobe +0.2 dB em relação aos 4 s antes; próximos 30 s a +0.3 dB da média da faixa"
+        }
+      ],
+      "energia_db_por_5s": [
+        -17.8, -17.1, -16.2, -15.5, -15.5, -15.3, -15.2, -15.7, -15.2, -15.3, -15.2, -15.4, -15.1,
+        -15.3, -14.8, -14.6, -15.8, -15.8
+      ]
+    }
+  ]
+}

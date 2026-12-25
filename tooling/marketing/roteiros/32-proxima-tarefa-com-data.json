@@ -1,0 +1,76 @@
+{
+  "numero": 32,
+  "nome": "Dica 2: todo negócio sai da conversa com próxima tarefa e data",
+  "serie": "Dica de funil",
+  "duracao_alvo": 38,
+  "ideia": "O fio do telefone é o diagrama: ao desligar ele fica solto e cai; com uma data combinada, ele se prende a um dia da semana. A régua dos dias cresce aos poucos.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "O cliente falou que ia pensar. Você agradeceu e desligou.",
+      "legenda": "O cliente falou que ia pensar. Você agradeceu e desligou.",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: um fio âmbar sai da palavra 'Vou pensar' e cai solto. Selo de série 'Dica 2'. Diagrama em SVG, sem componente do kit.",
+      "tela": "Vou pensar"
+    },
+    {
+      "id": "f2",
+      "texto": "Agora, quem liga pra quem? E em que dia?",
+      "legenda": "Agora, quem liga para quem? E em que dia?",
+      "pausa_depois": 0.6,
+      "imagem": "O fio balança duas vezes e para no chão do quadro.",
+      "tela": "Quem liga? Quando?"
+    },
+    {
+      "id": "f3",
+      "texto": "Antes de se despedir, combine o próximo contato.",
+      "legenda": "Antes de se despedir, combine o próximo contato.",
+      "pausa_depois": 0.5,
+      "imagem": "Volta ao instante da ligação; o fio fica esticado.",
+      "tela": "Combine antes de desligar"
+    },
+    {
+      "id": "f4",
+      "texto": "Pode ser assim. Posso te ligar na quinta, depois do almoço?",
+      "legenda": "Pode ser assim. Posso te ligar na quinta, depois do almoço?",
+      "pausa_depois": 0.7,
+      "imagem": "Surge a régua dos dias; a pergunta aparece sobre 'quinta'.",
+      "tela": "Quinta, depois do almoço?"
+    },
+    {
+      "id": "f5",
+      "texto": "Se ele topar, anote na hora o que fazer e em que dia.",
+      "legenda": "Se ele topar, anote na hora o que fazer e em que dia.",
+      "pausa_depois": 0.6,
+      "imagem": "O fio se prende em 'qui' e a etiqueta recebe: ligar para a Marina, quinta.",
+      "tela": "O que fazer, em que dia"
+    },
+    {
+      "id": "f6",
+      "texto": "Se ele preferir a sexta, mude pra sexta.",
+      "legenda": "Se ele preferir a sexta, mude para sexta.",
+      "pausa_depois": 0.6,
+      "imagem": "A ponta do fio desliza de 'qui' para 'sex' e prende de novo.",
+      "tela": ""
+    },
+    {
+      "id": "f7",
+      "texto": "No fim da tarde, procure quem ficou sem próximo passo.",
+      "legenda": "No fim da tarde, procure quem ficou sem próximo passo.",
+      "pausa_depois": 0.6,
+      "imagem": "Cinco fios lado a lado: três presos, dois soltos.",
+      "tela": "Quais ficaram soltos?"
+    },
+    {
+      "id": "f8",
+      "texto": "Escolha um deles e marque a data agora.",
+      "legenda": "Escolha um deles e marque a data agora.",
+      "pausa_depois": 0.8,
+      "imagem": "Um dos fios soltos sobe e se prende; a chamada fica parada.",
+      "tela": "Marque uma data agora"
+    }
+  ],
+  "cta": "Escolha um negócio e marque a data",
+  "funcionalidades": [13, 17],
+  "aviso_teste": false
+}

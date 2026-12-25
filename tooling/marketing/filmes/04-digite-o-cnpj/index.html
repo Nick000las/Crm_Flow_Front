@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Digite o CNPJ. O resto vem.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/apoio.js"></script>
+    <style>
+      .camada {
+        position: absolute;
+        inset: 0;
+      }
+      .fala {
+        position: absolute;
+        left: 84px;
+        width: 912px;
+        color: #fff;
+        font-size: 164px;
+      }
+      #mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 392px;
+        transform-origin: 0 0;
+      }
+      /* Formulário "Novo lead" do produto, na largura de celular. */
+      #ficha {
+        position: relative;
+        background: #fff;
+        border-radius: 14px;
+        overflow: hidden;
+        min-height: 900px;
+      }
+      .f-cabeca {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 20px 20px 16px;
+        border-bottom: 1px solid var(--ui-border);
+        background: var(--ui-surface);
+        position: relative;
+      }
+      .f-cabeca i {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: #e6edff;
+        border: 1px solid #c9d8ff;
+        color: var(--ui-primary);
+        display: grid;
+        place-items: center;
+      }
+      .f-cabeca b {
+        display: block;
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.3;
+      }
+      .f-cabeca span {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--ui-muted-foreground);
+      }
+      .f-corpo {
+        padding: 20px;
+        display: grid;
+        gap: 16px;
+      }
+      #lupa {
+        display: grid;
+        gap: 8px;
+      }
+      #b-busca {
+        position: relative;
+        width: fit-content;
+      }
+      .gira {
+        transform-origin: 50% 50%;
+      }
+      #painel {
+        overflow: hidden;
+        margin-top: -8px;
+      }
+      #painel > .pd {
+        display: grid;
+        gap: 8px;
+        padding-top: 8px;
+      }
+      .sug {
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+      }
+      .sug > div {
+        display: flex;
+        gap: 8px;
+        padding: 8px 10px;
+        align-items: flex-start;
+      }
+      .sug > div + div {
+        border-top: 1px solid var(--ui-border);
+      }
+      .sug .ui-caixa {
+        margin-top: 2px;
+      }
+      .sug small,
+      .outros small {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--ui-muted-foreground);
+      }
+      .sug p {
+        font-size: 14px;
+        line-height: 20px;
+        margin-top: 2px;
+        width: fit-content;
+      }
+      .outros {
+        border: 1px solid var(--ui-border);
+        border-radius: 9px;
+        background: var(--ui-surface);
+        padding: 8px 12px;
+        display: grid;
+        gap: 6px;
+      }
+      .outros .leg {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .outros p {
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .acoes {
+        display: flex;
+        gap: 8px;
+        padding-bottom: 2px;
+      }
+      #bloco {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 2000px;
+        background: var(--tinta);
+      }
+      .voa {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        font-size: 14px;
+        line-height: 20px;
+        white-space: nowrap;
+        color: var(--ui-foreground);
+        background: #e6edff;
+        border-radius: 3px;
+        box-shadow: 0 0 0 6px #e6edff;
+      }
+      #sim {
+        position: absolute;
+        left: 350px;
+        top: 470px;
+        width: 380px;
+        height: 380px;
+        overflow: visible;
+      }
+      #pal {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        top: 900px;
+        display: flex;
+        justify-content: center;
+      }
+      #bola {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="camada" style="background: var(--tinta)"></div>
+        <div id="mundo" class="ui"><div id="ficha"></div></div>
+        <div id="voos" class="camada ui" style="background: none"></div>
+        <div id="bloco"></div>
+        <h1 class="titulo fala" id="fala1" style="top: 280px">Digite | o CNPJ.</h1>
+        <h1 class="titulo fala" id="fala2" style="top: 280px">O resto | vem.</h1>
+        <svg id="sim" viewBox="4 4 56 56">
+          <rect id="b1" x="18" y="15" width="1.6" height="34" rx="4.75" fill="#fff" />
+          <rect id="b2" x="27.25" y="49" width="9.5" height="0" rx="4.75" fill="#fff" />
+          <rect id="b3" x="40.5" y="49" width="9.5" height="0" rx="4.75" fill="#fff" />
+        </svg>
+        <div id="pal"></div>
+        <div id="bola"></div>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="k1"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="0.30"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="k2"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="0.69"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.34"
+      ></audio>
+      <audio
+        id="k3"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="1.08"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="k4"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="1.60"
+        data-duration="0.25"
+        data-track-index="9"
+        data-volume="0.36"
+      ></audio>
+      <audio
+        id="k5"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="2.25"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.42"
+      ></audio>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="4.2"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="5.0"
+        data-duration="0.29"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="7.5"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="7.75"
+        data-duration="0.25"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="12.35"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+    </div>
+    <script>
+      AP.letras().then(() => {
+        const { q, qq } = AP,
+          tl = gsap.timeline({ paused: true }),
+          $ = AP.criar(tl),
+          E = 2.45,
+          S = 9.6,
+          MX = 60;
+        /* CNPJ de propósito fora da conta do dígito verificador: não pertence a nenhuma empresa. */
+        const CNPJ = '12.345.678/0001-00';
+        const dados = [
+          ['empresa', 'Empresa', 'Marcenaria Exemplo Ltda'],
+          ['telefone', 'Telefone', '(11) 90000-0142'],
+          ['email', 'E-mail', 'contato@exemplo.com.br'],
+          ['cidade', 'Cidade', 'Campinas'],
+          ['uf', 'UF', 'SP'],
+        ];
+        const carrega =
+          '<svg class="ui-icone gira" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        q('#ficha').innerHTML =
+          `<div class="f-cabeca"><i>${UI.icone({ nome: 'users-round', tamanho: 18 })}</i><div><b>Novo lead</b><span>Preencha os dados do lead.</span></div>${UI.botao({ tipo: 'fantasma', tamanho: 'icone-sm', icone: 'x', estilo: 'position:absolute;right:12px;top:14px' })}</div>
+<div class="f-corpo">${UI.campo({ rotulo: 'Nome', obrigatorio: true, valor: 'Renato Lima' })}<div id="lupa">${UI.campo({ id: 'cnpj', rotulo: 'CNPJ', valor: '', cursor: true })}<div style="position:relative">${UI.botao({ id: 'b-busca', tipo: 'contorno', tamanho: 'sm', icone: 'search', texto: 'Buscar dados na Receita' })}<span class="ui ui-botao ui-botao--contorno ui-botao--sm" id="b-carga" style="position:absolute;left:0;top:0">${carrega}<span class="ui-botao__texto">Consultando a Receita…</span></span></div>
+<div id="painel"><div class="pd"><div class="sug">${dados.map(([k, r, v]) => `<div>${UI.caixa({ marcada: true })}<span><small>${r}</small><p data-de="${k}">${v}</p></span></div>`).join('')}</div>
+<div class="outros"><span class="leg">Outros dados da Receita</span><span><small>Situação cadastral</small><p>ATIVA</p></span><span><small>Data de abertura</small><p>12/03/2015</p></span></div>
+<div class="acoes">${UI.botao({ id: 'b-aplica', tamanho: 'sm', texto: 'Aplicar ao formulário' })}${UI.botao({ tipo: 'contorno', tamanho: 'sm', texto: 'Fechar' })}</div></div></div></div>
+${dados.map(([k, r, v]) => UI.campo({ id: 'c-' + k, rotulo: r, valor: v })).join('')}</div>`;
+        q('#cursor').innerHTML = UI.cursor({ tamanho: 100 });
+        q('#pal').innerHTML = MZ.palavra({ altura: 128, cor: '#ffffff' });
+        const cnpj = q('#cnpj'),
+          barra = q('.ui-cursor-texto', cnpj),
+          painel = q('#painel'),
+          hP = painel.offsetHeight,
+          BASE = { scale: E, x: MX, y: 232 };
+        gsap.set('#mundo', BASE);
+        gsap.set(painel, { height: 0 });
+        const vals = dados.map(([k]) => q(`#c-${k} .ui-campo__valor`));
+        gsap.set(vals, { opacity: 0 });
+        gsap.set(['#sim', '#pal', '#bola', '#b-carga'], { autoAlpha: 0 });
+        const p1 = MZ.palavras('#fala1'),
+          p2 = MZ.palavras('#fala2');
+        /* ---- 0 a 2,4: câmera de perto corre com a digitação, como o carro de uma máquina de escrever ---- */
+        const cx = q('.ui-campo__caixa', cnpj),
+          b = $.caixa(cx, 0),
+          fx = (b.x - BASE.x) / E,
+          fy = (b.y - BASE.y) / E,
+          BL = 690;
+        const perto = (px) => ({ scale: S, x: px - fx * S, y: 980 - fy * S });
+        gsap.set(q('.ui-campo__texto', cnpj), { overflow: 'visible' });
+        tl.set(cnpj, { attr: { class: cnpj.getAttribute('class') + ' ui-campo--foco' } }, 0);
+        $.digita(cnpj, CNPJ, 0.3, 0.13, { ja: 2 });
+        tl.fromTo('#mundo', perto(70), { ...perto(70), duration: 0.01 }, 0);
+        const lar = () => {
+          const r = $.caixa(barra, 2.45);
+          return (r.x - 70) / S;
+        };
+        const w = lar();
+        tl.fromTo(
+          '#mundo',
+          { x: perto(70).x },
+          { x: perto(860 - w * S).x, duration: 1.75, ease: 'sine.inOut', immediateRender: false },
+          0.75,
+        );
+        tl.fromTo('#bloco', { y: BL - 2000 }, { y: BL - 2000, duration: 0.01 }, 0);
+        const bb = q('#b-busca');
+        gsap.set(bb, { opacity: 0.5, transformOrigin: '50% 50%' });
+        tl.to(bb, { opacity: 1, duration: 0.15 }, 2.4);
+        /* ---- 2,85: afasta e mostra a ficha vazia ---- */
+        tl.to(
+          p1,
+          { opacity: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+          2.75,
+        );
+        tl.to('#bloco', { y: -2010, duration: 0.7, ease: 'power3.inOut' }, 2.8);
+        tl.to('#mundo', { ...BASE, duration: 0.85, ease: 'power3.inOut' }, 2.8);
+        $.cursor.em(1140, 1500);
+        $.cursor.vai(bb, 3.45, 0.68, 0.62, 0.6);
+        $.cursor.clica(4.2, bb);
+        tl.set(cnpj, { attr: { class: 'ui ui-campo' } }, 4.2).set(barra, { opacity: 0 }, 4.2);
+        tl.set('#b-carga', { autoAlpha: 1 }, 4.25)
+          .set(bb, { autoAlpha: 0 }, 4.25)
+          .fromTo(
+            '.gira',
+            { rotation: 0 },
+            { rotation: 300, duration: 0.75, ease: 'none', immediateRender: false },
+            4.25,
+          )
+          .set('#b-carga', { autoAlpha: 0 }, 5.0)
+          .set(bb, { autoAlpha: 1 }, 5.0);
+        /* ---- 5: a consulta abre; a câmera desce junto ---- */
+        const linhas = [...qq('.sug>div'), q('.outros'), q('.acoes')];
+        tl.to(painel, { height: hP, duration: 0.6, ease: 'power3.inOut' }, 5.0);
+        tl.fromTo(
+          linhas,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.2, stagger: 0.04, ease: 'power2.out' },
+          5.12,
+        );
+        const ficaCaixas = qq('.sug .ui-caixa__visto');
+        gsap.set(ficaCaixas, { transformOrigin: '50% 50%' });
+        tl.fromTo(
+          ficaCaixas,
+          { scale: 0 },
+          { scale: 1, duration: 0.22, stagger: 0.05, ease: 'power4.out' },
+          5.25,
+        );
+        $.cursor.sai(985, 1500, 4.75, 0.5);
+        const ap = q('#b-aplica');
+        gsap.set(ap, { transformOrigin: '50% 50%' });
+        const yc = () => {
+          const r = $.caixa(cnpj, 4.9);
+          return BASE.y - (r.y - 285);
+        };
+        const y1 = yc();
+        tl.to('#mundo', { y: y1, duration: 0.8, ease: 'power3.inOut' }, 5.0);
+        const y2 = y1 - ($.caixa(ap, 5.95).y - 1130);
+        tl.to('#mundo', { y: y2, duration: 0.85, ease: 'power3.inOut' }, 6.35);
+        $.cursor.vai(ap, 6.6, 0.75, 0.6, 0.6);
+        $.cursor.clica(7.5, ap);
+        /* ---- 7,55: os dados saem da consulta e pousam nos campos ---- */
+        const de = dados.map(([k]) => $.caixa(q(`[data-de="${k}"]`), 7.52));
+        tl.to(painel, { height: 0, duration: 0.55, ease: 'power3.inOut' }, 7.58).to(
+          linhas,
+          { opacity: 0, duration: 0.16, ease: 'power1.in' },
+          7.56,
+        );
+        const y3 = () => {
+          const r = $.caixa(cnpj, 8.2);
+          return y2 - (r.y - (BL + 52));
+        };
+        const yf = y3();
+        tl.to('#mundo', { y: yf, duration: 0.75, ease: 'power3.inOut' }, 7.6);
+        $.cursor.sai(1160, 1650, 7.7, 0.45);
+        const ate = vals.map((v) => $.caixa(v, 8.5));
+        dados.forEach(([k, , v], i) => {
+          const e = document.createElement('div');
+          e.className = 'voa';
+          e.id = 'voa-' + k;
+          e.textContent = v;
+          q('#voos').append(e);
+          gsap.set(e, { opacity: 0, x: de[i].x, y: de[i].y, scale: E });
+          const t = 7.56 + (4 - i) * 0.055; // a última linha parte primeiro: ninguém cruza com ninguém
+          tl.set(e, { opacity: 1 }, 7.56).fromTo(
+            e,
+            { x: de[i].x, y: de[i].y, scale: E },
+            {
+              x: ate[i].x,
+              y: ate[i].y,
+              duration: 0.7,
+              ease: 'power3.inOut',
+              immediateRender: false,
+            },
+            t,
+          );
+          tl.set(vals[i], { opacity: 1 }, t + 0.72).set(e, { opacity: 0 }, t + 0.74);
+          const cxa = q(`#c-${k} .ui-campo__caixa`);
+          tl.to(cxa, { backgroundColor: '#e6edff', duration: 0.1 }, t + 0.66).to(
+            cxa,
+            { backgroundColor: '#ffffff', duration: 0.7, ease: 'power2.out' },
+            t + 0.8,
+          );
+        });
+        /* ---- 8,2: a metade de cima volta com a segunda frase ---- */
+        tl.to('#bloco', { y: BL - 2000, duration: 0.6, ease: 'power4.out' }, 8.0);
+        $.surge(p2, 8.45, 0.15, 0.09);
+        /* ---- 10,9: a noite cobre tudo; sobra a barra de texto, que vira a marca ---- */
+        const pt = q('#fala2 .mz-ponto'),
+          o = $.caixa(pt, 10.8),
+          U = 380 / 56,
+          X = (v) => 350 + (v - 4) * U,
+          Y = (v) => 470 + (v - 4) * U;
+        tl.to('#bloco', { y: 0, duration: 0.6, ease: 'power3.inOut' }, 10.8);
+        tl.to(p2, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power2.in' }, 10.8);
+        tl.set('#bola', { autoAlpha: 1 }, 10.8);
+        gsap.set('#bola', { x: o.x, y: o.y, scale: o.w / 68, transformOrigin: '0 0' });
+        tl.set('#sim', { autoAlpha: 1 }, 11.35)
+          .set('#sim', { autoAlpha: 0 }, 11.6)
+          .set('#sim', { autoAlpha: 1 }, 11.8);
+        tl.fromTo(
+          '#b1',
+          { attr: { x: 18, width: 1.6 } },
+          { attr: { x: 14, width: 9.5 }, duration: 0.4, ease: 'power4.out' },
+          12.0,
+        );
+        tl.fromTo(
+          '#b2',
+          { attr: { y: 49, height: 0 } },
+          { attr: { y: 23, height: 26 }, duration: 0.5, ease: 'power4.out' },
+          12.08,
+        );
+        tl.fromTo(
+          '#b3',
+          { attr: { y: 49, height: 0 } },
+          { attr: { y: 30, height: 19 }, duration: 0.5, ease: 'power4.out' },
+          12.16,
+        );
+        tl.to('#bola', { x: X(45.25) - 34, duration: 0.85, ease: 'power3.inOut' }, 10.95).to(
+          '#bola',
+          { y: Y(20.25) - 34, scale: 1, duration: 0.85, ease: 'power3.inOut' },
+          10.95,
+        );
+        tl.fromTo(
+          '#pal',
+          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+          12.5,
+        );
+        // Camada coberta sai de cena.
+        tl.time(0, true);
+        tl.set(['#mundo', '#voos'], { autoAlpha: 0 }, 11.42);
+        const nome = q('.f-corpo>.ui-campo');
+        gsap.set(nome, { visibility: 'hidden' });
+        tl.set(nome, { visibility: 'visible' }, 2.78).set(
+          [nome, '.f-cabeca'],
+          { visibility: 'hidden' },
+          8.36,
+        );
+        tl.to({}, { duration: 0.01 }, 13.98);
+        tl.time(0, true);
+        tl.pause();
+        window.__timelines = window.__timelines || {};
+        window.__timelines['main'] = tl;
+      });
+    </script>
+  </body>
+</html>

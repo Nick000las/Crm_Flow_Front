@@ -1,0 +1,46 @@
+{
+  "nome": "Tradutor do comercial",
+  "serie": "POV do comercial",
+  "categoria": "G. Criativo",
+  "publico": "Vendedores e gestores de PME B2B",
+  "jornada": "Descoberta",
+  "objetivo": "Fazer salvar e enviar para o colega de vendas",
+  "funcionalidade": "17. Atividades com data",
+  "roteiro": "Uma máquina traduz frases comuns de cliente em próximos passos. Na última ela trava, pensa e responde com uma pergunta. A tradução vira tarefa.",
+  "cenas": [
+    {
+      "tempo": "0-3,7 s",
+      "imagem": "Máquina de traduzir; o botão coral afunda e sai uma tira.",
+      "texto": "“Vou ver com meu sócio.” / Marque retorno para quinta.",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,7-7,1 s",
+      "imagem": "A tira cai na mesa; nova frase.",
+      "texto": "“Me manda por e-mail.” / Mande hoje. Ligue amanhã.",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,1-10,2 s",
+      "imagem": "Nova frase.",
+      "texto": "“Qualquer coisa eu te chamo.” / Ligue você. Na terça.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,2-16,1 s",
+      "imagem": "A máquina pensa, a luz pisca. Sai a última tira.",
+      "texto": "“Depois do feriado a gente vê.” / traduzindo… / Pergunte qual feriado.",
+      "narracao": ""
+    },
+    {
+      "tempo": "16,1-19,9 s",
+      "imagem": "A mesa limpa e sai a tarefa do sistema.",
+      "texto": "Agora marque a data. / Perguntar qual feriado, 09/03/2027",
+      "narracao": ""
+    }
+  ],
+  "legenda": "“Depois do feriado a gente vê.”\n\nTodo mundo já ouviu, e todo mundo já disse. A frase é educada e pode ser sincera. Só falta um dia no calendário.\n\nAntes de encerrar a ligação, combine a data e anote quem liga para quem. No Matiz isso vira uma tarefa na ficha do cliente, com dia e responsável.\n\nSalve para a próxima ligação.",
+  "hashtags": ["#vendas", "#followup", "#vendasb2b", "#comercial", "#prospeccao"],
+  "cta": "Salve para a próxima ligação.",
+  "formato_referencia": "Tradutor de frases do trabalho com objeto inventado (Apollo, monday)"
+}

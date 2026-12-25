@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa escura" style="--ponto: #12a594">
+      <p class="serie">Como faz</p>
+      <h1 class="titulo" style="font-size: 138px">O bot escreve. | Você decide.</h1>
+      <div class="objeto" id="o" style="top: 900px"></div>
+      <p
+        data-texto
+        style="
+          position: absolute;
+          left: 90px;
+          top: 1600px;
+          font:
+            500 38px/1.2 'Inter Matiz',
+            sans-serif;
+          color: #fff;
+        "
+      >
+        Demonstração em ambiente de teste
+      </p>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML =
+        UI.rascunhoBot({
+          texto: 'Dá, sim. Qual a melhor data para receber as 20 primeiras?',
+          largura: 326,
+          teclas: false,
+        }) +
+        '<span style="position:absolute;left:74px;top:116px">' +
+        UI.cursor({ tamanho: 44 }) +
+        '</span>';
+      o.style.transform = 'scale(2.76)';
+      o.querySelector('.ui-rascunho').style.position = 'static';
+    </script>
+  </body>
+</html>

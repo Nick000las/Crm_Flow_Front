@@ -1,0 +1,76 @@
+{
+  "numero": 16,
+  "nome": "Peça o dado certo na hora certa",
+  "serie": "Como faz",
+  "duracao_alvo": 37,
+  "ideia": "O negócio anda por um corredor de etapas e encontra uma porta fechada na proposta; a chave é um único campo. Primeiro se vê a ficha comprida demais, depois só o campo que importa.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "A proposta sai hoje. E ninguém anotou quantas peças o cliente quer.",
+      "legenda": "A proposta sai hoje. E ninguém anotou quantas peças o cliente quer.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: um UI.campo 'Quantidade de peças' vazio, ampliado, com cursor de texto.",
+      "tela": "Quantas peças?"
+    },
+    {
+      "id": "f2",
+      "texto": "Pedir tudo no primeiro contato cansa todo mundo.",
+      "legenda": "Pedir tudo no primeiro contato cansa todo mundo.",
+      "pausa_depois": 0.5,
+      "imagem": "Uma ficha com muitos UI.campo vazios corre para cima, comprida demais para o quadro.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Melhor pedir cada dado na etapa em que ele faz falta.",
+      "legenda": "Melhor pedir cada dado na etapa em que ele faz falta.",
+      "pausa_depois": 0.6,
+      "imagem": "A ficha some e sobra de novo um só UI.campo: 'Quantidade de peças'.",
+      "tela": "Um dado por etapa"
+    },
+    {
+      "id": "f4",
+      "texto": "Nas regras de campo, crie uma regra por etapa.",
+      "legenda": "Nas regras de campo, crie uma regra por etapa.",
+      "pausa_depois": 0.5,
+      "imagem": "Diálogo 'Nova regra' (o kit não tem: compor com UI.dialogo e UI.abas ['Por etapa','Depende de outro campo'] conforme regra-dialog.jsx).",
+      "tela": "1. Nova regra"
+    },
+    {
+      "id": "f5",
+      "texto": "Escolha a etapa. Depois, o campo que ela exige.",
+      "legenda": "Escolha a etapa. Depois, o campo que ela exige.",
+      "pausa_depois": 0.6,
+      "imagem": "'Para entrar em': UI.caixa marca 'Proposta enviada'; 'Exigir o campo': UI.campo select em 'Quantidade de peças'; clique em 'Criar regra'.",
+      "tela": "2. Etapa e campo"
+    },
+    {
+      "id": "f6",
+      "texto": "Se alguém mover o negócio sem esse dado, o Matiz pede.",
+      "legenda": "Se alguém mover o negócio sem esse dado, o Matiz pede.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.cartao arrastado até UI.coluna({nome:'Proposta enviada',estado:'destino'}); abre 'Falta preencher para mover' (compor com UI.dialogo conforme campos-obrigatorios-dialog.jsx).",
+      "tela": "3. O sistema pede"
+    },
+    {
+      "id": "f7",
+      "texto": "A pessoa preenche ali mesmo, e o negócio avança.",
+      "legenda": "A pessoa preenche ali mesmo, e o negócio avança.",
+      "pausa_depois": 0.7,
+      "imagem": "O campo recebe '40'; clique em 'Salvar e mover'; o cartão pousa na coluna.",
+      "tela": ""
+    },
+    {
+      "id": "f8",
+      "texto": "Salve pra revisar os seus campos.",
+      "legenda": "Salve para revisar os seus campos.",
+      "pausa_depois": 0.8,
+      "imagem": "O cartão parado na etapa nova, chamada em cima e o ponto turquesa no lugar da fechadura.",
+      "tela": "Salve para revisar os campos"
+    }
+  ],
+  "cta": "Salve para revisar os seus campos",
+  "funcionalidades": [6, 20],
+  "aviso_teste": false
+}

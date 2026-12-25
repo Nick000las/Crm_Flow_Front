@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quem ligou</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--coral);
+      }
+      #noite {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      #titulo {
+        position: absolute;
+        left: 88px;
+        top: 286px;
+        width: 920px;
+        font-size: 128px;
+        color: #fff;
+      }
+      #mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        transform-origin: 0 0;
+      }
+      .linha {
+        position: absolute;
+        background: #51607c;
+      }
+      .q {
+        position: absolute;
+        font:
+          500 36px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.012em;
+        color: #c3cde0;
+      }
+      .papel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 17px 24px 19px;
+        border-radius: 18px;
+        background: #fff;
+        color: var(--tinta);
+        font:
+          600 41px/1.2 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+        box-shadow: 0 0 0 1px rgba(15, 27, 51, 0.14);
+      }
+      #vazio {
+        position: absolute;
+        left: 97px;
+        top: 664px;
+        width: 420px;
+        font-size: 53px;
+        line-height: 1.12;
+        color: #fff;
+      }
+      #dia {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #caixa {
+        position: absolute;
+        left: 90px;
+        top: 330px;
+        width: 900px;
+        height: 907px;
+        background: #fff;
+      }
+      #dialogo,
+      #linha {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #dialogo .ui-dialogo {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        top: 400px;
+        width: 940px;
+        font-size: 158px;
+        color: var(--tinta);
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #dialogo .ui-nova-tarefa {
+        width: 400px;
+      }
+      #dialogo .ui-nova-tarefa__notas {
+        display: none;
+      }
+      #linha .ui-tarefa__risco {
+        scale: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18.2"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="18.2"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="noite"></div>
+        <h1 class="titulo" id="titulo">Disse que | ia ligar.</h1>
+        <div id="mundo">
+          <div class="linha" style="left: 70px; top: 905px; width: 940px; height: 2px"></div>
+          <div class="linha" style="left: 539px; top: 590px; width: 2px; height: 680px"></div>
+          <p class="q" style="left: 90px; top: 590px">Disse e ligou</p>
+          <p class="q" style="left: 572px; top: 590px">Não disse, mas ligou</p>
+          <p class="q" style="left: 90px; top: 936px">Disse e não ligou</p>
+          <p class="q" style="left: 572px; top: 936px">Nem disse, nem ligou</p>
+          <h2 class="titulo" id="vazio">Ninguém, | por enquanto.</h2>
+          <div id="papeis"></div>
+        </div>
+        <div id="dia"></div>
+        <div id="caixa">
+          <div id="dialogo"></div>
+          <div id="linha"></div>
+        </div>
+        <h1 class="titulo fala" id="f1">Com data, | vira tarefa.</h1>
+        <h1 class="titulo fala" id="f2">E alguém | ligou.</h1>
+        <div id="cursor"></div>
+        <div
+          id="simbolo"
+          data-logo="simbolo"
+          data-altura="260"
+          data-ponto="#f2665c"
+          style="position: absolute; left: 410px; top: 690px"
+        ></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start=".88"
+        data-duration="0.185"
+        data-track-index="10"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="1.53"
+        data-duration="0.178"
+        data-track-index="11"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="2.13"
+        data-duration="0.239"
+        data-track-index="12"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="2.98"
+        data-duration="0.57"
+        data-track-index="10"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-start="4.0"
+        data-duration="0.263"
+        data-track-index="11"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="4.98"
+        data-duration="0.183"
+        data-track-index="12"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="5.63"
+        data-duration="0.396"
+        data-track-index="10"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/papel-pagina-3.wav"
+        data-start="6.35"
+        data-duration="0.202"
+        data-track-index="11"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="9.55"
+        data-duration="0.397"
+        data-track-index="12"
+        data-volume=".28"
+      ></audio>
+      <audio
+        id="s10"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.43"
+        data-duration="0.183"
+        data-track-index="10"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s11"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="12.64"
+        data-duration="0.183"
+        data-track-index="11"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s12"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="14.58"
+        data-duration="0.183"
+        data-track-index="12"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s13"
+        class="clip"
+        src="assets/som/confirmacao-ui-2.wav"
+        data-start="14.9"
+        data-duration="0.539"
+        data-track-index="10"
+        data-volume=".32"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)];
+      MZ.logos();
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      q('#dialogo').innerHTML = UI.novaTarefa({ tipo: 'Ligação', titulo: 'Retorno prometido' });
+      q('#linha').innerHTML = UI.tarefa({
+        tipo: 'Ligação',
+        titulo: 'Retorno prometido',
+        quando: '16/02/2027',
+        quem: 'Camila Rocha',
+        acoes: false,
+        largura: 328,
+      });
+      const E = 2.25;
+      gsap.set('#dialogo', { scale: E });
+      gsap.set('#linha', { scale: 2.6, x: 24, autoAlpha: 0 });
+      const base = q('#root').getBoundingClientRect();
+      const cx = (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+      };
+      const tl = gsap.timeline({ paused: true });
+      const pt = MZ.palavras('#titulo'),
+        pv = MZ.palavras('#vazio'),
+        p1 = MZ.palavras('#f1', { janela: true }),
+        p2 = MZ.palavras('#f2', { janela: true });
+      gsap.set([pv, '#dia', '#caixa', '#cursor', '#simbolo'], { autoAlpha: 0 });
+      gsap.set([p1, p2], { yPercent: 122 });
+
+      /* Papéis: [texto, x, y, giro, instante]. A pilha é proposital: um quadrante recebe quase tudo. */
+      const papeis = [
+        ['Engano', 572, 664, -1.5, 0.9],
+        ['Telemarketing', 640, 742, 1.4, 1.55],
+        ['Pesquisa rápida', 576, 820, -0.8, 2.15],
+        ['Um caso urgente', 574, 1040, 1.2, 3.0],
+        ['“Te ligo amanhã”', 92, 1004, -1.2, 4.05],
+        ['“Segunda, sem falta”', 100, 1078, 1.3, 5.0],
+        ['“Já te retorno”', 90, 1150, -1.8, 5.65],
+        ['“Cinco minutinhos”', 116, 1218, 1.1, 6.1],
+        ['“Só vou confirmar”', 84, 1286, -1.4, 6.4],
+        ['“Hoje ainda”', 210, 1348, 2.2, 6.62],
+      ];
+      const el = papeis.map(([t, x, y, g, em], i) => {
+        const d = document.createElement('div');
+        d.className = 'papel';
+        d.textContent = t;
+        q('#papeis').append(d);
+        gsap.set(d, { x, y, rotation: g });
+        const alto = i < 4 ? 260 : 190;
+        tl.fromTo(
+          d,
+          { y: y - alto, rotation: g * 4, autoAlpha: 0 },
+          { y, rotation: g, duration: 0.34, ease: 'power3.in' },
+          em - 0.34,
+        );
+        tl.to(d, { autoAlpha: 1, duration: 0.1 }, em - 0.34);
+        return d;
+      });
+
+      /* Câmera do diagrama. */
+      gsap.set('#mundo', { y: 46 });
+      tl.set(['#mundo', '#titulo'], { autoAlpha: 0 }, 10.7);
+      gsap.set(['#f1', '#f2'], { autoAlpha: 0 });
+      tl.set('#f1', { autoAlpha: 1 }, 12.84)
+        .set('#f1', { autoAlpha: 0 }, 14.9)
+        .set('#f2', { autoAlpha: 1 }, 14.84);
+      const cam = (z, x, y, t, d, ease = 'power3.inOut') =>
+        tl.to('#mundo', { scale: z, x, y, duration: d, ease }, t);
+      const Z = 1.86;
+      tl.to(pt, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 4.4);
+      cam(Z, 90 - 90 * Z, 330 - 936 * Z, 4.4, 0.75);
+      cam(Z, 90 - 90 * Z, 470 - 590 * Z, 7.25, 0.85);
+      tl.fromTo(
+        pv,
+        { autoAlpha: 0, filter: 'blur(6px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.12 },
+        8.0,
+      );
+
+      /* A promessa sai da pilha e ocupa o lugar vago. */
+      const te = el[4];
+      tl.set(te, { zIndex: 5 }, 9.4);
+      tl.to(pv, { autoAlpha: 0, duration: 0.16 }, 9.72);
+      tl.to(te, { y: 690, x: 96, rotation: 0, duration: 0.62, ease: 'power3.inOut' }, 9.45);
+      /* O papel cresce e vira o diálogo "Criar tarefa". */
+      const px = 90 - 90 * Z + 96 * Z,
+        py = 470 - 590 * Z + 690 * Z,
+        larg = te.offsetWidth * Z,
+        alt = te.offsetHeight * Z;
+      const T = 330,
+        H = q('#dialogo .ui-dialogo').offsetHeight * E;
+      q('#caixa').style.height = H + 'px';
+      const doPapel = `inset(${py - T}px ${900 - (px - 90 + larg)}px ${H - (py - T + alt)}px ${px - 90}px round ${18 * Z}px)`;
+      const todo = 'inset(0px 0px 0px 0px round 28px)';
+      const dentro = q('#dialogo .ui-dialogo');
+      gsap.set('#caixa', { clipPath: doPapel });
+      gsap.set(dentro.children, { opacity: 0 });
+      tl.set('#caixa', { autoAlpha: 1 }, 10.2);
+      tl.to('#dia', { autoAlpha: 1, duration: 0.4, ease: 'power2.inOut' }, 10.24);
+      tl.fromTo(
+        '#caixa',
+        { clipPath: doPapel },
+        { clipPath: todo, immediateRender: false, duration: 0.6, ease: 'expo.out' },
+        10.24,
+      );
+      tl.to(dentro.children, { opacity: 1, duration: 0.16, stagger: 0.03 }, 10.25);
+      /* Clique em "Amanhã": a data aparece no campo. */
+      const am = qa('#dialogo .ui-nova-tarefa__atalhos .ui-botao')[1],
+        criar = q('#dialogo .ui-nova-tarefa__criar'),
+        val = q('#dialogo .ui-nova-tarefa__data .ui-campo__valor');
+      const a = cx(am),
+        c = cx(criar);
+      const v2 = document.createElement('span');
+      v2.textContent = '16/02/2027, 09:00';
+      v2.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap';
+      const v1 = document.createElement('span');
+      v1.textContent = val.textContent;
+      val.textContent = '';
+      val.style.position = 'relative';
+      val.append(v1, v2);
+      gsap.set(v2, { autoAlpha: 0 });
+      tl.set('#cursor', { autoAlpha: 1 }, 10.6);
+      tl.fromTo(
+        '#cursor',
+        { x: 1130, y: 1500 },
+        { x: a.x + a.w * 0.55, y: a.y + a.h * 0.5, duration: 0.6, ease: 'power3.out' },
+        10.62,
+      );
+      const clique = (t) =>
+        tl
+          .to('#cursor', { scale: 0.86, transformOrigin: '0 0', duration: 0.08 }, t - 0.08)
+          .to('#cursor', { scale: 1, duration: 0.14, ease: 'power2.out' }, t + 0.02);
+      clique(11.45);
+      tl.to(am, { backgroundColor: '#eef4ff', borderColor: '#8fa9ff', duration: 0.08 }, 11.4);
+      tl.set(v1, { autoAlpha: 0 }, 11.47).fromTo(
+        v2,
+        { autoAlpha: 0, filter: 'blur(4px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16 },
+        11.47,
+      );
+      tl.to(
+        '#cursor',
+        { x: c.x + c.w * 0.6, y: c.y + c.h * 0.52, duration: 0.5, ease: 'power3.inOut' },
+        12.0,
+      );
+      clique(12.66);
+      /* O diálogo fecha e fica a tarefa. */
+      const YL = 478,
+        AL = q('#linha .ui-tarefa').offsetHeight * 2.6 + 12;
+      const linhaCaixa = `inset(${YL}px 0px ${H - YL - AL}px 0px round 28px)`;
+      gsap.set('#linha', { y: YL + 6 });
+      tl.to(dentro.children, { opacity: 0, duration: 0.14 }, 12.74);
+      tl.fromTo(
+        '#caixa',
+        { clipPath: todo },
+        { clipPath: linhaCaixa, immediateRender: false, duration: 0.4, ease: 'power3.inOut' },
+        12.76,
+      );
+      tl.to('#linha', { autoAlpha: 1, duration: 0.16 }, 12.92);
+      tl.to(p1, { yPercent: 0, duration: 0.5, stagger: 0.07, ease: 'power4.out' }, 12.86);
+      /* Feita. */
+      const cxa = q('#linha .ui-caixa'),
+        risco = q('#linha .ui-tarefa__risco'),
+        dt = q('#linha .ui-tarefa__data'),
+        tit = q('#linha .ui-tarefa__titulo'),
+        visto = q('#linha .ui-caixa__visto');
+      const b = cx(cxa);
+      tl.to(
+        '#cursor',
+        { x: b.x + b.w * 0.5, y: b.y + b.h * 0.5, duration: 0.7, ease: 'power3.inOut' },
+        13.75,
+      );
+      clique(14.6);
+      tl.to(cxa, { backgroundColor: '#2058f8', borderColor: '#2058f8', duration: 0.08 }, 14.6).to(
+        visto,
+        { opacity: 1, duration: 0.08 },
+        14.6,
+      );
+      gsap.set(risco, { scaleX: 0, transformOrigin: '0 50%' });
+      tl.to(risco, { scaleX: 1, duration: 0.3, ease: 'power2.out' }, 14.66).to(
+        tit,
+        { color: '#4c5f7d', duration: 0.2 },
+        14.7,
+      );
+      tl.set(dt, { textContent: 'Concluída em 16/02/2027' }, 14.68);
+      tl.to(p1, { yPercent: -122, duration: 0.26, ease: 'power3.in' }, 14.62);
+      tl.to(p2, { yPercent: 0, duration: 0.5, stagger: 0.08, ease: 'power4.out' }, 14.86);
+      tl.to('#cursor', { x: 1160, y: 1500, duration: 0.6, ease: 'power3.in' }, 14.95);
+      /* Fecho: só o símbolo. */
+      tl.to([p2, '#linha'], { opacity: 0, duration: 0.2 }, 16.9);
+      tl.to('#caixa', { autoAlpha: 0, duration: 0.2 }, 16.9);
+      tl.fromTo(
+        '#simbolo',
+        { autoAlpha: 0, scale: 0.9, transformOrigin: '50% 50%' },
+        { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' },
+        17.02,
+      );
+      tl.set({}, {}, 18.2);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

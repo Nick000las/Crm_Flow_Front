@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--violeta);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .lamina {
+        background: #fff;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 148px;
+      }
+      .q {
+        word-spacing: 0.05em;
+        text-wrap: balance;
+        width: 430px;
+        height: 400px;
+        padding: 34px 32px;
+        font: 600 57px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        display: flex;
+        align-items: flex-end;
+      }
+      .a {
+        left: 140px;
+        top: 560px;
+      }
+      .b {
+        left: 570px;
+        top: 560px;
+      }
+      .c {
+        left: 140px;
+        top: 960px;
+      }
+      .d {
+        left: 570px;
+        top: 960px;
+        background: var(--violeta);
+        color: #fff;
+      }
+      .v {
+        left: 568px;
+        top: 560px;
+        width: 4px;
+        height: 800px;
+        background: var(--tinta);
+      }
+      .h {
+        left: 140px;
+        top: 958px;
+        width: 860px;
+        height: 4px;
+        background: var(--tinta);
+      }
+      .e {
+        font: 500 36px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+      }
+      .r {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        left: 80px;
+        height: 400px;
+        text-align: center;
+      }
+      .t {
+        top: 494px;
+        width: 430px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo">De quem | é a pressa?</h1>
+      <p class="e t" data-texto style="left: 140px">Você sem pressa</p>
+      <p class="e t" data-texto style="left: 570px">Você com pressa</p>
+      <p class="e r" style="top: 560px">Cliente com pressa</p>
+      <p class="e r" style="top: 960px">Cliente sem pressa</p>
+      <p class="q a" data-texto>Ele compra de quem ligou antes</p>
+      <p class="q b" data-texto>Fecha na sexta</p>
+      <p class="q c" data-texto>Fica para depois</p>
+      <p class="q d" data-texto>Sai desconto que ninguém pediu</p>
+      <i
+        style="
+          left: 602px;
+          top: 994px;
+          width: 46px;
+          height: 46px;
+          border-radius: 50%;
+          background: #fff;
+        "
+      ></i
+      ><i class="v"></i><i class="h"></i>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

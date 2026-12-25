@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Lançamento</p>
+      <h1 class="titulo" style="font-size: 144px">Conversas | em um só | lugar.</h1>
+      <p class="apoio" style="position: absolute; left: 90px; top: 838px; font-size: 38px">
+        Demonstração em ambiente de teste
+      </p>
+      <div class="objeto" id="o" style="top: 920px; transform: scale(2.8)"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const LL = 322;
+      const linhas = [
+        {
+          nome: 'Marina Couto',
+          hora: '09:05',
+          previa: 'E dá para receber em duas etapas?',
+          situacao: 'Esperando a equipe',
+          naoLida: true,
+        },
+        {
+          nome: 'Helena Martins',
+          hora: '08:52',
+          previa: 'Perfeito, fico no aguardo',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Ricardo Amaral',
+          hora: '08:47',
+          previa: 'Pode mandar o orçamento?',
+          situacao: 'Esperando a equipe',
+          naoLida: true,
+        },
+        {
+          nome: 'Daniela Furtado',
+          hora: '08:31',
+          previa: 'Obrigada, recebi aqui',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Marcelo Antunes',
+          hora: '08:20',
+          previa: 'Combinado, até quinta',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Leonardo Assis',
+          hora: '08:12',
+          previa: 'Vou ver e te aviso',
+          situacao: '',
+          naoLida: false,
+        },
+      ].map((l) => ({ ...l, etapa: '', etiquetas: [] }));
+      const lista = (p) =>
+        `<div class="${p}-cartao" style="width:${LL}px;background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:12px 8px 14px;height:760px">${UI.campo({ icone: 'search', dica: 'Buscar mensagem, nome ou telefone', largura: LL - 18 })}<div style="height:8px"></div>${linhas.map((l) => UI.conversaNaLista({ ...l, largura: LL - 18, classe: p + '-l' })).join('')}</div>`;
+
+      o.innerHTML = lista('li');
+    </script>
+  </body>
+</html>

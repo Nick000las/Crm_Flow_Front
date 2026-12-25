@@ -1,0 +1,52 @@
+{
+  "nome": "Antes de esfriar",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "C. Problema e solução",
+  "objetivo": "Mostrar que o negócio sem contato recebe um aviso no cartão, a tempo de marcar o retorno.",
+  "publico": "Vendedores que cuidam de muitos negócios e gestores que acompanham o funil",
+  "jornada": "Consideração",
+  "funcionalidade": "Aviso de lead esfriando por etapa e criação de tarefa",
+  "roteiro": "“Depois eu ligo.” Os dias passam no cartão, cada vez mais rápido, até o selo aparecer. Corte para o detalhe do aviso. A tarefa é marcada para amanhã, o selo sai e a frase da abertura muda para “Amanhã eu ligo.”",
+  "cenas": [
+    {
+      "tempo": "0 a 2 s",
+      "imagem": "Fundo claro, cartões de Daniela Furtado e Ricardo Amaral",
+      "texto": "“Depois eu ligo.”",
+      "narracao": ""
+    },
+    {
+      "tempo": "2 a 4,75 s",
+      "imagem": "Os dias contam de 1 a 7 e o fundo escurece um degrau por dia",
+      "texto": "7 dias sem contato",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,75 a 5,5 s",
+      "imagem": "O selo aparece no cartão da Daniela",
+      "texto": "Esfriando desde hoje",
+      "narracao": ""
+    },
+    {
+      "tempo": "5,5 a 8,2 s",
+      "imagem": "Corte seco para o detalhe do selo",
+      "texto": "Ele avisa antes de esfriar de vez.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,2 a 11,8 s",
+      "imagem": "Painel do negócio e tarefa: ligar para a Daniela, atalho Amanhã, Criar tarefa",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "11,8 a 15,4 s",
+      "imagem": "Círculo claro abre do clique; “Depois” vira “Amanhã”, o selo sai e entra o logotipo",
+      "texto": "“Amanhã eu ligo.”",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O cliente ficou de pensar. Vieram outros atendimentos e a ligação passou da semana.\n\nNo Matiz, a sua empresa define quantos dias um negócio pode ficar sem contato em cada etapa. Passou do prazo, o cartão mostra que ele está esfriando.\n\nDali mesmo você marca a próxima ligação.\n\nQuantos dias sem contato já é demais na sua venda? Conte nos comentários.",
+  "hashtags": ["#MatizCRM", "#FollowUp", "#CRM", "#VendasB2B", "#FunilDeVendas"],
+  "cta": "Conte nos comentários quantos dias sem contato já é demais",
+  "formato_referencia": "Vídeo em laço de problema e resposta, em que o fecho reescreve a frase da abertura"
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--turquesa);
+      }
+      .ui-lead__email,
+      .ui-lead__telefone,
+      .ui-lead__origem,
+      .ui-lead__etapa {
+        display: none;
+      }
+      .jan {
+        display: block;
+        position: relative;
+        overflow: hidden;
+        height: 44px;
+        margin: -11px 0;
+      }
+      .jan span {
+        position: absolute;
+        left: 0;
+        line-height: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Como faz</p>
+      <h1 class="titulo" style="font-size: 148px">Passe a | carteira.</h1>
+      <div class="objeto" id="o" style="top: 760px; left: 84px; transform: scale(2.3)"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const n = [
+        'Otávio Peixoto',
+        'Ricardo Sampaio',
+        'Simone Coelho',
+        'Caio Mattos',
+        'Henrique Lobo',
+        'Paula Valente',
+        'Renata Freire',
+        'Marta Peixoto',
+        'Fábio Duarte',
+        'Elisa Bastos',
+        'Vera Mattos',
+      ];
+      o.innerHTML = UI.listaLeads({
+        largura: 396,
+        leads: n.map((nome, i) => ({
+          nome,
+          responsavel: i < 4 ? 'Bianca Prado' : 'Rafael Nunes',
+          marcado: true,
+        })),
+      });
+      o.querySelectorAll('.ui-lead .ui-lead__responsavel')[4].innerHTML =
+        '<span class="jan"><span style="top:-1px">Rafael Nunes</span><span style="top:23px">Bianca Prado</span></span>';
+    </script>
+  </body>
+</html>

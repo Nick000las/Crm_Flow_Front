@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa" style="--ponto: #12a594">
+      <p class="serie">Como faz</p>
+      <h1 class="titulo" style="font-size: 150px">Peça o dado | na etapa | certa.</h1>
+      <div class="objeto" id="o" style="top: 1090px"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML = UI.campo({
+        rotulo: 'Quantidade de peças',
+        obrigatorio: true,
+        cursor: true,
+        estado: 'foco',
+        largura: 160,
+      });
+      o.style.transform = 'scale(5.6)';
+    </script>
+  </body>
+</html>

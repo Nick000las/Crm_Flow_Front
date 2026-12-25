@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>E aí, conseguiu ver aquilo?</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--violeta);
+      }
+      #fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #cena {
+        color: var(--tinta);
+      }
+      .g {
+        position: absolute;
+        left: 80px;
+        white-space: nowrap;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .quem {
+        font-size: 92px;
+        top: 270px;
+      }
+      .mz-p {
+        white-space: pre;
+      }
+      /* A interrogação é uma peça só: o gancho em letra, o ponto com a cor da série. */
+      #int {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 600px;
+        height: 1000px;
+        transform-origin: 0 0;
+      }
+      #int b {
+        position: absolute;
+        left: 0;
+        top: 0;
+        font:
+          600 1000px/1 'Plus Jakarta Sans',
+          sans-serif;
+        clip-path: inset(-60px -60px 262px -60px);
+      }
+      #int i {
+        position: absolute;
+        left: 179px;
+        top: 764px;
+        width: 148px;
+        height: 148px;
+        border-radius: 50%;
+        background: var(--violeta);
+      }
+      #claro2 {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+        color: var(--tinta);
+        overflow: hidden;
+      }
+      #cheia {
+        position: absolute;
+        inset: 0;
+        background: var(--violeta);
+      }
+      #janela {
+        position: absolute;
+        left: 0;
+        top: 690px;
+        width: 1080px;
+        height: 1230px;
+        overflow: hidden;
+      }
+      #lista {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #lista .ui-historico__sub {
+        display: none;
+      }
+      #lista .ui-historico__titulo {
+        font-size: 15px;
+        padding-bottom: 2px;
+      }
+      #lista .ui-evento {
+        background: #fff;
+        position: relative;
+        padding-left: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="18.3"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="18.3"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="fundo"></div>
+        <p class="g quem" id="q1">Segunda, seu cliente:</p>
+        <p class="g quem" id="q2">Quarta:</p>
+        <p class="g quem" id="q3">Sexta:</p>
+        <p class="g quem" id="q4">Segunda de novo:</p>
+        <h1 class="g" id="a1" style="top: 408px; font-size: 196px; line-height: 206px">
+          E aí,<br />conseguiu<br />ver
+        </h1>
+        <p class="g" id="aq" style="left: 0; top: 0; font-size: 286px; transform-origin: 0 0">
+          aquilo
+        </p>
+        <h1 class="g" id="b1" style="top: 540px; font-size: 286px">Viu</h1>
+        <h1 class="g" id="c1" style="top: 590px; font-size: 424px">E aí</h1>
+        <h1 class="g" id="f1" style="top: 480px; font-size: 172px; line-height: 184px">
+          Vi, Ricardo. | Os 12 no G, | certo
+        </h1>
+        <p class="g quem" id="q5" style="top: 330px">E você:</p>
+        <div id="int"><b>?</b><i></i></div>
+        <div
+          id="pe"
+          style="
+            position: absolute;
+            left: 84px;
+            top: 1130px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+          "
+        >
+          <span data-logo="simbolo" data-altura="104" data-ponto="#7a5af8"></span>
+          <p
+            style="
+              font:
+                500 46px/1.25 'Inter Matiz',
+                sans-serif;
+              letter-spacing: -0.015em;
+            "
+          >
+            Estava no histórico<br />do cliente.
+          </p>
+        </div>
+        <div id="claro2">
+          <h1 class="g" id="t1" style="top: 270px; font-size: 190px">“Aquilo”</h1>
+          <h1 class="g" id="t2" style="top: 462px; font-size: 190px">
+            o quê<span id="t2i">?</span>
+          </h1>
+          <h1 class="g" id="t3" style="top: 462px; font-size: 190px">
+            é isso<i class="mz-ponto"></i>
+          </h1>
+          <div id="janela"><div id="lista"></div></div>
+        </div>
+        <div id="cheia"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-start="0.27"
+        data-duration="0.5"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-start="3.10"
+        data-duration="0.45"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-start="5.20"
+        data-duration="0.45"
+        data-track-index="10"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="6.80"
+        data-duration="0.43"
+        data-track-index="11"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="8.42"
+        data-duration="0.25"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="10.55"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="11.20"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/confirmacao-ui-2.wav"
+        data-start="14.15"
+        data-duration="0.5"
+        data-track-index="11"
+        data-volume="0.30"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)];
+      const tl = gsap.timeline({ paused: true });
+      MZ.logos();
+      gsap.set('#pe .simbolo rect:first-child', { attr: { fill: '#fff' } });
+      gsap.set('#pe .barra', { attr: { fill: '#0f1b33' } });
+      const NOITE = '#0f1b33',
+        DIA = '#f4f6fa';
+      // O celular vibra: a mensagem treme e para.
+      const treme = (s, t) =>
+        [9, -8, 7, -6, 4, -2, 0].forEach((x, i) =>
+          tl.to(
+            s,
+            { x: '+=' + (x - [0, 9, -8, 7, -6, 4, -2][i]), duration: 0.045, ease: 'none' },
+            t + i * 0.05,
+          ),
+        );
+      treme('#a1', 0.3);
+      treme('#aq', 0.3);
+      treme('#int', 0.3);
+      // Troca de dia: corte seco no claro/escuro. A interrogação fica e cresce.
+      const dia = (t, noite) =>
+        tl
+          .set('#fundo', { backgroundColor: noite ? NOITE : DIA }, t)
+          .set('#cena', { color: noite ? '#ffffff' : NOITE }, t);
+      const some = (s, t) => tl.set(s, { autoAlpha: 0 }, t),
+        vem = (s, t) => tl.set(s, { autoAlpha: 1 }, t);
+      gsap.set(['#q2', '#q3', '#q4', '#q5', '#b1', '#c1', '#f1', '#pe', '#claro2', '#cheia'], {
+        autoAlpha: 0,
+      });
+      // Posição da interrogação para uma letra de corpo F, na linha de topo Y, logo depois de um texto de largura L (em).
+      const int = (F, Y, L) => ({ x: 80 + L * F, y: Y, scale: F / 1000 });
+      const A = { x: 80, y: 408 + 3 * 206 + 5, scale: 196 / 286 },
+        B = { x: 80, y: 540 + 290, scale: 1 };
+      gsap.set('#aq', A);
+      const i1 = int(196, A.y, 2.767),
+        i2 = int(286, B.y, 2.767),
+        i3 = int(424, 590, 1.5),
+        i4 = { x: 212, y: 214, scale: 1.2 };
+      gsap.set('#int', i1);
+      // Quadro 0 já tem a pergunta inteira. "aquilo?" pesa mais a cada dia.
+      const R = 13.7,
+        D = [3.1, 5.2, 6.8];
+      dia(D[0], true);
+      some(['#q1', '#a1'], D[0]);
+      vem(['#q2', '#b1'], D[0]);
+      tl.fromTo(
+        '#aq',
+        A,
+        { ...B, duration: 0.42, ease: 'expo.out', immediateRender: false },
+        D[0],
+      ).fromTo(
+        '#int',
+        i1,
+        { ...i2, duration: 0.42, ease: 'expo.out', immediateRender: false },
+        D[0],
+      );
+      tl.fromTo(
+        '#b1',
+        { x: -60, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.3, ease: 'power4.out', immediateRender: false },
+        D[0] + 0.02,
+      );
+      dia(D[1], false);
+      some(['#q2', '#b1', '#aq'], D[1]);
+      vem(['#q3', '#c1'], D[1]);
+      tl.fromTo(
+        '#int',
+        i2,
+        { ...i3, duration: 0.42, ease: 'expo.out', immediateRender: false },
+        D[1],
+      );
+      tl.fromTo(
+        '#c1',
+        { x: -60, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.3, ease: 'power4.out', immediateRender: false },
+        D[1] + 0.02,
+      );
+      dia(D[2], true);
+      some(['#q3', '#c1'], D[2]);
+      vem('#q4', D[2]);
+      tl.fromTo(
+        '#int',
+        i3,
+        { ...i4, duration: 0.5, ease: 'expo.out', immediateRender: false },
+        D[2],
+      );
+      // O ponto da pergunta abre e, ao fechar, vira o dedo que procura no histórico.
+      const cx = i4.x + 253 * 1.2,
+        cy = i4.y + 838 * 1.2,
+        r0 = 74 * 1.2,
+        F = 8.3;
+      tl.set('#cheia', { autoAlpha: 1 }, F);
+      tl.fromTo(
+        '#cheia',
+        { clipPath: `circle(${r0}px at ${cx}px ${cy}px)` },
+        {
+          clipPath: `circle(1500px at ${cx}px ${cy}px)`,
+          duration: 0.42,
+          ease: 'power3.in',
+          immediateRender: false,
+        },
+        F,
+      );
+      const E = 2.9,
+        X = 70,
+        Y = 708;
+      const itens = [
+        {
+          tipo: 'Agendamentos',
+          data: '16/02/2027, 14:30',
+          texto: 'Agendamento de Reunião comercial (confirmado)',
+        },
+        { tipo: 'Atividades', data: '04/02/2027, 09:10', texto: 'Confirmar o prazo de entrega' },
+        {
+          tipo: 'Atividades',
+          data: '29/01/2027, 16:20',
+          texto: 'Trocar 12 uniformes para o tamanho G',
+        },
+        { tipo: 'Orçamentos', data: '27/01/2027, 10:40', texto: 'Orçamento nº 2 (enviado)' },
+        {
+          tipo: 'Agendamentos',
+          data: '21/01/2027, 15:00',
+          texto: 'Agendamento de Visita técnica (confirmado)',
+        },
+      ];
+      q('#lista').innerHTML = UI.historico({ itens, largura: 940 / E });
+      gsap.set('#lista', { x: X, y: Y - 690, scale: E });
+      const base = q('#root').getBoundingClientRect(),
+        ev = qa('#lista .ui-evento');
+      const alvo = ev.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.left - base.left + 17 * E, y: r.top - base.top + 20 * E };
+      });
+      tl.set('#claro2', { autoAlpha: 1 }, F + 0.46)
+        .set(['#int', '#q4'], { autoAlpha: 0 }, F + 0.46)
+        .set('#int', { autoAlpha: 1 }, R);
+      const c0 = (p, r) => `circle(${r}px at ${p.x}px ${p.y}px)`;
+      tl.fromTo(
+        '#cheia',
+        { clipPath: c0(alvo[0], 1900) },
+        { clipPath: c0(alvo[0], 17), duration: 0.62, ease: 'power3.out', immediateRender: false },
+        F + 0.46,
+      );
+      const rola = ev[1].getBoundingClientRect().top - base.top - Y;
+      const G = [10.3, 10.85];
+      tl.fromTo(
+        '#cheia',
+        { clipPath: c0(alvo[0], 17) },
+        { clipPath: c0(alvo[1], 17), duration: 0.34, ease: 'power3.inOut', immediateRender: false },
+        G[0],
+      );
+      tl.fromTo(
+        '#cheia',
+        { clipPath: c0(alvo[1], 17) },
+        {
+          clipPath: c0({ x: alvo[2].x, y: alvo[2].y - rola }, 17),
+          duration: 0.42,
+          ease: 'power3.inOut',
+          immediateRender: false,
+        },
+        G[1],
+      );
+      tl.to('#lista', { y: Y - 690 - rola, duration: 0.42, ease: 'power3.inOut' }, G[1]);
+      // Achou: os outros recuam e a segunda linha do título responde.
+      const H = 11.4;
+      tl.to(
+        ev.filter((_, i) => i !== 2),
+        { opacity: 0.32, duration: 0.25, ease: 'power2.out' },
+        H,
+      );
+      tl.to(ev[2], { borderColor: '#7a5af8', duration: 0.25, ease: 'power2.out' }, H);
+      gsap.set('#t3', { autoAlpha: 0 });
+      gsap.set('#t2i', { color: '#0f1b33' });
+      tl.to(
+        '#t2',
+        { opacity: 0, filter: 'blur(10px)', duration: 0.16, ease: 'power2.in' },
+        H - 0.02,
+      );
+      tl.fromTo(
+        '#t3',
+        { autoAlpha: 0, filter: 'blur(10px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' },
+        H + 0.16,
+      );
+      // Resposta: a mesma interrogação, agora na boca de quem vende.
+      const i5 = int(172, 480 + 2 * 184 + 6, 2.464);
+      some(['#claro2', '#cheia', '#q4'], R);
+      dia(R, true);
+      vem(['#q5', '#f1'], R);
+      MZ.palavras('#f1', { ponto: false }).forEach(
+        (p, i) =>
+          gsap.set(p, { opacity: 0 }) &&
+          tl.fromTo(
+            p,
+            { opacity: 0, filter: 'blur(8px)' },
+            {
+              opacity: 1,
+              filter: 'blur(0px)',
+              duration: 0.16,
+              ease: 'none',
+              immediateRender: false,
+            },
+            R + 0.3 + i * 0.07,
+          ),
+      );
+      tl.fromTo('#int', i4, { ...i5, duration: 0.6, ease: 'expo.out', immediateRender: false }, R);
+      tl.fromTo(
+        '#pe',
+        { autoAlpha: 0, y: 20 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        R + 1.5,
+      );
+      tl.set({}, {}, 18.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

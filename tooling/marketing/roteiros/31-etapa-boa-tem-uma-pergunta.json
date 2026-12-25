@@ -1,0 +1,76 @@
+{
+  "numero": 31,
+  "nome": "Dica 1: etapa boa é a que tem uma pergunta",
+  "serie": "Dica de funil",
+  "duracao_alvo": 39,
+  "ideia": "Diagrama de uma linha com paradas: cada nome vago vira uma pergunta escrita na parada. O ponto âmbar só passa quando a resposta é sim.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "O negócio tá em andamento desde agosto. Andamento de quê?",
+      "legenda": "O negócio está em andamento desde agosto. Andamento de quê?",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: linha horizontal com uma parada, 'Em andamento', e o ponto âmbar preso nela. Selo de série 'Dica 1'. Diagrama em SVG, sem componente do kit.",
+      "tela": "Em andamento"
+    },
+    {
+      "id": "f2",
+      "texto": "Com um nome vago, cada um entende uma coisa.",
+      "legenda": "Com um nome vago, cada um entende uma coisa.",
+      "pausa_depois": 0.5,
+      "imagem": "A parada se divide em três rótulos diferentes sob o mesmo nome.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Experimente dar uma pergunta pra cada etapa.",
+      "legenda": "Experimente dar uma pergunta para cada etapa.",
+      "pausa_depois": 0.6,
+      "imagem": "A linha se estica e ganha três paradas vazias.",
+      "tela": "Uma pergunta por etapa"
+    },
+    {
+      "id": "f4",
+      "texto": "O cliente já disse do que precisa? Já recebeu a proposta? Quem decide já aprovou?",
+      "legenda": "O cliente já disse do que precisa? Já recebeu a proposta? Quem decide já aprovou?",
+      "pausa_depois": 0.7,
+      "imagem": "Uma pergunta entra em cada parada, na cadência da voz.",
+      "tela": "Precisa? Recebeu? Aprovou?"
+    },
+    {
+      "id": "f5",
+      "texto": "Se a resposta é sim, o negócio avança. Se falta, ele espera.",
+      "legenda": "Se a resposta é sim, o negócio avança. Se falta, ele espera.",
+      "pausa_depois": 0.6,
+      "imagem": "O ponto passa a primeira parada, passa a segunda e para na terceira.",
+      "tela": "Sim, avança"
+    },
+    {
+      "id": "f6",
+      "texto": "Aí fica mais fácil todo mundo escolher a mesma etapa.",
+      "legenda": "Aí fica mais fácil todo mundo escolher a mesma etapa.",
+      "pausa_depois": 0.5,
+      "imagem": "Dois traços partem de lados opostos e chegam à mesma parada.",
+      "tela": ""
+    },
+    {
+      "id": "f7",
+      "texto": "Etapa sem pergunta talvez esteja sobrando.",
+      "legenda": "Etapa sem pergunta talvez esteja sobrando.",
+      "pausa_depois": 0.6,
+      "imagem": "Uma quarta parada, sem pergunta, some, e a linha se fecha.",
+      "tela": "Sem pergunta? Talvez sobre"
+    },
+    {
+      "id": "f8",
+      "texto": "Pegue as suas etapas e faça esse teste hoje.",
+      "legenda": "Pegue as suas etapas e faça esse teste hoje.",
+      "pausa_depois": 0.8,
+      "imagem": "A linha limpa, com três perguntas, e a chamada.",
+      "tela": "Teste com as suas etapas"
+    }
+  ],
+  "cta": "Teste com as suas etapas",
+  "funcionalidades": [2],
+  "aviso_teste": false
+}

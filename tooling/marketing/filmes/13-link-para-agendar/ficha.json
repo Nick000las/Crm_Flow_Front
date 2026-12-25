@@ -1,0 +1,71 @@
+{
+  "nome": "Link para o cliente agendar",
+  "serie": "Como faz",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Mostrar, do lado da empresa e do lado do cliente, como um horário é marcado pelo link.",
+  "publico": "Marcos, dono ou sócio-gestor, e Camila, vendedora que marca visitas",
+  "jornada": "Consideração",
+  "funcionalidade": "Link de agendamento público (70)",
+  "roteiro": "A troca de mensagens para achar um horário ocupa a tela. A empresa cria o link, manda, o cliente escolhe serviço, dia e horário, e a visita aparece confirmada na agenda.",
+  "legenda": "Terça às dez? Não dá. Quarta? Só de tarde. E lá se vai a manhã para marcar uma visita.\n\nCom o link de agendamento, o cliente vê só os serviços e os horários livres. Ninguém vê a sua agenda ocupada nem o nome dos outros clientes.\n\nDá para ter um link da empresa toda, de uma unidade ou de um profissional. Se precisar, você pausa o link e reativa depois no mesmo endereço.\n\nQuer ver funcionando com os seus serviços? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#AgendamentoOnline", "#CRM", "#VendasB2B", "#EquipeComercial"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Passo a passo numerado em 3 etapas, com tela dividida entre dois personagens",
+  "cenas": [
+    {
+      "tempo": "0.3 a 5.4 s (estimado)",
+      "imagem": "Tela dividida: a pergunta da empresa em cima, a resposta do cliente embaixo",
+      "texto": "Terça às dez? / Nesse dia não dá.",
+      "narracao": "Terça às dez você pode? Não, terça eu tô na estrada."
+    },
+    {
+      "tempo": "5.4 a 9.7 s (estimado)",
+      "imagem": "Cada nova pergunta empurra a divisa e tira espaço do cliente",
+      "texto": "Quarta? De tarde? E sexta?",
+      "narracao": "E vai mais uma mensagem pra marcar uma visita."
+    },
+    {
+      "tempo": "9.7 a 14.8 s (estimado)",
+      "imagem": "O lado do cliente cobre a tela; a empresa volta com a aba Link de agendamento e o clique em Criar link",
+      "texto": "Ele escolhe a hora. / 1. Crie o link.",
+      "narracao": "Deixe o cliente escolher. Na agenda, crie um link de agendamento."
+    },
+    {
+      "tempo": "14.8 a 17.6 s (estimado)",
+      "imagem": "Clique em Copiar link; o endereço atravessa a divisa e entra no celular",
+      "texto": "2. Mande para o cliente.",
+      "narracao": "Copie e mande pra ele."
+    },
+    {
+      "tempo": "17.6 a 22.3 s (estimado)",
+      "imagem": "Página pública no celular: Visita técnica, quarta-feira 17/02, 14:30",
+      "texto": "3. Ele escolhe.",
+      "narracao": "Ele escolhe o serviço, o dia e um horário livre."
+    },
+    {
+      "tempo": "22.3 a 26.0 s (estimado)",
+      "imagem": "Nome, telefone, aceite do aviso de privacidade e toque em Agendar",
+      "texto": "3. Ele escolhe.",
+      "narracao": "Coloca o nome, o telefone, e agenda."
+    },
+    {
+      "tempo": "26.0 a 30.1 s (estimado)",
+      "imagem": "O horário sobe do celular e pousa na linha das 14:30 da agenda",
+      "texto": "Confirmada na agenda.",
+      "narracao": "A visita já entra confirmada na sua agenda."
+    },
+    {
+      "tempo": "30.1 a 34.5 s (estimado)",
+      "imagem": "Aproximação na confirmação do cliente: Para mudar ou cancelar, fale com a gente",
+      "texto": "",
+      "narracao": "Se precisar mudar o dia, ele fala com vocês."
+    },
+    {
+      "tempo": "34.5 a 39.1 s (estimado)",
+      "imagem": "A divisa sai por baixo e fica um lado só, com a marca",
+      "texto": "Fale com a gente pelo direct.",
+      "narracao": "Quer ver de perto? Mande uma mensagem pra gente."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

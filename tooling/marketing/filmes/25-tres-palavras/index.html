@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Previsão. Provável. Realizado.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--violeta);
+      }
+      .mundo {
+        isolation: isolate;
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .dia {
+        background: var(--nevoa);
+        color: var(--tinta);
+        --f: var(--nevoa);
+      }
+      .noite {
+        background: var(--tinta);
+        color: #fff;
+      }
+      .g {
+        position: absolute;
+        left: 80px;
+        white-space: nowrap;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .oco {
+        color: var(--f);
+        -webkit-text-stroke: 18px var(--tinta);
+        paint-order: stroke fill;
+      }
+      .fala {
+        font-size: 206px;
+      }
+      /* Número em duas linhas; cada casa é uma janela e o algarismo gira dentro dela. */
+      .num {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 940px;
+        height: 360px;
+        transform-origin: 0 0;
+        font:
+          600 450px/325px 'Plus Jakarta Sans',
+          sans-serif;
+      }
+      .casa {
+        position: absolute;
+        top: 0;
+        width: 306px;
+        height: 360px;
+        overflow: hidden;
+      }
+      .casa span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 306px;
+        height: 360px;
+        text-align: center;
+      }
+      .pt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: var(--violeta);
+      }
+      .palavra {
+        top: 248px;
+        font-size: 196px;
+      }
+      .apoio2 {
+        position: absolute;
+        left: 86px;
+        top: 1236px;
+        font:
+          500 50px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      #nivel {
+        z-index: 5;
+        position: absolute;
+        left: 0;
+        top: -5px;
+        width: 1080px;
+        height: 10px;
+        background: var(--violeta);
+      }
+      #cartao {
+        position: absolute;
+        left: 70px;
+        top: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="19"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="19"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="mundo dia" id="claro" data-layout-allow-occlusion>
+          <h1 class="g fala" id="s1" style="top: 330px">Esse mês<br />eu fecho</h1>
+          <p
+            class="g oco"
+            id="mil"
+            style="top: 790px; font-size: 300px; left: 476px; -webkit-text-stroke-width: 12px"
+          >
+            mil
+          </p>
+          <h2 class="g palavra" id="p1">Previsão<i class="mz-ponto"></i></h2>
+          <div data-num="oco"></div>
+          <p class="apoio2" id="d1">Se tudo fechar: R$ 47.600</p>
+        </div>
+        <div class="mundo noite" id="escuro" data-layout-allow-occlusion>
+          <h2 class="g palavra" id="p3">Realizado<i class="mz-ponto"></i></h2>
+          <div data-num="cheio"></div>
+          <p class="apoio2" id="d2">60% de chance: R$ 28.560</p>
+          <p class="apoio2" id="d3">Negócio ganho: R$ 47.600</p>
+          <h1 class="g" id="t" style="top: 270px; font-size: 124px; line-height: 1.1">
+            O mês inteiro,<br />separado assim<i class="mz-ponto"></i>
+          </h1>
+          <div id="cartao"></div>
+        </div>
+        <h2 class="g palavra" id="p2">Provável<i class="mz-ponto"></i></h2>
+        <div id="nivel"></div>
+        <div class="mundo dia" id="fim">
+          <h1 class="g fala" style="top: 330px">Esse mês<br />eu fechei</h1>
+          <p class="g" style="top: 790px; left: 80px; font-size: 300px">
+            47 mil<i class="mz-ponto"></i>
+          </p>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="112"
+            data-ponto="#7a5af8"
+            style="position: absolute; left: 84px; top: 1160px"
+          ></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/whoosh-curto-3.wav"
+        data-start="3.15"
+        data-duration="0.42"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="3.65"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="6.10"
+        data-duration="0.8"
+        data-track-index="10"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="6.95"
+        data-duration="0.4"
+        data-track-index="11"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="9.40"
+        data-duration="0.39"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="10.05"
+        data-duration="0.43"
+        data-track-index="9"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="12.25"
+        data-duration="0.29"
+        data-track-index="10"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="15.75"
+        data-duration="0.25"
+        data-track-index="11"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)];
+      const tl = gsap.timeline({ paused: true });
+      MZ.logos();
+      // 47.600 → 28.560 → 47.600 nas duas camadas: contorno (promessa) e cheio (dinheiro).
+      const DIG = [
+        ['4', '2', '4'],
+        ['7', '8', '7'],
+        ['6', '5', '6'],
+        ['0', '6', '0'],
+        ['0', '0', '0'],
+      ];
+      qa('[data-num]').forEach((n) => {
+        const oco = n.dataset.num === 'oco' ? ' oco' : '';
+        n.innerHTML =
+          '<div class="num n1' +
+          oco +
+          '">' +
+          [0, 1].map((i) => casa(i, i)).join('') +
+          '</div><div class="num n2' +
+          oco +
+          '">' +
+          [2, 3, 4].map((i, k) => casa(i, k)).join('') +
+          '</div>';
+      });
+      function casa(i, k) {
+        return `<div class="casa" style="left:${k * 300}px">${DIG[i].map((d, j) => `<span data-c="${i}" data-j="${j}">${d}</span>`).join('')}</div>`;
+      }
+      qa('.casa span').forEach((s) => gsap.set(s, { yPercent: s.dataset.j * 110 }));
+      // O ponto do milhar é o ponto da marca.
+      const pt = document.createElement('i');
+      pt.className = 'pt';
+      q('#cena').insertBefore(pt, q('#fim'));
+      const Y1 = 470,
+        Y2 = 830,
+        K = 300 / 450;
+      gsap.set('.n1', { x: 56, y: Y1 });
+      gsap.set('.n2', { x: 56, y: Y2 });
+      gsap.set(['#p1', '#d1', '#p2'], { autoAlpha: 0 });
+      gsap.set(['#d3', '#t', '#cartao'], { autoAlpha: 0 });
+      const nivel = (de, para, t, d, e) => {
+        tl.fromTo(
+          '#escuro',
+          { clipPath: `inset(${de}px 0px 0px 0px)` },
+          {
+            clipPath: `inset(${para}px 0px 0px 0px)`,
+            duration: d,
+            ease: e,
+            immediateRender: false,
+          },
+          t,
+        );
+        tl.fromTo(
+          '#nivel',
+          { y: de },
+          { y: para, duration: d, ease: e, immediateRender: false },
+          t,
+        );
+      };
+      gsap.set('#escuro', { clipPath: 'inset(1930px 0px 0px 0px)' });
+      gsap.set('#nivel', { y: 1940 });
+      // 1. A frase do vendedor. O número já nasce vazio por dentro.
+      const falaN = { x: 64, y: 831, scale: K };
+      gsap.set('#claro .n1', falaN);
+      gsap.set('#claro .n2', { autoAlpha: 0 });
+      gsap.set(pt, { x: 880, y: 1010, scale: 0.67 });
+      // 2. O número sai da frase e ocupa a tela.
+      const B = 3;
+      tl.to(
+        ['#s1', '#mil'],
+        { opacity: 0, filter: 'blur(10px)', duration: 0.2, ease: 'power2.in' },
+        B,
+      );
+      tl.fromTo(
+        '#claro .n1',
+        falaN,
+        { x: 56, y: Y1, scale: 1, duration: 0.6, ease: 'power4.inOut', immediateRender: false },
+        B + 0.05,
+      );
+      tl.to(pt, { x: 662, y: 738, scale: 1, duration: 0.6, ease: 'power4.inOut' }, B + 0.05);
+      tl.set('#claro .n2', { autoAlpha: 1 }, B + 0.4);
+      qa('#claro .n2 .casa').forEach((c, i) =>
+        tl.fromTo(
+          c,
+          { clipPath: 'inset(0px 0px 360px 0px)' },
+          { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.4, ease: 'power4.out' },
+          B + 0.42 + i * 0.07,
+        ),
+      );
+      tl.fromTo(
+        '#p1',
+        { autoAlpha: 0, filter: 'blur(8px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.18 },
+        B + 0.55,
+      );
+      tl.fromTo(
+        '#d1',
+        { autoAlpha: 0, filter: 'blur(8px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.18 },
+        B + 0.85,
+      );
+      // 3. A chance da etapa enche o número até 60%.
+      const gira = (t, j) =>
+        qa('.casa span').forEach((s) => {
+          const i = +s.dataset.c;
+          if (DIG[i][j] === DIG[i][j - 1])
+            return tl.set(s, { yPercent: (s.dataset.j - j) * 110 }, t);
+          tl.to(
+            s,
+            { yPercent: (s.dataset.j - j) * 110, duration: 0.6, ease: 'power4.inOut' },
+            t + i * 0.05,
+          );
+        });
+      const C = 5.9,
+        N60 = Math.round(1176 - 0.6 * 685);
+      tl.to('#p1', { autoAlpha: 0, filter: 'blur(8px)', duration: 0.15 }, C).fromTo(
+        '#p2',
+        { autoAlpha: 0, filter: 'blur(8px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.18 },
+        C + 0.15,
+      );
+      nivel(1930, N60, C + 0.05, 1.05, 'power3.inOut');
+      gira(C + 0.35, 1);
+      // 4. Ganhou: o nível passa do número e toma o quadro.
+      const G = 9.3;
+      nivel(N60, -10, G, 0.75, 'power3.inOut');
+      gira(G + 0.05, 2);
+      tl.to('#p2', { autoAlpha: 0, duration: 0.12 }, G + 0.42);
+      tl.set('#d2', { autoAlpha: 0 }, G + 0.1).fromTo(
+        '#d3',
+        { autoAlpha: 0, filter: 'blur(8px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.18 },
+        G + 0.3,
+      );
+      tl.set('#claro', { autoAlpha: 0 }, G + 0.75);
+      // 5. O mês inteiro, na tela de Previsão de vendas.
+      const I = 12;
+      tl.to(
+        ['#p3', '#d3', '#escuro [data-num]', pt],
+        { opacity: 0, filter: 'blur(10px)', duration: 0.2, ease: 'power2.in' },
+        I,
+      );
+      const E = 2.54;
+      q('#cartao').innerHTML = UI.previsaoNumeros({
+        empilhado: true,
+        largura: 940 / E,
+        realizado: 223450,
+        provavel: 190423,
+        tudo: 437150,
+        vendidos: 7,
+        abertos: 12,
+      });
+      gsap.set('#cartao', { scale: E });
+      tl.set(['#t', '#cartao'], { autoAlpha: 1 }, I + 0.2);
+      tl.fromTo('#cartao', { y: 1920 }, { y: 620, duration: 0.7, ease: 'expo.out' }, I + 0.2);
+      tl.fromTo(
+        '#t',
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.2 },
+        I + 0.25,
+      );
+      // 6. O nível sai por cima e a frase volta com outro tempo verbal.
+      const Z = 15.6;
+      gsap.set('#fim', { clipPath: 'inset(1920px 0px 0px 0px)' });
+      tl.fromTo(
+        '#fim',
+        { clipPath: 'inset(1920px 0px 0px 0px)' },
+        { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.7, ease: 'power3.inOut' },
+        Z,
+      );
+      tl.fromTo(
+        '#nivel',
+        { y: 1930 },
+        { y: -10, duration: 0.7, ease: 'power3.inOut', immediateRender: false },
+        Z,
+      );
+      tl.set('#escuro', { autoAlpha: 0 }, Z + 0.7);
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        Z + 1,
+      );
+      tl.set({}, {}, 19);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+{
+  "numero": 15,
+  "nome": "Aprove, edite ou assuma a resposta do bot",
+  "serie": "Como faz",
+  "duracao_alvo": 38,
+  "ideia": "Um rascunho parado no centro e três botões gigantes, um por cena: o mesmo texto tem três destinos. A cada escolha a cena volta ao rascunho, como quem testa as três portas.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "O cliente pergunta se dá pra entregar em duas vezes. E você tá em reunião.",
+      "legenda": "O cliente pergunta se dá para entregar em duas vezes. E você está em reunião.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: UI.bolha do cliente ('dá para receber em duas etapas?'). Aviso 'Demonstração em ambiente de teste' a 32 px ou mais durante todas as cenas de conversa.",
+      "tela": "Dá para entregar em duas vezes?"
+    },
+    {
+      "id": "f2",
+      "texto": "O bóti do Matiz deixa uma resposta escrita. Aqui, ela espera alguém da equipe olhar.",
+      "legenda": "O bot do Matiz deixa uma resposta escrita. Aqui, ela espera alguém da equipe olhar.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.rascunhoBot inteiro sobe sob a bolha, com o selo 'Aguardando aprovação' e a nota real 'Não há prazo: a resposta espera até alguém decidir.'",
+      "tela": "Rascunho do bot"
+    },
+    {
+      "id": "f3",
+      "texto": "Você tem três escolhas.",
+      "legenda": "Você tem três escolhas.",
+      "pausa_depois": 0.4,
+      "imagem": "A câmera desce para os três botões do UI.rascunhoBot: Aprovar, Editar, Assumir.",
+      "tela": "Três escolhas"
+    },
+    {
+      "id": "f4",
+      "texto": "Se a resposta tá boa, aprove. Ela segue pro cliente.",
+      "legenda": "Se a resposta está boa, aprove. Ela segue para o cliente.",
+      "pausa_depois": 0.6,
+      "imagem": "Clique em 'Aprovar'; o rascunho vira UI.bolha({de:'bot'}) na conversa.",
+      "tela": "1. Aprove"
+    },
+    {
+      "id": "f5",
+      "texto": "Se faltou um detalhe, edite antes de enviar.",
+      "legenda": "Se faltou um detalhe, edite antes de enviar.",
+      "pausa_depois": 0.6,
+      "imagem": "Volta ao rascunho; UI.rascunhoBot em edição recebe 'na terça e na quinta'.",
+      "tela": "2. Edite"
+    },
+    {
+      "id": "f6",
+      "texto": "Se o assunto é delicado, assuma. Aí quem responde é você.",
+      "legenda": "Se o assunto é delicado, assuma. Aí quem responde é você.",
+      "pausa_depois": 0.6,
+      "imagem": "Volta ao rascunho; clique em 'Assumir'; aparece UI.conversa({bot:'calado'}) com UI.compositor({foco:true}).",
+      "tela": "3. Assuma"
+    },
+    {
+      "id": "f7",
+      "texto": "Esse recurso ainda tá em fase de teste.",
+      "legenda": "Esse recurso ainda está em fase de teste.",
+      "pausa_depois": 0.5,
+      "imagem": "Fundo Tinta, só o aviso de teste ampliado como frase principal.",
+      "tela": "Em fase de teste"
+    },
+    {
+      "id": "f8",
+      "texto": "Se quiser acompanhar, fale com a gente.",
+      "legenda": "Se quiser acompanhar, fale com a gente.",
+      "pausa_depois": 0.8,
+      "imagem": "Chamada e símbolo com ponto turquesa.",
+      "tela": "Fale com a gente pelo direct"
+    }
+  ],
+  "cta": "Fale com a gente pelo direct",
+  "funcionalidades": [49],
+  "aviso_teste": true
+}

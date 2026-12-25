@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--coral);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .fala {
+        left: 84px;
+        top: 96px;
+        font-size: 50px;
+        color: #aeb9cf;
+      }
+      .titulo {
+        left: 70px;
+        bottom: 84px;
+        font-size: 206px;
+        line-height: 1.06;
+        letter-spacing: -0.045em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <p class="apoio fala" data-texto>“Pode deixar que eu te retorno.”</p>
+      <h1 class="titulo">Retorno | sem data | é um não | educado.</h1>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

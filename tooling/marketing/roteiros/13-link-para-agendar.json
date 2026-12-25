@@ -1,0 +1,84 @@
+{
+  "numero": 13,
+  "nome": "Link para o cliente agendar",
+  "serie": "Como faz",
+  "duracao_alvo": 40,
+  "ideia": "A tela é dividida em dois lados: em cima a empresa, embaixo o celular do cliente, e o link atravessa a divisa. No fim, o horário tocado no celular sobe e pousa na agenda.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Terça às dez você pode? Não, terça eu tô na estrada.",
+      "legenda": "Terça às dez você pode? Não, terça eu estou na estrada.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: duas falas grandes em tipografia, uma de cada lado da divisa. Nada que imite aplicativo de mensagem.",
+      "tela": "Terça às dez?"
+    },
+    {
+      "id": "f2",
+      "texto": "E vai mais uma mensagem pra marcar uma visita.",
+      "legenda": "E vai mais uma mensagem para marcar uma visita.",
+      "pausa_depois": 0.5,
+      "imagem": "As falas se empilham ('Quarta?', 'De tarde?', 'E sexta?') até encher a metade de cima.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Deixe o cliente escolher. Na agenda, crie um link de agendamento.",
+      "legenda": "Deixe o cliente escolher. Na agenda, crie um link de agendamento.",
+      "pausa_depois": 0.5,
+      "imagem": "A pilha sai junta; aba 'Link de agendamento': UI.campo select 'Para quem: Toda a empresa' e clique em 'Criar link' (UI.botao).",
+      "tela": "1. Crie o link"
+    },
+    {
+      "id": "f4",
+      "texto": "Copie e mande pra ele.",
+      "legenda": "Copie e mande para ele.",
+      "pausa_depois": 0.6,
+      "imagem": "Clique em 'Copiar link'; o endereço atravessa a divisa e entra no UI.celular de baixo.",
+      "tela": "2. Mande para o cliente"
+    },
+    {
+      "id": "f5",
+      "texto": "Ele escolhe o serviço, o dia e um horário livre.",
+      "legenda": "Ele escolhe o serviço, o dia e um horário livre.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.celular com UI.agendaPublica: etapa 'servico', depois 'horario', com 'Visita técnica' e 14:30 tocados.",
+      "tela": "3. Ele escolhe"
+    },
+    {
+      "id": "f6",
+      "texto": "Coloca o nome, o telefone, e agenda.",
+      "legenda": "Coloca o nome, o telefone, e agenda.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.agendaPublica({etapa:'escolhido'}) com nome, telefone e aceite preenchidos; toque em 'Agendar'.",
+      "tela": ""
+    },
+    {
+      "id": "f7",
+      "texto": "A visita já entra confirmada na sua agenda.",
+      "legenda": "A visita já entra confirmada na sua agenda.",
+      "pausa_depois": 0.7,
+      "imagem": "O bloco 14:30 sobe do celular e pousa em UI.painel({tipo:'agenda'}), linha 'Visita técnica'.",
+      "tela": "Confirmada na agenda"
+    },
+    {
+      "id": "f8",
+      "texto": "Se precisar mudar o dia, ele fala com vocês.",
+      "legenda": "Se precisar mudar o dia, ele fala com vocês.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.agendaPublica({etapa:'confirmado'}) com a frase real 'Para mudar ou cancelar, fale com a gente.' em foco.",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "Quer ver de perto? Mande uma mensagem pra gente.",
+      "legenda": "Quer ver de perto? Mande uma mensagem para a gente.",
+      "pausa_depois": 0.8,
+      "imagem": "As duas metades se juntam num só fundo Tinta; chamada e marca.",
+      "tela": "Fale com a gente pelo direct"
+    }
+  ],
+  "cta": "Fale com a gente pelo direct",
+  "funcionalidades": [70],
+  "aviso_teste": false
+}

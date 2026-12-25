@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Próxima tarefa com data</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      #root {
+        --ponto: var(--ambar);
+      }
+      .abs {
+        position: absolute;
+      }
+      #dia2 {
+        position: absolute;
+        inset: 0;
+      }
+      #noite {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      #selo {
+        position: absolute;
+        left: 90px;
+        top: 272px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font:
+          600 42px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--tinta);
+      }
+      #selo i {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        top: 342px;
+        width: 920px;
+        font-size: 104px;
+      }
+      .clara {
+        color: #fff;
+      }
+      svg.palco {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      .fio {
+        fill: none;
+        stroke: var(--ambar);
+        stroke-width: 14;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .fone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .fone svg {
+        position: absolute;
+        left: -130px;
+        top: -50px;
+        overflow: visible;
+      }
+      .quem {
+        position: absolute;
+        font:
+          600 46px/1 'Inter Matiz',
+          sans-serif;
+        color: #fff;
+        width: 300px;
+        text-align: center;
+      }
+      /* Régua dos dias: 5 colunas de 180 px. */
+      .dia {
+        position: absolute;
+        top: 600px;
+        width: 164px;
+        height: 132px;
+        border-radius: 20px;
+        background: #24324f;
+        color: #fff;
+        text-align: center;
+        font:
+          600 50px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.02em;
+        padding-top: 24px;
+      }
+      .dia small {
+        display: block;
+        font:
+          500 38px/1 'Inter Matiz',
+          sans-serif;
+        margin-top: 10px;
+        color: #c3cddc;
+      }
+      .claros .dia {
+        background: #fff;
+        color: var(--tinta);
+      }
+      .claros .dia small {
+        color: var(--ardosia);
+      }
+      .pino {
+        position: absolute;
+        left: -19px;
+        top: -19px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      .pt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      #etiq {
+        position: absolute;
+        left: -520px;
+        top: 0;
+        width: 620px;
+        height: 260px;
+        border-radius: 26px;
+        background: #fff;
+        color: var(--tinta);
+        padding: 34px 40px;
+        transform-origin: 520px 0;
+      }
+      #etiq .faz {
+        font:
+          600 58px/1.1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+        margin-top: 22px;
+      }
+      #etiq .qdo {
+        position: relative;
+        font:
+          500 56px/1.1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+        margin-top: 24px;
+        height: 54px;
+      }
+      #etiq .qdo span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      #etiq .furo,
+      .mini .furo {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      #etiq .furo {
+        left: 510px;
+        top: 18px;
+      }
+      .mini {
+        position: absolute;
+        left: -82px;
+        top: 0;
+        width: 164px;
+        height: 100px;
+        border-radius: 18px;
+        background: var(--tinta);
+        color: #fff;
+        text-align: center;
+        font:
+          600 38px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.02em;
+        padding-top: 46px;
+        transform-origin: 50% 12px;
+      }
+      .mini .furo {
+        left: 72px;
+        top: 12px;
+      }
+      .mini.solta {
+        background: #fff;
+        color: var(--tinta);
+        box-shadow: inset 0 0 0 4px var(--ambar);
+      }
+      #chao {
+        position: absolute;
+        left: 0;
+        top: 1094px;
+        width: 1080px;
+        height: 6px;
+        background: #c3cddc;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+        --placa: #0f1b33;
+        --letra: #fff;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--letra);
+        background: var(--placa);
+        border-radius: 18px;
+        padding: 14px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="39.13"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="39.13"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="noite"></div>
+        <div
+          class="chao0 abs"
+          style="left: 0; top: 1094px; width: 1080px; height: 6px; background: #c3cddc"
+        ></div>
+        <div id="regua"></div>
+        <svg class="palco" width="1080" height="1920"><path class="fio" id="fio" d="" /></svg>
+        <div class="fone" id="foneA"></div>
+        <div class="fone" id="foneB"></div>
+        <div class="quem" id="qA" style="left: 70px; top: 1010px">Você</div>
+        <div class="quem" id="qB" style="left: 710px; top: 1010px">Marina</div>
+        <div class="pt" id="ancora"><div class="pino"></div></div>
+        <div class="pt" id="etiqueta">
+          <div id="etiq">
+            <div class="furo"></div>
+            <div class="faz">Ligar para a Marina</div>
+            <div class="qdo">
+              <span id="d1">quinta, 18/02</span><span id="d2">sexta, 19/02</span>
+            </div>
+          </div>
+        </div>
+        <div id="dia2">
+          <div class="abs" id="papel" style="inset: 0; background: var(--nevoa)"></div>
+          <div id="chao"></div>
+          <div id="regua2" class="claros"></div>
+          <svg class="palco" width="1080" height="1920" id="fios"></svg>
+          <div id="minis"></div>
+        </div>
+        <h1 class="titulo fala" id="t1" style="font-size: 148px">Vou pensar</h1>
+        <h1 class="titulo fala" id="t2">Quem liga? | Quando?</h1>
+        <h1 class="titulo fala clara" id="t3">Combine antes | de desligar.</h1>
+        <h1 class="titulo fala clara" id="t4">Quinta, depois | do almoço?</h1>
+        <h1 class="titulo fala clara" id="t5">O que fazer, | em que dia.</h1>
+        <h1 class="titulo fala clara" id="t6">Mudou o dia, | mude a data.</h1>
+        <h1 class="titulo fala" id="t7">Quais ficaram | soltos?</h1>
+        <h1 class="titulo fala" id="t8">Marque uma | data agora.</h1>
+        <div
+          id="marca"
+          data-logo="simbolo"
+          data-altura="104"
+          data-ponto="#f5a623"
+          class="abs"
+          style="left: 488px; top: 1136px"
+        ></div>
+        <div id="selo"><i></i>Dica 2</div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="4.33"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.3"
+        data-fala="f1"
+        data-parte="0.86"
+        data-soma="0.42"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="9.21"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.25"
+        data-fala="f3"
+        data-parte="0"
+        data-soma="-0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="16.13"
+        data-duration="0.3"
+        data-track-index="10"
+        data-volume="0.25"
+        data-fala="f4"
+        data-parte="0.5"
+        data-soma="0.4"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/confirmacao-ui-2.wav"
+        data-start="20.09"
+        data-duration="0.3"
+        data-track-index="11"
+        data-volume="0.3"
+        data-fala="f5"
+        data-parte="0.2"
+        data-soma="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="26.66"
+        data-duration="0.3"
+        data-track-index="12"
+        data-volume="0.3"
+        data-fala="f6"
+        data-parte="0.55"
+        data-soma="0.1"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="28.30"
+        data-duration="0.4"
+        data-track-index="13"
+        data-volume="0.25"
+        data-fala="f7"
+        data-parte="0"
+        data-soma="-0.4"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="35.99"
+        data-duration="0.4"
+        data-track-index="14"
+        data-volume="0.35"
+        data-fala="f8"
+        data-parte="0.55"
+        data-soma="0.6"
+      ></audio>
+    </div>
+    <script>
+      const em = NARRA.em,
+        q = (s) => document.querySelector(s),
+        E = 'power3.inOut',
+        L = 'none';
+      const cx = (i) => 180 * i + 180;
+      const dias = [
+        ['seg', 15],
+        ['ter', 16],
+        ['qua', 17],
+        ['qui', 18],
+        ['sex', 19],
+      ];
+      const celula = () =>
+        dias
+          .map(
+            ([d, n], i) =>
+              `<div class="dia" style="left:${cx(i) - 82}px">${d}<small>${n}</small></div>`,
+          )
+          .join('');
+      q('#regua').innerHTML = celula();
+      q('#regua2').innerHTML = celula();
+      const fone = (c) =>
+        `<svg width="260" height="110" viewBox="0 0 260 110"><path fill="${c}" d="M36 8H224C246 8 258 22 258 44V84C258 97 250 104 238 104H200C188 104 181 97 181 85V72C181 65 177 61 170 61H90C83 61 79 65 79 72V85C79 97 72 104 60 104H22C10 104 2 97 2 84V44C2 22 14 8 36 8Z"/></svg>`;
+      q('#foneA').innerHTML = fone('#0f1b33');
+      q('#foneB').innerHTML = fone('#fff');
+      MZ.logos();
+      const T = {};
+      document.querySelectorAll('.fala').forEach((e) => (T[e.id] = MZ.palavras(e)));
+      const tl = gsap.timeline({ paused: true });
+      const entra = (id, t) => {
+        gsap.set(T[id], { autoAlpha: 0 });
+        tl.fromTo(
+          T[id],
+          { autoAlpha: 0, filter: 'blur(8px)' },
+          { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+          t,
+        );
+      };
+      const sai = (id, t) =>
+        tl.to(
+          T[id],
+          { autoAlpha: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+          t,
+        );
+      // Todo fio tem a mesma estrutura (duas curvas), para interpolar de uma forma à outra.
+      const fio = (...n) =>
+        `M${n[0]} ${n[1]} C${n[2]} ${n[3]} ${n[4]} ${n[5]} ${n[6]} ${n[7]} C${n[8]} ${n[9]} ${n[10]} ${n[11]} ${n[12]} ${n[13]}`;
+      const cai = (x0, y0, x1, y1, b = 0) => {
+        const mx = (x0 + x1) / 2 + b,
+          my = (y0 + y1) / 2;
+        return fio(
+          x0,
+          y0,
+          x0 + b * 0.3,
+          y0 + (my - y0) * 0.5,
+          mx,
+          my - (my - y0) * 0.35,
+          mx,
+          my,
+          mx,
+          my + (y1 - my) * 0.35,
+          x1,
+          y1 - (y1 - my) * 0.5,
+          x1,
+          y1,
+        );
+      };
+
+      // Abertura: o fio nasce do ponto da frase, com o telefone na ponta.
+      const AX = 862,
+        AY = 462,
+        FE = 1.35;
+      gsap.set('#ancora', { x: AX, y: AY });
+      // Fio pendurado entre o ponto e a ponta direita do telefone.
+      const pende = (x, y, b = 0) =>
+        fio(
+          AX,
+          AY,
+          AX + 24,
+          AY + 170,
+          AX + 60 + b,
+          y + 150,
+          AX - 90 + b,
+          y + 168,
+          AX - 200 + b,
+          y + 180,
+          x + 90,
+          y + 130,
+          x,
+          y,
+        );
+      gsap.set('#foneA', { x: 390, y: 790, rotation: -10, scale: FE });
+      gsap.set('#fio', { attr: { d: pende(552, 820) } });
+      const f1c = em('f1', 0.86),
+        meio = em('f1', 0.42);
+      // O fio segue a mão até a despedida; aí o telefone cai.
+      tl.to(
+        '#fio',
+        { attr: { d: pende(548, 796, -24) }, duration: meio - 0.2, ease: 'sine.inOut' },
+        0.2,
+      ).to(
+        '#foneA',
+        { x: 380, y: 772, rotation: -3, duration: meio - 0.2, ease: 'sine.inOut' },
+        0.2,
+      );
+      tl.to(
+        '#fio',
+        { attr: { d: pende(552, 820) }, duration: f1c - meio, ease: 'sine.inOut' },
+        meio,
+      ).to(
+        '#foneA',
+        { x: 390, y: 790, rotation: -10, duration: f1c - meio, ease: 'sine.inOut' },
+        meio,
+      );
+      const onda = (b) =>
+        fio(
+          AX,
+          AY,
+          AX + 30 + b,
+          700,
+          1000 + b * 1.3,
+          1062,
+          850,
+          1084,
+          750,
+          1098,
+          640,
+          1086,
+          552,
+          1056,
+        );
+      tl.to('#fio', { attr: { d: onda(0) }, duration: 0.42, ease: 'power2.in' }, f1c).to(
+        '#foneA',
+        { x: 390, y: 1021, rotation: 0, duration: 0.42, ease: 'power2.in' },
+        f1c,
+      );
+      // Fala 2: balança duas vezes e para.
+      const a2 = em('f2');
+      sai('t1', a2 - 0.4);
+      entra('t2', a2);
+      [
+        [-150, 0.34],
+        [80, 0.34],
+        [-60, 0.3],
+        [0, 0.36],
+      ].reduce(
+        (t, [b, d]) => {
+          tl.to('#fio', { attr: { d: onda(b) }, duration: d, ease: 'sine.inOut' }, t);
+          return t + d;
+        },
+        em('f2', 0.12),
+      );
+
+      // Fala 3: o fio estica entre os dois telefones e a noite abre a partir dele.
+      const v3 = em('f2', 1, 0.12),
+        RY = 830;
+      const reto = fio(845, RY, 740, RY, 640, RY, 540, RY, 440, RY, 340, RY, 235, RY);
+      sai('t2', v3 - 0.05);
+      tl.to('#ancora', { x: 845, y: RY, duration: 0.5, ease: E }, v3).to(
+        '#fio',
+        { attr: { d: reto }, duration: 0.5, ease: E },
+        v3,
+      );
+      tl.to('#foneA', { x: 220, y: RY, rotation: -90, scale: 1.1, duration: 0.5, ease: E }, v3);
+      gsap.set('#noite', { clipPath: `inset(${RY}px 0px ${1920 - RY}px 0px)` });
+      tl.to(
+        '#noite',
+        { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.5, ease: 'power3.inOut' },
+        v3 + 0.34,
+      );
+      tl.set('.chao0', { autoAlpha: 0 }, v3 + 0.4);
+      tl.to('#foneA path', { attr: { fill: '#ffffff' }, duration: 0.12 }, v3 + 0.5);
+      tl.set('#selo', { color: '#fff' }, v3 + 0.62).set(
+        '#legenda',
+        { '--placa': '#ffffff', '--letra': '#0f1b33' },
+        v3 + 0.44,
+      );
+      gsap.set('#foneB', { x: 1300, y: RY, rotation: 90, scale: 1.1 });
+      tl.to('#foneB', { x: 860, duration: 0.55, ease: 'power4.out' }, v3 + 0.42).to(
+        '#ancora',
+        { autoAlpha: 0, duration: 0.1 },
+        v3 + 0.6,
+      );
+      const t3 = Math.max(em('f3', 0, 0.1), v3 + 0.8);
+      entra('t3', t3);
+      gsap.set(['#qA', '#qB'], { autoAlpha: 0, y: -1 });
+      tl.to('#qA', { autoAlpha: 1, duration: 0.25 }, t3 + 0.1).to(
+        '#qB',
+        { autoAlpha: 1, duration: 0.25 },
+        t3 + 0.25,
+      );
+      // O fio vibra uma vez, tenso, no meio da frase.
+      const vib = (b) =>
+        fio(845, RY, 740, RY + b, 640, RY + b, 540, RY + b, 440, RY + b, 340, RY + b, 235, RY);
+      [
+        [34, 0.16],
+        [-22, 0.16],
+        [10, 0.14],
+        [0, 0.14],
+      ].reduce(
+        (t, [b, d]) => {
+          tl.to('#fio', { attr: { d: vib(b) }, duration: d, ease: 'sine.inOut' }, t);
+          return t + d;
+        },
+        em('f3', 0.55),
+      );
+
+      // Fala 4: a régua dos dias cresce; o fio sobe até quinta.
+      const a4 = em('f4'),
+        G = 950;
+      sai('t3', a4 - 0.35);
+      tl.to(['#foneA', '#foneB'], { y: G, duration: 0.6, ease: E }, a4 - 0.2).to(
+        ['#qA', '#qB'],
+        { autoAlpha: 0, duration: 0.2 },
+        a4 - 0.2,
+      );
+      const reto4 = fio(845, G, 740, G, 640, G, 540, G, 440, G, 340, G, 235, G);
+      tl.to('#fio', { attr: { d: reto4 }, duration: 0.6, ease: E }, a4 - 0.2);
+      const cel = gsap.utils.toArray('#regua .dia');
+      const acende = (c, t) =>
+        tl
+          .to(c, { backgroundColor: '#ffffff', color: '#0f1b33', duration: 0.2 }, t)
+          .to(c.querySelector('small'), { color: '#3b4a63', duration: 0.2 }, t);
+      const apaga = (c, t) =>
+        tl
+          .to(c, { backgroundColor: '#24324f', color: '#ffffff', duration: 0.2 }, t)
+          .to(c.querySelector('small'), { color: '#c3cddc', duration: 0.2 }, t);
+      cel.forEach((c, i) =>
+        tl.fromTo(
+          c,
+          { autoAlpha: 0, scale: 0.9 },
+          { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power4.out' },
+          em('f4', 0.05 + i * 0.07),
+        ),
+      );
+      entra('t4', em('f4', 0.18));
+      const PY = 764,
+        qx = cx(3),
+        sx = cx(4);
+      const sobe = fio(845, G, 780, G, 745, G, qx, PY, 660, G, 440, G, 235, G);
+      const p4 = em('f4', 0.5);
+      tl.to('#fio', { attr: { d: sobe }, duration: 0.5, ease: E }, p4);
+      acende(cel[3], p4 + 0.36);
+
+      // Fala 5: os telefones saem, o fio fica preso em quinta e recebe a etiqueta.
+      const a5 = em('f5'),
+        p5 = em('f5', 0.2);
+      sai('t4', a5 - 0.35);
+      entra('t5', a5);
+      tl.to('#foneB', { x: 1300, duration: 0.4, ease: 'power3.in' }, p5 - 0.35).to(
+        '#foneA',
+        { x: -260, duration: 0.4, ease: 'power3.in' },
+        p5 - 0.35,
+      );
+      tl.set('#ancora', { x: qx, y: PY }, p5 - 0.1).fromTo(
+        '#ancora',
+        { scale: 0, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'power4.out', immediateRender: false },
+        p5 - 0.05,
+      );
+      const EY = 842; // altura do furo da etiqueta
+      const preso = (x, dx = 0) => cai(x, PY, x + dx, EY, 0);
+      tl.to('#fio', { attr: { d: preso(qx) }, duration: 0.45, ease: E }, p5);
+      gsap.set('#etiqueta', { x: qx, y: EY - 28 });
+      tl.fromTo(
+        '#etiq',
+        { autoAlpha: 0, scale: 0.4, rotation: 9 },
+        { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.6, ease: 'power4.out' },
+        p5 + 0.28,
+      );
+      gsap.set(['#etiq .faz', '#d1', '#d2'], { autoAlpha: 0 });
+      const escreve = (s, t) =>
+        tl.fromTo(
+          s,
+          { autoAlpha: 0, clipPath: 'inset(0% 100% -20% 0%)' },
+          { autoAlpha: 1, clipPath: 'inset(0% 0% -20% 0%)', duration: 0.5, ease: 'power2.out' },
+          t,
+        );
+      escreve('#etiq .faz', em('f5', 0.38));
+      escreve('#d1', em('f5', 0.74));
+
+      // Fala 6: a ponta desliza de quinta para sexta; a etiqueta vem atrás.
+      const a6 = em('f6'),
+        p6 = em('f6', 0.52);
+      sai('t5', a6 - 0.3);
+      entra('t6', a6 + 0.05);
+      tl.to('#ancora', { x: sx, duration: 0.5, ease: E }, p6).to(
+        '#fio',
+        {
+          attr: {
+            d: fio(
+              sx,
+              PY,
+              sx,
+              PY + 18,
+              qx + 110,
+              PY + 30,
+              qx + 100,
+              PY + 44,
+              qx + 96,
+              PY + 54,
+              qx + 90,
+              EY - 10,
+              qx + 90,
+              EY,
+            ),
+          },
+          duration: 0.3,
+          ease: 'power2.in',
+        },
+        p6,
+      );
+      tl.to('#etiqueta', { x: qx + 90, duration: 0.3, ease: 'power2.in' }, p6).to(
+        '#etiq',
+        { rotation: 5, duration: 0.3, ease: 'power2.in' },
+        p6,
+      );
+      tl.to('#etiqueta', { x: sx, duration: 0.45, ease: 'power3.out' }, p6 + 0.3).to(
+        '#fio',
+        { attr: { d: preso(sx) }, duration: 0.45, ease: 'power3.out' },
+        p6 + 0.3,
+      );
+      tl.to('#etiq', { rotation: -3, duration: 0.3, ease: 'sine.inOut' }, p6 + 0.3).to(
+        '#etiq',
+        { rotation: 0, duration: 0.35, ease: 'sine.inOut' },
+        p6 + 0.6,
+      );
+      apaga(cel[3], p6 + 0.1);
+      acende(cel[4], p6 + 0.38);
+      tl.to('#d1', { autoAlpha: 0, duration: 0.15 }, p6 + 0.35);
+      escreve('#d2', p6 + 0.5);
+
+      // Fala 7: a etiqueta cresce e vira o papel do fim do dia, com os cinco fios.
+      const v7 = em('f6', 1, 0.12),
+        a7 = em('f7');
+      sai('t6', v7);
+      gsap.set('#dia2', { clipPath: 'inset(814px 80px 846px 380px round 26px)', autoAlpha: 0 });
+      tl.set('#dia2', { autoAlpha: 1 }, v7 + 0.1).to(
+        '#dia2',
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.6, ease: E },
+        v7 + 0.1,
+      );
+      tl.set(['#regua', '#etiqueta', '#fio', '#ancora', '#noite'], { autoAlpha: 0 }, v7 + 0.72);
+      tl.set('#selo', { color: '#0f1b33' }, v7 + 0.44).set(
+        '#legenda',
+        { '--placa': '#0f1b33', '--letra': '#ffffff' },
+        v7 + 0.36,
+      );
+      const nomes = [
+          ['Daniela', 0],
+          ['Helena', 1],
+          ['Paulo', 0],
+          ['Marcelo', 1],
+          ['Marina', 1],
+        ],
+        FY = 900,
+        CH = 994;
+      gsap.set('#regua2 .dia', { autoAlpha: 0 });
+      gsap.set('#chao', { scaleX: 0, transformOrigin: '0 50%' });
+      tl.to('#regua2 .dia', { autoAlpha: 1, duration: 0.3, stagger: 0.04 }, v7 + 0.45).to(
+        '#chao',
+        { scaleX: 1, duration: 0.6, ease: E },
+        v7 + 0.45,
+      );
+      const NS = 'http://www.w3.org/2000/svg';
+      const t7 = Math.max(a7, v7 + 0.65);
+      nomes.forEach(([n, preso7], i) => {
+        const x = cx(i),
+          p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', 'fio');
+        p.id = 'g' + i;
+        q('#fios').appendChild(p);
+        q('#minis').insertAdjacentHTML(
+          'beforeend',
+          `<div class="pt" id="k${i}"><div class="pino"></div></div><div class="pt" id="m${i}"><div class="mini ${preso7 ? '' : 'solta'}"><div class="furo"></div>${n}</div></div>`,
+        );
+        const fim = preso7 ? cai(x, PY, x, FY, 0) : monte(x, i);
+        const antes = cai(x, PY, x, PY + 50, 0);
+        gsap.set(p, { attr: { d: antes }, autoAlpha: 0 });
+        gsap.set('#k' + i, { x, y: PY, scale: 0 });
+        gsap.set('#m' + i, { x, y: PY + 28, autoAlpha: 0 });
+        const t = t7 + 0.05 + i * 0.09;
+        tl.set([p, '#m' + i], { autoAlpha: 1 }, t).to(
+          '#k' + i,
+          { scale: 1, duration: 0.2, ease: 'power4.out' },
+          t,
+        );
+        tl.to(p, { attr: { d: cai(x, PY, x, FY, 0) }, duration: 0.45, ease: 'power3.out' }, t).to(
+          '#m' + i,
+          { y: FY - 22, duration: 0.45, ease: 'power3.out' },
+          t,
+        );
+        if (!preso7) {
+          // a ponta solta cai no chão
+          const c = em('f7', 0.5 + i * 0.07);
+          tl.to('#k' + i, { scale: 0, duration: 0.15 }, c)
+            .to(p, { attr: { d: fim }, duration: 0.45, ease: 'power2.in' }, c)
+            .to('#m' + i, { y: CH, duration: 0.4, ease: 'power2.in' }, c);
+          tl.to(
+            '#m' + i + ' .mini',
+            { rotation: i ? 5 : -5, duration: 0.25, ease: 'power2.in' },
+            c,
+          ).to('#m' + i + ' .mini', { rotation: 0, duration: 0.2, ease: 'power2.out' }, c + 0.4);
+        }
+      });
+      function monte(x, i) {
+        const y = CH + 22;
+        return fio(
+          x + 58,
+          y - 70,
+          x + 90,
+          y - 120,
+          x - 70,
+          y - 130,
+          x - 52,
+          y - 76,
+          x - 40,
+          y - 40,
+          x - 4,
+          y - 60,
+          x,
+          y,
+        );
+      }
+      entra('t7', t7 + 0.1);
+
+      // Fala 8: um dos soltos sobe e se prende na quarta.
+      const a8 = em('f8'),
+        p8 = em('f8', 0.5);
+      sai('t7', a8 - 0.35);
+      entra('t8', a8);
+      tl.to('#g2', { attr: { d: cai(cx(2), PY, cx(2), FY, 0) }, duration: 0.6, ease: E }, p8).to(
+        '#m2',
+        { y: FY - 22, duration: 0.6, ease: E },
+        p8,
+      );
+      tl.to('#k2', { scale: 1, duration: 0.3, ease: 'power4.out' }, p8 + 0.5);
+      tl.to(
+        '#m2 .mini',
+        {
+          backgroundColor: '#0f1b33',
+          color: '#ffffff',
+          boxShadow: 'inset 0 0 0 4px #0f1b33',
+          duration: 0.2,
+        },
+        p8 + 0.55,
+      );
+      tl.fromTo(
+        '#marca',
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+        em('f8', 1, 0.25),
+      );
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

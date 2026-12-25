@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cada um vê o que precisa.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      #cena {
+        background: var(--tinta);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        width: 920px;
+        color: #fff;
+        word-spacing: 0.05em;
+      }
+      #f1 {
+        top: 290px;
+        font-size: 116px;
+      }
+      #f2,
+      #f3,
+      #f4 {
+        top: 266px;
+        font-size: 136px;
+      }
+      #f5 {
+        top: 330px;
+        font-size: 112px;
+        color: var(--tinta);
+      }
+      #rotulo {
+        position: absolute;
+        left: 90px;
+        top: 838px;
+        font:
+          500 38px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: #c3cde0;
+      }
+      .papel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: #fff;
+        border-radius: 11px;
+      }
+      #regra {
+        width: 368px;
+        height: 154px;
+        border: 1px solid #dce4f0;
+      }
+      #regra .cab,
+      #regra .lin {
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        border-bottom: 1px solid #dce4f0;
+      }
+      #regra .cab {
+        height: 36px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #4c5f7d;
+      }
+      #regra .lin {
+        height: 60px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      #regra .cab > *,
+      #regra .lin > * {
+        width: 50%;
+      }
+      #regra .pe {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 0;
+        height: 57px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #regra .estado {
+        position: absolute;
+        left: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #4c5f7d;
+      }
+      #regra .estado i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #aeb9cb;
+      }
+      #regra .estado.muda i {
+        background: #aa6808;
+      }
+      #regra .pe .ui-botao {
+        margin-left: auto;
+      }
+      .valores {
+        position: relative;
+        height: 36px;
+      }
+      .valores .ui-campo {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+      }
+      #opcoes {
+        position: absolute;
+        left: 184px;
+        top: 86px;
+        width: 168px;
+        padding: 4px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgb(16 28 49/12%),
+          0 6px 16px -4px rgb(16 28 49/18%);
+        z-index: 5;
+      }
+      #opcoes p {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      #ficha {
+        width: 368px;
+        height: 470px;
+        padding: 16px;
+        overflow: hidden;
+      }
+      .campo {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+      }
+      #resto {
+        position: absolute;
+        inset: 0;
+      }
+      .travado .ui-campo__caixa {
+        background: #f3f6fb;
+        opacity: 0.62;
+      }
+      .rs {
+        color: #4c5f7d;
+        margin-right: 8px;
+      }
+      #dica {
+        position: absolute;
+        left: 132px;
+        top: 58px;
+        border-radius: 7px;
+        background: #101c31;
+        color: #fff;
+        font-size: 13px;
+        line-height: 18px;
+        padding: 7px 12px;
+        font-weight: 500;
+      }
+      #dica::after {
+        content: '';
+        position: absolute;
+        left: 86px;
+        bottom: -4px;
+        width: 10px;
+        height: 10px;
+        background: #101c31;
+        transform: rotate(45deg);
+        border-radius: 2px;
+      }
+      #claro {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      .quem {
+        position: absolute;
+        top: 630px;
+        font:
+          500 40px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+      }
+      .mini {
+        width: 186px;
+        border: 1px solid #cfd9e8;
+        background: #f8fafd;
+        padding: 14px;
+      }
+      .mini .ui-campo {
+        margin-bottom: 14px;
+      }
+      .mini .ui-campo:last-child {
+        margin-bottom: 0;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.8"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14.8"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <h1 class="titulo fala" id="f1">Primeiro dia | do operador.</h1>
+        <h1 class="titulo fala" id="f2">Você decide.</h1>
+        <h1 class="titulo fala" id="f3">Só vê.</h1>
+        <h1 class="titulo fala" id="f4">Nem vê.</h1>
+        <p id="rotulo">Na tela do operador</p>
+        <div class="papel ui" id="ficha" data-layout-allow-overflow></div>
+        <div class="papel ui" id="regra" data-layout-allow-overflow></div>
+        <div id="cursor"></div>
+        <div id="claro"></div>
+        <div id="final">
+          <h1 class="titulo fala" id="f5">Cada um vê | o que precisa.</h1>
+          <p class="quem" id="q1" style="left: 84px">Você</p>
+          <p class="quem" id="q2" style="left: 558px">Operador</p>
+          <div class="papel ui mini" id="m1"></div>
+          <div class="papel ui mini" id="m2"></div>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="104"
+            style="position: absolute; left: 558px; top: 1180px"
+          ></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="0.8"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="1.07"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="1.34"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="3.45"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-2.wav"
+        data-start="4.15"
+        data-duration="0.13"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="4.85"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="8.95"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="9.13"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="10.75"
+        data-duration="0.25"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        S = 2.5,
+        X = 80,
+        YR = 432,
+        YF = 896,
+        P = 74;
+      // Campo Valor como na ficha: "R$" fixo à esquerda e o número digitado.
+      const valor = (v, o = {}) =>
+        UI.campo({ rotulo: 'Valor', valor: '§' + v, ...o }).replace(
+          '§',
+          '<span class="rs">R$</span>',
+        );
+      const campo = (id, i, html) =>
+        `<div class="campo" id="${id}" style="top:${16 + P * i}px">${html}</div>`;
+      q('#ficha').innerHTML =
+        campo('nome', 0, UI.campo({ rotulo: 'Nome', obrigatorio: true, valor: 'Marina Couto' })) +
+        campo('va', 1, valor('47600', { cursor: true, estado: 'foco' })) +
+        campo('v1', 1, valor('4760', { cursor: true, estado: 'foco' })) +
+        campo('v2', 1, valor('476', { cursor: true, estado: 'foco' })) +
+        campo('vb', 1, valor('47', { cursor: true, estado: 'foco' })) +
+        campo('vc', 1, valor('47600', { classe: 'travado' })) +
+        `<div id="resto">${campo('tel', 2, UI.campo({ rotulo: 'Telefone', valor: '(11) 90000-0113' }))}${campo('mail', 3, UI.campo({ rotulo: 'E-mail', valor: 'marina@exemplo.com.br' }))}${campo('emp', 4, UI.campo({ rotulo: 'Empresa', valor: 'Couto Escritórios' }))}${campo('car', 5, UI.campo({ rotulo: 'Cargo', valor: 'Compras' }))}</div><div id="dica">Sem permissão para editar</div>`;
+      const sel = (id, v) => UI.campo({ id, tipo: 'select', valor: v });
+      q('#regra').innerHTML =
+        `<div class="cab"><span>Campo</span><span>Operador</span></div><div class="lin"><span>Valor</span><div class="valores">${sel('e1', 'Editar')}${sel('e2', 'Só ver')}${sel('e3', 'Oculto')}</div></div>
+<div class="pe"><span class="estado" id="ok"><i></i>Nenhuma alteração pendente</span><span class="estado muda" id="muda"><i></i>Você tem alterações não salvas</span>${UI.botao({ texto: 'Salvar', id: 'salvar' })}</div>
+<div id="opcoes"><p id="o1">Editar</p><p id="o2">Só ver</p><p id="o3">Oculto</p></div>`;
+      q('#m1').innerHTML =
+        UI.campo({ rotulo: 'Nome', valor: 'Marina Couto' }) +
+        valor('47600') +
+        UI.campo({ rotulo: 'Telefone', valor: '(11) 90000-0113' });
+      q('#m2').innerHTML =
+        UI.campo({ rotulo: 'Nome', valor: 'Marina Couto' }) +
+        UI.campo({ rotulo: 'Telefone', valor: '(11) 90000-0113' });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      MZ.logos();
+      q('#salvar').setAttribute('aria-disabled', 'true');
+      const p1 = MZ.palavras('#f1'),
+        p2 = MZ.palavras('#f2'),
+        p3 = MZ.palavras('#f3'),
+        p4 = MZ.palavras('#f4'),
+        p5 = MZ.palavras('#f5');
+      gsap.set(['#ficha', '#regra', '#m1', '#m2'], { transformOrigin: '0 0' });
+      gsap.set('#ficha', { x: 62, y: 606, scale: 3.3 });
+      gsap.set('#regra', { x: X, y: -460, scale: S });
+      gsap.set('#m1', { x: 80, y: 640, scale: 2.4 });
+      gsap.set('#m2', { x: 554, y: 640, scale: 2.4 });
+      gsap.set(
+        [
+          '#v1',
+          '#v2',
+          '#vb',
+          '#vc',
+          '#dica',
+          '#e2',
+          '#e3',
+          '#opcoes',
+          '#muda',
+          '#rotulo',
+          '#claro',
+          '#final',
+        ],
+        { autoAlpha: 0 },
+      );
+      gsap.set('#salvar', { backgroundColor: '#d9e3fe', color: '#3a56ad' });
+      gsap.set('#cursor', { x: 1130, y: 1350 });
+      gsap.set([p2, p3, p4, p5], { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+      const entra = (p, t) =>
+        tl.fromTo(
+          p,
+          { opacity: 0, filter: 'blur(8px)' },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.16,
+            stagger: 0.08,
+            immediateRender: false,
+          },
+          t,
+        );
+      const sai = (p, t) =>
+        tl.to(p, { opacity: 0, filter: 'blur(8px)', duration: 0.16, stagger: 0.025 }, t);
+      const vai = (x, y, t, d = 0.5) =>
+        tl.to('#cursor', { x, y, duration: d, ease: 'power3.inOut' }, t);
+      const clica = (t) =>
+        tl
+          .to(
+            '#cursor',
+            { scale: 0.84, transformOrigin: '0 0', duration: 0.08, ease: 'power2.out' },
+            t,
+          )
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.1);
+      const troca = (a, b, t) => tl.set(a, { autoAlpha: 0 }, t).set(b, { autoAlpha: 1 }, t);
+      const RX = (u) => X + u * S,
+        RY = (u) => YR + u * S;
+      // 1. Três toques na tecla errada: 47600 vira 47.
+      troca('#va', '#v1', 0.83);
+      troca('#v1', '#v2', 1.1);
+      troca('#v2', '#vb', 1.37);
+      // 2. A câmera recua: por cima da ficha aparece a regra do dono.
+      sai(p1, 2.2);
+      tl.to('#ficha', { x: X, y: YF, scale: S, duration: 0.95, ease: 'power3.inOut' }, 2.25);
+      tl.to('#regra', { y: YR, duration: 0.75, ease: 'expo.out' }, 2.6);
+      tl.to('#rotulo', { autoAlpha: 1, duration: 0.2 }, 3.05);
+      entra(p2, 3.05);
+      vai(RX(290), RY(74), 2.7, 0.7);
+      // 3. Editar vira Só ver.
+      const abre = (t, ativo) => {
+        tl.set(['#o1', '#o2', '#o3'], { backgroundColor: '#ffffff' }, t).set(
+          ativo,
+          { backgroundColor: '#eef3fb' },
+          t + 0.4,
+        );
+        tl.set('#salvar', { autoAlpha: 0 }, t + 0.12).set(
+          '#salvar',
+          { autoAlpha: 1 },
+          t + (t < 5 ? 0.8 : 0.56),
+        );
+        tl.fromTo(
+          '#opcoes',
+          { autoAlpha: 0, y: -6 },
+          { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power4.out', immediateRender: false },
+          t + 0.05,
+        );
+      };
+      const muda = (t) => {
+        troca('#ok', '#muda', t);
+        tl.set('#salvar', { autoAlpha: 1, backgroundColor: '#2058f8', color: '#ffffff' }, t + 0.02);
+      };
+      const salva = (t) => {
+        troca('#muda', '#ok', t + 0.1);
+        tl.to('#salvar', { backgroundColor: '#1c4edb', duration: 0.06 }, t).set(
+          '#salvar',
+          { backgroundColor: '#d9e3fe', color: '#3a56ad' },
+          t + 0.14,
+        );
+      };
+      clica(3.45);
+      abre(3.45, '#o2');
+      vai(RX(262), RY(142), 3.65, 0.42);
+      clica(4.15);
+      tl.to('#opcoes', { autoAlpha: 0, duration: 0.1 }, 4.23);
+      troca('#e1', '#e2', 4.21);
+      muda(4.25);
+      vai(RX(326), RY(132), 4.31, 0.45);
+      clica(4.85);
+      salva(4.85);
+      troca('#vb', '#vc', 5.07);
+      sai(p2, 4.95);
+      entra(p3, 5.15);
+      vai(RX(250), YF + (16 + P + 44) * S, 5.4, 0.65);
+      clica(6.15);
+      tl.fromTo(
+        '#dica',
+        { autoAlpha: 0, y: 6 },
+        { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power4.out', immediateRender: false },
+        6.2,
+      );
+      // 4. Só ver vira Oculto: o campo sai da ficha.
+      tl.to('#dica', { autoAlpha: 0, duration: 0.12 }, 7.6);
+      vai(RX(290), RY(74), 7.4, 0.6);
+      clica(8.05);
+      abre(8.05, '#o3');
+      vai(RX(262), RY(174), 8.17, 0.34);
+      clica(8.53);
+      tl.to('#opcoes', { autoAlpha: 0, duration: 0.1 }, 8.61);
+      troca('#e2', '#e3', 8.59);
+      muda(8.61);
+      vai(RX(326), RY(132), 8.63, 0.3);
+      clica(8.95);
+      salva(8.95);
+      sai(p3, 9.05);
+      entra(p4, 9.27);
+      tl.to(
+        '#vc',
+        { opacity: 0, filter: 'blur(6px)', duration: 0.16, ease: 'power2.in' },
+        9.13,
+      ).set('#vc', { autoAlpha: 0 }, 9.31);
+      tl.to('#resto', { y: -P, duration: 0.55, ease: 'expo.out' }, 9.25);
+      vai(1140, 1500, 9.5, 0.6);
+      // 5. A ficha cresce e vira a página: as duas telas lado a lado.
+      const dir = 1080 - X - 368 * S;
+      tl.set(
+        '#claro',
+        { autoAlpha: 1, clipPath: `inset(${YF}px ${dir}px 0px ${X}px round 27px)` },
+        10.75,
+      );
+      tl.to('#ficha .campo', { opacity: 0, duration: 0.16 }, 10.59).set(
+        '#ficha',
+        { autoAlpha: 0 },
+        10.78,
+      );
+      tl.set(['#f4', '#rotulo', '#regra'], { autoAlpha: 0 }, 11.27);
+      tl.to(
+        '#claro',
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.6, ease: 'power3.inOut' },
+        10.75,
+      );
+      tl.set('#final', { autoAlpha: 1 }, 10.75);
+      entra(p5, 11.15);
+      [
+        ['#q1', '#m1', 11.33],
+        ['#q2', '#m2', 11.47],
+      ].forEach(([a, b, t]) => {
+        tl.fromTo(
+          b,
+          { autoAlpha: 0, y: 820 },
+          { autoAlpha: 1, y: 696, duration: 0.6, ease: 'expo.out' },
+          t,
+        );
+        tl.fromTo(a, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, t + 0.1);
+      });
+      tl.fromTo('#marca', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 12.15);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

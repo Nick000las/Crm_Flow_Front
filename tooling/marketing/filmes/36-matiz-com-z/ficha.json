@@ -1,0 +1,53 @@
+{
+  "nome": "Matiz com z",
+  "serie": "Por dentro da marca",
+  "categoria": "H. Institucional",
+  "objetivo": "Fixar a escrita do nome, explicar a ideia e apresentar o slogan.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Descoberta",
+  "funcionalidade": "Funil com as suas etapas",
+  "roteiro": "Quem leu matriz lê de novo: o R sai e fica matiz. O pingo do i mostra os tons de uma cor, vira o ponto da frase sobre as etapas e termina no logotipo, com o slogan.",
+  "cenas": [
+    {
+      "tempo": "f1",
+      "imagem": "A palavra matriz ocupa a largura; o R sai andando e o espaço se fecha",
+      "texto": "matiz",
+      "narracao": "Se você leu matriz, leia de novo. É Matiz, com zê."
+    },
+    {
+      "tempo": "f2",
+      "imagem": "O pingo do i cresce e mostra três tons de azul",
+      "texto": "Uma cor, vários tons.",
+      "narracao": "Matiz é a variação de uma mesma cor."
+    },
+    {
+      "tempo": "f3",
+      "imagem": "O pingo volta ao i; a palavra encolhe e chega a lista de etapas",
+      "texto": "",
+      "narracao": "Cada empresa tem o seu jeito de vender."
+    },
+    {
+      "tempo": "f4",
+      "imagem": "Três etapas trocam de nome: Visita técnica, Medição e Amostra",
+      "texto": "Os nomes que você usa.",
+      "narracao": "Por isso, as etapas têm os nomes que você usa."
+    },
+    {
+      "tempo": "f5",
+      "imagem": "A palavra do logotipo; o pingo muda de cor e para no azul",
+      "texto": "",
+      "narracao": "Até o pingo do i muda de cor."
+    },
+    {
+      "tempo": "f6",
+      "imagem": "O logotipo se completa",
+      "texto": "Seu jeito de vender.",
+      "narracao": "Conheça o Matiz."
+    }
+  ],
+  "legenda": "Muita gente lê “matriz” na primeira vez. Tudo bem, a palavra é quase a mesma.\n\nMatiz é o nome que se dá à nuance de uma cor. Escolhemos porque duas empresas podem vender o mesmo produto e chamar cada etapa de um jeito.\n\nNo Matiz, você cria, renomeia e muda a ordem das etapas do funil.\n\nConheça o Matiz.",
+  "hashtags": ["#MatizCRM", "#CRM", "#FunilDeVendas", "#Marca", "#PequenasEmpresas"],
+  "cta": "Conheça o Matiz",
+  "formato_referencia": "Vídeo tipográfico de marca, com uma forma que atravessa todas as cenas",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

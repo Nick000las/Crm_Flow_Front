@@ -1,0 +1,26 @@
+{
+  "nome": "Guia rápido: 9 recursos do Matiz",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Apresentar nove recursos com a peça real da tela e o lugar onde cada um fica",
+  "tema": "Recursos do sistema",
+  "publico": "Quem avalia o Matiz e quem já usa e quer achar um recurso",
+  "jornada": "Uso",
+  "funcionalidade": "2, 76, 15, 26, 41, 35, 70, 73, 77",
+  "laminas": [
+    "Guia rápido: 9 recursos do Matiz.",
+    "1. Etapas com os seus nomes. Onde fica: CRM, Configurações, Funis",
+    "2. O dia começa pelo que atrasou. Ao lado, leads esfriando e a agenda. Onde fica: Início, no menu",
+    "3. Lead sem contato ganha um selo. Onde ajustar: Funis, etapa, Esfria após",
+    "4. Digite o CNPJ, puxe os dados. Onde fica: Novo lead ou ficha do lead",
+    "5. Desconto acima do teto não salva. Onde fica: Atendimento, Configurações, O que o bot pode fazer",
+    "6. Três leituras da previsão. Onde fica: CRM, Previsão de vendas",
+    "7. O cliente escolhe o próprio horário. Onde fica: Agenda, Cadastro da agenda",
+    "8. A entrega também tem quadro. Onde fica: Kanban, no menu",
+    "9. Ctrl K e o nome da tela. Encontra páginas, módulos e ações. Onde fica: Em qualquer tela",
+    "Etapas do funil, Início, Leads esfriando, Dados pelo CNPJ, Teto de desconto, Previsão de vendas, Link de agendamento, Kanban da equipe, Ctrl K. Mostre para quem cuida do funil."
+  ],
+  "legenda": "Você abre um sistema novo, vê o menu e não sabe por onde começar. Este guia mostra a cara de nove recursos e o caminho até cada um.\n\nPara o primeiro dia, vá de Funis: ponha nas etapas os nomes que a equipe já usa. Depois, defina em quantos dias sem contato um lead começa a esfriar.\n\nO CNPJ traz dados públicos da empresa, e o link de agendamento é um endereço que você envia ao cliente. Alguns recursos são ligados por empresa. Os dados das telas são fictícios.\n\nMostre para quem cuida do funil.",
+  "hashtags": ["#CRM", "#FunilDeVendas", "#GestaoComercial", "#VendasB2B", "#PequenasEmpresas"],
+  "cta": "Mostre para quem cuida do funil",
+  "formato_referencia": "Guia numerado de recursos, uma peça de interface por lâmina"
+}

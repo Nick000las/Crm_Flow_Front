@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .titulo {
+        word-spacing: 0.05em;
+      }
+      #tecla {
+        position: absolute;
+        left: 90px;
+        top: 862px;
+        width: 300px;
+        height: 300px;
+      }
+      #tecla svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #resp {
+        position: absolute;
+        left: 90px;
+        top: 1194px;
+        width: 300px;
+        transform-origin: 0 0;
+        transform: scale(3);
+      }
+      #resp .ui-bolha {
+        max-width: none;
+        width: 300px;
+      }
+      #resp .ui-bolha > * {
+        max-width: none;
+        width: 100%;
+      }
+      #teste {
+        position: absolute;
+        left: 90px;
+        top: 1638px;
+        font:
+          500 36px/1 'Inter Matiz',
+          sans-serif;
+        color: var(--ardosia);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo" style="font-size: 146px">Uma barra. | A resposta | pronta.</h1>
+      <div id="tecla">
+        <svg viewBox="4 4 56 56">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="#0f1b33" />
+          <rect
+            x="27.25"
+            y="15"
+            width="9.5"
+            height="34"
+            rx="4.75"
+            fill="#fff"
+            transform="rotate(20 32 32)"
+          />
+        </svg>
+      </div>
+      <div id="resp"></div>
+      <p id="teste">Demonstração em ambiente de teste</p>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      document.querySelector('#resp').innerHTML = UI.bolha({
+        de: 'equipe',
+        autor: 'Camila Rocha',
+        texto:
+          'Daniela, sua entrega está confirmada para amanhã, entre 8h e 12h. Alguém recebe no local?',
+        hora: '09:13',
+        tique: 'lido',
+      });
+    </script>
+  </body>
+</html>

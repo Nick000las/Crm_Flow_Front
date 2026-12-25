@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .capa > .titulo {
+        font-size: 158px;
+      }
+      .cx {
+        position: absolute;
+        top: 1180px;
+        width: 290px;
+        height: 370px;
+        border: 8px solid #8fa0c0;
+        border-top: 0;
+        border-radius: 0 0 32px 32px;
+      }
+      .bl {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        background: #33456b;
+        border-radius: 14px;
+      }
+      .m {
+        position: absolute;
+        top: 1572px;
+        width: 290px;
+        text-align: center;
+        font: 600 60px/72px 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .v {
+        position: absolute;
+        left: 250px;
+        top: 880px;
+        width: 580px;
+        height: 236px;
+        border: 8px dashed #fff;
+        border-radius: 30px;
+        text-align: center;
+        font: 600 116px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.04em;
+        padding-top: 34px;
+      }
+      .v small {
+        display: block;
+        font: 600 52px/1 'Inter Matiz';
+        letter-spacing: -0.02em;
+        margin-top: 14px;
+        color: var(--ambar);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Dica 4 de funil</p>
+      <h1 class="titulo">Entra em | qual mês?</h1>
+      <div id="o"></div>
+      <div class="v">R$ 50 mil<small>sem data</small></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML = [
+        ['jan', 30],
+        ['fev', 20],
+        ['mar', 40],
+      ]
+        .map(
+          ([m, v], i) =>
+            `<div class="cx" style="left:${75 + i * 320}px"><div class="bl" style="height:${v * 4}px"></div></div><div class="m" style="left:${75 + i * 320}px">${m}</div>`,
+        )
+        .join('');
+    </script>
+  </body>
+</html>

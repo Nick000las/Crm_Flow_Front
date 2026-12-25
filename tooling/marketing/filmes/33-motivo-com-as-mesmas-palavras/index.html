@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Motivo com as mesmas palavras</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      #root {
+        --ponto: var(--ambar);
+      }
+      #selo {
+        position: absolute;
+        left: 75px;
+        top: 276px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font: 600 40px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+      }
+      #selo i {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      .t {
+        position: absolute;
+        left: 71px;
+        top: 346px;
+        width: 940px;
+        font-size: 104px;
+      }
+      #mesa {
+        position: absolute;
+        left: 0;
+        top: 1000px;
+        width: 1080px;
+        height: 920px;
+        background: var(--tinta);
+        z-index: 20;
+      }
+      .gaveta {
+        position: absolute;
+        left: 75px;
+        width: 930px;
+        height: 270px;
+        border: 4px solid #2a3a5c;
+        border-radius: 20px;
+      }
+      .gaveta i {
+        position: absolute;
+        left: 375px;
+        top: 44px;
+        width: 172px;
+        height: 20px;
+        border-radius: 10px;
+        background: #2a3a5c;
+      }
+      .papel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        background: #fff;
+        border: 2px solid #c9d2e0;
+        border-radius: 12px;
+        text-align: center;
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .bil {
+        width: 470px;
+        height: 230px;
+        border-width: 3px;
+        border-radius: 22px;
+        text-align: left;
+      }
+      .bil span {
+        position: absolute;
+        left: 34px;
+        white-space: nowrap;
+        transform-origin: 0 0;
+      }
+      .bil .quem {
+        top: 26px;
+        font: 500 36px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+      }
+      #t7 {
+        font-size: 92px;
+      }
+      .bil .velha,
+      .bil .nova {
+        font-size: 80px;
+        line-height: 1.1;
+      }
+      .bil .velha {
+        top: 92px;
+      }
+      .bil .nova {
+        top: 22px;
+      }
+      .min {
+        width: 218px;
+        height: 107px;
+        font-size: 32px;
+        line-height: 1.02;
+        padding-top: 9px;
+      }
+      .min.uma {
+        padding-top: 20px;
+        font-size: 33px;
+      }
+      .um {
+        position: absolute;
+        width: 300px;
+        top: 640px;
+        text-align: center;
+        font: 600 190px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.04em;
+      }
+      .conta {
+        position: absolute;
+        top: 1018px;
+        width: 218px;
+        height: 80px;
+        z-index: 21;
+        text-align: center;
+        color: #fff;
+        font: 600 74px/80px 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .conta b {
+        position: absolute;
+        inset: 0;
+        font-weight: 600;
+      }
+      #folha {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 760px;
+        height: 464px;
+        background: #fff;
+        border: 3px solid #c9d2e0;
+        border-bottom: 0;
+        border-radius: 26px 26px 0 0;
+        transform-origin: 0 0;
+        padding: 26px 44px 0;
+      }
+      #folha p {
+        font: 500 48px/56px 'Inter Matiz';
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+      }
+      #folha u {
+        position: absolute;
+        top: 26px;
+        width: 56px;
+        height: 56px;
+        border: 3px solid var(--tinta);
+        border-radius: 50%;
+        text-align: center;
+        font: 600 32px/49px 'Inter Matiz';
+        text-decoration: none;
+      }
+      #folha u:nth-of-type(1) {
+        right: 176px;
+      }
+      #folha u:nth-of-type(2) {
+        right: 110px;
+      }
+      #folha u:nth-of-type(3) {
+        right: 44px;
+      }
+      #folha div {
+        position: relative;
+        height: 86px;
+        border-bottom: 3px solid #c9d2e0;
+      }
+      #folha div:last-child {
+        border-color: transparent;
+      }
+      #folha div span {
+        position: absolute;
+        left: 0;
+        top: 12px;
+        font: 600 56px/66px 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+        padding-right: 12px;
+      }
+      #folha div i {
+        position: absolute;
+        right: 4px;
+        top: 24px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      #dot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--ambar);
+        z-index: 30;
+        transform-origin: 50% 50%;
+      }
+      #marca {
+        position: absolute;
+        left: 75px;
+        top: 1140px;
+        z-index: 22;
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1130px;
+        width: 1080px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        text-wrap: balance;
+        font: 600 46px/1.12 'Inter Matiz';
+        letter-spacing: -0.015em;
+        color: var(--tinta);
+        background: #fff;
+        border-radius: 18px;
+        padding: 14px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40.64"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="40.64"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="selo"><i></i>Dica 3</div>
+        <h1 class="titulo t" id="t1">Por que | a venda caiu?</h1>
+        <h1 class="titulo t" id="t2">Três palavras, | três montes.</h1>
+        <h1 class="titulo t" id="t3">Uma lista curta.</h1>
+        <h1 class="titulo t" id="t4">Mesmo motivo, | mesma palavra.</h1>
+        <h1 class="titulo t" id="t5">Conte | as pilhas.</h1>
+        <h1 class="titulo t" id="t6">Comece | por aqui.</h1>
+        <h1 class="titulo t" id="t7">Leve para a reunião.</h1>
+        <div id="uns"></div>
+        <div id="folha">
+          <p>Motivos de perda</p>
+          <u>B</u><u>R</u><u>C</u>
+          <div><span>Preço</span><i id="marcaPreco"></i></div>
+          <div><span>Concorrente</span></div>
+          <div><span>Parou de responder</span></div>
+          <div><span>Adiou a compra</span></div>
+        </div>
+        <div id="papeis"></div>
+        <div id="mesa">
+          <div class="gaveta" style="top: 290px"><i></i></div>
+          <div class="gaveta" style="top: 590px"><i></i></div>
+        </div>
+        <div id="contas"></div>
+        <div id="marca" data-logo="escuro" data-altura="96" data-ponto="#f5a623"></div>
+        <div id="dot"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-fala="f1"
+        data-parte="0.33"
+        data-soma="0"
+        data-start="1.81"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-fala="f2"
+        data-parte="0"
+        data-soma="0.2"
+        data-start="5.68"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f4"
+        data-parte="0"
+        data-soma="0"
+        data-start="14.20"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/lapis-traco.wav"
+        data-fala="f5"
+        data-parte="0.13"
+        data-soma="0"
+        data-start="18.34"
+        data-duration="0.5"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-fala="f6"
+        data-parte="0.72"
+        data-soma="0.1"
+        data-start="26.14"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/papel-pagina-3.wav"
+        data-fala="f7"
+        data-parte="0.15"
+        data-soma="0"
+        data-start="28.45"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f8"
+        data-parte="0.3"
+        data-soma="0.42"
+        data-start="33.84"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-fala="f9"
+        data-parte="0"
+        data-soma="0"
+        data-start="35.78"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em,
+        MESA = 1000;
+      // O roteiro perdeu o artigo ao trocar "pra" por "para": aqui a legenda sai em português correto.
+      NARRA.falas.f4.legenda = 'Faça uma lista curta para a equipe inteira.';
+      NARRA.falas.f9.legenda = 'Leve essa lista para a próxima reunião.';
+      MZ.logos();
+      const tl = gsap.timeline({ paused: true });
+      // Títulos: entram palavra a palavra, saem juntos.
+      const titulo = (id, de, ate) => {
+        const p = MZ.palavras(id);
+        if (de !== null) {
+          gsap.set(p, { opacity: 0 });
+          tl.fromTo(
+            p,
+            { opacity: 0, filter: 'blur(8px)' },
+            { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: 0.07 },
+            de,
+          );
+        }
+        if (ate !== null)
+          tl.to(
+            id,
+            { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' },
+            ate - 0.2,
+          );
+      };
+      titulo('#t1', null, em('f2'));
+      titulo('#t2', em('f2', 0, 0.05), em('f4'));
+      titulo('#t3', em('f4', 0, 0.1), em('f6', 0.12));
+      titulo('#t4', em('f6', 0.2), em('f7'));
+      titulo('#t5', em('f7', 0, 0.05), em('f8'));
+      titulo('#t6', em('f8', 0, 0.05), em('f9'));
+      titulo('#t7', em('f9', 0, 0.1), null);
+
+      // 1. Três bilhetes, três palavras.
+      const bil = [
+        ['Bianca', 'preço', 78, 590, -1.8],
+        ['Rafael', 'caro', 566, 600, 1.6],
+        ['Camila', 'sem verba', 300, 790, -1],
+      ].map(([quem, w, x, y, r], i) => {
+        const e = document.createElement('div');
+        e.className = 'papel bil';
+        e.id = 'bil' + i;
+        e.style.zIndex = 10 + i;
+        e.innerHTML = `<span class="quem">${quem}</span><span class="velha">${w}</span><span class="nova">Preço</span>`;
+        q('#papeis').append(e);
+        gsap.set(e, { x, y, rotation: r, scale: 0.9 });
+        gsap.set(e.querySelector('.nova'), { autoAlpha: 0 });
+        return e;
+      });
+      gsap.set(bil[1], { x: 1150 });
+      gsap.set(bil[2], { x: -560 });
+      tl.fromTo(
+        bil[1],
+        { x: 1150, rotation: 9 },
+        { x: 566, rotation: 1.6, duration: 0.55, ease: 'power4.out' },
+        em('f1', 0.33),
+      );
+      tl.fromTo(
+        bil[2],
+        { x: -560, rotation: -9 },
+        { x: 300, rotation: -1, duration: 0.55, ease: 'power4.out' },
+        em('f1', 0.64),
+      );
+
+      // 2 e 3. Cada um no seu monte, com a conta 1, 1, 1.
+      const E1 = 0.638,
+        XM = [75, 390, 705];
+      bil.forEach((b, i) => {
+        const t = em('f2', 0.08 + i * 0.13);
+        tl.to(b.querySelector('.quem'), { opacity: 0, duration: 0.2 }, t);
+        tl.to(b.querySelector('.velha'), { y: -24, duration: 0.6, ease: 'power2.inOut' }, t);
+        tl.to(b, { x: XM[i], scale: E1, rotation: 0, duration: 0.6, ease: 'power2.inOut' }, t).to(
+          b,
+          { y: MESA - 230 * E1, duration: 0.6, ease: 'power3.in' },
+          t,
+        );
+        const u = document.createElement('div');
+        u.className = 'um';
+        u.textContent = '1';
+        u.style.left = XM[i] + 'px';
+        q('#uns').append(u);
+        gsap.set(u, { autoAlpha: 0 });
+        tl.fromTo(
+          u,
+          { autoAlpha: 0, y: 26 },
+          { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power4.out' },
+          em('f3', 0.3 + i * 0.2),
+        );
+      });
+
+      // 4. A folha entra e empurra os montes para fora.
+      gsap.set('#folha', { x: 1140, y: MESA - 464 });
+      gsap.set('#marcaPreco', { scale: 0 });
+      tl.to('#folha', { x: 160, duration: 0.75, ease: 'power3.inOut' }, em('f4'));
+      tl.to([bil, '#uns'].flat(), { x: '-=1040', duration: 0.75, ease: 'power3.inOut' }, em('f4'));
+      tl.fromTo(
+        '#folha u',
+        { autoAlpha: 0, scale: 0.6 },
+        { autoAlpha: 1, scale: 1, duration: 0.3, stagger: 0.14, ease: 'power3.out' },
+        em('f4', 0.62),
+      );
+      // 5. Escrita na cadência da voz.
+      const linhas = qa('#folha div span');
+      gsap.set(linhas, { clipPath: 'inset(0% 100% 0% 0%)' });
+      [0.1, 0.24, 0.43, 0.74].forEach((p, i) =>
+        tl.to(
+          linhas[i],
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3 + i * 0.06, ease: 'power1.inOut' },
+          em('f5', p),
+        ),
+      );
+
+      // 6. A lista vai para o lado; os bilhetes recebem a palavra dela.
+      const E2 = 0.58,
+        POS = [
+          [640, 588],
+          [722, 726],
+          [600, 864],
+        ];
+      const t6 = em('f6');
+      tl.to(
+        '#folha',
+        { x: 71, y: MESA - 464 * 0.62, scale: 0.62, duration: 0.6, ease: 'power3.inOut' },
+        t6 - 0.1,
+      );
+      bil.forEach((b, i) => {
+        const t = em('f6', 0.04 + i * 0.05);
+        tl.set(b, { scale: E2, y: POS[i][1], x: 1140, rotation: 0 }, t6 - 0.3);
+        tl.to(b, { x: POS[i][0], duration: 0.55, ease: 'power4.out' }, t);
+        const v = b.querySelector('.velha'),
+          n = b.querySelector('.nova'),
+          s = em('f6', 0.36 + i * 0.07);
+        if (i)
+          tl.to(
+            v,
+            { y: 28, scale: 0.72, color: '#3b4a63', duration: 0.35, ease: 'power3.inOut' },
+            s,
+          );
+        else tl.to(v, { autoAlpha: 0, y: -40, duration: 0.2, ease: 'power2.in' }, s);
+        tl.fromTo(n, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, s + 0.18);
+        // Junta em uma pilha só, de baixo para cima.
+        tl.to(
+          b,
+          {
+            x: 650 + [3, -4, 0][i],
+            y: MESA - 230 * E2 - 38 * i,
+            duration: 0.5,
+            ease: 'power3.inOut',
+          },
+          em('f6', 0.72 + i * 0.05),
+        );
+      });
+      tl.to(bil[1].querySelector('.velha'), { opacity: 0, duration: 0.15 }, em('f6', 0.76));
+      tl.fromTo(
+        '#marcaPreco',
+        { scale: 0 },
+        { scale: 1, duration: 0.3, ease: 'power3.out' },
+        em('f6', 0.28),
+      );
+
+      // 7. Os meses passam: quatro pilhas crescem, um papel por negócio perdido.
+      const PILHAS = [
+          ['Preço', 9],
+          ['Concorrente', 4],
+          ['Parou de<br>responder', 6],
+          ['Adiou a<br>compra', 3],
+        ],
+        X4 = [71, 311, 551, 791],
+        H = 107,
+        D = 26,
+        sorte = MZ.sorteio(33);
+      const t7 = em('f7');
+      tl.to('#folha', { y: MESA + 60, duration: 0.4, ease: 'power3.in' }, t7 - 0.15).set(
+        '#folha',
+        { autoAlpha: 0 },
+        t7 + 0.26,
+      );
+      bil.forEach((b, i) => {
+        tl.to(b.querySelector('.velha'), { opacity: 0, duration: 0.2 }, t7 - 0.1);
+        tl.to(
+          b,
+          {
+            x: X4[0] + [2, -3, 0][i],
+            y: MESA - H - D * i,
+            scale: 218 / 470,
+            duration: 0.55,
+            ease: 'power3.inOut',
+          },
+          t7 - 0.05,
+        );
+        tl.to(b.querySelector('.nova'), { y: 22, duration: 0.3 }, t7);
+        if (i < 2) tl.to(b.querySelector('.nova'), { autoAlpha: 0, duration: 0.1 }, t7 + 0.4);
+      });
+      const quedas = [],
+        maior = [];
+      PILHAS.forEach(([nome, n], c) => {
+        for (let k = c ? 0 : 3; k < n; k++)
+          quedas.push([c, k, (k - (c ? 0 : 3) + 0.6) / (n - (c ? 0 : 3))]);
+      });
+      const contas = PILHAS.map(([, n], c) => {
+        const e = document.createElement('div');
+        e.className = 'conta';
+        e.style.left = X4[c] + 'px';
+        e.innerHTML = Array.from({ length: n }, (_, k) => `<b>${k + 1}</b>`).join('');
+        q('#contas').append(e);
+        const b = [...e.children];
+        gsap.set(b, { autoAlpha: 0 });
+        return b;
+      });
+      const contar = (c, k, t) => {
+        if (k) tl.set(contas[c][k - 1], { autoAlpha: 0 }, t);
+        tl.set(contas[c][k], { autoAlpha: 1 }, t);
+      };
+      tl.set(contas[0][2], { autoAlpha: 1 }, t7 + 0.5);
+      quedas
+        .sort((a, b) => a[2] - b[2] || a[0] - b[0])
+        .forEach(([c, k], i) => {
+          const e = document.createElement('div');
+          e.className = 'papel min' + (PILHAS[c][0].includes('<') ? '' : ' uma');
+          e.innerHTML = PILHAS[c][0];
+          if (!c) e.style.cssText = 'padding-top:11px;font-size:41px';
+          e.style.zIndex = 11 + k;
+          q('#papeis').append(e);
+          if (!c) maior.push(e);
+          const x =
+              X4[c] +
+              (k === PILHAS[c][1] - 1
+                ? 0
+                : Math.round((typeof sorte === 'function' ? sorte() : 0.5) * 8 - 4)),
+            y = MESA - H - D * k,
+            t = em('f7', 0.16 + (0.66 * i) / (quedas.length - 1));
+          gsap.set(e, { x, y: Math.max(y - 260, 578), autoAlpha: 0 });
+          tl.to(e, { autoAlpha: 1, duration: 0.08 }, t).to(
+            e,
+            { y, duration: 0.3, ease: 'power2.in' },
+            t,
+          );
+          contar(c, k, t + 0.28);
+        });
+
+      // 8. O ponto da frase pousa no alto da pilha maior.
+      const R = q('#root').getBoundingClientRect(),
+        centro = (s) => {
+          const r = q(s + ' .mz-ponto').getBoundingClientRect();
+          return {
+            x: r.left - R.left + r.width / 2 - 30,
+            y: r.top - R.top + r.height / 2 - 30,
+            scale: r.width / 60,
+          };
+        };
+      const p6 = centro('#t6'),
+        p7 = centro('#t7'),
+        t8 = em('f8', 0.3);
+      gsap.set('#dot', { ...p6, autoAlpha: 0 });
+      tl.set('#dot', { autoAlpha: 1 }, t8).set('#t6 .mz-ponto', { opacity: 0 }, t8);
+      const topo = MESA - H - D * 8;
+      tl.to('#dot', { x: X4[0] + 109 - 30, scale: 1, duration: 0.45, ease: 'power2.inOut' }, t8).to(
+        '#dot',
+        { y: topo - 60, duration: 0.45, ease: 'power2.in' },
+        t8,
+      );
+      const outras = qa('.papel.min').filter((e) => !maior.includes(e));
+      tl.to(outras, { backgroundColor: '#e6eaf2', color: '#8793a8', duration: 0.35 }, t8 + 0.35);
+      tl.to(contas.slice(1).flat(), { color: '#8793a8', duration: 0.35 }, t8 + 0.35);
+
+      // 9. As pilhas descem para a mesa e a lista volta inteira.
+      const t9 = em('f9');
+      tl.to(
+        [...bil, ...qa('.papel.min')],
+        { y: '+=460', duration: 0.45, ease: 'power3.in' },
+        t9 - 0.15,
+      ).set('#papeis', { autoAlpha: 0 }, t9 + 0.32);
+      tl.to('#contas', { autoAlpha: 0, duration: 0.2 }, t9 - 0.15);
+      tl.set('#marcaPreco', { autoAlpha: 0 }, t9);
+      tl.set('#folha', { x: 160, scale: 1, autoAlpha: 1 }, t9).to(
+        '#folha',
+        { y: MESA - 464, duration: 0.7, ease: 'power4.out' },
+        t9 + 0.25,
+      );
+      gsap.set('#t7 .mz-ponto', { opacity: 0 });
+      tl.to('#dot', { ...p7, duration: 0.55, ease: 'power3.inOut' }, t9);
+      gsap.set('#marca', { opacity: 0 });
+      tl.fromTo('#marca', { opacity: 0 }, { opacity: 1, duration: 0.4 }, em('f9', 1, 0.25));
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

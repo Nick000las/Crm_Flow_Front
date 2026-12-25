@@ -1,0 +1,76 @@
+{
+  "numero": 17,
+  "nome": "Passe a carteira de um vendedor para outro",
+  "serie": "Como faz",
+  "duracao_alvo": 38,
+  "ideia": "Uma coluna de linhas mostra o mesmo nome repetido em Responsável; num clique, o nome troca de cima para baixo, como painel de aeroporto. Depois a câmera entra em uma linha e mostra que o histórico ficou.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "O Rafael saiu na sexta. Na segunda, um cliente dele ligou. Quem atende?",
+      "legenda": "O Rafael saiu na sexta. Na segunda, um cliente dele ligou. Quem atende?",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: UI.listaLeads recortada em nome e responsável, com 'Rafael Nunes' repetido em todas as linhas.",
+      "tela": "Quem atende agora?"
+    },
+    {
+      "id": "f2",
+      "texto": "Dá pra passar a carteira sem abrir ficha por ficha.",
+      "legenda": "Dá para passar a carteira sem abrir ficha por ficha.",
+      "pausa_depois": 0.5,
+      "imagem": "A lista se afasta e mostra quantas linhas são.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Na lista, filtre pelo nome dele.",
+      "legenda": "Na lista, filtre pelo nome dele.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.campo select 'Responsável: Rafael Nunes'; as linhas de outras pessoas saem juntas.",
+      "tela": "1. Filtre pelo responsável"
+    },
+    {
+      "id": "f4",
+      "texto": "Marque os contatos e abra a edição em massa. Cabem até duzentos por vez.",
+      "legenda": "Marque os contatos e abra a edição em massa. Cabem até 200 por vez.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.listaLeads com linhas marcadas em cascata curta; UI.barraSelecao({quantos:38}) e clique em 'Editar em massa'.",
+      "tela": "2. Marque até 200"
+    },
+    {
+      "id": "f5",
+      "texto": "Escolha quem vai cuidar deles agora e aplique.",
+      "legenda": "Escolha quem vai cuidar deles agora e aplique.",
+      "pausa_depois": 0.7,
+      "imagem": "UI.editarEmMassa({quantos:38,responsavel:'Bianca Prado'}), clique em 'Aplicar a 38 leads'; o nome troca linha por linha. Momento forte. Muda o responsável do lead: não mostrar troca nos cartões do quadro de negócios.",
+      "tela": "3. Escolha o novo responsável"
+    },
+    {
+      "id": "f6",
+      "texto": "O histórico de cada cliente continua na ficha.",
+      "legenda": "O histórico de cada cliente continua na ficha.",
+      "pausa_depois": 0.6,
+      "imagem": "A câmera entra em uma linha e abre UI.historico com UI.evento de atividade e orçamento.",
+      "tela": "O histórico fica"
+    },
+    {
+      "id": "f7",
+      "texto": "Antes de ligar, a Bianca lê o que o Rafael registrou.",
+      "legenda": "Antes de ligar, a Bianca lê o que o Rafael registrou.",
+      "pausa_depois": 0.6,
+      "imagem": "Um UI.evento cresce: 'Retorno do Ricardo', 23/12/2026.",
+      "tela": ""
+    },
+    {
+      "id": "f8",
+      "texto": "Salve pra próxima troca de carteira.",
+      "legenda": "Salve para a próxima troca de carteira.",
+      "pausa_depois": 0.8,
+      "imagem": "A linha final, com 'Bianca Prado', parada no centro; ponto turquesa.",
+      "tela": "Salve para a próxima troca"
+    }
+  ],
+  "cta": "Salve para a próxima troca de carteira",
+  "funcionalidades": [30, 16],
+  "aviso_teste": false
+}

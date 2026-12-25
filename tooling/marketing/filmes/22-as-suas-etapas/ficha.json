@@ -1,0 +1,52 @@
+{
+  "nome": "22 As suas etapas",
+  "serie": "Em poucas palavras",
+  "publico": "Dono ou gestor de PME B2B com equipe de vendas pequena",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que as etapas do funil levam os nomes que a equipe já usa",
+  "jornada": "Descoberta",
+  "funcionalidade": "2 Funil com as suas etapas",
+  "roteiro": "A palavra \"qualificação\" é selecionada e apagada. No lugar, a equipe escreve \"visita marcada\". A barra de digitação passa e troca \"Negociação\" por \"falta o sócio\" e \"Fechamento\" por \"só assinar\". Na lista real, \"Proposta enviada\" vira \"Orçamento na mão\".",
+  "cenas": [
+    {
+      "tempo": "0,0-3,4",
+      "imagem": "Palavra enorme em três linhas é selecionada",
+      "texto": "Alguém aí fala qualificação?",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,4-6,4",
+      "imagem": "Novo nome digitado",
+      "texto": "Vocês falam visita marcada.",
+      "narracao": ""
+    },
+    {
+      "tempo": "6,4-8,5",
+      "imagem": "Barra inverte para escuro",
+      "texto": "Negociação (riscada) / falta o sócio.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,5-10,3",
+      "imagem": "Barra volta e inverte para claro",
+      "texto": "Fechamento (riscada) / só assinar.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,3-15,1",
+      "imagem": "Lista de etapas, nome trocado na própria linha",
+      "texto": "As suas etapas.",
+      "narracao": ""
+    },
+    {
+      "tempo": "15,1-19,0",
+      "imagem": "Frase e marca",
+      "texto": "As suas etapas. Com os seus nomes.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Na reunião, ninguém pergunta quantos negócios estão \"em qualificação\". Perguntam quem já marcou visita.\n\nNo Matiz, você renomeia cada etapa do funil com a palavra que a equipe usa. Também dá para criar, reordenar e trocar a cor.\n\nComo se chama a etapa mais demorada da sua venda? Conte nos comentários.",
+  "hashtags": ["#funildevendas", "#crm", "#vendasb2b", "#gestaocomercial", "#pme"],
+  "cta": "Conte nos comentários como se chama a etapa mais demorada da sua venda.",
+  "formato_referencia": "Tipografia cinética vertical com uma peça da interface (gramática de HubSpot)"
+}

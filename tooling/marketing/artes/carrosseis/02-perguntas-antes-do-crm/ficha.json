@@ -1,0 +1,21 @@
+{
+  "nome": "5 perguntas antes de escolher um CRM",
+  "categoria": "B. Comercial",
+  "objetivo": "Dar ao comprador um teste para cada pergunta e uma ficha para levar à demonstração",
+  "tema": "Como avaliar um CRM antes de assinar",
+  "publico": "Donos de PME B2B comparando sistemas",
+  "jornada": "Consideração",
+  "laminas": [
+    "5 perguntas antes | de escolher um CRM",
+    "Dá para usar os nomes das nossas etapas? / Peça na demonstração / “Troque ‘Prospecção’ por ‘Visita feita’ agora, na minha frente.” Quem precisa abrir chamado já respondeu.",
+    "Quantos toques para anotar uma ligação? / Faça o teste no celular / Entregue o aparelho ao vendedor que menos gosta de sistema. Conte os toques e risque os círculos.",
+    "Se eu sair, os dados vêm comigo? / O arquivo exportado precisa trazer / Nome, telefone e e-mail / Etapa e valor de cada negócio / Quem atende cada cliente / Os campos que você criou / Peça na demonstração / Uma exportação de verdade, em planilha. Abra o arquivo ali mesmo e confira coluna por coluna.",
+    "Quem vê | o quê? / Entre com o usuário de um vendedor / Procure a margem de um produto. Achou? Peça para esconder.",
+    "Quem me ajuda depois que eu assinar? / Pergunte antes de assinar / Mande uma dúvida real em um dia comum. A resposta que você receber agora é a melhor amostra que vai ter.",
+    "Leve esta ficha para | a demonstração. / Salve e marque enquanto o vendedor mostra a tela."
+  ],
+  "legenda": "Em toda demonstração o sistema parece fácil, porque quem está com o mouse conhece cada tela.\n\nPeça o mouse. Troque o nome de uma etapa, anote uma ligação pelo celular, baixe uma planilha. Em uma conversa você descobre o que levaria meses para perceber.\n\nVale para qualquer CRM, inclusive o nosso.\n\nSalve a última lâmina e marque durante a próxima demonstração.",
+  "hashtags": ["#crm", "#vendasb2b", "#gestaocomercial", "#pme", "#equipedevendas"],
+  "cta": "Salve e marque enquanto o vendedor mostra a tela.",
+  "formato_referencia": "Lista de perguntas do comprador, uma por lâmina, com ficha final para salvar"
+}

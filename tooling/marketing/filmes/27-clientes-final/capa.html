@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="pasta.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="pasta.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa" style="--ponto: var(--coral)">
+      <p class="serie">POV do comercial</p>
+      <h1 class="titulo">Qual delas | é a atual?</h1>
+      <div id="mundo"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      mundo.innerHTML = pasta(5);
+      mundo.style.transform = 'translate(0,270px)';
+      document.querySelector('#p4').classList.add('nova');
+      document.querySelectorAll('.plan:not(#p4) i').forEach((e) => e.remove());
+    </script>
+  </body>
+</html>

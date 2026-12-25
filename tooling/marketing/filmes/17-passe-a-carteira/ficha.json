@@ -1,0 +1,65 @@
+{
+  "nome": "Passe a carteira de um vendedor para outro",
+  "serie": "Como faz",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar a trocar o responsável de vários contatos de uma vez.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Edição em massa de leads (até 200 por vez) e ficha com histórico",
+  "roteiro": "O Rafael saiu e um cliente dele ligou. Na lista, filtra-se pelo nome dele, marcam-se os contatos e troca-se o responsável em massa. A ficha continua com o histórico, e a Bianca lê o que ele registrou.",
+  "cenas": [
+    {
+      "tempo": "f1",
+      "imagem": "Lista com Rafael Nunes repetido em Responsável; a linha de Ricardo Sampaio fica acesa",
+      "texto": "Quem atende agora?",
+      "narracao": "O Rafael saiu na sexta. Na segunda, um cliente dele ligou. Quem atende?"
+    },
+    {
+      "tempo": "f2",
+      "imagem": "A lista se afasta e corre, contato por contato",
+      "texto": "38 contatos no nome dele.",
+      "narracao": "Dá pra passar a carteira sem abrir ficha por ficha."
+    },
+    {
+      "tempo": "f3",
+      "imagem": "Campo Responsável recebe Rafael Nunes; as outras linhas saem",
+      "texto": "1 Filtre pelo responsável.",
+      "narracao": "Na lista, filtre pelo nome dele."
+    },
+    {
+      "tempo": "f4",
+      "imagem": "Linhas marcadas, 38 selecionados, clique em Editar em massa",
+      "texto": "2 Marque até 200.",
+      "narracao": "Marque os contatos e abra a edição em massa. Cabem até duzentos por vez."
+    },
+    {
+      "tempo": "f5",
+      "imagem": "Bianca Prado escolhida, clique em Aplicar a 38 leads; os nomes trocam de cima para baixo",
+      "texto": "3 Escolha o novo responsável.",
+      "narracao": "Escolha quem vai cuidar deles agora e aplique."
+    },
+    {
+      "tempo": "f6",
+      "imagem": "A linha do Ricardo abre a linha do tempo da pessoa",
+      "texto": "O histórico fica.",
+      "narracao": "O histórico de cada cliente continua na ficha."
+    },
+    {
+      "tempo": "f7",
+      "imagem": "A atividade registrada pelo Rafael cresce",
+      "texto": "“Entrega em duas vezes.”",
+      "narracao": "Antes de ligar, a Bianca lê o que o Rafael registrou."
+    },
+    {
+      "tempo": "f8",
+      "imagem": "A linha do Ricardo, agora com Bianca Prado, e a marca",
+      "texto": "Salve para a próxima troca.",
+      "narracao": "Salve pra próxima troca de carteira."
+    }
+  ],
+  "legenda": "Segunda, nove da manhã. Um cliente liga e pede para falar com o Rafael, que saiu na sexta. A equipe se olha.\n\nNo Matiz, a lista de leads tem o filtro Responsável e a edição em massa. A mudança vale para os contatos marcados, até 200 por vez. Se a carteira for maior, repita com o próximo grupo.\n\nUm cuidado: a edição em massa muda o responsável do contato. Confira também quem está nos negócios abertos.\n\nSalve para a próxima troca de carteira.",
+  "hashtags": ["#MatizCRM", "#CRM", "#GestaoComercial", "#EquipeDeVendas", "#VendasB2B"],
+  "cta": "Salve para a próxima troca de carteira",
+  "formato_referencia": "Tutorial em três passos numerados, com um componente da interface por passo",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

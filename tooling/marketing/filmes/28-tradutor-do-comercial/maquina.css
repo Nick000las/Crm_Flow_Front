@@ -1,0 +1,148 @@
+/* Máquina de traduzir frase de cliente: visor, botão, chave e fenda de papel. */
+#mesa {
+  position: absolute;
+  inset: 0;
+  background: var(--branco);
+  --ponto: var(--coral);
+}
+.maquina {
+  position: absolute;
+  left: 50px;
+  top: 252px;
+  width: 980px;
+  height: 700px;
+  border-radius: 64px 64px 36px 36px;
+  background: var(--tinta);
+  color: #fff;
+}
+.maquina .nome {
+  position: absolute;
+  left: 52px;
+  top: 40px;
+  font: 600 46px/1 'Plus Jakarta Sans';
+  letter-spacing: -0.03em;
+}
+.led {
+  position: absolute;
+  right: 56px;
+  top: 46px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #33425f;
+}
+.visor {
+  position: absolute;
+  left: 44px;
+  top: 116px;
+  width: 892px;
+  height: 350px;
+  border-radius: 26px;
+  background: #dfe6ef;
+  color: var(--tinta);
+  overflow: hidden;
+}
+.visor p {
+  position: absolute;
+  left: 44px;
+  top: 0;
+  height: 350px;
+  width: 820px;
+  display: flex;
+  align-items: center;
+  font: 600 90px/1.08 'Plus Jakarta Sans';
+  letter-spacing: -0.035em;
+}
+.visor .espera {
+  font-size: 70px;
+  color: var(--ardosia);
+}
+.chave {
+  position: absolute;
+  left: 52px;
+  top: 508px;
+  font: 500 40px/1 'Inter Matiz';
+  letter-spacing: -0.01em;
+}
+.chave div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 50px;
+}
+.chave div + div {
+  margin-top: 14px;
+}
+.chave span {
+  color: #a9b6ca;
+  width: 110px;
+}
+.botao {
+  position: absolute;
+  right: 56px;
+  top: 494px;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  background: #33425f;
+}
+.botao i {
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.fenda {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 0;
+  height: 30px;
+  border-radius: 15px 15px 0 0;
+  background: #050b18;
+}
+.saida {
+  position: absolute;
+  left: 0;
+  top: 938px;
+  width: 1080px;
+  height: 982px;
+  overflow: hidden;
+}
+.tira {
+  position: absolute;
+  left: 160px;
+  top: 0;
+  width: 760px;
+  height: 330px;
+  background: var(--coral);
+  --ponto: #fff;
+  border: 3px solid #d9534a;
+  border-top: 0;
+  color: var(--tinta);
+  display: flex;
+  align-items: center;
+  padding: 34px 40px 0;
+  font: 600 84px/1.08 'Plus Jakarta Sans';
+  letter-spacing: -0.035em;
+}
+.tira::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  border-bottom: 7px dotted #d9534a;
+}
+.monte {
+  position: absolute;
+  inset: 0;
+}
+.som {
+  position: absolute;
+  left: 470px;
+  top: 512px;
+  width: 270px;
+  height: 110px;
+  background: radial-gradient(circle, #33425f 6px, transparent 6.8px) 0 0/30px 27.5px;
+}

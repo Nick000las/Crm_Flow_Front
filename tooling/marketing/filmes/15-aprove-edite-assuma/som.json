@@ -1,0 +1,8 @@
+{
+  "clima": "calmo e atento, piano elétrico leve com pulso discreto",
+  "bpm": 100,
+  "momento": 13.6,
+  "porque": "começo da fala f3: o cartão cresce e os três botões saem (recalcular com a voz: NARRA.em('f3'))",
+  "energia": "baixa",
+  "narrado": true
+}

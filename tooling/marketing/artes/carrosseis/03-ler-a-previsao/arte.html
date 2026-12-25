@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Uma pilha de quatro negócios, sempre no mesmo lugar: cada lâmina muda a leitura dela. 6 px = R$ 1 mil. */
+      :root {
+        --ponto: var(--ambar);
+      }
+      .abs {
+        position: absolute;
+      }
+      .titulo {
+        position: absolute;
+        left: 80px;
+        top: 88px;
+        width: 920px;
+        font-size: 108px;
+      }
+      .apoio {
+        position: absolute;
+        left: 80px;
+        width: 920px;
+        color: var(--ardosia);
+        font-size: 44px;
+      }
+      .escura .apoio {
+        color: #c9d2e3;
+      }
+      .t {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #26334f;
+      }
+      .t.pint {
+        background: #fff;
+      }
+      .t .v {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: var(--ambar);
+      }
+      .t .w {
+        position: absolute;
+        inset: 0;
+        padding: 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font: 600 50px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .t small {
+        display: block;
+        font: 500 36px/1.25 'Inter Matiz';
+        letter-spacing: -0.01em;
+        margin-top: 2px;
+      }
+      .bco {
+        background: #fff;
+        color: var(--tinta);
+      }
+      .bco small {
+        color: var(--ardosia);
+      }
+      .num {
+        font: 600 150px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.05em;
+      }
+      .lin {
+        position: absolute;
+        background: currentColor;
+      }
+      .perg {
+        position: absolute;
+        font: 600 46px/1.12 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        text-align: right;
+        right: 120px;
+        width: 360px;
+      }
+      .mal {
+        border: 4px solid var(--ambar);
+        background: transparent;
+        color: #fff;
+      }
+      .rot {
+        border-top: 4px solid var(--tinta);
+        padding: 36px 0 44px;
+      }
+      .rot h3 {
+        font: 600 60px/1.08 'Plus Jakarta Sans';
+        letter-spacing: -0.035em;
+        margin-bottom: 10px;
+      }
+      .rot p {
+        font-size: 42px;
+        line-height: 1.3;
+        color: var(--ardosia);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo" style="font-size: 112px">R$ 120 mil no funil. | Quanto entra?</h1>
+      <div data-pilha="capa"></div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo">Se tudo fechar.</h2>
+      <p class="apoio" style="top: 240px">
+        A soma cheia dos negócios abertos. É o teto do mês, e quase nunca acontece.
+      </p>
+      <div data-pilha="soma"></div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo">Valor provável.</h2>
+      <p class="apoio" style="top: 240px">
+        Cada negócio entra pela chance de fechar. Some só o que está pintado.
+      </p>
+      <div data-pilha="chance"></div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">Leia os três juntos.</h2>
+      <div
+        class="abs"
+        id="tres"
+        style="left: 80px; top: 234px; transform: scale(2.67); transform-origin: 0 0"
+      ></div>
+      <p class="apoio" style="top: 1244px">
+        Neste mês: R$ 45 mil certos, mais uns R$&nbsp;70&nbsp;mil. Conte com 115, sonhe com 165.
+      </p>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo">O que estraga | essa conta.</h2>
+      <p class="apoio" style="top: 352px">A mesma pilha, com o cadastro descuidado.</p>
+      <div data-pilha="erros"></div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">No fim do mês, | confira o palpite.</h2>
+      <div id="fim"></div>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <h2 class="titulo">Toda segunda, | nesta ordem.</h2>
+      <div class="abs" style="left: 80px; top: 376px; width: 920px">
+        <div class="rot">
+          <h3>O que passou da data?</h3>
+          <p>Ligue, remarque ou encerre como perdido.</p>
+        </div>
+        <div class="rot">
+          <h3>O que está sem valor?</h3>
+          <p>Peça uma estimativa ao vendedor na hora.</p>
+        </div>
+        <div class="rot">
+          <h3>O que mudou de chance?</h3>
+          <p>Só muda com um fato: visita feita, contrato lido, verba aprovada.</p>
+        </div>
+      </div>
+      <p class="apoio" style="top: 1212px; width: 540px; color: var(--tinta)">
+        Salve para a próxima reunião de vendas.
+      </p>
+      <div
+        class="abs"
+        style="right: 80px; top: 1218px"
+        data-logo="claro"
+        data-altura="100"
+        data-ponto="#f5a623"
+      ></div>
+    </div>
+
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      const N = [
+        ['Contrato de limpeza', 'Fechamento', 40, 90],
+        ['Uniformes da fábrica', 'Negociação', 30, 70],
+        ['Cadeiras do escritório', 'Proposta enviada', 20, 50],
+        ['Notebooks da escola', 'Novo contato', 30, 10],
+      ];
+      const G = 8;
+      document.querySelectorAll('[data-pilha]').forEach((el) => {
+        const m = el.dataset.pilha;
+        let y = m === 'capa' ? 424 : m === 'erros' ? 452 : 394,
+          h = '';
+        const k = m === 'capa' ? 7.2 : m === 'erros' ? 7.2 : 7.2;
+        N.forEach(([a, e, v, c], i) => {
+          const H = v * k;
+          const lado = m === 'soma' || m === 'chance';
+          const W = lado ? 640 : 920;
+          let cls = 't ',
+            dir = `R$ ${v} mil`,
+            peq = e,
+            din = '';
+          if (m === 'capa' || m === 'soma') cls += 'bco';
+          if (m === 'chance') {
+            cls += 'pint';
+            din = `<div class="v" style="width:${c}%"></div>`;
+            peq = `${c}% de R$ ${v} mil`;
+            dir = `R$ ${(v * c) / 100} mil`;
+          }
+          if (m === 'erros') {
+            const E = [
+              ['', ''],
+              ['Venceu dia 28 do mês passado', 'Data velha'],
+              ['Sem data de fechamento', 'Fora do mês'],
+              ['60% no primeiro contato', 'Otimismo'],
+            ][i];
+            if (E[0]) {
+              cls += 'mal';
+              peq = E[0];
+              dir = E[1];
+            } else {
+              cls += 'bco';
+            }
+          }
+          const claro = m === 'chance';
+          const tx = (cor, clip) =>
+            `<div class="w" style="color:${cor};${clip || ''}"><span>${a}${H > 150 || m !== 'x' ? `<small style="${claro ? 'color:inherit' : ''}${m === 'erros' && i ? 'color:#c9d2e3' : ''}">${peq}</small>` : ''}</span>${lado ? '' : `<span style="white-space:nowrap">${dir}</span>`}</div>`;
+          h += `<div class="${cls}" style="left:80px;top:${y}px;width:${W}px;height:${H - G}px">${din}${claro ? tx('#0f1b33') : tx('inherit')}</div>`;
+          if (lado)
+            h += `<div class="abs" style="left:760px;top:${y}px;height:${H - G}px;display:flex;align-items:center;font:600 60px/1 'Plus Jakarta Sans';letter-spacing:-.03em">${m === 'chance' ? (v * c) / 100 : v} mil</div>`;
+          y += H;
+        });
+        if (m === 'soma' || m === 'chance')
+          h += `<div class="abs" style="left:80px;right:80px;top:${y + 14}px;border-top:5px solid #fff"></div><div class="abs" style="left:80px;top:${y + 34}px;font:600 60px/1.1 'Plus Jakarta Sans';letter-spacing:-.03em">Total</div><div class="abs" style="left:760px;top:${y + 34}px;font:600 60px/1.1 'Plus Jakarta Sans';letter-spacing:-.03em;color:#fff">${m === 'chance' ? 70 : 120} mil</div>`;
+        el.innerHTML = h;
+      });
+      tres.innerHTML = UI.previsaoNumeros({
+        empilhado: true,
+        largura: 345,
+        realizado: 45000,
+        vendidos: 3,
+        provavel: 70000,
+        abertos: 4,
+        tudo: 120000,
+      });
+      fim.innerHTML = `<div class="abs" style="left:80px;bottom:330px;width:290px;height:644px;background:#fff;border:4px solid var(--tinta);border-bottom:0;border-radius:24px 24px 0 0;padding:32px 30px"><b class="titulo" style="position:static;font-size:76px">92 mil</b><p style="font-size:38px;line-height:1.25;margin-top:10px;color:var(--ardosia)">previsto na primeira segunda</p></div>
+<div class="abs" style="left:390px;bottom:330px;width:290px;height:546px;background:var(--tinta);color:#fff;border-radius:24px 24px 0 0;padding:32px 30px"><b class="titulo" style="position:static;font-size:76px">78 mil</b><p style="font-size:38px;line-height:1.25;margin-top:10px;color:#c9d2e3">vendido até o dia 30</p></div>
+<div class="abs" style="left:80px;right:80px;bottom:326px;height:4px;background:var(--tinta)"></div>
+<div class="abs" style="left:720px;bottom:350px;width:290px"><p class="titulo" style="position:static;width:auto;font-size:132px;letter-spacing:-.06em">85%</p><p style="font-size:40px;line-height:1.28;margin-top:10px;color:var(--ardosia)">78 dividido por 92. É o acerto da previsão.</p></div>
+<p class="apoio" style="top:1150px;color:var(--tinta)">Abaixo de 80%, a chance ou a data estava otimista. Acima de 120%, teve venda que ninguém registrou antes.</p>`;
+      MZ.logos();
+    </script>
+  </body>
+</html>

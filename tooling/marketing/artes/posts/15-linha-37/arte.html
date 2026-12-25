@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .lamina {
+        background: #fff;
+      }
+      .b {
+        left: 0;
+        top: 700px;
+        width: 1080px;
+        height: 740px;
+        background: var(--tinta);
+      }
+      .titulo {
+        left: 76px;
+        font-size: 100px;
+      }
+      table {
+        left: 0;
+        top: 352px;
+        border-collapse: collapse;
+        font: 500 34px/1 'Inter Matiz';
+        color: #55637c;
+        letter-spacing: -0.01em;
+      }
+      td {
+        border: 3px solid #dde3ed;
+        height: 70px;
+        padding: 0 22px;
+        white-space: nowrap;
+      }
+      td:first-child {
+        width: 104px;
+        background: var(--nevoa);
+        text-align: center;
+        padding: 0;
+        border-left: 0;
+      }
+      .on td {
+        color: var(--tinta);
+      }
+      .on td:first-child {
+        background: var(--ambar);
+        font-weight: 600;
+      }
+      #o .ui-cartao__esfriando {
+        box-shadow: 0 0 0 2px var(--ambar);
+        border-color: var(--ambar);
+      }
+      #o {
+        left: 80px;
+        top: 988px;
+        transform: scale(2.7);
+        transform-origin: 0 0;
+      }
+      #o .ui-cartao__acoes {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo" style="top: 84px">Na planilha, | é a linha 37.</h1>
+      <table>
+        <tr>
+          <td>35</td>
+          <td style="width: 400px">Vanessa Teles</td>
+          <td style="width: 240px">R$ 3.250</td>
+          <td style="width: 400px">enviado</td>
+        </tr>
+        <tr>
+          <td>36</td>
+          <td>Thiago Moura</td>
+          <td>R$ 31.500</td>
+          <td>ver c/ Bianca</td>
+        </tr>
+        <tr class="on">
+          <td>37</td>
+          <td>Daniela Furtado</td>
+          <td>R$ 14.400</td>
+          <td>proposta</td>
+        </tr>
+        <tr>
+          <td>38</td>
+          <td>Juliana Prates</td>
+          <td>R$ 9.780</td>
+          <td>proposta ok?</td>
+        </tr>
+        <tr>
+          <td>39</td>
+          <td>Gustavo Leal</td>
+          <td>R$ 22.100</td>
+          <td>enviado</td>
+        </tr>
+      </table>
+      <div class="b"></div>
+      <h2 class="titulo" style="top: 730px; color: #fff">No funil, está | parada há 9 dias.</h2>
+      <div id="o"></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      o.innerHTML = UI.cartao({
+        nome: 'Daniela Furtado',
+        descricao: '',
+        email: '',
+        telefone: '',
+        valor: 14400,
+        responsavel: 'Bianca Prado',
+        esfriando: 9,
+        largura: 341,
+      });
+    </script>
+  </body>
+</html>

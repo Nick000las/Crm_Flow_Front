@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--azul);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .c {
+        left: 80px;
+        width: 920px;
+        text-align: right;
+        font: 600 138px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.045em;
+      }
+      .c small {
+        display: block;
+        font: 500 42px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+        margin-bottom: 14px;
+      }
+      .mais {
+        left: 80px;
+        width: 76px;
+        height: 76px;
+      }
+      .mais::before,
+      .mais::after {
+        content: '';
+        position: absolute;
+        background: var(--tinta);
+        border-radius: 6px;
+      }
+      .mais::before {
+        left: 0;
+        top: 32px;
+        width: 76px;
+        height: 12px;
+      }
+      .mais::after {
+        left: 32px;
+        top: 0;
+        width: 12px;
+        height: 76px;
+      }
+      .r {
+        left: 80px;
+        top: 846px;
+        width: 920px;
+        height: 12px;
+        background: var(--tinta);
+        border-radius: 6px;
+      }
+      .titulo {
+        right: 80px;
+        top: 880px;
+        font-size: 214px;
+      }
+      .apoio {
+        left: 80px;
+        bottom: 92px;
+        width: 920px;
+        text-align: right;
+        font-size: 46px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <p class="c" style="top: 88px"><small>Valor</small>R$ 8.900</p>
+      <p class="c" style="top: 338px"><small>Data de fechamento</small>11/jan</p>
+      <p class="c" style="top: 588px"><small>Responsável</small>Camila</p>
+      <i class="mais" style="top: 434px"></i><i class="mais" style="top: 684px"></i>
+      <i class="r"></i>
+      <h1 class="titulo">previsão.</h1>
+      <p class="apoio" data-texto>Tire uma linha da conta e sobra palpite.</p>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

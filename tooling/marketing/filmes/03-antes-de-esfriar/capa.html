@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo" style="font-size: 138px">Ele avisa antes | de esfriar | de vez.</h1>
+      <div
+        id="o"
+        style="
+          position: absolute;
+          left: 0;
+          top: 900px;
+          width: 1080px;
+          height: 1020px;
+          overflow: hidden;
+        "
+      ></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML =
+        '<div id="c" style="position:absolute;left:90px;top:0;transform-origin:0 0;transform:scale(3.125)">' +
+        UI.cartao({
+          nome: 'Daniela Furtado',
+          descricao: 'Contrato mensal de papelaria',
+          email: '',
+          telefone: '',
+          valor: 14400,
+          responsavel: 'Bianca Prado',
+          esfriando: 1,
+        }) +
+        UI.cartao({
+          nome: 'Ricardo Amaral',
+          descricao: 'Uniformes e EPIs do centro de distribuição',
+          email: '',
+          telefone: '',
+          valor: 88400,
+          responsavel: 'Camila Rocha',
+          estilo: 'margin-top:10px',
+        }) +
+        '</div>';
+      document.querySelector('.ui-cartao__esfriando').lastChild.textContent =
+        'Esfriando desde hoje';
+    </script>
+  </body>
+</html>

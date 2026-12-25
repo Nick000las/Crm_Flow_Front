@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Planilha guarda. Funil anda.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--violeta);
+      }
+      .mundo {
+        isolation: isolate;
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #papel {
+        background: var(--branco);
+        color: var(--tinta);
+      }
+      #palco {
+        background: var(--tinta);
+        color: #fff;
+      }
+      #fecho {
+        background: var(--nevoa);
+        color: var(--tinta);
+      }
+      .g {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+      }
+      .letra {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 270px;
+        height: 250px;
+        text-align: center;
+        font-size: 262px;
+        line-height: 250px;
+        letter-spacing: 0;
+      }
+      .letra .mz-ponto {
+        margin: 0;
+      }
+      .fio {
+        position: absolute;
+        background: #c9d1de;
+      }
+      .fio.v {
+        top: 0;
+        width: 3px;
+        height: 1920px;
+        transform-origin: 50% 0;
+      }
+      .fio.h {
+        left: 0;
+        height: 3px;
+        width: 1080px;
+        transform-origin: 0 50%;
+      }
+      #palco .fio {
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .cel {
+        position: absolute;
+        width: 270px;
+        height: 96px;
+        padding-left: 18px;
+        font:
+          500 32px/96px 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .cel.cab {
+        font-weight: 650;
+      }
+      #sel {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        height: 96px;
+        border: 7px solid var(--violeta);
+      }
+      #mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #mundo .ui-coluna {
+        position: absolute;
+        top: 0;
+        width: 288px;
+      }
+      #fixo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="17.4"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="17.4"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="mundo" id="papel">
+          <div id="fiosP"></div>
+          <div id="dados"></div>
+          <div id="letrasP"></div>
+          <div id="sel"></div>
+        </div>
+        <div class="mundo" id="palco">
+          <div id="fiosN"></div>
+          <h1
+            class="g"
+            id="funil"
+            style="position: absolute; left: 80px; top: 248px; font-size: 262px; line-height: 1"
+          >
+            Funil
+          </h1>
+          <div id="letrasN"></div>
+          <div id="mundo"></div>
+          <div id="fixo"></div>
+        </div>
+        <div class="mundo" id="fecho">
+          <h1
+            class="g"
+            id="traga"
+            style="position: absolute; left: 80px; top: 380px; font-size: 228px; line-height: 1.02"
+          >
+            Traga<br />a sua<br />planilha<i class="mz-ponto"></i>
+          </h1>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="118"
+            data-ponto="#7a5af8"
+            style="position: absolute; left: 84px; top: 1132px"
+          ></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/lapis-traco.wav"
+        data-start="1.80"
+        data-duration="0.7"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="2.95"
+        data-duration="0.43"
+        data-track-index="9"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="4.40"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="6.55"
+        data-duration="0.18"
+        data-track-index="11"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="7.20"
+        data-duration="0.7"
+        data-track-index="8"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="8.50"
+        data-duration="0.43"
+        data-track-index="9"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="9.46"
+        data-duration="0.29"
+        data-track-index="10"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="10.42"
+        data-duration="0.29"
+        data-track-index="11"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="11.38"
+        data-duration="0.29"
+        data-track-index="8"
+        data-volume="0.40"
+      ></audio>
+      <audio
+        id="s10"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="13.40"
+        data-duration="0.39"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)];
+      const tl = gsap.timeline({ paused: true });
+      MZ.logos();
+      const cria = (pai, cls, html) => {
+        const d = document.createElement('div');
+        d.className = cls;
+        d.innerHTML = html || '';
+        q(pai).append(d);
+        return d;
+      };
+      // Largura de cada letra (Plus Jakarta Sans 600, em milésimos), para montar a palavra e depois as casas.
+      const LG = {
+        P: 646,
+        l: 245,
+        a: 578,
+        n: 586,
+        i: 245,
+        h: 586,
+        g: 655,
+        u: 586,
+        r: 362,
+        d: 670,
+        '.': 236,
+      };
+      const PONTO = '<i class="mz-ponto" style="margin:0"></i>';
+      const palavra = (txt, F, x0) => {
+        let x = x0;
+        return [...txt].map((c) => {
+          const w = (LG[c] / 1000) * F,
+            cx = x + w / 2;
+          x += w - 0.035 * F;
+          return cx - 135;
+        });
+      };
+
+      // 1. "Planilha guarda." inteira; depois cada letra presa na sua casa.
+      const T1 = 'Planilha',
+        T2 = 'guarda.';
+      const px = [...palavra(T1, 262, 80), ...palavra(T2, 262, 80)];
+      const Lp = [...(T1 + T2)].map((c, i) => {
+        const d = cria('#letrasP', 'letra g', c === '.' ? PONTO : c);
+        gsap.set(d, { x: px[i], y: i < 8 ? 430 : 700 });
+        return d;
+      });
+      const casa = (i) => ({ x: (i % 4) * 270, y: 270 + Math.floor(i / 4) * 250 });
+      const V = [1, 2, 3].map((i) => {
+        const f = cria('#fiosP', 'fio v');
+        gsap.set(f, { x: i * 270 - 1.5, scaleY: 0 });
+        return f;
+      });
+      const alt = [20, 270, 520, 770, 1020, 1270, 1520, 1770];
+      const H = alt.map((y) => {
+        const f = cria('#fiosP', 'fio h');
+        gsap.set(f, { y: y - 1.5, scaleX: 0 });
+        return f;
+      });
+      H.forEach((h, i) =>
+        tl.to(h, { scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 1.75 + i * 0.045),
+      );
+      V.forEach((v, i) =>
+        tl.to(v, { scaleY: 1, duration: 0.6, ease: 'power3.inOut' }, 1.95 + i * 0.08),
+      );
+      Lp.forEach((l, i) => {
+        const c = casa(i),
+          r = Math.floor(i / 4),
+          t = 2.25 + [0.5, 0.3, 0.14, 0][r] + (r === 0 || r === 2 ? 3 - (i % 4) : i % 4) * 0.035;
+        tl.to(l, { scale: 0.9, y: c.y, duration: 0.34, ease: 'power3.inOut' }, t).to(
+          l,
+          { x: c.x, duration: 0.42, ease: 'power3.inOut' },
+          t + 0.12,
+        );
+      });
+
+      // 2. As casas encolhem: é uma planilha de verdade, e nada nela se mexe.
+      const linhas = [
+        ['Cliente', 'Valor', 'Situação', 'Último contato'],
+        ['Marina Couto', 'R$ 47.600', 'ligar', '12/set'],
+        ['César Pinheiro', 'R$ 12.300', 'ligar!!', '03/set'],
+        ['Daniela Furtado', 'R$ 14.400', 'ver com Bia', '28/ago'],
+        ['Leonardo Assis', 'R$ 7.900', '?', '19/ago'],
+        ['Marcelo Antunes', 'R$ 58.700', 'quer proposta', '14/set'],
+        ['Helena Martins', 'R$ 8.900', 'sumiu', '02/jul'],
+        ['Ricardo Amaral', 'R$ 88.400', 'ligar', '30/ago'],
+        ['Leandro Vidal', 'R$ 67.800', 'ver c/ Rafael', '11/ago'],
+        ['André Vasques', 'R$ 19.800', 'viajando', '05/ago'],
+        ['Carolina Duarte', 'R$ 23.500', 'ligar', '27/jul'],
+        ['Fernanda Rios', 'R$ 31.200', 'não sei', '?'],
+        ['Paulo Teles', 'R$ 9.400', 'ligar', '21/jul'],
+        ['Sílvia Prado', 'R$ 16.700', 'quer desconto', '18/jul'],
+        ['Otávio Reis', 'R$ 5.200', 'ligar', '09/jul'],
+        ['Joana Melo', 'R$ 42.000', 'quase', '04/jul'],
+        ['Bruno Sales', 'R$ 11.900', '?', '01/jul'],
+        ['Renata Dias', 'R$ 27.300', 'ligar', '28/jun'],
+      ];
+      const Y0 = 252,
+        AL = 96,
+        T = 4.35;
+      Lp.forEach((l, i) =>
+        tl.to(
+          l,
+          {
+            scale: 0.2,
+            opacity: 0,
+            y: Y0 + Math.floor(i / 4) * AL - 77,
+            duration: 0.42,
+            ease: 'power3.in',
+          },
+          T,
+        ),
+      );
+      H.forEach((h, i) =>
+        tl.to(h, { y: Y0 + (i - 1) * AL - 1.5, duration: 0.6, ease: 'power3.inOut' }, T + 0.05),
+      );
+      const H2 = [];
+      for (let i = 8; i < 19; i++) {
+        const f = cria('#fiosP', 'fio h');
+        gsap.set(f, { y: 1925 });
+        H2.push(f);
+        tl.to(
+          f,
+          { y: Y0 + (i - 1) * AL - 1.5, duration: 0.6, ease: 'power3.inOut' },
+          T + 0.05 + (i - 8) * 0.012,
+        );
+      }
+      linhas.forEach((l, i) =>
+        l.forEach((c, j) => {
+          const d = cria('#dados', 'cel' + (i ? '' : ' cab'), c);
+          gsap.set(d, { x: j * 270, y: Y0 + i * AL, opacity: 0 });
+          tl.to(d, { opacity: 1, duration: 0.12, ease: 'none' }, T + 0.3 + i * 0.028 + j * 0.02);
+          d.dataset.i = i;
+        }),
+      );
+      ['A', 'B', 'C', 'D'].forEach((c, j) => {
+        const d = cria('#dados', 'cel', c);
+        gsap.set(d, { x: j * 270, y: Y0 - AL, opacity: 0, color: '#3b4a63' });
+        d.style.cssText += ';padding:0;text-align:center';
+        tl.to(d, { opacity: 1, duration: 0.12, ease: 'none' }, T + 0.28);
+      });
+      // 3. A linha escolhida abre e vira o palco: a planilha sai, o funil entra.
+      const ys = Y0 + 5 * AL;
+      gsap.set('#sel', { y: ys, autoAlpha: 0 });
+      tl.set('#sel', { autoAlpha: 1 }, 6.55);
+      gsap.set('#palco', { clipPath: `inset(${ys}px 0px ${1920 - ys - AL}px 0px)`, autoAlpha: 0 });
+      tl.set('#palco', { autoAlpha: 1 }, 7.05);
+      tl.to(
+        '#palco',
+        { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.6, ease: 'power3.inOut' },
+        7.15,
+      );
+      const eco = linhas[5].map((c, j) => {
+        const d = cria('#palco', 'cel', c);
+        gsap.set(d, { x: j * 270, y: ys });
+        return d;
+      });
+      tl.to(eco, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 7.22);
+      tl.set('#papel', { autoAlpha: 0 }, 7.8);
+      [1, 2, 3].forEach((i) => gsap.set(cria('#fiosN', 'fio v'), { x: i * 270 - 1.5 }));
+
+      // 4. "anda." entra andando: um passo por coluna, no mesmo passo do cartão pelas etapas.
+      const T3 = [...'anda'];
+      const Ln = T3.map((c, i) => {
+        const d = cria(
+          '#letrasN',
+          'letra g',
+          c +
+            (i === 3
+              ? '<i class="mz-ponto" style="position:absolute;left:181px;bottom:62px;margin:0"></i>'
+              : ''),
+        );
+        if (i === 3) d.style.textIndent = '-68px';
+        gsap.set(d, { x: (i - 4) * 270, y: 500 });
+        return d;
+      });
+      const P = [8.3, 9.26, 10.22, 11.18];
+      const passo = (t, k) =>
+        Ln.forEach((l, i) => {
+          const at = t + (3 - i) * 0.045,
+            x = (i - 4 + k) * 270;
+          tl.to(l, { x, duration: 0.46, ease: 'power3.inOut' }, at);
+          tl.to(l, { y: 470, rotation: 5, duration: 0.23, ease: 'power2.out' }, at).to(
+            l,
+            { y: 500, rotation: 0, duration: 0.23, ease: 'power2.in' },
+            at + 0.23,
+          );
+        });
+      P.forEach((t, k) => passo(t, k + 1));
+      const E = 2.86,
+        LC = 288 * E,
+        X0 = (1080 - LC) / 2,
+        PS = (288 + 24) * E,
+        YC = 815;
+      const levado = {
+        nome: 'Marcelo Antunes',
+        descricao: 'Elevador para o quarto box',
+        email: 'marcelo@exemplo.com.br',
+        telefone: '(11) 90000-0130',
+        valor: 58700,
+        responsavel: 'Rafael Nunes',
+      };
+      const outros = [
+        {
+          nome: 'Leonardo Assis',
+          descricao: 'Carrinho e jogo de ferramentas',
+          email: 'leonardo@exemplo.com.br',
+          telefone: '(11) 90000-0190',
+          valor: 7900,
+        },
+        {
+          nome: 'Marina Couto',
+          descricao: '40 cadeiras para o segundo andar',
+          email: 'marina@exemplo.com.br',
+          telefone: '(11) 90000-0113',
+          valor: 47600,
+          responsavel: 'Bianca Prado',
+        },
+        {
+          nome: 'Daniela Furtado',
+          descricao: 'Contrato mensal de papelaria',
+          email: 'daniela@exemplo.com.br',
+          telefone: '(11) 90000-0135',
+          valor: 14400,
+          responsavel: 'Bianca Prado',
+        },
+        {
+          nome: 'Leandro Vidal',
+          descricao: 'Manutenção da frota leve',
+          email: 'leandro@exemplo.com.br',
+          telefone: '(11) 90000-0121',
+          valor: 67800,
+          responsavel: 'Rafael Nunes',
+        },
+      ];
+      q('#mundo').innerHTML = [
+        ['Novo contato', 10, 136050],
+        ['Qualificação', 11, 451000],
+        ['Proposta enviada', 9, 327900],
+        ['Negociação', 6, 254300],
+      ]
+        .map(([nome, contagem, soma], i) =>
+          UI.coluna({
+            nome,
+            contagem,
+            soma,
+            altura: 560,
+            cartoes: [levado, outros[i]],
+            adicionar: false,
+            estilo: `left:${i * 312}px`,
+          }),
+        )
+        .join('');
+      q('#fixo').innerHTML = UI.cartao({ ...levado, largura: '100%', estado: 'arrastando' });
+      gsap.set('#mundo', { scale: E, x: X0, y: YC });
+      const base = q('#root').getBoundingClientRect(),
+        r = q('#mundo .ui-cartao').getBoundingClientRect();
+      qa('#mundo .ui-coluna').forEach((c) =>
+        gsap.set(c.querySelector('.ui-cartao'), { autoAlpha: 0 }),
+      );
+      q('#fixo').style.width = r.width / E + 'px';
+      const fx = r.left - base.left,
+        fy = r.top - base.top;
+      gsap.set('#fixo', { x: fx, y: fy, scale: E });
+      tl.fromTo(['#mundo'], { y: YC + 500 }, { y: YC, duration: 0.75, ease: 'expo.out' }, 7.35);
+      tl.fromTo('#fixo', { y: fy + 500 }, { y: fy, duration: 0.75, ease: 'expo.out' }, 7.35);
+      P.slice(1).forEach((t, k) => {
+        tl.to('#mundo', { x: X0 - PS * (k + 1), duration: 0.55, ease: 'power3.inOut' }, t + 0.02);
+        tl.to(
+          '#fixo',
+          { y: fy - 22, rotation: 1.6, duration: 0.26, ease: 'power2.out' },
+          t + 0.02,
+        ).to('#fixo', { y: fy, rotation: 0, duration: 0.28, ease: 'power2.in' }, t + 0.29);
+      });
+      // 5. A palavra continua andando, sai do quadro e puxa o convite atrás dela.
+      const S = 13.1;
+      tl.to(Ln, { x: '+=1080', duration: 0.8, ease: 'power2.in' }, S);
+      gsap.set('#fecho', { clipPath: 'inset(0px 1080px 0px 0px)' });
+      tl.fromTo(
+        '#fecho',
+        { clipPath: 'inset(0px 1080px 0px 0px)' },
+        { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.8, ease: 'power2.in' },
+        S,
+      );
+      tl.set('#palco', { autoAlpha: 0 }, S + 0.8);
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        S + 1,
+      );
+      tl.set({}, {}, 17.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

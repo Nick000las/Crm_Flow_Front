@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Monte o funil com as suas palavras</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      :root {
+        --ponto: var(--turquesa);
+      }
+      #filme {
+        background: var(--tinta);
+        overflow: hidden;
+      }
+      .fundo {
+        position: absolute;
+        inset: 0;
+      }
+      .t {
+        position: absolute;
+        font-size: 112px;
+        white-space: nowrap;
+      }
+      .passo {
+        left: 320px;
+        top: 312px;
+        font-size: 98px;
+      }
+      .num {
+        position: absolute;
+        top: 262px;
+        font:
+          600 310px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+      }
+      .num .mz-ponto {
+        width: 0.15em;
+        height: 0.15em;
+        margin-left: 0.06em;
+      }
+      .claro {
+        color: #fff;
+      }
+      .janela {
+        position: absolute;
+        left: 56px;
+        top: 580px;
+        width: 968px;
+        height: 1340px;
+        overflow: hidden;
+        border-radius: 34px 34px 0 0;
+      }
+      #jan2 {
+        background: #fff;
+      }
+      .solto {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      /* Linha da etapa como o sistema a mostra em tela estreita: a contagem desce para a segunda linha. */
+      .ui-etapa__negocios {
+        display: none !important;
+      }
+      .ui-etapa__linha {
+        padding-inline: 8px;
+      }
+      .ui-etapa {
+        position: relative;
+      }
+      .ui-dialogo {
+        box-shadow: none;
+        border-radius: 15px;
+      }
+      #nova .ui-dialogo {
+        box-shadow: 0 0 0 1px #dce4f0;
+      }
+      #veu {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 27, 51, 0.45);
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 40;
+      }
+      #cursor i {
+        position: absolute;
+        left: -26px;
+        top: -26px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--turquesa);
+      }
+      #cursor span,
+      #cursor svg {
+        position: relative;
+        display: block;
+      }
+      .voa {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        text-wrap: balance;
+        font:
+          600 46px/1.22 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.012em;
+        color: #fff;
+        background: #0f1b33;
+        border-radius: 18px;
+        padding: 14px 26px;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="38.25"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="38.25"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div class="fundo" id="passa" style="background: var(--turquesa)"></div>
+        <div class="fundo" id="claro" style="background: var(--nevoa)"></div>
+        <div class="fundo" id="noite" style="background: var(--tinta)"></div>
+        <h1 class="titulo t claro" id="t0" style="left: 90px; top: 290px">
+          Aqui se diz | visita técnica.
+        </h1>
+        <div class="num claro" id="n1" style="left: 90px">1<i class="mz-ponto"></i></div>
+        <div class="num claro" id="n2b" style="left: 400px">2<i class="mz-ponto"></i></div>
+        <div class="num claro" id="n3b" style="left: 730px">3<i class="mz-ponto"></i></div>
+        <div class="num" id="n2" style="left: 80px">2</div>
+        <div class="num" id="n3" style="left: 80px">3</div>
+        <h1 class="titulo t passo claro" id="t1">Escolha | um modelo.</h1>
+        <h1 class="titulo t passo" id="t2">Troque | os nomes.</h1>
+        <h1 class="titulo t passo" id="t2b">Adicione | o que falta.</h1>
+        <h1 class="titulo t passo" id="t3">Arraste | para a ordem.</h1>
+        <h1 class="titulo t claro" id="t4" style="left: 90px; top: 290px">Pronto | no quadro.</h1>
+        <div class="solto" id="antiga" data-layout-allow-overlap></div>
+        <div class="janela" id="jan1"><div class="solto" id="dlg"></div></div>
+        <div class="janela" id="jan2">
+          <div class="solto" id="ed"></div>
+          <div id="veu"></div>
+          <div class="solto" id="nova" data-layout-allow-overlap></div>
+        </div>
+        <div class="solto" id="quadro"></div>
+        <div id="voos"></div>
+        <div class="fundo" id="papel" style="background: var(--nevoa)"></div>
+        <h1 class="titulo t" id="t5" style="left: 86px; top: 300px; font-size: 168px">
+          Salve para | montar | o seu.
+        </h1>
+        <div
+          id="marca"
+          data-logo="simbolo"
+          data-altura="190"
+          data-ponto="#12a594"
+          style="position: absolute; left: 90px; top: 890px"
+        ></div>
+        <div id="cursor"><i></i><span></span></div>
+        <div id="legenda" data-layout-allow-overlap></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f3"
+        data-parte="0.55"
+        data-start="11.52"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f3"
+        data-parte="1"
+        data-soma="0.1"
+        data-start="13.51"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f4"
+        data-parte="0.17"
+        data-start="14.75"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f5"
+        data-parte="1"
+        data-soma="0.02"
+        data-start="21.39"
+        data-duration="0.5"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f6"
+        data-parte="0.72"
+        data-start="24.34"
+        data-duration="0.5"
+        data-track-index="12"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-fala="f7"
+        data-parte="0"
+        data-soma="0.15"
+        data-start="26.05"
+        data-duration="0.6"
+        data-track-index="13"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      const P = { novo: 10, em_contato: 20, qualificado: 40, proposta: 60, negociacao: 80 };
+      const S = 2.3,
+        W = 420,
+        q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      const C = { azul: '#3b82f6', anil: '#6366f1', roxo: '#8b5cf6', ambar: '#f59e0b' };
+      const et = (nome, cor, chance, dias) => ({ nome, cor, chance, dias, negocios: 0 });
+      q('#antiga').innerHTML = UI.editorEtapas({
+        soLista: true,
+        largura: W,
+        estilo: 'padding:0;background:none',
+      });
+      q('#dlg').innerHTML = UI.novoFunil({ escolhido: -1, nome: '', usados: 1, largura: W });
+      q('#ed').innerHTML = UI.editorEtapas({
+        funil: 'Vendas simples',
+        largura: W,
+        etapas: [
+          et('Novo', C.azul, P.novo, 1),
+          et('Em contato', C.anil, P.em_contato, 3),
+          et('Qualificado', C.roxo, P.qualificado, 5),
+          et('Proposta', C.ambar, P.proposta, 7),
+          et('Negociação', C.ambar, P.negociacao, 7),
+          et('Amostra aprovada', C.roxo, 50, 5),
+        ],
+        fixas: [
+          { nome: 'Ganho', cor: '#22c55e', chance: 100, negocios: 0 },
+          { nome: 'Perdido', cor: '#ef4444', chance: 0, negocios: 0 },
+        ],
+      });
+      q('#nova').innerHTML = UI.dialogo({
+        titulo: 'Nova etapa',
+        subtitulo: 'A etapa entra no funil Vendas simples, antes de Ganho e Perdido.',
+        largura: 388,
+        conteudo: UI.campo({
+          rotulo: 'Nome da etapa',
+          obrigatorio: true,
+          valor: ' ',
+          estado: 'foco',
+          cursor: true,
+        }),
+        rodape:
+          UI.botao({ tipo: 'contorno', texto: 'Cancelar' }) +
+          UI.botao({ texto: 'Adicionar etapa', classe: 'criar' }),
+      });
+      qa('.ui-etapa').forEach((e) => {
+        const n = e.querySelector('.ui-etapa__negocios');
+        e.querySelector('.ui-etapa__regra').append(' · ' + n.textContent);
+      });
+      q('#cursor span').innerHTML = UI.cursor({ tamanho: 104 });
+      MZ.logos();
+      // Campo de renomear dentro das linhas 3 e 4, escondido até o clique.
+      const linhas = qa('#ed .ui-editor-etapas__lista .ui-etapa');
+      linhas.forEach((l, i) => {
+        if (i !== 2 && i !== 3) return;
+        const p = l.querySelector('.ui-etapa__nome');
+        p.insertAdjacentHTML(
+          'beforebegin',
+          UI.campo({
+            valor: p.textContent,
+            cursor: true,
+            estado: 'foco',
+            tamanho: 'sm',
+            classe: 'ui-etapa__renomear',
+            largura: '100%',
+          }),
+        );
+      });
+      // Medidas em px do componente, antes de qualquer escala.
+      const loc = (el, raiz) => {
+        const a = (typeof el === 'string' ? q(el) : el).getBoundingClientRect(),
+          b = q(raiz).getBoundingClientRect();
+        return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+      };
+      qa('#ed .ui-etapa__renomear').forEach((e) => (e.style.display = 'none'));
+      const L = linhas.map((l) => loc(l, '#ed')),
+        H = L[0].h,
+        nomes = linhas.map((l) => loc(l.querySelector('.ui-etapa__nome'), '#ed')),
+        alca = loc(linhas[5].querySelector('.ui-etapa__alca'), '#ed');
+      const bAdd = loc('#ed .ui-editor-etapas__adicionar', '#ed'),
+        bCriar = loc('#dlg .ui-novo-funil__criar', '#dlg'),
+        mod = loc('#dlg .ui-modelo', '#dlg'),
+        bNova = loc('#nova .criar', '#nova'),
+        nomeQ = loc(qa('#antiga .ui-etapa__nome')[1], '#antiga'),
+        linQ = loc(qa('#antiga .ui-etapa')[1], '#antiga'),
+        nv = loc('#nova .ui-dialogo', '#nova'),
+        dl = loc('#dlg .ui-dialogo', '#dlg');
+      // Quadro.
+      const pessoas = [
+        [
+          {
+            nome: 'Daniela Furtado',
+            descricao: 'Contrato mensal de papelaria',
+            email: 'daniela@exemplo.com.br',
+            telefone: '(11) 90000-0135',
+            valor: 14400,
+            responsavel: 'Bianca Prado',
+          },
+        ],
+        [
+          {
+            nome: 'Leonardo Assis',
+            descricao: 'Carrinho e jogo de ferramentas',
+            email: 'leonardo@exemplo.com.br',
+            telefone: '(11) 90000-0126',
+            valor: 6200,
+            responsavel: 'Rafael Nunes',
+          },
+        ],
+        [
+          {
+            nome: 'Marcelo Antunes',
+            descricao: 'Elevador para o quarto box',
+            email: 'marcelo@exemplo.com.br',
+            telefone: '(11) 90000-0130',
+            valor: 58700,
+            responsavel: 'Rafael Nunes',
+          },
+        ],
+        [
+          {
+            nome: 'Ricardo Amaral',
+            descricao: 'Uniformes e EPIs do centro de distribuição',
+            email: 'ricardo@exemplo.com.br',
+            telefone: '(11) 90000-0118',
+            valor: 32500,
+            responsavel: 'Camila Rocha',
+          },
+        ],
+        [
+          {
+            nome: 'Marina Couto',
+            descricao: '40 cadeiras para o segundo andar',
+            email: 'marina@exemplo.com.br',
+            telefone: '(11) 90000-0113',
+            valor: 47600,
+            responsavel: 'Bianca Prado',
+          },
+        ],
+        [{}],
+      ];
+      const ordem = [
+        'Novo',
+        'Em contato',
+        'Visita técnica',
+        'Amostra aprovada',
+        'Orçamento enviado',
+        'Negociação',
+      ];
+      q('#quadro').innerHTML = ordem
+        .map((nome, i) =>
+          UI.coluna({
+            nome,
+            contagem: 1,
+            soma: pessoas[i][0].valor || 8900,
+            cartoes: pessoas[i],
+            largura: 300,
+            altura: 560,
+            estilo: `position:absolute;top:0;left:${i * 324}px`,
+          }),
+        )
+        .join('');
+      const cab = qa('#quadro .ui-coluna__nome').map((e) => loc(e, '#quadro'));
+      // Em qual linha da lista final está cada nome.
+      q('#voos').innerHTML = ordem.map((n) => `<span class="ui voa">${n}</span>`).join('');
+      const voos = qa('.voa');
+      const T = {};
+      ['t0', 't1', 't2', 't2b', 't3', 't4'].forEach((k) => (T[k] = MZ.palavras('#' + k)));
+      const p5 = MZ.palavras('#t5', { janela: true });
+
+      const tl = gsap.timeline({ paused: true }),
+        cur = q('#cursor');
+      const entra = (k, t) =>
+        tl.fromTo(
+          T[k],
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 0.42, stagger: 0.05, ease: 'power4.out' },
+          t,
+        );
+      const sai = (k, t) =>
+        tl.to(T[k], { opacity: 0, y: -22, duration: 0.2, ease: 'power3.in' }, t);
+      const vai = (x, y, t, d = 0.5) => tl.to(cur, { x, y, duration: d, ease: 'power3.inOut' }, t);
+      const clica = (t) => {
+        tl.to('#cursor span', { scale: 0.86, transformOrigin: '0 0', duration: 0.08 }, t - 0.08).to(
+          '#cursor span',
+          { scale: 1, duration: 0.16 },
+          t + 0.04,
+        );
+        tl.fromTo(
+          '#cursor i',
+          { scale: 0, opacity: 1 },
+          { scale: 1, duration: 0.12, ease: 'power3.out', immediateRender: false },
+          t - 0.04,
+        ).to('#cursor i', { scale: 1.5, opacity: 0, duration: 0.26, ease: 'power2.out' }, t + 0.1);
+      };
+      const escreve = (el, frases, t, d) => {
+        frases.forEach((f, i) =>
+          tl.set(el, { textContent: f }, t + (d * i) / Math.max(1, frases.length - 1)),
+        );
+      };
+      const letras = (s) => [...s].map((_, i) => s.slice(0, i + 1));
+      gsap.set('#cursor i', { scale: 0 });
+      gsap.set(
+        ['#t1', '#t2', '#t2b', '#t3', '#t4'].flatMap((k) => T[k.slice(1)]),
+        { opacity: 0 },
+      );
+
+      // f1: a etapa com o nome do sistema, bem de perto.
+      const Z = 3.3,
+        yQ = 790;
+      gsap.set('#antiga', { scale: Z, x: 36, y: yQ - linQ.y * Z });
+      gsap.set(cur, { x: 1130, y: 1500 });
+      const outras = qa('#antiga .ui-etapa').filter((_, i) => i !== 1);
+      tl.fromTo('#antiga', { x: 120 }, { x: 36, duration: 0.9, ease: 'expo.out' }, 0);
+      vai(36 + (nomeQ.x + 78) * Z, yQ + (nomeQ.y - linQ.y + 12) * Z, em('f1', 0.3), 0.8);
+      tl.to(outras, { opacity: 0.28, duration: 0.35, ease: 'power2.out' }, em('f1', 0.55));
+      tl.set(
+        qa('#antiga .ui-etapa__nome')[1],
+        { textDecoration: 'underline dotted', textUnderlineOffset: '4px' },
+        em('f1', 0.55),
+      );
+      // f2: recua para a lista e os três passos.
+      sai('t0', em('f2', 0, -0.2));
+      tl.to(outras, { opacity: 1, duration: 0.4 }, em('f2', 0));
+      tl.to(
+        '#antiga',
+        { scale: S, x: 56, y: 580, duration: 0.8, ease: 'power3.inOut' },
+        em('f2', 0, -0.1),
+      );
+      vai(1160, 1350, em('f2', 0), 0.6);
+      gsap.set(['#n1', '#n2b', '#n3b', '#n2', '#n3'], { autoAlpha: 0 });
+      ['#n1', '#n2b', '#n3b'].forEach((n, i) =>
+        tl.fromTo(
+          n,
+          { autoAlpha: 0, y: 70 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+          em('f2', 0.2 + i * 0.2),
+        ),
+      );
+      // f3: passo 1, o modelo.
+      tl.to(
+        ['#n2b', '#n3b'],
+        { autoAlpha: 0, x: 60, duration: 0.25, ease: 'power3.in' },
+        em('f3', 0, -0.25),
+      );
+      tl.to('#n1 .mz-ponto', { scale: 0, duration: 0.2 }, em('f3', 0, -0.2));
+      entra('t1', em('f3', 0));
+      gsap.set('#jan1', { y: 1360 });
+      gsap.set('#dlg', { scale: S });
+      tl.to('#jan1', { y: 0, duration: 0.6, ease: 'power4.out' }, em('f3', 0, -0.1));
+      tl.set('#antiga', { autoAlpha: 0 }, em('f3', 0, 0.55));
+      const y1 = 24 - (mod.y - 34) * S,
+        y2 = 360 - bCriar.y * S;
+      tl.to('#dlg', { y: y1, duration: 0.6, ease: 'power3.inOut' }, em('f3', 0.22));
+      vai(56 + (mod.x + 225) * S, 580 + y1 + (mod.y + 30) * S, em('f3', 0.32), 0.6);
+      clica(em('f3', 0.55));
+      tl.set(
+        q('#dlg .ui-modelo'),
+        { attr: { class: 'ui ui-modelo ui-modelo--escolhido' } },
+        em('f3', 0.55),
+      );
+      const cn = q('#dlg .ui-novo-funil__nome .ui-campo__texto');
+      cn.innerHTML = '<span class="ui-campo__valor">Vendas simples</span>';
+      gsap.set(cn, { opacity: 0 });
+      tl.set(cn, { opacity: 1 }, em('f3', 0.55));
+      tl.to('#dlg', { y: y2, duration: 0.6, ease: 'power3.inOut' }, em('f3', 0.72));
+      const px = 56 + (bCriar.x + bCriar.w * 0.6) * S,
+        py = 580 + y2 + (bCriar.y + bCriar.h * 0.55) * S;
+      vai(px, py, em('f3', 0.76), 0.55);
+      const tc = em('f3', 1, 0.1);
+      clica(tc);
+      // O clique em Criar funil abre a cena clara.
+      const circ = (sel, t, d) => {
+        const a = `circle(0px at ${px}px ${py}px)`;
+        gsap.set(sel, { clipPath: a });
+        tl.fromTo(
+          sel,
+          { clipPath: a },
+          { clipPath: `circle(1700px at ${px}px ${py}px)`, duration: d, ease: 'power2.in' },
+          t,
+        );
+      };
+      circ('#passa', tc + 0.03, 0.42);
+      circ('#claro', tc + 0.13, 0.42);
+      tl.to('#jan1', { y: 1360, duration: 0.36, ease: 'power3.in' }, tc + 0.06);
+      sai('t1', tc + 0.05);
+      tl.to('#n1', { autoAlpha: 0, duration: 0.2 }, tc + 0.05);
+      // f4: passo 2, os nomes.
+      gsap.set('#ed', { scale: S, y: 18 - L[1].y * S });
+      gsap.set('#jan2', { y: 1360 });
+      gsap.set(['#veu', '#nova'], { autoAlpha: 0 });
+      linhas[5].style.display = 'none';
+      const yE = 18 - L[1].y * S;
+      tl.to('#jan2', { y: 0, duration: 0.6, ease: 'power4.out' }, em('f4', 0, -0.1));
+      tl.fromTo(
+        '#n2',
+        { autoAlpha: 0, y: 70 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+        em('f4', 0, -0.05),
+      );
+      entra('t2', em('f4', 0, 0.05));
+      const renomeia = (i, novo, a, b, c) => {
+        const l = linhas[i],
+          p = l.querySelector('.ui-etapa__nome'),
+          f = l.querySelector('.ui-etapa__renomear'),
+          v = f.querySelector('.ui-campo__valor'),
+          velho = p.textContent;
+        vai(56 + (nomes[i].x + 88) * S, 580 + yE + (nomes[i].y + 14) * S, em('f4', a) - 0.42, 0.42);
+        clica(em('f4', a));
+        tl.set(p, { display: 'none' }, em('f4', a)).set(f, { display: 'flex' }, em('f4', a));
+        escreve(v, [...letras(velho).reverse().slice(1), ''], em('f4', a, 0.12), 0.22);
+        escreve(v, letras(novo), em('f4', a, 0.42), em('f4', b) - em('f4', a, 0.42));
+        tl.set(p, { textContent: novo, display: 'block' }, em('f4', c)).set(
+          f,
+          { display: 'none' },
+          em('f4', c),
+        );
+        vai(56 + (nomes[i].x + 205) * S, 580 + yE + (nomes[i].y + 38) * S, em('f4', a, 0.1), 0.3);
+      };
+      renomeia(2, 'Visita técnica', 0.17, 0.46, 0.52);
+      renomeia(3, 'Orçamento enviado', 0.63, 0.92, 0.97);
+      // f5: a etapa que falta.
+      const yA = 16 - (bAdd.y - 6) * S;
+      tl.to('#ed', { y: yA, duration: 0.42, ease: 'power3.inOut' }, em('f4', 1, 0.1));
+      sai('t2', em('f5', 0, -0.25));
+      entra('t2b', em('f5', 0, -0.05));
+      vai(56 + (bAdd.x + bAdd.w * 0.6) * S, 580 + yA + (bAdd.y + 20) * S, em('f4', 1, 0.12), 0.45);
+      clica(em('f5', 0.02));
+      const nx = (968 - nv.w * S) / 2,
+        ny = 20;
+      gsap.set('#nova', { scale: S, x: nx, y: ny });
+      tl.to('#veu', { autoAlpha: 1, duration: 0.15 }, em('f5', 0.05)).fromTo(
+        '#nova',
+        { autoAlpha: 0, y: ny + 40 },
+        { autoAlpha: 1, y: ny, duration: 0.25, ease: 'power4.out', immediateRender: false },
+        em('f5', 0.05),
+      );
+      escreve(
+        q('#nova .ui-campo__valor'),
+        letras('Amostra aprovada'),
+        em('f5', 0.24),
+        em('f5', 0.72) - em('f5', 0.24),
+      );
+      vai(
+        56 + nx + (bNova.x + bNova.w * 0.6) * S,
+        580 + ny + (bNova.y + 20) * S,
+        em('f5', 0.45),
+        0.45,
+      );
+      clica(em('f5', 0.9));
+      tl.to(['#veu', '#nova'], { autoAlpha: 0, duration: 0.14 }, em('f5', 0.9, 0.05));
+      const yF = 530 - (L[5].y + H) * S;
+      tl.set(linhas[5], { display: 'block' }, em('f5', 0.9, 0.05));
+      tl.to('#ed', { y: yF, duration: 0.4, ease: 'power3.inOut' }, em('f5', 0.9, 0.08));
+      tl.fromTo(
+        linhas[5],
+        { backgroundColor: '#c9efe9' },
+        { backgroundColor: '#ffffff', duration: 0.8, ease: 'power2.in', immediateRender: false },
+        em('f5', 1, 0.2),
+      );
+      // f6: passo 3, a ordem. O ponto turquesa vira a alça.
+      sai('t2b', em('f6', 0, -0.2));
+      tl.to('#n2', { autoAlpha: 0, y: -40, duration: 0.2, ease: 'power3.in' }, em('f6', 0, -0.2));
+      tl.fromTo(
+        '#n3',
+        { autoAlpha: 0, y: 70 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+        em('f6', 0),
+      );
+      entra('t3', em('f6', 0, 0.08));
+      const ax = 56 + (alca.x + alca.w / 2) * S,
+        ay = 580 + yF + (alca.y + alca.h / 2) * S,
+        dy = 2 * H;
+      vai(ax, ay, em('f6', 0.02), 0.5);
+      const tp = em('f6', 0.3),
+        t1 = em('f6', 0.38),
+        td = em('f6', 0.72),
+        dd = td - t1;
+      tl.fromTo(
+        '#cursor i',
+        { scale: 0, opacity: 1 },
+        { scale: 1.15, duration: 0.2, ease: 'power3.out', immediateRender: false },
+        tp,
+      );
+      tl.set(linhas[5], { attr: { class: 'ui ui-etapa ui-etapa--arrastando' } }, tp);
+      tl.to(linhas[5], { y: -dy, duration: dd, ease: 'power2.inOut' }, t1).to(
+        cur,
+        { y: ay - dy * S, duration: dd, ease: 'power2.inOut' },
+        t1,
+      );
+      tl.to(linhas[4], { y: H, duration: 0.28, ease: 'power3.inOut' }, t1 + dd * 0.22).to(
+        linhas[3],
+        { y: H, duration: 0.28, ease: 'power3.inOut' },
+        t1 + dd * 0.52,
+      );
+      const pos = (i) => linhas[i].querySelector('.ui-etapa__posicao');
+      tl.set(linhas[5], { attr: { class: 'ui ui-etapa' } }, td + 0.05).to(
+        '#cursor i',
+        { scale: 1.7, opacity: 0, duration: 0.25 },
+        td + 0.05,
+      );
+      [
+        [5, 4],
+        [3, 5],
+        [4, 6],
+      ].forEach(([i, n]) => tl.set(pos(i), { textContent: n }, td + 0.05));
+      const yG = 20 - L[1].y * S;
+      tl.to('#ed', { y: yG, duration: 0.55, ease: 'power3.inOut' }, em('f6', 0.86));
+      vai(1170, 1400, em('f6', 0.84), 0.5);
+      // f7: a lista vira colunas.
+      const S1 = 1.18,
+        S2 = 2.5,
+        tv = em('f7', 0),
+        lista = [0, 1, 2, 5, 3, 4];
+      const linhaFinal = (i) => 580 + yG + (L[i].y + (nomes[i].y - L[0].y - (L[i].y - L[0].y))) * S;
+      voos.forEach((v, i) => {
+        const de = { x: 56 + nomes[0].x * S, y: linhaFinal(i), scale: S, color: '#101c31' };
+        const X = 60 - 324 * S1 * 1;
+        gsap.set(v, { ...de, autoAlpha: 0 });
+        if (linhaFinal(i) < 585) {
+          gsap.set(v, { y: 600 });
+        }
+        tl.set(v, { autoAlpha: i === 0 ? 0 : 1 }, tv)
+          .to(v, { color: '#ffffff', duration: 0.12 }, tv + 0.04)
+          .to(v, { color: '#101c31', duration: 0.1 }, tv + 0.6)
+          .to(
+            v,
+            {
+              x: X + cab[i].x * S1,
+              y: 620 + cab[i].y * S1,
+              scale: S1,
+              duration: 0.7,
+              ease: 'power3.inOut',
+            },
+            tv + 0.02 + i * 0.03,
+          )
+          .set(v, { autoAlpha: 0 }, tv + 0.9);
+      });
+      tl.set(qa('#ed .ui-etapa__nome'), { opacity: 0 }, tv);
+      gsap.set('#noite', { autoAlpha: 0 });
+      tl.to('#noite', { autoAlpha: 1, duration: 0.2 }, tv);
+      tl.to('#jan2', { autoAlpha: 0, duration: 0.16 }, tv);
+      sai('t3', tv - 0.1);
+      tl.to('#n3', { autoAlpha: 0, duration: 0.2 }, tv - 0.1);
+      gsap.set('#quadro', { scale: S1, x: 60 - 324 * S1, y: 620, autoAlpha: 0 });
+      tl.fromTo('#quadro', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16 }, tv + 0.58);
+      entra('t4', tv + 0.55);
+      const col = (i) => 90 - 324 * i * S2;
+      tl.to(
+        '#quadro',
+        { scale: S2, x: col(2), y: 600, duration: 0.85, ease: 'power3.inOut' },
+        em('f7', 0.24),
+      );
+      tl.to('#quadro', { x: col(3), duration: 0.9, ease: 'power3.inOut' }, em('f7', 0.6));
+      // f8: a coluna cresce e vira o papel do fecho.
+      const te = em('f8', 0, -0.35),
+        cx = `inset(600px ${1080 - 90 - 300 * S2}px 0px 90px round 36px)`;
+      gsap.set('#papel', { clipPath: cx, autoAlpha: 0 });
+      tl.set('#papel', { autoAlpha: 0 }, 0)
+        .to('#papel', { autoAlpha: 1, duration: 0.12 }, te)
+        .fromTo(
+          '#papel',
+          { clipPath: cx },
+          {
+            clipPath: 'inset(0px 0px 0px 0px round 0px)',
+            duration: 0.6,
+            ease: 'power3.inOut',
+            immediateRender: false,
+          },
+          te + 0.06,
+        );
+      gsap.set('#t5', { autoAlpha: 0 });
+      tl.set('#t5', { autoAlpha: 1 }, te + 0.5).set(
+        ['#quadro', ...T.t4],
+        { autoAlpha: 0 },
+        te + 0.7,
+      );
+      tl.fromTo(
+        p5,
+        { yPercent: 125 },
+        { yPercent: 0, duration: 0.6, stagger: 0.09, ease: 'power4.out' },
+        te + 0.5,
+      );
+      tl.fromTo(
+        '#marca',
+        { autoAlpha: 0, scale: 0.9 },
+        { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power4.out' },
+        te + 1.1,
+      );
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

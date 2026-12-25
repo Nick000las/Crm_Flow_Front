@@ -1,0 +1,52 @@
+{
+  "nome": "24 E aí, conseguiu ver aquilo?",
+  "serie": "Em poucas palavras",
+  "publico": "Dono ou gestor de PME B2B com equipe de vendas pequena",
+  "categoria": "C. Problema e solução",
+  "objetivo": "Mostrar o histórico do cliente resolvendo uma cobrança vaga",
+  "jornada": "Descoberta",
+  "funcionalidade": "16 Ficha com histórico",
+  "roteiro": "O cliente pergunta \"e aí, conseguiu ver aquilo?\" na segunda, na quarta, na sexta e na outra segunda, cada vez com menos palavras. O ponto da interrogação procura no histórico e acha o pedido. A resposta sai com nome e quantidade.",
+  "cenas": [
+    {
+      "tempo": "0,0-3,1",
+      "imagem": "Pergunta em quatro linhas, vibra",
+      "texto": "Segunda, seu cliente: E aí, conseguiu ver aquilo?",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,1-5,2",
+      "imagem": "Fundo escuro, letra maior",
+      "texto": "Quarta: Viu aquilo?",
+      "narracao": ""
+    },
+    {
+      "tempo": "5,2-6,8",
+      "imagem": "Fundo claro, letra maior",
+      "texto": "Sexta: E aí?",
+      "narracao": ""
+    },
+    {
+      "tempo": "6,8-8,8",
+      "imagem": "Interrogação toma o quadro; ponto abre em violeta",
+      "texto": "Segunda de novo: ?",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,8-13,7",
+      "imagem": "Ponto percorre a linha do tempo e acha a atividade",
+      "texto": "“Aquilo” o quê? / “Aquilo” é isso.",
+      "narracao": ""
+    },
+    {
+      "tempo": "13,7-18,3",
+      "imagem": "Resposta e símbolo",
+      "texto": "E você: Vi, Ricardo. Os 12 no G, certo? Estava no histórico do cliente.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O cliente sabe o que é \"aquilo\". Quem atende é que precisa lembrar: era o desconto, o prazo ou a troca de tamanho?\n\nNo Matiz, a linha do tempo da pessoa reúne atividades, agendamentos e orçamentos, do mais recente ao mais antigo. O pedido que alguém registrou no dia 11 continua lá no dia 21.\n\nSalve para a próxima vez que chegar um \"e aí?\".",
+  "hashtags": ["#atendimentoaocliente", "#vendasb2b", "#crm", "#rotinacomercial", "#pme"],
+  "cta": "Salve para a próxima vez que chegar um \"e aí?\".",
+  "formato_referencia": "Cena reconhecível em tipografia, com repetição e virada"
+}

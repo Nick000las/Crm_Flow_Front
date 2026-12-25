@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--turquesa);
+      }
+      .ui-etapa__negocios {
+        display: none !important;
+      }
+      .ui-etapa__linha {
+        padding-inline: 8px;
+      }
+      .ui-editor-etapas__lista {
+        width: 420px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Como faz</p>
+      <h1 class="titulo">Funil com | as suas | palavras.</h1>
+      <div class="objeto" id="o" style="left: 56px; top: 900px"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML =
+        UI.editorEtapas({
+          soLista: true,
+          largura: 420,
+          estilo: 'padding:0;background:none',
+          etapas: [
+            { nome: 'Em contato', cor: '#6366f1', chance: 20, dias: 3, posicao: 2 },
+            {
+              nome: 'Visita técnica',
+              estado: 'renomeando',
+              cor: '#8b5cf6',
+              chance: 40,
+              dias: 5,
+              posicao: 3,
+            },
+            { nome: 'Orçamento enviado', cor: '#f59e0b', chance: 60, dias: 7, posicao: 4 },
+            { nome: 'Negociação', cor: '#f59e0b', chance: 80, dias: 7, posicao: 5 },
+          ],
+        }) +
+        '<span style="position:absolute;left:214px;top:90px">' +
+        UI.cursor({ tamanho: 34 }) +
+        '</span>';
+      o.style.transform = 'scale(3.1)';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "nome": "O Matiz em um negócio inteiro",
+  "serie": "Lançamento",
+  "categoria": "B. Comercial",
+  "objetivo": "Apresentar o Matiz acompanhando um único negócio, do pedido ao pós-venda.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, e Camila, vendedora",
+  "jornada": "Descoberta",
+  "funcionalidade": "Quadro de negócios, orçamento, leads esfriando, faixa Ganhou e automação de pós-venda",
+  "roteiro": "Um pedido anotado em papel some embaixo de outros papéis. No Matiz, o mesmo pedido vira um cartão, que recebe orçamento, avisa que está esfriando, é ganho e abre o pós-venda com o histórico junto.",
+  "cenas": [
+    {
+      "tempo": "0,3 a 4,5 s (voz estimada)",
+      "imagem": "Papel com o pedido da Helena, sublinhado em azul",
+      "texto": "Terça. / Helena, cadeiras para a recepção. Quanto custa?",
+      "narracao": "Na terça, a Helena pediu preço de cadeiras pra recepção."
+    },
+    {
+      "tempo": "4,9 a 8,7 s (voz estimada)",
+      "imagem": "Outros papéis cobrem o nome da Helena",
+      "texto": "Sexta. / Quem falou com a Helena?",
+      "narracao": "Na sexta, ninguém achava quem tinha falado com ela."
+    },
+    {
+      "tempo": "9,3 a 14,7 s (voz estimada)",
+      "imagem": "O ponto azul cresce, mostra o logotipo e abre no cartão da Helena em Novo contato",
+      "texto": "matiz",
+      "narracao": "Esse é o Matiz. Aqui, o pedido dela vira um cartão no funil."
+    },
+    {
+      "tempo": "15,3 a 19,1 s (voz estimada)",
+      "imagem": "Coluna Novo contato; o ponto aponta etapa, valor e responsável",
+      "texto": "",
+      "narracao": "Você vê a etapa, o valor e quem cuida."
+    },
+    {
+      "tempo": "19,6 a 24,1 s (voz estimada)",
+      "imagem": "Novo orçamento com dois itens do catálogo e o total",
+      "texto": "Orçamento no negócio. / R$ 8.900,00",
+      "narracao": "O orçamento sai dali mesmo, com os itens do seu catálogo."
+    },
+    {
+      "tempo": "24,8 a 29,7 s (voz estimada)",
+      "imagem": "Os dias passam, outro negócio avança e o cartão da Helena ganha o selo Esfriando há 4 dias",
+      "texto": "Quinta a quarta, um dia por vez",
+      "narracao": "Aí passam uns dias sem contato. O cartão avisa que tá esfriando."
+    },
+    {
+      "tempo": "30,3 a 33,4 s (voz estimada)",
+      "imagem": "Lista de etapas do funil, cada uma com o seu prazo",
+      "texto": "",
+      "narracao": "Quantos dias, você define em cada etapa."
+    },
+    {
+      "tempo": "33,9 a 38,1 s (voz estimada)",
+      "imagem": "Tarefa de ligação concluída e orçamento 1 marcado como aceito",
+      "texto": "",
+      "narracao": "A Camila liga, tira a dúvida e a Helena fecha."
+    },
+    {
+      "tempo": "38,6 a 41,2 s (voz estimada)",
+      "imagem": "O cartão é solto na faixa Ganhou, que toma a tela",
+      "texto": "Ganhou. R$ 8.900,00",
+      "narracao": "O cartão vai pra faixa Ganhou."
+    },
+    {
+      "tempo": "41,9 a 46,5 s (voz estimada)",
+      "imagem": "A automação é ligada e o negócio aparece em Aguardando início",
+      "texto": "Ao ganhar, criar negócio no pós-venda / Pós-venda aberto.",
+      "narracao": "Com a automação ligada, o pós-venda já abre no outro funil."
+    },
+    {
+      "tempo": "47,2 a 52,2 s (voz estimada)",
+      "imagem": "Linha do tempo da Helena com três registros",
+      "texto": "Helena Martins",
+      "narracao": "Quem for entregar abre a ficha e lê o que veio antes."
+    },
+    {
+      "tempo": "52,8 a 54,3 s (voz estimada)",
+      "imagem": "Os três registros viram as colunas do símbolo",
+      "texto": "matiz / Seu jeito de vender. / Conheça o Matiz",
+      "narracao": "Conheça o Matiz."
+    }
+  ],
+  "legenda": "A cliente pediu preço na terça. Na sexta, a equipe ainda perguntava quem tinha falado com ela.\n\nNeste vídeo, seguimos um negócio só: o pedido, o orçamento, os dias sem contato, a ligação e a venda. Tudo fica no mesmo cartão, e quem assume depois encontra o que já foi combinado.\n\nO prazo para o aviso de esfriando é seu, etapa por etapa. O pós-venda automático também é você quem liga.\n\nConheça o Matiz.",
+  "hashtags": ["#MatizCRM", "#CRM", "#FunilDeVendas", "#VendasB2B", "#PosVenda"],
+  "cta": "Conheça o Matiz",
+  "formato_referencia": "Vídeo de lançamento de 40 a 70 s: problema em pilha, nome do produto, um caso acompanhado do começo ao fim e marca",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .mesa {
+        position: absolute;
+        left: 0;
+        top: 1560px;
+        width: 1080px;
+        height: 360px;
+        background: var(--tinta);
+      }
+      .p {
+        position: absolute;
+        width: 290px;
+        height: 150px;
+        background: #fff;
+        border: 3px solid #c9d2e0;
+        border-radius: 16px;
+        text-align: center;
+        font: 600 54px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        padding-top: 30px;
+      }
+      .dot {
+        position: absolute;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      .capa > .titulo {
+        font-size: 128px;
+        width: 950px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Dica 3 de funil</p>
+      <h1 class="titulo">Mesmo motivo, | mesma palavra.</h1>
+      <div id="o"></div>
+      <div class="mesa"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const h = [];
+      const pilha = (x, n, t) => {
+        for (let k = 0; k < n; k++)
+          h.push(
+            `<div class="p" style="left:${x + (k === n - 1 ? 0 : [4, -4, 2, -2, 5][k % 5])}px;top:${1560 - 150 - 46 * k}px">${k === n - 1 ? t : ''}</div>`,
+          );
+      };
+      pilha(90, 9, 'Preço');
+      pilha(395, 1, 'caro');
+      pilha(700, 1, 'sem verba');
+      o.innerHTML =
+        h.join('') + `<div class="dot" style="left:193px;top:${1560 - 150 - 46 * 8 - 88}px"></div>`;
+    </script>
+  </body>
+</html>

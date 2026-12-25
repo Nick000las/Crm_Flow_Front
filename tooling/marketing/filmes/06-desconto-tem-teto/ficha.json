@@ -1,0 +1,40 @@
+{
+  "nome": "O desconto tem teto",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que o orçamento respeita o limite de desconto definido pelo dono",
+  "publico": "Dono ou gestor de PME B2B com equipe que negocia preço",
+  "jornada": "Consideração",
+  "funcionalidade": "41. Teto de desconto",
+  "roteiro": "O desconto sobe até bater em uma linha. A linha se abre no orçamento: com 15% ele não salva, com 10% segue. No fim, o dono muda o teto e a linha acompanha.",
+  "cenas": [
+    {
+      "tempo": "0-3,2 s",
+      "imagem": "5, 8, 10 e 15% sobem e batem na linha azul",
+      "texto": "O cliente pede mais um pouco. / Teto de desconto: 10%",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,2-7,0 s",
+      "imagem": "A linha se abre no orçamento; o 15 cai no campo e o aviso aparece",
+      "texto": "Passou do teto, não salva.",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,0-9,2 s",
+      "imagem": "O desconto vira 10, o aviso some, o total muda e o cursor cria o orçamento",
+      "texto": "Até 10%, segue.",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,2-14,2 s",
+      "imagem": "O orçamento volta para a linha; o teto muda de 10 para 12 e a linha sobe",
+      "texto": "O desconto tem teto. Você escolhe qual.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Fim do mês, cliente bom, e o vendedor já deu 8%. Ele pede 15.\n\nNo Matiz, o dono define o desconto máximo. Quando alguém da equipe passa desse número no orçamento, o aviso aparece na hora e o orçamento não é salvo até o desconto baixar.\n\nSe o dono quiser abrir uma exceção, ele mesmo salva, e isso fica registrado. O teto fica nas configurações do Atendimento e vale também para os orçamentos da equipe.\n\nMostre para quem fecha os orçamentos com você.",
+  "hashtags": ["#CRM", "#Orçamento", "#GestãoComercial", "#VendasB2B", "#PME"],
+  "cta": "Mostre para quem fecha os orçamentos com você",
+  "formato_referencia": "Tipografia que age como objeto e vira interface (Zapier, reel de 12 s)"
+}

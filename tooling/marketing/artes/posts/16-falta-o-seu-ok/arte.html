@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--turquesa);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 126px;
+      }
+      #m {
+        left: 80px;
+        top: 424px;
+        transform: scale(3.05);
+        transform-origin: 0 0;
+        width: 300px;
+      }
+      #m .ui-bolha__caixa {
+        max-width: none;
+      }
+      #r {
+        left: 80px;
+        top: 724px;
+        transform: scale(2.7);
+        transform-origin: 0 0;
+      }
+      #r .ui-rascunho__nota {
+        display: none;
+      }
+      #r .ui-rascunho {
+        background: #fff;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .av {
+        left: 80px;
+        bottom: 88px;
+        font: 500 38px/1 'Inter Matiz';
+        color: #c6d0e3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo">O bot escreveu. | Falta o seu ok.</h1>
+      <div id="m"></div>
+      <div id="r"></div>
+      <div id="cur"></div>
+      <p class="av" data-texto>Demonstração em ambiente de teste</p>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      m.innerHTML = UI.bolha({ texto: 'Dá para receber em duas etapas?', hora: '20:09' });
+      r.innerHTML = UI.rascunhoBot({
+        largura: 341,
+        teclas: false,
+        texto:
+          'Dá, sim. A gente divide a entrega e cada etapa leva 5 dias úteis. Qual a melhor data para receber as 20 primeiras?',
+      });
+      const q = document.querySelector('.ui-rascunho__aprovar').getBoundingClientRect();
+      cur.innerHTML = UI.cursor({ tamanho: 120 });
+      cur.style.left = q.left + q.width * 0.76 + 'px';
+      cur.style.top = q.top + q.height * 0.72 + 'px';
+    </script>
+  </body>
+</html>

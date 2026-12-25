@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Divida os leads novos entre a equipe</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      #root {
+        --ponto: var(--turquesa);
+      }
+      #filme {
+        background: #0f1b33;
+        overflow: hidden;
+      }
+      .t {
+        position: absolute;
+        left: 84px;
+        width: 930px;
+        color: var(--tinta);
+        font-size: 112px;
+        top: 290px;
+      }
+      .p {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .hora {
+        position: absolute;
+        left: 74px;
+        top: 240px;
+        font: 600 330px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.045em;
+        color: #fff;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #janhora {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 590px;
+        overflow: hidden;
+      }
+      /* Lista de leads com três colunas: nome, origem e responsável. */
+      .lc .ui-lead__caixa,
+      .lc .ui-lead__email,
+      .lc .ui-lead__telefone,
+      .lc .ui-lead__etapa {
+        display: none;
+      }
+      .lc .ui-lead__nome {
+        width: 136px;
+      }
+      .lc .ui-lead__origem {
+        width: 140px;
+      }
+      .lc .ui-lista-leads__titulos {
+        letter-spacing: 0.01em;
+        font-size: 13px;
+      }
+      .lc .ui-lista-leads__titulos span {
+        white-space: nowrap;
+      }
+      .placa {
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px 16px;
+        width: 344px;
+        border: 1px solid #dfe5ee;
+      }
+      .placa .ui-distribuicao__regras {
+        display: none;
+      }
+      .placa .ui-distribuicao,
+      .placa .ui-distribuicao__geral {
+        width: 310px !important;
+      }
+      .placa .ui-distribuicao__padrao,
+      .placa .ui-campo__caixa {
+        width: 310px !important;
+        max-width: 310px !important;
+      }
+      .lc .ui-selo {
+        font-size: 14px;
+        height: auto;
+        padding: 3px 9px;
+      }
+      #jan {
+        position: absolute;
+        left: 78px;
+        top: 580px;
+        width: 924px;
+        height: 1400px;
+        overflow: hidden;
+        border-radius: 28px 28px 0 0;
+      }
+      .tira {
+        background: #fff;
+        border: 1px solid #dfe5ee;
+        border-radius: 14px;
+        width: 430px;
+        overflow: hidden;
+      }
+      .tira .ui-regra {
+        border: 0;
+      }
+      .tira .ui-regra__alca,
+      .tira .ui-regra__acoes,
+      .tira .ui-regra__ordem {
+        display: none;
+      }
+      .tira .ui-regra__ligada {
+        font-size: 0;
+        gap: 0;
+      }
+      .tira .ui-regra__condicao {
+        white-space: nowrap;
+      }
+      .raia {
+        position: absolute;
+        top: 0;
+        width: 292px;
+        height: 1340px;
+        border-radius: 28px;
+        background: #e3e8f1;
+      }
+      .quem {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 292px;
+        text-align: center;
+        font: 600 38px/1 'Inter Matiz';
+      }
+      .quem .ui-avatar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .quem p {
+        position: absolute;
+        left: 0;
+        width: 292px;
+        top: 126px;
+      }
+      .lead {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 268px;
+        height: 122px;
+        border-radius: 20px;
+        background: #fff;
+        border: 2px solid #d5dce8;
+        font: 600 33px/1 'Inter Matiz';
+        color: var(--tinta);
+        padding: 16px 0 0 16px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .lead .ui-selo {
+        position: absolute;
+        left: 16px;
+        top: 55px;
+        transform: scale(2.5);
+        transform-origin: 0 0;
+      }
+      #ponto {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--turquesa);
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #simb {
+        position: absolute;
+        left: 380px;
+        top: 290px;
+        width: 320px;
+        height: 320px;
+        transform-origin: 50% 50%;
+      }
+      #simb svg {
+        overflow: visible;
+        display: block;
+      }
+      #fim {
+        top: 680px;
+        left: 60px;
+        width: 960px;
+        text-align: center;
+        font-size: 128px;
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1130px;
+        width: 1080px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        background: #0f1b33;
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 18px;
+        padding: 14px 26px;
+        font:
+          600 46px/1.12 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="38.63"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="38.63"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="janhora">
+          <div class="hora">9:00</div>
+          <div class="hora">10:00</div>
+          <div class="hora">11:00</div>
+        </div>
+        <div id="lista" class="p lc"></div>
+        <h1 class="titulo t" id="sem" style="top: 872px; font-size: 108px; color: #fff">
+          Sem responsável.
+        </h1>
+        <div id="trio"></div>
+        <h1 class="titulo t" id="p1" style="color: #fff">1. Ligue a | distribuição.</h1>
+        <h1 class="titulo t" id="p2">2. Monte | o grupo.</h1>
+        <h1 class="titulo t" id="p3">3. Crie | a regra.</h1>
+        <h1 class="titulo t" id="p4" style="top: 276px; font-size: 120px">Um para cada.</h1>
+        <div id="placa1" class="p placa"></div>
+        <div id="grupo" class="p"></div>
+        <div id="jan"><div id="regra" class="p"></div></div>
+        <div id="raias"></div>
+        <div id="leads"></div>
+        <div id="placa2" class="p placa"></div>
+        <div id="outro" class="p lc"></div>
+        <div id="tira" class="p tira"></div>
+        <div id="ponto"></div>
+        <div id="cursor"></div>
+        <div id="simb"></div>
+        <h1 class="titulo t" id="fim">Mostre para | quem cuida | do funil.</h1>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.92"
+        data-fala="f3"
+        data-parte="0.7"
+        data-soma="0"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="16.88"
+        data-fala="f4"
+        data-parte="1"
+        data-soma="0.12"
+        data-duration="0.18"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="22.83"
+        data-fala="f5"
+        data-parte="1"
+        data-soma="0.12"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="24.22"
+        data-fala="f6"
+        data-parte="0.12"
+        data-soma="0.45"
+        data-duration="0.57"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="26.96"
+        data-fala="f6"
+        data-parte="0.84"
+        data-soma="0.45"
+        data-duration="0.5"
+        data-track-index="12"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="31.52"
+        data-fala="f7"
+        data-parte="0.88"
+        data-soma="0"
+        data-duration="0.29"
+        data-track-index="13"
+        data-volume="0.25"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      const L = 2.2,
+        C = 2.68,
+        G = 2.1,
+        T = 2.15,
+        NEVOA = '#f4f6fa',
+        TINTA = '#0f1b33';
+      const topo = (el, pai) => {
+        let y = 0,
+          x = 0,
+          e = el;
+        while (e && e !== pai && pai.contains(e)) {
+          y += e.offsetTop;
+          x += e.offsetLeft;
+          e = e.offsetParent;
+        }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+      };
+      const leo = { nome: 'Leonardo Assis', origem: 'Evento', responsavel: '' };
+      q('#lista').innerHTML = UI.listaLeads({ leads: [leo], largura: 420 });
+      q('#outro').innerHTML = UI.listaLeads({
+        leads: [{ nome: 'Paula Neri', origem: 'Indicação', responsavel: 'Marcos Teixeira' }],
+        largura: 420,
+      });
+      q('#placa1').innerHTML = UI.distribuicao({ ligada: false, regras: [] });
+      q('#placa2').innerHTML = UI.distribuicao({ ligada: true, regras: [] });
+      q('#grupo').innerHTML = UI.novoGrupo({
+        largura: 440,
+        membros: [
+          ['Bianca Prado', false],
+          ['Camila Rocha', false],
+          ['Marcos Teixeira', false],
+          ['Rafael Nunes', false],
+        ],
+      });
+      q('#regra').innerHTML = UI.novaRegraDistribuicao({ largura: 440 });
+      q('#tira').innerHTML = UI.regra({
+        nome: 'Contatos de evento',
+        condicao: 'Origem do lead é Evento',
+        destino: 'Grupo Equipe comercial',
+        largura: 428,
+      });
+      const EQ = ['Camila Rocha', 'Rafael Nunes', 'Bianca Prado'],
+        RX = [78, 394, 710];
+      const pessoa = (n, c) =>
+        `<div class="quem ${c}">${UI.avatar({ nome: n })}<p>${n.split(' ')[0]}</p></div>`;
+      q('#trio').innerHTML = EQ.map((n) => pessoa(n, 'da')).join('');
+      q('#raias').innerHTML =
+        EQ.map(() => '<div class="raia"></div>').join('') + EQ.map((n) => pessoa(n, 'dr')).join('');
+      q('#leads').innerHTML = ['Leonardo Assis', 'Priscila Lemos', 'Edson Barreto', 'Thiago Moura']
+        .map((n) => `<div class="lead">${n}${UI.selo({ tom: 'tipo', texto: 'Evento' })}</div>`)
+        .join('');
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      q('#simb').innerHTML = MZ.simbolo({ tamanho: 320, ponto: '#12a594' });
+      const P = {};
+      ['#sem', '#p1', '#p2', '#p3', '#p4', '#fim'].forEach((s) => (P[s] = MZ.palavras(s)));
+      const tl = gsap.timeline({ paused: true });
+      const mostra = (s, t) => {
+        tl.set(s, { autoAlpha: 1 }, t).fromTo(
+          P[s],
+          { opacity: 0, filter: 'blur(7px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: 0.07, ease: 'none' },
+          t,
+        );
+      };
+      const some = (s, t) => tl.to(s, { autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, t);
+      const YL = 640,
+        da = qa('.da'),
+        dr = qa('.dr'),
+        horas = qa('.hora');
+      gsap.set(
+        [
+          '#sem',
+          '#p1',
+          '#p2',
+          '#p3',
+          '#p4',
+          '#fim',
+          '#simb',
+          '#tira',
+          '#outro',
+          '#placa2',
+          '#raias',
+          '#leads',
+        ],
+        { autoAlpha: 0 },
+      );
+      gsap.set('#lista', { x: 78, y: YL, scale: L });
+      gsap.set(horas.slice(1), { y: 360 });
+      gsap.set('.quem .ui-avatar', { scale: 112 / 36, x: 90 });
+      gsap.set(da, { x: (i) => RX[i], y: 910, autoAlpha: 0 });
+      gsap.set('.da', { color: '#fff' });
+      gsap.set('#placa1', { x: 79, y: 1960, scale: C });
+      gsap.set('#grupo', { x: 1130, y: 580, scale: G });
+      gsap.set('#jan', { y: 1400 });
+      gsap.set('#regra', { scale: G });
+      gsap.set('#cursor', { x: 1180, y: 1200 });
+      gsap.set('#ponto', { x: 0, y: 0, scale: 0 });
+
+      // 1. O contato entra às 9h; o relógio anda e a coluna Responsável continua vazia.
+      const passa = (i, t) => {
+        tl.to(horas[i], { y: -700, duration: 0.32, ease: 'power3.in' }, t).to(
+          horas[i + 1],
+          { y: 0, duration: 0.45, ease: 'power4.out' },
+          t + 0.18,
+        );
+      };
+      passa(0, em('f1', 0.44));
+      passa(1, em('f1', 0.56));
+      mostra('#sem', em('f1', 0.72));
+
+      // 2. O ponto passa por cima de cada pessoa e ninguém pega.
+      some('#sem', em('f2', 0, -0.2));
+      tl.to(da, { autoAlpha: 1, duration: 0.2, stagger: 0.07 }, em('f2', 0, -0.05));
+      const sem = topo(q('#lista .ui-lead__sem'), q('#lista')),
+        px = 78 + (sem.x + 7) * L - 26,
+        py = YL + (sem.y + sem.h / 2) * L - 26,
+        cx = (i) => RX[i] + 146 + 34;
+      gsap.set('#ponto', { x: px, y: py });
+      tl.to('#ponto', { scale: 1, duration: 0.3, ease: 'power4.out' }, em('f2', 0, 0.05));
+      [0, 1, 2].forEach((p, i) =>
+        tl.to(
+          '#ponto',
+          { x: cx(p), y: 898, duration: 0.42, ease: 'power3.inOut' },
+          em('f2', [0.16, 0.4, 0.64][i]),
+        ),
+      );
+      tl.to('#ponto', { x: px, y: py, duration: 0.45, ease: 'power3.inOut' }, em('f2', 0.9));
+
+      // 3. Ligar a chave acende a cena.
+      const i3 = em('f3', 0, -0.22);
+      tl.to(
+        ['#lista', '#janhora', '#trio', '#ponto'],
+        { y: '-=1300', duration: 0.55, ease: 'power3.in' },
+        i3 - 0.12,
+      );
+      tl.set(['#lista', '#janhora', '#trio', '#ponto'], { autoAlpha: 0 }, i3 + 0.45);
+      tl.to('#placa1', { y: 620, duration: 0.65, ease: 'power4.out' }, i3 + 0.3);
+      mostra('#p1', i3 + 0.4);
+      const ch = topo(q('#placa1 .ui-chave'), q('#placa1')),
+        c3 = em('f3', 0.7);
+      const cur = (x, y, t, d = 0.5) =>
+        tl.to('#cursor', { x, y, duration: d, ease: 'power3.inOut' }, t - d - 0.08);
+      const aperta = (t) =>
+        tl
+          .to('#cursor', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t - 0.06)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.06);
+      cur(79 + (ch.x + ch.w * 0.6) * C, 620 + (ch.y + ch.h * 0.6) * C, c3, 0.65);
+      aperta(c3);
+      tl.set('#placa1 .ui-chave', { backgroundColor: 'var(--ui-primary)' }, c3).to(
+        '#placa1 .ui-chave__bola',
+        { x: 14, duration: 0.18, ease: 'power2.out' },
+        c3,
+      );
+      tl.to(
+        '#filme',
+        { backgroundColor: NEVOA, duration: 0.45, ease: 'power2.inOut' },
+        c3 + 0.05,
+      ).to(P['#p1'], { color: TINTA, duration: 0.45, ease: 'power2.inOut' }, c3 + 0.05);
+
+      // 4. O grupo empurra a placa para o lado.
+      const i4 = em('f4', 0, -0.2),
+        gr = q('#grupo');
+      some('#p1', i4);
+      mostra('#p2', i4 + 0.3);
+      tl.to('#placa1', { x: -1000, duration: 0.6, ease: 'power3.inOut' }, i4).to(
+        gr,
+        { x: 78, duration: 0.6, ease: 'power3.inOut' },
+        i4,
+      );
+      tl.to('#cursor', { x: 760, y: 1400, duration: 0.5, ease: 'power3.inOut' }, i4);
+      const marca = (cx, t) =>
+        tl
+          .set(cx, { backgroundColor: 'var(--ui-primary)', borderColor: 'var(--ui-primary)' }, t)
+          .set(cx.querySelector('.ui-caixa__visto'), { opacity: 1 }, t);
+      const cxs = [...gr.querySelectorAll('.ui-caixa')];
+      [
+        [1, 0.46],
+        [3, 0.64],
+        [0, 0.84],
+      ].forEach(([k, f]) => {
+        const b = topo(cxs[k], gr),
+          t = em('f4', f);
+        cur(78 + (b.x + 10) * G, 580 + (b.y + 10) * G, t, 0.34);
+        aperta(t);
+        marca(cxs[k], t);
+      });
+      const bg = topo(q('.ui-grupo__criar'), gr),
+        c4 = em('f4', 1, 0.12);
+      cur(78 + (bg.x + bg.w * 0.6) * G, 580 + (bg.y + bg.h * 0.55) * G, c4, 0.34);
+      aperta(c4);
+
+      // 5. A regra sobe por cima; os dois campos se preenchem quando são ditos.
+      const i5 = em('f5', 0, -0.2),
+        rg = q('#regra');
+      some('#p2', i5);
+      mostra('#p3', i5 + 0.3);
+      tl.to('#jan', { y: 0, duration: 0.6, ease: 'power4.out' }, i5).set(
+        gr,
+        { autoAlpha: 0 },
+        i5 + 0.6,
+      );
+      const cv = q('.ui-regra-nova__valor'),
+        cd = q('.ui-regra-nova__destino'),
+        bs = q('.ui-regra-nova__salvar');
+      const va = topo(cv, rg),
+        de = topo(cd, rg),
+        sa = topo(bs, rg),
+        cond = topo(q('.ui-regra-nova__quando'), rg);
+      gsap.set([cv.querySelector('.ui-campo__valor'), cd.querySelector('.ui-campo__valor')], {
+        autoAlpha: 0,
+      });
+      const v1 = (cond.y - 2) * G,
+        v2 = (sa.y + sa.h + 16) * G - 530;
+      tl.to(rg, { y: -v1, duration: 0.55, ease: 'power3.inOut' }, em('f5', 0.24));
+      tl.to('#cursor', { x: 900, y: 1300, duration: 0.4 }, i5 + 0.1);
+      const c5 = em('f5', 0.58);
+      cur(78 + (va.x + va.w * 0.6) * G, 580 + (va.y + va.h * 0.72) * G - v1, c5, 0.5);
+      aperta(c5);
+      tl.to(cv.querySelector('.ui-campo__valor'), { autoAlpha: 1, duration: 0.12 }, c5 + 0.05);
+      tl.to(rg, { y: -v2, duration: 0.45, ease: 'power3.inOut' }, em('f5', 0.66));
+      const c6 = em('f5', 0.87);
+      cur(78 + (de.x + de.w * 0.6) * G, 580 + (de.y + de.h * 0.72) * G - v2, c6, 0.4);
+      aperta(c6);
+      tl.to(cd.querySelector('.ui-campo__valor'), { autoAlpha: 1, duration: 0.12 }, c6 + 0.05);
+      const c7 = em('f5', 1, 0.12);
+      cur(78 + (sa.x + sa.w * 0.6) * G, 580 + (sa.y + sa.h * 0.55) * G - v2, c7, 0.3);
+      aperta(c7);
+
+      // 6. Salva, a regra vira a comporta; os contatos caem um para cada pessoa.
+      const i6 = em('f6', 0, -0.38),
+        YT = 440;
+      some('#p3', i6);
+      tl.to('#jan', { y: 1400, duration: 0.4, ease: 'power3.in' }, i6);
+      tl.to('#cursor', { x: 1200, duration: 0.35, ease: 'power2.in' }, i6);
+      gsap.set('#tira', { x: 78, y: 580, scale: T });
+      gsap.set('.raia', { x: (i) => RX[i], y: 1960 });
+      gsap.set(dr, { x: (i) => RX[i], y: 1960 + 320 });
+      tl.set(['#raias', '#leads'], { autoAlpha: 1 }, i6);
+      tl.fromTo('#tira', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, i6 + 0.05).to(
+        '#tira',
+        { y: YT, duration: 0.5, ease: 'power4.out' },
+        i6 + 0.05,
+      );
+      tl.to('.raia', { y: 600, duration: 0.55, stagger: 0.06, ease: 'power4.out' }, i6 + 0.2).to(
+        dr,
+        { y: 930, duration: 0.55, stagger: 0.06, ease: 'power4.out' },
+        i6 + 0.2,
+      );
+      mostra('#p4', i6 + 0.3);
+      const leads = qa('.lead');
+      gsap.set(leads, { y: YT + 4, autoAlpha: 0 });
+      tl.set('#ponto', { autoAlpha: 1, scale: 0, x: cx(0), y: 920 }, i6 + 0.6).to(
+        '#ponto',
+        { scale: 1, duration: 0.25, ease: 'power4.out' },
+        em('f6', 0, 0.2),
+      );
+      [
+        [0, 0],
+        [1, 0],
+        [2, 0],
+        [0, 1],
+      ].forEach(([r, n], i) => {
+        const t = em('f6', [0.12, 0.36, 0.6, 0.84][i]);
+        gsap.set(leads[i], { x: RX[r] + 12 });
+        tl.set(leads[i], { autoAlpha: 1 }, t).to(
+          leads[i],
+          { y: 792 - n * 134, duration: 0.45, ease: 'power2.in' },
+          t,
+        );
+        tl.to(
+          dr[r].querySelector('.ui-avatar'),
+          { y: 6, duration: 0.07, ease: 'power2.out' },
+          t + 0.45,
+        ).to(
+          dr[r].querySelector('.ui-avatar'),
+          { y: 0, duration: 0.25, ease: 'power2.out' },
+          t + 0.52,
+        );
+        tl.to('#ponto', { x: cx((r + 1) % 3), duration: 0.36, ease: 'power3.inOut' }, t + 0.5);
+      });
+
+      // 7. Contato de outra origem passa pela regra e cai no rodízio geral.
+      const i7 = em('f7', 0, -0.2);
+      some('#p4', i7);
+      tl.to(['#raias', '#leads', '#ponto'], { y: '+=1500', duration: 0.5, ease: 'power3.in' }, i7);
+      tl.set(['#raias', '#leads', '#ponto'], { autoAlpha: 0 }, i7 + 0.5);
+      tl.to('#tira', { y: 330, duration: 0.5, ease: 'power3.inOut' }, i7 + 0.1);
+      gsap.set('#placa2', { x: 79, y: 1960, scale: C });
+      tl.set('#placa2', { autoAlpha: 1 }, i7).to(
+        '#placa2',
+        { y: 740, duration: 0.6, ease: 'power4.out' },
+        i7 + 0.35,
+      );
+      gsap.set('#outro', { x: 78, y: 20, scale: L });
+      const resp = q('#outro .ui-lead .ui-lead__responsavel');
+      gsap.set(resp, { autoAlpha: 0 });
+      tl.set('#outro', { autoAlpha: 1 }, em('f7', 0.16)).fromTo(
+        '#outro',
+        { y: -220 },
+        { y: 500, duration: 0.62, ease: 'power3.inOut' },
+        em('f7', 0.16),
+      );
+      tl.to('#tira', { opacity: 0.4, duration: 0.25 }, em('f7', 0.16, 0.4));
+      tl.to(
+        '#placa2 .ui-distribuicao__padrao .ui-campo__caixa',
+        { outline: '3px solid #12a594', outlineOffset: '2px', duration: 0.2 },
+        em('f7', 0.56),
+      );
+      tl.to(resp, { autoAlpha: 1, duration: 0.15 }, em('f7', 0.88));
+
+      // 8. As três raias viram as três colunas do símbolo e o ponto cai no lugar.
+      const i8 = em('f8', 0, -0.35);
+      tl.to(
+        ['#tira', '#outro', '#placa2'],
+        { autoAlpha: 0, scale: '*=.94', duration: 0.22, ease: 'power2.in' },
+        i8,
+      );
+      gsap.set('#simb .barra', { scaleY: 0, transformOrigin: '50% 100%' });
+      gsap.set('#simb .ponto', { y: -46 });
+      gsap.set('#simb', { y: 250, scale: 1.9 });
+      tl.fromTo('#simb', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, i8 + 0.18);
+      tl.to(
+        '#simb .barra',
+        { scaleY: 1, duration: 0.5, stagger: 0.09, ease: 'power4.out' },
+        i8 + 0.22,
+      );
+      tl.fromTo('#simb .ponto', { opacity: 0 }, { opacity: 1, duration: 0.05 }, i8 + 0.6).to(
+        '#simb .ponto',
+        { y: 0, duration: 0.35, ease: 'power2.in' },
+        i8 + 0.6,
+      );
+      tl.to('#simb', { y: 0, scale: 1, duration: 0.65, ease: 'power3.inOut' }, em('f8', 0.34));
+      mostra('#fim', em('f8', 0.34, 0.4));
+      NARRA.legendas(tl, '#legenda');
+      // Bloco comprido: quebra no espaço mais perto do meio.
+      document.querySelectorAll('#legenda span').forEach((e) => {
+        const t = e.textContent;
+        if (t.length < 37) return;
+        const m = [...t.matchAll(/ /g)]
+          .map((x) => x.index)
+          .sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0];
+        e.textContent = t.slice(0, m) + '\n' + t.slice(m + 1);
+      });
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

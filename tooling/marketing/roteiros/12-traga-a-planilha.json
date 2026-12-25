@@ -1,0 +1,84 @@
+{
+  "numero": 12,
+  "nome": "Traga a planilha",
+  "serie": "Como faz",
+  "duracao_alvo": 40,
+  "ideia": "Uma única coluna da planilha, com o cabeçalho torto 'contato 2', é a personagem: a câmera a segue até virar o campo Telefone. Tudo acontece em linhas e células, sem quadro de funil.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Na sua planilha, a coluna do telefone se chama contato dois.",
+      "legenda": "Na sua planilha, a coluna do telefone se chama \"contato 2\".",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: células grandes de uma planilha neutra desenhada em HTML (sem marca de terceiros), cabeçalho 'contato 2' em foco.",
+      "tela": "contato 2"
+    },
+    {
+      "id": "f2",
+      "texto": "Pra trazer essa lista pro Matiz, envie o arquivo do Excel.",
+      "legenda": "Para trazer essa lista para o Matiz, envie o arquivo do Excel.",
+      "pausa_depois": 0.4,
+      "imagem": "A planilha encolhe e vira o arquivo clientes.xlsx; UI.passosImportacao({atual:1}) em cima e UI.botao 'Escolher arquivo'.",
+      "tela": "1. Envie o arquivo"
+    },
+    {
+      "id": "f3",
+      "texto": "Deixe os nomes das colunas na primeira linha.",
+      "legenda": "Deixe os nomes das colunas na primeira linha.",
+      "pausa_depois": 0.6,
+      "imagem": "A primeira linha do arquivo se destaca; as outras escurecem.",
+      "tela": "Nomes na primeira linha"
+    },
+    {
+      "id": "f4",
+      "texto": "Agora diga o que é cada coluna. Contato dois é telefone.",
+      "legenda": "Agora diga o que é cada coluna. \"contato 2\" é telefone.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.importarMapear com a coluna 'contato 2' e destaque nela; o cursor abre o campo e escolhe 'Telefone'. UI.passosImportacao vai para 2.",
+      "tela": "2. Diga o que é"
+    },
+    {
+      "id": "f5",
+      "texto": "A que não serve mais, deixe de fora.",
+      "legenda": "A que não serve mais, deixe de fora.",
+      "pausa_depois": 0.6,
+      "imagem": "No mesmo UI.importarMapear, a linha 'Fax' fica em 'Não importar'.",
+      "tela": "Não importar"
+    },
+    {
+      "id": "f6",
+      "texto": "Antes de confirmar, o Matiz mostra as linhas com problema.",
+      "legenda": "Antes de confirmar, o Matiz mostra as linhas com problema.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.importarRevisar({validas:46,total:48}); a lista 'Linhas com problema' em foco. Números fictícios.",
+      "tela": "3. Confira"
+    },
+    {
+      "id": "f7",
+      "texto": "Cliente que já existe, você escolhe se pula ou atualiza.",
+      "legenda": "Cliente que já existe, você escolhe se pula ou atualiza.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.campo({tipo:'select'}) muda de 'Pular' para 'Atualizar' (escolha feita no passo Mapear; ver importacao-mapear.jsx).",
+      "tela": ""
+    },
+    {
+      "id": "f8",
+      "texto": "Tudo certo, confirme.",
+      "legenda": "Tudo certo, confirme.",
+      "pausa_depois": 0.5,
+      "imagem": "Clique em 'Confirmar importação'; UI.importarResultado enche a barra até 'Importação concluída.'",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "Mostre este vídeo pra quem cuida da planilha.",
+      "legenda": "Mostre este vídeo para quem cuida da planilha.",
+      "pausa_depois": 0.8,
+      "imagem": "Fundo branco; a célula inicial volta, agora com o cabeçalho 'Telefone' e o ponto turquesa.",
+      "tela": "Mostre para quem cuida dela"
+    }
+  ],
+  "cta": "Mostre para quem cuida da planilha",
+  "funcionalidades": [31],
+  "aviso_teste": false
+}

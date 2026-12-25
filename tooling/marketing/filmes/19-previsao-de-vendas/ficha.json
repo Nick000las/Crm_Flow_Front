@@ -1,0 +1,83 @@
+{
+  "nome": "Previsão de vendas: antes, durante e no fim do mês",
+  "serie": "Lançamento",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar como ler, corrigir e conferir a previsão de vendas ao longo do mês.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Consideração",
+  "funcionalidade": "Previsão de vendas, pendências da previsão e acerto da previsão",
+  "roteiro": "No dia 10, o sócio pergunta quanto vai entrar. O palpite da planilha dá lugar à previsão do Matiz. A régua do mês leva ao que fazer antes, durante e no fim, e volta ao dia 10 com um número que dá para conferir.",
+  "cenas": [
+    {
+      "tempo": "0,3 a 4,5 s (voz estimada)",
+      "imagem": "Um 10 enorme embaixo da régua do mês",
+      "texto": "Quanto entra este mês?",
+      "narracao": "Dia dez, seu sócio pergunta quanto vai entrar esse mês."
+    },
+    {
+      "tempo": "5,0 a 8,4 s (voz estimada)",
+      "imagem": "Planilha com o valor de fevereiro trocando três vezes",
+      "texto": "120 mil? 180 mil? 150 mil?",
+      "narracao": "Você abre a planilha e arrisca um número."
+    },
+    {
+      "tempo": "9,0 a 12,1 s (voz estimada)",
+      "imagem": "A célula abre e vira os números da previsão",
+      "texto": "Previsão de vendas.",
+      "narracao": "No Matiz, abra a previsão de vendas."
+    },
+    {
+      "tempo": "12,7 a 18,0 s (voz estimada)",
+      "imagem": "Aproximação em Realizado e depois em Valor provável",
+      "texto": "Já vendido. / Provável.",
+      "narracao": "Ela mostra o que já foi vendido e o valor provável do resto."
+    },
+    {
+      "tempo": "18,5 a 23,1 s (voz estimada)",
+      "imagem": "Lista de fevereiro: valor, probabilidade e valor provável de três negócios",
+      "texto": "47.600 × 40% / 58.700 × 40% / 88.400 × 60% / Soma 95.560.",
+      "narracao": "O provável leva em conta a chance de cada negócio fechar."
+    },
+    {
+      "tempo": "23,7 a 28,7 s (voz estimada)",
+      "imagem": "O ponto volta ao dia 1; blocos Sem previsão e Sem valor",
+      "texto": "Antes.",
+      "narracao": "Antes de o mês começar, procure negócio sem data e sem valor."
+    },
+    {
+      "tempo": "29,3 a 33,9 s (voz estimada)",
+      "imagem": "Dia 15: três atrasados marcados recebem a mesma data prevista",
+      "texto": "Durante.",
+      "narracao": "Durante o mês, veja os atrasados. Dá pra corrigir vários juntos."
+    },
+    {
+      "tempo": "34,5 a 38,6 s (voz estimada)",
+      "imagem": "Dia 28: barras de previsto e realizado de janeiro e fevereiro, 92%",
+      "texto": "No fim.",
+      "narracao": "Quando o mês fecha, compare o previsto com o vendido."
+    },
+    {
+      "tempo": "39,2 a 44,2 s (voz estimada)",
+      "imagem": "Clarão de foto no dia 1, segunda-feira; leitura do acerto da previsão",
+      "texto": "Foto da primeira segunda-feira.",
+      "narracao": "O previsto é a foto da primeira segunda-feira. Ele não muda depois."
+    },
+    {
+      "tempo": "44,9 a 50,3 s (voz estimada)",
+      "imagem": "O 10 volta, ao lado da mesma pergunta e dos números da previsão",
+      "texto": "10 / Quanto entra este mês?",
+      "narracao": "Com o sócio, a conversa começa por um número que dá pra conferir."
+    },
+    {
+      "tempo": "50,9 a 55,1 s (voz estimada)",
+      "imagem": "A régua vira uma linha; chamada e logotipo",
+      "texto": "Fale com a gente pelo direct.",
+      "narracao": "Se quiser ver essa tela, mande uma mensagem pra gente."
+    }
+  ],
+  "legenda": "Dia 10. O seu sócio pergunta quanto vai entrar no mês, e a resposta sai de uma planilha aberta às pressas.\n\nA previsão de vendas do Matiz soma o que já foi vendido e o valor provável do que está em aberto. A conta usa a chance de cada negócio, que você define por etapa.\n\nEla depende de dado em dia. Por isso, a tela separa os negócios sem data, sem valor e atrasados. No fim do mês, você compara o previsto com o vendido.\n\nQuer ver essa tela? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#PrevisaoDeVendas", "#CRM", "#GestaoComercial", "#VendasB2B"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Vídeo de lançamento de 40 a 70 s: situação real, nome do recurso, antes, durante e depois, e uma chamada",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

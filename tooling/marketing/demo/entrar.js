@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 import { request } from '@playwright/test';
 
-import { CACHE } from '../motor/ambiente.js';
+import { CACHE } from './ambiente.js';
 import { SENHA } from './equipe.js';
 
 export const APP = process.env.DEMO_APP ?? 'http://127.0.0.1:4490';

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--azul);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 70px;
+      }
+      .apoio {
+        left: 80px;
+        top: 664px;
+        font-size: 44px;
+      }
+      #o {
+        left: 80px;
+        top: 816px;
+        transform: scale(2.7);
+        transform-origin: 0 0;
+        width: 560px;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      #o .ui-etapa__negocios,
+      #o .ui-etapa__acoes {
+        display: none;
+      }
+      #cur {
+        left: 760px;
+        top: 1112px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo" style="top: 88px; font-size: 104px; color: #aeb9cf">
+        “Minha empresa | é diferente. | Será que serve?”
+      </h1>
+      <h2 class="titulo" style="top: 448px; font-size: 172px">Serve.</h2>
+      <p class="apoio" data-texto>Exemplo: o funil de uma vidraçaria.</p>
+      <div id="o"></div>
+      <div id="cur"></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      o.innerHTML =
+        UI.etapa({ posicao: 1, nome: 'Medição na obra', cor: '#3b82f6', chance: 20, dias: 3 }) +
+        UI.etapa({
+          posicao: 2,
+          nome: 'Arquiteto aprovou',
+          cor: '#8b5cf6',
+          chance: 60,
+          dias: 7,
+          estado: 'renomeando',
+        }) +
+        UI.etapa({ posicao: 3, nome: 'Vidro na têmpera', cor: '#f59e0b', chance: 90, dias: 5 }) +
+        UI.etapa({ posicao: 4, nome: 'Instalação marcada', cor: '#f97316', chance: 95, dias: 5 });
+      cur.innerHTML = UI.cursor({ tamanho: 110 });
+    </script>
+  </body>
+</html>

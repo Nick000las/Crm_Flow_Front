@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .titulo {
+        word-spacing: 0.05em;
+      }
+      #cena {
+        background: var(--tinta);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        width: 920px;
+        color: #fff;
+        word-spacing: 0.05em;
+      }
+      #f1 {
+        top: 290px;
+        font-size: 116px;
+      }
+      #f2,
+      #f3,
+      #f4 {
+        top: 266px;
+        font-size: 136px;
+      }
+      #f5 {
+        top: 330px;
+        font-size: 112px;
+        color: var(--tinta);
+      }
+      #rotulo {
+        position: absolute;
+        left: 90px;
+        top: 838px;
+        font:
+          500 38px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: #c3cde0;
+      }
+      .papel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: #fff;
+        border-radius: 11px;
+      }
+      #regra {
+        width: 368px;
+        height: 154px;
+        border: 1px solid #dce4f0;
+      }
+      #regra .cab,
+      #regra .lin {
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        border-bottom: 1px solid #dce4f0;
+      }
+      #regra .cab {
+        height: 36px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #4c5f7d;
+      }
+      #regra .lin {
+        height: 60px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      #regra .cab > *,
+      #regra .lin > * {
+        width: 50%;
+      }
+      #regra .pe {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 0;
+        height: 57px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #regra .estado {
+        position: absolute;
+        left: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #4c5f7d;
+      }
+      #regra .estado i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #aeb9cb;
+      }
+      #regra .estado.muda i {
+        background: #aa6808;
+      }
+      #regra .pe .ui-botao {
+        margin-left: auto;
+      }
+      .valores {
+        position: relative;
+        height: 36px;
+      }
+      .valores .ui-campo {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+      }
+      #opcoes {
+        position: absolute;
+        left: 184px;
+        top: 86px;
+        width: 168px;
+        padding: 4px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgb(16 28 49/12%),
+          0 6px 16px -4px rgb(16 28 49/18%);
+        z-index: 5;
+      }
+      #opcoes p {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      #ficha {
+        width: 360px;
+        height: 470px;
+        padding: 16px;
+        overflow: hidden;
+      }
+      .campo {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+      }
+      #resto {
+        position: absolute;
+        inset: 0;
+      }
+      .travado .ui-campo__caixa {
+        background: #f3f6fb;
+        opacity: 0.62;
+      }
+      .rs {
+        color: #4c5f7d;
+        margin-right: 8px;
+      }
+      #dica {
+        position: absolute;
+        left: 132px;
+        top: 58px;
+        border-radius: 7px;
+        background: #101c31;
+        color: #fff;
+        font-size: 13px;
+        line-height: 18px;
+        padding: 7px 12px;
+        font-weight: 500;
+      }
+      #dica::after {
+        content: '';
+        position: absolute;
+        left: 86px;
+        bottom: -4px;
+        width: 10px;
+        height: 10px;
+        background: #101c31;
+        transform: rotate(45deg);
+        border-radius: 2px;
+      }
+      #claro {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      .quem {
+        position: absolute;
+        top: 630px;
+        font:
+          500 40px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--ardosia);
+      }
+      .mini {
+        width: 186px;
+        border: 1px solid #cfd9e8;
+        background: #f8fafd;
+        padding: 14px;
+      }
+      .mini .ui-campo {
+        margin-bottom: 14px;
+      }
+      .mini .ui-campo:last-child {
+        margin-bottom: 0;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #ficha {
+        transform-origin: 0 0;
+        left: 90px;
+        top: 800px;
+        transform: scale(2.6);
+      }
+      #dica {
+        left: 150px;
+        top: 56px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo" style="font-size: 138px">Cada um vê | o que precisa.</h1>
+      <div class="papel ui" id="ficha"></div>
+      <div id="cursor" style="left: 760px; top: 1140px"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const c = (i, h) => `<div class="campo" style="top:${16 + 74 * i}px">${h}</div>`;
+      document.querySelector('#ficha').innerHTML =
+        c(0, UI.campo({ rotulo: 'Nome', obrigatorio: true, valor: 'Marina Couto' })) +
+        c(
+          1,
+          UI.campo({ rotulo: 'Valor', valor: '§47600', classe: 'travado' }).replace(
+            '§',
+            '<span class="rs">R$</span>',
+          ),
+        ) +
+        c(2, UI.campo({ rotulo: 'Telefone', valor: '(11) 90000-0113' })) +
+        c(3, UI.campo({ rotulo: 'E-mail', valor: 'marina@exemplo.com.br' })) +
+        c(4, UI.campo({ rotulo: 'Empresa', valor: 'Couto Escritórios' })) +
+        c(5, UI.campo({ rotulo: 'Cargo', valor: 'Compras' })) +
+        '<div id="dica">Sem permissão para editar</div>';
+      document.querySelector('#cursor').innerHTML = UI.cursor({ tamanho: 120 });
+    </script>
+  </body>
+</html>

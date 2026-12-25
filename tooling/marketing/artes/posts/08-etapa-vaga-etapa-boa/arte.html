@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--coral);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .baixo {
+        left: 0;
+        top: 720px;
+        width: 1080px;
+        height: 720px;
+        background: #fff;
+      }
+      .rot {
+        left: 82px;
+        font: 500 44px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+      }
+      .titulo {
+        left: 72px;
+        font-size: 164px;
+        line-height: 1;
+      }
+      .vaga {
+        top: 186px;
+        filter: blur(9px);
+        color: #53617a;
+      }
+      .boa {
+        top: 900px;
+      }
+      .per {
+        left: 82px;
+        font-size: 46px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <div class="baixo"></div>
+      <p class="rot" style="top: 88px" data-texto>Etapa vaga</p>
+      <h1 class="titulo vaga">Em | andamento</h1>
+      <p class="apoio per" style="top: 568px" data-texto>Andando para onde?</p>
+      <p class="rot" style="top: 808px" data-texto>Etapa boa</p>
+      <h1 class="titulo boa">Amostra | aprovada.</h1>
+      <p class="apoio per" style="top: 1290px" data-texto>O cliente aprovou? É sim ou não.</p>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

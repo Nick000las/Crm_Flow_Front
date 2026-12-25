@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--folha);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 116px;
+      }
+      .k {
+        width: 232px;
+        height: 232px;
+        border-radius: 50%;
+        background: #1d2b49;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .k b {
+        font: 500 92px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .k span {
+        font: 500 34px/1.1 'Inter Matiz';
+        color: #c6d0e3;
+        letter-spacing: -0.02em;
+      }
+      .lig {
+        left: 440px;
+        top: 1160px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: var(--folha);
+        display: grid;
+        place-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo">O que saber | antes de discar.</h1>
+      <div id="t" style="left: 0; top: 0"></div>
+      <div class="lig">
+        <svg width="96" height="96" viewBox="0 0 24 24" fill="#fff">
+          <path
+            d="M22 16.920v3a2 2 0 0 1-2.180 2 19.800 19.800 0 0 1-8.630-3.070 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.120 4.180 2 2 0 0 1 4.110 2h3a2 2 0 0 1 2 1.720c.13.96.36 1.900.7 2.810a2 2 0 0 1-.45 2.110L8.090 9.910a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.45c.91.34 1.850.57 2.810.7A2 2 0 0 1 22 16.920z"
+          />
+        </svg>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      [
+        'nome',
+        'cargo',
+        'empresa',
+        'pedido',
+        'valor',
+        'prazo',
+        'objeção',
+        'decisor',
+        'combinado',
+      ].forEach((w, i) =>
+        t.insertAdjacentHTML(
+          'beforeend',
+          `<div class="k" style="position:absolute;left:${124 + (i % 3) * 300}px;top:${388 + ((i / 3) | 0) * 256}px"><b>${i + 1}</b><span>${w}</span></div>`,
+        ),
+      );
+    </script>
+  </body>
+</html>

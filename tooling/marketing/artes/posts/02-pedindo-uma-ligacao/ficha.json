@@ -1,0 +1,15 @@
+{
+  "nome": "Este negócio está pedindo uma ligação",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar o selo “Esfriando” e como ler um cartão parado.",
+  "tema": "Leads esfriando no quadro de negócios",
+  "publico": "Camila, vendedora ou SDR",
+  "jornada": "Consideração",
+  "laminas": [
+    "Este negócio está pedindo uma ligação. Nove dias sem contato. Rafael é quem liga. Vale a ligação."
+  ],
+  "legenda": "R$ 58.700 e nove dias sem ninguém falar com o cliente. Isso costuma aparecer na reunião do fim do mês, quando já não dá para fazer muito.\n\nNo Matiz, cada etapa tem o seu prazo. Passou dos dias que você definiu, o cartão ganha o selo “Esfriando”, com o responsável e o valor no mesmo lugar.\n\nConheça o Matiz: fale com a gente pelo direct. Os dados da imagem são fictícios.",
+  "hashtags": ["#MatizCRM", "#VendasB2B", "#FunilDeVendas", "#FollowUp", "#GestãoComercial"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Tela do produto com três marcações"
+}

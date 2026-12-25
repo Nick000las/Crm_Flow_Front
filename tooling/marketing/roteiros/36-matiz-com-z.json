@@ -1,0 +1,60 @@
+{
+  "numero": 36,
+  "nome": "Matiz com z",
+  "serie": "Por dentro da marca",
+  "duracao_alvo": 25,
+  "ideia": "A palavra 'matriz' ocupa o quadro, o R sai andando e o espaço se fecha em 'matiz'. O pingo do i troca de cor no tempo da voz e termina em azul.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Se você leu matriz, leia de novo. É Matiz, com zê.",
+      "legenda": "Se você leu \"matriz\", leia de novo. É Matiz, com z.",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: 'matriz' gigante em Plus Jakarta Sans; o 'r' sai e as letras se fecham.",
+      "tela": "matiz"
+    },
+    {
+      "id": "f2",
+      "texto": "Matiz é a variação de uma mesma cor.",
+      "legenda": "Matiz é a variação de uma mesma cor.",
+      "pausa_depois": 0.6,
+      "imagem": "O ponto do i cresce até ocupar menos de um quarto do quadro e passa por três tons de azul.",
+      "tela": "Uma cor, vários tons"
+    },
+    {
+      "id": "f3",
+      "texto": "Cada empresa tem o seu jeito de vender.",
+      "legenda": "Cada empresa tem o seu jeito de vender.",
+      "pausa_depois": 0.6,
+      "imagem": "O ponto volta ao i; a palavra encolhe e abre espaço para a lista de etapas.",
+      "tela": ""
+    },
+    {
+      "id": "f4",
+      "texto": "Por isso, as etapas têm os nomes que você usa.",
+      "legenda": "Por isso, as etapas têm os nomes que você usa.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.editorEtapas({soLista:true}): três nomes trocam no lugar, 'Visita técnica', 'Medição', 'Amostra'. As cores das etapas podem variar; o resto da interface fica igual.",
+      "tela": "Os nomes que você usa"
+    },
+    {
+      "id": "f5",
+      "texto": "Até o pingo do i muda de cor.",
+      "legenda": "Até o pingo do i muda de cor.",
+      "pausa_depois": 0.6,
+      "imagem": "Logo com MZ.logos(); o pingo troca de cor e para no azul. Só o logo muda: não existe tema por empresa, então nenhuma tela do sistema troca de cor aqui.",
+      "tela": ""
+    },
+    {
+      "id": "f6",
+      "texto": "Conheça o Matiz.",
+      "legenda": "Conheça o Matiz.",
+      "pausa_depois": 0.9,
+      "imagem": "Logo parado e slogan 'Seu jeito de vender.' embaixo.",
+      "tela": "Seu jeito de vender."
+    }
+  ],
+  "cta": "Conheça o Matiz",
+  "funcionalidades": [2],
+  "aviso_teste": false
+}

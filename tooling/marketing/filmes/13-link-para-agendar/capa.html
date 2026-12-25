@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: #12a594;
+      }
+      .baixo {
+        position: absolute;
+        left: 0;
+        top: 860px;
+        width: 1080px;
+        height: 1060px;
+        background: var(--nevoa);
+      }
+      .capa > .objeto {
+        left: 40px;
+        top: 930px;
+      }
+      .vis {
+        position: relative;
+        height: 300px;
+        overflow: hidden;
+        width: 362px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa escura">
+      <div class="baixo"></div>
+      <p class="serie">Como faz</p>
+      <h1 class="titulo">Deixe o | cliente | escolher.</h1>
+      <div class="objeto" id="o"></div>
+      <span
+        style="
+          position: absolute;
+          left: 888px;
+          top: 1384px;
+          width: 84px;
+          height: 84px;
+          border-radius: 50%;
+          background: #12a594;
+        "
+      ></span>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      o.innerHTML =
+        '<div style="width:362px;border-radius:14px;background:#fff;border:1px solid #dfe5ee;padding:18px">' +
+        UI.agendaPublica({
+          etapa: 'horario',
+          dias: ['Segunda, 15/02', 'Terça, 16/02', 'Quarta, 17/02', 'Quinta, 18/02'],
+          dia: 2,
+          diaTitulo: 'Quarta-feira, 17/02',
+          marcada: true,
+          hora: 1,
+          horas: [
+            ['13:00', 'Rafael Nunes'],
+            ['14:30', 'Rafael Nunes'],
+            ['16:00', 'Camila Rocha'],
+            ['17:00', 'Camila Rocha'],
+          ],
+          dados: false,
+          largura: 324,
+          estilo: 'padding:0;border:0;box-shadow:none',
+        }) +
+        '</div>';
+      o.style.transform = 'scale(2.76)';
+      o.querySelectorAll(
+        '.ui-publica__cabeca,.ui-agendar__servicos,.ui-agendar__horario>.ui-publica__legenda,.ui-agendar__semana',
+      ).forEach((e) => (e.style.display = 'none'));
+    </script>
+  </body>
+</html>

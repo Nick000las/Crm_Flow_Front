@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>As suas etapas</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--violeta);
+      }
+      .mundo {
+        isolation: isolate;
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+        color: var(--tinta);
+      }
+      .mundo.noite {
+        background: var(--tinta);
+        color: #fff;
+      }
+      .g {
+        position: absolute;
+        left: 80px;
+        white-space: nowrap;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      .linha {
+        display: block;
+        position: relative;
+        width: max-content;
+      }
+      .linha .marca {
+        position: absolute;
+        z-index: 0;
+        left: -0.05em;
+        right: -0.06em;
+        top: 0.03em;
+        bottom: -0.04em;
+        background: var(--violeta);
+        transform-origin: 0 50%;
+      }
+      .linha .t {
+        position: relative;
+        z-index: 1;
+      }
+      .linha:last-child .marca {
+        bottom: -0.17em;
+      }
+      .antes {
+        position: absolute;
+        left: 86px;
+        top: 440px;
+        font:
+          500 64px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .antes .risco {
+        position: absolute;
+        left: -6px;
+        right: -8px;
+        top: 54%;
+        height: 7px;
+        background: var(--violeta);
+        transform-origin: 0 50%;
+      }
+      .cursor {
+        display: inline-block;
+        width: 0.045em;
+        height: 0.86em;
+        background: var(--violeta);
+        vertical-align: -0.1em;
+        margin-left: 0.05em;
+      }
+      .fila {
+        position: absolute;
+        left: 80px;
+        top: 1255px;
+        font-size: 158px;
+        color: #c3cbd8;
+      }
+      .noite .fila {
+        color: #33425f;
+      }
+      .passagem {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 18px;
+        height: 1920px;
+        background: var(--violeta);
+      }
+      .mz-ponto {
+        letter-spacing: 0;
+      }
+      #lista {
+        position: absolute;
+        left: 70px;
+        top: 690px;
+        transform-origin: 0 0;
+      }
+      #lista .ui-etapa__linha {
+        min-height: 71px;
+        padding-inline: 8px;
+      }
+      #lista .ui-etapa__acoes,
+      #lista .ui-etapa__negocios {
+        display: none;
+      }
+      #lista .ui-etapa__renomear {
+        width: 100%;
+      }
+      #lista .ui-editor-etapas {
+        padding: 0;
+        border-radius: 12px;
+        background: #fff;
+      }
+      #lista .ui-cursor-texto {
+        width: 1.5px;
+        background: var(--violeta);
+      }
+      #rato {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="19"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="19"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <!-- 1. A palavra que ninguém usa -->
+        <div class="mundo" id="m1">
+          <p class="g" id="p1" style="top: 270px; font-size: 100px; line-height: 1">
+            Alguém aí fala
+          </p>
+          <h1 class="g" id="w1" style="top: 392px; font-size: 330px; line-height: 0.9">
+            <span class="linha"><i class="marca"></i><span class="t">quali-</span></span
+            ><span class="linha"><i class="marca"></i><span class="t">fica-</span></span
+            ><span class="linha"><i class="marca"></i><span class="t">ção?</span></span>
+          </h1>
+        </div>
+        <!-- 2. A palavra da equipe, digitada -->
+        <div class="mundo" id="m2">
+          <p class="g" id="p2" style="top: 440px; font-size: 100px; line-height: 1">Vocês falam</p>
+          <h1 class="g" id="w2" style="top: 586px; font-size: 214px; line-height: 1.02"></h1>
+          <p class="g fila">Negociação</p>
+        </div>
+        <!-- 3 e 4. A barra de digitação troca o nome e o claro/escuro -->
+        <div class="mundo noite" id="m3">
+          <p class="antes">Negociação<i class="risco"></i></p>
+          <h1 class="g" id="w3" style="top: 560px; font-size: 258px; line-height: 1.04">
+            falta<br />o sócio<i class="mz-ponto"></i>
+          </h1>
+          <p class="g fila">Fechamento</p>
+        </div>
+        <div class="mundo" id="m4">
+          <p class="antes">Fechamento<i class="risco"></i></p>
+          <h1 class="g" id="w4" style="top: 550px; font-size: 270px; line-height: 1.04">
+            só<br />assinar<i class="mz-ponto"></i>
+          </h1>
+        </div>
+        <!-- 5. O lugar real em que isso se faz -->
+        <div class="mundo noite" id="m5">
+          <h1 class="g" id="w5" style="top: 270px; font-size: 186px; line-height: 1">
+            As suas<br />etapas<i class="mz-ponto"></i>
+          </h1>
+          <div id="lista"></div>
+          <div id="rato"></div>
+        </div>
+        <!-- 6. Fecho -->
+        <div class="mundo" id="m6">
+          <h1 class="g" id="w6" style="top: 380px; font-size: 164px; line-height: 1.05">
+            As suas<br />etapas<i class="mz-ponto"></i><br />Com os seus<br />nomes<i
+              class="mz-ponto"
+            ></i>
+          </h1>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="118"
+            data-ponto="#7a5af8"
+            style="position: absolute; left: 84px; top: 1150px"
+          ></div>
+        </div>
+        <div class="passagem" id="barra"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/marcador-traco.wav"
+        data-start="2.55"
+        data-duration="0.5"
+        data-track-index="8"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="3.40"
+        data-duration="0.18"
+        data-track-index="9"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="3.75"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.34"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="3.90"
+        data-duration="0.25"
+        data-track-index="11"
+        data-volume="0.38"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="4.05"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.34"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="4.20"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.38"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="4.35"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.34"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="4.50"
+        data-duration="0.25"
+        data-track-index="11"
+        data-volume="0.38"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="4.65"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.34"
+      ></audio>
+      <audio
+        id="s10"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="4.80"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.38"
+      ></audio>
+      <audio
+        id="s11"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="6.45"
+        data-duration="0.25"
+        data-track-index="10"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s12"
+        class="clip"
+        src="assets/som/whoosh-curto-3.wav"
+        data-start="10.40"
+        data-duration="0.42"
+        data-track-index="11"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s13"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.95"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="s14"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="12.60"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.26"
+      ></audio>
+      <audio
+        id="s15"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="12.74"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s16"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="12.88"
+        data-duration="0.25"
+        data-track-index="11"
+        data-volume="0.26"
+      ></audio>
+      <audio
+        id="s17"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="13.02"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s18"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="13.16"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.26"
+      ></audio>
+      <audio
+        id="s19"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="13.30"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s20"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="13.44"
+        data-duration="0.25"
+        data-track-index="11"
+        data-volume="0.26"
+      ></audio>
+      <audio
+        id="s21"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="13.58"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.30"
+      ></audio>
+      <audio
+        id="s22"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="14.00"
+        data-duration="0.28"
+        data-track-index="9"
+        data-volume="0.30"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)];
+      const tl = gsap.timeline({ paused: true });
+      MZ.logos();
+      // Digitação: cada letra entra no fluxo na sua vez, e o cursor de texto anda junto.
+      function digita(alvo, linhas, { ponto = true } = {}) {
+        const el = typeof alvo === 'string' ? q(alvo) : alvo,
+          ls = [];
+        el.textContent = '';
+        linhas.forEach((l, n) => {
+          const d = document.createElement('span');
+          d.style.display = 'block';
+          [...l].forEach((c) => {
+            const s = document.createElement('span');
+            s.textContent = c;
+            s.style.display = 'none';
+            s.style.whiteSpace = 'pre';
+            d.append(s);
+            ls.push(s);
+          });
+          if (ponto && n === linhas.length - 1) {
+            const b = document.createElement('i');
+            b.className = 'mz-ponto';
+            b.style.display = 'none';
+            d.append(b);
+            ls.push(b);
+          }
+          if (!n) {
+            const v = document.createElement('span');
+            v.textContent = '\u200b';
+            d.prepend(v);
+          }
+          el.append(d);
+        });
+        return ls;
+      }
+      const escreve = (ls, t, passo) =>
+        ls.forEach((l, i) =>
+          tl.set(l, { display: 'inline-block' }, t + Math.round(i * passo * 30) / 30),
+        );
+      const pisca = (el, t, n) => {
+        for (let i = 0; i < n; i++)
+          tl.set(el, { opacity: 0 }, t + i * 0.8 + 0.4).set(el, { opacity: 1 }, t + i * 0.8 + 0.8);
+      };
+
+      // 1. Seleção: a mesma marca de quem vai apagar um texto.
+      gsap.set('.linha .marca', { scaleX: 0 });
+      gsap.set(['#m2', '#barra'], { autoAlpha: 0 });
+      qa('#w1 .linha').forEach((l, i) => {
+        const t = 2.55 + i * 0.14;
+        tl.to(l.querySelector('.marca'), { scaleX: 1, duration: 0.24, ease: 'power2.inOut' }, t).to(
+          l.querySelector('.t'),
+          { color: '#fff', duration: 0.1, ease: 'none' },
+          t + 0.08,
+        );
+      });
+      // 2. Uma tecla apaga tudo; entra o nome que a equipe usa.
+      tl.set('#m2', { autoAlpha: 1 }, 3.4).set('#m1', { autoAlpha: 0 }, 3.4);
+      const l2 = digita('#w2', ['visita', 'marcada']);
+      const c2 = document.createElement('i');
+      c2.className = 'cursor';
+      const segue = (l, t) => tl.call(() => {}, null, t);
+      q('#w2').lastChild.append(c2);
+      const c1 = c2.cloneNode();
+      q('#w2').firstChild.append(c1);
+      gsap.set(c2, { display: 'none' });
+      const t2 = 3.75;
+      escreve(l2, t2, 0.075);
+      tl.set(c1, { display: 'none' }, t2 + 6 * 0.075).set(
+        c2,
+        { display: 'inline-block' },
+        t2 + 6 * 0.075,
+      );
+      pisca(c2, t2 + l2.length * 0.075 + 0.1, 1);
+      // 3 a 6. A barra ocupa a altura inteira e, ao passar, deixa o outro nome.
+      const passa = (novo, t, d, volta) => {
+        const velho = '#m' + (novo[2] - 1);
+        const x0 = volta ? 1080 : -18,
+          x1 = volta ? -18 : 1080;
+        tl.set('#barra', { autoAlpha: 1 }, t).fromTo(
+          '#barra',
+          { x: x0 },
+          { x: x1, duration: d, ease: 'power2.inOut', immediateRender: false },
+          t,
+        );
+        tl.fromTo(
+          novo,
+          { clipPath: volta ? 'inset(0px 0px 0px 1080px)' : 'inset(0px 1080px 0px 0px)' },
+          { clipPath: 'inset(0px 0px 0px 0px)', duration: d, ease: 'power2.inOut' },
+          t,
+        );
+        tl.set('#barra', { autoAlpha: 0 }, t + d).set(velho, { autoAlpha: 0 }, t + d);
+      };
+      passa('#m3', 6.35, 0.62, false);
+      passa('#m4', 8.45, 0.58, true);
+      passa('#m5', 10.3, 0.58, false);
+      gsap.set('.antes .risco', { scaleX: 0 });
+      tl.to('#m3 .risco', { scaleX: 1, duration: 0.3, ease: 'power2.inOut' }, 7.05).to(
+        '#m4 .risco',
+        { scaleX: 1, duration: 0.3, ease: 'power2.inOut' },
+        9.1,
+      );
+      // 5. Interface: a etapa é renomeada na própria linha.
+      const E = 2.9,
+        et = [
+          ['Chegou agora', '#3b82f6', 10, 3],
+          ['Visita marcada', '#6366f1', 40, 5],
+          ['Proposta enviada', '#8b5cf6', 60, 7],
+          ['Falta o sócio', '#f59e0b', 75, 7],
+          ['Só assinar', '#f97316', 90, 5],
+        ].map(([nome, cor, chance, dias]) => ({ nome, cor, chance, dias }));
+      q('#lista').innerHTML = UI.editorEtapas({ soLista: true, largura: 940 / E, etapas: et });
+      gsap.set('#lista', { scale: E });
+      const linha3 = qa('#lista .ui-etapa')[2],
+        textos = linha3.querySelector('.ui-etapa__textos');
+      const nome3 = linha3.querySelector('.ui-etapa__nome');
+      const molde = document.createElement('div');
+      molde.innerHTML = UI.etapa({ ...et[2], estado: 'renomeando' });
+      const campo = molde.querySelector('.ui-campo');
+      textos.prepend(campo);
+      gsap.set(campo, { display: 'none' });
+      const val = campo.querySelector('.ui-campo__valor');
+      const novas = digita(val, ['Orçamento na mão'], { ponto: false });
+      val.firstChild.style.display = 'inline';
+      const velho = document.createElement('span');
+      velho.textContent = 'Proposta enviada';
+      velho.style.cssText = 'background:#7a5af8;color:#fff;border-radius:2px';
+      val.prepend(velho);
+      q('#rato').innerHTML = UI.cursor({ tamanho: 92 });
+      gsap.set('#rato', { x: 1130, y: 1560 });
+      tl.fromTo(
+        '#rato',
+        { x: 1130, y: 1560 },
+        { x: 645, y: 1190, duration: 0.75, ease: 'power3.inOut' },
+        11.15,
+      );
+      tl.to('#rato', { scale: 0.86, transformOrigin: '0 0', duration: 0.08 }, 11.95).to(
+        '#rato',
+        { scale: 1, duration: 0.14 },
+        12.05,
+      );
+      tl.set(nome3, { display: 'none' }, 12).set(campo, { display: 'flex' }, 12);
+      tl.to('#rato', { x: 1130, y: 1500, duration: 0.6, ease: 'power3.inOut' }, 12.2);
+      tl.set(velho, { display: 'none' }, 12.55);
+      escreve(novas, 12.6, 0.07);
+      const pronto = nome3.cloneNode();
+      pronto.textContent = 'Orçamento na mão';
+      nome3.after(pronto);
+      gsap.set(pronto, { display: 'none' });
+      tl.set(campo, { display: 'none' }, 14).set(pronto, { display: 'block' }, 14);
+      // 6. Fecho
+      passa('#m6', 15.1, 0.62, true);
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        16.05,
+      );
+      tl.set({}, {}, 19);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

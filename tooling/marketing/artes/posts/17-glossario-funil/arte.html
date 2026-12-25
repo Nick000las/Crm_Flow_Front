@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--violeta);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .v {
+        left: 62px;
+        top: 60px;
+        font: 600 330px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+      }
+      .v i {
+        display: inline-block;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: var(--violeta);
+        margin: 0 24px 78px 32px;
+      }
+      .s {
+        left: 84px;
+        top: 448px;
+        font: 500 42px/1 'Inter Matiz';
+        color: var(--ardosia);
+      }
+      .k {
+        word-spacing: 0.05em;
+        text-wrap: balance;
+        left: 80px;
+        width: 920px;
+        font: 600 60px/1.16 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        padding-left: 84px;
+      }
+      .k b {
+        position: absolute;
+        left: 4px;
+        font-weight: 600;
+      }
+      .ex {
+        left: 164px;
+        width: 836px;
+        font-size: 44px;
+        color: var(--ardosia);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="v" data-texto>fu<i></i>nil</h1>
+      <p class="s" data-texto>substantivo masculino</p>
+      <p class="k" style="top: 580px" data-texto>
+        <b>1</b>Na cozinha, passa o óleo para a garrafa sem derramar.
+      </p>
+      <p class="k" style="top: 836px" data-texto>
+        <b>2</b>Em vendas, mostra em que etapa está cada negócio e onde ele derrama.
+      </p>
+      <p class="apoio ex" style="top: 1150px" data-texto>
+        “O funil está cheio na proposta e vazio no fechamento.”
+      </p>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

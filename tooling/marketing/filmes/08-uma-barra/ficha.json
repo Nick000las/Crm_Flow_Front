@@ -1,0 +1,40 @@
+{
+  "nome": "Uma barra. A resposta pronta.",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que a resposta repetida sai do menu da barra, já com o nome do cliente.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, e Camila, vendedora",
+  "jornada": "Consideração",
+  "funcionalidade": "Respostas rápidas com barra na conversa (demonstração em ambiente de teste)",
+  "roteiro": "Cinco clientes fazem a mesma pergunta e chega mais um. A conversa abre, a tecla da barra aparece e é pressionada. O menu traz a resposta, um clique coloca o texto no campo com o nome da cliente, outro clique envia. A barra da tecla fica de pé e vira a primeira coluna do símbolo.",
+  "cenas": [
+    {
+      "tempo": "0 a 2,4 s",
+      "imagem": "Lista de conversas com a mesma pergunta; chega Daniela Furtado",
+      "texto": "A mesma pergunta de novo. | Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,4 a 5,4 s",
+      "imagem": "Conversa aberta; a tecla é pressionada e o menu de respostas rápidas abre",
+      "texto": "Uma barra. | Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "5,4 a 9,9 s",
+      "imagem": "A resposta entra no campo com o nome da cliente e é enviada",
+      "texto": "A resposta pronta. | Demonstração em ambiente de teste",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,9 a 14,9 s",
+      "imagem": "A tecla cresce, a barra fica de pé e forma o símbolo",
+      "texto": "Seu jeito de vender.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Nove da manhã e a pergunta sobre a entrega já chegou de seis clientes. Você digita a mesma resposta seis vezes?\n\nNo Matiz, a equipe guarda as respostas que mais usa. Na conversa, você digita a barra, escolhe e confere antes de enviar. O nome do cliente entra sozinho.\n\nO vídeo mostra uma demonstração em ambiente de teste.\n\nQuer ver com as perguntas que a sua equipe mais recebe? Fale com a gente pelo direct.",
+  "hashtags": ["#MatizCRM", "#AtendimentoAoCliente", "#CRM", "#VendasB2B", "#RotinaComercial"],
+  "cta": "Fale com a gente pelo direct",
+  "formato_referencia": "Vídeo de recurso de 10 a 15 s com um objeto protagonista (a tecla) que se transforma na marca"
+}

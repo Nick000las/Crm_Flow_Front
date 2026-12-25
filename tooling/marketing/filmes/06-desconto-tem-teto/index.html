@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O desconto tem teto</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .fala {
+        position: absolute;
+        left: 90px;
+        width: 910px;
+      }
+      #fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      #dia {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      /* O teto: uma linha que segura o número e de onde o orçamento se desenrola. */
+      #teto {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+        height: 12px;
+        border-radius: 6px;
+        background: var(--azul);
+      }
+      #rotulo {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        font:
+          500 44px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.012em;
+        color: #fff;
+      }
+      #numero {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        color: #fff;
+        font:
+          600 440px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.05em;
+      }
+      #numero span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      #janela {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+        height: 1300px;
+        overflow: hidden;
+        background: #fff;
+        --b: 1300px;
+        --r: 0px;
+        clip-path: inset(0px 0px var(--b) 0px round 0px 0px var(--r) var(--r));
+      }
+      #rolo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      /* Largura de celular do próprio sistema: uma coluna. */
+      #rolo .ui-orc-editor {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #rolo .ui-orc-item__numeros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #rolo .ui-orc-editor__dupla {
+        grid-template-columns: 1fr;
+      }
+      #rolo .ui-orc-editor__rodape {
+        grid-template-columns: 1fr;
+      }
+      #rolo .ui-orc-editor__acoes {
+        flex-direction: column-reverse;
+      }
+      #rolo .ui-orc-editor__acoes .ui-botao {
+        width: 100%;
+      }
+      #rolo i {
+        font-style: normal;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #ajuste {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+        border-radius: 40px;
+        background: #fff;
+        height: 336px;
+      }
+      #ajuste > div {
+        position: absolute;
+        left: 54px;
+        top: 46px;
+        transform-origin: 0 0;
+      }
+      #marca {
+        position: absolute;
+        left: 90px;
+        top: 1176px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.2"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14.2"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="fundo"></div>
+        <div id="dia"></div>
+        <h1 class="titulo fala" id="fala1" style="top: 272px; font-size: 112px; color: #fff">
+          O cliente pede | mais um pouco.
+        </h1>
+        <h1 class="titulo fala" id="fala2" style="top: 285px; font-size: 112px">
+          Passou do teto, | não salva.
+        </h1>
+        <h1 class="titulo fala" id="fala3" style="top: 285px; font-size: 112px">
+          Até 10%, | segue.
+        </h1>
+        <div id="janela" data-layout-allow-overflow data-layout-allow-overlap>
+          <div id="rolo"></div>
+        </div>
+        <div id="numero" data-layout-allow-overlap>
+          <span id="n5">5%</span><span id="n8">8%</span><span id="n10">10%</span
+          ><span id="n15">15%</span>
+        </div>
+        <p id="rotulo">Teto de desconto: 10%</p>
+        <h1 class="titulo fala" id="fala4" style="top: 350px; font-size: 140px; color: #fff">
+          O desconto | tem teto.
+        </h1>
+        <div id="ajuste"><div id="campo"></div></div>
+        <h1 class="titulo fala" id="fala5" style="top: 1052px; font-size: 82px; color: #fff">
+          Você escolhe qual.
+        </h1>
+        <div id="marca" data-logo="escuro" data-altura="76"></div>
+        <div id="teto"></div>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="1.0"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="1.72"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="2.57"
+        data-duration="0.43"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="3.35"
+        data-duration="0.7"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="7.0"
+        data-duration="0.17"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="7.22"
+        data-duration="0.2"
+        data-track-index="9"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="8.96"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.6"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="11.4"
+        data-duration="0.19"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s);
+      const S = 2.5,
+        LT = 640; // LT: altura da linha do teto
+      q('#rolo').innerHTML = UI.orcamentoEditor({
+        itens: [{ nome: 'Cadeira ergonômica Aurora Pro', quantidade: 8, preco: 1189 }],
+        teto: 10,
+        catalogo: false,
+        observacoes: false,
+        largura: 360,
+        foco: 'desconto',
+        desconto: '15',
+        id: 'ed',
+      });
+      const ED = q('#ed'),
+        val = ED.querySelector('.ui-orc-editor__desconto .ui-campo__valor');
+      q('#campo').innerHTML = UI.campo({
+        rotulo: 'Desconto máximo (%)',
+        valor: '10',
+        cursor: true,
+        estado: 'foco',
+        largura: 182,
+      });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      MZ.logos();
+      const p = [1, 2, 3, 4, 5].map((n) => MZ.palavras('#fala' + n, { janela: n === 4 }));
+      const tl = gsap.timeline({ paused: true });
+      gsap.set('#rolo', { scale: S });
+      gsap.set('#campo', { scale: 4.35 });
+      const rel = (e) => {
+        const a = q('#rolo').getBoundingClientRect(),
+          b = e.getBoundingClientRect();
+        return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
+      };
+      const aviso = ED.querySelector('.ui-teto'),
+        rod = ED.querySelector('.ui-orc-editor__rodape'),
+        avItem = ED.querySelector('.ui-orc-item__aviso');
+      const fD = rel(ED.querySelector('.ui-orc-editor__desconto')),
+        fV = rel(val),
+        fA = rel(aviso),
+        fR = rel(rod),
+        fB = rel(ED.querySelector('.ui-orc-editor__criar'));
+      const ESPACO = fA.h + 20 * S; // altura que o aviso ocupa, com o respiro
+      gsap.set(['#cursor', '#ajuste', '#fala4', '#fala5'], { autoAlpha: 0 });
+      gsap.set([...p[1], ...p[2], ...p[4]], { opacity: 0 });
+      gsap.set('#teto', { y: LT });
+      gsap.set('#rotulo', { y: LT - 64 });
+      // 1. O número sobe um degrau por vez, encosta no teto e força.
+      const NX = 80,
+        TOPO = LT + 12 - 74; // 74: respiro da letra acima do algarismo
+      const FECHADO = `inset(${LT + 6}px 0px ${1920 - LT - 6}px 0px)`;
+      const deg = [TOPO + 640, TOPO + 330, TOPO + 30];
+      gsap.set('#numero', { x: NX });
+      tl.fromTo('#numero', { y: deg[0] + 150 }, { y: deg[0], duration: 0.8, ease: 'expo.out' }, 0);
+      gsap.set(['#n8', '#n10', '#n15'], { autoAlpha: 0 });
+      const sobe = (de, para, y, t) => {
+        tl.to('#numero', { y, duration: 0.42, ease: 'power4.out' }, t);
+        tl.set(de, { autoAlpha: 0 }, t + 0.05).set(para, { autoAlpha: 1 }, t + 0.05);
+      };
+      sobe('#n5', '#n8', deg[1], 0.98);
+      sobe('#n8', '#n10', deg[2], 1.7);
+      tl.set('#n10', { autoAlpha: 0 }, 2.5).set('#n15', { autoAlpha: 1 }, 2.5);
+      tl.to('#numero', { y: TOPO - 14, duration: 0.12, ease: 'power2.out' }, 2.5)
+        .to('#teto', { y: LT - 18, duration: 0.1, ease: 'power2.out' }, 2.55)
+        .to('#rotulo', { y: LT - 82, duration: 0.1, ease: 'power2.out' }, 2.55);
+      tl.to('#teto', { y: LT, duration: 0.34, ease: 'power3.inOut' }, 2.72)
+        .to('#rotulo', { y: LT - 64, duration: 0.34, ease: 'power3.inOut' }, 2.72)
+        .to('#numero', { y: deg[2] + 10, duration: 0.36, ease: 'power3.inOut' }, 2.72);
+      // 2. O orçamento desenrola da linha e o número cai no campo.
+      const r1 = -(fD.y - 46);
+      gsap.set('#janela', { y: LT });
+      const Z = 3.7,
+        fx = (k) => -(20 * k - 36),
+        fy = (k) => -((fD.y / S) * k - 66);
+      gsap.set('#rolo', { scale: Z, x: fx(Z), y: fy(Z), opacity: 0 });
+      tl.to('#rolo', { opacity: 1, duration: 0.16, ease: 'none' }, 3.72);
+      tl.to('#rolo', { scale: S, x: 0, y: r1, duration: 0.75, ease: 'power3.inOut' }, 4.45);
+      const fim = (extra) => 1300 - (fR.y + fR.h - extra + r1) + 'px';
+      tl.to(p[0], { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, 3.25).to(
+        '#rotulo',
+        { autoAlpha: 0, duration: 0.18, ease: 'power2.in' },
+        3.25,
+      );
+      gsap.set('#dia', { clipPath: FECHADO });
+      tl.to(
+        '#dia',
+        { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.5, ease: 'power4.inOut' },
+        3.3,
+      );
+      tl.to('#janela', { '--b': '0px', duration: 0.6, ease: 'power4.inOut' }, 3.32);
+      gsap.set(val, { opacity: 0 });
+      tl.to('#numero', { color: '#101c31', duration: 0.25, ease: 'none' }, 3.36);
+      tl.to(
+        '#numero',
+        {
+          x: 90 + fx(Z) + (fV.x / S) * Z - 3,
+          y: LT + fy(Z) + (fV.y / S) * Z + 9,
+          scale: (14 * Z) / 440,
+          duration: 0.62,
+          ease: 'power4.inOut',
+        },
+        3.34,
+      );
+      tl.set('#numero', { autoAlpha: 0 }, 3.94).set(val, { opacity: 1 }, 3.94);
+      // O aviso abre embaixo do campo.
+      gsap.set(aviso, { autoAlpha: 0 });
+      gsap.set(avItem, { autoAlpha: 0 });
+      gsap.set(rod, { y: -ESPACO / S });
+      tl.to(rod, { y: 0, duration: 0.4, ease: 'power4.out' }, 4.6).fromTo(
+        aviso,
+        { autoAlpha: 0, y: -14 },
+        { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power4.out' },
+        4.75,
+      );
+      tl.fromTo(
+        p[1],
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+        4.72,
+      );
+      // 3. Baixa para 10: o aviso recolhe, a câmera desce até o total.
+      val.innerHTML = '1<i id="d5">5</i><i id="d0">0</i>';
+      gsap.set('#d0', { display: 'none' });
+      tl.set('#d5', { display: 'none' }, 7.0).set('#d0', { display: 'inline' }, 7.22);
+      tl.to(aviso, { autoAlpha: 0, duration: 0.18, ease: 'power2.in' }, 7.0);
+      tl.to(rod, { y: -ESPACO / S, duration: 0.35, ease: 'power3.inOut' }, 7.05);
+      tl.to(p[1], { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, 7.0);
+      const troca = (cls, de, para, t) => {
+        const el = ED.querySelector(cls);
+        el.innerHTML =
+          '<span style="position:relative;display:inline-block"><span class="a" style="display:inline-block">' +
+          de +
+          '</span><span class="n" style="position:absolute;right:0;top:0;white-space:nowrap">' +
+          para +
+          '</span></span>';
+        gsap.set(el.querySelector('.n'), { autoAlpha: 0 });
+        tl.set(el.querySelector('.a'), { autoAlpha: 0 }, t).set(
+          el.querySelector('.n'),
+          { autoAlpha: 1 },
+          t,
+        );
+      };
+      troca('.ui-orc-editor__descontos', '− R$ 1.426,80', '− R$ 951,20', 7.22);
+      troca('.ui-orc-editor__total', 'R$ 8.085,20', 'R$ 8.560,80', 7.22);
+      tl.set('#janela', { '--r': '36px' }, 7.02).to(
+        '#janela',
+        { '--b': fim(ESPACO), duration: 0.4, ease: 'power3.inOut' },
+        7.1,
+      );
+      tl.fromTo(
+        p[2],
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 },
+        7.55,
+      );
+      const bx = 90 + fB.x + fB.w * 0.66,
+        by = LT + r1 + fB.y - ESPACO + fB.h * 0.45;
+      tl.set('#cursor', { autoAlpha: 1 }, 7.95).fromTo(
+        '#cursor',
+        { x: 1130, y: 1700 },
+        { x: bx, y: by, duration: 0.8, ease: 'power3.inOut', immediateRender: false },
+        7.95,
+      );
+      tl.to(
+        '#cursor',
+        { scale: 0.86, transformOrigin: '0 0', duration: 0.09, ease: 'power2.out' },
+        8.95,
+      ).to(
+        '.ui-orc-editor__criar',
+        { scale: 0.97, transformOrigin: '50% 50%', duration: 0.09, ease: 'power2.out' },
+        8.95,
+      );
+      tl.to('#cursor', { scale: 1, duration: 0.14, ease: 'power2.out' }, 9.05).to(
+        '.ui-orc-editor__criar',
+        { scale: 1, duration: 0.14, ease: 'power2.out' },
+        9.05,
+      );
+      // 4. Salvou: o orçamento volta para dentro da linha, e a linha sobe para mostrar quem é o teto.
+      const T4 = 290;
+      tl.to('#cursor', { x: 1180, y: 1800, duration: 0.45, ease: 'power3.in' }, 9.2).to(
+        p[2],
+        { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' },
+        9.2,
+      );
+      tl.to('#janela', { '--b': '1300px', duration: 0.5, ease: 'power4.inOut' }, 9.25).set(
+        '#janela',
+        { autoAlpha: 0 },
+        9.77,
+      );
+      tl.to('#dia', { clipPath: FECHADO, duration: 0.5, ease: 'power4.inOut' }, 9.3);
+      tl.to('#teto', { y: T4 + 36, duration: 0.6, ease: 'power3.inOut' }, 9.62);
+      tl.set('#fala4', { autoAlpha: 1 }, 10.08).fromTo(
+        p[3],
+        { yPercent: -118 },
+        { yPercent: 0, duration: 0.6, stagger: 0.08, ease: 'power4.out' },
+        10.08,
+      );
+      tl.fromTo(
+        '#ajuste',
+        { autoAlpha: 0, y: 750 },
+        { autoAlpha: 1, y: 690, duration: 0.55, ease: 'power4.out' },
+        10.5,
+      );
+      // O dono muda o número e o teto acompanha.
+      q('#campo .ui-campo__valor').innerHTML = '1<span id="c0">0</span><span id="c2">2</span>';
+      gsap.set('#c2', { display: 'none' });
+      tl.set('#c0', { display: 'none' }, 11.4).set('#c2', { display: 'inline' }, 11.4);
+      tl.to('#teto', { y: T4 - 24, duration: 0.5, ease: 'power4.out' }, 11.42);
+      tl.set('#fala5', { autoAlpha: 1 }, 11.6).fromTo(
+        p[4],
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 },
+        11.65,
+      );
+      tl.fromTo('#marca', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 12.2);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

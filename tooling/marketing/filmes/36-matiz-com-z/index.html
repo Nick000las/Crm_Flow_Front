@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Matiz com z</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      /* O ui.css cita esta letra; aqui ela não aparece. */
+      @font-face {
+        font-family: 'SFMono-Regular';
+        src: url('assets/fonts/inter.woff2') format('woff2');
+      }
+      #palco,
+      #claro {
+        position: absolute;
+        inset: 0;
+      }
+      #palco,
+      #claro {
+        background: var(--nevoa);
+      }
+      #nome {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        font:
+          600 300px/300px 'Plus Jakarta Sans',
+          sans-serif;
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      #nome span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+      }
+      /* O pingo do i: um círculo só, do começo ao fim do filme. */
+      #ponto {
+        position: absolute;
+        left: -300px;
+        top: -300px;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--azul);
+        z-index: 20;
+      }
+      #ponto i {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        width: 202px;
+      }
+      #ponto .esc {
+        left: -1px;
+        background: color-mix(in srgb, var(--azul) 60%, var(--tinta));
+      }
+      #ponto .cla {
+        right: -1px;
+        background: color-mix(in srgb, var(--azul) 50%, var(--nevoa));
+      }
+      .fala {
+        position: absolute;
+        left: 84px;
+        top: 285px;
+        width: 940px;
+      }
+      #t4 {
+        color: #fff;
+      }
+      #t4 .mz-ponto {
+        visibility: hidden;
+      }
+      #lista {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        width: 396px;
+      }
+      #lista .ui-editor-etapas {
+        width: 396px !important;
+        padding: 0;
+        background: none;
+      }
+      #lista .ui-etapa .ui-botao,
+      #lista [class*='negocios'] {
+        display: none;
+      }
+      .jan {
+        display: block;
+        position: relative;
+        overflow: hidden;
+        height: 22px;
+        line-height: 22px;
+        min-width: 200px;
+      }
+      .jan > span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      #oficial {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #logo {
+        position: absolute;
+        left: 106px;
+        top: 500px;
+      }
+      #slogan {
+        position: absolute;
+        left: 106px;
+        top: 850px;
+        width: 900px;
+        font-size: 100px;
+        color: var(--tinta);
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1130px;
+        width: 1080px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: var(--tinta);
+        box-shadow: 0 0 0 3px #fff;
+        color: #fff;
+        font:
+          600 46px/1.14 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+        text-wrap: balance;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="26.17"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="26.17"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="palco"></div>
+        <div id="nome" data-layout-allow-overlap>
+          <span>m</span><span>a</span><span>t</span><span id="r">r</span
+          ><span data-layout-allow-occlusion>ı</span><span>z</span>
+        </div>
+        <h1 class="titulo fala" id="t2" style="font-size: 122px">Uma cor, | vários tons.</h1>
+        <h1 class="titulo fala" id="t4" style="font-size: 112px; top: 268px">
+          Os nomes | que você usa.
+        </h1>
+        <div id="lista" data-layout-allow-overlap></div>
+        <div id="claro"></div>
+        <div id="oficial"></div>
+        <div id="logo" data-logo="claro" data-altura="270"></div>
+        <h1 class="titulo" id="slogan">Seu jeito de vender.</h1>
+        <div id="ponto"><i class="esc"></i><i class="cla"></i></div>
+        <div id="legenda" data-layout-allow-overlap></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f1"
+        data-parte="0.68"
+        data-soma="0"
+        data-start="3.41"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-fala="f2"
+        data-parte="0"
+        data-soma="-0.3"
+        data-start="5.18"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-fala="f4"
+        data-parte="0.36"
+        data-soma="0"
+        data-start="15.05"
+        data-duration="0.26"
+        data-track-index="10"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-fala="f5"
+        data-parte="0.88"
+        data-soma="0.15"
+        data-start="21.51"
+        data-duration="0.15"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qq = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      NARRA.falas.f1.legenda = NARRA.falas.f1.legenda.replace('"matriz"', '“matriz”');
+      const F = 300,
+        TR = -0.035 * F;
+      /* Letras medidas uma a uma: "matriz" e "matiz" têm posições próprias para o R sair. */
+      const L = qq('#nome span'),
+        larg = L.map((e) => e.getBoundingClientRect().width);
+      const fila = (ids) => {
+        let x = 0;
+        const p = {};
+        ids.forEach((i) => {
+          p[i] = x;
+          x += larg[i] + TR;
+        });
+        return { p, w: x - TR };
+      };
+      const com = fila([0, 1, 2, 3, 4, 5]),
+        sem = fila([0, 1, 2, 4, 5]);
+      // Linha de base dentro de uma caixa de 300 px, medida pelo próprio navegador.
+      const sonda = document.createElement('i');
+      sonda.style.cssText = 'display:inline-block;width:0;height:0';
+      L[0].append(sonda);
+      const base0 = q('#root').getBoundingClientRect(),
+        BASE = sonda.getBoundingClientRect().bottom - L[0].getBoundingClientRect().top;
+      sonda.remove();
+      L.forEach((e, i) => gsap.set(e, { x: com.p[i] }));
+      /* Estado da palavra (x, linha de base, escala) e lugar do pingo em cada um. */
+      const est = (f, w, cx, by) => {
+        const s = w / f.w;
+        return { s, x: cx - w / 2, y: by - BASE * s, f };
+      };
+      const pingo = (e) => ({
+        x: e.x + (e.f.p[4] + 0.109 * F) * e.s,
+        y: e.y + (BASE - 0.68 * F) * e.s,
+        scale: (0.15 * F * e.s) / 600,
+      });
+      const A = est(com, 900, 540, 760),
+        B = est(sem, 900, 540, 790);
+      const zs = 640 / (B.f.w - B.f.p[4]),
+        izc = (B.f.p[4] + B.f.w) / 2;
+      const C = { f: sem, s: zs, x: 560 - izc * zs, y: 985 - BASE * zs };
+      const G = est(sem, 900, 540, 790),
+        H = est(sem, 500, 84 + 250, 420);
+      const nome = (e) => ({ x: e.x, y: e.y, scale: e.s });
+      gsap.set('#nome', nome(A));
+      gsap.set('#ponto', { ...pingo(A) });
+      gsap.set('#ponto .esc', { xPercent: -103 });
+      gsap.set('#ponto .cla', { xPercent: 103 });
+
+      /* Etapas: só número, cor e nome. Cores da mesma família de azul. */
+      const tons = ['#91a9fc', '#2d5bff', '#2141ad', '#0f1b33'];
+      const antes = ['Novo contato', 'Qualificação', 'Proposta enviada', 'Negociação'],
+        depois = [null, 'Visita técnica', 'Medição', 'Amostra'];
+      q('#lista').innerHTML = UI.editorEtapas({
+        soLista: true,
+        largura: 396,
+        etapas: [
+          { nome: antes[0], cor: tons[0], chance: 10, dias: 3, negocios: 10 },
+          { nome: antes[1], cor: tons[1], chance: 40, dias: 5, negocios: 11 },
+          { nome: antes[2], cor: tons[2], chance: 60, dias: 7, negocios: 9 },
+          { nome: antes[3], cor: tons[3], chance: 75, dias: 7, negocios: 6 },
+        ],
+      });
+      qq('#lista .ui-etapa').forEach((e, i) => {
+        if (!depois[i]) return;
+        const n = [...e.querySelectorAll('*')].find(
+          (x) => x.children.length === 0 && x.textContent.trim() === antes[i],
+        );
+        n.innerHTML = `<span class="jan"><span class="de">${antes[i]}</span><span class="pa">${depois[i]}</span></span>`;
+      });
+      gsap.set('.pa', { yPercent: 110 });
+      const E = 2.3;
+      gsap.set('#lista', { scale: E, x: 84, y: 562 });
+
+      /* Palavra oficial: as mesmas curvas do kit, separadas por letra para o pingo ficar solto. */
+      MZ.logos();
+      const d = q('#logo .palavra path')
+        .getAttribute('d')
+        .split(/(?=M )/);
+      // ordem no traçado: pingo, t, m, a, z, haste do i, miolo do a
+      const V = [
+        ['m', d[2]],
+        ['a', d[3] + d[6]],
+        ['t', d[1]],
+        ['i', d[5]],
+        ['z', d[4]],
+      ];
+      const KW = 860,
+        k = KW / 2400;
+      q('#oficial').innerHTML =
+        `<svg width="${KW}" height="${740 * k}" viewBox="60 60 2400 740" style="display:block;overflow:hidden">${V.map(([n, p]) => `<path class="lt" id="lt-${n}" fill="#0f1b33" fill-rule="evenodd" d="${p}"/>`).join('')}</svg>`;
+      const O = { x: 110, y: 560 };
+      gsap.set('#oficial', O);
+      const po = { x: O.x + (1912 - 60) * k, y: O.y + (148 - 60) * k, scale: (145 * k) / 600 };
+      const cxa = (e) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.left - base0.left, y: r.top - base0.top, w: r.width, h: r.height };
+      };
+      const lp = cxa(q('#logo .palavra')),
+        lc = cxa(q('#logo .ponto'));
+      const pl = { x: lc.x + lc.w / 2, y: lc.y + lc.h / 2, scale: lc.w / 600 };
+
+      const W2 = MZ.palavras('#t2'),
+        W4 = MZ.palavras('#t4'),
+        WS = MZ.palavras('#slogan', { janela: true });
+      const pt = cxa(q('#t4 .mz-ponto')),
+        p4t = { x: pt.x + pt.w / 2, y: pt.y + pt.h / 2, scale: pt.w / 600 };
+      const tl = gsap.timeline({ paused: true });
+      const foco = (ps, t) =>
+        tl.fromTo(
+          ps,
+          { opacity: 0, filter: 'blur(8px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+          t,
+        );
+      const some = (ps, t) =>
+        tl.to(ps, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, t);
+      const vai = (e, t, dur, ease = 'power3.inOut') => {
+        tl.to('#nome', { ...nome(e), duration: dur, ease }, t);
+        tl.to('#ponto', { ...pingo(e), duration: dur, ease }, t);
+      };
+      gsap.set([...W2, ...W4], { opacity: 0 });
+      gsap.set(['#lista', '#claro', '#oficial', '#logo', '#slogan'], { autoAlpha: 0 });
+
+      // f1: "matriz". O R desce da linha e sai andando.
+      const sai = em('f1', 0.34),
+        fecha = em('f1', 0.68),
+        R = '#r';
+      tl.to(
+        R,
+        { rotation: 8, transformOrigin: '50% 80%', duration: 0.2, ease: 'power2.out' },
+        em('f1', 0.17),
+      ).to(R, { rotation: 0, duration: 0.25, ease: 'power2.inOut' }, em('f1', 0.17, 0.24));
+      tl.to(R, { y: 250, rotation: -7, duration: 0.34, ease: 'power3.in' }, sai);
+      const passos = 5,
+        dp = (em('f1', 0.68) - sai - 0.34 + 0.25) / passos,
+        x0 = com.p[3],
+        x1 = (1180 - A.x) / A.s;
+      for (let i = 0; i < passos; i++) {
+        const t = sai + 0.34 + i * dp;
+        tl.to(
+          R,
+          {
+            x: x0 + ((x1 - x0) * (i + 1)) / passos,
+            rotation: i % 2 ? -7 : 7,
+            duration: dp,
+            ease: 'sine.inOut',
+          },
+          t,
+        );
+        tl.to(R, { y: 222, duration: dp / 2, ease: 'power2.out' }, t).to(
+          R,
+          { y: 250, duration: dp / 2, ease: 'power2.in' },
+          t + dp / 2,
+        );
+      }
+      tl.set(R, { autoAlpha: 0 }, sai + 0.36 + passos * dp);
+      // O espaço se fecha: "matiz".
+      [0, 1, 2, 4, 5].forEach((i) =>
+        tl.to(L[i], { x: sem.p[i], duration: 0.5, ease: 'power3.inOut' }, fecha),
+      );
+      vai(B, fecha, 0.5);
+      // "com z": a câmera chega no i e no z.
+      vai(C, em('f1', 0.88), 0.55);
+      // f2: o pingo cresce e mostra os tons.
+      const p2 = em('f2', 0, -0.32);
+      tl.to('#nome', { opacity: 0, duration: 0.25, ease: 'power2.in' }, p2);
+      tl.to('#ponto', { x: 540, y: 842, scale: 0.86, duration: 0.7, ease: 'power3.inOut' }, p2);
+      foco(W2, p2 + 0.45);
+      tl.to('#ponto .esc', { xPercent: 0, duration: 0.5, ease: 'power4.out' }, em('f2', 0.36)).to(
+        '#ponto .cla',
+        { xPercent: 0, duration: 0.5, ease: 'power4.out' },
+        em('f2', 0.62),
+      );
+      // f3: volta ao i, a palavra encolhe e a noite chega.
+      const p3 = em('f3', 0, -0.4);
+      some(W2, p3);
+      tl.to('#ponto .esc', { xPercent: -103, duration: 0.3, ease: 'power3.in' }, p3).to(
+        '#ponto .cla',
+        { xPercent: 103, duration: 0.3, ease: 'power3.in' },
+        p3,
+      );
+      tl.set('#nome', { ...nome(G) }, p3 + 0.1);
+      tl.to('#ponto', { ...pingo(G), duration: 0.65, ease: 'power3.inOut' }, p3 + 0.12);
+      tl.to('#nome', { opacity: 1, duration: 0.3, ease: 'power2.out' }, p3 + 0.5);
+      const m3 = em('f3', 0.42);
+      vai(H, m3, 0.7);
+      tl.to(
+        '#palco',
+        { backgroundColor: '#0f1b33', duration: 0.4, ease: 'power2.inOut' },
+        m3 + 0.1,
+      ).to('#nome', { color: '#ffffff', duration: 0.4, ease: 'power2.inOut' }, m3 + 0.1);
+      tl.fromTo(
+        '#lista',
+        { autoAlpha: 0, y: 1000 },
+        { autoAlpha: 1, y: 562, duration: 0.8, ease: 'power4.out' },
+        m3 + 0.3,
+      );
+      // f4: o pingo vira o ponto da frase e os nomes trocam.
+      const p4 = em('f4', 0, -0.3);
+      tl.to('#nome', { opacity: 0, duration: 0.2, ease: 'power2.in' }, p4);
+      tl.to('#ponto', { ...p4t, duration: 0.6, ease: 'power3.inOut' }, p4);
+      foco(W4, p4 + 0.18);
+      qq('#lista .jan').forEach((j, i) => {
+        const t = em('f4', [0.36, 0.56, 0.74][i]);
+        tl.to(j.querySelector('.de'), { yPercent: -110, duration: 0.2, ease: 'power2.in' }, t).to(
+          j.querySelector('.pa'),
+          { yPercent: 0, duration: 0.36, ease: 'power3.out' },
+          t + 0.12,
+        );
+      });
+      // f5: o cartão vira o claro e o pingo volta para o i do logotipo.
+      const p5 = em('f5', 0, -0.45),
+        lb = cxa(q('#lista .ui-editor-etapas__lista'));
+      const ins = `inset(${lb.y + 0}px ${1080 - lb.x - lb.w}px ${1920 - lb.y - lb.h}px ${lb.x}px round 27px)`;
+      tl.set('#claro', { autoAlpha: 1 }, p5).fromTo(
+        '#claro',
+        { clipPath: ins },
+        {
+          clipPath: 'inset(0px 0px 0px 0px round 0px)',
+          duration: 0.55,
+          ease: 'power3.inOut',
+          immediateRender: false,
+        },
+        p5,
+      );
+      tl.set(['#lista', '#t4'], { autoAlpha: 0 }, p5 + 0.56);
+      tl.to('#ponto', { ...po, duration: 0.7, ease: 'power3.inOut' }, p5 + 0.1);
+      tl.set('#oficial', { autoAlpha: 1 }, p5 + 0.3);
+      tl.fromTo(
+        '.lt',
+        { y: 760 },
+        { y: 0, duration: 0.6, stagger: 0.05, ease: 'power4.out' },
+        p5 + 0.32,
+      );
+      const cor = (c, t) => {
+        tl.to('#ponto', { backgroundColor: c, duration: 0.14, ease: 'none' }, t + 0.1);
+        tl.to('#ponto', { y: po.y - 46, duration: 0.15, ease: 'power2.out' }, t).to(
+          '#ponto',
+          { y: po.y, duration: 0.17, ease: 'power2.in' },
+          t + 0.15,
+        );
+      };
+      cor('#12a594', em('f5', 0.36));
+      cor('#f5a623', em('f5', 0.62));
+      cor('#2d5bff', em('f5', 0.88));
+      // f6: o pingo leva ao símbolo e o logotipo se completa.
+      const p6 = em('f6', 0, -0.25);
+      tl.to(
+        '#oficial',
+        { x: lp.x, y: lp.y, scale: lp.h / (740 * k), duration: 0.65, ease: 'power3.inOut' },
+        p6,
+      );
+      tl.to('#ponto', { ...pl, duration: 0.65, ease: 'power3.inOut' }, p6);
+      tl.set('#logo', { autoAlpha: 1 }, p6 + 0.2).set('#logo .palavra', { autoAlpha: 0 }, p6 + 0.2);
+      tl.fromTo(
+        '#logo .simbolo',
+        { scale: 0, transformOrigin: '73.7% 29%' },
+        { scale: 1, duration: 0.42, ease: 'power3.out' },
+        p6 + 0.36,
+      );
+      tl.set('#logo .palavra', { autoAlpha: 1 }, p6 + 0.68)
+        .set('#oficial', { autoAlpha: 0 }, p6 + 0.68)
+        .set('#ponto', { autoAlpha: 0 }, p6 + 0.75);
+      tl.set('#slogan', { autoAlpha: 1 }, p6 + 0.6);
+      tl.fromTo(
+        WS,
+        { yPercent: 118 },
+        { yPercent: 0, duration: 0.6, stagger: 0.08, ease: 'power4.out' },
+        p6 + 0.62,
+      );
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

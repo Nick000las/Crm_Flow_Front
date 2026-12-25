@@ -1,0 +1,100 @@
+{
+  "numero": 21,
+  "nome": "Segunda de manhã: a tela Início",
+  "serie": "Lançamento",
+  "duracao_alvo": 56,
+  "ideia": "Uma mesa vista de cima, em desenho plano: xícara, chaves e um caderno em branco. Os painéis do Início pousam no caderno um a um e viram a lista da manhã, riscada pelo ponto azul.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Segunda, oito e dez. Você senta com o café e ainda não sabe pra quem ligar.",
+      "legenda": "Segunda, 8h10. Você senta com o café e ainda não sabe para quem ligar.",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: mesa em desenho plano, caderno em branco, hora '8:10' grande.",
+      "tela": "Segunda, 8:10"
+    },
+    {
+      "id": "f2",
+      "texto": "Tem recado de sexta, tem papel na mesa, tem proposta sem resposta.",
+      "legenda": "Tem recado de sexta, tem papel na mesa, tem proposta sem resposta.",
+      "pausa_depois": 0.6,
+      "imagem": "Três papéis cobrem o caderno em ritmos diferentes.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Abra o Matiz. A primeira tela junta o que pede atenção hoje.",
+      "legenda": "Abra o Matiz. A primeira tela junta o que pede atenção hoje.",
+      "pausa_depois": 0.6,
+      "imagem": "Os papéis deslizam juntos para fora; o caderno cresce e vira o fundo da tela Início.",
+      "tela": "Início"
+    },
+    {
+      "id": "f4",
+      "texto": "Comece pelos negócios que já passaram da data prevista.",
+      "legenda": "Comece pelos negócios que já passaram da data prevista.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.painel({tipo:'atrasados'}) a 85% da largura. Usar só painéis soltos; não mostrar o de conversas nem o indicador 'Esperando a equipe'.",
+      "tela": "Negócios atrasados"
+    },
+    {
+      "id": "f5",
+      "texto": "O contrato da Daniela venceu há nove dias.",
+      "legenda": "O contrato da Daniela venceu há 9 dias.",
+      "pausa_depois": 0.6,
+      "imagem": "A linha 'Daniela Furtado, Venceu há 9 dias' ganha destaque.",
+      "tela": "Daniela, 9 dias"
+    },
+    {
+      "id": "f6",
+      "texto": "Depois, veja quem tá esfriando. O César tá há dias sem contato.",
+      "legenda": "Depois, veja quem está esfriando. O César está há dias sem contato.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.painel({tipo:'esfriando'}), linha 'César Pinheiro'.",
+      "tela": "Leads esfriando"
+    },
+    {
+      "id": "f7",
+      "texto": "E tem a agenda. Às duas, reunião com a Fernanda.",
+      "legenda": "E tem a agenda. Às 14h, reunião com a Fernanda.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.painel({tipo:'agenda'}), linha 14:00 'Fernanda Rios'.",
+      "tela": "Agenda de hoje"
+    },
+    {
+      "id": "f8",
+      "texto": "Clique no nome da Daniela, e a ficha dela abre.",
+      "legenda": "Clique no nome da Daniela, e a ficha dela abre.",
+      "pausa_depois": 0.6,
+      "imagem": "O cursor clica na linha e abre a ficha da pessoa. O clique leva à ficha do lead, não ao painel do negócio: usar o recorte UI.contato '__secao--lead' (nome, telefone, 'Ligar').",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "Você lê a última anotação e liga sabendo o que perguntar.",
+      "legenda": "Você lê a última anotação e liga sabendo o que perguntar.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.historico com a última UI.evento, do tipo Atividades, em foco.",
+      "tela": "Leia antes de ligar"
+    },
+    {
+      "id": "f10",
+      "texto": "O café ainda tá quente.",
+      "legenda": "O café ainda está quente.",
+      "pausa_depois": 0.7,
+      "imagem": "Volta à mesa: xícara, caderno com três linhas e a primeira riscada pelo ponto. Sem relógio, para não virar promessa de tempo.",
+      "tela": ""
+    },
+    {
+      "id": "f11",
+      "texto": "Conheça o Matiz antes da próxima segunda.",
+      "legenda": "Conheça o Matiz antes da próxima segunda.",
+      "pausa_depois": 0.9,
+      "imagem": "Marca, slogan e chamada.",
+      "tela": "Conheça o Matiz"
+    }
+  ],
+  "cta": "Conheça o Matiz",
+  "funcionalidades": [76],
+  "aviso_teste": false
+}

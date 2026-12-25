@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .titulo {
+        word-spacing: 0.05em;
+      }
+      #cena {
+        background: var(--tinta);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        width: 920px;
+        font-size: 118px;
+        word-spacing: 0.05em;
+      }
+      #cima,
+      #baixo {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        background: var(--nevoa);
+        overflow: hidden;
+      }
+      #cima {
+        top: 0;
+        height: 856px;
+      }
+      #baixo {
+        top: 856px;
+        height: 1064px;
+      }
+      #f1 {
+        top: 288px;
+        color: var(--tinta);
+      }
+      #f1 .mz-ponto {
+        opacity: 0;
+      }
+      #f2 {
+        top: 288px;
+        color: #fff;
+      }
+      .agenda {
+        position: absolute;
+        left: 75px;
+        width: 372px;
+        transform-origin: 0 0;
+        transform: scale(2.5);
+        background: #fff;
+        border: 1px solid #dce4f0;
+      }
+      #a1 {
+        top: 592px;
+        height: 107px;
+        border-bottom: 0;
+        border-radius: 11px 11px 0 0;
+      }
+      #a2 {
+        top: 0;
+        border-top: 0;
+        border-radius: 0 0 11px 11px;
+      }
+      #a1 .ui-painel,
+      #a2 .ui-painel {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+      #a2 .ui-painel__cabeca {
+        display: none;
+      }
+      #fone {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #fone .ui-celular {
+        background: #000a1f;
+        box-shadow: 0 0 0 1.5px #3b4a63;
+      }
+      #fone .ui-contato {
+        box-shadow: none;
+      }
+      #fone .ui-contato__dados {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 12px;
+      }
+      #fone .ui-contato__acoes {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #fone .ui-botao--ganhou,
+      #fone .ui-botao--perdeu {
+        flex: 1 1 40%;
+      }
+      #fone .ui-contato__texto {
+        flex-wrap: wrap;
+        white-space: nowrap;
+        row-gap: 6px;
+      }
+      #ficha10 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        padding-top: 48px;
+        background: #fff;
+      }
+      #ficha10 .ui-abas {
+        width: 100%;
+        padding: 0 12px;
+        gap: 0;
+      }
+      #ficha10 .corpo {
+        padding: 18px 24px;
+      }
+      #ficha10 .visoes {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+      #veu {
+        position: absolute;
+        inset: 0;
+        background: rgb(16 28 49/42%);
+      }
+      #janela {
+        position: absolute;
+        left: 16px;
+        top: 212px;
+      }
+      #menu {
+        position: absolute;
+        width: 224px;
+        padding: 4px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgb(16 28 49/12%),
+          0 6px 16px -4px rgb(16 28 49/18%);
+      }
+      #menu p {
+        display: flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      #toast {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 58px;
+        display: flex;
+        justify-content: center;
+      }
+      .dupla {
+        position: relative;
+        display: inline-grid;
+      }
+      .dupla > * {
+        grid-area: 1/1;
+        justify-self: start;
+      }
+      #dedo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 76px;
+        height: 76px;
+        margin: -38px 0 0 -38px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #aro {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 6px #fff;
+      }
+
+      .lamina {
+        background: var(--nevoa);
+      }
+      #a1 {
+        top: 690px;
+      }
+      #a2 {
+        top: 1500px;
+      }
+      #faixa {
+        position: absolute;
+        left: 0;
+        top: 957px;
+        width: 1080px;
+        height: 543px;
+        background: var(--tinta);
+        overflow: hidden;
+      }
+      #fone {
+        left: 85px;
+        top: -318px;
+        transform-origin: 0 0;
+        transform: scale(2.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo" style="font-size: 126px">Entre uma visita | e outra.</h1>
+      <div class="agenda ui" id="a1"></div>
+      <div id="faixa"><div id="fone"></div></div>
+      <div class="agenda ui" id="a2"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const q = (s) => document.querySelector(s),
+        v = (hora, nome, detalhe) => ({ hora, nome, detalhe });
+      q('#a1').innerHTML = UI.painel({
+        tipo: 'agenda',
+        largura: 370,
+        linhas: [v('10:00', 'Helena Martins', 'Visita técnica · Camila Rocha')],
+      });
+      q('#a2').innerHTML = UI.painel({
+        tipo: 'agenda',
+        largura: 370,
+        linhas: [
+          v('11:30', 'César Pinheiro', 'Visita técnica · Camila Rocha'),
+          v('14:00', 'Fernanda Rios', 'Reunião comercial · Camila Rocha'),
+          v('15:30', 'Marcelo Antunes', 'Visita técnica · Camila Rocha'),
+          v('17:00', 'Marina Couto', 'Reunião comercial · Camila Rocha'),
+        ],
+      });
+      q('#fone').innerHTML = UI.celular({
+        altura: 820,
+        conteudo: UI.contato({
+          negocio: 'Cadeiras para a recepção',
+          nome: 'Helena Martins',
+          valor: 8900,
+          etapa: 'Negociação',
+          responsavel: 'Camila Rocha',
+          probabilidade: '75%',
+          tarefa: { titulo: 'Ligar para fechar a data de entrega', data: '15/02/2027' },
+          telefone: '(11) 90000-0101',
+          email: 'helena@exemplo.com.br',
+          interacao: '11/02/2027',
+          agendamentos: [],
+          largura: 390,
+        }),
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 118px;
+      }
+      .eixo {
+        left: 706px;
+        top: 420px;
+        width: 0;
+        height: 850px;
+        border-left: 4px dashed #4a5b7d;
+      }
+      .n {
+        word-spacing: 0.05em;
+        left: 80px;
+        width: 330px;
+        font: 600 48px/1.08 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        transform: translateY(-50%);
+      }
+      .pc {
+        left: 432px;
+        width: 568px;
+        transform: translateY(-50%);
+      }
+      .pc > .ui-cartao {
+        width: 219px;
+        transform: scale(2.6);
+        transform-origin: 0 50%;
+      }
+      .pc .ui-selo {
+        font-size: 13px;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo">Anatomia | de um negócio.</h1>
+      <i class="eixo"></i>
+      <div id="x" style="left: 0; top: 0; width: 1080px; height: 1440px"></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      const w = (h) => `<div class="ui ui-cartao">${h}</div>`,
+        dd = (a, b) =>
+          w(
+            `<div class="ui-cartao__dados" style="background:none;padding:0;font-size:14px"><span class="ui-cartao__dado">${a}</span><span class="ui-cartao__valor">${b}</span></div>`,
+          );
+      [
+        ['Quem compra', w('<p class="ui-cartao__nome">Ricardo Amaral</p>')],
+        [
+          'O que precisa',
+          w('<p class="ui-cartao__descricao">Uniformes e EPIs do centro de distribuição</p>'),
+        ],
+        ['Quanto vale', dd('Valor', 'R$ 88.400,00')],
+        ['Quem cuida', dd('Responsável', 'Camila Rocha')],
+        [
+          'Há quanto tempo espera',
+          w(
+            UI.selo({
+              tom: 'leve',
+              icone: 'snowflake',
+              texto: 'Esfriando há 4 dias',
+              classe: 'ui-cartao__esfriando',
+            }),
+          ),
+        ],
+      ].forEach(([n, h], i) => {
+        const y = [466, 680, 896, 1088, 1290][i];
+        x.insertAdjacentHTML(
+          'beforeend',
+          `<p class="n" data-texto style="position:absolute;top:${y}px">${n}</p><div class="pc" style="position:absolute;top:${y}px">${h}</div>`,
+        );
+      });
+    </script>
+  </body>
+</html>

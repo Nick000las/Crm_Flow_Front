@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/matiz.js"></script>
+    <style>
+      .w {
+        position: absolute;
+        left: 66px;
+        top: 880px;
+        font:
+          600 372px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+      }
+      .w i {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      .r {
+        position: absolute;
+        left: 640px;
+        top: 1230px;
+        font:
+          600 372px/1 'Plus Jakarta Sans',
+          sans-serif;
+        transform: rotate(14deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Por dentro da marca</p>
+      <h1 class="titulo" style="font-size: 150px">Leia | de novo.</h1>
+      <div class="w" id="w">mat<span id="i">ı</span>z<i id="p"></i></div>
+      <div class="r">r</div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      document.fonts.ready.then(() => {
+        const a = i.getBoundingClientRect(),
+          b = w.getBoundingClientRect();
+        p.style.left = a.left - b.left + 0.109 * 372 - 28 + 'px';
+        p.style.top = '54px';
+      });
+    </script>
+  </body>
+</html>

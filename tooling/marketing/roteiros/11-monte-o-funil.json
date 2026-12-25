@@ -1,0 +1,76 @@
+{
+  "numero": 11,
+  "nome": "Monte o funil com as suas palavras",
+  "serie": "Como faz",
+  "duracao_alvo": 38,
+  "ideia": "A lista de etapas ocupa o quadro como uma folha que alguém corrige: nomes prontos são apagados e reescritos com o vocabulário da empresa. O ponto turquesa é a alça que carrega cada etapa para o lugar.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "A sua equipe chama de visita técnica. O sistema chama de qualificação.",
+      "legenda": "A sua equipe chama de visita técnica. O sistema chama de qualificação.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0 já com uma UI.etapa isolada ('Qualificação') a 85% da largura; o UI.cursor para em cima do nome.",
+      "tela": "Visita técnica ou qualificação?"
+    },
+    {
+      "id": "f2",
+      "texto": "Dá pra acertar isso em três passos.",
+      "legenda": "Dá para acertar isso em três passos.",
+      "pausa_depois": 0.4,
+      "imagem": "A etapa recua e vira uma linha da lista; o numeral 1 entra grande, na metade de cima.",
+      "tela": "Três passos"
+    },
+    {
+      "id": "f3",
+      "texto": "Primeiro, escolha o modelo mais parecido com a sua venda.",
+      "legenda": "Primeiro, escolha o modelo mais parecido com a sua venda.",
+      "pausa_depois": 0.5,
+      "imagem": "Diálogo 'Novo funil' (o kit não tem: compor com UI.dialogo e UI.botao conforme novo-funil-dialog.jsx); o cursor escolhe 'Serviço com orçamento' e clica em 'Criar funil'.",
+      "tela": "1. Escolha um modelo"
+    },
+    {
+      "id": "f4",
+      "texto": "Depois, troque os nomes. Escreva as etapas do jeito que vocês falam.",
+      "legenda": "Depois, troque os nomes. Escreva as etapas do jeito que vocês falam.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.editorEtapas({soLista:true}); uma linha passa a UI.etapa({estado:'renomeando'}) e o nome vira 'Visita técnica' letra por letra.",
+      "tela": "2. Troque os nomes"
+    },
+    {
+      "id": "f5",
+      "texto": "Se faltar alguma, adicione.",
+      "legenda": "Se faltar alguma, adicione.",
+      "pausa_depois": 0.5,
+      "imagem": "Clique em 'Adicionar etapa' (UI.editorEtapas) e surge a linha 'Amostra aprovada'.",
+      "tela": ""
+    },
+    {
+      "id": "f6",
+      "texto": "Por último, arraste cada uma pra ordem certa.",
+      "legenda": "Por último, arraste cada uma para a ordem certa.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.etapa({estado:'arrastando'}) sobe uma posição; as vizinhas abrem espaço e os números se acertam.",
+      "tela": "3. Arraste para a ordem"
+    },
+    {
+      "id": "f7",
+      "texto": "A mudança fica salva na hora. Quem abrir o quadro já vê os nomes novos.",
+      "legenda": "A mudança fica salva na hora. Quem abrir o quadro já vê os nomes novos.",
+      "pausa_depois": 0.6,
+      "imagem": "A lista gira para colunas: as mesmas etapas viram cabeçalhos de UI.coluna com um UI.cartao dentro.",
+      "tela": "Pronto no quadro"
+    },
+    {
+      "id": "f8",
+      "texto": "Salve pra quando for montar o seu funil.",
+      "legenda": "Salve para quando for montar o seu funil.",
+      "pausa_depois": 0.8,
+      "imagem": "Fundo Névoa, chamada parada e símbolo com ponto turquesa.",
+      "tela": "Salve para montar o seu"
+    }
+  ],
+  "cta": "Salve para quando for montar o seu funil",
+  "funcionalidades": [2, 3],
+  "aviso_teste": false
+}

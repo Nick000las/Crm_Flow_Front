@@ -1,0 +1,40 @@
+{
+  "nome": "Arrastou, avançou",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Mostrar em um gesto que mover o negócio atualiza o funil, sem trabalho extra.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, e Camila, vendedora",
+  "jornada": "Consideração",
+  "funcionalidade": "Quadro de negócios com contagem e soma por etapa",
+  "roteiro": "O cliente pede a proposta. O cursor pega o cartão dele e leva para Proposta enviada. A câmera mergulha na soma da etapa, que muda na hora. O ponto da frase cresce e abre o fecho.",
+  "cenas": [
+    {
+      "tempo": "0 a 1,9 s",
+      "imagem": "Coluna Qualificação sobre fundo Tinta; o cursor chega ao cartão de Helena Martins",
+      "texto": "“Pode mandar a proposta.”",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,9 a 4,4 s",
+      "imagem": "O cartão é arrastado e a câmera acompanha até Proposta enviada",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,4 a 8,3 s",
+      "imagem": "Aproximação na soma da etapa: de R$ 327.900,00 para R$ 336.800,00",
+      "texto": "E o funil já sabe.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,3 a 11,8 s",
+      "imagem": "O ponto da frase cresce e vira o fundo claro do fecho, com o logotipo",
+      "texto": "Arrastou, avançou.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O cliente disse “pode mandar”. A proposta saiu. E a planilha, alguém atualiza na sexta?\n\nNo Matiz, você arrasta o negócio para a próxima etapa. A contagem e o valor de cada etapa mudam junto, para a equipe inteira.\n\nEm que etapa está a sua maior venda hoje? Conte nos comentários.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#CRM", "#VendasB2B", "#GestaoComercial"],
+  "cta": "Conte nos comentários em que etapa está a sua maior venda",
+  "formato_referencia": "Vídeo de recurso de 10 a 15 s com um único movimento, componente isolado e ampliado"
+}

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arrastou, avançou</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      #mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #mundo .ui-coluna {
+        position: absolute;
+        top: 0;
+        width: 288px;
+      }
+      #levado {
+        position: absolute;
+        transform-origin: 50% 40%;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .fala {
+        position: absolute;
+        left: 90px;
+        top: 285px;
+        width: 900px;
+        font-size: 112px;
+        color: #fff;
+      }
+      #noite {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #cena-funil {
+        background: var(--tinta);
+      }
+      #fim {
+        position: absolute;
+        left: 90px;
+        width: 900px;
+        color: var(--tinta);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="11.8"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena-funil"
+        data-start="0"
+        data-duration="9.2"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="mundo"></div>
+        <div id="levado"></div>
+        <h1 class="titulo fala" id="fala1">“Pode mandar | a proposta.”</h1>
+        <h1 class="titulo fala" id="fala2">E o funil | já sabe.</h1>
+        <div id="cursor"></div>
+      </div>
+      <div
+        class="cena clip"
+        id="cena-fim"
+        data-start="8.3"
+        data-duration="3.5"
+        data-track-index="1"
+      >
+        <div id="noite"></div>
+        <h1 class="titulo" id="fim" style="top: 560px; font-size: 168px">Arrastou, | avançou.</h1>
+        <div
+          id="marca"
+          data-logo="claro"
+          data-altura="118"
+          style="position: absolute; left: 90px; top: 1030px"
+        ></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="1.9"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="2.75"
+        data-duration="0.6"
+        data-track-index="9"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="4.36"
+        data-duration="0.6"
+        data-track-index="10"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="5.8"
+        data-duration="0.6"
+        data-track-index="11"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="8.36"
+        data-duration="0.6"
+        data-track-index="12"
+        data-volume="0.45"
+      ></audio>
+    </div>
+    <script>
+      const E = 2.86,
+        L = 288 * E,
+        X0 = (1080 - L) / 2,
+        PASSO = (288 + 24) * E,
+        Y0 = 590;
+      const helena = {
+        nome: 'Helena Martins',
+        descricao: 'Cadeiras ergonômicas para a recepção',
+        email: 'helena@exemplo.com.br',
+        telefone: '(11) 90000-0101',
+        valor: 8900,
+        responsavel: 'Camila Rocha',
+      };
+      const daniela = {
+        nome: 'Daniela Furtado',
+        descricao: 'Contrato mensal de papelaria',
+        email: 'daniela@exemplo.com.br',
+        telefone: '(11) 90000-0135',
+        valor: 14400,
+        responsavel: 'Bianca Prado',
+      };
+      const marina = {
+        nome: 'Marina Couto',
+        descricao: '40 cadeiras para o segundo andar',
+        email: 'marina@exemplo.com.br',
+        telefone: '(11) 90000-0113',
+        valor: 47600,
+        responsavel: 'Bianca Prado',
+      };
+      const marcelo = {
+        nome: 'Marcelo Antunes',
+        descricao: 'Elevador para o quarto box',
+        email: 'marcelo@exemplo.com.br',
+        telefone: '(11) 90000-0130',
+        valor: 58700,
+        responsavel: 'Rafael Nunes',
+      };
+      const q = (s) => document.querySelector(s);
+      q('#mundo').innerHTML =
+        UI.coluna({
+          id: 'a',
+          nome: 'Qualificação',
+          contagem: 11,
+          soma: 451000,
+          altura: 560,
+          cartoes: [helena, marina, marcelo],
+          adicionar: false,
+        }) +
+        UI.coluna({
+          id: 'b',
+          nome: 'Proposta enviada',
+          contagem: 9,
+          soma: 327900,
+          altura: 560,
+          cartoes: [helena, daniela, marina],
+          adicionar: false,
+          estilo: 'left:312px',
+        });
+      q('#levado').innerHTML = UI.cartao({ ...helena, largura: '100%', estado: 'arrastando' });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      MZ.logos();
+      gsap.set('#mundo', { scale: E, x: X0, y: Y0 });
+      const ca = q('#a .ui-cartao'),
+        cb = q('#b .ui-cartao');
+      const base = q('#root').getBoundingClientRect();
+      const r = ca.getBoundingClientRect(),
+        rb = cb.getBoundingClientRect();
+      const lv = q('#levado');
+      lv.style.width = r.width / E + 'px';
+      gsap.set(lv, {
+        x: r.left - base.left,
+        y: r.top - base.top,
+        scale: E,
+        transformOrigin: '0 0',
+        autoAlpha: 0,
+      });
+      const altura = cb.offsetHeight + 10;
+      gsap.set(cb, { autoAlpha: 0 });
+      const seguintes = [...document.querySelectorAll('#b .ui-cartao')].slice(1);
+      gsap.set(seguintes, { y: -altura });
+      const restoA = [...document.querySelectorAll('#a .ui-cartao')].slice(1);
+      const p1 = MZ.palavras('#fala1'),
+        p2 = MZ.palavras('#fala2'),
+        pf = MZ.palavras('#fim', { janela: true });
+      const tl = gsap.timeline({ paused: true });
+      const pega = {
+        x: r.left - base.left + r.width * 0.62,
+        y: r.top - base.top + r.height * 0.42,
+      };
+      gsap.set('#cursor', { x: 1120, y: 1500 });
+      // Quadro 0: frase e cartão já na tela.
+      tl.fromTo('#mundo', { y: Y0 + 150 }, { y: Y0, duration: 0.9, ease: 'expo.out' }, 0);
+      tl.fromTo(
+        '#cursor',
+        { x: 1120, y: 1500 },
+        { x: pega.x, y: pega.y, duration: 0.85, ease: 'power3.inOut' },
+        0.95,
+      );
+      // Pega o cartão.
+      tl.to(
+        '#cursor',
+        { scale: 0.86, transformOrigin: '0 0', duration: 0.09, ease: 'power2.out' },
+        1.9,
+      );
+      tl.set(lv, { autoAlpha: 1 }, 1.98).set(ca, { autoAlpha: 0 }, 1.98);
+      tl.to(
+        lv,
+        { rotation: -2.2, scale: E * 1.03, y: '-=26', duration: 0.32, ease: 'power3.out' },
+        1.98,
+      );
+      tl.to('#cursor', { y: '-=26', duration: 0.32, ease: 'power3.out' }, 1.98);
+      tl.to(
+        p1,
+        { opacity: 0, filter: 'blur(8px)', duration: 0.2, stagger: 0.03, ease: 'power2.in' },
+        2.35,
+      );
+      // A etapa de origem fecha o espaço e a câmera leva o quadro para a próxima.
+      tl.to(restoA, { y: -altura, duration: 0.5, ease: 'power3.inOut' }, 2.5);
+      tl.to('#mundo', { x: X0 - PASSO, duration: 1.15, ease: 'power3.inOut' }, 2.65);
+      tl.to(lv, { rotation: 2.4, duration: 0.5, ease: 'power2.inOut' }, 2.75).to(
+        lv,
+        { rotation: 0, duration: 0.5, ease: 'power2.out' },
+        3.3,
+      );
+      tl.to(seguintes, { y: 0, duration: 0.45, ease: 'power3.out' }, 3.45);
+      // Solta.
+      tl.to(lv, { y: rb.top - base.top, scale: E, duration: 0.28, ease: 'power3.in' }, 4.05);
+      tl.to('#cursor', { y: pega.y, duration: 0.28, ease: 'power3.in' }, 4.05).to(
+        '#cursor',
+        { scale: 1, duration: 0.14, ease: 'power2.out' },
+        4.33,
+      );
+      tl.set(cb, { autoAlpha: 1 }, 4.4).set(lv, { autoAlpha: 0 }, 4.4);
+      // Contagem e soma mudam no instante em que o cartão pousa.
+      const troca = (sel, de, para, t) => {
+        const el = q(sel);
+        el.innerHTML =
+          '<span style="display:inline-block;position:relative"><span class="v" style="display:inline-block;white-space:nowrap">' +
+          de +
+          '</span><span class="n" style="display:inline-block;position:absolute;right:0;top:0;white-space:nowrap">' +
+          para +
+          '</span></span>';
+        const v = el.querySelector('.v'),
+          n = el.querySelector('.n');
+        gsap.set(n, { autoAlpha: 0 });
+        tl.to(v, { yPercent: -70, autoAlpha: 0, duration: 0.18, ease: 'power2.in' }, t).fromTo(
+          n,
+          { yPercent: 70, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: 0.32, ease: 'power3.out' },
+          t + 0.14,
+        );
+      };
+      troca('#b .ui-coluna__contagem', '9', '10', 4.44);
+      troca('#b .ui-coluna__soma', 'R$ 327.900,00', 'R$ 336.800,00', 5.75);
+      q('#b .ui-coluna__soma .n').style.right = 'auto';
+      q('#b .ui-coluna__soma .n').style.left = '0';
+      tl.to('#cursor', { x: 1150, y: 1420, duration: 0.6, ease: 'power3.inOut' }, 4.55);
+      tl.fromTo(
+        p2,
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 },
+        6.2,
+      );
+      // Aproxima na soma: o resultado do gesto.
+      // Mergulho na soma da etapa: o número muda em cena.
+      const som = q('#b .ui-coluna__soma').getBoundingClientRect(),
+        Z = 2.05;
+      const sx = (som.left - base.left - X0) / E,
+        sy = (som.top - base.top - Y0) / E;
+      tl.to(
+        '#mundo',
+        {
+          scale: E * Z,
+          x: 90 - sx * E * Z,
+          y: 852 - sy * E * Z,
+          duration: 0.85,
+          ease: 'power3.inOut',
+        },
+        4.75,
+      );
+      // O ponto da marca vira a noite do fechamento.
+      const pt = q('#fala2 .mz-ponto').getBoundingClientRect(),
+        onde =
+          pt.left + pt.width / 2 - base.left + 'px ' + (pt.top + pt.height / 2 - base.top) + 'px';
+      gsap.set('#noite', { clipPath: `circle(0px at ${onde})` });
+      tl.fromTo(
+        '#noite',
+        { clipPath: `circle(0px at ${onde})` },
+        { clipPath: `circle(1900px at ${onde})`, duration: 0.62, ease: 'power3.in' },
+        8.3,
+      );
+      tl.fromTo(
+        pf,
+        { yPercent: 118 },
+        { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power4.out' },
+        8.85,
+      );
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        9.45,
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

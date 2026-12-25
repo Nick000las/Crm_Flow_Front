@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Traga a planilha</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <link rel="stylesheet" href="folha.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="folha.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      :root {
+        --ponto: var(--turquesa);
+      }
+      #filme {
+        background: var(--nevoa);
+        overflow: hidden;
+      }
+      .fundo {
+        position: absolute;
+        inset: 0;
+      }
+      .faixas i {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        height: 242px;
+        transform-origin: 0 0;
+      }
+      .solto {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .janela {
+        position: absolute;
+        left: 56px;
+        top: 600px;
+        width: 968px;
+        height: 1320px;
+        overflow: hidden;
+        border-radius: 34px 34px 0 0;
+      }
+      .janela > .solto > div {
+        background: #fff;
+        border-radius: 15px;
+      }
+      /* Título: uma linha gigante de planilha, com o número da linha como numeral do passo. */
+      #linha {
+        position: absolute;
+        left: 0;
+        top: 262px;
+        width: 1080px;
+        height: 300px;
+        overflow: hidden;
+        background: #fff;
+        border-top: 3px solid #dbe2ed;
+        border-bottom: 3px solid #dbe2ed;
+      }
+      #linha::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 250px;
+        height: 100%;
+        background: #e6ebf4;
+        border-right: 3px solid #dbe2ed;
+      }
+      #rolo {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .item {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        height: 294px;
+      }
+      .item b {
+        position: absolute;
+        left: 0;
+        width: 250px;
+        text-align: center;
+        top: 18px;
+        font:
+          600 250px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.05em;
+      }
+      .item h1 {
+        position: absolute;
+        left: 294px;
+        top: 38px;
+        font-size: 101px;
+        white-space: nowrap;
+      }
+      /* Tela estreita do sistema: duas colunas, com a amostra embaixo do nome. */
+      .ui-mapear .ui-tabela__celula:nth-child(1) {
+        width: 42% !important;
+      }
+      .ui-mapear .ui-tabela__celula:nth-child(2) {
+        width: 58% !important;
+      }
+      .ui-mapear .ui-tabela__celula:nth-child(3) {
+        display: none;
+      }
+      .ui-mapear .ui-tabela__linha {
+        padding-block: 9px;
+      }
+      .amostra1 {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--ui-muted-foreground);
+        font-weight: 400;
+        white-space: nowrap;
+      }
+      .ui-revisar__topo {
+        flex-wrap: wrap;
+      }
+      .ui-revisar__coluna {
+        width: 24%;
+      }
+      .ui-revisar__erro {
+        padding-block: 9px;
+      }
+      .ui-resultado__numeros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lista {
+        position: absolute;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow:
+          0 0 0 1px rgba(16, 28, 49, 0.12),
+          0 4px 10px rgba(16, 28, 49, 0.12);
+        padding: 0;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .lista div {
+        padding: 4px 32px 4px 6px;
+        border-radius: 7px;
+        position: relative;
+      }
+      .zona {
+        width: 420px;
+        padding: 18px;
+        background: #fff;
+      }
+      .zona > div {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 12px;
+        min-height: 256px;
+        border: 1px dashed #bccbe0;
+        background: #fafcfe;
+        border-radius: 12px;
+        text-align: center;
+        padding: 26px 20px;
+        font-size: 14px;
+        line-height: 20px;
+        position: relative;
+      }
+      .zona .ic {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        border: 1px solid rgba(32, 88, 248, 0.2);
+        background: rgba(32, 88, 248, 0.1);
+        color: #2058f8;
+      }
+      .zona .alvo {
+        position: absolute;
+        inset: -1px;
+        border: 1px dashed #2058f8;
+        background: rgba(32, 88, 248, 0.05);
+        border-radius: 12px;
+      }
+      .op {
+        display: flex;
+        gap: 8px;
+        border: 1px solid #dce4f0;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 14px;
+        line-height: 20px;
+        position: relative;
+      }
+      .op .m {
+        position: absolute;
+        inset: -1px;
+        border: 1px solid #2058f8;
+        background: rgba(32, 88, 248, 0.05);
+        border-radius: 12px;
+      }
+      .op p {
+        color: #4c5f7d;
+      }
+      .op b {
+        font-weight: 500;
+      }
+      .op .r {
+        position: relative;
+        margin-top: 2px;
+      }
+      .op .r > * + * {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 40;
+      }
+      #cursor i {
+        position: absolute;
+        left: -26px;
+        top: -26px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--turquesa);
+      }
+      #cursor span,
+      #cursor svg {
+        position: relative;
+        display: block;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        text-wrap: balance;
+        font:
+          600 46px/1.22 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.012em;
+        color: #fff;
+        background: #0f1b33;
+        border-radius: 18px;
+        padding: 14px 26px;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40.63"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="40.63"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div class="fundo faixas" id="noite"></div>
+        <div class="janela" id="jzona"><div class="solto" id="zona"></div></div>
+        <div class="janela" id="jmapa"><div class="solto" id="mapa"></div></div>
+        <div class="janela" id="jrev"><div class="solto" id="rev"></div></div>
+        <div class="janela" id="jres">
+          <div class="solto" id="resA"></div>
+          <div class="solto" id="resB"></div>
+        </div>
+        <div class="solto" id="dup"></div>
+        <div id="linha"><div id="rolo"></div></div>
+        <div class="fundo faixas" id="branco"></div>
+        <div
+          id="fim"
+          style="
+            position: absolute;
+            left: 0;
+            top: 541px;
+            width: 1080px;
+            height: 1379px;
+            background: #fff;
+          "
+        >
+          <h1
+            class="titulo"
+            id="cta"
+            style="position: absolute; left: 90px; top: 72px; font-size: 112px; white-space: nowrap"
+          >
+            Mostre para | quem cuida dela.
+          </h1>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="112"
+            data-ponto="#12a594"
+            style="position: absolute; left: 90px; top: 392px"
+          ></div>
+        </div>
+        <div class="solto" id="folha" data-layout-allow-overlap><div class="plan"></div></div>
+        <div
+          class="solto"
+          id="viaja"
+          style="
+            font:
+              650 37px/1 'Inter Matiz',
+              sans-serif;
+            letter-spacing: -0.015em;
+            white-space: nowrap;
+          "
+        >
+          contato 2
+        </div>
+        <div id="cursor"><i></i><span></span></div>
+        <div id="legenda" data-layout-allow-overlap></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-fala="f2"
+        data-parte="0"
+        data-start="5.38"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f3"
+        data-parte="1"
+        data-soma="0.15"
+        data-start="13.94"
+        data-duration="0.5"
+        data-track-index="9"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f4"
+        data-parte="0.8"
+        data-start="18.05"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="0.85"
+        data-start="31.77"
+        data-duration="0.4"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f8"
+        data-parte="0.55"
+        data-start="33.83"
+        data-duration="0.4"
+        data-track-index="12"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-fala="f8"
+        data-parte="1"
+        data-soma="0.55"
+        data-start="35.05"
+        data-duration="0.6"
+        data-track-index="13"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      const S = 2.3,
+        W = 420,
+        q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      const quadro = (h) => `<div style="padding:18px;width:${W}px" class="ui">${h}</div>`;
+      q('.plan').innerHTML = PLANILHA() + '<div class="sel" id="s0"><i></i></div>';
+      const col = [
+        ['Nome', 'Nome', 'Aline Prates'],
+        ['contato 2', 'Telefone', '(11) 90000-0141'],
+        ['Status', 'Etapa', 'novo'],
+        ['Fax', '', 'não tem'],
+      ];
+      q('#mapa').innerHTML = quadro(
+        UI.importarMapear({
+          largura: '100%',
+          colunas: col.map(([nome, campo, a]) => ({ nome, campo, amostras: [a] })),
+        }),
+      );
+      qa('#mapa .ui-mapear__coluna').forEach((e, i) =>
+        e.insertAdjacentHTML('afterend', `<span class="amostra1">${col[i][2]}</span>`),
+      );
+      const ops = [
+        'Não importar',
+        'Nome',
+        'E-mail',
+        'Telefone',
+        'Origem do lead',
+        'Etapa',
+        'Etiquetas',
+      ];
+      q('#rev').innerHTML = quadro(UI.importarRevisar({ largura: '100%' }));
+      q('#resA').innerHTML = quadro(
+        UI.importarResultado({ largura: '100%', feitas: 47, criadas: 0, atualizadas: 0, erros: 0 }),
+      );
+      q('#resB').innerHTML = quadro(UI.importarResultado({ largura: '100%' }));
+      q('#zona').innerHTML =
+        `<div class="ui zona"><div><span class="alvo"></span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg></span><p style="font-size:16px;line-height:24px;font-weight:600">Arraste a planilha aqui</p><p style="color:#4c5f7d">Planilha .xlsx com até 5.000 linhas e 10 MB.</p>${UI.botao({ texto: 'Escolher arquivo' })}</div></div>`;
+      const op = (id, t, d, on) =>
+        `<div class="op" id="${id}"><span class="m"></span><span class="r">${UI.radio({})}${UI.radio({ marcado: true, classe: 'on' })}</span><div style="position:relative"><b>${t}</b><p>${d}</p></div></div>`;
+      q('#dup').innerHTML =
+        `<div class="ui" style="width:372px;padding:18px;background:#fff;border-radius:14px;display:grid;gap:8px;font-size:14px;line-height:20px"><p style="font-weight:500;margin-bottom:4px">Quando o lead já existir (mesmo e-mail ou telefone)</p>${op('pular', 'Pular', 'O lead que já existe fica como está; a linha da planilha é ignorada.')}${op('atual', 'Atualizar', 'O lead que já existe recebe os dados da planilha.')}</div>`;
+      q('#rolo').innerHTML = [
+        ['1', 'Envie | o arquivo.'],
+        ['1', 'Nomes na | primeira linha.'],
+        ['2', 'Diga o que | é cada uma.'],
+        ['2', 'Esta fica | de fora.'],
+        ['3', 'Confira | antes.'],
+        ['3', 'A lista está | no Matiz.'],
+      ]
+        .map(
+          ([n, t], i) =>
+            `<div class="item" style="top:${i * 294}px"><b>${n}</b><h1 class="titulo">${t}</h1></div>`,
+        )
+        .join('');
+      qa('.item h1').forEach((h) => MZ.palavras(h));
+      MZ.palavras('#cta');
+      MZ.logos();
+      q('#cursor span').innerHTML = UI.cursor({ tamanho: 104 });
+      ['#noite', '#branco'].forEach(
+        (s, k) =>
+          (q(s).innerHTML = Array.from(
+            { length: 8 },
+            (_, i) => `<i style="top:${i * 240}px;background:${k ? '#fff' : '#0f1b33'}"></i>`,
+          ).join('')),
+      );
+      const loc = (el, raiz) => {
+        const a = (typeof el === 'string' ? q(el) : el).getBoundingClientRect(),
+          b = q(raiz).getBoundingClientRect();
+        return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+      };
+      const linhas = qa('#mapa .ui-mapear__linha'),
+        campos = qa('#mapa .ui-mapear__campo'),
+        LM = linhas.map((l) => loc(l, '#mapa')),
+        CM = campos.map((l) => loc(l.querySelector('.ui-campo__caixa'), '#mapa')),
+        nm = loc(qa('#mapa .ui-mapear__coluna')[1], '#mapa');
+      const cc = loc(qa('.plan .cab>*')[2], '.plan'),
+        na = loc(qa('.plan .cab>*')[1], '.plan'),
+        ph = loc(qa('.plan .d')[0].children[2], '.plan');
+      const erros = qa('#rev .ui-revisar__erro'),
+        tb = loc('#rev .ui-tabela', '#rev'),
+        bc = loc('#rev .ui-revisar__confirmar', '#rev'),
+        nota = loc('#rev .ui-revisar__nota', '#rev'),
+        pu = loc('#pular', '#dup'),
+        at = loc('#atual', '#dup');
+      // Lista aberta do campo: a opção atual fica em cima do próprio campo, como no sistema.
+      const li = document.createElement('div');
+      li.className = 'lista ui';
+      li.dataset.layoutAllowOverlap = '';
+      li.style.cssText = `left:${CM[1].x}px;top:${CM[1].y + 4}px;width:${CM[1].w}px`;
+      li.innerHTML = ops.map((o) => `<div>${o}</div>`).join('');
+      q('#mapa').append(li);
+      const tel = li.children[3];
+
+      const tl = gsap.timeline({ paused: true }),
+        cur = q('#cursor');
+      const vai = (x, y, t, d = 0.5) => tl.to(cur, { x, y, duration: d, ease: 'power3.inOut' }, t);
+      const clica = (t) => {
+        tl.to('#cursor span', { scale: 0.86, transformOrigin: '0 0', duration: 0.08 }, t - 0.08).to(
+          '#cursor span',
+          { scale: 1, duration: 0.16 },
+          t + 0.04,
+        );
+        tl.fromTo(
+          '#cursor i',
+          { scale: 0, opacity: 1 },
+          { scale: 1, duration: 0.12, ease: 'power3.out', immediateRender: false },
+          t - 0.04,
+        ).to('#cursor i', { scale: 1.5, opacity: 0, duration: 0.26, ease: 'power2.out' }, t + 0.1);
+      };
+      gsap.set('#cursor i', { scale: 0 });
+      gsap.set(cur, { x: 1150, y: 1500 });
+      const passo = (i, t) =>
+        tl.to('#rolo', { y: -294 * i, duration: 0.5, ease: 'power3.inOut' }, t);
+      const faixa = (sel, de, para, t) =>
+        tl.fromTo(
+          sel + ' i',
+          { scaleX: de },
+          { scaleX: para, duration: 0.42, stagger: 0.035, ease: 'power3.inOut' },
+          t,
+        );
+      gsap.set(['#noite i', '#branco i'], { scaleX: 0 });
+      gsap.set(['#jzona', '#jmapa', '#jrev', '#jres'], { y: 1330 });
+      gsap.set(['#zona', '#mapa', '#rev', '#resA', '#resB'], { scale: S });
+      gsap.set(['#dup', '#fim', '#viaja', '#resB', li, '.alvo'], { autoAlpha: 0 });
+      gsap.set('#linha', { scaleY: 0, transformOrigin: '50% 50%' });
+
+      // f1: a célula do cabeçalho torto, tão perto que vira o título.
+      const Z = 2.73,
+        fx = 118 - cc.x * Z,
+        fy = 290 - cc.y * Z;
+      gsap.set('#folha', { scale: Z, x: fx, y: fy });
+      const s0 = { x: cc.x - 3, y: cc.y - 3 };
+      gsap.set('#s0', { left: 0, top: 0, width: cc.w + 4, height: cc.h + 4, x: s0.x, y: ph.y - 3 });
+      tl.to('#s0', { y: s0.y, duration: 0.5, ease: 'power3.inOut' }, em('f1', 0.22));
+      const resto = [...qa('.plan .d'), ...qa('.plan .cab>*').filter((_, i) => i !== 2)];
+      tl.to(resto, { opacity: 0.3, duration: 0.4 }, em('f1', 0.5));
+      // f2: recua até virar o arquivo e o cursor o leva para a área de envio.
+      const t2 = em('f2', 0, -0.15);
+      tl.to(resto, { opacity: 1, duration: 0.4 }, t2);
+      tl.to(
+        '#folha',
+        { scale: 0.52, x: 330, y: 1300, rotation: -3, duration: 0.95, ease: 'power3.inOut' },
+        t2,
+      );
+      tl.to('#linha', { scaleY: 1, duration: 0.4, ease: 'power3.out' }, t2 + 0.45);
+      tl.to('#jzona', { y: 0, duration: 0.7, ease: 'power4.out' }, t2 + 0.35);
+      vai(600, 1440, t2, 0.95);
+      tl.to('#folha', { x: 288, y: 730, duration: 0.8, ease: 'power3.inOut' }, em('f2', 0.6)).to(
+        cur,
+        { x: 558, y: 870, duration: 0.8, ease: 'power3.inOut' },
+        em('f2', 0.6),
+      );
+      tl.to('.alvo', { autoAlpha: 1, duration: 0.2 }, em('f2', 0.72));
+      // f3: abre o arquivo para olhar a primeira linha.
+      const t3 = em('f3', 0, -0.1);
+      passo(1, t3);
+      tl.to(
+        '#folha',
+        { scale: 1, x: 56, y: 600, rotation: 0, duration: 0.7, ease: 'power3.inOut' },
+        t3,
+      );
+      vai(1160, 1400, t3, 0.6);
+      tl.to(
+        '#s0',
+        { x: na.x - 3, width: 905, duration: 0.5, ease: 'power3.inOut' },
+        em('f3', 0.42),
+      );
+      tl.to(qa('.plan .d'), { opacity: 0.28, duration: 0.35 }, em('f3', 0.42));
+      // Solta o arquivo; o nome da coluna continua a viagem.
+      const t4 = em('f4', 0, -0.35),
+        yM = 20 - (LM[0].y - 6) * S + 0;
+      tl.set(
+        '#viaja',
+        { autoAlpha: 1, x: 56 + cc.x + 16, y: 600 + cc.y + (cc.h - 37) / 2 },
+        t4,
+      ).set(qa('.plan .cab>*')[2], { color: 'rgba(15,27,51,0)' }, t4);
+      tl.to('#folha', { scale: 0.12, x: 480, y: 900, duration: 0.42, ease: 'power3.in' }, t4).to(
+        '#folha',
+        { autoAlpha: 0, duration: 0.1 },
+        t4 + 0.34,
+      );
+      tl.to('#jzona', { y: 1330, duration: 0.35, ease: 'power3.in' }, t4 + 0.38);
+      // f4: diga o que é cada coluna.
+      passo(2, t4 + 0.1);
+      gsap.set('#mapa', { y: 0 });
+      tl.to('#jmapa', { y: 0, duration: 0.6, ease: 'power4.out' }, t4 + 0.5);
+      const esc = (S * 14) / 37;
+      tl.to(
+        '#viaja',
+        {
+          x: 56 + nm.x * S,
+          y: 600 + (nm.y + 3) * S,
+          scale: esc,
+          duration: 0.75,
+          ease: 'power3.inOut',
+        },
+        t4 + 0.38,
+      );
+      gsap.set(qa('#mapa .ui-mapear__coluna')[1], { opacity: 0 });
+      tl.set(qa('#mapa .ui-mapear__coluna')[1], { opacity: 1 }, t4 + 1.14).set(
+        '#viaja',
+        { autoAlpha: 0 },
+        t4 + 1.16,
+      );
+      const v1 = campos[1].querySelector('.ui-campo__valor');
+      v1.textContent = 'Não importar';
+      const yA = 60 - LM[1].y * S;
+      tl.to('#mapa', { y: yA, duration: 0.6, ease: 'power3.inOut' }, em('f4', 0.3));
+      vai(56 + (CM[1].x + CM[1].w * 0.72) * S, 600 + yA + (CM[1].y + 18) * S, em('f4', 0.3), 0.65);
+      const ta = em('f4', 0.52),
+        tb2 = em('f4', 0.8);
+      clica(ta);
+      tl.set(
+        campos[1],
+        { attr: { class: campos[1].getAttribute('class') + ' ui-campo--foco' } },
+        ta,
+      ).fromTo(li, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, ta + 0.03);
+      vai(
+        56 + (CM[1].x + CM[1].w * 0.5) * S,
+        600 + yA + (CM[1].y + 4 + 3 * 28 + 16) * S,
+        ta + 0.2,
+        0.45,
+      );
+      tl.set(tel, { backgroundColor: '#eef3fb' }, ta + 0.5);
+      clica(tb2);
+      tl.set(v1, { textContent: 'Telefone', color: '#0f1b33' }, tb2 + 0.04).to(
+        li,
+        { autoAlpha: 0, duration: 0.1 },
+        tb2 + 0.06,
+      );
+      tl.fromTo(
+        linhas[1],
+        { backgroundColor: '#c9efe9' },
+        { backgroundColor: '#ffffff', duration: 1.1, ease: 'power2.in', immediateRender: false },
+        tb2 + 0.08,
+      );
+      // f5: Fax fica de fora.
+      passo(3, em('f5', 0, -0.1));
+      const yB = 330 - LM[3].y * S;
+      tl.set(campos[1], { attr: { class: campos[1].getAttribute('class') } }, em('f5', 0, -0.1));
+      tl.to('#mapa', { y: yB, duration: 0.55, ease: 'power3.inOut' }, em('f5', 0, -0.1));
+      vai(56 + (CM[3].x + CM[3].w * 0.72) * S, 600 + yB + (CM[3].y + 22) * S, em('f5', 0.05), 0.55);
+      tl.to(
+        linhas.filter((_, i) => i !== 3),
+        { opacity: 0.3, duration: 0.3 },
+        em('f5', 0.2),
+      );
+      tl.to(
+        linhas.filter((_, i) => i !== 3),
+        { opacity: 1, duration: 0.35 },
+        em('f5', 0.85),
+      ).to(linhas[3], { opacity: 0.3, duration: 0.35 }, em('f5', 0.85));
+      // f6: as linhas da planilha escurecem o palco; revisão.
+      const t6 = em('f6', 0, -0.3);
+      faixa('#noite', 0, 1, t6);
+      passo(4, t6 + 0.1);
+      tl.to('#jmapa', { y: 1330, duration: 0.35, ease: 'power3.in' }, t6);
+      vai(1170, 1300, t6, 0.4);
+      tl.to('#jrev', { y: 0, duration: 0.6, ease: 'power4.out' }, t6 + 0.35);
+      gsap.set('#rev', { y: 0 });
+      tl.to(
+        '#rev',
+        { y: 24 - (tb.y - 52) * S, duration: 0.7, ease: 'power3.inOut' },
+        em('f6', 0.45),
+      );
+      erros.forEach((e, i) =>
+        tl.to(e, { backgroundColor: '#fdeceb', duration: 0.25 }, em('f6', 0.6 + i * 0.16)),
+      );
+      // f7: a escolha para quem já existe, sozinha no quadro.
+      const t7 = em('f7', 0, -0.2),
+        D = 2.6;
+      tl.set('#jmapa', { autoAlpha: 0 }, t6 + 0.4);
+      tl.to('#linha', { y: -600, duration: 0.45, ease: 'power3.in' }, t7);
+      tl.to('#jrev', { y: 1330, duration: 0.4, ease: 'power3.in' }, t7);
+      gsap.set('#dup', { scale: D, x: 56, y: 300 });
+      tl.fromTo(
+        '#dup',
+        { autoAlpha: 0, y: 430 },
+        { autoAlpha: 1, y: 300, duration: 0.55, ease: 'power4.out', immediateRender: false },
+        t7 + 0.38,
+      );
+      gsap.set(['#atual .m', '#atual .on'], { opacity: 0 });
+      vai(56 + (pu.x + 250) * D, 300 + (pu.y + 44) * D, em('f7', 0.22), 0.6);
+      vai(56 + (at.x + 250) * D, 300 + (at.y + 34) * D, em('f7', 0.62), 0.5);
+      const tc = em('f7', 0.85);
+      clica(tc);
+      tl.set(['#pular .m', '#pular .on'], { opacity: 0 }, tc).set(
+        ['#atual .m', '#atual .on'],
+        { opacity: 1 },
+        tc,
+      );
+      // f8: confirma e a barra enche.
+      const t8 = em('f8', 0, -0.3),
+        yR = 40 - nota.y * S,
+        tk = em('f8', 0.55);
+      tl.to('#dup', { autoAlpha: 0, y: 250, duration: 0.25, ease: 'power3.in' }, t8);
+      tl.set('#rev', { y: yR }, t8);
+      tl.to('#linha', { y: 0, duration: 0.45, ease: 'power4.out' }, t8 + 0.1);
+      tl.to('#jrev', { y: 0, duration: 0.45, ease: 'power4.out' }, t8 + 0.1);
+      vai(56 + (bc.x + bc.w * 0.6) * S, 600 + yR + (bc.y + 20) * S, t8 + 0.1, 0.5);
+      clica(tk);
+      tl.set('#jres', { y: 0, autoAlpha: 0 }, tk)
+        .to('#jres', { autoAlpha: 1, duration: 0.12 }, tk + 0.08)
+        .set('#jrev', { autoAlpha: 0 }, tk + 0.22);
+      vai(1170, 1350, tk + 0.15, 0.5);
+      const te = em('f8', 1, 0.5),
+        br = q('#resA .ui-resultado__barra'),
+        lt = q('#resA .ui-resultado__linhas');
+      br.style.width = '100%';
+      gsap.set(br, { scaleX: 0, transformOrigin: '0 0' });
+      tl.to(br, { scaleX: 1, duration: te - tk - 0.2, ease: 'power1.inOut' }, tk + 0.2);
+      [0, 9, 21, 34, 43].forEach((n, i) =>
+        tl.set(
+          lt,
+          { textContent: `${n} / 48 linhas · ${Math.round((n / 48) * 100)}%` },
+          tk + 0.2 + ((te - tk - 0.2) * i) / 5,
+        ),
+      );
+      lt.textContent = '0 / 48 linhas · 0%';
+      tl.set('#resB', { autoAlpha: 1 }, te).set('#resA', { autoAlpha: 0 }, te);
+      passo(5, te - 0.1);
+      // f9: a célula do começo volta com o nome certo.
+      const t9 = em('f9', 0.32);
+      faixa('#branco', 0, 1, t9);
+      tl.set('.plan', { backgroundColor: 'rgba(255,255,255,0)' }, t9)
+        .set(['#jres', '#linha'], { autoAlpha: 0 }, t9 + 0.75)
+        .set('#folha', { scale: Z, x: fx, y: fy }, t9)
+        .set('#s0', { x: s0.x, width: cc.w + 4 }, t9)
+        .set(qa('.plan .d'), { opacity: 0 }, t9)
+        .set(qa('.plan .cab>*')[2], { color: '#0f1b33' }, t9)
+        .to('#folha', { autoAlpha: 1, duration: 0.25 }, t9 + 0.4);
+      tl.set(qa('.plan .cab>*')[2], { textContent: 'Telefone', color: '#0f1b33' }, t9 + 0.95);
+      tl.fromTo(
+        qa('.plan .cab>*')[2],
+        { backgroundColor: '#c9efe9' },
+        { backgroundColor: '#ffffff', duration: 0.7, ease: 'power2.in', immediateRender: false },
+        t9 + 0.95,
+      );
+      tl.fromTo('#fim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, t9 + 0.5);
+      tl.fromTo(
+        '#cta .mz-p',
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power4.out' },
+        t9 + 0.6,
+      );
+      tl.fromTo('#marca', { opacity: 0 }, { opacity: 1, duration: 0.4 }, em('f9', 1, 0.1));
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

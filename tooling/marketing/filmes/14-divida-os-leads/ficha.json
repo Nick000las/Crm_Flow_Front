@@ -1,0 +1,65 @@
+{
+  "nome": "Divida os leads novos entre a equipe",
+  "serie": "Como faz",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar em três passos como o lead novo já entra com responsável.",
+  "publico": "Marcos, dono ou sócio-gestor, e quem administra o funil",
+  "jornada": "Consideração",
+  "funcionalidade": "Distribuição automática de leads (28)",
+  "roteiro": "Um contato passa duas horas sem responsável. A distribuição é ligada, o grupo e a regra são criados, e os contatos passam a cair um para cada pessoa.",
+  "legenda": "O contato chegou às 9h. Às 11h, todo mundo achava que já tinha alguém cuidando.\n\nNo Matiz, você cria um grupo com quem vai receber e uma regra que diz quais leads vão para lá. Pode ser pela origem, como evento, Instagram ou indicação.\n\nAs regras são lidas de cima para baixo: vale a primeira que servir. Para o resto, dá para usar o rodízio geral entre os usuários ativos.\n\nMostre para quem cuida do funil aí na empresa.",
+  "hashtags": ["#MatizCRM", "#GestaoDeLeads", "#CRM", "#FunilDeVendas", "#GestaoComercial"],
+  "cta": "Mostre para quem cuida do funil",
+  "formato_referencia": "Passo a passo numerado em 3 etapas, com peças soltas da interface",
+  "cenas": [
+    {
+      "tempo": "0.3 a 6.1 s (estimado)",
+      "imagem": "Relógio enorme vai de 9:00 a 11:00 sobre a linha do lead; a coluna Responsável continua vazia",
+      "texto": "9:00, 10:00, 11:00 / Sem responsável.",
+      "narracao": "Chegou um contato novo às nove. Às onze, ele ainda tava sem responsável."
+    },
+    {
+      "tempo": "6.1 a 9.8 s (estimado)",
+      "imagem": "O ponto passa por Camila, Rafael e Bianca, e volta para a linha vazia",
+      "texto": "",
+      "narracao": "Cada vendedor achou que era do outro."
+    },
+    {
+      "tempo": "9.8 a 13.3 s (estimado)",
+      "imagem": "Clique na chave Distribuir leads novos automaticamente; a cena passa de escura a clara",
+      "texto": "1. Ligue a distribuição.",
+      "narracao": "No Matiz, comece ligando a distribuição automática."
+    },
+    {
+      "tempo": "13.3 a 17.4 s (estimado)",
+      "imagem": "Diálogo Novo grupo: três membros marcados e clique em Criar grupo",
+      "texto": "2. Monte o grupo.",
+      "narracao": "Depois, crie um grupo com quem vai receber."
+    },
+    {
+      "tempo": "17.4 a 23.3 s (estimado)",
+      "imagem": "Diálogo Nova regra: Origem do lead é Evento, vai para Grupo: Equipe comercial",
+      "texto": "3. Crie a regra.",
+      "narracao": "Aí vem a regra. Contato que veio de evento vai pra esse grupo."
+    },
+    {
+      "tempo": "23.3 a 27.8 s (estimado)",
+      "imagem": "A regra salva fica no alto; quatro contatos caem um a um nas raias de Camila, Rafael, Bianca e Camila",
+      "texto": "Um para cada.",
+      "narracao": "Dentro do grupo, os contatos são divididos em rodízio."
+    },
+    {
+      "tempo": "27.8 a 32.6 s (estimado)",
+      "imagem": "Contato de Indicação passa pela regra e fica com Marcos pelo rodízio geral",
+      "texto": "",
+      "narracao": "Se nenhuma regra servir, você pode usar o rodízio geral."
+    },
+    {
+      "tempo": "32.6 a 37.2 s (estimado)",
+      "imagem": "As três colunas do símbolo sobem e o ponto cai no lugar",
+      "texto": "Mostre para quem cuida do funil.",
+      "narracao": "Mostre pra quem cuida do funil aí na empresa."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

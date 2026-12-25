@@ -1,0 +1,144 @@
+/* Marca Matiz para os projetos HyperFrames. Cores e letras vêm do guia da marca. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('fonts/jakarta.woff2') format('woff2');
+  font-weight: 200 800;
+}
+@font-face {
+  font-family: 'Inter Matiz';
+  src: url('fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+}
+:root {
+  --tinta: #0f1b33;
+  --ardosia: #3b4a63;
+  --nevoa: #f4f6fa;
+  --branco: #ffffff;
+  --azul: #2d5bff;
+  --turquesa: #12a594;
+  --violeta: #7a5af8;
+  --ambar: #f5a623;
+  --coral: #f2665c;
+  --folha: #3fae5a;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--nevoa);
+}
+#root {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--nevoa);
+  color: var(--tinta);
+  font-family: 'Inter Matiz', sans-serif;
+}
+.cena {
+  position: absolute;
+  inset: 0;
+}
+.titulo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.mz-p {
+  display: inline-block;
+  white-space: pre;
+}
+.mz-janela {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.14em 0.05em 0.22em;
+  margin: -0.14em -0.05em -0.22em;
+}
+/* Tela real: .tela recorta, .filme é o que a câmera move. */
+.tela {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+}
+.tela > .filme {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.filme > video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* O ponto do logotipo no fim da frase; `--ponto` recebe a cor da série. */
+.mz-ponto {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.055em;
+  border-radius: 50%;
+  background: var(--ponto, var(--azul));
+}
+/* Capas, posts e carrosséis. */
+.lamina {
+  position: relative;
+  width: 1080px;
+  height: 1440px;
+  overflow: hidden;
+  background: var(--nevoa);
+  color: var(--tinta);
+  font-family: 'Inter Matiz', sans-serif;
+}
+.lamina.capa {
+  height: 1920px;
+}
+.lamina.escura {
+  background: var(--tinta);
+  color: #fff;
+}
+.apoio {
+  font:
+    500 44px/1.35 'Inter Matiz',
+    sans-serif;
+  letter-spacing: -0.012em;
+}
+.capa > .serie {
+  position: absolute;
+  left: 90px;
+  top: 268px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font:
+    500 40px/1 'Inter Matiz',
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.capa > .serie::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ponto, var(--azul));
+}
+.capa > .titulo {
+  position: absolute;
+  left: 84px;
+  top: 350px;
+  width: 912px;
+  font-size: 150px;
+}
+.capa > .objeto {
+  position: absolute;
+  left: 90px;
+  top: 900px;
+  transform-origin: 0 0;
+}

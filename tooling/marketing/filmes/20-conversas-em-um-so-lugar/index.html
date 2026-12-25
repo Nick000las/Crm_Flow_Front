@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Conversas da equipe em um só lugar</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      /* A pilha monoespaçada do kit cita esta fonte; nenhuma peça deste filme a usa. */
+      @font-face {
+        font-family: 'SFMono-Regular';
+        src: url('assets/fonts/inter.woff2') format('woff2');
+      }
+      #fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      .ato,
+      .peca {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .ato {
+        width: 1080px;
+        height: 1920px;
+      }
+      .t {
+        position: absolute;
+        left: 90px;
+        width: 900px;
+        font-size: 108px;
+        color: var(--tinta);
+      }
+      .t.claro {
+        color: #fff;
+      }
+      #aviso {
+        position: absolute;
+        left: 90px;
+        top: 276px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font:
+          600 36px/1.1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.012em;
+        color: var(--tinta);
+        white-space: nowrap;
+        transform-origin: 0 50%;
+      }
+      #aviso i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: #0f1b33;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        color: #fff;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 40;
+      }
+      .gaveta-vao {
+        position: absolute;
+        left: 0;
+        top: 622px;
+        width: 1080px;
+        height: 1298px;
+        overflow: hidden;
+      }
+      .gaveta {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1100px;
+      }
+      .mesa {
+        position: absolute;
+        left: 0;
+        top: 616px;
+        width: 1080px;
+        height: 8px;
+        background: var(--tinta);
+      }
+      #noite {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+        height: 170px;
+        background: var(--tinta);
+      }
+      /* Largura de celular: o topo da conversa quebra em vez de cortar. */
+      .ui-conversa__cabeca {
+        flex-wrap: wrap;
+      }
+      .ui-conversa__quem {
+        flex: 1 0 100%;
+      }
+      .ui-conversa__meta {
+        white-space: normal;
+        overflow: visible;
+      }
+      .resp {
+        position: relative;
+        white-space: nowrap;
+        color: var(--tinta);
+        font-weight: 600;
+      }
+      .resp b {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -3px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--azul);
+        transform-origin: 0 50%;
+      }
+      #a2 .ui-celular__conteudo {
+        padding: 78px 16px 0;
+        display: grid;
+        gap: 20px;
+      }
+      #a2 .ui-bolha__texto {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      .ui-conversa__mensagens {
+        justify-content: flex-start;
+        align-content: flex-start;
+      }
+      #salva > div {
+        background: linear-gradient(#fff, #fff);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      #salva .ui-nota-salva {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+      }
+      #fonedeitado .ui-celular__tela {
+        background: #2a3958;
+      }
+      .barra-tecla {
+        display: inline-grid;
+        place-items: center;
+        width: 128px;
+        height: 128px;
+        margin-left: 26px;
+        border-radius: 26px;
+        background: #fff;
+        color: var(--tinta);
+        font-size: 88px;
+        line-height: 1;
+        vertical-align: -20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="55.09"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="55.09"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="fundo"></div>
+
+        <div class="ato" id="a1">
+          <h1 class="titulo t" id="t1" style="top: 330px">Ficou no | celular dele.</h1>
+          <div class="gaveta-vao"><div class="gaveta" id="g1"></div></div>
+          <div class="mesa"></div>
+        </div>
+
+        <div class="ato" id="a3">
+          <h1 class="titulo t" id="t3" style="top: 334px">Uma lista | para a equipe.</h1>
+          <div class="peca" id="lista"></div>
+          <h1 class="titulo t" id="t4" style="top: 334px">Com | responsável.</h1>
+          <div class="peca" id="conv"></div>
+        </div>
+
+        <div class="ato" id="a5">
+          <div id="disco" style="position: absolute; inset: 0; background: var(--tinta)"></div>
+          <h1 class="titulo t claro" id="t5" style="top: 372px">
+            Digite<span class="barra-tecla" id="tecla">/</span>
+          </h1>
+          <div class="peca" id="resps"></div>
+          <div class="peca" id="comp1"></div>
+          <div class="peca" id="comp2"></div>
+        </div>
+
+        <div class="ato" id="a6">
+          <h1 class="titulo t claro" id="t6" style="top: 380px; font-size: 128px">Nota interna.</h1>
+          <div class="peca" id="botnota"></div>
+          <div class="peca" id="nota"></div>
+          <div class="peca" id="salva"></div>
+        </div>
+
+        <div class="ato" id="a7">
+          <h1 class="titulo t" id="t7" style="top: 334px">Transfira com | um recado.</h1>
+          <div class="peca" id="topo"></div>
+          <div class="peca" id="transf"></div>
+        </div>
+
+        <div class="ato" id="a8">
+          <div class="peca" id="lista8"></div>
+          <div class="peca" id="conv8"></div>
+          <div
+            style="
+              position: absolute;
+              left: 0;
+              top: 0;
+              width: 1080px;
+              height: 338px;
+              background: var(--nevoa);
+              z-index: 2;
+            "
+          ></div>
+        </div>
+
+        <div class="ato" id="a2">
+          <div id="noite"></div>
+          <div class="peca" id="fone"></div>
+        </div>
+
+        <div id="aviso" style="z-index: 5">
+          <i></i><span id="avisot">Demonstração em ambiente de teste</span>
+        </div>
+
+        <div class="ato" id="a9">
+          <h1 class="titulo t" id="t9" style="top: 470px; font-size: 196px; line-height: 1.02">
+            Em fase | de teste.
+          </h1>
+        </div>
+
+        <div class="ato" id="a10">
+          <h1 class="titulo t" id="t10" style="top: 320px; font-size: 112px">
+            Fale com a gente | pelo direct.
+          </h1>
+          <div class="gaveta-vao"><div class="gaveta" id="g2"></div></div>
+          <div class="mesa"></div>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="128"
+            style="position: absolute; left: 90px; top: 932px"
+          ></div>
+        </div>
+        <div
+          id="puxador"
+          style="
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--azul);
+          "
+        ></div>
+        <div id="cursor"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-fala="f1"
+        data-parte="0.8"
+        data-soma="0"
+        data-start="5.20"
+        data-duration="0.8"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-fala="f2"
+        data-parte="0.1"
+        data-soma="0"
+        data-start="7.52"
+        data-duration="0.7"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/vibracao-celular.wav"
+        data-fala="f2"
+        data-parte="0.7"
+        data-soma="0"
+        data-start="10.50"
+        data-duration="0.7"
+        data-track-index="9"
+        data-volume="0.22"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-fala="f3"
+        data-parte="0"
+        data-soma="-0.15"
+        data-start="12.44"
+        data-duration="0.8"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f3"
+        data-parte="1"
+        data-soma="0.3"
+        data-start="17.86"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.32"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-fala="f5"
+        data-parte="0.44"
+        data-soma="0"
+        data-start="23.61"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f6"
+        data-parte="0.1"
+        data-soma="0"
+        data-start="27.52"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f6"
+        data-parte="0.7"
+        data-soma="0"
+        data-start="30.74"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="0.17"
+        data-soma="0"
+        data-start="33.78"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s10"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="1"
+        data-soma="0.2"
+        data-start="38.11"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s11"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f8"
+        data-parte="1"
+        data-soma="-0.1"
+        data-start="41.45"
+        data-duration="0.5"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s12"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-fala="f10"
+        data-parte="0.45"
+        data-soma="0"
+        data-start="50.06"
+        data-duration="0.8"
+        data-track-index="8"
+        data-volume="0.32"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        N = (id, p = 0, s = 0) => NARRA.em(id, p, s);
+      const TINTA = '#0f1b33',
+        NEVOA = '#f4f6fa';
+      /* ---------- desenhos ---------- */
+      const nome = (t) =>
+        `<g><rect x="430" y="1010" width="220" height="62" rx="10" fill="#fff" stroke="${TINTA}" stroke-width="5"/><text x="540" y="1053" text-anchor="middle" font-family="Inter Matiz" font-weight="600" font-size="36" fill="${TINTA}">${t}</text></g>`;
+      const gaveta = (
+        dentro,
+        frente,
+      ) => `<svg width="1080" height="1100" viewBox="0 0 1080 1100" style="position:absolute;inset:0;overflow:visible">
+<path d="M130 -900V960H950V-900" fill="#fff" stroke="${TINTA}" stroke-width="8"/>${dentro}
+<rect x="90" y="956" width="900" height="170" rx="16" fill="${TINTA}"/>${frente}</svg>`;
+      q('#g1').innerHTML =
+        gaveta(
+          `<g fill="none" stroke="${TINTA}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M190 760l250-64 14 44-250 64-44 -6z M440 696l24-6 14 44-24 6"/>
+<path d="M700 860v-120a34 34 0 0 1 68 0v130a22 22 0 0 1-44 0v-110"/>
+<rect x="818" y="650" width="92" height="120" rx="8"/><path d="M838 684h52M838 710h52M838 736h30"/></g>`,
+          nome('Rafael'),
+        ) +
+        '<div class="peca" id="fonedeitado">' +
+        UI.celular({ altura: 780 }) +
+        '</div>';
+      q('#g2').innerHTML = gaveta('', '');
+      /* ---------- peças ---------- */
+      const linhas = [
+        {
+          nome: 'Marina Couto',
+          hora: '09:05',
+          previa: 'E dá para receber em duas etapas?',
+          situacao: 'Esperando a equipe',
+          naoLida: true,
+        },
+        {
+          nome: 'Helena Martins',
+          hora: '08:52',
+          previa: 'Perfeito, fico no aguardo',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Ricardo Amaral',
+          hora: '08:47',
+          previa: 'Pode mandar o orçamento?',
+          situacao: 'Esperando a equipe',
+          naoLida: true,
+        },
+        {
+          nome: 'Daniela Furtado',
+          hora: '08:31',
+          previa: 'Obrigada, recebi aqui',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Marcelo Antunes',
+          hora: '08:20',
+          previa: 'Combinado, até quinta',
+          situacao: '',
+          naoLida: false,
+        },
+        {
+          nome: 'Leonardo Assis',
+          hora: '08:12',
+          previa: 'Vou ver e te aviso',
+          situacao: '',
+          naoLida: false,
+        },
+      ].map((l) => ({ ...l, etapa: '', etiquetas: [] }));
+      const lista = (p) =>
+        `<div class="${p}-cartao" style="width:${LL}px;background:#fff;border:1px solid #dfe4ee;border-radius:14px;padding:12px 8px 14px;height:760px">${UI.campo({ icone: 'search', dica: 'Buscar mensagem, nome ou telefone', largura: LL - 18 })}<div style="height:8px"></div>${linhas.map((l) => UI.conversaNaLista({ ...l, largura: LL - 18, classe: p + '-l' })).join('')}</div>`;
+      const LL = 322,
+        SL = 2.8;
+      q('#lista').innerHTML = lista('li');
+      q('#lista8').innerHTML = lista('lo');
+      const base = { nome: 'Marina Couto', etiquetas: [], bot: '', rodape: '', largura: 344 };
+      const c1 = {
+          texto: 'Oi! Sobre as 40 cadeiras do segundo andar, elas vêm montadas?',
+          hora: '09:02',
+        },
+        c2 = {
+          de: 'equipe',
+          autor: 'Camila Rocha',
+          texto: 'Vêm, sim. A montagem no local já está inclusa.',
+          hora: '09:03',
+        },
+        c3 = { texto: 'Boa. E dá para receber em duas etapas?', hora: '09:05' };
+      const recado = 'Marina quer 20 cadeiras agora e 20 em março.',
+        notaTxt = 'Cliente pediu desconto de 5%. @Bianca Prado confere para mim?';
+      q('#conv').innerHTML = UI.conversa({
+        ...base,
+        responsavel: 'Camila Rocha',
+        itens: [{ dia: 'Hoje' }, c1, c2, c3],
+        estilo: 'min-height:560px',
+      });
+      q('#conv8').innerHTML = UI.conversa({
+        ...base,
+        responsavel: 'Bianca Prado',
+        estilo: 'min-height:1500px',
+        itens: [
+          { dia: 'Hoje' },
+          c1,
+          c2,
+          c3,
+          { nota: { texto: notaTxt, quem: 'Camila Rocha', hora: '09:08' } },
+          {
+            acontecimento: {
+              ic: 'arrow-right-left',
+              texto: 'Camila Rocha transferiu para Bianca Prado',
+              detalhe: recado,
+              hora: '09:12',
+            },
+          },
+          {
+            de: 'equipe',
+            autor: 'Bianca Prado',
+            texto: 'Oi, Marina! Fica assim: 20 cadeiras agora e 20 em março.',
+            hora: '09:14',
+            classe: 'final',
+          },
+        ],
+      });
+      q('#resps').innerHTML = UI.respostasRapidas({
+        largura: 400,
+        itens: [
+          {
+            atalho: 'entrega',
+            titulo: 'Confirmar a entrega',
+            texto: 'Sua entrega está confirmada. Alguém pode receber no local entre 8h e 12h?',
+          },
+          {
+            atalho: 'obrigado',
+            titulo: 'Encerramento',
+            texto:
+              'Obrigado pela compra, {{primeiro_nome}}! Qualquer coisa, é só responder esta mensagem.',
+          },
+          {
+            atalho: 'orcamento',
+            titulo: 'Orçamento enviado',
+            texto:
+              '{{primeiro_nome}}, acabei de enviar o orçamento. Ele vale por 10 dias. Posso reservar os itens para você?',
+          },
+        ],
+      });
+      q('#comp1').innerHTML = UI.compositor({
+        largura: 400,
+        simples: true,
+        texto: '/',
+        foco: true,
+      });
+      const entrega = 'Sua entrega está confirmada. Alguém pode receber no local entre 8h e 12h?';
+      q('#comp2').innerHTML = UI.compositor({
+        largura: 400,
+        simples: true,
+        texto: entrega,
+        foco: true,
+      });
+      q('#botnota').innerHTML = UI.botao({
+        tipo: 'contorno',
+        icone: 'sticky-note',
+        texto: 'Nota interna',
+      });
+      q('#nota').innerHTML = UI.notaInterna({
+        largura: 400,
+        texto: notaTxt,
+        avisa: ['Bianca Prado'],
+        foco: true,
+      });
+      q('#salva').innerHTML = UI.notaDaConversa({ largura: 330, texto: notaTxt, hora: '09:08' });
+      q('#topo').innerHTML = UI.conversa({
+        ...base,
+        responsavel: 'Camila Rocha',
+        itens: [{ dia: 'Hoje' }, c1, c2],
+      });
+      qa('.ui-conversa__meta').forEach((m) => {
+        const [a, b] = m.textContent.split('Responsável: ');
+        m.innerHTML =
+          a.replace(/ · $/, '') + ` · <span class="resp">Responsável: ${b}<b></b></span>`;
+      });
+      q('#topo .resp b').remove();
+      q('#transf').innerHTML = UI.transferirConversa({
+        largura: 400,
+        para: 'Bianca Prado · 4 de 15',
+        nota: recado,
+        foco: true,
+      });
+      q('#fone').innerHTML = UI.celular({
+        altura: 780,
+        conteudo: [
+          'Oi, Rafael. Conseguiu ver aquilo?',
+          'Ficou combinado 5% ou não?',
+          'Rafael, você está por aí?',
+        ]
+          .map((t, i) =>
+            UI.bolha({ texto: t, hora: ['08:12', '08:40', '09:05'][i], classe: 'msg' }),
+          )
+          .join(''),
+      });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      MZ.logos();
+      const P = {};
+      ['t1', 't3', 't4', 't6', 't7', 't9', 't10'].forEach(
+        (i) => (P[i] = MZ.palavras('#' + i, { janela: i === 't9' || i === 't3' })),
+      );
+
+      /* ---------- utilidades ---------- */
+      const tl = gsap.timeline({ paused: true });
+      const mostra = (s, a, b) => {
+        gsap.set(s, { autoAlpha: 0 });
+        tl.set(s, { autoAlpha: 1 }, a);
+        if (b !== undefined) tl.set(s, { autoAlpha: 0 }, b);
+      };
+      const onde = (cont, el, e, fx = 0.5, fy = 0.5) => {
+        const c = q(cont).getBoundingClientRect(),
+          r = (typeof el === 'string' ? q(el) : el).getBoundingClientRect();
+        return {
+          x: e.x + (r.left - c.left + r.width * fx) * e.scale,
+          y: e.y + (r.top - c.top + r.height * fy) * e.scale,
+        };
+      };
+      const entraP = (p, t, g = 0.07) =>
+        tl.fromTo(
+          p,
+          { opacity: 0, filter: 'blur(7px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: g, immediateRender: true },
+          t,
+        );
+      const saiP = (p, t) =>
+        tl.to(
+          p,
+          { opacity: 0, filter: 'blur(7px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+          t,
+        );
+      const clique = (t) =>
+        tl
+          .to('#cursor', { scale: 0.84, duration: 0.08, ease: 'power2.out' }, t - 0.08)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t);
+      const vai = (p, t, d = 0.6) =>
+        tl.to('#cursor', { x: p.x, y: p.y, duration: d, ease: 'power3.inOut' }, t - d);
+      const digita = (el, t, d, conta, max) => {
+        const s = [...el.textContent];
+        el.innerHTML = s.map((c) => `<span class="ch">${c === '<' ? '&lt;' : c}</span>`).join('');
+        const k = [...el.children];
+        gsap.set(k, { display: 'none' });
+        let c = [];
+        if (conta) {
+          conta.innerHTML = [0, ...s]
+            .map((_, i) => `<i style="font-style:normal">${i}/${max}</i>`)
+            .join('');
+          c = [...conta.children];
+          gsap.set(c.slice(1), { display: 'none' });
+        }
+        k.forEach((e, i) => {
+          const h = t + (d * i) / k.length;
+          tl.set(e, { display: 'inline' }, h);
+          if (conta) {
+            tl.set(c[i], { display: 'none' }, h).set(c[i + 1], { display: 'inline' }, h);
+          }
+        });
+      };
+      const cor = (c, t, d = 0.45) =>
+        tl.to('#fundo', { backgroundColor: c, duration: d, ease: 'power2.inOut' }, t);
+      gsap.set('#cursor', { x: 1150, y: 1500, autoAlpha: 1 });
+
+      /* ---------- 1: a gaveta ---------- */
+      gsap.set('#fonedeitado', { x: 212, y: 394, scale: 0.8, rotation: -84 });
+      gsap.set('#g1', { y: 0 });
+      const fecha = N('f1', 0.8);
+      tl.fromTo('#g1', { y: -150 }, { y: 0, duration: 1.1, ease: 'expo.out' }, 0);
+      tl.to('#g1', { y: -956, duration: 0.75, ease: 'power3.inOut' }, fecha);
+      saiP(P.t1, N('f1', 1, 0.05));
+      mostra('#a2', N('f1', 1, 0.12), N('f3', 0, 0.62));
+      tl.set('#a1', { autoAlpha: 0 }, N('f2', 0, 0.05));
+      /* ---------- 2: dentro, no escuro ---------- */
+      gsap.set('#noite', { y: 622 });
+      tl.to(
+        '#noite',
+        { x: -90, y: 0, width: 1080, height: 1920, duration: 0.5, ease: 'power3.in' },
+        N('f1', 1, 0.12),
+      );
+      const SF = 2.3;
+      gsap.set('#fone', { x: (1080 - q('#fone').offsetWidth * SF) / 2, y: 300, scale: SF });
+      const tela = q('#fone .ui-celular__tela'),
+        msg = qa('#fone .msg');
+      gsap.set(tela, { backgroundColor: '#0a1326' });
+      gsap.set(msg, { opacity: 0 });
+      tl.fromTo('#fone', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, N('f2', 0, 0.05));
+      [0.1, 0.4, 0.7].forEach((p, i) => {
+        const t = N('f2', p),
+          fim = N('f2', p + 0.22);
+        tl.to(tela, { backgroundColor: '#ffffff', duration: 0.12 }, t)
+          .set(msg.slice(0, i + 1), { opacity: 1 }, t)
+          .fromTo(msg[i], { y: 24 }, { y: 0, duration: 0.35, ease: 'power4.out' }, t);
+        if (i < 2)
+          tl.to(tela, { backgroundColor: '#0a1326', duration: 0.3 }, fim).to(
+            msg.slice(0, i + 1),
+            { opacity: 0.16, duration: 0.3 },
+            fim,
+          );
+      });
+      /* ---------- 3: a gaveta abre, a lista se alinha ---------- */
+      const abre = N('f3', 0, -0.15);
+      mostra('#a3', N('f2', 1, 0.05), N('f5', 0, 0.55));
+      tl.to('#a2', { y: 1960, duration: 0.7, ease: 'power3.inOut' }, abre);
+      const L0 = { x: (1080 - LL * SL) / 2, y: 590, scale: SL };
+      gsap.set('#lista', L0);
+      tl.fromTo('#lista', { y: 1960 }, { y: L0.y, duration: 0.9, ease: 'expo.out' }, abre + 0.3);
+      const li = qa('.li-l'),
+        desvio = [-90, 130, -160, 80, -60, 40];
+      tl.fromTo(
+        li,
+        { x: (i) => desvio[i], y: (i) => 40 + i * 46, rotation: (i) => [-5, 4, -3, 5, -4, 3][i] },
+        { x: 0, y: 0, rotation: 0, duration: 0.8, stagger: 0.2, ease: 'power4.out' },
+        abre + 0.45,
+      );
+      gsap.set(P.t3, { yPercent: 130 });
+      tl.to(P.t3, { yPercent: 0, duration: 0.6, stagger: 0.07, ease: 'power4.out' }, N('f3', 0.12));
+      gsap.set('#aviso', { autoAlpha: 0 });
+      tl.set('#aviso', { autoAlpha: 1 }, N('f3', 0, 0.35));
+      tl.to(P.t3, { opacity: 0, duration: 0.15 }, N('f4', 0, -0.3));
+      const pm = onde('#lista', li[0], L0, 0.62, 0.5);
+      vai(pm, N('f3', 1, 0.2), 0.7);
+      clique(N('f3', 1, 0.3));
+      tl.to(li[0], { backgroundColor: '#e9efff', duration: 0.1 }, N('f3', 1, 0.3));
+      /* ---------- 4: conversa ao lado da espinha ---------- */
+      const SC = 2.62,
+        C0 = { x: 178, y: 590, scale: SC };
+      gsap.set('#conv', { ...C0 });
+      const t4 = N('f4', 0, -0.24);
+      tl.fromTo(
+        '#conv',
+        { x: 1120 },
+        { x: C0.x, duration: 0.6, ease: 'power4.out', immediateRender: true },
+        t4,
+      );
+      tl.to('#lista', { x: 8, y: 590, duration: 0.6, ease: 'power4.out' }, t4);
+      tl.to('#cursor', { x: 1160, y: 1350, duration: 0.5, ease: 'power3.in' }, t4 + 0.05);
+      entraP(P.t4, N('f4', 0.12), 0.12);
+      gsap.set('#conv .resp b', { scaleX: 0 });
+      tl.to('#conv .resp b', { scaleX: 1, duration: 0.5, ease: 'power3.out' }, N('f4', 0.6));
+      /* ---------- 5: a barra ---------- */
+      const t5 = N('f4', 1, 0.25);
+      mostra('#a5', t5, N('f6', 0, -0.1));
+      tl.fromTo(
+        '#disco',
+        { clipPath: 'circle(0px at 620px 1000px)' },
+        { clipPath: 'circle(1500px at 620px 1000px)', duration: 0.6, ease: 'power3.in' },
+        t5,
+      );
+      tl.to('#aviso', { color: '#ffffff', duration: 0.2 }, t5 + 0.35);
+      const S5 = 2.25,
+        X5 = 90;
+      gsap.set('#comp1', { x: X5, y: 970, scale: S5 });
+      const h2 = q('#comp2').offsetHeight,
+        h1 = q('#comp1').offsetHeight,
+        hr = q('#resps').offsetHeight;
+      const yr = 970 - hr * S5 - 18;
+      gsap.set('#resps', { x: X5, y: yr, scale: S5 });
+      gsap.set('#comp2', { x: X5, y: 970 + h1 * S5 - h2 * S5, scale: S5, autoAlpha: 0 });
+      tl.fromTo('#comp1', { y: 1960 }, { y: 970, duration: 0.6, ease: 'power4.out' }, t5 + 0.4);
+      gsap.set('#t5', { opacity: 0 });
+      tl.to('#t5', { opacity: 1, duration: 0.2 }, N('f5', 0.08));
+      const barra = N('f5', 0.44);
+      gsap.set('#comp1 .ui-compositor__texto', { opacity: 0 });
+      tl.to('#tecla', { y: 12, scale: 0.94, duration: 0.08 }, barra - 0.08).to(
+        '#tecla',
+        { y: 0, scale: 1, duration: 0.2, ease: 'power2.out' },
+        barra + 0.02,
+      );
+      tl.set('#comp1 .ui-compositor__texto', { opacity: 1 }, barra);
+      tl.fromTo(
+        '#resps',
+        { clipPath: 'inset(100% 0 0 0)', y: yr + 30 },
+        { clipPath: 'inset(0% 0 0 0)', y: yr, duration: 0.4, ease: 'power4.out' },
+        barra + 0.08,
+      );
+      const S5g = S5;
+      const alvo = onde('#resps', '#resps .ui-resposta', { x: X5, y: yr, scale: S5 }, 0.72, 0.55);
+      vai(alvo, N('f5', 0.78), 0.6);
+      clique(N('f5', 0.8));
+      const esc = N('f5', 0.8, 0.06);
+      tl.set('#resps', { autoAlpha: 0 }, esc)
+        .set('#comp1', { autoAlpha: 0 }, esc)
+        .set('#comp2', { autoAlpha: 1 }, esc);
+      /* o campo com a resposta sobe para o centro */
+      tl.to('#comp2', { y: 660, duration: 0.5, ease: 'power3.inOut' }, esc + 0.05);
+      /* ---------- 6: nota interna ---------- */
+      const t6 = N('f6', 0, -0.1);
+      mostra('#a6', t6, N('f7', 0, -0.05));
+      tl.set('#fundo', { backgroundColor: TINTA }, t5 + 0.7);
+      const SB = 5.2,
+        bw = q('#botnota').firstElementChild.offsetWidth,
+        bh = q('#botnota').firstElementChild.offsetHeight;
+      const B0 = { x: (1080 - bw * SB) / 2, y: 760, scale: SB };
+      gsap.set('#botnota', B0);
+      tl.fromTo(
+        '#botnota',
+        { scale: SB * 0.94 },
+        { scale: SB, duration: 0.35, ease: 'power4.out' },
+        t6,
+      );
+      const k6 = N('f6', 0.1);
+      tl.to(
+        '#cursor',
+        { x: B0.x + bw * SB * 0.72, y: B0.y + bh * SB * 0.62, duration: 0.45, ease: 'power3.out' },
+        t6,
+      );
+      clique(k6);
+      tl.to('#botnota', { autoAlpha: 0, duration: 0.12 }, k6 + 0.06);
+      const S6 = 2.25,
+        D0 = { x: 90, y: 560, scale: S6 };
+      gsap.set('#nota', D0);
+      tl.fromTo(
+        '#nota',
+        { x: B0.x, y: B0.y, scale: S6 * 0.5, autoAlpha: 0 },
+        {
+          x: D0.x,
+          y: D0.y,
+          scale: S6,
+          autoAlpha: 1,
+          duration: 0.5,
+          ease: 'expo.out',
+          immediateRender: true,
+        },
+        k6 + 0.06,
+      );
+      entraP(P.t6, k6 + 0.2, 0.1);
+      tl.to('#cursor', { x: 1150, y: 1400, duration: 0.45, ease: 'power3.in' }, k6 + 0.15);
+      const notaCampo = q('#nota .ui-campo__valor'),
+        avisa = q('#nota .ui-nota__avisa');
+      digita(
+        notaCampo,
+        N('f6', 0.2),
+        N('f6', 0.54) - N('f6', 0.2),
+        q('#nota .ui-nota__conta'),
+        2000,
+      );
+      gsap.set(avisa, { opacity: 0 });
+      tl.set(avisa, { opacity: 1 }, N('f6', 0.45));
+      /* sobe até o botão */
+      const D1 = { x: 90, y: 340, scale: S6 };
+      saiP(P.t6, N('f6', 0.52));
+      tl.to('#nota', { y: D1.y, duration: 0.5, ease: 'power3.inOut' }, N('f6', 0.54));
+      const k6b = N('f6', 0.7);
+      vai(onde('#nota', '#nota .ui-nota__salvar', D1, 0.6, 0.6), k6b - 0.04, 0.5);
+      clique(k6b);
+      tl.to(
+        '#nota',
+        { autoAlpha: 0, scale: S6 * 0.9, x: 140, duration: 0.2, ease: 'power2.in' },
+        k6b + 0.06,
+      );
+      const S6b = 2.72;
+      gsap.set('#salva', { x: 90, y: 590, scale: S6b });
+      tl.fromTo(
+        '#salva',
+        { y: 900, autoAlpha: 0 },
+        { y: 590, autoAlpha: 1, duration: 0.5, ease: 'expo.out', immediateRender: true },
+        k6b + 0.18,
+      );
+      tl.to('#cursor', { x: 1150, y: 1500, duration: 0.4, ease: 'power3.in' }, k6b + 0.15);
+      tl.to(P.t6, { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: 0.08 }, k6b + 0.3).to(
+        P.t6,
+        { opacity: 0, duration: 0.15 },
+        N('f6', 1, 0.14),
+      );
+      /* ---------- 7: transferir ---------- */
+      const t7 = N('f6', 1, 0.18);
+      tl.to('#salva', { x: -1000, duration: 0.38, ease: 'power3.in' }, t7);
+      cor(NEVOA, t7 + 0.12, 0.35);
+      tl.to('#aviso', { color: TINTA, duration: 0.25 }, t7 + 0.2);
+      tl.set('#a6', { autoAlpha: 0 }, t7 + 0.42);
+      mostra('#a7', t7 + 0.1, N('f7', 1, 0.42));
+      const S7 = 2.95,
+        T0 = { x: 33, y: 600, scale: S7 };
+      gsap.set('#topo', T0);
+      tl.fromTo(
+        '#topo',
+        { x: 1120 },
+        { x: T0.x, duration: 0.55, ease: 'power4.out', immediateRender: true },
+        t7 + 0.2,
+      );
+      entraP(P.t7, t7 + 0.3, 0.08);
+      const k7 = N('f7', 0.17);
+      const p7 = onde('#topo', '#topo .ui-conversa__transferir', T0, 0.6, 0.6);
+      vai(p7, k7 - 0.03, 0.5);
+      clique(k7);
+      const S7d = 2.3,
+        Q0 = { x: 80, y: 590, scale: S7d };
+      gsap.set('#transf', Q0);
+      tl.to('#topo', { opacity: 0.12, duration: 0.25 }, k7 + 0.05);
+      tl.fromTo(
+        '#transf',
+        { x: p7.x - 60, y: p7.y, scale: S7d * 0.3, autoAlpha: 0 },
+        {
+          x: Q0.x,
+          y: Q0.y,
+          scale: S7d,
+          autoAlpha: 1,
+          duration: 0.5,
+          ease: 'expo.out',
+          immediateRender: true,
+        },
+        k7 + 0.06,
+      );
+      tl.to('#cursor', { x: 1150, y: 1420, duration: 0.4, ease: 'power3.in' }, k7 + 0.12);
+      /* desce até o recado; o diálogo sobe */
+      const Q1 = { ...Q0, y: 350 };
+      tl.to('#transf', { y: Q1.y, duration: 0.6, ease: 'power3.inOut' }, N('f7', 0.42));
+      saiP(P.t7, N('f7', 0.42));
+      digita(
+        q('#transf .ui-transferir__nota .ui-campo__valor'),
+        N('f7', 0.46),
+        N('f7', 0.84) - N('f7', 0.46),
+        q('#transf .ui-transferir__conta'),
+        500,
+      );
+      const k7b = N('f7', 1, 0.2);
+      vai(onde('#transf', '#transf .ui-transferir__enviar', Q1, 0.6, 0.6), k7b - 0.04, 0.55);
+      clique(k7b);
+      /* ---------- 8: quem chega lê ---------- */
+      const t8 = k7b + 0.1;
+      mostra('#a8', t8, N('f9', 0, 0.1));
+      tl.to('#a7', { y: -1500, duration: 0.4, ease: 'power3.in' }, t8 - 0.02);
+      gsap.set('#lista8', { x: 8, y: 350, scale: SL });
+      const S8 = 2.62;
+      gsap.set('#conv8', { x: 178, y: 350, scale: S8 });
+      tl.fromTo(
+        '#a8',
+        { y: 1700 },
+        { y: 0, duration: 0.6, ease: 'power4.out', immediateRender: true },
+        t8 + 0.08,
+      );
+      tl.to('#cursor', { x: 1150, y: 1500, duration: 0.3, ease: 'power3.in' }, t8);
+      gsap.set('#conv8 .resp b', { scaleX: 0 });
+      tl.to('#conv8 .resp b', { scaleX: 1, duration: 0.4, ease: 'power3.out' }, N('f8', 0.08));
+      const mens = q('#conv8 .ui-conversa__mensagens'),
+        nt = q('#conv8 .ui-nota-salva'),
+        fin = q('#conv8 .final');
+      const c8 = q('#conv8').getBoundingClientRect(),
+        yn = nt.getBoundingClientRect().top - c8.top,
+        yf = fin.getBoundingClientRect().bottom - c8.top;
+      const rol = q('#conv8'); /* a conversa sobe por baixo do aviso */
+      tl.to(
+        rol,
+        { y: 400 - yn, duration: N('f8', 0.62) - N('f8', 0.24), ease: 'power2.inOut' },
+        N('f8', 0.24),
+      );
+      rol.style.zIndex = 1;
+      gsap.set(fin, { opacity: 0 });
+      tl.to(fin, { opacity: 1, duration: 0.12 }, N('f8', 1, -0.1)).fromTo(
+        fin,
+        { y: 20 },
+        { y: 0, duration: 0.35, ease: 'power4.out' },
+        N('f8', 1, -0.1),
+      );
+      /* ---------- 9: em fase de teste ---------- */
+      const t9 = N('f8', 1, 0.45);
+      tl.to('#a8', { y: 1700, duration: 0.4, ease: 'power3.in' }, t9);
+      tl.to('#aviso', { y: 190, scale: 1.45, duration: 0.5, ease: 'power3.inOut' }, t9 + 0.1).to(
+        '#aviso',
+        { opacity: 0, filter: 'blur(8px)', duration: 0.2 },
+        t9 + 0.5,
+      );
+      mostra('#a9', t9 + 0.3, N('f10', 0, 0.2));
+      gsap.set(P.t9, { yPercent: 130 });
+      tl.to(P.t9, { yPercent: 0, duration: 0.7, stagger: 0.1, ease: 'power4.out' }, t9 + 0.48);
+      /* o ponto da frase vira o puxador da gaveta */
+      const pt = q('#t9 .mz-ponto'),
+        rp = pt.getBoundingClientRect(),
+        r0 = q('#root').getBoundingClientRect(),
+        dp = 44;
+      /* medida com a frase no lugar: desfaz o deslocamento da janela */
+      const ppai = P.t9[P.t9.length - 1],
+        ph = ppai.offsetHeight * 1.3;
+      const px = rp.left - r0.left + rp.width / 2 - dp / 2,
+        py = rp.top - r0.top - ph + rp.height / 2 - dp / 2;
+      const solta = N('f9', 0.62),
+        chega = N('f9', 0.62, 0.75);
+      gsap.set('#puxador', { x: px, y: py, scale: rp.width / dp, autoAlpha: 0 });
+      tl.set('#puxador', { autoAlpha: 1 }, solta).set(pt, { opacity: 0 }, solta);
+      const GA = 300; /* quanto a gaveta fica aberta */
+      const yAberta = 622 + 956 - GA + 85 - dp / 2;
+      tl.to('#puxador', { y: yAberta, duration: 0.75, ease: 'power2.in' }, solta).to(
+        '#puxador',
+        { x: 540 - dp / 2, scale: 1, duration: 0.75, ease: 'power2.inOut' },
+        solta,
+      );
+      /* ---------- 10: a gaveta vazia se fecha ---------- */
+      mostra('#a10', N('f9', 0.62));
+      gsap.set('#g2', { y: -1150 });
+      gsap.set('#a10 .mesa', { scaleX: 0, transformOrigin: '0 50%' });
+      tl.to('#a10 .mesa', { scaleX: 1, duration: 0.6, ease: 'power3.inOut' }, N('f10', 0, -0.2));
+      gsap.set('#marca', { opacity: 0 });
+      tl.to('#a9', { opacity: 0, duration: 0.2 }, N('f10', 0, -0.35));
+      tl.to('#g2', { y: -GA, duration: 0.6, ease: 'power4.out' }, N('f10', 0, -0.1));
+      tl.set('#puxador', { y: yAberta }, N('f10', 0, -0.12));
+      entraP(P.t10, N('f10', 0.1), 0.07);
+      const fg = N('f10', 0.45);
+      tl.to('#g2', { y: -956 + 12, duration: 0.7, ease: 'power3.inOut' }, fg).to(
+        '#puxador',
+        { y: 622 + 12 + 85 - dp / 2, duration: 0.7, ease: 'power3.inOut' },
+        fg,
+      );
+      tl.to('#marca', { opacity: 1, duration: 0.35 }, fg + 0.65);
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Antes de esfriar de vez</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/apoio.js"></script>
+    <style>
+      .camada {
+        position: absolute;
+        inset: 0;
+      }
+      .fala {
+        position: absolute;
+        left: 84px;
+        width: 912px;
+      }
+      .linha {
+        display: block;
+        overflow: hidden;
+        padding: 0.12em 0.05em 0.2em;
+        margin: -0.12em -0.05em -0.2em;
+      }
+      .troca {
+        display: inline-grid;
+        vertical-align: top;
+      }
+      .troca > span {
+        grid-area: 1/1;
+        white-space: nowrap;
+      }
+      .cartao {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      /* Contador: um dia por vez, sempre no mesmo lugar. */
+      #conta {
+        position: absolute;
+        left: 84px;
+        top: 226px;
+        width: 912px;
+        height: 400px;
+      }
+      #conta .num {
+        position: absolute;
+        left: -10px;
+        top: 0;
+        font:
+          600 395px/400px 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.05em;
+      }
+      #conta .rot {
+        position: absolute;
+        left: 330px;
+        bottom: 58px;
+        font:
+          600 76px/1.08 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+      }
+      /* Painel do negócio, só o trecho da tarefa. */
+      #folha {
+        position: absolute;
+        left: 40px;
+        top: 400px;
+        width: 1000px;
+        height: 1560px;
+        background: #fff;
+        border-radius: 34px 34px 0 0;
+        overflow: hidden;
+      }
+      #folha .dentro {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 408px;
+        transform-origin: 0 0;
+      }
+      .p-cabeca {
+        position: relative;
+        border-bottom: 1px solid var(--ui-border);
+        padding: 20px 24px 16px;
+        display: grid;
+        gap: 6px;
+      }
+      .p-cabeca b {
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.25;
+      }
+      .p-cabeca span {
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--ui-muted-foreground);
+      }
+      .p-tarefa {
+        padding: 20px 24px;
+        display: grid;
+        gap: 8px;
+      }
+      .p-tarefa .topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .p-tarefa h3,
+      .p-lead h3 {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .p-tarefa p {
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--ui-muted-foreground);
+      }
+      .p-lead {
+        margin: 0 24px;
+        padding: 20px 0;
+        border-top: 1px solid var(--ui-border);
+        display: grid;
+        gap: 10px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .p-lead .topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .p-lead dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 128px 1fr;
+        row-gap: 8px;
+      }
+      .p-lead dt {
+        color: var(--ui-muted-foreground);
+      }
+      .p-lead dd {
+        margin: 0;
+      }
+      #dialogo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 392px;
+        transform-origin: 0 0;
+      }
+      #dialogo .ui-dialogo {
+        width: 100%;
+      }
+      #dialogo .ui-dialogo__rodape {
+        flex-direction: column-reverse;
+      }
+      #dialogo .ui-campo__caixa--area {
+        height: 52px;
+      }
+      #dia {
+        background: var(--nevoa);
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15.4"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="15.4"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="camada" id="chao" style="background: #f4f6fa"></div>
+        <h1 class="titulo fala" id="fala1" style="top: 285px; font-size: 142px">
+          “Depois | eu ligo.”
+        </h1>
+        <div id="conta"></div>
+        <div class="cartao" id="c1"></div>
+        <h1 class="titulo fala" id="fala2" style="top: 715px; font-size: 136px; color: #fff">
+          Ele avisa antes | de esfriar | de vez.
+        </h1>
+        <div id="folha"><div class="dentro ui"></div></div>
+        <div class="camada" id="noite" style="background: var(--tinta); opacity: 0"></div>
+        <div id="dialogo"></div>
+        <div class="camada" id="dia">
+          <h1 class="titulo fala" id="fala3" style="top: 285px; font-size: 142px">
+            <span class="linha"
+              ><span class="troca"
+                ><span id="depois">“Depois</span><span id="amanha">“Amanhã</span></span
+              ></span
+            ><span class="linha" style="overflow: visible">eu ligo<i class="mz-ponto"></i>”</span>
+          </h1>
+          <div class="cartao" id="c2"></div>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="80"
+            style="position: absolute; left: 90px; top: 1170px"
+          ></div>
+        </div>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="2.0"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/papel-pagina-3.wav"
+        data-start="3.0"
+        data-duration="0.2"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="4.15"
+        data-duration="0.39"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="4.75"
+        data-duration="0.57"
+        data-track-index="9"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="9.0"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="10.75"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.75"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="12.65"
+        data-duration="0.28"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+    </div>
+    <script>
+      AP.letras().then(() => {
+        const { q, qq } = AP,
+          tl = gsap.timeline({ paused: true }),
+          $ = AP.criar(tl),
+          K = 3.125,
+          CX = 90;
+        /* Daniela está em Proposta enviada, etapa que esfria após 7 dias. No dia em que o prazo vence o selo diz "Esfriando desde hoje". */
+        const daniela = {
+          nome: 'Daniela Furtado',
+          descricao: 'Contrato mensal de papelaria',
+          email: '',
+          telefone: '',
+          valor: 14400,
+          responsavel: 'Bianca Prado',
+          esfriando: 1,
+        };
+        const ricardo = {
+          nome: 'Ricardo Amaral',
+          descricao: 'Uniformes e EPIs do centro de distribuição',
+          email: '',
+          telefone: '',
+          valor: 88400,
+          responsavel: 'Camila Rocha',
+        };
+        for (const id of ['#c1', '#c2']) {
+          q(id).innerHTML =
+            UI.cartao(daniela) +
+            UI.cartao({ ...ricardo, classe: 'vizinho', estilo: 'margin-top:10px' });
+          const s = q(id + ' .ui-cartao__esfriando');
+          s.lastChild.textContent = 'Esfriando desde hoje';
+        }
+        q('#conta').innerHTML =
+          [1, 2, 3, 4, 5, 6, 7].map((n) => `<span class="num">${n}</span>`).join('') +
+          '<span class="rot"><span id="r1" style="position:absolute;bottom:0;left:0;white-space:nowrap">dia sem<br>contato</span><span id="r2" style="white-space:nowrap">dias sem<br>contato</span></span>';
+        q('#folha .dentro').innerHTML =
+          `<div class="p-cabeca"><b>Contrato mensal de papelaria</b><span>Daniela Furtado</span>${UI.botao({ tipo: 'fantasma', tamanho: 'icone-sm', icone: 'x', estilo: 'position:absolute;right:14px;top:14px' })}</div>
+<section class="p-tarefa"><div class="topo"><h3>Próxima tarefa</h3>${UI.botao({ tipo: 'contorno', tamanho: 'sm', icone: 'plus', texto: 'Criar tarefa', id: 'b-criar' })}</div><p>Nenhuma tarefa em aberto.</p></section>
+<section class="p-lead"><div class="topo"><h3>Lead</h3>${UI.botao({ tipo: 'contorno', tamanho: 'sm', icone: 'pencil', texto: 'Editar lead' })}</div><dl><dt>Nome</dt><dd>Daniela Furtado</dd><dt>Telefone</dt><dd>(11) 90000-0135</dd><dt>E-mail</dt><dd>daniela@exemplo.com.br</dd><dt>Última interação</dt><dd>08/02/2027</dd></dl></section>`;
+        q('#dialogo').innerHTML = UI.novaTarefa({ tipo: 'Ligação', foco: 'titulo' });
+        q('#cursor').innerHTML = UI.cursor({ tamanho: 100 });
+        MZ.logos();
+        gsap.set('#folha .dentro', { scale: 2.45 });
+        const DX = 60,
+          DY = 236;
+        gsap.set('#dialogo', { x: DX, y: DY, scale: 2.45 });
+        const CY = 632;
+        gsap.set(['#c1', '#c2'], { x: CX, y: CY, scale: K });
+        const selos = qq('.ui-cartao__selos').map((e) => {
+          const d = document.createElement('div');
+          d.style.cssText = 'margin-top:-10px;overflow:hidden';
+          e.style.paddingTop = '10px';
+          e.before(d);
+          d.append(e);
+          return d;
+        });
+        const hS = selos[0].offsetHeight;
+        // O selo ocupa lugar só quando existe: o cartão cresce com ele.
+        gsap.set(selos[0], { height: 0 });
+        const p1 = MZ.palavras('#fala1'),
+          p2 = MZ.palavras('#fala2'),
+          nums = qq('#conta .num');
+        gsap.set(['#noite', '#folha', '#dialogo', '#dia'], { autoAlpha: 0 });
+        gsap.set(nums, { autoAlpha: 0 });
+        gsap.set('#conta .rot', { autoAlpha: 0 });
+        gsap.set('#r2', { autoAlpha: 0 });
+        /* ---- 0: "Depois eu ligo." Plano parado: só a frase, o cartão e o tempo. ---- */
+        tl.to(
+          p1,
+          { opacity: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.03, ease: 'power2.in' },
+          1.65,
+        );
+        /* ---- 2 a 4,2: os dias passam cada vez mais rápido e a luz cai um degrau por dia ---- */
+        const dias = [2.0, 2.55, 3.0, 3.35, 3.65, 3.9, 4.15];
+        const luz = ['#e6eaf1', '#c9d0dd', '#a3adc0', '#6f7b93', '#465470', '#26344f', '#0f1b33'];
+        dias.forEach((t, i) => {
+          tl.set('#chao', { backgroundColor: luz[i] }, t);
+          if (i) tl.set(nums[i - 1], { autoAlpha: 0 }, t);
+          tl.set(nums[i], { autoAlpha: 1 }, t);
+          tl.fromTo(
+            nums[i],
+            { y: -34 },
+            { y: 0, duration: 0.16, ease: 'power4.out', immediateRender: false },
+            t,
+          );
+          if (i === 3) tl.set('#conta', { color: '#ffffff' }, t);
+        });
+        gsap.set('#conta', { color: '#0f1b33' });
+        tl.set('#conta .rot', { autoAlpha: 1 }, 2.0)
+          .set('#r1', { autoAlpha: 0 }, 2.55)
+          .set('#r2', { autoAlpha: 1 }, 2.55);
+        /* ---- 4,75: o prazo da etapa venceu, o selo entra no cartão ---- */
+        tl.to(selos[0], { height: hS, duration: 0.35, ease: 'power3.out' }, 4.7);
+        const selo = q('#c1 .ui-selo');
+        gsap.set(selo, { transformOrigin: '0 50%' });
+        tl.fromTo(
+          selo,
+          { scale: 0.6, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.3, ease: 'power4.out', immediateRender: true },
+          4.78,
+        );
+        /* ---- 5,5: corte seco para o detalhe ---- */
+        const sl = $.caixa(selo, 5.4),
+          Z = 6.15,
+          lx = (sl.x - CX) / K,
+          ly = (sl.y - CY) / K;
+        tl.set('#c1', { scale: Z, x: 92 - lx * Z, y: 425 - ly * Z }, 5.5)
+          .set('#c1 .vizinho', { autoAlpha: 0 }, 5.5)
+          .set('#conta', { autoAlpha: 0 }, 5.5);
+        $.surge(p2, 5.5, 0.14, 0.07);
+        /* ---- 8,2: corte seco para a próxima tarefa ---- */
+        tl.set(['#c1', '#fala2'], { autoAlpha: 0 }, 8.2).set('#folha', { autoAlpha: 1 }, 8.2);
+        tl.fromTo(
+          '#folha',
+          { y: 46 },
+          { y: 0, duration: 0.45, ease: 'power4.out', immediateRender: false },
+          8.2,
+        );
+        const bc = q('#b-criar');
+        gsap.set(bc, { transformOrigin: '50% 50%' });
+        $.cursor.em(1130, 1500);
+        $.cursor.vai(bc, 8.2, 0.72, 0.55, 0.6);
+        $.cursor.clica(9.0, bc);
+        /* ---- 9,05: a tarefa ---- */
+        tl.set('#noite', { autoAlpha: 0 }, 9.0)
+          .to('#noite', { autoAlpha: 1, duration: 0.14, ease: 'power1.inOut' }, 9.02)
+          .set('#dialogo', { autoAlpha: 1 }, 9.15);
+        const dlg = q('#dialogo .ui-dialogo');
+        gsap.set(dlg, { transformOrigin: '50% 40%' });
+        tl.fromTo(
+          dlg,
+          { scale: 0.94, opacity: 0 },
+          { scale: 1, duration: 0.4, ease: 'expo.out', immediateRender: false },
+          9.15,
+        ).fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: 0.12, immediateRender: false }, 9.15);
+        const cT = q('.ui-nova-tarefa__titulo'),
+          cD = q('.ui-nova-tarefa__data');
+        cT.setAttribute('class', cT.getAttribute('class').replace(' ui-campo--foco', ''));
+        $.foco(cT, 9.05, 10.75);
+        $.cursor.sai(930, 1010, 9.1, 0.5);
+        $.digita(cT, 'Ligar para a Daniela', 9.3, 0.04);
+        const at = qq('.ui-nova-tarefa__atalhos .ui-botao'),
+          am = at[1];
+        gsap.set(am, { transformOrigin: '50% 50%' });
+        $.cursor.vai(am, 9.95, 0.68, 0.6, 0.62);
+        $.cursor.clica(10.75, am);
+        const cls = am.getAttribute('class');
+        tl.set(
+          am,
+          { attr: { class: cls.replace('ui-botao--contorno', 'ui-botao--secundario') } },
+          10.76,
+        );
+        const dt = q('.ui-campo__valor', cD);
+        dt.innerHTML =
+          '<span style="display:inline-grid"><span class="a" style="grid-area:1/1">dd/mm/aaaa, --:--</span><span class="b" style="grid-area:1/1">16/02/2027, 09:00</span></span>';
+        gsap.set('.b', { opacity: 0 });
+        tl.set('.a', { opacity: 0 }, 10.78)
+          .fromTo(
+            '.b',
+            { opacity: 0, backgroundColor: 'rgba(45,91,255,.22)' },
+            { opacity: 1, duration: 0.01, immediateRender: false },
+            10.78,
+          )
+          .to(
+            '.b',
+            { backgroundColor: 'rgba(45,91,255,0)', duration: 0.7, ease: 'power2.out' },
+            10.95,
+          );
+        const cr = q('.ui-nova-tarefa__criar');
+        gsap.set(cr, { transformOrigin: '50% 50%' });
+        $.cursor.vai(cr, 11.05, 0.62, 0.62, 0.55);
+        $.cursor.clica(11.75, cr);
+        /* ---- 11,8: o clique clareia o dia e a cena volta ao começo ---- */
+        const b = $.caixa(cr, 11.7),
+          cx = b.x + b.w * 0.62,
+          cy = b.y + b.h * 0.55;
+        tl.set('#dia', { autoAlpha: 1 }, 11.8).fromTo(
+          '#dia',
+          { clipPath: `circle(0px at ${cx}px ${cy}px)` },
+          {
+            clipPath: `circle(1700px at ${cx}px ${cy}px)`,
+            duration: 0.5,
+            ease: 'power2.inOut',
+            immediateRender: false,
+          },
+          11.8,
+        );
+        $.cursor.sai(1160, 1700, 11.95, 0.4);
+        /* "Depois" vira "Amanhã", e o selo sai porque a tarefa marcada pausa a contagem. */
+        gsap.set('#amanha', { yPercent: 135 });
+        tl.to('#depois', { yPercent: -135, duration: 0.26, ease: 'power3.in' }, 12.42).to(
+          '#amanha',
+          { yPercent: 0, duration: 0.55, ease: 'power4.out' },
+          12.66,
+        );
+        const s2 = q('#c2 .ui-selo');
+        tl.to(s2, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 12.6).to(
+          selos[1],
+          { height: 0, duration: 0.4, ease: 'power3.inOut' },
+          12.72,
+        );
+        tl.to('#c2 .vizinho', { opacity: 0, duration: 0.3, ease: 'power2.in' }, 12.95);
+        tl.fromTo(
+          '#marca',
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out', immediateRender: true },
+          13.35,
+        );
+        // Camada coberta sai de cena.
+        tl.time(0, true);
+        tl.set('#folha', { autoAlpha: 0 }, 9.2).set(
+          ['#dialogo', '#noite'],
+          { autoAlpha: 0 },
+          12.35,
+        );
+        tl.to({}, { duration: 0.01 }, 15.38);
+        tl.time(0, true);
+        tl.pause();
+        window.__timelines = window.__timelines || {};
+        window.__timelines['main'] = tl;
+      });
+    </script>
+  </body>
+</html>

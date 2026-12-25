@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Previsão de vendas</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <script src="assets/cena.js"></script>
+    <style>
+      #chao {
+        position: absolute;
+        inset: 0;
+        background: #0f1b33;
+      }
+      .s {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .cur {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 9;
+      }
+      .t {
+        position: absolute;
+        left: 66px;
+        top: 418px;
+        width: 950px;
+        font-size: 128px;
+        white-space: nowrap;
+      }
+      #regua {
+        position: absolute;
+        inset: 0;
+        color: #fff;
+      }
+      .risco {
+        position: absolute;
+        left: -3px;
+        top: 0;
+        width: 6px;
+        height: 100px;
+        border-radius: 3px;
+        background: currentColor;
+        transform-origin: 50% 0;
+      }
+      #hoje {
+        position: absolute;
+        left: -22px;
+        top: -22px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--azul);
+        z-index: 3;
+      }
+      #rotulo {
+        position: absolute;
+        left: 0;
+        top: 248px;
+        width: 0;
+        height: 80px;
+      }
+      #rotulo > span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: translateX(-50%);
+        font: 600 74px/80px 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      #segunda {
+        position: absolute;
+        left: 112px;
+        top: 262px;
+        font: 600 48px/60px 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+        color: var(--tinta);
+      }
+      #dez {
+        position: absolute;
+        left: 0;
+        top: 350px;
+        width: 1080px;
+        text-align: center;
+        font-size: 680px;
+        line-height: 0.95;
+        letter-spacing: -0.05em;
+        color: #fff;
+        transform-origin: 0 0;
+      }
+      #pergunta {
+        position: absolute;
+        left: 0;
+        top: 985px;
+        width: 1080px;
+        text-align: center;
+        font-size: 84px;
+        color: #fff;
+      }
+      #folha {
+        position: absolute;
+        left: 0;
+        top: 590px;
+        width: 1080px;
+        height: 1400px;
+        background: #fff;
+        display: grid;
+        grid-template-columns: 110px 440px 530px;
+        grid-auto-rows: 122px;
+        color: var(--tinta);
+        font: 500 58px/118px 'Inter Matiz';
+      }
+      #folha > div {
+        border-right: 2px solid #d5dce8;
+        border-bottom: 2px solid #d5dce8;
+        padding: 0 26px;
+        white-space: nowrap;
+      }
+      #folha .cab {
+        background: #eaeef5;
+        color: var(--ardosia);
+        text-align: center;
+        font-size: 40px;
+      }
+      #folha .num {
+        text-align: right;
+      }
+      #celula {
+        box-shadow: 0 0 0 8px var(--tinta);
+        position: relative;
+        z-index: 2;
+        background: #fff;
+      }
+      .vao {
+        position: absolute;
+        left: 0;
+        top: 590px;
+        width: 1080px;
+        height: 1330px;
+        overflow: hidden;
+      }
+      .painel {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px;
+      }
+      /* Colunas que ficam na tela; as outras saem do enquadramento. */
+      #m5 .ui-atrasados__titulos,
+      #m5 .ui-atrasado {
+        grid-template-columns: 126px 100px 114px 124px;
+      }
+      #m5 .ui-atrasado {
+        height: 62px;
+      }
+      #m5 .ui-atrasado > *,
+      #m5 .ui-atrasados__titulos > * {
+        padding-inline: 6px;
+      }
+      #m5
+        :is(
+          .ui-atrasado__caixa,
+          .ui-atrasado__etapa,
+          .ui-atrasado__data,
+          .ui-atrasado__responsavel
+        ),
+      #m5 .ui-atrasados__acoes {
+        display: none;
+      }
+      #m7 .ui-atrasados__titulos,
+      #m7 .ui-atrasado {
+        grid-template-columns: 40px 1.4fr 1fr;
+      }
+      #m7
+        :is(
+          .ui-atrasado__etapa,
+          .ui-atrasado__chance,
+          .ui-atrasado__provavel,
+          .ui-atrasado__valor,
+          .ui-atrasado__responsavel
+        ),
+      #m7 .ui-atrasados__acoes > .ui-botao--icone {
+        display: none;
+      }
+      .ui-atrasado__nome {
+        padding-inline: 8px;
+      }
+      #m9 .ui-acerto {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+      }
+      #m9 .ui-acerto__numero {
+        font-size: 36px;
+      }
+      #m8 .ui-grafico__legenda {
+        order: -1;
+        justify-content: center;
+        font-weight: 500;
+        color: #101c31;
+      }
+      #frase {
+        position: absolute;
+        left: 70px;
+        top: 285px;
+        width: 950px;
+        font-size: 122px;
+        color: var(--tinta);
+      }
+      #linha {
+        position: absolute;
+        left: 70px;
+        top: 640px;
+        width: 940px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--tinta);
+        transform-origin: 0 50%;
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1115px;
+        width: 1080px;
+        height: 140px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: #0f1b33;
+        color: #fff;
+        box-shadow: 0 0 0 3px #fff;
+        font:
+          600 46px/1.16 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+        text-wrap: balance;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="57.37"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="57.37"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="chao"></div>
+        <div class="s" id="s2">
+          <div id="folha">
+            <div class="cab"></div>
+            <div class="cab">A</div>
+            <div class="cab">B</div>
+            <div class="cab">1</div>
+            <div>mês</div>
+            <div class="num">vendas</div>
+            <div class="cab">2</div>
+            <div>janeiro</div>
+            <div class="num">200.910,00</div>
+            <div class="cab">3</div>
+            <div>fevereiro</div>
+            <div class="num" id="celula">120.000,00</div>
+            <div class="cab">4</div>
+            <div>março</div>
+            <div></div>
+            <div class="cab">5</div>
+            <div>abril</div>
+            <div></div>
+            <div class="cab">6</div>
+            <div>maio</div>
+            <div></div>
+            <div class="cab">7</div>
+            <div>junho</div>
+            <div></div>
+            <div class="cab">8</div>
+            <div>julho</div>
+            <div></div>
+            <div class="cab">9</div>
+            <div>agosto</div>
+            <div></div>
+            <div class="cab">10</div>
+            <div>setembro</div>
+            <div></div>
+          </div>
+        </div>
+        <div class="s" id="s3">
+          <div class="vao" id="v3"><div class="mundo" id="m3"></div></div>
+        </div>
+        <div class="s" id="s5"><div class="mundo" id="m5"></div></div>
+        <div class="s" id="s6">
+          <div class="vao"><div class="mundo" id="m6"></div></div>
+        </div>
+        <div class="s" id="s7">
+          <div class="mundo" id="m7"></div>
+          <div id="veu" style="position: absolute; inset: 558px 0 0 0; background: #fff"></div>
+          <div class="mundo" id="m7b"></div>
+          <div class="mundo" id="m7c"></div>
+          <div class="mundo" id="m7d"></div>
+          <div class="cur" id="c7"></div>
+        </div>
+        <div class="s" id="s8"><div class="mundo" id="m8"></div></div>
+        <div class="s" id="s9">
+          <div class="vao"><div class="mundo" id="m9"></div></div>
+        </div>
+        <div class="s" id="s11">
+          <h1 class="titulo" id="frase">Fale com a gente | pelo direct.</h1>
+          <div id="linha"></div>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="180"
+            style="position: absolute; left: 70px; top: 745px"
+          ></div>
+        </div>
+        <div id="regua">
+          <div id="riscos"></div>
+          <div id="rotulo"></div>
+          <div id="hoje"></div>
+        </div>
+        <span id="segunda">segunda-feira</span>
+        <h1 class="titulo" id="dez">10</h1>
+        <h1 class="titulo" id="pergunta">Quanto entra este mês?</h1>
+        <h1
+          class="titulo t"
+          id="t10"
+          style="left: 392px; top: 424px; width: 640px; font-size: 76px; color: #fff"
+        >
+          Quanto entra | este mês?
+        </h1>
+        <h1 class="titulo t" id="t2"></h1>
+        <h1 class="titulo t" id="t3" style="font-size: 100px; top: 432px">Previsão de vendas.</h1>
+        <h1 class="titulo t" id="t4"></h1>
+        <h1 class="titulo t" id="t5" style="font-size: 118px"></h1>
+        <h1 class="titulo t" id="t6">Antes.</h1>
+        <h1 class="titulo t" id="t7">Durante.</h1>
+        <h1 class="titulo t" id="t8">No fim.</h1>
+        <h1 class="titulo t" id="t9" style="font-size: 84px; top: 404px">
+          Foto da primeira | segunda-feira.
+        </h1>
+        <div id="flash" style="position: absolute; inset: 0; background: #fff"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="e1"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-fala="f1"
+        data-parte="0.42"
+        data-soma="0"
+        data-start="2.06"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="e2"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-fala="f2"
+        data-parte="0.62"
+        data-soma="0"
+        data-start="7.13"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e3"
+        class="clip"
+        src="assets/som/confirmacao-ui-2.wav"
+        data-fala="f3"
+        data-parte="0.35"
+        data-soma="0"
+        data-start="10.09"
+        data-duration="0.3"
+        data-track-index="10"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="e4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f5"
+        data-parte="0.84"
+        data-soma="0"
+        data-start="22.37"
+        data-duration="0.2"
+        data-track-index="11"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="e5"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-fala="f6"
+        data-parte="0"
+        data-soma="-0.1"
+        data-start="23.60"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="e6"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="0.46"
+        data-soma="0"
+        data-start="31.38"
+        data-duration="0.18"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e7"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="0.8"
+        data-soma="0"
+        data-start="32.93"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e8"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-fala="f8"
+        data-parte="0.92"
+        data-soma="0"
+        data-start="38.31"
+        data-duration="0.2"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e9"
+        class="clip"
+        src="assets/som/clique-mouse-3.wav"
+        data-fala="f9"
+        data-parte="0.12"
+        data-soma="0"
+        data-start="39.85"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.33"
+      ></audio>
+      <audio
+        id="e10"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-fala="f11"
+        data-parte="0.36"
+        data-soma="0"
+        data-start="52.38"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.28"
+      ></audio>
+    </div>
+    <script>
+      NARRA.falas.f11.legenda = 'Se quiser ver essa tela, mande uma mensagem para a gente.';
+      /* Contas do filme (fevereiro de 2027).
+   Dia 10: 64.300 vendidos + abertos 47.600×40% + 58.700×40% + 88.400×60% = 19.040 + 23.480 + 53.040 = 95.560; cheio 194.700.
+   Atrasados: 14.400 + 67.800 + 19.800 = 102.000; provável 8.640 + 50.850 + 17.820 = 77.310.
+   Fechamento: 64.300 + os três atrasados = 166.300; previsto 180.800; 92%. */
+      const tl = gsap.timeline({ paused: true });
+      const { entra, sobe, sai, vis, some, troca, clique } = apoio(tl);
+      const NEVOA = '#f4f6fa',
+        TINTA = '#0f1b33',
+        BRANCO = '#ffffff';
+      const nums = {
+        largura: 349,
+        empilhado: true,
+        realizado: 64300,
+        vendidos: 4,
+        provavel: 95560,
+        abertos: 3,
+        tudo: 194700,
+      };
+      $('#m3').innerHTML = UI.previsaoNumeros(nums);
+      $('#m5').innerHTML = UI.pendenciasLista({
+        titulo: 'Fevereiro de 2027',
+        marcados: false,
+        largura: 500,
+        linhas: [
+          {
+            nome: 'Marina Couto',
+            etapa: 'Qualificação',
+            valor: 47600,
+            chance: 40,
+            data: '22/02/2027',
+            responsavel: 'Bianca Prado',
+          },
+          {
+            nome: 'Marcelo Antunes',
+            etapa: 'Qualificação',
+            valor: 58700,
+            chance: 40,
+            data: '24/02/2027',
+            responsavel: 'Rafael Nunes',
+          },
+          {
+            nome: 'Ricardo Amaral',
+            etapa: 'Proposta enviada',
+            valor: 88400,
+            chance: 60,
+            data: '26/02/2027',
+            responsavel: 'Camila Rocha',
+          },
+        ],
+      });
+      $('#m6').innerHTML =
+        '<div style="display:grid;gap:12px;width:348px">' +
+        UI.pendencia({ nome: 'Sem previsão', numero: 2 }) +
+        UI.pendencia({ nome: 'Depois deste período' }) +
+        UI.pendencia({ nome: 'Sem valor', numero: 1 }) +
+        '</div>';
+      $('#m7').innerHTML = UI.pendenciasLista({ largura: 400 });
+      $('#m7b').innerHTML = UI.atualizarData({ quantos: 3, largura: 400, foco: true });
+      $('#m7c').innerHTML = UI.pendencia({ nome: 'Atrasados', largura: 348 });
+      $('#m7d').innerHTML = UI.pendencia({ nome: 'Atrasados', numero: 0, largura: 348 });
+      $('#m8').innerHTML =
+        '<div class="painel">' +
+        UI.acertoGrafico({
+          largura: 216,
+          altura: 232,
+          teto: 240000,
+          meses: [
+            { mes: 'jan/27', previsto: 209281, realizado: 200910 },
+            { mes: 'fev/27', previsto: 180800, realizado: 166300 },
+          ],
+        }) +
+        '</div>';
+      $('#m9').innerHTML = UI.acerto({
+        largura: 348,
+        porcento: 92,
+        texto:
+          'Em fevereiro, na primeira semana, a previsão era de R$\u00a0180.800,00; realizou R$\u00a0166.300,00 (92%).',
+      });
+      $('#c7').innerHTML = UI.cursor({ tamanho: 104 });
+      MZ.logos();
+      gsap.set(['#s2', '#s3', '#s5', '#s6', '#s7', '#s8', '#s9', '#s11', '#segunda', '#flash'], {
+        autoAlpha: 0,
+      });
+      const chao = (cor, t, d = 0.4) =>
+        tl.to('#chao', { backgroundColor: cor, duration: d, ease: 'power2.inOut' }, t);
+      const tinta = (cor, t, d = 0.3) => tl.to('#regua', { color: cor, duration: d }, t);
+
+      /* ---------- a régua do mês ---------- */
+      const N = 28,
+        ST = (i) => 70 + (940 / (N - 1)) * (i - 1);
+      $('#riscos').innerHTML = Array.from({ length: N }, () => '<i class="risco"></i>').join('');
+      $('#rotulo').innerHTML = Array.from({ length: N }, (_, i) => `<span>${i + 1}</span>`).join(
+        '',
+      );
+      const R = $$('.risco'),
+        L = $$('#rotulo > span'),
+        seg = (i) => (i % 7 === 0 ? 1 : 0.66);
+      R.forEach((e, i) => gsap.set(e, { x: 540 + (i + 1 - 10) * 150, y: 300, scaleY: seg(i) }));
+      gsap.set(L, { autoAlpha: 0 });
+      gsap.set('#hoje', { x: 540, y: 300 });
+      let dia = 10;
+      const mostraDia = (d, t) => {
+        tl.set(L[dia - 1], { autoAlpha: 0 }, t).set(L[d - 1], { autoAlpha: 1 }, t);
+        dia = d;
+      };
+      const naFaixa = (t, dur = 0.6) => {
+        R.forEach((e, i) =>
+          tl.to(
+            e,
+            { x: ST(i + 1), y: 352, scaleY: seg(i) * 0.42, duration: dur, ease: 'power3.inOut' },
+            t,
+          ),
+        );
+        tl.to('#hoje', { x: ST(dia), y: 362, duration: dur, ease: 'power3.inOut' }, t);
+        tl.set('#rotulo', { x: ST(dia) }, t);
+      };
+      /** O ponto caminha até o dia; o número acompanha o dia por onde ele passa. */
+      const caminha = (ate, t, dur) => {
+        const de = dia,
+          ez = gsap.parseEase('power2.inOut'),
+          n = Math.abs(ate - de),
+          s = Math.sign(ate - de);
+        tl.to('#hoje', { x: ST(ate), duration: dur, ease: 'power2.inOut' }, t).to(
+          '#rotulo',
+          { x: ST(ate), duration: dur, ease: 'power2.inOut' },
+          t,
+        );
+        for (let k = 1; k <= n; k++) {
+          let a = 0,
+            b = 1;
+          for (let j = 0; j < 24; j++) {
+            const m = (a + b) / 2;
+            ez(m) < (k - 0.5) / n ? (a = m) : (b = m);
+          }
+          mostraDia(de + s * k, t + a * dur);
+        }
+      };
+      /** Uma linha que troca de texto em corte rápido, com o ponto da marca. */
+      const linhas = (sel, ts) => {
+        const el = $(sel);
+        el.innerHTML = `<span style="display:inline-grid;overflow:hidden;padding:0 .06em .2em 0">${ts.map((x) => `<span style="grid-area:1/1;white-space:nowrap">${x}</span>`).join('')}</span>`;
+        const f = [...el.firstChild.children];
+        gsap.set(f, { autoAlpha: 0 });
+        return f;
+      };
+      const pt = '<i class="mz-ponto"></i>';
+      const poe = (f, i, t, d = 0.28) => {
+        if (i)
+          tl.to(f[i - 1], { yPercent: -90, autoAlpha: 0, duration: d * 0.6, ease: 'power2.in' }, t);
+        tl.fromTo(
+          f[i],
+          { yPercent: 90, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: d, ease: 'power3.out', immediateRender: false },
+          t + (i ? d * 0.35 : 0),
+        );
+      };
+
+      /* f1: o 10 */
+      R.forEach((e, i) => tl.from(e, { x: '+=420', duration: 1.1, ease: 'expo.out' }, 0));
+      const pq = MZ.palavras('#pergunta');
+      entra(pq, em('f1', 0.42), 0.09);
+
+      /* f2: a planilha e o palpite */
+      const f2 = em('f2'),
+        t2 = linhas('#t2', ['120 mil?', '180 mil?', '150 mil?']);
+      sai(pq, f2 - 0.25);
+      chao(NEVOA, f2 - 0.15);
+      tinta(TINTA, f2 - 0.1);
+      const dz = $('#dez');
+      naFaixa(f2 - 0.2, 0.65);
+      tl.to(
+        dz,
+        {
+          scale: 0.108,
+          x: ST(10) - 540 * 0.108,
+          y: -102,
+          color: TINTA,
+          duration: 0.6,
+          ease: 'power3.inOut',
+        },
+        f2 - 0.2,
+      )
+        .set(dz, { autoAlpha: 0 }, f2 + 0.41)
+        .set(L[9], { autoAlpha: 1 }, f2 + 0.4);
+      vis('#s2', f2 - 0.1);
+      tl.fromTo('#folha', { y: 1400 }, { y: 0, duration: 0.7, ease: 'power4.out' }, f2 - 0.1);
+      gsap.set(t2, { color: TINTA });
+      troca(
+        '#celula',
+        [
+          ['180.000,00', em('f2', 0.62)],
+          ['150.000,00', em('f2', 0.84)],
+        ],
+        'right',
+      );
+      poe(t2, 0, em('f2', 0.36));
+      poe(t2, 1, em('f2', 0.62));
+      poe(t2, 2, em('f2', 0.84));
+
+      /* f3: a célula vira a previsão */
+      const f3 = em('f3'),
+        m3 = $('#m3'),
+        cb = $('#celula').getBoundingClientRect(),
+        z0 = $('#root').getBoundingClientRect();
+      const cel = { x: cb.left - z0.left, y: cb.top - z0.top, w: cb.width, h: cb.height };
+      gsap.set('#s3', { clipPath: recorte(cel, 4) });
+      gsap.set(m3, { scale: 2.2, x: 155, y: 10 });
+      const cR = caixaP('.ui-previsao__realizado'),
+        cP = caixaP('.ui-previsao__provavel');
+      function caixaP(s) {
+        const e = $(s, m3);
+        return { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight };
+      }
+      sai(t2[2], f3 - 0.3);
+      $('#s3').insertAdjacentHTML(
+        'afterbegin',
+        '<div id="fundo3" style="position:absolute;inset:0;background:#0f1b33"></div>',
+      );
+      gsap.set('#v3', { zIndex: 1 });
+      vis('#s3', f3 - 0.2);
+      tl.to('#s3', { clipPath: CHEIO, duration: 0.55, ease: 'power3.inOut' }, f3 - 0.2);
+      tinta(BRANCO, f3 + 0.02, 0.2);
+      tl.set('#chao', { backgroundColor: TINTA }, f3 + 0.4);
+      some('#s2', f3 + 0.4);
+      const blocos3 = $$('.ui-previsao__numero', m3);
+      tl.fromTo(
+        blocos3,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, stagger: 0.14 },
+        em('f3', 0.25),
+      );
+      const t3 = MZ.palavras('#t3');
+      gsap.set('#t3', { color: BRANCO });
+      entra(t3, em('f3', 0.35), 0.1);
+
+      /* f4: o que já entrou, o que deve entrar */
+      const f4 = em('f4'),
+        t4 = linhas('#t4', ['Já vendido' + pt, 'Provável' + pt]);
+      gsap.set('#t4', { color: BRANCO });
+      sai(t3, f4 - 0.3);
+      poe(t4, 0, f4 - 0.05);
+      poe(t4, 1, em('f4', 0.52));
+      tl.to(m3, { scale: 2.69, x: 70, y: 10, duration: 0.7, ease: 'power3.inOut' }, f4 - 0.35);
+      tl.to(m3, { y: 10 - cP.y * 2.69, duration: 0.7, ease: 'power3.inOut' }, em('f4', 0.48));
+      tl.to(blocos3.slice(1), { opacity: 0.3, duration: 0.25 }, f4)
+        .to(blocos3[1], { opacity: 1, duration: 0.25 }, em('f4', 0.5))
+        .to(blocos3[0], { opacity: 0.3, duration: 0.25 }, em('f4', 0.5));
+
+      /* f5: valor vezes chance */
+      const f5 = em('f5'),
+        m5 = $('#m5'),
+        k5 = 940 / 500,
+        t5 = linhas('#t5', ['47.600 × 40%', '58.700 × 40%', '88.400 × 60%', 'Soma 95.560' + pt]);
+      $('#s5').insertAdjacentHTML(
+        'beforeend',
+        '<div id="p5" style="position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--azul)"></div>',
+      );
+      sai(t4[1], f5 - 0.3);
+      chao(NEVOA, f5 - 0.3);
+      tinta(TINTA, f5 - 0.25);
+      tl.to(
+        '#fundo3',
+        { backgroundColor: NEVOA, duration: 0.4, ease: 'power2.inOut' },
+        f5 - 0.3,
+      ).to(m3, { x: -1100, duration: 0.5, ease: 'power3.in' }, f5 - 0.4);
+      some('#s3', f5 + 0.12);
+      vis('#s5', f5 - 0.05);
+      gsap.set(m5, { scale: k5, x: 70, y: 600 });
+      tl.fromTo(m5, { x: 1120 }, { x: 70, duration: 0.6, ease: 'power4.out' }, f5 - 0.02);
+      const l5 = $$('.ui-atrasado', m5).map((e) => {
+        const a = e.getBoundingClientRect(),
+          b = m5.getBoundingClientRect(),
+          q = e.querySelector('.ui-atrasado__chance');
+        return { e, y: 600 + a.top - b.top + a.height / 2 };
+      });
+      l5.forEach((o, i) => {
+        const t = em('f5', 0.18 + 0.21 * i);
+        poe(t5, i, t);
+        tl.to(o.e.children, { color: '#101c31', duration: 0.1 }, t)
+          .to(o.e, { backgroundColor: '#dde6ff', duration: 0.15 }, t)
+          .to(
+            o.e,
+            { backgroundColor: 'rgba(221,230,255,0)', duration: 0.2 },
+            em('f5', 0.18 + 0.21 * (i + 1)),
+          );
+        tl.fromTo(
+          o.e.querySelector('.ui-atrasado__provavel'),
+          { opacity: 0 },
+          { opacity: 1, duration: 0.15 },
+          t + 0.25,
+        );
+        tl.to(
+          o.e.querySelector('.ui-atrasado__provavel'),
+          { fontWeight: 700, duration: 0.01 },
+          em('f5', 0.84),
+        );
+        i
+          ? tl.to('#p5', { y: o.y - 18, duration: 0.3, ease: 'power3.inOut' }, t - 0.05)
+          : tl.fromTo(
+              '#p5',
+              { x: 34, y: o.y - 18, scale: 0 },
+              { scale: 1, duration: 0.2, ease: 'power3.out' },
+              t,
+            );
+      });
+      tl.to('#p5', { scale: 0, duration: 0.15 }, em('f5', 0.82));
+      gsap.set('#p5', { scale: 0 });
+      poe(t5, 3, em('f5', 0.84));
+      gsap.set('#t5', { color: TINTA });
+
+      /* f6: antes do mês */
+      const f6 = em('f6'),
+        m6 = $('#m6'),
+        bl6 = $$('.ui-pendencia', m6),
+        k6 = 2.7,
+        y6 = 10 - bl6[2].offsetTop * 2.7;
+      sai(t5[3], f6 - 0.3);
+      tl.to(m5, { y: 2000, duration: 0.4, ease: 'power3.in' }, f6 - 0.35);
+      some('#s5', f6 + 0.1);
+      caminha(1, f6 - 0.1, em('f6', 0.3) - f6 + 0.1);
+      const t6 = MZ.palavras('#t6');
+      entra(t6, f6 + 0.1);
+      vis('#s6', f6);
+      gsap.set(m6, { scale: k6, x: 70, y: 1360 });
+      gsap.set(bl6[1], { opacity: 0.35 });
+      gsap.set(bl6[2], { opacity: 0.35 });
+      tl.to(m6, { y: 10, duration: 0.7, ease: 'power4.out' }, em('f6', 0.1)).to(
+        m6,
+        { y: y6, duration: 0.8, ease: 'power3.inOut' },
+        em('f6', 0.7),
+      );
+      tl.to(bl6[0], { opacity: 0.35, duration: 0.25 }, em('f6', 0.72)).to(
+        bl6[2],
+        { opacity: 1, duration: 0.25 },
+        em('f6', 0.8),
+      );
+
+      /* f7: durante o mês */
+      const f7 = em('f7'),
+        m7 = $('#m7'),
+        k7 = 2.3;
+      sai(t6, f7 - 0.3);
+      tl.to(m6, { x: -1000, duration: 0.45, ease: 'power3.in' }, f7 - 0.35);
+      some('#s6', f7 + 0.12);
+      chao(BRANCO, f7 - 0.2);
+      caminha(15, f7 - 0.2, em('f7', 0.2) - f7 + 0.2);
+      const t7 = MZ.palavras('#t7');
+      entra(t7, f7);
+      vis('#s7', f7);
+      gsap.set(m7, { scale: k7, x: 80, y: 578 });
+      tl.fromTo(m7, { x: 1120 }, { x: 80, duration: 0.6, ease: 'power4.out' }, f7 + 0.02);
+      const pos = (e, fx = 0.5, fy = 0.5) => {
+        const a = (typeof e === 'string' ? $(e) : e).getBoundingClientRect();
+        return { x: a.left - z0.left + a.width * fx, y: a.top - z0.top + a.height * fy };
+      };
+      const ln = $$('.ui-atrasado', m7),
+        bt = $('.ui-atrasados__atualizar', m7),
+        qt = $('.ui-atrasados__quantos', m7),
+        topoCx = $('.ui-atrasados__titulos .ui-caixa', m7);
+      const vazia = (c) => {
+        gsap.set(c, { backgroundColor: '#ffffff', borderColor: '#bccbe0' });
+        gsap.set($('.ui-caixa__visto', c), { opacity: 0 });
+      };
+      const marca = (c, t) =>
+        tl
+          .to(c, { backgroundColor: '#2d5bff', borderColor: '#2d5bff', duration: 0.08 }, t)
+          .to($('.ui-caixa__visto', c), { opacity: 1, duration: 0.08 }, t);
+      vazia(topoCx);
+      ln.forEach((l) => {
+        vazia($('.ui-caixa', l));
+        gsap.set(l, { backgroundColor: 'rgba(238,244,255,0)' });
+      });
+      gsap.set([bt, qt], { opacity: 0 });
+      const p0 = ln.map((l) => pos($('.ui-caixa', l), 0.55, 0.6)),
+        pb = pos(bt, 0.55, 0.6);
+      qt.textContent = '1 de 200';
+      gsap.set('#c7', { x: 700, y: 1950 });
+      const ts = [0.2, 0.27, 0.34].map((p) => em('f7', p));
+      ts.forEach((t, i) => {
+        tl.to(
+          '#c7',
+          { x: p0[i].x, y: p0[i].y, duration: i ? 0.22 : 0.5, ease: 'power3.inOut' },
+          t - (i ? 0.24 : 0.52),
+        );
+        clique('#c7', t);
+        marca($('.ui-caixa', ln[i]), t);
+        tl.to(ln[i], { backgroundColor: '#eef4ff', duration: 0.12 }, t);
+      });
+      marca(topoCx, ts[2]);
+      tl.to([bt, qt], { opacity: 1, duration: 0.15 }, ts[0] + 0.05);
+      troca(
+        qt,
+        [
+          ['2 de 200', ts[1], 0.12],
+          ['3 de 200', ts[2], 0.12],
+        ],
+        'right',
+      );
+      const tb = em('f7', 0.46);
+      tl.to('#c7', { x: pb.x, y: pb.y, duration: 0.4, ease: 'power3.inOut' }, tb - 0.42);
+      clique('#c7', tb);
+      const dlg = $('#m7b');
+      gsap.set(dlg, { scale: k7, x: 80, y: 600, transformOrigin: '0 0' });
+      gsap.set('#veu', { opacity: 0 });
+      gsap.set(dlg, { autoAlpha: 0 });
+      tl.to('#veu', { opacity: 0.86, duration: 0.2 }, tb + 0.1)
+        .set(dlg, { autoAlpha: 1 }, tb + 0.1)
+        .fromTo(
+          dlg,
+          { y: 660 },
+          { y: 600, duration: 0.45, ease: 'expo.out', immediateRender: false },
+          tb + 0.1,
+        );
+      const psv = pos('.ui-atualizar-data__salvar', 0.6, 0.6),
+        pdt = pos('.ui-atualizar-data__data .ui-campo__caixa', 0.5, 0.75);
+      tl.to('#c7', { x: pdt.x, y: pdt.y, duration: 0.3, ease: 'power3.inOut' }, tb + 0.25);
+      troca($('.ui-atualizar-data__data .ui-campo__valor', dlg), [
+        ['26/02/2027', em('f7', 0.63), 0.22],
+      ]);
+      const sv = em('f7', 0.8);
+      tl.to('#c7', { x: psv.x, y: psv.y, duration: 0.35, ease: 'power3.inOut' }, sv - 0.38);
+      clique('#c7', sv);
+      const zc = $('#m7c'),
+        zd = $('#m7d');
+      gsap.set([zc, zd], { scale: k6, x: 70, y: 600, autoAlpha: 0 });
+      tl.to([dlg, '#veu', m7], { autoAlpha: 0, duration: 0.15 }, sv + 0.14)
+        .to('#c7', { x: 1200, duration: 0.3, ease: 'power3.in' }, sv + 0.12)
+        .set(zc, { autoAlpha: 1 }, sv + 0.2)
+        .fromTo(
+          zc,
+          { y: 640 },
+          { y: 600, duration: 0.35, ease: 'expo.out', immediateRender: false },
+          sv + 0.2,
+        )
+        .set(zc, { autoAlpha: 0 }, sv + 0.72)
+        .set(zd, { autoAlpha: 1 }, sv + 0.72);
+
+      /* f8: o mês fecha */
+      const f8 = em('f8'),
+        m8 = $('#m8'),
+        k8 = 940 / 240;
+      sai(t7, f8 - 0.25);
+      tl.to(zd, { y: 1950, duration: 0.35, ease: 'power3.in' }, f8 - 0.25);
+      some('#s7', f8 + 0.12);
+      chao(TINTA, f8 - 0.1);
+      tinta(BRANCO, f8 - 0.05);
+      caminha(28, f8 - 0.1, em('f8', 0.28) - f8 + 0.1);
+      const t8 = MZ.palavras('#t8');
+      gsap.set('#t8', { color: BRANCO });
+      entra(t8, f8 + 0.1);
+      vis('#s8', f8);
+      gsap.set(m8, { scale: k8, x: 70, y: 595 });
+      tl.fromTo(m8, { y: 1950 }, { y: 595, duration: 0.7, ease: 'power4.out' }, f8 + 0.1);
+      const g8 = $$('.ui-grafico__mes', m8),
+        bar = $$('.ui-grafico__barra', m8),
+        pc = $$('.ui-grafico__porcento', m8);
+      gsap.set(g8[0], { opacity: 0.35 });
+      gsap.set([bar[2], bar[3]], { scaleY: 0 });
+      gsap.set(pc[1], { opacity: 0 });
+      tl.to(bar[2], { scaleY: 1, duration: 0.6, ease: 'power3.out' }, em('f8', 0.42))
+        .to(bar[3], { scaleY: 1, duration: 0.7, ease: 'power3.out' }, em('f8', 0.72))
+        .to(pc[1], { opacity: 1, duration: 0.15 }, em('f8', 0.92))
+        .fromTo(
+          pc[1],
+          { scale: 0.6, transformOrigin: '50% 100%' },
+          { scale: 1, duration: 0.35, ease: 'expo.out' },
+          em('f8', 0.92),
+        );
+
+      /* f9: a foto da primeira segunda */
+      const f9 = em('f9'),
+        m9 = $('#m9'),
+        k9 = 2.7;
+      sai(t8, f9 - 0.3);
+      caminha(1, f9 - 0.35, em('f9', 0.1) - f9 + 0.35);
+      const tf = em('f9', 0.12);
+      tl.set('#flash', { autoAlpha: 1, opacity: 0 }, tf - 0.07)
+        .to('#flash', { opacity: 1, duration: 0.07 }, tf - 0.07)
+        .to('#flash', { opacity: 0, duration: 0.45, ease: 'power2.out' }, tf + 0.03)
+        .set('#flash', { autoAlpha: 0 }, tf + 0.5);
+      tl.set('#chao', { backgroundColor: NEVOA }, tf).set('#regua', { color: TINTA }, tf);
+      some('#s8', tf);
+      vis('#s9', tf);
+      vis('#segunda', tf);
+      const t9 = MZ.palavras('#t9');
+      gsap.set(t9, { opacity: 0 });
+      tl.set(t9, { opacity: 1 }, tf);
+      const nota = $('.ui-acerto__nota', m9);
+      gsap.set(m9, { scale: k9, x: 70, y: 10 });
+      const base9 = (nota.offsetTop + nota.offsetHeight + 16) * k9;
+      tl.to(m9, { y: 510 - base9, duration: 0.9, ease: 'power3.inOut' }, em('f9', 0.42));
+      tl.to(
+        [$('.ui-acerto__situacao', m9), $('.ui-acerto__leitura', m9)],
+        { opacity: 0.35, duration: 0.3 },
+        em('f9', 0.5),
+      );
+      tl.to($('.ui-acerto__numero', m9), { opacity: 0, duration: 0.2 }, em('f9', 0.44));
+      gsap.set(nota, { color: '#101c31' });
+
+      /* f10: de volta ao dia 10 */
+      const f10 = em('f10');
+      sai(t9, f10 - 0.3);
+      some('#segunda', f10 - 0.3);
+      tl.to(m9, { y: 1400, duration: 0.35, ease: 'power3.in' }, f10 - 0.35);
+      some('#s9', f10 + 0.02);
+      chao(TINTA, f10 - 0.2);
+      tinta(BRANCO, f10 - 0.15);
+      caminha(10, f10 - 0.2, 0.6);
+      const td = f10 + 0.42;
+      tl.set(L[9], { autoAlpha: 0 }, td)
+        .set(dz, { autoAlpha: 1, color: BRANCO }, td)
+        .to(
+          dz,
+          { scale: 0.36, x: 70 - 150 * 0.36, y: 32, duration: 0.6, ease: 'power3.inOut' },
+          td,
+        );
+      tl.to(R, { opacity: 0.4, duration: 0.3 }, td);
+      gsap.set('#v3', { y: 0 });
+      tl.set('#fundo3', { backgroundColor: 'rgba(15,27,51,0)' }, f10)
+        .set('#s3', { autoAlpha: 1 }, f10 + 0.1)
+        .set('#v3', { top: 0, height: 1920 }, f10 + 0.1)
+        .set(blocos3, { opacity: 1 }, f10 + 0.1)
+        .fromTo(
+          m3,
+          { scale: 2.15, x: 70, y: 1950 },
+          { scale: 2.15, x: 70, y: 645, duration: 0.7, ease: 'power4.out', immediateRender: false },
+          em('f10', 0.13),
+        );
+
+      const t10 = MZ.palavras('#t10');
+      entra(t10, td + 0.35, 0.05);
+      tl.to([blocos3[0], blocos3[2]], { opacity: 0.3, duration: 0.3 }, em('f10', 0.6));
+
+      /* f11: a régua vira linha */
+      const f11 = em('f11'),
+        tL = em('f11', 0.34);
+      tl.to(m3, { y: 1950, duration: 0.45, ease: 'power3.in' }, tL - 0.35).to(
+        dz,
+        { autoAlpha: 0, duration: 0.2 },
+        tL - 0.2,
+      );
+      some('#s3', tL + 0.12);
+      sai(t10, tL - 0.25);
+      chao(NEVOA, tL - 0.05);
+      tl.to(R, { opacity: 1, color: TINTA, duration: 0.2 }, tL - 0.05);
+      tinta(TINTA, tL - 0.05);
+      tl.to(R, { y: 640, scaleY: 0.06, duration: 0.5, ease: 'power3.inOut' }, tL).to(
+        '#hoje',
+        { y: 643, duration: 0.5, ease: 'power3.inOut' },
+        tL,
+      );
+      vis('#s11', tL);
+      tl.fromTo(
+        '#linha',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.55, ease: 'power3.inOut' },
+        tL + 0.3,
+      );
+      tl.to(R, { opacity: 0, duration: 0.15 }, tL + 0.7);
+      tl.to('#hoje', { x: 988, duration: 0.7, ease: 'power3.inOut' }, tL + 0.5);
+      entra(MZ.palavras('#frase'), tL + 0.55, 0.09);
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        em('f11', 0.78),
+      );
+
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

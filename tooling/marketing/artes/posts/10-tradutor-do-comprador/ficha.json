@@ -1,0 +1,15 @@
+{
+  "nome": "Tradutor do comprador",
+  "categoria": "G. Criativo",
+  "objetivo": "Gerar envio entre vendedores com a tradução de uma frase comum.",
+  "tema": "Objeção “me manda por e-mail”",
+  "publico": "Camila, vendedora ou SDR",
+  "jornada": "Descoberta",
+  "laminas": [
+    "O comprador escreveu: “Me manda por e-mail”. Tradução: Ainda não vi motivo para comprar."
+  ],
+  "legenda": "Às vezes a pessoa quer mesmo o e-mail. Muitas vezes, ela só quer sair da ligação com educação.\n\nResponda com uma pergunta só: “Mando, sim. O que não pode faltar nele para você levar adiante?”. O que vier depois é o assunto do e-mail.\n\nQual frase merece a próxima tradução? Escreva nos comentários.",
+  "hashtags": ["#MatizCRM", "#VendasB2B", "#Objeções", "#HumorDeVendas", "#SDR"],
+  "cta": "Escreva nos comentários a próxima frase",
+  "formato_referencia": "Tradutor em dois painéis"
+}

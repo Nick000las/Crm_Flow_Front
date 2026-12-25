@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vá direto</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .fala {
+        position: absolute;
+        left: 90px;
+        top: 285px;
+        width: 920px;
+      }
+      #palco {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #noite {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      /* Teclado: base escura fixa, tampa clara que desce. */
+      #teclado {
+        position: absolute;
+        inset: 0;
+      }
+      .tecla {
+        position: absolute;
+        height: 310px;
+        border-radius: 44px;
+        background: #dbe2ee;
+      }
+      .tecla > b {
+        position: absolute;
+        inset: 0 0 22px;
+        border-radius: 44px;
+        background: #eaeef6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font:
+          600 132px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+        color: var(--tinta);
+      }
+      .tecla.viva {
+        background: #c3cde0;
+      }
+      .tecla.viva > b {
+        background: #fff;
+      }
+      /* A tecla K vira a busca: a janela só abre, o conteúdo não escala. */
+      #abre {
+        position: absolute;
+        inset: 0;
+      }
+      #camera {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #camera > .ui-busca {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #letrak {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font:
+          600 132px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+        background: #fff;
+      }
+      #pagina {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      #folha {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #folha .trilha {
+        font:
+          500 13px/1 'Geist Matiz',
+          sans-serif;
+        color: #4c5f7d;
+      }
+      #folha h2 {
+        font:
+          600 32px/1.12 'Geist Matiz',
+          sans-serif;
+        letter-spacing: -0.03em;
+        color: #101c31;
+        margin-top: 10px;
+      }
+      #folha .sub {
+        font:
+          400 15px/1.45 'Geist Matiz',
+          sans-serif;
+        color: #4c5f7d;
+        margin-top: 8px;
+        width: 330px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12.4"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="12.4"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="palco"></div>
+        <div id="teclado"></div>
+        <h1 class="titulo fala" id="fala1" style="font-size: 120px">
+          A previsão fica | em algum menu.
+        </h1>
+        <h1 class="titulo fala" id="fala3" style="font-size: 176px">Vá direto.</h1>
+        <div id="noite"></div>
+        <h1 class="titulo fala" id="fala2" style="font-size: 124px; color: #fff">
+          Ctrl K abre | a busca.
+        </h1>
+        <div id="abre" data-layout-allow-overflow>
+          <div id="camera" data-layout-allow-overlap></div>
+          <div id="letrak">K</div>
+        </div>
+        <div id="pagina" data-layout-allow-overflow data-layout-allow-overlap>
+          <div id="folha"></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="1.95"
+        data-duration="0.19"
+        data-track-index="8"
+        data-volume="0.8"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="2.25"
+        data-duration="0.26"
+        data-track-index="9"
+        data-volume="0.9"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="4.00"
+        data-duration="0.17"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="4.18"
+        data-duration="0.17"
+        data-track-index="9"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="4.37"
+        data-duration="0.17"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="4.55"
+        data-duration="0.2"
+        data-track-index="9"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="6.05"
+        data-duration="0.24"
+        data-track-index="8"
+        data-volume="0.9"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="6.12"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="9.98"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qq = (s) => [...document.querySelectorAll(s)];
+      // ---- Teclado ----
+      const TY = 690,
+        FIL = 334;
+      const teclas = [
+        // x, y, largura, texto, id
+        [-250, TY, 316],
+        [90, TY, 480, 'Ctrl', 'kc'],
+        [594, TY, 396, 'K', 'kk'],
+        [1014, TY, 316],
+        [-330, TY + FIL, 396],
+        [90, TY + FIL, 900, '', 'kb'],
+        [1014, TY + FIL, 396],
+        [-120, TY + 2 * FIL, 316],
+        [220, TY + 2 * FIL, 316],
+        [560, TY + 2 * FIL, 316],
+        [900, TY + 2 * FIL, 316],
+        [-250, TY + 3 * FIL, 316],
+        [90, TY + 3 * FIL, 316],
+        [430, TY + 3 * FIL, 316],
+        [770, TY + 3 * FIL, 316],
+      ];
+      q('#teclado').innerHTML = teclas
+        .map(
+          ([x, y, w, t, id]) =>
+            `<div class="tecla${t ? ' viva' : ''}"${id ? ` id="${id}"` : ''} style="left:${x}px;top:${y}px;width:${w}px"><b>${t || ''}</b></div>`,
+        )
+        .join('');
+      q('#kb').classList.add('viva');
+      q('#kb b').innerHTML = '<span data-logo="claro" data-altura="124"></span><i></i>';
+      Object.assign(q('#kb i').style, {
+        position: 'absolute',
+        inset: '0',
+        borderRadius: '44px',
+        background: '#eaeef6',
+      });
+      MZ.logos();
+      // ---- Busca: um estado por letra, com o que o filtro do sistema devolve ----
+      const I = {
+        lead: { nome: 'Novo lead', modulo: 'CRM', ic: 'plus' },
+        quadro: { nome: 'Novo quadro Kanban', modulo: 'Kanban', ic: 'square-kanban' },
+        importar: { nome: 'Importar leads por planilha', modulo: 'CRM', ic: 'upload' },
+        inicio: { nome: 'Início', modulo: 'Início', ic: 'activity' },
+        leads: { nome: 'Leads', modulo: 'CRM', ic: 'users-round' },
+        neg: { nome: 'Negócios', modulo: 'CRM', ic: 'briefcase-business' },
+        prev: { nome: 'Previsão de vendas', modulo: 'CRM', ic: 'trending-up' },
+        conta: { nome: 'Minha conta', modulo: 'Conta e preferências', ic: 'conta' },
+      };
+      const G = (a, n) =>
+        [a && { titulo: 'Ações rápidas', itens: a }, n && { titulo: 'Navegação', itens: n }].filter(
+          Boolean,
+        );
+      const estados = [
+        ['', G([I.lead, I.quadro, I.importar], [I.inicio, I.leads, I.neg, I.prev])],
+        ['p', G([I.quadro, I.importar], [I.inicio, I.prev, I.conta])],
+        ['pr', G([I.quadro], [I.prev, I.conta])],
+        ['pre', G(0, [I.prev, I.conta])],
+        ['prev', G(0, [I.prev])],
+      ];
+      const S = 2.35,
+        BX = 70,
+        BY = 600;
+      q('#camera').innerHTML = estados
+        .map(([t, g], i) => UI.busca({ id: 'b' + i, texto: t, grupos: g, largura: 400 }))
+        .join('');
+      qq('.ui-busca__item').forEach((e) => {
+        if (e.textContent.startsWith('Minha conta'))
+          e.querySelector('.ui-busca__icone svg').innerHTML =
+            '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>';
+      });
+      qq('#camera>.ui-busca').forEach((e) => (e.style.boxShadow = 'none'));
+      // ---- Página que abre ----
+      const PZ = 2.36;
+      q('#folha').innerHTML =
+        '<p class="trilha">CRM</p><h2>Previsão de vendas</h2><p class="sub">O que já foi vendido e o que se espera vender, mês a mês.</p><div style="height:24px"></div>' +
+        UI.previsaoNumeros({ empilhado: true, largura: 381 }) +
+        '<div style="height:22px"></div>' +
+        UI.previsaoGrafico({
+          largura: 381,
+          altura: 330,
+          legenda: false,
+          meses: [
+            { mes: 'jan/27', realizado: 200910 },
+            { mes: 'fev/27', realizado: 223450, provavel: 190423, tudo: 437150, atual: true },
+            { mes: 'mar/27', provavel: 367725, tudo: 610350 },
+            { mes: 'abr/27', provavel: 82280, tudo: 242900 },
+          ],
+        });
+      gsap.set('#folha', { scale: PZ, y: 285 });
+
+      const p1 = MZ.palavras('#fala1'),
+        p2 = MZ.palavras('#fala2'),
+        p3 = MZ.palavras('#fala3', { janela: true });
+      const tl = gsap.timeline({ paused: true });
+      const ins = (x, y, w, h, r) =>
+        `inset(${y}px ${1080 - x - w}px ${1920 - y - h}px ${x}px round ${r}px)`;
+      const K = { x: 594, y: TY, w: 396, h: 288 };
+      gsap.set('#noite', { autoAlpha: 0 });
+      gsap.set('#abre', { autoAlpha: 0 });
+      gsap.set('#pagina', { autoAlpha: 0 });
+      gsap.set('#fala3', { autoAlpha: 0 });
+      gsap.set(p2, { opacity: 0 });
+      gsap.set('#camera', { scale: S, x: BX, y: BY });
+      gsap.set(['#b1', '#b2', '#b3', '#b4'], { autoAlpha: 0 });
+      gsap.set('#letrak', { left: K.x, top: K.y, width: K.w, height: K.h });
+      // 0. O teclado sobe; a frase já está lá.
+      tl.fromTo('#teclado', { y: 330 }, { y: 0, duration: 0.95, ease: 'expo.out' }, 0);
+      // 1. Ctrl, depois K. As tampas descem.
+      const desce = (s, t) => tl.to(s + ' b', { y: 18, duration: 0.07, ease: 'power2.out' }, t);
+      desce('#kc', 1.95);
+      desce('#kk', 2.25);
+      // 2. A tampa da K vira a janela da busca e a noite cai em volta.
+      const alt = q('#b0').offsetHeight * S;
+      tl.set('#abre', { autoAlpha: 1, clipPath: ins(K.x, K.y + 18, K.w, K.h, 44) }, 2.36).set(
+        '#letrak',
+        { y: 18 },
+        2.36,
+      );
+      tl.to(
+        p1,
+        { opacity: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+        2.3,
+      );
+      tl.to('#noite', { autoAlpha: 1, duration: 0.4, ease: 'power2.inOut' }, 2.38);
+      tl.set(['#teclado', '#fala1'], { autoAlpha: 0 }, 2.8);
+      tl.to(
+        '#abre',
+        { clipPath: ins(BX, BY, 400 * S, alt, 32), duration: 0.6, ease: 'power4.inOut' },
+        2.38,
+      );
+      tl.to('#letrak', { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 2.48);
+      tl.fromTo(
+        p2,
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+        2.75,
+      );
+      // 3. Quatro letras: a lista encolhe a cada uma.
+      [4.0, 4.18, 4.37, 4.55].forEach((t, i) => {
+        tl.set('#b' + i, { autoAlpha: 0 }, t).set('#b' + (i + 1), { autoAlpha: 1 }, t);
+        tl.set(
+          '#abre',
+          { clipPath: ins(BX, BY, 400 * S, q('#b' + (i + 1)).offsetHeight * S, 32) },
+          t,
+        );
+      });
+      // 4. A câmera chega perto do que sobrou.
+      const Z = 4.05,
+        h4 = q('#b4').offsetHeight;
+      const it = q('#b4 .ui-busca__item').getBoundingClientRect(),
+        b4 = q('#b4').getBoundingClientRect(),
+        e0 = it.width / q('#b4 .ui-busca__item').offsetWidth;
+      const iy = (it.top - b4.top) / e0,
+        ih = it.height / e0,
+        ix = (it.left - b4.left) / e0,
+        iw = it.width / e0;
+      const CX = 70,
+        CY = 660;
+      tl.to('#camera', { scale: Z, x: CX, y: CY, duration: 0.75, ease: 'power3.inOut' }, 4.85);
+      tl.to(
+        '#abre',
+        { clipPath: ins(CX, CY, 1100, h4 * Z, 46), duration: 0.75, ease: 'power3.inOut' },
+        4.85,
+      );
+      // 5. Enter: a linha escolhida se abre e vira a tela.
+      const L = { x: CX + ix * Z, y: CY + iy * Z, w: 1080 - (CX + ix * Z), h: ih * Z };
+      tl.to(
+        '#b4 .ui-busca__enter',
+        { scale: 1.5, transformOrigin: '50% 50%', duration: 0.09, ease: 'power2.out' },
+        5.98,
+      );
+      tl.to(p2, { opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power2.in' }, 5.98);
+      tl.set('#pagina', { autoAlpha: 1, clipPath: ins(L.x, L.y + L.h / 2 - 2, L.w, 4, 2) }, 6.1);
+      tl.to(
+        '#pagina',
+        { clipPath: ins(0, 0, 1080, 1920, 0), duration: 0.55, ease: 'power4.inOut' },
+        6.1,
+      );
+      const nums = qq('#folha .ui-previsao__numero');
+      // Os números contam uma vez, juntos, e param.
+      qq('#folha .ui-previsao__valor').forEach((el, i) => {
+        const fim = [792860, 707290, 1197950][i],
+          o = { v: fim * 0.0 };
+        tl.fromTo(
+          o,
+          { v: 0 },
+          {
+            v: fim,
+            duration: 0.85,
+            ease: 'power4.out',
+            onUpdate() {
+              el.textContent = UI.dinheiro(Math.round(o.v));
+            },
+          },
+          6.42 + i * 0.1,
+        );
+      });
+      gsap.set('#folha .ui-grafico__barra', { transformOrigin: '50% 100%' });
+      tl.fromTo(
+        '#folha .ui-grafico__barra',
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.6, stagger: 0.05, ease: 'power4.out' },
+        6.6,
+      );
+      // A tela rola até o gráfico: já está onde queria.
+      tl.to(
+        ['#folha .trilha', '#folha h2', '#folha .sub'],
+        { opacity: 0, duration: 0.3, ease: 'power2.in' },
+        8.05,
+      );
+      tl.to('#folha', { y: -85, duration: 0.9, ease: 'power3.inOut' }, 8.1);
+      // 6. Volta: a tela cabe de novo na tecla.
+      tl.set('#noite', { autoAlpha: 0 }, 7)
+        .set(['#abre', '#fala2'], { autoAlpha: 0 }, 6.68)
+        .set('#teclado', { autoAlpha: 1 }, 9.33)
+        .set('#kb i', { autoAlpha: 0 }, 7);
+      tl.to(
+        '#pagina',
+        { clipPath: ins(K.x, K.y + 18, K.w, K.h, 44), duration: 0.6, ease: 'power4.inOut' },
+        9.35,
+      );
+      tl.to('#folha', { opacity: 0, duration: 0.22, ease: 'power2.in' }, 9.6);
+      tl.set('#pagina', { autoAlpha: 0 }, 9.96);
+      tl.to(['#kc b', '#kk b'], { y: 0, duration: 0.3, ease: 'power3.out' }, 9.98);
+      tl.set('#fala3', { autoAlpha: 1 }, 9.7);
+      tl.fromTo(
+        p3,
+        { yPercent: 118 },
+        { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power4.out' },
+        9.75,
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

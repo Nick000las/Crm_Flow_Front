@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Entre uma visita e outra.</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      #cena {
+        background: var(--tinta);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        width: 920px;
+        font-size: 118px;
+        word-spacing: 0.05em;
+      }
+      #cima,
+      #baixo {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        background: var(--nevoa);
+        overflow: hidden;
+      }
+      #cima {
+        top: 0;
+        height: 856px;
+      }
+      #baixo {
+        top: 856px;
+        height: 1064px;
+      }
+      #f1 {
+        top: 288px;
+        color: var(--tinta);
+      }
+      #f1 .mz-ponto {
+        opacity: 0;
+      }
+      #f2 {
+        top: 288px;
+        color: #fff;
+      }
+      .agenda {
+        position: absolute;
+        left: 75px;
+        width: 372px;
+        transform-origin: 0 0;
+        transform: scale(2.5);
+        background: #fff;
+        border: 1px solid #dce4f0;
+      }
+      #a1 {
+        top: 592px;
+        height: 107px;
+        border-bottom: 0;
+        border-radius: 11px 11px 0 0;
+      }
+      #a2 {
+        top: 0;
+        border-top: 0;
+        border-radius: 0 0 11px 11px;
+      }
+      #a1 .ui-painel,
+      #a2 .ui-painel {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+      #a2 .ui-painel__cabeca {
+        display: none;
+      }
+      #fone {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #fone .ui-celular {
+        background: #000a1f;
+        box-shadow: 0 0 0 1.5px #3b4a63;
+      }
+      #fone .ui-contato {
+        box-shadow: none;
+      }
+      #fone .ui-contato__dados {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 12px;
+      }
+      #fone .ui-contato__acoes {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #fone .ui-botao--ganhou,
+      #fone .ui-botao--perdeu {
+        flex: 1 1 40%;
+      }
+      #fone .ui-contato__texto {
+        flex-wrap: wrap;
+        white-space: nowrap;
+        row-gap: 6px;
+      }
+      #ficha10 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        padding-top: 48px;
+        background: #fff;
+      }
+      #ficha10 .ui-abas {
+        width: 100%;
+        padding: 0 12px;
+        gap: 0;
+      }
+      #ficha10 .corpo {
+        padding: 18px 24px;
+      }
+      #ficha10 .visoes {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+      #veu {
+        position: absolute;
+        inset: 0;
+        background: rgb(16 28 49/42%);
+      }
+      #janela {
+        position: absolute;
+        left: 16px;
+        top: 212px;
+      }
+      #menu {
+        position: absolute;
+        width: 224px;
+        padding: 4px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgb(16 28 49/12%),
+          0 6px 16px -4px rgb(16 28 49/18%);
+      }
+      #menu p {
+        display: flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      #toast {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 58px;
+        display: flex;
+        justify-content: center;
+      }
+      .dupla {
+        position: relative;
+        display: inline-grid;
+      }
+      .dupla > * {
+        grid-area: 1/1;
+        justify-self: start;
+      }
+      #dedo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 76px;
+        height: 76px;
+        margin: -38px 0 0 -38px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #aro {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 6px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.6"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14.6"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div
+          id="marca"
+          data-logo="escuro"
+          data-altura="132"
+          style="position: absolute; left: 90px; top: 940px"
+        ></div>
+        <div id="fone" data-layout-allow-overflow></div>
+        <h1 class="titulo fala" id="f2">Fica no | histórico.</h1>
+        <div id="cima">
+          <h1 class="titulo fala" id="f1">Entre uma visita | e outra.</h1>
+          <div class="agenda ui" id="a1"></div>
+        </div>
+        <div id="baixo"><div class="agenda ui" id="a2"></div></div>
+        <div id="dedo"><div id="aro"></div></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="1.68"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="3.30"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="4.40"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="6.00"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="6.20"
+        data-duration="0.29"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="9.05"
+        data-duration="0.15"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-start="11.15"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.35"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        E = 2.2,
+        Y0 = 856,
+        FX = (1080 - 414 * E) / 2,
+        FY = 84;
+      const v = (hora, nome, detalhe) => ({ hora, nome, detalhe });
+      q('#a1').innerHTML = UI.painel({
+        tipo: 'agenda',
+        largura: 370,
+        linhas: [v('10:00', 'Helena Martins', 'Visita técnica · Camila Rocha')],
+      });
+      q('#a2').innerHTML = UI.painel({
+        tipo: 'agenda',
+        largura: 370,
+        linhas: [
+          v('11:30', 'César Pinheiro', 'Visita técnica · Camila Rocha'),
+          v('14:00', 'Fernanda Rios', 'Reunião comercial · Camila Rocha'),
+          v('15:30', 'Marcelo Antunes', 'Visita técnica · Camila Rocha'),
+          v('17:00', 'Marina Couto', 'Reunião comercial · Camila Rocha'),
+        ],
+      });
+      q('#fone').innerHTML = UI.celular({
+        altura: 820,
+        conteudo: `<div id="painel" data-layout-allow-overlap>${UI.contato({ negocio: 'Cadeiras para a recepção', nome: 'Helena Martins', valor: 8900, etapa: 'Qualificação', responsavel: 'Camila Rocha', probabilidade: '40%', tarefa: { titulo: 'Ligar para fechar a data de entrega', data: '15/02/2027' }, telefone: '(11) 90000-0101', email: 'helena@exemplo.com.br', interacao: '11/02/2027', agendamentos: [], largura: 390 })}</div>
+<div id="ficha10" data-layout-allow-overlap>${UI.abas({ itens: ['Dados', 'Negócios', 'Atividades', 'Histórico'], ativa: 3 })}<div class="corpo"><div class="visoes">${UI.botao({ tipo: 'contorno', tamanho: 'sm', texto: 'Interações' })}${UI.botao({ tipo: 'secundario', tamanho: 'sm', texto: 'Alterações' })}</div>${UI.alteracoes(
+          {
+            largura: 342,
+            itens: [
+              {
+                titulo: 'Camila Rocha alterou',
+                data: '11/02/2027',
+                mudancas: [['Etapa', 'Qualificação', 'Negociação']],
+              },
+              {
+                titulo: 'Camila Rocha alterou',
+                data: '04/02/2027',
+                mudancas: [['Etapa', 'Novo contato', 'Qualificação']],
+              },
+              {
+                titulo: 'Camila Rocha alterou',
+                data: '02/02/2027',
+                mudancas: [['Valor', 'R$ 7.400,00', 'R$ 8.900,00']],
+              },
+              { titulo: 'Criado por Camila Rocha', data: '01/02/2027' },
+            ],
+          },
+        )}</div></div>
+<div id="menu" data-layout-allow-overlap><p>Novo contato</p><p>Proposta enviada</p><p id="alvo">Negociação</p><p>Fechamento</p></div>
+<div id="veu"></div>${UI.dialogo({ id: 'janela', largura: 358, titulo: 'Mudar etapa', subtitulo: 'Ganho e perdido encerram a oportunidade; voltar a uma etapa aberta a reabre.', conteudo: UI.campo({ rotulo: 'Etapa', obrigatorio: true, tipo: 'select', valor: 'Negociação' }) + UI.campo({ rotulo: 'Probabilidade (%)', dica: 'Padrão da etapa (75%)', ajuda: 'Vazio volta à probabilidade da etapa nova.' }), rodape: UI.botao({ tipo: 'contorno', texto: 'Cancelar' }) + UI.botao({ texto: 'Mudar etapa', id: 'confirma' }) })}
+<div id="toast" data-layout-allow-overlap>${UI.aviso({ texto: 'Etapa alterada.' })}</div>`,
+      });
+      MZ.logos();
+      q('#janela').setAttribute('data-layout-allow-overlap', '');
+      // Etapa e probabilidade têm antes e depois no mesmo lugar.
+      const dupla = (el, novo) => {
+        const w = document.createElement('span');
+        w.className = 'dupla';
+        el.replaceWith(w);
+        w.append(el);
+        w.insertAdjacentHTML('beforeend', novo);
+        return [w.children[0], w.children[1]];
+      };
+      const [e1, e2] = dupla(
+        q('.ui-contato__etapa'),
+        UI.selo({ tom: 'etapa', texto: 'Negociação' }),
+      );
+      const [b1, b2] = dupla(
+        [...document.querySelectorAll('.ui-contato__info')][2],
+        '<span class="ui-contato__info">75%</span>',
+      );
+      const mover = [...document.querySelectorAll('#painel .ui-botao')].find(
+        (b) => b.textContent === 'Mover para…',
+      );
+      const p1 = MZ.palavras('#f1'),
+        p2 = MZ.palavras('#f2');
+      const base = q('#root').getBoundingClientRect();
+      const meio = (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2 };
+      };
+      const casa = meio(q('#f1 .mz-ponto')),
+        PT = q('#f1 .mz-ponto').offsetWidth / 76;
+      gsap.set('#fone', { x: FX, y: FY, scale: E, transformOrigin: '0 0' });
+      const tela = q('.ui-celular__tela').getBoundingClientRect(),
+        mv = mover.getBoundingClientRect();
+      q('#menu').style.left = Math.min((mv.left - tela.left) / E - 4, 390 - 224 - 14) + 'px';
+      q('#menu').style.top = (mv.bottom - tela.top) / E + 4 + 'px';
+      const pMover = meio(mover),
+        pAlvo = meio(q('#alvo')),
+        pOk = meio(q('#confirma')),
+        pSelo = meio(e2);
+      const HY = 600;
+      const EH = 2.5,
+        XH = (1080 - 414 * EH) / 2;
+      gsap.set('#fone', { x: XH, y: HY, scale: EH });
+      const pLinha = meio(q('.ui-alteracao__ponto'));
+      gsap.set('#fone', { x: FX, y: FY + 420, scale: E });
+      gsap.set(['#veu', '#janela', '#menu', '#toast', '#ficha10', '#marca', e2, b2], {
+        autoAlpha: 0,
+      });
+      gsap.set('#ficha10', { x: 390 });
+      gsap.set(p2, { opacity: 0 });
+      gsap.set('#dedo', { x: casa.x, y: casa.y, scale: PT });
+      gsap.set('#aro', { opacity: 0 });
+      const alt = [...document.querySelectorAll('.ui-alteracao')],
+        HA = alt[0].offsetHeight;
+      gsap.set(alt[0], { autoAlpha: 0 });
+      gsap.set(alt.slice(1), { y: -HA });
+      gsap.set(alt[0].querySelector('.ui-alteracao__ponto'), { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+      const toca = (t) =>
+        tl
+          .to('#dedo', { scale: 0.74, duration: 0.08, ease: 'power2.out' }, t)
+          .to('#dedo', { scale: 1, duration: 0.2, ease: 'power2.out' }, t + 0.1);
+      const vai = (p, t, d = 0.5, mais = {}) =>
+        tl.to('#dedo', { x: p.x, y: p.y, duration: d, ease: 'power3.inOut', ...mais }, t);
+      // 1. O ponto da frase cai entre as duas visitas e abre o intervalo.
+      tl.to('#dedo', { y: Y0, duration: 0.42, ease: 'power2.in' }, 1.25);
+      tl.to('#cima', { y: -Y0 - 10, duration: 0.75, ease: 'power3.inOut' }, 1.62).to(
+        '#baixo',
+        { y: 1074, duration: 0.75, ease: 'power3.inOut' },
+        1.62,
+      );
+      tl.to('#fone', { y: FY, duration: 0.95, ease: 'expo.out' }, 1.82);
+      tl.to('#aro', { opacity: 1, duration: 0.2 }, 1.9);
+      vai({ x: pMover.x + 62, y: pMover.y + 38 }, 1.95, 0.95, { scale: 1 });
+      // 2. Três toques.
+      toca(3.3);
+      tl.set(mover, { backgroundColor: '#eef3fb' }, 3.32);
+      tl.fromTo(
+        '#menu',
+        { autoAlpha: 0, y: -8 },
+        { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power4.out', immediateRender: false },
+        3.38,
+      );
+      vai({ x: pAlvo.x + 20, y: pAlvo.y + 4 }, 3.75, 0.45);
+      tl.set('#alvo', { backgroundColor: '#eef3fb' }, 4.38);
+      toca(4.4);
+      tl.to('#menu', { autoAlpha: 0, duration: 0.1 }, 4.54).set(
+        mover,
+        { backgroundColor: '#ffffff' },
+        4.54,
+      );
+      tl.to('#veu', { autoAlpha: 1, duration: 0.2 }, 4.58).fromTo(
+        '#janela',
+        { autoAlpha: 0, scale: 0.96 },
+        { autoAlpha: 1, scale: 1, duration: 0.34, ease: 'power4.out', immediateRender: false },
+        4.6,
+      );
+      vai({ x: pOk.x + 84, y: pOk.y + 44 }, 5.0, 0.6);
+      toca(6.0);
+      tl.to(['#janela', '#veu'], { autoAlpha: 0, duration: 0.16 }, 6.12);
+      // 3. A etapa muda: a câmera chega perto.
+      tl.set([e1, b1], { autoAlpha: 0 }, 6.22).set([e2, b2], { autoAlpha: 1 }, 6.22);
+      tl.fromTo(
+        '#toast',
+        { autoAlpha: 0, y: -14 },
+        { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', immediateRender: false },
+        6.22,
+      );
+      vai({ x: 1200, y: 1700 }, 6.2, 0.6, { ease: 'power3.in' });
+      const Z = 1.3,
+        fy = pSelo.y - FY;
+      tl.to(
+        '#fone',
+        {
+          scale: E * Z,
+          x: 540 - 207 * E * Z,
+          y: 640 - fy * Z,
+          duration: 0.8,
+          ease: 'power3.inOut',
+        },
+        6.45,
+      );
+      tl.to('#toast', { autoAlpha: 0, duration: 0.2 }, 8.0);
+      // 4. A ficha guarda o que mudou; o ponto marca a linha nova.
+      tl.to('#fone', { scale: EH, x: XH, y: HY, duration: 0.8, ease: 'power3.inOut' }, 8.1);
+      tl.set('#ficha10', { autoAlpha: 1 }, 8.15).to(
+        '#ficha10',
+        { x: 0, duration: 0.55, ease: 'power3.inOut' },
+        8.15,
+      );
+      tl.set('#painel', { autoAlpha: 0 }, 8.75);
+      entra2(8.7);
+      function entra2(t) {
+        tl.fromTo(
+          p2,
+          { opacity: 0, filter: 'blur(8px)' },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.16,
+            stagger: 0.08,
+            immediateRender: false,
+          },
+          t,
+        );
+      }
+      tl.set('#dedo', { x: 1180, y: pLinha.y + 300 }, 8.1);
+      vai(pLinha, 8.55, 0.5, { scale: (8 * EH) / 76 });
+      tl.to('#aro', { opacity: 0, duration: 0.1 }, 8.95);
+      tl.to(alt.slice(1), { y: 0, duration: 0.5, ease: 'expo.out' }, 9.0).to(
+        alt[0],
+        { autoAlpha: 1, duration: 0.22 },
+        9.12,
+      );
+      // 5. O intervalo se fecha: a marca fica entre as visitas; depois, volta ao primeiro quadro.
+      tl.to([p2, '#fone'], { autoAlpha: 0, duration: 0.2 }, 11.52);
+      tl.to('#cima', { y: 0, duration: 0.75, ease: 'power3.inOut' }, 11.1).to(
+        '#baixo',
+        { y: 300, duration: 0.75, ease: 'power3.inOut' },
+        11.1,
+      );
+      vai(casa, 11.1, 0.75, { scale: PT });
+      tl.to('#marca', { autoAlpha: 1, duration: 0.25 }, 11.72);
+      tl.to('#baixo', { y: 0, duration: 0.45, ease: 'power3.inOut' }, 13.85);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "nome": "Peça o dado certo na hora certa",
+  "serie": "Como faz",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar a pedir cada dado na etapa em que ele é necessário, com uma regra de campo.",
+  "publico": "Marcos, dono ou sócio-gestor que cuida do funil",
+  "jornada": "Uso",
+  "funcionalidade": "6. Só avança com o que falta preenchido; 20. Regras de campo",
+  "roteiro": "Falta um dado na hora da proposta. Pedir tudo no começo cansa. Uma regra por etapa pede só o campo necessário; a pessoa preenche e o negócio avança.",
+  "legenda": "Na hora de montar a proposta, alguém volta ao cliente para perguntar o que já devia estar anotado.\n\nA saída costuma ser uma ficha maior no primeiro contato. Aí ela fica pela metade.\n\nEscolha uma etapa do seu funil e pergunte: que dado faz falta para entrar aqui? No Matiz, essa resposta vira uma regra. O campo Quantidade de peças é um exemplo: cada empresa cria os seus.\n\nSalve para revisar os seus campos.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#CRM", "#ProcessoComercial", "#GestaoComercial"],
+  "cta": "Salve para revisar os seus campos",
+  "formato_referencia": "Tutorial de três passos numerados, com a interface na metade de baixo",
+  "cenas": [
+    {
+      "tempo": "fala f1",
+      "imagem": "Um único campo vazio, enorme, com o cursor de texto piscando",
+      "texto": "Quantas peças?",
+      "narracao": "A proposta sai hoje. E ninguém anotou quantas peças o cliente quer."
+    },
+    {
+      "tempo": "fala f2",
+      "imagem": "A câmera recua: o campo está no meio de uma ficha comprida, que corre para cima",
+      "texto": "",
+      "narracao": "Pedir tudo no primeiro contato cansa todo mundo."
+    },
+    {
+      "tempo": "fala f3",
+      "imagem": "A ficha some, sobra o campo, e ele encosta na etapa Proposta enviada",
+      "texto": "Um dado por etapa.",
+      "narracao": "Melhor pedir cada dado na etapa em que ele faz falta."
+    },
+    {
+      "tempo": "fala f4",
+      "imagem": "Duas portas de Tinta fecham; em Regras de campo, clique em Nova regra",
+      "texto": "1. Nova regra.",
+      "narracao": "Nas regras de campo, crie uma regra por etapa."
+    },
+    {
+      "tempo": "fala f5",
+      "imagem": "Marca Proposta enviada, escolhe Quantidade de peças, a frase da regra aparece, clique em Criar regra",
+      "texto": "2. Etapa e campo.",
+      "narracao": "Escolha a etapa. Depois, o campo que ela exige."
+    },
+    {
+      "tempo": "fala f6",
+      "imagem": "O cartão de Marina Couto chega à etapa e abre Falta preencher para mover",
+      "texto": "3. O sistema pede.",
+      "narracao": "Se alguém mover o negócio sem esse dado, o Matiz pede."
+    },
+    {
+      "tempo": "fala f7",
+      "imagem": "Digita 40, clique em Salvar e mover; as portas abrem e o cartão está na etapa",
+      "texto": "",
+      "narracao": "A pessoa preenche ali mesmo, e o negócio avança."
+    },
+    {
+      "tempo": "fala f8",
+      "imagem": "O negócio parado na etapa nova, a chamada e o logotipo",
+      "texto": "Salve para revisar os campos.",
+      "narracao": "Salve para revisar os seus campos."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

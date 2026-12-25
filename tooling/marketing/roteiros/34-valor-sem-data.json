@@ -1,0 +1,76 @@
+{
+  "numero": 34,
+  "nome": "Dica 4: valor sem data não é previsão",
+  "serie": "Dica de funil",
+  "duracao_alvo": 40,
+  "ideia": "Caixas de mês em fila e um valor grande flutuando por cima, sem ter onde pousar. A data é o peso que faz o número cair na caixa certa.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Tem um negócio de cinquenta mil no quadro. Ele entra na conta de qual mês?",
+      "legenda": "Tem um negócio de R$ 50 mil no quadro. Ele entra na conta de qual mês?",
+      "pausa_depois": 0.6,
+      "imagem": "Quadro 0: 'R$ 50 mil' flutua sobre as caixas jan, fev, mar. Selo de série 'Dica 4'. Diagrama em SVG, sem componente do kit.",
+      "tela": "R$ 50 mil, em qual mês?"
+    },
+    {
+      "id": "f2",
+      "texto": "Sem data, cada um põe onde acha melhor.",
+      "legenda": "Sem data, cada um põe onde acha melhor.",
+      "pausa_depois": 0.6,
+      "imagem": "O valor passeia de caixa em caixa e não pousa.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "Em todo negócio, anote o valor, quem cuida e quando deve fechar.",
+      "legenda": "Em todo negócio, anote o valor, quem cuida e quando deve fechar.",
+      "pausa_depois": 0.7,
+      "imagem": "Três etiquetas se prendem ao valor: valor, responsável, data.",
+      "tela": "Valor, responsável, data"
+    },
+    {
+      "id": "f4",
+      "texto": "Com a data, o valor cai no mês dele.",
+      "legenda": "Com a data, o valor cai no mês dele.",
+      "pausa_depois": 0.6,
+      "imagem": "A etiqueta 'fev' pesa e o número pousa na caixa de fevereiro.",
+      "tela": "Fevereiro"
+    },
+    {
+      "id": "f5",
+      "texto": "Se o cliente adiou, mude a data no mesmo dia.",
+      "legenda": "Se o cliente adiou, mude a data no mesmo dia.",
+      "pausa_depois": 0.6,
+      "imagem": "O valor salta de fevereiro para março; a caixa de fevereiro baixa.",
+      "tela": "Adiou? Mude a data"
+    },
+    {
+      "id": "f6",
+      "texto": "Se já adiou duas vezes, ligue e pergunte o que falta.",
+      "legenda": "Se já adiou duas vezes, ligue e pergunte o que falta.",
+      "pausa_depois": 0.6,
+      "imagem": "Duas marcas riscadas ao lado da data; o valor fica em contorno.",
+      "tela": ""
+    },
+    {
+      "id": "f7",
+      "texto": "Negócio sem data fica numa lista à parte, fora da soma.",
+      "legenda": "Negócio sem data fica numa lista à parte, fora da soma.",
+      "pausa_depois": 0.6,
+      "imagem": "Um segundo valor vai para uma bandeja à parte, 'Sem data'; o total do mês não muda.",
+      "tela": "Sem data, fora da soma"
+    },
+    {
+      "id": "f8",
+      "texto": "Salve pra próxima reunião.",
+      "legenda": "Salve para a próxima reunião.",
+      "pausa_depois": 0.8,
+      "imagem": "As caixas dos meses com os valores assentados e a chamada.",
+      "tela": "Salve para a reunião"
+    }
+  ],
+  "cta": "Salve para a próxima reunião",
+  "funcionalidades": [37],
+  "aviso_teste": false
+}

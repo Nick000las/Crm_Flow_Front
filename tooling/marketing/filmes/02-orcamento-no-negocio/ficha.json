@@ -1,0 +1,52 @@
+{
+  "nome": "Orçamento no negócio",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Mostrar que o orçamento é montado dentro do negócio, com itens do catálogo, desconto e total calculado.",
+  "publico": "Vendedores e gestores de PME B2B que montam orçamento em arquivo separado",
+  "jornada": "Consideração",
+  "funcionalidade": "Orçamento com itens do catálogo dentro do negócio",
+  "roteiro": "A cliente pede 5%. O cartão dela cresce e vira o painel do negócio. O orçamento é montado ali: item, quantidade, desconto. A câmera mergulha na conta, o total muda e o rascunho fica guardado no negócio.",
+  "cenas": [
+    {
+      "tempo": "0 a 2 s",
+      "imagem": "Fundo claro, cartão de Marina Couto com 40 cadeiras e R$ 47.560,00",
+      "texto": "“Com 5%, eu fecho.”",
+      "narracao": ""
+    },
+    {
+      "tempo": "2 a 3,9 s",
+      "imagem": "O cartão cresce e vira o painel do negócio; clique em Novo orçamento",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,9 a 8,5 s",
+      "imagem": "Editor de orçamento sobre Tinta: busca a cadeira, quantidade 40, desconto 5%",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,5 a 10,75 s",
+      "imagem": "A câmera mergulha na conta e o total rola até R$ 45.182,00",
+      "texto": "Com os 5%.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,75 a 12,5 s",
+      "imagem": "Volta ao editor, clique em Criar orçamento; o editor vira o Orçamento 1, em rascunho",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "12,5 a 15,6 s",
+      "imagem": "Orçamento 1 dentro do negócio, com o logotipo",
+      "texto": "O orçamento nasce dentro do negócio.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "A cliente pede um desconto pequeno e quer a resposta ainda na ligação.\n\nNo Matiz, você monta o orçamento no próprio negócio. Busca o item no catálogo, ajusta a quantidade, põe o desconto e confere a conta antes de criar.\n\nO orçamento fica guardado ali, junto do histórico dessa venda.\n\nMostre para quem monta os orçamentos aí na empresa.",
+  "hashtags": ["#MatizCRM", "#Orcamento", "#CRM", "#VendasB2B", "#EquipeComercial"],
+  "cta": "Mostre para quem monta os orçamentos aí na empresa",
+  "formato_referencia": "Demonstração de recurso em um fluxo contínuo, com mergulho da câmera no número que muda"
+}

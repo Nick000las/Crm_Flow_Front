@@ -1,0 +1,52 @@
+{
+  "nome": "25 Previsão. Provável. Realizado.",
+  "serie": "Em poucas palavras",
+  "publico": "Dono ou gestor de PME B2B com equipe de vendas pequena",
+  "categoria": "D. Educativo",
+  "objetivo": "Explicar a diferença entre os três números da previsão de vendas",
+  "jornada": "Consideração",
+  "funcionalidade": "35 Previsão de vendas por mês",
+  "roteiro": "\"Esse mês eu fecho 47 mil\" aparece em contorno. O número vira 47.600 vazio (se tudo fechar), enche até 60% e vale 28.560 (provável), enche por completo e volta a 47.600 (realizado). O cartão real mostra os três no mês. A frase volta: \"Esse mês eu fechei 47 mil\".",
+  "cenas": [
+    {
+      "tempo": "0,0-3,0",
+      "imagem": "Fala com o valor em contorno",
+      "texto": "Esse mês eu fecho 47 mil.",
+      "narracao": ""
+    },
+    {
+      "tempo": "3,0-5,9",
+      "imagem": "Número vazio ocupa o quadro",
+      "texto": "Previsão. 47.600 / Se tudo fechar: R$ 47.600",
+      "narracao": ""
+    },
+    {
+      "tempo": "5,9-9,3",
+      "imagem": "Nível sobe até 60%",
+      "texto": "Provável. 28.560 / 60% de chance: R$ 28.560",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,3-12,0",
+      "imagem": "Nível toma o quadro",
+      "texto": "Realizado. 47.600 / Negócio ganho: R$ 47.600",
+      "narracao": ""
+    },
+    {
+      "tempo": "12,0-15,6",
+      "imagem": "Cartão da Previsão de vendas",
+      "texto": "O mês inteiro, separado assim.",
+      "narracao": ""
+    },
+    {
+      "tempo": "15,6-19,0",
+      "imagem": "Fala com o valor cheio; marca",
+      "texto": "Esse mês eu fechei 47 mil.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O vendedor diz que fecha 47 mil. Você anota 47 mil no caixa do mês?\n\nVale separar: 47.600 é o valor se tudo fechar. Com 60% de chance, o provável é 28.560. Realizado, só depois de ganho.\n\nA tela Previsão de vendas do Matiz mostra esses três números, somando os negócios do período.\n\nSalve e use na próxima reunião de vendas.",
+  "hashtags": ["#previsaodevendas", "#gestaocomercial", "#vendasb2b", "#funildevendas", "#pme"],
+  "cta": "Salve e use na próxima reunião de vendas.",
+  "formato_referencia": "Explicação de conceito em três estados do mesmo número"
+}

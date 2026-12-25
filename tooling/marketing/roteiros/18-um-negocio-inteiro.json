@@ -1,0 +1,108 @@
+{
+  "numero": 18,
+  "nome": "O Matiz em um negócio inteiro",
+  "serie": "Lançamento",
+  "duracao_alvo": 56,
+  "ideia": "Um plano só acompanha o cartão da Helena do primeiro contato ao pós-venda; o cartão nunca sai do centro, o mundo é que passa em volta. O ponto azul marca o dia na linha do tempo.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Na terça, a Helena pediu preço de cadeiras pra recepção.",
+      "legenda": "Na terça, a Helena pediu preço de cadeiras para a recepção.",
+      "pausa_depois": 0.4,
+      "imagem": "Quadro 0: papel com 'Helena, cadeiras, recepção' em tipografia, ponto azul em 'terça'.",
+      "tela": "Terça"
+    },
+    {
+      "id": "f2",
+      "texto": "Na sexta, ninguém achava quem tinha falado com ela.",
+      "legenda": "Na sexta, ninguém achava quem tinha falado com ela.",
+      "pausa_depois": 0.6,
+      "imagem": "Outros papéis caem por cima e cobrem o nome da Helena.",
+      "tela": "Sexta"
+    },
+    {
+      "id": "f3",
+      "texto": "Esse é o Matiz. Aqui, o pedido dela vira um cartão no funil.",
+      "legenda": "Esse é o Matiz. Aqui, o pedido dela vira um cartão no funil.",
+      "pausa_depois": 0.6,
+      "imagem": "A pilha se fecha e do ponto nasce UI.cartao (Helena Martins, R$ 8.900,00) em UI.coluna 'Novo contato'.",
+      "tela": "Matiz"
+    },
+    {
+      "id": "f4",
+      "texto": "Você vê a etapa, o valor e quem cuida.",
+      "legenda": "Você vê a etapa, o valor e quem cuida.",
+      "pausa_depois": 0.5,
+      "imagem": "A câmera chega perto do UI.cartao: Valor e Responsável legíveis; a coluna dá a etapa.",
+      "tela": "Etapa, valor e responsável"
+    },
+    {
+      "id": "f5",
+      "texto": "O orçamento sai dali mesmo, com os itens do seu catálogo.",
+      "legenda": "O orçamento sai dali mesmo, com os itens do seu catálogo.",
+      "pausa_depois": 0.6,
+      "imagem": "O cartão abre em UI.orcamentoEditor; dois itens entram e o total sobe até o valor.",
+      "tela": "Orçamento no negócio"
+    },
+    {
+      "id": "f6",
+      "texto": "Aí passam uns dias sem contato. O cartão avisa que tá esfriando.",
+      "legenda": "Aí passam uns dias sem contato. O cartão avisa que está esfriando.",
+      "pausa_depois": 0.6,
+      "imagem": "De volta ao quadro: UI.cartao({esfriando:4}); o selo chega no fim do movimento.",
+      "tela": "Esfriando há 4 dias"
+    },
+    {
+      "id": "f7",
+      "texto": "Quantos dias, você define em cada etapa.",
+      "legenda": "Quantos dias, você define em cada etapa.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.etapa em foco no texto 'Esfria após 3 dias'.",
+      "tela": ""
+    },
+    {
+      "id": "f8",
+      "texto": "A Camila liga, tira a dúvida e a Helena fecha.",
+      "legenda": "A Camila liga, tira a dúvida e a Helena fecha.",
+      "pausa_depois": 0.5,
+      "imagem": "UI.tarefa({titulo:'Ligar para a Helena',estado:'feita'}) recebe o visto.",
+      "tela": ""
+    },
+    {
+      "id": "f9",
+      "texto": "O cartão vai pra faixa Ganhou.",
+      "legenda": "O cartão vai para a faixa Ganhou.",
+      "pausa_depois": 0.7,
+      "imagem": "UI.cartao({estado:'arrastando'}) até UI.faixas({sobre:'ganhou'}); clímax, com a virada da trilha.",
+      "tela": "Ganhou"
+    },
+    {
+      "id": "f10",
+      "texto": "Com a automação ligada, o pós-venda já abre no outro funil.",
+      "legenda": "Com a automação ligada, o pós-venda já abre no outro funil.",
+      "pausa_depois": 0.7,
+      "imagem": "UI.quadro do funil Pós-venda: a coluna 'Aguardando início' recebe um cartão da Helena.",
+      "tela": "Pós-venda aberto"
+    },
+    {
+      "id": "f11",
+      "texto": "Quem for entregar abre a ficha e lê o que veio antes.",
+      "legenda": "Quem for entregar abre a ficha e lê o que veio antes.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.historico da Helena, com ligação e orçamento registrados.",
+      "tela": ""
+    },
+    {
+      "id": "f12",
+      "texto": "Conheça o Matiz.",
+      "legenda": "Conheça o Matiz.",
+      "pausa_depois": 0.9,
+      "imagem": "Marca grande em Tinta, slogan 'Seu jeito de vender.' e chamada.",
+      "tela": "Conheça o Matiz"
+    }
+  ],
+  "cta": "Conheça o Matiz",
+  "funcionalidades": [1, 15, 38, 5, 9],
+  "aviso_teste": false
+}

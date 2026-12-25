@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>clientes_final</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="pasta.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="pasta.js"></script>
+    <style>
+      .frase {
+        position: absolute;
+        left: 84px;
+        top: 285px;
+        width: 930px;
+        font-size: 142px;
+        color: var(--tinta);
+      }
+      #f3 {
+        font-size: 128px;
+      }
+      #apoio {
+        position: absolute;
+        left: 90px;
+        top: 718px;
+        width: 860px;
+        color: var(--ardosia);
+      }
+      #marca {
+        position: absolute;
+        left: 90px;
+        top: 900px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="19.2"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="19.2"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="mesa">
+          <div id="mundo"></div>
+          <h1 class="titulo frase" id="f1">A planilha | de clientes.</h1>
+          <h1 class="titulo frase" id="f2">Qual delas | é a atual?</h1>
+          <h1 class="titulo frase" id="f3">Escolha uma | e traga para cá.</h1>
+          <p class="apoio" id="apoio">Você confere os dados antes de importar.</p>
+          <div id="marca" data-logo="claro" data-altura="118" data-ponto="#f2665c"></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="1.6"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="2.95"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="4.15"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="5.35"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="6.75"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="8.8"
+        data-duration="0.25"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="12.5"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.6"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="15.6"
+        data-duration="0.43"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        N = NOMES.length,
+        U = N - 1;
+      q('#mundo').innerHTML = pasta(N);
+      q('#p' + U).classList.add('nova');
+      MZ.logos();
+      const f1 = MZ.palavras('#f1'),
+        f2 = MZ.palavras('#f2'),
+        f3 = MZ.palavras('#f3', { janela: true });
+      const tl = gsap.timeline({ paused: true });
+      gsap.set('#mundo', { y: -170 });
+      gsap.set('.plan i', { scale: 0 });
+      gsap.set('#p0 i', { scale: 1 });
+      const FUNDO = 1320;
+      for (let i = 1; i < N; i++) gsap.set('#p' + i, { y: FUNDO - (T0 - i * PASSO), autoAlpha: 0 });
+      const sai = (i, t, d = 0.5) => {
+        tl.set('#p' + i, { autoAlpha: 1 }, t);
+        if (i < 7) tl.to('#p' + (i - 1) + ' i', { scale: 0, duration: 0.14, ease: 'power2.in' }, t);
+        tl.to(
+          '#p' + i + ' i',
+          { scale: 1, duration: 0.26, ease: 'power3.out' },
+          t + Math.min(0.3, d * 0.6),
+        );
+        tl.fromTo(
+          '#p' + i,
+          { y: Math.min(PASSO * 2.6, FUNDO - (T0 - i * PASSO)), rotation: i % 2 ? 1.2 : -1.2 },
+          { y: 0, rotation: 0, duration: d, ease: 'power4.out', immediateRender: false },
+          t,
+        );
+      };
+      // A câmera mantém a planilha mais nova na altura de leitura.
+      let cam = 0;
+      const sobe = (i, t, alvo) => {
+        const y = alvo - (T0 - i * PASSO);
+        tl.to('#mundo', { y: (cam = y), duration: 0.55, ease: 'power3.inOut' }, t);
+      };
+      sai(1, 1.6);
+      tl.to(f1, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power2.in' }, 2.65);
+      sobe(2, 2.75, 600);
+      sai(2, 2.9);
+      sobe(3, 3.95, 560);
+      sai(3, 4.1);
+      sobe(4, 5.15, 480);
+      sai(4, 5.3);
+      sobe(5, 6.55, 420);
+      sai(5, 6.7);
+      sobe(6, 7.65, 420);
+      sai(6, 7.8);
+      // Disparou: a câmera recua para mostrar a torre.
+      const E = 0.5,
+        TOPO = T0 - (U - 1) * PASSO;
+      tl.to(
+        '#mundo',
+        { scale: E, x: 540 - 580 * E, y: 700 - TOPO * E, duration: 1.35, ease: 'power3.inOut' },
+        8.55,
+      );
+      [8.6, 8.8, 8.98, 9.14, 9.28, 9.42, 9.56].forEach((t, k) => sai(7 + k, t, 0.42));
+      // Todas dizem que são a atual.
+      tl.to(
+        [0, 1, 2, 3, 4, 5].map((i) => '#p' + i + ' i'),
+        { scale: 1, duration: 0.24, stagger: -0.06, ease: 'power3.out' },
+        9.75,
+      );
+      tl.fromTo(
+        f2,
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 },
+        10,
+      );
+      // Pausa. Alguém ainda salva mais uma.
+      tl.to(f2, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, 11.95);
+      tl.to(
+        '#mundo',
+        {
+          scale: 1.02,
+          x: -74,
+          y: 430 - (T0 - U * PASSO) * 1.02,
+          duration: 0.75,
+          ease: 'power3.inOut',
+        },
+        12,
+      );
+      tl.to(
+        [...Array(U).keys()].map((i) => '#p' + i + ' i'),
+        { scale: 0, duration: 0.16, ease: 'power2.in' },
+        12.72,
+      );
+      sai(U, 12.7, 0.6);
+      // Tudo volta para dentro; a pasta fecha.
+      const tudo = [...document.querySelectorAll('.plan')].reverse();
+      tl.to('#mundo', { scale: 1, x: 0, y: 110, duration: 0.8, ease: 'power3.inOut' }, 15);
+      tudo.forEach((p, i) =>
+        tl
+          .to(p, { y: FUNDO - (T0 - i * PASSO), duration: 0.7, ease: 'power3.in' }, 15)
+          .set(p, { autoAlpha: 0 }, 15.7),
+      );
+      tl.fromTo(
+        f3,
+        { yPercent: 118 },
+        { yPercent: 0, duration: 0.6, stagger: 0.07, ease: 'power4.out' },
+        15.75,
+      );
+      tl.fromTo('#apoio', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 16.3);
+      tl.fromTo('#marca', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 16.6);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

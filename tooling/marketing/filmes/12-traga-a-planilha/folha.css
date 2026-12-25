@@ -1,0 +1,83 @@
+/* Planilha neutra, desenhada para o filme. */
+.plan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 968px;
+  background: #fff;
+  transform-origin: 0 0;
+  font-family: 'Inter Matiz', sans-serif;
+  color: #0f1b33;
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+}
+.plan .nome {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  font-size: 30px;
+  font-weight: 600;
+  background: #e6ebf4;
+}
+.plan .l {
+  display: flex;
+  height: 92px;
+  border-bottom: 2px solid #dbe2ed;
+}
+.plan .l > * {
+  border-right: 2px solid #dbe2ed;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 33px;
+  white-space: nowrap;
+  flex: none;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.plan .l > :nth-child(1) {
+  width: 68px;
+  justify-content: center;
+  padding: 0;
+  background: #f4f6fa;
+  color: #3b4a63;
+  font-size: 28px;
+}
+.plan .l > :nth-child(2) {
+  width: 300px;
+}
+.plan .l > :nth-child(3) {
+  width: 330px;
+}
+.plan .l > :nth-child(4) {
+  width: 270px;
+  border-right: 0;
+}
+.plan .letras {
+  height: 56px;
+}
+.plan .letras > * {
+  justify-content: center;
+  background: #f4f6fa !important;
+  color: #3b4a63;
+  font-size: 28px !important;
+}
+.plan .cab > * {
+  font-weight: 650;
+  font-size: 37px;
+}
+.sel {
+  position: absolute;
+  border: 5px solid #12a594;
+  pointer-events: none;
+}
+.sel i {
+  position: absolute;
+  right: -13px;
+  bottom: -13px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #12a594;
+}

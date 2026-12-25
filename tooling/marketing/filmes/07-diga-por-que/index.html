@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Perdeu? Diga por quê</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .fala {
+        position: absolute;
+        left: 90px;
+        width: 910px;
+      }
+      #fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #mundo {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+      }
+      #levado,
+      #faixas,
+      #dialogo,
+      #ficha,
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #faixas .ui-faixas {
+        box-shadow: none;
+      }
+      #noite {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      #dialogo .ui-dialogo,
+      #ficha .item {
+        box-shadow: none;
+      }
+      /* Item do negócio na ficha do lead (item-oportunidade.jsx): o kit não tem esta peça. */
+      .item {
+        width: 360px;
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        background: #fff;
+        padding: 14px;
+        font:
+          400 14px/20px 'Geist Matiz',
+          sans-serif;
+        color: var(--ui-foreground);
+      }
+      .item .nome {
+        font-weight: 500;
+      }
+      .item .etapa {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--ui-muted-foreground);
+      }
+      .item .botoes {
+        display: flex;
+        gap: 4px;
+        margin: 11px 0 12px;
+      }
+      .item dl {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 3px 12px;
+      }
+      .item dt {
+        color: var(--ui-muted-foreground);
+      }
+      .item dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      #voa {
+        position: absolute;
+        left: -12px;
+        top: -7px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 0 0 1px #2d5bff;
+        transform-origin: 0 0;
+        font:
+          400 14px/20px 'Geist Matiz',
+          sans-serif;
+        color: #101c31;
+        white-space: nowrap;
+      }
+      #fim {
+        position: absolute;
+        inset: 0;
+        background: var(--tinta);
+      }
+      #simbolo {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #bola {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: var(--azul);
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14.2"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="14.2"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="fundo"></div>
+        <div id="mundo" data-layout-allow-overlap>
+          <h1 class="titulo fala" id="fala1" style="top: 275px; font-size: 134px">
+            O cliente | sumiu.
+          </h1>
+          <div id="faixas"></div>
+          <div id="levado"></div>
+        </div>
+        <div id="noite"></div>
+        <div id="dialogo" data-layout-allow-overflow></div>
+        <h1 class="titulo fala" id="fala2" style="top: 285px; font-size: 120px">
+          O motivo fica | no negócio.
+        </h1>
+        <div id="ficha" data-layout-allow-overflow></div>
+        <div id="voa">Parou de responder</div>
+        <div id="fim"></div>
+        <h1 class="titulo fala" id="fala3" style="top: 440px; font-size: 152px; color: #fff">
+          Perdeu? | Diga por quê.
+        </h1>
+        <div id="simbolo"></div>
+        <div id="bola"></div>
+        <div id="cursor"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="1.75"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="2.72"
+        data-duration="0.43"
+        data-track-index="8"
+        data-volume="0.7"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="3.05"
+        data-duration="0.25"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-2.wav"
+        data-start="5.40"
+        data-duration="0.13"
+        data-track-index="8"
+        data-volume="0.6"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/clique-mouse-2.wav"
+        data-start="6.90"
+        data-duration="0.13"
+        data-track-index="8"
+        data-volume="0.6"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="7.75"
+        data-duration="0.5"
+        data-track-index="9"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="12.72"
+        data-duration="0.23"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qq = (s) => [...document.querySelectorAll(s)];
+      const R0 = q('#root').getBoundingClientRect(),
+        box = (e) => {
+          const b = e.getBoundingClientRect();
+          return { x: b.left - R0.left, y: b.top - R0.top, w: b.width, h: b.height };
+        };
+      const marina = {
+        nome: 'Marina Couto',
+        descricao: '40 cadeiras para o segundo andar',
+        email: 'marina@exemplo.com.br',
+        telefone: '(11) 90000-0113',
+        valor: 47600,
+        responsavel: 'Bianca Prado',
+      };
+      q('#levado').innerHTML = UI.cartao({ ...marina, largura: 264, estado: 'arrastando' });
+      q('#faixas').innerHTML = UI.faixas({ largura: 360 });
+      q('#dialogo').innerHTML = UI.motivoPerda({
+        nome: 'Marina Couto',
+        id: 'dg',
+        estilo: 'width:360px',
+      });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      q('#ficha').innerHTML =
+        `<div class="item ui"><p class="nome">40 cadeiras para o segundo andar</p><p class="etapa">${UI.selo({ tom: 'perigo', texto: 'Perdido' })}<span>Vendas</span></p><div class="botoes">${UI.botao({ tipo: 'contorno', tamanho: 'xs', icone: 'square-kanban', texto: 'Ver no quadro' })}${UI.botao({ tipo: 'contorno', tamanho: 'xs', icone: 'arrow-right-left', texto: 'Mudar etapa' })}${UI.botao({ tipo: 'fantasma', tamanho: 'icone-xs', icone: 'pencil' })}</div><dl><dt>Valor</dt><dd>R$ 47.600,00</dd><dt>Responsável</dt><dd>Bianca Prado</dd><dt>Perdido em</dt><dd>11/02/2027</dd><dt>Motivo</dt><dd id="mot">Parou de responder</dd></dl></div>`;
+      const p1 = MZ.palavras('#fala1'),
+        p2 = MZ.palavras('#fala2'),
+        p3 = MZ.palavras('#fala3');
+      const tl = gsap.timeline({ paused: true });
+      // ---- Cena 1: o cartão já está no ar quando o vídeo começa ----
+      const C = 2.72,
+        FZ = 2.5,
+        FY = 1185;
+      gsap.set('#faixas', { scale: FZ, x: 90, y: FY });
+      gsap.set('#levado', { scale: C });
+      gsap.set('#levado .ui-cartao', { transformOrigin: '60% 40%' });
+      gsap.set(
+        ['#noite', '#dialogo', '#ficha', '#fim', '#fala2', '#fala3', '#voa', '#simbolo', '#bola'],
+        { autoAlpha: 0 },
+      );
+      const fp = box(q('.ui-faixas__perdeu')),
+        fg = box(q('.ui-faixas__ganhou'));
+      const c0 = { x: 120, y: 600 },
+        K1 = 0.62,
+        h0 = q('#levado .ui-cartao').offsetHeight,
+        c1 = { x: fp.x + fp.w / 2 - (264 * C * K1) / 2, y: fp.y + fp.h * 0.42 - h0 * C * K1 };
+      const ponta = { x: C * 264 * 0.6, y: C * 70 };
+      const leva = (x, y, d, e, t) => {
+        tl.to('#levado', { x, y, duration: d, ease: e }, t).to(
+          '#cursor',
+          { x: x + ponta.x, y: y + ponta.y, duration: d, ease: e },
+          t,
+        );
+      };
+      gsap.set('#levado', { x: c0.x, y: c0.y });
+      gsap.set('#cursor', { x: c0.x + ponta.x, y: c0.y + ponta.y, scale: 0.9 });
+      gsap.set('#levado .ui-cartao', { rotation: -3 });
+      tl.fromTo('#faixas', { y: FY + 320 }, { y: FY, duration: 0.8, ease: 'expo.out' }, 0.15);
+      // Hesita no meio do quadro e desce para Perdeu.
+      leva(c0.x + 30, c0.y - 20, 0.9, 'power2.inOut', 0.55);
+      tl.to('#levado .ui-cartao', { rotation: 1.6, duration: 0.9, ease: 'power2.inOut' }, 0.55);
+      tl.to(
+        '#levado',
+        { x: c1.x, y: c1.y, scale: C * K1, duration: 0.75, ease: 'power3.inOut' },
+        1.6,
+      ).to(
+        '#cursor',
+        { x: c1.x + ponta.x * K1, y: c1.y + ponta.y * K1, duration: 0.75, ease: 'power3.inOut' },
+        1.6,
+      );
+      tl.to('#levado .ui-cartao', { rotation: 3.6, duration: 0.4, ease: 'power2.inOut' }, 1.6).to(
+        '#levado .ui-cartao',
+        { rotation: 0, duration: 0.45, ease: 'power2.out' },
+        2.0,
+      );
+      tl.to(
+        '.ui-faixas__perdeu',
+        {
+          backgroundColor: 'rgba(193,44,64,.25)',
+          borderColor: '#c12c40',
+          duration: 0.14,
+          ease: 'none',
+        },
+        2.12,
+      );
+      // Solta: o cartão cai dentro da faixa.
+      const alvo = 0.22;
+      tl.to(
+        '#levado',
+        {
+          scale: C * alvo,
+          x: fp.x + fp.w / 2 - (264 * C * alvo) / 2,
+          y: fp.y + fp.h / 2 - (h0 * C * alvo) / 2,
+          duration: 0.3,
+          ease: 'power3.in',
+        },
+        2.5,
+      ).to('#levado', { autoAlpha: 0, duration: 0.1, ease: 'none' }, 2.7);
+      tl.to(
+        '#cursor',
+        {
+          scale: 1,
+          x: fp.x + fp.w * 0.72,
+          y: fp.y + fp.h * 0.7,
+          duration: 0.3,
+          ease: 'power2.out',
+        },
+        2.5,
+      );
+      tl.to(
+        '.ui-faixas__perdeu',
+        { scale: 0.965, transformOrigin: '50% 50%', duration: 0.07, ease: 'power2.out' },
+        2.76,
+      ).to('.ui-faixas__perdeu', { scale: 1, duration: 0.2, ease: 'power3.out' }, 2.83);
+      // Mergulho na faixa: ela enche o quadro.
+      const M = 9,
+        fx = fp.x + fp.w * 0.86,
+        fy = fp.y + fp.h * 0.5;
+      tl.to(
+        '#mundo',
+        { scale: M, x: 540 - fx * M, y: 960 - fy * M, duration: 0.5, ease: 'power3.in' },
+        2.98,
+      );
+      tl.to('#cursor', { x: 1130, y: 1700, duration: 0.35, ease: 'power3.in' }, 2.98);
+      tl.to(p1, { opacity: 0, duration: 0.18, ease: 'power2.in' }, 2.98);
+      tl.set('#noite', { autoAlpha: 1 }, 3.44)
+        .fromTo('#noite', { y: 1920 }, { y: 0, duration: 0.5, ease: 'power4.inOut' }, 3.44)
+        .set('#mundo', { autoAlpha: 0 }, 3.96);
+      // ---- Cena 2: a pergunta ----
+      const D = 2.6,
+        DX = 72,
+        DY = 285;
+      gsap.set('#dialogo', { scale: D, x: DX, y: DY });
+      const op = qq('.ui-motivo__opcao'),
+        esc = op[2],
+        bo = box(esc),
+        bc = box(q('.ui-motivo__confirmar'));
+      tl.set('#dialogo', { autoAlpha: 1 }, 3.6).fromTo(
+        '#dialogo',
+        { y: 1920 },
+        { y: DY, duration: 0.65, ease: 'power4.out' },
+        3.6,
+      );
+      tl.fromTo(
+        '#cursor',
+        { x: 1130, y: 1700 },
+        {
+          x: bo.x + bo.w * 0.7,
+          y: bo.y + bo.h * 0.5,
+          duration: 0.85,
+          ease: 'power3.inOut',
+          immediateRender: false,
+        },
+        4.45,
+      );
+      const cl = (t) =>
+        tl
+          .to('#cursor', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t)
+          .to('#cursor', { scale: 1, duration: 0.14, ease: 'power2.out' }, t + 0.09);
+      cl(5.38);
+      tl.add(() => {}, 5.4);
+      const marcado = document.createElement('div');
+      marcado.innerHTML = UI.radio({ marcado: true });
+      const rd = esc.querySelector('.ui-radio');
+      rd.style.position = 'relative';
+      const cima = marcado.firstChild;
+      Object.assign(cima.style, { position: 'absolute', left: '-1px', top: '-1px' });
+      rd.append(cima);
+      gsap.set(cima, { autoAlpha: 0 });
+      tl.set(cima, { autoAlpha: 1 }, 5.42).to(
+        esc,
+        {
+          borderColor: '#2d5bff',
+          boxShadow: '0 0 0 1px #2d5bff',
+          backgroundColor: '#f3f6ff',
+          duration: 0.12,
+          ease: 'none',
+        },
+        5.42,
+      );
+      // A câmera desce até Confirmar com o motivo escolhido ainda à vista.
+      const DS = 130;
+      tl.to('#dialogo', { y: DY - DS, duration: 0.8, ease: 'power3.inOut' }, 5.85);
+      tl.to(
+        '#cursor',
+        { x: bc.x + bc.w * 0.6, y: bc.y - DS + bc.h * 0.5, duration: 0.8, ease: 'power3.inOut' },
+        5.95,
+      );
+      cl(6.88);
+      // ---- Cena 3: o motivo escolhido voa para o registro ----
+      const I = 2.5,
+        IX = 90,
+        IY = 630;
+      gsap.set('#ficha', { scale: I, x: IX, y: IY });
+      const m = box(q('#mot'));
+      const txt = (() => {
+        const r = document.createRange();
+        r.selectNodeContents(esc.lastChild);
+        const b = r.getBoundingClientRect();
+        return { x: b.left - R0.left, y: b.top - R0.top + b.height / 2 - (20 * D) / 2 };
+      })();
+      gsap.set('#voa', { transformOrigin: '12px 7px' });
+      tl.set('#voa', { autoAlpha: 1, x: txt.x, y: txt.y - DS, scale: D }, 7.12)
+        .set(q('#mot'), { opacity: 0 }, 7.12)
+        .set(esc, { opacity: 0 }, 7.14);
+      tl.to('#cursor', { x: 1180, y: 1800, duration: 0.4, ease: 'power3.in' }, 7.1);
+      tl.to('#dialogo', { y: DY - DS + 1700, duration: 0.45, ease: 'power3.in' }, 7.12).set(
+        '#dialogo',
+        { autoAlpha: 0 },
+        7.6,
+      );
+      tl.to('#noite', { y: 1920, duration: 0.5, ease: 'power3.inOut' }, 7.12);
+      tl.to(
+        '#voa',
+        {
+          backgroundColor: 'rgba(255,255,255,0)',
+          boxShadow: '0 0 0 1px rgba(45,91,255,0)',
+          duration: 0.2,
+          ease: 'none',
+        },
+        7.72,
+      );
+      tl.set('#ficha', { autoAlpha: 1 }, 7.35).fromTo(
+        '#ficha',
+        { y: -700 },
+        { y: IY, duration: 0.6, ease: 'power4.out' },
+        7.35,
+      );
+      tl.to('#voa', { x: m.x, y: m.y, scale: I, duration: 0.6, ease: 'power3.inOut' }, 7.2);
+      tl.set('#mot', { opacity: 1 }, 7.96).set('#voa', { autoAlpha: 0 }, 7.96);
+      tl.set('#fala2', { autoAlpha: 1 }, 8.0).fromTo(
+        p2,
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+        8.05,
+      );
+      // Aproxima na linha do motivo.
+      const Z = 3.5;
+      tl.to('#ficha', { scale: Z, x: 70, duration: 0.9, ease: 'power3.inOut' }, 8.95);
+      tl.to(
+        '#ficha .item>*:not(dl),#ficha dl>*:nth-child(-n+6)',
+        { opacity: 0.4, duration: 0.4, ease: 'none' },
+        9.3,
+      );
+      // ---- Fecho: a tinta sobe, a frase fica, o ponto vira a marca ----
+      tl.set('#fim', { autoAlpha: 1 }, 10.5).fromTo(
+        '#fim',
+        { y: 1920 },
+        { y: 0, duration: 0.6, ease: 'power4.inOut' },
+        10.5,
+      );
+      tl.to(['#fala2', '#ficha'], { y: '-=700', duration: 0.6, ease: 'power4.inOut' }, 10.5);
+      tl.set(['#fala2', '#ficha'], { autoAlpha: 0 }, 11.12);
+      tl.set('#fala3', { autoAlpha: 1 }, 10.95).fromTo(
+        p3,
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.09 },
+        10.98,
+      );
+      const po = q('#fala3 .mz-ponto'),
+        bp = box(po);
+      const TS = 250,
+        SX = 90,
+        SY = 880;
+      q('#simbolo').innerHTML = MZ.simbolo({
+        tamanho: TS,
+        fundo: '#ffffff',
+        barras: '#0f1b33',
+        ponto: 'transparent',
+      });
+      gsap.set('#simbolo', { x: SX, y: SY });
+      const u = TS / 56,
+        pd = { x: SX + (45.25 - 4 - 5) * u, y: SY + (20.25 - 4 - 5) * u, d: 10 * u };
+      gsap.set('#bola', { x: bp.x, y: bp.y, scale: bp.w / 100 });
+      tl.set('#bola', { autoAlpha: 1 }, 12.3).set(po, { opacity: 0 }, 12.3);
+      tl.to('#bola', { x: pd.x, scale: pd.d / 100, duration: 0.46, ease: 'power2.in' }, 12.3).to(
+        '#bola',
+        { y: pd.y, duration: 0.46, ease: 'power2.out' },
+        12.3,
+      );
+      tl.fromTo(
+        '#simbolo',
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.22, ease: 'power2.out' },
+        12.56,
+      );
+      tl.fromTo(
+        '#simbolo svg',
+        { scale: 0.86, transformOrigin: '73% 29%' },
+        { scale: 1, duration: 0.45, ease: 'power4.out' },
+        12.56,
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

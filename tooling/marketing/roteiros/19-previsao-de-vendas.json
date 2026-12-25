@@ -1,0 +1,100 @@
+{
+  "numero": 19,
+  "nome": "Previsão de vendas: antes, durante e no fim do mês",
+  "serie": "Lançamento",
+  "duracao_alvo": 58,
+  "ideia": "O mês é uma régua horizontal que vai do dia 1 ao 30 e o ponto azul caminha por ela; cada parada abre a parte da previsão que importa naquele dia. No fim, as barras de previsto e vendido se encostam.",
+  "falas": [
+    {
+      "id": "f1",
+      "texto": "Dia dez, seu sócio pergunta quanto vai entrar esse mês.",
+      "legenda": "Dia 10, seu sócio pergunta quanto vai entrar este mês.",
+      "pausa_depois": 0.5,
+      "imagem": "Quadro 0: um '10' enorme na régua do mês, ponto azul em cima.",
+      "tela": "Quanto entra este mês?"
+    },
+    {
+      "id": "f2",
+      "texto": "Você abre a planilha e arrisca um número.",
+      "legenda": "Você abre a planilha e arrisca um número.",
+      "pausa_depois": 0.6,
+      "imagem": "Um número troca três vezes de valor e para com um ponto de interrogação.",
+      "tela": ""
+    },
+    {
+      "id": "f3",
+      "texto": "No Matiz, abra a previsão de vendas.",
+      "legenda": "No Matiz, abra a previsão de vendas.",
+      "pausa_depois": 0.6,
+      "imagem": "O número interrogado vira UI.previsaoNumeros({empilhado:true}).",
+      "tela": "Previsão de vendas"
+    },
+    {
+      "id": "f4",
+      "texto": "Ela mostra o que já foi vendido e o valor provável do resto.",
+      "legenda": "Ela mostra o que já foi vendido e o valor provável do resto.",
+      "pausa_depois": 0.5,
+      "imagem": "Foco em 'Realizado' e depois em 'Valor provável' do UI.previsaoNumeros.",
+      "tela": "Realizado e provável"
+    },
+    {
+      "id": "f5",
+      "texto": "O provável leva em conta a chance de cada negócio fechar.",
+      "legenda": "O provável leva em conta a chance de cada negócio fechar.",
+      "pausa_depois": 0.6,
+      "imagem": "UI.previsaoGrafico: a barra provável do mês atual cresce sobre a realizada.",
+      "tela": ""
+    },
+    {
+      "id": "f6",
+      "texto": "Antes de o mês começar, procure negócio sem data e sem valor.",
+      "legenda": "Antes de o mês começar, procure negócio sem data e sem valor.",
+      "pausa_depois": 0.6,
+      "imagem": "Ponto no início da régua; blocos 'Sem previsão' e 'Sem valor' (o kit não tem: compor conforme cards-blocos.jsx).",
+      "tela": "Antes: complete os dados"
+    },
+    {
+      "id": "f7",
+      "texto": "Durante o mês, veja os atrasados. Dá pra corrigir vários juntos.",
+      "legenda": "Durante o mês, veja os atrasados. Dá para corrigir vários juntos.",
+      "pausa_depois": 0.6,
+      "imagem": "Ponto no meio; bloco 'Atrasados', três linhas marcadas com UI.caixa e UI.campo({tipo:'data',rotulo:'Data prevista'}).",
+      "tela": "Durante: corrija as datas"
+    },
+    {
+      "id": "f8",
+      "texto": "Quando o mês fecha, compare o previsto com o vendido.",
+      "legenda": "Quando o mês fecha, compare o previsto com o vendido.",
+      "pausa_depois": 0.6,
+      "imagem": "Ponto no fim; UI.acertoGrafico com as duas barras de novembro e a porcentagem.",
+      "tela": "No fim: compare"
+    },
+    {
+      "id": "f9",
+      "texto": "O previsto é a foto da primeira segunda-feira. Ele não muda depois.",
+      "legenda": "O previsto é a foto da primeira segunda-feira. Ele não muda depois.",
+      "pausa_depois": 0.7,
+      "imagem": "UI.acerto: a nota sobre a primeira segunda-feira do mês fica legível.",
+      "tela": "Foto da primeira segunda"
+    },
+    {
+      "id": "f10",
+      "texto": "Com o sócio, a conversa começa por um número que dá pra conferir.",
+      "legenda": "Com o sócio, a conversa começa por um número que dá para conferir.",
+      "pausa_depois": 0.6,
+      "imagem": "Volta ao '10' da abertura, agora ao lado do valor provável.",
+      "tela": ""
+    },
+    {
+      "id": "f11",
+      "texto": "Se quiser ver essa tela, mande uma mensagem pra gente.",
+      "legenda": "Se quiser ver essa tela, mande uma mensagem para a gente.",
+      "pausa_depois": 0.9,
+      "imagem": "A régua vira linha simples; marca e chamada.",
+      "tela": "Fale com a gente pelo direct"
+    }
+  ],
+  "cta": "Fale com a gente pelo direct",
+  "funcionalidades": [35, 36, 37],
+  "aviso_teste": false
+}

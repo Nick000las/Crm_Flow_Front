@@ -1,0 +1,83 @@
+{
+  "nome": "Segunda de manhã: a tela Início",
+  "serie": "Lançamento",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que a tela Início diz por onde começar o dia.",
+  "publico": "Camila, vendedora, e Marcos, dono ou sócio-gestor de PME B2B",
+  "jornada": "Descoberta",
+  "funcionalidade": "Início com o que pede ação hoje (76)",
+  "roteiro": "Segunda, 8:10. Café, caderno em branco e papéis por cima. O caderno vira a tela Início; a câmera passa por negócios atrasados, leads esfriando e agenda, volta à Daniela e abre a ficha. De novo na mesa, o ponto risca o primeiro nome e vai para o lugar dele no símbolo.",
+  "legenda": "Segunda cedo, a dúvida é por onde começar.\n\nO Início do Matiz reúne os negócios que passaram da data prevista, os leads esfriando e a agenda do dia. Você clica no nome, vê o que ficou registrado e pega o telefone.\n\nOs nomes e valores do vídeo são fictícios.\n\nConheça o Matiz.",
+  "hashtags": ["#MatizCRM", "#RotinaDeVendas", "#CRM", "#VendasB2B", "#GestaoComercial"],
+  "formato_referencia": "Lançamento de 40 a 70 s: cena do dia de trabalho, passeio de câmera por componentes, volta à cena, marca",
+  "cenas": [
+    {
+      "tempo": "0,3 a 6,8 s",
+      "imagem": "Mesa vista de cima: caderno, xícara, chaves",
+      "texto": "Segunda, 8:10.",
+      "narracao": "Segunda, oito e dez. Você senta com o café e ainda não sabe pra quem ligar."
+    },
+    {
+      "tempo": "7,4 a 12,4 s",
+      "imagem": "Recado, folha e proposta caem sobre o caderno",
+      "texto": "Ligar de volta, urgente! / Quem era este número? / Proposta",
+      "narracao": "Tem recado de sexta, tem papel na mesa, tem proposta sem resposta."
+    },
+    {
+      "tempo": "13,0 a 17,9 s",
+      "imagem": "O caderno cresce e recebe os três painéis do Início",
+      "texto": "Início.",
+      "narracao": "Abra o Matiz. A primeira tela junta o que pede atenção hoje."
+    },
+    {
+      "tempo": "18,5 a 22,4 s",
+      "imagem": "Painel Negócios atrasados",
+      "texto": "Negócios atrasados.",
+      "narracao": "Comece pelos negócios que já passaram da data prevista."
+    },
+    {
+      "tempo": "22,9 a 26,4 s",
+      "imagem": "A linha da Daniela isolada sobre fundo Tinta",
+      "texto": "Daniela, 9 dias.",
+      "narracao": "O contrato da Daniela venceu há nove dias."
+    },
+    {
+      "tempo": "27,0 a 31,9 s",
+      "imagem": "A câmera desce para Leads esfriando e chega ao César",
+      "texto": "Leads esfriando.",
+      "narracao": "Depois, veja quem tá esfriando. O César tá há dias sem contato."
+    },
+    {
+      "tempo": "32,5 a 36,8 s",
+      "imagem": "Agenda de hoje, com 14:00 em foco",
+      "texto": "Agenda de hoje.",
+      "narracao": "E tem a agenda. Às duas, reunião com a Fernanda."
+    },
+    {
+      "tempo": "37,4 a 41,5 s",
+      "imagem": "A câmera volta, o cursor clica na Daniela e a ficha abre da linha",
+      "texto": "",
+      "narracao": "Clique no nome da Daniela, e a ficha dela abre."
+    },
+    {
+      "tempo": "42,1 a 46,7 s",
+      "imagem": "Última atividade em foco e botão Ligar",
+      "texto": "Leia antes de ligar.",
+      "narracao": "Você lê a última anotação e liga sabendo o que perguntar."
+    },
+    {
+      "tempo": "47,3 a 49,6 s",
+      "imagem": "A mesa outra vez; o ponto risca o primeiro nome",
+      "texto": "Ligar: Daniela / Retomar: César / 14h: Fernanda",
+      "narracao": "O café ainda tá quente."
+    },
+    {
+      "tempo": "50,3 a 53,3 s",
+      "imagem": "O ponto encaixa no símbolo; frase e slogan",
+      "texto": "Conheça o Matiz.",
+      "narracao": "Conheça o Matiz antes da próxima segunda."
+    }
+  ],
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram.",
+  "cta": "Conheça o Matiz"
+}

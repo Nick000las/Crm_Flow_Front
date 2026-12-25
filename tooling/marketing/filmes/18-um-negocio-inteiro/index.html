@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O Matiz em um negócio inteiro</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <script src="assets/cena.js"></script>
+    <style>
+      .s {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .nevoa {
+        background: var(--nevoa);
+      }
+      .noite {
+        background: var(--tinta);
+        color: #fff;
+      }
+      .branco {
+        background: #fff;
+      }
+      .mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .cur {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 9;
+      }
+      .t {
+        position: absolute;
+        left: 70px;
+        top: 285px;
+        width: 940px;
+        font-size: 128px;
+      }
+      .papel {
+        position: absolute;
+        left: 100px;
+        top: 560px;
+        width: 880px;
+        height: 1010px;
+        background: #fff;
+        border: 2px solid #d9e0ec;
+        box-shadow: 0 10px 24px rgb(15 27 51/8%);
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        padding: 44px 60px;
+        color: var(--tinta);
+        line-height: 1.06;
+      }
+      .papel b {
+        display: block;
+        font-weight: 600;
+        font-size: 190px;
+        line-height: 1;
+      }
+      .papel p {
+        font-size: 78px;
+        margin-top: 26px;
+      }
+      .nota {
+        font-size: 122px;
+        display: flex;
+        align-items: flex-start;
+      }
+      #ponto {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--azul);
+      }
+      #s3 .ui-orc-editor {
+        height: 660px;
+      }
+      #s3 .ui-orc-editor__corpo {
+        flex: 1;
+      }
+      #s3 .ui-orc-item__numeros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #s8 .chaveira {
+        position: absolute;
+        left: 0;
+        top: 420px;
+        width: 1080px;
+        display: grid;
+        justify-items: center;
+        gap: 64px;
+      }
+      #s8 .chaveira .ui-chave {
+        zoom: 11;
+      }
+      #s8 .chaveira p {
+        font:
+          600 80px/1.15 'Geist Matiz',
+          'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.02em;
+        text-align: center;
+        width: 920px;
+      }
+      #fala-ganhou {
+        position: absolute;
+        left: 62px;
+        top: 560px;
+        font-size: 250px;
+        color: #fff;
+        --ponto: #fff;
+      }
+      #valor-ganhou {
+        position: absolute;
+        left: 78px;
+        top: 850px;
+        font: 600 92px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        color: #fff;
+      }
+      .barra-marca {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+      }
+      #slogan {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        top: 905px;
+        text-align: center;
+        font-size: 74px;
+        color: #fff;
+      }
+      #chamada {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        top: 1130px;
+        text-align: center;
+        font: 600 52px/110px 'Inter Matiz';
+        color: #fff;
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1115px;
+        width: 1080px;
+        height: 140px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        padding: 14px 26px;
+        border-radius: 18px;
+        background: #0f1b33;
+        color: #fff;
+        box-shadow: 0 0 0 3px #fff;
+        font:
+          600 46px/1.16 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-align: center;
+        text-wrap: balance;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="56.57"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="56.57"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="s nevoa" id="s1">
+          <h1 class="titulo t" id="dia" style="font-size: 220px; top: 290px"></h1>
+          <div id="pilha" style="position: absolute; inset: 0">
+            <div class="papel" id="p0">
+              <b>Helena</b>
+              <p>cadeiras para<br />a recepção</p>
+              <p id="quanto" style="margin-top: 26px">Quanto custa?</p>
+              <svg
+                id="risco"
+                style="position: absolute; left: 56px; top: 226px"
+                width="640"
+                height="30"
+                viewBox="0 0 640 30"
+                fill="none"
+                stroke="#2d5bff"
+                stroke-width="10"
+                stroke-linecap="round"
+              >
+                <path d="M8 18 C 150 6, 330 24, 632 10" />
+              </svg>
+            </div>
+            <div
+              class="papel nota"
+              data-r="2.2"
+              data-x="-14"
+              data-y="-6"
+              style="background: #fdefd3"
+            >
+              Marcelo: elevador para o quarto box
+            </div>
+            <div class="papel nota" data-r="-2.6" data-x="12" data-y="14">
+              Marina quer retorno até o meio-dia
+            </div>
+            <div
+              class="papel nota"
+              data-r="1.4"
+              data-x="4"
+              data-y="-16"
+              style="background: #dde6ff"
+            >
+              Frete: ver com o Rafael
+            </div>
+            <div class="papel nota" data-r="-1.2" data-x="-4" data-y="4" style="font-size: 146px">
+              Quem falou com a Helena?
+            </div>
+          </div>
+        </div>
+
+        <div class="s noite" id="s2">
+          <div class="mundo" id="m2"></div>
+          <div
+            id="marca1"
+            style="position: absolute; left: 0; top: 0; transform-origin: 0 0"
+            data-logo="escuro"
+            data-altura="250"
+          ></div>
+        </div>
+
+        <div class="s nevoa" id="s3">
+          <h1 class="titulo t" id="t3">Orçamento | no negócio.</h1>
+          <h1 class="titulo t" id="t3b" style="font-size: 158px; top: 345px">R$ 8.900,00</h1>
+          <div class="mundo" id="m3"></div>
+          <div class="mundo" id="m3b"></div>
+          <div class="cur" id="c3"></div>
+        </div>
+
+        <div class="s noite" id="s4">
+          <h1 class="titulo t" id="dias" style="font-size: 190px; top: 310px"></h1>
+          <div class="mundo" id="m4"></div>
+        </div>
+
+        <div class="s nevoa" id="s5"><div class="mundo" id="m5"></div></div>
+
+        <div class="s branco" id="s6">
+          <div class="mundo" id="m6a"></div>
+          <div class="mundo" id="m6b"></div>
+        </div>
+
+        <div class="s noite" id="s7">
+          <div class="mundo" id="faixas"></div>
+          <div class="mundo" id="levado"></div>
+          <div class="cur" id="c7"></div>
+          <div class="s" id="verde" style="background: #0e7c66">
+            <h1 class="titulo" id="fala-ganhou">Ganhou.</h1>
+            <p id="valor-ganhou">R$ 8.900,00</p>
+          </div>
+        </div>
+
+        <div class="s nevoa" id="s8">
+          <div class="chaveira" id="chaveira">
+            <div id="chave"></div>
+            <p>Ao ganhar, criar negócio no pós-venda</p>
+          </div>
+          <h1 class="titulo t" id="t8">Pós-venda | aberto.</h1>
+          <div class="mundo" id="m8"></div>
+          <div class="cur" id="c8"></div>
+        </div>
+
+        <div class="s branco" id="s9">
+          <h1 class="titulo t" id="t9" style="font-size: 122px; top: 236px">Helena Martins</h1>
+          <div class="mundo" id="m9"></div>
+        </div>
+
+        <div class="s" id="s10">
+          <div class="s noite" id="noite10"></div>
+          <div class="barra-marca" id="b1"></div>
+          <div class="barra-marca" id="b2"></div>
+          <div class="barra-marca" id="b3"></div>
+          <div id="nome" style="position: absolute; left: 297px; top: 720px"></div>
+          <h1 class="titulo" id="slogan">Seu jeito de vender.</h1>
+          <p id="chamada">Conheça o Matiz</p>
+        </div>
+
+        <div id="ponto"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="e1"
+        class="clip"
+        src="assets/som/lapis-traco.wav"
+        data-fala="f1"
+        data-parte="0.12"
+        data-soma="0"
+        data-start="0.80"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="e2"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-fala="f2"
+        data-parte="0.24"
+        data-soma="0"
+        data-start="5.81"
+        data-duration="0.6"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e3"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-fala="f2"
+        data-parte="0.72"
+        data-soma="0.05"
+        data-start="7.69"
+        data-duration="0.6"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f3"
+        data-parte="0.72"
+        data-soma="0"
+        data-start="13.16"
+        data-duration="0.5"
+        data-track-index="11"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e5"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f5"
+        data-parte="0.42"
+        data-soma="0"
+        data-start="21.49"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e6"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-fala="f6"
+        data-parte="0.8"
+        data-soma="0"
+        data-start="28.73"
+        data-duration="0.5"
+        data-track-index="9"
+        data-volume="0.28"
+      ></audio>
+      <audio
+        id="e7"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-fala="f8"
+        data-parte="0.3"
+        data-soma="0"
+        data-start="35.12"
+        data-duration="0.6"
+        data-track-index="10"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="e8"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f9"
+        data-parte="0.3"
+        data-soma="0"
+        data-start="39.36"
+        data-duration="0.6"
+        data-track-index="11"
+        data-volume="0.33"
+      ></audio>
+      <audio
+        id="e9"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-fala="f10"
+        data-parte="0"
+        data-soma="-0.4"
+        data-start="41.52"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e10"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f11"
+        data-parte="0"
+        data-soma="-0.12"
+        data-start="47.08"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="e11"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-fala="f12"
+        data-parte="0"
+        data-soma="0.32"
+        data-start="53.09"
+        data-duration="0.5"
+        data-track-index="10"
+        data-volume="0.3"
+      ></audio>
+    </div>
+    <script>
+      // Legenda: crase e artigo que faltavam no roteiro.
+      NARRA.falas.f1.legenda = 'Na terça, a Helena pediu preço de cadeiras para a recepção.';
+      NARRA.falas.f9.legenda = 'O cartão vai para a faixa Ganhou.';
+      const helena = {
+        nome: 'Helena Martins',
+        descricao: 'Cadeiras ergonômicas para a recepção',
+        email: 'helena@exemplo.com.br',
+        telefone: '(11) 90000-0101',
+        valor: 8900,
+        responsavel: 'Camila Rocha',
+      };
+      const leonardo = {
+        nome: 'Leonardo Assis',
+        descricao: 'Carrinho e jogo de ferramentas',
+        email: 'leonardo@exemplo.com.br',
+        telefone: '(11) 90000-0190',
+        valor: 7900,
+        responsavel: 'Bianca Prado',
+      };
+      const marina = {
+        nome: 'Marina Couto',
+        descricao: '40 cadeiras para o segundo andar',
+        email: 'marina@exemplo.com.br',
+        telefone: '(11) 90000-0113',
+        valor: 47600,
+        responsavel: 'Bianca Prado',
+      };
+      const marcelo = {
+        nome: 'Marcelo Antunes',
+        descricao: 'Elevador para o quarto box',
+        email: 'marcelo@exemplo.com.br',
+        telefone: '(11) 90000-0130',
+        valor: 58700,
+        responsavel: 'Rafael Nunes',
+      };
+      const ricardo = {
+        nome: 'Ricardo Amaral',
+        descricao: 'Uniformes do centro de distribuição',
+        email: 'ricardo@exemplo.com.br',
+        telefone: '(11) 90000-0114',
+        valor: 88400,
+        responsavel: 'Camila Rocha',
+      };
+      const tl = gsap.timeline({ paused: true });
+      const { entra, sobe, sai, vis, some, troca, clique } = apoio(tl);
+      const cenas = ['#s1', '#s2', '#s3', '#s4', '#s5', '#s6', '#s7', '#s8', '#s9', '#s10'];
+
+      /* ---------- conteúdo ---------- */
+      $('#m2').innerHTML = UI.coluna({
+        nome: 'Novo contato',
+        contagem: 9,
+        soma: 127150,
+        largura: 288,
+        altura: 760,
+        adicionar: false,
+        cartoes: [helena, leonardo, marcelo],
+      });
+      $('#m3').innerHTML = UI.orcamentoEditor({
+        largura: 430,
+        itens: [
+          { nome: 'Cadeira ergonômica Aurora Pro', quantidade: 1, preco: 1189 },
+          { nome: 'Cadeira fixa Aurora', quantidade: 1, preco: 883 },
+        ],
+        busca: 'cadeira',
+        foco: 'busca',
+        achados: [
+          { nome: 'Cadeira ergonômica Aurora Pro', preco: 1189 },
+          { nome: 'Cadeira fixa Aurora', preco: 883 },
+        ],
+        observacoes: false,
+      });
+      $('#m3b').innerHTML = UI.orcamento({
+        numero: 1,
+        situacao: 'rascunho',
+        total: 8900,
+        desconto: 0,
+        validade: '26/02/2027',
+        autor: 'Camila Rocha',
+        observacao: '',
+        acoes: false,
+        largura: 344,
+        itens: [
+          {
+            nome: 'Cadeira ergonômica Aurora Pro',
+            conta: '6\u00a0×\u00a0R$\u00a01.189,00',
+            valor: 7134,
+          },
+          { nome: 'Cadeira fixa Aurora', conta: '2\u00a0×\u00a0R$\u00a0883,00', valor: 1766 },
+        ],
+      });
+      $('#m4').innerHTML = UI.quadro({
+        altura: 1000,
+        colunas: [
+          {
+            nome: 'Novo contato',
+            contagem: 10,
+            soma: 136050,
+            adicionar: false,
+            largura: 288,
+            cartoes: [{ ...helena, esfriando: 4 }, leonardo],
+          },
+          {
+            nome: 'Qualificação',
+            contagem: 11,
+            soma: 451000,
+            adicionar: false,
+            largura: 288,
+            cartoes: [marina, marcelo],
+          },
+          {
+            nome: 'Proposta enviada',
+            contagem: 9,
+            soma: 327900,
+            adicionar: false,
+            largura: 288,
+            cartoes: [ricardo],
+          },
+        ],
+      });
+      $('#m5').innerHTML = UI.editorEtapas({ funil: 'Vendas' });
+      $('#m6a').innerHTML = UI.tarefas({
+        titulo: '',
+        largura: 340,
+        itens: [
+          {
+            tipo: 'Ligação',
+            titulo: 'Ligar para a Helena',
+            notas: 'Dúvida sobre o prazo de entrega.',
+            quando: '10/02/2027',
+            quem: 'Camila Rocha',
+            estado: 'feita',
+            acoes: false,
+          },
+        ],
+      });
+      $('#m6b').innerHTML = UI.orcamento({
+        numero: 1,
+        situacao: 'enviado',
+        total: 8900,
+        desconto: 0,
+        validade: '26/02/2027',
+        autor: 'Camila Rocha',
+        observacao: '',
+        acoes: false,
+        largura: 340,
+        itens: [
+          {
+            nome: 'Cadeira ergonômica Aurora Pro',
+            conta: '6\u00a0×\u00a0R$\u00a01.189,00',
+            valor: 7134,
+          },
+          { nome: 'Cadeira fixa Aurora', conta: '2\u00a0×\u00a0R$\u00a0883,00', valor: 1766 },
+        ],
+      });
+      $('#faixas').innerHTML = UI.faixas({ largura: 430 });
+      $('#levado').innerHTML = UI.cartao({ ...helena, largura: 268 });
+      $('#chave').innerHTML = UI.chave({ ligada: true });
+      $('#m8').innerHTML = UI.quadro({
+        altura: 760,
+        colunas: [
+          {
+            nome: 'Aguardando início',
+            contagem: 3,
+            soma: 0,
+            adicionar: false,
+            largura: 288,
+            cartoes: [
+              { ...helena, valor: null },
+              { ...ricardo, valor: null },
+              { ...leonardo, valor: null },
+            ],
+          },
+          {
+            nome: 'Em atendimento',
+            contagem: 5,
+            soma: 0,
+            adicionar: false,
+            largura: 288,
+            cartoes: [
+              { ...marcelo, valor: null },
+              { ...marina, valor: null },
+            ],
+          },
+        ],
+      });
+      $('#m9').innerHTML = UI.historico({
+        largura: 344,
+        itens: [
+          { tipo: 'Atividades', data: '10/02/2027, 10:20', texto: 'Ligar para a Helena' },
+          { tipo: 'Orçamentos', data: '03/02/2027, 09:40', texto: 'Orçamento nº 1 (aceito)' },
+          {
+            tipo: 'Atividades',
+            data: '02/02/2027, 11:15',
+            texto: 'Pedido de cadeiras para a recepção',
+          },
+        ],
+      });
+      ['#c3', '#c7', '#c8'].forEach((c) => ($(c).innerHTML = UI.cursor({ tamanho: 104 })));
+      MZ.logos();
+      $('#nome').innerHTML = MZ.palavra({ altura: 150, cor: '#ffffff' });
+      gsap.set(cenas.slice(1), { autoAlpha: 0 });
+      gsap.set('#ponto', { autoAlpha: 0, x: 510, y: 870 });
+
+      /* ---------- f1 e f2: papel ---------- */
+      const nomesDia = (sel, ds) => {
+        const el = $(sel);
+        el.innerHTML = `<span style="display:inline-grid;overflow:hidden;padding:0 .06em .2em 0">${ds.map((d) => `<span style="grid-area:1/1;white-space:nowrap">${d}<i class="mz-ponto"></i></span>`).join('')}</span>`;
+        const f = [...el.firstChild.children];
+        gsap.set(f.slice(1), { autoAlpha: 0 });
+        return f;
+      };
+      const rola = (f, i, t, d = 0.26) => {
+        tl.to(
+          f[i - 1],
+          { yPercent: -90, autoAlpha: 0, duration: d * 0.6, ease: 'power2.in' },
+          t,
+        ).fromTo(
+          f[i],
+          { yPercent: 90, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: d, ease: 'power3.out', immediateRender: false },
+          t + d * 0.35,
+        );
+      };
+      const d1 = nomesDia('#dia', ['Terça', 'Quarta', 'Quinta', 'Sexta']);
+      gsap.set('#p0', { rotation: -1.4 });
+      const risco = $('#risco path'),
+        comp = risco.getTotalLength();
+      gsap.set(risco, { strokeDasharray: comp, strokeDashoffset: comp });
+      tl.to(risco, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, em('f1', 0.12));
+      tl.fromTo(
+        '#quanto',
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.2 },
+        em('f1', 0.45),
+      );
+      rola(d1, 1, em('f1', 1, 0.12));
+      rola(d1, 2, em('f2', 0, -0.02));
+      rola(d1, 3, em('f2', 0.09));
+      const notas = $$('.nota');
+      gsap.set(notas, { autoAlpha: 0 });
+      [0.24, 0.37, 0.5, 0.72].forEach((p, i) => {
+        const n = notas[i],
+          t = em('f2', p);
+        tl.set(n, { autoAlpha: 1 }, t).fromTo(
+          n,
+          { x: i % 2 ? 260 : -240, y: -520, rotation: n.dataset.r * 5, scale: 1.12 },
+          {
+            x: +n.dataset.x,
+            y: +n.dataset.y,
+            rotation: +n.dataset.r,
+            scale: 1,
+            duration: 0.34,
+            ease: 'power3.out',
+            immediateRender: false,
+          },
+          t,
+        );
+      });
+
+      /* ---------- f3: do ponto nasce o cartão ---------- */
+      const m2 = $('#m2'),
+        col2 = $('.ui-coluna', m2),
+        h2 = $('.ui-cartao', m2),
+        depois2 = $$('.ui-cartao', m2).slice(1);
+      const cCol = caixa(col2, m2),
+        cH = caixa(h2, m2),
+        cDados = caixa('.ui-cartao__dados', m2),
+        cNome = caixa('.ui-coluna__nome', m2),
+        cSoma = caixa('.ui-coluna__soma', m2);
+      const camA = foco(cCol, { w: 750, x: 165, y: 480 });
+      const alt = cDados.y + cDados.h + 14,
+        kB = (1100 - 285) / alt,
+        camB = { scale: kB, x: (1080 - 288 * kB) / 2, y: 285 };
+      const passo2 = h2.offsetHeight + 10;
+      const f3 = em('f3');
+      tl.to(
+        '#pilha',
+        { scale: 0.05, transformOrigin: '540px 1000px', duration: 0.34, ease: 'power3.in' },
+        f3 - 0.36,
+      ).to(d1[3], { autoAlpha: 0, duration: 0.18 }, f3 - 0.36);
+      tl.set('#ponto', { autoAlpha: 1 }, f3 - 0.06).set('#pilha', { autoAlpha: 0 }, f3 - 0.04);
+      tl.to('#ponto', { scale: 46, duration: 0.36, ease: 'power3.in' }, f3);
+      gsap.set('#s2', { clipPath: 'circle(0px at 540px 900px)' });
+      vis('#s2', f3 + 0.3);
+      tl.to(
+        '#s2',
+        { clipPath: 'circle(1500px at 540px 900px)', duration: 0.5, ease: 'power2.inOut' },
+        f3 + 0.3,
+      );
+      tl.set('#ponto', { autoAlpha: 0, scale: 1 }, f3 + 0.86);
+      some('#s1', f3 + 0.86);
+      const lw = $('#marca1').getBoundingClientRect().width,
+        k0 = 880 / lw;
+      gsap.set('#marca1', { scale: k0, x: 100, y: 760 });
+      tl.fromTo('#marca1', { opacity: 0 }, { opacity: 1, duration: 0.2 }, f3 + 0.5);
+      const tSobe = em('f3', 0.34);
+      tl.to(
+        '#marca1',
+        { scale: k0 * 0.56, x: 293, y: 290, duration: 0.6, ease: 'power3.inOut' },
+        tSobe,
+      );
+      gsap.set(m2, { ...camA, y: 1950 });
+      gsap.set(depois2, { y: -passo2 });
+      gsap.set(h2, { autoAlpha: 0 });
+      tl.to(m2, { y: camA.y, duration: 0.7, ease: 'power4.out' }, tSobe + 0.1);
+      // O ponto sai do símbolo e abre no lugar do cartão.
+      const kf = (k0 * 0.56 * 250) / 56,
+        px = 293 + (45.25 - 4) * kf,
+        py = 290 + (20.25 - 4) * kf,
+        vaga = noQuadro(cH, camA),
+        tCai = em('f3', 0.58);
+      tl.set('#ponto', { autoAlpha: 1, x: px - 30, y: py - 30, scale: (5 * kf * 2) / 60 }, tCai);
+      tl.to(
+        '#ponto',
+        { y: vaga.y + vaga.h * 0.42 - 30, scale: 1.3, duration: 0.42, ease: 'power2.in' },
+        tCai,
+      ).to('#ponto', { x: vaga.x + vaga.w / 2 - 30, duration: 0.42, ease: 'power1.out' }, tCai);
+      tl.to(depois2, { y: 0, duration: 0.4, ease: 'power3.out' }, tCai + 0.32);
+      const aberto = tCai + 0.42;
+      gsap.set(h2, { clipPath: `circle(0px at 50% 42%)` });
+      tl.set(h2, { autoAlpha: 1 }, aberto)
+        .to(h2, { clipPath: 'circle(190px at 50% 42%)', duration: 0.4, ease: 'power3.out' }, aberto)
+        .set(h2, { clipPath: 'none' }, aberto + 0.41);
+      tl.to('#ponto', { scale: 0, duration: 0.22, ease: 'power2.in' }, aberto + 0.02);
+      troca($('.ui-coluna__contagem', m2), [['10', aberto + 0.2]], 'center');
+      troca($('.ui-coluna__soma', m2), [['R$ 136.050,00', aberto + 0.3]]);
+
+      /* ---------- f4: um quadro só, o ponto aponta etapa, valor e responsável ---------- */
+      tl.to('#marca1', { opacity: 0, duration: 0.18 }, em('f3', 1, 0.2));
+      tl.to(m2, { ...camB, duration: 0.75, ease: 'power3.inOut' }, em('f3', 1, 0.2));
+      const alvo = (c, dx = 0) => {
+        const r = noQuadro(c, camB);
+        return { x: r.x + r.w + dx, y: r.y + r.h / 2 - 30 };
+      };
+      const r = document.createRange();
+      r.selectNodeContents($('.ui-coluna__nome', m2));
+      const lt = r.getBoundingClientRect(),
+        b2 = m2.getBoundingClientRect();
+      const kAgora = b2.width / m2.offsetWidth || 1;
+      const nomeTexto = { ...cNome, w: lt.width / gsap.getProperty(m2, 'scaleX') };
+      const texto = (s) => {
+        const e = $(s, h2),
+          g = document.createRange();
+        g.selectNodeContents(e);
+        const a = g.getBoundingClientRect(),
+          b = e.getBoundingClientRect(),
+          k = gsap.getProperty(m2, 'scaleX');
+        const c = s.includes('valor') ? cValor : cResp;
+        return { x: c.x + c.w - a.width / k, y: c.y, w: a.width / k, h: c.h };
+      };
+      const cValor = { ...caixaLocal('.ui-cartao__valor') },
+        cResp = { ...caixaLocal('.ui-cartao__responsavel') };
+      function caixaLocal(s) {
+        const e = $(s, h2).getBoundingClientRect(),
+          b = m2.getBoundingClientRect(),
+          k = gsap.getProperty(m2, 'scaleX');
+        return {
+          x: (e.left - b.left) / k,
+          y: (e.top - b.top) / k,
+          w: e.width / k,
+          h: e.height / k,
+        };
+      }
+      const tv = texto('.ui-cartao__valor'),
+        tr = texto('.ui-cartao__responsavel');
+      const e1 = alvo(nomeTexto, 22),
+        e2 = (() => {
+          const q = noQuadro(tv, camB);
+          return { x: q.x - 78, y: q.y + q.h / 2 - 30 };
+        })(),
+        e3 = (() => {
+          const q = noQuadro(tr, camB);
+          return { x: q.x - 78, y: q.y + q.h / 2 - 30 };
+        })();
+      tl.set('#ponto', { autoAlpha: 1, ...e1, scale: 0 }, em('f4', 0.24)).to(
+        '#ponto',
+        { scale: 0.8, duration: 0.22, ease: 'power3.out' },
+        em('f4', 0.24),
+      );
+      tl.to('#ponto', { ...e2, duration: 0.42, ease: 'power3.inOut' }, em('f4', 0.48)).to(
+        '#ponto',
+        { ...e3, duration: 0.32, ease: 'power3.inOut' },
+        em('f4', 0.74),
+      );
+      const claro = (els, t) => tl.to(els, { opacity: 0.36, duration: 0.25 }, t),
+        volta = (els, t) => tl.to(els, { opacity: 1, duration: 0.25 }, t);
+      const pecas = [
+        $('.ui-cartao__cabeca', h2),
+        $('.ui-cartao__descricao', h2),
+        ...$$('.ui-cartao__contato', h2),
+      ];
+      claro([...pecas, $('.ui-coluna__contagem', m2), $('.ui-coluna__soma', m2)], em('f4', 0.24));
+      tl.to('#ponto', { scale: 0, duration: 0.16, ease: 'power2.in' }, em('f4', 1, 0.1));
+
+      /* ---------- f5: o cartão abre e vira orçamento ---------- */
+      const f5 = em('f5'),
+        cartaoNoQuadro = noQuadro(cH, camB);
+      gsap.set('#s3', { clipPath: recorte(cartaoNoQuadro) });
+      vis('#s3', f5 - 0.25);
+      tl.to('#s3', { clipPath: CHEIO, duration: 0.5, ease: 'power3.inOut' }, f5 - 0.25);
+      some('#s2', f5 + 0.3);
+      const m3 = $('#m3'),
+        k3 = 940 / 430;
+      gsap.set(m3, { scale: k3, x: 70, y: 600 });
+      const t3 = MZ.palavras('#t3'),
+        t3b = MZ.palavras('#t3b', { ponto: false });
+      gsap.set(t3b, { opacity: 0 });
+      tl.fromTo(m3, { y: 760 }, { y: 600, duration: 0.6, ease: 'expo.out' }, f5 - 0.05);
+      entra(t3, f5 + 0.12);
+      const ach = $$('.ui-orc-editor__achado', m3).map((e) => {
+        const a = e.getBoundingClientRect();
+        return {
+          x: a.left,
+          y: 600 + (a.top - m3.getBoundingClientRect().top),
+          w: a.width,
+          h: a.height,
+          e,
+        };
+      });
+      gsap.set('#c3', { x: 1120, y: 1400 });
+      tl.to(
+        '#c3',
+        {
+          x: ach[0].x + ach[0].w * 0.52,
+          y: ach[0].y + ach[0].h * 0.5,
+          duration: em('f5', 0.4) - em('f5', 0.12),
+          ease: 'power3.inOut',
+        },
+        em('f5', 0.12),
+      );
+      const c1 = em('f5', 0.42),
+        c2 = em('f5', 0.56);
+      clique('#c3', c1);
+      tl.to(ach[0].e, { backgroundColor: '#dde6ff', duration: 0.1 }, c1);
+      tl.to(
+        '#c3',
+        {
+          x: ach[1].x + ach[1].w * 0.5,
+          y: ach[1].y + ach[1].h * 0.5,
+          duration: 0.3,
+          ease: 'power3.inOut',
+        },
+        c1 + 0.2,
+      );
+      clique('#c3', c2 + 0.1);
+      tl.to(ach[1].e, { backgroundColor: '#dde6ff', duration: 0.1 }, c2 + 0.1);
+      const it = $$('.ui-orc-item', m3),
+        fim3 = [$('.ui-orc-editor__dupla', m3), $('.ui-orc-editor__teto', m3)],
+        a1 = it[0].offsetHeight + 20,
+        a2 = it[1].offsetHeight + 20;
+      gsap.set(it, { opacity: 0 });
+      gsap.set(fim3, { y: -(a1 + a2) });
+      tl.to(fim3, { y: -a2, duration: 0.3, ease: 'power3.out' }, c1 + 0.08)
+        .to(it[0], { opacity: 1, duration: 0.2 }, c1 + 0.14)
+        .to(fim3, { y: 0, duration: 0.3, ease: 'power3.out' }, c2 + 0.18)
+        .to(it[1], { opacity: 1, duration: 0.2 }, c2 + 0.22);
+      const mb = $('#m3b'),
+        kb = 940 / 344,
+        tB = c2 + 0.42;
+      gsap.set(mb, { scale: kb, x: 1180, y: 580 });
+      tl.to(m3, { x: -1000, duration: 0.42, ease: 'power3.inOut' }, tB)
+        .to(mb, { x: 70, duration: 0.42, ease: 'power3.inOut' }, tB)
+        .to('#c3', { x: 1200, duration: 0.35, ease: 'power3.in' }, tB);
+      sai(t3, tB);
+      entra(t3b, tB + 0.3);
+
+      /* ---------- f6: os dias passam, o cartão esfria ---------- */
+      const f6 = em('f6'),
+        m4 = $('#m4'),
+        h4 = $('.ui-cartao', m4),
+        selo = $('.ui-cartao__esfriando', m4);
+      const cs4 = $$('.ui-coluna', m4),
+        larg4 = caixa(h4, m4),
+        mar = $('.ui-cartao', cs4[1]);
+      const cam4 = { scale: 1.72, x: 70, y: 600 },
+        perto = foco(larg4, { w: Math.min(880, (810 * larg4.w) / larg4.h), x: 0, y: 290 });
+      perto.x = 540 - (larg4.x + larg4.w / 2) * perto.scale;
+      const cSelo = caixa(selo, m4);
+      gsap.set(m4, cam4);
+      gsap.set(selo.parentNode, { opacity: 0 });
+      vis('#s4', f6 - 0.3);
+      tl.fromTo(
+        '#s4',
+        { yPercent: 100 },
+        { yPercent: 0, duration: 0.5, ease: 'power3.inOut' },
+        f6 - 0.3,
+      ).to('#s3', { yPercent: -30, duration: 0.5, ease: 'power3.inOut' }, f6 - 0.3);
+      some('#s3', f6 + 0.21);
+      const d4 = nomesDia('#dias', [
+        'Quinta',
+        'Sexta',
+        'Sábado',
+        'Domingo',
+        'Segunda',
+        'Terça',
+        'Quarta',
+      ]);
+      for (let i = 1; i < 7; i++) rola(d4, i, em('f6', 0.06 + 0.065 * i), 0.2);
+      // O resto do funil anda; o cartão da Helena não sai do lugar.
+      const h4b = mar.offsetHeight + 10,
+        dx4 = 304,
+        tM = em('f6', 0.2);
+      tl.set(mar, { zIndex: 5 }, tM)
+        .to(cs4[1], { zIndex: 4, duration: 0.01 }, tM)
+        .to(mar, { x: dx4, duration: 0.6, ease: 'power3.inOut' }, tM)
+        .to(
+          $$('.ui-cartao', cs4[1])[1],
+          { y: -h4b, duration: 0.4, ease: 'power3.inOut' },
+          tM + 0.15,
+        )
+        .to($('.ui-cartao', cs4[2]), { y: h4b, duration: 0.4, ease: 'power3.inOut' }, tM + 0.05);
+      gsap.set($('.ui-coluna__lista', cs4[1]), { overflow: 'visible' });
+      troca($('.ui-coluna__contagem', cs4[1]), [['10', tM + 0.55]], 'center');
+      troca($('.ui-coluna__soma', cs4[1]), [['R$ 403.400,00', tM + 0.55]]);
+      troca($('.ui-coluna__contagem', cs4[2]), [['10', tM + 0.55]], 'center');
+      troca($('.ui-coluna__soma', cs4[2]), [['R$ 375.500,00', tM + 0.55]]);
+      const tP = em('f6', 0.56);
+      tl.to(d4[6], { autoAlpha: 0, duration: 0.2 }, tP - 0.05).to(
+        m4,
+        { ...perto, duration: 0.85, ease: 'power3.inOut' },
+        tP,
+      );
+      tl.to(selo.parentNode, { opacity: 1, duration: 0.1 }, em('f6', 0.8)).fromTo(
+        selo,
+        { scale: 0.7, transformOrigin: '0 50%' },
+        { scale: 1, duration: 0.4, ease: 'expo.out' },
+        em('f6', 0.8),
+      );
+      claro(
+        [
+          $('.ui-cartao__cabeca', h4),
+          $('.ui-cartao__descricao', h4),
+          ...$$('.ui-cartao__contato', h4),
+          $('.ui-cartao__dados', h4),
+        ],
+        em('f6', 0.84),
+      );
+      const cSe = noQuadro(cSelo, perto);
+      tl.set(
+        '#ponto',
+        { autoAlpha: 1, x: cSe.x + cSe.w + 26, y: cSe.y + cSe.h / 2 - 30, scale: 0 },
+        em('f6', 0.88),
+      )
+        .to('#ponto', { scale: 0.8, duration: 0.25, ease: 'power3.out' }, em('f6', 0.88))
+        .to('#ponto', { scale: 0, duration: 0.12 }, em('f7') - 0.24);
+
+      /* ---------- f7: o prazo de cada etapa ---------- */
+      const f7 = em('f7'),
+        m5 = $('#m5'),
+        lista = $('.ui-editor-etapas__lista', m5),
+        cL = caixa(lista, m5),
+        linhas = $$('.ui-etapa', m5),
+        k5 = 820 / cL.h;
+      gsap.set(m5, { scale: k5, x: 70 - cL.x * k5, y: 285 - cL.y * k5 });
+      gsap.set('.ui-etapa__regra', { color: '#101c31' });
+      vis('#s5', f7 - 0.12);
+      some('#s4', f7 - 0.12);
+      tl.fromTo(
+        linhas,
+        { x: 90, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'expo.out' },
+        f7 - 0.12,
+      );
+      linhas.forEach((l, i) => {
+        const t = em('f7', 0.3 + 0.12 * i);
+        tl.to(
+          l.querySelectorAll('.ui-etapa__linha > *'),
+          { opacity: 0.25, duration: 0.12 },
+          em('f7', 0.27),
+        );
+        tl.to(l.querySelectorAll('.ui-etapa__linha > *'), { opacity: 1, duration: 0.14 }, t);
+        if (i < 4)
+          tl.to(
+            l.querySelectorAll('.ui-etapa__linha > *'),
+            { opacity: 0.25, duration: 0.18 },
+            em('f7', 0.3 + 0.12 * (i + 1)),
+          );
+      });
+      tl.to($$('.ui-etapa__linha > *', m5), { opacity: 1, duration: 0.2 }, em('f7', 0.95));
+
+      /* ---------- f8: ligação feita, orçamento aceito ---------- */
+      const f8 = em('f8'),
+        a = $('#m6a'),
+        b = $('#m6b');
+      gsap.set(a, { scale: 2.76, x: 70, y: 280 });
+      gsap.set(b, { scale: 2.76, x: 70, y: 625 });
+      $('.ui-tarefas__titulo', a)?.remove();
+      vis('#s6', f8 - 0.2);
+      tl.fromTo(
+        '#s6',
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.45, ease: 'power3.inOut' },
+        f8 - 0.2,
+      );
+      some('#s5', f8 + 0.3);
+      const cx = $('.ui-caixa', a),
+        risc = $('.ui-tarefa__risco', a),
+        tit = $('.ui-tarefa__titulo', a),
+        dt = $('.ui-tarefa__data', a),
+        tFeita = em('f8', 0.3);
+      gsap.set(cx, { backgroundColor: '#ffffff', borderColor: '#bccbe0' });
+      gsap.set($('.ui-caixa__visto', a), { opacity: 0 });
+      gsap.set(risc, { scaleX: 0 });
+      gsap.set(tit, { color: '#101c31' });
+      dt.textContent = '10/02/2027';
+      tl.to(cx, { backgroundColor: '#2d5bff', borderColor: '#2d5bff', duration: 0.12 }, tFeita)
+        .to($('.ui-caixa__visto', a), { opacity: 1, duration: 0.1 }, tFeita)
+        .to(risc, { scaleX: 1, duration: 0.3, ease: 'power2.inOut' }, tFeita + 0.05)
+        .to(tit, { color: '#5b6b84', duration: 0.2 }, tFeita + 0.1);
+      troca(dt, [['Concluída em 10/02/2027', tFeita + 0.15]]);
+      tl.fromTo(
+        b,
+        { y: 1250, opacity: 0 },
+        { y: 625, opacity: 1, duration: 0.6, ease: 'expo.out' },
+        em('f8', 0.45),
+      );
+      const st = $('.ui-orcamento__situacao', b),
+        st2 = document.createElement('span');
+      st2.innerHTML = UI.selo({ tom: 'sucesso', texto: 'Aceito' });
+      st2.style.cssText = 'position:absolute;left:0;top:0';
+      st.style.position = 'relative';
+      const env = document.createElement('span');
+      env.style.cssText = 'position:relative;display:inline-flex';
+      st.replaceWith(env);
+      env.append(st, st2);
+      gsap.set(st2, { autoAlpha: 0 });
+      tl.set(st, { autoAlpha: 0 }, em('f8', 0.9))
+        .set(st2, { autoAlpha: 1 }, em('f8', 0.9))
+        .fromTo(
+          st2,
+          { scale: 1.7, transformOrigin: '0 50%' },
+          { scale: 1, duration: 0.35, ease: 'expo.out', immediateRender: false },
+          em('f8', 0.9),
+        );
+
+      /* ---------- f9: Ganhou ---------- */
+      const f9 = em('f9'),
+        fx = $('#faixas'),
+        lv = $('#levado'),
+        g = $('.ui-faixas__ganhou', fx),
+        kf9 = 940 / 430,
+        kl = 2.35;
+      const cg = caixa(g, fx);
+      gsap.set(fx, { scale: kf9, x: 70, y: 300 });
+      const rg = noQuadro(cg, { scale: kf9, x: 70, y: 300 });
+      const lvH = lv.offsetHeight * kl,
+        lvW = 268 * kl;
+      gsap.set(lv, { scale: kl, x: (1080 - lvW) / 2, y: 600 });
+      gsap.set('#c7', { x: 760, y: 820 });
+      vis('#s7', f9 - 0.15);
+      some('#s6', f9 - 0.15);
+      tl.fromTo(fx, { y: 60 }, { y: 300, duration: 0.45, ease: 'expo.out' }, em('f9', 0.04));
+      tl.fromTo(lv, { rotation: 0 }, { rotation: -2.4, duration: 0.25, ease: 'power2.out' }, f9);
+      const tV = em('f9', 0.12),
+        dV = em('f9', 0.5) - tV;
+      tl.to(
+        lv,
+        {
+          x: rg.x + rg.w / 2 - lvW * 0.33,
+          y: rg.y + rg.h * 0.62,
+          scale: kl * 0.66,
+          rotation: 1.6,
+          duration: dV,
+          ease: 'power3.inOut',
+        },
+        tV,
+      );
+      tl.to(
+        '#c7',
+        { x: rg.x + rg.w * 0.62, y: rg.y + rg.h * 0.5 + 130, duration: dV, ease: 'power3.inOut' },
+        tV,
+      );
+      tl.to(
+        g,
+        { backgroundColor: '#0e7c66', color: '#ffffff', borderColor: '#0e7c66', duration: 0.15 },
+        tV + dV * 0.72,
+      );
+      const tS = em('f9', 0.56);
+      tl.to(
+        lv,
+        {
+          scale: 0.2,
+          x: rg.x + rg.w / 2 - 27,
+          y: rg.y + rg.h / 2 - 20,
+          opacity: 0,
+          duration: 0.2,
+          ease: 'power3.in',
+        },
+        tS,
+      );
+      gsap.set('#verde', { autoAlpha: 0, clipPath: recorte(rg, 24) });
+      tl.to('#c7', { x: 1150, y: 1100, duration: 0.35, ease: 'power3.in' }, tS + 0.02)
+        .set('#verde', { autoAlpha: 1 }, tS + 0.16)
+        .to('#verde', { clipPath: CHEIO, duration: 0.42, ease: 'power3.inOut' }, tS + 0.16);
+      sobe(MZ.palavras('#fala-ganhou', { janela: true }), tS + 0.34);
+      tl.fromTo(
+        '#valor-ganhou',
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.2 },
+        tS + 0.62,
+      );
+
+      /* ---------- f10: outro funil ---------- */
+      const f10 = em('f10'),
+        tW = f10 - 0.28;
+      vis('#s8', tW);
+      tl.fromTo('#s8', { x: 1080 }, { x: 0, duration: 0.5, ease: 'power3.inOut' }, tW).to(
+        '#s7',
+        { x: -1080, duration: 0.5, ease: 'power3.inOut' },
+        tW,
+      );
+      some('#s7', tW + 0.51);
+      const ch = $('.ui-chave', $('#chave')),
+        bola = $('.ui-chave__bola', ch);
+      gsap.set(ch, { backgroundColor: '#bccbe0' });
+      gsap.set(bola, { x: 0 });
+      tl.to(ch, { backgroundColor: '#2d5bff', duration: 0.2 }, em('f10', 0.2)).to(
+        bola,
+        { x: 14, duration: 0.25, ease: 'power3.inOut' },
+        em('f10', 0.2),
+      );
+      const m8 = $('#m8'),
+        cs8 = $$('.ui-coluna', m8),
+        h8 = $('.ui-cartao', m8),
+        out8 = $$('.ui-cartao', cs8[0]).slice(1),
+        k8 = 2.75;
+      gsap.set(m8, { scale: k8, x: 70, y: 1950 });
+      gsap.set(out8, { y: -(h8.offsetHeight + 10) });
+      gsap.set(h8, { autoAlpha: 0 });
+      const t8 = MZ.palavras('#t8'),
+        tC = em('f10', 0.42);
+      tl.to('#chaveira', { y: -900, duration: 0.5, ease: 'power3.in' }, tC - 0.1).to(
+        m8,
+        { y: 600, duration: 0.65, ease: 'power4.out' },
+        tC + 0.25,
+      );
+      entra(t8, tC + 0.5);
+      const tN = em('f10', 0.74);
+      tl.to(out8, { y: 0, duration: 0.4, ease: 'power3.inOut' }, tN - 0.12)
+        .set(h8, { autoAlpha: 1 }, tN)
+        .fromTo(
+          h8,
+          { x: -330, rotation: -3 },
+          { x: 0, rotation: 0, duration: 0.5, ease: 'expo.out', immediateRender: false },
+          tN,
+        );
+      troca($('.ui-coluna__contagem', cs8[0]), [['4', tN + 0.3]], 'center');
+      gsap.set('#c8', { x: 1120, y: 1500 });
+
+      /* ---------- f11: a ficha ---------- */
+      const f11 = em('f11'),
+        dedo = { x: 560, y: 1000 };
+      tl.to('#c8', { ...dedo, duration: 0.55, ease: 'power3.inOut' }, f11 - 0.72);
+      clique('#c8', f11 - 0.12);
+      gsap.set('#s9', { clipPath: `circle(0px at ${dedo.x}px ${dedo.y}px)` });
+      vis('#s9', f11 - 0.02);
+      tl.to(
+        '#s9',
+        {
+          clipPath: `circle(1400px at ${dedo.x}px ${dedo.y}px)`,
+          duration: 0.45,
+          ease: 'power3.inOut',
+        },
+        f11 - 0.02,
+      );
+      some('#s8', f11 + 0.5);
+      const m9 = $('#m9'),
+        ev = $$('.ui-evento', m9),
+        k9 = 940 / 344;
+      gsap.set(m9, { scale: k9 * 0.985, x: 70, y: 396 });
+      const ordem = [...ev].reverse();
+      ordem.forEach((e, i) =>
+        tl.fromTo(
+          e,
+          { opacity: 0, y: -26 },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' },
+          em('f11', 0.07 + 0.13 * i),
+        ),
+      );
+
+      /* ---------- f12: os três registros viram a marca ---------- */
+      const f12 = em('f12'),
+        S = 430,
+        ks = S / 56,
+        X0 = 540 - S / 2,
+        Y0 = 290;
+      const barras = [
+        [14, 15, 9.5, 34],
+        [27.25, 23, 9.5, 26],
+        [40.5, 30, 9.5, 19],
+      ];
+      vis('#s10', f12 - 0.32);
+      gsap.set('#noite10', { opacity: 0 });
+      tl.to('#noite10', { opacity: 1, duration: 0.32, ease: 'power2.inOut' }, f12 - 0.32);
+      const q9 = ev.map((e) => {
+        const c = e.getBoundingClientRect(),
+          o = $('#root').getBoundingClientRect();
+        return { x: c.left - o.left, y: c.top - o.top, w: c.width, h: c.height };
+      });
+      ['#b1', '#b2', '#b3'].forEach((s, i) => {
+        const [bx, by, bw, bh] = barras[i];
+        gsap.set(s, { clipPath: recorte({ ...q9[i], y: q9[i].y }, 24) });
+        tl.to(
+          s,
+          {
+            clipPath: recorte(
+              { x: X0 + (bx - 4) * ks, y: Y0 + (by - 4) * ks, w: bw * ks, h: bh * ks },
+              4.75 * ks,
+            ),
+            duration: 0.62,
+            ease: 'power3.inOut',
+          },
+          f12 - 0.2 + 0.05 * i,
+        );
+      });
+      some('#s9', f12 + 0.05);
+      const pp = { x: X0 + (45.25 - 4) * ks - 30, y: Y0 + (20.25 - 4) * ks - 30 };
+      tl.set('#ponto', { autoAlpha: 1, x: pp.x, y: -80, scale: (10 * ks) / 60 }, f12 + 0.1).to(
+        '#ponto',
+        { y: pp.y, duration: 0.42, ease: 'power3.out' },
+        f12 + 0.2,
+      );
+      tl.fromTo(
+        '#nome',
+        { opacity: 0, filter: 'blur(8px)' },
+        { opacity: 1, filter: 'blur(0px)', duration: 0.2 },
+        f12 + 0.5,
+      );
+      entra(MZ.palavras('#slogan'), f12 + 0.85, 0.08);
+      tl.fromTo('#chamada', { opacity: 0 }, { opacity: 1, duration: 0.2 }, em('f12', 1, 0.12));
+
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Recurso em 15 segundos</p>
+      <h1 class="titulo" style="font-size: 138px">O orçamento | nasce dentro | do negócio.</h1>
+      <div class="objeto" id="o" style="top: 880px; transform: scale(2.6)"></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      const h = UI.orcamento({
+        numero: 1,
+        situacao: 'rascunho',
+        total: 45182,
+        validade: '26/02/2027',
+        autor: 'Bianca Prado',
+        desconto: 2378,
+        observacao: '',
+        largura: 346,
+        itens: [
+          { nome: 'Cadeira ergonômica Aurora Pro', conta: '40 × R$ 1.189,00 − 5%', valor: 45182 },
+        ],
+      });
+      o.innerHTML =
+        '<div class="ui" style="width:346px"><p style="font-size:16px;font-weight:600;line-height:1.3">40 cadeiras para o segundo andar</p><p style="font-size:14px;line-height:1.5;color:var(--ui-muted-foreground);margin-bottom:14px">Marina Couto</p>' +
+        h +
+        '</div>';
+    </script>
+  </body>
+</html>

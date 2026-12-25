@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>A agenda de sexta</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <link rel="stylesheet" href="bloco.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="bloco.js"></script>
+    <style>
+      #fecho .titulo {
+        position: absolute;
+        left: 44px;
+        top: 86px;
+        font-size: 150px;
+      }
+      #cartao {
+        position: absolute;
+        left: 48px;
+        top: 470px;
+        transform-origin: 0 0;
+      }
+      #volta {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      #marca {
+        position: absolute;
+        left: 48px;
+        top: 1130px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="19.6"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="19.6"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="mesa"><div class="bloco" id="bloco"></div></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-start="1.8"
+        data-duration="0.26"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="3.7"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-start="5.9"
+        data-duration="0.26"
+        data-track-index="8"
+        data-volume="0.42"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="7.5"
+        data-duration="0.3"
+        data-track-index="8"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/batida-surda.wav"
+        data-start="9.15"
+        data-duration="0.43"
+        data-track-index="8"
+        data-volume="0.4"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/papel-pagina-1.wav"
+        data-start="11.85"
+        data-duration="0.18"
+        data-track-index="8"
+        data-volume="0.6"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-start="13.8"
+        data-duration="0.26"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-start="15.65"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/marcador-traco.wav"
+        data-start="16.95"
+        data-duration="0.5"
+        data-track-index="8"
+        data-volume="0.5"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s);
+      q('#bloco').innerHTML =
+        pilha +
+        '<div class="folha" id="fecho"><h1 class="titulo" id="frase">O telefone | fica aqui.</h1><div id="cartao"></div><svg id="volta" width="960" height="1380"><path fill="none" stroke="#f2665c" stroke-width="9" stroke-linecap="round"/></svg><div id="marca" data-logo="claro" data-altura="118" data-ponto="#f2665c"></div></div>' +
+        folha('seg', 'segunda', '18', FAIXAS.slice(0, 1)) +
+        folha('sex', 'sexta', '15', FAIXAS) +
+        lombada;
+      q('#cartao').innerHTML = UI.cartao({
+        nome: 'Helena Martins',
+        descricao: 'Cadeiras ergonômicas para a recepção',
+        email: 'helena@exemplo.com.br',
+        telefone: '(11) 90000-0101',
+        valor: 8900,
+        responsavel: 'Camila Rocha',
+        largura: 288,
+      });
+      gsap.set('#cartao', { scale: 3 });
+      MZ.logos();
+      MZ.palavras('#frase');
+      const tl = gsap.timeline({ paused: true });
+      const C = (t, r = 14) => `inset(${t}px 0px 0px 0px round ${r}px)`;
+      // Uma etiqueta entra pela direita, cola na régua e empurra o plano do dia para baixo.
+      const cola = (fl, i, t, esc) => {
+        const f = FAIXAS[i],
+          fim = topo(f[1]),
+          ini = topo(f[0]);
+        tl.fromTo(
+          '#' + fl + i,
+          { x: 1050, rotation: i % 2 ? -5 : 5 },
+          { x: 0, rotation: 0, duration: 0.5, ease: 'power4.out' },
+          t + 0.08,
+        );
+        tl.fromTo(
+          '#' + fl + ' .plano',
+          { clipPath: C(ini) },
+          { clipPath: C(fim), duration: 0.42, ease: 'power3.inOut', immediateRender: false },
+          t,
+        );
+        tl.to(
+          '#' + fl + ' .plano p',
+          { y: fim + (esc.y || 0), scale: esc.s, duration: 0.42, ease: 'power3.inOut' },
+          t,
+        );
+        tl.to(
+          '#' + fl + ' .plano small',
+          { y: fim, opacity: esc.o ? 1 : 0, duration: 0.42, ease: 'power3.inOut' },
+          t,
+        );
+      };
+      gsap.set(['#sex .plano', '#seg .plano'], { clipPath: C(0) });
+      cola('sex', 0, 1.7, { s: 1, o: 1 });
+      cola('sex', 1, 3.6, { s: 1, o: 1 });
+      cola('sex', 2, 5.8, { s: 0.92, o: 1 });
+      cola('sex', 3, 7.4, { s: 0.8, o: 0, y: 4 });
+      cola('sex', 4, 9.0, { s: 0.552, y: -24 });
+      // Pausa. Ninguém ligou. A sexta vai embora.
+      // Volta de caneta em torno do telefone do cartão.
+      const achar = [...document.querySelectorAll('#cartao *')].filter(
+        (e) => e.children.length === 0 && e.textContent.includes('90000-0101'),
+      )[0];
+      const rg = document.createRange();
+      rg.selectNodeContents(achar);
+      const a = rg.getBoundingClientRect(),
+        b = q('#fecho').getBoundingClientRect(),
+        x0 = a.left - b.left - 26,
+        x1 = a.right - b.left + 30,
+        y0 = a.top - b.top - 12,
+        y1 = a.bottom - b.top + 14,
+        m = (y0 + y1) / 2;
+      const tr = q('#volta path');
+      tr.setAttribute(
+        'd',
+        `M${x1 - 60} ${y0 + 2} C${x0 + 140} ${y0 - 16} ${x0 - 8} ${y0 + 4} ${x0} ${m} C${x0 + 6} ${y1 + 8} ${x1 - 120} ${y1 + 14} ${x1 - 20} ${y1 - 4} C${x1 + 34} ${m + 8} ${x1 + 6} ${y0 - 6} ${x1 - 150} ${y0 - 8}`,
+      );
+      const cp = tr.getTotalLength();
+      gsap.set(tr, { strokeDasharray: cp + 2, strokeDashoffset: cp + 2, autoAlpha: 0 });
+      gsap.set(['#seg', '#fecho'], { autoAlpha: 0 });
+      const arranca = (s, t, lado) => {
+        tl.to(
+          s,
+          {
+            rotation: lado * 2.2,
+            y: 26,
+            transformOrigin: lado > 0 ? '0% 0%' : '100% 0%',
+            duration: 0.2,
+            ease: 'power2.out',
+          },
+          t,
+        )
+          .to(
+            s,
+            { rotation: lado * 15, x: lado * -240, y: 2100, duration: 0.62, ease: 'power2.in' },
+            t + 0.2,
+          )
+          .set(s, { autoAlpha: 0 }, t + 0.84);
+      };
+      tl.set('#seg', { autoAlpha: 1 }, 11.7);
+      arranca('#sex', 11.75, 1);
+      cola('seg', 0, 13.7, { s: 1, o: 1 });
+      tl.set('#fecho', { autoAlpha: 1 }, 15.5);
+      arranca('#seg', 15.55, -1);
+      tl.set(tr, { autoAlpha: 1 }, 16.95).to(
+        tr,
+        { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' },
+        16.95,
+      );
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

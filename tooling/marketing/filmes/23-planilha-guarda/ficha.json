@@ -1,0 +1,52 @@
+{
+  "nome": "23 Planilha guarda. Funil anda.",
+  "serie": "Em poucas palavras",
+  "publico": "Dono ou gestor de PME B2B com equipe de vendas pequena",
+  "categoria": "F. Comparativo",
+  "objetivo": "Mostrar o que o funil faz com os dados que hoje ficam na planilha",
+  "jornada": "Consideração",
+  "funcionalidade": "1 Quadro de negócios; 31 Importar planilha",
+  "roteiro": "As letras de \"Planilha guarda.\" ficam presas nas células. A grade vira uma planilha parada. Uma linha abre, vira cartão no funil, e a palavra \"anda.\" entra passo a passo enquanto o negócio avança de etapa.",
+  "cenas": [
+    {
+      "tempo": "0,0-1,8",
+      "imagem": "Frase enorme em branco",
+      "texto": "Planilha guarda.",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,8-4,4",
+      "imagem": "Grade prende cada letra",
+      "texto": "Planilha guarda.",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,4-7,1",
+      "imagem": "Planilha cheia e parada; uma linha selecionada",
+      "texto": "Marcelo Antunes, R$ 58.700, quer proposta",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,1-8,3",
+      "imagem": "A linha abre e vira fundo escuro",
+      "texto": "Funil",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,3-13,1",
+      "imagem": "Letras e cartão avançam juntos por quatro etapas",
+      "texto": "Funil anda.",
+      "narracao": ""
+    },
+    {
+      "tempo": "13,1-17,4",
+      "imagem": "A palavra sai e puxa o fundo claro; marca",
+      "texto": "Traga a sua planilha.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "\"Quer proposta\", dizia a linha 6. Último contato: 14 de setembro.\n\nA planilha guardou a informação. Faltou um lugar que mostrasse em que pé estava a conversa.\n\nNo Matiz, você envia a planilha de contatos, indica o que é cada coluna e confere os problemas antes de confirmar. Os contatos entram como leads. A partir deles você abre os negócios e acompanha cada um na etapa em que está.\n\nMande para quem cuida da planilha de clientes aí na empresa.",
+  "hashtags": ["#planilha", "#funildevendas", "#crm", "#vendasb2b", "#pme"],
+  "cta": "Mande para quem cuida da planilha de clientes.",
+  "formato_referencia": "Frase única em tipografia cinética com inversão de fundo"
+}

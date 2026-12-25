@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O que tem no Matiz</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      :root {
+        --ponto: var(--folha);
+      }
+      .cena {
+        overflow: hidden;
+      }
+      .nevoa {
+        background: var(--nevoa);
+      }
+      .tinta {
+        background: var(--tinta);
+      }
+      .nome {
+        position: absolute;
+        left: 88px;
+        top: 284px;
+        width: 930px;
+        font-size: 108px;
+      }
+      .tinta .nome {
+        color: #fff;
+      }
+      .obj {
+        position: absolute;
+        left: 90px;
+        top: 572px;
+        width: 900px;
+      }
+      .esc {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .v,
+      .n {
+        white-space: nowrap;
+      }
+      /* Abertura */
+      #abre h1 {
+        position: absolute;
+        left: 86px;
+        top: 276px;
+        font-size: 150px;
+      }
+      #lista {
+        position: absolute;
+        left: 90px;
+        top: 640px;
+      }
+      #lista p {
+        height: 102px;
+        font:
+          600 84px/102px 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.035em;
+        color: #7a869c;
+        padding-left: 74px;
+      }
+      #bola {
+        position: absolute;
+        left: 90px;
+        top: 674px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--folha);
+      }
+      #verde,
+      #verde2 {
+        position: absolute;
+        inset: 0;
+        background: var(--folha);
+      }
+      /* 1 */
+      #etapas {
+        position: relative;
+        width: 400px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+      }
+      #etapas .ui-etapa__acoes {
+        display: none;
+      }
+      #etapas .ui-etapa {
+        background: #fff;
+      }
+      #etapas .slot {
+        position: absolute;
+        left: 0;
+        width: 400px;
+      }
+      /* 2 */
+      #campoNovo .ui-dialogo {
+        width: 400px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .opcoes {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .opcoes > b {
+        font: 500 14px/1 'Geist Matiz';
+        margin-bottom: 4px;
+      }
+      .opcoes > b i {
+        color: var(--ui-destructive);
+        font-style: normal;
+        margin-left: 4px;
+      }
+      .opcao {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .opcao > em {
+        width: 20px;
+        text-align: right;
+        font: 400 11px/1 'Geist Matiz';
+        color: var(--ui-muted-foreground);
+      }
+      .opcao > .ui-campo {
+        flex: 1;
+      }
+      #cx2 {
+        height: 1200px;
+        background: #fff;
+      }
+      #ficha {
+        width: 400px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      /* 3: medidas de celular do próprio editor */
+      #jan3 {
+        height: 1400px;
+        overflow: hidden;
+        border-radius: 28px 28px 0 0;
+      }
+      #versao {
+        top: 0;
+      }
+      #versao .ui-orcamento {
+        border: 0;
+        border-radius: 12px;
+        background: #fff;
+      }
+      #orc .ui-orc-editor {
+        border: 0;
+        border-radius: 0 0 12px 12px;
+        box-shadow: none;
+        overflow: hidden;
+      }
+      #orc .ui-orc-item__numeros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #orc .ui-orc-editor__dupla {
+        grid-template-columns: 1fr;
+      }
+      #orc .ui-orc-editor__rodape {
+        grid-template-columns: 1fr;
+      }
+      #orc .ui-orc-editor__acoes {
+        flex-direction: column-reverse;
+      }
+      #orc .ui-orc-editor__acoes .ui-botao {
+        width: 100%;
+      }
+      /* 4 */
+      .col {
+        position: absolute;
+        top: 0;
+        width: 217px;
+        height: 1920px;
+        background: var(--tinta);
+      }
+      #cx4 {
+        height: 740px;
+        background: #fff;
+        border-radius: 28px;
+      }
+      #graf .ui-grafico__eixo {
+        font-size: 13px;
+      }
+      #graf .ui-grafico__legenda {
+        font-size: 14px;
+        column-gap: 14px;
+        padding-left: 4px;
+      }
+      #graf .ui-grafico__chave:last-child {
+        display: none;
+      }
+      #n4 {
+        font-size: 98px;
+        top: 292px;
+      }
+      /* 5 */
+      #fone {
+        position: absolute;
+        left: 100px;
+        top: 608px;
+        transform-origin: 0 0;
+      }
+      #teste {
+        position: absolute;
+        left: 92px;
+        top: 536px;
+        font:
+          500 34px/1.2 'Inter Matiz',
+          sans-serif;
+        color: var(--ardosia);
+      }
+      .pag {
+        position: absolute;
+        left: 16px;
+        top: 52px;
+        width: 358px;
+      }
+      #fone .ui-celular__conteudo {
+        padding: 0;
+        height: 100%;
+        position: relative;
+      }
+      #fone .topo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 46px;
+        background: #f6f8fc;
+        z-index: 3;
+      }
+      /* 6 */
+      #quadro {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #quadro .ui-coluna-equipe {
+        position: absolute;
+        top: 0;
+      }
+      #quadro .ui-coluna-equipe__acoes {
+        display: none;
+      }
+      /* fim */
+      #fim h1 {
+        position: absolute;
+        left: 86px;
+        top: 640px;
+        font-size: 150px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="42"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip nevoa"
+        id="abre"
+        data-start="0"
+        data-duration="3.2"
+        data-track-index="0"
+      >
+        <h1 class="titulo">O que tem | no Matiz.</h1>
+        <div id="lista">
+          <p>Funil</p>
+          <p>Campos</p>
+          <p>Orçamento</p>
+          <p>Previsão</p>
+          <p>Agendamento</p>
+          <p>Tarefas</p>
+        </div>
+        <div id="bola"></div>
+        <div id="verde"></div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c1"
+        data-start="2.4"
+        data-duration="6.4"
+        data-track-index="1"
+        data-layout-allow-overflow
+      >
+        <div class="cena tinta" id="g1">
+          <h2 class="titulo nome">Funil com as | suas etapas.</h2>
+          <div class="obj">
+            <div class="esc" id="e1"><div id="etapas"></div></div>
+          </div>
+          <div class="cursor"></div>
+        </div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c2"
+        data-start="8.2"
+        data-duration="6.7"
+        data-track-index="2"
+        data-layout-allow-overflow
+      >
+        <div class="cena nevoa" id="g2">
+          <h2 class="titulo nome">Campos do | seu negócio.</h2>
+          <div class="obj" id="cx2">
+            <div class="esc" id="campoNovo"></div>
+            <div class="esc" id="fichaE"><div id="ficha"></div></div>
+          </div>
+          <div class="cursor"></div>
+        </div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c3"
+        data-start="14.3"
+        data-duration="6.8"
+        data-track-index="3"
+        data-layout-allow-overflow
+      >
+        <div class="cena nevoa" id="g3">
+          <h2 class="titulo nome">Orçamento dentro | do negócio.</h2>
+          <div class="obj" id="jan3">
+            <div class="esc" id="orc"></div>
+            <div class="esc" id="versao"></div>
+          </div>
+          <div class="cursor"></div>
+        </div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c4"
+        data-start="20.4"
+        data-duration="6.7"
+        data-track-index="4"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="cols"></div>
+        <div class="cena" id="g4" style="color: #fff">
+          <h2 class="titulo nome" id="n4">Previsão de vendas | por mês.</h2>
+          <h2 class="titulo nome gr" id="n4a">Já | vendido.</h2>
+          <h2 class="titulo nome gr" id="n4b">Ainda | provável.</h2>
+          <h2 class="titulo nome gr" id="n4c">E se tudo | fechar.</h2>
+          <div class="obj" id="cx4"><div class="esc" id="graf"></div></div>
+        </div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c5"
+        data-start="26.4"
+        data-duration="6.7"
+        data-track-index="5"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="cena nevoa" id="g5"></div>
+        <h2 class="titulo nome" id="n5">Link para o | cliente agendar.</h2>
+        <p id="teste">Demonstração em ambiente de teste</p>
+        <div id="fone"></div>
+        <div class="cursor"></div>
+      </div>
+
+      <div
+        class="cena clip"
+        id="c6"
+        data-start="32.5"
+        data-duration="6.6"
+        data-track-index="6"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="cena tinta" id="g6">
+          <h2 class="titulo nome">Quadro de tarefas | da equipe.</h2>
+          <div id="quadro"></div>
+          <div id="solto" class="esc"></div>
+          <div class="cursor"></div>
+          <div id="verde2"></div>
+        </div>
+      </div>
+
+      <div class="cena clip" id="fim" data-start="38.5" data-duration="3.5" data-track-index="7">
+        <div class="cena nevoa" id="g7">
+          <h1 class="titulo">Seu jeito | de vender.</h1>
+          <div
+            id="marca"
+            data-logo="claro"
+            data-altura="150"
+            data-ponto="#3fae5a"
+            style="position: absolute; left: 90px; top: 1010px"
+          ></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="2.45"
+        data-duration="0.254"
+        data-track-index="10"
+        data-volume=".28"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="3.73"
+        data-duration="0.183"
+        data-track-index="11"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/tecla-suave-1.wav"
+        data-start="4.05"
+        data-duration="0.185"
+        data-track-index="12"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/tecla-suave-3.wav"
+        data-start="4.42"
+        data-duration="0.239"
+        data-track-index="10"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="5.75"
+        data-duration="0.299"
+        data-track-index="11"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/tecla-suave-2.wav"
+        data-start="9.0"
+        data-duration="0.178"
+        data-track-index="12"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/tecla-suave-4.wav"
+        data-start="9.45"
+        data-duration="0.258"
+        data-track-index="10"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="10.38"
+        data-duration="0.183"
+        data-track-index="11"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="12.03"
+        data-duration="0.183"
+        data-track-index="12"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s10"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="12.62"
+        data-duration="0.57"
+        data-track-index="10"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s11"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="15.48"
+        data-duration="0.183"
+        data-track-index="11"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s12"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="17.23"
+        data-duration="0.183"
+        data-track-index="12"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s13"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="18.66"
+        data-duration="0.183"
+        data-track-index="10"
+        data-volume=".5"
+      ></audio>
+      <audio
+        id="s14"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="18.98"
+        data-duration="0.154"
+        data-track-index="11"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s15"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="20.5"
+        data-duration="0.397"
+        data-track-index="12"
+        data-volume=".28"
+      ></audio>
+      <audio
+        id="s16"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="27.74"
+        data-duration="0.231"
+        data-track-index="10"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s17"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="28.94"
+        data-duration="0.231"
+        data-track-index="11"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s18"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="30.24"
+        data-duration="0.231"
+        data-track-index="12"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s19"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="30.5"
+        data-duration="0.289"
+        data-track-index="10"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s20"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="33.6"
+        data-duration="0.57"
+        data-track-index="11"
+        data-volume=".3"
+      ></audio>
+      <audio
+        id="s21"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="34.05"
+        data-duration="0.154"
+        data-track-index="12"
+        data-volume=".35"
+      ></audio>
+      <audio
+        id="s22"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="36.0"
+        data-duration="0.299"
+        data-track-index="10"
+        data-volume=".4"
+      ></audio>
+      <audio
+        id="s23"
+        class="clip"
+        src="assets/som/whoosh-curto-3.wav"
+        data-start="38.5"
+        data-duration="0.424"
+        data-track-index="11"
+        data-volume=".28"
+      ></audio>
+    </div>
+    <script>
+      const q = (s, p = document) => p.querySelector(s),
+        qa = (s, p = document) => [...p.querySelectorAll(s)];
+      const E = 2.25;
+      MZ.logos();
+      qa('.cursor').forEach(
+        (c) =>
+          (c.innerHTML = UI.cursor({
+            tamanho: 96,
+            tipo: c.parentNode.id === 'c5' ? 'mao' : 'seta',
+          })),
+      );
+      const base = q('#root').getBoundingClientRect();
+      const cx = (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+      };
+      const tl = gsap.timeline({ paused: true });
+      /* Peças de movimento comuns. */
+      const entra = (p, t) => {
+        gsap.set(p, { opacity: 0 });
+        tl.fromTo(
+          p,
+          { opacity: 0, filter: 'blur(8px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.06, ease: 'none' },
+          t,
+        );
+      };
+      const clica = (c, t) =>
+        tl
+          .to(c, { scale: 0.86, transformOrigin: '0 0', duration: 0.08 }, t - 0.08)
+          .to(c, { scale: 1, duration: 0.14, ease: 'power2.out' }, t + 0.02);
+      const vai = (c, x, y, t, d = 0.5) => tl.to(c, { x, y, duration: d, ease: 'power3.inOut' }, t);
+      const digita = (el, txt, t, passo = 0.05) => {
+        [...txt].forEach((_, i) => tl.set(el, { textContent: txt.slice(0, i + 1) }, t + i * passo));
+        return t + txt.length * passo;
+      };
+      const troca = (el, novo, t) => {
+        const de = el.innerHTML;
+        el.innerHTML = `<span style="display:inline-block;position:relative"><span class="v" style="display:inline-block">${de}</span><span class="n" style="display:inline-block;position:absolute;right:0;top:0">${novo}</span></span>`;
+        const v = q('.v', el),
+          n = q('.n', el);
+        gsap.set(n, { autoAlpha: 0 });
+        tl.to(v, { yPercent: -60, autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, t).fromTo(
+          n,
+          { yPercent: 60, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: 0.3, ease: 'power3.out' },
+          t + 0.12,
+        );
+        return n;
+      };
+      const iris = (alvo, x, y, t, d) => {
+        gsap.set(alvo, { clipPath: `circle(0px at ${x}px ${y}px)` });
+        tl.fromTo(
+          alvo,
+          { clipPath: `circle(0px at ${x}px ${y}px)` },
+          { clipPath: `circle(2000px at ${x}px ${y}px)`, duration: d, ease: 'power3.in' },
+          t,
+        );
+      };
+
+      /* 0 · A lista é o índice; o ponto passa por ela e volta ao primeiro. */
+      MZ.palavras('#abre h1');
+      const nomes = qa('#lista p');
+      gsap.set(nomes[0], { color: '#0f1b33' });
+      [1, 2, 3, 4, 5].forEach((i) => {
+        const t = 0.45 + (i - 1) * 0.2;
+        tl.to('#bola', { y: 102 * i, duration: 0.15, ease: 'power2.inOut' }, t);
+        tl.to(nomes[i], { color: '#0f1b33', duration: 0.08 }, t + 0.09);
+      });
+      tl.to('#bola', { y: 0, duration: 0.42, ease: 'power3.inOut' }, 1.78);
+      tl.to(nomes.slice(1), { color: '#7a869c', duration: 0.3 }, 1.8);
+      iris('#verde', 111, 695, 2.3, 0.5);
+
+      /* 1 · Funil: renomeia e reordena. */
+      const et = [
+        ['Novo contato', '#3b82f6', 10, 3, 10],
+        ['Qualificação', '#6366f1', 40, 5, 11],
+        ['Proposta enviada', '#8b5cf6', 60, 7, 9],
+        ['Negociação', '#f59e0b', 75, 7, 6],
+        ['Fechamento', '#f97316', 90, 5, 4],
+      ];
+      const AL = 57,
+        dado = (i, o = {}) =>
+          UI.etapa({
+            posicao: i + 1,
+            nome: et[i][0],
+            cor: et[i][1],
+            chance: et[i][2],
+            dias: et[i][3],
+            negocios: et[i][4],
+            ...o,
+          });
+      q('#etapas').style.height = AL * 5 + 'px';
+      q('#etapas').innerHTML = et
+        .map((_, i) => `<div class="slot" id="s${i}" style="top:${AL * i}px">${dado(i)}</div>`)
+        .join('');
+      const s1 = q('#s1');
+      s1.insertAdjacentHTML(
+        'beforeend',
+        `<div class="edita" style="position:absolute;inset:0">${dado(1, { estado: 'renomeando' })}</div>`,
+      );
+      gsap.set('.edita', { autoAlpha: 0 });
+      gsap.set('.edita .ui-etapa__negocios', { opacity: 0 });
+      gsap.set('#e1', { scale: E });
+      MZ.palavras('#g1 .nome');
+      const lin = cx(q('#s1 .ui-etapa__nome')),
+        alca = cx(q('#s1 .ui-etapa__alca')),
+        c1 = q('#g1 .cursor');
+      iris('#g1', 111, 695, 2.5, 0.55);
+      gsap.set(c1, { x: 1150, y: 1500 });
+      vai(c1, lin.x + lin.w * 0.7, lin.y + lin.h * 0.5, 2.95, 0.7);
+      clica(c1, 3.75);
+      tl.set('.edita', { autoAlpha: 1 }, 3.77)
+        .set(qa('#s1 > .ui-etapa')[0], { autoAlpha: 0 }, 3.77)
+        .set(qa('#s1 > .ui-etapa')[0], { autoAlpha: 1 }, 5.02);
+      const cv = q('.edita .ui-campo__valor');
+      tl.set(cv, { textContent: '' }, 3.98);
+      digita(cv, 'Visita técnica', 4.02, 0.055);
+      const n1 = q('#s1 > .ui-etapa .ui-etapa__nome');
+      tl.set(n1, { textContent: 'Visita técnica' }, 4.9).set('.edita', { autoAlpha: 0 }, 5.02);
+      vai(c1, alca.x + alca.w * 0.45, alca.y + alca.h * 0.5, 4.9, 0.45);
+      clica(c1, 5.5);
+      tl.set('#s1', { zIndex: 4 }, 5.5);
+      tl.to('#s1 > .ui-etapa', { boxShadow: '0 6px 18px rgba(16,28,49,.2)', duration: 0.15 }, 5.52);
+      tl.to('#s1', { y: AL * 2, duration: 0.75, ease: 'power3.inOut' }, 5.66);
+      tl.to(
+        c1,
+        { y: alca.y + alca.h * 0.5 + AL * 2 * E, duration: 0.75, ease: 'power3.inOut' },
+        5.66,
+      );
+      tl.to('#s2', { y: -AL, duration: 0.32, ease: 'power2.inOut' }, 5.86).to(
+        '#s3',
+        { y: -AL, duration: 0.32, ease: 'power2.inOut' },
+        6.1,
+      );
+      tl.to('#s1 > .ui-etapa', { boxShadow: '0 0 0 rgba(16,28,49,0)', duration: 0.18 }, 6.5);
+      tl.set('#s2 .ui-etapa__posicao', { textContent: '2' }, 6.5)
+        .set('#s3 .ui-etapa__posicao', { textContent: '3' }, 6.5)
+        .set('#s1 .ui-etapa__posicao', { textContent: '4' }, 6.5);
+      tl.to(c1, { x: 1150, y: 1560, duration: 0.55, ease: 'power3.in' }, 6.75);
+
+      /* 1→2 · A folha sobe no mesmo sentido do arraste. */
+      tl.to('#g1', { yPercent: -100, duration: 0.55, ease: 'power3.inOut' }, 8.2);
+
+      /* 2 · Campo novo: digita, escolhe o tipo, a caixa cresce. */
+      MZ.palavras('#g2 .nome');
+      const op = (i, v) =>
+        `<div class="opcao"><em>${i}</em>${UI.campo({ valor: v })}${UI.botao({ tipo: 'fantasma', tamanho: 'icone', icone: 'x' })}</div>`;
+      q('#campoNovo').innerHTML = UI.dialogo({
+        titulo: 'Novo campo personalizado',
+        subtitulo: 'Aparece no formulário do lead, nos filtros e nas colunas da tabela.',
+        conteudo:
+          UI.campo({
+            rotulo: 'Nome do campo',
+            obrigatorio: true,
+            valor: ' ',
+            cursor: true,
+            estado: 'foco',
+            id: 'cNome',
+          }) +
+          UI.campo({
+            rotulo: 'Tipo',
+            obrigatorio: true,
+            tipo: 'select',
+            valor: 'Texto',
+            id: 'cTipo',
+          }) +
+          `<div class="opcoes"><b>Opções<i>*</i></b>${op(1, '110 V')}${op(2, '220 V')}</div>`,
+        rodape:
+          UI.botao({ tipo: 'contorno', texto: 'Cancelar' }) +
+          UI.botao({ texto: 'Criar campo', classe: 'criar' }),
+      });
+      q('#ficha').innerHTML =
+        UI.campo({ rotulo: 'Nome', obrigatorio: true, valor: 'Marcelo Antunes' }) +
+        UI.campo({ rotulo: 'Telefone', valor: '(11) 90000-0130' }) +
+        UI.campo({
+          rotulo: 'Voltagem do equipamento',
+          tipo: 'select',
+          valor: '220 V',
+          id: 'cNovo',
+        });
+      gsap.set(['#campoNovo', '#fichaE'], { scale: E });
+      gsap.set('#fichaE', { autoAlpha: 0 });
+      const dlg = q('#campoNovo .ui-dialogo'),
+        H2 = cx(dlg).h,
+        HO = cx(q('.opcoes')).h + 16 * E,
+        rod = q('#campoNovo .ui-dialogo__rodape'),
+        HF = cx(q('#ficha')).h;
+      const tp = cx(q('#cTipo .ui-campo__caixa')),
+        cr = cx(q('.criar'));
+      gsap.set('#g2', { yPercent: 100 });
+      tl.to('#g2', { yPercent: 0, duration: 0.55, ease: 'power3.inOut' }, 8.2);
+      q('#cx2').style.height = H2 + 'px';
+      const corta = (h) => `inset(0px 0px ${H2 - h}px 0px round 28px)`;
+      gsap.set('#cx2', { clipPath: corta(H2 - HO) });
+      gsap.set('.opcoes', { opacity: 0 });
+      gsap.set(rod, { y: -HO / E });
+      const val = q('#cNome .ui-campo__valor');
+      val.textContent = '';
+      digita(val, 'Voltagem do equipamento', 8.95, 0.042);
+      const c2 = q('#g2 .cursor');
+      gsap.set(c2, { x: 1150, y: 1500 });
+      vai(c2, tp.x + tp.w * 0.6, tp.y + tp.h * 0.5, 9.75, 0.55);
+      clica(c2, 10.4);
+      tl.set('#cTipo .ui-campo__valor', { textContent: 'Seleção' }, 10.44);
+      tl.fromTo(
+        '#cx2',
+        { clipPath: corta(H2 - HO) },
+        { clipPath: corta(H2), immediateRender: false, duration: 0.45, ease: 'power3.inOut' },
+        10.5,
+      ).to(rod, { y: 0, duration: 0.45, ease: 'power3.inOut' }, 10.5);
+      tl.to('.opcoes', { opacity: 1, duration: 0.2 }, 10.72);
+      qa('.opcao').forEach((o, i) => {
+        const v = q('.ui-campo__valor', o),
+          t = v.textContent;
+        v.textContent = '';
+        digita(v, t, 10.95 + i * 0.3, 0.05);
+      });
+      vai(c2, cr.x + cr.w * 0.55, cr.y + cr.h * 0.5, 11.45, 0.5);
+      clica(c2, 12.05);
+      tl.to('#campoNovo', { autoAlpha: 0, duration: 0.14 }, 12.1);
+      tl.fromTo(
+        '#cx2',
+        { clipPath: corta(H2) },
+        { clipPath: corta(HF), immediateRender: false, duration: 0.42, ease: 'expo.out' },
+        12.1,
+      );
+      tl.to('#fichaE', { autoAlpha: 1, duration: 0.18 }, 12.26);
+      tl.fromTo(
+        '#cNovo',
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power4.out' },
+        12.55,
+      );
+      tl.fromTo(
+        '#cNovo .ui-campo__caixa',
+        { boxShadow: '0 0 0 0px rgba(63,174,90,0)' },
+        { boxShadow: '0 0 0 4px rgba(63,174,90,.75)', duration: 0.25 },
+        12.75,
+      );
+      tl.to(c2, { x: 1150, y: 1600, duration: 0.5, ease: 'power3.in' }, 12.3);
+
+      /* 2→3 · Passa para o lado. */
+      tl.to('#g2', { xPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 14.3);
+
+      /* 3 · Orçamento: a conta corre com a rolagem. */
+      MZ.palavras('#g3 .nome');
+      q('#orc').innerHTML = UI.orcamentoEditor({
+        largura: 400,
+        catalogo: false,
+        observacoes: false,
+        desconto: '5',
+        itens: [{ nome: 'Cadeira ergonômica Aurora Pro', quantidade: 12, preco: 1189 }],
+      });
+      gsap.set('#orc', { scale: E });
+      const o = (s) => q('#orc ' + s),
+        qt = cx(o('.ui-orc-item__quantidade .ui-campo__caixa')),
+        ds = cx(o('.ui-orc-editor__desconto .ui-campo__caixa'));
+      gsap.set('#g3', { xPercent: 100 });
+      tl.to('#g3', { xPercent: 0, duration: 0.5, ease: 'power3.inOut' }, 14.3);
+      const seta = (sel, de, para, t) => {
+        const e = o(sel);
+        e.textContent = de;
+        troca(e, para, t);
+      };
+      const qv = o('.ui-orc-item__quantidade .ui-campo__valor'),
+        dv = o('.ui-orc-editor__desconto .ui-campo__valor');
+      qv.textContent = '8';
+      dv.textContent = '0';
+      dv.style.color = '#4c5f7d';
+      const c3 = q('#g3 .cursor');
+      gsap.set(c3, { x: 1150, y: 1600 });
+      vai(c3, qt.x + qt.w * 0.6, qt.y + qt.h * 0.5, 14.8, 0.6);
+      clica(c3, 15.5);
+      tl.to(
+        o('.ui-orc-item__quantidade .ui-campo__caixa'),
+        { borderColor: '#2058f8', boxShadow: '0 0 0 2px #2058f8', duration: 0.08 },
+        15.5,
+      );
+      tl.set(qv, { textContent: '1' }, 15.72).set(qv, { textContent: '12' }, 15.86);
+      seta('.ui-orc-item__valor', 'R$ 9.512,00', 'R$ 14.268,00', 15.95);
+      Object.assign(o('.ui-orc-item__valor .n').style, { right: 'auto', left: 0 });
+      const S1 = ds.y - 900;
+      tl.to('#orc', { y: -S1, duration: 0.65, ease: 'power3.inOut' }, 16.45);
+      tl.to(
+        o('.ui-orc-item__quantidade .ui-campo__caixa'),
+        { borderColor: '#dce4f0', boxShadow: '0 0 0 0px #2058f8', duration: 0.08 },
+        16.4,
+      );
+      vai(c3, ds.x + ds.w * 0.5, ds.y - S1 + ds.h * 0.5, 16.45, 0.65);
+      clica(c3, 17.25);
+      tl.to(
+        o('.ui-orc-editor__desconto .ui-campo__caixa'),
+        { borderColor: '#2058f8', boxShadow: '0 0 0 2px #2058f8', duration: 0.08 },
+        17.25,
+      );
+      tl.set(dv, { textContent: '5', color: '#101c31' }, 17.45);
+      /* A conta acompanha: subtotal, desconto e total. */
+      seta('.ui-orc-editor__subtotal', 'R$ 9.512,00', 'R$ 14.268,00', 15.95);
+      const ld = o('.ui-orc-editor__descontos').parentNode;
+      gsap.set(ld, { opacity: 0 });
+      tl.to(ld, { opacity: 1, duration: 0.2 }, 17.55);
+      const tt = o('.ui-orc-editor__total');
+      tt.textContent = 'R$ 9.512,00';
+      troca(troca(tt, 'R$ 14.268,00', 15.95), 'R$ 13.554,60', 17.6);
+      const cb = cx(o('.ui-orc-editor__criar'));
+      vai(c3, cb.x + cb.w * 0.62, cb.y - S1 + cb.h * 0.5, 18.0, 0.5);
+      clica(c3, 18.68);
+      /* Criado: a versão aparece no negócio. */
+      q('#versao').innerHTML = UI.orcamento({
+        largura: 400,
+        numero: 1,
+        situacao: 'rascunho',
+        total: 13554.6,
+        desconto: 713.4,
+        validade: '26/02/2027',
+        observacao: '',
+        itens: [
+          {
+            nome: 'Cadeira ergonômica Aurora Pro',
+            conta: '12\u00a0×\u00a0R$\u00a01.189,00',
+            valor: 14268,
+          },
+        ],
+      });
+      gsap.set('#versao', { scale: E, autoAlpha: 0 });
+      tl.to('#orc', { autoAlpha: 0, y: '+=60', duration: 0.2, ease: 'power3.in' }, 18.76);
+      tl.fromTo(
+        '#versao',
+        { autoAlpha: 0, y: 60 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        18.92,
+      );
+      tl.to(c3, { x: 1160, y: 1700, duration: 0.5, ease: 'power3.in' }, 18.95);
+
+      /* 3→4 · O fundo sobe em colunas, como o gráfico que vem. */
+      q('#cols').innerHTML = [0, 1, 2, 3, 4]
+        .map((i) => `<div class="col" style="left:${i * 216}px"></div>`)
+        .join('');
+      tl.fromTo(
+        '.col',
+        { yPercent: 100 },
+        { yPercent: 0, duration: 0.5, stagger: 0.05, ease: 'power3.inOut' },
+        20.4,
+      );
+
+      /* 4 · Previsão: as colunas crescem e cada parte se explica. */
+      const p4 = MZ.palavras('#n4');
+      entra(p4, 20.95);
+      q('#graf').innerHTML = UI.previsaoGrafico({
+        largura: 384,
+        altura: 262,
+        meses: [
+          { mes: 'jan/27', realizado: 200910 },
+          { mes: 'fev/27', realizado: 223450, provavel: 190423, tudo: 437150, atual: true },
+          { mes: 'mar/27', provavel: 367725, tudo: 610350 },
+          { mes: 'abr/27', provavel: 82280, tudo: 242900 },
+        ],
+      });
+      gsap.set('#graf', { scale: E, x: 12, y: 34 });
+      gsap.set('#cx4', { autoAlpha: 0 });
+      tl.fromTo(
+        '#cx4',
+        { autoAlpha: 0, y: 70 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        20.85,
+      );
+      const re = qa('#graf .ui-grafico__barra--realizado'),
+        pr = qa('#graf .ui-grafico__barra--provavel'),
+        tr = qa('#graf .ui-grafico__traco'),
+        ch = qa('#graf .ui-grafico__chave');
+      const cresce = (l, t) =>
+        l.forEach((b, i) => {
+          const y = +b.getAttribute('y'),
+            h = +b.getAttribute('height');
+          tl.fromTo(
+            b,
+            { attr: { y: y + h, height: 0 } },
+            { attr: { y, height: h }, duration: 0.6, ease: 'power4.out' },
+            t + i * 0.12,
+          );
+        });
+      cresce(re, 21.15);
+      cresce(pr, 21.45);
+      tl.fromTo(tr, { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.08 }, 21.8);
+      const grupos = [re, pr, tr];
+      const foco = (k, t) =>
+        grupos.forEach((g, i) => {
+          tl.to(
+            [...g, ch[i]],
+            { opacity: i === k ? 1 : 0.16, duration: 0.22, ease: 'power2.inOut' },
+            t,
+          );
+        });
+      gsap.set('.gr', { autoAlpha: 0 });
+      const fr = ['#n4a', '#n4b', '#n4c'];
+      let ante = p4;
+      [22.75, 24.0, 25.3].forEach((t, k) => {
+        tl.to(ante, { opacity: 0, duration: 0.13 }, t - 0.14);
+        const p = MZ.palavras(fr[k]);
+        tl.set(fr[k], { autoAlpha: 1 }, t - 0.01);
+        entra(p, t);
+        foco(k, t);
+        ante = p;
+      });
+
+      /* 4→5 · O celular sobe por cima e o fundo clareia. */
+      gsap.set('#g5', { opacity: 0 });
+      tl.to('#g5', { opacity: 1, duration: 0.4, ease: 'power2.inOut' }, 26.5);
+      const p5 = MZ.palavras('#n5');
+      entra(p5, 26.75);
+      tl.fromTo('#teste', { opacity: 0 }, { opacity: 1, duration: 0.25 }, 26.95);
+
+      /* 5 · O cliente escolhe e agenda. */
+      const FE = 2.13,
+        AG = { servico: 2, hora: 1, largura: 358 };
+      q('#fone').innerHTML = UI.celular({
+        altura: 860,
+        conteudo: `<div class="topo"></div><div class="pag" id="pa">${UI.agendaPublica({ ...AG, etapa: 'servico' })}</div><div class="pag" id="pb">${UI.agendaPublica({ ...AG, etapa: 'horario', nome: 'Marcelo Antunes', telefone: '(11) 90000-0130', aceite: true })}</div><div class="pag" id="pc">${UI.agendaPublica({ ...AG, etapa: 'confirmado' })}</div>`,
+      });
+      gsap.set('#fone', { scale: FE });
+      const sv = cx(qa('#pa .ui-opcao--servico')[2]),
+        hr = cx(qa('#pb .ui-opcao--hora')[1]),
+        ag = cx(q('#pb .ui-publica__enviar'));
+      /* A página rola por baixo da faixa do relógio do celular: cobertura de propósito. */
+      qa('#pb *').forEach((e) => e.setAttribute('data-layout-allow-occlusion', ''));
+      gsap.set(['#pb', '#pc'], { autoAlpha: 0 });
+      tl.fromTo('#fone', { y: 1400 }, { y: 0, duration: 0.75, ease: 'expo.out' }, 26.45);
+      const c5 = q('#c5 > .cursor');
+      gsap.set(c5, { x: 1120, y: 1700 });
+      const po = (r, dy = 0) => [r.x + r.w * 0.62 - 36, r.y + dy + r.h * 0.45];
+      let [ax, ay] = po(sv);
+      vai(c5, ax, ay, 27.1, 0.5);
+      clica(c5, 27.75);
+      tl.set('#pb', { autoAlpha: 1 }, 27.8).set('#pa', { autoAlpha: 0 }, 27.84);
+      const R1 = (hr.y - 1080) / FE;
+      tl.to('#pb', { y: -R1, duration: 0.6, ease: 'power3.inOut' }, 28.05);
+      [ax, ay] = po(hr, -R1 * FE);
+      vai(c5, ax, ay, 28.05, 0.6);
+      clica(c5, 28.95);
+      const oh = qa('#pb .ui-opcao--hora')[1];
+      tl.set(oh, { backgroundColor: '#2058f8', borderColor: '#2058f8', color: '#fff' }, 28.98).set(
+        qa('*', oh),
+        { color: '#fff' },
+        28.98,
+      );
+      const R2 = (ag.y - 1130) / FE;
+      tl.to('#pb', { y: -R2, duration: 0.65, ease: 'power3.inOut' }, 29.25);
+      [ax, ay] = po(ag, -R2 * FE);
+      vai(c5, ax, ay, 29.3, 0.65);
+      clica(c5, 30.25);
+      tl.set('#pb', { autoAlpha: 0 }, 30.32).fromTo(
+        '#pc',
+        { autoAlpha: 0, y: 10 },
+        { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power4.out', immediateRender: false },
+        30.32,
+      );
+      tl.to(c5, { x: 1150, y: 1750, duration: 0.5, ease: 'power3.in' }, 30.4);
+
+      /* 6 · Quadro: começa colado no cartão e abre. */
+      MZ.palavras('#g6 .nome');
+      const rio = { titulo: 'Rios Coworking: 60 estações de trabalho', feitos: 2, itens: 4 };
+      const mor = {
+        titulo: 'Moreira Imóveis: mesas das 3 filiais',
+        descricao: 'Uma filial por dia, começando por Santo André.',
+        dias: 1,
+        prioridade: 'media',
+        etiquetas: [{ texto: 'Mobiliário', cor: 'azul' }],
+        prazo: '17/02/2027',
+        feitos: 1,
+        itens: 2,
+        comentarios: 0,
+        responsavel: 'Bianca Prado',
+      };
+      const vis = {
+        titulo: 'Oficina Antunes: instalar o elevador',
+        descricao: 'Conferir a voltagem antes de sair.',
+        dias: 3,
+        prioridade: 'media',
+        etiquetas: [{ texto: 'Instalação', cor: 'verde' }],
+        prazo: '15/02/2027',
+        feitos: 3,
+        itens: 3,
+        comentarios: 1,
+        responsavel: 'Rafael Nunes',
+      };
+      q('#quadro').innerHTML =
+        UI.colunaEquipe({ id: 'k1', nome: 'Entrega e montagem', cartoes: [rio, mor] }) +
+        UI.colunaEquipe({ id: 'k2', nome: 'Concluído', cartoes: [rio, vis], estilo: 'left:328px' });
+      q('#solto').innerHTML = UI.cartaoEquipe({ ...rio });
+      const K = 2.88,
+        k1 = q('#k1 .ui-cartao-equipe'),
+        k2 = q('#k2 .ui-cartao-equipe'),
+        pos = (el) => {
+          const r = el.getBoundingClientRect(),
+            b = q('#quadro').getBoundingClientRect();
+          return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
+        };
+      const a1 = pos(k1),
+        a2 = pos(k2);
+      q('#solto .ui-cartao-equipe').style.width = a1.w + 'px';
+      const W = 1.98;
+      gsap.set('#quadro', { scale: K, x: 90, y: 572 });
+      gsap.set('#solto', { scale: K, x: 90 + a1.x * K, y: 572 + a1.y * K });
+      gsap.set([k1, k2], { opacity: 0 });
+      const prox = qa('#k2 .ui-cartao-equipe').slice(1),
+        sobe = a1.h + 10;
+      gsap.set(prox, { y: -sobe });
+      const conta = q('#solto .ui-cartao-equipe__checklist'),
+        tx = [...conta.childNodes].find((n) => n.nodeType === 3);
+      const cs = document.createElement('span');
+      cs.textContent = tx.textContent;
+      tx.replaceWith(cs);
+      [
+        ['3/4', 33.6],
+        ['4/4', 34.05],
+      ].forEach(([v, t]) => {
+        tl.set(cs, { textContent: v }, t);
+        tl.fromTo(
+          conta,
+          { scale: 1.18, transformOrigin: '50% 50%' },
+          { scale: 1, duration: 0.3, ease: 'power3.out', immediateRender: false },
+          t,
+        );
+      });
+      tl.to(conta, { backgroundColor: '#cfeedd', duration: 0.15 }, 34.05);
+      tl.to('#quadro', { scale: W, x: 90, y: 572, duration: 0.85, ease: 'power3.inOut' }, 34.6).to(
+        '#solto',
+        { scale: W, x: 90 + a1.x * W, y: 572 + a1.y * W, duration: 0.85, ease: 'power3.inOut' },
+        34.6,
+      );
+      const c6 = q('#g6 .cursor');
+      gsap.set(c6, { x: 1150, y: 1500 });
+      const gx = 90 + a1.x * W + 300,
+        gy = 572 + a1.y * W + 230;
+      vai(c6, gx, gy, 34.95, 0.6);
+      clica(c6, 35.65);
+      const X2 = 90 + a2.x * W,
+        VX = -335;
+      tl.to('#solto', { rotation: -2, duration: 0.2, ease: 'power2.out' }, 35.68);
+      tl.to('#quadro', { x: 90 + VX, duration: 0.85, ease: 'power3.inOut' }, 35.85);
+      tl.to('#solto', { x: X2 + VX, duration: 0.85, ease: 'power3.inOut' }, 35.85).to(
+        c6,
+        { x: gx + (a2.x - a1.x) * W + VX, duration: 0.85, ease: 'power3.inOut' },
+        35.85,
+      );
+      tl.to('#solto', { rotation: 0, duration: 0.25, ease: 'power2.out' }, 36.5);
+      tl.to(prox, { y: 0, duration: 0.45, ease: 'power3.out' }, 36.1);
+      tl.to(
+        qa('#k1 .ui-cartao-equipe').slice(1),
+        { y: -sobe, duration: 0.45, ease: 'power3.inOut' },
+        36.05,
+      );
+      troca(q('#k1 .ui-coluna-equipe__quantos'), '1', 36.7);
+      troca(q('#k2 .ui-coluna-equipe__quantos'), '2', 36.7);
+      q('#k2 .ui-coluna-equipe__quantos .v').textContent = '1';
+      tl.set('#solto .ui-cartao-equipe__tempo', { textContent: 'Entrou agora nesta coluna' }, 36.7);
+      const pz = q('#solto .ui-cartao-equipe__prazo');
+      tl.to(pz, { backgroundColor: '#cfeedd', color: '#0e5e4e', duration: 0.2 }, 37.0);
+      tl.to(c6, { x: 1160, y: 1560, duration: 0.5, ease: 'power3.in' }, 36.95);
+      /* 5→6 · Abre pelo ícone do calendário confirmado. */
+      iris('#g6', 540, 860, 32.5, 0.55);
+
+      /* 6→fim · A etiqueta verde do prazo toma a tela. */
+      const pzr = [X2 + VX + 90, 572 + (a2.y + 178) * W];
+      iris('#verde2', pzr[0], pzr[1], 38.35, 0.5);
+      iris('#g7', pzr[0], pzr[1], 38.55, 0.5);
+      const pfim = MZ.palavras('#fim h1', { janela: true });
+      tl.fromTo(
+        pfim,
+        { yPercent: 122 },
+        { yPercent: 0, duration: 0.6, stagger: 0.09, ease: 'power4.out' },
+        38.85,
+      );
+      tl.fromTo(
+        '#marca',
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        39.35,
+      );
+      tl.set({}, {}, 42);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

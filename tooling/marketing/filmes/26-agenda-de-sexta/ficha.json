@@ -1,0 +1,46 @@
+{
+  "nome": "A agenda de sexta",
+  "serie": "POV do comercial",
+  "categoria": "G. Criativo",
+  "publico": "Vendedores e gestores de PME B2B",
+  "jornada": "Descoberta",
+  "objetivo": "Fazer o time comercial se reconhecer e marcar um colega",
+  "funcionalidade": "1 e 16. Negócio no funil e ficha com histórico",
+  "roteiro": "O plano de sexta é ligar o dia todo. Tarefas de procurar informação espremem o plano até sobrar uma hora. Segunda começa igual.",
+  "cenas": [
+    {
+      "tempo": "0-1,7 s",
+      "imagem": "Bloco de mesa na sexta, 15. Um bloco coral ocupa o dia.",
+      "texto": "Ligar para clientes, o dia todo",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,7-9,5 s",
+      "imagem": "Cinco etiquetas entram e espremem o bloco coral.",
+      "texto": "Procurar o telefone do cliente / Perguntar no grupo quem atendeu / Achar o último orçamento / Perguntar no grupo de novo / Reunião: por que ninguém ligou para o cliente?",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,5-11,7 s",
+      "imagem": "Pausa. O plano virou uma faixa às 17h; dez círculos vazios.",
+      "texto": "Ligações feitas 0",
+      "narracao": ""
+    },
+    {
+      "tempo": "11,7-15,5 s",
+      "imagem": "A folha é arrancada. Segunda, 18: plano inteiro de novo, e a primeira etiqueta volta.",
+      "texto": "Procurar o telefone do cliente",
+      "narracao": ""
+    },
+    {
+      "tempo": "15,5-19,6 s",
+      "imagem": "Outra folha sai. No bloco, o cartão do negócio com o telefone circulado e a marca.",
+      "texto": "O telefone fica aqui.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "O plano de sexta era ligar para clientes. O dia todo.\n\nAí faltou um telefone. Depois faltou saber quem tinha falado com quem. Às 15h já tinha reunião marcada sobre o assunto.\n\nNo Matiz, telefone, histórico e próximo passo ficam no cadastro de cada cliente. Quem for ligar abre e liga.\n\nMostre para quem cuida da agenda do time.",
+  "hashtags": ["#vendas", "#comercial", "#vendasb2b", "#rotinacomercial", "#crm"],
+  "cta": "Mostre para quem cuida da agenda do time.",
+  "formato_referencia": "Humor com objeto de escritório: agenda que se enche (HubSpot, monday)"
+}

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Roteiro de passagem de carteira</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Linguagem: a mesma pasta de arquivo em todas as lâminas; a aba âmbar anda da esquerda para a direita e marca o prazo. */
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .titulo {
+        position: absolute;
+        left: 84px;
+        right: 84px;
+        font-size: 96px;
+        line-height: 1.04;
+      }
+      .aba {
+        position: absolute;
+        height: 120px;
+        width: 430px;
+        background: var(--ambar);
+        border-radius: 30px 30px 0 0;
+        padding: 32px 0 0;
+        text-align: center;
+        font: 600 44px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.025em;
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      .folha {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: -40px;
+        background: #fff;
+        border-radius: 32px;
+        padding: 56px 56px 0;
+        color: var(--tinta);
+      }
+      .nevoa .folha {
+        background: #fff;
+      }
+      .txt {
+        font: 500 42px/1.36 'Inter Matiz';
+        letter-spacing: -0.012em;
+        text-wrap: pretty;
+      }
+      .cinza {
+        color: var(--ardosia);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 500 40px/1.2 'Inter Matiz';
+        letter-spacing: -0.015em;
+      }
+      th {
+        text-align: left;
+        font-weight: 500;
+        color: var(--ardosia);
+        padding: 0 0 22px;
+        font-size: 34px;
+      }
+      td {
+        border-top: 3px solid #dfe4ec;
+        padding: 48px 10px 48px 0;
+        vertical-align: top;
+      }
+      td:first-child {
+        font-weight: 650;
+      }
+      .grupo {
+        border-top: 3px solid #dfe4ec;
+        padding: 30px 0 34px;
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 26px;
+        align-items: baseline;
+      }
+      .grupo b,
+      .nota b {
+        font: 600 52px/1.05 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .nota {
+        padding: 0 0 46px;
+      }
+      .nota + .nota {
+        border-top: 3px solid #dfe4ec;
+        padding-top: 42px;
+      }
+      .nota span {
+        display: block;
+        color: var(--ardosia);
+        font: 500 38px/1.2 'Inter Matiz';
+        margin-bottom: 8px;
+      }
+      .nota b {
+        font-size: 56px;
+        line-height: 1.14;
+      }
+      .o {
+        transform-origin: 0 0;
+      }
+      .item {
+        display: flex;
+        gap: 34px;
+        align-items: center;
+        border-top: 3px solid #dfe4ec;
+        height: 164px;
+        font: 600 52px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .item i {
+        flex: none;
+        width: 54px;
+        height: 54px;
+        border: 5px solid var(--tinta);
+        border-radius: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo" style="top: 92px; font-size: 132px; line-height: 1.02">
+        Roteiro de passagem de carteira.
+      </h1>
+      <div class="aba" style="left: 52px; top: 740px; width: 560px">Carteira de clientes</div>
+      <div class="folha" style="top: 840px">
+        <p
+          style="
+            font: 600 104px/1.1 'Plus Jakarta Sans';
+            letter-spacing: -0.04em;
+            color: #8792a6;
+            position: relative;
+            width: max-content;
+          "
+        >
+          Bianca Prado<svg
+            style="position: absolute; left: -14px; top: 0; width: calc(100% + 28px); height: 100%"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 60 C30 50 70 56 100 48"
+              fill="none"
+              stroke="#f5a623"
+              stroke-width="13"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        </p>
+        <p
+          style="font: 600 104px/1.1 'Plus Jakarta Sans'; letter-spacing: -0.04em; margin-top: 14px"
+        >
+          Rafael Nunes
+        </p>
+        <p class="txt cinza" style="margin-top: 42px; font-size: 44px">
+          Cinco passos para trocar quem atende e manter o combinado com cada cliente.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo" style="top: 92px">Liste tudo o que está aberto.</h2>
+      <div class="aba" style="left: 52px; top: 372px">5 dias antes</div>
+      <div class="folha" style="top: 472px">
+        <table>
+          <tr>
+            <th>Cliente</th>
+            <th>Onde parou</th>
+            <th>Data</th>
+          </tr>
+          <tr>
+            <td>Marcelo Antunes</td>
+            <td>Proposta</td>
+            <td>15/02</td>
+          </tr>
+          <tr>
+            <td>Daniela Furtado</td>
+            <td>Negociação</td>
+            <td>16/02</td>
+          </tr>
+          <tr>
+            <td>César Pinheiro</td>
+            <td>Qualificação</td>
+            <td style="background: #fdebc8; padding-left: 18px; white-space: nowrap">sem data</td>
+          </tr>
+        </table>
+        <p class="txt" style="border-top: 3px solid #dfe4ec; padding-top: 46px; font-size: 46px">
+          Linha sem data é a primeira que se perde na troca. Preencha antes de seguir.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <h2 class="titulo" style="top: 92px">Separe por urgência.</h2>
+      <div class="aba" style="left: 180px; top: 272px">4 dias antes</div>
+      <div class="folha" style="top: 372px; background: var(--nevoa)">
+        <div class="grupo" style="border: 0; padding-top: 0">
+          <b>Esta semana</b>
+          <p class="txt">
+            Tem reunião ou resposta marcada. Os dois vendedores falam com o cliente juntos.
+          </p>
+        </div>
+        <div class="grupo">
+          <b>Este mês</b>
+          <p class="txt">Proposta na mesa. Quem sai deixa a nota escrita, quem entra liga.</p>
+        </div>
+        <div class="grupo">
+          <b>Parados</b>
+          <p class="txt">Uma mensagem de apresentação já reabre a conversa.</p>
+        </div>
+        <div class="grupo">
+          <b>Pós-venda</b>
+          <p class="txt">Confira o que foi prometido na entrega.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo" style="top: 92px">Quatro linhas por cliente bastam.</h2>
+      <div class="aba" style="left: 325px; top: 372px">3 dias antes</div>
+      <div class="folha" style="top: 472px">
+        <div class="nota"><span>Quem decide</span><b>Marcelo, com o sócio</b></div>
+        <div class="nota">
+          <span>O que foi prometido</span><b>Instalar o elevador num sábado</b>
+        </div>
+        <div class="nota"><span>Onde parou</span><b>Espera a medida do quarto box</b></div>
+        <div class="nota"><span>Próximo passo</span><b>Ligar na segunda, 15/02, às 10h</b></div>
+      </div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo" style="top: 92px">Mude o responsável | de uma vez.</h2>
+      <div class="aba" style="left: 470px; top: 372px">No dia</div>
+      <div class="folha" style="top: 472px; padding: 40px 44px 0">
+        <div style="height: 704px; overflow: hidden; margin: 0 -44px; padding-left: 44px">
+          <div
+            class="o"
+            id="massa"
+            style="transform: translateY(-178px) scale(2.2); width: 400px"
+          ></div>
+        </div>
+        <p class="txt" style="font-size: 40px; margin-top: 20px">
+          No Matiz, marque até 200 leads por vez. O histórico continua na ficha de cada um.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo" style="top: 92px">Quem sai apresenta quem chega.</h2>
+      <div class="aba" style="left: 598px; top: 372px">No mesmo dia</div>
+      <div class="folha" style="top: 472px">
+        <p style="font: 500 56px/1.32 'Plus Jakarta Sans'; letter-spacing: -0.025em">
+          Oi, Marcelo. A partir de hoje, quem cuida da sua conta é Rafael&nbsp;Nunes.
+        </p>
+        <p
+          style="
+            font: 500 56px/1.32 'Plus Jakarta Sans';
+            letter-spacing: -0.025em;
+            margin-top: 30px;
+          "
+        >
+          Já passei o combinado do elevador e a instalação no sábado. A ligação de segunda, às 10h,
+          está mantida.
+        </p>
+        <p
+          class="txt cinza"
+          style="margin-top: 44px; border-top: 3px solid #dfe4ec; padding-top: 32px"
+        >
+          Cite um detalhe que só aquele cliente reconhece.
+        </p>
+      </div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo" style="top: 92px; font-size: 112px">Salve para a próxima troca.</h2>
+      <div class="aba" style="left: 52px; top: 398px; width: 976px; border-radius: 30px 30px 0 0">
+        Passagem de carteira
+      </div>
+      <div class="folha" style="top: 498px; padding-top: 26px">
+        <div class="item" style="border: 0"><i></i>Negócios abertos, com data</div>
+        <div class="item"><i></i>Clientes separados por urgência</div>
+        <div class="item"><i></i>Quatro linhas sobre cada um</div>
+        <div class="item"><i></i>Responsável trocado no sistema</div>
+        <div class="item"><i></i>Apresentação feita por quem sai</div>
+      </div>
+    </div>
+
+    <script>
+      massa.innerHTML = UI.editarEmMassa({
+        quantos: 48,
+        responsavel: 'Rafael Nunes',
+        estilo: 'width:396px;box-shadow:none;border:0',
+      });
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

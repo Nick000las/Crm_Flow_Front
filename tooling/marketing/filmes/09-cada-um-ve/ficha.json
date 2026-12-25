@@ -1,0 +1,46 @@
+{
+  "nome": "Cada um vê o que precisa",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que o dono decide, campo por campo, o que o operador edita, só vê ou nem enxerga.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B que está aumentando a equipe",
+  "jornada": "Decisão",
+  "funcionalidade": "Permissão por campo",
+  "roteiro": "No primeiro dia, o operador apaga sem querer parte do valor de um lead. A câmera recua e mostra a regra na mão do dono. Com Só ver, o campo trava. Com Oculto, some. O fecho põe as duas telas lado a lado.",
+  "cenas": [
+    {
+      "tempo": "0 a 2,2 s",
+      "imagem": "Ficha em close; o valor 47600 vira 47",
+      "texto": "Primeiro dia do operador.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,2 a 5 s",
+      "imagem": "A câmera recua, a regra desce; Editar vira Só ver e é salvo",
+      "texto": "Você decide.",
+      "narracao": ""
+    },
+    {
+      "tempo": "5 a 9 s",
+      "imagem": "O campo Valor aparece travado com o aviso Sem permissão para editar",
+      "texto": "Só vê.",
+      "narracao": ""
+    },
+    {
+      "tempo": "9 a 10,7 s",
+      "imagem": "Com Oculto, o campo some e os outros sobem",
+      "texto": "Nem vê.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,7 a 14,8 s",
+      "imagem": "A ficha vira página branca com as telas de Você e Operador lado a lado",
+      "texto": "Cada um vê o que precisa.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Entrou gente nova na equipe. No primeiro dia, alguém abre a ficha errada e apaga parte do valor de um negócio. Sem querer, claro.\n\nNo Matiz, você escolhe campo por campo o que o operador pode fazer: editar, só ver ou nem enxergar. A ficha dele segue a regra que você salvou.\n\nVai receber alguém no time? Salve para a próxima reunião.",
+  "hashtags": ["#MatizCRM", "#GestaoDeEquipe", "#CRM", "#VendasB2B", "#GestaoComercial"],
+  "cta": "Salve para a próxima reunião",
+  "formato_referencia": "Vídeo de recurso de 10 a 15 s com causa e efeito na mesma tela (regra em cima, resultado embaixo)"
+}

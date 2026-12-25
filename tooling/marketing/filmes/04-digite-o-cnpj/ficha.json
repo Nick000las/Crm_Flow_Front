@@ -1,0 +1,46 @@
+{
+  "nome": "Digite o CNPJ",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que os dados públicos da empresa entram no cadastro do lead a partir do CNPJ.",
+  "publico": "Vendedores e assistentes comerciais que cadastram empresas à mão",
+  "jornada": "Descoberta",
+  "funcionalidade": "Busca de dados públicos da empresa pelo CNPJ",
+  "roteiro": "De muito perto, o CNPJ é digitado. A câmera afasta e mostra o cadastro. A busca traz os dados públicos, a pessoa confere e aplica, e cada dado voa para o seu campo. A noite cobre tudo e o ponto da frase vira o ponto do símbolo.",
+  "cenas": [
+    {
+      "tempo": "0 a 2,8 s",
+      "imagem": "Tela dividida, campo ampliado; a câmera corre com a digitação de 12.345.678/0001-00",
+      "texto": "Digite o CNPJ.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,8 a 5 s",
+      "imagem": "A câmera afasta até o cadastro Novo lead; clique em Buscar dados na Receita",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "5 a 7,5 s",
+      "imagem": "Chegam empresa, telefone, e-mail, cidade e UF para conferência; clique em Aplicar ao formulário",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "7,5 a 10,8 s",
+      "imagem": "Cada dado voa para o seu campo",
+      "texto": "O resto vem.",
+      "narracao": ""
+    },
+    {
+      "tempo": "10,8 a 14 s",
+      "imagem": "O fundo Tinta cobre a tela; o ponto da frase vira o ponto do símbolo",
+      "texto": "matiz",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Empresa nova no funil e alguém copiando endereço, telefone e nome campo por campo.\n\nNo cadastro do lead, você digita o CNPJ e busca os dados públicos da empresa. Eles aparecem numa lista para conferir, e você escolhe quais entram.\n\nO que não for público, como o nome do seu contato, continua com você.\n\nMostre para quem cadastra os clientes aí na equipe.",
+  "hashtags": ["#MatizCRM", "#CNPJ", "#CRM", "#VendasB2B", "#GestaoComercial"],
+  "cta": "Mostre para quem cadastra os clientes aí na equipe",
+  "formato_referencia": "Gesto único em close, com a câmera presa à digitação e fecho só no símbolo"
+}

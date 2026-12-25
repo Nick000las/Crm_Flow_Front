@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Link para o cliente agendar</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      #root {
+        --ponto: var(--turquesa);
+      }
+      #filme {
+        background: var(--tinta);
+        overflow: hidden;
+      }
+      .empresa {
+        color: #fff;
+      }
+      .t {
+        position: absolute;
+        left: 90px;
+        width: 900px;
+      }
+      #cliente {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1960px;
+        background: var(--nevoa);
+      }
+      #cartao,
+      #agenda {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #cartao {
+        width: 432px;
+        height: 620px;
+        background: var(--nevoa);
+        border-radius: 14px;
+        padding: 18px 16px;
+      }
+      #cartao .ui-link-agenda__sub,
+      #cartao .ui-link-agenda__pontos {
+        display: none;
+      }
+      #cartao .ui-link-agenda__campos {
+        grid-template-columns: 1fr;
+      }
+      #cartao .ui-link {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #cartao .ui-link__acoes {
+        justify-content: flex-start;
+      }
+      #agenda .ui-painel__cabeca {
+        display: none;
+      }
+      #agenda .ui-painel__linha:first-child {
+        border-top: 0;
+      }
+      #fone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #fone .ui-celular__tela {
+        background: var(--nevoa);
+      }
+      .barra {
+        height: 36px;
+        margin: 0 16px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid #dfe5ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 14.5px/1 'Inter Matiz';
+        color: var(--tinta);
+      }
+      .visor {
+        position: relative;
+        height: 820px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .pag {
+        position: absolute;
+        left: 16px;
+        top: 0;
+      }
+      .l {
+        white-space: pre;
+      }
+      #voa {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        height: 78px;
+        padding: 0 34px;
+        border-radius: 39px;
+        background: #fff;
+        border: 2px solid #dfe5ee;
+        display: flex;
+        align-items: center;
+        font: 500 34px/1 'Inter Matiz';
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      #reserva {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 920px;
+        height: 129px;
+        border-radius: 26px;
+        background: #2d5bff;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        padding: 0 37px;
+        font: 600 48px/1 'Inter Matiz';
+      }
+      #reserva small {
+        font: 500 36px/1 'Inter Matiz';
+      }
+      #cursor,
+      #toque {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #toque {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: var(--turquesa);
+        opacity: 0;
+      }
+      #legenda {
+        position: absolute;
+        left: 0;
+        top: 1130px;
+        width: 1080px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        background: #0f1b33;
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 18px;
+        padding: 14px 26px;
+        font:
+          600 46px/1.12 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="40.53"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="40.53"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="empresa">
+          <h1 class="titulo t" id="pergunta" style="top: 290px; font-size: 176px">
+            Terça | às dez?
+          </h1>
+          <h1 class="titulo t pilha" style="top: 688px; font-size: 118px">Quarta?</h1>
+          <h1 class="titulo t pilha" style="top: 818px; font-size: 118px">De tarde?</h1>
+          <h1 class="titulo t pilha" style="top: 948px; font-size: 118px">E sexta?</h1>
+          <h1 class="titulo t" id="p1" style="top: 350px; font-size: 116px">1. Crie o link.</h1>
+          <h1 class="titulo t" id="p2" style="top: 290px; font-size: 110px">
+            2. Mande | para o cliente.
+          </h1>
+          <h1 class="titulo t" id="p4" style="top: 290px; font-size: 110px">
+            Confirmada | na agenda.
+          </h1>
+        </div>
+        <div id="cartao"></div>
+        <div id="agenda"></div>
+        <div id="cliente">
+          <h1 class="titulo t" id="resposta" style="top: 62px; font-size: 132px">
+            Nesse dia | não dá.
+          </h1>
+          <h1 class="titulo t" id="dele" style="top: 90px; font-size: 158px">
+            Ele escolhe | a hora.
+          </h1>
+        </div>
+        <h1 class="titulo t" id="p3" style="top: 300px; font-size: 116px; color: #fff">
+          3. Ele escolhe.
+        </h1>
+        <div id="fone"></div>
+        <div id="voa">exemplo.com.br/agendar/aurora</div>
+        <div id="reserva"><span>14:30</span><small>com Rafael Nunes</small></div>
+        <div id="toque"></div>
+        <div id="cursor"></div>
+        <h1 class="titulo t" id="fim" style="top: 480px; font-size: 148px; color: #fff">
+          Fale com | a gente | pelo direct.
+        </h1>
+        <div
+          id="marca"
+          data-logo="escuro"
+          data-altura="118"
+          data-ponto="#12a594"
+          style="position: absolute; left: 90px; top: 290px"
+        ></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="11.57"
+        data-fala="f3"
+        data-parte="0.4"
+        data-soma="0.05"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="13.63"
+        data-fala="f3"
+        data-parte="0.86"
+        data-soma="0"
+        data-duration="0.4"
+        data-track-index="9"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="15.36"
+        data-fala="f4"
+        data-parte="0.26"
+        data-soma="0"
+        data-duration="0.4"
+        data-track-index="10"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="21.55"
+        data-fala="f5"
+        data-parte="0.93"
+        data-soma="0"
+        data-duration="0.6"
+        data-track-index="11"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="27.42"
+        data-fala="f7"
+        data-parte="0.2"
+        data-soma="0.75"
+        data-duration="0.6"
+        data-track-index="12"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/whoosh-curto-2.wav"
+        data-start="34.12"
+        data-fala="f8"
+        data-parte="1"
+        data-soma="0.2"
+        data-duration="0.6"
+        data-track-index="13"
+        data-volume="0.25"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        em = NARRA.em,
+        S = 2.3,
+        C = 2.13;
+      const EMP = 1112,
+        CLI = 470,
+        FEMP = 1290,
+        FCLI = 500,
+        FX = (1080 - 414 * S) / 2,
+        CX = (1080 - 432 * C) / 2,
+        CY = 580;
+      const topo = (el, pai) => {
+        let y = 0,
+          x = 0,
+          e = el;
+        while (e && e !== pai && pai.contains(e)) {
+          y += e.offsetTop;
+          x += e.offsetLeft;
+          e = e.offsetParent;
+        }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+      };
+      // Empresa: o link nasce na aba "Link de agendamento".
+      q('#cartao').innerHTML = UI.linkAgendamento({ abas: false, largura: 400, links: [{}] });
+      q('#agenda').innerHTML = UI.painel({
+        tipo: 'agenda',
+        largura: 400,
+        linhas: [
+          { hora: '10:00', nome: 'César Pinheiro', detalhe: 'Reunião comercial · Rafael Nunes' },
+          { hora: '14:30', nome: 'Marina Couto', detalhe: 'Visita técnica · Rafael Nunes' },
+          { hora: '16:30', nome: 'Fernanda Rios', detalhe: 'Reunião comercial · Camila Rocha' },
+        ],
+      });
+      // Cliente: a página pública, um estado por camada.
+      const pg = {
+        servicos: [
+          ['Visita técnica', '1 h 30 min'],
+          ['Reunião comercial', '1 h'],
+          ['Demonstração de produto', '45 min'],
+        ],
+        servico: 0,
+        semana: '15/02 a 21/02',
+        dias: ['Segunda, 15/02', 'Terça, 16/02', 'Quarta, 17/02', 'Quinta, 18/02'],
+      };
+      const quarta = {
+        ...pg,
+        dia: 2,
+        diaTitulo: 'Quarta-feira, 17/02',
+        horas: [
+          ['13:00', 'Rafael Nunes'],
+          ['14:30', 'Rafael Nunes'],
+          ['16:00', 'Camila Rocha'],
+          ['17:00', 'Camila Rocha'],
+        ],
+        hora: 1,
+      };
+      const dados = { nome: 'Marina Couto', telefone: '(11) 90000-0113' };
+      const est = {
+        servico: { ...pg, etapa: 'servico' },
+        dia: {
+          ...pg,
+          etapa: 'horario',
+          dia: 0,
+          diaTitulo: 'Segunda-feira, 15/02',
+          horas: [
+            ['16:00', 'Rafael Nunes'],
+            ['17:00', 'Camila Rocha'],
+          ],
+        },
+        hora: { ...quarta, etapa: 'horario' },
+        marcada: { ...quarta, etapa: 'horario', marcada: true },
+        dados: { ...quarta, ...dados, etapa: 'escolhido' },
+        aceite: { ...quarta, ...dados, etapa: 'escolhido', aceite: true },
+        pronto: { ...quarta, etapa: 'confirmado' },
+      };
+      q('#fone').innerHTML = UI.celular({
+        altura: 860,
+        conteudo:
+          '<div class="barra"><span id="end">exemplo.com.br/agendar/aurora</span></div><div class="visor">' +
+          Object.entries(est)
+            .map(([k, v]) => `<div class="pag" id="g-${k}">${UI.agendaPublica(v)}</div>`)
+            .join('') +
+          '</div>',
+      });
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 92 });
+      MZ.logos();
+      const letras = (el) => {
+        const t = el.textContent;
+        el.textContent = '';
+        return [...t].map((c) => {
+          const s = document.createElement('span');
+          s.className = 'l';
+          s.textContent = c;
+          el.append(s);
+          return s;
+        });
+      };
+      const pag = (k) => q('#g-' + k),
+        acha = (k, s, i = 0) => topo(pag(k).querySelectorAll(s)[i], pag(k));
+      const P = {};
+      ['#p1', '#p2', '#p3', '#p4', '#fim', '#dele', '#pergunta', '#resposta'].forEach(
+        (s) => (P[s] = MZ.palavras(s)),
+      );
+      document.querySelectorAll('.pilha').forEach((e) => MZ.palavras(e));
+      const tl = gsap.timeline({ paused: true });
+
+      gsap.set('#cliente', { y: 690 });
+      gsap.set('#fone', { x: FX, y: 1980, scale: S });
+      gsap.set('#cartao', { x: CX, y: CY + 700, scale: C, autoAlpha: 0 });
+      gsap.set('#agenda', { x: 80, y: CY + 30, scale: S, autoAlpha: 0 });
+      gsap.set(
+        [
+          '#p1',
+          '#p2',
+          '#p3',
+          '#p4',
+          '#dele',
+          '#marca',
+          '#fim',
+          '#voa',
+          '#reserva',
+          '.pilha',
+          '#g-dia',
+          '#g-hora',
+          '#g-marcada',
+          '#g-dados',
+          '#g-aceite',
+          '#g-pronto',
+          '#end',
+        ],
+        { autoAlpha: 0 },
+      );
+      gsap.set('#cursor', { x: 1160, y: 1180 });
+      const mostra = (s, t) => {
+        tl.set(s, { autoAlpha: 1 }, t).fromTo(
+          P[s],
+          { opacity: 0, filter: 'blur(7px)' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.18, stagger: 0.07, ease: 'none' },
+          t,
+        );
+      };
+      const some = (s, t) => tl.to(s, { autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, t);
+      const divisa = (y, t, d = 0.6, e = 'power3.inOut') =>
+        tl.to('#cliente', { y, duration: d, ease: e }, t);
+      const fone = (y, t, d = 0.6, e = 'power3.inOut') =>
+        tl.to('#fone', { y, duration: d, ease: e }, t);
+
+      // 1. Um de cada lado da divisa. A resposta acende quando é dita.
+      gsap.set(P['#resposta'], { color: '#c3ccda' });
+      gsap.set('#resposta .mz-ponto', { scale: 0 });
+      tl.to(
+        P['#resposta'],
+        { color: '#0f1b33', duration: 0.12, stagger: 0.09, ease: 'none' },
+        em('f1', 0.46),
+      );
+      tl.to(
+        '#resposta .mz-ponto',
+        { scale: 1, duration: 0.3, ease: 'power4.out' },
+        em('f1', 0.46, 0.4),
+      );
+
+      // 2. Cada pergunta empurra a divisa para baixo e tira espaço do cliente.
+      some('#resposta', em('f2', 0, -0.1));
+      document.querySelectorAll('.pilha').forEach((e, i) => {
+        const t = em('f2', [0.02, 0.3, 0.56][i]);
+        tl.set(e, { autoAlpha: 1 }, t);
+        divisa([820, 950, 1100][i], t, 0.42, 'expo.out');
+      });
+
+      // 3. O lado do cliente sobe e cobre tudo; depois a empresa volta com o cartão do link.
+      divisa(200, em('f3', 0, -0.3), 0.55);
+      tl.set(['#pergunta', '.pilha'], { autoAlpha: 0 }, em('f3', 0, 0.3));
+      mostra('#dele', em('f3', 0, 0.05));
+      const volta = em('f3', 0.4);
+      some('#dele', volta - 0.02);
+      divisa(EMP, volta, 0.6);
+      tl.set('#cartao', { autoAlpha: 1 }, volta).to(
+        '#cartao',
+        { y: CY, duration: 0.65, ease: 'power4.out' },
+        volta + 0.05,
+      );
+      mostra('#p1', volta + 0.25);
+      const cb = q('#cartao'),
+        bt = topo(q('.ui-link-agenda__criar'), cb),
+        lk = topo(q('.ui-link-agenda__lista'), cb),
+        cp = topo(q('.ui-link__copiar'), cb),
+        ur = topo(q('.ui-link__url'), cb);
+      const novo = '.ui-link-agenda__novo',
+        desce = lk.h + 12;
+      gsap.set('.ui-link-agenda__lista', { autoAlpha: 0 });
+      gsap.set(novo, { y: -desce });
+      const alvo = (b, dy = 0) => ({
+        x: CX + (b.x + b.w * 0.62) * C,
+        y: CY + (b.y + b.h * 0.55 + dy) * C,
+      });
+      const aperta = (t) =>
+        tl
+          .to('#cursor', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t - 0.06)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.06);
+      const c1 = em('f3', 0.86);
+      tl.to('#cursor', { ...alvo(bt, -desce), duration: 0.6, ease: 'power3.inOut' }, c1 - 0.72);
+      aperta(c1);
+      tl.to('.ui-link-agenda__criar', { scale: 0.96, duration: 0.08 }, c1 - 0.04).to(
+        '.ui-link-agenda__criar',
+        { scale: 1, duration: 0.14 },
+        c1 + 0.06,
+      );
+      tl.to(novo, { y: 0, duration: 0.42, ease: 'power4.out' }, c1 + 0.1).fromTo(
+        '.ui-link-agenda__lista',
+        { y: -14 },
+        { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power4.out' },
+        c1 + 0.18,
+      );
+
+      // 4. Copiar: o endereço atravessa a divisa e entra no celular do cliente.
+      some('#p1', em('f4', 0, -0.2));
+      mostra('#p2', em('f4', 0, -0.02));
+      const c2 = em('f4', 0.26);
+      tl.to('#cursor', { ...alvo(cp), duration: 0.4, ease: 'power3.inOut' }, c2 - 0.5);
+      aperta(c2);
+      fone(FEMP, em('f4', 0.05), 0.6, 'power4.out');
+      gsap.set('#voa', { x: CX + ur.x * C, y: CY + ur.y * C, width: ur.w * C });
+      tl.set('#voa', { autoAlpha: 1 }, c2 + 0.06).to(
+        '#voa',
+        {
+          y: '-=10',
+          boxShadow: '0 10px 24px rgba(15,27,51,.16)',
+          duration: 0.26,
+          ease: 'power4.out',
+        },
+        c2 + 0.06,
+      );
+      const vai = em('f4', 0.62),
+        bar = topo(q('.barra'), q('#fone')),
+        V = (bar.w * S) / q('#voa').offsetWidth;
+      const desceUrl = tl.to(
+        '#voa',
+        { x: FX + bar.x * S, scale: V, duration: 0.55, ease: 'power2.inOut' },
+        vai,
+      );
+      tl.to('#voa', { y: FEMP + bar.y * S, duration: 0.55, ease: 'power3.in' }, vai);
+      tl.set('#end', { autoAlpha: 1 }, vai + 0.55).set('#voa', { autoAlpha: 0 }, vai + 0.55);
+      tl.to('#cursor', { x: 1180, y: 1000, duration: 0.5, ease: 'power2.in' }, c2 + 0.3);
+
+      // 5. O celular toma o quadro: serviço, dia e horário.
+      const sobe = em('f4', 1, 0.05);
+      some('#p2', sobe);
+      divisa(CLI, sobe, 0.65);
+      fone(FCLI, sobe, 0.65);
+      tl.set('#cartao', { autoAlpha: 0 }, sobe + 0.5);
+      mostra('#p3', sobe + 0.42);
+      const VY = FCLI + 104 * S,
+        ptx = (b) => FX + (28 + b.x + b.w * 0.9) * S - 38,
+        pty = (b, rol) => VY + (b.y + b.h * 0.5 - rol) * S - 38;
+      const rola = (k, de, para, t, d = 0.45) =>
+        tl.fromTo(
+          '#g-' + k,
+          { y: -de },
+          { y: -para, duration: d, ease: 'power3.inOut', immediateRender: false },
+          t,
+        );
+      const troca = (de, para, t) =>
+        tl.set('#g-' + de, { autoAlpha: 0 }, t).set('#g-' + para, { autoAlpha: 1 }, t);
+      const toca = (b, rol, t, antes = 0.42) => {
+        tl.to(
+          '#toque',
+          { x: ptx(b), y: pty(b, rol), duration: antes, ease: 'power3.inOut' },
+          t - antes - 0.06,
+        )
+          .to('#toque', { scale: 0.62, duration: 0.08, ease: 'power2.out' }, t - 0.05)
+          .to('#toque', { scale: 1, duration: 0.18, ease: 'power2.out' }, t + 0.05);
+      };
+      const r0 = acha('servico', '.ui-agendar__servicos').y - 6,
+        sv = acha('servico', '.ui-opcao--servico', 0);
+      gsap.set('#toque', { x: 900, y: 1500 });
+      rola('servico', 0, r0, sobe + 0.75, 0.4);
+      tl.to('#toque', { opacity: 0.92, duration: 0.15 }, em('f5', 0.1));
+      const t1 = em('f5', 0.3);
+      toca(sv, r0, t1);
+      const r1 = acha('dia', '.ui-agendar__semana').y - 4,
+        r2 = acha('hora', '.ui-agendar__dia').y - 10;
+      gsap.set('#g-dia', { y: -r0 });
+      gsap.set('#g-hora', { y: -r1 });
+      troca('servico', 'dia', t1);
+      rola('dia', r0, r1, t1 + 0.14, 0.42);
+      const dq = acha('dia', '.ui-opcao--dia', 2),
+        t2 = em('f5', 0.6);
+      toca(dq, r1, t2, 0.34);
+      troca('dia', 'hora', t2);
+      rola('hora', r1, r2, t2 + 0.14, 0.4);
+      const h = acha('hora', '.ui-opcao--hora', 1),
+        t3 = em('f5', 0.93);
+      toca(h, r2, t3, 0.34);
+      troca('hora', 'marcada', t3);
+      gsap.set('#g-marcada', { y: -r2 });
+
+      // 6. Nome, telefone, aceite e o toque em Agendar.
+      const rn = acha('dados', '.ui-agendar__nome').y - 8,
+        ra = acha('dados', '.ui-agendar__aceite').y - 62;
+      const i6 = em('f6', 0, -0.28);
+      troca('marcada', 'dados', i6);
+      rola('dados', rn - 120, rn, i6, 0.42);
+      const digita = (s, t, d) => {
+        const l = letras(q(s + ' .ui-campo__valor'));
+        gsap.set(l, { autoAlpha: 0 });
+        tl.to(l, { autoAlpha: 1, duration: 0.001, stagger: d / l.length }, t);
+      };
+      digita('#g-dados .ui-agendar__nome', em('f6', 0.12), em('f6', 0.36) - em('f6', 0.12));
+      digita('#g-dados .ui-agendar__telefone', em('f6', 0.38), em('f6', 0.62) - em('f6', 0.38));
+      tl.to('#toque', { opacity: 0, duration: 0.12 }, i6);
+      rola('dados', rn, ra, em('f6', 0.63), 0.32);
+      const ac = acha('dados', '.ui-agendar__aceite'),
+        caixaB = { x: ac.x - 6, y: ac.y, w: 16, h: ac.h },
+        t4 = em('f6', 0.82);
+      tl.to('#toque', { opacity: 0.92, duration: 0.12 }, em('f6', 0.66));
+      toca(caixaB, ra, t4, 0.24);
+      troca('dados', 'aceite', t4);
+      gsap.set('#g-aceite', { y: -ra });
+      const ag = acha('aceite', '.ui-publica__enviar'),
+        t5 = em('f6', 1, 0.12);
+      toca(ag, ra, t5, 0.3);
+      troca('aceite', 'pronto', t5 + 0.1);
+      tl.to('#toque', { opacity: 0, duration: 0.15 }, t5 + 0.12);
+
+      // 7. O horário sobe e pousa na agenda da empresa.
+      const i7 = em('f7', 0.2);
+      some('#p3', i7 - 0.1);
+      divisa(EMP, i7, 0.7);
+      fone(FEMP, i7, 0.7);
+      tl.set('#agenda', { autoAlpha: 1 }, i7);
+      const linhas = document.querySelectorAll('#agenda .ui-painel__linha');
+      gsap.set('#reserva', { x: 80, y: 1010 });
+      gsap.set(linhas[1].children, { autoAlpha: 0 });
+      gsap.set(linhas[2], { y: -56 });
+      gsap.set('#agenda .ui-painel', { overflow: 'hidden' });
+      tl.fromTo(
+        '#reserva',
+        { autoAlpha: 0, scale: 0.6, transformOrigin: '50% 50%' },
+        { autoAlpha: 1, scale: 0.86, duration: 0.1, ease: 'power2.out' },
+        i7 + 0.05,
+      );
+      tl.to(linhas[2], { y: 0, duration: 0.4, ease: 'power3.inOut' }, i7 + 0.3);
+      tl.to(
+        '#reserva',
+        { y: CY + 30 + 57 * S, scale: 1, duration: 0.62, ease: 'power3.inOut' },
+        i7 + 0.13,
+      );
+      tl.to(linhas[1].children, { autoAlpha: 1, duration: 0.01 }, i7 + 1.05);
+      tl.to('#reserva', { autoAlpha: 0, duration: 0.3, ease: 'power2.out' }, i7 + 1.05);
+      mostra('#p4', i7 + 0.5);
+
+      // 8. A confirmação do cliente, de perto, com a frase real em foco.
+      const i8 = em('f8', 0, -0.35),
+        fr = topo(q('#g-pronto .ui-publica__texto-fim'), pag('pronto'));
+      some('#p4', i8);
+      divisa(120, i8, 0.65);
+      tl.to('#fone', { y: 250, duration: 0.65, ease: 'power3.inOut' }, i8);
+      const Z = 2.75,
+        zx = 540 - 207 * Z;
+      tl.to(
+        '#fone',
+        {
+          scale: Z,
+          x: zx,
+          y: 1010 - (104 + fr.y + fr.h / 2) * Z,
+          duration: 0.8,
+          ease: 'power3.inOut',
+        },
+        em('f8', 0.1),
+      );
+      tl.to(
+        '#g-pronto .ui-publica__icone,#g-pronto .ui-publica__titulo-fim,#g-pronto .ui-agendar__anote,#g-pronto .ui-botao',
+        { opacity: 0.28, duration: 0.4 },
+        em('f8', 0.22),
+      );
+      tl.to(
+        '#g-pronto .ui-publica__texto-fim',
+        { color: '#0f1b33', duration: 0.4 },
+        em('f8', 0.22),
+      );
+      tl.set('#agenda', { autoAlpha: 0 }, i8 + 0.7);
+
+      // 9. A divisa sai por baixo e sobra um lado só.
+      const i9 = em('f8', 1, 0.2);
+      divisa(1960, i9, 0.62, 'power3.in');
+      tl.to('#fone', { y: '+=1900', duration: 0.62, ease: 'power3.in' }, i9);
+      mostra('#fim', i9 + 0.55);
+      tl.fromTo(
+        '#marca',
+        { autoAlpha: 0, y: -24 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power4.out' },
+        em('f9', 0.4),
+      );
+      NARRA.legendas(tl, '#legenda');
+      // Bloco comprido: quebra no espaço mais perto do meio.
+      document.querySelectorAll('#legenda span').forEach((e) => {
+        const t = e.textContent;
+        if (t.length < 37) return;
+        const m = [...t.matchAll(/ /g)]
+          .map((x) => x.index)
+          .sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0];
+        e.textContent = t.slice(0, m) + '\n' + t.slice(m + 1);
+      });
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

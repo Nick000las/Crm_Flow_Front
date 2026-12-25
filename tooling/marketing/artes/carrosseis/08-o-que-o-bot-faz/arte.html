@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>O que o bot faz e o que ele não faz</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Linguagem: duas vozes. Balão turquesa à esquerda = o bot faz. Balão branco à direita, no escuro = ele não faz. */
+      .lamina {
+        --ponto: var(--turquesa);
+      }
+      .titulo {
+        font-size: 92px;
+        line-height: 1.05;
+      }
+      .balao {
+        position: absolute;
+        padding: 50px 56px 60px;
+        border-radius: 64px;
+      }
+      .faz {
+        left: 72px;
+        background: var(--turquesa);
+        color: #0f1b33;
+        --ponto: #fff;
+        border-bottom-left-radius: 0;
+        width: 936px;
+      }
+      .nao {
+        right: 72px;
+        background: #fff;
+        color: var(--tinta);
+        --ponto: var(--turquesa);
+        border-bottom-right-radius: 0;
+        width: 850px;
+      }
+      .balao .rot {
+        font: 600 48px/1 'Inter Matiz';
+        letter-spacing: -0.01em;
+        margin-bottom: 26px;
+      }
+      .apoio {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        font-size: 42px;
+        line-height: 1.36;
+        color: var(--ardosia);
+        text-wrap: pretty;
+      }
+      .escura .apoio {
+        color: #d4dbe8;
+      }
+      .o {
+        position: absolute;
+        transform-origin: 0 0;
+      }
+      .teste {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 500 34px/1 'Inter Matiz';
+        background: #e3e8f0;
+        color: var(--tinta);
+      }
+      .escura .teste {
+        background: #22304d;
+        color: #fff;
+      }
+      .dec {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        display: flex;
+        align-items: center;
+        gap: 44px;
+        border-top: 3px solid #d9dfe9;
+        padding-top: 38px;
+      }
+      .dec .b {
+        transform-origin: 0 50%;
+        transform: scale(2.9);
+        width: 310px;
+        flex: none;
+      }
+      .dec p {
+        font: 500 42px/1.32 'Inter Matiz';
+        letter-spacing: -0.012em;
+        text-wrap: pretty;
+      }
+      /* Peças que faltam no kit, copiadas dos componentes do produto (promessas-proibidas.jsx, linha-da-lacuna.jsx). */
+      .px {
+        font-family: 'Inter Matiz';
+        width: 360px;
+        border-radius: 14px;
+        border: 1px solid #dfe4ec;
+        background: #fff;
+        color: #0f1b33;
+        overflow: hidden;
+      }
+      .px h4 {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+      }
+      .px .m {
+        font-size: 12px;
+        line-height: 16px;
+        color: #4b5b75;
+      }
+      .px .cab {
+        padding: 14px 18px;
+      }
+      .px .li {
+        border-top: 1px solid #e5e9f0;
+        padding: 11px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .ui-rascunho {
+        background: #fff !important;
+      }
+      .ui-rascunho__nota {
+        display: none !important;
+      }
+      .ui-bolha--sai .ui-bolha__caixa {
+        background: #e6ecfd !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <div
+        style="
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 790px;
+          bottom: 0;
+          background: var(--tinta);
+        "
+      ></div>
+      <div class="balao faz" style="top: 96px; width: 800px">
+        <h1 class="titulo" style="font-size: 128px; line-height: 1">O que o | bot faz</h1>
+      </div>
+      <div class="o" id="c1" style="left: 112px; top: 530px; transform: scale(2.38)"></div>
+      <div class="balao nao" style="top: 990px; width: 800px; padding-bottom: 54px">
+        <h1 class="titulo" style="font-size: 112px; line-height: 1">e o que ele | não faz.</h1>
+      </div>
+      <p class="teste" style="background: #22304d; color: #fff">
+        Demonstração em ambiente de teste
+      </p>
+    </div>
+
+    <div class="lamina">
+      <div class="balao faz" style="top: 84px">
+        <p class="rot">Faz</p>
+        <h2 class="titulo">Lê a pergunta e escreve o rascunho.</h2>
+      </div>
+      <div class="o" id="c2a" style="left: 72px; top: 530px; transform: scale(2.6)"></div>
+      <div class="o" id="c2b" style="left: 72px; top: 850px; transform: scale(2.6)"></div>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina" style="background: #fff">
+      <h2
+        class="titulo"
+        style="
+          position: absolute;
+          left: 84px;
+          right: 84px;
+          top: 92px;
+          font-size: 120px;
+          line-height: 1.02;
+        "
+      >
+        Uma pessoa decide o que sai.
+      </h2>
+      <div class="dec" style="top: 410px">
+        <div class="b" id="b1"></div>
+        <p>Está bom. A resposta segue para o cliente.</p>
+      </div>
+      <div class="dec" style="top: 625px">
+        <div class="b" id="b2"></div>
+        <p>Quase bom. Você ajusta uma frase e envia.</p>
+      </div>
+      <div class="dec" style="top: 840px">
+        <div class="b" id="b3"></div>
+        <p>O caso pede gente. Você responde no lugar do bot.</p>
+      </div>
+      <p class="apoio" style="top: 1110px; color: var(--tinta)">
+        A resposta espera até alguém decidir. Se você definir um prazo de aprovação, escolha também
+        o que acontece quando ele vence.
+      </p>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina">
+      <div class="o" id="c4" style="left: 72px; top: 120px; transform: scale(2.6)"></div>
+      <div class="balao faz" style="top: 660px">
+        <p class="rot">Faz</p>
+        <h2 class="titulo">Sugere mover o negócio de etapa.</h2>
+      </div>
+      <p class="apoio" style="top: 1110px">
+        Você aprova e o cartão anda. Se rejeitar, diga o motivo: isso ajuda o bot a acertar.
+      </p>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina escura">
+      <div class="balao nao" style="top: 84px">
+        <p class="rot">Não faz</p>
+        <h2 class="titulo">Promessa que você proibiu.</h2>
+      </div>
+      <div class="o" id="c5" style="left: 72px; top: 530px; transform: scale(2.6)"></div>
+      <p class="apoio" style="top: 1140px">
+        Se a resposta tiver um termo da lista, ela não sai e a conversa vai para uma pessoa.
+      </p>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina escura">
+      <div class="o" id="c6" style="left: 72px; top: 110px; transform: scale(2.6)"></div>
+      <div class="balao nao" style="top: 720px">
+        <p class="rot">Não faz</p>
+        <h2 class="titulo">Confirmar pagamento.</h2>
+      </div>
+      <p class="apoio" style="top: 1150px">
+        Essa regra já vem pronta. Quem confere se o dinheiro entrou é a equipe.
+      </p>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina">
+      <div class="balao faz" style="top: 84px">
+        <p class="rot">Faz</p>
+        <h2 class="titulo">Separa a pergunta que não soube.</h2>
+      </div>
+      <div class="o" id="c7" style="left: 72px; top: 560px; transform: scale(2.6)"></div>
+      <p class="apoio" style="top: 1140px">
+        Você responde uma vez, e a resposta entra na base que o bot consulta.
+      </p>
+      <p class="teste">Demonstração em ambiente de teste</p>
+    </div>
+
+    <div class="lamina escura">
+      <h2
+        class="titulo"
+        style="
+          position: absolute;
+          left: 84px;
+          right: 84px;
+          top: 92px;
+          font-size: 150px;
+          line-height: 1.02;
+        "
+      >
+        Quem fala pela sua empresa é a sua equipe.
+      </h2>
+      <div
+        data-logo="escuro"
+        data-altura="116"
+        data-ponto="#12a594"
+        style="position: absolute; left: 84px; top: 1080px"
+      ></div>
+      <p class="apoio" style="top: 1270px; font-size: 46px; color: #fff">
+        Fale com a gente pelo direct.
+      </p>
+    </div>
+
+    <script>
+      const R = (o) => UI.rascunhoBot({ largura: 360, teclas: false, ...o });
+      c1.innerHTML = R({
+        texto: 'Vêm montadas, sim. Prefere receber as 40 de uma vez ou em duas entregas?',
+      });
+      c2a.innerHTML =
+        '<div style="width:360px">' +
+        UI.bolha({
+          texto: 'Dá para receber em duas etapas? 20 agora e 20 no mês que vem',
+          hora: '20:09',
+        }) +
+        '</div>';
+      c2b.innerHTML = R({ texto: 'Dá, sim. Qual a melhor data para receber as 20 primeiras?' });
+      b1.innerHTML = UI.botao({ tamanho: 'sm', icone: 'check', texto: 'Aprovar' });
+      b2.innerHTML = UI.botao({
+        tipo: 'contorno',
+        tamanho: 'sm',
+        icone: 'pencil',
+        texto: 'Editar',
+      });
+      b3.innerHTML = UI.botao({ tipo: 'fantasma', tamanho: 'sm', icone: 'hand', texto: 'Assumir' });
+      c4.innerHTML =
+        '<div style="width:360px;background:#fff;border:1px solid #dfe4ec;border-radius:14px;padding:16px">' +
+        UI.sugestaoBot({ largura: '100%' }) +
+        '</div>';
+      c5.innerHTML =
+        '<div class="px"><div class="cab"><h4>O que o bot não pode prometer</h4></div>' +
+        ['Frete grátis', 'Instalação no mesmo dia', 'Desconto por pagamento antecipado']
+          .map(
+            (t) => `<div class="li"><span>${t}</span>${UI.icone({ nome: 'x', tamanho: 16 })}</div>`,
+          )
+          .join('') +
+        '</div>';
+      c6.innerHTML =
+        '<div style="width:360px;display:grid;gap:10px">' +
+        UI.bolha({ texto: 'Fiz a transferência agora. Já caiu aí?', hora: '10:12' }) +
+        UI.bolha({
+          de: 'equipe',
+          autor: 'Camila Rocha',
+          texto: 'Oi, Marina! Vou conferir com o financeiro e te respondo ainda hoje.',
+          hora: '10:15',
+        }) +
+        '</div>';
+      c7.innerHTML =
+        '<div class="px"><div class="cab"><h4>Perguntas sem resposta</h4></div><div class="li" style="display:grid;gap:10px;padding:14px 18px"><div><p style="font-weight:500">Vocês retiram as cadeiras antigas?</p><p class="m" style="margin-top:4px">4 vezes · Última vez: ontem</p></div><div>' +
+        UI.botao({ tipo: 'contorno', tamanho: 'sm', icone: 'reply', texto: 'Responder' }).replace(
+          'stroke-linejoin="round">',
+          'stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+        ) +
+        '</div></div></div>';
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      MZ.logos();
+    </script>
+  </body>
+</html>

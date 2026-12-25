@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* A lâmina é a planilha. As colunas seguem A, B, C… de uma lâmina para a outra. Linha = 105 px, coluna = 336 px, numeração = 72 px. */
+      :root {
+        --ponto: var(--folha);
+      }
+      .lamina {
+        background: #fff;
+      }
+      .abs {
+        position: absolute;
+      }
+      .let {
+        position: absolute;
+        top: 0;
+        height: 75px;
+        width: 336px;
+        background: #e6ebf3;
+        border-right: 2px solid #c9d2e0;
+        border-bottom: 2px solid #c9d2e0;
+        text-align: center;
+        font: 500 36px/75px 'Inter Matiz';
+        color: var(--ardosia);
+      }
+      .ln {
+        position: absolute;
+        left: 0;
+        width: 72px;
+        height: 105px;
+        background: #e6ebf3;
+        border-right: 2px solid #c9d2e0;
+        border-bottom: 2px solid #c9d2e0;
+        text-align: center;
+        font: 500 32px/103px 'Inter Matiz';
+        color: var(--ardosia);
+        z-index: 3;
+      }
+      .grade {
+        position: absolute;
+        left: 72px;
+        top: 75px;
+        right: 0;
+        bottom: 0;
+        background-image:
+          linear-gradient(#dbe2ec 2px, transparent 2px),
+          linear-gradient(90deg, transparent 334px, #dbe2ec 334px);
+        background-size: 336px 105px;
+        background-position:
+          0 103px,
+          0 0;
+      }
+      .mescla {
+        position: absolute;
+        left: 72px;
+        top: 77px;
+        width: 1008px;
+        height: 416px;
+        background: #fff;
+        border-bottom: 2px solid #dbe2ec;
+      }
+      .titulo {
+        position: absolute;
+        left: 112px;
+        top: 122px;
+        width: 920px;
+        font-size: 108px;
+      }
+      .c {
+        position: absolute;
+        height: 105px;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        font-size: 37px;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .c.bg {
+        background: #fff;
+        border-right: 2px solid #dbe2ec;
+        border-bottom: 2px solid #dbe2ec;
+      }
+      .c.cab {
+        background: var(--tinta);
+        color: #fff;
+        font-weight: 600;
+      }
+      .c.ruim {
+        color: #5d6b83;
+        text-decoration: line-through;
+        text-decoration-thickness: 3px;
+      }
+      .c.n span {
+        text-wrap: balance;
+      }
+      .c.n {
+        font-size: 42px;
+        background: #fff;
+        white-space: normal;
+        line-height: 1.28;
+        color: var(--ardosia);
+        font-weight: 500;
+        align-items: center;
+      }
+      .sel {
+        position: absolute;
+        border: 8px solid var(--folha);
+        background: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        font: 600 48px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .sel::after {
+        content: '';
+        position: absolute;
+        right: -20px;
+        bottom: -20px;
+        width: 28px;
+        height: 28px;
+        background: var(--folha);
+        border: 5px solid #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const X = (i) => 72 + i * 336,
+        Y = (r) => 75 + (r - 1) * 105; // linhas 1 a 13
+      const c = (col, lin, txt, cl = '', w = 1, h = 1) =>
+        `<div class="c ${cl}" style="left:${X(col)}px;top:${Y(lin)}px;width:${w * 336}px;height:${h * 105}px">${txt}</div>`;
+      const sel = (col, lin, txt, w = 1, h = 1, st = '') =>
+        `<div class="sel" style="left:${X(col) - 4}px;top:${Y(lin) - 4}px;width:${col + w >= 3 ? w * 336 + 4 : w * 336 + 6}px;height:${h * 105 + 6}px;${st}">${txt}</div>`;
+      const nota = (lin, txt, h = 2) =>
+        c(0, lin, `<span style="padding:0 16px">${txt}</span>`, 'n bg', 3, h);
+      const LN = Array.from(
+        { length: 13 },
+        (_, i) => `<div class="ln" style="top:${75 + i * 105}px">${i + 1}</div>`,
+      ).join('');
+      const P = [
+        // 1 capa
+        [
+          'Arrume a planilha | antes de importar.',
+          c(0, 5, 'Cliente', 'cab') +
+            c(1, 5, 'Telefone', 'cab') +
+            c(2, 5, 'Origem', 'cab') +
+            [
+              ['Metal Sul', '90000-0142', 'indicação'],
+              ['METALSUL LTDA', '11 90000 0142', 'indic.'],
+              ['', '', ''],
+              ['Paulo (compras)', 'ver com a Bia', 'INDICAÇÃO'],
+              ['Gráfica Horizonte', '(11)90000-0157', 'feira?'],
+              ['TOTAL', '14 clientes', ''],
+              ['Grafica horizonte', '90000-0157', 'Feira SP'],
+            ]
+              .map((r, i) => r.map((t, j) => c(j, 6 + i, t)).join(''))
+              .join('') +
+            sel(0, 13, 'São 6 acertos. Passe para o lado', 3, 1).replace(
+              'width:1086px',
+              'width:1078px',
+            ),
+        ],
+        [
+          'Uma linha, | um cliente.',
+          c(0, 5, 'Antes', 'cab', 3) +
+            c(0, 6, 'CLIENTES DE SÃO PAULO', 'bg', 3) +
+            c(0, 7, 'Metal Sul e Gráfica Horizonte', 'bg', 3) +
+            c(0, 8, 'Total: 14', 'bg', 3) +
+            c(0, 9, 'Depois', 'cab', 3) +
+            sel(0, 10, 'Metal Sul') +
+            c(1, 10, 'São Paulo') +
+            c(2, 10, 'Cliente') +
+            c(0, 11, 'Gráfica Horizonte') +
+            c(1, 11, 'São Paulo') +
+            c(2, 11, 'Em conversa') +
+            nota(12, 'Apague títulos no meio, linhas em branco, totais e células mescladas.'),
+        ],
+        [
+          'Cada dado na | sua coluna.',
+          c(0, 5, 'Antes', 'cab', 3) +
+            c(
+              0,
+              6,
+              '<span style="font-size:50px">Paulo Mendes (compras) 11 90000-0142</span>',
+              'bg',
+              3,
+              2,
+            ) +
+            c(0, 8, 'Nome', 'cab') +
+            c(1, 8, 'Cargo', 'cab') +
+            c(2, 8, 'Telefone', 'cab') +
+            sel(0, 9, 'Paulo Mendes', 1, 1, 'font-size:44px') +
+            sel(1, 9, 'Compras') +
+            sel(2, 9, '(11) 90000-0142', 1, 1, 'font-size:36px;padding:0 16px') +
+            nota(
+              11,
+              'O que está junto não dá para filtrar. Separado, você acha todos os compradores de uma vez.',
+              3,
+            ),
+        ],
+        [
+          'Um formato | por coluna.',
+          c(0, 5, 'Antes', 'cab', 3) +
+            c(0, 6, '90000-0142', 'ruim') +
+            c(1, 6, '11 9 0000 0142', 'ruim') +
+            c(2, 6, '90000 142', 'ruim') +
+            c(0, 7, '(11)90000.0142', 'ruim') +
+            c(1, 7, 'ver com a Bia', 'ruim') +
+            c(2, 7, '11-900000142', 'ruim') +
+            sel(
+              0,
+              8,
+              '(11) 90000-0142',
+              3,
+              3,
+              'font-size:104px;justify-content:center;letter-spacing:-.045em',
+            ).replace('width:1086px', 'width:1078px') +
+            nota(
+              11,
+              'DDD sempre. Data como 11/02/2027. Valor só com número. Cada linha precisa de telefone ou e-mail.',
+              3,
+            ),
+        ],
+        [
+          'Um nome para | cada coisa.',
+          c(0, 5, 'Origem, antes', 'cab', 1.5) +
+            c(1.5, 5, 'Depois', 'cab', 1.5) +
+            ['indicação', 'indic.', 'INDICAÇÃO', 'amigo do Beto']
+              .map((t, i) => c(0, 6 + i, t, '', 1.5))
+              .join('') +
+            sel(1.5, 6, 'Indicação', 1.5, 4, 'font-size:88px;justify-content:center').replace(
+              'width:546px',
+              'width:538px',
+            ) +
+            c(0, 10, 'Feira SP', '', 1.5) +
+            c(0, 11, 'feira?', '', 1.5) +
+            sel(1.5, 10, 'Feira', 1.5, 2, 'font-size:88px;justify-content:center').replace(
+              'width:546px',
+              'width:538px',
+            ) +
+            nota(12, 'Faça a lista de origens antes. Depois use Localizar e substituir.'),
+        ],
+        [
+          'Junte quem está | repetido.',
+          c(0, 5, 'Cliente', 'cab') +
+            c(1, 5, 'Telefone', 'cab') +
+            c(2, 5, 'Último contato', 'cab') +
+            c(0, 6, 'METALSUL LTDA', 'ruim') +
+            c(1, 6, '90000-0142', 'ruim') +
+            c(2, 6, 'março', 'ruim') +
+            c(0, 7, 'Metal sul', 'ruim') +
+            c(1, 7, 'sem telefone', 'ruim') +
+            c(2, 7, 'julho', 'ruim') +
+            sel(0, 8, 'Metal Sul', 3, 2, 'font-size:88px')
+              .replace('width:1086px', 'width:1078px')
+              .replace(
+                '</div>',
+                '<span style="margin-left:auto;font:500 42px Inter Matiz;letter-spacing:-.02em">(11) 90000-0142</span></div>',
+              ) +
+            nota(10, 'Ordene pelo telefone: os repetidos ficam um embaixo do outro.') +
+            nota(
+              12,
+              'Fique com a linha mais completa e copie para ela o que só existe nas outras.',
+            ),
+        ],
+        [
+          'Diga em que pé | está cada um.',
+          c(0, 5, 'Cliente', 'cab') +
+            c(1, 5, 'Responsável', 'cab') +
+            c(2, 5, 'Etapa', 'cab') +
+            [
+              ['Metal Sul', 'Camila', 'Proposta enviada'],
+              ['Gráfica Horizonte', 'Rafael', 'Qualificação'],
+              ['Escola Ipê', 'Camila', 'Novo contato'],
+              ['Avelar Cargas', 'Bianca', 'Negociação'],
+            ]
+              .map((r, i) => c(0, 6 + i, r[0], '', 1) + c(1, 6 + i, r[1]))
+              .join('') +
+            `<div class="sel" style="left:${X(2) - 4}px;top:${Y(6) - 4}px;width:340px;height:426px;flex-direction:column;align-items:flex-start;padding:0">${['Proposta enviada', 'Qualificação', 'Novo contato', 'Negociação'].map((t, i) => `<span style="height:105px;line-height:${i ? 105 : 97}px;padding-left:18px;font-size:36px">${t}</span>`).join('')}</div>` +
+            nota(10, 'Escreva a etapa com o mesmo nome que ela tem no seu funil.') +
+            nota(12, 'Cliente parado há dois anos? Deixe em outra aba e traga depois.'),
+        ],
+      ];
+      P.forEach(([t, h], i) => {
+        document.write(
+          `<div class="lamina"><div class="grade"></div>${[0, 1, 2].map((j) => `<div class="let" style="left:${72 + j * 336}px">${String.fromCharCode(65 + i * 3 + j)}</div>`).join('')}${LN}<div class="let" style="left:0;width:72px"></div><div class="mescla"></div><h2 class="titulo">${t}</h2>${h}</div>`,
+        );
+      });
+    </script>
+    <div class="lamina">
+      <div class="grade"></div>
+      <div class="let" style="left: 0; width: 72px"></div>
+      <div class="let" style="left: 72px">V</div>
+      <div id="ln8"></div>
+      <div
+        class="abs"
+        style="left: 408px; top: 0; right: 0; bottom: 0; background: var(--tinta)"
+      ></div>
+      <div id="esq"></div>
+      <h2
+        class="titulo"
+        style="left: 470px; top: 122px; width: 566px; font-size: 86px; color: #fff"
+      >
+        Cada linha | vira um cartão | no funil.
+      </h2>
+      <div
+        class="abs"
+        id="cart"
+        style="left: 262px; top: 495px; transform: scale(2.5); transform-origin: 0 0"
+      ></div>
+      <p
+        class="abs"
+        style="
+          left: 470px;
+          top: 1132px;
+          width: 530px;
+          font-size: 42px;
+          line-height: 1.3;
+          font-weight: 500;
+          color: #fff;
+        "
+      >
+        Salve e mande para quem cuida da planilha.
+      </p>
+      <div
+        class="abs"
+        style="left: 470px; top: 1276px"
+        data-logo="escuro"
+        data-altura="84"
+        data-ponto="#3fae5a"
+      ></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      ln8.innerHTML = LN;
+      esq.innerHTML = ['Cliente', 'Metal', 'Gráfica', 'Escola', 'Avelar']
+        .map(
+          (t, i) =>
+            `<div class="c ${i ? '' : 'cab'}" style="left:72px;top:${Y(5 + i)}px;width:336px">${t}</div>`,
+        )
+        .join('');
+      cart.innerHTML = UI.cartao({
+        largura: 300,
+        nome: 'Metal Sul',
+        descricao: 'Chapas para o galpão novo',
+        email: 'paulo@exemplo.com.br',
+        telefone: '(11) 90000-0142',
+        valor: 26800,
+        responsavel: 'Camila Rocha',
+      });
+      MZ.logos();
+    </script>
+  </body>
+</html>

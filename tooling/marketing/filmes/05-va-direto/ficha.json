@@ -1,0 +1,46 @@
+{
+  "nome": "Vá direto",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "E. Funcionalidade específica",
+  "objetivo": "Mostrar que qualquer tela do Matiz abre pelo teclado",
+  "publico": "Vendedor e gestor que usam o CRM no computador o dia todo",
+  "jornada": "Uso",
+  "funcionalidade": "77. Buscar ou ir para… (Ctrl+K)",
+  "roteiro": "Alguém procura a previsão no menu. Aperta Ctrl K, a tecla vira a busca, quatro letras deixam um resultado, Enter abre a tela. A tela volta para a tecla.",
+  "cenas": [
+    {
+      "tempo": "0-2,3 s",
+      "imagem": "Teclado gigante; Ctrl e K descem",
+      "texto": "A previsão fica em algum menu.",
+      "narracao": ""
+    },
+    {
+      "tempo": "2,3-4,9 s",
+      "imagem": "A tecla K se abre e vira a busca; a lista encolhe a cada letra",
+      "texto": "Ctrl K abre a busca.",
+      "narracao": ""
+    },
+    {
+      "tempo": "4,9-6,1 s",
+      "imagem": "Câmera fecha no único resultado; Enter",
+      "texto": "(interface) Previsão de vendas",
+      "narracao": ""
+    },
+    {
+      "tempo": "6,1-9,3 s",
+      "imagem": "O resultado vira a tela, os números contam e a câmera desce ao gráfico",
+      "texto": "(interface)",
+      "narracao": ""
+    },
+    {
+      "tempo": "9,3-12,4 s",
+      "imagem": "A tela cabe de novo na tecla K; a barra de espaço traz a marca",
+      "texto": "Vá direto.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "Reunião em cinco minutos e alguém pede a previsão do mês.\n\nNo computador, aperte Ctrl K em qualquer tela do Matiz e escreva as primeiras letras do que precisa: Previsão, Negócios, Agenda. Dá para abrir ações também, como Novo lead. No Mac, a tecla é ⌘ K.\n\nA busca encontra páginas, módulos e ações. Para achar uma pessoa, use a lista de leads.\n\nSalve para lembrar do atalho amanhã cedo.",
+  "hashtags": ["#CRM", "#Atalhos", "#Vendas", "#VendasB2B", "#RotinaComercial"],
+  "cta": "Salve para lembrar do atalho",
+  "formato_referencia": "Recurso curto sem voz, um elemento que se transforma (Pipedrive, brief de 10 s)"
+}

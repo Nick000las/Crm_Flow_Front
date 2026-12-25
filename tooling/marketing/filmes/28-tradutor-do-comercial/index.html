@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tradutor do comercial</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <link rel="stylesheet" href="maquina.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="maquina.js"></script>
+    <style>
+      #conjunto {
+        position: absolute;
+        inset: 0;
+      }
+      #tarefa {
+        position: absolute;
+        left: 84px;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #marca {
+        position: absolute;
+        left: 88px;
+        top: 1490px;
+      }
+      #v5 {
+        font-size: 84px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="19.9"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="cena"
+        data-start="0"
+        data-duration="19.9"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div id="mesa">
+          <div class="saida" id="saida"></div>
+          <div id="corpo"></div>
+          <div id="marca" data-logo="claro" data-altura="118" data-ponto="#f2665c"></div>
+        </div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="1.35"
+        data-duration="0.2"
+        data-track-index="8"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="4.95"
+        data-duration="0.2"
+        data-track-index="8"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="8.25"
+        data-duration="0.2"
+        data-track-index="8"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-start="11.6"
+        data-duration="0.2"
+        data-track-index="8"
+        data-volume="0.55"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="1.5"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="5.1"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="8.4"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="13.8"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+      <audio
+        id="s9"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="16.7"
+        data-duration="0.3"
+        data-track-index="9"
+        data-volume="0.45"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s);
+      q('#saida').innerHTML =
+        '<div id="velhas"><div class="tira" id="antes" style="transform:translate(30px,700px) rotate(4deg)"><span>Mande<br>de novo<i class="mz-ponto"></i></span></div>' +
+        [0, 1, 2].map((i) => tira(i)).join('') +
+        '</div>' +
+        tira(3) +
+        '<div id="tarefa"></div>';
+      q('#corpo').innerHTML = maquina(
+        FALAS.map((f, i) => `<p id="v${i}">${f[0]}</p>`).join('') +
+          '<p id="v4" class="espera">traduzindo…</p><p id="v5"><span>Agora marque<br>a data<i class="mz-ponto"></i></span></p>',
+      );
+      q('#tarefa').innerHTML = UI.tarefas({
+        titulo: 'Em aberto',
+        itens: [
+          {
+            tipo: 'Ligação',
+            titulo: 'Perguntar qual feriado',
+            quando: '09/03/2027',
+            quem: 'Camila Rocha',
+            acoes: false,
+          },
+        ],
+        largura: 268,
+      });
+      gsap.set('#tarefa', { scale: 3.4, y: -520 });
+      MZ.logos();
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(['#v1', '#v2', '#v3', '#v4', '#v5'], { y: 350 });
+      gsap.set('.tira:not(#antes)', { y: -345, autoAlpha: 0 });
+      gsap.set('#tarefa', { autoAlpha: 0 });
+      gsap.set('#marca', { opacity: 0 });
+      // O botão afunda, a luz acende, o papel sai em três puxadas.
+      const aperta = (t) => {
+        tl.to('.botao i', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t).to(
+          '.botao i',
+          { scale: 1, duration: 0.18, ease: 'power2.out' },
+          t + 0.12,
+        );
+      };
+      const luz = (t, on) => tl.set('.led', { backgroundColor: on ? '#f2665c' : '#33425f' }, t);
+      const imprime = (s, t, d = 0.6) => {
+        tl.set(s, { autoAlpha: 1 }, t);
+        [-225, -105, 0].forEach((y, k) =>
+          tl.to(s, { y, duration: (d / 3) * 0.86, ease: 'power2.out' }, t + (k * d) / 3),
+        );
+      };
+      const troca = (a, b, t) => {
+        tl.to(a, { y: -350, duration: 0.34, ease: 'power3.inOut' }, t).to(
+          b,
+          { y: 0, duration: 0.34, ease: 'power3.inOut' },
+          t,
+        );
+      };
+      // A tira destaca e cai no monte da mesa.
+      const POUSO = [
+        [-96, 622, -7],
+        [104, 660, 6],
+        [-34, 560, -3],
+        [60, 1100, 8],
+      ];
+      const cai = (i, t) => {
+        const [x, y, r] = POUSO[i];
+        tl.to('#t' + i, { y, x, rotation: r, duration: 0.5, ease: 'power2.in' }, t);
+      };
+      const volta = (i, t) => {
+        aperta(t);
+        luz(t + 0.05, 1);
+        imprime('#t' + i, t + 0.15);
+        luz(t + 0.8, 0);
+      };
+      volta(0, 1.35);
+      cai(0, 3.75);
+      troca('#v0', '#v1', 3.85);
+      volta(1, 4.95);
+      cai(1, 7.1);
+      troca('#v1', '#v2', 7.2);
+      volta(2, 8.25);
+      // Última frase: a máquina pensa.
+      cai(2, 10.2);
+      troca('#v2', '#v3', 10.3);
+      aperta(11.6);
+      troca('#v3', '#v4', 11.8);
+      [11.9, 12.45, 13].forEach((t) => {
+        luz(t, 1);
+        luz(t + 0.28, 0);
+      });
+      tl.to('#v4', { y: 350, duration: 0.34, ease: 'power3.inOut' }, 13.4).to(
+        '#v3',
+        { y: 0, duration: 0.34, ease: 'power3.inOut' },
+        13.4,
+      );
+      luz(13.75, 1);
+      imprime('#t3', 13.8, 0.75);
+      luz(14.6, 0);
+      // A tradução vira tarefa: a mesa limpa e sai a tarefa do sistema.
+      cai(3, 16.1);
+      tl.to('#velhas', { y: 1000, duration: 0.5, ease: 'power2.in' }, 16.1);
+      troca('#v3', '#v5', 16.2);
+      luz(16.6, 1);
+      tl.set('#tarefa', { autoAlpha: 1 }, 16.7);
+      [-300, -120, 50].forEach((y, k) =>
+        tl.to('#tarefa', { y, duration: 0.2, ease: 'power2.out' }, 16.7 + k * 0.23),
+      );
+      luz(17.4, 0);
+      tl.to('#marca', { opacity: 1, duration: 0.35 }, 17.5);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

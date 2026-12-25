@@ -1,0 +1,65 @@
+{
+  "nome": "Dica 1: etapa boa é a que tem uma pergunta",
+  "serie": "Dica de funil",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar um teste simples para saber se uma etapa do funil está clara.",
+  "publico": "Marcos, dono ou sócio-gestor de PME B2B, que define as etapas do funil",
+  "jornada": "Descoberta",
+  "funcionalidade": "Funil com etapas próprias (2). O filme não mostra o produto.",
+  "roteiro": "Um negócio preso em \"Em andamento\" ganha três leituras diferentes. A linha se refaz com uma pergunta por parada. O ponto passa onde a resposta é sim e espera onde falta. A parada sem pergunta sai da linha.",
+  "cenas": [
+    {
+      "tempo": "0,0 a 5,1 s",
+      "imagem": "Linha horizontal, uma parada, o ponto âmbar preso; os meses passam de ago a fev",
+      "texto": "Em andamento.",
+      "narracao": "O negócio tá em andamento desde agosto. Andamento de quê?"
+    },
+    {
+      "tempo": "5,1 a 9,4 s",
+      "imagem": "Da mesma parada saem três ramos com leituras diferentes",
+      "texto": "Em andamento. Falei uma vez / Mandei proposta / Está quase lá",
+      "narracao": "Com um nome vago, cada um entende uma coisa."
+    },
+    {
+      "tempo": "9,4 a 13,1 s",
+      "imagem": "O ponto cresce, abre o quadro claro e uma linha vertical ganha três paradas vazias",
+      "texto": "Uma pergunta por etapa.",
+      "narracao": "Experimente dar uma pergunta pra cada etapa."
+    },
+    {
+      "tempo": "13,1 a 19,9 s",
+      "imagem": "Uma pergunta entra em cada parada",
+      "texto": "Disse o que precisa? / Recebeu a proposta? / Aprovou a compra?",
+      "narracao": "O cliente já disse do que precisa? Já recebeu a proposta? Quem decide já aprovou?"
+    },
+    {
+      "tempo": "19,9 a 25,4 s",
+      "imagem": "O ponto passa por duas paradas e espera na terceira",
+      "texto": "Sim, avança. / Falta, espera.",
+      "narracao": "Se a resposta é sim, o negócio avança. Se falta, ele espera."
+    },
+    {
+      "tempo": "25,4 a 30,1 s",
+      "imagem": "Aproximação na terceira parada; Camila e Rafael chegam a ela por lados opostos",
+      "texto": "Mesma resposta, mesma etapa.",
+      "narracao": "Aí fica mais fácil todo mundo escolher a mesma etapa."
+    },
+    {
+      "tempo": "30,1 a 33,4 s",
+      "imagem": "\"Em andamento\" volta como quarta parada, sai, e a linha se fecha",
+      "texto": "Sem pergunta? Talvez sobre.",
+      "narracao": "Etapa sem pergunta talvez esteja sobrando."
+    },
+    {
+      "tempo": "33,4 a 39,4 s",
+      "imagem": "A terceira resposta vira sim e o ponto desce até o símbolo da marca",
+      "texto": "Teste com as suas etapas.",
+      "narracao": "Pegue as suas etapas e faça esse teste hoje."
+    }
+  ],
+  "legenda": "Abra o seu funil e leia o nome de cada etapa em voz alta. Alguma delas serviria para quase qualquer negócio?\n\n\"Em andamento\", \"em aberto\" e \"acompanhando\" costumam cair aí. Cada vendedor decide do seu jeito quando mover, e na reunião a mesma coluna conta histórias diferentes.\n\nEscreva ao lado de cada etapa a pergunta que precisa de um sim para o negócio seguir. Se duas etapas pedirem a mesma pergunta, veja se podem virar uma só.\n\nTeste com as suas etapas e mostre para quem cuida do funil.",
+  "hashtags": ["#FunilDeVendas", "#GestaoComercial", "#VendasB2B", "#CRM", "#MatizCRM"],
+  "cta": "Teste com as suas etapas",
+  "formato_referencia": "Série de dicas numeradas com um único diagrama que cresce (formato \"dica N\" de marcas de software de trabalho)",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

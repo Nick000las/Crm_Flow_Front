@@ -1,0 +1,71 @@
+{
+  "nome": "Dica 3: anote o motivo da perda com as mesmas palavras",
+  "serie": "Dica de funil",
+  "categoria": "D. Educativo",
+  "objetivo": "Ensinar a equipe a usar uma lista curta de motivos de perda, para conseguir contar e agir.",
+  "publico": "Marcos, dono ou gestor comercial de PME B2B, e quem cuida do funil",
+  "jornada": "Descoberta",
+  "funcionalidade": "Motivos de perda (4, 23), tratados como prática de gestão, sem mostrar o produto",
+  "roteiro": "Três vendedores anotam a mesma perda com três palavras. Uma lista curta dá a todos a mesma palavra, e os bilhetes viram pilhas que se contam. O ponto marca por onde começar.",
+  "cenas": [
+    {
+      "tempo": "0,3 a 4,9 s",
+      "imagem": "Três bilhetes, de Bianca, Rafael e Camila, chegam à mesa",
+      "texto": "Por que a venda caiu?",
+      "narracao": "Um vendedor anotou preço. Outro escreveu caro. O terceiro, sem verba."
+    },
+    {
+      "tempo": "5,5 a 9,3 s",
+      "imagem": "Cada bilhete cai no seu monte",
+      "texto": "Três palavras, três montes.",
+      "narracao": "Pode ser o mesmo motivo, escrito de três jeitos."
+    },
+    {
+      "tempo": "9,8 a 13,6 s",
+      "imagem": "Um número 1 sobe sobre cada monte",
+      "texto": "1, 1, 1",
+      "narracao": "Na hora de contar, cada um cai num monte."
+    },
+    {
+      "tempo": "14,2 a 17,2 s",
+      "imagem": "A folha entra e empurra os montes para fora; três iniciais mostram que a lista é da equipe",
+      "texto": "Uma lista curta.",
+      "narracao": "Faça uma lista curta pra equipe inteira."
+    },
+    {
+      "tempo": "17,7 a 22,3 s",
+      "imagem": "Os quatro motivos são escritos junto com a voz",
+      "texto": "Preço, Concorrente, Parou de responder, Adiou a compra",
+      "narracao": "Pode ter preço, concorrente, parou de responder e adiou a compra."
+    },
+    {
+      "tempo": "23,0 a 27,2 s",
+      "imagem": "Os bilhetes recebem a palavra Preço, a palavra antiga vira anotação e os três formam uma pilha",
+      "texto": "Mesmo motivo, mesma palavra.",
+      "narracao": "Perdeu, escolha um da lista. O resto vai na anotação."
+    },
+    {
+      "tempo": "27,8 a 32,0 s",
+      "imagem": "Papéis caem e formam quatro pilhas: 9, 4, 6 e 3, total de 22",
+      "texto": "Conte as pilhas.",
+      "narracao": "Depois de uns meses, conte quantas vezes cada um apareceu."
+    },
+    {
+      "tempo": "32,6 a 35,3 s",
+      "imagem": "O ponto da frase pousa no alto da pilha maior",
+      "texto": "Comece por aqui.",
+      "narracao": "Aí comece pelo que mais aparece."
+    },
+    {
+      "tempo": "35,8 a 38,4 s",
+      "imagem": "As pilhas descem para a mesa e a lista volta inteira, com a marca",
+      "texto": "Leve para a reunião.",
+      "narracao": "Leve essa lista pra próxima reunião."
+    }
+  ],
+  "legenda": "Bianca anotou “preço”. Rafael, “caro”. Camila, “sem verba”.\n\nQuando cada um escreve do seu jeito, a mesma perda aparece três vezes na contagem. Combine de quatro a seis motivos com a equipe, escolha sempre um deles e deixe o detalhe para a anotação.\n\nAs quantidades do vídeo são um exemplo. Leve a lista para a próxima reunião e ajuste com quem vende.",
+  "hashtags": ["#MatizCRM", "#FunilDeVendas", "#GestaoComercial", "#VendasB2B", "#EquipeDeVendas"],
+  "cta": "Leve a lista para a próxima reunião",
+  "formato_referencia": "Dica numerada de série educativa: um só objeto que se transforma em gráfico",
+  "aviso_ia": "Narração feita com voz sintética. Ao publicar, marque o rótulo de conteúdo com IA do Instagram."
+}

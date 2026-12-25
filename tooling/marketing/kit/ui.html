@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <title>Kit de interface do Matiz</title>
+  <link rel="stylesheet" href="ui.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #f3f5f9;
+      color: #0f1b33;
+      font:
+        14px/1.5 'Geist Matiz',
+        sans-serif;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 24px;
+    }
+    h2 {
+      font:
+        600 13px/1.4 'Geist Matiz',
+        sans-serif;
+      margin: 0 0 10px;
+    }
+    .caso {
+      margin: 0 0 40px;
+    }
+    .palco {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    body.ui-escuro {
+      background: #0b1220;
+      color: #e8edf7;
+    }
+  </style>
+  <h1>Kit de interface do Matiz</h1>
+  <div id="galeria"></div>
+  <script src="ui.js"></script>
+  <script>
+    // ui.html?escuro mostra o tema escuro.
+    if (location.search === '?escuro') document.body.classList.add('ui-escuro');
+    const U = window.UI;
+    const casos = [
+      [
+        'cartao: repouso, sobre, arrastando, origem, esfriando',
+        [
+          {},
+          { estado: 'sobre' },
+          { estado: 'arrastando' },
+          { estado: 'origem' },
+          { esfriando: 5 },
+        ].map((e) => U.cartao({ largura: 288, ...e })),
+      ],
+      [
+        'coluna: repouso e destino',
+        [U.coluna({ altura: 560 }), U.coluna({ altura: 560, estado: 'destino' })],
+      ],
+      ['quadro', [U.quadro({ altura: 560 })]],
+      ['faixas', [U.faixas({ largura: 768 }), U.faixas({ largura: 768, sobre: 'ganhou' })]],
+      [
+        'editorEtapas, etapaPainel, corDaEtapa',
+        [U.editorEtapas(), U.etapaPainel(), U.corDaEtapa()],
+      ],
+      [
+        'tarefa: aberta, atrasada, feita',
+        ['aberta', 'atrasada', 'feita'].map((estado) => U.tarefa({ estado, largura: 520 })),
+      ],
+      ['tarefas, novaTarefa', [U.tarefas({ largura: 560 }), U.novaTarefa()]],
+      [
+        'painel',
+        ['atrasados', 'esfriando', 'agenda', 'conversas', 'funil'].map((tipo) =>
+          U.painel({ tipo, largura: 480 }),
+        ),
+      ],
+      ['indicadores', [U.indicadores({ largura: 1136 })]],
+      ['historico, alteracoes', [U.historico({ largura: 560 }), U.alteracoes({ largura: 560 })]],
+      [
+        'orcamentos (versões)',
+        [
+          U.orcamentos(),
+          U.orcamento({ situacao: 'rascunho' }),
+          U.orcamento({ situacao: 'aceito' }),
+        ],
+      ],
+      [
+        'orcamentoEditor: dentro e acima do teto',
+        [
+          U.orcamentoEditor({ desconto: '8' }),
+          U.orcamentoEditor({ desconto: '18', foco: 'desconto' }),
+        ],
+      ],
+      ['motivoPerda', [U.motivoPerda(), U.motivoPerda({ escolhido: 0 })]],
+      [
+        'previsaoNumeros, previsaoGrafico',
+        [U.previsaoNumeros(), U.previsaoGrafico(), U.previsaoNumeros({ empilhado: true })],
+      ],
+      ['acerto, acertoGrafico', [U.acerto(), U.acertoGrafico()]],
+      [
+        'busca',
+        [
+          U.busca(),
+          U.busca({
+            texto: '',
+            grupos: [
+              {
+                titulo: 'Ações rápidas',
+                itens: [
+                  { nome: 'Novo lead', modulo: 'CRM', ic: 'plus' },
+                  { nome: 'Importar leads por planilha', modulo: 'CRM', ic: 'upload' },
+                ],
+              },
+            ],
+          }),
+        ],
+      ],
+      [
+        'importação',
+        [
+          U.passosImportacao(),
+          U.importarMapear(),
+          U.importarRevisar(),
+          U.importarResultado(),
+          U.importarResultado({ feitas: 19, criadas: 18, atualizadas: 1, erros: 0 }),
+        ],
+      ],
+      ['formularioPublico', [U.formularioPublico(), U.formularioPublico({ enviado: true })]],
+      [
+        'agendaPublica: servico, horario, escolhido, confirmado',
+        ['servico', 'horario', 'escolhido', 'confirmado'].map((etapa) =>
+          U.agendaPublica({ etapa }),
+        ),
+      ],
+      [
+        'barraSelecao, listaLeads, editarEmMassa',
+        [
+          U.barraSelecao(),
+          U.listaLeads(),
+          U.editarEmMassa({ lista: true, ativa: 2 }),
+          U.editarEmMassa({ responsavel: 'Camila Rocha' }),
+        ],
+      ],
+      [
+        'cnpj: digitado, consultando, achou',
+        [{ cursor: true }, { estado: 'consultando' }, { estado: 'achou' }].map(U.cnpj),
+      ],
+      ['distribuicao', [U.distribuicao()]],
+      ['contato (painel do negócio)', [U.contato()]],
+      ['permissoes, autonomia', [U.permissoes(), U.autonomia()]],
+      [
+        'colunaEquipe, cartaoEquipe, checklist',
+        [
+          U.colunaEquipe(),
+          U.colunaEquipe({ sobre: true, cartoes: [] }),
+          U.cartaoEquipe({ prazoEstado: 'overdue' }),
+          U.cartaoEquipe({ estado: 'arrastando' }),
+          U.checklist(),
+        ],
+      ],
+      [
+        'conversa: rascunho do bot e respostas rápidas',
+        [
+          U.conversa(),
+          U.conversa({
+            rodape: 'respostas',
+            bot: 'calado',
+            compositor: { texto: '/', foco: true },
+          }),
+        ],
+      ],
+      [
+        'bolha, rascunhoBot, sugestaoBot, conversaNaLista',
+        [
+          U.bolha({ largura: 420 }),
+          U.bolha({ de: 'equipe', texto: 'Consigo entregar na quinta.', largura: 420 }),
+          U.rascunhoBot(),
+          U.sugestaoBot(),
+          U.conversaNaLista(),
+        ],
+      ],
+      ['novoFunil: sem escolha e escolhido', [U.novoFunil({ escolhido: -1 }), U.novoFunil()]],
+      [
+        'novoGrupo, grupos, novaRegraDistribuicao',
+        [U.novoGrupo(), U.novaRegraDistribuicao(), U.grupos()],
+      ],
+      [
+        'novaRegraCampo, faltaPreencher, regrasDeCampo',
+        [
+          U.novaRegraCampo(),
+          U.novaRegraCampo({ aba: 'campo' }),
+          U.faltaPreencher(),
+          U.faltaPreencher({
+            campos: [{ rotulo: 'Quantidade de peças', valor: '40', cursor: true, estado: 'foco' }],
+          }),
+          U.regrasDeCampo(),
+        ],
+      ],
+      [
+        'linkAgendamento',
+        [
+          U.linkAgendamento(),
+          U.linkAgendamento({
+            abas: false,
+            textos: false,
+            links: [{ ativo: false }],
+            para: 'Um profissional',
+            quem: 'Rafael Nunes',
+            largura: 760,
+          }),
+        ],
+      ],
+      [
+        'pendencias, pendenciasLista, atualizarData',
+        [
+          U.pendencias({ aberto: 'Atrasados' }),
+          U.pendenciasLista(),
+          U.pendencias({ colunas: 2 }),
+          U.atualizarData({ data: '16/02/2027' }),
+        ],
+      ],
+      [
+        'notaInterna, transferirConversa',
+        [
+          U.notaInterna({
+            texto: 'Cliente pediu desconto de 5%. @Ca',
+            colegas: ['Camila Rocha'],
+            foco: true,
+          }),
+          U.notaInterna({
+            texto: 'Cliente pediu desconto de 5%. @Camila Rocha confere para mim?',
+            avisa: ['Camila Rocha'],
+          }),
+          U.transferirConversa(),
+          U.transferirConversa({
+            para: 'Bianca Prado · 4 de 15',
+            nota: 'Cliente espera a resposta sobre o prazo de entrega.',
+          }),
+        ],
+      ],
+      [
+        'conversa com nota e transferência',
+        [
+          U.conversa({
+            rodape: '',
+            bot: 'calado',
+            itens: [
+              {},
+              { nota: {} },
+              {
+                acontecimento: {
+                  ic: 'arrow-right-left',
+                  texto: 'Rafael Nunes transferiu para Bianca Prado',
+                  detalhe: 'Prazo combinado: quinta.',
+                  hora: '20:33',
+                },
+              },
+            ],
+          }),
+          U.agendaPublica({ etapa: 'escolhido', privacidade: true }),
+        ],
+      ],
+      [
+        'botao',
+        ['primario', 'contorno', 'secundario', 'fantasma', 'ganhou', 'perdeu']
+          .map((tipo) => U.botao({ tipo, texto: 'Aprovar' }))
+          .concat(U.botao({ texto: 'Aprovar', estado: 'desligado' })),
+      ],
+      [
+        'selo, etiqueta, avatar',
+        ['neutro', 'primario', 'info', 'sucesso', 'aviso', 'perigo', 'contorno']
+          .map((tom) => U.selo({ tom, texto: tom }))
+          .concat(
+            U.etiqueta({ texto: 'Prioridade', cor: 'vermelho' }),
+            U.avatar({ nome: 'Camila Rocha' }),
+            U.avatar({ nome: 'Camila Rocha', tom: 'azul' }),
+          ),
+      ],
+      [
+        'aviso, campo, caixa, radio, chave, tecla',
+        [
+          U.aviso(),
+          U.campo({ rotulo: 'Nome', valor: 'Marina', cursor: true, estado: 'foco', largura: 240 }),
+          U.caixa(),
+          U.caixa({ marcada: true }),
+          U.radio({ marcado: true }),
+          U.chave({ ligada: true }),
+          U.tecla({ texto: 'Esc' }),
+        ],
+      ],
+      ['cursor: seta e mao', [U.cursor({ tamanho: 72 }), U.cursor({ tipo: 'mao', tamanho: 72 })]],
+      [
+        'janela, celular (molduras)',
+        [
+          U.janela({ largura: 700, conteudo: U.conversa({ largura: '100%', rodape: '' }) }),
+          U.celular({ conteudo: U.agendaPublica({ largura: '100%', etapa: 'confirmado' }) }),
+        ],
+      ],
+    ];
+    document.querySelector('#galeria').innerHTML = casos
+      .map(
+        ([n, h]) =>
+          `<section class="caso"><h2>${n}</h2><div class="palco">${h.join('')}</div></section>`,
+      )
+      .join('');
+  </script>
+</html>

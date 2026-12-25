@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="maquina.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="maquina.js"></script>
+  </head>
+  <body>
+    <div class="lamina capa" style="background: #fff; --ponto: var(--coral)">
+      <p class="serie">POV do comercial</p>
+      <h1 class="titulo" style="font-size: 132px">O que o cliente | quis dizer.</h1>
+      <div
+        id="m"
+        style="position: absolute; left: 0; top: 440px; width: 1080px; height: 1480px"
+      ></div>
+    </div>
+    <script>
+      MZ.palavras('.titulo');
+      m.innerHTML =
+        '<div class="saida">' + tira(0) + '</div>' + maquina('<p>' + FALAS[0][0] + '</p>');
+    </script>
+  </body>
+</html>

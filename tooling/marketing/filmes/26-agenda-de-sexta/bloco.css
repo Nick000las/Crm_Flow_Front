@@ -1,0 +1,160 @@
+/* Bloco de mesa destacável: papel, encadernação e etiquetas adesivas. */
+#mesa {
+  position: absolute;
+  inset: 0;
+  background: var(--tinta);
+  --ponto: var(--coral);
+}
+.bloco {
+  position: absolute;
+  left: 60px;
+  top: 236px;
+  width: 960px;
+  height: 1470px;
+}
+.pilha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px;
+  border-radius: 0 0 22px 22px;
+}
+.folha {
+  position: absolute;
+  left: 0;
+  top: 58px;
+  width: 960px;
+  height: 1380px;
+  background: #fff;
+  border-radius: 0 0 22px 22px;
+  color: var(--tinta);
+  box-shadow: 0 0 0 2px #dbe2ec;
+}
+.lombada {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 980px;
+  height: 76px;
+  border-radius: 20px 20px 6px 6px;
+  background: var(--ardosia);
+}
+.lombada i {
+  position: absolute;
+  top: 28px;
+  width: 64px;
+  height: 12px;
+  border-radius: 6px;
+  background: #c9d2df;
+}
+.picote {
+  position: absolute;
+  left: 0;
+  top: 76px;
+  width: 960px;
+  height: 20px;
+  background: #fff;
+  border-bottom: 5px dotted #aeb9c9;
+}
+.dia {
+  position: absolute;
+  left: 44px;
+  top: 76px;
+  font-size: 150px;
+  line-height: 1;
+}
+.num {
+  position: absolute;
+  right: 44px;
+  top: 76px;
+  font-size: 150px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.regua {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 296px;
+  height: 640px;
+}
+.hora {
+  position: absolute;
+  left: 44px;
+  right: 28px;
+  height: 0;
+  border-top: 2px solid #e3e8f0;
+}
+.hora b {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  font: 500 36px/1 'Inter Matiz';
+  color: var(--ardosia);
+  letter-spacing: -0.02em;
+  background: #fff;
+}
+.faixa {
+  position: absolute;
+  left: 146px;
+  width: 786px;
+  border-radius: 14px;
+}
+.plano {
+  top: 4px;
+  height: 632px;
+  background: var(--coral);
+  color: var(--tinta);
+}
+.plano p {
+  position: absolute;
+  left: 32px;
+  top: 30px;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  font: 600 78px/1 'Plus Jakarta Sans';
+  letter-spacing: -0.035em;
+}
+.plano small {
+  position: absolute;
+  left: 34px;
+  top: 132px;
+  font: 500 44px/1 'Inter Matiz';
+  letter-spacing: -0.01em;
+}
+.adesivo {
+  background: var(--tinta);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  font: 600 43px/1.12 'Inter Matiz';
+  letter-spacing: -0.022em;
+}
+.feitas {
+  position: absolute;
+  left: 44px;
+  top: 1000px;
+  right: 44px;
+  border-top: 4px solid var(--tinta);
+  padding-top: 34px;
+  font: 600 44px/1 'Inter Matiz';
+  letter-spacing: -0.02em;
+}
+.feitas div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+.feitas i {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 5px solid var(--tinta);
+}
+.feitas span {
+  position: absolute;
+  right: 0;
+  top: 34px;
+}

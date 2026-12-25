@@ -1,0 +1,15 @@
+{
+  "nome": "O que saber antes de discar",
+  "categoria": "D. Educativo",
+  "objetivo": "Entregar uma lista rápida de preparo para ligação.",
+  "tema": "Preparo da ligação",
+  "publico": "Camila, vendedora ou SDR",
+  "jornada": "Uso",
+  "laminas": [
+    "O que saber antes de discar. 1 nome, 2 cargo, 3 empresa, 4 pedido, 5 valor, 6 prazo, 7 objeção, 8 decisor, 9 combinado."
+  ],
+  "legenda": "O cliente atende, você diz o nome da empresa e ele pergunta: “É sobre aquilo que eu te pedi?”. É. Só que você não lembra o que era.\n\nPasse pelas nove teclas antes de ligar. A nove é a mais esquecida: o que ficou combinado na última conversa. Comece a ligação por ela.\n\nSalve e abra antes da próxima chamada.",
+  "hashtags": ["#MatizCRM", "#VendasB2B", "#Prospecção", "#SDR", "#LigaçãoDeVendas"],
+  "cta": "Salve e abra antes da próxima chamada",
+  "formato_referencia": "Checklist em forma de teclado"
+}

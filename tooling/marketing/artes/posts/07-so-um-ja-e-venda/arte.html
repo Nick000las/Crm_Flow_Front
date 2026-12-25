@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--turquesa);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 132px;
+      }
+      .f {
+        left: 80px;
+        width: 920px;
+      }
+      .f h2 {
+        font: 600 46px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+      }
+      .bar {
+        height: 136px;
+        border-radius: 20px;
+        margin: 18px 0 18px;
+        padding-left: 28px;
+        font: 600 68px/136px 'Plus Jakarta Sans';
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+      }
+      .f p {
+        font: 500 38px/1.2 'Inter Matiz';
+        color: var(--ardosia);
+        letter-spacing: -0.01em;
+      }
+      .b1 {
+        width: 470px;
+        background: var(--turquesa);
+        color: #fff;
+      }
+      .b2 {
+        width: 401px;
+        background: #bfe5e0;
+      }
+      .b3 {
+        width: 920px;
+        border: 4px dashed #8a97ad;
+        line-height: 128px;
+        padding-left: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo">Só um destes | já é venda.</h1>
+      <div class="f" style="top: 442px">
+        <h2>Realizado</h2>
+        <div class="bar b1">R$ 223.450</div>
+        <p data-texto>O cliente já disse sim.</p>
+      </div>
+      <div class="f" style="top: 766px">
+        <h2>Valor provável</h2>
+        <div class="bar b2">R$ 190.423</div>
+        <p data-texto>O que está em aberto, pela chance de cada um.</p>
+      </div>
+      <div class="f" style="top: 1090px">
+        <h2>Se tudo fechar</h2>
+        <div class="bar b3">R$ 437.150</div>
+        <p data-texto>O que está em aberto, se ninguém desistir.</p>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+    </script>
+  </body>
+</html>

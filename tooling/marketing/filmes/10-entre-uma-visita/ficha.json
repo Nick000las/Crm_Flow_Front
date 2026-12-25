@@ -1,0 +1,46 @@
+{
+  "nome": "Entre uma visita e outra",
+  "serie": "Recurso em 15 segundos",
+  "categoria": "A. Demonstrativo",
+  "objetivo": "Mostrar que dá para mudar a etapa pelo celular, no intervalo entre visitas, com registro no histórico.",
+  "publico": "Camila, vendedora que passa o dia em visitas, e Marcos, que acompanha o funil",
+  "jornada": "Consideração",
+  "funcionalidade": "Uso no celular pelo navegador e histórico de alterações",
+  "roteiro": "A agenda do dia tem uma visita às 10h e outra às 11h30. O ponto da frase cai entre as duas, a agenda se abre e revela o celular. O ponto vira o dedo e muda a etapa do negócio. A mudança aparece no histórico. A agenda se fecha e o vídeo volta ao começo.",
+  "cenas": [
+    {
+      "tempo": "0 a 1,6 s",
+      "imagem": "Agenda de hoje sobre fundo claro; o ponto da frase cai entre as visitas",
+      "texto": "Entre uma visita e outra.",
+      "narracao": ""
+    },
+    {
+      "tempo": "1,6 a 6,2 s",
+      "imagem": "A agenda se abre e revela o celular; três toques mudam a etapa",
+      "texto": "",
+      "narracao": ""
+    },
+    {
+      "tempo": "6,2 a 8,1 s",
+      "imagem": "Aproximação no negócio: Negociação e 75%",
+      "texto": "Etapa alterada.",
+      "narracao": ""
+    },
+    {
+      "tempo": "8,1 a 11,1 s",
+      "imagem": "Histórico no celular com a alteração de hoje",
+      "texto": "Fica no histórico.",
+      "narracao": ""
+    },
+    {
+      "tempo": "11,1 a 14,6 s",
+      "imagem": "A agenda se fecha com a marca na faixa e volta ao primeiro quadro",
+      "texto": "Entre uma visita e outra.",
+      "narracao": ""
+    }
+  ],
+  "legenda": "A visita das 10h acabou bem. A próxima é às 11h30. Quando você atualiza o funil: agora, no carro parado, ou às sete da noite, de memória?\n\nO Matiz abre no navegador do celular e a tela se ajusta. Você muda a etapa ali mesmo, e o histórico guarda quem mudou, o quê e quando.\n\nMostre para quem cuida do funil.",
+  "hashtags": ["#MatizCRM", "#VendasExternas", "#CRM", "#VendasB2B", "#FunilDeVendas"],
+  "cta": "Mostre para quem cuida do funil",
+  "formato_referencia": "Vídeo em laço de 10 a 15 s, com a cena aberta ao meio para revelar o produto"
+}

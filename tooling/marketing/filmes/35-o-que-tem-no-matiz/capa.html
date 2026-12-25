@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/matiz.js"></script>
+    <style>
+      :root {
+        --ponto: var(--folha);
+      }
+      .s p {
+        position: absolute;
+        left: 90px;
+        font: 600 112px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.04em;
+      }
+      .s i {
+        position: absolute;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--folha);
+      }
+      .s hr {
+        position: absolute;
+        left: 90px;
+        width: 900px;
+        border: 0;
+        height: 2px;
+        background: #d3dbe8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina capa">
+      <p class="serie">Rodada de recursos</p>
+      <h1 class="titulo" style="font-size: 160px">O que tem | no Matiz.</h1>
+      <div class="s" id="s"></div>
+    </div>
+    <script>
+      MZ.palavras('h1');
+      s.innerHTML =
+        ['Funil', 'Campos', 'Orçamento', 'Previsão', 'Agenda', 'Tarefas']
+          .map(
+            (n, i) =>
+              `<hr style="top:${760 + i * 153}px"><p style="top:${778 + i * 153}px">${n}</p>`,
+          )
+          .join('') + '<i style="top:812px"></i>';
+    </script>
+  </body>
+</html>

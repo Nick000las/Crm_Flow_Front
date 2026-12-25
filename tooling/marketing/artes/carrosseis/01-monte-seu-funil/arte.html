@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* A escada de colunas do símbolo: cada passo é uma coluna, e ela atravessa a borda entre duas lâminas. */
+      .abs {
+        position: absolute;
+      }
+      .titulo {
+        position: absolute;
+        left: 80px;
+        top: 88px;
+        width: 920px;
+        font-size: 104px;
+      }
+      .apoio {
+        position: absolute;
+        color: var(--ardosia);
+        font-size: 42px;
+      }
+      .escura .apoio {
+        color: #c9d2e3;
+      }
+      .col {
+        position: absolute;
+        bottom: 0;
+        background: var(--tinta);
+        border-radius: 44px 44px 0 0;
+        color: #fff;
+      }
+      .escura .col {
+        background: #fff;
+        color: var(--tinta);
+      }
+      .col b {
+        position: absolute;
+        top: 34px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font: 600 100px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.04em;
+      }
+      .col i {
+        position: absolute;
+        left: 50%;
+        top: 176px;
+        font: 600 66px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        writing-mode: vertical-rl;
+        transform: translateX(-50%) rotate(180deg);
+        transform-origin: center;
+        white-space: nowrap;
+      }
+      .campo {
+        position: absolute;
+        left: 236px;
+        right: 104px;
+      }
+      .tira {
+        position: absolute;
+        background: #fff;
+        border-radius: 28px;
+        border: 2px solid #dfe5ef;
+        padding: 28px 44px 22px;
+      }
+      .tira h3 {
+        font: 600 40px/1.2 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+        margin-bottom: 14px;
+      }
+      .tira p {
+        font-size: 38px;
+        line-height: 1.2;
+        padding: 11px 0;
+        border-top: 2px solid #e8ecf3;
+        color: var(--ardosia);
+      }
+      .junta {
+        display: grid;
+        grid-template-columns: 426px 44px 1fr;
+        align-items: center;
+        column-gap: 22px;
+        padding: 24px 0;
+        border-top: 2px solid #d5dce8;
+      }
+      .junta p {
+        font-size: 38px;
+        line-height: 1.36;
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+        color: var(--ardosia);
+      }
+      .junta svg {
+        height: 100%;
+        width: 50px;
+      }
+      .junta h3 {
+        font: 600 52px/1.05 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .nome {
+        padding: 15px 0 17px;
+        border-top: 2px solid #d5dce8;
+      }
+      .nome del {
+        font-size: 34px;
+        color: #5d6b83;
+        text-decoration-thickness: 3px;
+      }
+      .nome h3 {
+        font: 600 56px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.035em;
+        margin: 0 0 2px;
+      }
+      .nome p {
+        font-size: 36px;
+        color: var(--ardosia);
+      }
+      .porta {
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        column-gap: 22px;
+        padding: 36px 0;
+        border-top: 2px solid #d5dce8;
+      }
+      .porta h3 {
+        grid-column: 1/3;
+        font-size: 38px;
+        font-weight: 500;
+        color: var(--ardosia);
+        margin-bottom: 12px;
+      }
+      .porta p {
+        font: 600 48px/1.12 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .porta span {
+        width: 48px;
+        height: 48px;
+        border: 5px solid var(--tinta);
+        border-radius: 12px;
+        margin-top: 2px;
+      }
+      .regra {
+        border-top: 4px solid var(--tinta);
+        padding-top: 22px;
+      }
+      .regra h3 {
+        font: 600 46px/1.12 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        margin-bottom: 10px;
+      }
+      .regra p {
+        font-size: 38px;
+        line-height: 1.3;
+        color: var(--ardosia);
+      }
+      .fx {
+        position: absolute;
+        left: 80px;
+        height: 128px;
+        border-radius: 0 64px 64px 0;
+        background: #fff;
+        color: var(--tinta);
+        display: flex;
+        align-items: center;
+        padding-left: 40px;
+        font: 600 54px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+        border-radius: 36px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <h1 class="titulo" style="font-size: 124px; top: 84px">Monte seu funil | em 6 passos.</h1>
+      <div id="capa"></div>
+    </div>
+
+    <div class="lamina" data-p="1">
+      <h2 class="titulo">Liste as últimas | 10 vendas.</h2>
+      <p class="apoio campo" style="top: 340px">
+        Escreva o que aconteceu em cada uma, do primeiro contato ao pedido.
+      </p>
+      <div class="tira" style="left: 236px; width: 740px; top: 480px">
+        <h3>Escritório contábil, ar para 3 salas</h3>
+        <p>Ligou pedindo preço</p>
+        <p>Fomos medir as salas</p>
+        <p>Mandamos o orçamento</p>
+        <p>Pediu para dividir em 3 vezes</p>
+        <p>Aprovou e marcou a instalação</p>
+      </div>
+      <div class="tira" style="left: 236px; width: 740px; top: 956px">
+        <h3>Clínica, troca de 6 aparelhos</h3>
+        <p>Chamou no WhatsApp</p>
+        <p>Mandou a planta do andar</p>
+        <p>Refizemos a proposta duas vezes</p>
+        <p>O sócio pediu desconto</p>
+      </div>
+    </div>
+
+    <div class="lamina" data-p="2">
+      <h2 class="titulo">Junte o que | se repete.</h2>
+      <p class="apoio campo" style="top: 340px">
+        Frases diferentes, mesmo momento da venda. Isso é uma etapa.
+      </p>
+      <div class="campo" style="top: 508px" id="juntas"></div>
+    </div>
+
+    <div class="lamina" data-p="3">
+      <h2 class="titulo">Dê nome ao que | já aconteceu.</h2>
+      <p class="apoio campo" style="top: 340px">
+        Assim, duas pessoas olham o mesmo negócio e escolhem a mesma etapa.
+      </p>
+      <div class="campo" style="top: 474px" id="nomes"></div>
+    </div>
+
+    <div class="lamina" data-p="4">
+      <h2 class="titulo">Diga o que falta | para avançar.</h2>
+      <p class="apoio campo" style="top: 340px">
+        Um dado por etapa. Sem ele, o negócio espera onde está.
+      </p>
+      <div class="campo" style="top: 512px" id="portas"></div>
+    </div>
+
+    <div class="lamina" data-p="5">
+      <h2 class="titulo">Anote a chance | e o prazo.</h2>
+      <p class="apoio campo" style="top: 340px">
+        Comece com um palpite. Com 20 negócios encerrados, corrija.
+      </p>
+      <div class="abs" style="left: 236px; top: 500px; width: 740px; overflow: hidden">
+        <div id="etapas" style="transform: scale(2.72); transform-origin: 0 0; width: 480px"></div>
+      </div>
+    </div>
+
+    <div class="lamina" data-p="6">
+      <h2 class="titulo">Teste com os | negócios de hoje.</h2>
+      <div
+        class="abs"
+        style="left: 236px; top: 372px; transform: scale(2.5); transform-origin: 0 0"
+        id="cartao"
+      ></div>
+      <div class="regra campo" style="top: 900px">
+        <h3>Cabe em duas etapas?</h3>
+        <p>Falta critério. Volte ao passo 4.</p>
+      </div>
+      <div class="regra campo" style="top: 1128px">
+        <h3>Sobrou sem lugar?</h3>
+        <p>Falta uma etapa. Volte ao passo 2.</p>
+      </div>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo" style="font-size: 104px">Um funil que a | equipe entende.</h2>
+      <div id="fim"></div>
+      <p class="apoio" style="left: 80px; top: 1216px; width: 560px; color: #fff; font-size: 46px">
+        Salve para montar o seu na próxima reunião.
+      </p>
+      <div class="abs" style="right: 80px; top: 1224px" data-logo="escuro" data-altura="104"></div>
+    </div>
+
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      const V = ['Liste', 'Junte', 'Nomeie', 'Exija', 'Estime', 'Teste'],
+        topo = [372, 456, 540, 624, 708, 792];
+      // capa: a escada inteira
+      let h = '';
+      V.forEach((v, i) => {
+        h += `<div class="col" style="left:${80 + i * 156}px;width:140px;top:${440 + i * 92}px"><b>${i + 1}</b><i>${v}</i></div>`;
+      });
+      capa.innerHTML =
+        h +
+        `<div class="abs" style="left:${80 + 5 * 156 + 8}px;top:${440 + 5 * 92 - 152}px;width:124px;height:124px;border-radius:50%;background:var(--azul)"></div>`;
+      // miolo: a coluna do passo começa 56 px antes, na lâmina anterior
+      document.querySelectorAll('[data-p]').forEach((l) => {
+        const p = +l.dataset.p;
+        const c = (n, x) =>
+          `<div class="col" style="left:${x}px;width:232px;top:${topo[n - 1]}px"><b style="left:56px;width:176px">${n}</b><i style="left:144px">${V[n - 1]}</i></div>`;
+        l.insertAdjacentHTML('beforeend', c(p, -56) + (p < 6 ? c(p + 1, 1024) : ''));
+      });
+      const chave =
+        '<svg viewBox="0 0 50 100" preserveAspectRatio="none"><path d="M2 3H14Q25 3 25 16V84Q25 97 14 97H2M25 50H48" fill="none" stroke="#2d5bff" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>';
+      juntas.innerHTML = [
+        ['Ligou pedindo preço|Chamou no WhatsApp', 'Contato'],
+        ['Fomos medir as salas|Mandou a planta', 'Visita'],
+        ['Mandamos o orçamento|Refizemos a proposta', 'Preço'],
+        ['Pediu 3 vezes|O sócio quer desconto', 'Acerto'],
+        ['Aprovou o valor|Marcou a instalação', 'Sim'],
+      ]
+        .map(
+          ([a, b]) =>
+            `<div class="junta"><p>${a.replace('|', '<br>')}</p>${chave}<h3>${b}</h3></div>`,
+        )
+        .join('');
+      nomes.innerHTML = [
+        ['Contato', 'Pediu orçamento', 'O que ele quer resolver?'],
+        ['Visita', 'Local medido', 'Já temos as medidas?'],
+        ['Preço', 'Orçamento enviado', 'O cliente recebeu o valor?'],
+        ['Acerto', 'Condição combinada', 'Quem decide já disse sim?'],
+        ['Sim', 'Instalação marcada', 'Tem dia na agenda?'],
+      ]
+        .map(([a, b, c]) => `<div class="nome"><del>${a}</del><h3>${b}</h3><p>${c}</p></div>`)
+        .join('');
+      portas.innerHTML = [
+        ['Para entrar em Local medido', 'Medidas e foto das salas'],
+        ['Para entrar em Orçamento enviado', 'Valor e data de validade'],
+        ['Para entrar em Condição combinada', 'O sim de quem decide'],
+        ['Para entrar em Instalação marcada', 'Dia e hora combinados'],
+      ]
+        .map(([a, b]) => `<div class="porta"><h3>${a}</h3><span></span><p>${b}</p></div>`)
+        .join('');
+      etapas.innerHTML = UI.editorEtapas({
+        soLista: true,
+        largura: 480,
+        estilo: 'padding:0',
+        etapas: [
+          { nome: 'Pediu orçamento', cor: '#3b82f6', chance: 10, dias: 2, negocios: 9 },
+          { nome: 'Local medido', cor: '#6366f1', chance: 30, dias: 4, negocios: 6 },
+          { nome: 'Orçamento enviado', cor: '#8b5cf6', chance: 50, dias: 5, negocios: 8 },
+          { nome: 'Condição combinada', cor: '#f59e0b', chance: 70, dias: 7, negocios: 4 },
+          { nome: 'Instalação marcada', cor: '#f97316', chance: 90, dias: 7, negocios: 3 },
+        ],
+      });
+      cartao.innerHTML = UI.cartao({
+        largura: 296,
+        nome: 'Sérgio Lacerda',
+        descricao: 'Ar-condicionado para o auditório',
+        email: '',
+        telefone: '(11) 90000-0148',
+        valor: 32400,
+        responsavel: 'Rafael Nunes',
+      });
+      const F = [
+        'Pediu orçamento',
+        'Local medido',
+        'Orçamento enviado',
+        'Condição combinada',
+        'Instalação marcada',
+      ];
+      fim.innerHTML = F.map(
+        (n, i) =>
+          `<div class="fx" style="top:${400 + i * 148}px;width:${920 - i * 74}px${i == 4 ? ';background:var(--azul);color:#fff' : ''}">${n}</div>`,
+      ).join('');
+      MZ.logos();
+      {
+        const e = etapas.parentElement;
+        e.style.height = etapas.getBoundingClientRect().height + 'px';
+      }
+    </script>
+  </body>
+</html>

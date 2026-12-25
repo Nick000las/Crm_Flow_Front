@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      /* Pergunta enorme em cima, prova embaixo; uma faixa corrida atravessa as lâminas. */
+      :root {
+        --ponto: var(--turquesa);
+      }
+      .abs {
+        position: absolute;
+      }
+      .titulo {
+        position: absolute;
+        left: 80px;
+        top: 88px;
+        width: 920px;
+        font-size: 116px;
+        line-height: 1.02;
+      }
+      .branca {
+        background: #fff;
+      }
+      .faixa {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 124px;
+        background: var(--turquesa);
+        color: var(--tinta);
+        overflow: hidden;
+      }
+      .faixa div {
+        position: absolute;
+        top: 0;
+        white-space: nowrap;
+        font: 600 50px/124px 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+      }
+      .faixa u {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--tinta);
+        margin: 0 38px 6px;
+        vertical-align: middle;
+      }
+      .peca {
+        position: absolute;
+        left: 80px;
+        width: 920px;
+        font-size: 44px;
+        line-height: 1.32;
+        font-weight: 500;
+        letter-spacing: -0.012em;
+      }
+      .peca b {
+        display: block;
+        font: 600 44px/1.3 'Plus Jakarta Sans';
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+        color: var(--tinta);
+      }
+      .peca {
+        text-wrap: pretty;
+      }
+      .peca {
+        color: var(--ardosia);
+      }
+      .escura .peca {
+        color: #c9d2e3;
+      }
+      .escura .peca b {
+        color: #fff;
+      }
+      .toque {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 27px 0;
+        border-top: 3px solid rgba(255, 255, 255, 0.22);
+        font: 600 52px/1.1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .toque span {
+        display: flex;
+        gap: 16px;
+      }
+      .toque span i {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+      }
+      .folha {
+        position: absolute;
+        background: #fff;
+        border: 3px solid var(--tinta);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .folha div {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0 36px;
+        height: 92px;
+        border-top: 2px solid #dfe5ef;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      .folha div:first-child {
+        background: var(--tinta);
+        color: #fff;
+        border: 0;
+        font: 600 40px/1 'Inter Matiz';
+      }
+      .vis {
+        display: grid;
+        grid-template-columns: 1fr 176px 208px;
+        align-items: center;
+        border-top: 3px solid rgba(255, 255, 255, 0.22);
+        height: 114px;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      .vis i {
+        justify-self: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+      }
+      .vis i.s {
+        background: #fff;
+      }
+      .vis em {
+        font-style: normal;
+        justify-self: center;
+        font-size: 40px;
+        color: #c9d2e3;
+      }
+      .nota {
+        display: grid;
+        grid-template-columns: 1fr 92px 92px;
+        align-items: center;
+        height: 142px;
+        border-top: 3px solid var(--tinta);
+        font: 600 50px/1.08 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .nota i {
+        justify-self: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 5px solid var(--tinta);
+      }
+      .nota em {
+        font: 500 38px/1 'Inter Matiz';
+        justify-self: center;
+        color: var(--ardosia);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <svg class="abs" style="left: 0; top: 0" width="1080" height="1440" viewBox="0 0 1080 1440">
+        <g transform="translate(-160 82)">
+          <path
+            d="M560 610 A215 215 0 1 1 838 812 Q775 838 775 930"
+            fill="none"
+            stroke="#fff"
+            stroke-width="124"
+            stroke-linecap="butt"
+          />
+          <circle cx="775" cy="1096" r="84" fill="#12a594" />
+        </g>
+      </svg>
+      <h1 class="titulo" style="font-size: 97px">5 perguntas antes | de escolher um CRM</h1>
+    </div>
+
+    <div class="lamina branca">
+      <h2 class="titulo">Dá para usar os nomes das nossas etapas?</h2>
+      <div
+        class="abs"
+        style="left: 80px; top: 566px; width: 1100px; transform-origin: 0 0"
+        id="q1"
+      ></div>
+      <p class="peca" style="top: 972px">
+        <b>Peça na demonstração</b>“Troque ‘Prospecção’ por ‘Visita feita’ agora, na minha frente.”
+        Quem precisa abrir chamado já respondeu.
+      </p>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo">Quantos toques para anotar uma ligação?</h2>
+      <div class="abs" style="left: 80px; top: 500px; width: 920px" id="q2"></div>
+      <p class="peca" style="top: 1000px">
+        <b>Faça o teste no celular</b>Entregue o aparelho ao vendedor que menos gosta de sistema.
+        Conte os toques e risque os círculos.
+      </p>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo">Se eu sair, os dados vêm comigo?</h2>
+      <div class="folha" style="left: 80px; top: 492px; width: 920px">
+        <div>O arquivo exportado precisa trazer</div>
+        <div>Nome, telefone e e-mail</div>
+        <div>Etapa e valor de cada negócio</div>
+        <div>Quem atende cada cliente</div>
+        <div>Os campos que você criou</div>
+      </div>
+      <p class="peca" style="top: 1014px">
+        <b>Peça na demonstração</b>Uma exportação de verdade, em planilha. Abra o arquivo ali mesmo
+        e confira coluna por coluna.
+      </p>
+    </div>
+
+    <div class="lamina escura">
+      <h2 class="titulo">Quem vê | o quê?</h2>
+      <div class="abs" style="left: 80px; top: 372px; width: 920px" id="q4"></div>
+      <p class="peca" style="top: 1022px">
+        <b>Entre com o usuário de um vendedor</b>Procure a margem de um produto. Achou? Peça para
+        esconder.
+      </p>
+    </div>
+
+    <div class="lamina branca">
+      <h2 class="titulo">Quem me ajuda depois que eu assinar?</h2>
+      <div class="abs" style="left: 80px; top: 548px; width: 920px" id="q5"></div>
+      <p class="peca" style="top: 1010px">
+        <b>Pergunte antes de assinar</b>Mande uma dúvida real em um dia comum. A resposta que você
+        receber agora é a melhor amostra que vai ter.
+      </p>
+    </div>
+
+    <div class="lamina">
+      <h2 class="titulo" style="font-size: 96px">Leve esta ficha para | a demonstração.</h2>
+      <div class="abs" style="left: 80px; top: 340px; width: 920px" id="ficha"></div>
+      <p class="peca" style="top: 1196px; width: 560px; color: var(--tinta)">
+        Salve e marque enquanto o vendedor mostra a tela.
+      </p>
+      <div
+        class="abs"
+        style="right: 80px; top: 1204px"
+        data-logo="claro"
+        data-altura="92"
+        data-ponto="#12a594"
+      ></div>
+    </div>
+
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      q1.innerHTML = UI.editorEtapas({
+        soLista: true,
+        largura: 440,
+        estilo: 'padding:0',
+        etapas: [
+          { nome: 'Primeira conversa', cor: '#3b82f6', chance: 10, dias: 3, negocios: 10 },
+          {
+            nome: 'Visita feita',
+            estado: 'renomeando',
+            cor: '#6366f1',
+            chance: 40,
+            dias: 5,
+            negocios: 11,
+          },
+        ],
+      });
+      q1.style.transform = 'scale(2.7)';
+      q2.innerHTML =
+        [
+          ['Abrir o cliente', 3],
+          ['Escrever o que foi dito', 4],
+          ['Marcar o próximo contato', 4],
+        ]
+          .map(([a, n]) => `<div class="toque">${a}<span>${'<i></i>'.repeat(n)}</span></div>`)
+          .join('') +
+        '<div class="toque" style="font-weight:500;color:#c9d2e3;font-size:44px">Total<span style="width:190px;border-bottom:5px solid #fff;height:52px"></span></div>';
+      q4.innerHTML =
+        `<div class="vis" style="border:0;height:80px"><span></span><em>Dono</em><em>Vendedor</em></div>` +
+        [
+          ['Clientes do vendedor', 1, 1],
+          ['Clientes dos colegas', 1, 0],
+          ['Custo e margem', 1, 0],
+          ['Teto de desconto', 1, 1],
+        ]
+          .map(
+            ([a, b, c]) =>
+              `<div class="vis"><span>${a}</span><i class="${b ? 's' : ''}"></i><i class="${c ? 's' : ''}"></i></div>`,
+          )
+          .join('');
+      q5.innerHTML = `<svg width="920" height="420" viewBox="0 0 920 420" font-family="Inter Matiz" font-weight="500" fill="#0f1b33"><path d="M34 190H886" stroke="#0f1b33" stroke-width="6"/><circle cx="34" cy="190" r="34"/><circle cx="886" cy="190" r="31" fill="#fff" stroke="#0f1b33" stroke-width="6"/><text x="0" y="112" font-family="Plus Jakarta Sans" font-weight="600" font-size="100" letter-spacing="-4">10h12</text><text x="920" y="112" text-anchor="end" font-family="Plus Jakarta Sans" font-weight="600" font-size="100" letter-spacing="-4">__h__</text><text x="0" y="290" font-size="42">Você perguntou</text><text x="920" y="290" text-anchor="end" font-size="42">Alguém respondeu</text></svg>`;
+      ficha.innerHTML =
+        `<div class="nota" style="border:0;height:64px"><span></span><em>Sim</em><em>Não</em></div>` +
+        [
+          'Troca o nome da etapa na hora',
+          'Anota a ligação pelo celular',
+          'Exporta tudo em planilha',
+          'Esconde a margem',
+          'Responde antes de eu assinar',
+        ]
+          .map((t) => `<div class="nota"><span>${t}</span><i></i><i></i></div>`)
+          .join('');
+      const L = document.querySelectorAll('.lamina'),
+        T = [
+          'Muda o nome da etapa na hora?',
+          'Quantos toques?',
+          'Meus dados vêm comigo?',
+          'Quem vê a margem?',
+          'Quem responde depois?',
+        ];
+      L.forEach((l, i) => {
+        if (i > 5) return;
+        l.insertAdjacentHTML(
+          'beforeend',
+          `<div class="faixa"><div style="left:${-i * 1080 + 80}px">${[...T, ...T, ...T].map((t) => t + '<u></u>').join('')}</div></div>`,
+        );
+      });
+      MZ.logos();
+    </script>
+  </body>
+</html>

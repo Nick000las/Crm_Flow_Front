@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--azul);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 74px;
+        top: 250px;
+        font-size: 158px;
+      }
+      .mk {
+        left: 80px;
+        top: 96px;
+      }
+      svg.g {
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina escura">
+      <div class="mk" id="mk"></div>
+      <h1 class="titulo">Seu jeito | de vender</h1>
+      <svg class="g" width="1080" height="1440">
+        <g fill="#fff">
+          <rect x="80" y="690" width="243" height="1000" rx="121.5" />
+          <rect x="418" y="894" width="243" height="900" rx="121.5" />
+          <rect x="757" y="1073" width="243" height="900" rx="121.5" />
+        </g>
+        <circle cx="878.500" cy="824" r="128" fill="#2d5bff" />
+      </svg>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      mk.innerHTML = MZ.palavra({ altura: 92, cor: '#fff' });
+    </script>
+  </body>
+</html>

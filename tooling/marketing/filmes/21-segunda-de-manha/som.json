@@ -1,0 +1,11 @@
+{
+  "clima": "manhã calma, piano leve com passo de caminhada",
+  "bpm": 112,
+  "porque": "os papéis saem e o caderno vira a tela Início",
+  "energia": "media",
+  "momento": 13.8,
+  "momento_fala": {
+    "fala": "f3",
+    "parte": 0.17
+  }
+}

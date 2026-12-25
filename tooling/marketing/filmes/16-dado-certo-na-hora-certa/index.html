@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Peça o dado certo na hora certa</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      /* Só cala o aviso do kit: nenhuma peça deste filme usa a letra de largura fixa. */
+      @font-face {
+        font-family: 'SFMono-Regular';
+        src: url('assets/fonts/inter.woff2') format('woff2');
+      }
+      #root {
+        --ponto: var(--turquesa);
+      }
+      .fundo {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      .peca {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .frase {
+        position: absolute;
+        left: 90px;
+        top: 285px;
+        width: 920px;
+        font-size: 118px;
+        line-height: 1.02;
+      }
+      .clara {
+        color: #fff;
+      }
+      /* Portas: duas folhas de Tinta que fecham e abrem a cena. */
+      .porta {
+        position: absolute;
+        top: 0;
+        width: 541px;
+        height: 1920px;
+        background: var(--tinta);
+      }
+      #pe {
+        left: 0;
+      }
+      #pd {
+        left: 540px;
+      }
+      #regras {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        width: 380px;
+      }
+      #destino {
+        background: #fff;
+        border-radius: 14px;
+      }
+      #ficha {
+        width: 160px;
+      }
+      #ficha .ui-campo {
+        display: flex;
+        margin-bottom: 16px;
+      }
+      #janela {
+        position: absolute;
+        left: 80px;
+        top: 590px;
+        width: 920px;
+        height: 1330px;
+        overflow: hidden;
+        border-radius: 30px 30px 0 0;
+      }
+      #etapas {
+        position: absolute;
+        left: 90px;
+        top: 0;
+        width: 900px;
+      }
+      #etapas p {
+        position: absolute;
+        left: 0;
+        font:
+          600 60px/1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.03em;
+        color: var(--tinta);
+        white-space: nowrap;
+      }
+      #etapas i {
+        position: absolute;
+        left: 0;
+        height: 3px;
+        width: 900px;
+        background: #cfd6e2;
+        transform-origin: 0 50%;
+      }
+      .l {
+        display: none;
+      }
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 30;
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.015em;
+        color: #fff;
+        background: #0f1b33;
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        border-radius: 18px;
+        padding: 14px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="38.05"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="38.05"
+        data-track-index="0"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="fundo"></div>
+        <h1 class="titulo frase" id="t1" style="font-size: 140px">Quantas | peças?</h1>
+        <h1 class="titulo frase" id="t3">Um dado | por etapa.</h1>
+        <div id="etapas">
+          <p style="top: 604px">Novo contato</p>
+          <i style="top: 682px"></i>
+          <p style="top: 716px">Qualificação</p>
+          <i style="top: 794px"></i>
+          <p style="top: 828px">Proposta enviada</p>
+        </div>
+        <div class="peca" id="ficha"></div>
+        <div class="peca" id="chegada"></div>
+        <h1 class="titulo frase" id="t8" style="font-size: 102px">
+          Salve para | revisar os campos.
+        </h1>
+        <div
+          id="marca"
+          data-logo="claro"
+          data-altura="100"
+          data-ponto="#12a594"
+          style="position: absolute; left: 90px; top: 1146px"
+        ></div>
+        <div class="porta" id="pe"></div>
+        <div class="porta" id="pd"></div>
+        <h1 class="titulo frase clara" id="t4">1. Nova | regra.</h1>
+        <h1 class="titulo frase clara" id="t5">2. Etapa | e campo.</h1>
+        <h1 class="titulo frase clara" id="t6">3. O sistema | pede.</h1>
+        <div class="peca" id="regras"></div>
+        <div id="janela"><div class="peca" id="nova"></div></div>
+        <div class="peca" id="destino"></div>
+        <div class="peca" id="levado"></div>
+        <div class="peca" id="falta"></div>
+        <div id="cursor"></div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/papel-pagina-2.wav"
+        data-fala="f2"
+        data-parte="0.25"
+        data-soma="0"
+        data-start="6.63"
+        data-duration="0.4"
+        data-track-index="8"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/gaveta-deslizando.wav"
+        data-fala="f4"
+        data-parte="0"
+        data-soma="-0.35"
+        data-start="14.53"
+        data-duration="1.3"
+        data-track-index="9"
+        data-volume="0.25"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f4"
+        data-parte="0.55"
+        data-soma="0"
+        data-start="16.98"
+        data-duration="0.18"
+        data-track-index="10"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f5"
+        data-parte="0.32"
+        data-soma="0"
+        data-start="20.41"
+        data-duration="0.18"
+        data-track-index="11"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-fala="f6"
+        data-parte="0.12"
+        data-soma="0"
+        data-start="24.15"
+        data-duration="0.3"
+        data-track-index="12"
+        data-volume="0.3"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/clique-mouse-1.wav"
+        data-fala="f7"
+        data-parte="0.56"
+        data-soma="0"
+        data-start="30.81"
+        data-duration="0.18"
+        data-track-index="13"
+        data-volume="0.35"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-fala="f8"
+        data-parte="0.05"
+        data-soma="0"
+        data-start="33.32"
+        data-duration="0.57"
+        data-track-index="14"
+        data-volume="0.25"
+      ></audio>
+    </div>
+    <script>
+      const q = (s) => document.querySelector(s),
+        qa = (s) => [...document.querySelectorAll(s)],
+        em = NARRA.em;
+      const FIC = ['Nome', 'Empresa', 'Cargo', 'E-mail', 'Telefone', 'CNPJ', 'Cidade'],
+        DEP = [
+          'UF',
+          'CEP',
+          'Endereço',
+          'Origem do lead',
+          'Campanha (UTM)',
+          'Próximo follow-up',
+          'Etiquetas',
+          'CPF',
+          'Data de conversão',
+          'Perfil',
+          'Data prevista de fechamento',
+        ];
+      const C = 5.6;
+      q('#ficha').innerHTML =
+        FIC.map((r) => UI.campo({ rotulo: r })).join('') +
+        UI.campo({ rotulo: 'Quantidade de peças', cursor: true, estado: 'foco', id: 'chave' }) +
+        DEP.map((r) => UI.campo({ rotulo: r })).join('');
+      const marina = {
+        nome: 'Marina Couto',
+        descricao: 'Cadeiras para o segundo andar',
+        email: '',
+        telefone: '',
+        valor: 47600,
+        responsavel: 'Bianca Prado',
+      };
+      q('#regras').innerHTML = UI.regrasDeCampo({
+        largura: 348,
+        itens: [
+          {
+            campo: 'Motivo da perda',
+            sistema: true,
+            texto: 'Para marcar o negócio como perdido, exigir Motivo da perda',
+          },
+        ],
+      });
+      q('#nova').innerHTML = UI.novaRegraCampo({
+        largura: 400,
+        frase: ' ',
+        marcadas: [],
+        campo: '',
+      });
+      q('#destino').innerHTML = UI.coluna({
+        id: 'cd',
+        nome: 'Proposta enviada',
+        contagem: 0,
+        soma: 0,
+        cartoes: [],
+        estado: 'destino',
+        altura: 300,
+        adicionar: false,
+      });
+      q('#chegada').innerHTML = UI.coluna({
+        id: 'cc',
+        nome: 'Proposta enviada',
+        contagem: 1,
+        soma: 47600,
+        cartoes: [marina],
+        adicionar: false,
+      });
+      q('#levado').innerHTML = UI.cartao({ ...marina, estado: 'arrastando' });
+      q('#falta').innerHTML = UI.faltaPreencher({
+        largura: 380,
+        campos: [{ rotulo: 'Quantidade de peças', cursor: true, estado: 'foco' }],
+      });
+      q('#falta .ui-campo__valor').innerHTML = '<span class="l">4</span><span class="l">0</span>';
+      q('#cursor').innerHTML = UI.cursor({ tamanho: 96 });
+      MZ.logos();
+      // Medidas em px do componente, lidas uma vez.
+      const base = q('#root').getBoundingClientRect();
+      const caixa = (s) => {
+        const r = (typeof s === 'string' ? q(s) : s).getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+      };
+      const chave = caixa('#chave');
+      const tl = gsap.timeline({ paused: true });
+      const T = {};
+      ['t1', 't3', 't4', 't5', 't6', 't8'].forEach((i) => {
+        T[i] = MZ.palavras('#' + i, { janela: true });
+        if (i !== 't1') gsap.set(T[i], { yPercent: 125, autoAlpha: 0 });
+      });
+      const entra = (i, t) =>
+        tl
+          .set(T[i], { autoAlpha: 1 }, t)
+          .to(T[i], { yPercent: 0, duration: 0.55, stagger: 0.08, ease: 'power4.out' }, t);
+      const sai = (i, t) =>
+        tl
+          .to(T[i], { yPercent: -125, duration: 0.26, ease: 'power3.in' }, t)
+          .set(T[i], { autoAlpha: 0 }, t + 0.27);
+      gsap.set('#cursor', { x: 1130, y: 1420, autoAlpha: 0 });
+      const vai = (p, t, d = 0.7) =>
+        tl.to('#cursor', { x: p.x, y: p.y, duration: d, ease: 'power3.inOut' }, t - d - 0.08);
+      const aperta = (t) =>
+        tl
+          .to('#cursor', { scale: 0.86, duration: 0.08, ease: 'power2.out' }, t - 0.06)
+          .to('#cursor', { scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.04);
+      const centro = (b, fx = 0.55, fy = 0.55) => ({ x: b.x + b.w * fx, y: b.y + b.h * fy });
+
+      // f1: um campo vazio, enorme, com o cursor de texto piscando.
+      const FX = 92,
+        naChave = (s, y) => ({ x: FX, y: y - chave.y * s, scale: s });
+      gsap.set('#ficha', naChave(C, 690));
+      const outros = qa('#ficha .ui-campo').filter((e) => e.id !== 'chave');
+      gsap.set(outros, { opacity: 0 });
+      const barra = q('#chave .ui-cursor-texto');
+      for (let t = 0.5; t < em('f2', 0, -0.3); t += 1.06)
+        tl.set(barra, { opacity: 0 }, t).set(barra, { opacity: 1 }, t + 0.53);
+      tl.fromTo(
+        '#ficha',
+        naChave(5.1, 690),
+        { ...naChave(C, 690), duration: em('f2', 0, -0.35), ease: 'sine.inOut' },
+        0,
+      );
+      // f2: a câmera recua e o campo é só um no meio de uma ficha sem fim, que corre.
+      const f2 = em('f2', 0, -0.3),
+        R = 5.6 * 0.62;
+      sai('t1', f2);
+      tl.set(outros, { opacity: 1 }, f2 + 0.02);
+      tl.to(
+        '#ficha',
+        { ...naChave(R, 760), x: (1080 - 160 * R) / 2, duration: 0.8, ease: 'power3.inOut' },
+        f2,
+      );
+      const alto = q('#ficha').offsetHeight * R;
+      tl.to(
+        '#ficha',
+        { y: 1980 - alto, duration: em('f2', 1, 0.05) - f2 - 0.75, ease: 'power2.inOut' },
+        f2 + 0.75,
+      );
+      // f3: volta ao que importa; o campo encosta na etapa em que faz falta.
+      const f3 = em('f3', 0, -0.35);
+      tl.to('#ficha', { ...naChave(4.6, 640), duration: 0.75, ease: 'power3.inOut' }, f3).to(
+        outros,
+        { opacity: 0, duration: 0.3, ease: 'power2.in' },
+        f3 + 0.22,
+      );
+      entra('t3', f3 + 0.45);
+      const enc = em('f3', 0.42);
+      gsap.set('#etapas p, #etapas i', { autoAlpha: 0 });
+      tl.to('#ficha', { ...naChave(2.7, 918), duration: 0.65, ease: 'power3.inOut' }, enc);
+      [...q('#etapas').children].forEach((e, i) =>
+        tl.fromTo(
+          e,
+          { autoAlpha: 0, y: 26 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out', immediateRender: false },
+          enc + 0.5 + [0, 0.1, 0.18, 0.25, 0.3][i],
+        ),
+      );
+      tl.to('#etapas p:not(:last-child)', { color: '#8a95a8', duration: 0.35 }, em('f3', 0.75));
+      // f4: as portas de Tinta fecham; a tela de regras aparece sobre elas.
+      const f4 = em('f4', 0, -0.35),
+        SR = 2.42;
+      tl.to(
+        ['#t3', '#etapas', '#ficha'],
+        { opacity: 0, duration: 0.2, ease: 'power2.in' },
+        f4 - 0.1,
+      ).set(['#t3', '#etapas', '#ficha', ...T.t3], { autoAlpha: 0 }, f4 + 0.11);
+      gsap.set('#pe', { xPercent: -100 });
+      gsap.set('#pd', { xPercent: 100 });
+      tl.to(['#pe', '#pd'], { xPercent: 0, duration: 0.55, ease: 'power3.inOut' }, f4);
+      gsap.set('#regras', { x: 80, y: 600, scale: SR });
+      gsap.set('#nova', { x: 0, y: 0, scale: 2.3 });
+      const bNova = caixa('#regras .ui-regras-campo__nova'),
+        bRegras = caixa('#regras');
+      entra('t4', f4 + 0.5);
+      tl.set('#marca', { autoAlpha: 0 }, 0);
+      tl.fromTo(
+        '#regras',
+        { y: 700, autoAlpha: 0 },
+        { y: 600, autoAlpha: 1, duration: 0.55, ease: 'power4.out' },
+        f4 + 0.45,
+      );
+      const c4 = em('f4', 0.55);
+      tl.set('#cursor', { autoAlpha: 1 }, c4 - 0.8);
+      vai(centro(bNova), c4);
+      aperta(c4);
+      // O diálogo nasce do botão.
+      const n0 = `inset(${bNova.y - 590}px ${1000 - bNova.x - bNova.w}px ${1920 - bNova.y - bNova.h}px ${bNova.x - 80}px round 24px)`;
+      gsap.set('#janela', { clipPath: n0, autoAlpha: 0 });
+      tl.set('#janela', { autoAlpha: 1 }, c4 + 0.1).fromTo(
+        '#janela',
+        { clipPath: n0 },
+        { clipPath: 'inset(0px 0px 0px 0px round 30px)', duration: 0.55, ease: 'power4.inOut' },
+        c4 + 0.1,
+      );
+      tl.to('#regras', { autoAlpha: 0, duration: 0.12 }, c4 + 0.08);
+      tl.to('#cursor', { x: 900, y: 1330, duration: 0.5, ease: 'power3.inOut' }, c4 + 0.3);
+      // f5: marca a etapa, escolhe o campo, a frase se escreve, cria a regra.
+      const d = (s) => {
+        const b = caixa(s);
+        return { x: b.x, y: b.y - 590, w: b.w, h: b.h };
+      };
+      const ops = qa('#nova .ui-regra-campo__opcao'),
+        op = ops.find((e) => e.textContent === 'Proposta enviada');
+      op.id = 'opcao';
+      const cxOp = d('#opcao'),
+        cxCampo = d('#nova .ui-regra-campo__campo'),
+        cxCriar = d('#nova .ui-regra-campo__criar'),
+        leg = d('#nova .ui-regra-campo__legenda');
+      const frase = q('#nova .ui-regra-campo__frase');
+      frase.textContent = 'Para entrar em Proposta enviada, exigir Quantidade de peças.';
+      const dica = q('#nova .ui-regra-campo__campo .ui-campo__dica');
+      dica.insertAdjacentHTML(
+        'beforebegin',
+        '<span class="ui-campo__valor" style="display:none">Quantidade de peças</span>',
+      );
+      const criar2 = d('#nova .ui-regra-campo__criar');
+      gsap.set(frase, { display: 'none', opacity: 0 });
+      const f5 = em('f5', 0, -0.3),
+        p1 = 36 - leg.y,
+        p2 = 40 - cxCampo.y;
+      sai('t4', f5);
+      entra('t5', f5 + 0.25);
+      tl.to('#nova', { y: p1, duration: 0.65, ease: 'power3.inOut' }, f5);
+      const m = em('f5', 0.32);
+      vai({ x: cxOp.x + 30, y: 590 + p1 + cxOp.y + cxOp.h * 0.55 }, m, 0.6);
+      aperta(m);
+      tl.set('#opcao .ui-caixa', { attr: { class: 'ui ui-caixa ui-caixa--marcada' } }, m + 0.03);
+      tl.to('#nova', { y: p2, duration: 0.6, ease: 'power3.inOut' }, em('f5', 0.47));
+      const e5 = em('f5', 0.72);
+      vai({ x: cxCampo.x + cxCampo.w * 0.72, y: 590 + 40 + cxCampo.h * 0.72 }, e5, 0.6);
+      aperta(e5);
+      tl.set(dica, { display: 'none' }, e5 + 0.05).set(
+        '#nova .ui-regra-campo__campo .ui-campo__valor',
+        { display: 'inline' },
+        e5 + 0.05,
+      );
+      tl.set(frase, { display: 'block' }, e5 + 0.05).to(
+        frase,
+        { opacity: 1, duration: 0.3, ease: 'power2.out' },
+        e5 + 0.15,
+      );
+      const c5 = em('f5', 1, 0.32);
+      vai({ x: criar2.x + criar2.w * 0.6, y: 590 + p2 + criar2.y + criar2.h * 0.55 }, c5, 0.45);
+      aperta(c5);
+      // f6: o cartão chega à etapa e encontra a porta fechada.
+      const f6 = em('f6', 0, -0.12),
+        SC = 2.5;
+      gsap.set('#destino', { x: 140, y: 600, scale: SC });
+      sai('t5', f6);
+      entra('t6', em('f6', 0.5));
+      tl.to('#janela', { y: 900, autoAlpha: 0, duration: 0.32, ease: 'power3.in' }, f6 - 0.02);
+      tl.fromTo(
+        '#destino',
+        { x: 1100, autoAlpha: 1 },
+        { x: 140, autoAlpha: 1, duration: 0.7, ease: 'power4.out', immediateRender: false },
+        f6 + 0.15,
+      );
+      gsap.set('#destino', { autoAlpha: 0 });
+      gsap.set('#levado', { autoAlpha: 0, scale: SC });
+      const larg = em('f6', 0.47),
+        vaz = { x: 177, y: 752 };
+      tl.to('#cursor', { x: -140, y: 1000, duration: 0.35, ease: 'power3.in' }, f6);
+      tl.set('#levado', { autoAlpha: 1 }, f6 + 0.36).fromTo(
+        '#levado',
+        { x: -880, y: 760, rotation: -3 },
+        {
+          x: vaz.x,
+          y: vaz.y - 50,
+          rotation: -1.5,
+          duration: larg - f6 - 0.5,
+          ease: 'power3.inOut',
+          immediateRender: false,
+        },
+        f6 + 0.4,
+      );
+      tl.fromTo(
+        '#cursor',
+        { x: -880 + 560, y: 760 + 230 },
+        {
+          x: vaz.x + 560,
+          y: vaz.y + 180,
+          duration: larg - f6 - 0.5,
+          ease: 'power3.inOut',
+          immediateRender: false,
+        },
+        f6 + 0.4,
+      );
+      tl.to('#levado', { y: vaz.y, rotation: 0, duration: 0.22, ease: 'power3.in' }, larg - 0.06);
+      const SF = 2.2;
+      gsap.set('#falta', { x: 122, y: 592, scale: SF });
+      const bs = caixa('#falta .ui-falta__salvar'),
+        bf = caixa('#falta');
+      gsap.set('#falta', { autoAlpha: 0 });
+      const ab = larg + 0.3;
+      tl.to(['#destino', '#levado'], { opacity: 0.28, duration: 0.35, ease: 'power2.out' }, ab);
+      tl.fromTo(
+        '#falta',
+        { autoAlpha: 0, y: 660 },
+        { autoAlpha: 1, y: 592, duration: 0.5, ease: 'power4.out', immediateRender: false },
+        ab,
+      );
+      tl.to('#cursor', { x: 1130, y: 1420, duration: 0.5, ease: 'power3.inOut' }, ab);
+      // f7: 40, Salvar e mover, e as portas abrem.
+      const ls = qa('#falta .l');
+      tl.set(ls[0], { display: 'inline' }, em('f7', 0.2)).set(
+        ls[1],
+        { display: 'inline' },
+        em('f7', 0.2, 0.2),
+      );
+      const c7 = em('f7', 0.56);
+      vai(centro(bs), c7);
+      aperta(c7);
+      const S7 = 2.7;
+      gsap.set('#chegada', { x: 108, y: 380, scale: S7, autoAlpha: 0 });
+      tl.to('#falta', { autoAlpha: 0, duration: 0.18 }, c7 + 0.12).to(
+        ['#destino', '#levado'],
+        { autoAlpha: 0, duration: 0.12 },
+        c7 + 0.12,
+      );
+      sai('t6', c7 + 0.02);
+      tl.to('#cursor', { x: 1130, y: 1420, duration: 0.5, ease: 'power3.in' }, c7 + 0.25).set(
+        '#cursor',
+        { autoAlpha: 0 },
+        c7 + 0.8,
+      );
+      tl.to('#pe', { xPercent: -100, duration: 0.7, ease: 'power3.inOut' }, c7 + 0.2).to(
+        '#pd',
+        { xPercent: 100, duration: 0.7, ease: 'power3.inOut' },
+        c7 + 0.2,
+      );
+      tl.set('#chegada', { autoAlpha: 1 }, c7);
+      tl.fromTo(
+        '#chegada .ui-cartao',
+        { y: -26, scale: 1.05 },
+        { y: 0, scale: 1, duration: 0.5, ease: 'power4.out', immediateRender: false },
+        c7 + 0.55,
+      );
+      // f8: o cartão parado na etapa nova e a chamada.
+      const f8 = em('f8', 0, -0.3);
+      tl.to('#chegada', { x: 90, y: 544, scale: 2.1, duration: 0.7, ease: 'power3.inOut' }, f8);
+      entra('t8', f8 + 0.4);
+      tl.fromTo(
+        '#marca',
+        { autoAlpha: 0, y: 20 },
+        { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power4.out', immediateRender: false },
+        em('f8', 1, 0.12),
+      );
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--ambar);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .titulo {
+        left: 70px;
+        top: 84px;
+        font-size: 124px;
+      }
+      .cal {
+        left: 80px;
+        top: 528px;
+        width: 1080px;
+        height: 960px;
+        background: #fff;
+        border-radius: 36px 0 0 0;
+        border: 3px solid #d9e0ec;
+      }
+      .cal * {
+        position: absolute;
+      }
+      .mes {
+        left: 36px;
+        top: 30px;
+        font: 600 56px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .ds {
+        top: 116px;
+        font: 500 34px/1 'Inter Matiz';
+        color: var(--ardosia);
+      }
+      .dia {
+        border-top: 3px solid #e3e8f1;
+        border-right: 3px solid #e3e8f1;
+        width: 216px;
+        height: 196px;
+      }
+      .dia b {
+        left: 20px;
+        top: 18px;
+        font: 500 38px/1 'Inter Matiz';
+        color: var(--ardosia);
+      }
+      .folga {
+        background: #e9edf5;
+      }
+      .pil {
+        width: 330px;
+        height: 74px;
+        border-radius: 16px;
+        background: var(--ambar);
+        color: var(--tinta);
+        font: 600 35px/74px 'Inter Matiz';
+        letter-spacing: -0.02em;
+        padding-left: 24px;
+        box-shadow: 0 0 0 4px #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo">“Depois do | Carnaval a gente | conversa.”</h1>
+      <div class="cal" id="c"></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      let h = '<p class="mes">Fevereiro</p>';
+      ['seg', 'ter', 'qua', 'qui', 'sex'].forEach(
+        (d, i) => (h += `<p class="ds" style="left:${20 + i * 216}px">${d}</p>`),
+      );
+      for (let s = 0; s < 4; s++)
+        for (let i = 0; i < 5; i++) {
+          const n = 1 + s * 7 + i;
+          const f = n == 8 || n == 9;
+          h += `<div class="dia ${f ? 'folga' : ''}" style="left:${i * 216}px;top:${176 + s * 196}px"><b>${n}</b></div>`;
+        }
+      h += `<p style="left:20px;top:${176 + 196 + 122}px;font:500 36px/1 'Inter Matiz';color:var(--ardosia)">Carnaval</p>`;
+      c.innerHTML = h;
+      const nomes = [
+          'Helena',
+          'Marcelo',
+          'Daniela',
+          'Ricardo',
+          'Marina',
+          'Leandro',
+          'César',
+          'Carolina',
+          'André',
+        ],
+        g = [0, 14, -10, 18, -4, 22, 2, -14, 12],
+        rt = [-1, 1.5, -2, 0.8, 2.4, -1.2, 1.8, -2.2, 1];
+      nomes.forEach((n, i) =>
+        c.insertAdjacentHTML(
+          'beforeend',
+          `<p class="pil" style="left:${545 + g[i]}px;top:${436 + i * 72}px;transform:rotate(${rt[i]}deg)">Ligar: ${n}</p>`,
+        ),
+      );
+    </script>
+  </body>
+</html>

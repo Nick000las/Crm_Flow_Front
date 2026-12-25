@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Etapa boa é a que tem uma pergunta</title>
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/matiz.js"></script>
+    <script src="assets/narracao.js"></script>
+    <style>
+      #root {
+        --ponto: var(--ambar);
+      }
+      #vago {
+        background: var(--tinta);
+        position: absolute;
+        inset: 0;
+        color: #fff;
+      }
+      #claro {
+        position: absolute;
+        inset: 0;
+        background: var(--nevoa);
+      }
+      #selo {
+        position: absolute;
+        left: 90px;
+        top: 272px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font:
+          600 42px/1 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: #fff;
+      }
+      #selo i {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      .fala {
+        position: absolute;
+        left: 86px;
+        top: 342px;
+        width: 920px;
+        font-size: 104px;
+      }
+      .abs {
+        position: absolute;
+      }
+      .nome {
+        font:
+          600 74px/1.1 'Plus Jakarta Sans',
+          sans-serif;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .bola {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--ambar);
+      }
+      #trilho,
+      #mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        transform-origin: 0 0;
+      }
+      #meses span {
+        position: absolute;
+        top: 0;
+        width: 128px;
+        text-align: center;
+        font:
+          600 46px/1 'Inter Matiz',
+          sans-serif;
+        color: #fff;
+      }
+      #meses span::before {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 44px;
+        border-radius: 4px;
+        background: #fff;
+        margin: 0 auto 22px;
+      }
+      /* Uma parada: a origem fica no centro do anel. */
+      .parada {
+        position: absolute;
+        left: 171px;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .anel {
+        position: absolute;
+        left: -39px;
+        top: -39px;
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        border: 13px solid var(--tinta);
+        background: var(--nevoa);
+      }
+      .feito {
+        position: absolute;
+        left: -39px;
+        top: -39px;
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: var(--tinta);
+      }
+      .feito svg {
+        position: absolute;
+        left: 17px;
+        top: 17px;
+      }
+      .texto {
+        position: absolute;
+        left: 78px;
+        top: -58px;
+        width: 760px;
+      }
+      .etapa {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        height: 44px;
+        font:
+          500 38px/1 'Inter Matiz',
+          sans-serif;
+        color: var(--ardosia);
+        white-space: nowrap;
+        position: relative;
+      }
+      .resp {
+        position: relative;
+        display: inline-block;
+        padding: 5px 16px 6px;
+        border-radius: 12px;
+        background: var(--tinta);
+        color: #fff;
+        font-weight: 600;
+        font-size: 34px;
+      }
+      .resp.falta {
+        background: var(--ambar);
+        color: var(--tinta);
+        position: absolute;
+      }
+      .vazio {
+        position: absolute;
+        left: 78px;
+        top: -17px;
+        width: 520px;
+        height: 34px;
+        border-radius: 17px;
+        background: #dbe1ec;
+      }
+      .chip {
+        position: absolute;
+        padding: 12px 26px 14px;
+        border-radius: 16px;
+        background: var(--tinta);
+        color: #fff;
+        font:
+          600 46px/1.1 'Inter Matiz',
+          sans-serif;
+      }
+      .via {
+        position: absolute;
+        top: 777px;
+        height: 18px;
+        background: var(--tinta);
+      }
+      #legenda {
+        position: absolute;
+        left: 90px;
+        top: 1130px;
+        width: 900px;
+        height: 110px;
+        z-index: 50;
+      }
+      #legenda span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 900px;
+        text-align: center;
+        font:
+          600 46px/1.2 'Inter Matiz',
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--letra);
+        background: var(--placa);
+        border-radius: 18px;
+        padding: 14px 26px;
+      }
+      #legenda {
+        --placa: #fff;
+        --letra: #0f1b33;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="39.41"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        class="cena clip"
+        id="filme"
+        data-start="0"
+        data-duration="39.41"
+        data-track-index="0"
+        data-layout-allow-overflow
+      >
+        <div id="vago">
+          <div id="trilho">
+            <svg
+              class="abs"
+              style="left: 0; top: 0; overflow: visible"
+              width="1080"
+              height="1920"
+              fill="none"
+              stroke-width="18"
+              stroke-linecap="round"
+            >
+              <path id="adiante" d="M600 790H1700" stroke="#3b4a63" />
+              <path
+                class="ramo"
+                pathLength="1"
+                d="M540 790C690 790 620 600 750 600"
+                stroke="#fff"
+              />
+              <path class="ramo" pathLength="1" d="M540 790H750" stroke="#fff" />
+              <path
+                class="ramo"
+                pathLength="1"
+                d="M540 790C690 790 620 980 750 980"
+                stroke="#fff"
+              />
+              <path d="M-700 790H540" stroke="#fff" />
+              <circle cx="540" cy="790" r="72" fill="#0f1b33" stroke="#fff" />
+            </svg>
+            <div
+              class="bola"
+              id="presa"
+              style="left: 502px; top: 752px; width: 76px; height: 76px"
+            ></div>
+            <div id="leituras">
+              <div class="nome abs" style="left: 776px; top: 558px">Falei uma vez</div>
+              <div class="nome abs" style="left: 776px; top: 748px">Mandei proposta</div>
+              <div class="nome abs" style="left: 776px; top: 938px">Está quase lá</div>
+            </div>
+          </div>
+          <div id="meses" class="abs" style="left: 90px; top: 945px; width: 900px"></div>
+          <h1 class="titulo fala" id="t1" style="font-size: 124px">Em andamento.</h1>
+        </div>
+        <div id="onda" class="bola" style="left: 0; top: 0; width: 100px; height: 100px"></div>
+        <div id="claro"></div>
+        <div id="mundo">
+          <div
+            class="abs"
+            id="linha"
+            style="left: 162px; top: 600px; width: 18px; height: 420px; background: #c3cddc"
+          ></div>
+          <div
+            class="abs"
+            id="andado"
+            style="left: 162px; top: 600px; width: 18px; height: 420px; background: #0f1b33"
+          ></div>
+          <div class="parada" id="p4">
+            <div class="anel" style="border-color: #c3cddc"></div>
+            <div class="texto">
+              <div class="etapa"></div>
+              <div class="nome" style="color: #5b6a84">Em andamento</div>
+            </div>
+          </div>
+          <div class="parada" id="p3">
+            <div
+              class="abs"
+              id="resto"
+              style="left: -9px; top: 0; width: 18px; height: 1000px; background: #c3cddc"
+            ></div>
+          </div>
+          <div
+            class="bola"
+            id="ponto"
+            style="left: 149px; top: 578px; width: 44px; height: 44px; z-index: 4"
+          ></div>
+        </div>
+        <div id="encontro">
+          <div class="via" id="viaA" style="left: 0; width: 478px"></div>
+          <div class="via" id="viaB" style="left: 602px; width: 478px"></div>
+          <div class="chip" id="chA" style="left: 90px; top: 682px">Camila</div>
+          <div class="chip" id="chB" style="right: 90px; top: 682px">Rafael</div>
+          <div
+            class="nome abs"
+            id="mesma"
+            style="left: 0; width: 1080px; top: 930px; text-align: center; font-size: 92px"
+          >
+            Aprovou a compra?
+          </div>
+        </div>
+        <h1 class="titulo fala" id="t3">Uma pergunta | por etapa.</h1>
+        <h1 class="titulo fala" id="t5a" style="font-size: 132px">Sim, avança.</h1>
+        <h1 class="titulo fala" id="t5b" style="font-size: 132px">Falta, espera.</h1>
+        <h1 class="titulo fala" id="t6">Mesma resposta, | mesma etapa.</h1>
+        <h1 class="titulo fala" id="t7">Sem pergunta? | Talvez sobre.</h1>
+        <h1 class="titulo fala" id="t8">Teste com as | suas etapas.</h1>
+        <div
+          id="marca"
+          data-logo="claro"
+          data-altura="110"
+          data-ponto="#f5a623"
+          class="abs"
+          style="left: 90px; top: 1140px"
+        ></div>
+        <div id="selo"><i></i>Dica 1</div>
+        <div id="legenda"></div>
+      </div>
+      <audio
+        id="s1"
+        class="clip"
+        src="assets/som/cartao-deslizando.wav"
+        data-start="5.10"
+        data-duration="0.6"
+        data-track-index="8"
+        data-volume="0.25"
+        data-fala="f2"
+        data-parte="0"
+        data-soma="0"
+      ></audio>
+      <audio
+        id="s2"
+        class="clip"
+        src="assets/som/whoosh-curto-1.wav"
+        data-start="8.96"
+        data-duration="0.6"
+        data-track-index="9"
+        data-volume="0.25"
+        data-fala="f2"
+        data-parte="1"
+        data-soma="0.05"
+      ></audio>
+      <audio
+        id="s3"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="13.15"
+        data-duration="0.5"
+        data-track-index="10"
+        data-volume="0.25"
+        data-fala="f4"
+        data-parte="0"
+        data-soma="0.1"
+      ></audio>
+      <audio
+        id="s4"
+        class="clip"
+        src="assets/som/pop-suave-2.wav"
+        data-start="17.50"
+        data-duration="0.5"
+        data-track-index="11"
+        data-volume="0.25"
+        data-fala="f4"
+        data-parte="0.71"
+        data-soma="0.1"
+      ></audio>
+      <audio
+        id="s5"
+        class="clip"
+        src="assets/som/confirmacao-ui-1.wav"
+        data-start="22.26"
+        data-duration="0.6"
+        data-track-index="12"
+        data-volume="0.25"
+        data-fala="f5"
+        data-parte="0.48"
+        data-soma="0"
+      ></audio>
+      <audio
+        id="s6"
+        class="clip"
+        src="assets/som/pop-suave-3.wav"
+        data-start="27.54"
+        data-duration="0.5"
+        data-track-index="13"
+        data-volume="0.25"
+        data-fala="f6"
+        data-parte="0.5"
+        data-soma="0"
+      ></audio>
+      <audio
+        id="s7"
+        class="clip"
+        src="assets/som/carta-deslizando.wav"
+        data-start="32.06"
+        data-duration="0.6"
+        data-track-index="14"
+        data-volume="0.3"
+        data-fala="f7"
+        data-parte="0.72"
+        data-soma="0"
+      ></audio>
+      <audio
+        id="s8"
+        class="clip"
+        src="assets/som/pop-suave-1.wav"
+        data-start="37.96"
+        data-duration="0.5"
+        data-track-index="15"
+        data-volume="0.35"
+        data-fala="f8"
+        data-parte="1"
+        data-soma="0.75"
+      ></audio>
+    </div>
+    <script>
+      const em = NARRA.em,
+        q = (s) => document.querySelector(s);
+      const Y = { p1: 680, p2: 850, p3: 1020 };
+      const certo =
+        '<div class="feito"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23l10 10L36 12"/></svg></div>';
+      const conteudo = (etapa, pergunta) =>
+        `<div class="anel"></div>${certo}<div class="vazio"></div><div class="texto"><div class="etapa">${etapa}<span class="abs-resp" style="position:relative;display:inline-block"><span class="resp sim">sim</span></span></div><div class="nome">${pergunta}</div></div>`;
+      [
+        ['p1', 'Qualificação', 'Disse o que precisa?'],
+        ['p2', 'Proposta enviada', 'Recebeu a proposta?'],
+      ].forEach(([id, e, p]) => {
+        const d = document.createElement('div');
+        d.className = 'parada';
+        d.id = id;
+        d.innerHTML = conteudo(e, p);
+        q('#mundo').insertBefore(d, q('#p4'));
+      });
+      q('#p3').insertAdjacentHTML('beforeend', conteudo('Negociação', 'Aprovou a compra?'));
+      q('#p3 .abs-resp').insertAdjacentHTML(
+        'beforeend',
+        '<span class="resp falta" style="left:0;top:0">falta</span>',
+      );
+      q('#meses').innerHTML = ['ago', 'set', 'out', 'nov', 'dez', 'jan', 'fev']
+        .map((m, i) => `<span style="left:${i * 128.6}px">${m}</span>`)
+        .join('');
+      MZ.logos();
+      const T = {};
+      document.querySelectorAll('.fala').forEach((e) => (T[e.id] = MZ.palavras(e)));
+      const tl = gsap.timeline({ paused: true });
+      const entra = (id, t) => {
+        gsap.set(T[id], { autoAlpha: 0 });
+        tl.fromTo(
+          T[id],
+          { autoAlpha: 0, filter: 'blur(8px)' },
+          { autoAlpha: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 },
+          t,
+        );
+      };
+      const sai = (id, t) =>
+        tl.to(
+          T[id],
+          { autoAlpha: 0, filter: 'blur(8px)', duration: 0.18, stagger: 0.02, ease: 'power2.in' },
+          t,
+        );
+      const E = 'power3.inOut',
+        C = 'expo.out';
+
+      // Fala 1: o negócio força a saída a cada mês e continua na mesma parada.
+      const meses = gsap.utils.toArray('#meses span');
+      gsap.set(meses.slice(1), { autoAlpha: 0 });
+      meses.forEach((m, i) => {
+        if (!i) return;
+        const t = em('f1', 0.1 + i * 0.1);
+        tl.fromTo(
+          m,
+          { autoAlpha: 0, y: -18 },
+          { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power3.out' },
+          t,
+        );
+        tl.to('#presa', { x: 17, duration: 0.1, ease: 'power2.out' }, t).to(
+          '#presa',
+          { x: 0, duration: 0.2, ease: 'power2.inOut' },
+          t + 0.1,
+        );
+      });
+      tl.to(meses.slice(0, 6), { opacity: 0.4, duration: 0.3 }, em('f1', 0.8));
+
+      // Fala 2: a linha se abre em três leituras do mesmo nome.
+      const f2 = em('f2');
+      tl.to(meses, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, f2 - 0.35);
+      tl.to('#adiante', { opacity: 0, duration: 0.2 }, f2 - 0.35);
+      tl.to('#trilho', { x: -350, duration: 0.7, ease: E }, f2 - 0.3);
+      gsap.set('.ramo', { strokeDasharray: '1 1.2', strokeDashoffset: 1.1, autoAlpha: 0 });
+      const leit = gsap.utils.toArray('#leituras > div');
+      gsap.set(leit, { autoAlpha: 0 });
+      document.querySelectorAll('.ramo').forEach((r, i) => {
+        const t = em('f2', [0.1, 0.34, 0.56][i]);
+        tl.set(r, { autoAlpha: 1 }, t).to(
+          r,
+          { strokeDashoffset: 0, duration: 0.45, ease: 'power2.inOut' },
+          t,
+        );
+        tl.fromTo(
+          leit[i],
+          { autoAlpha: 0, x: -24 },
+          { autoAlpha: 1, x: 0, duration: 0.35, ease: 'power4.out' },
+          t + 0.33,
+        );
+      });
+
+      // Fala 3: o ponto preso cresce, vira âmbar por um instante e abre o quadro claro.
+      const v = em('f2', 1, 0.1),
+        px = 190,
+        py = 790;
+      gsap.set('#onda', { x: px - 50, y: py - 50, scale: 0 });
+      tl.to('#onda', { scale: 44, duration: 0.5, ease: 'power3.in' }, v);
+      gsap.set('#claro', { clipPath: `circle(0px at ${px}px ${py}px)` });
+      tl.to(
+        '#claro',
+        { clipPath: `circle(1700px at ${px}px ${py}px)`, duration: 0.5, ease: 'power2.inOut' },
+        v + 0.36,
+      );
+      tl.set('#vago', { autoAlpha: 0 }, v + 0.9).set('#onda', { autoAlpha: 0 }, v + 0.9);
+      tl.set('#legenda', { '--placa': '#0f1b33', '--letra': '#ffffff' }, v + 0.4).set(
+        '#selo',
+        { color: '#0f1b33' },
+        v + 0.44,
+      );
+      const f3 = Math.max(em('f3', 0, 0.25), v + 0.75);
+      entra('t3', f3);
+      gsap.set('#ponto', { scale: 0 });
+      gsap.set('#andado', { scaleY: 0, transformOrigin: '50% 0' });
+      gsap.set('#linha', { scaleY: 0, transformOrigin: '50% 0' });
+      gsap.set('#resto', { scaleY: 0, transformOrigin: '50% 0' });
+      tl.to('#ponto', { scale: 1, duration: 0.35, ease: C }, f3);
+      tl.to('#linha', { scaleY: 1, duration: 0.7, ease: 'power2.in' }, f3 + 0.15).to(
+        '#resto',
+        { scaleY: 1, duration: 0.5, ease: 'power2.out' },
+        f3 + 0.85,
+      );
+      gsap.set('#p4', { y: 902, autoAlpha: 0 });
+      ['p1', 'p2', 'p3'].forEach((p, i) => {
+        const t = f3 + [0.45, 0.68, 0.86][i];
+        gsap.set('#' + p, { y: Y[p] });
+        gsap.set([`#${p} .feito`, `#${p} .resp`, `#${p} .texto`], { autoAlpha: 0 });
+        gsap.set(`#${p} .anel`, { scale: 0 });
+        gsap.set(`#${p} .vazio`, { scaleX: 0, transformOrigin: '0 50%' });
+        tl.to(`#${p} .anel`, { scale: 1, duration: 0.4, ease: C }, t).to(
+          `#${p} .vazio`,
+          { scaleX: 1, duration: 0.5, ease: 'power4.out' },
+          t + 0.1,
+        );
+        // Fala 4: uma pergunta por parada, na cadência da voz.
+        const k = em('f4', [0, 0.43, 0.71][i], 0.1);
+        tl.to(`#${p} .vazio`, { autoAlpha: 0, duration: 0.12 }, k).fromTo(
+          `#${p} .texto`,
+          { autoAlpha: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+          { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power3.out' },
+          k + 0.04,
+        );
+      });
+
+      // Fala 5: sim, passa; falta, espera.
+      const a5 = em('f5');
+      sai('t3', a5 - 0.35);
+      entra('t5a', a5 - 0.05);
+      const anda = (de, ate, t, d) => {
+        tl.to('#ponto', { y: ate - 600, duration: d, ease: E }, t);
+        tl.to('#andado', { scaleY: (ate - 600) / 420, duration: d, ease: E }, t);
+      };
+      const sim = (p, t) => {
+        tl.fromTo(
+          `#${p} .feito`,
+          { autoAlpha: 0, scale: 0.6 },
+          { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power4.out' },
+          t,
+        );
+        tl.fromTo(
+          `#${p} .sim`,
+          { autoAlpha: 0, x: -14 },
+          { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power4.out' },
+          t,
+        );
+      };
+      anda(600, 680, em('f5', 0.06), 0.45);
+      sim('p1', em('f5', 0.24));
+      anda(680, 850, em('f5', 0.28), 0.55);
+      sim('p2', em('f5', 0.48));
+      anda(850, 1020, em('f5', 0.54), 0.6);
+      const fa = em('f5', 0.7);
+      sai('t5a', fa - 0.3);
+      entra('t5b', fa);
+      tl.fromTo(
+        '#p3 .falta',
+        { autoAlpha: 0, x: -14 },
+        { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power4.out' },
+        fa + 0.1,
+      );
+
+      // Fala 6: a câmera entra na terceira parada e duas pessoas chegam nela.
+      const a6 = em('f6'),
+        Z = 1.62;
+      sai('t5b', a6 - 0.4);
+      tl.to(
+        ['#p1 .texto', '#p2 .texto', '#p3 .texto', '#resto'],
+        { autoAlpha: 0, duration: 0.2, ease: 'power2.in' },
+        a6 - 0.4,
+      );
+      tl.to(
+        '#mundo',
+        { scale: Z, x: 540 - 171 * Z, y: 786 - 1020 * Z, duration: 0.8, ease: E },
+        a6 - 0.35,
+      );
+      tl.to(['#p1', '#p2'], { autoAlpha: 0, duration: 0.25 }, a6 - 0.2).to(
+        ['#linha', '#andado'],
+        { opacity: 0, duration: 0.3 },
+        a6 + 0.05,
+      );
+      gsap.set(['#viaA', '#viaB'], { scaleX: 0 });
+      gsap.set('#viaA', { transformOrigin: '0 50%' });
+      gsap.set('#viaB', { transformOrigin: '100% 50%' });
+      gsap.set(['#chA', '#chB', '#mesma'], { autoAlpha: 0 });
+      entra('t6', em('f6', 0.06));
+      tl.fromTo(
+        '#mesma',
+        { autoAlpha: 0, filter: 'blur(8px)' },
+        { autoAlpha: 1, filter: 'blur(0px)', duration: 0.25 },
+        a6 + 0.4,
+      );
+      tl.fromTo(
+        '#chA',
+        { autoAlpha: 0, x: -120 },
+        { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power4.out' },
+        em('f6', 0.14),
+      );
+      tl.fromTo(
+        '#chB',
+        { autoAlpha: 0, x: 120 },
+        { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power4.out' },
+        em('f6', 0.24),
+      );
+      tl.to('#viaA', { scaleX: 1, duration: 0.7, ease: E }, em('f6', 0.24)).to(
+        '#viaB',
+        { scaleX: 1, duration: 0.7, ease: E },
+        em('f6', 0.34),
+      );
+      tl.to('#ponto', { scale: 1.18, duration: 0.14, ease: 'power2.out' }, em('f6', 0.34, 0.62)).to(
+        '#ponto',
+        { scale: 1, duration: 0.3, ease: 'power2.inOut' },
+        em('f6', 0.34, 0.76),
+      );
+
+      // Fala 7: volta a linha inteira; a parada vaga aparece no meio e sai.
+      const a7 = em('f7'),
+        v7 = a7 - 0.42;
+      sai('t6', v7 - 0.05);
+      tl.to(['#chA', '#chB', '#mesma'], { autoAlpha: 0, duration: 0.18 }, v7 - 0.05);
+      tl.to(['#viaA', '#viaB'], { autoAlpha: 0, duration: 0.14 }, v7 - 0.14);
+      tl.to('#mundo', { scale: 1, x: 0, y: 0, duration: 0.75, ease: E }, v7);
+      tl.to(['#linha', '#andado'], { opacity: 1, duration: 0.25 }, v7 + 0.2).to(
+        ['#p1', '#p2'],
+        { autoAlpha: 1, duration: 0.25 },
+        v7 + 0.25,
+      );
+      tl.to(
+        ['#p1 .texto', '#p2 .texto', '#p3 .texto', '#resto'],
+        { autoAlpha: 1, duration: 0.3 },
+        v7 + 0.4,
+      );
+      const abre = v7 + 0.3;
+      tl.to('#p1', { y: 642, duration: 0.5, ease: E }, abre)
+        .to('#p2', { y: 772, duration: 0.5, ease: E }, abre)
+        .to('#p3', { y: 1032, duration: 0.5, ease: E }, abre)
+        .to('#ponto', { y: 432, duration: 0.5, ease: E }, abre);
+      tl.fromTo('#p4', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, abre + 0.35);
+      entra('t7', abre + 0.3);
+      // Com quatro paradas, ficam só as perguntas, no eixo de cada anel.
+      const etapas = ['#p1 .etapa', '#p2 .etapa', '#p3 .etapa'],
+        nomes = ['#p1 .nome', '#p2 .nome', '#p3 .nome'];
+      gsap.set('#p4 .nome', { y: -27 });
+      tl.to(etapas, { autoAlpha: 0, duration: 0.2 }, abre - 0.05).to(
+        nomes,
+        { y: -27, duration: 0.5, ease: E },
+        abre,
+      );
+      const some = em('f7', 0.72);
+      tl.to('#p4 .texto', { x: 260, autoAlpha: 0, duration: 0.3, ease: 'power3.in' }, some)
+        .to('#p4 .anel', { scale: 0, duration: 0.25, ease: 'power3.in' }, some + 0.1)
+        .set('#p4', { autoAlpha: 0 }, some + 0.32);
+      tl.to('#p1', { y: 680, duration: 0.55, ease: E }, some + 0.22)
+        .to('#p2', { y: 850, duration: 0.55, ease: E }, some + 0.22)
+        .to('#p3', { y: 1020, duration: 0.55, ease: E }, some + 0.22)
+        .to('#ponto', { y: 420, duration: 0.55, ease: E }, some + 0.22);
+
+      tl.to(nomes, { y: 0, duration: 0.55, ease: E }, some + 0.22).to(
+        etapas,
+        { autoAlpha: 1, duration: 0.3 },
+        some + 0.55,
+      );
+
+      // Fala 8: a terceira resposta chega e o ponto desce até a marca.
+      const a8 = em('f8'),
+        s8 = em('f8', 0.55),
+        d8 = em('f8', 1, 0.3);
+      sai('t7', a8 - 0.35);
+      entra('t8', a8);
+      tl.to('#p3 .falta', { autoAlpha: 0, duration: 0.15 }, s8).to(
+        '#ponto',
+        { y: 446, scale: 0.9, duration: 0.2 },
+        s8 + 0.0,
+      );
+      tl.to('#ponto', { y: 420, scale: 1, duration: 0.2 }, s8 + 0.2);
+      sim('p3', s8 + 0.15);
+      tl.to('#resto', { scaleY: 0.11, duration: 0.45, ease: 'power3.inOut' }, em('f8', 1, -0.15));
+      gsap.set('#marca', { autoAlpha: 0 });
+      gsap.set('#marca .ponto', { autoAlpha: 0 });
+      tl.to('#marca', { autoAlpha: 1, duration: 0.3 }, em('f8', 1, 0.05));
+      tl.to('#ponto', { y: 1172 - 600, scale: 0.446, duration: 0.5, ease: 'power3.in' }, d8)
+        .set('#marca .ponto', { autoAlpha: 1 }, d8 + 0.5)
+        .set('#ponto', { autoAlpha: 0 }, d8 + 0.5);
+      NARRA.legendas(tl, '#legenda');
+      tl.set({}, {}, NARRA.total);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="assets/matiz.css" />
+    <link rel="stylesheet" href="assets/ui.css" />
+    <script src="assets/matiz.js"></script>
+    <script src="assets/ui.js"></script>
+    <style>
+      .lamina {
+        --ponto: var(--turquesa);
+      }
+      .lamina > * {
+        position: absolute;
+      }
+      .titulo {
+        white-space: nowrap;
+        word-spacing: 0.05em;
+      }
+      .lamina {
+        background: #fff;
+      }
+      .titulo {
+        left: 74px;
+        top: 84px;
+        font-size: 106px;
+      }
+      .lado {
+        top: 560px;
+        width: 540px;
+        height: 880px;
+      }
+      .lado h2 {
+        position: absolute;
+        left: 0;
+        top: 44px;
+        font: 600 46px/1 'Plus Jakarta Sans';
+        letter-spacing: -0.03em;
+      }
+      .c {
+        position: absolute;
+        transform: scale(2.45);
+        transform-origin: 0 0;
+        left: 0;
+      }
+      .c .ui-campo {
+        width: 172px;
+      }
+      #b h2,
+      #b .ui-campo__rotulo {
+        color: #fff;
+      }
+      .furo {
+        position: absolute;
+        left: 0;
+        width: 421px;
+        height: 146px;
+        border: 4px dashed #7486a8;
+        border-radius: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lamina">
+      <h1 class="titulo">O operador vê | a ficha. A margem, | só você.</h1>
+      <div
+        style="left: 540px; top: 528px; width: 540px; height: 912px; background: var(--tinta)"
+      ></div>
+      <div class="lado" id="a" style="left: 80px; top: 528px"><h2>Proprietário</h2></div>
+      <div class="lado" id="b" style="left: 580px; top: 528px"><h2>Operador</h2></div>
+    </div>
+    <script>
+      document.querySelectorAll('.titulo').forEach((t) => MZ.palavras(t));
+      const cs = [
+        ['Empresa', 'Amaral Logística'],
+        ['Telefone', '(11) 90000-0114'],
+        ['Margem', '18%'],
+        ['Origem', 'Indicação'],
+      ];
+      [a, b].forEach((l, k) =>
+        cs.forEach(([r, v], i) => {
+          const y = 136 + i * 186;
+          l.insertAdjacentHTML(
+            'beforeend',
+            k && i == 2
+              ? `<i class="furo" style="top:${y - 4}px"></i>`
+              : `<div class="c" style="top:${y}px">${UI.campo({ rotulo: r, valor: v, classe: i == 2 ? 'mg' : '' })}</div>`,
+          );
+        }),
+      );
+      document.querySelector('.mg .ui-campo__caixa').style.cssText =
+        'border-color:var(--turquesa);box-shadow:0 0 0 1.5px var(--turquesa)';
+    </script>
+  </body>
+</html>
