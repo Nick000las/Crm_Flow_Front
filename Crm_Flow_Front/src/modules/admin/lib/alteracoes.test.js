@@ -17,6 +17,14 @@ test('descreverAlteracao traduz status e origem', () => {
   });
 });
 
+test('descreverAlteracao mostra a exclusão da empresa', () => {
+  assert.deepEqual(descreverAlteracao({ campo: 'exclusao', de: 'cancelado', para: 'excluida' }), {
+    campo: 'Exclusão da empresa',
+    de: 'Cancelado',
+    para: 'Excluída',
+  });
+});
+
 test('descreverAlteracao mostra o fim do trial no fuso do tenant', () => {
   assert.deepEqual(
     descreverAlteracao(

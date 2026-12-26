@@ -85,6 +85,7 @@ describe('resolveTourForRoute', () => {
     assert.equal(resolveTourForRoute('/admin').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants').id, 'admin-tenants');
     assert.equal(resolveTourForRoute('/admin/tenants/t-42').id, 'admin-tenant-detail');
+    assert.equal(resolveTourForRoute('/admin/trial').id, 'admin-trial');
     assert.equal(resolveTourForRoute('/admin/armazenamento').id, 'admin-storage');
     assert.equal(resolveTourForRoute('/admin/uso-ia').id, 'admin-ai-usage');
   });

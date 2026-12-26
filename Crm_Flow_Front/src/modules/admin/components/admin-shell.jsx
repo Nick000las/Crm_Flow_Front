@@ -65,6 +65,9 @@ export function AdminShell({ children }) {
           <NavLink className={NAV_CLASS} to="/admin/tenants">
             {T.navTenants}
           </NavLink>
+          <NavLink className={NAV_CLASS} to="/admin/trial">
+            Trial
+          </NavLink>
           <NavLink className={NAV_CLASS} to="/admin/metricas">
             Métricas
           </NavLink>

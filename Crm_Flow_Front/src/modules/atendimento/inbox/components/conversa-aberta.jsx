@@ -395,7 +395,6 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
   const [anexo, setAnexo] = useState(null);
   const [avisoDoAnexo, setAvisoDoAnexo] = useState(null);
   const [arrastando, setArrastando] = useState(false);
-  const profundidade = useRef(0);
 
   /** Escolher, arrastar e colar caem aqui: valida e abre a prévia (um arquivo por vez). */
   function receberArquivos(arquivos) {
@@ -433,31 +432,51 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
     receberArquivos(arquivosDaLista(files));
   }
 
+  /**
+   * Bloqueia o padrão mesmo quando a conversa não aceita arquivo: sem isso o navegador abre o que
+   * foi solto e tira o atendente da conversa.
+   */
   function aoArrastar(evento) {
-    if (!aceitaAnexo || !temArquivo(evento)) {
+    if (!temArquivo(evento)) {
       return;
     }
 
     evento.preventDefault();
 
-    if (evento.type === 'dragenter') {
-      profundidade.current += 1;
-      setArrastando(true);
-    } else if (evento.type === 'dragleave') {
-      profundidade.current = Math.max(0, profundidade.current - 1);
-      setArrastando(profundidade.current > 0);
+    if (!aceitaAnexo) {
+      evento.dataTransfer.dropEffect = 'none';
+    }
+
+    setArrastando(true);
+  }
+
+  function aoSairDoArrasto(evento) {
+    // Passar de um elemento a outro dentro da conversa também dispara `dragleave`.
+    if (!evento.currentTarget.contains(evento.relatedTarget)) {
+      setArrastando(false);
     }
   }
 
   function aoSoltar(evento) {
-    if (!aceitaAnexo || !temArquivo(evento)) {
+    if (!temArquivo(evento)) {
       return;
     }
 
     evento.preventDefault();
-    profundidade.current = 0;
     setArrastando(false);
     receberArquivos(arquivosDaLista(evento.dataTransfer.files));
+  }
+
+  function avisoDoArrasto() {
+    if (aceitaAnexo) {
+      return T.anexo.soltar;
+    }
+
+    if (!podeEnviar) {
+      return T.anexo.semPermissao;
+    }
+
+    return consulta.data ? T.anexo.janelaFechada : T.anexo.esperaCarregar;
   }
 
   const [vinculando, setVinculando] = useState(false);
@@ -477,7 +496,14 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
     const naoEncontrada = consulta.error?.status === 404;
 
     return (
-      <section aria-label={T.erroConversa} className={cn('flex min-h-0 flex-col p-4', className)}>
+      <section
+        aria-label={T.erroConversa}
+        className={cn('flex min-h-0 flex-col p-4', className)}
+        onDragEnter={aoArrastar}
+        onDragLeave={aoSairDoArrasto}
+        onDragOver={aoArrastar}
+        onDrop={aoSoltar}
+      >
         <Link
           className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'mb-3 w-fit md:hidden')}
           to={voltarPara}
@@ -506,7 +532,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
       data-conversa-aberta={conversaId}
       data-tour="atendimento-inbox-conversa"
       onDragEnter={aoArrastar}
-      onDragLeave={aoArrastar}
+      onDragLeave={aoSairDoArrasto}
       onDragOver={aoArrastar}
       onDrop={aoSoltar}
       onPaste={aoColar}
@@ -517,7 +543,7 @@ export function ConversaAberta({ conversaId, voltarPara, className }) {
           data-soltar-arquivo=""
         >
           <Paperclip aria-hidden="true" className="size-4" />
-          {T.anexo.soltar}
+          {avisoDoArrasto()}
         </div>
       )}
       {conversa ? (

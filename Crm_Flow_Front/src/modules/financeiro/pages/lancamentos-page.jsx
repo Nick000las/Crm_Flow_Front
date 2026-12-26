@@ -3,19 +3,23 @@
  * tabela paginada pelo vencimento e o detalhe num painel lateral (`?lancamento=:id`).
  */
 import { useCallback, useState } from 'react';
-import { Plus, Wallet } from 'lucide-react';
+import { Plus, SlidersHorizontal, Wallet } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { EmptyState } from '@/components/empty-state';
+import { FieldError } from '@/components/field-error';
 import { TableSkeleton } from '@/components/loading-skeletons';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
+import { cn } from '@/lib/utils';
+import { getFieldError } from '@/services/api-error';
 
 import { restaurarLancamento } from '../api/financeiro.api';
 import { CampoDeData, CampoDeSelect } from '../components/campos';
@@ -41,7 +45,8 @@ const FILTROS_VAZIOS = Object.freeze({
 });
 const ESPERA_DA_BUSCA_MS = 300;
 
-function Filtros({ natureza, filtros, onChange }) {
+function Filtros({ natureza, filtros, error, onChange }) {
+  const erroDaBusca = error ? getFieldError(error, 'busca') : null;
   const [texto, setTexto] = useState(filtros.busca);
   const buscarComAtraso = useDebouncedCallback((busca) => onChange({ busca }), ESPERA_DA_BUSCA_MS);
   const categoriasQuery = useCategorias();
@@ -49,55 +54,84 @@ function Filtros({ natureza, filtros, onChange }) {
   const categorias = (categoriasQuery.data ?? [])
     .filter((categoria) => categoria.tipo === tipo)
     .map((categoria) => ({ valor: categoria.id, rotulo: categoria.nome }));
-  const algum = Object.entries(filtros).some(([, valor]) => valor);
+  const algum = Object.values(filtros).some(Boolean);
+  const [aberto, setAberto] = useState(false);
+  const recolhiveis = Object.entries(filtros).filter(
+    ([campo, valor]) => campo !== 'busca' && valor,
+  ).length;
 
   return (
     <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <div className="grid gap-1.5 lg:col-span-1">
+      <div className="grid gap-1.5 sm:col-span-2 lg:col-span-1">
         <Label htmlFor="lancamentos-busca">Buscar</Label>
-        <Input
-          id="lancamentos-busca"
-          onChange={(event) => {
-            setTexto(event.target.value);
-            buscarComAtraso(event.target.value);
-          }}
-          placeholder="Descrição ou contraparte"
-          type="search"
-          value={texto}
-        />
+        <div className="flex items-center gap-2">
+          <Input
+            aria-describedby={erroDaBusca ? 'lancamentos-busca-erro' : undefined}
+            aria-invalid={erroDaBusca ? true : undefined}
+            id="lancamentos-busca"
+            onChange={(event) => {
+              setTexto(event.target.value);
+              buscarComAtraso(event.target.value);
+            }}
+            placeholder="Descrição ou contraparte"
+            type="search"
+            value={texto}
+          />
+          <Button
+            aria-controls="lancamentos-filtros"
+            aria-expanded={aberto}
+            className="lg:hidden"
+            onClick={() => setAberto((atual) => !atual)}
+            type="button"
+            variant="outline"
+          >
+            <SlidersHorizontal aria-hidden="true" />
+            Filtros
+            {recolhiveis > 0 && (
+              <Badge variant="secondary">
+                {recolhiveis}
+                <span className="sr-only"> em uso</span>
+              </Badge>
+            )}
+          </Button>
+        </div>
+        <FieldError id="lancamentos-busca-erro" message={erroDaBusca} />
       </div>
-      <CampoDeSelect
-        id="lancamentos-status"
-        onChange={(status) => onChange({ status })}
-        opcoes={opcoesDe(FILTROS_STATUS)}
-        rotulo="Situação"
-        vazio="Todas"
-        value={filtros.status}
-      />
-      <CampoDeSelect
-        id="lancamentos-categoria"
-        onChange={(categoriaId) => onChange({ categoriaId })}
-        opcoes={categorias}
-        rotulo="Categoria"
-        vazio="Todas"
-        value={filtros.categoriaId}
-      />
-      <CampoDeData
-        id="lancamentos-de"
-        onChange={(vencimentoDe) => onChange({ vencimentoDe })}
-        rotulo="Vencimento de"
-        value={filtros.vencimentoDe}
-      />
-      <div className="grid gap-1.5">
-        <CampoDeData
-          id="lancamentos-ate"
-          onChange={(vencimentoAte) => onChange({ vencimentoAte })}
-          rotulo="Vencimento até"
-          value={filtros.vencimentoAte}
+      {/* Abaixo de 1024 px (celular em pé, deitado e tablet) só a busca fica sempre à vista. */}
+      <div className={cn('contents', !aberto && 'max-lg:hidden')} id="lancamentos-filtros">
+        <CampoDeSelect
+          id="lancamentos-status"
+          onChange={(status) => onChange({ status })}
+          opcoes={opcoesDe(FILTROS_STATUS)}
+          rotulo="Situação"
+          vazio="Todas"
+          value={filtros.status}
         />
+        <CampoDeSelect
+          id="lancamentos-categoria"
+          onChange={(categoriaId) => onChange({ categoriaId })}
+          opcoes={categorias}
+          rotulo="Categoria"
+          vazio="Todas"
+          value={filtros.categoriaId}
+        />
+        <CampoDeData
+          id="lancamentos-de"
+          onChange={(vencimentoDe) => onChange({ vencimentoDe })}
+          rotulo="Vencimento de"
+          value={filtros.vencimentoDe}
+        />
+        <div className="grid gap-1.5">
+          <CampoDeData
+            id="lancamentos-ate"
+            onChange={(vencimentoAte) => onChange({ vencimentoAte })}
+            rotulo="Vencimento até"
+            value={filtros.vencimentoAte}
+          />
+        </div>
       </div>
       {algum && (
-        <div className="lg:col-span-5">
+        <div className="sm:col-span-2 lg:col-span-5">
           <Button
             onClick={() => {
               setTexto('');
@@ -209,6 +243,7 @@ export default function LancamentosPage() {
         </Alert>
       ) : (
         <Filtros
+          error={lista.error}
           filtros={filtros}
           key={aba}
           natureza={aba}

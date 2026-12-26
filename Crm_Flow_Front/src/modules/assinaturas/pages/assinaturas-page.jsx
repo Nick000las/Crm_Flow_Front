@@ -69,6 +69,7 @@ export default function AssinaturasPage() {
       />
       <div className="mb-3 flex flex-wrap gap-2" data-tour="assinaturas-filtros">
         <BuscaDaLista
+          error={lista.error}
           onBuscar={(busca) => mudarFiltro({ busca })}
           rotulo="Buscar cliente"
           valor={filtro.busca}

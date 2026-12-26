@@ -8,7 +8,13 @@ const LONGA = 'Pacote de 10 sessões de fisioterapia com desconto para pagamento
 
 /** API simulada: um lançamento aberto que vai recebendo baixas parciais. */
 async function mockApi(page, { contas = [BANCO, CAIXA], natureza = 'receber' } = {}) {
-  const estado = { baixas: [], criados: [], segurarCriacao: null };
+  const estado = {
+    baixas: [],
+    criados: [],
+    falhas: [],
+    statusDaCriacao: 201,
+    segurarCriacao: null,
+  };
   const user = {
     id: 'u1',
     nome: 'Maria',
@@ -67,7 +73,11 @@ async function mockApi(page, { contas = [BANCO, CAIXA], natureza = 'receber' } =
         await estado.segurarCriacao;
         estado.criados.push(route.request().postDataJSON());
 
-        return ok([lancamento()], 201);
+        if (estado.falhas.length > 0) {
+          return route.fulfill(estado.falhas.shift());
+        }
+
+        return ok([lancamento()], estado.statusDaCriacao);
       case 'GET /financeiro/lancamentos/l1':
         return ok(lancamento());
       case 'POST /financeiro/lancamentos/l1/baixas':
@@ -223,6 +233,56 @@ test('novo lançamento: não fecha durante o envio e, salvo, fecha sem perguntar
   await expect(novo).toHaveCount(0);
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect(api.criados).toHaveLength(1);
+});
+
+test('novo lançamento: clique duplo cria um só; o reenvio repete a chave e a mudança troca', async ({
+  page,
+}) => {
+  const api = await mockApi(page);
+  const usada = 'Esta chave já foi usada em outro pedido';
+
+  api.falhas = [
+    { status: 500, json: { statusCode: 500, error: { code: 'INTERNAL_ERROR', message: 'Falha' } } },
+    {
+      status: 409,
+      json: {
+        statusCode: 409,
+        error: { code: 'RESOURCE_CONFLICT', message: usada, fields: { chave: [usada] } },
+      },
+    },
+  ];
+
+  // 200: o back reconheceu a chave e devolveu o que já tinha gravado.
+  api.statusDaCriacao = 200;
+  await page.goto('/financeiro/lancamentos');
+  await page.getByRole('button', { name: 'Nova conta a receber' }).click();
+
+  const novo = page.getByRole('dialog', { name: /Novo lançamento/ });
+  const criar = novo.getByRole('button', { name: 'Criar lançamento' });
+
+  await novo.getByLabel('Descrição').fill('Consulta');
+  await novo.getByLabel('Valor (R$)').fill('100,00');
+  await novo.getByLabel('Vencimento').fill('2026-12-30');
+  await novo.getByLabel('Categoria de receita').click();
+  await page.getByRole('option', { name: 'Venda' }).click();
+
+  await criar.dblclick();
+  await expect(novo.getByRole('alert')).toBeVisible();
+  expect(api.criados).toHaveLength(1);
+
+  await criar.click();
+  await expect(novo.getByRole('alert')).toContainText(usada);
+
+  await novo.getByLabel('Descrição').fill('Consulta de retorno');
+  await criar.click();
+  await expect(page.getByText('Lançamento criado.')).toBeVisible();
+
+  const [primeira, reenvio, mudada] = api.criados.map(({ chave }) => chave);
+
+  expect(api.criados).toHaveLength(3);
+  expect(primeira).toMatch(/^[0-9a-f-]{36}$/);
+  expect(reenvio).toBe(primeira);
+  expect(mudada).not.toBe(primeira);
 });
 
 test('editar: descartar volta ao detalhe, que continua aberto', async ({ page }) => {

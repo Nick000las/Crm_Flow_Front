@@ -37,10 +37,35 @@ test('avisos: de 1 a 6, inteiros até 90, sem repetir', () => {
   }
 });
 
+test('hora dos avisos: inteira, de 6 a 20', () => {
+  for (const horaDosAvisos of ['6', '20']) {
+    assert.equal(
+      lerRegua({ ...VALORES, horaDosAvisos }).dados.horaDosAvisos,
+      Number(horaDosAvisos),
+    );
+  }
+
+  for (const horaDosAvisos of ['5', '21', '', '8,5', '8h']) {
+    assert.deepEqual(
+      Object.keys(lerRegua({ ...VALORES, horaDosAvisos }).erros),
+      ['dados.horaDosAvisos'],
+      horaDosAvisos,
+    );
+  }
+});
+
+test('regra antiga, sem a hora dos avisos: mostra e reenvia o padrão', () => {
+  const { horaDosAvisos, ...antiga } = REGUA_INICIAL;
+
+  assert.equal(valoresDaRegua(antiga).horaDosAvisos, '8');
+  assert.equal(lerRegua(valoresDaRegua(antiga)).dados.horaDosAvisos, horaDosAvisos);
+  assert.match(descreverRegua(antiga), /a partir das 8h\./);
+});
+
 test('a regra em português', () => {
   assert.equal(
     descreverRegua(REGUA_INICIAL),
-    'Avisa por e-mail nestes dias depois do vencimento: 0, 3, 7. Marca como inadimplente depois de 3 dias, com acesso normal. Suspende o acesso com 15 dias de atraso.',
+    'Avisa por e-mail nestes dias depois do vencimento: 0, 3, 7, a partir das 8h. Marca como inadimplente depois de 3 dias, com acesso normal. Suspende o acesso com 15 dias de atraso.',
   );
 
   assert.match(

@@ -5,7 +5,6 @@
 import { useId, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
-import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,11 +16,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { getFieldError, isAbortError, toApiError } from '@/services/api-error';
 
-import { MOTIVO_MAX, MOTIVO_MIN, validarMotivo } from '../lib/motivo';
+import { validarMotivo } from '../lib/motivo';
+import { CampoDoMotivo } from './campo-do-motivo';
 
 /** Montado só com o diálogo aberto: sempre reabre com o campo vazio. */
 function FormMotivo({ confirmLabel, destructive, destino, onConfirm, onSalvandoChange }) {
@@ -32,11 +30,8 @@ function FormMotivo({ confirmLabel, destructive, destino, onConfirm, onSalvandoC
   const [salvando, setSalvando] = useState(false);
 
   const campoId = `${prefixo}-motivo`;
-  const ajudaId = `${campoId}-ajuda`;
-  const erroId = `${campoId}-erro`;
   const erroDoCampo = erroCliente ?? (erroApi ? getFieldError(erroApi, 'motivo') : null);
   const erroGeral = erroApi && !getFieldError(erroApi, 'motivo') ? erroApi : null;
-  const tamanho = texto.trim().length;
 
   async function enviar(event) {
     event.preventDefault();
@@ -74,32 +69,19 @@ function FormMotivo({ confirmLabel, destructive, destino, onConfirm, onSalvandoC
     <Form className="grid gap-4" noValidate onSubmit={enviar}>
       {erroGeral && <ApiErrorAlert error={erroGeral} />}
 
-      <div className="grid gap-1.5">
-        <Label htmlFor={campoId}>Motivo</Label>
-        <Textarea
-          aria-describedby={`${ajudaId}${erroDoCampo ? ` ${erroId}` : ''}`}
-          aria-invalid={erroDoCampo ? true : undefined}
-          autoFocus
-          disabled={salvando}
-          id={campoId}
-          maxLength={MOTIVO_MAX + 50}
-          onChange={(event) => {
-            setTexto(event.target.value);
-            setErroCliente(null);
-            setErroApi(null);
-          }}
-          value={texto}
-        />
-        <div className="flex justify-between gap-3 text-xs text-muted-foreground" id={ajudaId}>
-          <span>
-            De {MOTIVO_MIN} a {MOTIVO_MAX} caracteres. {destino}
-          </span>
-          <span className={tamanho > MOTIVO_MAX ? 'text-destructive tabular-nums' : 'tabular-nums'}>
-            {tamanho}/{MOTIVO_MAX}
-          </span>
-        </div>
-        <FieldError id={erroId} message={erroDoCampo} />
-      </div>
+      <CampoDoMotivo
+        autoFocus
+        destino={destino}
+        disabled={salvando}
+        erro={erroDoCampo}
+        id={campoId}
+        onChange={(valor) => {
+          setTexto(valor);
+          setErroCliente(null);
+          setErroApi(null);
+        }}
+        value={texto}
+      />
 
       <DialogFooter>
         <DialogClose render={<Button disabled={salvando} type="button" variant="outline" />}>

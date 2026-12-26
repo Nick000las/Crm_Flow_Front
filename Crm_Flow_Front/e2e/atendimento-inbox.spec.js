@@ -10,6 +10,7 @@
  * só lendo, aviso `rascunho` e a fila "Aguardando aprovação" (S1-D03).
  */
 import { Buffer } from 'node:buffer';
+import { writeFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
@@ -999,6 +1000,10 @@ test('arrastar um arquivo sobre a conversa abre a prévia', async ({ page }) => 
   await page.getByRole('link', { name: /Ana Souza/ }).click();
 
   const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+  // A conversa só aceita arquivo depois que os dados dela chegam (é aí que se sabe da janela).
+  await expect(conversa.getByLabel('Resposta')).toBeEnabled();
+
   const dados = await page.evaluateHandle(() => {
     const dt = new DataTransfer();
 
@@ -1026,6 +1031,95 @@ test('arrastar um arquivo sobre a conversa abre a prévia', async ({ page }) => 
   await expect(previa.getByText('Áudio é enviado sem legenda.')).toBeVisible();
   await expect(conversa.getByText('Solte o arquivo para anexar')).toBeHidden();
 });
+
+/** Arrasto de verdade, pelo protocolo do navegador: só ele mostra o que acontece sem o bloqueio. */
+async function arrastarArquivoReal(page, alvo, caminho) {
+  const caixa = await alvo.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const enviar = (type) =>
+    cdp.send('Input.dispatchDragEvent', {
+      type,
+      x: caixa.x + caixa.width / 2,
+      y: caixa.y + caixa.height / 2,
+      data: { items: [], files: [caminho], dragOperationsMask: 1 },
+    });
+
+  await enviar('dragEnter');
+  await enviar('dragOver');
+
+  return { soltar: () => enviar('drop') };
+}
+
+const SEM_ANEXO = [
+  {
+    caso: 'carregando a conversa',
+    aviso: 'Espere a conversa carregar para anexar.',
+    preparar: (page) => page.route(`**/api/atendimento/conversas/${ANA}`, () => {}),
+    pronta: (conversa) => expect(conversa.getByLabel('Resposta')).toHaveCount(0),
+  },
+  {
+    caso: 'com a janela de 24 horas fechada',
+    aviso: 'Janela de 24 horas fechada. Não é possível anexar.',
+    ajustar: (backend) => {
+      backend.conversas[ANA].janelaAbertaAte = new Date(Date.now() - 60_000).toISOString();
+    },
+    pronta: (conversa) => expect(conversa.getByLabel('Resposta')).toBeDisabled(),
+  },
+  {
+    caso: 'sem permissão de responder',
+    aviso: 'Seu perfil não pode anexar arquivos nesta conversa.',
+    ajustar: { usuario: { ...user, role: 'MASTER' } },
+    pronta: (conversa) =>
+      expect(conversa.getByRole('heading', { name: 'Ana Souza' })).toBeVisible(),
+  },
+];
+
+for (const { caso, aviso, preparar, ajustar, pronta } of SEM_ANEXO) {
+  test(`soltar um arquivo ${caso} não tira o atendente do CRM`, async ({ page }, info) => {
+    const caminho = info.outputPath('proposta.txt');
+
+    await writeFile(caminho, 'proposta');
+    await abrirInbox(page, ajustar);
+    await preparar?.(page);
+    await page.getByRole('link', { name: /Ana Souza/ }).click();
+
+    const conversa = page.locator(`[data-conversa-aberta="${ANA}"]`);
+
+    await expect(conversa).toBeVisible();
+    await pronta(conversa);
+
+    // O efeito (abrir o arquivo) varia de uma vez para outra; o bloqueio do `dragover` não.
+    await page.evaluate(() => {
+      window.__bloqueios = [];
+
+      window.addEventListener('dragover', (evento) =>
+        window.__bloqueios.push(evento.defaultPrevented),
+      );
+    });
+
+    const endereco = page.url();
+    const novasAbas = [];
+
+    page.context().on('page', (aba) => novasAbas.push(aba.url()));
+
+    // Em cima do campo, quando existe: desabilitado, ele é o alvo mais provável e o mais sensível.
+    const campo = conversa.getByLabel('Resposta');
+    const alvo = (await campo.count()) ? campo : conversa;
+    const arrasto = await arrastarArquivoReal(page, alvo, caminho);
+
+    await expect(conversa.getByText(aviso)).toBeVisible();
+    await expect(conversa.getByText('Solte o arquivo para anexar')).toBeHidden();
+    expect(await page.evaluate(() => window.__bloqueios)).toEqual([true]);
+    await arrasto.soltar();
+
+    await expect(conversa.getByText(aviso)).toBeHidden();
+    await expect(conversa.getByRole('region', { name: 'Anexo para enviar' })).toBeHidden();
+    // Dá tempo de o navegador abrir o arquivo, se fosse abrir.
+    await page.waitForTimeout(500);
+    expect(page.url()).toBe(endereco);
+    expect(novasAbas).toEqual([]);
+  });
+}
 
 test('janela fechada no envio do anexo trava o campo como no texto', async ({ page }) => {
   const { backend } = await abrirInbox(page);

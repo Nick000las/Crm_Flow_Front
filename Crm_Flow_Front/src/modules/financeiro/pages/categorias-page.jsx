@@ -99,22 +99,26 @@ function FormDaCategoria({ categoria, tipoInicial, onSalva }) {
 
 function ListaDoTipo({ tipo, categorias, onEditar, onArquivar, ocupado }) {
   return (
-    <section aria-labelledby={`categorias-${tipo}`} className="grid gap-2">
+    <section aria-labelledby={`categorias-${tipo}`} className="grid content-start gap-2">
       <h2 className="text-base font-semibold" id={`categorias-${tipo}`}>
         {TIPOS_CATEGORIA[tipo]}
       </h2>
       {categorias.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma categoria.</p>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border">
+        <ul className="@container divide-y divide-border rounded-xl border border-border">
           {categorias.map((categoria) => (
-            <li className="flex items-center justify-between gap-3 px-3 py-2" key={categoria.id}>
-              <span className="flex min-w-0 items-center gap-2 text-sm">
-                <span className="truncate">{categoria.nome}</span>
+            // Pela largura da lista, não da tela: em 1024 px as duas colunas também são estreitas.
+            <li
+              className="flex flex-col gap-1 px-3 py-2 @md:flex-row @md:items-center @md:justify-between @md:gap-3"
+              key={categoria.id}
+            >
+              <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+                <span className="min-w-0 wrap-anywhere">{categoria.nome}</span>
                 {categoria.padrao && <Badge variant="outline">Padrão</Badge>}
                 {categoria.arquivada && <Badge variant="outline">Arquivada</Badge>}
               </span>
-              <span className="flex shrink-0 gap-1">
+              <span className="-mx-2 flex shrink-0 gap-1 @md:mx-0">
                 <Button onClick={() => onEditar(categoria)} size="sm" type="button" variant="ghost">
                   <Pencil aria-hidden="true" />
                   Renomear

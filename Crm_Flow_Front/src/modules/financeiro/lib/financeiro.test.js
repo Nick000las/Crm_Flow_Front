@@ -14,6 +14,8 @@ import {
   formatarDia,
   linhasDoFluxo,
   nomeDaPessoa,
+  novoPedido,
+  pedidoDoEnvio,
   queryDoFluxo,
   queryDosLancamentos,
   rotuloDaCategoria,
@@ -248,6 +250,17 @@ test('baixa: saldo, juros e desconto que só vale quitando', () => {
 test('assinatura do pedido não depende da ordem das chaves', () => {
   assert.equal(assinaturaDoPedido({ a: 1, b: 2 }), assinaturaDoPedido({ b: 2, a: 1 }));
   assert.notEqual(assinaturaDoPedido({ a: 1 }), assinaturaDoPedido({ a: 2 }));
+});
+
+test('a chave repete no reenvio igual e muda com o conteúdo', () => {
+  let vez = 0;
+  const gerar = () => `k${(vez += 1)}`;
+  const primeiro = pedidoDoEnvio(novoPedido(gerar), { a: 1 }, gerar);
+  const reenvio = pedidoDoEnvio(primeiro, { a: 1 }, gerar);
+  const outro = pedidoDoEnvio(reenvio, { a: 2 }, gerar);
+
+  assert.deepEqual([primeiro.chave, reenvio.chave, outro.chave], ['k1', 'k1', 'k2']);
+  assert.equal(pedidoDoEnvio(outro, { a: 2 }, gerar).chave, 'k2');
 });
 
 test('conta aceita saldo inicial negativo; transferência pede contas diferentes', () => {

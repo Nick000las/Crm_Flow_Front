@@ -30,6 +30,7 @@ import { TenantStatusSection } from '../components/tenant-status-section';
 import { TenantSuporteTab } from '../components/tenant-suporte-tab';
 import { TenantTrialSection } from '../components/tenant-trial-section';
 import { useTenant } from '../hooks/use-tenant';
+import { podeExcluirTenant } from '../lib/tenant-exclusao';
 
 const TENANT_ERROR_ID = 'admin-tenant-error';
 const ABAS = [
@@ -146,14 +147,18 @@ export default function TenantDetailPage() {
               <CardHeader>
                 <CardTitle>Excluir tenant</CardTitle>
                 <CardDescription>
-                  Remove a conta e os dados associados. A ação não pode ser desfeita.
+                  {podeExcluirTenant(tenant)
+                    ? 'Remove a conta e os dados associados. A ação não pode ser desfeita.'
+                    : 'Só uma empresa cancelada pode ser excluída, depois dos 30 dias para exportar os dados. Troque o status acima para cancelar.'}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <Button onClick={() => setIsDeleteOpen(true)} variant="destructive">
-                  Excluir tenant
-                </Button>
-              </CardContent>
+              {podeExcluirTenant(tenant) && (
+                <CardContent>
+                  <Button onClick={() => setIsDeleteOpen(true)} variant="destructive">
+                    Excluir tenant
+                  </Button>
+                </CardContent>
+              )}
             </Card>
           </div>
         </TabsContent>

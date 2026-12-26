@@ -36,10 +36,10 @@ const CAMPOS = [
   'dados.camposAvancados',
 ];
 
-function Formulario({ regra, iniciais, onSalva }) {
+function Formulario({ regra, iniciais, errosIniciais, onSalva }) {
   const [valores, setValores] = useState(() => valoresDaNota(iniciais));
-  const [erros, setErros] = useState({});
-  const [avancado, setAvancado] = useState(false);
+  const [erros, setErros] = useState(errosIniciais);
+  const [avancado, setAvancado] = useState(() => temErroAvancado(errosIniciais));
   const salvar = useRascunhoDaRegra(regra, TIPO_NOTA.tipo, NOME_DA_NOTA);
   const erro = erroPorCampo(erros, salvar.error);
 
@@ -152,11 +152,19 @@ function Formulario({ regra, iniciais, onSalva }) {
   );
 }
 
-/** @param {{ aberto: { regra?: any } | null, onClose: () => void, onSalva: (regra: any) => void }} props */
+/** @param {{ aberto: { regra?: any, erros?: Record<string, string> } | null, onClose: () => void,
+ *   onSalva: (regra: any) => void }} props `erros`: os que a prévia ou a ativação devolveu */
 export function RegraDaNotaDialog({ aberto, onClose, onSalva }) {
   return (
     <RegraEmDialogo aberto={aberto} iniciais={NOTA_INICIAL} nome={NOME_DA_NOTA} onClose={onClose}>
-      {(dados, regra) => <Formulario iniciais={dados} onSalva={onSalva} regra={regra} />}
+      {(dados, regra) => (
+        <Formulario
+          errosIniciais={aberto.erros ?? {}}
+          iniciais={dados}
+          onSalva={onSalva}
+          regra={regra}
+        />
+      )}
     </RegraEmDialogo>
   );
 }

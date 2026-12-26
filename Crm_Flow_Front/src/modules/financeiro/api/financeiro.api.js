@@ -38,7 +38,7 @@ export const listarLancamentos = (api, query, options) =>
 export const obterLancamento = (api, lancamentoId, options) =>
   api.get(`${BASE}/lancamentos/${id(lancamentoId)}`, options);
 
-/** 201 com uma lista: uma parcela/ocorrência por item. @param {AuthApi} api */
+/** 201 com uma lista: uma parcela/ocorrência por item; 200 a mesma `chave` (não grava outra). @param {AuthApi} api */
 export const criarLancamento = (api, corpo) => api.post(`${BASE}/lancamentos`, corpo);
 
 /** `{ atualizados, lancamento }`. @param {AuthApi} api */

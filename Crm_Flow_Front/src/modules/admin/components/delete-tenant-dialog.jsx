@@ -1,8 +1,8 @@
 /**
- * @file `DELETE /admin/tenants/:id`. Digitar o subdomínio é a trava: é o gesto mais destrutivo
- * da área master e não pode depender de acertar um botão.
+ * @file Exclusão de uma empresa cancelada (`DELETE /admin/tenants/:id`): o MASTER digita o nome dela
+ * e o motivo. É o gesto mais destrutivo da área master e não pode depender de acertar um botão.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { FieldError } from '@/components/field-error';
@@ -19,122 +19,142 @@ import {
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isAbortError } from '@/services/api';
+import { getFieldError, isAbortError } from '@/services/api';
 
-import { erroDaExclusao } from '../lib/tenant-exclusao';
+import { erroDaExclusao, validarExclusao } from '../lib/tenant-exclusao';
+import { CampoDoMotivo } from './campo-do-motivo';
 
-const CONFIRM_ERROR_ID = 'delete-tenant-confirm-error';
-const SUBMIT_ERROR_ID = 'delete-tenant-submit-error';
+const IDS = Object.freeze({
+  confirmacaoNome: 'delete-tenant-nome',
+  motivo: 'delete-tenant-motivo',
+});
+const CAMPOS = Object.keys(IDS);
 
-/**
- * `DELETE /admin/tenants/:id`.
- *
- * Digitar o subdomínio é a trava: é o gesto mais destrutivo da área master e
- * não pode depender de acertar um botão. Mesma lógica do `DisableMfaDialog`,
- * que pede a senha para reduzir proteção — aqui a confirmação é local, já que
- * o backend não exige credencial nesta rota.
- */
-export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDeleted }) {
-  const [submitError, setSubmitError] = useState(null);
-  const [confirmacaoError, setConfirmacaoError] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+/** Montado só com o diálogo aberto: sempre reabre com os campos vazios. */
+function Formulario({ adminApi, tenant, onDeleted, onEnviandoChange }) {
+  const enviandoRef = useRef(false);
+  const [valores, setValores] = useState({ confirmacaoNome: '', motivo: '' });
+  const [errosLocais, setErrosLocais] = useState({});
+  const [erroApi, setErroApi] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+  const erroDo = (campo) =>
+    errosLocais[campo] ?? (erroApi ? getFieldError(erroApi, campo) : null) ?? null;
+  const erroGeral = erroApi && !CAMPOS.some((campo) => getFieldError(erroApi, campo));
 
-  function handleOpenChange(nextOpen) {
-    if (isSubmitting) {
-      return;
-    }
-
-    if (!nextOpen) {
-      setSubmitError(null);
-      setConfirmacaoError(null);
-    }
-
-    onOpenChange(nextOpen);
+  function alterar(parcial) {
+    setValores((atuais) => ({ ...atuais, ...parcial }));
+    setErrosLocais({});
+    setErroApi(null);
   }
 
-  async function handleSubmit(event) {
+  function marcarEnvio(valor) {
+    enviandoRef.current = valor;
+    setEnviando(valor);
+    onEnviandoChange(valor);
+  }
+
+  async function enviar(event) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-    const confirmacao = String(formData.get('confirmacao') ?? '').trim();
+    if (enviandoRef.current) {
+      return;
+    }
 
-    setSubmitError(null);
-    setConfirmacaoError(null);
+    const { corpo, erros } = validarExclusao(valores, tenant.nome);
 
-    if (confirmacao !== tenant.subdomain) {
-      setConfirmacaoError('O subdomínio não confere.');
+    setErroApi(null);
+    setErrosLocais(erros ?? {});
+
+    if (erros) {
+      document.getElementById(IDS[CAMPOS.find((campo) => erros[campo])])?.focus();
 
       return;
     }
 
-    setIsSubmitting(true);
+    marcarEnvio(true);
 
     try {
-      await adminApi.delete(`/admin/tenants/${tenant.id}`);
-
+      await adminApi.delete(`/admin/tenants/${encodeURIComponent(tenant.id)}`, { json: corpo });
       await onDeleted();
     } catch (error) {
       if (!isAbortError(error)) {
         // 503 do armazenamento (B8): a empresa continua; dá para tentar de novo.
-        setSubmitError(erroDaExclusao(error));
+        setErroApi(erroDaExclusao(error));
       }
     } finally {
-      setIsSubmitting(false);
+      marcarEnvio(false);
     }
   }
 
+  const erroDoNome = erroDo('confirmacaoNome');
+
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md" showCloseButton={!isSubmitting}>
-        <Form noValidate onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Excluir tenant</DialogTitle>
-            <DialogDescription>
-              Remove {tenant.nome} e os dados associados. A ação não pode ser desfeita.
-            </DialogDescription>
-          </DialogHeader>
+    <Form className="grid gap-4" noValidate onSubmit={enviar}>
+      <div className="grid gap-1.5">
+        <Label className="block leading-relaxed" htmlFor={IDS.confirmacaoNome}>
+          Digite <span className="font-semibold wrap-anywhere">{tenant.nome}</span> para confirmar
+        </Label>
+        <Input
+          aria-describedby={`${IDS.confirmacaoNome}-ajuda${erroDoNome ? ` ${IDS.confirmacaoNome}-erro` : ''}`}
+          aria-invalid={erroDoNome ? true : undefined}
+          autoComplete="off"
+          disabled={enviando}
+          id={IDS.confirmacaoNome}
+          onChange={(event) => alterar({ confirmacaoNome: event.target.value })}
+          size="lg"
+          value={valores.confirmacaoNome}
+        />
+        <p className="text-xs text-muted-foreground" id={`${IDS.confirmacaoNome}-ajuda`}>
+          Maiúsculas e acentos contam.
+        </p>
+        <FieldError id={`${IDS.confirmacaoNome}-erro`} message={erroDoNome} />
+      </div>
 
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="delete-tenant-confirm">
-                Digite <span className="font-mono text-foreground">{tenant.subdomain}</span> para
-                confirmar
-              </Label>
-              <Input
-                size="lg"
-                aria-describedby={confirmacaoError ? CONFIRM_ERROR_ID : undefined}
-                aria-invalid={Boolean(confirmacaoError)}
-                autoComplete="off"
-                className="font-mono"
-                disabled={isSubmitting}
-                id="delete-tenant-confirm"
-                name="confirmacao"
-                onChange={() => setConfirmacaoError(null)}
-              />
-              <FieldError id={CONFIRM_ERROR_ID} message={confirmacaoError} />
-            </div>
+      <CampoDoMotivo
+        destino="Fica registrado mesmo depois da exclusão."
+        disabled={enviando}
+        erro={erroDo('motivo')}
+        id={IDS.motivo}
+        onChange={(motivo) => alterar({ motivo })}
+        value={valores.motivo}
+      />
 
-            <ApiErrorAlert error={submitError} id={SUBMIT_ERROR_ID} />
-          </div>
+      {erroGeral && <ApiErrorAlert error={erroApi} title="Não foi possível excluir" />}
 
-          <DialogFooter>
-            <DialogClose
-              render={
-                <Button type="button" variant="outline" disabled={isSubmitting}>
-                  Cancelar
-                </Button>
-              }
-            />
-            <Button
-              loading={isSubmitting}
-              disabled={isSubmitting}
-              type="submit"
-              variant="destructive"
-            >
-              {isSubmitting ? 'Excluindo...' : 'Excluir tenant'}
-            </Button>
-          </DialogFooter>
-        </Form>
+      <DialogFooter>
+        <DialogClose render={<Button disabled={enviando} type="button" variant="outline" />}>
+          Cancelar
+        </DialogClose>
+        <Button loading={enviando} loadingText="Excluindo…" type="submit" variant="destructive">
+          Excluir tenant
+        </Button>
+      </DialogFooter>
+    </Form>
+  );
+}
+
+/** @param {{ open: boolean, onOpenChange: (open: boolean) => void, adminApi: any, tenant: any, onDeleted: () => unknown }} props */
+export function DeleteTenantDialog({ open, onOpenChange, adminApi, tenant, onDeleted }) {
+  const [enviando, setEnviando] = useState(false);
+
+  return (
+    <Dialog onOpenChange={(proximo) => !enviando && onOpenChange(proximo)} open={open}>
+      <DialogContent className="sm:max-w-md" showCloseButton={!enviando}>
+        <DialogHeader>
+          <DialogTitle>Excluir tenant</DialogTitle>
+          <DialogDescription>
+            Apaga de vez usuários, conversas, financeiro e arquivos da empresa. A ação não pode ser
+            desfeita.
+          </DialogDescription>
+        </DialogHeader>
+        {open && (
+          <Formulario
+            adminApi={adminApi}
+            onDeleted={onDeleted}
+            onEnviandoChange={setEnviando}
+            tenant={tenant}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

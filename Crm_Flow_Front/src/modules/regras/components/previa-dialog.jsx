@@ -28,7 +28,39 @@ import { exigeConfirmacao, previaDesatualizada, semRascunho } from '../lib/regra
 const AVISO_DESATUALIZADA =
   'O rascunho mudou depois desta prévia. Confira a prévia atualizada e confirme de novo.';
 
-function Conteudo({ regra, tipo, renderExemplo, onAtivada }) {
+/** Os erros nos dados da regra (`dados.*`) → a primeira mensagem de cada campo. */
+const errosDosDados = (error) =>
+  Object.fromEntries(
+    Object.entries(toApiError(error).fields)
+      .filter(([caminho, mensagens]) => caminho.startsWith('dados.') && mensagens.length > 0)
+      .map(([caminho, [mensagem]]) => [caminho, mensagem]),
+  );
+
+/** Quando a recusa é de um campo da regra, diz qual é o problema e leva de volta ao formulário. */
+function ErroDaRegra({ error, title, onCorrigir }) {
+  const erros = errosDosDados(error);
+  const mensagens = [...new Set(Object.values(erros))].filter(
+    (mensagem) => mensagem !== toApiError(error).message,
+  );
+
+  return (
+    <div className="grid justify-items-start gap-2">
+      <ApiErrorAlert className="w-full" error={error} title={title} />
+      {mensagens.map((mensagem) => (
+        <p className="text-sm text-destructive" key={mensagem}>
+          {mensagem}
+        </p>
+      ))}
+      {onCorrigir && Object.keys(erros).length > 0 && (
+        <Button onClick={() => onCorrigir(erros)} size="sm" type="button" variant="outline">
+          Corrigir a regra
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function Conteudo({ regra, tipo, renderExemplo, onAtivada, onCorrigir }) {
   const previa = usePrevia(regra.id);
   const [aviso, setAviso] = useState('');
   const ativar = useMutacaoDeRegra((api, hash) => ativarRegra(api, regra.id, hash));
@@ -58,8 +90,9 @@ function Conteudo({ regra, tipo, renderExemplo, onAtivada }) {
 
   if (previa.error) {
     return (
-      <ApiErrorAlert
+      <ErroDaRegra
         error={previa.error}
+        onCorrigir={onCorrigir}
         title={
           semRascunho(toApiError(previa.error))
             ? 'Não há alteração pendente'
@@ -104,7 +137,11 @@ function Conteudo({ regra, tipo, renderExemplo, onAtivada }) {
         </p>
       )}
       {erroDaApi && !recarregar && (
-        <ApiErrorAlert error={erroDaApi} title="Não foi possível ativar a regra" />
+        <ErroDaRegra
+          error={erroDaApi}
+          onCorrigir={onCorrigir}
+          title="Não foi possível ativar a regra"
+        />
       )}
       <DialogFooter>
         <DialogClose
@@ -128,10 +165,12 @@ function Conteudo({ regra, tipo, renderExemplo, onAtivada }) {
 
 /**
  * @param {{ regra: object | null, tipo?: object, onClose: () => void, onAtivada: () => void,
- *   renderExemplo?: (exemplo: any) => import('react').ReactNode }} props `renderExemplo`: o
- *   módulo dono do tipo sabe ler o exemplo; sem ele, vai o JSON
+ *   renderExemplo?: (exemplo: any) => import('react').ReactNode,
+ *   onCorrigir?: (erros: Record<string, string>) => void }} props `renderExemplo`: o módulo dono do
+ *   tipo sabe ler o exemplo; sem ele, vai o JSON. `onCorrigir`: abre o formulário com os erros que a
+ *   API apontou nos dados
  */
-export function PreviaDialog({ regra, tipo, renderExemplo, onClose, onAtivada }) {
+export function PreviaDialog({ regra, tipo, renderExemplo, onClose, onAtivada, onCorrigir }) {
   return (
     <Dialog onOpenChange={(aberto) => !aberto && onClose()} open={Boolean(regra)}>
       <DialogContent className="sm:max-w-lg">
@@ -143,6 +182,7 @@ export function PreviaDialog({ regra, tipo, renderExemplo, onClose, onAtivada })
           <Conteudo
             key={regra.id}
             onAtivada={onAtivada}
+            onCorrigir={onCorrigir}
             regra={regra}
             renderExemplo={renderExemplo}
             tipo={tipo}

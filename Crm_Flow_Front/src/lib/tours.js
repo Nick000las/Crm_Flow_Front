@@ -1043,7 +1043,40 @@ export const TOURS = Object.freeze({
         popover: {
           title: 'Exclusão permanente',
           description:
-            'A exclusão remove a conta e todos os dados associados e exige a digitação exata do subdomínio para evitar erros.',
+            'A exclusão remove a conta e todos os dados associados e só vale para empresa cancelada: você digita o nome dela e o motivo.',
+          side: 'top',
+          align: 'start',
+        },
+      },
+    ],
+  },
+
+  'admin-trial': {
+    id: 'admin-trial',
+    title: 'Padrão do trial',
+    steps: [
+      {
+        popover: {
+          title: 'Período de teste das empresas',
+          description:
+            'Defina quanto dura o trial e quando o DONO é avisado de que ele vai acabar.',
+        },
+      },
+      {
+        element: '[data-tour="admin-trial-padrao"]',
+        popover: {
+          title: 'Duração e aviso',
+          description:
+            'A duração vale só para empresas criadas depois da mudança. O aviso vale para todas as que estão em trial.',
+          side: 'bottom',
+          align: 'start',
+        },
+      },
+      {
+        element: '[data-tour="admin-trial-historico"]',
+        popover: {
+          title: 'Histórico',
+          description: 'Veja quem mudou o padrão, quando e por quê.',
           side: 'top',
           align: 'start',
         },
@@ -1482,6 +1515,10 @@ export function resolveTourForRoute(pathname = '', search = '') {
 
   if (path === '/configuracoes') {
     return TOURS['account-settings'];
+  }
+
+  if (path === '/admin/trial') {
+    return TOURS['admin-trial'];
   }
 
   if (path === '/admin/armazenamento') {

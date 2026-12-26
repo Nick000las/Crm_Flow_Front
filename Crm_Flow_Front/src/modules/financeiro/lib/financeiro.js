@@ -515,6 +515,17 @@ export function novaChave(gerar = () => globalThis.crypto.randomUUID()) {
   return gerar();
 }
 
+/** @returns {{ chave: string, assinatura: string | null }} `assinatura`: a do último envio */
+export const novoPedido = (gerar) => ({ chave: novaChave(gerar), assinatura: null });
+
+/** Repete a chave no reenvio igual; conteúdo diferente do último envio ganha outra. */
+export function pedidoDoEnvio(pedido, corpo, gerar) {
+  const assinatura = assinaturaDoPedido(corpo);
+  const mudou = pedido.assinatura !== null && pedido.assinatura !== assinatura;
+
+  return { chave: mudou ? novaChave(gerar) : pedido.chave, assinatura };
+}
+
 /**
  * Texto em reais com sinal opcional (saldo inicial pode ser negativo) → centavos.
  *

@@ -2,7 +2,7 @@
  * @file Transferência entre contas (M7.1): idempotente pela `chave`, como a baixa. Não é receita
  * nem despesa: no fluxo geral ela não aparece. As duas contas têm de estar ativas e ser diferentes.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
@@ -20,8 +20,9 @@ import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { toApiError } from '@/services/api-error';
 
 import { criarTransferencia } from '../api/financeiro.api';
+import { useChaveDoPedido } from '../hooks/use-chave-do-pedido';
 import { useMutacaoFinanceira } from '../hooks/use-financeiro';
-import { assinaturaDoPedido, novaChave, validarTransferencia } from '../lib/financeiro';
+import { validarTransferencia } from '../lib/financeiro';
 import { erroDoCampo } from '../lib/formulario';
 import { CampoDeData, CampoDeDinheiro, CampoDeSelect, CampoDeTexto } from './campos';
 
@@ -34,7 +35,7 @@ function FormDaTransferencia({ contas, onFeita }) {
     descricao: '',
   });
   const [errosLocais, setErrosLocais] = useState({});
-  const pedidoRef = useRef({ chave: novaChave(), assinatura: null });
+  const chaveDoPedido = useChaveDoPedido();
   const transferir = useMutacaoFinanceira((api, corpo) => criarTransferencia(api, corpo));
   const erroDaApi = transferir.error ? toApiError(transferir.error) : null;
   const erro = erroDoCampo(errosLocais, erroDaApi);
@@ -56,16 +57,8 @@ function FormDaTransferencia({ contas, onFeita }) {
 
     setErrosLocais({});
 
-    const assinatura = assinaturaDoPedido(resultado.corpo);
-
-    if (pedidoRef.current.assinatura && pedidoRef.current.assinatura !== assinatura) {
-      pedidoRef.current = { chave: novaChave(), assinatura };
-    } else {
-      pedidoRef.current.assinatura = assinatura;
-    }
-
     transferir.mutate(
-      { ...resultado.corpo, chave: pedidoRef.current.chave },
+      { ...resultado.corpo, chave: chaveDoPedido(resultado.corpo) },
       { onSuccess: onFeita },
     );
   }

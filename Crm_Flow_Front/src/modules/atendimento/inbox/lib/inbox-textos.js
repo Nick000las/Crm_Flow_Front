@@ -122,6 +122,10 @@ export const TEXTOS_INBOX = Object.freeze({
     arquivoVazio: 'O arquivo está vazio.',
     grandeDemais: (tipo, maximo) => `${tipo} acima do limite de ${maximo}.`,
     soltar: 'Solte o arquivo para anexar',
+    // Arrasto sobre uma conversa que não aceita arquivo: diz o porquê no lugar de "Solte".
+    esperaCarregar: 'Espere a conversa carregar para anexar.',
+    semPermissao: 'Seu perfil não pode anexar arquivos nesta conversa.',
+    janelaFechada: 'Janela de 24 horas fechada. Não é possível anexar.',
     etapaArquivo: 'Enviando o arquivo…',
     etapaMensagem: 'Enviando a mensagem…',
     progresso: 'Progresso do envio',

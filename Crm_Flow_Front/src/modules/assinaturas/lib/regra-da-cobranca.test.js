@@ -24,6 +24,7 @@ test('limites de cada campo', () => {
     ['multaPercentual', '2', ['2,01', '', '1,555', '-1', 'x']],
     ['jurosPercentual', '1', ['1,01', '']],
     ['tentativasDoCartao', '5', ['6', '']],
+    ['intervaloDoCartaoDias', '10', ['11', '0', '', '1,5']],
   ]) {
     assert.ok(lerRegraDaCobranca({ ...VALORES, [campo]: aceito }).dados, `${campo} ${aceito}`);
 
@@ -35,6 +36,24 @@ test('limites de cada campo', () => {
       );
     }
   }
+});
+
+test('regra antiga, sem o intervalo do cartão: mostra e reenvia o padrão', () => {
+  const { intervaloDoCartaoDias, ...antiga } = COBRANCA_PADRAO;
+
+  assert.equal(valoresDaRegraDaCobranca(antiga).intervaloDoCartaoDias, '2');
+
+  assert.equal(
+    lerRegraDaCobranca(valoresDaRegraDaCobranca(antiga)).dados.intervaloDoCartaoDias,
+    intervaloDoCartaoDias,
+  );
+
+  assert.match(descreverRegraDaCobranca(antiga), /a cada 2 dias\.$/);
+
+  assert.match(
+    descreverRegraDaCobranca({ ...antiga, intervaloDoCartaoDias: 1 }),
+    /a cada 1 dia\.$/,
+  );
 });
 
 test('o texto acompanha os dados', () => {

@@ -688,6 +688,7 @@ test('regra: parte do padrão, confere os limites e mostra o exemplo', async ({ 
         multaPercentual: 1.5,
         jurosPercentual: 0,
         tentativasDoCartao: 3,
+        intervaloDoCartaoDias: 2,
       },
     },
   ]);
@@ -743,4 +744,62 @@ test('notificação do Asaas abre a assinatura', async ({ page }) => {
 
   await page.getByText('Pagamento sem cobrança em aberto').click();
   await expect(page).toHaveURL(new RegExp(`${DETALHE}$`));
+});
+
+test('regra antiga, sem o intervalo do cartão: mostra o padrão e o reenvia', async ({ page }) => {
+  const regra = {
+    id: 'r9',
+    tipo: 'assinaturas.cobranca',
+    nome: 'Cobrança pelo Asaas',
+    versaoAtiva: null,
+    rascunho: {
+      antecedenciaDias: 5,
+      multaPercentual: 0,
+      jurosPercentual: 0,
+      tentativasDoCartao: 3,
+    },
+  };
+  let recusar = true;
+  const chamadas = await mockApi(page, {
+    respostas: {
+      'GET /regras/r9/previa': erro(500, 'INTERNAL_ERROR', 'Falha'),
+      get 'PUT /regras/r9/rascunho'() {
+        return recusar
+          ? erro(400, 'VALIDATION_ERROR', 'Dados inválidos', {
+              'dados.intervaloDoCartaoDias': ['Recusado pela API'],
+            })
+          : { json: regra };
+      },
+    },
+  });
+
+  await page.route('**/api/regras?*', (route) =>
+    route.fulfill({
+      json: new URL(route.request().url()).searchParams.get('tipo') === regra.tipo ? [regra] : [],
+    }),
+  );
+
+  await page.goto('/assinaturas/regras');
+
+  const dialog = page.getByRole('dialog');
+  const campo = dialog.getByLabel('Dias entre as tentativas no cartão');
+
+  await botao(page.getByRole('region', { name: 'Cobrança pelo Asaas' }), 'Editar').click();
+  await expect(campo).toHaveValue('2');
+  await campo.fill('11');
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(campo).toHaveAttribute('aria-invalid', 'true');
+  await campo.fill('2');
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(dialog.getByText('Recusado pela API').first()).toBeVisible();
+  await expect(campo).toBeFocused();
+
+  recusar = false;
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(campo).toHaveCount(0);
+
+  expect(corpos(chamadas, 'PUT', '/regras/r9/rascunho').at(-1).dados).toEqual({
+    ...regra.rascunho,
+    intervaloDoCartaoDias: 2,
+  });
 });

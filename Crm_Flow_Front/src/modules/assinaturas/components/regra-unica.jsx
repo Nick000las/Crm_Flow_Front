@@ -21,9 +21,10 @@ import { useMutacaoDeRegra, useRegras } from '@/modules/regras/hooks/use-regras'
  *     nome: string, tipo: { tipo: string, sensivel: boolean }, criar: string,
  *     descrever: (dados: any) => string, renderExemplo: (exemplo: any) => import('react').ReactNode,
  *     Formulario: import('react').ComponentType<any>, Estado: import('react').ComponentType<{ ativa: boolean }>,
- *     textos: { ativada: string, arquivar: string, arquivada: string },
+ *     corrigir?: boolean, textos: { ativada: string, arquivar: string, arquivada: string },
  *   },
- *   somenteLeitura: boolean, onAviso: (aviso: string) => void }} props `Estado`: o que vale agora
+ *   somenteLeitura: boolean, onAviso: (aviso: string) => void }} props `Estado`: o que vale agora;
+ *   `corrigir`: o formulário sabe abrir com os erros que a prévia ou a ativação devolveu
  */
 export function RegraUnica({ config, somenteLeitura, onAviso }) {
   const { nome, tipo, criar, descrever, renderExemplo, Formulario, Estado, textos } = config;
@@ -90,6 +91,13 @@ export function RegraUnica({ config, somenteLeitura, onAviso }) {
           setPrevia(null);
           onAviso('A regra ficou como rascunho, sem efeito até você ativar.');
         }}
+        onCorrigir={
+          config.corrigir &&
+          ((erros) => {
+            setPrevia(null);
+            setFormulario({ regra: previa, erros });
+          })
+        }
         regra={previa}
         renderExemplo={renderExemplo}
         tipo={tipo}

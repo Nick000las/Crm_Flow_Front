@@ -67,7 +67,7 @@ export function FormularioDaRegra({ campos, salvar, ler, onErros, onSalva, child
 }
 
 /**
- * @param {{ aberto: { regra?: any } | null, nome: string, iniciais: any, onClose: () => void,
+ * @param {{ aberto: { regra?: any, erros?: Record<string, string> } | null, nome: string, iniciais: any, onClose: () => void,
  *   children: (dados: any, regra?: any) => import('react').ReactNode }} props
  *   `iniciais`: os dados de uma regra nova
  */

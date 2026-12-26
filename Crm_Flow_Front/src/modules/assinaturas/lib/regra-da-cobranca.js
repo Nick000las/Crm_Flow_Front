@@ -14,6 +14,7 @@ export const COBRANCA_PADRAO = Object.freeze({
   multaPercentual: 0,
   jurosPercentual: 0,
   tentativasDoCartao: 3,
+  intervaloDoCartaoDias: 2,
 });
 
 export const LIMITES_DA_COBRANCA = Object.freeze({
@@ -21,22 +22,34 @@ export const LIMITES_DA_COBRANCA = Object.freeze({
   multaPercentual: 2,
   jurosPercentual: 1,
   tentativasDoCartao: 5,
+  intervaloDoCartaoDias: 10,
 });
-
-const DIAS_ENTRE_TENTATIVAS = 2;
 
 const comVirgula = (valor) => String(valor).replace('.', ',');
 
-/** Os dados da regra como texto dos campos. @param {typeof COBRANCA_PADRAO} dados */
+/**
+ * Os dados da regra como texto dos campos. A regra antiga vem sem `intervaloDoCartaoDias`: vale o
+ * padrão, como no back.
+ *
+ * @param {Partial<typeof COBRANCA_PADRAO>} dados
+ */
 export const valoresDaRegraDaCobranca = (dados) =>
   Object.fromEntries(
-    Object.keys(COBRANCA_PADRAO).map((campo) => [campo, comVirgula(dados[campo])]),
+    Object.entries(COBRANCA_PADRAO).map(([campo, padrao]) => [
+      campo,
+      comVirgula(dados[campo] ?? padrao),
+    ]),
   );
 
-function lerContagem(texto, max) {
-  const lido = lerInteiro(texto, { min: 0, max });
+/** Só o intervalo não aceita zero. */
+const MINIMOS = Object.freeze({ intervaloDoCartaoDias: 1 });
 
-  return lido.valor === null ? { erro: `Use um número inteiro de 0 a ${max}.` } : lido;
+function lerContagem(texto, max, min = 0) {
+  const lido = lerInteiro(texto, { min, max });
+
+  return lido.valor === null || lido.erro
+    ? { erro: `Use um número inteiro de ${min} a ${max}.` }
+    : lido;
 }
 
 const TAXA = /^\d{1,2}([.,]\d{1,2})?$/;
@@ -58,7 +71,7 @@ function lerTaxa(texto, max) {
 export function lerRegraDaCobranca(valores) {
   const lidos = Object.entries(LIMITES_DA_COBRANCA).map(([campo, max]) => [
     campo,
-    (campo.endsWith('Percentual') ? lerTaxa : lerContagem)(valores[campo], max),
+    (campo.endsWith('Percentual') ? lerTaxa : lerContagem)(valores[campo], max, MINIMOS[campo]),
   ]);
   const erros = lidos.filter(([, { erro }]) => erro);
 
@@ -67,9 +80,15 @@ export function lerRegraDaCobranca(valores) {
     : { dados: Object.fromEntries(lidos.map(([campo, { valor }]) => [campo, valor])) };
 }
 
-/** @param {typeof COBRANCA_PADRAO} dados */
+/** @param {Partial<typeof COBRANCA_PADRAO>} dados */
 export function descreverRegraDaCobranca(dados) {
-  const { antecedenciaDias, multaPercentual, jurosPercentual, tentativasDoCartao } = dados;
+  const {
+    antecedenciaDias,
+    multaPercentual,
+    jurosPercentual,
+    tentativasDoCartao,
+    intervaloDoCartaoDias,
+  } = { ...COBRANCA_PADRAO, ...dados };
   const atraso = [
     multaPercentual > 0 && `multa de ${comVirgula(multaPercentual)}%`,
     jurosPercentual > 0 && `juros de ${comVirgula(jurosPercentual)}% ao mês`,
@@ -82,6 +101,6 @@ export function descreverRegraDaCobranca(dados) {
     `Depois do vencimento, ${atraso.join(' e ') || 'sem multa nem juros'}.`,
     tentativasDoCartao === 0
       ? 'O cartão automático é cobrado só no vencimento.'
-      : `Cartão recusado: até ${contar(tentativasDoCartao, 'nova tentativa', 'novas tentativas')}, a cada ${DIAS_ENTRE_TENTATIVAS} dias.`,
+      : `Cartão recusado: até ${contar(tentativasDoCartao, 'nova tentativa', 'novas tentativas')}, a cada ${contar(intervaloDoCartaoDias, 'dia', 'dias')}.`,
   ].join(' ');
 }

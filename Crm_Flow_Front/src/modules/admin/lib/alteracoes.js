@@ -12,6 +12,11 @@ const CAMPOS = {
   origem_cobranca: { label: 'Origem da cobrança', valor: getOrigemCobrancaLabel },
   // M6: `de`/`para` são instantes ISO (fim do dia no fuso do tenant); `de` pode ser `null`.
   trial_ate: { label: 'Fim do trial', valor: (iso, fuso) => formatarDiaNoFuso(iso, fuso) },
+  exclusao: {
+    label: 'Exclusão da empresa',
+    // `de` é o status que ela tinha.
+    valor: (texto) => (texto === 'excluida' ? 'Excluída' : getTenantStatusLabel(texto)),
+  },
   // Negócio M6.4: `de`/`para` chegam como texto.
   limite_emails_dia: { label: 'Limite de e-mails por dia', valor: descreverLimiteDeEmails },
 };

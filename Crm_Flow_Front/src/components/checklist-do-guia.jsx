@@ -65,7 +65,7 @@ export function ChecklistDoGuia({ guia, destacar = [], renderAcao }) {
       <BarraDoScore score={guia?.score} />
       {conclusao && <p className="text-sm text-muted-foreground">{conclusao}</p>}
 
-      <ul className="grid overflow-hidden rounded-xl border border-border bg-card">
+      <ul className="@container grid overflow-hidden rounded-xl border border-border bg-card">
         {itens.map((item) => {
           const info = itemDoGuia(item.chave);
           const estado = ICONE_DO_ESTADO[item.estado] ?? ICONE_DO_ESTADO.pendente;
@@ -76,7 +76,7 @@ export function ChecklistDoGuia({ guia, destacar = [], renderAcao }) {
           return (
             <li
               className={cn(
-                'flex flex-wrap items-start gap-3 border-b border-border px-4 py-3 last:border-b-0',
+                'flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-border px-4 py-3 last:border-b-0 @2xl:flex-nowrap',
                 naoSeAplica && 'opacity-60',
                 destacado && 'bg-warning/10 ring-2 ring-warning/60 ring-inset',
               )}
@@ -94,7 +94,8 @@ export function ChecklistDoGuia({ guia, destacar = [], renderAcao }) {
                   <p className="text-xs text-muted-foreground">{info.descricao}</p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              {/* Com a lista estreita, abaixo do texto e alinhado a ele: o recuo é o ícone mais o espaço. */}
+              <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pl-8 empty:hidden @2xl:shrink-0 @2xl:basis-auto @2xl:pl-0">
                 {!naoSeAplica && (
                   <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                     vale {pontos(item.pesoEfetivo ?? 0)}

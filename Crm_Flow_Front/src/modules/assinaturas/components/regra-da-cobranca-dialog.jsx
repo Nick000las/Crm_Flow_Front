@@ -1,5 +1,6 @@
 /**
- * @file Criar ou editar a regra "Cobrança pelo Asaas" (M9.3): antecedência, multa, juros e tentativas.
+ * @file Criar ou editar a regra "Cobrança pelo Asaas" (M9.3): antecedência, multa, juros, tentativas
+ * no cartão e o intervalo entre elas.
  */
 import { useState } from 'react';
 
@@ -39,7 +40,13 @@ const CAMPOS = [
   {
     campo: 'tentativasDoCartao',
     rotulo: 'Novas tentativas no cartão',
-    ajuda: `Se o cartão automático for recusado no vencimento. Até ${LIMITES.tentativasDoCartao}, a cada 2 dias.`,
+    ajuda: `Se o cartão automático for recusado no vencimento. Até ${LIMITES.tentativasDoCartao}.`,
+    inputMode: 'numeric',
+  },
+  {
+    campo: 'intervaloDoCartaoDias',
+    rotulo: 'Dias entre as tentativas no cartão',
+    ajuda: `De 1 a ${LIMITES.intervaloDoCartaoDias}.`,
     inputMode: 'numeric',
   },
 ];

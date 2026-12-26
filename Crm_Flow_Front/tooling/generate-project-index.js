@@ -471,6 +471,7 @@ function renderMasterIndex(sliceStats, totalFiles) {
     '| `/admin/login` | `src/modules/admin/pages/admin-login-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin` e `/admin/tenants` | `src/modules/admin/pages/tenants-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/tenants/:tenantId` | `src/modules/admin/pages/tenant-detail-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
+    '| `/admin/trial` | `src/modules/admin/pages/trial-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/armazenamento` | `src/modules/admin/pages/armazenamento-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/uso-ia` | `src/modules/admin/pages/uso-ia-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',
     '| `/admin/assistente` | `src/modules/admin/pages/demandas-assistente-page.jsx` | [shell-auth-admin.md](shell-auth-admin.md) |',

@@ -68,6 +68,7 @@ export function ListaDaEquipe({ params, onMudar, onAviso }) {
     <>
       <div className="mb-3 grid gap-3" data-tour="equipe-filtros">
         <BuscaDaLista
+          error={lista.error}
           onBuscar={(busca) => onMudar({ busca })}
           rotulo="Buscar por nome ou e-mail"
           valor={filtro.busca}

@@ -12,6 +12,7 @@ export const SUSPENDER = 'suspender';
 
 export const DIAS_MAX = 90;
 export const AVISOS_MAX = 6;
+export const HORA_DOS_AVISOS = Object.freeze({ min: 6, max: 20, padrao: 8 });
 
 /** Só preenche o formulário: não vale nada até ser ativada. */
 export const REGUA_INICIAL = Object.freeze({
@@ -19,6 +20,7 @@ export const REGUA_INICIAL = Object.freeze({
   avisos: Object.freeze([0, 3, 7]),
   acaoFinal: SUSPENDER,
   suspensaoDias: 15,
+  horaDosAvisos: HORA_DOS_AVISOS.padrao,
 });
 
 export const OPCOES_DE_ACAO = Object.freeze([
@@ -27,12 +29,24 @@ export const OPCOES_DE_ACAO = Object.freeze([
   { valor: SUSPENDER, rotulo: 'Avisar, marcar e suspender o acesso' },
 ]);
 
-/** Os dados da regra como texto dos campos. @param {typeof REGUA_INICIAL} dados */
-export const valoresDaRegua = ({ carenciaDias, avisos, acaoFinal, suspensaoDias }) => ({
+/**
+ * Os dados da regra como texto dos campos. A regra antiga vem sem `horaDosAvisos`: vale o padrão,
+ * como no back.
+ *
+ * @param {Omit<typeof REGUA_INICIAL, 'horaDosAvisos'> & { horaDosAvisos?: number }} dados
+ */
+export const valoresDaRegua = ({
+  carenciaDias,
+  avisos,
+  acaoFinal,
+  suspensaoDias,
+  horaDosAvisos = HORA_DOS_AVISOS.padrao,
+}) => ({
   carenciaDias: String(carenciaDias),
   avisos: avisos.join(', '),
   acaoFinal,
   suspensaoDias: suspensaoDias === null ? '' : String(suspensaoDias),
+  horaDosAvisos: String(horaDosAvisos),
 });
 
 const FAIXA = Object.freeze({ min: 0, max: DIAS_MAX });
@@ -41,6 +55,15 @@ function lerDias(texto) {
   const lido = lerInteiro(texto, FAIXA);
 
   return lido.valor === null ? { erro: 'Informe quantos dias.' } : lido;
+}
+
+function lerHora(texto) {
+  const { min, max } = HORA_DOS_AVISOS;
+  const lido = lerInteiro(texto, { min, max });
+
+  return lido.valor === null || lido.erro
+    ? { erro: `Use uma hora cheia de ${min} a ${max}.` }
+    : lido;
 }
 
 /** "7, 0, 3" → `[0, 3, 7]`. */
@@ -70,11 +93,12 @@ function lerAvisos(texto) {
  * @param {ReturnType<typeof valoresDaRegua>} valores
  * @returns {{ dados: any } | { erros: Record<string, string> }}
  */
-export function lerRegua({ carenciaDias, avisos, acaoFinal, suspensaoDias }) {
+export function lerRegua({ carenciaDias, avisos, acaoFinal, suspensaoDias, horaDosAvisos }) {
   const lidos = {
     carenciaDias: lerDias(carenciaDias),
     avisos: lerAvisos(avisos),
     suspensaoDias: acaoFinal === SUSPENDER ? lerDias(suspensaoDias) : { valor: null },
+    horaDosAvisos: lerHora(horaDosAvisos),
   };
   const semErro = Object.values(lidos).every(({ erro }) => !erro);
 
@@ -96,17 +120,24 @@ export function lerRegua({ carenciaDias, avisos, acaoFinal, suspensaoDias }) {
           avisos: lidos.avisos.valor,
           acaoFinal,
           suspensaoDias: lidos.suspensaoDias.valor,
+          horaDosAvisos: lidos.horaDosAvisos.valor,
         },
       };
 }
 
-/** @param {typeof REGUA_INICIAL} dados */
-export function descreverRegua({ carenciaDias, avisos, acaoFinal, suspensaoDias }) {
+/** @param {Parameters<typeof valoresDaRegua>[0]} dados */
+export function descreverRegua({
+  carenciaDias,
+  avisos,
+  acaoFinal,
+  suspensaoDias,
+  horaDosAvisos = HORA_DOS_AVISOS.padrao,
+}) {
   const carencia =
     carenciaDias === 0 ? 'sem carência' : `depois de ${contar(carenciaDias, 'dia', 'dias')}`;
 
   return [
-    `Avisa por e-mail nestes dias depois do vencimento: ${avisos.join(', ')}.`,
+    `Avisa por e-mail nestes dias depois do vencimento: ${avisos.join(', ')}, a partir das ${horaDosAvisos}h.`,
     acaoFinal === 'avisar'
       ? 'Não marca nem suspende.'
       : `Marca como inadimplente ${carencia}, com acesso normal.`,

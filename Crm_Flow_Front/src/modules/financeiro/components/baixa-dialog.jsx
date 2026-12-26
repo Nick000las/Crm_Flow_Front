@@ -4,7 +4,7 @@
  * nova — a mesma chave com outro conteúdo daria 409. A conta já vem escolhida quando só há uma ativa
  * ou quando a última usada ainda vale.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { ApiErrorAlert } from '@/components/api-error-alert';
 import { DialogoComRascunho } from '@/components/dialogo-com-rascunho';
@@ -25,14 +25,13 @@ import { lerPreferencia, salvarPreferencia } from '@/lib/preferencia-local';
 import { toApiError } from '@/services/api-error';
 
 import { registrarBaixa } from '../api/financeiro.api';
+import { useChaveDoPedido } from '../hooks/use-chave-do-pedido';
 import { useContas, useMutacaoFinanceira } from '../hooks/use-financeiro';
 import {
-  assinaturaDoPedido,
   chaveDaUltimaConta,
   contaSugerida,
   descontoDaQuitacao,
   FORMAS,
-  novaChave,
   validarBaixa,
 } from '../lib/financeiro';
 import { erroDoCampo, opcoesDe } from '../lib/formulario';
@@ -54,7 +53,7 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
   });
   const [errosLocais, setErrosLocais] = useState({});
   // A chave e a assinatura do último envio: reenviar o mesmo conteúdo usa a mesma chave.
-  const pedidoRef = useRef({ chave: novaChave(), assinatura: null });
+  const chaveDoPedido = useChaveDoPedido();
   const contasQuery = useContas();
   const contas = (contasQuery.data ?? []).filter((conta) => !conta.arquivada);
   const valores = {
@@ -101,16 +100,8 @@ function FormDaBaixa({ lancamento, onResultado, onRegistrada }) {
     // Fixa a conta enviada: reenviar não pode trocar de conta (nem de chave) se a lista mudar.
     alterar({ contaId: valores.contaId });
 
-    const assinatura = assinaturaDoPedido(resultado.corpo);
-
-    if (pedidoRef.current.assinatura && pedidoRef.current.assinatura !== assinatura) {
-      pedidoRef.current = { chave: novaChave(), assinatura };
-    } else {
-      pedidoRef.current.assinatura = assinatura;
-    }
-
     registrar.mutate(
-      { ...resultado.corpo, chave: pedidoRef.current.chave },
+      { ...resultado.corpo, chave: chaveDoPedido(resultado.corpo) },
       { onSuccess: onRegistrada },
     );
   }

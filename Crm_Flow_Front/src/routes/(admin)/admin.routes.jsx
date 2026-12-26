@@ -17,6 +17,7 @@ import MetricasAdminPage from '@/modules/admin/pages/metricas-admin-page';
 import StatusAdminPage from '@/modules/admin/pages/status-admin-page';
 import TenantDetailPage from '@/modules/admin/pages/tenant-detail-page';
 import TenantsPage from '@/modules/admin/pages/tenants-page';
+import TrialPage from '@/modules/admin/pages/trial-page';
 import UsoIaAdminPage from '@/modules/admin/pages/uso-ia-page';
 
 import AdminLayout from './admin-layout';
@@ -62,6 +63,7 @@ export function useAdminRoutes() {
         { index: true, element: <Navigate to="tenants" replace /> },
         { path: 'tenants', element: <TenantsPage /> },
         { path: 'tenants/:tenantId', element: <TenantDetailPage /> },
+        { path: 'trial', element: <TrialPage /> },
         { path: 'armazenamento', element: <ArmazenamentoPage /> },
         { path: 'uso-ia', element: <UsoIaAdminPage /> },
         { path: 'metricas', element: <MetricasAdminPage /> },

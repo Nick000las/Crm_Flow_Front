@@ -3,6 +3,7 @@
  * (`PUT /admin/tenants/:id/trial`). O fim do trial só manda o aviso; o status não muda sozinho.
  */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { FieldError } from '@/components/field-error';
 import { Badge } from '@/components/ui/badge';
@@ -63,7 +64,11 @@ export function TenantTrialSection({ tenant, adminApi, onSaved }) {
               {tenant.trialAte
                 ? `Vai até ${formatarDiaNoFuso(tenant.trialAte, fuso)}, no fuso do tenant${fuso ? ` (${fuso})` : ''}.`
                 : 'Este tenant não está em trial.'}{' '}
-              O DONO recebe um e-mail 3 dias antes e outro no último dia. O status não muda sozinho.
+              O DONO recebe um e-mail antes do fim, no prazo definido em{' '}
+              <Link className="underline underline-offset-4" to="/admin/trial">
+                Trial
+              </Link>
+              , e outro no último dia. O status não muda sozinho.
             </CardDescription>
           </div>
           <Badge variant={VARIANTE[situacao.tipo]}>{rotuloDaSituacaoDoTrial(situacao)}</Badge>

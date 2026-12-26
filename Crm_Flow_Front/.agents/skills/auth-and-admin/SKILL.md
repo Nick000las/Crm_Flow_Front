@@ -147,13 +147,13 @@ Combine com [state-api-and-realtime.md](../../patterns/state-api-and-realtime.md
   painéis desmontam ao sair, então reabrir refaz o `GET`). Em `Dados`, seções independentes —
   `TenantIdentitySection` (`fusoHorario` IANA), `TenantStatusSection`,
   `TenantOrigemCobrancaSection`, `TenantModulesSection` (confirmação ao remover módulo) e
-  `TenantFeaturesSection`. Exclusão sempre via `DeleteTenantDialog` (confirmação digitada; trata
-  HTTP `503 EXTERNAL_SERVICE_UNAVAILABLE` via `tenant-exclusao.js` mantendo o diálogo aberto para
-  nova tentativa).
+  `TenantFeaturesSection`. Exclusão só da empresa cancelada, via `DeleteTenantDialog`
+  (nome e motivo no corpo do `DELETE`; 409 e `503` mantêm o diálogo aberto; `tenant-exclusao.js`).
 - **Status e origem da cobrança (M1):** a troca sempre passa por `MotivoDialog` (motivo de 10 a 500
-  caracteres, `lib/motivo.js`). O seletor de status nunca oferece o atual (`opcoesDeNovoStatus`); se
-  o PUT ainda assim devolver 409 `RESOURCE_CONFLICT`, a tela só recarrega. Histórico em
-  `GET .../alteracoes`.
+  caracteres, `lib/motivo.js`; o campo é sempre `CampoDoMotivo`). O seletor nunca oferece o status
+  atual (`opcoesDeNovoStatus`); se o PUT devolver 409 `RESOURCE_CONFLICT`, a tela só recarrega.
+  Histórico em `GET .../alteracoes`.
+- **Padrão do trial (`/admin/trial`):** `lib/trial-padrao.js`. Não fixe esses prazos em outra tela.
 - **Pagamentos manuais (M1):** `LancarPagamentoDialog` converte reais → centavos
   (`lib/pagamentos.js`), limita `pagoEm` a `hojeEmSaoPaulo()` e barra clique duplo com ref. O 409
   `DUPLICATE_WARNING` abre `PagamentoDuplicadoDialog` com `error.details.duplicados`; confirmar

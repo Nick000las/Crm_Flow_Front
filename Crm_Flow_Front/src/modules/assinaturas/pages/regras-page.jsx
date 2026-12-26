@@ -121,6 +121,7 @@ const NOTA = Object.freeze({
   nome: NOME_DA_NOTA,
   tipo: TIPO_NOTA,
   criar: 'Configurar a nota fiscal',
+  corrigir: true,
   descrever: descreverRegraDaNota,
   renderExemplo: (exemplo) => <ExemploDaNota exemplo={exemplo} />,
   Formulario: RegraDaNotaDialog,

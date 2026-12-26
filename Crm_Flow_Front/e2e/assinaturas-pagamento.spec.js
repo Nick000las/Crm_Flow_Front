@@ -356,7 +356,13 @@ test('régua: desligada, configura, vê a prévia e liga; sem suspender, vai nul
     {
       tipo: 'assinaturas.regua',
       nome: 'Atraso e suspensão',
-      dados: { carenciaDias: 3, avisos: [0, 3], acaoFinal: 'marcar', suspensaoDias: null },
+      dados: {
+        carenciaDias: 3,
+        avisos: [0, 3],
+        acaoFinal: 'marcar',
+        suspensaoDias: null,
+        horaDosAvisos: 8,
+      },
     },
   ]);
 
@@ -473,4 +479,57 @@ test('MASTER: o 409 oferece as cobranças, e escolher preenche; o autor automát
 
   await page.getByRole('tab', { name: 'Histórico' }).click();
   await expect(page.getByRole('cell', { name: 'Sistema', exact: true })).toBeVisible();
+});
+
+test('régua antiga, sem a hora dos avisos: mostra o padrão e o reenvia', async ({ page }) => {
+  const regra = {
+    id: 'r9',
+    tipo: 'assinaturas.regua',
+    nome: 'Atraso e suspensão',
+    versaoAtiva: null,
+    rascunho: { carenciaDias: 3, avisos: [0, 3], acaoFinal: 'marcar', suspensaoDias: null },
+  };
+  let recusar = true;
+  const chamadas = await mockApi(page, {
+    respostas: {
+      'GET /regras/r9/previa': erro(500, 'INTERNAL_ERROR', 'Falha'),
+      get 'PUT /regras/r9/rascunho'() {
+        return recusar
+          ? erro(400, 'VALIDATION_ERROR', 'Dados inválidos', {
+              'dados.horaDosAvisos': ['Recusado pela API'],
+            })
+          : { json: regra };
+      },
+    },
+  });
+
+  await page.route('**/api/regras?*', (route) =>
+    route.fulfill({
+      json: new URL(route.request().url()).searchParams.get('tipo') === regra.tipo ? [regra] : [],
+    }),
+  );
+
+  await page.goto('/assinaturas/regras');
+
+  const dialog = page.getByRole('dialog');
+  const campo = dialog.getByLabel('Hora dos avisos');
+
+  await botao(page.getByRole('region', { name: 'Atraso e suspensão' }), 'Editar').click();
+  await expect(campo).toHaveValue('8');
+  await campo.fill('21');
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(campo).toHaveAttribute('aria-invalid', 'true');
+  await campo.fill('8');
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(dialog.getByText('Recusado pela API').first()).toBeVisible();
+  await expect(campo).toBeFocused();
+
+  recusar = false;
+  await botao(dialog, 'Salvar e ver prévia').click();
+  await expect(campo).toHaveCount(0);
+
+  expect(corpos(chamadas, 'PUT', '/regras/r9/rascunho').at(-1).dados).toEqual({
+    ...regra.rascunho,
+    horaDosAvisos: 8,
+  });
 });

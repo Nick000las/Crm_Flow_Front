@@ -576,3 +576,66 @@ test('regra: busca o serviço, abre o avançado com erro e manda os dados do con
     },
   ]);
 });
+
+for (const [quando, rota] of [
+  ['na prévia', 'GET /regras/r9/previa'],
+  ['ao ativar', 'POST /regras/r9/ativar'],
+]) {
+  test(`regra com o CNPJ do exemplo: a recusa ${quando} leva ao campo do CNPJ`, async ({
+    page,
+  }) => {
+    const recusa = 'Troque o CNPJ do exemplo pelo da sua empresa';
+    const regra = {
+      id: 'r9',
+      tipo: 'assinaturas.nota',
+      nome: 'Nota fiscal',
+      versaoAtiva: null,
+      rascunho: {
+        emissor: { razaoSocial: 'Matiz', documento: '11444777000161', endereco: null },
+        servico: { id: '77', codigo: null, nome: 'Licenciamento de programas' },
+        descricao: 'Licença de uso de software',
+        observacoes: null,
+        impostos: { iss: 2, retemIss: false, pis: 0, cofins: 0, csll: 0, inss: 0, ir: 0 },
+        incluirAcrescimos: false,
+        camposAvancados: {},
+      },
+    };
+
+    await mockApi(page, {
+      respostas: {
+        'GET /regras': (_, url) => ({
+          json: url.searchParams.get('tipo') === regra.tipo ? [regra] : [],
+        }),
+        'GET /regras/r9/previa': {
+          json: {
+            sensivel: true,
+            texto: 'Emitida por Matiz, CNPJ 11.444.777/0001-61.',
+            exemplo: { valorCentavos: 30000, issCentavos: 600 },
+            previaHash: 'hash-1',
+          },
+        },
+        [rota]: erro(400, 'VALIDATION_ERROR', 'Dados inválidos', {
+          'dados.emissor.documento': [recusa],
+        }),
+      },
+    });
+
+    await page.goto('/assinaturas/regras');
+
+    const dialog = page.getByRole('dialog');
+
+    await botao(page.getByRole('region', { name: 'Nota fiscal' }), /ativar/i).click();
+
+    if (rota.startsWith('POST')) {
+      await expect(dialog.getByText(/CNPJ 11\.444\.777/)).toBeVisible();
+      await botao(dialog, 'Confirmar e ativar').click();
+    }
+
+    await expect(dialog.locator('p:not(.sr-only)', { hasText: recusa })).toBeVisible();
+    await botao(dialog, 'Corrigir a regra').click();
+    await expect(dialog.getByLabel('CPF ou CNPJ')).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByText(recusa)).toBeVisible();
+    await dialog.getByLabel('CPF ou CNPJ').fill('11222333000181');
+    await expect(dialog.getByText(recusa)).toHaveCount(0);
+  });
+}

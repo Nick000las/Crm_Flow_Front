@@ -1,6 +1,6 @@
 # Índice do Projeto — Módulo Financeiro (Lançamentos, Fluxo, Contas e Categorias)
 
-> Gerado automaticamente por `pnpm index:update` (35 arquivos).
+> Gerado automaticamente por `pnpm index:update` (36 arquivos).
 > Contas a receber e a pagar com baixas, estorno e comprovante (`/financeiro/lancamentos`), fluxo de caixa (`/financeiro/fluxo`), contas e transferências (`/financeiro/contas`), conciliação do extrato (`/financeiro/conciliacao`), comissões (`/financeiro/comissoes`), categorias (`/financeiro/categorias`), APIs, hooks e regras puras em `src/modules/financeiro/`.
 
 ## Transporte HTTP (`api/`)
@@ -34,13 +34,14 @@
 
 ## Hooks (`hooks/`)
 
+- `src/modules/financeiro/hooks/use-chave-do-pedido.js` — `useChaveDoPedido` · Chave que impede o mesmo envio de gravar duas vezes: nasce com o formulário, repete em cada tentativa e…
 - `src/modules/financeiro/hooks/use-financeiro.js` — `financeiroKeys, useCategorias, useContas, useLancamentos, useLancamento, useTransferencias +6` · Queries e mutações do financeiro (M7.1). Saldos, listas e fluxo dependem uns dos outros: toda escrita in…
 
 ## Regras puras (`lib/`)
 
 - `src/modules/financeiro/lib/comissao.js` — `TIPO_DA_REGRA, TIPO_COMISSAO, NOME_MAX, OBSERVACAO_MAX, PESSOAS_MAX, DIAS_MAX +21` · Comissão e repasse (Negócio M7.4): quem recebe marcado na conta a receber, o formulário da regra ('/regr…
 - `src/modules/financeiro/lib/conciliacao.js` — `SITUACOES, EXTENSOES_DO_EXTRATO, LAYOUT_CSV, situacaoValida, queryDasLinhas, resumoDaImportacao +4` · Conciliação do extrato (M7.2): situações das linhas, a query da lista, o layout do CSV, o resumo da impo…
-- `src/modules/financeiro/lib/financeiro.js` — `MODULO_FINANCEIRO, PAPEIS_FINANCEIRO, ROTAS_FINANCEIRO, NATUREZAS, TIPOS_CATEGORIA, FORMAS +36` · Financeiro (Negócio M7.1): rótulos das opções fixas, datas de negócio ('AAAA-MM-DD' entre 2000 e 2100),…
+- `src/modules/financeiro/lib/financeiro.js` — `MODULO_FINANCEIRO, PAPEIS_FINANCEIRO, ROTAS_FINANCEIRO, NATUREZAS, TIPOS_CATEGORIA, FORMAS +38` · Financeiro (Negócio M7.1): rótulos das opções fixas, datas de negócio ('AAAA-MM-DD' entre 2000 e 2100),…
 - `src/modules/financeiro/lib/formulario.js` — `erroDoCampo, opcoesDe` · Ajudantes dos formulários do financeiro: o erro de cada campo (cliente primeiro, depois o 'fields' do 40…
 
 ## Páginas (`pages/`)

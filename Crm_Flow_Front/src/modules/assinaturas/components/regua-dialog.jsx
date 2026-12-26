@@ -9,6 +9,7 @@ import { useRascunhoDaRegra } from '../hooks/use-rascunho-da-regra';
 import { erroPorCampo } from '../lib/assinaturas';
 import {
   AVISOS_MAX,
+  HORA_DOS_AVISOS,
   lerRegua,
   NOME_DA_REGUA,
   OPCOES_DE_ACAO,
@@ -19,7 +20,14 @@ import {
 } from '../lib/regua';
 import { FormularioDaRegra, RegraEmDialogo } from './regra-em-dialogo';
 
-const CAMPOS = ['dados.carenciaDias', 'dados.avisos', 'dados.acaoFinal', 'dados.suspensaoDias'];
+const SUSPENSAO = 'dados.suspensaoDias';
+const CAMPOS = [
+  'dados.avisos',
+  'dados.horaDosAvisos',
+  'dados.acaoFinal',
+  'dados.carenciaDias',
+  SUSPENSAO,
+];
 
 function Formulario({ regra, iniciais, onSalva }) {
   const [valores, setValores] = useState(() => valoresDaRegua(iniciais));
@@ -27,7 +35,7 @@ function Formulario({ regra, iniciais, onSalva }) {
   const salvar = useRascunhoDaRegra(regra, TIPO_REGUA.tipo, NOME_DA_REGUA);
   const suspende = valores.acaoFinal === SUSPENDER;
   // Sem o campo na tela, o erro dele aparece no aviso geral.
-  const campos = suspende ? CAMPOS : CAMPOS.slice(0, -1);
+  const campos = suspende ? CAMPOS : CAMPOS.filter((campo) => campo !== SUSPENSAO);
   const erro = erroPorCampo(erros, salvar.error);
 
   /** O que todo campo tem em comum. */
@@ -56,6 +64,13 @@ function Formulario({ regra, iniciais, onSalva }) {
         placeholder="0, 3, 7"
         rotulo="Avisar por e-mail em"
         {...controle('avisos')}
+      />
+      <CampoDeTexto
+        ajuda={`De ${HORA_DOS_AVISOS.min} a ${HORA_DOS_AVISOS.max}. Os avisos do dia saem a partir dela.`}
+        autoComplete="off"
+        inputMode="numeric"
+        rotulo="Hora dos avisos"
+        {...controle('horaDosAvisos')}
       />
       <CampoDeSelect opcoes={OPCOES_DE_ACAO} rotulo="O que fazer" {...controle('acaoFinal')} />
       <CampoDeTexto

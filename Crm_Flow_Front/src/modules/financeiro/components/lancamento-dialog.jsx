@@ -23,6 +23,7 @@ import { useRascunhoDoDialogo } from '@/hooks/use-rascunho-do-dialogo';
 import { toApiError } from '@/services/api-error';
 
 import { criarLancamento, editarLancamento } from '../api/financeiro.api';
+import { useChaveDoPedido } from '../hooks/use-chave-do-pedido';
 import { useCategorias, useMutacaoFinanceira } from '../hooks/use-financeiro';
 import { valoresDaMarcacao } from '../lib/comissao';
 import {
@@ -123,6 +124,7 @@ function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas }) {
   const [errosLocais, setErrosLocais] = useState({});
   const [semMudanca, setSemMudanca] = useState(false);
   const categoriasQuery = useCategorias();
+  const chaveDoPedido = useChaveDoPedido();
   const salvar = useMutacaoFinanceira((authApi, corpo) =>
     editando ? editarLancamento(authApi, lancamento.id, corpo) : criarLancamento(authApi, corpo),
   );
@@ -197,7 +199,11 @@ function FormDoLancamento({ natureza, lancamento, onSalvo, onVerBaixas }) {
     }
 
     setErrosLocais({});
-    salvar.mutate(resultado.corpo, { onSuccess: onSalvo });
+
+    salvar.mutate(
+      { ...resultado.corpo, chave: chaveDoPedido(resultado.corpo) },
+      { onSuccess: onSalvo },
+    );
   }
 
   const conflitoComBaixa = erroDaApi?.code === 'RESOURCE_CONFLICT';
